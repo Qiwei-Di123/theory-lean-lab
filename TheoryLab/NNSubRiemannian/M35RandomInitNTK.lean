@@ -56,7 +56,7 @@ i.i.d. random initialization (including Rademacher `(a, W₀) ∈ ({±1} × {±1
      `ntk_rademacher_init_global_exp_conv_explicit_N` end-to-end with `δ = 1/10, η = 1/6`.
 -/
 
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix Classical
 open TheoryLab.NNSubRiemannian
 open TheoryLab.NNSubRiemannian.M33MuPNTK
 open TheoryLab.NNSubRiemannian.A51
@@ -142,8 +142,8 @@ lemma quad_ntkPopGram_eq_sum_sq {Ω : Type*} [Fintype Ω] {n d : ℕ}
       (Fintype.card Ω : ℝ)⁻¹ * ∑ i : Fin n, ∑ i' : Fin n, ∑ ω : Ω, ∑ k : Fin d,
         (v i * σ' (dotProduct (wOf ω) (x i)) * x i k) *
         (v i' * σ' (dotProduct (wOf ω) (x i')) * x i' k) := by
-    unfold dotProduct Matrix.mulVec ntkPopGram
-    simp only [Matrix.of_apply]
+    change ∑ i : Fin n, v i * (∑ i' : Fin n, ntkPopGram σ' x wOf i i' * v i') = _
+    simp only [ntkPopGram, Matrix.of_apply]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.mul_sum, Finset.mul_sum]
@@ -361,12 +361,8 @@ lemma expect_ntkPred_term_eq_zero {Ω : Type*} [Fintype Ω] {d : ℕ}
     (σ : ℝ → ℝ) (wOf : Ω → Fin d → ℝ) (z : Fin d → ℝ) :
     (Fintype.card (NeuronInit Ω) : ℝ)⁻¹ *
       ∑ ω : NeuronInit Ω, sgnB ω.1 * σ (dotProduct (wOf ω.2) z) = 0 := by
-  simp only [NeuronInit, Fintype.sum_prod_type, Fintype.sum_bool, sgnB]
-  have h : (∑ ω : Ω, (1 : ℝ) * σ (dotProduct (wOf ω) z)) +
-      (∑ ω : Ω, (-1 : ℝ) * σ (dotProduct (wOf ω) z)) = 0 := by
-    rw [← Finset.sum_add_distrib]
-    simp
-  rw [h, mul_zero]
+  simp only [NeuronInit, Fintype.sum_prod_type, Fintype.sum_bool, sgnB, ↓reduceIte,
+    Bool.false_eq_true, neg_mul, one_mul, Finset.sum_neg_distrib, neg_add_cancel, mul_zero]
 
 /-! ### 2. Bounded Finite Hoeffding & Empirical NTK Gram Spectral Concentration -/
 
@@ -418,7 +414,8 @@ lemma abs_quad_le_n_mul_entry_bound {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) {
   have h1 : |dotProduct v (A.mulVec v)| ≤ τ * (∑ i : Fin n, |v i|) ^ 2 := by
     calc |dotProduct v (A.mulVec v)|
         = |∑ i : Fin n, ∑ i' : Fin n, v i * A i i' * v i'| := by
-            congr 1; unfold dotProduct Matrix.mulVec
+            congr 1
+            change ∑ i : Fin n, v i * (∑ i' : Fin n, A i i' * v i') = _
             refine Finset.sum_congr rfl fun i _ => ?_
             rw [Finset.mul_sum]
             exact Finset.sum_congr rfl fun i' _ => by ring
@@ -428,8 +425,10 @@ lemma abs_quad_le_n_mul_entry_bound {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) {
       _ ≤ ∑ i : Fin n, ∑ i' : Fin n, τ * (|v i| * |v i'|) := by
             refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun i' _ => ?_
             rw [abs_mul, abs_mul]
-            have h := hA i i'
-            nlinarith [abs_nonneg (v i), abs_nonneg (v i'), abs_nonneg (A i i'), hτ]
+            calc |v i| * |A i i'| * |v i'|
+                = |A i i'| * (|v i| * |v i'|) := by ring
+              _ ≤ τ * (|v i| * |v i'|) :=
+                  mul_le_mul_of_nonneg_right (hA i i') (mul_nonneg (abs_nonneg _) (abs_nonneg _))
       _ = τ * (∑ i : Fin n, |v i|) ^ 2 := by
             rw [sq, Finset.sum_mul_sum, Finset.mul_sum]
             exact Finset.sum_congr rfl fun i _ => by rw [Finset.mul_sum]
@@ -517,7 +516,7 @@ theorem ntkGram_spectral_conc {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : �
         Matrix.of_apply, g]
     rw [hfil_eq]
     refine hh.trans_eq ?_
-    congr 2; dsimp only [τ, M]; field_simp [hn_pos.ne', hL₁.ne', hR.ne']; ring
+    congr 2; dsimp only [τ, M]; field_simp [hn_pos.ne', hL₁.ne', hR.ne']
   have hcard_le : ((Finset.univ.filter (fun Widx : Fin N → Ω =>
         ∃ v : Fin n → ℝ,
           ε * dotProduct v v <
@@ -707,7 +706,7 @@ theorem ntkPred_init_conc_paired {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d 
         dsimp only [ntkPred, initA, initW, g]
         rw [← mul_assoc]
         congr 1
-        have hsq : Real.sqrt N * Real.sqrt N = (N : ℝ) := Real.mul_self_sqrt hN_pos.le
+        have hsq : Real.sqrt N ^ 2 = (N : ℝ) := Real.sq_sqrt hN_pos.le
         field_simp [hsqN_pos.ne', hN_pos.ne']
         exact hsq.symm
       rw [heq, abs_mul, abs_of_pos hsqN_pos] at hs
@@ -820,7 +819,10 @@ theorem ntk_random_init_global_exp_conv_whp {Ω : Type*} [Fintype Ω] [Nonempty 
       (lamInf / 2) / 4 := by
     have hW1_eq : 16 * (L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N * rBound) /
         lamInf ≤ lamInf / 4 := by
-      refine (le_of_eq ?_).trans hW1
+      have hW1' : 2 * (n : ℝ) * L₁ * L₂ * R ^ 3 *
+          (4 * L₁ * R * Real.sqrt n * rBound / ((lamInf / 2) * Real.sqrt N)) ≤ lamInf / 4 := by
+        linarith [hW1]
+      refine (le_of_eq ?_).trans hW1'
       field_simp [hlamInf.ne', hsqrtN_pos.ne']; ring
     set Q : ℝ := L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N * rBound
     have hQ_nn : 0 ≤ Q := by
@@ -863,10 +865,11 @@ theorem ntk_random_init_global_exp_conv_whp {Ω : Type*} [Fintype Ω] [Nonempty 
     have hM33 := ntk_nonlinear_unconditional_global_exp_conv hN hn (initA s) (initA_sq_eq_one s)
       hL₁.le hL₂ hR.le hlam₀_pos hη hd hσ' hlip x hx y (initW wOf s) hη_ub hK₀ hW1_s hW2_s
     have hρ_eq : 1 - η * (lamInf / 2) / 4 = ρ := by dsimp only [ρ]; ring
-    have hρ_nn : 0 ≤ ρ := by dsimp only [ρ]; linarith
+    have hρ_nn : 0 ≤ ρ := by dsimp only [ρ]; linarith [hη_lam]
     refine hs ?_
-    simp only [Good, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨hr₀_le, hK₀, fun k => ?_⟩
+    dsimp only [Good]
+    rw [Finset.mem_filter]
+    refine ⟨Finset.mem_univ s, hr₀_le, hK₀, fun k => ?_⟩
     obtain ⟨h1, h2, h3, h4⟩ := hM33 k
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [hρ_eq] at h1
@@ -991,7 +994,7 @@ theorem ntk_random_init_global_exp_conv_explicit_N {Ω : Type*} [Fintype Ω] [No
     set num : ℝ := 64 * (n : ℝ) * Real.sqrt n * L₁ ^ 2 * L₂ * R ^ 4 * rBound
     have hnum_nn : 0 ≤ num := by positivity
     have hsq : num ^ 2 ≤ (lamInf ^ 2 * Real.sqrt N) ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg N)]
+      rw [mul_pow, show (Real.sqrt (N : ℝ)) ^ 2 = (N : ℝ) from Real.sq_sqrt (Nat.cast_nonneg N)]
       have hmul := mul_le_mul_of_nonneg_left hNW (by positivity : 0 ≤ lamInf ^ 4)
       have hlhs : num ^ 2 =
           4096 * (n : ℝ) ^ 3 * L₁ ^ 4 * L₂ ^ 2 * R ^ 8 * rBound ^ 2 := by
@@ -1115,7 +1118,7 @@ theorem ntkGram_orthogonal_det_lambda_min {N n d : ℕ} (hN : 0 < N)
     rwa [← mul_assoc, inv_mul_cancel₀ hN_pos.ne', one_mul] at hmul
   have hquad : dotProduct v ((ntkGram σ' x W).mulVec v) =
       ∑ i : Fin n, (v i) ^ 2 * ntkGram σ' x W i i := by
-    unfold dotProduct Matrix.mulVec
+    change ∑ i : Fin n, v i * (∑ i' : Fin n, ntkGram σ' x W i i' * v i') = _
     refine Finset.sum_congr rfl fun i _ => ?_
     have hterm : ∀ i' : Fin n, i' ≠ i → ntkGram σ' x W i i' * v i' = 0 := fun i' hne => by
       unfold ntkGram; simp [Matrix.of_apply, horth i i' hne.symm]
@@ -1153,7 +1156,7 @@ theorem ntkGram_antipodal_singular {N n d : ℕ}
       simp only [ntkGram, Matrix.of_apply, v, Pi.add_apply, mul_add, Finset.sum_add_distrib]
       have h0 : ∑ i' : Fin n, ((N : ℝ)⁻¹ * ∑ j : Fin N,
           σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i')) * dotProduct (x i) (x i')) *
-          Pi.single i₀ (1 : ℝ) i' =
+          (Pi.single i₀ 1 : Fin n → ℝ) i' =
           (N : ℝ)⁻¹ * ∑ j : Fin N,
             σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i₀)) * dotProduct (x i) (x i₀) := by
         rw [Finset.sum_eq_single i₀ (fun i' _ h => by simp [Pi.single_apply, h])
@@ -1161,7 +1164,7 @@ theorem ntkGram_antipodal_singular {N n d : ℕ}
         simp
       have h1 : ∑ i' : Fin n, ((N : ℝ)⁻¹ * ∑ j : Fin N,
           σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i')) * dotProduct (x i) (x i')) *
-          Pi.single i₁ (1 : ℝ) i' =
+          (Pi.single i₁ 1 : Fin n → ℝ) i' =
           (N : ℝ)⁻¹ * ∑ j : Fin N,
             σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i₁)) * dotProduct (x i) (x i₁) := by
         rw [Finset.sum_eq_single i₁ (fun i' _ h => by simp [Pi.single_apply, h])
@@ -1194,12 +1197,12 @@ theorem ntkPopGram_antipodal_singular {Ω : Type*} [Fintype Ω] {n d : ℕ}
       ∑ i : Fin n, v i * σ' (dotProduct (wOf ω) (x i)) * x i k = 0 := fun ω k => by
     dsimp only [v]
     simp_rw [Pi.add_apply, add_mul, Finset.sum_add_distrib]
-    have h0 : ∑ i : Fin n, Pi.single i₀ (1 : ℝ) i * σ' (dotProduct (wOf ω) (x i)) * x i k =
+    have h0 : ∑ i : Fin n, (Pi.single i₀ 1 : Fin n → ℝ) i * σ' (dotProduct (wOf ω) (x i)) * x i k =
         σ' (dotProduct (wOf ω) (x i₀)) * x i₀ k := by
       rw [Finset.sum_eq_single i₀ (fun i _ h => by simp [Pi.single_apply, h])
         (fun h => (h (Finset.mem_univ i₀)).elim)]
       simp
-    have h1 : ∑ i : Fin n, Pi.single i₁ (1 : ℝ) i * σ' (dotProduct (wOf ω) (x i)) * x i k =
+    have h1 : ∑ i : Fin n, (Pi.single i₁ 1 : Fin n → ℝ) i * σ' (dotProduct (wOf ω) (x i)) * x i k =
         σ' (dotProduct (wOf ω) (x i₁)) * x i₁ k := by
       rw [Finset.sum_eq_single i₁ (fun i _ h => by simp [Pi.single_apply, h])
         (fun h => (h (Finset.mem_univ i₁)).elim)]
@@ -1258,7 +1261,7 @@ theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
     have hsum := Real.sum_le_exp_of_nonneg (Real.sqrt_nonneg 2) 4
     have hpoly : ∑ i ∈ Finset.range 4, (Real.sqrt 2) ^ i / (i.factorial : ℝ) =
         1 + Real.sqrt 2 + (Real.sqrt 2) ^ 2 / 2 + (Real.sqrt 2) ^ 3 / 6 := by
-      simp [Finset.sum_range_succ, Nat.factorial]; ring
+      simp [Finset.sum_range_succ, Nat.factorial]
     rw [hpoly, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)] at hsum
     have hcub : (Real.sqrt 2) ^ 3 = 2 * Real.sqrt 2 := by
       calc (Real.sqrt 2) ^ 3 = (Real.sqrt 2) ^ 2 * Real.sqrt 2 := by ring
@@ -1278,12 +1281,12 @@ theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
     dsimp only [s1, σ']
     have hinv_le1 : 1 / Real.sqrt 2 ≤ 1 := by
       rw [div_le_one (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))]
-      linarith
+      linarith [hsq2_gt]
     have hinv_nn : 0 ≤ 1 / Real.sqrt 2 := by positivity
     have hc_le : Real.cosh (1 / Real.sqrt 2) ≤ 2 := by
       have h1 : Real.exp (1 / Real.sqrt 2) ≤ Real.exp 1 := Real.exp_le_exp.mpr hinv_le1
       have h2 : Real.exp (-(1 / Real.sqrt 2)) ≤ 1 := by
-        rw [← Real.exp_zero]; exact Real.exp_le_exp.mpr (by linarith)
+        rw [← Real.exp_zero]; exact Real.exp_le_exp.mpr (by linarith [hinv_nn])
       rw [Real.cosh_eq]; linarith [hexp1_lt]
     have hc_pos : 0 < Real.cosh (1 / Real.sqrt 2) := Real.cosh_pos _
     rw [inv_pow, show (1 / 4 : ℝ) = ((4 : ℝ))⁻¹ by norm_num]
@@ -1292,9 +1295,9 @@ theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
   have heven : ∀ z, σ' (-z) = σ' z := fun z => by simp [σ', Real.cosh_neg]
   have hcard : Fintype.card (Fin 2 → Bool) = 4 := by decide
   rw [quad_ntkPopGram_eq_sum_sq, hcard]
-  have hdot_tt : dotProduct (rademacherW 2 ![true, true]) (biasData3 0) = 0 ∧
-      dotProduct (rademacherW 2 ![true, true]) (biasData3 1) = 1 / Real.sqrt 2 ∧
-      dotProduct (rademacherW 2 ![true, true]) (biasData3 2) = Real.sqrt 2 := by
+  have hdot_ff : dotProduct (rademacherW 2 ![false, false]) (biasData3 0) = 0 ∧
+      dotProduct (rademacherW 2 ![false, false]) (biasData3 1) = 1 / Real.sqrt 2 ∧
+      dotProduct (rademacherW 2 ![false, false]) (biasData3 2) = Real.sqrt 2 := by
     have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
     have hne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
     refine ⟨?_, ?_, ?_⟩
@@ -1302,9 +1305,9 @@ theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
     · simp [dotProduct, Fin.sum_univ_two, rademacherW, biasData3, sgnB]
     · simp [dotProduct, Fin.sum_univ_two, rademacherW, biasData3, sgnB]
       field_simp [hne]; linarith [hsq]
-  have hdot_ft : dotProduct (rademacherW 2 ![false, true]) (biasData3 0) = Real.sqrt 2 ∧
-      dotProduct (rademacherW 2 ![false, true]) (biasData3 1) = 1 / Real.sqrt 2 ∧
-      dotProduct (rademacherW 2 ![false, true]) (biasData3 2) = 0 := by
+  have hdot_tf : dotProduct (rademacherW 2 ![true, false]) (biasData3 0) = Real.sqrt 2 ∧
+      dotProduct (rademacherW 2 ![true, false]) (biasData3 1) = 1 / Real.sqrt 2 ∧
+      dotProduct (rademacherW 2 ![true, false]) (biasData3 2) = 0 := by
     have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
     have hne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
     refine ⟨?_, ?_, ?_⟩
@@ -1328,18 +1331,18 @@ theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
         right_inv := fun f => by ext i; fin_cases i <;> rfl }
     rw [← Equiv.sum_comp e]
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, e, Equiv.coe_fn_mk]
-    have hff : ∀ i : Fin 3,
-        σ' (dotProduct (rademacherW 2 ![false, false]) (biasData3 i)) =
-          σ' (dotProduct (rademacherW 2 ![true, true]) (biasData3 i)) := fun i => by
-      have := hneg_w true true i; rw [show (!true) = false from rfl] at this; rw [this, heven]
-    have htf : ∀ i : Fin 3,
-        σ' (dotProduct (rademacherW 2 ![true, false]) (biasData3 i)) =
-          σ' (dotProduct (rademacherW 2 ![false, true]) (biasData3 i)) := fun i => by
-      have := hneg_w false true i
-      rw [show (!false) = true from rfl, show (!true) = false from rfl] at this
+    have htt : ∀ i : Fin 3,
+        σ' (dotProduct (rademacherW 2 ![true, true]) (biasData3 i)) =
+          σ' (dotProduct (rademacherW 2 ![false, false]) (biasData3 i)) := fun i => by
+      have := hneg_w false false i; rw [show (!false) = true from rfl] at this; rw [this, heven]
+    have hft : ∀ i : Fin 3,
+        σ' (dotProduct (rademacherW 2 ![false, true]) (biasData3 i)) =
+          σ' (dotProduct (rademacherW 2 ![true, false]) (biasData3 i)) := fun i => by
+      have := hneg_w true false i
+      rw [show (!true) = false from rfl, show (!false) = true from rfl] at this
       rw [this, heven]
-    simp_rw [hff, htf, Fin.sum_univ_two, Fin.sum_univ_three, hdot_tt.1, hdot_tt.2.1, hdot_tt.2.2,
-      hdot_ft.1, hdot_ft.2.1, hdot_ft.2.2]
+    simp_rw [htt, hft, Fin.sum_univ_two, Fin.sum_univ_three, hdot_ff.1, hdot_ff.2.1, hdot_ff.2.2,
+      hdot_tf.1, hdot_tf.2.1, hdot_tf.2.2]
     have hs0' : σ' 0 = s0 := rfl
     have hs1' : σ' (1 / Real.sqrt 2) = s1 := rfl
     have hs2' : σ' (Real.sqrt 2) = s2 := rfl
@@ -1357,25 +1360,33 @@ theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
     have h1 : (s0 - s2) ^ 2 * (v 0 ^ 2 + v 2 ^ 2) ≤ A := by
       have hid : A - (s0 - s2) ^ 2 * (v 0 ^ 2 + v 2 ^ 2) = 2 * s0 * s2 * (v 0 - v 2) ^ 2 := by
         dsimp only [A]; ring
-      nlinarith [hid, hs0, hs2_pos, sq_nonneg (v 0 - v 2)]
-    have h2 : (4 / 9 : ℝ) ≤ (s0 - s2) ^ 2 := by rw [hs0]; nlinarith [hs2_le]
-    nlinarith [h1, h2, sq_nonneg (v 0), sq_nonneg (v 2)]
+      rw [hs0] at hid
+      have hnn : 0 ≤ 2 * 1 * s2 * (v 0 - v 2) ^ 2 := by positivity
+      linarith [hid, hnn]
+    have h2 : (4 / 9 : ℝ) ≤ (s0 - s2) ^ 2 := by
+      rw [hs0]; nlinarith [hs2_le]
+    exact (mul_le_mul_of_nonneg_right h2 (by positivity)).trans h1
   have hB_ge : (2 / 9 : ℝ) * b ^ 2 - (1 / 8 : ℝ) * (a ^ 2 + a' ^ 2) ≤
       (a + b) ^ 2 + (a' + b) ^ 2 := by
     have hid : (a + b) ^ 2 + (a' + b) ^ 2 - ((2 / 9 : ℝ) * b ^ 2 - (1 / 8 : ℝ) * (a ^ 2 + a' ^ 2)) =
         ((9 * a + 8 * b) ^ 2 + (9 * a' + 8 * b) ^ 2) / 72 := by ring
-    nlinarith [hid, sq_nonneg (9 * a + 8 * b), sq_nonneg (9 * a' + 8 * b)]
+    have hnn : 0 ≤ ((9 * a + 8 * b) ^ 2 + (9 * a' + 8 * b) ^ 2) / 72 := by positivity
+    linarith [hid, hnn]
   have ha_le : a ^ 2 + a' ^ 2 ≤ (16 / 9 : ℝ) * (v 0 ^ 2 + v 2 ^ 2) := by
     have h1 : a ^ 2 + a' ^ 2 ≤ (s0 + s2) ^ 2 * (v 0 ^ 2 + v 2 ^ 2) := by
       have hid : (s0 + s2) ^ 2 * (v 0 ^ 2 + v 2 ^ 2) - (a ^ 2 + a' ^ 2) =
           2 * s0 * s2 * (v 0 - v 2) ^ 2 := by dsimp only [a, a']; ring
-      nlinarith [hid, hs0, hs2_pos, sq_nonneg (v 0 - v 2)]
-    have h2 : (s0 + s2) ^ 2 ≤ (16 / 9 : ℝ) := by rw [hs0]; nlinarith [hs2_pos, hs2_le]
-    nlinarith [h1, h2, sq_nonneg (v 0), sq_nonneg (v 2)]
+      rw [hs0] at hid
+      have hnn : 0 ≤ 2 * 1 * s2 * (v 0 - v 2) ^ 2 := by positivity
+      linarith [hid, hnn]
+    have h2 : (s0 + s2) ^ 2 ≤ (16 / 9 : ℝ) := by
+      rw [hs0]; nlinarith [hs2_pos, hs2_le]
+    exact h1.trans (mul_le_mul_of_nonneg_right h2 (by positivity))
   have hb_ge : (1 / 16 : ℝ) * v 1 ^ 2 ≤ b ^ 2 := by
     dsimp only [b]; rw [mul_pow]
     have h1 : (1 / 16 : ℝ) ≤ s1 ^ 2 := by nlinarith [hs1_ge]
-    nlinarith [h1, sq_nonneg (v 1)]
+    have hmul := mul_le_mul_of_nonneg_right h1 (sq_nonneg (v 1))
+    linarith [hmul]
   have hcomb : (1 / 72 : ℝ) * (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) ≤
       A + (a + b) ^ 2 + (a' + b) ^ 2 := by
     linarith [hA_ge, hB_ge, ha_le, hb_ge, sq_nonneg (v 0), sq_nonneg (v 2)]
@@ -1384,8 +1395,7 @@ theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
         (-v 0 * s2 + v 2 * s0) ^ 2 + (v 0 * s2 + v 1 * s1 + v 2 * s0) ^ 2 := by
     dsimp only [A, a, a', b]; ring
   rw [← hEq]
-  norm_num at hcomb ⊢
-  linarith
+  linarith [hcomb]
 
 /-- **M35 End-to-End Witness (`n = 3 > d = 2`, non-orthogonal `tanh`, Rademacher init)**:
 1. Zero-bias `tanh` on `biasData3 = [(-1,1), (0,1), (1,1)]` (`rank(G_x) = 2 < 3 = n`) achieves
@@ -1450,7 +1460,9 @@ theorem m35_random_init_ntk_witness :
       have h4 : (Real.sqrt 2) ^ 4 = 4 := by
         calc (Real.sqrt 2) ^ 4 = ((Real.sqrt 2) ^ 2) ^ 2 := by ring
           _ = 4 := by rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
-      rw [h4]; convert hNK using 2 <;> norm_num
+      rw [h4]
+      refine (le_of_eq ?_).trans hNK
+      norm_num
     have hNW' : (let t' := (1 : ℝ) * Real.sqrt (8 * Real.log (4 * (3 : ℝ) / (1 / 10 : ℝ)))
         let rB' := vecNorm y + Real.sqrt 3 * t'
         4096 * (3 : ℝ) ^ 3 * 1 ^ 4 * 2 ^ 2 * (Real.sqrt 2) ^ 8 * rB' ^ 2 /
@@ -1460,7 +1472,10 @@ theorem m35_random_init_ntk_witness :
           _ = 16 := by rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
       dsimp only
       rw [h8, one_mul, show 4 * (3 : ℝ) / (1 / 10 : ℝ) = 120 by norm_num]
-      convert hNW using 2 <;> norm_num
+      have hrb : vecNorm y + Real.sqrt 3 * Real.sqrt (8 * Real.log 120) = rBound := rfl
+      rw [hrb]
+      refine (le_of_eq ?_).trans hNW
+      norm_num
     have hres := ntk_rademacher_init_global_exp_conv_explicit_N (N := N) (n := 3) (d := 2)
       hN (by norm_num) (by norm_num) (L₁ := 1) (L₂ := 2) (R := Real.sqrt 2) (Bσ := 1)
       (lamInf := 1 / 144) (η := 1 / 6) (δ := 1 / 10)
@@ -1545,13 +1560,16 @@ theorem m35_random_init_ntk_witness :
     have h := ntkGram_orthogonal_det_lambda_min hN (R := 1) (rMin := 1) (cMin := 1 / 4)
       (by norm_num) (by norm_num) xOrth horth (fun i => (hnorm1 i).ge) (fun i => (hnorm1 i).le)
       hσ'_lo W hW v
-    norm_num at h; exact h
+    have hc : (1 / 4 : ℝ) ^ 2 * 1 ^ 2 = 1 / 16 := by norm_num
+    rwa [hc] at h
   · intro N W xAnt v
     have heven : ∀ z : ℝ, (Real.cosh (-z))⁻¹ ^ 2 = (Real.cosh z)⁻¹ ^ 2 :=
       fun z => by rw [Real.cosh_neg]
     have hant : xAnt 1 = -xAnt 0 := by ext k; fin_cases k <;> simp [xAnt]
-    have h1 := ntkGram_antipodal_singular heven xAnt (by decide : (0 : Fin 2) ≠ 1) hant W
-    have h2 := ntkPopGram_antipodal_singular heven xAnt (by decide : (0 : Fin 2) ≠ 1) hant (rademacherW 2)
+    have h1 := ntkGram_antipodal_singular (σ' := fun z => (Real.cosh z)⁻¹ ^ 2)
+      heven xAnt (by decide : (0 : Fin 2) ≠ 1) hant W
+    have h2 := ntkPopGram_antipodal_singular (σ' := fun z => (Real.cosh z)⁻¹ ^ 2)
+      heven xAnt (by decide : (0 : Fin 2) ≠ 1) hant (rademacherW 2)
     exact ⟨h1.1, h1.2, h2.2⟩
 
 end TheoryLab.NNSubRiemannian.M35RandomInitNTK
