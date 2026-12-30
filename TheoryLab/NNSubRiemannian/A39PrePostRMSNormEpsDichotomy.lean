@@ -623,7 +623,7 @@ theorem postNormEps_param_grad_vanishing {d : ℕ} {ε α b L_F : ℝ} {P : Type
       (fun θ => postNormEpsFlow ε α F (ℓ + 1) (L - 1 - ℓ) (rmsNormEps ε (xℓ + α • Bℓ θ)))
       ((postNormEpsJac ε α F DF (ℓ + 1) (L - 1 - ℓ) (postNormEpsState ε α F x₀ (ℓ + 1))).comp
         ((rmsNormEpsDerivCLM ε (xℓ + α • F ℓ xℓ)).comp (α • DBℓ))) θ₀ := by
-    have hf := hasFDerivAt_postNormEpsState hd hε F DF hDF (L - 1 - ℓ) (ℓ + 1)
+    have hf := hasFDerivAt_postNormEpsState (α := α) hd hε F DF hDF (L - 1 - ℓ) (ℓ + 1)
       (postNormEpsState ε α F x₀ (ℓ + 1))
     rw [← hxℓ1] at hf
     exact hf.comp θ₀ h2
@@ -682,7 +682,7 @@ theorem postNormEps_param_grad_vanishing {d : ℕ} {ε α b L_F : ℝ} {P : Type
    - Pythagorean variance growth `‖x₀‖² + ℓ α² b² d ≤ ‖h_ℓ‖² ≤ ‖x₀‖² + ℓ α² B² d`;
    - Exact `RMSNorm_ε` Jacobian damping `‖D(rn)(h_ℓ)‖_op ≤ 1 / √(‖x₀‖²/d + ℓ α² b² + ε)`. -/
 theorem preNormEps_forward_growth_and_damping {d : ℕ} {ε α b B : ℝ}
-    (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hb : 0 ≤ b) (hB : 0 ≤ B)
+    (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hb : 0 ≤ b) (_hB : 0 ≤ B)
     (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x₀ : EuclideanSpace ℝ (Fin d)) :
     ((∀ k, ‖F k (rmsNormEps ε (preNormEpsState ε α F x₀ k))‖ ≤ B * Real.sqrt (d : ℝ)) →
@@ -1223,7 +1223,13 @@ theorem tanhShift_post_vs_pre_dichotomy :
     exact div_nonneg (Real.sinh_nonneg_iff.mpr ht) (Real.cosh_pos t).le
   have hx₀_sq : ‖x₀‖ ^ 2 = 2 := by
     rw [← real_inner_self_eq_norm_sq]
-    simp [PiLp.inner_apply, x₀, Fin.sum_univ_two]; norm_num
+    simp only [x₀, PiLp.inner_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
+      Matrix.cons_val_one, RCLike.inner_apply, RCLike.conj_to_real]
+    norm_num
+  have hF0_val : ∀ z : EuclideanSpace ℝ (Fin 2), F 0 z 0 = 1 + (1 / 8 : ℝ) * Real.tanh (z 0) :=
+    fun z => by simp [F, tanhVec2]
+  have hF1_val : ∀ z : EuclideanSpace ℝ (Fin 2), F 0 z 1 = 1 + (1 / 8 : ℝ) * Real.tanh (z 1) :=
+    fun z => by simp [F, tanhVec2]
   have hpost_nonneg : ∀ ℓ : ℕ,
       0 ≤ postNormEpsState (1 / 4) 1 F x₀ ℓ 0 ∧ 0 ≤ postNormEpsState (1 / 4) 1 F x₀ ℓ 1 := by
     intro ℓ
@@ -1237,12 +1243,12 @@ theorem tanhShift_post_vs_pre_dichotomy :
           0 ≤ rmsNormEps (1 / 4) (x + (1 : ℝ) • F ℓ x) 1
         unfold rmsNormEps
         have h0 : 0 ≤ (x + (1 : ℝ) • F ℓ x) 0 := by
-          simp only [F, one_smul, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, tanhVec2,
-            Matrix.cons_val_zero]
+          simp only [one_smul, PiLp.add_apply]
+          have : F ℓ x 0 = 1 + (1 / 8 : ℝ) * Real.tanh (x 0) := hF0_val x
           linarith [ih.1, htanh_nn (x 0) ih.1]
         have h1 : 0 ≤ (x + (1 : ℝ) • F ℓ x) 1 := by
-          simp only [F, one_smul, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, tanhVec2,
-            Matrix.cons_val_one, Matrix.head_cons]
+          simp only [one_smul, PiLp.add_apply]
+          have : F ℓ x 1 = 1 + (1 / 8 : ℝ) * Real.tanh (x 1) := hF1_val x
           linarith [ih.2, htanh_nn (x 1) ih.2]
         exact ⟨mul_nonneg hfac h0, mul_nonneg hfac h1⟩
   have hpost_inv := postNormEps_forward_invariant (d := 2) (ε := 1 / 4) (α := 1) (b := 1)
@@ -1250,17 +1256,23 @@ theorem tanhShift_post_vs_pre_dichotomy :
     (by rw [hx₀_sq]; norm_num)
     (fun ℓ => by
       have hp := hpost_nonneg ℓ
-      simp only [PiLp.inner_apply, F, Fin.sum_univ_two, PiLp.add_apply, PiLp.smul_apply,
-        smul_eq_mul, tanhVec2, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        RCLike.inner_apply, RCLike.conj_to_real]
+      simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, RCLike.conj_to_real]
+      have hf0 : F ℓ (postNormEpsState (1 / 4) 1 F x₀ ℓ) 0 =
+          1 + (1 / 8 : ℝ) * Real.tanh (postNormEpsState (1 / 4) 1 F x₀ ℓ 0) := hF0_val _
+      have hf1 : F ℓ (postNormEpsState (1 / 4) 1 F x₀ ℓ) 1 =
+          1 + (1 / 8 : ℝ) * Real.tanh (postNormEpsState (1 / 4) 1 F x₀ ℓ 1) := hF1_val _
+      rw [hf0, hf1]
       nlinarith [htanh_nn _ hp.1, htanh_nn _ hp.2])
     (by norm_num)
     (fun ℓ => by
       have hp := hpost_nonneg ℓ
       rw [← real_inner_self_eq_norm_sq]
-      simp only [PiLp.inner_apply, F, Fin.sum_univ_two, PiLp.add_apply, PiLp.smul_apply,
-        smul_eq_mul, tanhVec2, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        RCLike.inner_apply, RCLike.conj_to_real]
+      simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, RCLike.conj_to_real]
+      have hf0 : F ℓ (postNormEpsState (1 / 4) 1 F x₀ ℓ) 0 =
+          1 + (1 / 8 : ℝ) * Real.tanh (postNormEpsState (1 / 4) 1 F x₀ ℓ 0) := hF0_val _
+      have hf1 : F ℓ (postNormEpsState (1 / 4) 1 F x₀ ℓ) 1 =
+          1 + (1 / 8 : ℝ) * Real.tanh (postNormEpsState (1 / 4) 1 F x₀ ℓ 1) := hF1_val _
+      rw [hf0, hf1]
       nlinarith [htanh_nn _ hp.1, htanh_nn _ hp.2])
   have hq_le : (1 + (1 : ℝ) * (1 / 8)) / Real.sqrt (1 + (1 : ℝ) ^ 2 * (1 : ℝ) ^ 2) ≤ 4 / 5 := by
     rw [div_le_iff₀ (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 1 + 1 ^ 2 * 1 ^ 2))]
@@ -1273,8 +1285,10 @@ theorem tanhShift_post_vs_pre_dichotomy :
     have hj := postNormEps_jacobian_exp_vanishing (d := 2) (ε := 1 / 4) (α := 1) (b := 1)
       (L_F := 1 / 8) (by decide) (by norm_num) (by norm_num) (by norm_num) F DF L 0 x₀
       (fun k _ => by
-        have := (hpost_inv k).2.2
-        rwa [postNormEpsFlow_zero_eq_state, zero_add])
+        have hflow : postNormEpsFlow (1 / 4) 1 F 0 k x₀ = postNormEpsState (1 / 4) 1 F x₀ k := by
+          simpa [postNormEpsState] using postNormEpsFlow_zero_eq_state (1 / 4) 1 F x₀ k 0
+        rw [hflow, zero_add]
+        exact (hpost_inv k).2.2)
       (fun k _ => hDF_norm _ _)
     have hp : ((1 + (1 : ℝ) * (1 / 8)) / Real.sqrt (1 + (1 : ℝ) ^ 2 * (1 : ℝ) ^ 2)) ^ L ≤
         (4 / 5 : ℝ) ^ L := pow_le_pow_left₀ (by positivity) hq_le L
@@ -1295,8 +1309,11 @@ theorem tanhShift_post_vs_pre_dichotomy :
           have hα_nn : 0 ≤ 1 / (L : ℝ) := by positivity
           change 0 ≤ h 0 + (1 / (L : ℝ)) * F k (rmsNormEps (1 / 4) h) 0 ∧
             0 ≤ h 1 + (1 / (L : ℝ)) * F k (rmsNormEps (1 / 4) h) 1
-          simp only [F, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, tanhVec2,
-            Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+          have hf0 : F k (rmsNormEps (1 / 4) h) 0 =
+              1 + (1 / 8 : ℝ) * Real.tanh (rmsNormEps (1 / 4) h 0) := hF0_val _
+          have hf1 : F k (rmsNormEps (1 / 4) h) 1 =
+              1 + (1 / 8 : ℝ) * Real.tanh (rmsNormEps (1 / 4) h 1) := hF1_val _
+          rw [hf0, hf1]
           exact ⟨by nlinarith [htanh_nn _ hrn0, ih.1], by nlinarith [htanh_nn _ hrn1, ih.2]⟩
     have hpre_lo : ∀ k < L, (1 : ℝ) * (2 : ℝ) ≤ ‖preNormEpsState (1 / 4) (1 / (L : ℝ)) F x₀ k‖ ^ 2 := by
       intro k _
@@ -1310,13 +1327,15 @@ theorem tanhShift_post_vs_pre_dichotomy :
           have hrn0 : 0 ≤ rmsNormEps (1 / 4) h 0 := mul_nonneg hfac hp.1
           have hrn1 : 0 ≤ rmsNormEps (1 / 4) h 1 := mul_nonneg hfac hp.2
           have hα_nn : 0 ≤ 1 / (L : ℝ) := by positivity
+          have hf0 : F k (rmsNormEps (1 / 4) h) 0 =
+              1 + (1 / 8 : ℝ) * Real.tanh (rmsNormEps (1 / 4) h 0) := hF0_val _
+          have hf1 : F k (rmsNormEps (1 / 4) h) 1 =
+              1 + (1 / 8 : ℝ) * Real.tanh (rmsNormEps (1 / 4) h 1) := hF1_val _
           have h0_ge : h 0 ≤ (h + (1 / (L : ℝ)) • F k (rmsNormEps (1 / 4) h)) 0 := by
-            simp only [F, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, tanhVec2,
-              Matrix.cons_val_zero]
+            simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hf0]
             nlinarith [htanh_nn _ hrn0]
           have h1_ge : h 1 ≤ (h + (1 / (L : ℝ)) • F k (rmsNormEps (1 / 4) h)) 1 := by
-            simp only [F, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, tanhVec2,
-              Matrix.cons_val_one, Matrix.head_cons]
+            simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hf1]
             nlinarith [htanh_nn _ hrn1]
           have hmono : ‖h‖ ^ 2 ≤ ‖h + (1 / (L : ℝ)) • F k (rmsNormEps (1 / 4) h)‖ ^ 2 := by
             rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq]
@@ -1332,13 +1351,15 @@ theorem tanhShift_post_vs_pre_dichotomy :
     have hexp_le : Real.exp ((1 / 8 : ℝ) / Real.sqrt ((1 : ℝ) + 1 / 4)) ≤ 6 / 5 := by
       have h1 : Real.exp ((1 / 8 : ℝ) / Real.sqrt (1 + 1 / 4)) ≤ Real.exp (1 / 8 : ℝ) :=
         Real.exp_le_exp.mpr hγ_le
-      have h2 : Real.exp (1 / 8 : ℝ) ^ 8 ≤ (6 / 5 : ℝ) ^ 8 := by
-        rw [← Real.exp_nat_mul]; norm_num
-        linarith [Real.exp_one_lt_d9]
-      have h3 : Real.exp (1 / 8 : ℝ) ≤ 6 / 5 := by
-        by_contra hgt; push_neg at hgt
-        linarith [pow_lt_pow_left₀ hgt (by norm_num : (0 : ℝ) ≤ 6 / 5) (by decide : 8 ≠ 0)]
-      exact le_trans h1 h3
+      have h2 : (7 / 8 : ℝ) ≤ Real.exp (-(1 / 8 : ℝ)) := by
+        linarith [Real.add_one_le_exp (-(1 / 8 : ℝ))]
+      have h3 : Real.exp (1 / 8 : ℝ) ≤ 8 / 7 := by
+        rw [Real.exp_neg] at h2
+        have hpos := Real.exp_pos (1 / 8 : ℝ)
+        have hinv := (inv_le_inv₀ (by norm_num : (0 : ℝ) < 7 / 8) hpos).mp h2
+        norm_num at hinv
+        exact hinv
+      linarith
     have hcond := preNormEps_inv_depth_uniform_conditioning (d := 2) (L := L)
       (ε := 1 / 4) (c₀ := 1) (L_F := 1 / 8)
       (by decide) hL (by norm_num) (by norm_num) (by norm_num) F DF x₀ hγ_lt
@@ -1385,13 +1406,17 @@ theorem a39_pre_post_rmsnorm_witness :
   have hsk := (preNormEps_unscaled_skew_damping (ε := 1 / 4) (by norm_num) x₀ hx₀_sq 100).2
   have hdi := tanhShift_post_vs_pre_dichotomy
   refine ⟨⟨?_, ?_⟩, ?_, ⟨?_, ?_⟩⟩
-  · have h1 := hz.1
-    change ‖postNormEpsState (1 / 2) 1 F0 x₀ 10‖ ^ 2 / (2 : ℝ) =
-      (1 - 1 / 2) / (1 - (1 / 2) ^ (10 + 1)) at h1
+  · have h1 : ‖postNormEpsState (1 / 2) 1 F0 x₀ 10‖ ^ 2 / (2 : ℝ) =
+        (1 - 1 / 2) / (1 - (1 / 2) ^ (10 + 1)) := by
+      simpa only [Nat.cast_ofNat] using hz.1
     rw [h1]; norm_num
-  · have h2 := hz.2
-    norm_num at h2
-    simpa only [F0] using h2
+  · have h2 : ∏ k ∈ Finset.range 10,
+        rmsNormEpsLeakage (1 / 2) (postNormEpsState (1 / 2) 1 F0 x₀ k) *
+          (Real.sqrt 2 / Real.sqrt (‖postNormEpsState (1 / 2) 1 F0 x₀ k‖ ^ 2 + 2 * (1 / 2))) ≤
+        (1 / 2 : ℝ) ^ 10 := by
+      simpa only [Nat.cast_ofNat] using hz.2
+    norm_num at h2 ⊢
+    exact h2
   · calc ‖rmsNormEpsDerivCLM (1 / 4) _‖
         ≤ 1 / Real.sqrt (1 + (100 : ℝ) / (1 + 1 / 4) + 1 / 4) := hsk
       _ ≤ 1 / 9 := by
