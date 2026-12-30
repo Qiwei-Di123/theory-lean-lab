@@ -80,7 +80,9 @@ lemma disc_eq {γ lam : ℝ} (hγ : 0 ≤ γ) :
       (lam + γ - 1) ^ 2 + 4 * lam := by
   unfold M36.mpEdgePlus M36.mpEdgeMinus
   have hs : Real.sqrt γ ^ 2 = γ := Real.sq_sqrt hγ
-  nlinarith [hs]
+  have hpoly : (lam + (1 + Real.sqrt γ) ^ 2) * (lam + (1 - Real.sqrt γ) ^ 2) =
+      (lam + Real.sqrt γ ^ 2 - 1) ^ 2 + 4 * lam := by ring
+  rw [hpoly, hs]
 
 /-- Positivity of the discriminant `(λ + λ_+)(λ + λ_-)` for `γ ≥ 0, λ > 0`. -/
 lemma disc_pos {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
@@ -216,7 +218,7 @@ theorem mpCompNeg_hasDerivAt {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
     have h1 : HasDerivAt (fun t : ℝ => (t + γ - 1) ^ 2) (2 * (lam + γ - 1)) lam := by
       have hlin : HasDerivAt (fun t : ℝ => t + γ - 1) 1 lam :=
         ((hasDerivAt_id lam).add_const γ).sub_const 1
-      exact ((hasDerivAt_pow 2 (lam + γ - 1)).comp lam hlin).congr_deriv (by ring)
+      exact (hlin.pow 2).congr_deriv (by ring)
     have h2 : HasDerivAt (fun t : ℝ => 4 * t) 4 lam :=
       ((hasDerivAt_id lam).const_mul 4).congr_deriv (by ring)
     exact (h1.add h2).congr_deriv (by ring)
@@ -231,12 +233,10 @@ theorem mpCompNeg_hasDerivAt {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
     refine (hlin.add hsqrt_d).congr_deriv ?_
     have hsne : Real.sqrt (Δ lam) ≠ 0 := (Real.sqrt_pos.mpr hΔ_pos).ne'
     field_simp [hsne]
-    ring
   have hden_d : HasDerivAt (fun t : ℝ => 2 * t) 2 lam :=
     ((hasDerivAt_id lam).const_mul 2).congr_deriv (by ring)
   have hq := hnum_d.div hden_d (by linarith)
-  have hfn : (fun t => ((1 - γ - t) + Real.sqrt (Δ t)) / (2 * t)) = mpCompNeg γ := rfl
-  rw [hfn] at hq
+  change HasDerivAt (mpCompNeg γ) _ lam at hq
   refine hq.congr_deriv ?_
   -- Use exact algebraic identity: √Δ = 2λv + (λ+γ-1) and v²(1+v)² = ...
   set s := Real.sqrt (Δ lam)
@@ -296,8 +296,7 @@ theorem mpStieltjesNeg_hasDerivAt {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < la
     (hasDerivAt_id lam).mul (hvd.const_add 1)
   have hne : lam * (1 + v) ≠ 0 := mul_ne_zero hlam.ne' (by linarith)
   have hinv := hprod.inv hne
-  have hfn : (fun t => (t * (1 + mpCompNeg γ t))⁻¹) = mpStieltjesNeg γ := rfl
-  rw [hfn] at hinv
+  change HasDerivAt (mpStieltjesNeg γ) _ lam at hinv
   have hderiv : HasDerivAt (mpStieltjesNeg γ) (-(1 / (lam ^ 2 * D))) lam := by
     refine hinv.congr_deriv ?_
     have hD_ne : D ≠ 0 := hD_pos.ne'
@@ -340,7 +339,9 @@ theorem mpCompNeg_strictAnti_lam {γ lam₁ lam₂ : ℝ} (hγ : 0 ≤ γ)
     have h1v₂ : 1 + v₂ ≠ 0 := by linarith
     field_simp [hv₁.ne', hv₂.ne', h1v₁, h1v₂] at heq₁ heq₂
     nlinarith [heq₁, heq₂]
-  have hpos_br : 0 < (1 + v₁) * (1 + v₂) - γ * v₁ * v₂ := by nlinarith [hv₁, hv₂, hγv₂]
+  have hpos_br : 0 < (1 + v₁) * (1 + v₂) - γ * v₁ * v₂ := by
+    have hm := mul_lt_mul_of_pos_left hγv₂ hv₁
+    nlinarith [hv₁, hv₂, hm]
   have hnn_lhs : 0 ≤ (v₂ - v₁) * ((1 + v₁) * (1 + v₂) - γ * v₁ * v₂) :=
     mul_nonneg (sub_nonneg.mpr hle) hpos_br.le
   have hneg_rhs : (lam₁ - lam₂) * (v₁ * v₂ * (1 + v₁) * (1 + v₂)) < 0 :=
@@ -410,7 +411,6 @@ theorem finite_empirical_ridge_eq_stieltjes_deriv {p : ℕ} (hp : 0 < p)
     have hk : s k + lam ≠ 0 := hden k
     have hp_ne : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne'
     field_simp [hk, hp_ne]
-    ring
   rw [hsplit]
   have hvar : (p : ℝ)⁻¹ * ∑ k : Fin p, (s k + lam)⁻¹ +
       lam * -((p : ℝ)⁻¹ * ∑ k : Fin p, (s k + lam)⁻¹ ^ 2) =
@@ -452,9 +452,9 @@ theorem hdRidgeRisk_eq_stieltjes_deriv {γ lam r σ : ℝ} (hγ : 0 ≤ γ) (hla
         r ^ 2 * lam ^ 2 * (-m') + σ ^ 2 * γ * (mpStieltjesNeg γ lam + lam * m') := by
   obtain ⟨hd, hb, hv⟩ := mpStieltjesNeg_hasDerivAt hγ hlam
   refine ⟨-(1 / (lam ^ 2 * mpDenom γ (mpCompNeg γ lam))), hd, ?_, ?_, ?_⟩
-  · unfold hdRidgeBias; rw [neg_neg, hb]; ring
+  · unfold hdRidgeBias; rw [neg_neg, mul_assoc, hb]; ring
   · unfold hdRidgeVar; rw [hv]; ring
-  · unfold hdRidgeRisk hdRidgeBias hdRidgeVar; rw [neg_neg, hb, hv]; ring
+  · unfold hdRidgeRisk hdRidgeBias hdRidgeVar; rw [neg_neg, mul_assoc, hb, hv]; ring
 
 /-- **D39 Crown-Jewel Exact Optimality Gap**:
 For ALL `γ > 0, r > 0, σ > 0, λ > 0`, letting `λ* = γ σ² / r²`, `v = v_γ(λ)`, `v* = v_γ(λ*)`:
@@ -478,15 +478,16 @@ theorem hdRidgeRisk_opt_gap {γ lam r σ : ℝ} (hγ : 0 < γ) (hlam : 0 < lam)
       linarith
     have h2 : σ ^ 2 * γ = r ^ 2 * lamStar := by
       dsimp only [lamStar]; field_simp [hr.ne']; ring
-    rw [h2, h1]; ring
-  unfold hdRidgeRisk hdRidgeBias hdRidgeVar hdRidgeOptRisk
-  rw [← add_div, hσγ]
+    rw [h2, h1]
   have h1vS : 1 + vStar ≠ 0 := by linarith
   have hvS_ne : vStar ≠ 0 := hvS.ne'
   have hD_ne : mpDenom γ v ≠ 0 := hD.ne'
-  dsimp only [mpDenom]
-  have hD_ne' : (1 + v) ^ 2 - γ * v ^ 2 ≠ 0 := hD_ne
-  field_simp [hvS_ne, h1vS, hD_ne']
+  change (r ^ 2 / mpDenom γ v + σ ^ 2 * γ * v ^ 2 / mpDenom γ v) - r ^ 2 / (1 + vStar) =
+    r ^ 2 * (v - vStar) ^ 2 / (vStar * (1 + vStar) * mpDenom γ v)
+  rw [← add_div, hσγ]
+  have hD_eq : mpDenom γ v = (1 + v) ^ 2 - γ * v ^ 2 := rfl
+  rw [hD_eq] at hD_ne ⊢
+  field_simp [hvS_ne, h1vS, hD_ne]
   ring
 
 /-- **Unique Global Optimal Ridge Regularization**:
@@ -502,7 +503,9 @@ theorem hdRidgeRisk_unique_opt {γ r σ : ℝ} (hγ : 0 < γ) (hr : 0 < r) (hσ 
   refine ⟨?_, ?_⟩
   · have hg := hdRidgeRisk_opt_gap hγ hlamS hr hσ
     dsimp only at hg
-    simp only [sub_self, zero_pow (by decide : 2 ≠ 0), mul_zero, zero_div] at hg
+    have hz : mpCompNeg γ lamStar - mpCompNeg γ lamStar = 0 := sub_self _
+    rw [hz] at hg
+    norm_num at hg
     linarith
   · intro lam hlam
     have hg := hdRidgeRisk_opt_gap hγ hlam hr hσ
@@ -567,13 +570,13 @@ theorem hdRidgeOptRisk_strictMono_gamma {γ₁ γ₂ r σ : ℝ}
   rw [hopt_eq₁, hopt_eq₂]
   constructor
   · exact div_lt_div_of_pos_left (sq_pos_of_pos hr) (by linarith) (by linarith)
-  · rw [div_lt_iff₀ (by linarith : 0 < 1 + v₂)]; nlinarith [sq_pos_of_pos hr, hv₂]
+  · rw [div_lt_iff₀ (show 0 < 1 + v₂ by linarith)]; nlinarith [sq_pos_of_pos hr, hv₂]
 
 /-- Universal finite-risk upper bound `hdRidgeOptRisk γ r σ < r²` for every `γ > 0`
 (including the critical interpolation threshold `γ = 1` where ridgeless diverges to `+∞`!). -/
 theorem hdRidgeOptRisk_lt_null {γ r σ : ℝ} (hγ : 0 < γ) (hr : 0 < r) (hσ : 0 < σ) :
     hdRidgeOptRisk γ r σ < r ^ 2 :=
-  (hdRidgeOptRisk_strictMono_gamma (by linarith : 0 < γ / 2) hγ (by linarith) hr hσ).2
+  (hdRidgeOptRisk_strictMono_gamma (show 0 < γ / 2 by linarith) hγ (by linarith) hr hσ).2
 
 /-! ### 5. Ridgeless Limits (`λ → 0⁺`), Double-Descent Singularity & Phase Transition -/
 
@@ -593,7 +596,7 @@ theorem hdRidgeRisk_tendsto_under {γ r σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1
     Tendsto (fun lam => hdRidgeRisk γ lam r σ) (𝓝[>] 0) (𝓝 (ridgelessRisk γ r σ)) := by
   have hv_top : Tendsto (mpCompNeg γ) (𝓝[>] 0) atTop := by
     refine Filter.tendsto_atTop.mpr fun M => ?_
-    have hδ : 0 < (1 - γ) / (max M 0 + 2) := by positivity
+    have hδ : 0 < (1 - γ) / (max M 0 + 2) := div_pos (by linarith) (by positivity)
     refine Filter.mem_of_superset (Ioo_mem_nhdsGT hδ) fun lam hlam => ?_
     have hl0 : 0 < lam := hlam.1
     have hq := mpCompNeg_quad hγ0.le hl0
@@ -606,6 +609,7 @@ theorem hdRidgeRisk_tendsto_under {γ r σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1
       rw [lt_div_iff₀ hl0]
       have := (lt_div_iff₀ (by positivity : 0 < max M 0 + 2)).mp hlam_lt
       linarith
+    change M ≤ v
     linarith [le_max_left M 0]
   have hinv_zero : Tendsto (fun lam => (mpCompNeg γ lam)⁻¹) (𝓝[>] 0) (𝓝 0) :=
     tendsto_inv_atTop_zero.comp hv_top
@@ -615,6 +619,7 @@ theorem hdRidgeRisk_tendsto_under {γ r σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1
         ((tendsto_pow_atTop (by decide : 2 ≠ 0)).comp hv_top |>.const_mul_atTop (by linarith))
       refine Filter.mem_of_superset self_mem_nhdsWithin fun lam hl => ?_
       have hv0 : 0 < mpCompNeg γ lam := mpCompNeg_pos hγ0.le hl
+      change (1 - γ) * (mpCompNeg γ lam) ^ 2 ≤ mpDenom γ (mpCompNeg γ lam)
       unfold mpDenom; nlinarith [hv0]
     exact tendsto_inv_atTop_zero.comp hD_top
   have hb_lim : Tendsto (fun lam => hdRidgeBias γ lam r) (𝓝[>] 0) (𝓝 0) := by
@@ -633,8 +638,15 @@ theorem hdRidgeRisk_tendsto_under {γ r σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1
     refine hquot.congr' ?_
     refine Filter.mem_of_superset self_mem_nhdsWithin fun lam hl => ?_
     have hv0 : 0 < mpCompNeg γ lam := mpCompNeg_pos hγ0.le hl
-    unfold hdRidgeVar mpDenom
-    field_simp [hv0.ne']
+    change σ ^ 2 * γ / (1 - γ + 2 * (mpCompNeg γ lam)⁻¹ + (mpCompNeg γ lam)⁻¹ ^ 2) =
+      σ ^ 2 * γ * (mpCompNeg γ lam) ^ 2 / mpDenom γ (mpCompNeg γ lam)
+    set v := mpCompNeg γ lam
+    unfold mpDenom
+    have hD_ne : (1 + v) ^ 2 - γ * v ^ 2 ≠ 0 := (mpDenom_pos hγ0.le hl).ne'
+    have hden_ne : 1 - γ + 2 * v⁻¹ + (v⁻¹) ^ 2 ≠ 0 := by
+      have h := mul_ne_zero (inv_ne_zero (pow_ne_zero 2 hv0.ne')) hD_ne
+      convert h using 1; field_simp [hv0.ne']; ring
+    field_simp [hv0.ne', hD_ne, hden_ne]
     ring
   have hr_lim : Tendsto (fun lam => hdRidgeRisk γ lam r σ) (𝓝[>] 0) (𝓝 (ridgelessRisk γ r σ)) := by
     unfold hdRidgeRisk ridgelessRisk
@@ -655,33 +667,34 @@ theorem hdRidgeRisk_tendsto_over {γ r σ : ℝ} (hγ1 : 1 < γ) :
   have hγ0 : 0 < γ := by linarith
   have hlo : Tendsto (fun lam : ℝ => (γ - 1)⁻¹ - lam * γ / (γ - 1) ^ 3) (𝓝[>] 0) (𝓝 (γ - 1)⁻¹) := by
     have hcont : Continuous (fun lam : ℝ => (γ - 1)⁻¹ - lam * γ / (γ - 1) ^ 3) := by fun_prop
-    simpa using hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    simpa using (hcont.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
   have hv_lim : Tendsto (mpCompNeg γ) (𝓝[>] 0) (𝓝 (γ - 1)⁻¹) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo tendsto_const_nhds ?_ ?_
     · refine Filter.mem_of_superset self_mem_nhdsWithin fun lam hl => ?_
       have hv0 : 0 < mpCompNeg γ lam := mpCompNeg_pos hγ0.le hl
       have hq := mpCompNeg_quad hγ0.le hl
+      dsimp only at hq
       have hup : mpCompNeg γ lam < (γ - 1)⁻¹ := by
         rw [lt_inv_comm₀ hv0 hgm]; nlinarith [hq, hv0, hl]
       have h1v : 1 + mpCompNeg γ lam < γ / (γ - 1) := by
-        have : 1 + (γ - 1)⁻¹ = γ / (γ - 1) := by field_simp [hgm_ne]; ring
+        have : 1 + (γ - 1)⁻¹ = γ / (γ - 1) := by field_simp [hgm_ne]
         linarith
       have hprod : lam * mpCompNeg γ lam * (1 + mpCompNeg γ lam) < lam * γ / (γ - 1) ^ 2 := by
         have hmul : mpCompNeg γ lam * (1 + mpCompNeg γ lam) < (γ - 1)⁻¹ * (γ / (γ - 1)) :=
           mul_lt_mul'' hup h1v hv0.le (by linarith)
-        have : lam * ((γ - 1)⁻¹ * (γ / (γ - 1))) = lam * γ / (γ - 1) ^ 2 := by
-          field_simp [hgm_ne]; ring
-        nlinarith [hl, hmul, this]
+        have heq_p : lam * ((γ - 1)⁻¹ * (γ / (γ - 1))) = lam * γ / (γ - 1) ^ 2 := by
+          field_simp [hgm_ne]
+        nlinarith [hl, hmul, heq_p]
       have hlin : (γ - 1) * mpCompNeg γ lam = 1 - lam * mpCompNeg γ lam * (1 + mpCompNeg γ lam) := by
-        linarith [hq]
-      have : 1 - lam * γ / (γ - 1) ^ 2 < (γ - 1) * mpCompNeg γ lam := by linarith
+        nlinarith [hq]
       have hdiv := (div_lt_iff₀ hgm).mpr (by linarith : 1 - lam * γ / (γ - 1) ^ 2 < mpCompNeg γ lam * (γ - 1))
       have hrew : (1 - lam * γ / (γ - 1) ^ 2) / (γ - 1) = (γ - 1)⁻¹ - lam * γ / (γ - 1) ^ 3 := by
-        field_simp [hgm_ne]; ring
+        field_simp [hgm_ne]
       linarith
     · refine Filter.mem_of_superset self_mem_nhdsWithin fun lam hl => ?_
       have hv0 : 0 < mpCompNeg γ lam := mpCompNeg_pos hγ0.le hl
       have hq := mpCompNeg_quad hγ0.le hl
+      dsimp only at hq
       exact le_of_lt ((lt_inv_comm₀ hv0 hgm).mpr (by nlinarith [hq, hv0, hl]))
   have hD_val : mpDenom γ (γ - 1)⁻¹ = γ / (γ - 1) := by
     unfold mpDenom; field_simp [hgm_ne]; ring
@@ -693,14 +706,14 @@ theorem hdRidgeRisk_tendsto_over {γ r σ : ℝ} (hγ1 : 1 < γ) :
   have hb_lim : Tendsto (fun lam => hdRidgeBias γ lam r) (𝓝[>] 0) (𝓝 (r ^ 2 * (1 - 1 / γ))) := by
     have h := (tendsto_const_nhds (x := r ^ 2)).div hD_lim hD_ne
     have hval : r ^ 2 / (γ / (γ - 1)) = r ^ 2 * (1 - 1 / γ) := by
-      field_simp [hγ0.ne', hgm_ne]; ring
+      field_simp [hγ0.ne', hgm_ne]
     rw [hval] at h
     exact h
   have hv_risk_lim : Tendsto (fun lam => hdRidgeVar γ lam σ) (𝓝[>] 0) (𝓝 (σ ^ 2 / (γ - 1))) := by
     have hnum := ((hv_lim.pow 2).const_mul (σ ^ 2 * γ))
     have h := hnum.div hD_lim hD_ne
     have hval : σ ^ 2 * γ * ((γ - 1)⁻¹) ^ 2 / (γ / (γ - 1)) = σ ^ 2 / (γ - 1) := by
-      field_simp [hγ0.ne', hgm_ne]; ring
+      field_simp [hγ0.ne', hgm_ne]
     rw [hval] at h
     exact h
   have hr_lim : Tendsto (fun lam => hdRidgeRisk γ lam r σ) (𝓝[>] 0) (𝓝 (ridgelessRisk γ r σ)) := by
@@ -733,6 +746,7 @@ theorem hdRidgeVar_tendsto_atTop_one {r σ : ℝ} (hσ : 0 < σ) :
         rw [inv_mul_cancel₀ hKK.ne'] at h
         exact h
       nlinarith [hl.1, hp1, hp2, hq]
+    change M ≤ mpCompNeg 1 lam
     linarith [le_max_left M 0]
   have hb_lim : Tendsto (fun lam => hdRidgeBias 1 lam r) (𝓝[>] 0) (𝓝 0) := by
     have hD_top : Tendsto (fun lam => mpDenom 1 (mpCompNeg 1 lam)) (𝓝[>] 0) atTop := by
@@ -747,12 +761,13 @@ theorem hdRidgeVar_tendsto_atTop_one {r σ : ℝ} (hσ : 0 < σ) :
     simpa using (tendsto_inv_atTop_zero.comp hD_top).const_mul (r ^ 2)
   have hvar_top : Tendsto (fun lam => hdRidgeVar 1 lam σ) (𝓝[>] 0) atTop := by
     refine Filter.tendsto_atTop_mono' (𝓝[>] 0) ?_
-      (hv_top.const_mul_atTop (by positivity : 0 < σ ^ 2 / 3))
+      (hv_top.const_mul_atTop (show 0 < σ ^ 2 / 3 by positivity))
     refine Filter.mem_of_superset (hv_top.eventually_ge_atTop 1) fun lam hge => ?_
-    unfold hdRidgeVar mpDenom
+    change σ ^ 2 / 3 * mpCompNeg 1 lam ≤
+      σ ^ 2 * 1 * mpCompNeg 1 lam ^ 2 / ((1 + mpCompNeg 1 lam) ^ 2 - 1 * mpCompNeg 1 lam ^ 2)
     have hden : (1 + mpCompNeg 1 lam) ^ 2 - 1 * mpCompNeg 1 lam ^ 2 = 1 + 2 * mpCompNeg 1 lam := by
       ring
-    rw [hden, mul_one, le_div_iff₀ (by linarith : 0 < 1 + 2 * mpCompNeg 1 lam)]
+    rw [hden, mul_one, le_div_iff₀ (show 0 < 1 + 2 * mpCompNeg 1 lam by linarith)]
     nlinarith [sq_pos_of_pos hσ, hge]
   exact ⟨hv_top, hb_lim, hvar_top⟩
 
@@ -793,14 +808,14 @@ theorem ridgelessRisk_over_phase_transition {r σ : ℝ} (hr : 0 < r) (hσ : 0 <
           (γ * (r - σ) - r) ^ 2 / (γ * (γ - 1)) := by
         unfold ridgelessRisk
         rw [if_neg (not_lt.mpr hγ.le)]
-        field_simp [by linarith : γ ≠ 0, hgm.ne']
+        field_simp [show γ ≠ 0 by linarith, hgm.ne']
         ring
       rw [hval]
-      refine ⟨by linarith [div_nonneg (sq_nonneg (γ * (r - σ) - r)) (by positivity : 0 ≤ γ * (γ - 1))],
+      refine ⟨by linarith [div_nonneg (sq_nonneg (γ * (r - σ) - r)) (show 0 ≤ γ * (γ - 1) by positivity)],
         fun hne => ?_⟩
       have hz : γ * (r - σ) - r ≠ 0 := fun h0 =>
         hne (by dsimp only [γStar]; field_simp [hrm.ne']; linarith)
-      have hpos := div_pos (sq_pos_of_ne_zero hz) (by positivity : 0 < γ * (γ - 1))
+      have hpos := div_pos (sq_pos_of_ne_zero hz) (show 0 < γ * (γ - 1) by positivity)
       linarith
     have hnull_iff : ∀ γ : ℝ, 1 < γ →
         (ridgelessRisk γ r σ < r ^ 2 ↔ r ^ 2 / (r ^ 2 - σ ^ 2) < γ) := by
@@ -811,10 +826,10 @@ theorem ridgelessRisk_over_phase_transition {r σ : ℝ} (hr : 0 < r) (hσ : 0 <
       rw [if_neg (not_lt.mpr hγ.le), div_lt_iff₀ hdiff]
       have heq : r ^ 2 - (r ^ 2 * (1 - 1 / γ) + σ ^ 2 / (γ - 1)) =
           (γ * (r ^ 2 - σ ^ 2) - r ^ 2) / (γ * (γ - 1)) := by
-        field_simp [by linarith : γ ≠ 0, hgm.ne']; ring
+        field_simp [show γ ≠ 0 by linarith, hgm.ne']; ring
       constructor <;> intro h
       · have hpos : 0 < (γ * (r ^ 2 - σ ^ 2) - r ^ 2) / (γ * (γ - 1)) := by linarith
-        have := (div_pos_iff_of_pos_right (by positivity : 0 < γ * (γ - 1))).mp hpos
+        have := (div_pos_iff_of_pos_right (show 0 < γ * (γ - 1) by positivity)).mp hpos
         linarith
       · have hpos : 0 < (γ * (r ^ 2 - σ ^ 2) - r ^ 2) / (γ * (γ - 1)) :=
           div_pos (by linarith) (by positivity)
@@ -826,7 +841,7 @@ theorem ridgelessRisk_over_phase_transition {r σ : ℝ} (hr : 0 < r) (hσ : 0 <
     rw [if_neg (not_lt.mpr hγ.le)]
     have heq : r ^ 2 * (1 - 1 / γ) + σ ^ 2 / (γ - 1) - r ^ 2 =
         (γ * (σ ^ 2 - r ^ 2) + r ^ 2) / (γ * (γ - 1)) := by
-      field_simp [by linarith : γ ≠ 0, hgm.ne']; ring
+      field_simp [show γ ≠ 0 by linarith, hgm.ne']; ring
     have hpos : 0 < (γ * (σ ^ 2 - r ^ 2) + r ^ 2) / (γ * (γ - 1)) :=
       div_pos (by nlinarith [sq_pos_of_pos hr]) (by positivity)
     linarith
@@ -872,8 +887,12 @@ lemma hdRidgeRisk_le_of_lt_half_opt {γ lam lam₁ r σ : ℝ} (hγ0 : 0 < γ)
   have hscaled : r ^ 2 * (v₁ - vS) ^ 2 / (vS * (1 + vS) * mpDenom γ v₁) ≤
       r ^ 2 * (v₂ - vS) ^ 2 / (vS * (1 + vS) * mpDenom γ v₂) := by
     have hcoef : 0 ≤ r ^ 2 / (vS * (1 + vS)) := by positivity
-    have := mul_le_mul_of_nonneg_left hdiv hcoef
-    simpa [mul_div_assoc, div_mul_eq_div_div] using this
+    have h1 := mul_le_mul_of_nonneg_left hdiv hcoef
+    have he1 : r ^ 2 * (v₁ - vS) ^ 2 / (vS * (1 + vS) * mpDenom γ v₁) =
+        r ^ 2 / (vS * (1 + vS)) * ((v₁ - vS) ^ 2 / mpDenom γ v₁) := by ring
+    have he2 : r ^ 2 * (v₂ - vS) ^ 2 / (vS * (1 + vS) * mpDenom γ v₂) =
+        r ^ 2 / (vS * (1 + vS)) * ((v₂ - vS) ^ 2 / mpDenom γ v₂) := by ring
+    rw [he1, he2]; exact h1
   linarith
 
 /-- **Optimal Ridge Strictly Beats Ridgeless Interpolation** for EVERY `γ ≠ 1` (`r > 0, σ > 0`)
@@ -884,8 +903,8 @@ theorem hdRidgeOpt_beats_ridgeless {γ r σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ �
   set lam₁ := γ * σ ^ 2 / (2 * r ^ 2)
   have hlam₁_pos : 0 < lam₁ := by dsimp only [lam₁]; positivity
   have hl₁_lt : lam₁ < γ * σ ^ 2 / r ^ 2 := by
-    dsimp only [lam₁]
-    have : 0 < γ * σ ^ 2 / r ^ 2 := by positivity
+    have he : lam₁ = (γ * σ ^ 2 / r ^ 2) / 2 := by dsimp only [lam₁]; ring
+    have hp : 0 < γ * σ ^ 2 / r ^ 2 := by positivity
     linarith
   have hopt_lt_lam₁ : hdRidgeOptRisk γ r σ < hdRidgeRisk γ lam₁ r σ :=
     ((hdRidgeRisk_unique_opt hγ0 hr hσ).2 lam₁ hlam₁_pos).2 hl₁_lt.ne
