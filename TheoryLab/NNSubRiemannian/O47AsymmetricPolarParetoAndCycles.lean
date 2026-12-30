@@ -174,7 +174,7 @@ private lemma frobNormSq_mul_orthDiag_eq_sum {m n : ℕ} {Q : Matrix (Fin n) (Fi
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (A : Matrix (Fin m) (Fin n) ℝ) (d : Fin n → ℝ) :
     frobNormSq (A * orthDiag Q d) = ∑ i : Fin m, ∑ j : Fin n, (A * Q) i j ^ 2 * d j ^ 2 := by
   unfold frobNormSq
-  rw [frobInner_mul_right_orthDiag, ← Matrix.mul_assoc, orthDiag_mul' hQ2,
+  rw [frobInner_mul_right_orthDiag, Matrix.mul_assoc, orthDiag_mul' hQ2,
     show (fun i => d i * d i) = (fun i => d i ^ 2) from funext fun i => (sq (d i)).symm]
   exact frobInner_mul_orthDiag_eq_sum hQ1 A (fun i => d i ^ 2)
 
@@ -273,10 +273,9 @@ theorem asymPolar_metric_coord_reduction {m n : ℕ}
   intro Rtilde R'
   constructor
   · dsimp only [R', Rtilde]
-    rw [Matrix.sub_mul, Matrix.smul_mul, Matrix.mul_assoc,
-      orthDiag_mul_inv_rpow hQ1 hQ2 hc (-b) |> fun h => by
-        simpa [neg_neg] using h,
-      Matrix.mul_one]
+    have hinv_b : orthDiag Q (fun i => c i ^ (-b)) * orthDiag Q (fun i => c i ^ b) = 1 := by
+      simpa [neg_neg] using orthDiag_mul_inv_rpow hQ1 hQ2 hc (-b)
+    rw [Matrix.sub_mul, Matrix.smul_mul, Matrix.mul_assoc, hinv_b, Matrix.mul_one]
   · have heq : Rtilde * orthDiag Q (fun i => c i ^ (1 - (a + b))) =
         R * orthDiag Q (fun i => c i ^ (1 - a)) := by
       dsimp only [Rtilde]
@@ -293,7 +292,7 @@ theorem asymPolar_sum_invariance {m n : ℕ}
     (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
     (R₁ R₂ P : ℕ → Matrix (Fin m) (Fin n) ℝ)
     (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
-    {a₁ b₁ a₂ b₂ η : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
+    {a₁ b₁ a₂ b₂ η : ℝ} (_hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
     (hsum : a₁ + b₁ = a₂ + b₂)
     (hinit : R₂ 0 = R₁ 0 * orthDiag Q (fun i => c i ^ (b₁ - b₂)))
     (hpol₁ : ∀ t, IsRectPolar (R₁ t * orthDiag Q (fun i => c i ^ (1 - a₁))) (P t) (S t))
@@ -311,7 +310,9 @@ theorem asymPolar_sum_invariance {m n : ℕ}
     | succ k ih =>
         rw [hstep₂ k, hstep₁ k, ih, Matrix.sub_mul, Matrix.smul_mul, Matrix.mul_assoc,
           orthDiag_rpow_mul hQ2 hc (-b₁) (b₁ - b₂)]
-        congr 3; funext i; congr 1; ring
+        have hexp : (fun i => c i ^ (-b₁ + (b₁ - b₂))) = (fun i => c i ^ (-b₂)) :=
+          funext fun i => by congr 1; ring
+        rw [hexp]
   have hk := hmain t
   refine ⟨hk, ?_, ?_⟩
   · rw [hk, Matrix.mul_assoc, orthDiag_rpow_mul hQ2 hc (b₁ - b₂) b₂]
@@ -343,7 +344,10 @@ theorem asymPolar_equilibration_line_isotropic_muon {m n : ℕ}
   refine ⟨?_, ?_⟩
   · simpa [Rtilde, hstep t] using hred.1
   · have h0 : 1 - (a + b) = 0 := by linarith
-    simpa [Rtilde, h0, orthDiag_rpow_zero hQ1] using hred.2
+    have h1 : orthDiag Q (fun i => c i ^ (0 : ℝ)) = 1 := orthDiag_rpow_zero hQ1 c
+    have hr := hred.2
+    rw [h0, h1, Matrix.mul_one] at hr
+    exact hr
 
 /-! ### 2. Hidden Exact Lyapunov Function & Continuous-Time No-Limit-Cycle Theorem -/
 
@@ -393,7 +397,7 @@ theorem asymPolar_lyapunov_one_step {m n : ℕ}
     exact (rect_polar_vonNeumann_duality hred.2).1
   have hquad : frobNormSq (P * Whalf) = frobInner P (P * W) := by
     unfold frobNormSq
-    rw [frobInner_mul_right_orthDiag (P * Whalf) P Q _, Matrix.mul_assoc, hWhalf_sq]
+    rw [frobInner_mul_right_orthDiag (P * Whalf) P Q _, Matrix.mul_assoc, hWhalf_sq, frobInner_comm]
   rw [hexp, hcross, hquad]
   ring
 
@@ -407,7 +411,7 @@ theorem asymPolar_lyapunov_and_loss_hasDerivAt {m n : ℕ}
     (R : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (P : Matrix (Fin m) (Fin n) ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
     {a b t : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
-    (hderiv : ∀ i j, HasDerivAt (fun s => R s i j) (-(P * orthDiag Q (fun k => c k ^ (-b)))) i j t)
+    (hderiv : ∀ i j, HasDerivAt (fun s => R s i j) ((-(P * orthDiag Q (fun k => c k ^ (-b)))) i j) t)
     (hpol : IsRectPolar (R t * orthDiag Q (fun i => c i ^ (1 - a))) P S) :
     HasDerivAt (fun s => asymLyap Q c a b (R s)) (-(Matrix.trace S)) t ∧
     HasDerivAt (fun s => trueLoss Q c (R s))
@@ -422,7 +426,7 @@ theorem asymPolar_lyapunov_and_loss_hasDerivAt {m n : ℕ}
         HasDerivAt (fun s => (R s * M) i j)
           (((-(P * orthDiag Q (fun k => c k ^ (-b)))) * M) i j) t := fun i j => by
       simp only [Matrix.mul_apply]
-      exact HasDerivAt.sum fun k _ => (hderiv i k).mul_const (M k j)
+      exact HasDerivAt.fun_sum fun k _ => (hderiv i k).mul_const (M k j)
     have hsq : ∀ i j,
         HasDerivAt (fun s => ((R s * M) i j) ^ 2)
           (2 * (R t * M) i j * ((-(P * orthDiag Q (fun k => c k ^ (-b)))) * M) i j) t := fun i j => by
@@ -430,7 +434,7 @@ theorem asymPolar_lyapunov_and_loss_hasDerivAt {m n : ℕ}
     have hsum : HasDerivAt (fun s => ∑ i : Fin m, ∑ j : Fin n, ((R s * M) i j) ^ 2)
         (∑ i : Fin m, ∑ j : Fin n,
           2 * (R t * M) i j * ((-(P * orthDiag Q (fun k => c k ^ (-b)))) * M) i j) t :=
-      HasDerivAt.sum fun i _ => HasDerivAt.sum fun j _ => hsq i j
+      HasDerivAt.fun_sum fun i _ => HasDerivAt.fun_sum fun j _ => hsq i j
     have hhalf := hsum.const_mul (1 / 2 : ℝ)
     convert hhalf using 1
     · funext s; rw [frobNormSq_eq_sum]
@@ -464,8 +468,8 @@ theorem asymPolar_lyapunov_and_loss_hasDerivAt {m n : ℕ}
       Matrix.mul_assoc (R t) Wh Wh, orthDiag_rpow_mul hQ2 hc]
     have h1 : (1 : ℝ) / 2 + (1 : ℝ) / 2 = 1 := by ring
     rw [h1, orthDiag_rpow_one]
-  refine ⟨by simpa [asymLyap, Wl, hdV_val] using hdV_raw,
-    by simpa [trueLoss, Wh, hdL_val] using hdL_raw, ?_⟩
+  refine ⟨by rw [← hdV_val]; exact hdV_raw,
+    by rw [← hdL_val]; exact hdL_raw, ?_⟩
   intro hRne
   have hdesc := asymmetric_polar_universal_descent (R t * orthDiag Q c) P Q S
     (fun i => c i ^ (-a)) (fun i => c i ^ (-b)) hQ1 hQ2
@@ -520,7 +524,7 @@ theorem asymPolar_continuous_no_limit_cycle {m n : ℕ}
     (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
     (R P : ℝ → Matrix (Fin m) (Fin n) ℝ) (S : ℝ → Matrix (Fin n) (Fin n) ℝ)
     {a b t₀ T : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i) (hT : 0 < T)
-    (hderiv : ∀ t i j, HasDerivAt (fun s => R s i j) (-(P t * orthDiag Q (fun k => c k ^ (-b)))) i j t)
+    (hderiv : ∀ t i j, HasDerivAt (fun s => R s i j) ((-(P t * orthDiag Q (fun k => c k ^ (-b)))) i j) t)
     (hpol : ∀ t, IsRectPolar (R t * orthDiag Q (fun i => c i ^ (1 - a))) (P t) (S t))
     (hper : R (t₀ + T) = R t₀) :
     ∀ t ∈ Set.Icc t₀ (t₀ + T), R t = 0 := by
@@ -665,12 +669,13 @@ theorem asymPolar_nonaligned_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
               unfold frobNormSq
               rw [frobInner_mul_right_orthDiag _ _ Q _, Matrix.mul_assoc, orthDiag_rpow_mul hQ2 hc]
               have hp2 : p / 2 + p / 2 = p := by ring
-              rw [hp2]
+              rw [hp2, frobInner_comm]
             linarith
           have hf_ge : 2 * w_min * V t ≤ frobNormSq (R t * orthDiag Q (fun i => c i ^ (1 - a))) := by
             rw [hMt]
             have hg := frobNormSq_mul_orthDiag_ge_mul_inner hQ1 hQ2
               (R t * orthDiag Q (fun i => c i ^ b)) (fun i => c i ^ p) hw_min_pos.le (fun i => (hw_b i).1)
+            rw [← hV_inner] at hg
             linarith
           have hsq : 2 * w_min * V t ≤ Matrix.trace (S t) ^ 2 :=
             hf_ge.trans (frobNormSq_le_nuclearNorm_sq (hpol t))
@@ -680,21 +685,22 @@ theorem asymPolar_nonaligned_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
           have h1 := (frobInner_orthDiag_bounds hQ1 (P t) (fun i => c i ^ p)
             (fun i => (hw_b i).1) (fun i => (hw_b i).2)).2
           have h2 : frobNormSq (P t) ≤ rMin := frobNormSq_le_min_of_specLe_one (hpol t).spec_le_one
-          nlinarith
+          exact h1.trans (mul_le_mul_of_nonneg_left h2 hw_max_pos.le)
         have hq2t : q ^ (2 * t) = (1 - α / 4) ^ t := by rw [pow_mul, hq_sq]
+        have h2wV0_nn : 0 ≤ 2 * w_min * V 0 := mul_nonneg (mul_nonneg (by norm_num) hw_min_pos.le) (hV_nn 0)
+        have h2w_nn : 0 ≤ 2 * w_min := mul_nonneg (by norm_num) hw_min_pos.le
         have hquad_term : (η ^ 2 / 2) * (w_max * rMin) = (α / 4) * (1 - α / 4) ^ t * V 0 := by
           dsimp only [η]
-          rw [mul_pow, ← hq2t, div_pow, Real.sq_sqrt (by positivity : 0 ≤ 2 * w_min * V 0), hα_eq]
-          rw [show (q ^ t) ^ 2 = q ^ (2 * t) by rw [← pow_mul, mul_comm]]
+          rw [mul_pow, div_pow, Real.sq_sqrt h2wV0_nn, hα_eq,
+            show (q ^ t) ^ 2 = q ^ (2 * t) by rw [← pow_mul, mul_comm], hq2t]
           field_simp [hw_max_pos.ne', hrMin_pos.ne']
           ring
         have hlin_term : η * Real.sqrt (2 * w_min * V t) =
             α * q ^ t * Real.sqrt (V 0) * Real.sqrt (V t) := by
           dsimp only [η]
-          rw [Real.sqrt_mul (by positivity : 0 ≤ 2 * w_min) (V 0),
-            Real.sqrt_mul (by positivity : 0 ≤ 2 * w_min) (V t), hα_eq]
+          rw [Real.sqrt_mul h2w_nn (V 0), Real.sqrt_mul h2w_nn (V t), hα_eq]
           have hsq : Real.sqrt (2 * w_min) * Real.sqrt (2 * w_min) = 2 * w_min :=
-            Real.mul_self_sqrt (by positivity)
+            Real.mul_self_sqrt h2w_nn
           calc (Real.sqrt (2 * w_min) * Real.sqrt (V 0) / (2 * w_max * rMin)) * q ^ t *
                 (Real.sqrt (2 * w_min) * Real.sqrt (V t))
               = (Real.sqrt (2 * w_min) * Real.sqrt (2 * w_min) / (2 * w_max * rMin)) *
@@ -703,37 +709,46 @@ theorem asymPolar_nonaligned_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < 
                   rw [hsq]; field_simp [hw_max_pos.ne', hrMin_pos.ne']
         have hsub : V (t + 1) ≤ V t - α * q ^ t * Real.sqrt (V 0) * Real.sqrt (V t) +
             (α / 4) * (1 - α / 4) ^ t * V 0 := by
-          have h1 : -η * Matrix.trace (S t) ≤ -η * Real.sqrt (2 * w_min * V t) := by nlinarith
+          have h1 : -η * Matrix.trace (S t) ≤ -η * Real.sqrt (2 * w_min * V t) := by
+            have := mul_le_mul_of_nonneg_left htr_lo hη_nn; linarith
           have h2 : (η ^ 2 / 2) * frobInner (P t) (P t * orthDiag Q (fun i => c i ^ p)) ≤
-              (η ^ 2 / 2) * (w_max * rMin) := by nlinarith [sq_nonneg η]
-          linarith
+              (η ^ 2 / 2) * (w_max * rMin) :=
+            mul_le_mul_of_nonneg_left hquad_hi (div_nonneg (sq_nonneg η) (by norm_num))
+          linarith [hstep_eq, hquad_term, hlin_term]
+        have hpow_nn : 0 ≤ (1 - α / 4) ^ t := pow_nonneg (by linarith) t
+        have hV0_nn : 0 ≤ V 0 := hV_nn 0
+        have hnext : (1 - α / 4) ^ (t + 1) = (1 - α / 4) ^ t * (1 - α / 4) := pow_succ _ t
         by_cases hbig : (1 / 4 : ℝ) * (1 - α / 4) ^ t * V 0 ≤ V t
-        · have hrt_ge : (1 / 2 : ℝ) * q ^ t * Real.sqrt (V 0) ≤ Real.sqrt (V t) := by
-            rw [Real.le_sqrt (by positivity) (hV_nn t)]
+        · have hcoeff_nn : 0 ≤ (1 / 2 : ℝ) * q ^ t * Real.sqrt (V 0) :=
+            mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hq_nn t)) (Real.sqrt_nonneg _)
+          have hrt_ge : (1 / 2 : ℝ) * q ^ t * Real.sqrt (V 0) ≤ Real.sqrt (V t) := by
+            rw [Real.le_sqrt hcoeff_nn (hV_nn t)]
             have hsq : ((1 / 2 : ℝ) * q ^ t * Real.sqrt (V 0)) ^ 2 =
                 (1 / 4 : ℝ) * (1 - α / 4) ^ t * V 0 := by
-              rw [mul_pow, mul_pow, Real.sq_sqrt (hV_nn 0),
+              rw [mul_pow, mul_pow, Real.sq_sqrt hV0_nn,
                 show (q ^ t) ^ 2 = (1 - α / 4) ^ t by rw [← pow_mul, mul_comm, hq2t]]
               ring
             linarith
+          have hαq_nn : 0 ≤ α * q ^ t * Real.sqrt (V 0) :=
+            mul_nonneg (mul_nonneg hα_pos.le (pow_nonneg hq_nn t)) (Real.sqrt_nonneg _)
           have hlin_ge : (α / 2) * (1 - α / 4) ^ t * V 0 ≤
               α * q ^ t * Real.sqrt (V 0) * Real.sqrt (V t) := by
-            have hmul := mul_le_mul_of_nonneg_left hrt_ge (by positivity : 0 ≤ α * q ^ t * Real.sqrt (V 0))
+            have hmul := mul_le_mul_of_nonneg_left hrt_ge hαq_nn
             have hsimp : α * q ^ t * Real.sqrt (V 0) * ((1 / 2 : ℝ) * q ^ t * Real.sqrt (V 0)) =
                 (α / 2) * (1 - α / 4) ^ t * V 0 := by
               calc α * q ^ t * Real.sqrt (V 0) * ((1 / 2 : ℝ) * q ^ t * Real.sqrt (V 0))
                   = (α / 2) * (q ^ t * q ^ t) * (Real.sqrt (V 0) * Real.sqrt (V 0)) := by ring
                 _ = (α / 2) * (1 - α / 4) ^ t * V 0 := by
-                      rw [Real.mul_self_sqrt (hV_nn 0), ← pow_add, show t + t = 2 * t by ring, hq2t]
+                      rw [Real.mul_self_sqrt hV0_nn, ← pow_add, show t + t = 2 * t by ring, hq2t]
             linarith
-          have hnext : (1 - α / 4) ^ (t + 1) = (1 - α / 4) ^ t * (1 - α / 4) := pow_succ _ t
-          nlinarith
+          rw [hnext]; linarith
         · push_neg at hbig
-          have hnonneg : 0 ≤ α * q ^ t * Real.sqrt (V 0) * Real.sqrt (V t) := by positivity
-          have hnext : (1 - α / 4) ^ (t + 1) = (1 - α / 4) ^ t * (1 - α / 4) := pow_succ _ t
-          have hpow_nn : 0 ≤ (1 - α / 4) ^ t := pow_nonneg (by linarith) t
-          have hV0_nn : 0 ≤ V 0 := hV_nn 0
-          nlinarith
+          have hnonneg : 0 ≤ α * q ^ t * Real.sqrt (V 0) * Real.sqrt (V t) :=
+            mul_nonneg (mul_nonneg (mul_nonneg hα_pos.le (pow_nonneg hq_nn t)) (Real.sqrt_nonneg _))
+              (Real.sqrt_nonneg _)
+          have hα_term : α * ((1 - α / 4) ^ t * V 0) ≤ 1 * ((1 - α / 4) ^ t * V 0) :=
+            mul_le_mul_of_nonneg_right hα_le1 (mul_nonneg hpow_nn hV0_nn)
+          rw [hnext]; linarith
   -- Convert `V_t ≤ (1 - α/4)^t V_0` to `trueLoss` via `c^{a - b}` bounds
   intro t
   refine ⟨hV_ind t, ?_⟩
@@ -835,11 +850,12 @@ theorem asymPolar_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n
         unfold frobNormSq
         rw [frobInner_mul_right_orthDiag _ _ Q _, Matrix.mul_assoc, orthDiag_rpow_mul hQ2 hc]
         have hp2 : p / 2 + p / 2 = p := by ring
-        rw [hp2]; ring
+        rw [hp2, frobInner_comm]; ring
       have hf_ge : 2 * w_min * V t ≤ frobNormSq (R t * orthDiag Q (fun i => c i ^ (1 - a))) := by
         rw [hMt]
         have hg := frobNormSq_mul_orthDiag_ge_mul_inner hQ1 hQ2
           (R t * orthDiag Q (fun i => c i ^ b)) (fun i => c i ^ p) hw_min_pos.le (fun i => (hw_b i).1)
+        rw [← hV_inner] at hg
         linarith
       exact Real.sqrt_le_iff.mpr ⟨trace_nonneg_of_isRectPolar (hpol t),
         hf_ge.trans (frobNormSq_le_nuclearNorm_sq (hpol t))⟩
@@ -847,38 +863,46 @@ theorem asymPolar_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n
       have h1 := (frobInner_orthDiag_bounds hQ1 (P t) (fun i => c i ^ p)
         (fun i => (hw_b i).1) (fun i => (hw_b i).2)).2
       have h2 : frobNormSq (P t) ≤ rMin := frobNormSq_le_min_of_specLe_one (hpol t).spec_le_one
-      nlinarith
+      exact h1.trans (mul_le_mul_of_nonneg_left h2 hw_max_pos.le)
     have hδ_eq : (η ^ 2 / 2) * (w_max * rMin) = δ := by dsimp only [δ]; ring
-    nlinarith [sq_nonneg η]
+    have h1 : -η * Matrix.trace (S t) ≤ -η * Real.sqrt (2 * w_min * V t) := by
+      have := mul_le_mul_of_nonneg_left htr_lo hη.le; linarith
+    have h2 : (η ^ 2 / 2) * frobInner (P t) (P t * orthDiag Q (fun i => c i ^ p)) ≤
+        (η ^ 2 / 2) * (w_max * rMin) :=
+      mul_le_mul_of_nonneg_left hquad_hi (div_nonneg (sq_nonneg η) (by norm_num))
+    linarith [hstep_eq, hδ_eq]
+  have hB_eq : B' = (η ^ 2 * rMin ^ 2 * w_max ^ 2) / (2 * w_min) + δ := by
+    dsimp only [B', δ]; field_simp [hw_min_pos.ne']
   have hdec : ∀ t, V t > B' → V (t + 1) ≤ V t - δ := fun t hgt => by
-    have hthr : (η ^ 2 * rMin ^ 2 * w_max ^ 2) / (2 * w_min) ≤ V t := by
-      have hB : B' = (η ^ 2 * rMin ^ 2 * w_max ^ 2) / (2 * w_min) + δ := by
-        dsimp only [B', δ]; field_simp [hw_min_pos.ne']; ring
-      linarith
+    have hthr : (η ^ 2 * rMin ^ 2 * w_max ^ 2) / (2 * w_min) ≤ V t := by linarith
+    have hηrw_nn : 0 ≤ η * rMin * w_max := mul_nonneg (mul_nonneg hη.le hrMin_pos.le) hw_max_pos.le
+    have h2w_nn : 0 ≤ 2 * w_min := mul_nonneg (by norm_num) hw_min_pos.le
     have hsqrt : η * rMin * w_max ≤ Real.sqrt (2 * w_min * V t) := by
-      rw [Real.le_sqrt (by positivity) (by positivity)]
-      have hmul := mul_le_mul_of_nonneg_left hthr (by positivity : 0 ≤ 2 * w_min)
+      rw [Real.le_sqrt hηrw_nn (mul_nonneg h2w_nn (hV_nn t))]
+      have hmul := mul_le_mul_of_nonneg_left hthr h2w_nn
       have hsimp : 2 * w_min * ((η ^ 2 * rMin ^ 2 * w_max ^ 2) / (2 * w_min)) =
           (η * rMin * w_max) ^ 2 := by
         field_simp [hw_min_pos.ne']
       linarith
     have hη_sq : η * (η * rMin * w_max) = 2 * δ := by dsimp only [δ]; ring
-    nlinarith [hone t]
+    have hmul_η := mul_le_mul_of_nonneg_left hsqrt hη.le
+    linarith [hone t]
   have hinv : ∀ t, V t ≤ B' → V (t + 1) ≤ B' := fun t hle => by
     by_cases hmid : (η ^ 2 * rMin ^ 2 * w_max ^ 2) / (2 * w_min) ≤ V t
-    · have hsqrt : η * rMin * w_max ≤ Real.sqrt (2 * w_min * V t) := by
-        rw [Real.le_sqrt (by positivity) (by positivity)]
-        have hmul := mul_le_mul_of_nonneg_left hmid (by positivity : 0 ≤ 2 * w_min)
+    · have hηrw_nn : 0 ≤ η * rMin * w_max := mul_nonneg (mul_nonneg hη.le hrMin_pos.le) hw_max_pos.le
+      have h2w_nn : 0 ≤ 2 * w_min := mul_nonneg (by norm_num) hw_min_pos.le
+      have hsqrt : η * rMin * w_max ≤ Real.sqrt (2 * w_min * V t) := by
+        rw [Real.le_sqrt hηrw_nn (mul_nonneg h2w_nn (hV_nn t))]
+        have hmul := mul_le_mul_of_nonneg_left hmid h2w_nn
         have hsimp : 2 * w_min * ((η ^ 2 * rMin ^ 2 * w_max ^ 2) / (2 * w_min)) =
             (η * rMin * w_max) ^ 2 := by
           field_simp [hw_min_pos.ne']
         linarith
       have hη_sq : η * (η * rMin * w_max) = 2 * δ := by dsimp only [δ]; ring
-      nlinarith [hone t]
+      have hmul_η := mul_le_mul_of_nonneg_left hsqrt hη.le
+      linarith [hone t]
     · push_neg at hmid
-      have hB : B' = (η ^ 2 * rMin ^ 2 * w_max ^ 2) / (2 * w_min) + δ := by
-        dsimp only [B', δ]; field_simp [hw_min_pos.ne']; ring
-      have hnn : 0 ≤ η * Real.sqrt (2 * w_min * V t) := by positivity
+      have hnn : 0 ≤ η * Real.sqrt (2 * w_min * V t) := mul_nonneg hη.le (Real.sqrt_nonneg _)
       linarith [hone t]
   refine ⟨hdec, hinv, ?_⟩
   let N := Nat.ceil (V 0 / δ)
@@ -900,13 +924,15 @@ theorem asymPolar_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n
     have hB_pos : 0 < B' := by dsimp only [B']; positivity
     linarith [hall N le_rfl]
   rcases hex with ⟨T, hTN, hVT⟩
+  have hstay : ∀ k : ℕ, V (T + k) ≤ B' := fun k => by
+    induction k with
+    | zero => simpa using hVT
+    | succ k ih =>
+        rw [← add_assoc]
+        exact hinv (T + k) ih
   refine ⟨T, hTN, fun t ht => ?_⟩
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le ht
-  induction k with
-  | zero => simpa using hVT
-  | succ k ih =>
-      rw [← add_assoc]
-      exact hinv (T + k) ih
+  exact hstay k
 
 /-- **O47 Theorem 3c (`asymPolar_exact_period2_cycle`)**:
 Inside the `O(η²)` absorbing ball, exact non-zero period-2 limit cycles exist for ALL `(a, b) ∈ ℝ²`,
@@ -957,7 +983,7 @@ theorem asymPolar_exact_period2_cycle {m n : ℕ}
             rw [hk]; ring
       _ = u r * ((orthDiag Q d).mulVec q s) := rfl
       _ = u r * (d i₀ * q s) := by rw [hrow]; rfl
-      _ = (d i₀ • E) r s := by simp [E, mul_assoc, mul_left_comm]
+      _ = (d i₀ • E) r s := by simp [E, mul_left_comm]
   have hEtE : Eᵀ * E = Matrix.of fun r s => q r * q s := by
     ext r s
     calc (Eᵀ * E) r s
@@ -980,20 +1006,6 @@ theorem asymPolar_exact_period2_cycle {m n : ℕ}
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro t
     refine ⟨?_, ?_, ?_, ?_⟩
-    · refine ⟨by ext r s; simp [S, mul_comm], fun v => ?_⟩
-      dsimp only [S]
-      have hc_nn : 0 ≤ (η / 2) * c i₀ ^ (1 - (a + b)) :=
-        mul_nonneg (by linarith) (Real.rpow_pos_of_pos (hc i₀) _).le
-      have hqv : dotProduct v ((Matrix.of fun r s => q r * q s).mulVec v) = (dotProduct q v) ^ 2 := by
-        simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, sq]
-        calc ∑ r : Fin n, v r * ∑ s : Fin n, q r * q s * v s
-            = ∑ r : Fin n, (q r * v r) * ∑ s : Fin n, q s * v s :=
-                Finset.sum_congr rfl fun r _ => by
-                  rw [Finset.mul_sum, Finset.mul_sum]
-                  refine Finset.sum_congr rfl fun s _ => by ring
-          _ = (∑ r : Fin n, q r * v r) * ∑ s : Fin n, q s * v s := by rw [← Finset.sum_mul]
-      rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, hqv]
-      exact mul_nonneg hc_nn (sq_nonneg _)
     · refine ⟨by norm_num, fun v => ?_⟩
       dsimp only [P]
       have hsq1 : ((-1 : ℝ) ^ t) ^ 2 = 1 := by
@@ -1018,12 +1030,20 @@ theorem asymPolar_exact_period2_cycle {m n : ℕ}
       rw [Matrix.smul_mulVec, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul,
         ← mul_assoc, ← sq, hsq1, one_mul, hEv]
       linarith
-    · dsimp only [P, S]
-      rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, hEtE, Matrix.mul_smul, hQQ_sq,
-        smul_smul, smul_smul]
-      have hsq1 : (-1 : ℝ) ^ t * (-1 : ℝ) ^ t = 1 := by
-        rw [← pow_add, show t + t = 2 * t by ring, pow_mul]; norm_num
-      rw [hsq1, one_mul]
+    · refine ⟨by ext r s; simp [S, mul_comm], fun v => ?_⟩
+      dsimp only [S]
+      have hc_nn : 0 ≤ (η / 2) * c i₀ ^ (1 - (a + b)) :=
+        mul_nonneg (by linarith) (Real.rpow_pos_of_pos (hc i₀) _).le
+      have hqv : dotProduct v ((Matrix.of fun r s => q r * q s).mulVec v) = (dotProduct q v) ^ 2 := by
+        simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, sq]
+        calc ∑ r : Fin n, v r * ∑ s : Fin n, q r * q s * v s
+            = ∑ r : Fin n, (q r * v r) * ∑ s : Fin n, q s * v s :=
+                Finset.sum_congr rfl fun r _ => by
+                  rw [Finset.mul_sum, Finset.mul_sum]
+                  refine Finset.sum_congr rfl fun s _ => by ring
+          _ = (∑ r : Fin n, q r * v r) * ∑ s : Fin n, q s * v s := by rw [← Finset.sum_mul]
+      rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, hqv]
+      exact mul_nonneg hc_nn (sq_nonneg _)
     · dsimp only [R, P, S]
       rw [Matrix.smul_mul, hE_mul_orth, smul_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
       have hE_QQ : E * (Matrix.of fun r s => q r * q s) = E := by
@@ -1040,6 +1060,12 @@ theorem asymPolar_exact_period2_cycle {m n : ℕ}
       calc (-1 : ℝ) ^ t * (η / 2) * c i₀ ^ (-b) * c i₀ ^ (1 - a)
           = (-1 : ℝ) ^ t * ((η / 2) * (c i₀ ^ (-b) * c i₀ ^ (1 - a))) := by ring
         _ = (-1 : ℝ) ^ t * ((η / 2) * c i₀ ^ (1 - (a + b))) := by rw [hcp]
+    · dsimp only [P, S]
+      rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, hEtE, Matrix.mul_smul, hQQ_sq,
+        smul_smul, smul_smul]
+      have hsq1 : (-1 : ℝ) ^ t * (-1 : ℝ) ^ t = 1 := by
+        rw [← pow_add, show t + t = 2 * t by ring, pow_mul]; norm_num
+      rw [hsq1, one_mul]
   · intro t
     dsimp only [R, P]
     rw [Matrix.smul_mul, hE_mul_orth, smul_smul, smul_smul, ← sub_smul]
@@ -1071,7 +1097,8 @@ theorem asymPolar_exact_period2_cycle {m n : ℕ}
       dsimp only [R]
       rw [Matrix.smul_mul, hE_mul_orth, smul_smul]
       unfold frobNormSq
-      rw [frobInner_smul_left, frobInner_comm, frobInner_smul_left, hE_frob, mul_one]
+      rw [frobInner_smul_left, frobInner_comm, frobInner_smul_left,
+        show frobInner E E = frobNormSq E from rfl, hE_frob, mul_one]
       have h1 : (-1 : ℝ) ^ t * (-1 : ℝ) ^ t = 1 := by
         rw [← pow_add, show t + t = 2 * t by ring, pow_mul]; norm_num
       have h2 : c i₀ ^ (-b) * c i₀ ^ p * (c i₀ ^ (-b) * c i₀ ^ p) = c i₀ ^ (2 * (p - b)) := by
@@ -1083,11 +1110,11 @@ theorem asymPolar_exact_period2_cycle {m n : ℕ}
         _ = (η ^ 2 / 4) * c i₀ ^ (2 * (p - b)) := by rw [h1, one_mul, h2]
     constructor
     · unfold asymLyap
-      rw [hnorm_pow ((1 + b - a) / 2), ← mul_assoc]
-      congr 1; · ring; · congr 1; ring
+      rw [hnorm_pow ((1 + b - a) / 2), show 2 * ((1 + b - a) / 2 - b) = 1 - (a + b) by ring]
+      ring
     · unfold trueLoss
-      rw [hnorm_pow ((1 : ℝ) / 2), ← mul_assoc]
-      congr 1; · ring; · congr 1; ring
+      rw [hnorm_pow ((1 : ℝ) / 2), show 2 * ((1 : ℝ) / 2 - b) = 1 - 2 * b by ring]
+      ring
 
 /-! ### 4. Pareto Frontier: `(1/2, b)` vs. `(b, b)` Under the Discrete Tail-Stability Cap -/
 
@@ -1102,10 +1129,10 @@ and `0 ≤ b < 1/2`:
    `(b, b)` has `κ^{4b - 1} = κ^{2b} / κ^{1 - 2b} < κ^{2b}` (smaller by exact factor `κ^{1 - 2b}`)
    AND zero curl overshoot prefactor (`1` vs `κ^{1/2 - b} > 1`);
 4. Explicit finite crossover time: for all `t : ℕ` with `t > (1/2 - b) log κ / (α₁ - α₂)`
-   (in particular, `t > 8 r_min κ^{1/2 - b} (1/2 - b) log κ` whenever `κ^{1/2 - b} ≥ 2`),
+   (in particular, `t > 8 r_min κ^{1/2 - b} (1/2 - b) log κ` when `κ^{1/2 - b} ≥ 2`),
    `(1/2, b)`'s non-aligned exponential upper bound strictly beats `(b, b)`'s! -/
 theorem asymPolar_pareto_frontier_and_cap {κ b η lam rMin : ℝ}
-    (hκ : 1 < κ) (hb0 : 0 ≤ b) (hb1 : b < 1 / 2)
+    (hκ : 1 < κ) (_hb0 : 0 ≤ b) (hb1 : b < 1 / 2)
     (hη : 0 < η) (hlam : 0 < lam) (hrMin : 1 ≤ rMin) :
     let α₁ := 1 / (4 * rMin * κ ^ (1 / 2 - b))
     let α₂ := 1 / (4 * rMin * κ ^ (1 - 2 * b))
@@ -1242,35 +1269,26 @@ theorem o47_asymmetric_pareto_and_cycle_witness :
       (16 : ℝ) ^ (1 / 2 - (1 / 8 : ℝ)) < (16 : ℝ) ^ (1 - 2 * (1 / 8 : ℝ)) ∧
       (16 : ℝ) ^ (1 - 2 * (1 / 8 : ℝ)) = 8 ∧
       (16 : ℝ) ^ (2 * (1 / 8 : ℝ)) / (16 : ℝ) ^ (4 * (1 / 8 : ℝ) - 1) = 8) := by
-  have h16_half : (16 : ℝ) ^ ((1 : ℝ) / 2) = 4 := by
-    rw [show (16 : ℝ) = (4 : ℝ) ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]; norm_num
-  have h16_neg_half : (16 : ℝ) ^ (-(1 / 2 : ℝ)) = 1 / 4 := by
-    rw [Real.rpow_neg (by norm_num), h16_half]; norm_num
   have h16_qtr : (16 : ℝ) ^ ((1 : ℝ) / 4) = 2 := by
     rw [show (16 : ℝ) = (2 : ℝ) ^ (4 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]; norm_num
   have h16_three_qtr : (16 : ℝ) ^ ((3 : ℝ) / 4) = 8 := by
     rw [show (16 : ℝ) = (2 : ℝ) ^ (4 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]; norm_num
-  have h16_v : (16 : ℝ) ^ ((1 + (0 : ℝ) - 1 / 2) / 2) = 2 := by
-    rw [show (1 + (0 : ℝ) - 1 / 2) / 2 = (1 : ℝ) / 4 by norm_num, h16_qtr]
-  have h16_neg_half' : (16 : ℝ) ^ (-(1 : ℝ) / 2) = 1 / 4 := by
-    simpa [neg_div] using h16_neg_half
   have h16_three_qtr' : (16 : ℝ) ^ (1 - 2 * (1 / 8 : ℝ)) = 8 := by
     rw [show (1 : ℝ) - 2 * (1 / 8 : ℝ) = (3 : ℝ) / 4 by norm_num, h16_three_qtr]
   refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_, h16_three_qtr', ?_⟩⟩
   · -- `ΔV = -84/25`
-    simp [asymLyap, orthDiag, frobNormSq_eq_sum, Fin.sum_univ_two, h16_v]
+    simp [asymLyap, orthDiag, frobNormSq_eq_sum, Fin.sum_univ_two]
     norm_num
   · -- `ΔL(1/2, 0) = 48/5`
-    simp [trueLoss, orthDiag, frobNormSq_eq_sum, Fin.sum_univ_two, h16_half]
+    simp [trueLoss, orthDiag, frobNormSq_eq_sum, Fin.sum_univ_two]
     norm_num
   · -- `ΔL(1/2, 1/2) = -12`
-    simp [trueLoss, orthDiag, frobNormSq_eq_sum, Fin.sum_univ_two, h16_half, h16_neg_half, h16_neg_half']
+    simp [trueLoss, orthDiag, frobNormSq_eq_sum, Fin.sum_univ_two]
     norm_num
   · -- `R₀ C ≠ C R₀`
     intro heq
     have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) heq
     simp [orthDiag, Matrix.mul_apply, Fin.sum_univ_two] at h01
-    norm_num at h01
   · -- `(1, 0)` equilibration line gives exact `IsRectPolar R₀ P₀ S₀`
     intro P0 S0 hpol
     simpa [orthDiag] using hpol
