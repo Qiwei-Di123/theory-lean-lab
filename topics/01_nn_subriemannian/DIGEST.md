@@ -8735,3 +8735,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：导出 23 条独立可复用定理/引理 + 6 个核心定义（`8033/8033` jobs，`26s` 编译，0 错误，全部 `⊆ [propext, Classical.choice, Quot.sound]`，总验证声明升至 **`3,244`** 条！）。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（诚实抓出 `t = t_*` 处 `deriv relu 0 = 0` 与 `hlaunch` 局部启动条件；`M-2` 保持 `🟡 PROTOTYPE`；下一轮按 `M → A → O → D` 轮转推进 **`A43` (`A-3`)**：多 Token 自注意力 Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` 有限步 GD 轨迹！）。
 ---
+
+## `A43` (`A-3` | `A39 × A41`) — 多 Token 自注意力 Transformer 的 Pre-Norm vs. Post-Norm `RMSNorm_ε` 条件数与 PL 分离
+- **状态**：`🟢 VERIFIED`（`MINOR_DIFF` | Commit `866c90b` | CI run `52816508239`, job `163491168576` | 第 `289` 个 Lean 文件，共 **`3,266`** 条验证声明）
+
+### 一句话白话
+把 `A41` 的单向量 `tanh` 残差网络正式推广到**任意上下文长度 `T ≥ 1` 的多 Token 双线性 Softmax 自注意力**，证明了四个与上下文长度 `T` / 深度 `L` 完全无关的核心结论：
+1. **常数 2 的 `T` 无关 Softmax `ℓ₁` Lipschitz 界**：不管序列有多长 `T`，`∑_j |softmax(s')_j - softmax(s)_j| ≤ 2 max_j |s'_j - s_j|` 永远成立，从而整个自注意力块的 `tokMax` 范数界、状态 Lipschitz 常数、以及对 `(W, B)` 的参数 Lipschitz 常数都 **100% 不随 `T` 膨胀**。
+2. **Post-Norm 饱和收缩（对所有 `T ≥ 1, L ≥ 1`）**：在 `d = 2, ε = 1/4, α = 1`、大球 `‖W - 20 I₂‖_F ≤ 1/2`、均匀多 Token 注意力 + `tanh` 值映射下，所有 Token 永远被锁在 `[4/5, 6/5]²` 内，并且 Jacobian 严格指数收缩 **`q ≤ 19/20 < 1`**，彻底压扁早期层梯度。
+3. **Pre-Norm (`α = 1/L`) 全深度 `[1 - γ₂, e^{γ₂}]` 双侧条件数（对所有 `T, d, L ≥ 1`）**：复用 `A41.norm_rmsNormEps_sub_le_two`，只要 `‖W_ℓ‖_F ≤ R_W, ‖B_ℓ‖_F ≤ M_B` 且 `γ₂ < 1`，每层 Token 范数与跨层扰动都被 **`T`、`L` 双无关**地夹在 `[1 - γ₂, e^{γ₂}]` 内。
+4. **Pre-Norm `L` 无关 Polyak–Łojasiewicz (PL) 下界**：对于 `T ≤ d` 个正交等范数 Token `X_{0,i} = √d e_i` 和 `B_ℓ = β I_d`，先算出对称双随机注意力矩阵的精确最小奇异值 `σ_min(P₀) = (e^s - 1)/(e^s + T - 1) > 0`，再在足够小的权重球 `‖W_ℓ‖_F ≤ R_W` 上证出 `∑_ℓ ‖G_ℓ‖_F² ≥ (2 μ₀ / L) L(W)`，其中 `μ₀ = (s₀ · gap)² / 4 > 0` **完全不随深度 `L` 衰减**！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **两项透明审阅注记（`MINOR_DIFF`）**：
+  - **(a)** `postNorm_attn_tanh_saturated_contraction` 针对的是 **均匀多 Token 注意力 + `tanh` 值映射**（`d = 2, ε = 1/4, α = 1, ‖W - 20 I₂‖_F ≤ 1/2`），尚未把任意非均匀可学习 `B_ℓ` 注意力分数纳入 Post-Norm 饱和不变箱；
+  - **(b)** `preNorm_attn_orth_pl_lower` 锁死的是固定小球 `‖W_ℓ‖_F ≤ R_W` 上、以 `G_ℓ = (1/L) ∑_i outerVec (r_i) (attnAvg_ℓ i)` 为代表的层 `ℓ` 值矩阵梯度代理（尚未接上反向残差 Jacobian 传输与多步 `(W_t, B_t)` 联合 GD 轨迹追踪）；因此 **`A-3` 保持 `🟡 PROTOTYPE`**。
+
+### 极简具体例子（`a43_multitoken_attn_pre_post_witness`）
+- **参数**：`T = 2, d = 2, ε = 1/4, β = 1`。
+  - **Post-Norm 对照**（`W = 20 I₂, α = 1`）：对任意 `T ≥ 1` 个落在 `[4/5, 6/5]²` 的 Token，输出仍严格留在 `[4/5, 6/5]²`，单层收缩因子 `q = (1 + 11.58)/√(13.3² + 0.25) ≤ 19/20 = 0.95 < 1`。
+  - **Pre-Norm 对照**（`α = 1/L`, `X₀ = (√2 e₀, √2 e₁)`, `R_W = 1/1000`）：`s₀ = √(8/5) ≥ 1`, `s = 8/5`, `gap = (e^{8/5} - 1)/(e^{8/5} + 1) ≥ 1/3`，扰动界 `√2 · δ_Z ≤ 0.052 ≤ 1/6 ≤ s₀ · gap / 2`，因此在 **任意深度 `L ≥ 1`** 下都有统一严格正的 PL 常数 `μ₀ = (s₀ · gap)² / 4 > 0`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：22 条独立可复用定理/引理 + 12 个定义 + 1 个私有辅助引理（`8034/8034` jobs，`22s` 编译，0 错误，仅 2 条无害未使用变量警告 `hT`/`hL`，全部公理 `⊆ [propext, Quot.sound, Classical.choice]`，总验证声明升至 **`3,266`** 条！）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实写明 Post-Norm 均匀注意力、`G_ℓ` 梯度代理及多步 GD 追踪待续；`A-3` 保持 `🟡 PROTOTYPE`；下一轮按 `A → O → D → M` 轮转推进 **`O45`**！）。
+---

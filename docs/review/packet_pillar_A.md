@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ec60b1e`, committed `2026-12-30 18:24:56 +0000`)
-- **Generated**: `2026-12-30 18:29 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 288 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `288` Lean files (`282,508` lines), **`1989`** public `theorem` declarations, **`1248`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=44 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `866c90b`, committed `2026-12-30 18:47:17 +0000`)
+- **Generated**: `2026-12-30 18:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 289 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `289` Lean files (`283,838` lines), **`2000`** public `theorem` declarations, **`1259`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=44 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
 
 ---
-## All 42 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 43 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -4094,5 +4094,147 @@ theorem a42_mtmoe_and_selssm_witness :
       (∀ s d, |s| ≤ 1 → (∀ k : Fin 10, |d k| ≤ 1) → |selState 10 α s d| ≤ 1) ∧
       selCopyLoss 10 α ≤ (122 : ℝ) / Real.sqrt (1 + (t : ℝ) / 8)) ∧
     (∃ t : ℕ, selCopyLoss 10 ((selStep 10 1)^[t] 0) < (1 / 2 : ℝ))
+
+```
+
+### `A43` — A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditioning & PL Theory
+*File*: `TheoryLab/NNSubRiemannian/A43MultiTokenAttnPrePostNorm.lean` (1330 lines | 11 theorems, 11 lemmas, 12 defs)
+
+```lean
+theorem smProb_l1_sub_le {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ} (hM : 0 ≤ M)
+    (hdiff : ∀ j : Fin T, |s' j - s j| ≤ M) :
+    ∑ j : Fin T, |smProb s' j - smProb s j| ≤ 2 * M
+
+theorem attnOut_tokMax_le {T d : ℕ} (hT : 0 < T) (B W : Matrix (Fin d) (Fin d) ℝ)
+    (Z : Fin T → Euc d) :
+    tokMax hT (attnOut B W Z) ≤ frobNorm W * tokMax hT Z
+
+theorem attnAvg_tokMax_lip {T d : ℕ} (hT : 0 < T) (B : Matrix (Fin d) (Fin d) ℝ)
+    (Z Z' : Fin T → Euc d) {R_Z : ℝ} (hRZ : 0 ≤ R_Z)
+    (hZ : tokMax hT Z ≤ R_Z) (hZ' : tokMax hT Z' ≤ R_Z) :
+    ∀ i : Fin T,
+      ‖attnAvg B Z' i - attnAvg B Z i‖ ≤
+        (1 + 4 * R_Z ^ 2 * frobNorm B) * tokMax hT (fun j => Z' j - Z j)
+
+theorem attnOut_tokMax_lip {T d : ℕ} (hT : 0 < T) (B W : Matrix (Fin d) (Fin d) ℝ)
+    (Z Z' : Fin T → Euc d) {R_Z : ℝ} (hRZ : 0 ≤ R_Z)
+    (hZ : tokMax hT Z ≤ R_Z) (hZ' : tokMax hT Z' ≤ R_Z) :
+    tokMax hT (fun i => attnOut B W Z' i - attnOut B W Z i) ≤
+      frobNorm W * (1 + 4 * R_Z ^ 2 * frobNorm B) * tokMax hT (fun j => Z' j - Z j)
+
+theorem attnOut_param_lipschitz {T d : ℕ} (hT : 0 < T) (B B' W W' : Matrix (Fin d) (Fin d) ℝ)
+    (Z : Fin T → Euc d) {R_Z : ℝ} (hRZ : 0 ≤ R_Z) (hZ : tokMax hT Z ≤ R_Z) :
+    tokMax hT (fun i => attnOut B W' Z i - attnOut B W Z i) ≤ frobNorm (W' - W) * R_Z ∧
+    tokMax hT (fun i => attnOut B' W Z i - attnOut B W Z i) ≤
+      2 * R_Z ^ 3 * frobNorm W * frobNorm (B' - B)
+
+theorem postNorm_attn_jacobian_exp_vanishing {T d L : ℕ} {ε α b_s L_F : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hb : 0 < b_s) (hLF : 0 ≤ L_F)
+    (Z_pre : ℕ → Fin T → Euc d)
+    (DF : ℕ → (Fin T → Euc d) → (Fin T → Euc d))
+    (hnorm_lo : ∀ k < L, ∀ i : Fin T, b_s ^ 2 * (d : ℝ) ≤ ‖Z_pre (k + 1) i‖ ^ 2)
+    (hDF_le : ∀ k < L, ∀ v : Fin T → Euc d, tokMax hT (DF k v) ≤ L_F * tokMax hT v) :
+    let q : ℝ := (1 + α * L_F) / Real.sqrt (b_s ^ 2 + ε)
+    ∀ (ℓ m : ℕ) (v : Fin T → Euc d), ℓ + m ≤ L →
+      let recJ : ℕ → (Fin T → Euc d) :=
+        Nat.rec v fun j vj =>
+          fun i => rmsNormEpsDerivCLM ε (Z_pre (ℓ + j + 1) i) (vj i + α • DF (ℓ + j) vj i)
+      tokMax hT (recJ m) ≤ q ^ m * tokMax hT v
+
+theorem postNorm_attn_tanh_saturated_contraction {T : ℕ} (hT : 0 < T)
+    (W : Matrix (Fin 2) (Fin 2) ℝ)
+    (hW : frobNorm (W - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2)
+    (X : Fin T → Euc 2)
+    (hX : ∀ i : Fin T, ∀ k : Fin 2, (4 / 5 : ℝ) ≤ X i k ∧ X i k ≤ 6 / 5) :
+    let avg : Euc 2 := (T : ℝ)⁻¹ • ∑ j : Fin T, X j
+    let post : Fin T → Euc 2 := fun i => X i + matCLM W (tanhVec avg)
+    (∀ i : Fin T, ∀ k : Fin 2,
+      (4 / 5 : ℝ) ≤ rmsNormEps (1 / 4) (post i) k ∧
+      rmsNormEps (1 / 4) (post i) k ≤ 6 / 5) ∧
+    (∀ i : Fin T, (133 / 10 : ℝ) ^ 2 * 2 ≤ ‖post i‖ ^ 2) ∧
+    (∀ v : Fin T → Euc 2,
+      tokMax hT (fun _ => matCLM W (tanhVecDeriv avg ((T : ℝ)⁻¹ • ∑ j : Fin T, v j))) ≤
+        (1158 / 100 : ℝ) * tokMax hT v) ∧
+    (1 + (1158 / 100 : ℝ)) / Real.sqrt ((133 / 10 : ℝ) ^ 2 + 1 / 4) ≤ 19 / 20
+
+theorem symSoftmax_gram_lower {T : ℕ} (hT : 0 < T) {s : ℝ} (hs : 0 < s) (v : Fin T → ℝ) :
+    let a : ℝ := Real.exp s / (Real.exp s + ((T : ℝ) - 1))
+    let b : ℝ := 1 / (Real.exp s + ((T : ℝ) - 1))
+    let Pv : Fin T → ℝ := fun i => a * v i + b * ∑ j : Fin T, (if j = i then 0 else v j)
+    0 < a - b ∧
+    (a - b) ^ 2 * (∑ i : Fin T, v i ^ 2) ≤ ∑ i : Fin T, Pv i ^ 2
+
+theorem preNorm_attn_ball_conditioning {T d L : ℕ} {ε R_W M_B : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
+    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B)
+    (hγ_lt : 2 * R_W * (1 + 4 * (d : ℝ) * M_B) / Real.sqrt ((1 - R_W) ^ 2 + ε) < 1)
+    (X₀ : Fin T → Euc d) (hX₀_lo : ∀ i : Fin T, Real.sqrt (d : ℝ) ≤ ‖X₀ i‖)
+    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B)
+    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W) :
+    let γ₂ : ℝ := 2 * R_W * (1 + 4 * (d : ℝ) * M_B) / Real.sqrt ((1 - R_W) ^ 2 + ε)
+    let X := preNormAttnState ε (1 / (L : ℝ)) B W X₀
+    (∀ ℓ ≤ L, ∀ i : Fin T,
+      (1 - R_W) * Real.sqrt (d : ℝ) ≤ ‖X ℓ i‖ ∧ ‖X ℓ i‖ ≤ tokMax hT X₀ + R_W * Real.sqrt (d : ℝ)) ∧
+    (∀ (ℓ m : ℕ) (X' : Fin T → Euc d), ℓ + m ≤ L →
+      let step := fun (Y : Fin T → Euc d) (k : ℕ) =>
+        if hk : k < L then fun i => Y i + (1 / (L : ℝ)) • attnOut (B ⟨k, hk⟩) (W ⟨k, hk⟩) (rnSeq ε Y) i
+        else Y
+      let flow : ℕ → (Fin T → Euc d) → (Fin T → Euc d) := fun r Y =>
+        Nat.rec Y (fun j Yj => step Yj (ℓ + j)) r
+      (∀ j < m, ∀ i : Fin T, (1 - R_W) * Real.sqrt (d : ℝ) ≤ ‖flow j X' i‖) →
+      (1 - γ₂) * tokMax hT (fun i => X' i - X ℓ i) ≤
+        tokMax hT (fun i => flow m X' i - flow m (X ℓ) i) ∧
+      tokMax hT (fun i => flow m X' i - flow m (X ℓ) i) ≤
+        Real.exp γ₂ * tokMax hT (fun i => X' i - X ℓ i))
+
+theorem preNorm_attn_orth_pl_lower {T d L : ℕ} {ε β R_W : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hTd : T ≤ d)
+    (hε : 0 < ε) (hβ : 0 < β) (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1)
+    (YStar : Fin T → Euc d)
+    (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W)
+    (hpert :
+      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
+      let s := β * ((d : ℝ) / (1 + ε))
+      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
+      let Lφ := 2 / Real.sqrt ((1 - R_W) ^ 2 + ε)
+      let δZ := (1 + 4 * (d : ℝ) * (β * Real.sqrt (d : ℝ))) * Lφ * R_W * Real.sqrt (d : ℝ)
+      Real.sqrt (T : ℝ) * δZ ≤ s₀ * gap / 2) :
+    let X₀ := orthTokens hTd
+    let B : Fin L → Matrix (Fin d) (Fin d) ℝ := fun _ => β • (1 : Matrix (Fin d) (Fin d) ℝ)
+    let X := preNormAttnState ε (1 / (L : ℝ)) B W X₀
+    let r : Fin T → Euc d := fun i => X L i - YStar i
+    let G : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ =>
+      (1 / (L : ℝ)) • ∑ i : Fin T, outerVec (r i) (attnAvg (B ℓ) (rnSeq ε (X ℓ.val)) i)
+    let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
+    let s := β * ((d : ℝ) / (1 + ε))
+    let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
+    let μ₀ := (s₀ * gap) ^ 2 / 4
+    0 < μ₀ ∧
+    (2 * μ₀ / (L : ℝ)) * preNormAttnLoss ε B W X₀ YStar ≤ ∑ ℓ : Fin L, frobNorm (G ℓ) ^ 2
+
+theorem a43_multitoken_attn_pre_post_witness :
+    (∀ (T : ℕ) (hT : 0 < T),
+      (1 + (1158 / 100 : ℝ)) / Real.sqrt ((133 / 10 : ℝ) ^ 2 + 1 / 4) ≤ 19 / 20 ∧
+      ∀ (X : Fin T → Euc 2),
+        (∀ i k, (4 / 5 : ℝ) ≤ X i k ∧ X i k ≤ 6 / 5) →
+        ∀ i k, (4 / 5 : ℝ) ≤ rmsNormEps (1 / 4) (X i + matCLM ((20 : ℝ) • 1)
+          (tanhVec ((T : ℝ)⁻¹ • ∑ j : Fin T, X j))) k ∧
+          rmsNormEps (1 / 4) (X i + matCLM ((20 : ℝ) • 1)
+          (tanhVec ((T : ℝ)⁻¹ • ∑ j : Fin T, X j))) k ≤ 6 / 5) ∧
+    (∀ (L : ℕ) (hL : 0 < L) (YStar : Fin 2 → Euc 2) (W : Fin L → Matrix (Fin 2) (Fin 2) ℝ),
+      (∀ ℓ : Fin L, frobNorm (W ℓ) ≤ 1 / 1000) →
+      let X₀ := orthTokens (le_refl 2)
+      let B : Fin L → Matrix (Fin 2) (Fin 2) ℝ := fun _ => (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+      let s₀ := Real.sqrt ((2 : ℝ) / (1 + 1 / 4))
+      let s := (1 : ℝ) * ((2 : ℝ) / (1 + 1 / 4))
+      let gap := (Real.exp s - 1) / (Real.exp s + ((2 : ℝ) - 1))
+      let μ₀ := (s₀ * gap) ^ 2 / 4
+      0 < μ₀ ∧
+      (2 * μ₀ / (L : ℝ)) * preNormAttnLoss (1 / 4) B W X₀ YStar ≤
+        ∑ ℓ : Fin L, frobNorm ((1 / (L : ℝ)) • ∑ i : Fin 2,
+          outerVec (preNormAttnState (1 / 4) (1 / (L : ℝ)) B W X₀ L i - YStar i)
+            (attnAvg (B ℓ) (rnSeq (1 / 4) (preNormAttnState (1 / 4) (1 / (L : ℝ)) B W X₀ ℓ.val)) i)) ^ 2)
 
 ```

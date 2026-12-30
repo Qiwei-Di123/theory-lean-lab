@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "ec60b1e",
-  "commit_date": "2026-12-30 18:24:56 +0000",
-  "generated_at": "2026-12-30 18:29 UTC",
+  "commit_sha": "866c90b",
+  "commit_date": "2026-12-30 18:47:17 +0000",
+  "generated_at": "2026-12-30 18:52 UTC",
   "integrity_passed": true,
-  "total_lean_files": 288,
-  "total_lines": 282508,
-  "total_theorems": 1989,
-  "total_lemmas": 1248,
+  "total_lean_files": 289,
+  "total_lines": 283838,
+  "total_theorems": 2000,
+  "total_lemmas": 1259,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 42,
+    "A": 43,
     "O": 44,
     "D": 42,
     "M": 36
   },
   "recent_modules": [
+    {
+      "id": "A43",
+      "title": "A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditioning & PL Theory",
+      "theorems": 11,
+      "file": "TheoryLab/NNSubRiemannian/A43MultiTokenAttnPrePostNorm.lean"
+    },
     {
       "id": "M36",
       "title": "M36 (`M-2` | `M05 × M31`): — Coercive Regularized-MSE Energy Bounds, ReLU Kink-Crossing Trajectories & Post-Crossing NFA Decay",
@@ -71,32 +77,26 @@
       "title": "M34 (`M-5` | `M29 × M31 × Support.BooleanFourierHypercontractivityAndArrow × Support.ProductAzuma`): — Fresh-Prompt-Per-Task Nonlinear Softmax Attention In-Context Retrieval & Full",
       "theorems": 23,
       "file": "TheoryLab/NNSubRiemannian/M34SoftmaxICLFreshPrompt.lean"
-    },
-    {
-      "id": "D40",
-      "title": "D40 (`D-1` | `D38`): — General-`K` Coupled Hierarchical Staircase Geometry: — Unique Critical Point on `[0, ∞)^K`, Prefix Ceilings & Global Sublevel-Set GD Convergence",
-      "theorems": 11,
-      "file": "TheoryLab/NNSubRiemannian/D40GeneralKStaircaseGD.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 109.2,
-      "est_tokens": 31231
+      "size_kb": 112.4,
+      "est_tokens": 32108
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 57.3,
-      "est_tokens": 15757
+      "size_kb": 60.5,
+      "est_tokens": 16623
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 235.5,
-      "est_tokens": 63517
+      "size_kb": 243.6,
+      "est_tokens": 65749
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1126.4,
-      "est_tokens": 306513
+      "size_kb": 1134.5,
+      "est_tokens": 308745
     }
   }
 }
