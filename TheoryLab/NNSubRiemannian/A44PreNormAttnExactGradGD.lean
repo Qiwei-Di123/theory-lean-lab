@@ -2695,39 +2695,63 @@ lemma layerGrad_sub_le {T d L : ℕ} {ε M_B R_W R_δ : ℝ}
             linarith
           linarith
 
-private lemma smoothConst0_spec (T d : ℕ) (ε R_W M_B R_r : ℝ) :
-    ∃ (sqd sqT Lφ1 LφZ Lφ2 L_pZ L_pB L_AZ L_AB γ_fwd C_fwd Kg γ_bk R_δ K_gB K_gZ C_δ
-       b_W c_W a_B b_B c_B : ℝ),
-      sqd = Real.sqrt (d : ℝ) ∧
-      sqT = Real.sqrt (T : ℝ) ∧
-      Lφ1 = 1 / Real.sqrt ((1 - R_W) ^ 2 + ε) ∧
-      LφZ = 2 * Lφ1 ∧
-      Lφ2 = 6 / (sqd * ((1 - R_W) ^ 2 + ε)) ∧
-      L_pZ = 4 * sqd * M_B ∧
-      L_pB = 2 * (d : ℝ) ∧
-      L_AZ = 1 + 4 * (d : ℝ) * M_B ∧
-      L_AB = 2 * (d : ℝ) * sqd ∧
-      γ_fwd = R_W * L_AZ * LφZ ∧
-      C_fwd = Real.exp γ_fwd * Real.sqrt 2 * (sqd + R_W * L_AB) ∧
-      Kg = sqT + 2 * (d : ℝ) * M_B * (1 + sqT) ∧
-      γ_bk = Lφ1 * Kg * R_W ∧
-      R_δ = Real.exp γ_bk * R_r ∧
-      K_gB = 2 * sqT * (1 + 2 * (d : ℝ) * M_B) * L_pB +
-             2 * sqT * M_B * sqd * L_AB + 4 * sqT * (d : ℝ) ∧
-      K_gZ = 2 * sqT * (1 + 2 * (d : ℝ) * M_B) * L_pZ +
-             2 * sqT * M_B * sqd * (1 + L_AZ) + 4 * sqT * sqd * M_B ∧
-      C_δ = Real.exp γ_bk * (sqT * C_fwd +
-        Real.sqrt 2 * (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) +
-        (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * C_fwd) ∧
-      b_W = sqT * R_δ * L_AB ∧
-      c_W = sqT * sqd * C_δ + sqT * R_δ * L_AZ * LφZ * C_fwd ∧
-      a_B = 2 * (d : ℝ) * sqd * sqT * R_δ ∧
-      b_B = 2 * (d : ℝ) * sqd * sqT * R_W * R_δ * (L_AB / sqd + L_pB) ∧
-      c_B = 2 * (d : ℝ) * sqd * sqT * R_W * C_δ +
-            sqT * (d : ℝ) * R_W * R_δ * (1 + L_AZ) * LφZ * C_fwd +
-            2 * (d : ℝ) * sqd * sqT * R_W * R_δ * L_pZ * LφZ * C_fwd +
-            4 * (d : ℝ) * sqT * R_W * R_δ * LφZ * C_fwd ∧
-      smoothConst0 T d ε R_W M_B R_r = 2 * (0 + b_W + c_W + a_B + b_B + c_B) + 1 := by
+private structure SmoothConsts where
+  sqd : ℝ
+  sqT : ℝ
+  Lφ1 : ℝ
+  LφZ : ℝ
+  Lφ2 : ℝ
+  L_pZ : ℝ
+  L_pB : ℝ
+  L_AZ : ℝ
+  L_AB : ℝ
+  γ_fwd : ℝ
+  C_fwd : ℝ
+  Kg : ℝ
+  γ_bk : ℝ
+  R_δ : ℝ
+  K_gB : ℝ
+  K_gZ : ℝ
+  C_δ : ℝ
+  b_W : ℝ
+  c_W : ℝ
+  a_B : ℝ
+  b_B : ℝ
+  c_B : ℝ
+
+private structure SmoothConstsSpec (T d : ℕ) (ε R_W M_B R_r : ℝ) (c : SmoothConsts) : Prop where
+  hsqd : c.sqd = Real.sqrt (d : ℝ)
+  hsqT : c.sqT = Real.sqrt (T : ℝ)
+  hLφ1 : c.Lφ1 = 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
+  hLφZ : c.LφZ = 2 * c.Lφ1
+  hLφ2 : c.Lφ2 = 6 / (c.sqd * ((1 - R_W) ^ 2 + ε))
+  hLpZ : c.L_pZ = 4 * c.sqd * M_B
+  hLpB : c.L_pB = 2 * (d : ℝ)
+  hLAZ : c.L_AZ = 1 + 4 * (d : ℝ) * M_B
+  hLAB : c.L_AB = 2 * (d : ℝ) * c.sqd
+  hγf : c.γ_fwd = R_W * c.L_AZ * c.LφZ
+  hCf : c.C_fwd = Real.exp c.γ_fwd * Real.sqrt 2 * (c.sqd + R_W * c.L_AB)
+  hKg : c.Kg = c.sqT + 2 * (d : ℝ) * M_B * (1 + c.sqT)
+  hγb : c.γ_bk = c.Lφ1 * c.Kg * R_W
+  hRδ : c.R_δ = Real.exp c.γ_bk * R_r
+  hKgB : c.K_gB = 2 * c.sqT * (1 + 2 * (d : ℝ) * M_B) * c.L_pB +
+         2 * c.sqT * M_B * c.sqd * c.L_AB + 4 * c.sqT * (d : ℝ)
+  hKgZ : c.K_gZ = 2 * c.sqT * (1 + 2 * (d : ℝ) * M_B) * c.L_pZ +
+         2 * c.sqT * M_B * c.sqd * (1 + c.L_AZ) + 4 * c.sqT * c.sqd * M_B
+  hCδ : c.C_δ = Real.exp c.γ_bk * (c.sqT * c.C_fwd +
+    Real.sqrt 2 * (c.Lφ1 * c.Kg * c.R_δ + c.Lφ1 * R_W * c.R_δ * c.K_gB) +
+    (c.Lφ2 * c.Kg * R_W * c.R_δ + c.Lφ1 * R_W * c.R_δ * c.K_gZ * c.LφZ) * c.C_fwd)
+  hbW : c.b_W = c.sqT * c.R_δ * c.L_AB
+  hcW : c.c_W = c.sqT * c.sqd * c.C_δ + c.sqT * c.R_δ * c.L_AZ * c.LφZ * c.C_fwd
+  haB : c.a_B = 2 * (d : ℝ) * c.sqd * c.sqT * c.R_δ
+  hbB : c.b_B = 2 * (d : ℝ) * c.sqd * c.sqT * R_W * c.R_δ * (c.L_AB / c.sqd + c.L_pB)
+  hcB : c.c_B = 2 * (d : ℝ) * c.sqd * c.sqT * R_W * c.C_δ +
+        c.sqT * (d : ℝ) * R_W * c.R_δ * (1 + c.L_AZ) * c.LφZ * c.C_fwd +
+        2 * (d : ℝ) * c.sqd * c.sqT * R_W * c.R_δ * c.L_pZ * c.LφZ * c.C_fwd +
+        4 * (d : ℝ) * c.sqT * R_W * c.R_δ * c.LφZ * c.C_fwd
+  hβ : smoothConst0 T d ε R_W M_B R_r = 2 * (0 + c.b_W + c.c_W + c.a_B + c.b_B + c.c_B) + 1
+
+private noncomputable def mkSmoothConsts (T d : ℕ) (ε R_W M_B R_r : ℝ) : SmoothConsts :=
   let sqd := Real.sqrt (d : ℝ)
   let sqT := Real.sqrt (T : ℝ)
   let Lφ1 := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
@@ -2757,10 +2781,34 @@ private lemma smoothConst0_spec (T d : ℕ) (ε R_W M_B R_r : ℝ) :
              sqT * (d : ℝ) * R_W * R_δ * (1 + L_AZ) * LφZ * C_fwd +
              2 * (d : ℝ) * sqd * sqT * R_W * R_δ * L_pZ * LφZ * C_fwd +
              4 * (d : ℝ) * sqT * R_W * R_δ * LφZ * C_fwd
-  exact ⟨sqd, sqT, Lφ1, LφZ, Lφ2, L_pZ, L_pB, L_AZ, L_AB, γ_fwd, C_fwd, Kg, γ_bk, R_δ, K_gB, K_gZ, C_δ,
-    b_W, c_W, a_B, b_B, c_B,
-    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-    rfl, rfl, rfl, rfl, rfl, by unfold smoothConst0; rfl⟩
+  { sqd, sqT, Lφ1, LφZ, Lφ2, L_pZ, L_pB, L_AZ, L_AB, γ_fwd, C_fwd, Kg, γ_bk, R_δ, K_gB, K_gZ, C_δ,
+    b_W, c_W, a_B, b_B, c_B }
+
+private lemma mkSmoothConsts_spec (T d : ℕ) (ε R_W M_B R_r : ℝ) :
+    SmoothConstsSpec T d ε R_W M_B R_r (mkSmoothConsts T d ε R_W M_B R_r) where
+  hsqd := rfl
+  hsqT := rfl
+  hLφ1 := rfl
+  hLφZ := rfl
+  hLφ2 := rfl
+  hLpZ := rfl
+  hLpB := rfl
+  hLAZ := rfl
+  hLAB := rfl
+  hγf := rfl
+  hCf := rfl
+  hKg := rfl
+  hγb := rfl
+  hRδ := rfl
+  hKgB := rfl
+  hKgZ := rfl
+  hCδ := rfl
+  hbW := rfl
+  hcW := rfl
+  haB := rfl
+  hbB := rfl
+  hcB := rfl
+  hβ := by unfold smoothConst0 mkSmoothConsts; rfl
 
 private lemma exactGrad_fwd_diff_le {T d L : ℕ} {ε R_W M_B : ℝ}
     (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
@@ -2844,7 +2892,16 @@ private lemma exactGrad_fwd_diff_le {T d L : ℕ} {ε R_W M_B : ℝ}
             matCLM (W idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i - attnAvg (B idx) (rnSeq ε (X' k)) i) +
             matCLM (W idx) (attnAvg (B idx) (rnSeq ε (X' k)) i - attnAvg (B idx) (rnSeq ε (X k)) i)))
         rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos one_pos hL_pos)] at htri
-        have htri2 := (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
+        have htri2 :=
+          (norm_add_le
+            (matCLM (ΔW idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i) +
+              matCLM (W idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i - attnAvg (B idx) (rnSeq ε (X' k)) i))
+            (matCLM (W idx) (attnAvg (B idx) (rnSeq ε (X' k)) i - attnAvg (B idx) (rnSeq ε (X k)) i))).trans
+          (add_le_add
+            (norm_add_le
+              (matCLM (ΔW idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i))
+              (matCLM (W idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i - attnAvg (B idx) (rnSeq ε (X' k)) i)))
+            le_rfl)
         have hbase := norm_le_tokMax hT (fun j => X' k j - X k j) i
         have hmul := mul_le_mul_of_nonneg_left (htri2.trans (add_le_add (add_le_add h1 h2) h3))
           (div_nonneg zero_le_one hL_pos.le)
@@ -3443,8 +3500,127 @@ private lemma exactGrad_combine_le {T d L : ℕ} {ε R_W M_B β₀ : ℝ}
   have hsr := Real.sqrt_le_sqrt hsq_all
   rwa [Real.sqrt_sq (mul_nonneg (div_nonneg hβ_pos.le hL_pos.le) hD_nn)] at hsr
 
-set_option maxHeartbeats 1600000 in
-set_option profiler true in
+private theorem exactGrad_lipschitz_from_spec {T d L : ℕ} {ε R_W M_B R_r β₀ : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
+    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hRr : 0 ≤ R_r)
+    (X₀ YStar : Fin T → Euc d) (hX₀_lo : ∀ i : Fin T, Real.sqrt (d : ℝ) ≤ ‖X₀ i‖)
+    (B W B' W' : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W) (hW' : ∀ ℓ : Fin L, frobNorm (W' ℓ) ≤ R_W)
+    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B) (hB' : ∀ ℓ : Fin L, frobNorm (B' ℓ) ≤ M_B)
+    (hr_le : Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i)) ≤ R_r)
+    (hr'_le : Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ L i - YStar i)) ≤ R_r)
+    (c : SmoothConsts) (s : SmoothConstsSpec T d ε R_W M_B R_r c)
+    (hβ : β₀ = 2 * (0 + c.b_W + c.c_W + c.a_B + c.b_B + c.c_B) + 1)
+    (hβ_pos : 0 < β₀) :
+    paramDist (fun ℓ => exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ)
+      (fun ℓ => exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ≤
+    (β₀ / (L : ℝ)) *
+      paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ) := by
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+  have hc0_pos : 0 < (1 - R_W) ^ 2 := by nlinarith only [hRW_lt]
+  have hsqd_nn : 0 ≤ c.sqd := by rw [s.hsqd]; exact Real.sqrt_nonneg _
+  have hsqT_nn : 0 ≤ c.sqT := by rw [s.hsqT]; exact Real.sqrt_nonneg _
+  have hLφ1_nn : 0 ≤ c.Lφ1 := by rw [s.hLφ1]; exact div_nonneg zero_le_one (Real.sqrt_nonneg _)
+  have hLφZ_nn : 0 ≤ c.LφZ := by rw [s.hLφZ]; exact mul_nonneg (by norm_num) hLφ1_nn
+  have hLφ2_nn : 0 ≤ c.Lφ2 := by
+    rw [s.hLφ2]; exact div_nonneg (by norm_num) (mul_nonneg hsqd_nn (add_nonneg (sq_nonneg _) hε.le))
+  have hLpZ_nn : 0 ≤ c.L_pZ := by rw [s.hLpZ]; exact mul_nonneg (mul_nonneg (by norm_num) hsqd_nn) hMB
+  have hLpB_nn : 0 ≤ c.L_pB := by rw [s.hLpB]; exact mul_nonneg (by norm_num) hd_pos.le
+  have hLAZ_nn : 0 ≤ c.L_AZ := by rw [s.hLAZ]; exact add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB)
+  have hLAB_nn : 0 ≤ c.L_AB := by rw [s.hLAB]; exact mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn
+  have hγf_nn : 0 ≤ c.γ_fwd := by rw [s.hγf]; exact mul_nonneg (mul_nonneg hRW_pos.le hLAZ_nn) hLφZ_nn
+  have hCf_nn : 0 ≤ c.C_fwd := by
+    rw [s.hCf]; exact mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _))
+      (add_nonneg hsqd_nn (mul_nonneg hRW_pos.le hLAB_nn))
+  have hKg_nn : 0 ≤ c.Kg := by
+    rw [s.hKg]; exact add_nonneg hsqT_nn
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB) (add_nonneg zero_le_one hsqT_nn))
+  have hγb_nn : 0 ≤ c.γ_bk := by rw [s.hγb]; exact mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRW_pos.le
+  have hRδ_nn : 0 ≤ c.R_δ := by rw [s.hRδ]; exact mul_nonneg (Real.exp_pos _).le hRr
+  have hKgB_nn : 0 ≤ c.K_gB := by
+    rw [s.hKgB]; exact add_nonneg (add_nonneg
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn)
+        (add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB))) hLpB_nn)
+      (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hMB) hsqd_nn) hLAB_nn))
+      (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hd_pos.le)
+  have hKgZ_nn : 0 ≤ c.K_gZ := by
+    rw [s.hKgZ]; exact add_nonneg (add_nonneg
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn)
+        (add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB))) hLpZ_nn)
+      (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hMB) hsqd_nn)
+        (add_nonneg zero_le_one hLAZ_nn)))
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hsqd_nn) hMB)
+  have hCδ_nn : 0 ≤ c.C_δ := by
+    rw [s.hCδ]; exact mul_nonneg (Real.exp_pos _).le (add_nonneg (add_nonneg
+      (mul_nonneg hsqT_nn hCf_nn)
+      (mul_nonneg (Real.sqrt_nonneg _) (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
+        (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))))
+      (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ2_nn hKg_nn) hRW_pos.le) hRδ_nn)
+        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgZ_nn) hLφZ_nn)) hCf_nn))
+  have hX_lo : ∀ k ≤ L, ∀ i : Fin T, (1 - R_W) * c.sqd ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i‖ := fun k hk i => by
+    have hd0 := preNormAttnState_drift_le hT hd hL hε hRW_pos.le B W hW X₀ k hk
+    have hkL : (k : ℝ) / (L : ℝ) ≤ 1 := (div_le_one hL_pos).mpr (by exact_mod_cast hk)
+    have hdi : ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i - X₀ i‖ ≤ R_W * c.sqd :=
+      ((norm_le_tokMax hT _ i).trans hd0).trans (by
+        rw [s.hsqd]
+        calc ((k : ℝ) / (L : ℝ)) * R_W * Real.sqrt (d : ℝ) ≤ 1 * R_W * Real.sqrt (d : ℝ) :=
+              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hkL hRW_pos.le) (Real.sqrt_nonneg _)
+          _ = R_W * Real.sqrt (d : ℝ) := by ring)
+    have htri := norm_sub_norm_le (X₀ i) (X₀ i - preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i)
+    rw [sub_sub_cancel, norm_sub_rev] at htri
+    rw [s.hsqd] at hdi ⊢; linarith only [htri, hdi, hX₀_lo i]
+  have hX'_lo : ∀ k ≤ L, ∀ i : Fin T, (1 - R_W) * c.sqd ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i‖ := fun k hk i => by
+    have hd0 := preNormAttnState_drift_le hT hd hL hε hRW_pos.le B' W' hW' X₀ k hk
+    have hkL : (k : ℝ) / (L : ℝ) ≤ 1 := (div_le_one hL_pos).mpr (by exact_mod_cast hk)
+    have hdi : ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i - X₀ i‖ ≤ R_W * c.sqd :=
+      ((norm_le_tokMax hT _ i).trans hd0).trans (by
+        rw [s.hsqd]
+        calc ((k : ℝ) / (L : ℝ)) * R_W * Real.sqrt (d : ℝ) ≤ 1 * R_W * Real.sqrt (d : ℝ) :=
+              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hkL hRW_pos.le) (Real.sqrt_nonneg _)
+          _ = R_W * Real.sqrt (d : ℝ) := by ring)
+    have htri := norm_sub_norm_le (X₀ i) (X₀ i - preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i)
+    rw [sub_sub_cancel, norm_sub_rev] at htri
+    rw [s.hsqd] at hdi ⊢; linarith only [htri, hdi, hX₀_lo i]
+  have hZ_diff_le : ∀ k ≤ L,
+      tokMax hT (fun j => rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k) j -
+        rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B W X₀ k) j) ≤
+      c.LφZ * tokMax hT (fun j => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j -
+        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j) := fun k hk => by
+    rw [tokMax_le_iff]; intro j
+    have h1 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j‖ ^ 2 := by
+      have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX_lo k hk j) 2
+      rwa [mul_pow, s.hsqd, Real.sq_sqrt hd_pos.le] at this
+    have h2 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j‖ ^ 2 := by
+      have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX'_lo k hk j) 2
+      rwa [mul_pow, s.hsqd, Real.sq_sqrt hd_pos.le] at this
+    have hlip := norm_rmsNormEps_sub_le_two hd hε hc0_pos h1 h2
+    rw [show 2 / Real.sqrt ((1 - R_W) ^ 2 + ε) = c.LφZ by rw [s.hLφZ, s.hLφ1]; ring] at hlip
+    exact hlip.trans (mul_le_mul_of_nonneg_left (norm_le_tokMax hT _ j) hLφZ_nn)
+  have hfwd_le := exactGrad_fwd_diff_le hT hd hL hε hRW_pos hMB
+    c.sqd c.LφZ c.L_AZ c.L_AB c.γ_fwd c.C_fwd s.hsqd s.hLAZ s.hLAB s.hγf s.hCf
+    hsqd_nn hLφZ_nn hLAZ_nn hLAB_nn hγf_nn X₀ B W B' W' hW hB hZ_diff_le
+  have hδ_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (deltaAt ε B W X₀ YStar k)) ≤ c.R_δ := fun k hk => by
+    have h := (backprop_delta_bounds hT hd hL hε hRW_pos.le hRW_lt hMB (Nat.cast_nonneg T) B W X₀ YStar
+      hB hW (fun j hj i => by rw [← s.hsqd]; exact hX_lo j hj.le i) (fun ℓ => colMaxProb_le_T hT _ _) k hk).1.trans
+      (mul_le_mul_of_nonneg_left hr_le (Real.exp_pos _).le)
+    rwa [s.hRδ, s.hγb, s.hLφ1, s.hKg, s.hsqT]
+  have hδ'_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (deltaAt ε B' W' X₀ YStar k)) ≤ c.R_δ := fun k hk => by
+    have h := (backprop_delta_bounds hT hd hL hε hRW_pos.le hRW_lt hMB (Nat.cast_nonneg T) B' W' X₀ YStar
+      hB' hW' (fun j hj i => by rw [← s.hsqd]; exact hX'_lo j hj.le i) (fun ℓ => colMaxProb_le_T hT _ _) k hk).1.trans
+      (mul_le_mul_of_nonneg_left hr'_le (Real.exp_pos _).le)
+    rwa [s.hRδ, s.hγb, s.hLφ1, s.hKg, s.hsqT]
+  have hδ_diff_le := exactGrad_bwd_diff_le hT hd hL hε hRW_pos hRW_lt hMB hRr
+    c.sqd c.sqT c.Lφ1 c.LφZ c.Lφ2 c.L_pZ c.L_pB c.L_AZ c.L_AB c.C_fwd c.Kg c.γ_bk c.R_δ c.K_gB c.K_gZ c.C_δ
+    s.hsqd s.hsqT s.hLφ1 s.hLφ2 s.hLpZ s.hLpB s.hLAZ s.hLAB s.hKg s.hγb s.hKgB s.hKgZ s.hCδ
+    hsqd_nn hsqT_nn hLφ1_nn hLφZ_nn hLφ2_nn hCf_nn hKg_nn hγb_nn hRδ_nn hKgB_nn hKgZ_nn
+    X₀ YStar B W B' W' hW hW' hB hB' hX_lo hX'_lo hZ_diff_le hfwd_le hδ_bd hδ'_bd
+  exact exactGrad_combine_le hT hd hL hε hRW_pos hMB hβ_pos
+    c.sqd c.sqT c.LφZ c.L_pZ c.L_pB c.L_AZ c.L_AB c.C_fwd c.R_δ c.C_δ c.b_W c.c_W c.a_B c.b_B c.c_B
+    s.hsqd s.hsqT s.hLpZ s.hLpB s.hLAZ s.hLAB s.hbW s.hcW s.haB s.hbB s.hcB hβ
+    hsqd_nn hsqT_nn hLφZ_nn hLpZ_nn hLpB_nn hLAZ_nn hLAB_nn hCf_nn hRδ_nn hCδ_nn
+    X₀ YStar B W B' W' hW hB hZ_diff_le hfwd_le hδ_bd hδ'_bd hδ_diff_le
+
 /-- **A44 Theorem 3 (Full-Stack `(β₀ / L)`-Smoothness on the Parameter Ball)**:
 For ALL `T, d, L ≥ 1`, ALL `ε > 0`, `0 < R_W < 1`, `0 ≤ M_B`, and ANY `(B, W), (B', W')` inside
 `{‖W_ℓ‖_F ≤ R_W, ‖B_ℓ‖_F ≤ M_B}` (with `‖X_{0,i}‖ ≥ √d` and `‖r‖₂ ≤ R_r`):
@@ -3461,117 +3637,13 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
     paramDist (fun ℓ => exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ)
       (fun ℓ => exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ≤
     (smoothConst0 T d ε R_W M_B R_r / (L : ℝ)) *
-      paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ) := by
-  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
-  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
-  have hc0_pos : 0 < (1 - R_W) ^ 2 := by nlinarith only [hRW_lt]
-  obtain ⟨sqd, sqT, Lφ1, LφZ, Lφ2, L_pZ, L_pB, L_AZ, L_AB, γ_fwd, C_fwd, Kg, γ_bk, R_δ, K_gB, K_gZ, C_δ,
-    b_W, c_W, a_B, b_B, c_B,
-    hsqd, hsqT, hLφ1, hLφZ, hLφ2, hLpZ, hLpB, hLAZ, hLAB, hγf, hCf, hKg, hγb, hRδ, hKgB, hKgZ, hCδ,
-    hbW, hcW, haB, hbB, hcB, hβ⟩ := smoothConst0_spec T d ε R_W M_B R_r
-  have hsqd_nn : 0 ≤ sqd := by rw [hsqd]; exact Real.sqrt_nonneg _
-  have hsqT_nn : 0 ≤ sqT := by rw [hsqT]; exact Real.sqrt_nonneg _
-  have hLφ1_nn : 0 ≤ Lφ1 := by rw [hLφ1]; exact div_nonneg zero_le_one (Real.sqrt_nonneg _)
-  have hLφZ_nn : 0 ≤ LφZ := by rw [hLφZ]; exact mul_nonneg (by norm_num) hLφ1_nn
-  have hLφ2_nn : 0 ≤ Lφ2 := by
-    rw [hLφ2]; exact div_nonneg (by norm_num) (mul_nonneg hsqd_nn (add_nonneg (sq_nonneg _) hε.le))
-  have hLpZ_nn : 0 ≤ L_pZ := by rw [hLpZ]; exact mul_nonneg (mul_nonneg (by norm_num) hsqd_nn) hMB
-  have hLpB_nn : 0 ≤ L_pB := by rw [hLpB]; exact mul_nonneg (by norm_num) hd_pos.le
-  have hLAZ_nn : 0 ≤ L_AZ := by rw [hLAZ]; exact add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB)
-  have hLAB_nn : 0 ≤ L_AB := by rw [hLAB]; exact mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn
-  have hγf_nn : 0 ≤ γ_fwd := by rw [hγf]; exact mul_nonneg (mul_nonneg hRW_pos.le hLAZ_nn) hLφZ_nn
-  have hCf_nn : 0 ≤ C_fwd := by
-    rw [hCf]; exact mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _))
-      (add_nonneg hsqd_nn (mul_nonneg hRW_pos.le hLAB_nn))
-  have hKg_nn : 0 ≤ Kg := by
-    rw [hKg]; exact add_nonneg hsqT_nn
-      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB) (add_nonneg zero_le_one hsqT_nn))
-  have hγb_nn : 0 ≤ γ_bk := by rw [hγb]; exact mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRW_pos.le
-  have hRδ_nn : 0 ≤ R_δ := by rw [hRδ]; exact mul_nonneg (Real.exp_pos _).le hRr
-  have hKgB_nn : 0 ≤ K_gB := by
-    rw [hKgB]; exact add_nonneg (add_nonneg
-      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn)
-        (add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB))) hLpB_nn)
-      (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hMB) hsqd_nn) hLAB_nn))
-      (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hd_pos.le)
-  have hKgZ_nn : 0 ≤ K_gZ := by
-    rw [hKgZ]; exact add_nonneg (add_nonneg
-      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn)
-        (add_nonneg zero_le_one (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hMB))) hLpZ_nn)
-      (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hMB) hsqd_nn)
-        (add_nonneg zero_le_one hLAZ_nn)))
-      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hsqT_nn) hsqd_nn) hMB)
-  have hCδ_nn : 0 ≤ C_δ := by
-    rw [hCδ]; exact mul_nonneg (Real.exp_pos _).le (add_nonneg (add_nonneg
-      (mul_nonneg hsqT_nn hCf_nn)
-      (mul_nonneg (Real.sqrt_nonneg _) (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
-        (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))))
-      (mul_nonneg (add_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ2_nn hKg_nn) hRW_pos.le) hRδ_nn)
-        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgZ_nn) hLφZ_nn)) hCf_nn))
-  have hX_lo : ∀ k ≤ L, ∀ i : Fin T, (1 - R_W) * sqd ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i‖ := fun k hk i => by
-    have hd0 := preNormAttnState_drift_le hT hd hL hε hRW_pos.le B W hW X₀ k hk
-    have hkL : (k : ℝ) / (L : ℝ) ≤ 1 := (div_le_one hL_pos).mpr (by exact_mod_cast hk)
-    have hdi : ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i - X₀ i‖ ≤ R_W * sqd :=
-      ((norm_le_tokMax hT _ i).trans hd0).trans (by
-        rw [hsqd]
-        calc ((k : ℝ) / (L : ℝ)) * R_W * Real.sqrt (d : ℝ) ≤ 1 * R_W * Real.sqrt (d : ℝ) :=
-              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hkL hRW_pos.le) (Real.sqrt_nonneg _)
-          _ = R_W * Real.sqrt (d : ℝ) := by ring)
-    have htri := norm_sub_norm_le (X₀ i) (X₀ i - preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i)
-    rw [sub_sub_cancel, norm_sub_rev] at htri
-    rw [hsqd] at hdi ⊢; linarith only [htri, hdi, hX₀_lo i]
-  have hX'_lo : ∀ k ≤ L, ∀ i : Fin T, (1 - R_W) * sqd ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i‖ := fun k hk i => by
-    have hd0 := preNormAttnState_drift_le hT hd hL hε hRW_pos.le B' W' hW' X₀ k hk
-    have hkL : (k : ℝ) / (L : ℝ) ≤ 1 := (div_le_one hL_pos).mpr (by exact_mod_cast hk)
-    have hdi : ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i - X₀ i‖ ≤ R_W * sqd :=
-      ((norm_le_tokMax hT _ i).trans hd0).trans (by
-        rw [hsqd]
-        calc ((k : ℝ) / (L : ℝ)) * R_W * Real.sqrt (d : ℝ) ≤ 1 * R_W * Real.sqrt (d : ℝ) :=
-              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hkL hRW_pos.le) (Real.sqrt_nonneg _)
-          _ = R_W * Real.sqrt (d : ℝ) := by ring)
-    have htri := norm_sub_norm_le (X₀ i) (X₀ i - preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k i)
-    rw [sub_sub_cancel, norm_sub_rev] at htri
-    rw [hsqd] at hdi ⊢; linarith only [htri, hdi, hX₀_lo i]
-  have hZ_diff_le : ∀ k ≤ L,
-      tokMax hT (fun j => rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k) j -
-        rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B W X₀ k) j) ≤
-      LφZ * tokMax hT (fun j => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j -
-        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j) := fun k hk => by
-    rw [tokMax_le_iff]; intro j
-    have h1 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j‖ ^ 2 := by
-      have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX_lo k hk j) 2
-      rwa [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this
-    have h2 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j‖ ^ 2 := by
-      have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX'_lo k hk j) 2
-      rwa [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this
-    have hlip := norm_rmsNormEps_sub_le_two hd hε hc0_pos h1 h2
-    rw [show 2 / Real.sqrt ((1 - R_W) ^ 2 + ε) = LφZ by rw [hLφZ, hLφ1]; ring] at hlip
-    exact hlip.trans (mul_le_mul_of_nonneg_left (norm_le_tokMax hT _ j) hLφZ_nn)
-  have hfwd_le := exactGrad_fwd_diff_le hT hd hL hε hRW_pos hMB
-    sqd LφZ L_AZ L_AB γ_fwd C_fwd hsqd hLAZ hLAB hγf hCf
-    hsqd_nn hLφZ_nn hLAZ_nn hLAB_nn hγf_nn X₀ B W B' W' hW hB hZ_diff_le
-  have hδ_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (deltaAt ε B W X₀ YStar k)) ≤ R_δ := fun k hk => by
-    have h := (backprop_delta_bounds hT hd hL hε hRW_pos.le hRW_lt hMB (Nat.cast_nonneg T) B W X₀ YStar
-      hB hW (fun j hj i => by rw [← hsqd]; exact hX_lo j hj.le i) (fun ℓ => colMaxProb_le_T hT _ _) k hk).1.trans
-      (mul_le_mul_of_nonneg_left hr_le (Real.exp_pos _).le)
-    rwa [hRδ, hγb, hLφ1, hKg, hsqT]
-  have hδ'_bd : ∀ k ≤ L, Real.sqrt (tokNormSq (deltaAt ε B' W' X₀ YStar k)) ≤ R_δ := fun k hk => by
-    have h := (backprop_delta_bounds hT hd hL hε hRW_pos.le hRW_lt hMB (Nat.cast_nonneg T) B' W' X₀ YStar
-      hB' hW' (fun j hj i => by rw [← hsqd]; exact hX'_lo j hj.le i) (fun ℓ => colMaxProb_le_T hT _ _) k hk).1.trans
-      (mul_le_mul_of_nonneg_left hr'_le (Real.exp_pos _).le)
-    rwa [hRδ, hγb, hLφ1, hKg, hsqT]
-  have hδ_diff_le := exactGrad_bwd_diff_le hT hd hL hε hRW_pos hRW_lt hMB hRr
-    sqd sqT Lφ1 LφZ Lφ2 L_pZ L_pB L_AZ L_AB C_fwd Kg γ_bk R_δ K_gB K_gZ C_δ
-    hsqd hsqT hLφ1 hLφ2 hLpZ hLpB hLAZ hLAB hKg hγb hKgB hKgZ hCδ
-    hsqd_nn hsqT_nn hLφ1_nn hLφZ_nn hLφ2_nn hCf_nn hKg_nn hγb_nn hRδ_nn hKgB_nn hKgZ_nn
-    X₀ YStar B W B' W' hW hW' hB hB' hX_lo hX'_lo hZ_diff_le hfwd_le hδ_bd hδ'_bd
-  have hβ_pos : 0 < smoothConst0 T d ε R_W M_B R_r := smoothConst0_pos T d hε hRW_pos.le hMB hRr
-  generalize smoothConst0 T d ε R_W M_B R_r = β₀ at hβ hβ_pos ⊢
-  exact exactGrad_combine_le hT hd hL hε hRW_pos hMB hβ_pos
-    sqd sqT LφZ L_pZ L_pB L_AZ L_AB C_fwd R_δ C_δ b_W c_W a_B b_B c_B
-    hsqd hsqT hLpZ hLpB hLAZ hLAB hbW hcW haB hbB hcB hβ
-    hsqd_nn hsqT_nn hLφZ_nn hLpZ_nn hLpB_nn hLAZ_nn hLAB_nn hCf_nn hRδ_nn hCδ_nn
-    X₀ YStar B W B' W' hW hB hZ_diff_le hfwd_le hδ_bd hδ'_bd hδ_diff_le
+      paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ) :=
+  exactGrad_lipschitz_from_spec hT hd hL hε hRW_pos hRW_lt hMB hRr X₀ YStar hX₀_lo B W B' W'
+    hW hW' hB hB' hr_le hr'_le
+    (mkSmoothConsts T d ε R_W M_B R_r) (mkSmoothConsts_spec T d ε R_W M_B R_r)
+    (smoothConst0 T d ε R_W M_B R_r)
+    (mkSmoothConsts_spec T d ε R_W M_B R_r).hβ
+    (smoothConst0_pos T d hε hRW_pos.le hMB hRr)
 
 /-- **A44 Descent Lemma (`L`-Scaled Smooth Descent Step)**:
 If the entire line segment from `(B, W)` to `(B - η ∇B, W - η ∇W)` stays in the ball `ℬ`
