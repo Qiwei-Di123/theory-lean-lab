@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ec58512`, committed `2026-12-30 19:42:51 +0000`)
-- **Generated**: `2026-12-30 19:48 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 291 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `291` Lean files (`287,101` lines), **`2026`** public `theorem` declarations, **`1291`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4d33cbc`, committed `2026-12-30 19:48:06 +0000`)
+- **Generated**: `2026-12-30 20:03 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 292 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `292` Lean files (`288,002` lines), **`2035`** public `theorem` declarations, **`1291`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=46 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
 
 ---
-## All 200 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 201 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -8952,7 +8952,7 @@ theorem a43_multitoken_attn_pre_post_witness :
 
 ```
 
-## === Pillar `O` (45 modules) ===
+## === Pillar `O` (46 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -13144,8 +13144,126 @@ theorem o44_nonaligned_and_momentum_muon_witness :
 
 ```
 
-### `O45` — O45 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v_t)` Convergence — & Rotational Symmetry Breaking on Real `ε_n > 0` `R
-*File*: `TheoryLab/NNSubRiemannian/O45AdamWRmsNormEpsNonlinear.lean` (2455 lines | 16 theorems, 26 lemmas, 17 defs)
+### `O45` — O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br
+*File*: `TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean` (901 lines | 9 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem asymmetric_polar_universal_descent {m n : ℕ}
+    (M P : Matrix (Fin m) (Fin n) ℝ) (Q S : Matrix (Fin n) (Fin n) ℝ)
+    (d_a d_b : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i)
+    (hpol : IsRectPolar (M * orthDiag Q d_a) P S) :
+    let H_b := orthDiag Q d_b
+    frobInner M (P * H_b) = ∑ i : Fin n, (d_b i / d_a i) * (Qᵀ * S * Q) i i ∧
+    (∀ c_lo : ℝ, (∀ i, c_lo ≤ d_b i / d_a i) → c_lo * Matrix.trace S ≤ frobInner M (P * H_b)) ∧
+    (∀ c_hi : ℝ, (∀ i, d_b i / d_a i ≤ c_hi) → frobInner M (P * H_b) ≤ c_hi * Matrix.trace S) ∧
+    0 ≤ frobInner M (P * H_b) ∧
+    (M ≠ 0 → 0 < frobInner M (P * H_b))
+
+theorem symmetric_polar_monotone_1x2 {r x₁ y₁ x₂ y₂ : ℝ} (_hr : 0 < r)
+    (h1 : (r * x₁) ^ 2 + y₁ ^ 2 > 0) (h2 : (r * x₂) ^ 2 + y₂ ^ 2 > 0) :
+    let d1 := asymPolar2 r r x₁ y₁
+    let d2 := asymPolar2 r r x₂ y₂
+    0 ≤ (x₂ - x₁) * (d2.1 - d1.1) + (y₂ - y₁) * (d2.2 - d1.2)
+
+theorem asymmetric_polar_symm_jac_det {r_a r_b x y : ℝ}
+    (hra : 0 < r_a) (_hrb : 0 < r_b) (hρsq : 0 < (r_a * x) ^ 2 + y ^ 2) :
+    let u := r_a * x
+    let ρ := Real.sqrt (u ^ 2 + y ^ 2)
+    let j11 := r_a * r_b * y ^ 2 / ρ ^ 3
+    let j12 := -(r_b * u * y) / ρ ^ 3
+    let j21 := -(r_a * u * y) / ρ ^ 3
+    let j22 := u ^ 2 / ρ ^ 3
+    HasDerivAt (fun t => (asymPolar2 r_a r_b t y).1) j11 x ∧
+    HasDerivAt (fun t => (asymPolar2 r_a r_b x t).1) j12 y ∧
+    HasDerivAt (fun t => (asymPolar2 r_a r_b t y).2) j21 x ∧
+    HasDerivAt (fun t => (asymPolar2 r_a r_b x t).2) j22 y ∧
+    j11 * j22 - ((j12 + j21) / 2) ^ 2 = -((r_a - r_b) ^ 2 / 4) * (u ^ 2 * y ^ 2 / ρ ^ 6) ∧
+    (j11 * j22 - ((j12 + j21) / 2) ^ 2 < 0 ↔ r_a ≠ r_b ∧ x ≠ 0 ∧ y ≠ 0)
+
+theorem asymmetric_polar_equilibration_and_three_line_intersection
+    {κ a b x y ρ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≠ 1) (hx : x ≠ 0) (hy : y ≠ 0) (hρ : 0 < ρ) :
+    let xdot := -(κ ^ (1 - a - b) * x) / ρ
+    let ydot := -y / ρ
+    xdot / x - ydot / y = (1 - κ ^ (1 - (a + b))) / ρ ∧
+    (xdot / x - ydot / y = 0 ↔ a + b = 1) ∧
+    ((a = 1 / 2 ∧ a = b ∧ a + b = 1) ↔ (a = 1 / 2 ∧ b = 1 / 2))
+
+theorem right_precond_noise_whitening_unique {n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) {τ a : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hc : ∀ i, 0 < c i) (hτ : 0 < τ) :
+    let C := orthDiag Q c
+    let H_a := orthDiag Q (fun i => c i ^ (-a))
+    H_a * (τ • C) * H_a = τ • orthDiag Q (fun i => c i ^ (1 - 2 * a)) ∧
+    (a = 1 / 2 → H_a * (τ • C) * H_a = τ • (1 : Matrix (Fin n) (Fin n) ℝ)) ∧
+    ((∃ i j : Fin n, c i ≠ c j) →
+      (H_a * (τ • C) * H_a = τ • (1 : Matrix (Fin n) (Fin n) ℝ) ↔ a = 1 / 2))
+
+theorem anisotropic_shaped_wd_inverse_ball {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
+    (W O : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    {η lam s : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hr : ∀ i, 0 < r i) (hη : 0 < η) (hlam : 0 < lam) (hs : 0 ≤ s)
+    (hO : ∀ t, SpecLe (O t) 1)
+    (hstep : ∀ t, W (t + 1) =
+      W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)) - (η * s) • (O t * orthDiag Q r)) :
+    let R := orthDiag Q r
+    let q : Fin n → (Fin n → ℝ) := fun i j => Q j i
+    (∀ i : Fin n, η * lam * r i ^ 2 ≤ 1 → ∀ t : ℕ,
+      vecNorm2 ((W t).mulVec (q i)) ≤
+        (1 - η * lam * r i ^ 2) ^ t * vecNorm2 ((W 0).mulVec (q i)) +
+        (s / (lam * r i)) * (1 - (1 - η * lam * r i ^ 2) ^ t)) ∧
+    (∀ i : Fin n, η * lam * r i ^ 2 ≤ 1 →
+      vecNorm2 ((W 0 * R).mulVec (q i)) ≤ s / lam →
+      ∀ t : ℕ, vecNorm2 ((W t * R).mulVec (q i)) ≤ s / lam) ∧
+    ((∀ i : Fin n, η * lam * r i ^ 2 ≤ 1) →
+      (∀ i : Fin n, vecNorm2 ((W 0 * R).mulVec (q i)) ≤ s / lam) →
+      ∀ t : ℕ, frobInner (W t * R) (W t * R) ≤ (n : ℝ) * (s / lam) ^ 2)
+
+theorem anisotropic_shaped_wd_divergence {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
+    (W : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    {η lam : ℝ} (hQ2 : Qᵀ * Q = 1)
+    (hstep : ∀ t, W (t + 1) = W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)))
+    (i : Fin n) (hdiv : 2 < η * lam * r i ^ 2) :
+    let q : Fin n → ℝ := fun j => Q j i
+    1 < |1 - η * lam * r i ^ 2| ∧
+    ∀ t : ℕ,
+      (W t).mulVec q = (1 - η * lam * r i ^ 2) ^ t • ((W 0).mulVec q) ∧
+      vecNorm2 ((W t).mulVec q) = |1 - η * lam * r i ^ 2| ^ t * vecNorm2 ((W 0).mulVec q)
+
+theorem one_sided_right_precond_breaks_balance_2x2 {r₁ r₂ η : ℝ}
+    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) :
+    let W₁ : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let W₂ : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let U : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
+    let R : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![r₁, r₂]
+    let W₁' := W₁ + η • (U * R)
+    let W₂' := W₂ + η • (U * R)
+    IsPolarDecomp (horizStep1 W₂ U * R) U R ∧
+    IsPolarDecomp (horizStep2 W₁ U * R) U R ∧
+    imbalance W₁ W₂ = 0 ∧
+    imbalance W₁' W₂' = Matrix.diagonal ![-(r₁ ^ 2 - r₂ ^ 2) * η ^ 2, (r₁ ^ 2 - r₂ ^ 2) * η ^ 2] ∧
+    (r₁ ≠ r₂ → η ≠ 0 → imbalance W₁' W₂' ≠ 0)
+
+theorem o45_asymmetric_polar_and_shaped_wd_witness :
+    let d1 := asymPolar2 (1 / 16) (1 / 2) 64 3
+    let d2 := asymPolar2 (1 / 16) (1 / 2) 96 8
+    d1 = (2 / 5, 3 / 5) ∧
+    d2 = (3 / 10, 4 / 5) ∧
+    (96 - 64 : ℝ) * (d2.1 - d1.1) + (8 - 3 : ℝ) * (d2.2 - d1.2) = -11 / 5 ∧
+    (96 - 64 : ℝ) * (d2.1 - d1.1) + (8 - 3 : ℝ) * (d2.2 - d1.2) < 0 ∧
+    imbalance ((1 : Matrix (Fin 2) (Fin 2) ℝ) + (1 / 10 : ℝ) • (!![0, 1; -1, 0] * Matrix.diagonal ![(2 : ℝ), 1]))
+              ((1 : Matrix (Fin 2) (Fin 2) ℝ) + (1 / 10 : ℝ) • (!![0, 1; -1, 0] * Matrix.diagonal ![(2 : ℝ), 1])) =
+      Matrix.diagonal ![(-3 / 100 : ℝ), 3 / 100] ∧
+    (1 : ℝ) < |(1 : ℝ) - 3|
+
+```
+
+### `O46` — O46 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v_t)` Convergence — & Rotational Symmetry Breaking on Real `ε_n > 0` `R
+*File*: `TheoryLab/NNSubRiemannian/O46AdamWRmsNormEpsNonlinear.lean` (2455 lines | 16 theorems, 26 lemmas, 17 defs)
 
 ```lean
 theorem hasDerivAt_adamwPsi {lam εa x : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
@@ -13353,7 +13471,7 @@ theorem zero_wd_rmsnormEps_no_aligned_fixed_point {εn c : ℝ} (hεn : 0 < εn)
     let w : Fin 2 → ℝ := ![c, c]
     vecDot w (rmsGrad εn yStar w) < 0
 
-theorem o45_adamw_rmsnorm_eps_witness :
+theorem o46_adamw_rmsnorm_eps_witness :
     let yStar : Fin 2 → ℝ := ![2, 1]
     (∃ η : ℝ, 0 < η ∧
       let Ecap := adamwObj (rmsLoss 1 yStar) (1 / 2) 1 0 + 1

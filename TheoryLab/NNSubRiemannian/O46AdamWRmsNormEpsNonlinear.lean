@@ -14,7 +14,7 @@ import TheoryLab.NNSubRiemannian.E04WeightDecayAndEps
 import TheoryLab.NNSubRiemannian.O40SelfConsistentEpsRMSNormWD
 
 /-!
-# O45 (`O-5` | `O40 × O42 × E04`):
+# O46 (`O-5` | `O40 × O42 × E04`):
 # Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v_t)` Convergence
 # & Rotational Symmetry Breaking on Real `ε_n > 0` `RMSNorm_ε` Networks
 
@@ -53,14 +53,14 @@ convergence on nonlinear networks"*), directly reusing `E04` (`rmsNormEps`) and 
      contrasting with exact collinearity `w_L2 0 * y₁ = w_L2 1 * y₀` of `L2-Adam` / `SGDW`, and
      absence of ANY finite fixed point when `lam = 0` (`y₀ = y₁ > 0`).
 
-4. **Concrete Quantitative Witness (`o45_adamw_rmsnorm_eps_witness`)** at
+4. **Concrete Quantitative Witness (`o46_adamw_rmsnorm_eps_witness`)** at
    `d = 2, ε_n = 1, ε_a = 1, lam = 1/2, β₁ = 1/2, β₂ = 3/4, y* = (2, 1)`.
 -/
 
 open scoped BigOperators
 open Real Filter Topology
 
-namespace O45AdamW
+namespace O46AdamW
 
 /-! ### 0. Lightweight Coordinate-Vector Helpers -/
 
@@ -2337,7 +2337,7 @@ theorem zero_wd_rmsnormEps_no_aligned_fixed_point {εn c : ℝ} (hεn : 0 < εn)
   have hpos1 : 0 < 4 * εn * Real.sqrt 2 * c / (s * Real.sqrt s) := by positivity
   linarith [mul_pos hpos1 (show 0 < 1 - Real.sqrt 2 / Real.sqrt s * c by linarith)]
 
-/-! ### 4. Concrete Quantitative Witness (`o45_adamw_rmsnorm_eps_witness`) -/
+/-! ### 4. Concrete Quantitative Witness (`o46_adamw_rmsnorm_eps_witness`) -/
 
 /-- Concrete `d = 2, ε_n = 1, ε_a = 1, lam = 1/2, β₁ = 1/2, β₂ = 3/4, y* = (2, 1)` witness:
 1. Full stateful per-coordinate `AdamW` from `(0, 0, 0)` stays strictly inside `(-R, R)² ⊂ (-2, 2)²`
@@ -2346,7 +2346,7 @@ theorem zero_wd_rmsnormEps_no_aligned_fixed_point {εn c : ℝ} (hεn : 0 < εn)
    `0 < w_* 1 < w_* 0 < 2` AND `w_* 0 < 2 * w_* 1` (`1 < w₀/w₁ < 2`);
 3. Every `L2-Adam` / `SGDW` fixed point satisfies exact collinearity `w_L2 0 = 2 * w_L2 1`;
 4. Zero-WD `Adam` on `y* = (1, 1)` pushes outward (`⟨w, g(w)⟩ < 0`) at every positive aligned ray. -/
-theorem o45_adamw_rmsnorm_eps_witness :
+theorem o46_adamw_rmsnorm_eps_witness :
     let yStar : Fin 2 → ℝ := ![2, 1]
     (∃ η : ℝ, 0 < η ∧
       let Ecap := adamwObj (rmsLoss 1 yStar) (1 / 2) 1 0 + 1
@@ -2452,4 +2452,4 @@ theorem o45_adamw_rmsnorm_eps_witness :
     positivity
   exact ⟨η, hη_pos, by linarith, hres.1, 4 * Ecap / (η * cpsi * 1 ^ 2), hC_pos, hres.2.1⟩
 
-end O45AdamW
+end O46AdamW

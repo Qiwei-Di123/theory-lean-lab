@@ -1,19 +1,19 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "ec58512",
-  "commit_date": "2026-12-30 19:42:51 +0000",
-  "generated_at": "2026-12-30 19:48 UTC",
+  "commit_sha": "4d33cbc",
+  "commit_date": "2026-12-30 19:48:06 +0000",
+  "generated_at": "2026-12-30 20:03 UTC",
   "integrity_passed": true,
-  "total_lean_files": 291,
-  "total_lines": 287101,
-  "total_theorems": 2026,
+  "total_lean_files": 292,
+  "total_lines": 288002,
+  "total_theorems": 2035,
   "total_lemmas": 1291,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 43,
-    "O": 45,
+    "O": 46,
     "D": 43,
     "M": 36
   },
@@ -23,12 +23,6 @@
       "title": "D43 (`D-5` | `D36 × M34`): — Coupled Softmax-Attention vs. Lookup-Memorizer Grokking Transition & — Universal `λ > 0` Stationary-Point Generalization Theorem",
       "theorems": 10,
       "file": "TheoryLab/NNSubRiemannian/D43AttentionGrokking.lean"
-    },
-    {
-      "id": "O45",
-      "title": "O45 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v_t)` Convergence — & Rotational Symmetry Breaking on Real `ε_n > 0` `R",
-      "theorems": 16,
-      "file": "TheoryLab/NNSubRiemannian/O45AdamWRmsNormEpsNonlinear.lean"
     },
     {
       "id": "A43",
@@ -67,30 +61,42 @@
       "file": "TheoryLab/NNSubRiemannian/M35RandomInitNTK.lean"
     },
     {
-      "id": "D41",
-      "title": "D41 (`D-1` | `D38 × D40`): — Exact General-`K` Staircase Balance Identity & End-to-End `K = 3` — Simultaneous Discrete GD Convergence From Exact Zero `(0, 0, 0)`",
-      "theorems": 9,
-      "file": "TheoryLab/NNSubRiemannian/D41K3StaircaseFromZero.lean"
+      "id": "A01",
+      "title": "A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling",
+      "theorems": 15,
+      "file": "TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean"
     },
     {
-      "id": "O43",
-      "title": "O43 (`O-2` | `O03 × O39 × C01`): — General-Angle & Arbitrary-`d` Rotating-Eigenspace EoS Phase Diagrams — and Exact Multi-Step Coupled Bilinear EoS Self-Stabilization",
-      "theorems": 13,
-      "file": "TheoryLab/NNSubRiemannian/O43RotatingAndBilinearEoS.lean"
+      "id": "A02",
+      "title": "A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)",
+      "theorems": 8,
+      "file": "TheoryLab/NNSubRiemannian/A02MultiNeuronCompetition.lean"
+    },
+    {
+      "id": "A03",
+      "title": "A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/A03DeepResidualChains.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 106.9,
-      "est_tokens": 30676
+      "size_kb": 103.3,
+      "est_tokens": 29676
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 55.3,
-      "est_tokens": 15293
+      "size_kb": 49.5,
+      "est_tokens": 13654
+    },
+    "papers": {
+      "filename": "packet_papers.md",
+      "rel_path": "docs/review/packet_papers.md",
+      "size_kb": 40.3,
+      "est_tokens": 11937
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 250.1,
-      "est_tokens": 67611
+      "size_kb": 256.3,
+      "est_tokens": 69330
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1151.2,
-      "est_tokens": 313346
+      "size_kb": 1157.4,
+      "est_tokens": 315065
     }
   }
 }

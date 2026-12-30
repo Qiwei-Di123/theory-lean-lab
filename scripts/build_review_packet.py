@@ -498,6 +498,37 @@ def main() -> int:
     p_rec.write_text(rec_prompt + header_meta + "\n".join(rec_body), encoding="utf-8")
     written["recent"] = p_rec
 
+    # 2b. packet_papers.md (Real-Paper Audits + General B-Pool + Promoted Lean Signatures + Catalyzed Conjectures)
+    papers_dir = TOPIC_DIR / "papers"
+    atlas_path = TOPIC_DIR / "PAPERS_ATLAS.md"
+    paper_files = sorted(papers_dir.glob("P*.md")) if papers_dir.exists() else []
+    if atlas_path.exists() or paper_files:
+        pap_prompt = make_referee_prompt(
+            "Real-Paper Synthesis, Mathematical Audit & Catalyzed Conjectures Audit (`P` Track + Promoted Lean Modules)",
+            [
+                "Audit our Positive and Adversarial mathematical claims on each paper (e.g., P01 Toner): verify whether our attacks (non-monotonicity iff a != b, shaped-WD inverse absorbing ball & discrete divergence, raw-basis AdamT vs O38, one-sided balance breaking, rank-1 mean spike) are mathematically airtight or contain any flaw/overstatement;",
+                "Audit the exact Lean 4 theorem statements of promoted paper-motivated modules (e.g., O45) below for vacuousness, hidden hypotheses, or gaps relative to the paper claims;",
+                "Critique the 4 framework-native new conjectures catalyzed by the paper (O46, O47, M37, D43): identify which are genuinely deep & well-posed, fix any missing hypotheses, and spot any subtle pitfalls before Lean formalization.",
+            ],
+        )
+        pap_parts = []
+        if atlas_path.exists():
+            pap_parts.append("## Real-Paper Synthesis Atlas & General Theorem Pool (`PAPERS_ATLAS.md`)\n\n" + atlas_path.read_text(encoding="utf-8").strip() + "\n")
+        for pf in paper_files:
+            pap_parts.append(f"## Full Mathematical Audit Report: `{pf.name}`\n\n" + pf.read_text(encoding="utf-8").strip() + "\n")
+        # Include exact stripped Lean signatures of promoted paper-motivated modules (detect via `Motivated by \`P` or `O45`)
+        promoted_mods = [
+            m for m in modules
+            if "Motivated by `P" in (LEAN_DIR / m.filename).read_text(encoding="utf-8")
+        ]
+        if promoted_mods:
+            pap_parts.append("## Exact Stripped Lean 4 Signatures of Paper-Motivated Core Modules\n")
+            for m in promoted_mods:
+                pap_parts.append(format_module_signatures(m, include_lemmas=False, include_defs=True))
+        p_pap = OUT_DIR / "packet_papers.md"
+        p_pap.write_text(pap_prompt + header_meta + "\n---\n\n".join(pap_parts), encoding="utf-8")
+        written["papers"] = p_pap
+
     # 3. Per-pillar packets (A, O, D, M)
     pillar_meta = {
         "A": ("Pillar `A` (Architecture Primitives) Deep Audit", "Evaluate coverage depth across modern architectures (Attention, Norms, RoPE, MLPs, ResNets, Generative Flows, Circuits), detect repetitive Jacobian wrappers, and identify missing architectural primitives."),

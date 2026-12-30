@@ -8761,8 +8761,26 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实写明 Post-Norm 均匀注意力、`G_ℓ` 梯度代理及多步 GD 追踪待续；`A-3` 保持 `🟡 PROTOTYPE`；下一轮按 `A → O → D → M` 轮转推进 **`O45`**！）。
 ---
 
-## `O45` (`O-5` | `O40 × O42 × E04`) — `AdamW` 的精确隐式正则子、非线性 `RMSNorm_ε` 全局有状态收敛与旋转对称性破缺
-- **状态**：`🟢 VERIFIED`（`MINOR_DIFF` | Commit `edf0108` | CI run `52823821746`, job `163516046334` | 第 `290` 个 Lean 文件，共 **`3,308`** 条验证声明）
+## `O45` (`O-1` | `O02 × O07 × O15 × O41 × E07` | 由 `P01` 触发) — 非对称预条件极分解、噪声白化唯一性、各向异性权重衰减与单边平衡破坏
+- **状态**：`🟢 VERIFIED`（`MATCHES` | 第 `290` 个 Lean 文件，0 错误 0 警告，0 `sorry`，0 自定义公理）
+
+### 一句话白话
+把真实论文 `P01`（Toner, `arXiv:2612.47176v1`）背后去掉论文名字依然成立的 4 组通用数学定理全部在 Lean 4 中锁死：
+1. **任意形状与秩的普遍下降性（`asymmetric_polar_universal_descent`）**：对任意维度 $(m, n)$（包括宽矩阵 $m < n$）、任意正交特征基 $Q \in O(n)$、任意正特征值 $d_a, d_b > 0$，都有精确谱迹恒等式 $\langle M, P H_b\rangle_F = \sum_i (d_{b,i}/d_{a,i})(Q^\top S Q)_{ii} \ge 0$，且只要 $M \neq 0$ 就严格大于 $0$。
+2. **精确单调性二分与非 Finsler 不可能性（`symmetric_polar_monotone_1x2`, `asymmetric_polar_symm_jac_det`）**：在 $1\times 2$ 向量上，$r_a = r_b$ 时算子全局单调；一般 $r_a, r_b > 0$ 下用 `HasDerivAt` 证出精确雅可比对称部分行列式 $\det J_{\text{sym}} = -\frac{(r_a-r_b)^2}{4}\frac{(r_a x)^2 y^2}{\rho^6} < 0 \iff r_a \neq r_b \land x \neq 0 \land y \neq 0$，证明 $a \neq b$ 时绝不可能是任何凸对偶范数的最速下降。
+3. **三线相图与噪声白化唯一性（`asymmetric_polar_equilibration_and_three_line_intersection`, `right_precond_noise_whitening_unique`）**：连续两模态相对速率 $\dot x/x - \dot y/y = (1 - \kappa^{1-(a+b)})/\rho$（等速收敛 $\iff a + b = 1$）；非标量协方差 $C$ 下右预条件噪声协方差各向同性 $\iff a = 1/2$；三条线 $a=1/2, a=b, a+b=1$ 交于唯一一点 $(1/2, 1/2)$。
+4. **各向异性权重衰减的反向不变球、发散边界与单边平衡破坏（`anisotropic_shaped_wd_inverse_ball`, `anisotropic_shaped_wd_divergence`, `one_sided_right_precond_breaks_balance_2x2`）**：在 $\eta\lambda r_i^2 \le 1$ 时每条特征方向精确满足反向不变球 $\|(W_t R) q_i\|_2 \le s/\lambda$（且全局 $\|W_t R\|_F^2 \le n(s/\lambda)^2$），而在 $\eta\lambda r_i^2 > 2$ 时零梯度下按 $|1 - \eta\lambda r_i^2|^t$ 符号翻转指数发散；与 `E07.muon_polar_preserves_balance` 相反，即使 $a=b$ 的单边右预条件也会在一步内破坏两层平衡。
+
+### 极简具体例子（`o45_asymmetric_polar_and_shaped_wd_witness`）
+- **非单调纯有理数反例**：$(a, b) = (1/2, 1/8)$，$C = \operatorname{diag}(256, 1)$（$r_a = 1/16, r_b = 1/2$），$m_1 = (64, 3) \implies D(m_1)=(2/5, 3/5)$，$m_2 = (96, 8) \implies D(m_2)=(3/10, 4/5)$，$\langle m_2 - m_1, D(m_2) - D(m_1)\rangle = -11/5 < 0$；
+- **两层平衡破坏**：$W_1 = W_2 = I_2, U = \begin{pmatrix}0&1\\-1&0\end{pmatrix}, R = \operatorname{diag}(2, 1), \eta = 1/10 \implies C'_{\text{bal}} = \operatorname{diag}(-3/100, 3/100) \neq 0$。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：9 条独立命名定理 + 3 个定义，全部 `HasDerivAt` / 矩阵谱代数零作弊形式化，且 Lean 4 形式化过程顺手抓出了一个关键细节：各向异性 WD 的严格不变性是对每条特征方向 $\|(W_t R) q_i\|_2 \le s/\lambda$ 以及全局 Frobenius 范数 $\|W_t R\|_F \le \sqrt{n} s/\lambda$ 成立，而混合特征方向的谱范数在 $R$ 非标量时可能损失最高 $\sqrt{2}$ 因子。
+---
+
+## `O46` (`O-5` | `O40 × O42 × E04`) — `AdamW` 的精确隐式正则子、非线性 `RMSNorm_ε` 全局有状态收敛与旋转对称性破缺
+- **状态**：`🟢 VERIFIED`（`MINOR_DIFF` | Commit `edf0108` | CI run `52823821746`, job `163516046334` | 第 `292` 个 Lean 文件（合入 `main` 后由 `O45` 顺延编号为 `O46`），共 **`3,308`** 条验证声明）
 
 ### 一句话白话
 把 `O40` 的单标量 `AdamW + RMSNorm_ε` 分析正式升级为**完整逐坐标有状态 `(w_t, m_t, v_t)` `AdamW` 在真实非线性 `RMSNorm_ε` 网络上的非局部全局理论**，首次在 Lean 4 里完整锁死了三件极反直觉的事实：
@@ -8776,7 +8794,7 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - **(b)** `adamw_rmsnormEps_exact_global_conv` 完整卸掉假设的是单向量 `RMSNorm_ε` 对齐网络 `½ ‖RMSNorm_ε(w) - y*‖₂²`（任意 `d ≥ 1, ε_n, ε_a, λ > 0, y* ∈ ℝ^d`），尚非多层耦合 Transformer `AdamW + RMSNorm_ε`；
   - **(c)** Lean 4 编译过程中抓出了我们手推 `hdet_lhs` 里的一个正负号笔误（分子是 `w 0 - w 1` 而非 `w 1 - w 0`），修正后 `1 < w₀/w₁ < y₀/y₁` 严谨闭合；因此 **`O-5` 保持 `🟡 PROTOTYPE`**。
 
-### 极简具体例子（`o45_adamw_rmsnorm_eps_witness`）
+### 极简具体例子（`o46_adamw_rmsnorm_eps_witness`）
 - **参数**：`d = 2, ε_n = 1, ε_a = 1, λ = 1/2, β₁ = 1/2, β₂ = 3/4, y* = (2, 1)`。
   - 从 `(w₀, m₀, v₀) = (0, 0, 0)` 出发，显式正步长 `η > 0` 自动把轨迹囚禁在 `(-R, R)² ⊂ (-2, 2)²`，并使 `∑_{t<T} ‖½ w_t + ψ(g_t)‖₂² ≤ C` 全球一致有界（`O(1/T)` 平均归零）；
   - 精确不动点 `w_*` 严格满足 `0 < w_* 1 < w_* 0 < 2` 且 `w_* 0 < 2 w_* 1`（即 `1 < w₀/w₁ < 2`），对比任意 `L2-Adam`/`SGDW` 不动点精确满足 `w₀ = 2 w₁`；
@@ -8788,7 +8806,7 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ---
 
 ## `D43` (`D-5` | `D36 × M34`) — Softmax 注意力 vs. 查表记忆的非正交耦合 Grokking 相变与全临界点泛化定理
-- **状态**：`🟢 VERIFIED`（`MINOR_DIFF` | Commit `ec58512` | CI run `52826058824`, job `163523616024` | 第 `291` 个 Lean 文件，共 **`3,324`** 条验证声明）
+- **状态**：`🟢 VERIFIED`（`MINOR_DIFF` | Commit `ec58512` | CI run `52826058824`, job `163523616024` | 第 `292` 个 Lean 文件，共 **`3,324`** 条验证声明）
 
 ### 一句话白话
 把 `D36` 的正交基 Grokking 模型升级为**真实非正交耦合的 1 层 Softmax 注意力检索 logit `β` + 读出 `w` 与 `N` 个样本级查表记忆器 `M_i` 共享残差 `w · p_T(β) + M_i - 1`** 的竞争系统，证出三条超干净的规律：
