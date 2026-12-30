@@ -88,7 +88,8 @@ theorem rmsNormEps_norm_sq_eq {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
     ring
   refine ⟨heq, ?_⟩
   rw [heq, div_lt_iff₀ hs_pos]
-  nlinarith
+  have hd_eps : 0 < (d : ℝ) * ((d : ℝ) * ε) := mul_pos hd_pos (mul_pos hd_pos hε)
+  linarith
 
 /-- Continuous linear map packaging `O40.rmsNormEpsDeriv ε v`. -/
 noncomputable def rmsNormEpsDerivCLM {d : ℕ} (ε : ℝ) (v : EuclideanSpace ℝ (Fin d)) :
@@ -130,10 +131,8 @@ theorem rmsNormEpsDeriv_norm_le {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
       have hs0 : s = (d : ℝ) * ε := by simp [s]
       unfold rmsNormEpsDeriv
       simp only [inner_zero_left, zero_add, zero_div, zero_smul, sub_zero,
-        norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
-        real_inner_self_eq_norm_sq, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
-        not_false_eq_true, zero_pow, hs0]
-      exact le_rfl
+        norm_smul, Real.norm_eq_abs, hs0]
+      rw [abs_of_nonneg (by positivity)]
     · have hsplit := (rmsNormEps_pullback_split hd hε hv h).2.1
       set vHat := ‖v‖⁻¹ • v
       set a := inner ℝ vHat h
@@ -219,7 +218,7 @@ theorem rmsNormEpsDeriv_radial_and_perp {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε :
 /-- Exact self-adjointness of `rmsNormEpsDerivCLM`: its Hilbert-space adjoint equals itself. -/
 lemma rmsNormEpsDerivCLM_adjoint {d : ℕ} (ε : ℝ) (v : EuclideanSpace ℝ (Fin d)) :
     ContinuousLinearMap.adjoint (rmsNormEpsDerivCLM ε v) = rmsNormEpsDerivCLM ε v := by
-  ext h₁
+  apply ContinuousLinearMap.ext; intro h₁
   refine ext_inner_right ℝ fun h₂ => ?_
   rw [ContinuousLinearMap.adjoint_inner_left, rmsNormEpsDerivCLM_apply,
     rmsNormEpsDerivCLM_apply, rmsNormEps_fderiv_selfAdjoint]
@@ -342,37 +341,31 @@ theorem postNormEps_zero_branch_exact {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0
           exact (rmsNormEps_norm_sq_eq hd hε _).1
         have huL_eq : ‖postNormEpsState ε 1 F0 x₀ L‖ ^ 2 = (d : ℝ) * u L := by
           dsimp only [u]; field_simp [hd_pos.ne']
-        have hstep_u : u (L + 1) = u L / (u L + ε) := by
-          dsimp only [u]
-          rw [hstep_sq]
-          rw [show ‖postNormEpsState ε 1 F0 x₀ L‖ ^ 2 = (d : ℝ) * (‖postNormEpsState ε 1 F0 x₀ L‖ ^ 2 / (d : ℝ)) by
-            field_simp [hd_pos.ne']]
-          have hden_pos : 0 < u L + ε := by linarith [ih.1]
-          change ((d : ℝ) * ((d : ℝ) * u L) / ((d : ℝ) * u L + (d : ℝ) * ε)) / (d : ℝ) = u L / (u L + ε)
-          field_simp [hd_pos.ne', hden_pos.ne']
         have hden_pos : 0 < u L + ε := by linarith [ih.1]
+        have hstep_u : u (L + 1) = u L / (u L + ε) := by
+          have : u (L + 1) = ‖postNormEpsState ε 1 F0 x₀ (L + 1)‖ ^ 2 / (d : ℝ) := rfl
+          rw [this, hstep_sq, huL_eq]
+          field_simp [hd_pos.ne', hden_pos.ne']
         have hu_pos : 0 < u (L + 1) := by rw [hstep_u]; exact div_pos ih.1 hden_pos
         refine ⟨hu_pos, ?_⟩
         have hinv_step : (u (L + 1))⁻¹ = 1 + ε * (u L)⁻¹ := by
           rw [hstep_u]; field_simp [ih.1.ne', hden_pos.ne']
-        rw [hinv_step, ih.2, Finset.sum_range_succ', pow_zero, add_comm]
+        rw [hinv_step, ih.2, Finset.sum_range_succ' (fun k => ε ^ k) (L + 1), pow_zero, add_comm]
         congr 1
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun k _ => ?_
         rw [pow_succ']
   refine ⟨hrec, ?_, ?_, ?_⟩
   · intro hε1 L
-    have hgeom : (∑ k ∈ Finset.range (L + 1), ε ^ k) = (1 - ε ^ (L + 1)) / (1 - ε) := by
-      have h := geom_sum_mul ε (L + 1)
+    have hgeom : ∀ m : ℕ, (∑ k ∈ Finset.range (m + 1), ε ^ k) = (1 - ε ^ (m + 1)) / (1 - ε) := by
+      intro m
+      have h := geom_sum_mul ε (m + 1)
       have hne : 1 - ε ≠ 0 := by linarith
-      have hne' : ε - 1 ≠ 0 := by linarith
-      have h1 : (∑ k ∈ Finset.range (L + 1), ε ^ k) * (1 - ε) = 1 - ε ^ (L + 1) := by linarith
+      have h1 : (∑ k ∈ Finset.range (m + 1), ε ^ k) * (1 - ε) = 1 - ε ^ (m + 1) := by linarith
       rw [eq_div_iff hne]; exact h1
     have hu_eq : u L = (1 - ε) / (1 - ε ^ (L + 1)) := by
       have hinv := (hrec L).2
-      rw [hgeom] at hinv
-      have hpos : 0 < (1 - ε ^ (L + 1)) / (1 - ε) := by
-        rw [← hgeom, ← (hrec L).2]; exact inv_pos.mpr (hrec L).1
+      rw [hgeom L] at hinv
       rw [show u L = ((u L)⁻¹)⁻¹ from (inv_inv _).symm, hinv, inv_div]
     refine ⟨hu_eq, ?_⟩
     have hterm : ∀ k : ℕ,
@@ -382,7 +375,7 @@ theorem postNormEps_zero_branch_exact {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0
       intro k
       have hk_pos : 0 < u k := (hrec k).1
       have hsum_ge : ∑ j ∈ Finset.range (k + 1), ε ^ j ≤ (1 - ε)⁻¹ := by
-        rw [show (∑ j ∈ Finset.range (k + 1), ε ^ j) = (1 - ε ^ (k + 1)) / (1 - ε) from hgeom]
+        rw [hgeom k]
         have : 0 ≤ ε ^ (k + 1) := pow_nonneg hε.le _
         rw [div_le_iff₀ (by linarith : 0 < 1 - ε)]
         have hne : 1 - ε ≠ 0 := by linarith
@@ -426,7 +419,8 @@ theorem postNormEps_zero_branch_exact {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0
       exact Finset.single_le_sum (fun k _ => pow_nonneg hε.le k)
         (Finset.mem_range.mpr (Nat.lt_succ_self L))
     rw [show (ε⁻¹) ^ L = (ε ^ L)⁻¹ from by rw [inv_pow]]
-    exact (inv_le_inv₀ (pow_pos hε L) (hrec L).1).mp (by simpa using hinv_ge)
+    have h := (inv_le_inv₀ (inv_pos.mpr (hrec L).1) (pow_pos hε L)).mpr hinv_ge
+    rwa [inv_inv] at h
 
 /-! ### 3. Post-Norm Exact Chain Rule, Jacobian Decay & Early-Layer Gradient Vanishing -/
 
@@ -616,13 +610,13 @@ theorem postNormEps_param_grad_vanishing {d : ℕ} {ε α b L_F : ℝ} {P : Type
     ‖gradCLM‖ ≤ q ^ (L - 1 - ℓ) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) * ‖DBℓ‖ * ‖gL‖ := by
   intro xℓ obj gradCLM q
   have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
-  have h1 : HasFDerivAt (fun θ => xℓ + α • Bℓ θ) (α • DBℓ) θ₀ :=
-    (hasFDerivAt_const xℓ θ₀).add (hB.const_smul α)
+  have h1 : HasFDerivAt (fun θ => xℓ + α • Bℓ θ) (α • DBℓ) θ₀ := by
+    simpa only [zero_add] using (hasFDerivAt_const xℓ θ₀).add (hB.const_smul α)
   have h2 : HasFDerivAt (fun θ => rmsNormEps ε (xℓ + α • Bℓ θ))
       ((rmsNormEpsDerivCLM ε (xℓ + α • F ℓ xℓ)).comp (α • DBℓ)) θ₀ := by
-    have hr := hasFDerivAt_rmsNormEps hd hε (xℓ + α • F ℓ xℓ)
-    rw [← hB_eq] at hr
-    exact hr.comp θ₀ h1
+    have hr := hasFDerivAt_rmsNormEps hd hε (xℓ + α • Bℓ θ₀)
+    have hc := hr.comp θ₀ h1
+    rwa [hB_eq] at hc
   have hxℓ1 : rmsNormEps ε (xℓ + α • Bℓ θ₀) = postNormEpsState ε α F x₀ (ℓ + 1) := by
     rw [hB_eq]; rfl
   have h3 : HasFDerivAt
@@ -728,11 +722,12 @@ theorem preNormEps_forward_growth_and_damping {d : ℕ} {ε α b B : ℝ}
       | succ k ih =>
           set h := preNormEpsState ε α F x₀ k
           set y := F k (rmsNormEps ε h)
+          have hk_orth : inner ℝ h y = 0 := horth k
           have hpyth : ‖h + α • y‖ ^ 2 = ‖h‖ ^ 2 + α ^ 2 * ‖y‖ ^ 2 := by
             rw [← real_inner_self_eq_norm_sq (h + α • y)]
             have hc : inner ℝ y h = inner ℝ h y := real_inner_comm _ _
             simp only [inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
-              RCLike.conj_to_real, hc, horth k, real_inner_self_eq_norm_sq]
+              RCLike.conj_to_real, hc, hk_orth, real_inner_self_eq_norm_sq]
             ring
           have hlo_y : b ^ 2 * (d : ℝ) ≤ ‖y‖ ^ 2 := by
             have := (hbd k).1
@@ -876,20 +871,22 @@ theorem preNormEps_jacobian_two_sided_bounds {d : ℕ} {ε α : ℝ} (hd : 0 < d
           exact this)
       have hprod_lo : ∏ k ∈ Finset.range (n + 1), (1 - γ (ℓ + k)) =
           (∏ k ∈ Finset.range n, (1 - γ (ℓ + 1 + k))) * (1 - γ ℓ) := by
-        rw [Finset.prod_range_succ', add_zero, mul_comm]
+        rw [Finset.prod_range_succ' (fun k => 1 - γ (ℓ + k)) n, add_zero]
         congr 1; refine Finset.prod_congr rfl fun k _ => ?_
-        congr 2; omega
+        rw [show ℓ + (k + 1) = ℓ + 1 + k by omega]
       have hprod_hi : ∏ k ∈ Finset.range (n + 1), (1 + γ (ℓ + k)) =
           (∏ k ∈ Finset.range n, (1 + γ (ℓ + 1 + k))) * (1 + γ ℓ) := by
-        rw [Finset.prod_range_succ', add_zero, mul_comm]
+        rw [Finset.prod_range_succ' (fun k => 1 + γ (ℓ + k)) n, add_zero]
         congr 1; refine Finset.prod_congr rfl fun k _ => ?_
-        congr 2; omega
+        rw [show ℓ + (k + 1) = ℓ + 1 + k by omega]
       have hP1_lo_nn : 0 ≤ ∏ k ∈ Finset.range n, (1 - γ (ℓ + 1 + k)) :=
         Finset.prod_nonneg fun k hk => by
+          have hk' : k < n := Finset.mem_range.mp hk
           have := (hγ (k + 1) (by omega)).2
           rw [show ℓ + (k + 1) = ℓ + 1 + k by omega] at this; linarith
       have hP1_hi_nn : 0 ≤ ∏ k ∈ Finset.range n, (1 + γ (ℓ + 1 + k)) :=
         Finset.prod_nonneg fun k hk => by
+          have hk' : k < n := Finset.mem_range.mp hk
           have := (hγ (k + 1) (by omega)).1
           rw [show ℓ + (k + 1) = ℓ + 1 + k by omega] at this; linarith
       have hstep_bds : ∀ (T : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)),
@@ -899,8 +896,8 @@ theorem preNormEps_jacobian_two_sided_bounds {d : ℕ} {ε α : ℝ} (hd : 0 < d
         have hTv : ‖T v‖ ≤ γ ℓ * ‖v‖ := le_trans (T.le_opNorm v) (by gcongr)
         constructor
         · have hsub : ‖v‖ - ‖T v‖ ≤ ‖v + T v‖ := by
-            have := norm_sub_le (v + T v) (T v)
-            simpa only [add_sub_cancel_right] using this |> fun h => by linarith
+            have hn := norm_sub_le (v + T v) (T v)
+            rw [add_sub_cancel_right] at hn; linarith
           linarith
         · linarith [norm_add_le v (T v)]
       refine ⟨fun v => ?_, fun v => ?_⟩
@@ -927,7 +924,7 @@ theorem preNormEps_jacobian_two_sided_bounds {d : ℕ} {ε α : ℝ} (hd : 0 < d
           ContinuousLinearMap.adjoint_comp J1 step
         have hadj_step : ContinuousLinearMap.adjoint step =
             ContinuousLinearMap.id ℝ _ + ContinuousLinearMap.adjoint (α • branch) := by
-          simp [step, map_add, ContinuousLinearMap.adjoint_id]
+          simp [step, map_add]
         have hadj_norm : ‖ContinuousLinearMap.adjoint (α • branch)‖ ≤ γ ℓ := by
           rwa [ContinuousLinearMap.adjoint.norm_map]
         have hs := hstep_bds (ContinuousLinearMap.adjoint (α • branch)) hadj_norm
@@ -1023,7 +1020,8 @@ theorem preNormEps_inv_depth_uniform_conditioning {d L : ℕ} {ε c₀ L_F : ℝ
             ≤ (L : ℝ) * (γ / (L : ℝ)) := mul_le_mul_of_nonneg_right this (by positivity)
           _ = γ := by field_simp [hL_pos.ne']
       linarith
-    linarith [show 1 - γ / (L : ℝ) = 1 + -(γ / (L : ℝ)) by ring]
+    rw [show 1 - γ / (L : ℝ) = 1 + -(γ / (L : ℝ)) by ring]
+    linarith
   have hhi_prod : ∏ _k ∈ Finset.range (L - ℓ), (1 + γ / (L : ℝ)) ≤ Real.exp γ := by
     rw [Finset.prod_const, Finset.card_range]
     have hstep := Real.add_one_le_exp (γ / (L : ℝ))
@@ -1061,12 +1059,12 @@ theorem preNormEps_unscaled_skew_damping {ε : ℝ} (hε : 0 < ε)
         1 / Real.sqrt (1 + (ℓ : ℝ) / (1 + ε) + ε) := by
   have hskew_orth : ∀ z : EuclideanSpace ℝ (Fin 2), inner ℝ z (skew2 z) = 0 := fun z => by
     simp only [PiLp.inner_apply, skew2, Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, RCLike.inner_apply, RCLike.conj_to_real]
+      Matrix.cons_val_one, RCLike.inner_apply, RCLike.conj_to_real]
     ring
   have hskew_norm_sq : ∀ z : EuclideanSpace ℝ (Fin 2), ‖skew2 z‖ ^ 2 = ‖z‖ ^ 2 := fun z => by
     rw [← real_inner_self_eq_norm_sq (skew2 z), ← real_inner_self_eq_norm_sq z]
     simp only [PiLp.inner_apply, skew2, Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, RCLike.inner_apply, RCLike.conj_to_real]
+      Matrix.cons_val_one, RCLike.inner_apply, RCLike.conj_to_real]
     ring
   have hu_ge : ∀ ℓ : ℕ, 1 + (ℓ : ℝ) / (1 + ε) ≤
       ‖preNormEpsState ε 1 (fun _ => skew2) x₀ ℓ‖ ^ 2 / 2 := by
@@ -1077,8 +1075,7 @@ theorem preNormEps_unscaled_skew_damping {ε : ℝ} (hε : 0 < ε)
         set h := preNormEpsState ε 1 (fun _ => skew2) x₀ ℓ
         have horth : inner ℝ h (skew2 (rmsNormEps ε h)) = 0 := by
           unfold rmsNormEps
-          have hlin : skew2 ((Real.sqrt (2 : ℝ) / Real.sqrt (inner ℝ h h + (2 : ℝ) * ε)) • h) =
-              (Real.sqrt (2 : ℝ) / Real.sqrt (inner ℝ h h + (2 : ℝ) * ε)) • skew2 h := by
+          have hlin : ∀ c : ℝ, skew2 (c • h) = c • skew2 h := fun c => by
             ext i; fin_cases i <;> simp [skew2]
           rw [hlin, inner_smul_right, hskew_orth, mul_zero]
         have hstep : ‖h + (1 : ℝ) • skew2 (rmsNormEps ε h)‖ ^ 2 =
@@ -1176,17 +1173,14 @@ lemma tanhVec2Deriv_opNorm_le_one (z : EuclideanSpace ℝ (Fin 2)) :
     simp only [tanhVec2Deriv, ContinuousLinearMap.add_apply, ContinuousLinearMap.smulRight_apply,
       ContinuousLinearMap.smul_apply, innerSL_apply_apply, smul_eq_mul,
       PiLp.inner_apply, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, RCLike.inner_apply, RCLike.conj_to_real]
-    have h0 : ((Real.cosh (z 0) ^ 2)⁻¹ * (v 0 * 1 + v 1 * 0)) ^ 2 ≤ v 0 ^ 2 := by
+      RCLike.inner_apply, RCLike.conj_to_real, PiLp.add_apply, PiLp.smul_apply]
+    have h0 : ((Real.cosh (z 0) ^ 2)⁻¹) ^ 2 * v 0 ^ 2 ≤ v 0 ^ 2 := by
       have : (Real.cosh (z 0) ^ 2)⁻¹ ^ 2 ≤ 1 := by nlinarith
       nlinarith [sq_nonneg (v 0)]
-    have h1 : ((Real.cosh (z 1) ^ 2)⁻¹ * (v 0 * 0 + v 1 * 1)) ^ 2 ≤ v 1 ^ 2 := by
+    have h1 : ((Real.cosh (z 1) ^ 2)⁻¹) ^ 2 * v 1 ^ 2 ≤ v 1 ^ 2 := by
       have : (Real.cosh (z 1) ^ 2)⁻¹ ^ 2 ≤ 1 := by nlinarith
       nlinarith [sq_nonneg (v 1)]
-    have hsum := add_le_add h0 h1
-    dsimp only [e0, e1] at *
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at *
-    nlinarith [hsum]
+    nlinarith [h0, h1]
   have hv_nn : 0 ≤ ‖v‖ := norm_nonneg v
   nlinarith [norm_nonneg (tanhVec2Deriv z v)]
 
@@ -1216,8 +1210,10 @@ theorem tanhShift_post_vs_pre_dichotomy :
         (7 / 8 : ℝ) * ‖v‖ ≤ ‖ContinuousLinearMap.adjoint J v‖ ∧
         ‖ContinuousLinearMap.adjoint J v‖ ≤ (6 / 5 : ℝ) * ‖v‖)) := by
   intro F DF x₀
-  have hDF : ∀ k z, HasFDerivAt (F k) (DF k z) z := fun _ z =>
-    (hasFDerivAt_const _ z).add ((hasFDerivAt_tanhVec2 z).const_smul (1 / 8 : ℝ))
+  have hDF : ∀ k z, HasFDerivAt (F k) (DF k z) z := fun _ z => by
+    simpa only [zero_add] using
+      (hasFDerivAt_const (WithLp.toLp 2 ![1, 1] : EuclideanSpace ℝ (Fin 2)) z).add
+        ((hasFDerivAt_tanhVec2 z).const_smul (1 / 8 : ℝ))
   have hDF_norm : ∀ k z, ‖DF k z‖ ≤ 1 / 8 := fun _ z => by
     dsimp only [DF]
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 8)]
@@ -1381,14 +1377,21 @@ theorem a39_pre_post_rmsnorm_witness :
   intro x₀ F0 Ftanh DFtanh
   have hx₀_sq : ‖x₀‖ ^ 2 = 2 := by
     rw [← real_inner_self_eq_norm_sq]
-    simp [PiLp.inner_apply, x₀, Fin.sum_univ_two]; norm_num
+    simp only [x₀, PiLp.inner_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
+      Matrix.cons_val_one, RCLike.inner_apply, RCLike.conj_to_real]
+    norm_num
   have hz := (postNormEps_zero_branch_exact (d := 2) (ε := 1 / 2) (by decide) (by norm_num)
     x₀ hx₀_sq).2.1 (by norm_num) 10
   have hsk := (preNormEps_unscaled_skew_damping (ε := 1 / 4) (by norm_num) x₀ hx₀_sq 100).2
   have hdi := tanhShift_post_vs_pre_dichotomy
   refine ⟨⟨?_, ?_⟩, ?_, ⟨?_, ?_⟩⟩
-  · have := hz.1; rw [this]; norm_num
-  · have := hz.2; norm_num at this; exact this
+  · have h1 := hz.1
+    change ‖postNormEpsState (1 / 2) 1 F0 x₀ 10‖ ^ 2 / (2 : ℝ) =
+      (1 - 1 / 2) / (1 - (1 / 2) ^ (10 + 1)) at h1
+    rw [h1]; norm_num
+  · have h2 := hz.2
+    norm_num at h2
+    simpa only [F0] using h2
   · calc ‖rmsNormEpsDerivCLM (1 / 4) _‖
         ≤ 1 / Real.sqrt (1 + (100 : ℝ) / (1 + 1 / 4) + 1 / 4) := hsk
       _ ≤ 1 / 9 := by
