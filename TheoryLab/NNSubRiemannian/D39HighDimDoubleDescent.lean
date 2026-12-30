@@ -3,8 +3,9 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.Deriv.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.D09SWARidgeDoubleDescent
 import TheoryLab.NNSubRiemannian.M16SpikedRMTAndBBP
@@ -221,7 +222,7 @@ theorem mpCompNeg_hasDerivAt {γ lam : ℝ} (hγ : 0 ≤ γ) (hlam : 0 < lam) :
     exact (h1.add h2).congr_deriv (by ring)
   have hsqrt_d : HasDerivAt (fun t => Real.sqrt (Δ t))
       (2 * (lam + γ + 1) / (2 * Real.sqrt (Δ lam))) lam := by
-    have := hΔ_deriv.sqrt hΔ_pos.ne'
+    have := (Real.hasDerivAt_sqrt hΔ_pos.ne').comp lam hΔ_deriv
     exact this.congr_deriv (by ring)
   have hnum_d : HasDerivAt (fun t => (1 - γ - t) + Real.sqrt (Δ t))
       (-1 + (lam + γ + 1) / Real.sqrt (Δ lam)) lam := by
