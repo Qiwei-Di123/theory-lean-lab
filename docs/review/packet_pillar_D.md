@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0877f6b`, committed `2026-12-29 19:47:46 +0000`)
-- **Generated**: `2026-12-29 20:04 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 260 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `260` Lean files (`238,267` lines), **`1621`** public `theorem` declarations, **`1019`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=94
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9095170`, committed `2026-12-30 02:06:24 +0000`)
+- **Generated**: `2026-12-30 02:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 259 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `259` Lean files (`243,276` lines), **`1630`** public `theorem` declarations, **`1051`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=35 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=28 (Macro Effective Theory) | Base=93
 
 ---
 ## All 35 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -2562,7 +2562,7 @@ theorem curie_weiss_d46_witness :
 ```
 
 ### `D35` — D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment
-*File*: `TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean` (1053 lines | 10 theorems, 20 lemmas, 8 defs)
+*File*: `TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean` (6775 lines | 19 theorems, 58 lemmas, 31 defs)
 
 ```lean
 theorem bessel_walsh_pair_projection_bound {d : ℕ}
@@ -2638,5 +2638,148 @@ theorem d35_stage1_witness :
     let w : Fin 4 → ℝ := ![1 / 2, 1 / 2, 0, 0]
     bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1}) = gatedTanh 1 / 2 ∧
     0 < bInner (fun x => gatedTanh (linPre w x)) (walsh {(0 : Fin 4), 1})
+
+theorem deriv_gatedTanh_taylor2 (z δ : ℝ) :
+    |deriv gatedTanh (z + δ) - deriv gatedTanh z - deriv (deriv gatedTanh) z * δ| ≤ 5 * δ ^ 2
+
+theorem hasDerivAt_empLoss_A {d m n : ℕ} (S : Fin n → Fin d → Bool) (p q : Fin d)
+    (a : Fin m → ℝ) (W : Fin m → Fin d → ℝ) (r : Fin m) :
+    HasDerivAt (fun t : ℝ => empLoss S p q (Function.update a r t) W)
+      (empGradA S p q a W r) (a r)
+
+theorem hasDerivAt_empLoss_W {d m n : ℕ} (S : Fin n → Fin d → Bool) (p q : Fin d)
+    (a : Fin m → ℝ) (W : Fin m → Fin d → ℝ) (r : Fin m) (j : Fin d) :
+    HasDerivAt (fun t : ℝ => empLoss S p q a (Function.update W r (Function.update (W r) j t)))
+      (empGradW S p q a W r j) (W r j)
+
+theorem targetMat_symm_perturbation_spectrum {d : ℕ} {p q : Fin d} (hpq : p ≠ q)
+    {M : Matrix (Fin d) (Fin d) ℝ} (hSymm : M.IsHermitian)
+    {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1 / 4)
+    (hpert : ∀ u : Fin d → ℝ, vecNormSq ((M - targetMat p q).mulVec u) ≤ ε ^ 2 * vecNormSq u) :
+    ∃ (kpos kneg : Fin d) (spos sneg : ℝ),
+      kpos ≠ kneg ∧ (spos = 1 ∨ spos = -1) ∧ (sneg = 1 ∨ sneg = -1) ∧
+      |hSymm.eigenvalues kpos - 1| ≤ ε ∧
+      |hSymm.eigenvalues kneg + 1| ≤ ε ∧
+      vecNorm (fun j => spos * hSymm.eigenvectorBasis kpos j - sigVec p q 1 j) ≤ 3 * ε ∧
+      vecNorm (fun j => sneg * hSymm.eigenvectorBasis kneg j - sigVec p q (-1) j) ≤ 3 * ε ∧
+      (∀ k : Fin d, k ≠ kpos → k ≠ kneg → |hSymm.eigenvalues k| ≤ ε)
+
+theorem init_good_neuron_counts_tail {d m : ℕ} (hd : 2 ≤ d)
+    (hm : 8 * Real.log (d : ℝ) ≤ (m : ℝ)) {p q : Fin d} (hpq : p ≠ q) :
+    let mPos := fun z : (Fin m → Bool) × (Fin m → Fin d → Bool) =>
+      (Finset.univ.filter (fun r : Fin m => z.1 r = false)).card
+    let nGoodP := fun z : (Fin m → Bool) × (Fin m → Fin d → Bool) =>
+      (Finset.univ.filter (fun r : Fin m => z.1 r = false ∧ z.2 r p = z.2 r q)).card
+    let nGoodM := fun z : (Fin m → Bool) × (Fin m → Fin d → Bool) =>
+      (Finset.univ.filter (fun r : Fin m => z.1 r = true ∧ z.2 r p ≠ z.2 r q)).card
+    (d35InitCodeMeas d m).real
+      {z | (mPos z : ℝ) < (m : ℝ) / 4 ∨ (3 * (m : ℝ)) / 4 < (mPos z : ℝ) ∨
+           (nGoodP z : ℝ) < (m : ℝ) / 16 ∨ (nGoodM z : ℝ) < (m : ℝ) / 16} ≤
+      6 * (d : ℝ) ^ (-(3 / 4 : ℝ))
+
+theorem d35_phase1_full_gd_tracking {d m n : ℕ}
+    (hd_large : Real.exp 20000 ≤ (d : ℝ)) (hm : 1 ≤ m)
+    (hn : (d : ℝ) * (Real.log (d : ℝ)) ^ 2 ≤ (n : ℝ))
+    {p q : Fin d} (hpq : p ≠ q)
+    (S : Fin n → Fin d → Bool)
+    (z : (Fin m → Bool) × (Fin m → Fin d → Bool))
+    (ε : ℝ) (hε_eq : ε = 256 / Real.log (d : ℝ))
+    (hSig : ∀ u : Fin d → ℝ,
+      vecNormSq ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec u) ≤
+        ε ^ 2 * vecNormSq u)
+    {kpos kneg : Fin d} {spos sneg : ℝ}
+    (hkne : kpos ≠ kneg) (hspos : spos = 1 ∨ spos = -1) (hsneg : sneg = 1 ∨ sneg = -1)
+    (hM_herm : (TheoryLab.Support.empQuadMat (walsh {p, q}) S).IsHermitian)
+    (hlam_p : |hM_herm.eigenvalues kpos - 1| ≤ ε)
+    (hlam_m : |hM_herm.eigenvalues kneg + 1| ≤ ε)
+    (hlam_bulk : ∀ k : Fin d, k ≠ kpos → k ≠ kneg → |hM_herm.eigenvalues k| ≤ ε)
+    (hvp_ip : ∀ l : Fin n,
+      |dotProduct (fun j => spos * hM_herm.eigenvectorBasis kpos j) (xVec (S l))| ≤ 2)
+    (hvm_ip : ∀ l : Fin n,
+      |dotProduct (fun j => sneg * hM_herm.eigenvectorBasis kneg j) (xVec (S l))| ≤ 2)
+    (hinit_p : ∀ r : Fin m,
+      |dotProduct (fun j => d35InitWeightScale d * sgnB (z.2 r j))
+        (fun j => spos * hM_herm.eigenvectorBasis kpos j)| ≤ 2 * d35InitWeightScale d)
+    (hinit_m : ∀ r : Fin m,
+      |dotProduct (fun j => d35InitWeightScale d * sgnB (z.2 r j))
+        (fun j => sneg * hM_herm.eigenvectorBasis kneg j)| ≤ 2 * d35InitWeightScale d)
+    (hinit_good_p : ∀ r : Fin m, z.1 r = false → z.2 r p = z.2 r q →
+      d35InitWeightScale d ≤ |dotProduct (fun j => d35InitWeightScale d * sgnB (z.2 r j))
+        (fun j => spos * hM_herm.eigenvectorBasis kpos j)|)
+    (hinit_good_m : ∀ r : Fin m, z.1 r = true → z.2 r p ≠ z.2 r q →
+      d35InitWeightScale d ≤ |dotProduct (fun j => d35InitWeightScale d * sgnB (z.2 r j))
+        (fun j => sneg * hM_herm.eigenvectorBasis kneg j)|) :
+    let T₁ := ⌈10 * Real.log (d : ℝ)⌉₊
+    let a₀ := (d35InitEmbed d m z).1
+    let W₀ := (d35InitEmbed d m z).2
+    let W₁ := phase1Traj S p q a₀ W₀ T₁
+    let vp : Fin d → ℝ := fun j => spos * hM_herm.eigenvectorBasis kpos j
+    let vm : Fin d → ℝ := fun j => sneg * hM_herm.eigenvectorBasis kneg j
+    (∀ r : Fin m,
+      let vs := if z.1 r = false then vp else vm
+      let α := dotProduct (W₁ r) vs
+      |α| ≤ 3 * Real.exp 1800 / Real.sqrt (d : ℝ) ∧
+      vecNorm (fun j => W₁ r j - α * vs j) ≤
+        8000 * Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ))) ∧
+    (∀ r : Fin m,
+      (z.1 r = false ∧ z.2 r p = z.2 r q) ∨ (z.1 r = true ∧ z.2 r p ≠ z.2 r q) →
+      let vs := if z.1 r = false then vp else vm
+      (1 / 2 : ℝ) * Real.exp (-1800) / Real.sqrt (d : ℝ) ≤ |dotProduct (W₁ r) vs|)
+
+theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
+    (hd_large : Real.exp (Real.exp (Real.exp 10000)) ≤ (d : ℝ))
+    (hm : 1 ≤ m) (hn : 1 ≤ n)
+    (hT₂_lo : 2 * Real.log (d : ℝ) - 1 ≤ (T₂ : ℝ))
+    (hT₂_hi : (T₂ : ℝ) ≤ 2 * Real.log (d : ℝ) + 1)
+    {p q : Fin d} (hpq : p ≠ q)
+    (S : Fin n → Fin d → Bool)
+    (a₀ : Fin m → ℝ) (ha₀ : ∀ r, |a₀ r| = ((d : ℝ) ^ 2)⁻¹)
+    (signR : Fin m → Bool)
+    (W₁ : Fin m → Fin d → ℝ)
+    (vp vm : Fin d → ℝ)
+    (ε : ℝ) (hε_eq : ε = 256 / Real.log (d : ℝ))
+    (hvp_dist : vecNorm (fun j => vp j - sigVec p q 1 j) ≤ 3 * ε)
+    (hvm_dist : vecNorm (fun j => vm j - sigVec p q (-1) j) ≤ 3 * ε)
+    (hvp_ip : ∀ l : Fin n, |dotProduct (fun j => vp j - sigVec p q 1 j) (xVec (S l))| ≤ 1)
+    (hvm_ip : ∀ l : Fin n, |dotProduct (fun j => vm j - sigVec p q (-1) j) (xVec (S l))| ≤ 1)
+    (hSig : ∀ u : Fin d → ℝ,
+      vecNormSq ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec u) ≤
+        ε ^ 2 * vecNormSq u)
+    (hy_bal : |(n : ℝ)⁻¹ * ∑ l : Fin n, walsh {p, q} (S l)| ≤ ε)
+    (hW_upper : ∀ r : Fin m,
+      let vs := if signR r = false then vp else vm
+      |dotProduct (W₁ r) vs| ≤ 3 * Real.exp 1800 / Real.sqrt (d : ℝ) ∧
+      vecNorm (fun j => W₁ r j - dotProduct (W₁ r) vs * vs j) ≤
+        8000 * Real.exp 5400 / ((d : ℝ) * Real.sqrt (d : ℝ)))
+    (hgood_p : (m : ℝ) / 16 ≤ ((Finset.univ.filter (fun r : Fin m =>
+      signR r = false ∧ (1 / 2 : ℝ) * Real.exp (-1800) / Real.sqrt (d : ℝ) ≤
+        |dotProduct (W₁ r) vp|)).card : ℝ))
+    (hgood_m : (m : ℝ) / 16 ≤ ((Finset.univ.filter (fun r : Fin m =>
+      signR r = true ∧ (1 / 2 : ℝ) * Real.exp (-1800) / Real.sqrt (d : ℝ) ≤
+        |dotProduct (W₁ r) vm|)).card : ℝ)) :
+    bExp (fun x => (netEval (phase2Traj S p q W₁ a₀ T₂) W₁ x - walsh {p, q} x) ^ 2) ≤
+      (Real.log (d : ℝ))⁻¹
+
+theorem d35_stage2_xor_separation :
+    ∃ D₀ : ℕ, ∀ d ≥ D₀, ∀ (p q : Fin d), p ≠ q →
+      let m := ⌈8 * Real.log (d : ℝ)⌉₊
+      let n := ⌈(d : ℝ) * (Real.log (d : ℝ)) ^ 2⌉₊
+      let T := ⌈12 * Real.log (d : ℝ)⌉₊
+      let T₁ := ⌈10 * Real.log (d : ℝ)⌉₊
+      let T₂ := T - T₁
+      let Ω_S := Fin n → Fin d → Bool
+      let Ω_z := (Fin m → Bool) × (Fin m → Fin d → Bool)
+      let bad : Set (Ω_S × Ω_z) := {sz |
+        ¬(let θ₀ := d35InitEmbed d m sz.2
+          let θT := d35FullTraj sz.1 p q T₁ T₂ θ₀.1 θ₀.2
+          bExp (fun x => (netEval θT.1 θT.2 x - walsh {p, q} x) ^ 2) ≤ (Real.log (d : ℝ))⁻¹ ∧
+          ∀ g : (Fin d → Bool) → ℝ,
+            toL2 g ∈ initTangentSubspace gatedTanh θ₀ →
+            1 - (Real.log (d : ℝ))⁻¹ ≤ bExp (fun x => (g x - walsh {p, q} x) ^ 2))}
+      (((Finset.univ.filter (fun sz : Ω_S × Ω_z => sz ∈ bad)).card : ℝ) /
+        (Fintype.card (Ω_S × Ω_z) : ℝ)) ≤ (d : ℝ) ^ (-(1 / 4 : ℝ))
+
+theorem d35_stage2_witness :
+    TheoryLab.Support.expQuadMat (d
 
 ```

@@ -1,14 +1,14 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "0877f6b",
-  "commit_date": "2026-12-29 19:47:46 +0000",
-  "generated_at": "2026-12-29 20:04 UTC",
+  "commit_sha": "9095170",
+  "commit_date": "2026-12-30 02:06:24 +0000",
+  "generated_at": "2026-12-30 02:24 UTC",
   "integrity_passed": true,
-  "total_lean_files": 260,
-  "total_lines": 238267,
-  "total_theorems": 1621,
-  "total_lemmas": 1019,
+  "total_lean_files": 259,
+  "total_lines": 243276,
+  "total_theorems": 1630,
+  "total_lemmas": 1051,
   "pillar_counts": {
     "C": 6,
     "E": 25,
@@ -21,7 +21,7 @@
     {
       "id": "D35",
       "title": "D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment",
-      "theorems": 10,
+      "theorems": 19,
       "file": "TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean"
     },
     {
@@ -83,14 +83,14 @@
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 96.4,
-      "est_tokens": 27709
+      "size_kb": 104.8,
+      "est_tokens": 30023
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 44.8,
-      "est_tokens": 12338
+      "size_kb": 53.0,
+      "est_tokens": 14631
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 151.9,
-      "est_tokens": 41264
+      "size_kb": 160.0,
+      "est_tokens": 43511
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 890.1,
-      "est_tokens": 242467
+      "size_kb": 898.2,
+      "est_tokens": 244714
     }
   }
 }
