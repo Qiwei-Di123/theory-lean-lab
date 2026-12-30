@@ -61,6 +61,8 @@ namespace TheoryLab.NNSubRiemannian.D36
 
 open scoped BigOperators
 
+set_option maxHeartbeats 800000
+
 /-! ### 1. Full `2(n+1)`-Parameter Feature-vs-Memorizer Network & Exact Sign-Gauge Reduction -/
 
 /-- Full parameter tuple `θ = (u_g, v_g, u, v)` for the 2-layer homogeneous
@@ -140,7 +142,7 @@ theorem hasDerivAt_grokLoss_ug {α : Type*} [DecidableEq α] {n : ℕ}
   have hsum : HasDerivAt
       (fun t : ℝ => ∑ i : Fin n, (grokNet φ xTr ⟨t, θ.vg, θ.u, θ.v⟩ (xTr i) - yTr i) ^ 2)
       (∑ i : Fin n, 2 * (grokNet φ xTr θ (xTr i) - yTr i) * (2 * θ.ug * φ (xTr i))) θ.ug :=
-    HasDerivAt.sum fun i _ => hterm i
+    HasDerivAt.fun_sum fun i _ => hterm i
   have htr := hsum.const_mul (1 / (2 * (n : ℝ)))
   have hreg : HasDerivAt
       (fun t : ℝ => (lam / 2) * (t ^ 2 + θ.vg ^ 2 + ∑ i : Fin n, (θ.u i ^ 2 + θ.v i ^ 2)))
@@ -175,13 +177,14 @@ theorem hasDerivAt_grokLoss_vg {α : Type*} [DecidableEq α] {n : ℕ}
   have hsum : HasDerivAt
       (fun t : ℝ => ∑ i : Fin n, (grokNet φ xTr ⟨θ.ug, t, θ.u, θ.v⟩ (xTr i) - yTr i) ^ 2)
       (∑ i : Fin n, 2 * (grokNet φ xTr θ (xTr i) - yTr i) * (-(2 * θ.vg) * φ (xTr i))) θ.vg :=
-    HasDerivAt.sum fun i _ => hterm i
+    HasDerivAt.fun_sum fun i _ => hterm i
   have htr := hsum.const_mul (1 / (2 * (n : ℝ)))
   have hreg : HasDerivAt
       (fun t : ℝ => (lam / 2) * (θ.ug ^ 2 + t ^ 2 + ∑ i : Fin n, (θ.u i ^ 2 + θ.v i ^ 2)))
       ((lam / 2) * (2 * θ.vg)) θ.vg := by
     have hsq : HasDerivAt (fun t : ℝ => t ^ 2) (2 * θ.vg) θ.vg := by simpa using hasDerivAt_pow 2 θ.vg
-    exact (((hasDerivAt_const θ.vg (θ.ug ^ 2)).add hsq).add_const _).const_mul (lam / 2)
+    simpa using (((hasDerivAt_const θ.vg (θ.ug ^ 2)).add hsq).add_const
+      (∑ i : Fin n, (θ.u i ^ 2 + θ.v i ^ 2))).const_mul (lam / 2)
   refine (htr.add hreg).congr_deriv ?_
   have hrew : ∑ i : Fin n, 2 * (grokNet φ xTr θ (xTr i) - yTr i) * (-(2 * θ.vg) * φ (xTr i)) =
       -(4 * θ.vg) * ∑ i : Fin n, (grokNet φ xTr θ (xTr i) - yTr i) * φ (xTr i) := by
@@ -205,16 +208,16 @@ theorem hasDerivAt_grokLoss_u {α : Type*} [DecidableEq α] {n : ℕ}
     ext t
     simp only [grokLoss, grokTrainLoss]
     congr 2
-    · rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-          ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+    · congr 1
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
       congr 1
       · rw [grokNet_eval_train φ xTr hinj]; simp
       · exact Finset.sum_congr rfl fun j hj => by
           have hji : j ≠ i := (Finset.mem_erase.mp hj).1
           rw [grokNet_eval_train φ xTr hinj, grokNet_eval_train φ xTr hinj]
           simp [hji]
-    · rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-          ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+    · congr 1
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
       congr 1
       · simp
       · exact Finset.sum_congr rfl fun j hj => by
@@ -250,16 +253,16 @@ theorem hasDerivAt_grokLoss_v {α : Type*} [DecidableEq α] {n : ℕ}
     ext t
     simp only [grokLoss, grokTrainLoss]
     congr 2
-    · rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-          ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+    · congr 1
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
       congr 1
       · rw [grokNet_eval_train φ xTr hinj]; simp
       · exact Finset.sum_congr rfl fun j hj => by
           have hji : j ≠ i := (Finset.mem_erase.mp hj).1
           rw [grokNet_eval_train φ xTr hinj, grokNet_eval_train φ xTr hinj]
           simp [hji]
-    · rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-          ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+    · congr 1
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
       congr 1
       · simp
       · exact Finset.sum_congr rfl fun j hj => by
@@ -337,21 +340,19 @@ theorem grokFullGD_sign_gauge_reduction {α : Type*} [DecidableEq α] {n : ℕ}
   have hφ_pm : ∀ x, φ x = 1 ∨ φ x = -1 := fun x => by
     have : (φ x - 1) * (φ x + 1) = 0 := by linarith [hφ x]
     rcases mul_eq_zero.mp this with h | h <;> [left; right] <;> linarith
+  have hm1_ne : (-1 : ℝ) ≠ 1 := by norm_num
   have hstep : ∀ st : ℝ × ℝ × ℝ × ℝ,
       grokFullStep φ xTr yTr η lam (signGauge φ xTr s st) =
         signGauge φ xTr s (grokRedStep n η lam st) := fun ⟨ug, vg, m, w⟩ => by
     set E := 1 - (ug ^ 2 - vg ^ 2) - (m ^ 2 - w ^ 2)
     have hG_eq : (signGauge φ xTr s (ug, vg, m, w)).ug ^ 2 -
         (signGauge φ xTr s (ug, vg, m, w)).vg ^ 2 = s * (ug ^ 2 - vg ^ 2) := by
-      rcases hs with rfl | rfl <;> simp [signGauge]
+      rcases hs with rfl | rfl <;> simp [signGauge, hm1_ne]
     have hM_eq : ∀ i : Fin n,
         (signGauge φ xTr s (ug, vg, m, w)).u i ^ 2 -
         (signGauge φ xTr s (ug, vg, m, w)).v i ^ 2 = yTr i * (m ^ 2 - w ^ 2) := fun i => by
-      have hy : yTr i = 1 ∨ yTr i = -1 := by
-        rcases hs with rfl | rfl <;> rcases hφ_pm (xTr i) with h | h <;>
-          simp [yTr, h]
-      rcases hy with hy1 | hym1 <;> simp [signGauge, yTr] at hy1 hym1 ⊢ <;>
-        simp_all
+      rcases hs with rfl | rfl <;> rcases hφ_pm (xTr i) with h | h <;>
+        simp [signGauge, yTr, h, hm1_ne]
     have hres : ∀ i : Fin n,
         grokNet φ xTr (signGauge φ xTr s (ug, vg, m, w)) (xTr i) - yTr i =
           -(yTr i * E) := fun i => by
@@ -371,32 +372,61 @@ theorem grokFullGD_sign_gauge_reduction {α : Type*} [DecidableEq α] {n : ℕ}
     have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
     have hcoef_g : (2 / (n : ℝ)) * (-((n : ℝ) * (s * E))) = -(2 * s * E) := by
       field_simp [hn_ne]
-    by_cases hs1 : s = 1
-    · simp only [grokFullStep, grokRedStep, signGauge, hgSum, hcoef_g, hs1, one_mul,
-        ↓reduceIte, hres]
-      ext
-      · ring
-      · ring
-      · rename_i i; by_cases hy : φ (xTr i) = 1 <;> simp [yTr, hs1, hy] <;> ring
-      · rename_i i; by_cases hy : φ (xTr i) = 1 <;> simp [yTr, hs1, hy] <;> ring
-    · have hsm1 : s = -1 := hs.resolve_left hs1
-      simp only [grokFullStep, grokRedStep, signGauge, hgSum, hcoef_g, hsm1,
-        show (-1 : ℝ) ≠ 1 by norm_num, ↓reduceIte, hres]
-      ext
-      · ring
-      · ring
+    rcases hs with rfl | rfl
+    · ext
+      · change (signGauge φ xTr 1 (ug, vg, m, w)).ug -
+            η * ((2 / (n : ℝ)) * (∑ i, (grokNet φ xTr (signGauge φ xTr 1 (ug, vg, m, w)) (xTr i) - yTr i) * φ (xTr i)) *
+              (signGauge φ xTr 1 (ug, vg, m, w)).ug + lam * (signGauge φ xTr 1 (ug, vg, m, w)).ug) =
+          ug * (1 + 2 * η * E - η * lam)
+        rw [hgSum, hcoef_g]; simp only [signGauge, ↓reduceIte]; ring
+      · change (signGauge φ xTr 1 (ug, vg, m, w)).vg -
+            η * (-(2 / (n : ℝ)) * (∑ i, (grokNet φ xTr (signGauge φ xTr 1 (ug, vg, m, w)) (xTr i) - yTr i) * φ (xTr i)) *
+              (signGauge φ xTr 1 (ug, vg, m, w)).vg + lam * (signGauge φ xTr 1 (ug, vg, m, w)).vg) =
+          vg * (1 - 2 * η * E - η * lam)
+        rw [hgSum]
+        have hc2 : -(2 / (n : ℝ)) * (-((n : ℝ) * ((1 : ℝ) * E))) = 2 * E := by field_simp [hn_ne]
+        rw [hc2]; simp only [signGauge, ↓reduceIte]; ring
       · rename_i i
-        by_cases hy : (-1 : ℝ) * φ (xTr i) = 1
-        · simp [yTr, hsm1, hy]; ring
-        · have hym : (-1 : ℝ) * φ (xTr i) = -1 := by
-            rcases hφ_pm (xTr i) with h | h <;> [simp [h]; exact absurd (by simp [h]) hy]
-          simp [yTr, hsm1, hy, hym]; ring
+        change (signGauge φ xTr 1 (ug, vg, m, w)).u i -
+            η * ((2 / (n : ℝ)) * (grokNet φ xTr (signGauge φ xTr 1 (ug, vg, m, w)) (xTr i) - yTr i) *
+              (signGauge φ xTr 1 (ug, vg, m, w)).u i + lam * (signGauge φ xTr 1 (ug, vg, m, w)).u i) =
+          if 1 * φ (xTr i) = 1 then m * (1 + 2 * η * E / (n : ℝ) - η * lam)
+          else w * (1 - 2 * η * E / (n : ℝ) - η * lam)
+        rw [hres i]; rcases hφ_pm (xTr i) with h | h <;> simp [signGauge, yTr, h, hm1_ne] <;> ring
       · rename_i i
-        by_cases hy : (-1 : ℝ) * φ (xTr i) = 1
-        · simp [yTr, hsm1, hy]; ring
-        · have hym : (-1 : ℝ) * φ (xTr i) = -1 := by
-            rcases hφ_pm (xTr i) with h | h <;> [simp [h]; exact absurd (by simp [h]) hy]
-          simp [yTr, hsm1, hy, hym]; ring
+        change (signGauge φ xTr 1 (ug, vg, m, w)).v i -
+            η * (-(2 / (n : ℝ)) * (grokNet φ xTr (signGauge φ xTr 1 (ug, vg, m, w)) (xTr i) - yTr i) *
+              (signGauge φ xTr 1 (ug, vg, m, w)).v i + lam * (signGauge φ xTr 1 (ug, vg, m, w)).v i) =
+          if 1 * φ (xTr i) = 1 then w * (1 - 2 * η * E / (n : ℝ) - η * lam)
+          else m * (1 + 2 * η * E / (n : ℝ) - η * lam)
+        rw [hres i]; rcases hφ_pm (xTr i) with h | h <;> simp [signGauge, yTr, h, hm1_ne] <;> ring
+    · ext
+      · change (signGauge φ xTr (-1) (ug, vg, m, w)).ug -
+            η * ((2 / (n : ℝ)) * (∑ i, (grokNet φ xTr (signGauge φ xTr (-1) (ug, vg, m, w)) (xTr i) - yTr i) * φ (xTr i)) *
+              (signGauge φ xTr (-1) (ug, vg, m, w)).ug + lam * (signGauge φ xTr (-1) (ug, vg, m, w)).ug) =
+          vg * (1 - 2 * η * E - η * lam)
+        rw [hgSum, hcoef_g]; simp only [signGauge, hm1_ne, ↓reduceIte]; ring
+      · change (signGauge φ xTr (-1) (ug, vg, m, w)).vg -
+            η * (-(2 / (n : ℝ)) * (∑ i, (grokNet φ xTr (signGauge φ xTr (-1) (ug, vg, m, w)) (xTr i) - yTr i) * φ (xTr i)) *
+              (signGauge φ xTr (-1) (ug, vg, m, w)).vg + lam * (signGauge φ xTr (-1) (ug, vg, m, w)).vg) =
+          ug * (1 + 2 * η * E - η * lam)
+        rw [hgSum]
+        have hc2 : -(2 / (n : ℝ)) * (-((n : ℝ) * ((-1 : ℝ) * E))) = -(2 * E) := by field_simp [hn_ne]
+        rw [hc2]; simp only [signGauge, hm1_ne, ↓reduceIte]; ring
+      · rename_i i
+        change (signGauge φ xTr (-1) (ug, vg, m, w)).u i -
+            η * ((2 / (n : ℝ)) * (grokNet φ xTr (signGauge φ xTr (-1) (ug, vg, m, w)) (xTr i) - yTr i) *
+              (signGauge φ xTr (-1) (ug, vg, m, w)).u i + lam * (signGauge φ xTr (-1) (ug, vg, m, w)).u i) =
+          if (-1) * φ (xTr i) = 1 then m * (1 + 2 * η * E / (n : ℝ) - η * lam)
+          else w * (1 - 2 * η * E / (n : ℝ) - η * lam)
+        rw [hres i]; rcases hφ_pm (xTr i) with h | h <;> simp [signGauge, yTr, h, hm1_ne] <;> ring
+      · rename_i i
+        change (signGauge φ xTr (-1) (ug, vg, m, w)).v i -
+            η * (-(2 / (n : ℝ)) * (grokNet φ xTr (signGauge φ xTr (-1) (ug, vg, m, w)) (xTr i) - yTr i) *
+              (signGauge φ xTr (-1) (ug, vg, m, w)).v i + lam * (signGauge φ xTr (-1) (ug, vg, m, w)).v i) =
+          if (-1) * φ (xTr i) = 1 then w * (1 - 2 * η * E / (n : ℝ) - η * lam)
+          else m * (1 + 2 * η * E / (n : ℝ) - η * lam)
+        rw [hres i]; rcases hφ_pm (xTr i) with h | h <;> simp [signGauge, yTr, h, hm1_ne] <;> ring
   have htraj : ∀ t : ℕ, full t = signGauge φ xTr s (red t) := fun t => by
     induction t with
     | zero => rfl
@@ -409,12 +439,12 @@ theorem grokFullGD_sign_gauge_reduction {α : Type*} [DecidableEq α] {n : ℕ}
     set E := 1 - (st.1 ^ 2 - st.2.1 ^ 2) - (st.2.2.1 ^ 2 - st.2.2.2 ^ 2)
     have hG_eq : (signGauge φ xTr s st).ug ^ 2 - (signGauge φ xTr s st).vg ^ 2 =
         s * (st.1 ^ 2 - st.2.1 ^ 2) := by
-      rcases hs with rfl | rfl <;> simp [signGauge]
+      rcases hs with rfl | rfl <;> simp [signGauge, hm1_ne]
     have hM_eq : ∀ i : Fin n,
         (signGauge φ xTr s st).u i ^ 2 - (signGauge φ xTr s st).v i ^ 2 =
           yTr i * (st.2.2.1 ^ 2 - st.2.2.2 ^ 2) := fun i => by
       rcases hs with rfl | rfl <;> rcases hφ_pm (xTr i) with h | h <;>
-        simp [signGauge, yTr, h]
+        simp [signGauge, yTr, h, hm1_ne]
     have hsq : ∀ i : Fin n, (grokNet φ xTr (signGauge φ xTr s st) (xTr i) - yTr i) ^ 2 = E ^ 2 :=
       fun i => by
         rw [grokNet_eval_train φ xTr hinj, hG_eq, hM_eq i]
@@ -436,7 +466,7 @@ theorem grokFullGD_sign_gauge_reduction {α : Type*} [DecidableEq α] {n : ℕ}
     set st := red t
     have hG_eq : (signGauge φ xTr s st).ug ^ 2 - (signGauge φ xTr s st).vg ^ 2 =
         s * (st.1 ^ 2 - st.2.1 ^ 2) := by
-      rcases hs with rfl | rfl <;> simp [signGauge]
+      rcases hs with rfl | rfl <;> simp [signGauge, hm1_ne]
     simp only [grokTestLoss]
     rw [grokNet_eval_test φ xTr _ xTe hdisj, hG_eq]
     have hy2 : yTe ^ 2 = 1 := by
@@ -507,8 +537,7 @@ theorem grok_no_wd_never_generalizes {n : ℕ} (hn : 1 ≤ n)
         rw [div_self hm₀.ne', one_pow, mul_one]
     | succ t ih =>
         rcases ih with ⟨hvg0, hvg_ug, hvg_r, hw0, hm_lo, hw_m, hw_m0, hG0, hM0, hE0, hE1, hbern⟩
-        have hstep_eq : traj (t + 1) = grokRedStep n η 0 (traj t) := by
-          simp [traj, Function.iterate_succ_apply']
+        have hstep_eq : traj (t + 1) = grokRedStep n η 0 (traj t) := Function.iterate_succ_apply' _ _ _
         set ug := (traj t).1; set vg := (traj t).2.1
         set m := (traj t).2.2.1; set w := (traj t).2.2.2
         set a := 2 * η * E t; set b := a / (n : ℝ)
@@ -523,22 +552,22 @@ theorem grok_no_wd_never_generalizes {n : ℕ} (hn : 1 ≤ n)
         have hM_next : M (t + 1) = (1 + b) ^ 2 * M t + 4 * b * w ^ 2 := by
           simpa [M, hstep_eq, b, a, E, G, ug, vg, m, w, div_eq_mul_inv] using
             grokRed_M_step n η 0 (traj t)
-        have hG_ge : G t ≤ G (t + 1) := by rw [hG_next]; nlinarith [sq_nonneg a, sq_nonneg vg]
-        have hM_ge : M t ≤ M (t + 1) := by rw [hM_next]; nlinarith [sq_nonneg b, sq_nonneg w]
+        have hG_ge : G t ≤ G (t + 1) := by rw [hG_next]; nlinarith only [ha0, hG0, sq_nonneg a, sq_nonneg vg]
+        have hM_ge : M t ≤ M (t + 1) := by rw [hM_next]; nlinarith only [hb0, hM0, sq_nonneg b, sq_nonneg w]
         have hG_le1 : G t ≤ 1 := by linarith
         have hM_le1 : M t ≤ 1 := by linarith
         have hG_inc : G (t + 1) - G t ≤ a * (3 + 4 * r₀ ^ 2) := by
           rw [hG_next]
-          have h1 : ((1 + a) ^ 2 - 1) * G t ≤ 3 * a := by nlinarith [ha0, ha_le1, hG0, hG_le1]
-          have h2 : vg ^ 2 ≤ r₀ ^ 2 := by nlinarith
-          nlinarith
+          have h1 : ((1 + a) ^ 2 - 1) * G t ≤ 3 * a := by nlinarith only [ha0, ha_le1, hG0, hG_le1]
+          have h2 : vg ^ 2 ≤ r₀ ^ 2 := by nlinarith only [hvg0, hvg_r]
+          nlinarith only [h1, h2, ha0]
         have hM_inc : M (t + 1) - M t ≤ b * (3 + 4 * m₀ ^ 2) := by
           rw [hM_next]
           have h1 : ((1 + b) ^ 2 - 1) * M t ≤ 3 * b := by
             have hb1 : b ≤ 1 := le_trans hb_le_a ha_le1
-            nlinarith [hb0, hb1, hM0, hM_le1]
-          have h2 : w ^ 2 ≤ m₀ ^ 2 := by nlinarith
-          nlinarith
+            nlinarith only [hb0, hb1, hM0, hM_le1]
+          have h2 : w ^ 2 ≤ m₀ ^ 2 := by nlinarith only [hw0, hw_m0]
+          nlinarith only [h1, h2, hb0]
         have hE_next_nn : 0 ≤ E (t + 1) := by
           have hsum_inc : (G (t + 1) - G t) + (M (t + 1) - M t) ≤ E t := by
             calc (G (t + 1) - G t) + (M (t + 1) - M t)
@@ -585,8 +614,7 @@ theorem grok_no_wd_never_generalizes {n : ℕ} (hn : 1 ≤ n)
     | zero => simp [E, G, M, traj]
     | succ t ih =>
         have hi := hinv t
-        have hstep_eq : traj (t + 1) = grokRedStep n η 0 (traj t) := by
-          simp [traj, Function.iterate_succ_apply']
+        have hstep_eq : traj (t + 1) = grokRedStep n η 0 (traj t) := Function.iterate_succ_apply' _ _ _
         set a := 2 * η * E t; set b := a / (n : ℝ)
         have hG_next : G (t + 1) = (1 + a) ^ 2 * G t + 4 * a * (traj t).2.1 ^ 2 := by
           simpa [G, hstep_eq, a, E, M] using grokRed_G_step n η 0 (traj t)
@@ -689,8 +717,7 @@ theorem grok_wd_global_invariants {n : ℕ} (hn : 2 ≤ n)
   | succ t ih =>
       rcases ih with ⟨hug_p, hvg0, hvg_ug, hvg_dec, hm_p, hw0, hw_m, hw_dec,
         hG0, hG1, hM0, hM1, hE0, hE1, hug_sq, hm_sq, hratio⟩
-      have hstep_eq : traj (t + 1) = grokRedStep n η lam (traj t) := by
-        simp [traj, Function.iterate_succ_apply']
+      have hstep_eq : traj (t + 1) = grokRedStep n η lam (traj t) := Function.iterate_succ_apply' _ _ _
       set ug := (traj t).1; set vg := (traj t).2.1
       set m := (traj t).2.2.1; set w := (traj t).2.2.2
       set a := 2 * η * E t; set b := a / (n : ℝ); set c := η * lam
@@ -707,22 +734,22 @@ theorem grok_wd_global_invariants {n : ℕ} (hn : 2 ≤ n)
         simpa [M, hstep_eq, b, a, c, E, G, ug, vg, m, w, div_eq_mul_inv] using
           grokRed_M_step n η lam (traj t)
       have hG0' : 0 ≤ G (t + 1) := by
-        rw [hG_next]; exact add_nonneg (mul_nonneg (sq_nonneg _) hG0) (by positivity)
+        rw [hG_next]; exact add_nonneg (mul_nonneg (sq_nonneg _) hG0) (mul_nonneg (mul_nonneg (by linarith) (by linarith)) (sq_nonneg _))
       have hM0' : 0 ≤ M (t + 1) := by
-        rw [hM_next]; exact add_nonneg (mul_nonneg (sq_nonneg _) hM0) (by positivity)
+        rw [hM_next]; exact add_nonneg (mul_nonneg (sq_nonneg _) hM0) (mul_nonneg (mul_nonneg (by linarith) (by linarith)) (sq_nonneg _))
       have hG_inc : G (t + 1) - G t ≤ a * (3 + 4 * r₀ ^ 2) := by
         rw [hG_next]
         have h1 : ((1 - c + a) ^ 2 - 1) * G t ≤ 3 * a := by
           have hfac : (1 - c + a) ^ 2 - 1 = (a - c) * (2 - c + a) := by ring
           rw [hfac]
           by_cases hac : a ≤ c
-          · have : (a - c) * (2 - c + a) ≤ 0 := by nlinarith
-            nlinarith
-          · have : (a - c) * (2 - c + a) ≤ 3 * a := by nlinarith
-            nlinarith
+          · have : (a - c) * (2 - c + a) ≤ 0 := by nlinarith only [hac, hc_le, ha0]
+            nlinarith only [this, hG0, ha0]
+          · have : (a - c) * (2 - c + a) ≤ 3 * a := by nlinarith only [hac, hc_pos, hc_le, ha0, ha_le]
+            nlinarith only [this, hG0, hG1, ha0]
         have h2 : 4 * a * (1 - c) * vg ^ 2 ≤ 4 * a * r₀ ^ 2 := by
-          have hv2 : vg ^ 2 ≤ r₀ ^ 2 := by nlinarith
-          nlinarith
+          have hv2 : vg ^ 2 ≤ r₀ ^ 2 := by nlinarith only [hvg0, hvg_r]
+          nlinarith only [hv2, ha0, hc_pos, hc_le, sq_nonneg r₀]
         linarith
       have hM_inc : M (t + 1) - M t ≤ b * (3 + 4 * m₀ ^ 2) := by
         rw [hM_next]
@@ -731,13 +758,13 @@ theorem grok_wd_global_invariants {n : ℕ} (hn : 2 ≤ n)
           have hfac : (1 - c + b) ^ 2 - 1 = (b - c) * (2 - c + b) := by ring
           rw [hfac]
           by_cases hbc : b ≤ c
-          · have : (b - c) * (2 - c + b) ≤ 0 := by nlinarith
-            nlinarith
-          · have : (b - c) * (2 - c + b) ≤ 3 * b := by nlinarith
-            nlinarith
+          · have : (b - c) * (2 - c + b) ≤ 0 := by nlinarith only [hbc, hc_le, hb0]
+            nlinarith only [this, hM0, hb0]
+          · have : (b - c) * (2 - c + b) ≤ 3 * b := by nlinarith only [hbc, hc_pos, hc_le, hb0, hb_le]
+            nlinarith only [this, hM0, hM1, hb0]
         have h2 : 4 * b * (1 - c) * w ^ 2 ≤ 4 * b * m₀ ^ 2 := by
-          have hw2 : w ^ 2 ≤ m₀ ^ 2 := by nlinarith
-          nlinarith
+          have hw2 : w ^ 2 ≤ m₀ ^ 2 := by nlinarith only [hw0, hw_m0]
+          nlinarith only [hw2, hb0, hc_pos, hc_le, sq_nonneg m₀]
         linarith
       have hE0' : 0 ≤ E (t + 1) := by
         have hsum_inc : (G (t + 1) - G t) + (M (t + 1) - M t) ≤ E t := by
@@ -825,15 +852,19 @@ theorem grok_phase1_fast_memorization {n : ℕ} (hn : 2 ≤ n)
       nlinarith
     nlinarith
   have hρ_nn : 0 ≤ 1 - 4 * η * m₀ ^ 2 / (n : ℝ) := by
-    have : 2 * η * (4 * m₀ ^ 2 / (n : ℝ)) ≤ 1 := by
-      nlinarith [hstep, sq_nonneg r₀, show (0 : ℝ) ≤ 3 + 3 / (n : ℝ) by positivity]
+    have hsplit : 4 * m₀ ^ 2 / (n : ℝ) ≤ 3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ) := by
+      rw [add_div]; linarith [sq_nonneg r₀, div_nonneg (by norm_num : (0 : ℝ) ≤ 3) hn_pos.le]
+    have h1 : 2 * η * (4 * m₀ ^ 2 / (n : ℝ)) ≤ 1 :=
+      le_trans (mul_le_mul_of_nonneg_left hsplit (by linarith)) hstep
+    have h2 : 4 * η * m₀ ^ 2 / (n : ℝ) ≤ 2 * η * (4 * m₀ ^ 2 / (n : ℝ)) := by
+      have : 0 ≤ η * m₀ ^ 2 / (n : ℝ) := div_nonneg (mul_nonneg hη.le (sq_nonneg _)) hn_pos.le
+      linarith
     linarith
   -- Step 1: trap invariance `E t ≤ n*lam/2 + 2*η*lam → E (t+1) ≤ n*lam/2 + 2*η*lam`
   have htrap : ∀ t : ℕ, E t ≤ (n : ℝ) * lam / 2 + 2 * η * lam →
       E (t + 1) ≤ (n : ℝ) * lam / 2 + 2 * η * lam := fun t hEt => by
     have hi := hinv t
-    have hstep_eq : traj (t + 1) = grokRedStep n η lam (traj t) := by
-      simp [traj, Function.iterate_succ_apply']
+    have hstep_eq : traj (t + 1) = grokRedStep n η lam (traj t) := Function.iterate_succ_apply' _ _ _
     set a := 2 * η * E t; set b := a / (n : ℝ); set c := η * lam
     have hG_next : G (t + 1) = (1 - c + a) ^ 2 * G t + 4 * a * (1 - c) * (traj t).2.1 ^ 2 := by
       simpa [G, hstep_eq, a, c, E, M] using grokRed_G_step n η lam (traj t)
@@ -845,12 +876,21 @@ theorem grok_phase1_fast_memorization {n : ℕ} (hn : 2 ≤ n)
     by_cases hhi : (n : ℝ) * lam / 2 ≤ E t
     · have hbc : c ≤ b := by
         simp only [b, a, c]
-        rw [le_div_iff₀ hn_pos]; linarith
+        rw [le_div_iff₀ hn_pos]; nlinarith only [hη, hhi]
       have hG_ge : G t ≤ G (t + 1) := by
         rw [hG_next]
-        nlinarith [hi.2.2.2.2.2.2.2.2.1, sq_nonneg (traj t).2.1, show c ≤ a by linarith]
+        have hsq : 1 ≤ (1 - c + a) ^ 2 := by nlinarith only [hbc, hb_le_a]
+        have h1 : G t ≤ (1 - c + a) ^ 2 * G t := le_mul_of_one_le_left hi.2.2.2.2.2.2.2.2.1 hsq
+        have h2 : 0 ≤ 4 * a * (1 - c) * (traj t).2.1 ^ 2 :=
+          mul_nonneg (mul_nonneg (by linarith) (by linarith)) (sq_nonneg _)
+        linarith
       have hM_ge : M t ≤ M (t + 1) := by
-        rw [hM_next]; nlinarith [hi.2.2.2.2.2.2.2.2.2.2.1, sq_nonneg (traj t).2.2.2]
+        rw [hM_next]
+        have hsq : 1 ≤ (1 - c + b) ^ 2 := by nlinarith only [hbc]
+        have h1 : M t ≤ (1 - c + b) ^ 2 * M t := le_mul_of_one_le_left hi.2.2.2.2.2.2.2.2.2.2.1 hsq
+        have h2 : 0 ≤ 4 * b * (1 - c) * (traj t).2.2.2 ^ 2 :=
+          mul_nonneg (mul_nonneg (by linarith) (by linarith)) (sq_nonneg _)
+        linarith
       have : E (t + 1) ≤ E t := by simp only [E]; linarith
       linarith
     · push_neg at hhi
@@ -880,11 +920,10 @@ theorem grok_phase1_fast_memorization {n : ℕ} (hn : 2 ≤ n)
         have ih' := ih fun s hs => hall s (Nat.lt_succ_of_lt hs)
         have hEt : (n : ℝ) * lam / 2 < E t := hall t (Nat.lt_succ_self t)
         have hi := hinv t
-        have hstep_eq : traj (t + 1) = grokRedStep n η lam (traj t) := by
-          simp [traj, Function.iterate_succ_apply']
+        have hstep_eq : traj (t + 1) = grokRedStep n η lam (traj t) := Function.iterate_succ_apply' _ _ _
         set a := 2 * η * E t; set b := a / (n : ℝ); set c := η * lam
         have hbc : c ≤ b := by
-          simp only [b, a, c]; rw [le_div_iff₀ hn_pos]; linarith
+          simp only [b, a, c]; rw [le_div_iff₀ hn_pos]; nlinarith only [hη, hEt]
         have hac : c ≤ a := le_trans hbc (div_le_self (mul_nonneg (by linarith) (by linarith))
           (by exact_mod_cast (by omega : 1 ≤ n)))
         have hm_next : m₀ ≤ (traj (t + 1)).2.2.1 := by
@@ -965,8 +1004,7 @@ theorem grok_phase2_plateau {n : ℕ} (hn : 2 ≤ n)
       | zero => simp [traj]
       | succ k ih =>
           have hi := hinv k
-          have hstep_eq : traj (k + 1) = grokRedStep n η lam (traj k) := by
-            simp [traj, Function.iterate_succ_apply']
+          have hstep_eq : traj (k + 1) = grokRedStep n η lam (traj k) := Function.iterate_succ_apply' _ _ _
           have hug_eq : (traj (k + 1)).1 = (traj k).1 * (1 + 2 * η * E k - η * lam) := by
             simp [hstep_eq, grokRedStep, E, G, M]
           rw [hug_eq, pow_succ, ← mul_assoc]
@@ -983,8 +1021,7 @@ theorem grok_phase2_plateau {n : ℕ} (hn : 2 ≤ n)
     | succ k ih =>
         have hi := hinv (T_mem + k)
         have hEk := hp1 (T_mem + k) (Nat.le_add_right T_mem k)
-        have hstep_eq : traj (T_mem + k + 1) = grokRedStep n η lam (traj (T_mem + k)) := by
-          simp [traj, Function.iterate_succ_apply']
+        have hstep_eq : traj (T_mem + k + 1) = grokRedStep n η lam (traj (T_mem + k)) := Function.iterate_succ_apply' _ _ _
         have hug_eq : (traj (T_mem + k + 1)).1 =
             (traj (T_mem + k)).1 * (1 + 2 * η * E (T_mem + k) - η * lam) := by
           simp [hstep_eq, grokRedStep, E, G, M]
@@ -1109,8 +1146,7 @@ theorem grok_phase3_delayed_generalization {n : ℕ} (hn : 2 ≤ n)
           rw [div_mul_eq_mul_div]; exact div_le_div_of_nonneg_right hw2 hn_pos.le
         linarith
       linarith
-    have hstep_eq : traj (t + 1) = grokRedStep n η lam (traj t) := by
-      simp [traj, Function.iterate_succ_apply']
+    have hstep_eq : traj (t + 1) = grokRedStep n η lam (traj t) := Function.iterate_succ_apply' _ _ _
     set a := 2 * η * E t; set b := a / (n : ℝ); set c := η * lam
     have hG_next : G (t + 1) = (1 - c + a) ^ 2 * G t + 4 * a * (1 - c) * (traj t).2.1 ^ 2 := by
       simpa [G, hstep_eq, a, c, E, M] using grokRed_G_step n η lam (traj t)
@@ -1121,7 +1157,7 @@ theorem grok_phase3_delayed_generalization {n : ℕ} (hn : 2 ≤ n)
     have hb_le_a : b ≤ a := div_le_self ha0 (by exact_mod_cast (by omega : 1 ≤ n))
     have hbound : lam / 2 - E (t + 1) ≤ (1 - η) * max 0 (lam / 2 - E t) + c * ε := by
       by_cases hE_hi : lam / 2 ≤ E t
-      · have hac : c ≤ a := by simp only [a, c]; linarith
+      · have hac : c ≤ a := by simp only [a, c]; nlinarith only [hη, hE_hi]
         have hG_inc : G (t + 1) - G t ≤ (a - c) * (3 * G t + 4 * (traj t).2.1 ^ 2) +
             4 * c * (traj t).2.1 ^ 2 := by
           rw [hG_next]
@@ -1170,7 +1206,7 @@ theorem grok_phase3_delayed_generalization {n : ℕ} (hn : 2 ≤ n)
           mul_nonneg (by linarith) (le_max_left _ _)
         linarith
       · push_neg at hE_hi
-        have hac : a ≤ c := by simp only [a, c]; linarith
+        have hac : a ≤ c := by simp only [a, c]; nlinarith only [hη, hE_hi]
         have hG_inc : G (t + 1) - G t ≤ -(c - a) * G t + 4 * c * (traj t).2.1 ^ 2 := by
           rw [hG_next]
           have h1 : (1 - c + a) ^ 2 - 1 ≤ -(c - a) := by nlinarith
@@ -1265,8 +1301,7 @@ theorem grok_phase3_delayed_generalization {n : ℕ} (hn : 2 ≤ n)
         have hi := hinv (T_rec + k)
         have hEk := hE_rec (T_rec + k) (Nat.le_add_right T_rec k)
         have hEk_lb : lam / 4 ≤ E (T_rec + k) := by nlinarith
-        have hstep_eq : traj (T_rec + k + 1) = grokRedStep n η lam (traj (T_rec + k)) := by
-          simp [traj, Function.iterate_succ_apply']
+        have hstep_eq : traj (T_rec + k + 1) = grokRedStep n η lam (traj (T_rec + k)) := Function.iterate_succ_apply' _ _ _
         set a := 2 * η * E (T_rec + k); set b := a / (n : ℝ); set c := η * lam
         have hm_eq : (traj (T_rec + k + 1)).2.2.1 = (traj (T_rec + k)).2.2.1 * (1 - c + b) := by
           simp [hstep_eq, grokRedStep, b, a, c, E, G, M]; ring
@@ -1333,8 +1368,7 @@ theorem grok_phase3_delayed_generalization {n : ℕ} (hn : 2 ≤ n)
       have hEt_hi : E t ≤ 1 / 2 := by
         have := hp1 t (le_trans (le_trans (le_max_left _ _) hT_rec_le) ht); nlinarith
       have hGt_lb : 1 / 4 ≤ G t := by simp only [E] at hEt_hi; linarith
-      have hstep_eq : traj (t + 1) = grokRedStep n η lam (traj t) := by
-        simp [traj, Function.iterate_succ_apply']
+      have hstep_eq : traj (t + 1) = grokRedStep n η lam (traj t) := Function.iterate_succ_apply' _ _ _
       set a := 2 * η * E t; set b := a / (n : ℝ); set c := η * lam
       have hG_next : G (t + 1) = (1 - c + a) ^ 2 * G t + 4 * a * (1 - c) * (traj t).2.1 ^ 2 := by
         simpa [G, hstep_eq, a, c, E, M] using grokRed_G_step n η lam (traj t)
@@ -1481,21 +1515,26 @@ theorem d36_grokking_witness :
       (r₀ := r0) (m₀ := 4) (by norm_num) (by simp [r0]) (by norm_num) hstep
       (by simp only [r0]; norm_num)
     refine ⟨?_, fun t => ?_⟩
-    · have hE18 := h0.2.1 18
-      have hE0 := (h0.1 18).1
-      nlinarith
+    · have hE18 : E traj0 18 ≤ (1 - 4 * (1 / 20 : ℝ) * (4 : ℝ) ^ 2 / (10 : ℝ)) ^ 18 := h0.2.1 18
+      have hE0 : 0 ≤ E traj0 18 := (h0.1 18).1
+      have hpow : (1 - 4 * (1 / 20 : ℝ) * (4 : ℝ) ^ 2 / (10 : ℝ)) ^ 18 ≤ 1 / 500 := by linarith only [hT_mem]
+      nlinarith only [hE18, hE0, hpow]
     · have ht := h0.2.2.2.2 t
-      have : (49 / 100 : ℝ) < (1 / 2 : ℝ) * (1 - r0 ^ 2 * (1 + 1 / (4 : ℝ) ^ 2) ^ 10) ^ 2 := by
+      have ht' : (1 / 2 : ℝ) * (1 - r0 ^ 2 * (1 + 1 / (4 : ℝ) ^ 2) ^ 10) ^ 2 ≤
+          (1 / 2 : ℝ) * (1 - G traj0 t) ^ 2 := ht
+      have hnum : (49 / 100 : ℝ) < (1 / 2 : ℝ) * (1 - r0 ^ 2 * (1 + 1 / (4 : ℝ) ^ 2) ^ 10) ^ 2 := by
         simp only [r0]; norm_num
-      linarith
+      linarith only [ht', hnum]
   · intro t ht
-    have h1 := grok_phase1_fast_memorization (n := 10) (by norm_num) (η := 1 / 20) (lam := 1 / 50)
-      (r₀ := r0) (m₀ := 4) (by norm_num) (by norm_num) (by norm_num) (by simp [r0])
-      (by norm_num) hstep hT_mem t ht
-    have h0 := (grok_wd_global_invariants (n := 10) (by norm_num) (η := 1 / 20) (lam := 1 / 50)
-      (r₀ := r0) (m₀ := 4) (by norm_num) (by norm_num) (by norm_num) (by simp [r0])
-      (by norm_num) hstep t).2.2.2.2.2.2.2.2.2.2.2.2.1
-    nlinarith
+    have h1 : E trajW t ≤ (10 : ℝ) * (1 / 50) / 2 + 2 * (1 / 20) * (1 / 50) :=
+      grok_phase1_fast_memorization (n := 10) (by norm_num) (η := 1 / 20) (lam := 1 / 50)
+        (r₀ := r0) (m₀ := 4) (by norm_num) (by norm_num) (by norm_num) (by simp [r0])
+        (by norm_num) hstep hT_mem t ht
+    have h0 : 0 ≤ E trajW t :=
+      (grok_wd_global_invariants (n := 10) (by norm_num) (η := 1 / 20) (lam := 1 / 50)
+        (r₀ := r0) (m₀ := 4) (by norm_num) (by norm_num) (by norm_num) (by simp [r0])
+        (by norm_num) hstep t).2.2.2.2.2.2.2.2.2.2.2.2.1
+    nlinarith only [h1, h0]
   · have hplat : r0 ^ 2 * (1 + 2 * (1 / 20 : ℝ)) ^ (2 * 18) *
         (1 + (1 / 20 : ℝ) * ((10 : ℝ) - 1) * (1 / 50 : ℝ) +
           4 * (1 / 20 : ℝ) ^ 2 * (1 / 50 : ℝ)) ^ (2 * (2000 - 18)) ≤ 1 / 100 := by
@@ -1524,10 +1563,11 @@ theorem d36_grokking_witness :
               exact mul_le_mul h1 hp2 (by positivity) (by positivity)
         _ ≤ 1 / 100 := by simp only [r0]; norm_num
     intro t ht1 ht2
-    have h2 := (grok_phase2_plateau (n := 10) (by norm_num) (η := 1 / 20) (lam := 1 / 50)
-      (r₀ := r0) (m₀ := 4) (δ_te := 1 / 100) (by norm_num) (by norm_num) (by norm_num)
-      (by simp [r0]) (by norm_num) hstep (T_mem := 18) (T_plat := 2000) hT_mem hplat t ht1 ht2).2.2
-    linarith
+    have h2 : (1 / 2 : ℝ) * (1 - 1 / 100) ^ 2 ≤ (1 / 2 : ℝ) * (1 - G trajW t) ^ 2 :=
+      (grok_phase2_plateau (n := 10) (by norm_num) (η := 1 / 20) (lam := 1 / 50)
+        (r₀ := r0) (m₀ := 4) (δ_te := 1 / 100) (by norm_num) (by norm_num) (by norm_num)
+        (by simp [r0]) (by norm_num) hstep (T_mem := 18) (T_plat := 2000) hT_mem hplat t ht1 ht2).2.2
+    exact lt_of_lt_of_le (by norm_num) h2
   · have hex_dec : ∃ T_dec : ℕ,
         4 * (r0 ^ 2 + (4 : ℝ) ^ 2 / (10 : ℝ)) *
           (1 - (1 / 20 : ℝ) * (1 / 50 : ℝ)) ^ (2 * T_dec) ≤ 1 / 8 := by
@@ -1568,7 +1608,12 @@ theorem d36_grokking_witness :
       hT_mem hT_dec hT_r.le (Nat.le_add_right _ _) hT_M hT_fin'
     refine ⟨T_M + T_fin, fun t ht => ?_⟩
     have ht3 := h3 t ht
-    refine ⟨ht3.1, by nlinarith [ht3.2.2.2.2.1], by nlinarith [ht3.2.2.2.2.2]⟩
+    have hM' : M trajW t ≤ 1 / 1000 := ht3.1
+    have htr' : (1 / 2 : ℝ) * E trajW t ^ 2 ≤ (1 / 2 : ℝ) * (1 / 50 / 2 + 3 * (1 / 50) * (1 / 1000)) ^ 2 :=
+      ht3.2.2.2.2.1
+    have hte' : (1 / 2 : ℝ) * (1 - G trajW t) ^ 2 ≤ (1 / 2 : ℝ) * (1 / 50 / 2 + (1 + 3 * (1 / 50)) * (1 / 1000)) ^ 2 :=
+      ht3.2.2.2.2.2
+    refine ⟨hM', lt_of_le_of_lt htr' (by norm_num), lt_of_le_of_lt hte' (by norm_num)⟩
 
 /-- **D36 Full `22`-Parameter `ZMod 4 × ZMod 4` Modular-Parity Sign-Gauge Witness**:
 Connects `grokFullGD_sign_gauge_reduction` directly to `modParityFeature 2` on `10` distinct
