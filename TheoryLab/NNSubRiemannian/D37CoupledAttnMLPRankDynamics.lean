@@ -879,7 +879,7 @@ theorem selfAttn_balanced_tokens_exact {K : ℕ} (hK : 0 < K)
     dsimp [x]
     rw [inner_add_left, inner_add_right, inner_add_right, inner_smul_left, inner_smul_right,
       inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
-      hδ, RCLike.conj_to_real, hμδ, real_inner_comm δ μ, hμδ]
+      hδ, RCLike.conj_to_real, hμδ, real_inner_comm μ δ, hμδ]
     simp; ring
   have hsum_exp_s : ∀ u : ℝ, ∑ j : Fin (2 * K), Real.exp (s j * u) =
       ((2 * K : ℕ) : ℝ) * Real.cosh u := fun u => by
@@ -1522,7 +1522,9 @@ theorem d37_coupled_attn_mlp_witness :
         (fun _ => by norm_num) x₀ L
     · have h := causal_coupled_resnet_floor (by norm_num) (fun _ => A_c) (fun _ => id)
         (L_M := 1) (by norm_num) (fun _ => hnn) (fun _ => hrow) (fun _ => hcausal)
-        (fun _ u v => by simp) hL (by have : (4 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL; linarith) x₀
+        (fun _ u v => by simp) hL (by
+          have h4 : (4 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
+          linarith) x₀
       norm_num at h ⊢
       exact h
 
