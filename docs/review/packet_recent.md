@@ -20,14 +20,224 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e9941a1`, committed `2026-12-30 21:30:47 +0000`)
-- **Generated**: `2026-12-30 21:33 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f4f8aae`, committed `2026-12-30 21:44:14 +0000`)
+- **Generated**: `2026-12-30 21:49 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 299 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `299` Lean files (`295,221` lines), **`2096`** public `theorem` declarations, **`1313`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Scale**: `299` Lean files (`295,226` lines), **`2096`** public `theorem` declarations, **`1313`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=49 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D43` — D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay
+*File*: `TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean` (668 lines | 3 theorems, 0 lemmas, 2 defs)
+
+**Definitions**: `SPDContraction`, `backVec`
+
+```lean
+theorem loewner_inv_of_loewner {n : ℕ} (X Y : SPDContraction n) {γ : ℝ} (hγ : 0 ≤ γ)
+    (hloew : ∀ u : Fin n → ℝ, dotProduct u (X.A.mulVec u) ≤ γ * dotProduct u (Y.A.mulVec u)) :
+    ∀ v : Fin n → ℝ, dotProduct v (Y.Ainv.mulVec v) ≤ γ * dotProduct v (X.Ainv.mulVec v)
+
+theorem moving_shaped_wd_upper_bound {m n T : ℕ} (hT : 1 ≤ T)
+    (M : ℕ → SPDContraction n)
+    (F O : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (γ : ℕ → ℝ) {Γ : ℝ} (hΓ : 1 ≤ Γ)
+    (hγ_ge : ∀ t, 1 ≤ γ t)
+    (hγ_prod : ∏ t ∈ Finset.range (T - 1), γ t ≤ Γ)
+    (hvar : ∀ t < T - 1, ∀ u : Fin n → ℝ,
+      dotProduct u ((M (t + 1)).A.mulVec u) ≤ γ t * dotProduct u ((M t).A.mulVec u))
+    (hO : ∀ t, SpecLe (O t) 1)
+    (hF0 : F 0 = 0)
+    (hFstep : ∀ t, F (t + 1) = F t * (1 - (M t).A) - O t * (M t).As) :
+    SpecLe (F T * (M (T - 1)).As) (Real.sqrt (2 * Γ * Real.log (1 + (T : ℝ) / Γ)))
+
+theorem moving_shaped_wd_lower_bound {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL : 1 ≤ L) :
+    let G := Nat.ceil Γ
+    let T := G * (2 ^ L - 1) + 1
+    let a : Fin L → ℝ := fun j => (2 : ℝ) ^ (-(j.val + 1 : ℤ))
+    let c_mode : Fin L → ℝ := fun j =>
+      ∑ k ∈ Finset.Ico (G * (2 ^ j.val - 1) + 1) (G * (2 ^ (j.val + 1) - 1) + 1),
+        (a j / Real.sqrt Γ) * (1 - a j) * (1 - a j / Γ) ^ (k - 1)
+    (∀ j : Fin L, (Real.exp (-4) / 4) * Real.sqrt Γ ≤ c_mode j) ∧
+    (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
+      ∑ j : Fin L, c_mode j ^ 2
+
+```
+
+### `M37` — M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Preconditioning, — Wide-Matrix Projector Derivative & Batch-Size No-Go T
+*File*: `TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean` (594 lines | 7 theorems, 0 lemmas, 3 defs)
+
+**Definitions**: `HasMatDerivAt`, `batchSignalFactor`, `oneStepRisk`
+
+```lean
+theorem rowspace_projector_hasDerivAt {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (Ginv : ℝ → Matrix (Fin m) (Fin m) ℝ)
+    (Ginv' : Matrix (Fin m) (Fin m) ℝ)
+    (L : Matrix (Fin n) (Fin n) ℝ) {a₀ : ℝ}
+    (hL : Lᵀ = L)
+    (hA : HasMatDerivAt A (-(A a₀ * L)) a₀)
+    (hGinv : HasMatDerivAt Ginv Ginv' a₀)
+    (hinv_left : ∀ a, Ginv a * (A a * (A a)ᵀ) = 1)
+    (hinv_right0 : (A a₀ * (A a₀)ᵀ) * Ginv a₀ = 1) :
+    let Proj : ℝ → Matrix (Fin n) (Fin n) ℝ := fun a => (A a)ᵀ * Ginv a * A a
+    HasMatDerivAt Proj (-(Proj a₀ * L * (1 - Proj a₀) + (1 - Proj a₀) * L * Proj a₀)) a₀
+
+theorem wide_projector_curvature_cost_hasDerivAt {n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (Proj : ℝ → Matrix (Fin n) (Fin n) ℝ) {b a₀ : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
+    (hP_symm : (Proj a₀)ᵀ = Proj a₀) (hP_idem : Proj a₀ * Proj a₀ = Proj a₀)
+    (hP_deriv : HasMatDerivAt Proj
+      (-(Proj a₀ * orthDiag Q (fun i => Real.log (c i)) * (1 - Proj a₀) +
+        (1 - Proj a₀) * orthDiag Q (fun i => Real.log (c i)) * Proj a₀)) a₀) :
+    let M := orthDiag Q (fun i => c i ^ (1 - 2 * b))
+    let g' := -∑ i : Fin n, ∑ j : Fin n,
+      (c i ^ (1 - 2 * b) - c j ^ (1 - 2 * b)) *
+      (Real.log (c i) - Real.log (c j)) *
+      (Qᵀ * Proj a₀ * Q) i j ^ 2
+    HasDerivAt (fun a => Matrix.trace (M * Proj a)) g' a₀ ∧
+    (b < 1 / 2 → g' ≤ 0) ∧
+    (b < 1 / 2 → (∃ i j : Fin n, c i ≠ c j ∧ (Qᵀ * Proj a₀ * Q) i j ≠ 0) → g' < 0)
+
+theorem tall_square_risk_minimizer_eq_b {mn B τ h b g₀ : ℝ} {f g : ℝ → ℝ}
+    (hB : 0 < B) (hh : 0 < h)
+    (hg : ∀ a, g a = g₀)
+    (hf_max : ∀ a, a ≠ b → f a < f b) :
+    ∀ a, a ≠ b → oneStepRisk mn B τ h f g b < oneStepRisk mn B τ h f g a
+
+theorem wide_risk_minimizer_strictly_gt_b {mn B τ h b g' : ℝ} {f g : ℝ → ℝ}
+    (hh : 0 < h) (hb0 : 0 ≤ b) (hb1 : b < 1)
+    (hf_max : ∀ a ∈ Set.Icc (0 : ℝ) 1, f a ≤ f b)
+    (hf_deriv : HasDerivAt f 0 b)
+    (hg_anti : ∀ a ∈ Set.Icc (0 : ℝ) b, g b ≤ g a)
+    (hg_deriv : HasDerivAt g g' b) (hg'_neg : g' < 0) :
+    HasDerivAt (oneStepRisk mn B τ h f g) ((h ^ 2 / 2) * g') b ∧
+    (h ^ 2 / 2) * g' < 0 ∧
+    (∀ a ∈ Set.Icc (0 : ℝ) b, ∃ a' ∈ Set.Ioc b 1,
+      oneStepRisk mn B τ h f g a' < oneStepRisk mn B τ h f g a) ∧
+    (∀ aStar ∈ Set.Icc (0 : ℝ) 1,
+      (∀ a ∈ Set.Icc (0 : ℝ) 1, oneStepRisk mn B τ h f g aStar ≤ oneStepRisk mn B τ h f g a) →
+      b < aStar)
+
+theorem fixed_step_batch_comparative_statics {mn B₁ B₂ τ h : ℝ} {f g : ℝ → ℝ}
+    {S : Set ℝ} {a₁ a₂ : ℝ}
+    (hB1 : 0 < B₁) (hB12 : B₁ < B₂) (hτ : 0 < τ) (hh : 0 < h)
+    (ha1 : a₁ ∈ S) (ha2 : a₂ ∈ S)
+    (hmin1 : ∀ a ∈ S, oneStepRisk mn B₁ τ h f g a₁ ≤ oneStepRisk mn B₁ τ h f g a)
+    (hmin2 : ∀ a ∈ S, oneStepRisk mn B₂ τ h f g a₂ ≤ oneStepRisk mn B₂ τ h f g a) :
+    f a₁ ≤ f a₂ ∧
+    g a₁ ≤ g a₂ ∧
+    (StrictAntiOn f S → a₂ ≤ a₁)
+
+theorem lr_optimized_batch_size_nogo {mn B₁ B₂ τ : ℝ} {f g : ℝ → ℝ}
+    (hB1 : 0 < B₁) (hB2 : 0 < B₂) :
+    (∀ B : ℝ, 0 < B → ∀ a : ℝ, 0 < f a → 0 < g a →
+      let hStar := batchSignalFactor B τ * f a / g a
+      0 < hStar ∧
+      oneStepRisk mn B τ hStar f g a =
+        mn / 2 - (1 / (2 * (1 + τ ^ 2 / B))) * (f a ^ 2 / g a) ∧
+      ∀ h : ℝ, oneStepRisk mn B τ hStar f g a ≤ oneStepRisk mn B τ h f g a) ∧
+    (∀ (S : Set ℝ) (aStar : ℝ), (∀ a ∈ S, 0 < f a ∧ 0 < g a) → aStar ∈ S →
+      ((∀ a ∈ S,
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f aStar / g aStar) f g aStar ≤
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f a / g a) f g a) ↔
+       (∀ a ∈ S, f a ^ 2 / g a ≤ f aStar ^ 2 / g aStar)) ∧
+      ((∀ a ∈ S,
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f aStar / g aStar) f g aStar ≤
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f a / g a) f g a) ↔
+       (∀ a ∈ S,
+          oneStepRisk mn B₂ τ (batchSignalFactor B₂ τ * f aStar / g aStar) f g aStar ≤
+          oneStepRisk mn B₂ τ (batchSignalFactor B₂ τ * f a / g a) f g a)))
+
+theorem m37_wide_polar_risk_witness :
+    let c : Fin 2 → ℝ := ![4, 1]
+    let Proj₀ : Matrix (Fin 2) (Fin 2) ℝ := (1 / 5 : ℝ) • !![4, 2; 2, 1]
+    Proj₀ᵀ = Proj₀ ∧
+    Proj₀ * Proj₀ = Proj₀ ∧
+    (-∑ i : Fin 2, ∑ j : Fin 2,
+      (c i ^ (1 - 2 * (0 : ℝ)) - c j ^ (1 - 2 * (0 : ℝ))) *
+      (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = -(24 / 25 : ℝ) * Real.log 4 ∧
+    -(24 / 25 : ℝ) * Real.log 4 < 0
+
+```
+
+### `O46` — O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Convex Even Lyapunov Potential, Asymptotic Sign Reversal, — Top-`m` Two-Cycle Global 
+*File*: `TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean` (1337 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem wide_polar_lyapunov_descent_and_sign_reversal {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (lam k : Fin n → ℝ)
+    (Z P : ℕ → Matrix (Fin m) (Fin n) ℝ) (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    {η s : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1)
+    (hk : ∀ i, 0 < k i) (hη : 0 < η) (hs : 0 < s)
+    (hpol : ∀ t, IsRectPolar (Z t * orthDiag Q (fun i => Real.sqrt (k i))) (P t) (S t))
+    (hstep : ∀ t, Z (t + 1) =
+      Z t * (1 - orthDiag Q lam) - (η * s) • (P t * orthDiag Q (fun i => Real.sqrt (k i)))) :
+    let Λs := orthDiag Q (fun i => Real.sqrt (lam i))
+    let V : ℕ → ℝ := fun t =>
+      frobInner (Z t) (Z t) - (1 / 2) * frobInner (Z t * Λs) (Z t * Λs) -
+      (η * s) * Matrix.trace (S t)
+    (∀ t : ℕ, V (t + 1) - V t ≤
+      -(1 / 2) * frobInner ((Z t + Z (t + 1)) * Λs) ((Z t + Z (t + 1)) * Λs)) ∧
+    (∀ t : ℕ, -((η * s) ^ 2 / 2) * ∑ i : Fin n, (k i / (2 - lam i)) ≤ V t) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        frobInner ((Z t + Z (t + 1)) * Λs) ((Z t + Z (t + 1)) * Λs) ≤
+        2 * (V 0 + ((η * s) ^ 2 / 2) * ∑ i : Fin n, (k i / (2 - lam i)))) ∧
+    Filter.Tendsto (fun t : ℕ => frobInner (Z t + Z (t + 1)) (Z t + Z (t + 1)))
+      Filter.atTop (nhds 0)
+
+theorem wide_polar_two_cycle_classification_and_top_m_minimum {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (lam k : Fin n → ℝ)
+    {η s : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1)
+    (hk : ∀ i, 0 < k i) (hη : 0 < η) (hs : 0 < s) :
+    let Λ := orthDiag Q lam
+    let Λs := orthDiag Q (fun i => Real.sqrt (lam i))
+    let Ks := orthDiag Q (fun i => Real.sqrt (k i))
+    let B := orthDiag Q (fun i => 2 - lam i)
+    let Binv := orthDiag Q (fun i => (2 - lam i)⁻¹)
+    (∀ (Z P : Matrix (Fin m) (Fin n) ℝ),
+      Z * (1 - Λ) - (η * s) • (P * Ks) = -Z ↔ Z * B = (η * s) • (P * Ks)) ∧
+    (∀ (S : Finset (Fin n)) (P_S : Matrix (Fin m) (Fin n) ℝ),
+      SpecLe P_S 1 →
+      P_Sᵀ * P_S = orthDiag Q (fun i => if i ∈ S then (1 : ℝ) else 0) →
+      let Z_S := (η * s) • (P_S * Ks * Binv)
+      let S_mat := (η * s) • orthDiag Q (fun i => if i ∈ S then k i / (2 - lam i) else 0)
+      IsRectPolar (Z_S * Ks) P_S S_mat ∧
+      Z_S * (1 - Λ) - (η * s) • (P_S * Ks) = -Z_S ∧
+      frobInner Z_S Z_S - (1 / 2) * frobInner (Z_S * Λs) (Z_S * Λs) - (η * s) * Matrix.trace S_mat =
+        -((η * s) ^ 2 / 2) * ∑ i ∈ S, (k i / (2 - lam i)))
+
+theorem wide_polar_1xn_saddle_and_local_contraction {n : ℕ} (hn : 0 < n)
+    (lam k : Fin n → ℝ)
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1) (hk : ∀ i, 0 < k i)
+    (htop : ∀ i : Fin n, i ≠ ⟨0, hn⟩ → k i / (2 - lam i) < k ⟨0, hn⟩ / (2 - lam ⟨0, hn⟩)) :
+    let b : Fin n → ℝ := fun i => 2 - lam i
+    let μ : Fin n → ℝ := fun i => k i / b i
+    (∀ j : Fin n, j ≠ ⟨0, hn⟩ → 1 < 1 + b ⟨0, hn⟩ * (μ ⟨0, hn⟩ / μ j - 1)) ∧
+    (∀ i : Fin n, i ≠ ⟨0, hn⟩ → |1 + b i * (μ i / μ ⟨0, hn⟩ - 1)| < 1)
+
+theorem wide_polar_1xn_global_top_mode_convergence {n : ℕ} (hn : 0 < n)
+    (lam k : Fin n → ℝ) (Y : ℕ → (Fin n → ℝ)) {η s : ℝ}
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1)
+    (hk : ∀ i, 0 < k i) (hη : 0 < η) (hs : 0 < s)
+    (htop : ∀ i : Fin n, i ≠ ⟨0, hn⟩ → k i / (2 - lam i) < k ⟨0, hn⟩ / (2 - lam ⟨0, hn⟩))
+    (hY0_ne : ∀ t : ℕ, Y t ⟨0, hn⟩ ≠ 0)
+    (hstep : ∀ t i, Y (t + 1) i =
+      (1 - lam i) * Y t i - (η * s) * (k i * Y t i / vecNorm2 (fun j => k j * Y t j))) :
+    let b : Fin n → ℝ := fun i => 2 - lam i
+    let μ : Fin n → ℝ := fun i => k i / b i
+    let α : ℕ → ℝ := fun t => (η * s) / vecNorm2 (fun j => k j * Y t j)
+    Filter.Tendsto α Filter.atTop (nhds (1 / μ ⟨0, hn⟩)) ∧
+    (∀ i : Fin n, i ≠ ⟨0, hn⟩ → Filter.Tendsto (fun t => Y t i) Filter.atTop (nhds 0)) ∧
+    (∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
+      Filter.Tendsto (fun t => (-1 : ℝ) ^ t * Y t ⟨0, hn⟩) Filter.atTop
+        (nhds (σ * (η * s / b ⟨0, hn⟩))))
+
+```
 
 ### `O47` — O47 (`O-1` | `O02 × O05 × O15 × O41 × O44 × O45`): — Non-Aligned `(a, b)` Asymmetric Polar Dynamics, Hidden Lyapunov No-Limit-Cycle Theorem, — Pareto Frontier `(1/2, b)` vs. `(b, b
 *File*: `TheoryLab/NNSubRiemannian/O47AsymmetricPolarParetoAndCycles.lean` (1309 lines | 11 theorems, 0 lemmas, 2 defs)
@@ -516,442 +726,5 @@ theorem mahalanobis_spike_m37_witness :
       let W : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ => 1
       let ΔW : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ => (η / (L : ℝ)) • 1
       DataOpLe Sinv S (modProd (dims := fun _ => 2) (fun k => W k + ΔW k) L - modProd (dims := fun _ => 2) W L) (Real.exp η - 1))
-
-```
-
-### `O45` — O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br
-*File*: `TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean` (1632 lines | 17 theorems, 6 lemmas, 3 defs)
-
-**Definitions**: `orthDiag`, `asymPolar2`, `vecNorm2`
-
-```lean
-theorem asymmetric_polar_universal_descent {m n : ℕ}
-    (M P : Matrix (Fin m) (Fin n) ℝ) (Q S : Matrix (Fin n) (Fin n) ℝ)
-    (d_a d_b : Fin n → ℝ)
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
-    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i)
-    (hpol : IsRectPolar (M * orthDiag Q d_a) P S) :
-    let H_b := orthDiag Q d_b
-    frobInner M (P * H_b) = ∑ i : Fin n, (d_b i / d_a i) * (Qᵀ * S * Q) i i ∧
-    (∀ c_lo : ℝ, (∀ i, c_lo ≤ d_b i / d_a i) → c_lo * Matrix.trace S ≤ frobInner M (P * H_b)) ∧
-    (∀ c_hi : ℝ, (∀ i, d_b i / d_a i ≤ c_hi) → frobInner M (P * H_b) ≤ c_hi * Matrix.trace S) ∧
-    0 ≤ frobInner M (P * H_b) ∧
-    (M ≠ 0 → 0 < frobInner M (P * H_b))
-
-theorem symmetric_polar_monotone_1x2 {r x₁ y₁ x₂ y₂ : ℝ} (_hr : 0 < r)
-    (h1 : (r * x₁) ^ 2 + y₁ ^ 2 > 0) (h2 : (r * x₂) ^ 2 + y₂ ^ 2 > 0) :
-    let d1 := asymPolar2 r r x₁ y₁
-    let d2 := asymPolar2 r r x₂ y₂
-    0 ≤ (x₂ - x₁) * (d2.1 - d1.1) + (y₂ - y₁) * (d2.2 - d1.2)
-
-theorem asymmetric_polar_symm_jac_det {r_a r_b x y : ℝ}
-    (hra : 0 < r_a) (_hrb : 0 < r_b) (hρsq : 0 < (r_a * x) ^ 2 + y ^ 2) :
-    let u := r_a * x
-    let ρ := Real.sqrt (u ^ 2 + y ^ 2)
-    let j11 := r_a * r_b * y ^ 2 / ρ ^ 3
-    let j12 := -(r_b * u * y) / ρ ^ 3
-    let j21 := -(r_a * u * y) / ρ ^ 3
-    let j22 := u ^ 2 / ρ ^ 3
-    HasDerivAt (fun t => (asymPolar2 r_a r_b t y).1) j11 x ∧
-    HasDerivAt (fun t => (asymPolar2 r_a r_b x t).1) j12 y ∧
-    HasDerivAt (fun t => (asymPolar2 r_a r_b t y).2) j21 x ∧
-    HasDerivAt (fun t => (asymPolar2 r_a r_b x t).2) j22 y ∧
-    j11 * j22 - ((j12 + j21) / 2) ^ 2 = -((r_a - r_b) ^ 2 / 4) * (u ^ 2 * y ^ 2 / ρ ^ 6) ∧
-    (j11 * j22 - ((j12 + j21) / 2) ^ 2 < 0 ↔ r_a ≠ r_b ∧ x ≠ 0 ∧ y ≠ 0)
-
-theorem asymmetric_polar_equilibration_and_three_line_intersection
-    {κ a b x y ρ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≠ 1) (hx : x ≠ 0) (hy : y ≠ 0) (hρ : 0 < ρ) :
-    let xdot := -(κ ^ (1 - a - b) * x) / ρ
-    let ydot := -y / ρ
-    xdot / x - ydot / y = (1 - κ ^ (1 - (a + b))) / ρ ∧
-    (xdot / x - ydot / y = 0 ↔ a + b = 1) ∧
-    ((a = 1 / 2 ∧ a = b ∧ a + b = 1) ↔ (a = 1 / 2 ∧ b = 1 / 2))
-
-theorem right_precond_noise_whitening_unique {n : ℕ}
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) {τ a : ℝ}
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
-    (hc : ∀ i, 0 < c i) (hτ : 0 < τ) :
-    let C := orthDiag Q c
-    let H_a := orthDiag Q (fun i => c i ^ (-a))
-    H_a * (τ • C) * H_a = τ • orthDiag Q (fun i => c i ^ (1 - 2 * a)) ∧
-    (a = 1 / 2 → H_a * (τ • C) * H_a = τ • (1 : Matrix (Fin n) (Fin n) ℝ)) ∧
-    ((∃ i j : Fin n, c i ≠ c j) →
-      (H_a * (τ • C) * H_a = τ • (1 : Matrix (Fin n) (Fin n) ℝ) ↔ a = 1 / 2))
-
-theorem anisotropic_shaped_wd_inverse_ball {m n : ℕ}
-    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
-    (W O : ℕ → Matrix (Fin m) (Fin n) ℝ)
-    {η lam s : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
-    (hr : ∀ i, 0 < r i) (hη : 0 < η) (hlam : 0 < lam) (hs : 0 ≤ s)
-    (hO : ∀ t, SpecLe (O t) 1)
-    (hstep : ∀ t, W (t + 1) =
-      W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)) - (η * s) • (O t * orthDiag Q r)) :
-    let R := orthDiag Q r
-    let q : Fin n → (Fin n → ℝ) := fun i j => Q j i
-    (∀ i : Fin n, η * lam * r i ^ 2 ≤ 1 → ∀ t : ℕ,
-      vecNorm2 ((W t).mulVec (q i)) ≤
-        (1 - η * lam * r i ^ 2) ^ t * vecNorm2 ((W 0).mulVec (q i)) +
-        (s / (lam * r i)) * (1 - (1 - η * lam * r i ^ 2) ^ t)) ∧
-    (∀ i : Fin n, η * lam * r i ^ 2 ≤ 1 →
-      vecNorm2 ((W 0 * R).mulVec (q i)) ≤ s / lam →
-      ∀ t : ℕ, vecNorm2 ((W t * R).mulVec (q i)) ≤ s / lam) ∧
-    ((∀ i : Fin n, η * lam * r i ^ 2 ≤ 1) →
-      (∀ i : Fin n, vecNorm2 ((W 0 * R).mulVec (q i)) ≤ s / lam) →
-      ∀ t : ℕ, frobInner (W t * R) (W t * R) ≤ (n : ℝ) * (s / lam) ^ 2)
-
-theorem anisotropic_shaped_wd_divergence {m n : ℕ}
-    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
-    (W : ℕ → Matrix (Fin m) (Fin n) ℝ)
-    {η lam : ℝ} (hQ2 : Qᵀ * Q = 1)
-    (hstep : ∀ t, W (t + 1) = W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)))
-    (i : Fin n) (hdiv : 2 < η * lam * r i ^ 2) :
-    let q : Fin n → ℝ := fun j => Q j i
-    1 < |1 - η * lam * r i ^ 2| ∧
-    ∀ t : ℕ,
-      (W t).mulVec q = (1 - η * lam * r i ^ 2) ^ t • ((W 0).mulVec q) ∧
-      vecNorm2 ((W t).mulVec q) = |1 - η * lam * r i ^ 2| ^ t * vecNorm2 ((W 0).mulVec q)
-
-theorem anisotropic_shaped_wd_tendsto_atTop {m n : ℕ}
-    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
-    (W : ℕ → Matrix (Fin m) (Fin n) ℝ)
-    {η lam : ℝ} (hQ2 : Qᵀ * Q = 1)
-    (hstep : ∀ t, W (t + 1) = W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)))
-    (i : Fin n) (hdiv : 2 < η * lam * r i ^ 2)
-    (hinit : (W 0).mulVec (fun j => Q j i) ≠ 0) :
-    Filter.Tendsto (fun t : ℕ => vecNorm2 ((W t).mulVec (fun j => Q j i)))
-      Filter.atTop Filter.atTop
-
-theorem shaped_wd_operator_norm_exceeds_one_witness :
-    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, (1 / 2 : ℝ)]
-    let O₀ : Matrix (Fin 1) (Fin 2) ℝ := !![0, -1]
-    let O₁ : Matrix (Fin 1) (Fin 2) ℝ := !![-1, 0]
-    let X₀ : Matrix (Fin 1) (Fin 2) ℝ := 0
-    let X₁ := X₀ * (1 - A) - O₀ * A
-    let X₂ := X₁ * (1 - A) - O₁ * A
-    SpecLe O₀ 1 ∧ SpecLe O₁ 1 ∧
-    X₂ = !![1, (1 / 4 : ℝ)] ∧
-    frobInner X₂ X₂ = 17 / 16 ∧ (1 : ℝ) < frobInner X₂ X₂
-
-theorem shaped_wd_stationary_variance_cancellation {η lam r s v : ℝ}
-    (hη : 0 < η) (hlam : 0 < lam) (hr : 0 < r) (hstab : η * lam * r ^ 2 < 2) :
-    (η ^ 2 * s ^ 2 * r ^ 2 * v) / (1 - (1 - η * lam * r ^ 2) ^ 2) =
-      (η * s ^ 2 * v) / (lam * (2 - η * lam * r ^ 2))
-
-theorem asymmetric_polar_weighted_monotonicity {m n : ℕ}
-    (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (Q S₁ S₂ : Matrix (Fin n) (Fin n) ℝ)
-    (d_a d_b : Fin n → ℝ)
-    (hQ2 : Qᵀ * Q = 1) (hdb : ∀ i, 0 < d_b i)
-    (hpol₁ : IsRectPolar (M₁ * orthDiag Q d_a) P₁ S₁)
-    (hpol₂ : IsRectPolar (M₂ * orthDiag Q d_a) P₂ S₂) :
-    let R := orthDiag Q d_b
-    let Tinv := orthDiag Q (fun i => d_a i / d_b i)
-    0 ≤ frobInner (M₁ - M₂) ((P₁ * R - P₂ * R) * Tinv)
-
-theorem asymmetric_polar_frob_monotone_iff {m n : ℕ} (hm : 0 < m)
-    (Q : Matrix (Fin n) (Fin n) ℝ) (d_a d_b : Fin n → ℝ)
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
-    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i) :
-    let H := orthDiag Q d_a
-    let R := orthDiag Q d_b
-    ((∃ α : ℝ, 0 < α ∧ ∀ i, d_b i / d_a i = α) →
-      ∀ (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ),
-        IsRectPolar (M₁ * H) P₁ S₁ → IsRectPolar (M₂ * H) P₂ S₂ →
-        0 ≤ frobInner (M₁ - M₂) (P₁ * R - P₂ * R)) ∧
-    ((∃ i₀ j₀ : Fin n, d_b i₀ / d_a i₀ ≠ d_b j₀ / d_a j₀) →
-      ∃ (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ),
-        IsRectPolar (M₁ * H) P₁ S₁ ∧ IsRectPolar (M₂ * H) P₂ S₂ ∧
-        frobInner (M₁ - M₂) (P₁ * R - P₂ * R) < 0)
-
-theorem asymmetric_polar_kantorovich_alignment {m n : ℕ}
-    (M P P_R : Matrix (Fin m) (Fin n) ℝ) (Q S S_R : Matrix (Fin n) (Fin n) ℝ)
-    (d_a d_b : Fin n → ℝ) {ℓ u : ℝ}
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
-    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i)
-    (hℓ : 0 < ℓ) (hbound : ∀ i, ℓ ≤ d_b i / d_a i ∧ d_b i / d_a i ≤ u)
-    (hpol : IsRectPolar (M * orthDiag Q d_a) P S)
-    (hpolR : IsRectPolar (M * orthDiag Q d_b) P_R S_R) :
-    let R := orthDiag Q d_b
-    (2 * Real.sqrt (ℓ * u) / (ℓ + u)) * Matrix.trace S_R ≤ frobInner M (P * R) ∧
-    frobInner M (P * R) ≤ Matrix.trace S_R
-
-theorem deterministic_asymmetric_polar_conjugacy {m n : ℕ}
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
-    (E P : ℕ → Matrix (Fin m) (Fin n) ℝ) (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
-    {η a b : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
-    (hpol : ∀ t, IsRectPolar (E t * orthDiag Q (fun i => c i ^ (1 - a))) (P t) (S t))
-    (hstep : ∀ t, E (t + 1) = E t - η • (P t * orthDiag Q (fun i => c i ^ (-b)))) :
-    let Y : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t => E t * orthDiag Q (fun i => c i ^ b)
-    (∀ t, Y (t + 1) = Y t - η • P t) ∧
-    (∀ t, IsRectPolar (Y t * orthDiag Q (fun i => c i ^ (1 - a - b))) (P t) (S t))
-
-theorem ordinary_muon_breaks_general_balance_2x2 {η : ℝ} :
-    let S : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, (1 : ℝ)]
-    let U : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
-    let W₁' := S + η • U
-    let W₂' := S + η • U
-    imbalance S S = 0 ∧
-    IsPolarDecomp (horizStep1 S U) U (Matrix.diagonal ![1, (2 : ℝ)]) ∧
-    IsPolarDecomp (horizStep2 S U) U S ∧
-    imbalance W₁' W₂' = !![0, -(2 * η); -(2 * η), 0] ∧
-    (η ≠ 0 → imbalance W₁' W₂' ≠ 0)
-
-theorem one_sided_right_precond_breaks_balance_2x2 {r₁ r₂ η : ℝ}
-    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) :
-    let W₁ : Matrix (Fin 2) (Fin 2) ℝ := 1
-    let W₂ : Matrix (Fin 2) (Fin 2) ℝ := 1
-    let U : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
-    let R : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![r₁, r₂]
-    let W₁' := W₁ + η • (U * R)
-    let W₂' := W₂ + η • (U * R)
-    IsPolarDecomp (horizStep1 W₂ U * R) U R ∧
-    IsPolarDecomp (horizStep2 W₁ U * R) U R ∧
-    imbalance W₁ W₂ = 0 ∧
-    imbalance W₁' W₂' = Matrix.diagonal ![-(r₁ ^ 2 - r₂ ^ 2) * η ^ 2, (r₁ ^ 2 - r₂ ^ 2) * η ^ 2] ∧
-    (r₁ ≠ r₂ → η ≠ 0 → imbalance W₁' W₂' ≠ 0)
-
-theorem o45_asymmetric_polar_and_shaped_wd_witness :
-    let d1 := asymPolar2 (1 / 16) (1 / 2) 64 3
-    let d2 := asymPolar2 (1 / 16) (1 / 2) 96 8
-    d1 = (2 / 5, 3 / 5) ∧
-    d2 = (3 / 10, 4 / 5) ∧
-    (96 - 64 : ℝ) * (d2.1 - d1.1) + (8 - 3 : ℝ) * (d2.2 - d1.2) = -11 / 5 ∧
-    (96 - 64 : ℝ) * (d2.1 - d1.1) + (8 - 3 : ℝ) * (d2.2 - d1.2) < 0 ∧
-    imbalance ((1 : Matrix (Fin 2) (Fin 2) ℝ) + (1 / 10 : ℝ) • (!![0, 1; -1, 0] * Matrix.diagonal ![(2 : ℝ), 1]))
-              ((1 : Matrix (Fin 2) (Fin 2) ℝ) + (1 / 10 : ℝ) • (!![0, 1; -1, 0] * Matrix.diagonal ![(2 : ℝ), 1])) =
-      Matrix.diagonal ![(-3 / 100 : ℝ), 3 / 100] ∧
-    (1 : ℝ) < |(1 : ℝ) - 3|
-
-```
-
-### `D43` — D43 (`D-5` | `D36 × M34`): — Coupled Softmax-Attention vs. Lookup-Memorizer Grokking Transition & — Universal `λ > 0` Stationary-Point Generalization Theorem
-*File*: `TheoryLab/NNSubRiemannian/D43AttentionGrokking.lean` (808 lines | 10 theorems, 6 lemmas, 6 defs)
-
-**Definitions**: `attnProb`, `attnGrokLoss`, `attnGrokTestLoss`, `attnGrokMeanRes`, `attnGrokFullStep`, `attnGrokRedStep`
-
-```lean
-theorem hasDerivAt_attnProb {T : ℕ} (hT : 2 ≤ T) (β : ℝ) :
-    HasDerivAt (attnProb T) (attnProb T β * (1 - attnProb T β)) β
-
-theorem hasDerivAt_attnGrokLoss_beta {N T : ℕ} (hN : 0 < N) (hT : 2 ≤ T)
-    (lam β w : ℝ) (M : Fin N → ℝ) :
-    HasDerivAt (fun b => attnGrokLoss N T lam b w M)
-      (w * (attnProb T β * (1 - attnProb T β)) * attnGrokMeanRes N T β w M + lam * β) β
-
-theorem hasDerivAt_attnGrokLoss_w {N T : ℕ} (hN : 0 < N)
-    (lam β w : ℝ) (M : Fin N → ℝ) :
-    HasDerivAt (fun u => attnGrokLoss N T lam β u M)
-      (attnProb T β * attnGrokMeanRes N T β w M + lam * w) w
-
-theorem hasDerivAt_attnGrokLoss_mem {N T : ℕ} (hN : 0 < N)
-    (lam β w : ℝ) (M : Fin N → ℝ) (i₀ : Fin N) :
-    HasDerivAt (fun z => attnGrokLoss N T lam β w (Function.update M i₀ z))
-      ((1 / (N : ℝ)) * (w * attnProb T β + M i₀ - 1) + lam * M i₀) (M i₀)
-
-theorem attnGrok_fullGD_symmetry_reduction {N T : ℕ} (hN : 0 < N)
-    (η lam β₀ w₀ m₀ : ℝ) :
-    ∀ t : ℕ,
-      let full := (attnGrokFullStep N T η lam)^[t] (β₀, w₀, fun _ => m₀)
-      let red := (attnGrokRedStep N T η lam)^[t] (β₀, w₀, m₀)
-      full = (red.1, red.2.1, fun _ => red.2.2)
-
-theorem attnGrok_pure_mem_opt {N T : ℕ} (hN : 0 < N) {lam : ℝ} (hlam : 0 < lam) :
-    let mStar := 1 / (1 + lam * (N : ℝ))
-    attnGrokLoss N T lam 0 0 (fun _ => mStar) = lam * (N : ℝ) / (2 * (1 + lam * (N : ℝ))) ∧
-    attnGrokTestLoss T 0 0 = 1 / 2 ∧
-    (∀ M : Fin N → ℝ,
-      lam * (N : ℝ) / (2 * (1 + lam * (N : ℝ))) ≤ attnGrokLoss N T lam 0 0 M)
-
-theorem attnGrok_global_min_generalizes {N T : ℕ} {lam δ : ℝ}
-    (hN : 0 < N) (hT : 2 ≤ T) (hlam : 0 < lam) (hδ0 : 0 < δ) (hδ1 : δ < 1)
-    (hcross :
-      let B := Real.log ((1 - δ) * ((T : ℝ) - 1) / δ)
-      (1 + lam * (N : ℝ)) * (B ^ 2 + (1 / (1 - δ)) ^ 2) < δ ^ 2 * (N : ℝ)) :
-    let B := Real.log ((1 - δ) * ((T : ℝ) - 1) / δ)
-    attnGrokLoss N T lam B (1 / (1 - δ)) 0 < lam * (N : ℝ) / (2 * (1 + lam * (N : ℝ))) ∧
-    ∀ (β w : ℝ) (M : Fin N → ℝ),
-      attnGrokLoss N T lam β w M ≤ attnGrokLoss N T lam B (1 / (1 - δ)) 0 →
-      attnGrokTestLoss T β w < δ ^ 2 / 2
-
-theorem attnGrok_no_wd_memorization_trap {N T : ℕ} {η : ℝ}
-    (hN : 0 < N) (hTN : 4 * N ≤ T) (hη0 : 0 < η) (hηN : η ≤ (N : ℝ) / 2) :
-    ∀ t : ℕ,
-      let full := (attnGrokFullStep N T η 0)^[t] (0, 0, fun _ => 0)
-      attnGrokLoss N T 0 full.1 full.2.1 full.2.2 ≤ (1 / 2) * (1 - η / (N : ℝ)) ^ (2 * t) ∧
-      full.1 ≤ 4 * (N : ℝ) ^ 2 / (T : ℝ) ^ 2 ∧
-      full.2.1 ≤ 2 * (N : ℝ) / (T : ℝ) ∧
-      9 / 32 ≤ attnGrokTestLoss T full.1 full.2.1
-
-theorem attnGrok_every_crit_pt_generalizes {N T : ℕ} {lam β w : ℝ} {M : Fin N → ℝ}
-    (hN : 0 < N) (hT : 2 ≤ T) (hlam : 0 < lam)
-    (hβ : w * (attnProb T β * (1 - attnProb T β)) * attnGrokMeanRes N T β w M + lam * β = 0)
-    (hw : attnProb T β * attnGrokMeanRes N T β w M + lam * w = 0)
-    (hM : ∀ i : Fin N, (1 / (N : ℝ)) * (w * attnProb T β + M i - 1) + lam * M i = 0) :
-    ∃ m : ℝ,
-      (∀ i, M i = m) ∧
-      0 < β ∧ 0 < w ∧ 0 < m ∧
-      w * attnProb T β = (N : ℝ) * (attnProb T β) ^ 2 * m ∧
-      (N : ℝ) / ((T : ℝ) ^ 2 * (1 + lam * (N : ℝ)) + (N : ℝ)) < w * attnProb T β ∧
-      m < (T : ℝ) ^ 2 / ((T : ℝ) ^ 2 * (1 + lam * (N : ℝ)) + (N : ℝ))
-
-theorem d43_attention_grokking_witness :
-    (∀ t : ℕ,
-      let full := (attnGrokFullStep 1 4 (1 / 2) 0)^[t] (0, 0, fun _ => 0)
-      attnGrokLoss 1 4 0 full.1 full.2.1 full.2.2 ≤ (1 / 2) * (1 / 2 : ℝ) ^ (2 * t) ∧
-      9 / 32 ≤ attnGrokTestLoss 4 full.1 full.2.1) ∧
-    (∀ (β w : ℝ) (M : Fin 160 → ℝ),
-      w * (attnProb 4 β * (1 - attnProb 4 β)) * attnGrokMeanRes 160 4 β w M +
-        (1 / 1600 : ℝ) * β = 0 →
-      attnProb 4 β * attnGrokMeanRes 160 4 β w M + (1 / 1600 : ℝ) * w = 0 →
-      (∀ i, (1 / (160 : ℝ)) * (w * attnProb 4 β + M i - 1) + (1 / 1600 : ℝ) * M i = 0) →
-      9 / 10 < w * attnProb 4 β ∧ attnGrokTestLoss 4 β w < 1 / 200) ∧
-    (let B := Real.log ((1 - (1 / 5 : ℝ)) * ((4 : ℝ) - 1) / (1 / 5 : ℝ))
-     attnGrokLoss 1000 4 (1 / 1000) B (5 / 4) 0 < (1 / 1000 : ℝ) * 1000 / (2 * (1 + (1 / 1000 : ℝ) * 1000)) ∧
-     ∀ (β w : ℝ) (M : Fin 1000 → ℝ),
-       attnGrokLoss 1000 4 (1 / 1000) β w M ≤ attnGrokLoss 1000 4 (1 / 1000) B (5 / 4) 0 →
-       attnGrokTestLoss 4 β w < 1 / 50)
-
-```
-
-### `A43` — A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditioning & PL Theory
-*File*: `TheoryLab/NNSubRiemannian/A43MultiTokenAttnPrePostNorm.lean` (1330 lines | 11 theorems, 11 lemmas, 12 defs)
-
-**Definitions**: `smProb`, `tokMax`, `tokNormSq`, `tokL1`, `attnLogits`, `attnProb`, `attnAvg`, `attnOut`, `rnSeq`, `orthTokens`, `preNormAttnState`, `preNormAttnLoss`
-
-```lean
-theorem smProb_l1_sub_le {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ} (hM : 0 ≤ M)
-    (hdiff : ∀ j : Fin T, |s' j - s j| ≤ M) :
-    ∑ j : Fin T, |smProb s' j - smProb s j| ≤ 2 * M
-
-theorem attnOut_tokMax_le {T d : ℕ} (hT : 0 < T) (B W : Matrix (Fin d) (Fin d) ℝ)
-    (Z : Fin T → Euc d) :
-    tokMax hT (attnOut B W Z) ≤ frobNorm W * tokMax hT Z
-
-theorem attnAvg_tokMax_lip {T d : ℕ} (hT : 0 < T) (B : Matrix (Fin d) (Fin d) ℝ)
-    (Z Z' : Fin T → Euc d) {R_Z : ℝ} (hRZ : 0 ≤ R_Z)
-    (hZ : tokMax hT Z ≤ R_Z) (hZ' : tokMax hT Z' ≤ R_Z) :
-    ∀ i : Fin T,
-      ‖attnAvg B Z' i - attnAvg B Z i‖ ≤
-        (1 + 4 * R_Z ^ 2 * frobNorm B) * tokMax hT (fun j => Z' j - Z j)
-
-theorem attnOut_tokMax_lip {T d : ℕ} (hT : 0 < T) (B W : Matrix (Fin d) (Fin d) ℝ)
-    (Z Z' : Fin T → Euc d) {R_Z : ℝ} (hRZ : 0 ≤ R_Z)
-    (hZ : tokMax hT Z ≤ R_Z) (hZ' : tokMax hT Z' ≤ R_Z) :
-    tokMax hT (fun i => attnOut B W Z' i - attnOut B W Z i) ≤
-      frobNorm W * (1 + 4 * R_Z ^ 2 * frobNorm B) * tokMax hT (fun j => Z' j - Z j)
-
-theorem attnOut_param_lipschitz {T d : ℕ} (hT : 0 < T) (B B' W W' : Matrix (Fin d) (Fin d) ℝ)
-    (Z : Fin T → Euc d) {R_Z : ℝ} (hRZ : 0 ≤ R_Z) (hZ : tokMax hT Z ≤ R_Z) :
-    tokMax hT (fun i => attnOut B W' Z i - attnOut B W Z i) ≤ frobNorm (W' - W) * R_Z ∧
-    tokMax hT (fun i => attnOut B' W Z i - attnOut B W Z i) ≤
-      2 * R_Z ^ 3 * frobNorm W * frobNorm (B' - B)
-
-theorem postNorm_attn_jacobian_exp_vanishing {T d L : ℕ} {ε α b_s L_F : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hb : 0 < b_s) (hLF : 0 ≤ L_F)
-    (Z_pre : ℕ → Fin T → Euc d)
-    (DF : ℕ → (Fin T → Euc d) → (Fin T → Euc d))
-    (hnorm_lo : ∀ k < L, ∀ i : Fin T, b_s ^ 2 * (d : ℝ) ≤ ‖Z_pre (k + 1) i‖ ^ 2)
-    (hDF_le : ∀ k < L, ∀ v : Fin T → Euc d, tokMax hT (DF k v) ≤ L_F * tokMax hT v) :
-    let q : ℝ := (1 + α * L_F) / Real.sqrt (b_s ^ 2 + ε)
-    ∀ (ℓ m : ℕ) (v : Fin T → Euc d), ℓ + m ≤ L →
-      let recJ : ℕ → (Fin T → Euc d) :=
-        Nat.rec v fun j vj =>
-          fun i => rmsNormEpsDerivCLM ε (Z_pre (ℓ + j + 1) i) (vj i + α • DF (ℓ + j) vj i)
-      tokMax hT (recJ m) ≤ q ^ m * tokMax hT v
-
-theorem postNorm_attn_tanh_saturated_contraction {T : ℕ} (hT : 0 < T)
-    (W : Matrix (Fin 2) (Fin 2) ℝ)
-    (hW : frobNorm (W - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2)
-    (X : Fin T → Euc 2)
-    (hX : ∀ i : Fin T, ∀ k : Fin 2, (4 / 5 : ℝ) ≤ X i k ∧ X i k ≤ 6 / 5) :
-    let avg : Euc 2 := (T : ℝ)⁻¹ • ∑ j : Fin T, X j
-    let post : Fin T → Euc 2 := fun i => X i + matCLM W (tanhVec avg)
-    (∀ i : Fin T, ∀ k : Fin 2,
-      (4 / 5 : ℝ) ≤ rmsNormEps (1 / 4) (post i) k ∧
-      rmsNormEps (1 / 4) (post i) k ≤ 6 / 5) ∧
-    (∀ i : Fin T, (133 / 10 : ℝ) ^ 2 * 2 ≤ ‖post i‖ ^ 2) ∧
-    (∀ v : Fin T → Euc 2,
-      tokMax hT (fun _ => matCLM W (tanhVecDeriv avg ((T : ℝ)⁻¹ • ∑ j : Fin T, v j))) ≤
-        (1158 / 100 : ℝ) * tokMax hT v) ∧
-    (1 + (1158 / 100 : ℝ)) / Real.sqrt ((133 / 10 : ℝ) ^ 2 + 1 / 4) ≤ 19 / 20
-
-theorem symSoftmax_gram_lower {T : ℕ} (hT : 0 < T) {s : ℝ} (hs : 0 < s) (v : Fin T → ℝ) :
-    let a : ℝ := Real.exp s / (Real.exp s + ((T : ℝ) - 1))
-    let b : ℝ := 1 / (Real.exp s + ((T : ℝ) - 1))
-    let Pv : Fin T → ℝ := fun i => a * v i + b * ∑ j : Fin T, (if j = i then 0 else v j)
-    0 < a - b ∧
-    (a - b) ^ 2 * (∑ i : Fin T, v i ^ 2) ≤ ∑ i : Fin T, Pv i ^ 2
-
-theorem preNorm_attn_ball_conditioning {T d L : ℕ} {ε R_W M_B : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B)
-    (hγ_lt : 2 * R_W * (1 + 4 * (d : ℝ) * M_B) / Real.sqrt ((1 - R_W) ^ 2 + ε) < 1)
-    (X₀ : Fin T → Euc d) (hX₀_lo : ∀ i : Fin T, Real.sqrt (d : ℝ) ≤ ‖X₀ i‖)
-    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W) :
-    let γ₂ : ℝ := 2 * R_W * (1 + 4 * (d : ℝ) * M_B) / Real.sqrt ((1 - R_W) ^ 2 + ε)
-    let X := preNormAttnState ε (1 / (L : ℝ)) B W X₀
-    (∀ ℓ ≤ L, ∀ i : Fin T,
-      (1 - R_W) * Real.sqrt (d : ℝ) ≤ ‖X ℓ i‖ ∧ ‖X ℓ i‖ ≤ tokMax hT X₀ + R_W * Real.sqrt (d : ℝ)) ∧
-    (∀ (ℓ m : ℕ) (X' : Fin T → Euc d), ℓ + m ≤ L →
-      let step := fun (Y : Fin T → Euc d) (k : ℕ) =>
-        if hk : k < L then fun i => Y i + (1 / (L : ℝ)) • attnOut (B ⟨k, hk⟩) (W ⟨k, hk⟩) (rnSeq ε Y) i
-        else Y
-      let flow : ℕ → (Fin T → Euc d) → (Fin T → Euc d) := fun r Y =>
-        Nat.rec Y (fun j Yj => step Yj (ℓ + j)) r
-      (∀ j < m, ∀ i : Fin T, (1 - R_W) * Real.sqrt (d : ℝ) ≤ ‖flow j X' i‖) →
-      (1 - γ₂) * tokMax hT (fun i => X' i - X ℓ i) ≤
-        tokMax hT (fun i => flow m X' i - flow m (X ℓ) i) ∧
-      tokMax hT (fun i => flow m X' i - flow m (X ℓ) i) ≤
-        Real.exp γ₂ * tokMax hT (fun i => X' i - X ℓ i))
-
-theorem preNorm_attn_orth_pl_lower {T d L : ℕ} {ε β R_W : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hTd : T ≤ d)
-    (hε : 0 < ε) (hβ : 0 < β) (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1)
-    (YStar : Fin T → Euc d)
-    (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W)
-    (hpert :
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let Lφ := 2 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let δZ := (1 + 4 * (d : ℝ) * (β * Real.sqrt (d : ℝ))) * Lφ * R_W * Real.sqrt (d : ℝ)
-      Real.sqrt (T : ℝ) * δZ ≤ s₀ * gap / 2) :
-    let X₀ := orthTokens hTd
-    let B : Fin L → Matrix (Fin d) (Fin d) ℝ := fun _ => β • (1 : Matrix (Fin d) (Fin d) ℝ)
-    let X := preNormAttnState ε (1 / (L : ℝ)) B W X₀
-    let r : Fin T → Euc d := fun i => X L i - YStar i
-    let G : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ =>
-      (1 / (L : ℝ)) • ∑ i : Fin T, outerVec (r i) (attnAvg (B ℓ) (rnSeq ε (X ℓ.val)) i)
-    let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-    let s := β * ((d : ℝ) / (1 + ε))
-    let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-    let μ₀ := (s₀ * gap) ^ 2 / 4
-    0 < μ₀ ∧
-    (2 * μ₀ / (L : ℝ)) * preNormAttnLoss ε B W X₀ YStar ≤ ∑ ℓ : Fin L, frobNorm (G ℓ) ^ 2
-
-theorem a43_multitoken_attn_pre_post_witness :
-    (∀ (T : ℕ) (hT : 0 < T),
-      (1 + (1158 / 100 : ℝ)) / Real.sqrt ((133 / 10 : ℝ) ^ 2 + 1 / 4) ≤ 19 / 20 ∧
-      ∀ (X : Fin T → Euc 2),
-        (∀ i k, (4 / 5 : ℝ) ≤ X i k ∧ X i k ≤ 6 / 5) →
-        ∀ i k, (4 / 5 : ℝ) ≤ rmsNormEps (1 / 4) (X i + matCLM ((20 : ℝ) • 1)
-          (tanhVec ((T : ℝ)⁻¹ • ∑ j : Fin T, X j))) k ∧
-          rmsNormEps (1 / 4) (X i + matCLM ((20 : ℝ) • 1)
-          (tanhVec ((T : ℝ)⁻¹ • ∑ j : Fin T, X j))) k ≤ 6 / 5) ∧
-    (∀ (L : ℕ) (hL : 0 < L) (YStar : Fin 2 → Euc 2) (W : Fin L → Matrix (Fin 2) (Fin 2) ℝ),
-      (∀ ℓ : Fin L, frobNorm (W ℓ) ≤ 1 / 1000) →
-      let X₀ := orthTokens (le_refl 2)
-      let B : Fin L → Matrix (Fin 2) (Fin 2) ℝ := fun _ => (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-      let s₀ := Real.sqrt ((2 : ℝ) / (1 + 1 / 4))
-      let s := (1 : ℝ) * ((2 : ℝ) / (1 + 1 / 4))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((2 : ℝ) - 1))
-      let μ₀ := (s₀ * gap) ^ 2 / 4
-      0 < μ₀ ∧
-      (2 * μ₀ / (L : ℝ)) * preNormAttnLoss (1 / 4) B W X₀ YStar ≤
-        ∑ ℓ : Fin L, frobNorm ((1 / (L : ℝ)) • ∑ i : Fin 2,
-          outerVec (preNormAttnState (1 / 4) (1 / (L : ℝ)) B W X₀ L i - YStar i)
-            (attnAvg (B ℓ) (rnSeq (1 / 4) (preNormAttnState (1 / 4) (1 / (L : ℝ)) B W X₀ ℓ.val)) i)) ^ 2)
 
 ```

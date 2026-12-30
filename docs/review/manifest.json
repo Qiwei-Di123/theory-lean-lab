@@ -1,12 +1,12 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "e9941a1",
-  "commit_date": "2026-12-30 21:30:47 +0000",
-  "generated_at": "2026-12-30 21:33 UTC",
+  "commit_sha": "f4f8aae",
+  "commit_date": "2026-12-30 21:44:14 +0000",
+  "generated_at": "2026-12-30 21:49 UTC",
   "integrity_passed": true,
   "total_lean_files": 299,
-  "total_lines": 295221,
+  "total_lines": 295226,
   "total_theorems": 2096,
   "total_lemmas": 1313,
   "pillar_counts": {
@@ -18,6 +18,24 @@
     "M": 38
   },
   "recent_modules": [
+    {
+      "id": "D43",
+      "title": "D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay",
+      "theorems": 3,
+      "file": "TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean"
+    },
+    {
+      "id": "M37",
+      "title": "M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Preconditioning, — Wide-Matrix Projector Derivative & Batch-Size No-Go T",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean"
+    },
+    {
+      "id": "O46",
+      "title": "O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Convex Even Lyapunov Potential, Asymptotic Sign Reversal, — Top-`m` Two-Cycle Global ",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean"
+    },
     {
       "id": "O47",
       "title": "O47 (`O-1` | `O02 × O05 × O15 × O41 × O44 × O45`): — Non-Aligned `(a, b)` Asymmetric Polar Dynamics, Hidden Lyapunov No-Limit-Cycle Theorem, — Pareto Frontier `(1/2, b)` vs. `(b, b",
@@ -59,44 +77,26 @@
       "title": "M36 (`M-2` | `M05 × M31`): — Coercive Regularized-MSE Energy Bounds, ReLU Kink-Crossing Trajectories & Post-Crossing NFA Decay",
       "theorems": 12,
       "file": "TheoryLab/NNSubRiemannian/M36ReLUKinkAndCoerciveNFA.lean"
-    },
-    {
-      "id": "D42",
-      "title": "D42 (`D-4` | `D39 × M16 × D09`): — Anisotropic `Σ ≠ I_p` High-Dimensional Ridge & Ridgeless Double Descent — via the Silverstein Fixed-Point Equation & Spiked-Tail Benign Overfitti",
-      "theorems": 13,
-      "file": "TheoryLab/NNSubRiemannian/D42AnisotropicDoubleDescent.lean"
-    },
-    {
-      "id": "O44",
-      "title": "O44 (`O-1` | `O07 × E08 × O41`): — Momentum-`Muon` Non-Convex Stationarity, Non-Aligned `[A, R₀] ≠ 0` Global Convergence — & Exact `2×2` Polar Stall-Cone / Symmetry-Breaking Phase ",
-      "theorems": 9,
-      "file": "TheoryLab/NNSubRiemannian/O44NonAlignedAndMomentumMuon.lean"
-    },
-    {
-      "id": "A42",
-      "title": "A42 (`A-5` | `A07 × A40`): Multi-Token Input-Dependent Soft-Mixture MoE — & Data-Dependent Selective-SSM (Mamba) Copy-With-Distractors Training Trajectories",
-      "theorems": 16,
-      "file": "TheoryLab/NNSubRiemannian/A42MultiTokenMoEAndSelectiveSSM.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 194.1,
-      "est_tokens": 55219
+      "size_kb": 194.6,
+      "est_tokens": 55361
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 54.6,
-      "est_tokens": 15170
+      "size_kb": 42.2,
+      "est_tokens": 11714
     },
     "papers": {
       "filename": "packet_papers.md",
       "rel_path": "docs/review/packet_papers.md",
-      "size_kb": 81.0,
-      "est_tokens": 22947
+      "size_kb": 81.3,
+      "est_tokens": 23023
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
