@@ -54,7 +54,7 @@ reusing `E08` (`frobNorm`):
    - `κ = 2` (`diag(2, 1)`) at `η = 5/4`: static `(3/2)^{2t}` explosion vs. rotating `(3/8)^{2k}`
      contraction;
    - `κ = 10` (`diag(10, 1)`): unstable island at `η = 1/2` (`2^{2k}`), **exact 2-step deadbeat
-     `x₂ = 0`** at `η = 1` (5× above static EoS `1/5`), and contraction `(11/20)^{2k}` at `η = 21/20`;
+     `x₂ = 0`** at `η = 1` (5× above static EoS `1/5`), and contraction `(19/40)^{2k}` at `η = 21/20`;
    - Isotropic `diag(2, 2)` invariance across all rotation angles `ω`.
 -/
 
@@ -93,11 +93,12 @@ private lemma dotProduct_mulVec_sym {n : Type*} [Fintype n] {S : Matrix n n ℝ}
 private lemma frobNorm_smul_outer {d : ℕ} (c : ℝ) (hc : 0 ≤ c) (x : Fin d → ℝ) :
     frobNorm (c • outer x x) = c * dotProduct x x := by
   unfold frobNorm frobInner
-  have hsum : ∑ i : Fin d, ∑ j : Fin d, (c • outer x x) i j * (c • outer x x) i j =
+  have hsum : Matrix.trace ((c • outer x x)ᵀ * (c • outer x x)) =
       (c * dotProduct x x) ^ 2 := by
-    have h1 : ∀ i j : Fin d, (c • outer x x) i j * (c • outer x x) i j =
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]
+    have h1 : ∀ j i : Fin d, (c • outer x x) i j * (c • outer x x) i j =
         c ^ 2 * ((x i * x i) * (x j * x j)) :=
-      fun i j => by simp [outer, Matrix.smul_apply, smul_eq_mul]; ring
+      fun j i => by simp [outer, Matrix.smul_apply, smul_eq_mul]; ring
     simp_rw [h1, ← Finset.mul_sum, ← Finset.sum_mul]
     simp only [dotProduct]; ring
   rw [hsum, Real.sqrt_sq (mul_nonneg hc (dotProduct_self_nn x))]
@@ -476,11 +477,14 @@ theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
     (1 < μ → ∀ x₀, 0 < dotProduct x₀ x₀ →
       Tendsto (fun k => dotProduct (x x₀ (2 * k)) (x x₀ (2 * k))) atTop atTop) := by
   intro M μ x
-  have hM2 : M ^ 2 = -((1 - η * lam₁) * (1 - η * lam₂)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
-    rw [sq]
+  have hM_eq : M = ![![0, 1 - η * lam₂], ![-(1 - η * lam₁), 0]] := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [M, monoMat, diag2, rot2, Matrix.mul_apply, Fin.sum_univ_two,
-        Real.cos_neg, Real.sin_neg, Real.cos_pi_div_two, Real.sin_pi_div_two] <;> ring
+        Real.cos_neg, Real.sin_neg, Real.cos_pi_div_two, Real.sin_pi_div_two]
+  have hM2 : M ^ 2 = -((1 - η * lam₁) * (1 - η * lam₂)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+    rw [sq, hM_eq]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
   have hM2k : ∀ k : ℕ, M ^ (2 * k) =
       (-((1 - η * lam₁) * (1 - η * lam₂))) ^ k • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     intro k
@@ -506,14 +510,18 @@ theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
       intro v
       have h1 : dotProduct (M.mulVec v) (M.mulVec v) =
           (1 - η * lam₁) ^ 2 * v 0 ^ 2 + (1 - η * lam₂) ^ 2 * v 1 ^ 2 := by
-        simp [M, monoMat, diag2, rot2, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
-          Real.cos_neg, Real.sin_neg, Real.cos_pi_div_two, Real.sin_pi_div_two]; ring
+        rw [hM_eq]
+        simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
+          Matrix.cons_val_one]
+        ring
       have hv : dotProduct v v = v 0 ^ 2 + v 1 ^ 2 := by
-        simp [dotProduct, Fin.sum_univ_two]; ring
+        simp only [dotProduct, Fin.sum_univ_two]; ring
       rw [h1, hv]
       have hc1 : (1 - η * lam₁) ^ 2 ≤ C := le_max_left _ _
       have hc2 : (1 - η * lam₂) ^ 2 ≤ C := le_max_right _ _
-      nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
+      have h0 := mul_le_mul_of_nonneg_right hc1 (sq_nonneg (v 0))
+      have h2 := mul_le_mul_of_nonneg_right hc2 (sq_nonneg (v 1))
+      linarith
     have hbound : ∀ t : ℕ, dotProduct (x x₀ t) (x x₀ t) ≤
         max C 1 * dotProduct x₀ x₀ * μ ^ (t - 1) := by
       intro t
@@ -549,15 +557,18 @@ theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
           pow_succ', ← Matrix.mulVec_mulVec]
         have h1 := hM_bound ((M ^ (2 * k)).mulVec x₀)
         have h2 : dotProduct ((M ^ (2 * k)).mulVec x₀) ((M ^ (2 * k)).mulVec x₀) =
-            μ ^ (2 * k) * dotProduct x₀ x₀ := by
-          rw [← (rotating_gd_corotating_reduction (Real.pi / 2) η lam₁ lam₂ x₀ (2 * k)).2]
-          exact heven x₀ k
+            μ ^ (2 * k) * dotProduct x₀ x₀ :=
+          ((rotating_gd_corotating_reduction (Real.pi / 2) η lam₁ lam₂ x₀ (2 * k)).2).symm.trans
+            (heven x₀ k)
         rw [h2] at h1
         have hC_le : C ≤ max C 1 := le_max_left C 1
         have hnn : 0 ≤ μ ^ (2 * k) * dotProduct x₀ x₀ :=
           mul_nonneg (pow_nonneg (abs_nonneg _) _) (dotProduct_self_nn x₀)
         rw [show 2 * k + 1 - 1 = 2 * k by omega]
-        nlinarith
+        calc dotProduct (M.mulVec ((M ^ (2 * k)).mulVec x₀)) (M.mulVec ((M ^ (2 * k)).mulVec x₀))
+            ≤ C * (μ ^ (2 * k) * dotProduct x₀ x₀) := h1
+          _ ≤ max C 1 * (μ ^ (2 * k) * dotProduct x₀ x₀) := mul_le_mul_of_nonneg_right hC_le hnn
+          _ = max C 1 * dotProduct x₀ x₀ * μ ^ (2 * k) := by ring
     have htend_rhs : Tendsto (fun t : ℕ => max C 1 * dotProduct x₀ x₀ * μ ^ (t - 1))
         atTop (𝓝 0) := by
       have hp : Tendsto (fun t : ℕ => μ ^ t) atTop (𝓝 0) :=
@@ -752,7 +763,7 @@ theorem o39_highdim_eos_witness :
         (rotGDIter (Real.pi / 2) (1 / 2) 10 1 ![1, 0] 2) = 4 ∧
       (∀ x₀ : Fin 2 → ℝ, rotGDIter (Real.pi / 2) 1 10 1 x₀ 2 = 0) ∧
       dotProduct (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2)
-        (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2) = (11 / 20 : ℝ) ^ 2) ∧
+        (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2) = (19 / 40 : ℝ) ^ 2) ∧
     (∀ ω η : ℝ, ∀ t : ℕ,
       dotProduct (rotGDIter ω η 2 2 ![1, 0] t) (rotGDIter ω η 2 2 ![1, 0] t) =
         (1 - 2 * η) ^ (2 * t)) := by
@@ -769,14 +780,15 @@ theorem o39_highdim_eos_witness :
   refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, hk2.2.1 ![1, 0], hk2.2.2 (by norm_num)⟩, ⟨?_, ?_, ?_⟩, ?_⟩
   · intro h
     have h01 := congrFun (congrFun h 0) 1
-    have hp0 : p 0 = (![1, 0], S₀) := rfl
     have hc := hbase.2.2.1 0
-    rw [hp0] at hc
+    simp only [Function.iterate_zero, id_eq, zero_add] at hc
+    change S₀ * (p 1).2 - (p 1).2 * S₀ = -(1 / 2 : ℝ) • (S₀ * outer ![1, 0] ![1, 0] -
+      outer ![1, 0] ![1, 0] * S₀) at hc
     rw [hc] at h01
     simp [S₀, outer, Matrix.mul_apply, Fin.sum_univ_two] at h01
   · have ht := hbase.2.1 0
-    have hp0 : p 0 = (![1, 0], S₀) := rfl
-    rw [hp0] at ht
+    simp only [Function.iterate_zero, id_eq, zero_add] at ht
+    change Matrix.trace (p 1).2 = Matrix.trace S₀ - (1 / 2 : ℝ) * dotProduct ![1, 0] ![1, 0] at ht
     simp [S₀, Matrix.trace, Matrix.diag, dotProduct, Fin.sum_univ_two] at ht
     linarith
   · obtain ⟨N, hN, _⟩ := hcross
