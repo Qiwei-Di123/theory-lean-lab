@@ -1224,9 +1224,9 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
           linarith only [hPhi_step, h1, hstep1, h2, h3]
         have hm_mul := mul_le_mul_of_nonneg_left hm_drop hAm_pos.le
         have hv_mul := mul_le_mul_of_nonneg_left hv_drop hAv_pos.le
-        rw [show Am * (-(1 - β₁) * vecNormSq (m' - gt)) =
+        rw [mul_add, show Am * (-(1 - β₁) * vecNormSq (m' - gt)) =
               -(Am * (1 - β₁)) * vecNormSq (m' - gt) by ring, hAm_cancel] at hm_mul
-        rw [show Av * (-(1 - β₂) * vecNormSq (v' - vecSq gt)) =
+        rw [mul_add, show Av * (-(1 - β₂) * vecNormSq (v' - vecSq gt)) =
               -(Av * (1 - β₂)) * vecNormSq (v' - vecSq gt) by ring, hAv_cancel] at hv_mul
         have hq_cancel_mul :
             Am * (2 / (1 - β₁) * (Lg ^ 2 * η ^ 2 * vecNormSq (qPrev t))) +
@@ -1241,7 +1241,16 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
             (4 * η * Kδ / εa ^ 4) * vecNormSq (v' - vecSq gt) := by ring
         rw [hδ_simp] at hδ_mul
         simp only [D, gPhi, m', v', gt] at hPhi_comb hδ_mul ⊢
-        linarith [hE_diff, hPhi_comb, hm_mul, hv_mul, hq_cancel_mul, hδ_mul]
+        have hD_def : D t = η * cpsi / 4 * vecNormSq gPhi +
+            2 * η * Kδ / εa ^ 2 * vecNormSq (m' - gt) +
+            2 * η * Kδ / εa ^ 4 * vecNormSq (v' - vecSq gt) := rfl
+        have hAm_comb : -(6 * η * Kδ / εa ^ 2) * vecNormSq (m' - gt) +
+            (4 * η * Kδ / εa ^ 2) * vecNormSq (m' - gt) =
+            -(2 * η * Kδ / εa ^ 2) * vecNormSq (m' - gt) := by ring
+        have hAv_comb : -(6 * η * Kδ / εa ^ 4) * vecNormSq (v' - vecSq gt) +
+            (4 * η * Kδ / εa ^ 4) * vecNormSq (v' - vecSq gt) =
+            -(2 * η * Kδ / εa ^ 4) * vecNormSq (v' - vecSq gt) := by ring
+        linarith only [hE_diff, hPhi_comb, hm_mul, hv_mul, hq_cancel_mul, hδ_mul, hD_def, hAm_comb, hAv_comb]
       have hD_nn : 0 ≤ D t := by
         have := vecNormSq_nonneg (adamwObjGrad g lam εa (tr t).w)
         have := vecNormSq_nonneg ((tr (t + 1)).m - g (tr t).w)
@@ -1369,7 +1378,12 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
           (2 / εa ^ 2) * vecNormSq ((tr (t + 1)).m - g (tr t).w) +
           (2 / εa ^ 4) * vecNormSq ((tr (t + 1)).v - vecSq (g (tr t).w)) :=
         adamw_step_tracking_diff_sq hεa (hmv (t + 1)).2 (m := (tr (t + 1)).m) (g := g (tr t).w)
-      linarith
+      have h2' := mul_le_mul_of_nonneg_left h2 (by norm_num : (0 : ℝ) ≤ 2)
+      have h2eq : 2 * ((2 / εa ^ 2) * vecNormSq ((tr (t + 1)).m - g (tr t).w) +
+          (2 / εa ^ 4) * vecNormSq ((tr (t + 1)).v - vecSq (g (tr t).w))) =
+          (4 / εa ^ 2) * vecNormSq ((tr (t + 1)).m - g (tr t).w) +
+          (4 / εa ^ 4) * vecNormSq ((tr (t + 1)).v - vecSq (g (tr t).w)) := by ring
+      linarith only [h1, h2', h2eq]
     have hsum_le : ∑ t ∈ Finset.range T, vecNormSq (adamwExecDir β₁ β₂ lam εa (tr t) (g (tr t).w)) ≤
         2 * ∑ t ∈ Finset.range T, vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (g (tr t).w i)) +
         (2 / (η * Kδ)) * ∑ t ∈ Finset.range T,
@@ -1634,10 +1648,15 @@ theorem rmsGrad_global_bound_and_lip {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 
             ‖v‖ ^ 2 - ‖v'‖ ^ 2 := by
           rw [show (Real.sqrt s - Real.sqrt s') * (Real.sqrt s + Real.sqrt s') =
               Real.sqrt s ^ 2 - Real.sqrt s' ^ 2 by ring, hs_sq, hs'_sq, hss']
-        have hmul_d := congrArg (Real.sqrt (d : ℝ) * ·) hdiff_sq
-        field_simp [(Real.sqrt_pos.mpr hs_pos).ne', (Real.sqrt_pos.mpr hs'_pos).ne',
-          (add_pos (Real.sqrt_pos.mpr hs_pos) (Real.sqrt_pos.mpr hs'_pos)).ne']
-        linarith only [hmul_d]
+        have hmul_d : Real.sqrt (d : ℝ) * ((Real.sqrt s - Real.sqrt s') * (Real.sqrt s + Real.sqrt s')) =
+            Real.sqrt (d : ℝ) * (‖v‖ ^ 2 - ‖v'‖ ^ 2) := congrArg (Real.sqrt (d : ℝ) * ·) hdiff_sq
+        have halg : (α' - α) * (Real.sqrt s * Real.sqrt s' * (Real.sqrt s + Real.sqrt s')) =
+            Real.sqrt (d : ℝ) * ((Real.sqrt s - Real.sqrt s') * (Real.sqrt s + Real.sqrt s')) := by
+          dsimp only [α, α']
+          field_simp [(Real.sqrt_pos.mpr hs_pos).ne', (Real.sqrt_pos.mpr hs'_pos).ne']
+        rw [eq_div_iff (mul_pos (mul_pos (Real.sqrt_pos.mpr hs_pos) (Real.sqrt_pos.mpr hs'_pos))
+          (add_pos (Real.sqrt_pos.mpr hs_pos) (Real.sqrt_pos.mpr hs'_pos))).ne']
+        rw [halg, hmul_d]
       have hnd : |‖v‖ ^ 2 - ‖v'‖ ^ 2| ≤ (‖v‖ + ‖v'‖) * ‖v' - v‖ := by
         rw [show ‖v‖ ^ 2 - ‖v'‖ ^ 2 = (‖v‖ + ‖v'‖) * (‖v‖ - ‖v'‖) by ring,
             abs_mul, abs_of_nonneg (add_nonneg (norm_nonneg v) (norm_nonneg v')),
