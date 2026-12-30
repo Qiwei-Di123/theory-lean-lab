@@ -286,3 +286,4 @@ import TheoryLab.NNSubRiemannian.A41TrainedTanhPrePostNormGD
 import TheoryLab.NNSubRiemannian.O43RotatingAndBilinearEoS
 import TheoryLab.NNSubRiemannian.D41K3StaircaseFromZero
 import TheoryLab.NNSubRiemannian.M35RandomInitNTK
+import TheoryLab.NNSubRiemannian.A42MultiTokenMoEAndSelectiveSSM
