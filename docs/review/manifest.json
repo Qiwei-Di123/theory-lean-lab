@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "5c129bd",
-  "commit_date": "2026-12-30 17:02:47 +0000",
-  "generated_at": "2026-12-30 17:07 UTC",
+  "commit_sha": "abba47f",
+  "commit_date": "2026-12-30 17:27:08 +0000",
+  "generated_at": "2026-12-30 17:31 UTC",
   "integrity_passed": true,
-  "total_lean_files": 285,
-  "total_lines": 278740,
-  "total_theorems": 1955,
-  "total_lemmas": 1219,
+  "total_lean_files": 286,
+  "total_lines": 279966,
+  "total_theorems": 1964,
+  "total_lemmas": 1233,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 42,
-    "O": 43,
+    "O": 44,
     "D": 41,
     "M": 35
   },
   "recent_modules": [
+    {
+      "id": "O44",
+      "title": "O44 (`O-1` | `O07 × E08 × O41`): — Momentum-`Muon` Non-Convex Stationarity, Non-Aligned `[A, R₀] ≠ 0` Global Convergence — & Exact `2×2` Polar Stall-Cone / Symmetry-Breaking Phase ",
+      "theorems": 9,
+      "file": "TheoryLab/NNSubRiemannian/O44NonAlignedAndMomentumMuon.lean"
+    },
     {
       "id": "A42",
       "title": "A42 (`A-5` | `A07 × A40`): Multi-Token Input-Dependent Soft-Mixture MoE — & Data-Dependent Selective-SSM (Mamba) Copy-With-Distractors Training Trajectories",
@@ -71,26 +77,20 @@
       "title": "A40 (`A-5` | `A07 × A37`): — Coupled Task + Load-Balancing MoE Joint Training Trajectories, — Exact `λ_crit` Phase Transition, KL Lyapunov & Starved-Expert Extinction",
       "theorems": 12,
       "file": "TheoryLab/NNSubRiemannian/A40CoupledMoEJointTraining.lean"
-    },
-    {
-      "id": "M33",
-      "title": "M33 (`M-1` | `M01 × M30` | Unconditional Nonlinear `NTK` Convergence & `μP` Coupling Limit)",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/M33NonlinearNTKAndMuPLimit.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 110.7,
-      "est_tokens": 31617
+      "size_kb": 101.7,
+      "est_tokens": 29222
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 58.3,
-      "est_tokens": 16026
+      "size_kb": 55.0,
+      "est_tokens": 15069
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 231.5,
-      "est_tokens": 62472
+      "size_kb": 238.1,
+      "est_tokens": 64320
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1099.8,
-      "est_tokens": 299230
+      "size_kb": 1106.5,
+      "est_tokens": 301078
     }
   }
 }

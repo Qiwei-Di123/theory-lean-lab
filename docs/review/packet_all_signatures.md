@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5c129bd`, committed `2026-12-30 17:02:47 +0000`)
-- **Generated**: `2026-12-30 17:07 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 285 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `285` Lean files (`278,740` lines), **`1955`** public `theorem` declarations, **`1219`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `abba47f`, committed `2026-12-30 17:27:08 +0000`)
+- **Generated**: `2026-12-30 17:31 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 286 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `286` Lean files (`279,966` lines), **`1964`** public `theorem` declarations, **`1233`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=44 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
-## All 194 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 195 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -8810,7 +8810,7 @@ theorem a42_mtmoe_and_selssm_witness :
 
 ```
 
-## === Pillar `O` (43 modules) ===
+## === Pillar `O` (44 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -12874,6 +12874,131 @@ theorem o43_rotating_and_bilinear_eos_witness :
      let C := fun t => bilinearImb (tr t).1 (tr t).2
      bilinearSharp (tr 0).1 (tr 0).2 = 529 / 100 ∧
      P 2 < P 1 ∧ P 1 < P 0 ∧ C 2 < C 1 ∧ C 1 < C 0)
+
+```
+
+### `O44` — O44 (`O-1` | `O07 × E08 × O41`): — Momentum-`Muon` Non-Convex Stationarity, Non-Aligned `[A, R₀] ≠ 0` Global Convergence — & Exact `2×2` Polar Stall-Cone / Symmetry-Breaking Phase 
+*File*: `TheoryLab/NNSubRiemannian/O44NonAlignedAndMomentumMuon.lean` (1226 lines | 9 theorems, 14 lemmas, 12 defs)
+
+```lean
+theorem momentum_muon_stationarity_rate {m n T : ℕ} (hT : 0 < T)
+    {β η L_spec Δ : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hη : 0 < η) (hL : 0 < L_spec) (hΔ : 0 < Δ)
+    (G M P : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (S SG : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    (PG : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (fVal : ℕ → ℝ) (fStar : ℝ)
+    (hΔ_ge : fVal 0 - fStar ≤ Δ) (hf_lo : fStar ≤ fVal T)
+    (hM_rec : ∀ t < T, M (t + 1) = β • M t + G t)
+    (hpolM : ∀ t ≤ T, IsRectPolar (M t) (P t) (S t))
+    (hpolG : ∀ t < T, IsRectPolar (G t) (PG t) (SG t))
+    (hsmooth : ∀ t < T,
+      fVal (t + 1) ≤ fVal t - η * frobInner (G t) (P (t + 1)) + (L_spec / 2) * η ^ 2) :
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, Matrix.trace (S (t + 1)) ≤
+      (1 - β)⁻¹ * (Δ / (η * (T : ℝ)) + (L_spec / 2) * η + β * Matrix.trace (S 0) / (T : ℝ))) ∧
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, Matrix.trace (SG t) ≤
+      ((1 + β) / (1 - β)) * (Δ / (η * (T : ℝ)) + (L_spec / 2) * η) +
+        (2 * β / ((1 - β) * (T : ℝ))) * Matrix.trace (S 0)) ∧
+    (M 0 = 0 → η = Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) →
+      ∃ t < T, Matrix.trace (SG t) ≤
+        ((1 + β) / (1 - β)) * Real.sqrt (2 * L_spec * Δ / (T : ℝ)))
+
+theorem momentum_muon_orth_equivariant {m n : ℕ}
+    {U : Matrix (Fin m) (Fin m) ℝ} {V : Matrix (Fin n) (Fin n) ℝ}
+    (hU : Uᵀ * U = 1) (hU' : U * Uᵀ = 1) (hV : Vᵀ * V = 1) (hV' : V * Vᵀ = 1)
+    (β η : ℝ)
+    (W G M P : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    (W' M' P' : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (hW0 : W' 0 = U * W 0 * Vᵀ) (hM0 : M' 0 = U * M 0 * Vᵀ)
+    (hM_rec : ∀ t, M (t + 1) = β • M t + G t)
+    (hM'_rec : ∀ t, M' (t + 1) = β • M' t + U * G t * Vᵀ)
+    (hW_rec : ∀ t, W (t + 1) = W t - η • P (t + 1))
+    (hW'_rec : ∀ t, W' (t + 1) = W' t - η • P' (t + 1))
+    (hpol : ∀ t, IsRectPolar (M (t + 1)) (P (t + 1)) (S (t + 1)))
+    (hP'_eq : ∀ t, P' (t + 1) = U * P (t + 1) * Vᵀ) :
+    ∀ t : ℕ,
+      M' t = U * M t * Vᵀ ∧ W' t = U * W t * Vᵀ ∧
+      IsRectPolar (M' (t + 1)) (P' (t + 1)) (V * S (t + 1) * Vᵀ) ∧
+      Matrix.trace (V * S (t + 1) * Vᵀ) = Matrix.trace (S (t + 1))
+
+theorem momentum_muon_aniso_kappa_free {a b β : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (η : ℕ → ℝ) (r0 : ℝ) (t : ℕ) :
+    let step (c : ℝ) (k : ℕ) (p : ℝ × ℝ) : ℝ × ℝ :=
+      let m' := β * p.2 + c * p.1
+      (p.1 - η k * sgnR m', m')
+    let run (c : ℝ) : ℕ → ℝ × ℝ := Nat.rec (r0, 0) (fun k p => step c k p)
+    (run a t).1 = (run b t).1 ∧ b * (run a t).2 = a * (run b t).2
+
+theorem muon_nonaligned_quad_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    {A : Matrix (Fin m) (Fin m) ℝ} {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
+    (hAsym : Aᵀ = A)
+    (hA_lo : ∀ v : Fin m → ℝ, μ * dotProduct v v ≤ dotProduct v (A.mulVec v))
+    (hA_hi : ∀ v : Fin m → ℝ, dotProduct v (A.mulVec v) ≤ L * dotProduct v v)
+    (R : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (P : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    (hpol : ∀ t, IsRectPolar (A * R t) (P t) (S t))
+    (hstep : ∀ t,
+      let rMin : ℝ := (min m n : ℝ)
+      let q : ℝ := Real.sqrt (max (1 - 3 * μ / (4 * L * rMin)) (1 / 4))
+      let η : ℝ := (Real.sqrt (2 * μ) / (2 * L * rMin)) * Real.sqrt (matQuadLoss A (R 0)) * q ^ t
+      R (t + 1) = R t - η • P t) :
+    let rMin : ℝ := (min m n : ℝ)
+    let q : ℝ := Real.sqrt (max (1 - 3 * μ / (4 * L * rMin)) (1 / 4))
+    q < 1 ∧ ∀ t : ℕ,
+      matQuadLoss A (R t) ≤ q ^ (2 * t) * matQuadLoss A (R 0) ∧
+      frobNorm (R t) ≤ Real.sqrt (2 / μ) * q ^ t * Real.sqrt (matQuadLoss A (R 0))
+
+theorem mat2_polar_of_det_pos (M : Matrix (Fin 2) (Fin 2) ℝ)
+    (hdet : 0 < M 0 0 * M 1 1 - M 0 1 * M 1 0) :
+    let P := (rPlus M)⁻¹ • rotPart M
+    IsRectPolar M P (Pᵀ * M) ∧ Pᵀ * P = 1 ∧ P 0 0 * P 1 1 - P 0 1 * P 1 0 = 1
+
+theorem mat2_polar_of_det_neg (M : Matrix (Fin 2) (Fin 2) ℝ)
+    (hdet : M 0 0 * M 1 1 - M 0 1 * M 1 0 < 0) :
+    let P := (rMinus M)⁻¹ • refPart M
+    IsRectPolar M P (Pᵀ * M) ∧ Pᵀ * P = 1 ∧ P 0 0 * P 1 1 - P 0 1 * P 1 0 = -1
+
+theorem muon_2x2_breaks_symmetry_from_symm {a b η : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : b < a)
+    (hη : 0 < η) (R0 : Matrix (Fin 2) (Fin 2) ℝ)
+    (hsym : R0ᵀ = R0) (hdet : 0 < R0 0 0 * R0 1 1 - R0 0 1 * R0 1 0) (hoff : R0 0 1 ≠ 0) :
+    let R1 := muon2Step a b η R0
+    R1ᵀ ≠ R1 ∧ v2 R1 ≠ 0
+
+theorem muon_2x2_det_pos_freezes_anisotropy_and_hits_zero {a b η : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hab : b < a)
+    (R0 : Matrix (Fin 2) (Fin 2) ℝ)
+    (hdet0 : 0 < R0 0 0 * R0 1 1 - R0 0 1 * R0 1 0)
+    (hrm0 : 0 < rMinus R0)
+    (hη_pos : 0 < η) (hη_ub : η ≤ 2 * b * rMinus R0 / (a + b)) :
+    let c := (a + b) / 2
+    let s := (a - b) / 2
+    let uStar := -(s / c) * p2 R0
+    let vStar := (s / c) * q2 R0
+    let d := fun R : Matrix (Fin 2) (Fin 2) ℝ =>
+      Real.sqrt ((u2 R - uStar) ^ 2 + (v2 R - vStar) ^ 2)
+    let R := fun t : ℕ => (muon2Step a b η)^[t] R0
+    (∀ t : ℕ, (∀ k ≤ t, 0 < (R k) 0 0 * (R k) 1 1 - (R k) 0 1 * (R k) 1 0) →
+      p2 (R t) = p2 R0 ∧ q2 (R t) = q2 R0 ∧ d (R t) = d R0 - (t : ℝ) * η) ∧
+    (∃ t ≤ Nat.ceil (d R0 / η), (R t) 0 0 * (R t) 1 1 - (R t) 0 1 * (R t) 1 0 ≤ 0)
+
+theorem o44_nonaligned_and_momentum_muon_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 1]
+    let R0 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
+    let G0 : Matrix (Fin 2) (Fin 2) ℝ := A * R0
+    let P0 : Matrix (Fin 2) (Fin 2) ℝ := (rPlus G0)⁻¹ • rotPart G0
+    (A * R0 ≠ R0 * A) ∧
+    (R0ᵀ = R0) ∧
+    (IsRectPolar G0 P0 (P0ᵀ * G0) ∧ P0 0 0 * P0 1 1 - P0 0 1 * P0 1 0 = 1) ∧
+    ((muon2Step 4 1 (2 / 5) R0)ᵀ ≠ muon2Step 4 1 (2 / 5) R0) ∧
+    (p2 (muon2Step 4 1 (2 / 5) R0) = 0 ∧ q2 (muon2Step 4 1 (2 / 5) R0) = 1) ∧
+    (∃ t ≤ Nat.ceil (Real.sqrt ((2 : ℝ) ^ 2 + (-3 / 5 : ℝ) ^ 2) / (2 / 5)),
+      let Rt := (muon2Step 4 1 (2 / 5))^[t] R0
+      Rt 0 0 * Rt 1 1 - Rt 0 1 * Rt 1 0 ≤ 0) ∧
+    (∀ t : ℕ,
+      let run (c : ℝ) : ℕ → ℝ × ℝ :=
+        Nat.rec (1, 0) (fun _ p => let m' := (9 / 10 : ℝ) * p.2 + c * p.1; (p.1 - (1 / 4) * sgnR m', m'))
+      (run 100 t).1 = (run 1 t).1)
 
 ```
 
