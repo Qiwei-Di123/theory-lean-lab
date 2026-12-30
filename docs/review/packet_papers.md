@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4d33cbc`, committed `2026-12-30 19:48:06 +0000`)
-- **Generated**: `2026-12-30 20:03 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 292 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `292` Lean files (`288,002` lines), **`2035`** public `theorem` declarations, **`1291`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=46 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f23bd94`, committed `2026-12-30 20:24:54 +0000`)
+- **Generated**: `2026-12-30 20:31 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 293 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `293` Lean files (`289,176` lines), **`2048`** public `theorem` declarations, **`1305`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=46 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=93
 
 ---
 ## Real-Paper Synthesis Atlas & General Theorem Pool (`PAPERS_ATLAS.md`)
@@ -53,7 +53,7 @@
 ## Framework-Native New Conjectures Catalyzed by Papers (Queued in `CONJECTURES.md`)
 - **`O47`** (*from `P01`*): Non-Aligned $(a, b)$ Asymmetric Polar Pareto Frontier & Limit-Cycle Boundary (`O02 × O05 × O15 × O41 × O44 × O45`).
 - **`O48`** (*from `P01`*): Gauge-Covariant Two-Sided Polar Balance Preservation on Multi-Layer Fibers (`C01 × C05 × E07 × O26 × O37 × O45`).
-- **`M37`** (*from `P01`*): Data-Weighted Mahalanobis Modular Norm & Rank-1 Pre-RMSNorm Spike Separation (`M01 × A15 × A39 × O07`).
+- **`M37`** (*from `P01`*, `🟢 VERIFIED` in `M37MahalanobisModularAndRank1Spike.lean`): Data-Weighted Mahalanobis Modular Norm & Rank-1 Pre-RMSNorm Spike Separation (`M01 × A15 × A39 × O07`).
 - **`D44`** (*from `P01`*): Anisotropic Weight Decay as Implicit Spectral Filtering vs. Muon Tail Amplification (`O15 × E07 × O41 × O45 × M31`).
 
 ## Emerging Cross-Paper Threads
@@ -204,6 +204,187 @@ The paper-independent theorems (`B01`, `B02`, `B03`, and the 2×2 balance-breaki
 ---
 
 ## Exact Stripped Lean 4 Signatures of Paper-Motivated Core Modules
+
+---
+
+### `M37` — M37 (`M × A` | `M01 × A15 × A39 × O07` | Motivated by `P01`): — Data-Weighted Mahalanobis Modular Norm, Two-Sided Finsler Duality — & Rank-1 Pre-RMSNorm Spike Separation
+*File*: `TheoryLab/NNSubRiemannian/M37MahalanobisModularAndRank1Spike.lean` (1174 lines | 13 theorems, 14 lemmas, 5 defs)
+
+**Definitions**: `mahalSq`, `DataOpLe`, `spikeCov`, `rank1Deflation`, `rank1DeflationUnit`
+
+```lean
+theorem dataOpLe_iff_mahal {m n : ℕ}
+    {S_out_inv : Matrix (Fin m) (Fin m) ℝ}
+    {S_in S_in_inv : Matrix (Fin n) (Fin n) ℝ}
+    (W : Matrix (Fin m) (Fin n) ℝ) {c : ℝ}
+    (hSout_sym : S_out_invᵀ = S_out_inv)
+    (hSin_sym : S_in_invᵀ = S_in_inv)
+    (hLR : S_in * S_in_inv = 1) (hRL : S_in_inv * S_in = 1) :
+    DataOpLe S_out_inv S_in W c ↔
+      0 ≤ c ∧ ∀ x : Fin n → ℝ,
+        mahalSq (S_out_inv * S_out_inv) (W.mulVec x) ≤
+          c ^ 2 * mahalSq (S_in_inv * S_in_inv) x
+
+theorem dataOpLe_iff_directional_cov {m n : ℕ}
+    {S_in : Matrix (Fin n) (Fin n) ℝ} (W : Matrix (Fin m) (Fin n) ℝ) {c : ℝ}
+    (hSin_sym : S_inᵀ = S_in) :
+    SpecLe (W * S_in) c ↔
+      0 ≤ c ∧ ∀ u : Fin m → ℝ,
+        dotProduct u ((W * (S_in * S_in) * Wᵀ).mulVec u) ≤ c ^ 2 * dotProduct u u
+
+theorem dataOpLe_eq_rmsOpLe {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (W : Matrix (Fin m) (Fin n) ℝ) {c : ℝ} :
+    DataOpLe ((Real.sqrt (m : ℝ))⁻¹ • (1 : Matrix (Fin m) (Fin m) ℝ))
+      (Real.sqrt (n : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ)) W c ↔
+      RmsOpLe W c
+
+theorem mahalanobis_deep_perturbation_bound {dims : ℕ → ℕ}
+    (S Sinv : ∀ k : ℕ, Matrix (Fin (dims k)) (Fin (dims k)) ℝ)
+    (hLR : ∀ k, S k * Sinv k = 1) (hRL : ∀ k, Sinv k * S k = 1)
+    (W ΔW : ∀ k : ℕ, Matrix (Fin (dims (k + 1))) (Fin (dims k)) ℝ) {δ : ℝ}
+    (hW : ∀ k, DataOpLe (Sinv (k + 1)) (S k) (W k) 1)
+    (hΔW : ∀ k, DataOpLe (Sinv (k + 1)) (S k) (ΔW k) δ) :
+    ∀ L : ℕ,
+      DataOpLe (Sinv L) (S 0) (modProd W L) 1 ∧
+      DataOpLe (Sinv L) (S 0) (modProd (fun k => W k + ΔW k) L - modProd W L)
+        ((1 + δ) ^ L - 1) ∧
+      (∀ η : ℝ, 0 ≤ η → 1 ≤ L → δ = η / (L : ℝ) →
+        DataOpLe (Sinv L) (S 0) (modProd (fun k => W k + ΔW k) L - modProd W L)
+          (Real.exp η - 1))
+
+theorem dataOpLe_dual_pairing {m n : ℕ}
+    {S_out S_out_inv : Matrix (Fin m) (Fin m) ℝ}
+    {S_in S_in_inv : Matrix (Fin n) (Fin n) ℝ}
+    {M P : Matrix (Fin m) (Fin n) ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
+    (hSout_sym : S_outᵀ = S_out) (hSin_inv_sym : S_in_invᵀ = S_in_inv)
+    (hOutLR : S_out * S_out_inv = 1) (hOutRL : S_out_inv * S_out = 1)
+    (hInLR : S_in * S_in_inv = 1) (hInRL : S_in_inv * S_in = 1)
+    (hpol : IsRectPolar (S_out * M * S_in_inv) P S) :
+    let Vstar := S_out * P * S_in_inv
+    DataOpLe S_out_inv S_in Vstar 1 ∧
+    frobInner M Vstar = Matrix.trace S ∧
+    (∀ {c : ℝ}, 0 ≤ c → ∀ V : Matrix (Fin m) (Fin n) ℝ,
+      DataOpLe S_out_inv S_in V c → frobInner M V ≤ c * Matrix.trace S)
+
+theorem pre_rmsnorm_mean_spike_split {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) :
+    let u : Fin d → ℝ := fun _ => (Real.sqrt (d : ℝ))⁻¹
+    let x_perp : Fin d → ℝ := x - (dotProduct u x) • u
+    dotProduct u u = 1 ∧
+    dotProduct u x_perp = 0 ∧
+    (dotProduct u x) ^ 2 = (d : ℝ) * lnMean x ^ 2 ∧
+    dotProduct x_perp x_perp = (d : ℝ) * lnVar x ∧
+    dotProduct x x = (d : ℝ) * (lnVar x + lnMean x ^ 2)
+
+theorem spikeCov_action_and_cond {n : ℕ} {σ μ : ℝ} {u v : Fin n → ℝ}
+    (hσ : 0 < σ) (hμ : 0 ≤ μ) (hu : dotProduct u u = 1) (huv : dotProduct u v = 0) :
+    (spikeCov σ μ u).mulVec u = (σ ^ 2 + μ ^ 2) • u ∧
+    (spikeCov σ μ u).mulVec v = σ ^ 2 • v ∧
+    μ / σ < Real.sqrt (σ ^ 2 + μ ^ 2) / σ
+
+theorem rank1Deflation_eq_orthDiag_pow {n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (hQ1 : Q * Qᵀ = 1)
+    (i₀ : Fin n) (u : Fin n → ℝ) (hcol : ∀ j, Q j i₀ = u j)
+    {σ μ : ℝ} (hσ : 0 < σ) (a : ℝ) :
+    let c : Fin n → ℝ := fun i => if i = i₀ then σ ^ 2 + μ ^ 2 else σ ^ 2
+    orthDiag Q c = spikeCov σ μ u ∧
+    orthDiag Q (fun i => (c i) ^ (-a)) = rank1Deflation σ μ a u ∧
+    rank1Deflation σ μ a u = σ ^ (-2 * a) • rank1DeflationUnit σ μ a u
+
+theorem mul_rank1Deflation_apply {m n : ℕ}
+    (M : Matrix (Fin m) (Fin n) ℝ) (σ μ a : ℝ) (u : Fin n → ℝ) :
+    M * rank1Deflation σ μ a u =
+      σ ^ (-2 * a) • M +
+        ((σ ^ 2 + μ ^ 2) ^ (-a) - σ ^ (-2 * a)) • Matrix.vecMulVec (M.mulVec u) u
+
+theorem rank1Deflation_mul_and_whitening_unique {n : ℕ} {σ μ : ℝ}
+    {u : Fin n → ℝ} (hσ : 0 < σ) (hu : dotProduct u u = 1) :
+    (∀ a b : ℝ, rank1Deflation σ μ a u * rank1Deflation σ μ b u =
+        rank1Deflation σ μ (a + b) u) ∧
+    (rank1Deflation σ μ (-1 / 2) u * rank1Deflation σ μ (-1 / 2) u = spikeCov σ μ u) ∧
+    (rank1Deflation σ μ (1 / 2) u * spikeCov σ μ u * rank1Deflation σ μ (1 / 2) u = 1) ∧
+    (∀ (v : Fin n → ℝ) (a : ℝ), 0 < μ → dotProduct v v = 1 → dotProduct u v = 0 →
+      (rank1Deflation σ μ a u * spikeCov σ μ u * rank1Deflation σ μ a u = 1 ↔ a = 1 / 2))
+
+theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
+    {σ μ e₀ : ℝ} {a : Fin m → ℝ} {u v : Fin n → ℝ}
+    (hσ : 0 < σ) (hμ : 0 ≤ μ) (he₀ : 0 < e₀)
+    (ha : dotProduct a a = 1)
+    (hu : dotProduct u u = 1) (hv : dotProduct v v = 1) (huv : dotProduct u v = 0) :
+    let r := Real.sqrt (σ ^ 2 + μ ^ 2)
+    let C := spikeCov σ μ u
+    let S_C := rank1Deflation σ μ (-1 / 2) u
+    let R_half := rank1Deflation σ μ (1 / 2) u
+    let E := (e₀ / r) • Matrix.vecMulVec a u + (e₀ / σ) • Matrix.vecMulVec a v
+    let G := E * C
+    let Eu := Matrix.vecMulVec a u
+    let Ev := Matrix.vecMulVec a v
+    let w_iso := r • u + σ • v
+    let ρ_iso := Real.sqrt (r ^ 2 + σ ^ 2)
+    let P_iso := Matrix.vecMulVec a (ρ_iso⁻¹ • w_iso)
+    let S_iso := (e₀ / ρ_iso) • Matrix.vecMulVec w_iso w_iso
+    let c_iso := Real.sqrt ((r ^ 4 + σ ^ 4) / (r ^ 2 + σ ^ 2))
+    let P_r1 := Matrix.vecMulVec a ((Real.sqrt 2)⁻¹ • (u + v))
+    let S_r1 := (e₀ / Real.sqrt 2) • Matrix.vecMulVec (u + v) (u + v)
+    let D_r1 := P_r1 * R_half
+    (S_C * S_C = C ∧
+     frobInner (E * S_C) (E * S_C) = 2 * e₀ ^ 2 ∧
+     frobInner (E * S_C) Eu = e₀ ∧
+     frobInner (E * S_C) Ev = e₀ ∧
+     G = e₀ • Matrix.vecMulVec a w_iso) ∧
+    (IsRectPolar G P_iso S_iso ∧
+     frobInner Eu P_iso = r / ρ_iso ∧
+     frobInner Ev P_iso = σ / ρ_iso ∧
+     frobInner Eu P_iso / frobInner Ev P_iso = r / σ ∧
+     μ / σ < r / σ ∧
+     (0 < μ → frobInner Ev P_iso < σ / μ) ∧
+     (frobInner ((e₀ * r) • Eu) P_iso) / (frobInner ((e₀ * σ) • Ev) P_iso) = 1 + μ ^ 2 / σ ^ 2 ∧
+     DataOpLe (1 : Matrix (Fin m) (Fin m) ℝ) S_C (c_iso⁻¹ • P_iso) 1 ∧
+     frobInner ((e₀ * σ) • Ev) (c_iso⁻¹ • P_iso) ≤ e₀ * (σ ^ 2 / r ^ 2)) ∧
+    (IsRectPolar (G * R_half) P_r1 S_r1 ∧
+     DataOpLe (1 : Matrix (Fin m) (Fin m) ℝ) S_C D_r1 1 ∧
+     frobInner ((e₀ * r) • Eu) (Matrix.vecMulVec a ((Real.sqrt 2 * r)⁻¹ • u)) = e₀ / Real.sqrt 2 ∧
+     frobInner ((e₀ * σ) • Ev) (Matrix.vecMulVec a ((Real.sqrt 2 * σ)⁻¹ • v)) = e₀ / Real.sqrt 2 ∧
+     D_r1 = Matrix.vecMulVec a ((Real.sqrt 2 * r)⁻¹ • u) +
+       Matrix.vecMulVec a ((Real.sqrt 2 * σ)⁻¹ • v))
+
+theorem rank1Deflation_fails_anisotropic_perp
+    {c₀ c₁ c₂ : ℝ} (hc12 : c₁ ≠ c₂) :
+    let e₀ : Fin 3 → ℝ := fun i => if i = 0 then 1 else 0
+    let C : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![c₀, c₁, c₂]
+    ∀ (α β τ : ℝ), 0 < τ →
+      let R : Matrix (Fin 3) (Fin 3) ℝ :=
+        α • (1 : Matrix (Fin 3) (Fin 3) ℝ) + β • Matrix.vecMulVec e₀ e₀
+      R * C * R ≠ τ • (1 : Matrix (Fin 3) (Fin 3) ℝ)
+
+theorem mahalanobis_spike_m37_witness :
+    (lnMean ![11, 9] = 10 ∧ lnVar ![11, 9] = 1 ∧
+      dotProduct (![11, 9] : Fin 2 → ℝ) ![11, 9] = 202) ∧
+    (let u : Fin 2 → ℝ := fun i => if i = 0 then 1 else 0
+     let v : Fin 2 → ℝ := fun i => if i = 1 then 1 else 0
+     let r := Real.sqrt (1 ^ 2 + 10 ^ 2)
+     let ρ := Real.sqrt (r ^ 2 + 1 ^ 2)
+     10 < r ∧ 1 / ρ < 1 / 10 ∧
+     rank1Deflation 1 10 (1 / 2) u * spikeCov 1 10 u * rank1Deflation 1 10 (1 / 2) u = 1 ∧
+     orthDiag (1 : Matrix (Fin 2) (Fin 2) ℝ)
+       (fun i => (if i = 0 then 1 ^ 2 + 10 ^ 2 else 1 ^ 2) ^ (-(1 / 2 : ℝ))) =
+       rank1Deflation 1 10 (1 / 2) u ∧
+     (r / ρ) / (1 / ρ) = r ∧
+     frobInner (((1 : ℝ) * 1) • Matrix.vecMulVec u v)
+       (Matrix.vecMulVec u ((Real.sqrt 2 * 1)⁻¹ • v)) = 1 / Real.sqrt 2 ∧
+     frobInner (((1 : ℝ) * r) • Matrix.vecMulVec u u)
+       (Matrix.vecMulVec u ((Real.sqrt 2 * r)⁻¹ • u)) = 1 / Real.sqrt 2) ∧
+    (∀ α β τ : ℝ, 0 < τ →
+      let e₀ : Fin 3 → ℝ := fun i => if i = 0 then 1 else 0
+      let R := α • (1 : Matrix (Fin 3) (Fin 3) ℝ) + β • Matrix.vecMulVec e₀ e₀
+      R * Matrix.diagonal ![100, 4, 1] * R ≠ τ • (1 : Matrix (Fin 3) (Fin 3) ℝ)) ∧
+    (∀ (L : ℕ) (η : ℝ), 0 ≤ η → 1 ≤ L →
+      let S : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![10, 1]
+      let Sinv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 10, 1]
+      let W : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ => 1
+      let ΔW : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ => (η / (L : ℝ)) • 1
+      DataOpLe Sinv S (modProd (dims := fun _ => 2) (fun k => W k + ΔW k) L - modProd (dims := fun _ => 2) W L) (Real.exp η - 1))
+
+```
 
 ---
 

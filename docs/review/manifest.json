@@ -1,23 +1,35 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "4d33cbc",
-  "commit_date": "2026-12-30 19:48:06 +0000",
-  "generated_at": "2026-12-30 20:03 UTC",
+  "commit_sha": "f23bd94",
+  "commit_date": "2026-12-30 20:24:54 +0000",
+  "generated_at": "2026-12-30 20:31 UTC",
   "integrity_passed": true,
-  "total_lean_files": 292,
-  "total_lines": 288002,
-  "total_theorems": 2035,
-  "total_lemmas": 1291,
+  "total_lean_files": 293,
+  "total_lines": 289176,
+  "total_theorems": 2048,
+  "total_lemmas": 1305,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 43,
     "O": 46,
     "D": 43,
-    "M": 36
+    "M": 37
   },
   "recent_modules": [
+    {
+      "id": "M37",
+      "title": "M37 (`M × A` | `M01 × A15 × A39 × O07` | Motivated by `P01`): — Data-Weighted Mahalanobis Modular Norm, Two-Sided Finsler Duality — & Rank-1 Pre-RMSNorm Spike Separation",
+      "theorems": 13,
+      "file": "TheoryLab/NNSubRiemannian/M37MahalanobisModularAndRank1Spike.lean"
+    },
+    {
+      "id": "O45",
+      "title": "O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br",
+      "theorems": 9,
+      "file": "TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean"
+    },
     {
       "id": "D43",
       "title": "D43 (`D-5` | `D36 × M34`): — Coupled Softmax-Attention vs. Lookup-Memorizer Grokking Transition & — Universal `λ > 0` Stationary-Point Generalization Theorem",
@@ -65,38 +77,26 @@
       "title": "A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling",
       "theorems": 15,
       "file": "TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean"
-    },
-    {
-      "id": "A02",
-      "title": "A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)",
-      "theorems": 8,
-      "file": "TheoryLab/NNSubRiemannian/A02MultiNeuronCompetition.lean"
-    },
-    {
-      "id": "A03",
-      "title": "A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/A03DeepResidualChains.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 103.3,
-      "est_tokens": 29676
+      "size_kb": 106.1,
+      "est_tokens": 30489
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 49.5,
-      "est_tokens": 13654
+      "size_kb": 52.1,
+      "est_tokens": 14401
     },
     "papers": {
       "filename": "packet_papers.md",
       "rel_path": "docs/review/packet_papers.md",
-      "size_kb": 40.3,
-      "est_tokens": 11937
+      "size_kb": 49.8,
+      "est_tokens": 14578
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 213.8,
-      "est_tokens": 57858
+      "size_kb": 223.2,
+      "est_tokens": 60453
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1157.4,
-      "est_tokens": 315065
+      "size_kb": 1166.8,
+      "est_tokens": 317660
     }
   }
 }
