@@ -489,9 +489,14 @@ theorem mixed_active_dead_nfa_exp_decay {m d N : ℕ} (hN : 0 < N) (σ : ℝ →
       · have hdec := active_cone_imbalance_wd_decay σ lam X ha hW
           (hact j₁ h₁) (hact j₂ h₂) t ht
         simp only [nlImbalance, Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply,
-          Matrix.of_apply] at hdec
-        simp only [↓reduceIte]
-        linarith
+          Matrix.of_apply, Bool.true_and, ↓reduceIte] at hdec ⊢
+        calc (∑ x : Fin d, W t j₁ k₁ * (W t j₁ x * W t j₂ x) * W t j₂ k₂) -
+              W t j₁ k₁ * (a t j₁ * a t j₂) * W t j₂ k₂
+            = W t j₁ k₁ * (∑ x : Fin d, W t j₁ x * W t j₂ x - a t j₁ * a t j₂) * W t j₂ k₂ := by
+              rw [mul_sub, sub_mul, Finset.mul_sum, Finset.sum_mul]
+          _ = Real.exp (-(2 * lam) * t) *
+              (W t j₁ k₁ * (∑ x : Fin d, W 0 j₁ x * W 0 j₂ x - a 0 j₁ * a 0 j₂) * W t j₂ k₂) := by
+              rw [hdec]; ring
     rw [hM1 t ht, hAGOP]
     ext k₁ k₂
     simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
