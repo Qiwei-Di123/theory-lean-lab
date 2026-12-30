@@ -254,15 +254,18 @@ theorem k3_phase1_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
     have hid : (w0 + η * g0) - (w1 + η * g1) = (w0 - w1) * (1 - η * r1) + η * (1 - w0) := by
       rw [hg0_eq, hg1_eq]; ring
     rw [hid]
-    exact add_nonneg (mul_nonneg (by linarith) (by nlinarith)) (mul_nonneg hη0.le (by linarith))
+    exact add_nonneg (mul_nonneg (by linarith only [hw10]) (by nlinarith only [hη0, hη_hi, hr1_nn, hr1_le2])) (mul_nonneg hη0.le (by linarith only [hw01]))
   have h21' : w' 2 ≤ w' 1 := by
     rw [hw1'_eq, hw2'_eq, ← sub_nonneg]
     have hid : (w1 + η * g1) - (w2 + η * g2) =
         (w1 - w2) * (1 - η * w0 * (1 - p2)) + η * w0 * (1 - p1) := by
       rw [hg1_eq, hg2_eq]; dsimp only [r1, p1, p2]; ring
     rw [hid]
-    exact add_nonneg (mul_nonneg (by linarith) (by nlinarith))
-      (mul_nonneg (mul_nonneg hη0.le hw0_nn) (by linarith))
+    exact add_nonneg (mul_nonneg (by linarith only [hw21]) (by
+        have hw0η : η * w0 ≤ 1 := by nlinarith only [hη0, hη_hi, hw0_nn, hw01]
+        have hm : (η * w0) * (1 - p2) ≤ 1 * 1 := mul_le_mul hw0η (by linarith only [hp2_nn]) (by linarith only [hp2_le1]) (by norm_num)
+        linarith only [hm]))
+      (mul_nonneg (mul_nonneg hη0.le hw0_nn) (by linarith only [hp1_le1]))
   have hlag' : w' 0 - w' 1 ≤ 51 / 100 := by
     rw [hw0'_eq, hw1'_eq]
     rcases le_or_gt (w0 - w1) (1 / 2) with hle | hgt
@@ -349,8 +352,11 @@ theorem k3_phase2_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
         (w1 - w2) * (1 - η * w0 * (1 - p2)) + η * w0 * (1 - p1) := by
       rw [hg1_eq, hg2_eq]; dsimp only [r1, p1, p2]; ring
     rw [hid]
-    exact add_nonneg (mul_nonneg (by linarith) (by nlinarith only [hη0, hη_hi, hw0_nn, hw0_hi, hp2_nn]))
-      (mul_nonneg (mul_nonneg hη0.le hw0_nn) (by linarith))
+    exact add_nonneg (mul_nonneg (by linarith only [hw21]) (by
+        have hw0η : η * w0 ≤ 1 := by nlinarith only [hη0, hη_hi, hw0_nn, hw0_hi]
+        have hm : (η * w0) * (1 - p2) ≤ 1 * 1 := mul_le_mul hw0η (by linarith only [hp2_nn]) (by linarith only [hp2_hi]) (by norm_num)
+        linarith only [hm]))
+      (mul_nonneg (mul_nonneg hη0.le hw0_nn) (by linarith only [hp1_le1]))
   have h10' : w' 1 ≤ w' 0 := by nlinarith only [hw1_hi, hg1_hi, hη0, hη_hi, hw0'_lo, hw1'_eq]
   have hbar' : w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2 := by
     rw [hw1'_eq, hw2'_eq, hg1_eq, hg2_eq]
@@ -421,6 +427,7 @@ theorem staircase_k3_gd_from_zero :
     (δ := 19 / 20) (by norm_num) (by norm_num)
   dsimp only at hD40
   rcases hD40 with ⟨hCPL, hη_sub, hsub⟩
+  push_cast at hCPL hη_sub hsub
   set C_PL : ℝ := (1 / 2 : ℝ) * ∑ j : Fin 3,
     ((max 1 ((1 - (19 / 20 : ℝ)) / (1 + 19 / 20))⁻¹) ^ 3 *
       (1 + (3 : ℝ) * (1 + (1 + 19 / 20) / (1 - 19 / 20)) ^ 3)) ^ (2 * (3 - j.val))
@@ -762,7 +769,7 @@ theorem d41_k3_staircase_from_zero_witness :
     have h1' : (![1 / 2, 1 / 3, 1 / 4] : Fin 3 → ℝ) 1 * D38Staircase.stairNegGrad (fun _ => 1) ![1 / 2, 1 / 3, 1 / 4] 1 -
         (![1 / 2, 1 / 3, 1 / 4] : Fin 3 → ℝ) 2 * D38Staircase.stairNegGrad (fun _ => 1) ![1 / 2, 1 / 3, 1 / 4] 2 = _ := h1
     refine ⟨?_, ?_⟩
-    · rw [h0']; simp [D38Staircase.prefixProdW, Fin.prod_univ_three]; norm_num
+    · rw [h0']; simp [D38Staircase.prefixProdW]; norm_num
     · rw [h1']; simp [D38Staircase.prefixProdW, Fin.prod_univ_three]; norm_num
   · obtain ⟨C_PL, η₀, hCPL, hη₀, hconv⟩ := staircase_k3_gd_from_zero
     obtain ⟨T, hT, _, hlossT, hrate, _, hw0, hw1, hw2⟩ := hconv η₀ hη₀ le_rfl
@@ -770,7 +777,8 @@ theorem d41_k3_staircase_from_zero_witness :
   · intro η t
     have h0 := D38Staircase.leap_zero_trap (K := 3) (by decide) η 1 t
     rw [h0]
-    simp [D38Staircase.leapLoss, D38Staircase.prefixProdW]
+    simp only [D38Staircase.leapLoss, D38Staircase.prefixProdW, Fin.prod_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, Pi.zero_apply]
+    norm_num
   · intro T hT
     have h := D38Staircase.leap_gd_powerlaw_saddle_lower (K := 3) (by decide)
       (η := 1 / 3) (ε := 1 / 100) (by norm_num) (by norm_num) (by norm_num) (by norm_num) T hT
