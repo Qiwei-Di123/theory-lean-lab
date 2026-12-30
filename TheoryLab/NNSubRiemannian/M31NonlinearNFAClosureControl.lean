@@ -189,7 +189,7 @@ theorem nfa_hadamard_frob_le {m d : ℕ} (a : Fin m → ℝ) (W : Matrix (Fin m)
                 Finset.sum_congr rfl fun _ _ => by simp_rw [← Finset.mul_sum]
             _ = ε ^ 2 * ∑ k₁ : Fin d, S k₁ ^ 2 * ∑ k₂ : Fin d, S k₂ ^ 2 :=
                 (Finset.mul_sum _ _ _).symm
-            _ = ε ^ 2 * (∑ k : Fin d, S k ^ 2) ^ 2 := by rw [← Finset.sum_mul, sq]
+            _ = ε ^ 2 * (∑ k : Fin d, S k ^ 2) ^ 2 := by rw [← Finset.sum_mul, ← sq]
       _ ≤ ε ^ 2 * ((∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2) ^ 2 :=
           mul_le_mul_of_nonneg_left
             (pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => sq_nonneg _) hS_sq_sum 2) (sq_nonneg ε)
@@ -488,14 +488,9 @@ theorem mixed_active_dead_nfa_exp_decay {m d N : ℕ} (hN : 0 < N) (σ : ℝ →
       · simp
       · have hdec := active_cone_imbalance_wd_decay σ lam X ha hW
           (hact j₁ h₁) (hact j₂ h₂) t ht
-        have hWt : (Matrix.of (fun j k => if isActive j then W t j k else 0) *
-            (Matrix.of fun j k => if isActive j then W t j k else 0)ᵀ) j₁ j₂ =
-            (W t * (W t)ᵀ) j₁ j₂ := by
-          simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, h₁, h₂,
-            ↓reduceIte]
-        rw [hWt]
+        simp only [nlImbalance, Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply,
+          Matrix.of_apply] at hdec
         simp only [↓reduceIte]
-        simp only [nlImbalance, Matrix.sub_apply, Matrix.of_apply] at hdec
         linarith
     rw [hM1 t ht, hAGOP]
     ext k₁ k₂
@@ -574,15 +569,19 @@ theorem leaky_relu_nfa_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
         _ = 1 := by simp [hNpos.ne']
     unfold nlDerivCorr at hprod_lo hprod_hi; simp only [Matrix.of_apply] at hprod_lo hprod_hi
     rw [abs_of_nonneg (by linarith)]; linarith
-  have h2 := nfa_hadamard_frob_le a W (Matrix.of fun j₁ j₂ => 1 - nlDerivCorr σ W X j₁ j₂)
-    (by nlinarith) hE
+  have h2 : frobNorm (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W) ≤
+      (1 - γ ^ 2) * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2 :=
+    nfa_hadamard_frob_le a W (Matrix.of fun j₁ j₂ => 1 - nlDerivCorr σ W X j₁ j₂) (by nlinarith) hE
   have htri := frobNorm_add_le (Wᵀ * nlImbalance a W * W)
     (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W)
   calc frobNorm (Wᵀ * nlImbalance a W * W +
           Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W)
       ≤ frobNorm (Wᵀ * nlImbalance a W * W) +
           frobNorm (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W) := htri
-    _ ≤ _ := by linarith [add_le_add h1 h2, (show frobNorm W ^ 2 * frobNorm (nlImbalance a W) + (1 - γ ^ 2) * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2 = frobNorm W ^ 2 * (frobNorm (nlImbalance a W) + (1 - γ ^ 2) * ∑ j : Fin m, a j ^ 2) by ring)]
+    _ ≤ frobNorm W ^ 2 * frobNorm (nlImbalance a W) +
+          (1 - γ ^ 2) * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2 := add_le_add h1 h2
+    _ = frobNorm W ^ 2 * (frobNorm (nlImbalance a W) + (1 - γ ^ 2) * ∑ j : Fin m, a j ^ 2) := by
+          ring
 
 /-- **M31 Theorem 5 (Smooth `C²` Activation NFA Defect Control)**:
 For ANY `C²` activation with `σ'(0) = 1, |σ'| ≤ L₁, |σ''| ≤ L₂` (e.g., `tanh`, `atan`) and
@@ -640,15 +639,20 @@ theorem smooth_nfa_agop_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
                   nlinarith [mul_nonneg hL₂ hZ]
               _ = 2 * L₁ * L₂ * Z_max := by ring) (inv_nonneg.mpr hNpos.le)
       _ = 2 * L₁ * L₂ * Z_max := by simp [hNpos.ne']
-  have h2 := nfa_hadamard_frob_le a W (Matrix.of fun j₁ j₂ => 1 - nlDerivCorr σ W X j₁ j₂)
-    (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (by linarith)) hL₂) hZ) hE
+  have h2 : frobNorm (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W) ≤
+      2 * L₁ * L₂ * Z_max * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2 :=
+    nfa_hadamard_frob_le a W (Matrix.of fun j₁ j₂ => 1 - nlDerivCorr σ W X j₁ j₂)
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (by linarith)) hL₂) hZ) hE
   have htri := frobNorm_add_le (Wᵀ * nlImbalance a W * W)
     (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W)
   calc frobNorm (Wᵀ * nlImbalance a W * W +
           Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W)
       ≤ frobNorm (Wᵀ * nlImbalance a W * W) +
           frobNorm (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W) := htri
-    _ ≤ _ := by linarith [add_le_add h1 h2, (show frobNorm W ^ 2 * frobNorm (nlImbalance a W) + 2 * L₁ * L₂ * Z_max * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2 = frobNorm W ^ 2 * (frobNorm (nlImbalance a W) + 2 * L₁ * L₂ * Z_max * ∑ j : Fin m, a j ^ 2) by ring)]
+    _ ≤ frobNorm W ^ 2 * frobNorm (nlImbalance a W) +
+          2 * L₁ * L₂ * Z_max * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2 := add_le_add h1 h2
+    _ = frobNorm W ^ 2 * (frobNorm (nlImbalance a W) + 2 * L₁ * L₂ * Z_max * ∑ j : Fin m, a j ^ 2) := by
+          ring
 
 /-! ### 5. Universal Nonlinear Nullspace Extinction under Weight Decay -/
 
