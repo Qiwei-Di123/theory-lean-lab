@@ -20,14 +20,112 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `abba47f`, committed `2026-12-30 17:27:08 +0000`)
-- **Generated**: `2026-12-30 17:31 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 286 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `286` Lean files (`279,966` lines), **`1964`** public `theorem` declarations, **`1233`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=44 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c6c6086`, committed `2026-12-30 17:45:37 +0000`)
+- **Generated**: `2026-12-30 17:50 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 287 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `287` Lean files (`280,852` lines), **`1977`** public `theorem` declarations, **`1237`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=44 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D42` — D42 (`D-4` | `D39 × M16 × D09`): — Anisotropic `Σ ≠ I_p` High-Dimensional Ridge & Ridgeless Double Descent — via the Silverstein Fixed-Point Equation & Spiked-Tail Benign Overfitti
+*File*: `TheoryLab/NNSubRiemannian/D42AnisotropicDoubleDescent.lean` (886 lines | 13 theorems, 4 lemmas, 6 defs)
+
+**Definitions**: `silvF`, `silvG`, `silvD`, `anisoBias`, `anisoVar`, `anisoRisk`
+
+```lean
+theorem silvD_gt_mul_silvF {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ v : ℝ} (hγ : 0 < γ) (hv : 0 < v) :
+    v * silvF s γ v < silvD s γ v
+
+theorem silvF_eq_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ lam v1 v2 : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam)
+    (hv1 : 0 < v1) (hv2 : 0 < v2)
+    (h1 : silvF s γ v1 = lam) (h2 : silvF s γ v2 = lam) :
+    v1 = v2
+
+theorem silvF_exists_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ lam : ℝ} (hγ : 0 < γ) (hlam : 0 < lam) :
+    ∃! v : ℝ, 0 < v ∧ silvF s γ v = lam
+
+theorem silv_eq_d39_of_iso {p : ℕ} (hp : 0 < p) {γ lam : ℝ} (hγ : 0 < γ) (hlam : 0 < lam) :
+    silvF (fun _ : Fin p => (1 : ℝ)) γ (D39DoubleDescent.mpCompNeg γ lam) = lam ∧
+    silvD (fun _ : Fin p => (1 : ℝ)) γ (D39DoubleDescent.mpCompNeg γ lam) =
+      D39DoubleDescent.mpDenom γ (D39DoubleDescent.mpCompNeg γ lam) /
+        (1 + D39DoubleDescent.mpCompNeg γ lam) ^ 2
+
+theorem silvV_strictAnti_lam {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ lam1 lam2 v1 v2 : ℝ} (hγ : 0 < γ) (hlam1 : 0 ≤ lam1) (hlt : lam1 < lam2)
+    (hv1 : 0 < v1) (hv2 : 0 < v2)
+    (h1 : silvF s γ v1 = lam1) (h2 : silvF s γ v2 = lam2) :
+    v2 < v1
+
+theorem aniso_eq_d39_of_iso {p : ℕ} (hp : 0 < p) (β : Fin p → ℝ) {γ σ r lam : ℝ}
+    (hγ : 0 < γ) (hlam : 0 < lam) (hr : ∑ k : Fin p, β k ^ 2 = r ^ 2) :
+    let v := D39DoubleDescent.mpCompNeg γ lam
+    anisoBias (fun _ : Fin p => (1 : ℝ)) β γ v = D39DoubleDescent.hdRidgeBias γ lam r ∧
+    anisoVar (fun _ : Fin p => (1 : ℝ)) γ σ v = D39DoubleDescent.hdRidgeVar γ lam σ
+
+theorem anisoRisk_exact_decomp {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ σ r lam v : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam) (hv : 0 < v) (hFv : silvF s γ v = lam) :
+    anisoRisk s (fun _ => r / Real.sqrt (p : ℝ)) γ σ v =
+      r ^ 2 / (γ * v) - σ ^ 2 + (σ ^ 2 - r ^ 2 * lam / γ) * (silvD s γ v)⁻¹
+
+theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ σ r lam v lamStar vStar : ℝ} (hγ : 0 < γ) (hσ : 0 < σ) (hr : 0 < r)
+    (hlam : 0 < lam) (hv : 0 < v) (hFv : silvF s γ v = lam)
+    (hlamStar : lamStar = γ * σ ^ 2 / r ^ 2)
+    (hvStar : 0 < vStar) (hFvStar : silvF s γ vStar = lamStar) :
+    let R := fun _ w => anisoRisk s (fun _ => r / Real.sqrt (p : ℝ)) γ σ w
+    R lamStar vStar = r ^ 2 / (γ * vStar) - σ ^ 2 ∧
+    (lam ≠ lamStar → R lamStar vStar < R lam v)
+
+theorem aniso_underparam_var_universal {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
+    Tendsto (fun v => silvD s γ v) atTop (𝓝 (1 - γ)) ∧
+    Tendsto (fun v => anisoVar s γ σ v) atTop (𝓝 (σ ^ 2 * γ / (1 - γ)))
+
+theorem aniso_pole_at_gamma_one {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {σ : ℝ} (hσ : 0 < σ) :
+    Tendsto (fun v => silvD s 1 v) atTop (𝓝[>] 0) ∧
+    Tendsto (fun v => anisoVar s 1 σ v) atTop atTop
+
+theorem aniso_overparam_root_exists_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ : ℝ} (hγ : 1 < γ) :
+    ∃! v₀ : ℝ, 0 < v₀ ∧ silvF s γ v₀ = 0 ∧ 0 < silvD s γ v₀
+
+theorem bartlett_spiked_tail_benign_overfitting (n : ℕ) (hn : 5 ≤ n)
+    {r σ : ℝ} (hr : 0 < r) (_hσ : 0 < σ) :
+    let p : ℕ := 1 + n ^ 2
+    let γ : ℝ := (p : ℝ) / (n : ℝ)
+    let s : Fin p → ℝ := fun k => if k.val = 0 then 1 else ((n : ℝ) ^ 2)⁻¹
+    let β : Fin p → ℝ := fun k => if k.val = 0 then r else 0
+    ∃ v₀ : ℝ,
+      0 < v₀ ∧ silvF s γ v₀ = 0 ∧ 0 < silvD s γ v₀ ∧
+      anisoBias s β γ v₀ ≤ 2 * r ^ 2 / (n : ℝ) ^ 2 ∧
+      anisoVar s γ σ v₀ ≤ 5 * σ ^ 2 / (n : ℝ) ∧
+      anisoRisk s β γ σ v₀ ≤ 2 * r ^ 2 / (n : ℝ) ^ 2 + 5 * σ ^ 2 / (n : ℝ) ∧
+      r ^ 2 * (1 - 1 / (n : ℝ)) ≤ r ^ 2 * (1 - 1 / γ)
+
+theorem d42_anisotropic_double_descent_witness :
+    (∀ lam v lamStar vStar : ℝ,
+      let s : Fin 2 → ℝ := ![1, 4]
+      0 < lam → 0 < v → silvF s 1 v = lam →
+      lamStar = 1 → 0 < vStar → silvF s 1 vStar = lamStar →
+      lam ≠ lamStar →
+      anisoRisk s (fun _ => 1 / Real.sqrt 2) 1 1 vStar <
+        anisoRisk s (fun _ => 1 / Real.sqrt 2) 1 1 v) ∧
+    (∃ v₀ : ℝ,
+      let p : ℕ := 1 + 16 ^ 2
+      let γ : ℝ := (p : ℝ) / 16
+      let s : Fin p → ℝ := fun k => if k.val = 0 then 1 else ((16 : ℝ) ^ 2)⁻¹
+      let β : Fin p → ℝ := fun k => if k.val = 0 then 1 else 0
+      0 < v₀ ∧ silvF s γ v₀ = 0 ∧
+      anisoRisk s β γ 1 v₀ ≤ 41 / 128 ∧
+      (15 / 16 : ℝ) ≤ D39DoubleDescent.ridgelessRisk γ 1 1)
+
+```
 
 ### `O44` — O44 (`O-1` | `O07 × E08 × O41`): — Momentum-`Muon` Non-Convex Stationarity, Non-Aligned `[A, R₀] ≠ 0` Global Convergence — & Exact `2×2` Polar Stall-Cone / Symmetry-Breaking Phase 
 *File*: `TheoryLab/NNSubRiemannian/O44NonAlignedAndMomentumMuon.lean` (1226 lines | 9 theorems, 14 lemmas, 12 defs)
@@ -795,154 +893,5 @@ theorem o43_rotating_and_bilinear_eos_witness :
      let C := fun t => bilinearImb (tr t).1 (tr t).2
      bilinearSharp (tr 0).1 (tr 0).2 = 529 / 100 ∧
      P 2 < P 1 ∧ P 1 < P 0 ∧ C 2 < C 1 ∧ C 1 < C 0)
-
-```
-
-### `A41` — A41 (`A-3` | `A39 × M31`): — Trained Zero-Bias `tanh` + Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Finite-Step GD Trajectories
-*File*: `TheoryLab/NNSubRiemannian/A41TrainedTanhPrePostNormGD.lean` (2053 lines | 10 theorems, 22 lemmas, 16 defs)
-
-**Definitions**: `Euc`, `tanhVec`, `stdBasis`, `tanhVecDeriv`, `matCLM`, `outerVec`, `tanhBlock`, `tanhBlockDeriv`, `postNormTanhState`, `postNormTanhLoss`, `postNormTanhGrad`, `postNormTanhGD`, `preNormTanhState`, `preNormTanhLoss`, `preNormTanhGrad`, `preNormTanhGD`
-
-```lean
-theorem hasFDerivAt_tanhVec {d : ℕ} (z : Euc d) :
-    HasFDerivAt tanhVec (tanhVecDeriv z) z
-
-theorem tanhVecDeriv_opNorm_le_one {d : ℕ} (z : Euc d) :
-    ‖tanhVecDeriv z‖ ≤ 1
-
-theorem matCLM_opNorm_le_frobNorm {d : ℕ} (W : Matrix (Fin d) (Fin d) ℝ) :
-    ‖matCLM W‖ ≤ frobNorm W
-
-theorem norm_rmsNormEps_sub_le_two {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 < c₀)
-    {h h' : Euc d} (hh : c₀ * (d : ℝ) ≤ ‖h‖ ^ 2) (hh' : c₀ * (d : ℝ) ≤ ‖h'‖ ^ 2) :
-    ‖rmsNormEps ε h' - rmsNormEps ε h‖ ≤ (2 / Real.sqrt (c₀ + ε)) * ‖h' - h‖
-
-theorem norm_rmsNormEps_taylor_rem_le {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 < c₀)
-    {h h' : Euc d} (hh : c₀ * (d : ℝ) ≤ ‖h‖ ^ 2) (hh' : c₀ * (d : ℝ) ≤ ‖h'‖ ^ 2) :
-    ‖rmsNormEps ε h' - rmsNormEps ε h - rmsNormEpsDerivCLM ε h (h' - h)‖ ≤
-      (3 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖h' - h‖ ^ 2
-
-theorem postNorm_tanh_gd_early_layer_freezing {d L T : ℕ} {ε α b L_F η : ℝ}
-    (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hLF : 0 ≤ L_F) (hη : 0 ≤ η)
-    (x₀ yStar : Euc d) (W₀ : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hden : ∀ t < T, ∀ k < L,
-      let Wt := postNormTanhGD ε α η x₀ yStar W₀ t
-      let F := fun j => if hj : j < L then tanhBlock (Wt ⟨j, hj⟩) else fun _ => 0
-      (1 + α ^ 2 * b ^ 2) * (d : ℝ) ≤
-        ‖postNormEpsState ε α F x₀ k + α • F k (postNormEpsState ε α F x₀ k)‖ ^ 2 + (d : ℝ) * ε)
-    (hlip : ∀ t < T, ∀ k (hk : k < L),
-      let Wt := postNormTanhGD ε α η x₀ yStar W₀ t
-      let F := fun j => if hj : j < L then tanhBlock (Wt ⟨j, hj⟩) else fun _ => 0
-      ‖tanhBlockDeriv (Wt ⟨k, hk⟩) (postNormEpsState ε α F x₀ k)‖ ≤ L_F) :
-    let q := (1 + α * L_F) / Real.sqrt (1 + α ^ 2 * b ^ 2)
-    ∀ ℓ : Fin L,
-      (∀ t < T,
-        frobNorm (postNormTanhGrad ε α x₀ yStar (postNormTanhGD ε α η x₀ yStar W₀ t) ℓ) ≤
-          q ^ (L - 1 - ℓ.val) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) * Real.sqrt (d : ℝ) *
-            (Real.sqrt (d : ℝ) + ‖yStar‖)) ∧
-      frobNorm (postNormTanhGD ε α η x₀ yStar W₀ T ℓ - W₀ ℓ) ≤
-        η * (T : ℝ) * q ^ (L - 1 - ℓ.val) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) *
-          Real.sqrt (d : ℝ) * (Real.sqrt (d : ℝ) + ‖yStar‖)
-
-theorem postNorm_tanh_saturated_ball_freezing {L : ℕ}
-    (W : Fin L → Matrix (Fin 2) (Fin 2) ℝ)
-    (hball : ∀ ℓ : Fin L, frobNorm (W ℓ - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) :
-    let x₀ : Euc 2 := WithLp.toLp 2 ![1, 1]
-    let F := fun k => if hk : k < L then tanhBlock (W ⟨k, hk⟩) else fun _ => 0
-    (∀ ℓ ≤ L, ∀ i : Fin 2,
-      (4 : ℝ) / 5 ≤ postNormEpsState (1 / 4) 1 F x₀ ℓ i ∧
-      postNormEpsState (1 / 4) 1 F x₀ ℓ i ≤ (6 : ℝ) / 5) ∧
-    (∀ k (hk : k < L),
-      (1 + (133 / 10 : ℝ) ^ 2) * 2 ≤
-        ‖postNormEpsState (1 / 4) 1 F x₀ k + F k (postNormEpsState (1 / 4) 1 F x₀ k)‖ ^ 2 + 2 * (1 / 4) ∧
-      ‖tanhBlockDeriv (W ⟨k, hk⟩) (postNormEpsState (1 / 4) 1 F x₀ k)‖ ≤ (1158 : ℝ) / 100) ∧
-    (1 + (1158 : ℝ) / 100) / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2) ≤ (19 : ℝ) / 20
-
-theorem preNorm_tanh_ball_conditioning_and_balance {d L : ℕ} {ε R : ℝ}
-    (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hR_pos : 0 < R) (hR_lt : R < 1)
-    (hγ_lt : R / Real.sqrt ((1 - R) ^ 2 + ε) < 1)
-    (x₀ yStar : Euc d) (hx₀_lo : Real.sqrt (d : ℝ) ≤ ‖x₀‖)
-    (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R) :
-    let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
-    let mv := Real.sqrt ((1 - R) ^ 2 / ((1 - R) ^ 2 + ε)) / Real.cosh (Real.sqrt (d : ℝ))
-    let F := fun k => if hk : k < L then tanhBlock (W ⟨k, hk⟩) else fun _ => 0
-    let DF := fun k z => if hk : k < L then tanhBlockDeriv (W ⟨k, hk⟩) z else 0
-    (∀ ℓ ≤ L, (1 - R) * Real.sqrt (d : ℝ) ≤ ‖preNormTanhState ε x₀ W ℓ‖) ∧
-    (∀ ℓ ≤ L,
-      let J := preNormEpsJac ε (1 / (L : ℝ)) F DF ℓ (L - ℓ) (preNormEpsState ε (1 / (L : ℝ)) F x₀ ℓ)
-      (∀ v : Euc d, (1 - γ) * ‖v‖ ≤ ‖J v‖ ∧ ‖J v‖ ≤ Real.exp γ * ‖v‖) ∧
-      (∀ v : Euc d,
-        (1 - γ) * ‖v‖ ≤ ‖ContinuousLinearMap.adjoint J v‖ ∧
-        ‖ContinuousLinearMap.adjoint J v‖ ≤ Real.exp γ * ‖v‖)) ∧
-    (∀ ℓ : Fin L,
-      ((1 - γ) * mv * Real.sqrt (d : ℝ) / (L : ℝ)) * ‖preNormTanhState ε x₀ W L - yStar‖ ≤
-        frobNorm (preNormTanhGrad ε x₀ yStar W ℓ) ∧
-      frobNorm (preNormTanhGrad ε x₀ yStar W ℓ) ≤
-        (Real.exp γ * Real.sqrt (d : ℝ) / (L : ℝ)) * ‖preNormTanhState ε x₀ W L - yStar‖) ∧
-    (2 * ((1 - γ) * mv) ^ 2 * (d : ℝ) / (L : ℝ)) * preNormTanhLoss ε x₀ yStar W ≤
-      ∑ ℓ : Fin L, frobNorm (preNormTanhGrad ε x₀ yStar W ℓ) ^ 2
-
-theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
-    (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hR_pos : 0 < R) (hR_lt : R < 1)
-    (hγ_lt : R / Real.sqrt ((1 - R) ^ 2 + ε) < 1)
-    (x₀ yStar : Euc d) (hx₀_lo : Real.sqrt (d : ℝ) ≤ ‖x₀‖)
-    (hη₀_pos : 0 < η₀)
-    (hη₀_le :
-      let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
-      let c₀ := (1 - R) ^ 2
-      let mv := Real.sqrt (c₀ / (c₀ + ε)) / Real.cosh (Real.sqrt (d : ℝ))
-      let μ₀ := ((1 - γ) * mv) ^ 2 * (d : ℝ)
-      let Lφ := 2 / Real.sqrt (c₀ + ε)
-      let Kφ := 4 / (c₀ + ε) + 3 / ((c₀ + ε) * Real.sqrt (d : ℝ))
-      let K1 := Lφ * Real.exp (2 * γ) * Real.sqrt (d : ℝ) + R * Kφ * Real.exp (4 * γ) * (d : ℝ)
-      let Cs := Real.exp γ * Real.sqrt (d : ℝ)
-      let Cpos := (Real.exp (2 * γ) * Real.sqrt (d : ℝ) + Real.exp γ * K1) ^ 2 * Cs ^ 2 +
-        2 * Real.exp γ * K1 * Cs ^ 2
-      η₀ * Cs ≤ 1 ∧ η₀ ≤ μ₀ / Cpos ∧ η₀ * μ₀ ≤ 1)
-    (hr₀_le :
-      let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
-      let c₀ := (1 - R) ^ 2
-      let mv := Real.sqrt (c₀ / (c₀ + ε)) / Real.cosh (Real.sqrt (d : ℝ))
-      let μ₀ := ((1 - γ) * mv) ^ 2 * (d : ℝ)
-      let Cs := Real.exp γ * Real.sqrt (d : ℝ)
-      ‖x₀ - yStar‖ ≤ 1 ∧ (2 * Cs / μ₀) * ‖x₀ - yStar‖ ≤ R) :
-    let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
-    let c₀ := (1 - R) ^ 2
-    let mv := Real.sqrt (c₀ / (c₀ + ε)) / Real.cosh (Real.sqrt (d : ℝ))
-    let μ₀ := ((1 - γ) * mv) ^ 2 * (d : ℝ)
-    let Wt := preNormTanhGD ε (η₀ * (L : ℝ)) x₀ yStar (fun _ => 0)
-    ∀ t : ℕ,
-      (∀ ℓ : Fin L, frobNorm (Wt t ℓ) ≤ R) ∧
-      (∀ ℓ : Fin L,
-        frobNorm (Wt t ℓ) ≤
-          (2 * Real.exp γ * Real.sqrt (d : ℝ) / μ₀) * ‖x₀ - yStar‖) ∧
-      preNormTanhLoss ε x₀ yStar (Wt t) ≤
-        (1 - η₀ * μ₀) ^ t * preNormTanhLoss ε x₀ yStar (fun _ : Fin L => 0)
-
-theorem a41_trained_tanh_pre_post_witness :
-    let x₀ : Euc 2 := WithLp.toLp 2 ![1, 1]
-    (∀ (L T : ℕ) (η : ℝ) (yStar : Euc 2) (W₀ : Fin L → Matrix (Fin 2) (Fin 2) ℝ),
-      0 ≤ η →
-      (∀ t < T, ∀ ℓ : Fin L,
-        frobNorm (postNormTanhGD (1 / 4) 1 η x₀ yStar W₀ t ℓ -
-          (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) →
-      ∀ ℓ : Fin L,
-        frobNorm (postNormTanhGD (1 / 4) 1 η x₀ yStar W₀ T ℓ - W₀ ℓ) ≤
-          η * (T : ℝ) * ((19 : ℝ) / 20) ^ (L - 1 - ℓ.val) *
-            (1 / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2)) * Real.sqrt 2 * (Real.sqrt 2 + ‖yStar‖)) ∧
-    ((2 / 5 : ℝ) / Real.sqrt ((1 - (2 / 5 : ℝ)) ^ 2 + 1 / 4) < 4 / 7) ∧
-    (∀ (L : ℕ), 0 < L →
-      ∃ (η₀ r₀ : ℝ), 0 < η₀ ∧ 0 < r₀ ∧
-        ∀ yStar : Euc 2, ‖x₀ - yStar‖ ≤ r₀ →
-          let γ := (2 / 5 : ℝ) / Real.sqrt ((1 - (2 / 5 : ℝ)) ^ 2 + 1 / 4)
-          let c₀ := (1 - (2 / 5 : ℝ)) ^ 2
-          let mv := Real.sqrt (c₀ / (c₀ + 1 / 4)) / Real.cosh (Real.sqrt 2)
-          let μ₀ := ((1 - γ) * mv) ^ 2 * 2
-          let Wt := preNormTanhGD (1 / 4) (η₀ * (L : ℝ)) x₀ yStar (fun _ => 0)
-          ∀ t : ℕ,
-            (∀ ℓ : Fin L, frobNorm (Wt t ℓ) ≤ 2 / 5) ∧
-            preNormTanhLoss (1 / 4) x₀ yStar (Wt t) ≤
-              (1 - η₀ * μ₀) ^ t * preNormTanhLoss (1 / 4) x₀ yStar (fun _ : Fin L => 0))
 
 ```

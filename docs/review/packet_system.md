@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `abba47f`, committed `2026-12-30 17:27:08 +0000`)
-- **Generated**: `2026-12-30 17:31 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 286 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `286` Lean files (`279,966` lines), **`1964`** public `theorem` declarations, **`1233`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=44 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c6c6086`, committed `2026-12-30 17:45:37 +0000`)
+- **Generated**: `2026-12-30 17:50 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 287 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `287` Lean files (`280,852` lines), **`1977`** public `theorem` declarations, **`1237`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=44 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -141,7 +141,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD,… |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID (conditional analysis) | `D04, D08–D11, D13, D14` — conditional PL convergence, `∑ η_k` dichotomy, WSD noise floor & exact `O(1/n)` / linear cooldown variance laws. |
-| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, AND `D39` exact high-dimensional isotropic Ri… |
+| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39, D42` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, `D39` isotropic MP double descent, AND `… |
 | **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37, D36` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a concrete RoPE network (`S⁺ ≡ 0`, pure `S⁻` drift); `D36` closes the end-to-… |
 | **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30, M33, M35` — dimensionally consistent update rules, `M30` exact linear multi-step `μP` closure, `M33` unconditional Du et al. smooth-activation `NTK` global exponential convergence + nonlinear multi-step `… |
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction & `M31` dynamic WD closure control (`p`-homogeneous `e^{-2λt}` balance decay, full-matrix acti… |
@@ -325,7 +325,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O43`** (13 thms): O43 (`O-2` | `O03 × O39 × C01`): — General-Angle & Arbitrary-`d` Rotating-Eigenspace EoS Phase Diagrams — and …
 - **`O44`** (9 thms): O44 (`O-1` | `O07 × E08 × O41`): — Momentum-`Muon` Non-Convex Stationarity, Non-Aligned `[A, R₀] ≠ 0` Global C…
 
-#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (41 core modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (42 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -367,6 +367,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D39`** (24 thms): D39 (`D-4` | `D05 × D09 × M16` | High-Dimensional Isotropic Ridge & Ridgeless Double Descent)
 - **`D40`** (11 thms): D40 (`D-1` | `D38`): — General-`K` Coupled Hierarchical Staircase Geometry: — Unique Critical Point on `[0, ∞)…
 - **`D41`** (9 thms): D41 (`D-1` | `D38 × D40`): — Exact General-`K` Staircase Balance Identity & End-to-End `K = 3` — Simultaneous …
+- **`D42`** (13 thms): D42 (`D-4` | `D39 × M16 × D09`): — Anisotropic `Σ ≠ I_p` High-Dimensional Ridge & Ridgeless Double Descent — v…
 
 #### Macro Layer (`M`) — Macroscopic Effective Theory (35 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -414,6 +415,102 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D42` — D42 (`D-4` | `D39 × M16 × D09`): — Anisotropic `Σ ≠ I_p` High-Dimensional Ridge & Ridgeless Double Descent — via the Silverstein Fixed-Point Equation & Spiked-Tail Benign Overfitti
+*File*: `TheoryLab/NNSubRiemannian/D42AnisotropicDoubleDescent.lean` (886 lines | 13 theorems, 4 lemmas, 6 defs)
+
+```lean
+theorem silvD_gt_mul_silvF {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ v : ℝ} (hγ : 0 < γ) (hv : 0 < v) :
+    v * silvF s γ v < silvD s γ v
+
+theorem silvF_eq_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ lam v1 v2 : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam)
+    (hv1 : 0 < v1) (hv2 : 0 < v2)
+    (h1 : silvF s γ v1 = lam) (h2 : silvF s γ v2 = lam) :
+    v1 = v2
+
+theorem silvF_exists_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ lam : ℝ} (hγ : 0 < γ) (hlam : 0 < lam) :
+    ∃! v : ℝ, 0 < v ∧ silvF s γ v = lam
+
+theorem silv_eq_d39_of_iso {p : ℕ} (hp : 0 < p) {γ lam : ℝ} (hγ : 0 < γ) (hlam : 0 < lam) :
+    silvF (fun _ : Fin p => (1 : ℝ)) γ (D39DoubleDescent.mpCompNeg γ lam) = lam ∧
+    silvD (fun _ : Fin p => (1 : ℝ)) γ (D39DoubleDescent.mpCompNeg γ lam) =
+      D39DoubleDescent.mpDenom γ (D39DoubleDescent.mpCompNeg γ lam) /
+        (1 + D39DoubleDescent.mpCompNeg γ lam) ^ 2
+
+theorem silvV_strictAnti_lam {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ lam1 lam2 v1 v2 : ℝ} (hγ : 0 < γ) (hlam1 : 0 ≤ lam1) (hlt : lam1 < lam2)
+    (hv1 : 0 < v1) (hv2 : 0 < v2)
+    (h1 : silvF s γ v1 = lam1) (h2 : silvF s γ v2 = lam2) :
+    v2 < v1
+
+theorem aniso_eq_d39_of_iso {p : ℕ} (hp : 0 < p) (β : Fin p → ℝ) {γ σ r lam : ℝ}
+    (hγ : 0 < γ) (hlam : 0 < lam) (hr : ∑ k : Fin p, β k ^ 2 = r ^ 2) :
+    let v := D39DoubleDescent.mpCompNeg γ lam
+    anisoBias (fun _ : Fin p => (1 : ℝ)) β γ v = D39DoubleDescent.hdRidgeBias γ lam r ∧
+    anisoVar (fun _ : Fin p => (1 : ℝ)) γ σ v = D39DoubleDescent.hdRidgeVar γ lam σ
+
+theorem anisoRisk_exact_decomp {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ σ r lam v : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam) (hv : 0 < v) (hFv : silvF s γ v = lam) :
+    anisoRisk s (fun _ => r / Real.sqrt (p : ℝ)) γ σ v =
+      r ^ 2 / (γ * v) - σ ^ 2 + (σ ^ 2 - r ^ 2 * lam / γ) * (silvD s γ v)⁻¹
+
+theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ σ r lam v lamStar vStar : ℝ} (hγ : 0 < γ) (hσ : 0 < σ) (hr : 0 < r)
+    (hlam : 0 < lam) (hv : 0 < v) (hFv : silvF s γ v = lam)
+    (hlamStar : lamStar = γ * σ ^ 2 / r ^ 2)
+    (hvStar : 0 < vStar) (hFvStar : silvF s γ vStar = lamStar) :
+    let R := fun _ w => anisoRisk s (fun _ => r / Real.sqrt (p : ℝ)) γ σ w
+    R lamStar vStar = r ^ 2 / (γ * vStar) - σ ^ 2 ∧
+    (lam ≠ lamStar → R lamStar vStar < R lam v)
+
+theorem aniso_underparam_var_universal {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
+    Tendsto (fun v => silvD s γ v) atTop (𝓝 (1 - γ)) ∧
+    Tendsto (fun v => anisoVar s γ σ v) atTop (𝓝 (σ ^ 2 * γ / (1 - γ)))
+
+theorem aniso_pole_at_gamma_one {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {σ : ℝ} (hσ : 0 < σ) :
+    Tendsto (fun v => silvD s 1 v) atTop (𝓝[>] 0) ∧
+    Tendsto (fun v => anisoVar s 1 σ v) atTop atTop
+
+theorem aniso_overparam_root_exists_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ : ℝ} (hγ : 1 < γ) :
+    ∃! v₀ : ℝ, 0 < v₀ ∧ silvF s γ v₀ = 0 ∧ 0 < silvD s γ v₀
+
+theorem bartlett_spiked_tail_benign_overfitting (n : ℕ) (hn : 5 ≤ n)
+    {r σ : ℝ} (hr : 0 < r) (_hσ : 0 < σ) :
+    let p : ℕ := 1 + n ^ 2
+    let γ : ℝ := (p : ℝ) / (n : ℝ)
+    let s : Fin p → ℝ := fun k => if k.val = 0 then 1 else ((n : ℝ) ^ 2)⁻¹
+    let β : Fin p → ℝ := fun k => if k.val = 0 then r else 0
+    ∃ v₀ : ℝ,
+      0 < v₀ ∧ silvF s γ v₀ = 0 ∧ 0 < silvD s γ v₀ ∧
+      anisoBias s β γ v₀ ≤ 2 * r ^ 2 / (n : ℝ) ^ 2 ∧
+      anisoVar s γ σ v₀ ≤ 5 * σ ^ 2 / (n : ℝ) ∧
+      anisoRisk s β γ σ v₀ ≤ 2 * r ^ 2 / (n : ℝ) ^ 2 + 5 * σ ^ 2 / (n : ℝ) ∧
+      r ^ 2 * (1 - 1 / (n : ℝ)) ≤ r ^ 2 * (1 - 1 / γ)
+
+theorem d42_anisotropic_double_descent_witness :
+    (∀ lam v lamStar vStar : ℝ,
+      let s : Fin 2 → ℝ := ![1, 4]
+      0 < lam → 0 < v → silvF s 1 v = lam →
+      lamStar = 1 → 0 < vStar → silvF s 1 vStar = lamStar →
+      lam ≠ lamStar →
+      anisoRisk s (fun _ => 1 / Real.sqrt 2) 1 1 vStar <
+        anisoRisk s (fun _ => 1 / Real.sqrt 2) 1 1 v) ∧
+    (∃ v₀ : ℝ,
+      let p : ℕ := 1 + 16 ^ 2
+      let γ : ℝ := (p : ℝ) / 16
+      let s : Fin p → ℝ := fun k => if k.val = 0 then 1 else ((16 : ℝ) ^ 2)⁻¹
+      let β : Fin p → ℝ := fun k => if k.val = 0 then 1 else 0
+      0 < v₀ ∧ silvF s γ v₀ = 0 ∧
+      anisoRisk s β γ 1 v₀ ≤ 41 / 128 ∧
+      (15 / 16 : ℝ) ≤ D39DoubleDescent.ridgelessRisk γ 1 1)
+
+```
 
 ### `O44` — O44 (`O-1` | `O07 × E08 × O41`): — Momentum-`Muon` Non-Convex Stationarity, Non-Aligned `[A, R₀] ≠ 0` Global Convergence — & Exact `2×2` Polar Stall-Cone / Symmetry-Breaking Phase 
 *File*: `TheoryLab/NNSubRiemannian/O44NonAlignedAndMomentumMuon.lean` (1226 lines | 9 theorems, 14 lemmas, 12 defs)
@@ -537,124 +634,5 @@ theorem o44_nonaligned_and_momentum_muon_witness :
       let run (c : ℝ) : ℕ → ℝ × ℝ :=
         Nat.rec (1, 0) (fun _ p => let m' := (9 / 10 : ℝ) * p.2 + c * p.1; (p.1 - (1 / 4) * sgnR m', m'))
       (run 100 t).1 = (run 1 t).1)
-
-```
-
-### `A42` — A42 (`A-5` | `A07 × A40`): Multi-Token Input-Dependent Soft-Mixture MoE — & Data-Dependent Selective-SSM (Mamba) Copy-With-Distractors Training Trajectories
-*File*: `TheoryLab/NNSubRiemannian/A42MultiTokenMoEAndSelectiveSSM.lean` (1374 lines | 16 theorems, 7 lemmas, 15 defs)
-
-```lean
-theorem mtMoeBatchAuxLoss_bounds {N E d : ℕ} (hN : 0 < N) (hE : 0 < E)
-    (R : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) :
-    1 ≤ mtMoeBatchAuxLoss R x ∧ mtMoeBatchAuxLoss R x ≤ (E : ℝ)
-
-theorem hasDerivAt_mtMoeTaskLoss_expert {N E d : ℕ}
-    (R W : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
-    (e₀ : Fin E) (k₀ : Fin d) :
-    HasDerivAt
-      (fun t : ℝ => mtMoeTaskLoss R (Function.update W e₀ (Function.update (W e₀) k₀ t)) x y)
-      ((N : ℝ)⁻¹ * ∑ i : Fin N, (mtMoePred R W x i - y i) * mtMoeProb R x i e₀ * x i k₀)
-      (W e₀ k₀)
-
-theorem hasDerivAt_mtMoeTaskLoss_router {N E d : ℕ} (hE : 0 < E)
-    (R W : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
-    (e₀ : Fin E) (k₀ : Fin d) :
-    HasDerivAt
-      (fun t : ℝ => mtMoeTaskLoss (Function.update R e₀ (Function.update (R e₀) k₀ t)) W x y)
-      ((N : ℝ)⁻¹ * ∑ i : Fin N,
-        (mtMoePred R W x i - y i) * mtMoeProb R x i e₀ *
-          (dotProduct (W e₀) (x i) - mtMoePred R W x i) * x i k₀)
-      (R e₀ k₀)
-
-theorem hasDerivAt_mtMoeBatchAuxLoss_router {N E d : ℕ} (hE : 0 < E)
-    (R : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) (e₀ : Fin E) (k₀ : Fin d) :
-    HasDerivAt
-      (fun t : ℝ => (2 : ℝ)⁻¹ *
-        mtMoeBatchAuxLoss (Function.update R e₀ (Function.update (R e₀) k₀ t)) x)
-      (((E : ℝ) / (N : ℝ)) * ∑ i : Fin N,
-        mtMoeProb R x i e₀ *
-          (mtMoeAvgLoad R x e₀ - ∑ a : Fin E, mtMoeAvgLoad R x a * mtMoeProb R x i a) * x i k₀)
-      (R e₀ k₀)
-
-theorem dense_linear_task_switch_lower (ws wc b : ℝ) :
-    (2 * (4 : ℝ))⁻¹ * ∑ i : Fin 4, (ws * switchX i 0 + wc * switchX i 1 + b - switchY i) ^ 2 =
-      (2 : ℝ)⁻¹ * (ws ^ 2 + wc ^ 2 + b ^ 2 + 1) ∧
-    (2 : ℝ)⁻¹ ≤ (2 * (4 : ℝ))⁻¹ *
-      ∑ i : Fin 4, (ws * switchX i 0 + wc * switchX i 1 + b - switchY i) ^ 2
-
-theorem moe2_task_switch_exact (β w : ℝ) :
-    let R : Fin 2 → Fin 2 → ℝ := ![![0, β], ![0, -β]]
-    let W : Fin 2 → Fin 2 → ℝ := ![![w, 0], ![-w, 0]]
-    (∀ e : Fin 2, mtMoeAvgLoad R switchX e = (1 / 2 : ℝ)) ∧
-    mtMoeBatchAuxLoss R switchX = 1 ∧
-    mtMoeTaskLoss R W switchX switchY = (2 : ℝ)⁻¹ * (Real.tanh β * w - 1) ^ 2
-
-theorem moe2_zero_wd_global_exp_conv {η β₀ w₀ : ℝ}
-    (hβ₀ : 0 < β₀) (hw₀ : 0 ≤ w₀) (hr₀ : Real.tanh β₀ * w₀ ≤ 1)
-    (hη_pos : 0 < η) (hη_ub : η * ((Real.tanh β₀)⁻¹ + 1) ^ 2 ≤ 1) (t : ℕ) :
-    let p := (moe2Step η 0)^[t] (β₀, w₀)
-    let τ₀ := Real.tanh β₀
-    β₀ ≤ p.1 ∧ w₀ ≤ p.2 ∧ 0 ≤ 1 - Real.tanh p.1 * p.2 ∧
-    1 - Real.tanh p.1 * p.2 ≤ (1 - η * τ₀ ^ 2) ^ t * (1 - τ₀ * w₀) ∧
-    (2 : ℝ)⁻¹ * (Real.tanh p.1 * p.2 - 1) ^ 2 ≤
-      (1 - η * τ₀ ^ 2) ^ (2 * t) * ((2 : ℝ)⁻¹ * (τ₀ * w₀ - 1) ^ 2)
-
-theorem moe2_with_wd_hard_routing_emergence {η lamW β₀ w₀ : ℝ}
-    (hβ₀ : 1 ≤ β₀) (hlam0 : 0 < lamW) (hlam1 : lamW ≤ 1 / 4)
-    (hw₀ : 1 / 2 ≤ w₀) (hr₀ : lamW / 4 ≤ 1 - Real.tanh β₀ * w₀)
-    (hη_pos : 0 < η) (hη_ub : η ≤ lamW / 16) (t : ℕ) :
-    let p := (moe2Step η lamW)^[t] (β₀, w₀)
-    1 ≤ p.1 ∧ 1 / 2 ≤ p.2 ∧ p.2 ≤ 4 / 3 ∧
-    lamW / 4 ≤ 1 - Real.tanh p.1 * p.2 ∧
-    Real.exp (2 * β₀) + (η * lamW / 4) * (t : ℝ) ≤ Real.exp (2 * p.1) ∧
-    1 - (Real.exp (2 * β₀) + (η * lamW / 4) * (t : ℝ))⁻¹ ≤ moeRouter ![p.1, -p.1] 0
-
-theorem ltiCopyLoss_exact (T : ℕ) (a b : ℝ) :
-    ltiCopyLoss T a b = (b * a ^ T - 1) ^ 2 + b ^ 2 * ∑ k : Fin T, a ^ (2 * k.val)
-
-theorem lti_stable_copy_loss_lower (T : ℕ) (a b : ℝ) (ha : |a| ≤ 1) :
-    (T : ℝ) / ((T : ℝ) + 1) ≤ ltiCopyLoss T a b
-
-theorem lti_unstable_sensitivity_blowup (T : ℕ) {a b : ℝ} (hb : b * a ^ T = 1) (s : ℝ) :
-    |ltiState (2 * T) a b s (fun _ => 0) - ltiState (2 * T) a b (-s) (fun _ => 0)| =
-      2 * |a| ^ T * |s|
-
-theorem selState_bibo_stable (T : ℕ) (α s : ℝ) (d : Fin T → ℝ)
-    (hs : |s| ≤ 1) (hd : ∀ k : Fin T, |d k| ≤ 1) :
-    |selState T α s d| ≤ 1
-
-theorem selCopyLoss_exact (T : ℕ) (α : ℝ) :
-    let p := selSigmoid α
-    selCopyLoss T α = (1 - p ^ (T + 1)) ^ 2 + ((1 - p) / (1 + p)) * (1 - p ^ (2 * T))
-
-theorem hasDerivAt_selCopyLoss (T : ℕ) (hT : 1 ≤ T) (α : ℝ) :
-    HasDerivAt (selCopyLoss T) (selCopyGrad T α) α ∧ selCopyGrad T α < 0
-
-theorem sel_ssm_gd_global_convergence (T : ℕ) (hT : 1 ≤ T) {η α₀ : ℝ}
-    (hη : 0 < η) (hα₀ : 0 ≤ α₀) (t : ℕ) :
-    let α := (selStep T η)^[t] α₀
-    α₀ ≤ α ∧
-    Real.exp (2 * α₀) + (η / 8) * (t : ℝ) ≤ Real.exp (2 * α) ∧
-    1 - selSigmoid α ≤ (Real.sqrt (Real.exp (2 * α₀) + (η / 8) * (t : ℝ)))⁻¹ ∧
-    selCopyLoss T α ≤ (((T : ℝ) + 1) ^ 2 + 1) /
-      Real.sqrt (Real.exp (2 * α₀) + (η / 8) * (t : ℝ))
-
-theorem a42_mtmoe_and_selssm_witness :
-    (∀ ws wc b : ℝ, (2 : ℝ)⁻¹ ≤ (2 * (4 : ℝ))⁻¹ *
-      ∑ i : Fin 4, (ws * switchX i 0 + wc * switchX i 1 + b - switchY i) ^ 2) ∧
-    (∀ t : ℕ,
-      let p := (moe2Step (1 / 16) 0)^[t] (1, 1 / 2)
-      mtMoeBatchAuxLoss ![![0, p.1], ![0, -p.1]] switchX = 1 ∧
-      (2 : ℝ)⁻¹ * (Real.tanh p.1 * p.2 - 1) ^ 2 ≤
-        (1 - (9 / 256 : ℝ)) ^ (2 * t) * ((2 : ℝ)⁻¹ * (Real.tanh 1 * (1 / 2) - 1) ^ 2)) ∧
-    (∀ t : ℕ,
-      let p := (moe2Step (1 / 64) (1 / 4))^[t] (1, 1 / 2)
-      1 - (Real.exp 2 + (t : ℝ) / 1024)⁻¹ ≤ moeRouter ![p.1, -p.1] 0) ∧
-    (∀ a b : ℝ, |a| ≤ 1 → (10 / 11 : ℝ) ≤ ltiCopyLoss 10 a b) ∧
-    (∀ t : ℕ,
-      let α := (selStep 10 1)^[t] 0
-      (∀ s d, |s| ≤ 1 → (∀ k : Fin 10, |d k| ≤ 1) → |selState 10 α s d| ≤ 1) ∧
-      selCopyLoss 10 α ≤ (122 : ℝ) / Real.sqrt (1 + (t : ℝ) / 8)) ∧
-    (∃ t : ℕ, selCopyLoss 10 ((selStep 10 1)^[t] 0) < (1 / 2 : ℝ))
 
 ```

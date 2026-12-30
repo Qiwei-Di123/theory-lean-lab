@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `abba47f`, committed `2026-12-30 17:27:08 +0000`)
-- **Generated**: `2026-12-30 17:31 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 286 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `286` Lean files (`279,966` lines), **`1964`** public `theorem` declarations, **`1233`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=44 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c6c6086`, committed `2026-12-30 17:45:37 +0000`)
+- **Generated**: `2026-12-30 17:50 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 287 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `287` Lean files (`280,852` lines), **`1977`** public `theorem` declarations, **`1237`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=44 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
-## All 41 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 42 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -3511,5 +3511,101 @@ theorem d41_k3_staircase_from_zero_witness :
         Tendsto (fun t => w t 2) atTop (𝓝 1)) ∧
     (∀ η : ℝ, ∀ t : ℕ,
       D38Staircase.leapLoss (K
+
+```
+
+### `D42` — D42 (`D-4` | `D39 × M16 × D09`): — Anisotropic `Σ ≠ I_p` High-Dimensional Ridge & Ridgeless Double Descent — via the Silverstein Fixed-Point Equation & Spiked-Tail Benign Overfitti
+*File*: `TheoryLab/NNSubRiemannian/D42AnisotropicDoubleDescent.lean` (886 lines | 13 theorems, 4 lemmas, 6 defs)
+
+```lean
+theorem silvD_gt_mul_silvF {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ v : ℝ} (hγ : 0 < γ) (hv : 0 < v) :
+    v * silvF s γ v < silvD s γ v
+
+theorem silvF_eq_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ lam v1 v2 : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam)
+    (hv1 : 0 < v1) (hv2 : 0 < v2)
+    (h1 : silvF s γ v1 = lam) (h2 : silvF s γ v2 = lam) :
+    v1 = v2
+
+theorem silvF_exists_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ lam : ℝ} (hγ : 0 < γ) (hlam : 0 < lam) :
+    ∃! v : ℝ, 0 < v ∧ silvF s γ v = lam
+
+theorem silv_eq_d39_of_iso {p : ℕ} (hp : 0 < p) {γ lam : ℝ} (hγ : 0 < γ) (hlam : 0 < lam) :
+    silvF (fun _ : Fin p => (1 : ℝ)) γ (D39DoubleDescent.mpCompNeg γ lam) = lam ∧
+    silvD (fun _ : Fin p => (1 : ℝ)) γ (D39DoubleDescent.mpCompNeg γ lam) =
+      D39DoubleDescent.mpDenom γ (D39DoubleDescent.mpCompNeg γ lam) /
+        (1 + D39DoubleDescent.mpCompNeg γ lam) ^ 2
+
+theorem silvV_strictAnti_lam {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ lam1 lam2 v1 v2 : ℝ} (hγ : 0 < γ) (hlam1 : 0 ≤ lam1) (hlt : lam1 < lam2)
+    (hv1 : 0 < v1) (hv2 : 0 < v2)
+    (h1 : silvF s γ v1 = lam1) (h2 : silvF s γ v2 = lam2) :
+    v2 < v1
+
+theorem aniso_eq_d39_of_iso {p : ℕ} (hp : 0 < p) (β : Fin p → ℝ) {γ σ r lam : ℝ}
+    (hγ : 0 < γ) (hlam : 0 < lam) (hr : ∑ k : Fin p, β k ^ 2 = r ^ 2) :
+    let v := D39DoubleDescent.mpCompNeg γ lam
+    anisoBias (fun _ : Fin p => (1 : ℝ)) β γ v = D39DoubleDescent.hdRidgeBias γ lam r ∧
+    anisoVar (fun _ : Fin p => (1 : ℝ)) γ σ v = D39DoubleDescent.hdRidgeVar γ lam σ
+
+theorem anisoRisk_exact_decomp {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ σ r lam v : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam) (hv : 0 < v) (hFv : silvF s γ v = lam) :
+    anisoRisk s (fun _ => r / Real.sqrt (p : ℝ)) γ σ v =
+      r ^ 2 / (γ * v) - σ ^ 2 + (σ ^ 2 - r ^ 2 * lam / γ) * (silvD s γ v)⁻¹
+
+theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ σ r lam v lamStar vStar : ℝ} (hγ : 0 < γ) (hσ : 0 < σ) (hr : 0 < r)
+    (hlam : 0 < lam) (hv : 0 < v) (hFv : silvF s γ v = lam)
+    (hlamStar : lamStar = γ * σ ^ 2 / r ^ 2)
+    (hvStar : 0 < vStar) (hFvStar : silvF s γ vStar = lamStar) :
+    let R := fun _ w => anisoRisk s (fun _ => r / Real.sqrt (p : ℝ)) γ σ w
+    R lamStar vStar = r ^ 2 / (γ * vStar) - σ ^ 2 ∧
+    (lam ≠ lamStar → R lamStar vStar < R lam v)
+
+theorem aniso_underparam_var_universal {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
+    Tendsto (fun v => silvD s γ v) atTop (𝓝 (1 - γ)) ∧
+    Tendsto (fun v => anisoVar s γ σ v) atTop (𝓝 (σ ^ 2 * γ / (1 - γ)))
+
+theorem aniso_pole_at_gamma_one {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {σ : ℝ} (hσ : 0 < σ) :
+    Tendsto (fun v => silvD s 1 v) atTop (𝓝[>] 0) ∧
+    Tendsto (fun v => anisoVar s 1 σ v) atTop atTop
+
+theorem aniso_overparam_root_exists_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    {γ : ℝ} (hγ : 1 < γ) :
+    ∃! v₀ : ℝ, 0 < v₀ ∧ silvF s γ v₀ = 0 ∧ 0 < silvD s γ v₀
+
+theorem bartlett_spiked_tail_benign_overfitting (n : ℕ) (hn : 5 ≤ n)
+    {r σ : ℝ} (hr : 0 < r) (_hσ : 0 < σ) :
+    let p : ℕ := 1 + n ^ 2
+    let γ : ℝ := (p : ℝ) / (n : ℝ)
+    let s : Fin p → ℝ := fun k => if k.val = 0 then 1 else ((n : ℝ) ^ 2)⁻¹
+    let β : Fin p → ℝ := fun k => if k.val = 0 then r else 0
+    ∃ v₀ : ℝ,
+      0 < v₀ ∧ silvF s γ v₀ = 0 ∧ 0 < silvD s γ v₀ ∧
+      anisoBias s β γ v₀ ≤ 2 * r ^ 2 / (n : ℝ) ^ 2 ∧
+      anisoVar s γ σ v₀ ≤ 5 * σ ^ 2 / (n : ℝ) ∧
+      anisoRisk s β γ σ v₀ ≤ 2 * r ^ 2 / (n : ℝ) ^ 2 + 5 * σ ^ 2 / (n : ℝ) ∧
+      r ^ 2 * (1 - 1 / (n : ℝ)) ≤ r ^ 2 * (1 - 1 / γ)
+
+theorem d42_anisotropic_double_descent_witness :
+    (∀ lam v lamStar vStar : ℝ,
+      let s : Fin 2 → ℝ := ![1, 4]
+      0 < lam → 0 < v → silvF s 1 v = lam →
+      lamStar = 1 → 0 < vStar → silvF s 1 vStar = lamStar →
+      lam ≠ lamStar →
+      anisoRisk s (fun _ => 1 / Real.sqrt 2) 1 1 vStar <
+        anisoRisk s (fun _ => 1 / Real.sqrt 2) 1 1 v) ∧
+    (∃ v₀ : ℝ,
+      let p : ℕ := 1 + 16 ^ 2
+      let γ : ℝ := (p : ℝ) / 16
+      let s : Fin p → ℝ := fun k => if k.val = 0 then 1 else ((16 : ℝ) ^ 2)⁻¹
+      let β : Fin p → ℝ := fun k => if k.val = 0 then 1 else 0
+      0 < v₀ ∧ silvF s γ v₀ = 0 ∧
+      anisoRisk s β γ 1 v₀ ≤ 41 / 128 ∧
+      (15 / 16 : ℝ) ≤ D39DoubleDescent.ridgelessRisk γ 1 1)
 
 ```

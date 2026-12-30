@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "abba47f",
-  "commit_date": "2026-12-30 17:27:08 +0000",
-  "generated_at": "2026-12-30 17:31 UTC",
+  "commit_sha": "c6c6086",
+  "commit_date": "2026-12-30 17:45:37 +0000",
+  "generated_at": "2026-12-30 17:50 UTC",
   "integrity_passed": true,
-  "total_lean_files": 286,
-  "total_lines": 279966,
-  "total_theorems": 1964,
-  "total_lemmas": 1233,
+  "total_lean_files": 287,
+  "total_lines": 280852,
+  "total_theorems": 1977,
+  "total_lemmas": 1237,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 42,
     "O": 44,
-    "D": 41,
+    "D": 42,
     "M": 35
   },
   "recent_modules": [
+    {
+      "id": "D42",
+      "title": "D42 (`D-4` | `D39 × M16 × D09`): — Anisotropic `Σ ≠ I_p` High-Dimensional Ridge & Ridgeless Double Descent — via the Silverstein Fixed-Point Equation & Spiked-Tail Benign Overfitti",
+      "theorems": 13,
+      "file": "TheoryLab/NNSubRiemannian/D42AnisotropicDoubleDescent.lean"
+    },
     {
       "id": "O44",
       "title": "O44 (`O-1` | `O07 × E08 × O41`): — Momentum-`Muon` Non-Convex Stationarity, Non-Aligned `[A, R₀] ≠ 0` Global Convergence — & Exact `2×2` Polar Stall-Cone / Symmetry-Breaking Phase ",
@@ -71,26 +77,20 @@
       "title": "O42 (`O-3` | `O01 × O05 × E08 × O38`): — Coupled Stateful `(x_t, m_t, v_t)` Adam Global Linear Convergence, — Bias-Corrected Kingma–Ba Lyapunov, Warmup Boost & Cold-Start Instabili",
       "theorems": 12,
       "file": "TheoryLab/NNSubRiemannian/O42NonCommutingAdamGlobal.lean"
-    },
-    {
-      "id": "A40",
-      "title": "A40 (`A-5` | `A07 × A37`): — Coupled Task + Load-Balancing MoE Joint Training Trajectories, — Exact `λ_crit` Phase Transition, KL Lyapunov & Starved-Expert Extinction",
-      "theorems": 12,
-      "file": "TheoryLab/NNSubRiemannian/A40CoupledMoEJointTraining.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 101.7,
-      "est_tokens": 29222
+      "size_kb": 100.8,
+      "est_tokens": 28997
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 55.0,
-      "est_tokens": 15069
+      "size_kb": 51.3,
+      "est_tokens": 14124
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 199.2,
-      "est_tokens": 54144
+      "size_kb": 204.2,
+      "est_tokens": 55538
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1106.5,
-      "est_tokens": 301078
+      "size_kb": 1111.5,
+      "est_tokens": 302472
     }
   }
 }
