@@ -619,8 +619,9 @@ theorem rank1Deflation_eq_orthDiag_pow {n : ℕ}
     dsimp only [c]
     split_ifs <;> [rfl; exact hpow_base]
   refine ⟨?_, ?_, ?_⟩
-  · simpa [spikeCov, add_sub_cancel_left] using
-      orthDiag_single_spike Q hQ1 i₀ u hcol (σ ^ 2) (σ ^ 2 + μ ^ 2)
+  · have h := orthDiag_single_spike Q hQ1 i₀ u hcol (σ ^ 2) (σ ^ 2 + μ ^ 2)
+    rw [add_sub_cancel_left] at h
+    exact h
   · rw [hpow_fun]
     exact orthDiag_single_spike Q hQ1 i₀ u hcol (σ ^ (-2 * a)) ((σ ^ 2 + μ ^ 2) ^ (-a))
   · unfold rank1Deflation rank1DeflationUnit
@@ -684,23 +685,21 @@ theorem rank1Deflation_mul_and_whitening_unique {n : ℕ} {σ μ : ℝ}
     have hr : (σ ^ 2 + μ ^ 2) ^ (-a) * (σ ^ 2 + μ ^ 2) ^ (-b) =
         (σ ^ 2 + μ ^ 2) ^ (-(a + b)) := by
       rw [← Real.rpow_add hr2_pos]; congr 1; ring
+    have hcoeff :
+        σ ^ (-2 * a) * ((σ ^ 2 + μ ^ 2) ^ (-b) - σ ^ (-2 * b)) +
+          (((σ ^ 2 + μ ^ 2) ^ (-a) - σ ^ (-2 * a)) * σ ^ (-2 * b) +
+            ((σ ^ 2 + μ ^ 2) ^ (-a) - σ ^ (-2 * a)) * ((σ ^ 2 + μ ^ 2) ^ (-b) - σ ^ (-2 * b))) =
+        (σ ^ 2 + μ ^ 2) ^ (-(a + b)) - σ ^ (-2 * (a + b)) := by
+      calc _ = (σ ^ 2 + μ ^ 2) ^ (-a) * (σ ^ 2 + μ ^ 2) ^ (-b) - σ ^ (-2 * a) * σ ^ (-2 * b) := by ring
+        _ = (σ ^ 2 + μ ^ 2) ^ (-(a + b)) - σ ^ (-2 * (a + b)) := by rw [hr, hs]
     rw [hs]
     simp only [← add_smul]
-    congr 2
-    calc σ ^ (-2 * a) * ((σ ^ 2 + μ ^ 2) ^ (-b) - σ ^ (-2 * b)) +
-          (((σ ^ 2 + μ ^ 2) ^ (-a) - σ ^ (-2 * a)) * σ ^ (-2 * b) +
-            ((σ ^ 2 + μ ^ 2) ^ (-a) - σ ^ (-2 * a)) * ((σ ^ 2 + μ ^ 2) ^ (-b) - σ ^ (-2 * b)))
-        = (σ ^ 2 + μ ^ 2) ^ (-a) * (σ ^ 2 + μ ^ 2) ^ (-b) - σ ^ (-2 * a) * σ ^ (-2 * b) := by
-            ring
-      _ = (σ ^ 2 + μ ^ 2) ^ (-(a + b)) - σ ^ (-2 * (a + b)) := by rw [hr, hs]
+    rw [hcoeff]
   have hR_neg1 : rank1Deflation σ μ (-1) u = spikeCov σ μ u := by
     unfold rank1Deflation spikeCov
-    have h1 : σ ^ (-2 * (-1 : ℝ)) = σ ^ 2 := by
-      norm_num; exact Real.rpow_two σ
-    have h2 : (σ ^ 2 + μ ^ 2) ^ (-(-1 : ℝ)) = σ ^ 2 + μ ^ 2 := by
-      norm_num
-    rw [h1, h2]
-    congr 2
+    have h1 : σ ^ (-2 * (-1 : ℝ)) = σ ^ 2 := by norm_num
+    have h2 : (σ ^ 2 + μ ^ 2) ^ (-(-1 : ℝ)) = σ ^ 2 + μ ^ 2 := by norm_num
+    rw [h1, h2, add_sub_cancel_left]
   have hR_zero : rank1Deflation σ μ 0 u = 1 := by
     unfold rank1Deflation
     simp
@@ -858,7 +857,7 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
       vecMulVec_mulVec_eq, hu, one_smul, ← add_smul]
     congr 1
     have h1 : (σ ^ 2 + μ ^ 2) ^ (-(1 / 2 : ℝ)) = r⁻¹ := by
-      dsimp only [r]; rw [Real.sqrt_eq_rpow, ← Real.rpow_neg (by positivity)]; congr 1
+      dsimp only [r]; rw [Real.sqrt_eq_rpow, ← Real.rpow_neg (by positivity)]
     linarith
   have hR_v : R_half.mulVec v = σ⁻¹ • v := by
     unfold R_half rank1Deflation
@@ -1033,9 +1032,10 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
       have hlt : μ ^ 2 < r ^ 2 + σ ^ 2 := by rw [hr2]; nlinarith
       calc μ = Real.sqrt (μ ^ 2) := (Real.sqrt_sq hμ_pos.le).symm
         _ < Real.sqrt (r ^ 2 + σ ^ 2) := Real.sqrt_lt_sqrt (sq_nonneg μ) hlt
-    · rw [frobInner_smul_left, frobInner_smul_left, hfEu, hfEv, ← hr2]
+    · rw [frobInner_smul_left, frobInner_smul_left, hfEu, hfEv]
       field_simp [he₀.ne', hρ_pos.ne', hσ.ne']
-      ring
+      rw [hr2]
+      field_simp [hσ.ne']
     · rw [frobInner_smul_left, frobInner_smul_right, hfEv]
       have hden_eq : c_iso * ρ_iso = Real.sqrt (r ^ 4 + σ ^ 4) := by
         rw [← Real.sqrt_mul (by positivity : 0 ≤ (r ^ 4 + σ ^ 4) / (r ^ 2 + σ ^ 2))]
@@ -1045,7 +1045,7 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
         rw [hden_eq]
         calc r ^ 2 = Real.sqrt ((r ^ 2) ^ 2) := (Real.sqrt_sq (by positivity)).symm
           _ = Real.sqrt (r ^ 4) := by ring_nf
-          _ ≤ Real.sqrt (r ^ 4 + σ ^ 4) := Real.sqrt_le_sqrt (by positivity)
+          _ ≤ Real.sqrt (r ^ 4 + σ ^ 4) := Real.sqrt_le_sqrt (le_add_of_nonneg_right (by positivity))
       calc e₀ * σ * (c_iso⁻¹ * (σ / ρ_iso))
           = e₀ * σ ^ 2 / (c_iso * ρ_iso) := by ring
         _ ≤ e₀ * σ ^ 2 / r ^ 2 := by
@@ -1106,9 +1106,9 @@ theorem mahalanobis_spike_m37_witness :
        (fun i => (if i = 0 then 1 ^ 2 + 10 ^ 2 else 1 ^ 2) ^ (-(1 / 2 : ℝ))) =
        rank1Deflation 1 10 (1 / 2) u ∧
      (r / ρ) / (1 / ρ) = r ∧
-     frobInner ((1 * 1) • Matrix.vecMulVec u v)
+     frobInner (((1 : ℝ) * 1) • Matrix.vecMulVec u v)
        (Matrix.vecMulVec u ((Real.sqrt 2 * 1)⁻¹ • v)) = 1 / Real.sqrt 2 ∧
-     frobInner ((1 * r) • Matrix.vecMulVec u u)
+     frobInner (((1 : ℝ) * r) • Matrix.vecMulVec u u)
        (Matrix.vecMulVec u ((Real.sqrt 2 * r)⁻¹ • u)) = 1 / Real.sqrt 2) ∧
     -- 3. Anisotropic u⊥ failure on diag(100, 4, 1)
     (∀ α β τ : ℝ, 0 < τ →
@@ -1146,8 +1146,7 @@ theorem mahalanobis_spike_m37_witness :
       have hρ_pos : 0 < ρ := Real.sqrt_pos.mpr (by positivity)
       field_simp [hρ_pos.ne']
     have hlt10 : 10 < r := by
-      have := hslow.2.1.2.2.2.2.1
-      linarith
+      simpa only [div_one] using hslow.2.1.2.2.2.2.1
     have hlt_inv10 : 1 / ρ < 1 / 10 := by
       have h := hslow.2.1.2.2.2.2.2.1 (by norm_num)
       rw [hslow.2.1.2.2.1] at h
