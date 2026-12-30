@@ -207,10 +207,10 @@ private lemma m33_orth_norm {n : ℕ} {U : Matrix (Fin n) (Fin n) ℝ} (hU : U�
             exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ =>
               Finset.sum_congr rfl fun l _ => by ring
           refine Finset.sum_congr rfl fun k _ => ?_
-          dsimp only; rw [Finset.mul_sum]
+          simp only [dotProduct, Matrix.transpose_apply]
+          rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun j _ => ?_
-          dsimp only; rw [Finset.mul_sum, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun l _ => by simp only [Matrix.transpose_apply]
+          rw [Finset.mul_sum, Finset.mul_sum]
     _ = dotProduct v ((Uᵀ * U).mulVec v) := by rw [Matrix.mulVec_mulVec]
     _ = dotProduct v v := by rw [hU, Matrix.one_mulVec]
 
@@ -408,7 +408,10 @@ theorem ntkGram_psd_and_upper {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ} {L�
             (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := fun i i' => by
       rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
+      set s := σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i'))
+      have hre : ∀ (A : ℝ), v i * ((N : ℝ)⁻¹ * (s * A) * v i') = ((N : ℝ)⁻¹ * v i * v i' * s) * A :=
+        fun A => by ring
+      rw [hre, Finset.mul_sum]
       exact Finset.sum_congr rfl fun k _ => by ring
     let f : Fin n → Fin n → Fin N → Fin d → ℝ := fun i i' j k =>
       (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
@@ -776,7 +779,12 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
               refine Finset.sum_congr rfl fun i' _ => ?_
               rw [Finset.sum_neg_distrib]
               congr 1
-              rw [mul_comm _ (rt i'), ← mul_assoc, Finset.mul_sum]
+              rw [show η * (((N : ℝ)⁻¹ * ∑ j : Fin N,
+                    σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
+                      dotProduct (x i) (x i')) * rt i') =
+                  (η * (N : ℝ)⁻¹ * rt i') * ∑ j : Fin N,
+                    σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
+                      dotProduct (x i) (x i') by ring, Finset.mul_sum]
               exact Finset.sum_congr rfl fun j _ => by ring
             have hlhs_eq : ((1 - η • ntkGram σ' x (W t)).mulVec rt) i =
                 rt i - η * ∑ i' : Fin n, ((N : ℝ)⁻¹ * ∑ j : Fin N,
