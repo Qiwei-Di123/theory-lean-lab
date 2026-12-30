@@ -172,7 +172,6 @@ theorem nfa_hadamard_frob_le {m d : ℕ} (a : Fin m → ℝ) (W : Matrix (Fin m)
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun j₂ _ => ?_
           rw [Finset.mul_sum, Finset.sum_mul]
-          refine Finset.sum_congr rfl fun j₁ _ => by ring
   have hsq : frobNorm (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * E j₁ j₂) * W) ^ 2 ≤
       (ε * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2) ^ 2 := by
     rw [frobNorm_sq_eq_sum]
@@ -183,10 +182,14 @@ theorem nfa_hadamard_frob_le {m d : ℕ} (a : Fin m → ℝ) (W : Matrix (Fin m)
             have h := pow_le_pow_left₀ (abs_nonneg _) (hentry k₁ k₂) 2
             rwa [sq_abs] at h
       _ = ε ^ 2 * (∑ k : Fin d, S k ^ 2) ^ 2 := by
-          rw [sq (∑ k : Fin d, S k ^ 2), Finset.sum_mul, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun k₁ _ => ?_
-          rw [Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun k₂ _ => by ring
+          calc ∑ k₁ : Fin d, ∑ k₂ : Fin d, (ε * S k₁ * S k₂) ^ 2
+              = ∑ k₁ : Fin d, ∑ k₂ : Fin d, ε ^ 2 * (S k₁ ^ 2 * S k₂ ^ 2) :=
+                Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+            _ = ∑ k₁ : Fin d, ε ^ 2 * (S k₁ ^ 2 * ∑ k₂ : Fin d, S k₂ ^ 2) :=
+                Finset.sum_congr rfl fun _ _ => by simp_rw [← Finset.mul_sum]
+            _ = ε ^ 2 * ∑ k₁ : Fin d, S k₁ ^ 2 * ∑ k₂ : Fin d, S k₂ ^ 2 :=
+                (Finset.mul_sum _ _ _).symm
+            _ = ε ^ 2 * (∑ k : Fin d, S k ^ 2) ^ 2 := by rw [← Finset.sum_mul, sq]
       _ ≤ ε ^ 2 * ((∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2) ^ 2 :=
           mul_le_mul_of_nonneg_left
             (pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => sq_nonneg _) hS_sq_sum 2) (sq_nonneg ε)
@@ -249,7 +252,7 @@ theorem p_homog_wd_balance_exp_decay {m d N : ℕ} (σ : ℝ → ℝ) (p lam : �
       (∑ k : Fin d, 2 * W t j k * (-lam * W t j k + nlHorizW σ (a t) (W t) X (u t) j k)) t :=
     HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
       ((hW t ht j k).pow 2).congr_deriv (by
-        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
+        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat])
   have ha_sq : HasDerivAt (fun s => p * a s j ^ 2)
       (2 * p * a t j * (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α))) t :=
     (((ha t ht j).pow 2).const_mul p).congr_deriv (by
@@ -268,7 +271,7 @@ theorem p_homog_wd_balance_exp_decay {m d N : ℕ} (σ : ℝ → ℝ) (p lam : �
             a t j * (u t α * (W t j k * X k α * deriv σ (nlPreAct (W t) X j α))) := Finset.sum_comm
       _ = ∑ α : Fin N, a t j * (u t α * (nlPreAct (W t) X j α * deriv σ (nlPreAct (W t) X j α))) := by
           refine Finset.sum_congr rfl fun α _ => ?_
-          rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.sum_mul]
+          rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.sum_mul]; rfl
       _ = p * a t j * ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α) := by
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun α _ => by rw [hhom]; ring
@@ -470,7 +473,7 @@ theorem mixed_active_dead_nfa_exp_decay {m d N : ℕ} (hN : 0 < N) (σ : ℝ →
                 (a t j₂ * (if isActive j₂ then W t j₂ k₂ else 0)) := Finset.sum_comm
           _ = _ := by
               refine Finset.sum_congr rfl fun j₂ _ => ?_
-              rw [Finset.sum_mul, Finset.mul_sum]
+              rw [Finset.sum_mul]
               refine Finset.sum_congr rfl fun j₁ _ => by ring
       have hGG : (featGram (W_A t) * featGram (W_A t)) k₁ k₂ =
           ((W_A t)ᵀ * (W_A t * (W_A t)ᵀ) * W_A t) k₁ k₂ := by
@@ -489,8 +492,8 @@ theorem mixed_active_dead_nfa_exp_decay {m d N : ℕ} (hN : 0 < N) (σ : ℝ →
             (Matrix.of fun j k => if isActive j then W t j k else 0)ᵀ) j₁ j₂ =
             (W t * (W t)ᵀ) j₁ j₂ := by
           simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, h₁, h₂,
-            Bool.true_and, ↓reduceIte]
-        rw [Bool.true_and, h₁, h₂, hWt]
+            ↓reduceIte]
+        rw [hWt]
         simp only [↓reduceIte]
         simp only [nlImbalance, Matrix.sub_apply, Matrix.of_apply] at hdec
         linarith
@@ -579,7 +582,7 @@ theorem leaky_relu_nfa_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
           Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W)
       ≤ frobNorm (Wᵀ * nlImbalance a W * W) +
           frobNorm (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W) := htri
-    _ ≤ _ := by linarith
+    _ ≤ _ := by linarith [add_le_add h1 h2, (show frobNorm W ^ 2 * frobNorm (nlImbalance a W) + (1 - γ ^ 2) * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2 = frobNorm W ^ 2 * (frobNorm (nlImbalance a W) + (1 - γ ^ 2) * ∑ j : Fin m, a j ^ 2) by ring)]
 
 /-- **M31 Theorem 5 (Smooth `C²` Activation NFA Defect Control)**:
 For ANY `C²` activation with `σ'(0) = 1, |σ'| ≤ L₁, |σ''| ≤ L₂` (e.g., `tanh`, `atan`) and
@@ -645,7 +648,7 @@ theorem smooth_nfa_agop_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
           Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W)
       ≤ frobNorm (Wᵀ * nlImbalance a W * W) +
           frobNorm (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂ * (1 - nlDerivCorr σ W X j₁ j₂)) * W) := htri
-    _ ≤ _ := by linarith
+    _ ≤ _ := by linarith [add_le_add h1 h2, (show frobNorm W ^ 2 * frobNorm (nlImbalance a W) + 2 * L₁ * L₂ * Z_max * (∑ j : Fin m, a j ^ 2) * frobNorm W ^ 2 = frobNorm W ^ 2 * (frobNorm (nlImbalance a W) + 2 * L₁ * L₂ * Z_max * ∑ j : Fin m, a j ^ 2) by ring)]
 
 /-! ### 5. Universal Nonlinear Nullspace Extinction under Weight Decay -/
 
@@ -800,7 +803,7 @@ theorem m31_nfa_closure_control_witness :
     refine ⟨?_, hact_deriv, hdead_deriv⟩
     have hM1 : featGram (W t) 0 0 = 5 * Real.exp (-2 * t) := by
       simp [featGram, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two, W, W₀]
-      have he : Real.exp (-t) * Real.exp (-t) = Real.exp (-2 * t) := by
+      have he : Real.exp (-t) * Real.exp (-t) = Real.exp (-(2 * t)) := by
         rw [← Real.exp_add]; congr 1; ring
       rw [← he]; ring
     have hM1_01 : featGram (W t) 0 1 = 0 := by
