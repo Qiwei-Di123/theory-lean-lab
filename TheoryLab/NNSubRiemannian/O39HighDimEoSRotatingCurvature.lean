@@ -100,7 +100,8 @@ private lemma frobNorm_smul_outer {d : ℕ} (c : ℝ) (hc : 0 ≤ c) (x : Fin d 
         c ^ 2 * ((x i * x i) * (x j * x j)) :=
       fun j i => by simp [outer, Matrix.smul_apply, smul_eq_mul]; ring
     simp_rw [h1, ← Finset.mul_sum, ← Finset.sum_mul]
-    simp only [dotProduct]; ring
+    simp only [dotProduct, ← sq]
+    rw [← Finset.mul_sum, ← sq]
   rw [hsum, Real.sqrt_sq (mul_nonneg hc (dotProduct_self_nn x))]
 
 /-! ### 1. Full-Matrix High-D State-Dependent Curvature EoS -/
@@ -226,7 +227,7 @@ theorem highDim_eos_sym_trace_and_energy_bounds {d : ℕ} {η : ℝ} (hη : 0 < 
     rw [hneg]
     have hfe : frobNorm (-((η / 2) • outer (p t).1 (p t).1)) =
         frobNorm ((η / 2) • outer (p t).1 (p t).1) := by
-      unfold frobNorm frobInner; simp [Matrix.neg_apply, neg_mul_neg]
+      unfold frobNorm frobInner; simp
     rw [hfe, frobNorm_smul_outer (η / 2) (by linarith) (p t).1]
   have htele : ∀ T : ℕ, Matrix.trace (p T).2 =
       Matrix.trace S₀ - (η / 2) * ∑ t ∈ Finset.range T, dotProduct (p t).1 (p t).1 := by
@@ -265,7 +266,7 @@ For ANY `d ≥ 1`, ANY `η > 0`, ANY symmetric `S₀`, and ANY nonzero `x₀` (`
 2. Whenever `S ⪰ (2 / η) I_d`, `‖x‖₂² ≤ ‖x - η S x‖₂²` (via Cauchy–Schwarz, no spectral theorem);
 3. **Finite-step crossing**: there exists `N : ℕ` with `∃ v, vᵀ S_N v < (2 / η) ‖v‖₂²` —
    high-D curvature cannot stay uniformly at/above `2 / η` forever! -/
-theorem highDim_eos_rayleigh_and_crossing {d : ℕ} (hd : 0 < d) {η : ℝ} (hη : 0 < η)
+theorem highDim_eos_rayleigh_and_crossing {d : ℕ} (_hd : 0 < d) {η : ℝ} (hη : 0 < η)
     (x₀ : Fin d → ℝ) (hx₀ : 0 < dotProduct x₀ x₀)
     (S₀ : Matrix (Fin d) (Fin d) ℝ) (hS₀ : S₀ᵀ = S₀) :
     let p : ℕ → (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ := fun t => (highDimEosStep η)^[t] (x₀, S₀)
@@ -586,6 +587,7 @@ theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
         rw [neg_sq, ← sq_abs]; dsimp only [μ] at hμ; rw [hμ]; norm_num
       rw [hsq1, one_pow, one_smul]
     have hrot : rot2 (((4 * k : ℕ) : ℝ) * (Real.pi / 2)) = 1 := by
+      clear hred hM4k
       induction k with
       | zero => simpa using rot2_zero
       | succ k ih =>
@@ -789,7 +791,7 @@ theorem o39_highdim_eos_witness :
   · have ht := hbase.2.1 0
     simp only [Function.iterate_zero, id_eq, zero_add] at ht
     change Matrix.trace (p 1).2 = Matrix.trace S₀ - (1 / 2 : ℝ) * dotProduct ![1, 0] ![1, 0] at ht
-    simp [S₀, Matrix.trace, Matrix.diag, dotProduct, Fin.sum_univ_two] at ht
+    simp [S₀, Matrix.trace, Matrix.diag, dotProduct, Fin.sum_univ_two] at ht ⊢
     linarith
   · obtain ⟨N, hN, _⟩ := hcross
     exact ⟨N, by simpa [p] using hN⟩
