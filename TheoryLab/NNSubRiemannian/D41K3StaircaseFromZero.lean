@@ -220,11 +220,11 @@ theorem k3_phase1_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
   have hp2_le1 : p2 ≤ 1 := by dsimp only [p2]; nlinarith only [hp1_nn, hp1_le1, hw2_nn, hw2_le1]
   have hr1_nn : 0 ≤ r1 := add_nonneg (by linarith) (mul_nonneg hw2_nn (by linarith))
   have hr1_le2 : r1 ≤ 2 := by dsimp only [r1]; nlinarith only [hp1_nn, hw2_nn, hw2_le1, hp2_nn]
-  have hg0_hi : g0 ≤ 3 := by rw [hg0_eq]; nlinarith only [hw0_lo, hw1_nn, hw1_hi, hr1_lo, hr1_hi] only [hw0_nn, hw1_nn, hw1_le1, hr1_nn, hr1_le2]
+  have hg0_hi : g0 ≤ 3 := by rw [hg0_eq]; nlinarith only [hw0_nn, hw1_nn, hw1_le1, hr1_nn, hr1_le2]
   have hg1_nn : 0 ≤ g1 := by rw [hg1_eq]; exact mul_nonneg hw0_nn hr1_nn
   have hg1_hi : g1 ≤ 2 := by rw [hg1_eq]; nlinarith only [hw0_nn, hw01, hr1_nn, hr1_le2]
   have hg2_nn : 0 ≤ g2 := by rw [hg2_eq]; exact mul_nonneg hp1_nn (by linarith)
-  have hg2_hi : g2 ≤ 1 := by rw [hg2_eq]; nlinarith only [hp1_nn, hp1_le1, hp2_nn, hp2_hi] only [hp1_nn, hp1_le1, hp2_nn, hp2_le1]
+  have hg2_hi : g2 ≤ 1 := by rw [hg2_eq]; nlinarith only [hp1_nn, hp1_le1, hp2_nn, hp2_le1]
   have hg0_lo : (4 / 25 : ℝ) ≤ g0 := by
     rw [hg0_eq]
     rcases le_or_gt w0 (4 / 5) with hle | hgt
@@ -349,13 +349,13 @@ theorem k3_phase2_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
         (w1 - w2) * (1 - η * w0 * (1 - p2)) + η * w0 * (1 - p1) := by
       rw [hg1_eq, hg2_eq]; dsimp only [r1, p1, p2]; ring
     rw [hid]
-    exact add_nonneg (mul_nonneg (by linarith) (by nlinarith))
+    exact add_nonneg (mul_nonneg (by linarith) (by nlinarith only [hη0, hη_hi, hw0_nn, hw0_hi, hp2_nn]))
       (mul_nonneg (mul_nonneg hη0.le hw0_nn) (by linarith))
-  have h10' : w' 1 ≤ w' 0 := by linarith
+  have h10' : w' 1 ≤ w' 0 := by nlinarith only [hw1_hi, hg1_hi, hη0, hη_hi, hw0'_lo, hw1'_eq]
   have hbar' : w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2 := by
     rw [hw1'_eq, hw2'_eq, hg1_eq, hg2_eq]
     exact quad_barrier_step hη0 hw0_nn hw1_nn hw1_le_w0 hw1_le1 hw2_nn hp2_hi hp1_le1 hbar
-      (by dsimp only [p1, p2, r1] at hg1_hi ⊢; linarith)
+      (by rwa [hg1_eq] at hg1_hi)
   exact ⟨hw0_hi, hg0_hi, hg1_lo, hg1_hi, hg2_nn, hg2_hi,
     hw0'_lo, hlag', hw2_nn.trans (by rw [hw2'_eq]; linarith [mul_nonneg hη0.le hg2_nn]),
     h21', h10', hbar'⟩
@@ -638,7 +638,8 @@ theorem staircase_k3_gd_from_zero :
     have h1 : (N1 : ℝ) < 7 / η + 1 := Nat.ceil_lt_add_one (by positivity)
     have h2 : (N2 : ℝ) < 5 / η + 1 := Nat.ceil_lt_add_one (by positivity)
     have h3 : (T : ℝ) ≤ (N1 : ℝ) + (N2 : ℝ) := by exact_mod_cast (by omega : T ≤ N1 + N2)
-    linarith
+    have h12 : (7 : ℝ) / η + 5 / η = 12 / η := by ring
+    linarith only [h1, h2, h3, h12]
   have hwT_nn : ∀ i : Fin 3, 0 ≤ w T i := fun i => by
     have ho := hordT T le_rfl
     fin_cases i
@@ -651,8 +652,8 @@ theorem staircase_k3_gd_from_zero :
       ((D40Staircase.stairGDStep (fun _ => 1) η)^[T] 0) = _
     rw [← Function.iterate_add_apply, add_comm]
   have hq_lt1 : 1 - η / (2 * C_PL) < 1 := by
-    have : 0 < η / (2 * C_PL) := div_pos hη0 (by linarith)
-    linarith
+    have hpos : 0 < η / (2 * C_PL) := div_pos hη0 (by linarith only [hCPL])
+    linarith only [hpos]
   have hq_nn : 0 ≤ 1 - η / (2 * C_PL) := by
     have htest := hsub hη0 hη_sub' ![1, 1, 3 / 4]
       (fun i => by fin_cases i <;> norm_num)
@@ -664,7 +665,7 @@ theorem staircase_k3_gd_from_zero :
     have hL0 : D38Staircase.staircaseLoss (fun _ => 1) ![1, 1, 3 / 4] = 1 / 32 := by
       rw [(k3_grad_and_loss_exact ![1, 1, 3 / 4]).1]; norm_num
     rw [pow_one, hL0] at h1
-    linarith
+    linarith only [h1, hL_nn]
   have hphase3 := hsub hη0 hη_sub' (w T) hwT_nn hlossT
   have hrate : ∀ s : ℕ, D38Staircase.staircaseLoss (fun _ => 1) (w (T + s)) ≤
       (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2) := by
@@ -769,7 +770,7 @@ theorem d41_k3_staircase_from_zero_witness :
   · intro η t
     have h0 := D38Staircase.leap_zero_trap (K := 3) (by decide) η 1 t
     rw [h0]
-    simp [D38Staircase.leapLoss, D38Staircase.prefixProdW, Fin.prod_univ_three]
+    simp [D38Staircase.leapLoss, D38Staircase.prefixProdW]
   · intro T hT
     have h := D38Staircase.leap_gd_powerlaw_saddle_lower (K := 3) (by decide)
       (η := 1 / 3) (ε := 1 / 100) (by norm_num) (by norm_num) (by norm_num) (by norm_num) T hT
