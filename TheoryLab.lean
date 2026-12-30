@@ -294,3 +294,4 @@ import TheoryLab.NNSubRiemannian.A43MultiTokenAttnPrePostNorm
 import TheoryLab.NNSubRiemannian.O45AsymmetricPolarAndShapedWD
 import TheoryLab.NNSubRiemannian.O46AdamWRmsNormEpsNonlinear
 import TheoryLab.NNSubRiemannian.D43AttentionGrokking
+import TheoryLab.NNSubRiemannian.M37MahalanobisModularAndRank1Spike
