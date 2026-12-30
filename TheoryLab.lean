@@ -289,3 +289,4 @@ import TheoryLab.NNSubRiemannian.M35RandomInitNTK
 import TheoryLab.NNSubRiemannian.A42MultiTokenMoEAndSelectiveSSM
 import TheoryLab.NNSubRiemannian.O44NonAlignedAndMomentumMuon
 import TheoryLab.NNSubRiemannian.D42AnisotropicDoubleDescent
+import TheoryLab.NNSubRiemannian.M36ReLUKinkAndCoerciveNFA
