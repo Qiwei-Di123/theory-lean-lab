@@ -433,7 +433,7 @@ theorem leap_zero_trap {K : ℕ} (hK : 2 ≤ K) (η a : ℝ) :
       let j₀ : Fin K := if i.val = 0 then ⟨1, by omega⟩ else ⟨0, by omega⟩
       have hne : j₀ ≠ i := by
         dsimp only [j₀]; by_cases h : i.val = 0
-        · simp only [h, ↓reduceIte]; intro he; have := congrArg Fin.val he; omega
+        · simp only [h, ↓reduceIte]; intro he; have hv : (1 : ℕ) = i.val := congrArg Fin.val he; omega
         · simp only [if_neg h]; intro he; have := congrArg Fin.val he; exact h this.symm
       have hj_le : j₀.val ≤ K - 1 := by
         dsimp only [j₀]; by_cases h : i.val = 0 <;> simp [h] <;> omega
@@ -1035,7 +1035,7 @@ private lemma k2_decay_step {η u0 u1 : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 /
         have hu1_sq : u1 ^ 2 ≤ 1 := by nlinarith
         have hstep2 : (u1 * (u0 * u1 - 1)) ^ 2 ≤ (u0 * u1 - 1) ^ 2 := by
           rw [mul_pow]; nlinarith [sq_nonneg (u0 * u1 - 1)]
-        linarith only [hstep1, hstep2]
+        linarith only [hstep1, hstep2, hr_sq]
       linarith only [hr_sq, h0_sq, sq_nonneg g0]
   have hdiff :
       (1 / 2 : ℝ) * (((u0 + η * g0) - 1) ^ 2 + ((u0 + η * g0) * (u1 + η * g1) - 1) ^ 2) -
@@ -1108,7 +1108,7 @@ private lemma k2_decay_step {η u0 u1 : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 /
   have ht4 : η ^ 2 * g0 ^ 2 * g1 ^ 2 ≤ g0 ^ 2 + g1 ^ 2 := by
     have hg1_sq : g1 ^ 2 ≤ 4 := by
       have : |g1| ^ 2 ≤ 2 ^ 2 := pow_le_pow_left₀ (abs_nonneg g1) hg1_bd 2
-      rwa [sq_abs] at this
+      rw [sq_abs] at this; linarith only [this]
     have hη_sq : η ^ 2 ≤ 1 / 64 := by nlinarith only [hη, hη_le]
     have hp : η ^ 2 * g1 ^ 2 ≤ 1 := by
       have := mul_le_mul hη_sq hg1_sq (sq_nonneg g1) (by norm_num)
