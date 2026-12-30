@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5d62948`, committed `2026-12-30 14:34:28 +0000`)
-- **Generated**: `2026-12-30 14:39 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `248c170`, committed `2026-12-30 15:08:34 +0000`)
+- **Generated**: `2026-12-30 15:12 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 284 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `284` Lean files (`276,455` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
+- **Scale**: `284` Lean files (`276,483` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
@@ -3421,7 +3421,7 @@ theorem d40_general_k_staircase_witness :
 ```
 
 ### `D41` — D41 (`D-1` | `D38 × D40`): — Exact General-`K` Staircase Balance Identity & End-to-End `K = 3` — Simultaneous Discrete GD Convergence From Exact Zero `(0, 0, 0)`
-*File*: `TheoryLab/NNSubRiemannian/D41K3StaircaseFromZero.lean` (769 lines | 9 theorems, 0 lemmas, 2 defs)
+*File*: `TheoryLab/NNSubRiemannian/D41K3StaircaseFromZero.lean` (797 lines | 9 theorems, 0 lemmas, 2 defs)
 
 ```lean
 theorem staircase_coord_energy_eq {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) :

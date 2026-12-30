@@ -21,10 +21,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5d62948`, committed `2026-12-30 14:34:28 +0000`)
-- **Generated**: `2026-12-30 14:39 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `248c170`, committed `2026-12-30 15:08:34 +0000`)
+- **Generated**: `2026-12-30 15:12 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 284 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `284` Lean files (`276,455` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
+- **Scale**: `284` Lean files (`276,483` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
@@ -138,7 +138,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; AND `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam**… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a concrete RoPE network (`rope_holonomy_tracking_witness`); open: non-… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40` — `ε = 0` scale invariance, prescribed leakage bounds, AND `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage (`1/√ε` bound, `1/4 → 1/2` exponent shift, `ηλ = 1` chaos cure, `ε_c = (a₀/λ… |
-| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 end-to-end reused-sample nonlinear XOR separation beyond `T₀`, `D38` coupled `Bool^d` staircase (`K = 2` global GD from… |
+| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD,… |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID (conditional analysis) | `D04, D08–D11, D13, D14` — conditional PL convergence, `∑ η_k` dichotomy, WSD noise floor & exact `O(1/n)` / linear cooldown variance laws. |
 | **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, AND `D39` exact high-dimensional isotropic Ri… |
@@ -413,6 +413,100 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `D41` — D41 (`D-1` | `D38 × D40`): — Exact General-`K` Staircase Balance Identity & End-to-End `K = 3` — Simultaneous Discrete GD Convergence From Exact Zero `(0, 0, 0)`
+*File*: `TheoryLab/NNSubRiemannian/D41K3StaircaseFromZero.lean` (797 lines | 9 theorems, 0 lemmas, 2 defs)
+
+```lean
+theorem staircase_coord_energy_eq {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) :
+    w i * D38Staircase.stairNegGrad α w i =
+      ∑ m : Fin K, if i.val ≤ m.val then (α m - D38Staircase.prefixProdW w m.val) *
+        D38Staircase.prefixProdW w m.val else 0
+
+theorem staircase_adj_balance_diff {K : ℕ} (α w : Fin K → ℝ) (i : Fin K)
+    (hnext : i.val + 1 < K) :
+    let i1 : Fin K := ⟨i.val + 1, hnext⟩
+    w i * D38Staircase.stairNegGrad α w i - w i1 * D38Staircase.stairNegGrad α w i1 =
+      (α i - D38Staircase.prefixProdW w i.val) * D38Staircase.prefixProdW w i.val
+
+theorem k3_grad_and_loss_exact (w : Fin 3 → ℝ) :
+    let w0 := w 0; let w1 := w 1; let w2 := w 2
+    let p1 := w0 * w1; let p2 := p1 * w2
+    let r1 := (1 - p1) + w2 * (1 - p2)
+    D38Staircase.staircaseLoss (fun _ => 1) w =
+      (1 / 2 : ℝ) * ((1 - w0) ^ 2 + (1 - p1) ^ 2 + (1 - p2) ^ 2) ∧
+    D38Staircase.stairNegGrad (fun _ => 1) w 0 = (1 - w0) + w1 * r1 ∧
+    D38Staircase.stairNegGrad (fun _ => 1) w 1 = w0 * r1 ∧
+    D38Staircase.stairNegGrad (fun _ => 1) w 2 = p1 * (1 - p2)
+
+theorem k3_phase1_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw : InK3Phase1 η w) :
+    let w' := D40Staircase.stairGDStep (fun _ => 1) η w
+    let g0 := D38Staircase.stairNegGrad (fun _ => 1) w 0
+    let g1 := D38Staircase.stairNegGrad (fun _ => 1) w 1
+    let g2 := D38Staircase.stairNegGrad (fun _ => 1) w 2
+    (4 / 25 : ℝ) ≤ g0 ∧ g0 ≤ 3 ∧ 0 ≤ g1 ∧ g1 ≤ 2 ∧ 0 ≤ g2 ∧ g2 ≤ 1 ∧
+    w 0 ≤ w' 0 ∧ w 1 ≤ w' 1 ∧ w 2 ≤ w' 2 ∧
+    0 ≤ w' 2 ∧ w' 2 ≤ w' 1 ∧ w' 1 ≤ w' 0 ∧
+    w' 0 - w' 1 ≤ 51 / 100 ∧
+    w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2
+
+theorem k3_phase2_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw : InK3Phase2 η w) :
+    let w' := D40Staircase.stairGDStep (fun _ => 1) η w
+    let g0 := D38Staircase.stairNegGrad (fun _ => 1) w 0
+    let g1 := D38Staircase.stairNegGrad (fun _ => 1) w 1
+    let g2 := D38Staircase.stairNegGrad (fun _ => 1) w 2
+    w 0 ≤ 121 / 100 ∧ g0 ≤ 3 ∧ (3 / 20 : ℝ) ≤ g1 ∧ g1 ≤ 3 ∧ 0 ≤ g2 ∧ g2 ≤ 1 ∧
+    1 ≤ w' 0 ∧ w' 0 - w' 1 ≤ 51 / 100 ∧
+    0 ≤ w' 2 ∧ w' 2 ≤ w' 1 ∧ w' 1 ≤ w' 0 ∧
+    w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2
+
+theorem k3_handoff_loss_le {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw0_lo : 1 ≤ w 0) (hw0_hi : w 0 ≤ 122 / 100)
+    (hw1_lo : 7 / 10 ≤ w 1) (hw1_hi : w 1 ≤ 1 + 3 * η)
+    (hw2_le1 : w 2 ≤ 1 + 3 * η) (hbar : w 1 ^ 2 / 2 - 3 * η * w 1 ≤ w 2) :
+    D38Staircase.staircaseLoss (fun _ => 1) w ≤ (19 / 20 : ℝ) ^ 2 / 2
+
+theorem k3_handoff_1b_loss_le {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw1_lo : 4 / 5 ≤ w 1) (hw10 : w 1 ≤ w 0)
+    (hw0_hi : w 0 ≤ 1 + 3 * η) (hw21 : w 2 ≤ w 1)
+    (hbar : w 1 ^ 2 / 2 - 3 * η * w 1 ≤ w 2) :
+    D38Staircase.staircaseLoss (fun _ => 1) w ≤ (19 / 20 : ℝ) ^ 2 / 2
+
+theorem staircase_k3_gd_from_zero :
+    ∃ (C_PL η₀ : ℝ), 0 < C_PL ∧ 0 < η₀ ∧
+      ∀ η : ℝ, 0 < η → η ≤ η₀ →
+        let w : ℕ → Fin 3 → ℝ := fun t => (D40Staircase.stairGDStep (fun _ => 1) η)^[t] 0
+        ∃ T : ℕ, (T : ℝ) ≤ 12 / η + 2 ∧
+          (∀ t ≤ T, 0 ≤ w t 2 ∧ w t 2 ≤ w t 1 ∧ w t 1 ≤ w t 0) ∧
+          D38Staircase.staircaseLoss (fun _ => 1) (w T) ≤ (19 / 20 : ℝ) ^ 2 / 2 ∧
+          (∀ s : ℕ, D38Staircase.staircaseLoss (fun _ => 1) (w (T + s)) ≤
+            (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2)) ∧
+          Tendsto (fun t => D38Staircase.staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+          Tendsto (fun t => w t 0) atTop (𝓝 1) ∧
+          Tendsto (fun t => w t 1) atTop (𝓝 1) ∧
+          Tendsto (fun t => w t 2) atTop (𝓝 1)
+
+theorem d41_k3_staircase_from_zero_witness :
+    (let w : Fin 3 → ℝ := ![1 / 2, 1 / 3, 1 / 4]
+     w 0 * D38Staircase.stairNegGrad (fun _ => 1) w 0 -
+       w 1 * D38Staircase.stairNegGrad (fun _ => 1) w 1 = 1 / 4 ∧
+     w 1 * D38Staircase.stairNegGrad (fun _ => 1) w 1 -
+       w 2 * D38Staircase.stairNegGrad (fun _ => 1) w 2 = 5 / 36) ∧
+    (∃ (η C_PL : ℝ), 0 < η ∧ 0 < C_PL ∧
+      let w : ℕ → Fin 3 → ℝ := fun t => (D40Staircase.stairGDStep (fun _ => 1) η)^[t] 0
+      ∃ T : ℕ, (T : ℝ) ≤ 12 / η + 2 ∧
+        D38Staircase.staircaseLoss (fun _ => 1) (w T) ≤ (19 / 20 : ℝ) ^ 2 / 2 ∧
+        (∀ s : ℕ, D38Staircase.staircaseLoss (fun _ => 1) (w (T + s)) ≤
+          (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2)) ∧
+        Tendsto (fun t => w t 0) atTop (𝓝 1) ∧
+        Tendsto (fun t => w t 1) atTop (𝓝 1) ∧
+        Tendsto (fun t => w t 2) atTop (𝓝 1)) ∧
+    (∀ η : ℝ, ∀ t : ℕ,
+      D38Staircase.leapLoss (K
+
+```
+
 ### `O43` — O43 (`O-2` | `O03 × O39 × C01`): — General-Angle & Arbitrary-`d` Rotating-Eigenspace EoS Phase Diagrams — and Exact Multi-Step Coupled Bilinear EoS Self-Stabilization
 *File*: `TheoryLab/NNSubRiemannian/O43RotatingAndBilinearEoS.lean` (1683 lines | 13 theorems, 2 lemmas, 11 defs)
 
@@ -566,152 +660,5 @@ theorem o43_rotating_and_bilinear_eos_witness :
      let C := fun t => bilinearImb (tr t).1 (tr t).2
      bilinearSharp (tr 0).1 (tr 0).2 = 529 / 100 ∧
      P 2 < P 1 ∧ P 1 < P 0 ∧ C 2 < C 1 ∧ C 1 < C 0)
-
-```
-
-### `A41` — A41 (`A-3` | `A39 × M31`): — Trained Zero-Bias `tanh` + Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Finite-Step GD Trajectories
-*File*: `TheoryLab/NNSubRiemannian/A41TrainedTanhPrePostNormGD.lean` (2053 lines | 10 theorems, 22 lemmas, 16 defs)
-
-```lean
-theorem hasFDerivAt_tanhVec {d : ℕ} (z : Euc d) :
-    HasFDerivAt tanhVec (tanhVecDeriv z) z
-
-theorem tanhVecDeriv_opNorm_le_one {d : ℕ} (z : Euc d) :
-    ‖tanhVecDeriv z‖ ≤ 1
-
-theorem matCLM_opNorm_le_frobNorm {d : ℕ} (W : Matrix (Fin d) (Fin d) ℝ) :
-    ‖matCLM W‖ ≤ frobNorm W
-
-theorem norm_rmsNormEps_sub_le_two {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 < c₀)
-    {h h' : Euc d} (hh : c₀ * (d : ℝ) ≤ ‖h‖ ^ 2) (hh' : c₀ * (d : ℝ) ≤ ‖h'‖ ^ 2) :
-    ‖rmsNormEps ε h' - rmsNormEps ε h‖ ≤ (2 / Real.sqrt (c₀ + ε)) * ‖h' - h‖
-
-theorem norm_rmsNormEps_taylor_rem_le {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 < c₀)
-    {h h' : Euc d} (hh : c₀ * (d : ℝ) ≤ ‖h‖ ^ 2) (hh' : c₀ * (d : ℝ) ≤ ‖h'‖ ^ 2) :
-    ‖rmsNormEps ε h' - rmsNormEps ε h - rmsNormEpsDerivCLM ε h (h' - h)‖ ≤
-      (3 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖h' - h‖ ^ 2
-
-theorem postNorm_tanh_gd_early_layer_freezing {d L T : ℕ} {ε α b L_F η : ℝ}
-    (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hLF : 0 ≤ L_F) (hη : 0 ≤ η)
-    (x₀ yStar : Euc d) (W₀ : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hden : ∀ t < T, ∀ k < L,
-      let Wt := postNormTanhGD ε α η x₀ yStar W₀ t
-      let F := fun j => if hj : j < L then tanhBlock (Wt ⟨j, hj⟩) else fun _ => 0
-      (1 + α ^ 2 * b ^ 2) * (d : ℝ) ≤
-        ‖postNormEpsState ε α F x₀ k + α • F k (postNormEpsState ε α F x₀ k)‖ ^ 2 + (d : ℝ) * ε)
-    (hlip : ∀ t < T, ∀ k (hk : k < L),
-      let Wt := postNormTanhGD ε α η x₀ yStar W₀ t
-      let F := fun j => if hj : j < L then tanhBlock (Wt ⟨j, hj⟩) else fun _ => 0
-      ‖tanhBlockDeriv (Wt ⟨k, hk⟩) (postNormEpsState ε α F x₀ k)‖ ≤ L_F) :
-    let q := (1 + α * L_F) / Real.sqrt (1 + α ^ 2 * b ^ 2)
-    ∀ ℓ : Fin L,
-      (∀ t < T,
-        frobNorm (postNormTanhGrad ε α x₀ yStar (postNormTanhGD ε α η x₀ yStar W₀ t) ℓ) ≤
-          q ^ (L - 1 - ℓ.val) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) * Real.sqrt (d : ℝ) *
-            (Real.sqrt (d : ℝ) + ‖yStar‖)) ∧
-      frobNorm (postNormTanhGD ε α η x₀ yStar W₀ T ℓ - W₀ ℓ) ≤
-        η * (T : ℝ) * q ^ (L - 1 - ℓ.val) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) *
-          Real.sqrt (d : ℝ) * (Real.sqrt (d : ℝ) + ‖yStar‖)
-
-theorem postNorm_tanh_saturated_ball_freezing {L : ℕ}
-    (W : Fin L → Matrix (Fin 2) (Fin 2) ℝ)
-    (hball : ∀ ℓ : Fin L, frobNorm (W ℓ - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) :
-    let x₀ : Euc 2 := WithLp.toLp 2 ![1, 1]
-    let F := fun k => if hk : k < L then tanhBlock (W ⟨k, hk⟩) else fun _ => 0
-    (∀ ℓ ≤ L, ∀ i : Fin 2,
-      (4 : ℝ) / 5 ≤ postNormEpsState (1 / 4) 1 F x₀ ℓ i ∧
-      postNormEpsState (1 / 4) 1 F x₀ ℓ i ≤ (6 : ℝ) / 5) ∧
-    (∀ k (hk : k < L),
-      (1 + (133 / 10 : ℝ) ^ 2) * 2 ≤
-        ‖postNormEpsState (1 / 4) 1 F x₀ k + F k (postNormEpsState (1 / 4) 1 F x₀ k)‖ ^ 2 + 2 * (1 / 4) ∧
-      ‖tanhBlockDeriv (W ⟨k, hk⟩) (postNormEpsState (1 / 4) 1 F x₀ k)‖ ≤ (1158 : ℝ) / 100) ∧
-    (1 + (1158 : ℝ) / 100) / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2) ≤ (19 : ℝ) / 20
-
-theorem preNorm_tanh_ball_conditioning_and_balance {d L : ℕ} {ε R : ℝ}
-    (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hR_pos : 0 < R) (hR_lt : R < 1)
-    (hγ_lt : R / Real.sqrt ((1 - R) ^ 2 + ε) < 1)
-    (x₀ yStar : Euc d) (hx₀_lo : Real.sqrt (d : ℝ) ≤ ‖x₀‖)
-    (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R) :
-    let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
-    let mv := Real.sqrt ((1 - R) ^ 2 / ((1 - R) ^ 2 + ε)) / Real.cosh (Real.sqrt (d : ℝ))
-    let F := fun k => if hk : k < L then tanhBlock (W ⟨k, hk⟩) else fun _ => 0
-    let DF := fun k z => if hk : k < L then tanhBlockDeriv (W ⟨k, hk⟩) z else 0
-    (∀ ℓ ≤ L, (1 - R) * Real.sqrt (d : ℝ) ≤ ‖preNormTanhState ε x₀ W ℓ‖) ∧
-    (∀ ℓ ≤ L,
-      let J := preNormEpsJac ε (1 / (L : ℝ)) F DF ℓ (L - ℓ) (preNormEpsState ε (1 / (L : ℝ)) F x₀ ℓ)
-      (∀ v : Euc d, (1 - γ) * ‖v‖ ≤ ‖J v‖ ∧ ‖J v‖ ≤ Real.exp γ * ‖v‖) ∧
-      (∀ v : Euc d,
-        (1 - γ) * ‖v‖ ≤ ‖ContinuousLinearMap.adjoint J v‖ ∧
-        ‖ContinuousLinearMap.adjoint J v‖ ≤ Real.exp γ * ‖v‖)) ∧
-    (∀ ℓ : Fin L,
-      ((1 - γ) * mv * Real.sqrt (d : ℝ) / (L : ℝ)) * ‖preNormTanhState ε x₀ W L - yStar‖ ≤
-        frobNorm (preNormTanhGrad ε x₀ yStar W ℓ) ∧
-      frobNorm (preNormTanhGrad ε x₀ yStar W ℓ) ≤
-        (Real.exp γ * Real.sqrt (d : ℝ) / (L : ℝ)) * ‖preNormTanhState ε x₀ W L - yStar‖) ∧
-    (2 * ((1 - γ) * mv) ^ 2 * (d : ℝ) / (L : ℝ)) * preNormTanhLoss ε x₀ yStar W ≤
-      ∑ ℓ : Fin L, frobNorm (preNormTanhGrad ε x₀ yStar W ℓ) ^ 2
-
-theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
-    (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hR_pos : 0 < R) (hR_lt : R < 1)
-    (hγ_lt : R / Real.sqrt ((1 - R) ^ 2 + ε) < 1)
-    (x₀ yStar : Euc d) (hx₀_lo : Real.sqrt (d : ℝ) ≤ ‖x₀‖)
-    (hη₀_pos : 0 < η₀)
-    (hη₀_le :
-      let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
-      let c₀ := (1 - R) ^ 2
-      let mv := Real.sqrt (c₀ / (c₀ + ε)) / Real.cosh (Real.sqrt (d : ℝ))
-      let μ₀ := ((1 - γ) * mv) ^ 2 * (d : ℝ)
-      let Lφ := 2 / Real.sqrt (c₀ + ε)
-      let Kφ := 4 / (c₀ + ε) + 3 / ((c₀ + ε) * Real.sqrt (d : ℝ))
-      let K1 := Lφ * Real.exp (2 * γ) * Real.sqrt (d : ℝ) + R * Kφ * Real.exp (4 * γ) * (d : ℝ)
-      let Cs := Real.exp γ * Real.sqrt (d : ℝ)
-      let Cpos := (Real.exp (2 * γ) * Real.sqrt (d : ℝ) + Real.exp γ * K1) ^ 2 * Cs ^ 2 +
-        2 * Real.exp γ * K1 * Cs ^ 2
-      η₀ * Cs ≤ 1 ∧ η₀ ≤ μ₀ / Cpos ∧ η₀ * μ₀ ≤ 1)
-    (hr₀_le :
-      let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
-      let c₀ := (1 - R) ^ 2
-      let mv := Real.sqrt (c₀ / (c₀ + ε)) / Real.cosh (Real.sqrt (d : ℝ))
-      let μ₀ := ((1 - γ) * mv) ^ 2 * (d : ℝ)
-      let Cs := Real.exp γ * Real.sqrt (d : ℝ)
-      ‖x₀ - yStar‖ ≤ 1 ∧ (2 * Cs / μ₀) * ‖x₀ - yStar‖ ≤ R) :
-    let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
-    let c₀ := (1 - R) ^ 2
-    let mv := Real.sqrt (c₀ / (c₀ + ε)) / Real.cosh (Real.sqrt (d : ℝ))
-    let μ₀ := ((1 - γ) * mv) ^ 2 * (d : ℝ)
-    let Wt := preNormTanhGD ε (η₀ * (L : ℝ)) x₀ yStar (fun _ => 0)
-    ∀ t : ℕ,
-      (∀ ℓ : Fin L, frobNorm (Wt t ℓ) ≤ R) ∧
-      (∀ ℓ : Fin L,
-        frobNorm (Wt t ℓ) ≤
-          (2 * Real.exp γ * Real.sqrt (d : ℝ) / μ₀) * ‖x₀ - yStar‖) ∧
-      preNormTanhLoss ε x₀ yStar (Wt t) ≤
-        (1 - η₀ * μ₀) ^ t * preNormTanhLoss ε x₀ yStar (fun _ : Fin L => 0)
-
-theorem a41_trained_tanh_pre_post_witness :
-    let x₀ : Euc 2 := WithLp.toLp 2 ![1, 1]
-    (∀ (L T : ℕ) (η : ℝ) (yStar : Euc 2) (W₀ : Fin L → Matrix (Fin 2) (Fin 2) ℝ),
-      0 ≤ η →
-      (∀ t < T, ∀ ℓ : Fin L,
-        frobNorm (postNormTanhGD (1 / 4) 1 η x₀ yStar W₀ t ℓ -
-          (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) →
-      ∀ ℓ : Fin L,
-        frobNorm (postNormTanhGD (1 / 4) 1 η x₀ yStar W₀ T ℓ - W₀ ℓ) ≤
-          η * (T : ℝ) * ((19 : ℝ) / 20) ^ (L - 1 - ℓ.val) *
-            (1 / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2)) * Real.sqrt 2 * (Real.sqrt 2 + ‖yStar‖)) ∧
-    ((2 / 5 : ℝ) / Real.sqrt ((1 - (2 / 5 : ℝ)) ^ 2 + 1 / 4) < 4 / 7) ∧
-    (∀ (L : ℕ), 0 < L →
-      ∃ (η₀ r₀ : ℝ), 0 < η₀ ∧ 0 < r₀ ∧
-        ∀ yStar : Euc 2, ‖x₀ - yStar‖ ≤ r₀ →
-          let γ := (2 / 5 : ℝ) / Real.sqrt ((1 - (2 / 5 : ℝ)) ^ 2 + 1 / 4)
-          let c₀ := (1 - (2 / 5 : ℝ)) ^ 2
-          let mv := Real.sqrt (c₀ / (c₀ + 1 / 4)) / Real.cosh (Real.sqrt 2)
-          let μ₀ := ((1 - γ) * mv) ^ 2 * 2
-          let Wt := preNormTanhGD (1 / 4) (η₀ * (L : ℝ)) x₀ yStar (fun _ => 0)
-          ∀ t : ℕ,
-            (∀ ℓ : Fin L, frobNorm (Wt t ℓ) ≤ 2 / 5) ∧
-            preNormTanhLoss (1 / 4) x₀ yStar (Wt t) ≤
-              (1 - η₀ * μ₀) ^ t * preNormTanhLoss (1 / 4) x₀ yStar (fun _ : Fin L => 0))
 
 ```

@@ -20,14 +20,110 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5d62948`, committed `2026-12-30 14:34:28 +0000`)
-- **Generated**: `2026-12-30 14:39 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `248c170`, committed `2026-12-30 15:08:34 +0000`)
+- **Generated**: `2026-12-30 15:12 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 284 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `284` Lean files (`276,455` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
+- **Scale**: `284` Lean files (`276,483` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D41` — D41 (`D-1` | `D38 × D40`): — Exact General-`K` Staircase Balance Identity & End-to-End `K = 3` — Simultaneous Discrete GD Convergence From Exact Zero `(0, 0, 0)`
+*File*: `TheoryLab/NNSubRiemannian/D41K3StaircaseFromZero.lean` (797 lines | 9 theorems, 0 lemmas, 2 defs)
+
+**Definitions**: `InK3Phase1`, `InK3Phase2`
+
+```lean
+theorem staircase_coord_energy_eq {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) :
+    w i * D38Staircase.stairNegGrad α w i =
+      ∑ m : Fin K, if i.val ≤ m.val then (α m - D38Staircase.prefixProdW w m.val) *
+        D38Staircase.prefixProdW w m.val else 0
+
+theorem staircase_adj_balance_diff {K : ℕ} (α w : Fin K → ℝ) (i : Fin K)
+    (hnext : i.val + 1 < K) :
+    let i1 : Fin K := ⟨i.val + 1, hnext⟩
+    w i * D38Staircase.stairNegGrad α w i - w i1 * D38Staircase.stairNegGrad α w i1 =
+      (α i - D38Staircase.prefixProdW w i.val) * D38Staircase.prefixProdW w i.val
+
+theorem k3_grad_and_loss_exact (w : Fin 3 → ℝ) :
+    let w0 := w 0; let w1 := w 1; let w2 := w 2
+    let p1 := w0 * w1; let p2 := p1 * w2
+    let r1 := (1 - p1) + w2 * (1 - p2)
+    D38Staircase.staircaseLoss (fun _ => 1) w =
+      (1 / 2 : ℝ) * ((1 - w0) ^ 2 + (1 - p1) ^ 2 + (1 - p2) ^ 2) ∧
+    D38Staircase.stairNegGrad (fun _ => 1) w 0 = (1 - w0) + w1 * r1 ∧
+    D38Staircase.stairNegGrad (fun _ => 1) w 1 = w0 * r1 ∧
+    D38Staircase.stairNegGrad (fun _ => 1) w 2 = p1 * (1 - p2)
+
+theorem k3_phase1_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw : InK3Phase1 η w) :
+    let w' := D40Staircase.stairGDStep (fun _ => 1) η w
+    let g0 := D38Staircase.stairNegGrad (fun _ => 1) w 0
+    let g1 := D38Staircase.stairNegGrad (fun _ => 1) w 1
+    let g2 := D38Staircase.stairNegGrad (fun _ => 1) w 2
+    (4 / 25 : ℝ) ≤ g0 ∧ g0 ≤ 3 ∧ 0 ≤ g1 ∧ g1 ≤ 2 ∧ 0 ≤ g2 ∧ g2 ≤ 1 ∧
+    w 0 ≤ w' 0 ∧ w 1 ≤ w' 1 ∧ w 2 ≤ w' 2 ∧
+    0 ≤ w' 2 ∧ w' 2 ≤ w' 1 ∧ w' 1 ≤ w' 0 ∧
+    w' 0 - w' 1 ≤ 51 / 100 ∧
+    w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2
+
+theorem k3_phase2_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw : InK3Phase2 η w) :
+    let w' := D40Staircase.stairGDStep (fun _ => 1) η w
+    let g0 := D38Staircase.stairNegGrad (fun _ => 1) w 0
+    let g1 := D38Staircase.stairNegGrad (fun _ => 1) w 1
+    let g2 := D38Staircase.stairNegGrad (fun _ => 1) w 2
+    w 0 ≤ 121 / 100 ∧ g0 ≤ 3 ∧ (3 / 20 : ℝ) ≤ g1 ∧ g1 ≤ 3 ∧ 0 ≤ g2 ∧ g2 ≤ 1 ∧
+    1 ≤ w' 0 ∧ w' 0 - w' 1 ≤ 51 / 100 ∧
+    0 ≤ w' 2 ∧ w' 2 ≤ w' 1 ∧ w' 1 ≤ w' 0 ∧
+    w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2
+
+theorem k3_handoff_loss_le {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw0_lo : 1 ≤ w 0) (hw0_hi : w 0 ≤ 122 / 100)
+    (hw1_lo : 7 / 10 ≤ w 1) (hw1_hi : w 1 ≤ 1 + 3 * η)
+    (hw2_le1 : w 2 ≤ 1 + 3 * η) (hbar : w 1 ^ 2 / 2 - 3 * η * w 1 ≤ w 2) :
+    D38Staircase.staircaseLoss (fun _ => 1) w ≤ (19 / 20 : ℝ) ^ 2 / 2
+
+theorem k3_handoff_1b_loss_le {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw1_lo : 4 / 5 ≤ w 1) (hw10 : w 1 ≤ w 0)
+    (hw0_hi : w 0 ≤ 1 + 3 * η) (hw21 : w 2 ≤ w 1)
+    (hbar : w 1 ^ 2 / 2 - 3 * η * w 1 ≤ w 2) :
+    D38Staircase.staircaseLoss (fun _ => 1) w ≤ (19 / 20 : ℝ) ^ 2 / 2
+
+theorem staircase_k3_gd_from_zero :
+    ∃ (C_PL η₀ : ℝ), 0 < C_PL ∧ 0 < η₀ ∧
+      ∀ η : ℝ, 0 < η → η ≤ η₀ →
+        let w : ℕ → Fin 3 → ℝ := fun t => (D40Staircase.stairGDStep (fun _ => 1) η)^[t] 0
+        ∃ T : ℕ, (T : ℝ) ≤ 12 / η + 2 ∧
+          (∀ t ≤ T, 0 ≤ w t 2 ∧ w t 2 ≤ w t 1 ∧ w t 1 ≤ w t 0) ∧
+          D38Staircase.staircaseLoss (fun _ => 1) (w T) ≤ (19 / 20 : ℝ) ^ 2 / 2 ∧
+          (∀ s : ℕ, D38Staircase.staircaseLoss (fun _ => 1) (w (T + s)) ≤
+            (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2)) ∧
+          Tendsto (fun t => D38Staircase.staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+          Tendsto (fun t => w t 0) atTop (𝓝 1) ∧
+          Tendsto (fun t => w t 1) atTop (𝓝 1) ∧
+          Tendsto (fun t => w t 2) atTop (𝓝 1)
+
+theorem d41_k3_staircase_from_zero_witness :
+    (let w : Fin 3 → ℝ := ![1 / 2, 1 / 3, 1 / 4]
+     w 0 * D38Staircase.stairNegGrad (fun _ => 1) w 0 -
+       w 1 * D38Staircase.stairNegGrad (fun _ => 1) w 1 = 1 / 4 ∧
+     w 1 * D38Staircase.stairNegGrad (fun _ => 1) w 1 -
+       w 2 * D38Staircase.stairNegGrad (fun _ => 1) w 2 = 5 / 36) ∧
+    (∃ (η C_PL : ℝ), 0 < η ∧ 0 < C_PL ∧
+      let w : ℕ → Fin 3 → ℝ := fun t => (D40Staircase.stairGDStep (fun _ => 1) η)^[t] 0
+      ∃ T : ℕ, (T : ℝ) ≤ 12 / η + 2 ∧
+        D38Staircase.staircaseLoss (fun _ => 1) (w T) ≤ (19 / 20 : ℝ) ^ 2 / 2 ∧
+        (∀ s : ℕ, D38Staircase.staircaseLoss (fun _ => 1) (w (T + s)) ≤
+          (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2)) ∧
+        Tendsto (fun t => w t 0) atTop (𝓝 1) ∧
+        Tendsto (fun t => w t 1) atTop (𝓝 1) ∧
+        Tendsto (fun t => w t 2) atTop (𝓝 1)) ∧
+    (∀ η : ℝ, ∀ t : ℕ,
+      D38Staircase.leapLoss (K
+
+```
 
 ### `O43` — O43 (`O-2` | `O03 × O39 × C01`): — General-Angle & Arbitrary-`d` Rotating-Eigenspace EoS Phase Diagrams — and Exact Multi-Step Coupled Bilinear EoS Self-Stabilization
 *File*: `TheoryLab/NNSubRiemannian/O43RotatingAndBilinearEoS.lean` (1683 lines | 13 theorems, 2 lemmas, 11 defs)
@@ -781,195 +877,5 @@ theorem o42_noncommuting_adam_global_witness :
     (quadLoss H5 ![1 / 10, 0] <
       quadLoss H5 (adamBCStep H5 1 (1 / 2) (3 / 4) (1 / 100) 0 (![1 / 10, 0], 0, 0)).1) ∧
     (∃ z : ℝ, z < -1 ∧ z ^ 2 - (1 + (1 / 2 : ℝ) - 125 * (1 - 1 / 2)) * z + 1 / 2 = 0)
-
-```
-
-### `A40` — A40 (`A-5` | `A07 × A37`): — Coupled Task + Load-Balancing MoE Joint Training Trajectories, — Exact `λ_crit` Phase Transition, KL Lyapunov & Starved-Expert Extinction
-*File*: `TheoryLab/NNSubRiemannian/A40CoupledMoEJointTraining.lean` (2288 lines | 12 theorems, 3 lemmas, 4 defs)
-
-**Definitions**: `klDiv`, `moeJointPotential`, `moeJointLoss`, `moeJointStep`
-
-```lean
-theorem hasDerivAt_moeJointPotential {E : ℕ} (hE : 0 < E) (lam : ℝ)
-    (r s : Fin E → ℝ) (e : Fin E) :
-    let p := moeRouter s
-    let rBar := ∑ k : Fin E, p k * r k
-    let pBar := ∑ k : Fin E, p k * p k
-    HasDerivAt
-      (fun t : ℝ => moeJointPotential lam r (moeRouter (Function.update s e (s e + t))))
-      (-(p e * (r e - rBar)) + lam * (E : ℝ) * p e * (p e - pBar)) 0
-
-theorem moeJointPotential_strong_convex_diff {E : ℕ} (lam : ℝ) (r p q : Fin E → ℝ) :
-    moeJointPotential lam r p - moeJointPotential lam r q =
-      (∑ e : Fin E, (p e - q e) * (lam * (E : ℝ) * q e - r e)) +
-        (lam * (E : ℝ) / 2) * ∑ e : Fin E, (p e - q e) ^ 2
-
-theorem moeJointPotential_interior_minimizer {E : ℕ} (hE : 0 < E) {lam : ℝ}
-    (r : Fin E → ℝ)
-    (hlam : ∀ e : Fin E, (E : ℝ)⁻¹ * (∑ k : Fin E, r k) - r e < lam) :
-    let rMean := (E : ℝ)⁻¹ * ∑ k : Fin E, r k
-    let rVar := (E : ℝ)⁻¹ * ∑ k : Fin E, (r k - rMean) ^ 2
-    let pStar : Fin E → ℝ := fun e => (E : ℝ)⁻¹ + (r e - rMean) / (lam * (E : ℝ))
-    (∀ e, 0 < pStar e) ∧
-    (∑ e : Fin E, pStar e = 1) ∧
-    (∀ p : Fin E → ℝ, (∑ e : Fin E, p e = 1) →
-      moeJointPotential lam r p - moeJointPotential lam r pStar =
-        (lam * (E : ℝ) / 2) * ∑ e : Fin E, (p e - pStar e) ^ 2) ∧
-    (moeAuxLoss pStar pStar = 1 + rVar / lam ^ 2) ∧
-    (moeTaskLoss r pStar = -rMean - rVar / lam)
-
-theorem moeJointPotential_collapse_minimizer {E : ℕ} {lam Δ : ℝ}
-    (hlam : 0 ≤ lam) (r : Fin E → ℝ) (e₀ : Fin E)
-    (hΔ : ∀ e : Fin E, e ≠ e₀ → Δ ≤ r e₀ - r e)
-    (p : Fin E → ℝ) (hp_nn : ∀ e, 0 ≤ p e) (hp_sum : ∑ e : Fin E, p e = 1) :
-    (Δ - lam * (E : ℝ)) * (1 - p e₀) ≤
-      moeJointPotential lam r p - moeJointPotential lam r (Pi.single (M := fun _ => ℝ) e₀ 1)
-
-theorem moeRouterStep_kl_descent {E : ℕ} (hE : 0 < E) {η lam R : ℝ}
-    (hη0 : 0 < η) (hlam : 0 < lam)
-    (r s : Fin E → ℝ) (hr : ∀ i j, r i - r j ≤ R)
-    (hlam_int : ∀ e : Fin E, (E : ℝ)⁻¹ * (∑ k : Fin E, r k) - r e < lam)
-    (hη_lam : η * lam * (E : ℝ) ≤ 1 / 4)
-    (hηG : η * (lam * (E : ℝ) + R) ≤ 1 / 2) :
-    let rMean := (E : ℝ)⁻¹ * ∑ k : Fin E, r k
-    let pStar : Fin E → ℝ := fun e => (E : ℝ)⁻¹ + (r e - rMean) / (lam * (E : ℝ))
-    let p := moeRouter s
-    let s' := moeRouterStep η lam r s
-    let u : Fin E → ℝ := fun k => p k - pStar k
-    let uBar := ∑ k : Fin E, p k * u k
-    klDiv pStar (moeRouter s') - klDiv pStar p ≤
-      -(η * lam * (E : ℝ) / 2) * ∑ k : Fin E, p k * (u k - uBar) ^ 2
-
-theorem moe_coupled_aux_noncollapse_and_convergence {E : ℕ} (hE : 0 < E) {η lam R : ℝ}
-    (hη0 : 0 < η) (hlam : 0 < lam)
-    (r s₀ : Fin E → ℝ) (hr : ∀ i j, r i - r j ≤ R)
-    (hlam_int : ∀ e : Fin E, (E : ℝ)⁻¹ * (∑ k : Fin E, r k) - r e < lam)
-    (hη_lam : η * lam * (E : ℝ) ≤ 1 / 4)
-    (hηG : η * (lam * (E : ℝ) + R) ≤ 1 / 2) :
-    let traj : ℕ → Fin E → ℝ := fun t => (moeRouterStep η lam r)^[t] s₀
-    let rMean := (E : ℝ)⁻¹ * ∑ k : Fin E, r k
-    let pStar : Fin E → ℝ := fun e => (E : ℝ)⁻¹ + (r e - rMean) / (lam * (E : ℝ))
-    ∃ c₀ : ℝ, 0 < c₀ ∧ 0 < η * lam * (E : ℝ) * c₀ ^ 2 / 2 ∧ η * lam * (E : ℝ) * c₀ ^ 2 / 2 < 1 ∧
-      (∀ t e, c₀ ≤ moeRouter (traj t) e) ∧
-      (∀ t, klDiv pStar (moeRouter (traj t)) ≤
-        (1 - η * lam * (E : ℝ) * c₀ ^ 2 / 2) ^ t * klDiv pStar (moeRouter s₀)) ∧
-      (∀ t, ∑ e : Fin E, (moeRouter (traj t) e - pStar e) ^ 2 ≤
-        2 * (1 - η * lam * (E : ℝ) * c₀ ^ 2 / 2) ^ t * klDiv pStar (moeRouter s₀))
-
-theorem moe_coupled_subcritical_collapse {E : ℕ} (hE : 2 ≤ E) {η lam R Δ : ℝ}
-    (hη0 : 0 < η) (hlam : 0 ≤ lam)
-    (r s₀ : Fin E → ℝ) (e₀ : Fin E)
-    (hr : ∀ i j, r i - r j ≤ R)
-    (hΔ : ∀ e : Fin E, e ≠ e₀ → Δ ≤ r e₀ - r e)
-    (hsub : lam * (E : ℝ) < Δ)
-    (hηG : η * (lam * (E : ℝ) + R) ≤ 1 / 4)
-    (hbasin : (lam * (E : ℝ) + R) * (1 - moeRouter s₀ e₀) ≤ Δ - lam * (E : ℝ)) :
-    let traj : ℕ → Fin E → ℝ := fun t => (moeRouterStep η lam r)^[t] s₀
-    let a : ℕ → ℝ := fun t => -Real.log (moeRouter (traj t) e₀)
-    let c := (η / 2) * (Δ - lam * (E : ℝ)) * (moeRouter s₀ e₀) ^ 3
-    0 < c ∧
-    (∀ t, moeRouter s₀ e₀ ≤ moeRouter (traj t) e₀) ∧
-    (∀ t, a t ≤ a 0 / (1 + c * a 0 * (t : ℝ))) ∧
-    Tendsto (fun t => moeRouter (traj t) e₀) atTop (nhds 1) ∧
-    Tendsto (fun t => moeAuxLoss (moeRouter (traj t)) (moeRouter (traj t))) atTop (nhds (E : ℝ))
-
-theorem hasDerivAt_moeJointLoss_w_and_s {E d : ℕ} (hE : 0 < E) (lam lamW : ℝ)
-    (y : Fin E → Fin d → ℝ) (s : Fin E → ℝ) (w : Fin E → Fin d → ℝ)
-    (e : Fin E) (i : Fin d) :
-    let p := moeRouter s
-    let r : Fin E → ℝ := fun k => -(1 / 2 : ℝ) * ∑ j : Fin d, (w k j - y k j) ^ 2
-    let rBar := ∑ k : Fin E, p k * r k
-    let pBar := ∑ k : Fin E, p k * p k
-    HasDerivAt
-      (fun t : ℝ => moeJointLoss lam lamW y s
-        (Function.update w e (Function.update (w e) i (w e i + t))))
-      (p e * (w e i - y e i) + lamW * w e i) 0 ∧
-    HasDerivAt
-      (fun t : ℝ => moeJointLoss lam lamW y (Function.update s e (s e + t)) w)
-      (-(p e * (r e - rBar)) + lam * (E : ℝ) * p e * (p e - pBar)) 0
-
-theorem moe_joint_no_aux_collapse_and_extinction {E d : ℕ} (hE : 2 ≤ E)
-    {ηs ηw lamW M : ℝ}
-    (hηs : 0 < ηs) (hηw : 0 < ηw) (hlamW0 : 0 < lamW) (hlamW1 : lamW ≤ 1 / 6) (hM : 0 < M)
-    (y : Fin E → Fin d → ℝ) (hy : ∀ e, ∑ i : Fin d, y e i ^ 2 = M)
-    (s₀ : Fin E → ℝ) (e₀ : Fin E)
-    (hsym : ∀ e₁ e₂, e₁ ≠ e₀ → e₂ ≠ e₀ → s₀ e₁ = s₀ e₂)
-    (hp₀ : 1 - lamW / 2 ≤ moeRouter s₀ e₀)
-    (hηw_step : ηw * (1 + lamW) ≤ 1)
-    (hηs_step : ηs * (M / 2) ≤ 1 / 4) :
-    let traj : ℕ → (Fin E → ℝ) × (Fin E → Fin d → ℝ) :=
-      fun t => (moeJointStep ηs ηw 0 lamW y)^[t] (s₀, fun _ _ => 0)
-    let p : ℕ → Fin E → ℝ := fun t => moeRouter (traj t).1
-    (∀ t, p t e₀ ≤ p (t + 1) e₀) ∧
-    (∃ T₀ : ℕ, ∃ c : ℝ, 0 < c ∧
-      ∀ k : ℕ, -Real.log (p (T₀ + k) e₀) ≤
-        (-Real.log (p T₀ e₀)) / (1 + c * (-Real.log (p T₀ e₀)) * (k : ℝ))) ∧
-    Tendsto (fun t => p t e₀) atTop (nhds 1) ∧
-    Tendsto (fun t => moeAuxLoss (p t) (p t)) atTop (nhds (E : ℝ)) ∧
-    Tendsto (fun t => ∑ i : Fin d, ((traj t).2 e₀ i - (1 + lamW)⁻¹ * y e₀ i) ^ 2) atTop (nhds 0) ∧
-    (∀ e ≠ e₀, Tendsto (fun t => ∑ i : Fin d, ((traj t).2 e i) ^ 2) atTop (nhds 0))
-
-theorem moe_joint_aux_noncollapse {E d : ℕ} (hE : 0 < E)
-    {ηs ηw lam lamW B : ℝ}
-    (hηs : 0 < ηs) (hηw : 0 < ηw) (hlam : 0 < lam) (hlamW : 0 ≤ lamW) (hB : 0 < B)
-    (y : Fin E → Fin d → ℝ) (hy : ∀ e, ∑ i : Fin d, y e i ^ 2 ≤ B ^ 2)
-    (s₀ : Fin E → ℝ)
-    (hkl₀ : klDiv (fun _ : Fin E => (E : ℝ)⁻¹) (moeRouter s₀) ≤ 1 / (2 * (E : ℝ)))
-    (hlam_bd : 200 * (E : ℝ) * (B ^ 2 / 2) ^ 2 ≤ lam ^ 2)
-    (hηw_step : ηw * (1 + lamW) ≤ 1)
-    (hηs_lam : ηs * lam * (E : ℝ) ≤ 1 / 16)
-    (hηs_G : ηs * (lam * (E : ℝ) + B ^ 2 / 2) ≤ 1 / 2) :
-    let traj : ℕ → (Fin E → ℝ) × (Fin E → Fin d → ℝ) :=
-      fun t => (moeJointStep ηs ηw lam lamW y)^[t] (s₀, fun _ _ => 0)
-    let p : ℕ → Fin E → ℝ := fun t => moeRouter (traj t).1
-    let c₀ := 1 / (5 * (E : ℝ))
-    let α : ℕ → Fin E → ℝ :=
-      Nat.rec (fun _ => 0) (fun t prev e => (1 - ηw * (p t e + lamW)) * prev e + ηw * p t e)
-    (∀ t e, ∑ i : Fin d, ((traj t).2 e i - y e i) ^ 2 ≤ B ^ 2) ∧
-    (∀ t, klDiv (fun _ : Fin E => (E : ℝ)⁻¹) (p t) ≤ 1 / (2 * (E : ℝ))) ∧
-    (∀ t e, c₀ ≤ p t e) ∧
-    (∀ t e, (c₀ / (c₀ + lamW)) * (1 - (1 - ηw * (c₀ + lamW)) ^ t) ≤ α t e)
-
-theorem moe_joint_aux_zero_wd_convergence {E d : ℕ} (hE : 0 < E)
-    {ηs ηw lam B : ℝ}
-    (hηs : 0 < ηs) (hηw : 0 < ηw) (hlam : 0 < lam) (hB : 0 < B)
-    (y : Fin E → Fin d → ℝ) (s₀ : Fin E → ℝ) (w₀ : Fin E → Fin d → ℝ)
-    (hw₀ : ∀ e, ∑ i : Fin d, (w₀ e i - y e i) ^ 2 ≤ B ^ 2)
-    (hkl₀ : klDiv (fun _ : Fin E => (E : ℝ)⁻¹) (moeRouter s₀) ≤ 1 / (2 * (E : ℝ)))
-    (hlam_bd : 200 * (E : ℝ) * (B ^ 2 / 2) ^ 2 ≤ lam ^ 2)
-    (hηw_step : ηw ≤ 1)
-    (hηs_lam : ηs * lam * (E : ℝ) ≤ 1 / 16)
-    (hηs_G : ηs * (lam * (E : ℝ) + B ^ 2 / 2) ≤ 1 / 2) :
-    let traj : ℕ → (Fin E → ℝ) × (Fin E → Fin d → ℝ) :=
-      fun t => (moeJointStep ηs ηw lam 0 y)^[t] (s₀, w₀)
-    let p : ℕ → Fin E → ℝ := fun t => moeRouter (traj t).1
-    let c₀ := 1 / (5 * (E : ℝ))
-    (∀ t e, c₀ ≤ p t e) ∧
-    (∀ t e, ∑ i : Fin d, ((traj t).2 e i - y e i) ^ 2 ≤
-      (1 - ηw * c₀) ^ (2 * t) * ∑ i : Fin d, (w₀ e i - y e i) ^ 2) ∧
-    (∃ C γ : ℝ, 0 ≤ C ∧ 0 < γ ∧ γ < 1 ∧
-      ∀ t, klDiv (fun _ : Fin E => (E : ℝ)⁻¹) (p t) ≤ C * γ ^ t) ∧
-    (∀ e, Tendsto (fun t => p t e) atTop (nhds (E : ℝ)⁻¹)) ∧
-    Tendsto (fun t => moeAuxLoss (p t) (p t)) atTop (nhds 1)
-
-theorem a40_coupled_moe_witness :
-    let r : Fin 2 → ℝ := ![1, 0]
-    let sSub : Fin 2 → ℝ := ![Real.log 4, 0]
-    let yExt : Fin 2 → Fin 1 → ℝ := fun _ _ => 1
-    let sExt : Fin 2 → ℝ := ![Real.log 11, 0]
-    let yAux : Fin 2 → Fin 1 → ℝ := fun _ _ => 1 / 4
-    let sAux : Fin 2 → ℝ := ![Real.log 2, 0]
-    (Tendsto (fun t => moeAuxLoss (moeRouter ((moeRouterStep (1 / 10) (1 / 4) r)^[t] sSub))
-        (moeRouter ((moeRouterStep (1 / 10) (1 / 4) r)^[t] sSub))) atTop (nhds 2)) ∧
-    (∃ c₁ : ℝ, 0 < c₁ ∧ ∀ t e, c₁ ≤ moeRouter ((moeRouterStep (1 / 12) 1 r)^[t] 0) e) ∧
-    (∃ c₂ : ℝ, 0 < c₂ ∧ ∀ t e, c₂ ≤ moeRouter ((moeRouterStep (1 / 20) 2 r)^[t] 0) e) ∧
-    (Tendsto (fun t => ∑ i : Fin 1, (((moeJointStep (1 / 2) (1 / 2) 0 (1 / 6) yExt)^[t]
-        (sExt, fun _ _ => 0)).2 1 i) ^ 2) atTop (nhds 0)) ∧
-    (∀ t e, (1 / 10 : ℝ) ≤ moeRouter ((moeJointStep (1 / 32) (1 / 2) 1 (1 / 6) yAux)^[t]
-        (sAux, fun _ _ => 0)).1 e) ∧
-    (Tendsto (fun t => moeAuxLoss
-        (moeRouter ((moeJointStep (1 / 32) (1 / 2) 1 0 yAux)^[t] (sAux, fun _ _ => 0)).1)
-        (moeRouter ((moeJointStep (1 / 32) (1 / 2) 1 0 yAux)^[t] (sAux, fun _ _ => 0)).1))
-      atTop (nhds 1))
 
 ```
