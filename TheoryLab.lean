@@ -262,3 +262,4 @@ import TheoryLab.NNSubRiemannian.A35HolonomyOrderVariance
 import TheoryLab.NNSubRiemannian.O37AnisotropicFiberDrift
 import TheoryLab.NNSubRiemannian.D35NonlinearXORSeparation
 import TheoryLab.NNSubRiemannian.M29ICLMetaGDFiniteSample
+import TheoryLab.NNSubRiemannian.A36TrainedResNetConditioning
