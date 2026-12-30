@@ -271,3 +271,4 @@ import TheoryLab.NNSubRiemannian.O39HighDimEoSRotatingCurvature
 import TheoryLab.NNSubRiemannian.D37CoupledAttnMLPRankDynamics
 import TheoryLab.NNSubRiemannian.M31NonlinearNFAClosureControl
 import TheoryLab.NNSubRiemannian.A38SwiGLUBalanceAndSpecialization
+import TheoryLab.NNSubRiemannian.O40SelfConsistentEpsRMSNormWD
