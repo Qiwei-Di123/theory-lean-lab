@@ -328,15 +328,20 @@ private lemma weighted_sum_norm_le {n d : ℕ} (c : Fin n → ℝ) (X : Fin n �
     nlinarith [abs_nonneg (dotProduct (X i₁) (X i₂)), sq_nonneg C]
   have hbil : dotProduct v v =
       ∑ i₁ : Fin n, ∑ i₂ : Fin n, (c i₁ * c i₂) * dotProduct (X i₁) (X i₂) := by
-    simp only [dotProduct, v, Finset.sum_mul, Finset.mul_sum]
-    calc ∑ k : Fin d, ∑ i₁ : Fin n, ∑ i₂ : Fin n, (c i₁ * X i₁ k) * (c i₂ * X i₂ k)
-        = ∑ i₁ : Fin n, ∑ k : Fin d, ∑ i₂ : Fin n, (c i₁ * X i₁ k) * (c i₂ * X i₂ k) :=
+    calc dotProduct v v
+        = ∑ k : Fin d, (∑ i₁ : Fin n, c i₁ * X i₁ k) * (∑ i₂ : Fin n, c i₂ * X i₂ k) := rfl
+      _ = ∑ k : Fin d, ∑ i₁ : Fin n, ∑ i₂ : Fin n, (c i₁ * X i₁ k) * (c i₂ * X i₂ k) :=
+            Finset.sum_congr rfl fun k _ => by
+              rw [Finset.sum_mul]
+              exact Finset.sum_congr rfl fun i₁ _ => Finset.mul_sum ..
+      _ = ∑ i₁ : Fin n, ∑ k : Fin d, ∑ i₂ : Fin n, (c i₁ * X i₁ k) * (c i₂ * X i₂ k) :=
             Finset.sum_comm
       _ = ∑ i₁ : Fin n, ∑ i₂ : Fin n, ∑ k : Fin d, (c i₁ * X i₁ k) * (c i₂ * X i₂ k) :=
             Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-      _ = ∑ i₁ : Fin n, ∑ i₂ : Fin n, (c i₁ * c i₂) * ∑ k : Fin d, X i₁ k * X i₂ k :=
+      _ = ∑ i₁ : Fin n, ∑ i₂ : Fin n, (c i₁ * c i₂) * dotProduct (X i₁) (X i₂) :=
             Finset.sum_congr rfl fun i₁ _ => Finset.sum_congr rfl fun i₂ _ => by
-              rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
+              simp only [dotProduct, Finset.mul_sum]
+              exact Finset.sum_congr rfl fun k _ => by ring
   have hsq : dotProduct v v ≤ (M * C) ^ 2 := by
     rw [hbil]
     calc ∑ i₁ : Fin n, ∑ i₂ : Fin n, (c i₁ * c i₂) * dotProduct (X i₁) (X i₂)
@@ -345,8 +350,12 @@ private lemma weighted_sum_norm_le {n d : ℕ} (c : Fin n → ℝ) (X : Fin n �
               refine le_trans (le_abs_self _) ?_
               rw [abs_mul, abs_mul]
               exact mul_le_mul_of_nonneg_left (hcs i₁ i₂) (mul_nonneg (abs_nonneg _) (abs_nonneg _))
+      _ = (∑ i₁ : Fin n, ∑ i₂ : Fin n, |c i₁| * |c i₂|) * C ^ 2 := by
+            simp_rw [← Finset.sum_mul]
       _ = (∑ i : Fin n, |c i|) ^ 2 * C ^ 2 := by
-            simp_rw [← Finset.sum_mul, ← Finset.mul_sum, sq]
+            congr 1
+            rw [sq, Finset.sum_mul]
+            exact Finset.sum_congr rfl fun i₁ _ => (Finset.mul_sum ..).symm
       _ ≤ M ^ 2 * C ^ 2 :=
             mul_le_mul_of_nonneg_right
               (pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => abs_nonneg _) hc 2) (sq_nonneg C)
@@ -558,9 +567,17 @@ theorem ntk_nonlinear_multistep_kernel_freeze {N d n T : ℕ}
                 _ = (n : ℝ) * B * Lσ * Real.sqrt (d : ℝ) * R := by ring
             have hsc : dotProduct dw dw =
                 ((η / ((n : ℝ) * Real.sqrt (N : ℝ))) * |st.1 j|) ^ 2 * dotProduct v v := by
-              simp only [dotProduct, hdw_eq, Finset.mul_sum]
-              exact Finset.sum_congr rfl fun k _ => by
-                rw [mul_pow, sq_abs]; ring
+              calc dotProduct dw dw
+                  = ∑ k : Fin d, dw k * dw k := rfl
+                _ = ∑ k : Fin d, ((η / ((n : ℝ) * Real.sqrt (N : ℝ))) * |st.1 j|) ^ 2 * (v k * v k) :=
+                      Finset.sum_congr rfl fun k _ => by
+                        have hdk : dw k = -(η / ((n : ℝ) * Real.sqrt (N : ℝ))) * st.1 j * v k := hdw_eq k
+                        rw [hdk]; rw [show (-(η / ((n : ℝ) * Real.sqrt (N : ℝ))) * st.1 j * v k) *
+                            (-(η / ((n : ℝ) * Real.sqrt (N : ℝ))) * st.1 j * v k) =
+                            (η / ((n : ℝ) * Real.sqrt (N : ℝ))) ^ 2 * (st.1 j ^ 2) * (v k * v k) by ring]
+                        rw [mul_pow, sq_abs]
+                _ = ((η / ((n : ℝ) * Real.sqrt (N : ℝ))) * |st.1 j|) ^ 2 * dotProduct v v :=
+                      (Finset.mul_sum ..).symm
             calc Real.sqrt (dotProduct dw dw)
                 = ((η / ((n : ℝ) * Real.sqrt (N : ℝ))) * |st.1 j|) * Real.sqrt (dotProduct v v) := by
                     rw [hsc, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
@@ -634,10 +651,16 @@ theorem ntk_nonlinear_multistep_kernel_freeze {N d n T : ℕ}
     rw [hsplit]
     have htri := abs_add_le ((a1 - b1) * a2) (b1 * (a2 - b2))
     rw [abs_mul, abs_mul] at htri
-    have h1 := mul_le_mul (hd_lip i₁) (hσ_bd ((traj t).2 j) i₂ ht_n) (abs_nonneg _) (by positivity)
-    have h2 := mul_le_mul (hσ_bd (W₀_mat j) i₁ (by linarith)) (hd_lip i₂) (abs_nonneg _) (by positivity)
+    have hc1_nn : 0 ≤ Lσ * (Real.sqrt (d : ℝ) * R) * ((t : ℝ) * Cw) :=
+      mul_nonneg (mul_nonneg hLσ (mul_nonneg (Real.sqrt_nonneg _) hR))
+        (mul_nonneg (Nat.cast_nonneg t) hCw_nn)
+    have hc2_nn : 0 ≤ Lσ * (W₀ + 1) * (Real.sqrt (d : ℝ) * R) :=
+      mul_nonneg (mul_nonneg hLσ (by linarith)) (mul_nonneg (Real.sqrt_nonneg _) hR)
+    have h1 := mul_le_mul (hd_lip i₁) (hσ_bd ((traj t).2 j) i₂ ht_n) (abs_nonneg _) hc1_nn
+    have h2 := mul_le_mul (hσ_bd (W₀_mat j) i₁ (by linarith)) (hd_lip i₂) (abs_nonneg _) hc2_nn
     have hsqd : Real.sqrt (d : ℝ) * Real.sqrt (d : ℝ) = (d : ℝ) := Real.mul_self_sqrt hd_pos.le
-    calc |a1 * a2 - b1 * b2| ≤ _ := htri
+    calc |(a1 - b1) * a2 + b1 * (a2 - b2)|
+        ≤ |a1 - b1| * |a2| + |b1| * |a2 - b2| := htri
       _ ≤ Lσ * (Real.sqrt (d : ℝ) * R) * ((t : ℝ) * Cw) * (Lσ * (W₀ + 1) * (Real.sqrt (d : ℝ) * R)) +
           Lσ * (W₀ + 1) * (Real.sqrt (d : ℝ) * R) * (Lσ * (Real.sqrt (d : ℝ) * R) * ((t : ℝ) * Cw)) :=
           add_le_add h1 h2
