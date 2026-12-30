@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "f23bd94",
-  "commit_date": "2026-12-30 20:24:54 +0000",
-  "generated_at": "2026-12-30 20:31 UTC",
+  "commit_sha": "19a9679",
+  "commit_date": "2026-12-30 20:50:08 +0000",
+  "generated_at": "2026-12-30 20:54 UTC",
   "integrity_passed": true,
-  "total_lean_files": 293,
-  "total_lines": 289176,
-  "total_theorems": 2048,
-  "total_lemmas": 1305,
+  "total_lean_files": 294,
+  "total_lines": 289900,
+  "total_theorems": 2056,
+  "total_lemmas": 1306,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 43,
-    "O": 46,
+    "O": 47,
     "D": 43,
     "M": 37
   },
   "recent_modules": [
+    {
+      "id": "O48",
+      "title": "O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`): — Gauge-Covariant Two-Sided Polar Balance Preservation on Multi-Layer Fibers — & General Impossibility of Independent One-Sided",
+      "theorems": 8,
+      "file": "TheoryLab/NNSubRiemannian/O48GaugeCovariantFiberBalance.lean"
+    },
     {
       "id": "M37",
       "title": "M37 (`M × A` | `M01 × A15 × A39 × O07` | Motivated by `P01`): — Data-Weighted Mahalanobis Modular Norm, Two-Sided Finsler Duality — & Rank-1 Pre-RMSNorm Spike Separation",
@@ -71,32 +77,26 @@
       "title": "M35 (`M-1` | `M33 × M34`): Random-Init `λ_min(K(0))` & Output Concentration, — Unconditional High-Probability Global NTK Convergence & `n > d` Non-Orthogonal `tanh` Positivity",
       "theorems": 15,
       "file": "TheoryLab/NNSubRiemannian/M35RandomInitNTK.lean"
-    },
-    {
-      "id": "A01",
-      "title": "A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling",
-      "theorems": 15,
-      "file": "TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 106.1,
-      "est_tokens": 30489
+      "size_kb": 108.0,
+      "est_tokens": 30976
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 52.1,
-      "est_tokens": 14401
+      "size_kb": 54.9,
+      "est_tokens": 15174
     },
     "papers": {
       "filename": "packet_papers.md",
       "rel_path": "docs/review/packet_papers.md",
-      "size_kb": 49.8,
-      "est_tokens": 14578
+      "size_kb": 57.9,
+      "est_tokens": 16786
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 256.3,
-      "est_tokens": 69330
+      "size_kb": 264.2,
+      "est_tokens": 71497
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1166.8,
-      "est_tokens": 317660
+      "size_kb": 1174.7,
+      "est_tokens": 319827
     }
   }
 }

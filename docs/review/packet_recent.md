@@ -20,14 +20,158 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f23bd94`, committed `2026-12-30 20:24:54 +0000`)
-- **Generated**: `2026-12-30 20:31 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 293 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `293` Lean files (`289,176` lines), **`2048`** public `theorem` declarations, **`1305`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=46 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `19a9679`, committed `2026-12-30 20:50:08 +0000`)
+- **Generated**: `2026-12-30 20:54 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 294 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `294` Lean files (`289,900` lines), **`2056`** public `theorem` declarations, **`1306`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=47 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O48` — O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`): — Gauge-Covariant Two-Sided Polar Balance Preservation on Multi-Layer Fibers — & General Impossibility of Independent One-Sided
+*File*: `TheoryLab/NNSubRiemannian/O48GaugeCovariantFiberBalance.lean` (724 lines | 8 theorems, 1 lemmas, 5 defs)
+
+**Definitions**: `metricBalance`, `covW1`, `covW2`, `covCostate`, `planeSwap`
+
+```lean
+theorem metricBalance_eq_imbalance_tilde {d_in r d_out : Type*}
+    [Fintype d_in] [Fintype d_out] [Fintype r]
+    (G G_inv : Matrix r r ℝ)
+    (R_in_inv : Matrix d_in d_in ℝ) (R_out : Matrix d_out d_out ℝ)
+    (W₁ : Matrix r d_in ℝ) (W₂ : Matrix d_out r ℝ)
+    (hRin_sym : R_in_invᵀ = R_in_inv) (hRout_sym : R_outᵀ = R_out) :
+    metricBalance G G_inv R_in_inv R_out W₁ W₂ =
+      imbalance (covW1 G_inv R_in_inv W₁) (covW2 G R_out W₂)
+
+theorem cov_endToEnd_and_gradient_pullback {d_in r d_out : Type*}
+    [Fintype d_in] [Fintype d_out] [Fintype r] [DecidableEq d_in] [DecidableEq d_out] [DecidableEq r]
+    (G G_inv : Matrix r r ℝ)
+    (R_in R_in_inv : Matrix d_in d_in ℝ)
+    (R_out R_out_inv : Matrix d_out d_out ℝ)
+    (W₁ ΔW₁ : Matrix r d_in ℝ) (W₂ ΔW₂ : Matrix d_out r ℝ)
+    (U : Matrix d_out d_in ℝ)
+    (hG_LR : G * G_inv = 1)
+    (hRin_LR : R_in * R_in_inv = 1) (hRin_RL : R_in_inv * R_in = 1)
+    (hRout_LR : R_out * R_out_inv = 1) (hRout_RL : R_out_inv * R_out = 1)
+    (hRin_sym : R_inᵀ = R_in) (hRout_sym : R_outᵀ = R_out)
+    (hRout_inv_sym : R_out_invᵀ = R_out_inv) :
+    let Wt1 := covW1 G_inv R_in_inv W₁
+    let Wt2 := covW2 G R_out W₂
+    let dWt1 := covW1 G_inv R_in_inv ΔW₁
+    let dWt2 := covW2 G R_out ΔW₂
+    let Ut := covCostate R_in R_out_inv U
+    Wt2 * Wt1 = R_out * (W₂ * W₁) * R_in_inv ∧
+    frobInner U (W₂ * ΔW₁ + ΔW₂ * W₁) = frobInner Ut (Wt2 * dWt1 + dWt2 * Wt1) ∧
+    horizStep1 Wt2 Ut = Gᵀ * horizStep1 W₂ U * R_in ∧
+    horizStep2 Wt1 Ut = R_out_inv * horizStep2 W₁ U * G_invᵀ
+
+theorem gauge_covariant_two_sided_polar_preserves_balance {r : Type*} [Fintype r] [DecidableEq r]
+    {G G_inv R_in R_in_inv R_out R_out_inv W₁ W₂ Q₁ Q₂ U P₁ S₁ P₂ S₂ : Matrix r r ℝ}
+    {r₀ η lam : ℝ} (hr₀ : 0 < r₀)
+    (hG_LR : G * G_inv = 1) (hG_RL : G_inv * G = 1)
+    (hRin_LR : R_in * R_in_inv = 1) (hRin_RL : R_in_inv * R_in = 1)
+    (hRout_LR : R_out * R_out_inv = 1) (hRout_RL : R_out_inv * R_out = 1)
+    (hRin_sym : R_inᵀ = R_in) (hRout_sym : R_outᵀ = R_out)
+    (hQ₁ : Q₁ * Q₁ᵀ = 1) (hQ₁' : Q₁ᵀ * Q₁ = 1)
+    (hQ₂ : Q₂ * Q₂ᵀ = 1) (hQ₂' : Q₂ᵀ * Q₂ = 1)
+    (hbal₁ : covW1 G_inv R_in_inv W₁ = r₀ • Q₁)
+    (hbal₂ : covW2 G R_out W₂ = r₀ • Q₂)
+    (hU : IsUnit U)
+    (hpol₁ : IsPolarDecomp (Gᵀ * horizStep1 W₂ U * R_in) P₁ S₁)
+    (hpol₂ : IsPolarDecomp (R_out_inv * horizStep2 W₁ U * G_invᵀ) P₂ S₂) :
+    let W₁' := (1 - η * lam) • W₁ + η • (G * P₁ * R_in)
+    let W₂' := (1 - η * lam) • W₂ + η • (R_out_inv * P₂ * G_inv)
+    metricBalance G G_inv R_in_inv R_out W₁ W₂ = 0 ∧
+    metricBalance G G_inv R_in_inv R_out W₁' W₂' = 0
+
+theorem gauge_covariant_horizFlow_preserves_metricBalance
+    {d_in r d_out : Type*} [Fintype d_in] [Fintype d_out] [Fintype r]
+    [DecidableEq d_in] [DecidableEq d_out] [DecidableEq r]
+    (G G_inv : Matrix r r ℝ)
+    (R_in R_in_inv : Matrix d_in d_in ℝ)
+    (R_out R_out_inv : Matrix d_out d_out ℝ)
+    (hG_LR : G * G_inv = 1) (hG_RL : G_inv * G = 1)
+    (hRin_LR : R_in * R_in_inv = 1) (hRin_RL : R_in_inv * R_in = 1)
+    (hRout_LR : R_out * R_out_inv = 1) (hRout_RL : R_out_inv * R_out = 1)
+    (hRin_sym : R_inᵀ = R_in) (hRout_sym : R_outᵀ = R_out)
+    (W₁ : ℝ → Matrix r d_in ℝ) (W₂ : ℝ → Matrix d_out r ℝ)
+    (U : ℝ → Matrix d_out d_in ℝ)
+    (hW₁ : ∀ t i j, HasDerivAt (fun τ => W₁ τ i j)
+      ((G * Gᵀ * horizStep1 (W₂ t) (U t) * (R_in * R_in)) i j) t)
+    (hW₂ : ∀ t i j, HasDerivAt (fun τ => W₂ τ i j)
+      (((R_out_inv * R_out_inv) * horizStep2 (W₁ t) (U t) * (G_invᵀ * G_inv)) i j) t)
+    (t₁ t₂ : ℝ) :
+    metricBalance G G_inv R_in_inv R_out (W₁ t₁) (W₂ t₁) =
+      metricBalance G G_inv R_in_inv R_out (W₁ t₂) (W₂ t₂)
+
+theorem independent_right_precond_imbalance_exact {n : Type*} [Fintype n] [DecidableEq n]
+    {U R₁ R₂ : Matrix n n ℝ} {η lam : ℝ}
+    (hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
+    (hR₁ : IsSPD R₁) (hR₂ : IsSPD R₂) :
+    let W₁ : Matrix n n ℝ := 1
+    let W₂ : Matrix n n ℝ := 1
+    let W₁' := (1 - η * lam) • W₁ + η • (U * R₁)
+    let W₂' := (1 - η * lam) • W₂ + η • (U * R₂)
+    IsPolarDecomp (horizStep1 W₂ U * R₁) U R₁ ∧
+    IsPolarDecomp (horizStep2 W₁ U * R₂) U R₂ ∧
+    imbalance W₁ W₂ = 0 ∧
+    imbalance W₁' W₂' =
+      (η * (1 - η * lam)) • ((U * (R₁ - R₂)) + ((R₁ - R₂) * Uᵀ)) +
+        η ^ 2 • (U * (R₁ * R₁) * Uᵀ - R₂ * R₂) ∧
+    (R₁ = R₂ → imbalance W₁' W₂' = η ^ 2 • (U * (R₁ * R₁) * Uᵀ - R₁ * R₁)) ∧
+    (R₁ = R₂ → η ≠ 0 → (imbalance W₁' W₂' = 0 ↔ U * (R₁ * R₁) = (R₁ * R₁) * U))
+
+theorem independent_diag_right_precond_iff_scalar {n : ℕ}
+    {r₁ r₂ : Fin n → ℝ} {η lam : ℝ}
+    (hr₁ : ∀ i, 0 < r₁ i) (hr₂ : ∀ i, 0 < r₂ i)
+    (hη : 0 < η) (hηlam : η * lam < 1) :
+    let R₁ := Matrix.diagonal r₁
+    let R₂ := Matrix.diagonal r₂
+    (∀ U : Matrix (Fin n) (Fin n) ℝ, U * Uᵀ = 1 → Uᵀ * U = 1 →
+      imbalance ((1 - η * lam) • (1 : Matrix (Fin n) (Fin n) ℝ) + η • (U * R₁))
+        ((1 - η * lam) • (1 : Matrix (Fin n) (Fin n) ℝ) + η • (U * R₂)) = 0) ↔
+    (r₁ = r₂ ∧ ∀ i j : Fin n, r₁ i = r₁ j)
+
+theorem nonstationary_gauge_connection_drift {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq n]
+    (Wt : ℝ → Matrix m n ℝ) (Wt' : Matrix m n ℝ)
+    (R R_inv : ℝ → Matrix n n ℝ) (R' : Matrix n n ℝ) (t : ℝ)
+    (hWt : ∀ i k, HasDerivAt (fun τ => Wt τ i k) (Wt' i k) t)
+    (hR : ∀ k j, HasDerivAt (fun τ => R τ k j) (R' k j) t)
+    (hR_RL : R_inv t * R t = 1) :
+    let W : ℝ → Matrix m n ℝ := fun τ => Wt τ * R τ
+    let drift := W t * (R_inv t * R')
+    (∀ i j, HasDerivAt (fun τ => W τ i j) ((Wt' * R t + drift) i j) t) ∧
+    (∀ W_left : Matrix n m ℝ, W_left * W t = 1 → R' ≠ 0 → drift ≠ 0)
+
+theorem o48_gauge_covariant_fiber_witness :
+    (let G : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 0, 1]
+     let G_inv : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, -1 / 2; 0, 1]
+     let R_in : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![3, 1]
+     let R_in_inv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 3, 1]
+     let R_out : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
+     let R_out_inv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 1 / 2]
+     let W₁ := G * R_in
+     let W₂ := R_out_inv * G_inv
+     let U : Matrix (Fin 2) (Fin 2) ℝ := !![1, 2; 0, 1]
+     ∃ P₁ S₁ P₂ S₂ : Matrix (Fin 2) (Fin 2) ℝ,
+       IsPolarDecomp (Gᵀ * horizStep1 W₂ U * R_in) P₁ S₁ ∧
+       IsPolarDecomp (R_out_inv * horizStep2 W₁ U * G_invᵀ) P₂ S₂ ∧
+       metricBalance G G_inv R_in_inv R_out W₁ W₂ = 0 ∧
+       metricBalance G G_inv R_in_inv R_out
+         ((1 - (1 / 2 : ℝ) * (1 / 4)) • W₁ + (1 / 2 : ℝ) • (G * P₁ * R_in))
+         ((1 - (1 / 2 : ℝ) * (1 / 4)) • W₂ + (1 / 2 : ℝ) • (R_out_inv * P₂ * G_inv)) = 0) ∧
+    (¬ ∀ U : Matrix (Fin 2) (Fin 2) ℝ, U * Uᵀ = 1 → Uᵀ * U = 1 →
+      imbalance ((1 - (1 / 2 : ℝ) * (1 / 2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
+          (1 / 2 : ℝ) • (U * Matrix.diagonal ![2, 1]))
+        ((1 - (1 / 2 : ℝ) * (1 / 2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
+          (1 / 2 : ℝ) • (U * Matrix.diagonal ![2, 1])) = 0) ∧
+    (let Wt : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ => 1
+     let R : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun τ => (Real.exp τ) • 1
+     HasDerivAt (fun τ => (Wt τ * R τ) 0 0) 1 0 ∧ (1 : ℝ) ≠ 0)
+
+```
 
 ### `M37` — M37 (`M × A` | `M01 × A15 × A39 × O07` | Motivated by `P01`): — Data-Weighted Mahalanobis Modular Norm, Two-Sided Finsler Duality — & Rank-1 Pre-RMSNorm Spike Separation
 *File*: `TheoryLab/NNSubRiemannian/M37MahalanobisModularAndRank1Spike.lean` (1174 lines | 13 theorems, 14 lemmas, 5 defs)
@@ -821,103 +965,5 @@ theorem relu_kink_offdiag_imbalance_generation_witness :
       (∀ j k, HasDerivAt (fun s => W s j k)
         (-1 * W 0 j k + nlHorizW relu (a 0) (W 0) X u₀ j k) 0) →
       HasDerivAt (fun s => nlImbalance (a s) (W s) 0 1) 4 0
-
-```
-
-### `D42` — D42 (`D-4` | `D39 × M16 × D09`): — Anisotropic `Σ ≠ I_p` High-Dimensional Ridge & Ridgeless Double Descent — via the Silverstein Fixed-Point Equation & Spiked-Tail Benign Overfitti
-*File*: `TheoryLab/NNSubRiemannian/D42AnisotropicDoubleDescent.lean` (886 lines | 13 theorems, 4 lemmas, 6 defs)
-
-**Definitions**: `silvF`, `silvG`, `silvD`, `anisoBias`, `anisoVar`, `anisoRisk`
-
-```lean
-theorem silvD_gt_mul_silvF {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    {γ v : ℝ} (hγ : 0 < γ) (hv : 0 < v) :
-    v * silvF s γ v < silvD s γ v
-
-theorem silvF_eq_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    {γ lam v1 v2 : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam)
-    (hv1 : 0 < v1) (hv2 : 0 < v2)
-    (h1 : silvF s γ v1 = lam) (h2 : silvF s γ v2 = lam) :
-    v1 = v2
-
-theorem silvF_exists_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    {γ lam : ℝ} (hγ : 0 < γ) (hlam : 0 < lam) :
-    ∃! v : ℝ, 0 < v ∧ silvF s γ v = lam
-
-theorem silv_eq_d39_of_iso {p : ℕ} (hp : 0 < p) {γ lam : ℝ} (hγ : 0 < γ) (hlam : 0 < lam) :
-    silvF (fun _ : Fin p => (1 : ℝ)) γ (D39DoubleDescent.mpCompNeg γ lam) = lam ∧
-    silvD (fun _ : Fin p => (1 : ℝ)) γ (D39DoubleDescent.mpCompNeg γ lam) =
-      D39DoubleDescent.mpDenom γ (D39DoubleDescent.mpCompNeg γ lam) /
-        (1 + D39DoubleDescent.mpCompNeg γ lam) ^ 2
-
-theorem silvV_strictAnti_lam {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    {γ lam1 lam2 v1 v2 : ℝ} (hγ : 0 < γ) (hlam1 : 0 ≤ lam1) (hlt : lam1 < lam2)
-    (hv1 : 0 < v1) (hv2 : 0 < v2)
-    (h1 : silvF s γ v1 = lam1) (h2 : silvF s γ v2 = lam2) :
-    v2 < v1
-
-theorem aniso_eq_d39_of_iso {p : ℕ} (hp : 0 < p) (β : Fin p → ℝ) {γ σ r lam : ℝ}
-    (hγ : 0 < γ) (hlam : 0 < lam) (hr : ∑ k : Fin p, β k ^ 2 = r ^ 2) :
-    let v := D39DoubleDescent.mpCompNeg γ lam
-    anisoBias (fun _ : Fin p => (1 : ℝ)) β γ v = D39DoubleDescent.hdRidgeBias γ lam r ∧
-    anisoVar (fun _ : Fin p => (1 : ℝ)) γ σ v = D39DoubleDescent.hdRidgeVar γ lam σ
-
-theorem anisoRisk_exact_decomp {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    {γ σ r lam v : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam) (hv : 0 < v) (hFv : silvF s γ v = lam) :
-    anisoRisk s (fun _ => r / Real.sqrt (p : ℝ)) γ σ v =
-      r ^ 2 / (γ * v) - σ ^ 2 + (σ ^ 2 - r ^ 2 * lam / γ) * (silvD s γ v)⁻¹
-
-theorem anisoRisk_unique_opt_sigma_indep {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    {γ σ r lam v lamStar vStar : ℝ} (hγ : 0 < γ) (hσ : 0 < σ) (hr : 0 < r)
-    (hlam : 0 < lam) (hv : 0 < v) (hFv : silvF s γ v = lam)
-    (hlamStar : lamStar = γ * σ ^ 2 / r ^ 2)
-    (hvStar : 0 < vStar) (hFvStar : silvF s γ vStar = lamStar) :
-    let R := fun _ w => anisoRisk s (fun _ => r / Real.sqrt (p : ℝ)) γ σ w
-    R lamStar vStar = r ^ 2 / (γ * vStar) - σ ^ 2 ∧
-    (lam ≠ lamStar → R lamStar vStar < R lam v)
-
-theorem aniso_underparam_var_universal {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    {γ σ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
-    Tendsto (fun v => silvD s γ v) atTop (𝓝 (1 - γ)) ∧
-    Tendsto (fun v => anisoVar s γ σ v) atTop (𝓝 (σ ^ 2 * γ / (1 - γ)))
-
-theorem aniso_pole_at_gamma_one {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    {σ : ℝ} (hσ : 0 < σ) :
-    Tendsto (fun v => silvD s 1 v) atTop (𝓝[>] 0) ∧
-    Tendsto (fun v => anisoVar s 1 σ v) atTop atTop
-
-theorem aniso_overparam_root_exists_unique {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    {γ : ℝ} (hγ : 1 < γ) :
-    ∃! v₀ : ℝ, 0 < v₀ ∧ silvF s γ v₀ = 0 ∧ 0 < silvD s γ v₀
-
-theorem bartlett_spiked_tail_benign_overfitting (n : ℕ) (hn : 5 ≤ n)
-    {r σ : ℝ} (hr : 0 < r) (_hσ : 0 < σ) :
-    let p : ℕ := 1 + n ^ 2
-    let γ : ℝ := (p : ℝ) / (n : ℝ)
-    let s : Fin p → ℝ := fun k => if k.val = 0 then 1 else ((n : ℝ) ^ 2)⁻¹
-    let β : Fin p → ℝ := fun k => if k.val = 0 then r else 0
-    ∃ v₀ : ℝ,
-      0 < v₀ ∧ silvF s γ v₀ = 0 ∧ 0 < silvD s γ v₀ ∧
-      anisoBias s β γ v₀ ≤ 2 * r ^ 2 / (n : ℝ) ^ 2 ∧
-      anisoVar s γ σ v₀ ≤ 5 * σ ^ 2 / (n : ℝ) ∧
-      anisoRisk s β γ σ v₀ ≤ 2 * r ^ 2 / (n : ℝ) ^ 2 + 5 * σ ^ 2 / (n : ℝ) ∧
-      r ^ 2 * (1 - 1 / (n : ℝ)) ≤ r ^ 2 * (1 - 1 / γ)
-
-theorem d42_anisotropic_double_descent_witness :
-    (∀ lam v lamStar vStar : ℝ,
-      let s : Fin 2 → ℝ := ![1, 4]
-      0 < lam → 0 < v → silvF s 1 v = lam →
-      lamStar = 1 → 0 < vStar → silvF s 1 vStar = lamStar →
-      lam ≠ lamStar →
-      anisoRisk s (fun _ => 1 / Real.sqrt 2) 1 1 vStar <
-        anisoRisk s (fun _ => 1 / Real.sqrt 2) 1 1 v) ∧
-    (∃ v₀ : ℝ,
-      let p : ℕ := 1 + 16 ^ 2
-      let γ : ℝ := (p : ℝ) / 16
-      let s : Fin p → ℝ := fun k => if k.val = 0 then 1 else ((16 : ℝ) ^ 2)⁻¹
-      let β : Fin p → ℝ := fun k => if k.val = 0 then 1 else 0
-      0 < v₀ ∧ silvF s γ v₀ = 0 ∧
-      anisoRisk s β γ 1 v₀ ≤ 41 / 128 ∧
-      (15 / 16 : ℝ) ≤ D39DoubleDescent.ridgelessRisk γ 1 1)
 
 ```
