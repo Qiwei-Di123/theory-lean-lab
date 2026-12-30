@@ -814,7 +814,7 @@ theorem mat2_polar_of_det_pos (M : Matrix (Fin 2) (Fin 2) ℝ)
   set a := u * p + v * q; set b := u * q - v * p
   have hS_entry : Pᵀ * M =
       (rPlus M)⁻¹ • ![![rPlus M ^ 2 + a, b], ![b, rPlus M ^ 2 - a]] := by
-    rw [mat2_eq_rot_add_ref M]
+    conv_lhs => rw [mat2_eq_rot_add_ref M]
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [P, rotPart, refPart, Matrix.mul_apply, Fin.sum_univ_two]
     · dsimp only [a, u, v, p, q]; rw [hrp_sq]; ring
@@ -887,7 +887,7 @@ theorem mat2_polar_of_det_neg (M : Matrix (Fin 2) (Fin 2) ℝ)
   set a := p * u + q * v; set b := q * u - p * v
   have hS_entry : Pᵀ * M =
       (rMinus M)⁻¹ • ![![rMinus M ^ 2 + a, b], ![b, rMinus M ^ 2 - a]] := by
-    rw [mat2_eq_rot_add_ref M]
+    conv_lhs => rw [mat2_eq_rot_add_ref M]
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [P, rotPart, refPart, Matrix.mul_apply, Fin.sum_univ_two]
     · dsimp only [a, u, v, p, q]; rw [hrm_sq]; ring
@@ -963,7 +963,7 @@ theorem muon_2x2_breaks_symmetry_from_symm {a b η : ℝ} (ha : 0 < a) (hb : 0 <
     exact neg_ne_zero.mpr (mul_ne_zero (by linarith) hoff)
   have hvR1 : v2 R1 = -(η * (rPlus G)⁻¹ * v2 G) := by
     have hR1 : R1 = R0 - (η * (rPlus G)⁻¹) • rotPart G := by
-      dsimp only [R1, muon2Step]; dsimp only [G] at hdetG_pos; simp only [hdetG_pos.le, ↓reduceIte, smul_smul]
+      dsimp only [R1, muon2Step]; change R0 - η • (if 0 ≤ G 0 0 * G 1 1 - G 0 1 * G 1 0 then (rPlus G)⁻¹ • rotPart G else (rMinus G)⁻¹ • refPart G) = _; rw [if_pos hdetG_pos.le, smul_smul]
     rw [hR1]; dsimp only [v2, rotPart]
     simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
     linarith [hvR0]
@@ -976,6 +976,36 @@ theorem muon_2x2_breaks_symmetry_from_symm {a b η : ℝ} (ha : 0 < a) (hb : 0 <
     have := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) heq
     simpa [Matrix.transpose_apply] using this
   unfold v2; rw [h10]; ring
+
+private lemma rPlus_le_dist_add_star (u v uS vS : ℝ) :
+    Real.sqrt (u ^ 2 + v ^ 2) ≤
+      Real.sqrt ((u - uS) ^ 2 + (v - vS) ^ 2) + Real.sqrt (uS ^ 2 + vS ^ 2) := by
+  have hsq : ((u - uS) * uS + (v - vS) * vS) ^ 2 ≤
+      ((u - uS) ^ 2 + (v - vS) ^ 2) * (uS ^ 2 + vS ^ 2) := by
+    have hid : ((u - uS) ^ 2 + (v - vS) ^ 2) * (uS ^ 2 + vS ^ 2) -
+        ((u - uS) * uS + (v - vS) * vS) ^ 2 =
+        ((u - uS) * vS - (v - vS) * uS) ^ 2 := by ring
+    linarith [sq_nonneg ((u - uS) * vS - (v - vS) * uS)]
+  have hcs : (u - uS) * uS + (v - vS) * vS ≤
+      Real.sqrt (((u - uS) ^ 2 + (v - vS) ^ 2) * (uS ^ 2 + vS ^ 2)) := by
+    have h := Real.sqrt_le_sqrt hsq
+    rw [Real.sqrt_sq_eq_abs] at h
+    exact (le_abs_self _).trans h
+  have hsq_tri : Real.sqrt (u ^ 2 + v ^ 2) ^ 2 ≤
+      (Real.sqrt ((u - uS) ^ 2 + (v - vS) ^ 2) + Real.sqrt (uS ^ 2 + vS ^ 2)) ^ 2 := by
+    have hmul := (Real.sqrt_mul (show 0 ≤ (u - uS) ^ 2 + (v - vS) ^ 2 by positivity) (uS ^ 2 + vS ^ 2)).symm
+    have h1 := Real.sq_sqrt (show 0 ≤ u ^ 2 + v ^ 2 by positivity)
+    have h2 := Real.sq_sqrt (show 0 ≤ (u - uS) ^ 2 + (v - vS) ^ 2 by positivity)
+    have h3 := Real.sq_sqrt (show 0 ≤ uS ^ 2 + vS ^ 2 by positivity)
+    have hexp : u ^ 2 + v ^ 2 = (u - uS) ^ 2 + (v - vS) ^ 2 + (uS ^ 2 + vS ^ 2) +
+        2 * ((u - uS) * uS + (v - vS) * vS) := by ring
+    calc Real.sqrt (u ^ 2 + v ^ 2) ^ 2 = u ^ 2 + v ^ 2 := h1
+      _ = (u - uS) ^ 2 + (v - vS) ^ 2 + (uS ^ 2 + vS ^ 2) + 2 * ((u - uS) * uS + (v - vS) * vS) := hexp
+      _ ≤ (u - uS) ^ 2 + (v - vS) ^ 2 + (uS ^ 2 + vS ^ 2) +
+            2 * Real.sqrt (((u - uS) ^ 2 + (v - vS) ^ 2) * (uS ^ 2 + vS ^ 2)) := by linarith
+      _ = (Real.sqrt ((u - uS) ^ 2 + (v - vS) ^ 2) + Real.sqrt (uS ^ 2 + vS ^ 2)) ^ 2 := by
+            rw [add_sq, h2, h3, hmul]; ring
+  exact le_of_sq_le_sq hsq_tri (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
 
 /-- **Anisotropy Freeze, Straight-Line Drift & Finite-Time Singular-Cone Hit (`[A, R₀] ≠ 0`)**:
 For ANY `a > b > 0`, ANY non-scalar `R₀` (`rMinus R₀ > 0`) with `det R₀ > 0`, and ANY small step
@@ -1037,7 +1067,7 @@ theorem muon_2x2_det_pos_freezes_anisotropy_and_hits_zero {a b η : ℝ}
       rw [hrp_eq] at hrp_pos
       exact pos_of_mul_pos_right hrp_pos hc_pos.le
     have hM'_eq : M' = M - (η * (rPlus G)⁻¹) • rotPart G := by
-      dsimp only [M', muon2Step]; dsimp only [G] at hdetG_pos; simp only [hdetG_pos.le, ↓reduceIte, smul_smul]
+      dsimp only [M', muon2Step]; change M - η • (if 0 ≤ G 0 0 * G 1 1 - G 0 1 * G 1 0 then (rPlus G)⁻¹ • rotPart G else (rMinus G)⁻¹ • refPart G) = _; rw [if_pos hdetG_pos.le, smul_smul]
     have hp' : p2 M' = p2 R0 := by
       rw [hM'_eq, ← hp]; simp [p2, rotPart]
     have hq' : q2 M' = q2 R0 := by
@@ -1063,44 +1093,17 @@ theorem muon_2x2_det_pos_freezes_anisotropy_and_hits_zero {a b η : ℝ}
     have hdet_of_small : d M' ≤ (1 - s / c) * rMinus R0 →
         M' 0 0 * M' 1 1 - M' 0 1 * M' 1 0 ≤ 0 := fun hsmall => by
       have hrm_star : Real.sqrt (uStar ^ 2 + vStar ^ 2) = (s / c) * rMinus R0 := by
-        dsimp only [uStar, vStar, rMinus]
-        have heq : (-(s / c) * p2 R0) ^ 2 + ((s / c) * q2 R0) ^ 2 =
-            (s / c) ^ 2 * (p2 R0 ^ 2 + q2 R0 ^ 2) := by ring
-        rw [heq, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
-      have hcs : (u2 M' - uStar) * uStar + (v2 M' - vStar) * vStar ≤
-          Real.sqrt (((u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2) * (uStar ^ 2 + vStar ^ 2)) := by
-        have hsq : ((u2 M' - uStar) * uStar + (v2 M' - vStar) * vStar) ^ 2 ≤
-            ((u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2) * (uStar ^ 2 + vStar ^ 2) := by
-          have hid : ((u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2) * (uStar ^ 2 + vStar ^ 2) -
-              ((u2 M' - uStar) * uStar + (v2 M' - vStar) * vStar) ^ 2 =
-              ((u2 M' - uStar) * vStar - (v2 M' - vStar) * uStar) ^ 2 := by ring
-          linarith [sq_nonneg ((u2 M' - uStar) * vStar - (v2 M' - vStar) * uStar)]
-        have h := Real.sqrt_le_sqrt hsq
-        rw [Real.sqrt_sq_eq_abs] at h
-        exact (le_abs_self _).trans h
-      have htri : rPlus M' ≤ d M' + Real.sqrt (uStar ^ 2 + vStar ^ 2) := by
-        have hsq_tri : rPlus M' ^ 2 ≤ (d M' + Real.sqrt (uStar ^ 2 + vStar ^ 2)) ^ 2 := by
-          have hexp : rPlus M' ^ 2 = (u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2 +
-              (uStar ^ 2 + vStar ^ 2) + 2 * ((u2 M' - uStar) * uStar + (v2 M' - vStar) * vStar) := by
-            unfold rPlus; rw [Real.sq_sqrt (by positivity)]; ring
-          have hrhs : (d M' + Real.sqrt (uStar ^ 2 + vStar ^ 2)) ^ 2 =
-              (u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2 + (uStar ^ 2 + vStar ^ 2) +
-              2 * Real.sqrt (((u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2) * (uStar ^ 2 + vStar ^ 2)) := by
-            have hmul : d M' * Real.sqrt (uStar ^ 2 + vStar ^ 2) =
-                Real.sqrt (((u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2) * (uStar ^ 2 + vStar ^ 2)) := by
-              dsimp only [d]; exact (Real.sqrt_mul (by positivity) _).symm
-            calc (d M' + Real.sqrt (uStar ^ 2 + vStar ^ 2)) ^ 2
-                = d M' ^ 2 + Real.sqrt (uStar ^ 2 + vStar ^ 2) ^ 2 +
-                    2 * (d M' * Real.sqrt (uStar ^ 2 + vStar ^ 2)) := by ring
-              _ = (u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2 + (uStar ^ 2 + vStar ^ 2) +
-                    2 * Real.sqrt (((u2 M' - uStar) ^ 2 + (v2 M' - vStar) ^ 2) * (uStar ^ 2 + vStar ^ 2)) := by
-                  rw [hmul]; dsimp only [d]; rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
-          linarith [hexp, hrhs, hcs]
-        exact le_of_sq_le_sq hsq_tri (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+        have heq : uStar ^ 2 + vStar ^ 2 = (s / c) ^ 2 * (p2 R0 ^ 2 + q2 R0 ^ 2) := by
+          dsimp only [uStar, vStar]; ring
+        rw [heq, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (div_nonneg hs_pos.le hc_pos.le)]
+        rfl
+      have htri : rPlus M' ≤ d M' + Real.sqrt (uStar ^ 2 + vStar ^ 2) :=
+        rPlus_le_dist_add_star (u2 M') (v2 M') uStar vStar
       have hrp_le : rPlus M' ≤ rMinus R0 := by linarith [htri, hrm_star, hsmall]
+      have hrp_nn : 0 ≤ rPlus M' := Real.sqrt_nonneg _
       have hrm'_eq : rMinus M' = rMinus R0 := by dsimp only [rMinus]; rw [hp', hq']
       rw [mat2_det_eq_rPlus_sq_sub_rMinus_sq, hrm'_eq]
-      nlinarith [Real.sqrt_nonneg (u2 M' ^ 2 + v2 M' ^ 2), hrm0]
+      linarith [pow_le_pow_left₀ hrp_nn hrp_le 2]
     refine ⟨hp', hq', ?_⟩
     intro hdetM'
     rw [hd'_eq]
