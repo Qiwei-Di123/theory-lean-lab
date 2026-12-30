@@ -277,3 +277,4 @@ import TheoryLab.NNSubRiemannian.M32SpectralEmergenceAndOverhead
 import TheoryLab.NNSubRiemannian.A39PrePostRMSNormEpsDichotomy
 import TheoryLab.NNSubRiemannian.O41MuonMultiStepTrajectories
 import TheoryLab.NNSubRiemannian.D39HighDimDoubleDescent
+import TheoryLab.NNSubRiemannian.M33NonlinearNTKAndMuPLimit
