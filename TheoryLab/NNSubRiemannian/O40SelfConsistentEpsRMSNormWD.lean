@@ -43,7 +43,7 @@ along training"*), reusing `E04` (`rmsNormEps`, `rmsNormEpsLeakage`, `contDiff_r
 3. **Exact `ε_c = (a₀ / λ)²` Origin-Collapse Bifurcation Under Self-Consistent Radial Feedback**
    (`rmsnormEps_radial_step_exact`, `rmsnormEps_origin_collapse_subcritical`,
    `rmsnormEps_origin_collapse_critical`, `rmsnormEps_radial_supercritical_convergence`):
-   - For `b = 0, a = a₀ > 0`, exact 1D recursion `r_{n+1} = ((1 - ηλ) + η a₀ γ √d / (r_n² + γ)^{3/2}) r_n`;
+   - For linear radial feedback `h = a₀ • W` (`a(r) = a₀ r, b = 0`), exact 1D recursion `r_{n+1} = ((1 - ηλ) + η a₀ γ √d / (r_n² + γ)^{3/2}) r_n`;
    - Exact dimension-free threshold `ε_c = (a₀ / λ)²`:
      - `ε > ε_c`: global geometric collapse `r_n ≤ μ^n r₀ → 0` (`μ < 1`);
      - `ε = ε_c`: strict monotone collapse `r_n → 0`;
@@ -515,18 +515,20 @@ theorem rmsnormEps_sgdw_global_contraction_and_chaos_cure {q K γ uStar : ℝ}
 
 /-! ### 3. Exact `ε_c = (a₀ / λ)²` Origin-Collapse Bifurcation Under Radial Leakage -/
 
-/-- Exact 1D radial map for `RMSNorm_ε + SGDW` under purely radial feedback `a = a₀ > 0, b = 0`:
-`f(r) = ((1 - ηλ) + η a₀ (dε) √d / ((r² + dε) √(r² + dε))) * r`. -/
+/-- Exact 1D radial map for `RMSNorm_ε + SGDW` under linear radial feedback `h = a₀ • W`
+(`a(r) = a₀ r, b = 0`): `f(r) = ((1 - ηλ) + η a₀ (dε) √d / ((r² + dε) √(r² + dε))) * r`. -/
 noncomputable def epsRadialMap (d : ℕ) (η lam a₀ ε r : ℝ) : ℝ :=
   let γ := (d : ℝ) * ε
   let s := r ^ 2 + γ
   ((1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)) * r
 
-/-- Exact norm-step reduction for purely radial feedback `h = a₀ • Ŵ` (all `W ∈ ℝ^d`, incl. `W = 0`). -/
+/-- Exact norm-step reduction for linear radial feedback `h = a₀ • W` (all `W ∈ ℝ^d`, incl. `W = 0`).
+(Note: constant-norm `h = a₀ • Ŵ` lacks the trailing factor of `‖W‖` and yields a different map
+without the `ε_c = (a₀ / λ)²` collapse bifurcation.) -/
 theorem rmsnormEps_radial_step_exact {d : ℕ} {η lam a₀ ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
     (h1m : 0 ≤ 1 - η * lam) (hη : 0 ≤ η) (ha₀ : 0 ≤ a₀)
     (W : EuclideanSpace ℝ (Fin d)) :
-    let h := a₀ • (‖W‖⁻¹ • W)
+    let h := a₀ • W
     let W' := (1 - η * lam) • W + η • rmsNormEpsDeriv ε W h
     ‖W'‖ = epsRadialMap d η lam a₀ ε ‖W‖ := by
   intro h W'
@@ -534,7 +536,6 @@ theorem rmsnormEps_radial_step_exact {d : ℕ} {η lam a₀ ε : ℝ} (hd : 0 < 
   · subst hW
     simp [W', h, rmsNormEpsDeriv, epsRadialMap]
   · have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
-    have hr_pos : 0 < ‖W‖ := norm_pos_iff.mpr hW
     set γ := (d : ℝ) * ε
     set s := ‖W‖ ^ 2 + γ
     have hs_pos : 0 < s := by positivity
@@ -543,17 +544,15 @@ theorem rmsnormEps_radial_step_exact {d : ℕ} {η lam a₀ ε : ℝ} (hd : 0 < 
         (a₀ * γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)) • W := by
       unfold rmsNormEpsDeriv
       dsimp only [h]
-      rw [hvv]
-      have hvh : inner ℝ W (a₀ • (‖W‖⁻¹ • W)) = a₀ * ‖W‖ := by
-        rw [inner_smul_right, inner_smul_right, hvv]
-        field_simp [hr_pos.ne']
-      rw [hvh, smul_smul, ← sub_smul, smul_smul]
+      have hvh : inner ℝ W (a₀ • W) = a₀ * ‖W‖ ^ 2 := by
+        rw [inner_smul_right, hvv]
+      rw [hvv, hvh, ← sub_smul, smul_smul]
       congr 1
       have hγs : s - ‖W‖ ^ 2 = γ := by dsimp only [s]; ring
-      change Real.sqrt (d : ℝ) / Real.sqrt s * (a₀ * ‖W‖⁻¹ - a₀ * ‖W‖ / s) =
+      change Real.sqrt (d : ℝ) / Real.sqrt s * (a₀ - a₀ * ‖W‖ ^ 2 / s) =
         a₀ * γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)
-      field_simp [hr_pos.ne', hs_pos.ne', (Real.sqrt_pos.mpr hs_pos).ne']
-      nlinarith [hγs]
+      field_simp [hs_pos.ne', (Real.sqrt_pos.mpr hs_pos).ne']
+      rw [← hγs]; ring
     have hW'_eq : W' =
         ((1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)) • W := by
       dsimp only [W']; rw [hg, smul_smul, ← add_smul]; congr 1; ring
