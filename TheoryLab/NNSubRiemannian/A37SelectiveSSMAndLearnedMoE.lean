@@ -608,8 +608,9 @@ theorem spectral_radius_lt_one_noncommuting_explosion :
             intro ⟨m, hm⟩; omega
           have hev : Even (2 * k) := ⟨k, by omega⟩
           simp only [A, if_neg hodd, if_pos hev]
-          ext i; fin_cases i <;>
-            simp [A₀, A₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two, pow_succ]
+          ext i; fin_cases i
+          · simp [A₀, A₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two, pow_succ]; ring
+          · simp [A₀, A₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two, pow_succ]
     refine ⟨hvec, ?_⟩
     rw [hvec]
     simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -1537,7 +1538,7 @@ theorem a37_selective_ssm_witness :
     refine ⟨hd1.1, ?_, ?_, ?_⟩
     · rw [hd1.2.2 hk1]; ext i; fin_cases i <;> simp
     · rw [hd1.2.1 ![0, 1] hkv]; ext i; fin_cases i <;> simp
-    · rw [hd2.2.2 hk1]; ext i; fin_cases i <;> simp <;> norm_num
+    · rw [hd2.2.2 hk1]; ext i; fin_cases i <;> (simp; try norm_num)
 
 /-- **A37 Witness 2 (`E = 2` Learned MoE Routing Dichotomy)**:
 Starting from `s₀ = ![1, 0]`:
