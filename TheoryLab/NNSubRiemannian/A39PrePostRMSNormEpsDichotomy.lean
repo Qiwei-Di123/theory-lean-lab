@@ -624,9 +624,9 @@ theorem postNormEps_param_grad_vanishing {d : ℕ} {ε α b L_F : ℝ} {P : Type
       ((postNormEpsJac ε α F DF (ℓ + 1) (L - 1 - ℓ) (postNormEpsState ε α F x₀ (ℓ + 1))).comp
         ((rmsNormEpsDerivCLM ε (xℓ + α • F ℓ xℓ)).comp (α • DBℓ))) θ₀ := by
     have hf := hasFDerivAt_postNormEpsState (α := α) hd hε F DF hDF (L - 1 - ℓ) (ℓ + 1)
-      (postNormEpsState ε α F x₀ (ℓ + 1))
-    rw [← hxℓ1] at hf
-    exact hf.comp θ₀ h2
+      (rmsNormEps ε (xℓ + α • Bℓ θ₀))
+    have hc := hf.comp θ₀ h2
+    rwa [hxℓ1] at hc
   have hobj : HasFDerivAt obj gradCLM θ₀ := (innerSL ℝ gL).hasFDerivAt.comp θ₀ h3
   have hJ := (postNormEps_jacobian_exp_vanishing hd hε hα hLF F DF (L - 1 - ℓ) (ℓ + 1)
     (postNormEpsState ε α F x₀ (ℓ + 1))
@@ -1279,7 +1279,8 @@ theorem tanhShift_post_vs_pre_dichotomy :
     have hsq : ((1 + (1 : ℝ) * (1 / 8)) : ℝ) ^ 2 ≤
         ((4 / 5 : ℝ) * Real.sqrt (1 + (1 : ℝ) ^ 2 * (1 : ℝ) ^ 2)) ^ 2 := by
       rw [mul_pow, Real.sq_sqrt (by norm_num)]; norm_num
-    nlinarith [Real.sqrt_nonneg (1 + (1 : ℝ) ^ 2 * (1 : ℝ) ^ 2)]
+    nlinarith [mul_nonneg (by norm_num : (0 : ℝ) ≤ 4 / 5)
+      (Real.sqrt_nonneg (1 + (1 : ℝ) ^ 2 * (1 : ℝ) ^ 2))]
   refine ⟨hDF, ?_, ?_⟩
   · intro L
     have hj := postNormEps_jacobian_exp_vanishing (d := 2) (ε := 1 / 4) (α := 1) (b := 1)
@@ -1406,15 +1407,12 @@ theorem a39_pre_post_rmsnorm_witness :
   have hsk := (preNormEps_unscaled_skew_damping (ε := 1 / 4) (by norm_num) x₀ hx₀_sq 100).2
   have hdi := tanhShift_post_vs_pre_dichotomy
   refine ⟨⟨?_, ?_⟩, ?_, ⟨?_, ?_⟩⟩
-  · have h1 : ‖postNormEpsState (1 / 2) 1 F0 x₀ 10‖ ^ 2 / (2 : ℝ) =
-        (1 - 1 / 2) / (1 - (1 / 2) ^ (10 + 1)) := by
-      simpa only [Nat.cast_ofNat] using hz.1
-    rw [h1]; norm_num
-  · have h2 : ∏ k ∈ Finset.range 10,
-        rmsNormEpsLeakage (1 / 2) (postNormEpsState (1 / 2) 1 F0 x₀ k) *
-          (Real.sqrt 2 / Real.sqrt (‖postNormEpsState (1 / 2) 1 F0 x₀ k‖ ^ 2 + 2 * (1 / 2))) ≤
-        (1 / 2 : ℝ) ^ 10 := by
-      simpa only [Nat.cast_ofNat] using hz.2
+  · have h1 := hz.1
+    dsimp only at h1
+    rw [Nat.cast_ofNat] at h1
+    exact lt_of_lt_of_eq (by norm_num) h1.symm
+  · have h2 := hz.2
+    rw [Nat.cast_ofNat] at h2
     exact le_trans h2 (by norm_num)
   · calc ‖rmsNormEpsDerivCLM (1 / 4) _‖
         ≤ 1 / Real.sqrt (1 + (100 : ℝ) / (1 + 1 / 4) + 1 / 4) := hsk
