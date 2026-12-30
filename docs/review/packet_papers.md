@@ -4,10 +4,10 @@
 > **Do NOT flatter the authors or pad your response with generic praise or background summaries.**
 > Every Lean 4 proof body in this repository has already been machine-checked by Lean 4.27 (`0 sorry`, `0 custom axioms`), so **do NOT question whether the formal proofs compile** — focus exclusively on what the Lean kernel *cannot* catch: **mathematical substance, assumption realism, novelty, and theoretical unity**.
 >
-> **Review Mode**: Real-Paper Synthesis, Mathematical Audit & Paper-Motivated Core Modules (`P` Track + Promoted Lean Modules)
+> **Review Mode**: Focused Real-Paper Synthesis & Promoted Lean Modules Slice (`P` Track Only)
 > **Primary Audit Criteria**:
-> - Audit our Positive and Adversarial mathematical claims on each paper (e.g., P01 Toner) AND verify every Evidence Tag (`EXACT_INSTANCE`, `CONDITIONAL_TRANSFER`, `COUNTEREXAMPLE`, `EMPIRICAL_HYPOTHESIS`, `ANALOGY`) for overstatement or invalid theorem transfer;
-> - Audit the exact Lean 4 theorem statements of ALL promoted paper-motivated core modules below (`O45`, `M37`, `D43`, `O46`, ...) for vacuousness, hidden hypotheses, or gaps relative to the claimed mathematical conclusions;
+> - Audit our Positive and Adversarial mathematical claims on each paper AND verify every Evidence Tag (`EXACT_INSTANCE`, `CONDITIONAL_TRANSFER`, `COUNTEREXAMPLE`, `EMPIRICAL_HYPOTHESIS`, `ANALOGY`) for overstatement or invalid theorem transfer;
+> - Audit the exact Lean 4 theorem statements of ALL promoted paper-motivated core modules below for vacuousness, hidden hypotheses, or gaps relative to the claimed mathematical conclusions;
 > - Identify any remaining subtle mathematical gaps or next high-leverage bridge conjectures needed before moving to the next paper.
 >
 > ### Output your referee report in exactly these 4 structured sections (in English):
@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `b698817`, committed `2026-12-30 11:58:56 -0800`)
-- **Generated**: `2026-12-30 21:08 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `189a503`, committed `2026-12-30 13:08:38 -0800`)
+- **Generated**: `2026-12-30 21:17 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 293 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `293` Lean files (`288,069` lines), **`2031`** public `theorem` declarations, **`1265`** public `lemma` declarations
+- **Scale**: `293` Lean files (`288,069` lines), **`2031`** public `theorem` declarations, **`1265`** public `lemma` declarations, **`1`** audited real paper(s) (`4` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=46 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=93
 
 ---

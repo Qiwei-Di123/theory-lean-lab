@@ -373,9 +373,9 @@
     const REPO = "Qiwei-Di123/theory-lean-lab";
     const INBOX_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxAT6IsmllZh8RIPfIhPEk2QdgQhTyHDDUiMO9otQHIFV2PdCYiS_ZZB4qBH2AAy3sF/exec";
     const MODES = [
-      { key: "papers",         icon: "📑", name: "Paper Audits (P01+)",   desc: "Paper reports, B-pool, O45 & new conjectures" },
-      { key: "system",         icon: "🧭", name: "System-Level Audit",    desc: "Roadmap, blind spots & loop detection" },
+      { key: "system",         icon: "🧭", name: "Full Project Audit",    desc: "Whole project: foundation + all papers + promoted Lean theorems" },
       { key: "recent",         icon: "🔍", name: "Recent-6 Audit",        desc: "Exact Lean statements of 6 newest modules" },
+      { key: "papers",         icon: "📑", name: "Papers Slice Only",     desc: "Lighter packet: paper reports, B-pool & paper-motivated Lean" },
       { key: "pillar_A",       icon: "🏗️", name: "Pillar A · Arch",       desc: "All architecture theorem signatures" },
       { key: "pillar_O",       icon: "⚙️", name: "Pillar O · Optimizers", desc: "All optimizer theorem signatures" },
       { key: "pillar_D",       icon: "📈", name: "Pillar D · Dynamics",   desc: "All dynamics & generalization signatures" },
@@ -385,7 +385,7 @@
     ];
 
     const urlMode = new URLSearchParams(window.location.search).get("mode");
-    const initialMode = MODES.some(m => m.key === urlMode) ? urlMode : "papers";
+    const initialMode = MODES.some(m => m.key === urlMode) ? urlMode : "system";
     let state = { branch: "main", mode: initialMode, manifest: null, packetText: "" };
 
     function rawUrl(branch, relPath) {

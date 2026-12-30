@@ -1,9 +1,9 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "main",
-  "commit_sha": "b698817",
-  "commit_date": "2026-12-30 11:58:56 -0800",
-  "generated_at": "2026-12-30 21:08 UTC",
+  "commit_sha": "189a503",
+  "commit_date": "2026-12-30 13:08:38 -0800",
+  "generated_at": "2026-12-30 21:17 UTC",
   "integrity_passed": true,
   "total_lean_files": 293,
   "total_lines": 288069,
@@ -18,6 +18,24 @@
     "M": 37
   },
   "recent_modules": [
+    {
+      "id": "D43",
+      "title": "D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay",
+      "theorems": 3,
+      "file": "TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean"
+    },
+    {
+      "id": "M37",
+      "title": "M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Preconditioning, — Wide-Matrix Projector Derivative & Batch-Size No-Go T",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean"
+    },
+    {
+      "id": "O46",
+      "title": "O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Convex Even Lyapunov Potential, Asymptotic Sign Reversal, — Top-`m` Two-Cycle Global ",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean"
+    },
     {
       "id": "O45",
       "title": "O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br",
@@ -59,80 +77,62 @@
       "title": "M35 (`M-1` | `M33 × M34`): Random-Init `λ_min(K(0))` & Output Concentration, — Unconditional High-Probability Global NTK Convergence & `n > d` Non-Orthogonal `tanh` Positivity",
       "theorems": 15,
       "file": "TheoryLab/NNSubRiemannian/M35RandomInitNTK.lean"
-    },
-    {
-      "id": "D41",
-      "title": "D41 (`D-1` | `D38 × D40`): — Exact General-`K` Staircase Balance Identity & End-to-End `K = 3` — Simultaneous Discrete GD Convergence From Exact Zero `(0, 0, 0)`",
-      "theorems": 9,
-      "file": "TheoryLab/NNSubRiemannian/D41K3StaircaseFromZero.lean"
-    },
-    {
-      "id": "O43",
-      "title": "O43 (`O-2` | `O03 × O39 × C01`): — General-Angle & Arbitrary-`d` Rotating-Eigenspace EoS Phase Diagrams — and Exact Multi-Step Coupled Bilinear EoS Self-Stabilization",
-      "theorems": 13,
-      "file": "TheoryLab/NNSubRiemannian/O43RotatingAndBilinearEoS.lean"
-    },
-    {
-      "id": "A41",
-      "title": "A41 (`A-3` | `A39 × M31`): — Trained Zero-Bias `tanh` + Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Finite-Step GD Trajectories",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/A41TrainedTanhPrePostNormGD.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 108.7,
-      "est_tokens": 31163
+      "size_kb": 156.4,
+      "est_tokens": 44763
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 55.4,
-      "est_tokens": 15263
+      "size_kb": 48.5,
+      "est_tokens": 13384
     },
     "papers": {
       "filename": "packet_papers.md",
       "rel_path": "docs/review/packet_papers.md",
       "size_kb": 46.0,
-      "est_tokens": 13256
+      "est_tokens": 13254
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 243.6,
-      "est_tokens": 65746
+      "size_kb": 243.7,
+      "est_tokens": 65768
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 253.2,
-      "est_tokens": 68487
+      "size_kb": 253.3,
+      "est_tokens": 68509
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 206.0,
-      "est_tokens": 56041
+      "size_kb": 206.1,
+      "est_tokens": 56063
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 218.8,
-      "est_tokens": 59216
+      "size_kb": 218.9,
+      "est_tokens": 59238
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
       "rel_path": "docs/review/packet_core_CE.md",
-      "size_kb": 42.2,
-      "est_tokens": 11822
+      "size_kb": 42.3,
+      "est_tokens": 11844
     },
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1156.5,
-      "est_tokens": 314777
+      "size_kb": 1156.6,
+      "est_tokens": 314799
     }
   }
 }
