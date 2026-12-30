@@ -251,7 +251,7 @@ theorem hasDerivAt_mtMoeTaskLoss_router {N E d : ℕ} (hE : 0 < E)
         (fun t : ℝ => mtMoePred (Function.update R e₀ (Function.update (R e₀) k₀ t)) W x i - y i)
         (mtMoeProb R x i e₀ * (dotProduct (W e₀) (x i) - mtMoePred R W x i) * x i k₀)
         (R e₀ k₀) := fun i => by
-    have hs := HasDerivAt.fun_sum fun e _ => (hprob i e).mul_const (dotProduct (W e) (x i))
+    have hs := HasDerivAt.fun_sum (u := Finset.univ) fun e _ => (hprob i e).mul_const (dotProduct (W e) (x i))
     refine (hs.sub_const (y i)).congr_deriv ?_
     calc ∑ e : Fin E, mtMoeProb R x i e * ((if e = e₀ then 1 else 0) - mtMoeProb R x i e₀) *
             x i k₀ * dotProduct (W e) (x i)
@@ -326,7 +326,7 @@ theorem hasDerivAt_mtMoeBatchAuxLoss_router {N E d : ℕ} (hE : 0 < E)
           (dotProduct (Function.update (R e₀) k₀ (R e₀ k₀)) (x i)) := by rwa [hval]
       exact (hd2'.comp (R e₀ k₀) hd1).congr_deriv rfl
     exact (HasDerivAt.fun_sum fun i _ => hprob i).const_mul (N : ℝ)⁻¹
-  have hsum := HasDerivAt.fun_sum fun e _ => (hload e).pow 2
+  have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun e _ => (hload e).pow 2
   have hupd : Function.update R e₀ (Function.update (R e₀) k₀ (R e₀ k₀)) = R := by simp
   refine (hsum.const_mul ((2 : ℝ)⁻¹ * (E : ℝ))).congr_deriv ?_
   rw [hupd]
@@ -400,7 +400,7 @@ theorem moe2_task_switch_exact (β w : ℝ) :
       field_simp [hpos.ne']; ring
   have haux : mtMoeBatchAuxLoss R switchX = 1 := by
     unfold mtMoeBatchAuxLoss moeAuxLoss
-    simp [Fin.sum_univ_two, hload]; norm_num
+    simp [hload]
   have htask : mtMoeTaskLoss R W switchX switchY = (2 : ℝ)⁻¹ * (Real.tanh β * w - 1) ^ 2 := by
     unfold mtMoeTaskLoss mtMoePred mtMoeProb moeRouter
     simp [Fin.sum_univ_four, Fin.sum_univ_two, dotProduct, R, W, switchX, switchY]
@@ -500,6 +500,61 @@ private lemma tanh_one_gt_three_fourths : (3 / 4 : ℝ) < Real.tanh 1 := by
   have hmul : Real.exp 1 * (Real.exp 1)⁻¹ = 1 := mul_inv_cancel₀ hne
   nlinarith
 
+private lemma moe2_zero_wd_step_alg {τ₀ τk sk q2 τ' Wmax η : ℝ}
+    (hτ₀_pos : 0 < τ₀) (hτk_ge : τ₀ ≤ τk) (hτk_lt1 : τk < 1)
+    (hsk_nn : 0 ≤ sk) (hsk_le1 : sk ≤ 1)
+    (hq2_nn : 0 ≤ q2) (hq2_le : q2 ≤ Wmax) (hWmax_ge1 : 1 ≤ Wmax)
+    (hrk_nn : 0 ≤ 1 - τk * q2)
+    (hη_pos : 0 < η) (hη_ub : η * (Wmax + 1) ^ 2 ≤ 1)
+    (hτ'_ge : τk ≤ τ')
+    (hτ'_up : τ' ≤ τk + (η * (1 - τk * q2) * q2 * sk) * sk) :
+    let rk := 1 - τk * q2
+    0 ≤ 1 - τ' * (q2 + η * rk * τk) ∧
+    1 - τ' * (q2 + η * rk * τk) ≤ (1 - η * τ₀ ^ 2) * rk := by
+  intro rk
+  have hτk_pos : 0 < τk := lt_of_lt_of_le hτ₀_pos hτk_ge
+  have hη_le1 : η ≤ 1 := by
+    have : 1 ≤ (Wmax + 1) ^ 2 := by nlinarith
+    nlinarith
+  have hrk_le1 : rk ≤ 1 := by dsimp only [rk]; nlinarith
+  have hηr_nn : 0 ≤ η * rk := mul_nonneg hη_pos.le hrk_nn
+  have hηr_le1 : η * rk ≤ 1 := by nlinarith
+  have hw'_nn : 0 ≤ q2 + η * rk * τk := by positivity
+  have hq2sk_le : q2 * sk ≤ Wmax :=
+    (mul_le_mul_of_nonneg_left hsk_le1 hq2_nn).trans (by linarith)
+  have h1 : (q2 * sk) ^ 2 ≤ Wmax ^ 2 := pow_le_pow_left₀ (mul_nonneg hq2_nn hsk_nn) hq2sk_le 2
+  have h2 : τk ^ 2 ≤ 1 := by nlinarith
+  have h3 : q2 * sk ^ 2 * τk ≤ Wmax := by
+    have hs2 : sk ^ 2 ≤ 1 := by nlinarith
+    have ha : q2 * sk ^ 2 ≤ Wmax :=
+      (mul_le_mul_of_nonneg_left hs2 hq2_nn).trans (by linarith)
+    exact (mul_le_mul_of_nonneg_right ha hτk_pos.le).trans (by nlinarith)
+  have h4 : η * rk * (q2 * sk ^ 2 * τk) ≤ Wmax := by
+    calc η * rk * (q2 * sk ^ 2 * τk)
+        ≤ 1 * Wmax := mul_le_mul hηr_le1 h3 (by positivity) zero_le_one
+      _ = Wmax := one_mul Wmax
+  have hbd : (q2 * sk) ^ 2 + τk ^ 2 + η * rk * (q2 * sk ^ 2 * τk) ≤ (Wmax + 1) ^ 2 := by
+    linarith [h1, h2, h4, hWmax_ge1]
+  have hmul_up : τ' * (q2 + η * rk * τk) ≤ (τk + η * rk * q2 * sk * sk) * (q2 + η * rk * τk) :=
+    mul_le_mul_of_nonneg_right hτ'_up hw'_nn
+  have hexp : (τk + η * rk * q2 * sk * sk) * (q2 + η * rk * τk) =
+      τk * q2 + η * rk * ((q2 * sk) ^ 2 + τk ^ 2 + η * rk * (q2 * sk ^ 2 * τk)) := by ring
+  have hmul_bd := mul_le_mul_of_nonneg_left hbd hηr_nn
+  have hstep1 : η * rk * (Wmax + 1) ^ 2 ≤ rk := by
+    have := mul_le_mul_of_nonneg_right hη_ub hrk_nn
+    linarith
+  have hlo : 0 ≤ 1 - τ' * (q2 + η * rk * τk) := by
+    dsimp only [rk] at hmul_up hexp hmul_bd hstep1 ⊢
+    linarith
+  have hmul_ge : τk * (q2 + η * rk * τk) ≤ τ' * (q2 + η * rk * τk) :=
+    mul_le_mul_of_nonneg_right hτ'_ge hw'_nn
+  have hτsq : τ₀ ^ 2 ≤ τk ^ 2 := pow_le_pow_left₀ hτ₀_pos.le hτk_ge 2
+  have hτmul := mul_le_mul_of_nonneg_right hτsq hηr_nn
+  have hhi : 1 - τ' * (q2 + η * rk * τk) ≤ (1 - η * τ₀ ^ 2) * rk := by
+    dsimp only [rk] at hmul_ge hτmul ⊢
+    linarith
+  exact ⟨hlo, hhi⟩
+
 /-- **Zero-WD 2-Expert Input-Dependent MoE Global Exponential Convergence**:
 starting from ANY `(β₀, w₀)` with `β₀ > 0, w₀ ≥ 0, tanh β₀ · w₀ ≤ 1` and
 `0 < η ≤ (1 / tanh β₀ + 1)⁻²`, simultaneous `(β_t, w_t)` GD keeps `β_t ↑ ≥ β₀`, `w_t ↑`,
@@ -548,52 +603,28 @@ theorem moe2_zero_wd_global_exp_conv {η β₀ w₀ : ℝ}
         have hwk_nn : 0 ≤ q.2 := le_trans hw₀ hwk
         have hwk_le : q.2 ≤ Wmax := by
           dsimp only [Wmax]
-          rw [le_inv_iff₀ hτ₀_pos]
-          nlinarith [hτk_ge, hwk_nn, hrk_nn]
+          rw [← one_div, le_div_iff₀ hτ₀_pos]
+          have : q.2 * τ₀ ≤ q.2 * τk := mul_le_mul_of_nonneg_left hτk_ge hwk_nn
+          linarith
         have hsk_nn : 0 ≤ sk := sq_nonneg _
-        have hsk_le1 : sk ≤ 1 := by rw [sech_sq_eq_one_sub_tanh_sq]; nlinarith
+        have hsk_le1 : sk ≤ 1 := by
+          dsimp only [sk]; rw [sech_sq_eq_one_sub_tanh_sq]; nlinarith
         have hδβ_nn : 0 ≤ η * rk * q.2 * sk := by positivity
         have hδw_nn : 0 ≤ η * (rk * τk - 0 * q.2) := by simp only [zero_mul, sub_zero]; positivity
         have hβ' : β₀ ≤ q.1 + η * rk * q.2 * sk := by linarith
         have hw' : w₀ ≤ q.2 + η * (rk * τk - 0 * q.2) := by linarith
+        have ht_ge : τk ≤ Real.tanh (q.1 + η * rk * q.2 * sk) := tanh_mono (by linarith)
+        have ht_up := tanh_add_le_lin (le_trans hβ₀.le hβk) hδβ_nn
+        obtain ⟨hr'_nn0, hr'_step⟩ :=
+          moe2_zero_wd_step_alg hτ₀_pos hτk_ge hτk_lt1 hsk_nn hsk_le1 hwk_nn hwk_le
+            hWmax_ge1 hrk_nn hη_pos hη_ub ht_ge ht_up
         have hr'_nn : 0 ≤ 1 - Real.tanh (q.1 + η * rk * q.2 * sk) * (q.2 + η * (rk * τk - 0 * q.2)) := by
-          have ht_up := tanh_add_le_lin (le_trans hβ₀.le hβk) hδβ_nn
-          have hrk_le1 : rk ≤ 1 := by dsimp only [rk]; nlinarith
-          have hterm1 : (q.2 * sk) ^ 2 + τk ^ 2 ≤ Wmax ^ 2 + 1 := by
-            have h1 : q.2 * sk ≤ Wmax := by nlinarith
-            nlinarith
-          have hterm2 : η * rk * (q.2 * sk ^ 2 * τk) ≤ Wmax := by
-            have h1 : q.2 * sk ^ 2 * τk ≤ Wmax := by nlinarith
-            have h2 : η * rk ≤ 1 := by nlinarith
-            nlinarith
-          have hprod_le : (τk + η * rk * q.2 * sk * sk) * (q.2 + η * rk * τk) ≤
-              τk * q.2 + η * rk * (Wmax + 1) ^ 2 := by
-            have hexp : (τk + η * rk * q.2 * sk * sk) * (q.2 + η * rk * τk) =
-                τk * q.2 + η * rk * ((q.2 * sk) ^ 2 + τk ^ 2 + η * rk * (q.2 * sk ^ 2 * τk)) := by ring
-            rw [hexp]
-            have hbd : (q.2 * sk) ^ 2 + τk ^ 2 + η * rk * (q.2 * sk ^ 2 * τk) ≤ (Wmax + 1) ^ 2 := by
-              nlinarith [hterm1, hterm2, hWmax_ge1]
-            have hmul := mul_le_mul_of_nonneg_left hbd (mul_nonneg hη_pos.le hrk_nn)
-            linarith
-          have hstep : η * rk * (Wmax + 1) ^ 2 ≤ rk := by
-            have := mul_le_mul_of_nonneg_right hη_ub hrk_nn
-            dsimp only [Wmax]; linarith
-          have hmul_up := mul_le_mul_of_nonneg_right ht_up (by linarith : 0 ≤ q.2 + η * rk * τk)
-          simp only [zero_mul, sub_zero]
-          dsimp only [rk] at hprod_le hstep ⊢
-          linarith
+          simpa only [zero_mul, sub_zero] using hr'_nn0
         have hr'_le : 1 - Real.tanh (q.1 + η * rk * q.2 * sk) * (q.2 + η * (rk * τk - 0 * q.2)) ≤
             (1 - η * τ₀ ^ 2) ^ (k + 1) * (1 - τ₀ * w₀) := by
-          have ht_ge : τk ≤ Real.tanh (q.1 + η * rk * q.2 * sk) := tanh_mono (by linarith)
-          have hmul := mul_le_mul_of_nonneg_right ht_ge (by linarith : 0 ≤ q.2 + η * rk * τk)
-          have hstep : 1 - Real.tanh (q.1 + η * rk * q.2 * sk) * (q.2 + η * rk * τk) ≤
-              (1 - η * τ₀ ^ 2) * rk := by
-            have hτsq : τ₀ ^ 2 ≤ τk ^ 2 := by nlinarith
-            dsimp only [rk] at hmul ⊢
-            nlinarith [mul_le_mul_of_nonneg_right hτsq (mul_nonneg hη_pos.le hrk_nn)]
           simp only [zero_mul, sub_zero]
           calc 1 - Real.tanh (q.1 + η * rk * q.2 * sk) * (q.2 + η * rk * τk)
-              ≤ (1 - η * τ₀ ^ 2) * rk := hstep
+              ≤ (1 - η * τ₀ ^ 2) * rk := hr'_step
             _ ≤ (1 - η * τ₀ ^ 2) * ((1 - η * τ₀ ^ 2) ^ k * (1 - τ₀ * w₀)) :=
                 mul_le_mul_of_nonneg_left hrk_le hρ_nn
             _ = (1 - η * τ₀ ^ 2) ^ (k + 1) * (1 - τ₀ * w₀) := by rw [pow_succ']; ring
@@ -635,14 +666,22 @@ private lemma moe2_wd_step_alg {τk sk q2 τ' lamW η : ℝ}
       have h1 : (1 - η * lamW) * q2 ≤ q2 + η * (rk * τk - lamW * q2) := by
         have : 0 ≤ η * (rk * τk) := by positivity
         linarith
-      have h2 : (1 / 2 : ℝ) ≤ (1 - η * lamW) * q2 := by nlinarith
+      have hηlam_le : η * lamW ≤ 1 / 256 :=
+        (mul_le_mul hη_le hlam1 hlam0.le (by norm_num)).trans_eq (by norm_num)
+      have h2 : (1 / 2 : ℝ) ≤ (1 - η * lamW) * q2 :=
+        (by norm_num : (1 / 2 : ℝ) ≤ (1 - 1 / 256) * (3 / 4)).trans
+          (mul_le_mul (by linarith) hw34.le (by norm_num) (by linarith))
       linarith
   have hw'_nn : 0 ≤ w' := by linarith
   have hr'_lo : lamW / 4 ≤ 1 - τ' * w' := by
     by_cases hcase : lamW / 2 ≤ rk
     · have hδτ : η * rk * q2 * sk * sk ≤ η := by
-        have h1 : q2 * sk ≤ 7 / 12 := by nlinarith
-        have h2 : rk * (q2 * sk) * sk ≤ 1 := by nlinarith
+        have h1 : q2 * sk ≤ 7 / 12 :=
+          (mul_le_mul hq2_hi hsk_le hsk_pos.le (by norm_num)).trans_eq (by norm_num)
+        have h2a : rk * (q2 * sk) ≤ 7 / 12 :=
+          (mul_le_mul hrk_le1 h1 (by positivity) zero_le_one).trans_eq (by norm_num)
+        have h2 : rk * (q2 * sk) * sk ≤ 1 :=
+          (mul_le_mul h2a hsk_le hsk_pos.le (by norm_num)).trans (by norm_num)
         have hmul := mul_le_mul_of_nonneg_left h2 hη_pos.le
         linarith
       have hδw : η * (rk * τk - lamW * q2) ≤ η := by
@@ -671,8 +710,12 @@ private lemma moe2_wd_step_alg {τk sk q2 τ' lamW η : ℝ}
       have hcross : (η * rk * q2 * sk * sk) * w' ≤ (η * rk * q2 * sk * sk) * q2 :=
         mul_le_mul_of_nonneg_left hw'_le (by positivity)
       have hpos_term : (η * rk * q2 * sk * sk) * q2 ≤ (49 / 288 : ℝ) * η * lamW := by
+        have hq2_sq : q2 ^ 2 ≤ 16 / 9 :=
+          (pow_le_pow_left₀ (by linarith) hq2_hi 2).trans_eq (by norm_num)
+        have hsk_sq : sk ^ 2 ≤ 49 / 256 :=
+          (pow_le_pow_left₀ hsk_pos.le hsk_le 2).trans_eq (by norm_num)
         have hq2s2 : q2 ^ 2 * sk ^ 2 ≤ (16 / 9) * (49 / 256) :=
-          mul_le_mul (by nlinarith) (by nlinarith) (sq_nonneg _) (by positivity)
+          mul_le_mul hq2_sq hsk_sq (sq_nonneg _) (by positivity)
         calc (η * rk * q2 * sk * sk) * q2
             = (η * rk) * (q2 ^ 2 * sk ^ 2) := by ring
           _ ≤ (η * rk) * ((16 / 9) * (49 / 256)) :=
@@ -688,7 +731,9 @@ private lemma moe2_wd_step_alg {τk sk q2 τ' lamW η : ℝ}
         have hmul := mul_le_mul_of_nonneg_left hδw_neg (by linarith : 0 ≤ τk)
         linarith
       have hηlam_nn : 0 ≤ η * lamW := by positivity
-      have hcomb : τ' * w' ≤ τk * q2 := by linarith
+      have hcomb : τ' * w' ≤ τk * q2 := by
+        have hstep := hpos_term
+        linarith [hprod, hcross, hstep, hneg_term, hηlam_nn]
       dsimp only [rk] at hrk_lo ⊢
       linarith
   have hw'_hi : w' ≤ 4 / 3 := by nlinarith
@@ -753,11 +798,16 @@ theorem moe2_with_wd_hard_routing_emergence {η lamW β₀ w₀ : ℝ}
             have : Real.exp (-q.1) ≤ Real.exp q.1 := Real.exp_le_exp.mpr (by linarith)
             linarith
           have hexp_sq : Real.exp (-(2 * q.1)) = (Real.exp q.1)⁻¹ ^ 2 := by
-            rw [inv_pow, ← Real.exp_neg, ← Real.exp_nat_mul]; congr 1; ring
+            rw [inv_pow, ← Real.exp_nat_mul, ← Real.exp_neg]; congr 1; push_cast; ring
           rw [hexp_sq]
           exact pow_le_pow_left₀ (by positivity) (inv_anti₀ (Real.cosh_pos _) hcosh_le) 2
         have hδβ_ge : (η * lamW / 8) * Real.exp (-(2 * q.1)) ≤ η * rk * q.2 * sk := by
-          have h1 : (η * lamW / 8) ≤ η * rk * q.2 := by nlinarith
+          have hrq : lamW / 8 ≤ rk * q.2 := by
+            have := mul_le_mul hrk_lo hwk_lo (by norm_num) (by linarith)
+            linarith
+          have h1 : η * lamW / 8 ≤ η * rk * q.2 := by
+            have := mul_le_mul_of_nonneg_left hrq hη_pos.le
+            linarith
           exact mul_le_mul h1 hsech_ge (by positivity) (by positivity)
         have hexp' : Real.exp (2 * β₀) + (η * lamW / 4) * ((k + 1 : ℕ) : ℝ) ≤
             Real.exp (2 * β') := by
@@ -781,13 +831,16 @@ theorem moe2_with_wd_hard_routing_emergence {η lamW β₀ w₀ : ℝ}
   have hden_pos : 0 < Real.exp (2 * β₀) + (η * lamW / 4) * (t : ℝ) := by positivity
   have hrouter : moeRouter ![p.1, -p.1] 0 = 1 - (Real.exp (2 * p.1) + 1)⁻¹ := by
     unfold moeRouter; simp [Fin.sum_univ_two]
-    have hmul : Real.exp p.1 * Real.exp p.1 = Real.exp (2 * p.1) := by
-      rw [← Real.exp_add]; ring_nf
-    have hneg : Real.exp (-p.1) * Real.exp p.1 = 1 := by
-      rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
     have hpos : 0 < Real.exp p.1 + Real.exp (-p.1) := add_pos (Real.exp_pos _) (Real.exp_pos _)
-    field_simp [hpos.ne', (add_pos (Real.exp_pos (2 * p.1)) one_pos).ne']
-    nlinarith [hmul, hneg]
+    have hpos2 : 0 < Real.exp (2 * p.1) + 1 := add_pos (Real.exp_pos _) one_pos
+    have hmul : Real.exp (-p.1) * Real.exp (2 * p.1) = Real.exp p.1 := by
+      rw [← Real.exp_add]; congr 1; ring
+    field_simp [hpos.ne', hpos2.ne']
+    calc Real.exp p.1 * (Real.exp (2 * p.1) + 1)
+        = Real.exp p.1 * Real.exp (2 * p.1) + Real.exp (-p.1) * Real.exp (2 * p.1) := by
+            rw [hmul]; ring
+      _ = (Real.exp p.1 + Real.exp (-p.1)) * Real.exp (2 * p.1) := by ring
+      _ = (Real.exp p.1 + Real.exp (-p.1)) * (Real.exp (2 * p.1) + 1 - 1) := by ring
   rw [hrouter]
   have hinv : (Real.exp (2 * p.1) + 1)⁻¹ ≤ (Real.exp (2 * β₀) + (η * lamW / 4) * (t : ℝ))⁻¹ :=
     inv_anti₀ hden_pos (by linarith)
@@ -850,11 +903,11 @@ private lemma bExp_linear_sq {m : ℕ} (c : Fin m → ℝ) :
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Finset.sum_comm, Finset.mul_sum]
           refine Finset.sum_congr rfl fun j _ => ?_
-          rw [Finset.mul_sum, Finset.mul_sum]
+          simp only [Finset.mul_sum]
           refine Finset.sum_congr rfl fun x _ => by ring
     _ = ∑ i : Fin m, c i ^ 2 := by
           refine Finset.sum_congr rfl fun i _ => ?_
-          simp_rw [horth i]; simp [sq]
+          simp_rw [horth i]; simp; rw [sq]
 
 /-- Exact closed form `L_LTI(T, a, b) = (b a^T - 1)² + b² ∑_{k<T} a^{2k}`. -/
 theorem ltiCopyLoss_exact (T : ℕ) (a b : ℝ) :
@@ -932,7 +985,7 @@ lemma hasDerivAt_selSigmoid (z : ℝ) :
     HasDerivAt selSigmoid (selSigmoid z * (1 - selSigmoid z)) z := by
   unfold selSigmoid
   have hd : HasDerivAt (fun t : ℝ => 1 + Real.exp (-t)) (-Real.exp (-z)) z :=
-    (((hasDerivAt_id z).neg.exp).const_add 1).congr_deriv (by ring)
+    (((hasDerivAt_id z).neg.exp).const_add 1).congr_deriv (by simp)
   have hinv := hd.inv (by positivity : 1 + Real.exp (-z) ≠ 0)
   refine hinv.congr_deriv ?_
   have hne : 1 + Real.exp (-z) ≠ 0 := by positivity
@@ -1037,7 +1090,7 @@ theorem hasDerivAt_selCopyLoss (T : ℕ) (hT : 1 ≤ T) (α : ℝ) :
   have hrat : HasDerivAt (fun q : ℝ => (1 - q) / (1 + q)) (-2 / (1 + p) ^ 2) p := by
     have h := ((hasDerivAt_id p).const_sub 1).div ((hasDerivAt_id p).const_add 1) h1p.ne'
     refine h.congr_deriv ?_
-    field_simp [h1p.ne']; ring
+    dsimp only [id]; field_simp [h1p.ne']; ring
   have hg2 := hrat.mul ((hasDerivAt_pow (2 * T) p).const_sub 1)
   have hg : HasDerivAt g
       (-2 * ((T : ℝ) + 1) * p ^ T * (1 - p ^ (T + 1)) -
@@ -1126,7 +1179,7 @@ theorem sel_ssm_gd_global_convergence (T : ℕ) (hT : 1 ≤ T) {η α₀ : ℝ}
               2 * (1 - p ^ (2 * T)) / (1 + p) ^ 2 +
               2 * (T : ℝ) * p ^ (2 * T - 1) * ((1 - p) / (1 + p)) := by linarith
           have hmul := mul_le_mul hmag (by nlinarith : (1 / 2 : ℝ) * (1 - p) ≤ p * (1 - p))
-            (by positivity) (by positivity)
+            (by positivity) (by linarith [hterm1, hterm2, hterm3])
           nlinarith
         have hstep_ge : (η / 16) * Real.exp (-(2 * ak)) ≤ -(η * selCopyGrad T ak) := by
           have hsq : (1 / 4 : ℝ) * Real.exp (-(2 * ak)) ≤ (1 - p) ^ 2 := by
@@ -1252,7 +1305,7 @@ theorem a42_mtmoe_and_selssm_witness :
       (by norm_num) (by norm_num) t
     have h := hres.2.2.2.2.2
     have heq : Real.exp (2 * (1 : ℝ)) + ((1 / 64 : ℝ) * (1 / 4 : ℝ) / 4) * (t : ℝ) =
-        Real.exp 2 + (t : ℝ) / 256 := by ring_nf
+        Real.exp 2 + (t : ℝ) / 256 := by rw [mul_one]; ring
     rwa [heq] at h
   · intro a b ha
     have := lti_stable_copy_loss_lower 10 a b ha
