@@ -293,7 +293,8 @@ theorem hasDerivAt_adamwPsi {lam εa x : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
           linarith
         have hstep2 : lam * |h| ^ 2 / (1 - lam * |h|) ≤ 2 * lam * |h| ^ 2 := by
           rw [div_le_iff₀ hpos1]
-          nlinarith [sq_nonneg |h|]
+          have hlamh2 : 0 ≤ lam * |h| ^ 2 := mul_nonneg hlam.le (sq_nonneg |h|)
+          nlinarith [mul_nonneg hlamh2 (show 0 ≤ 1 - 2 * (lam * |h|) by linarith)]
         nlinarith
       rw [adamwPsi_zero, sub_zero, abs_mul, abs_inv, abs_of_nonneg hpsi_nn]
       have hha : 0 < |h| := abs_pos.mpr hne
@@ -555,6 +556,7 @@ theorem adamwShrink_eq_neg_iff {lam εa x g : ℝ} (hlam : 0 < lam) (hεa : 0 < 
     rw [hg] at hsum ⊢
     rw [hsum]
     field_simp [hεa.ne', h1x.ne']
+    ring
 
 lemma adamwShrink_adamwPsiDeriv {lam εa x : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
     (hx : |x| < 1 / lam) :
@@ -780,13 +782,17 @@ lemma ema_tracking_sq_drop {d : ℕ} {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1
       rw [le_div_iff₀ h1β]; nlinarith
     have h1_le : β ^ 2 / (1 - β) ≤ 1 / (1 - β) :=
       div_le_div_of_nonneg_right hβsq h1β.le
-    linarith
-  nlinarith
+    linarith [show 1 / (1 - β) + 1 / (1 - β) = 2 / (1 - β) by ring]
+  have hbc : (β ^ 2 / (1 - β) + β ^ 2) * vecNormSq b ≤ (2 / (1 - β)) * vecNormSq b :=
+    mul_le_mul_of_nonneg_right h2bound hb_nn
+  have hac : (1 - β) * β * vecNormSq a ≤ (1 - β) * vecNormSq a :=
+    mul_le_mul_of_nonneg_right (by nlinarith) ha_nn
+  linarith [mul_nonneg hβ0 (mul_nonneg h1β.le ha_nn)]
 
+set_option maxHeartbeats 1200000 in
 /-- Global (non-local) convergence & automatic barrier trapping of full per-coordinate stateful
 `(w_t, m_t, v_t)` `AdamW` on ANY lower-bounded `C¹` smooth nonlinear loss `L`.
 Requires NO `β₁² < β₂`, NO `lam > L_g`, NO convexity, and NO local basin around `w_*`. -/
-set_option maxHeartbeats 800000 in
 theorem adamw_nonlinear_global_convergence {d : ℕ}
     {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
     {β₁ β₂ lam εa G Lg η : ℝ} {st₀ : AdamWState d}
@@ -863,8 +869,8 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
       0 < R ∧ R < 1 / lam ∧ Ecap < adamwPsi lam εa R :=
     adamwBarrierRadius_bounds hlam hεa hEcap_nn
   set R' := (R + 1 / lam) / 2
-  have hRR' : R < R' := by linarith
-  have hR'_lt : R' < 1 / lam := by linarith
+  have hRR' : R < R' := by simp only [R']; linarith
+  have hR'_lt : R' < 1 / lam := by simp only [R']; linarith
   have hR'_nn : 0 ≤ R' := by linarith
   set LPhi := Lg + εa * lam / (1 - lam * R') ^ 2
   set Bpsi := εa * lam * R / (1 - lam * R)
@@ -952,7 +958,7 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
       simp only [Am, Av]; ring
     have hEinit_le : η * ((6 * Kδ / (εa ^ 2 * (1 - β₁))) * vecNormSq (st₀.m - g st₀.w) +
         (6 * Kδ / (εa ^ 4 * (1 - β₂))) * vecNormSq (st₀.v - vecSq (g st₀.w))) ≤ 1 := hη_init
-    rw [hmul]; linarith [hEinit_le]
+    rw [add_assoc, hmul]; linarith [hEinit_le]
   -- Key inductive invariant: ∀ t, (∀ i, |w_t i| < R) ∧ E t ≤ Ecap ∧ (∀ n < t, E (n+1) ≤ E n - D n)
   have hinv : ∀ t, (∀ i, |(tr t).w i| < R) ∧ E t ≤ Ecap ∧
       (∀ n < t, E (n + 1) ≤ E n - D n) := by
@@ -1036,8 +1042,10 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
           (L w' - L w) + (∑ i, adamwPsi lam εa (w' i) - ∑ i, adamwPsi lam εa (w i)) by ring]
         have : ∑ i : Fin d, (w' i - w i) ^ 2 = vecNormSq (w' - w) := rfl
         rw [this] at hPsi_up
-        have hLPhi_def : LPhi = Lg + εa * lam / (1 - lam * R') ^ 2 := rfl
-        nlinarith [hL_up, hPsi_up, hdiff_dot, hdiff_sq]
+        have hLPhi_sq : ((Lg / 2) + (εa * lam / (1 - lam * R') ^ 2) / 2) * vecNormSq (w' - w) =
+            (η ^ 2 * LPhi / 2) * vecNormSq qDir := by
+          rw [hdiff_sq]; simp only [LPhi]; ring
+        linarith [hL_up, hPsi_up, hdiff_dot, hLPhi_sq]
       -- Coercive descent inner product bound
       have hs_lip : vecNormSq sDir ≤ (1 / εa ^ 2) * vecNormSq gPhi := by
         simp only [vecNormSq, Finset.mul_sum]
@@ -1078,9 +1086,10 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
             ← Finset.sum_add_distrib]
           apply Finset.sum_le_sum; intro i _
           have hsq : 0 ≤ (cpsi * gPhi i + 2 * δDir i) ^ 2 := sq_nonneg _
-          have : -(gPhi i * δDir i) ≤ (cpsi / 4) * (gPhi i) ^ 2 + (1 / cpsi) * (δDir i) ^ 2 := by
-            have := div_le_div_of_nonneg_right hsq (show 0 ≤ 4 * cpsi by positivity)
-            field_simp [hcpsi_pos.ne'] at this ⊢; linarith
+          have hstep : -(gPhi i * δDir i) ≤ (cpsi / 4) * (gPhi i) ^ 2 + (1 / cpsi) * (δDir i) ^ 2 := by
+            rw [show (cpsi / 4) * (gPhi i) ^ 2 + (1 / cpsi) * (δDir i) ^ 2 - (-(gPhi i * δDir i)) =
+              (cpsi * gPhi i + 2 * δDir i) ^ 2 / (4 * cpsi) by field_simp [hcpsi_pos.ne']; ring]
+            exact div_nonneg hsq (by positivity)
           linarith
         have hsplit : vecDot gPhi qDir = vecDot gPhi sDir + vecDot gPhi δDir := by
           simp only [vecDot, ← Finset.sum_add_distrib]
@@ -1103,26 +1112,28 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
       -- EMA tracking drops
       have hm_drop : vecNormSq (m' - gt) - vecNormSq ((tr t).m - gPrev t) ≤
           -(1 - β₁) * vecNormSq (m' - gt) +
-            (2 / (1 - β₁)) * (Lg ^ 2 * η ^ 2 * vecNormSq qPrev t) := by
+            (2 / (1 - β₁)) * (Lg ^ 2 * η ^ 2 * vecNormSq (qPrev t)) := by
         have hrec : m' - gt = fun i => β₁ * (((tr t).m - gPrev t) i + (gPrev t - gt) i) := by
           funext i; simp only [m', tr, adamwTraj, adamwStateStep, Pi.sub_apply]; ring
         have h1 := ema_tracking_sq_drop hβ₁0 hβ₁1 ((tr t).m - gPrev t) (gPrev t - gt)
         rw [← hrec] at h1
-        have hgl : vecNormSq (gPrev t - gt) ≤ Lg ^ 2 * η ^ 2 * vecNormSq qPrev t := by
+        have hgl : vecNormSq (gPrev t - gt) ≤ Lg ^ 2 * η ^ 2 * vecNormSq (qPrev t) := by
           have hl := hg_lip w (match t with | 0 => st₀.w | n + 1 => (tr n).w)
           have hgp : gPrev t = g (match t with | 0 => st₀.w | n + 1 => (tr n).w) := by
             cases t <;> rfl
           rw [← hgp] at hl
           have hd_sq : vecNormSq ((match t with | 0 => st₀.w | n + 1 => (tr n).w) - w) =
-              η ^ 2 * vecNormSq qPrev t := by
+              η ^ 2 * vecNormSq (qPrev t) := by
             simp only [vecNormSq, Pi.sub_apply, Finset.mul_sum]
             apply Finset.sum_congr rfl; intro i _
-            have := hw_diff_prev i; nlinarith
+            have hwi_eq : (match t with | 0 => st₀.w | n + 1 => (tr n).w) i - w i = η * qPrev t i := by
+              linarith [hw_diff_prev i]
+            rw [hwi_eq]; ring
           rw [hd_sq] at hl; linarith
         linarith [mul_le_mul_of_nonneg_left hgl (show 0 ≤ 2 / (1 - β₁) by positivity)]
       have hv_drop : vecNormSq (v' - vecSq gt) - vecNormSq ((tr t).v - vecSq (gPrev t)) ≤
           -(1 - β₂) * vecNormSq (v' - vecSq gt) +
-            (2 / (1 - β₂)) * (4 * G ^ 2 * Lg ^ 2 * η ^ 2 * vecNormSq qPrev t) := by
+            (2 / (1 - β₂)) * (4 * G ^ 2 * Lg ^ 2 * η ^ 2 * vecNormSq (qPrev t)) := by
         have hrec : v' - vecSq gt =
             fun i => β₂ * (((tr t).v - vecSq (gPrev t)) i + (vecSq (gPrev t) - vecSq gt) i) := by
           funext i; simp only [v', vecSq, tr, adamwTraj, adamwStateStep, Pi.sub_apply]; ring
@@ -1146,17 +1157,24 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
           have : |gPrev t i + gt i| ^ 2 ≤ (2 * G) ^ 2 :=
             pow_le_pow_left₀ (abs_nonneg _) hsum_le 2
           nlinarith [sq_nonneg (gPrev t i - gt i)]
-        have hgl : vecNormSq (gPrev t - gt) ≤ Lg ^ 2 * η ^ 2 * vecNormSq qPrev t := by
+        have hgl : vecNormSq (gPrev t - gt) ≤ Lg ^ 2 * η ^ 2 * vecNormSq (qPrev t) := by
           have hl := hg_lip w (match t with | 0 => st₀.w | n + 1 => (tr n).w)
           rw [← hgp] at hl
           have hd_sq : vecNormSq ((match t with | 0 => st₀.w | n + 1 => (tr n).w) - w) =
-              η ^ 2 * vecNormSq qPrev t := by
+              η ^ 2 * vecNormSq (qPrev t) := by
             simp only [vecNormSq, Pi.sub_apply, Finset.mul_sum]
             apply Finset.sum_congr rfl; intro i _
-            have := hw_diff_prev i; nlinarith
+            have hwi_eq : (match t with | 0 => st₀.w | n + 1 => (tr n).w) i - w i = η * qPrev t i := by
+              linarith [hw_diff_prev i]
+            rw [hwi_eq]; ring
           rw [hd_sq] at hl; linarith
         have htot : vecNormSq (vecSq (gPrev t) - vecSq gt) ≤
-            4 * G ^ 2 * Lg ^ 2 * η ^ 2 * vecNormSq qPrev t := by nlinarith
+            4 * G ^ 2 * Lg ^ 2 * η ^ 2 * vecNormSq (qPrev t) := by
+          calc vecNormSq (vecSq (gPrev t) - vecSq gt)
+              ≤ 4 * G ^ 2 * vecNormSq (gPrev t - gt) := hsq_lip
+            _ ≤ 4 * G ^ 2 * (Lg ^ 2 * η ^ 2 * vecNormSq (qPrev t)) :=
+                mul_le_mul_of_nonneg_left hgl (by positivity)
+            _ = 4 * G ^ 2 * Lg ^ 2 * η ^ 2 * vecNormSq (qPrev t) := by ring
         linarith [mul_le_mul_of_nonneg_left htot (show 0 ≤ 2 / (1 - β₂) by positivity)]
       -- Assemble E (t + 1) - E t ≤ -D t
       have hAm_cancel : Am * (1 - β₁) = 6 * η * Kδ / εa ^ 2 := by
@@ -1339,8 +1357,10 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
         funext i; simp only [adamwExecDir, sD, δD, tr, adamwTraj, adamwStateStep, Pi.add_apply]; ring
       rw [heq]
       have h1 := vecNormSq_add_le_two sD δD
-      have h2 := adamw_step_tracking_diff_sq hεa (hmv (t + 1)).2 (m := (tr (t + 1)).m)
-        (g := g (tr t).w)
+      have h2 : vecNormSq δD ≤
+          (2 / εa ^ 2) * vecNormSq ((tr (t + 1)).m - g (tr t).w) +
+          (2 / εa ^ 4) * vecNormSq ((tr (t + 1)).v - vecSq (g (tr t).w)) :=
+        adamw_step_tracking_diff_sq hεa (hmv (t + 1)).2 (m := (tr (t + 1)).m) (g := g (tr t).w)
       linarith
     have hsum_le : ∑ t ∈ Finset.range T, vecNormSq (adamwExecDir β₁ β₂ lam εa (tr t) (g (tr t).w)) ≤
         2 * ∑ t ∈ Finset.range T, vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (g (tr t).w i)) +
@@ -1354,7 +1374,7 @@ theorem adamw_nonlinear_global_convergence {d : ℕ}
           (4 / εa ^ 2) * vecNormSq ((tr (t + 1)).m - g (tr t).w) +
           (4 / εa ^ 4) * vecNormSq ((tr (t + 1)).v - vecSq (g (tr t).w)) := by
         field_simp [hη_pos.ne', hKδ_pos.ne']; ring
-      rw [heq]; exact hpt t
+      rw [heq, ← add_assoc]; exact hpt t
     have htail : ∑ t ∈ Finset.range T,
         ((2 * η * Kδ / εa ^ 2) * vecNormSq ((tr (t + 1)).m - g (tr t).w) +
          (2 * η * Kδ / εa ^ 4) * vecNormSq ((tr (t + 1)).v - vecSq (g (tr t).w))) ≤ Ecap := by
@@ -1565,17 +1585,19 @@ theorem rmsGrad_global_bound_and_lip {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 
             TheoryLab.NNSubRiemannian.rmsNormEps εn u) := by
       intro u
       set su := inner ℝ u u + (d : ℝ) * εn
-      have hsu_pos : 0 < su := by linarith [real_inner_self_nonneg (x := u)]
+      have hsu_pos : 0 < su :=
+        add_pos_of_nonneg_of_pos (real_inner_self_nonneg (x := u)) (mul_pos hd_pos hεn)
       unfold TheoryLab.NNSubRiemannian.O40.rmsNormEpsDeriv TheoryLab.NNSubRiemannian.rmsNormEps
       rw [inner_smul_left, RCLike.conj_to_real, smul_smul]
+      change (Real.sqrt (d : ℝ) / Real.sqrt su) • (h - (inner ℝ u h / su) • u) =
+        (Real.sqrt (d : ℝ) / Real.sqrt su) •
+          (h - (1 / (d : ℝ) * (Real.sqrt (d : ℝ) / Real.sqrt su * inner ℝ u h) *
+            (Real.sqrt (d : ℝ) / Real.sqrt su)) • u)
       congr 2; congr 1
-      have : (1 / (d : ℝ)) * (Real.sqrt (d : ℝ) / Real.sqrt su * inner ℝ u h) *
-          (Real.sqrt (d : ℝ) / Real.sqrt su) = inner ℝ u h / su := by
-        have hsd2 : Real.sqrt (d : ℝ) ^ 2 = (d : ℝ) := Real.sq_sqrt hd_pos.le
-        have hsu2 : Real.sqrt su ^ 2 = su := Real.sq_sqrt hsu_pos.le
-        field_simp [hd_pos.ne', (Real.sqrt_pos.mpr hsu_pos).ne']
-        nlinarith
-      exact this.symm
+      have hsd2 : Real.sqrt (d : ℝ) ^ 2 = (d : ℝ) := Real.sq_sqrt hd_pos.le
+      have hsu2 : Real.sqrt su ^ 2 = su := Real.sq_sqrt hsu_pos.le
+      field_simp [hd_pos.ne', hsu_pos.ne', (Real.sqrt_pos.mpr hsu_pos).ne']
+      rw [hsd2, hsu2]
     have hsplit : TheoryLab.NNSubRiemannian.O40.rmsNormEpsDeriv εn v' h -
         TheoryLab.NNSubRiemannian.O40.rmsNormEpsDeriv εn v h =
         (α' - α) • (h - ((1 / (d : ℝ)) * inner ℝ φ' h) • φ') +
@@ -1585,7 +1607,7 @@ theorem rmsGrad_global_bound_and_lip {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 
         α • (h - ((1 / (d : ℝ)) * inner ℝ φ h) • φ) = _
       simp only [smul_sub, sub_smul, smul_smul]
       have : α / (d : ℝ) = α * (1 / (d : ℝ)) := by ring
-      rw [this]; abel
+      rw [this]; module
     have hα_le : α ≤ 1 / Real.sqrt εn := by
       have hrs : Real.sqrt (d : ℝ) * Real.sqrt εn ≤ Real.sqrt s := by
         rw [← Real.sqrt_mul hd_pos.le]; exact Real.sqrt_le_sqrt hs_ge
@@ -1601,36 +1623,43 @@ theorem rmsGrad_global_bound_and_lip {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 
         have hss' : s - s' = ‖v‖ ^ 2 - ‖v'‖ ^ 2 := by
           simp only [s, s', real_inner_self_eq_norm_sq]; ring
         field_simp [(Real.sqrt_pos.mpr hs_pos).ne', (Real.sqrt_pos.mpr hs'_pos).ne',
-          (show Real.sqrt s + Real.sqrt s' ≠ 0 by positivity)]
-        nlinarith
+          (add_pos (Real.sqrt_pos.mpr hs_pos) (Real.sqrt_pos.mpr hs'_pos)).ne']
+        nlinarith [hs_sq, hs'_sq, hss']
       have hnd : |‖v‖ ^ 2 - ‖v'‖ ^ 2| ≤ (‖v‖ + ‖v'‖) * ‖v' - v‖ := by
-        rw [show ‖v‖ ^ 2 - ‖v'‖ ^ 2 = (‖v‖ - ‖v'‖) * (‖v‖ + ‖v'‖) by ring,
-            abs_mul, abs_of_nonneg (by positivity), abs_sub_comm ‖v‖ ‖v'‖, mul_comm]
-        exact mul_le_mul_of_nonneg_left (abs_norm_sub_norm_le v' v) (by positivity)
+        rw [show ‖v‖ ^ 2 - ‖v'‖ ^ 2 = (‖v‖ + ‖v'‖) * (‖v‖ - ‖v'‖) by ring,
+            abs_mul, abs_of_nonneg (add_nonneg (norm_nonneg v) (norm_nonneg v')),
+            abs_sub_comm ‖v‖ ‖v'‖]
+        exact mul_le_mul_of_nonneg_left (abs_norm_sub_norm_le v' v)
+          (add_nonneg (norm_nonneg v) (norm_nonneg v'))
       have hnv_le : ‖v‖ ≤ Real.sqrt s := by
         rw [← Real.sqrt_sq (norm_nonneg v)]
-        exact Real.sqrt_le_sqrt (by simp only [s, real_inner_self_eq_norm_sq]; linarith)
+        exact Real.sqrt_le_sqrt (by change ‖v‖ ^ 2 ≤ inner ℝ v v + (d : ℝ) * εn; rw [real_inner_self_eq_norm_sq]; linarith [mul_pos hd_pos hεn])
       have hnv'_le : ‖v'‖ ≤ Real.sqrt s' := by
         rw [← Real.sqrt_sq (norm_nonneg v')]
-        exact Real.sqrt_le_sqrt (by simp only [s', real_inner_self_eq_norm_sq]; linarith)
+        exact Real.sqrt_le_sqrt (by change ‖v'‖ ^ 2 ≤ inner ℝ v' v' + (d : ℝ) * εn; rw [real_inner_self_eq_norm_sq]; linarith [mul_pos hd_pos hεn])
       have hprod_ge : (d : ℝ) * εn ≤ Real.sqrt s * Real.sqrt s' := by
         have h1 : Real.sqrt ((d : ℝ) * εn) ≤ Real.sqrt s := Real.sqrt_le_sqrt hs_ge
         have h2 : Real.sqrt ((d : ℝ) * εn) ≤ Real.sqrt s' := Real.sqrt_le_sqrt hs'_ge
         have := mul_le_mul h1 h2 (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
         rwa [Real.mul_self_sqrt (by positivity)] at this
-      rw [hdiff_eq, abs_div, abs_mul, abs_of_nonneg hsd_pos.le, abs_of_pos (by positivity)]
+      have hden_pos : 0 < Real.sqrt s * Real.sqrt s' * (Real.sqrt s + Real.sqrt s') :=
+        mul_pos (mul_pos (Real.sqrt_pos.mpr hs_pos) (Real.sqrt_pos.mpr hs'_pos))
+          (add_pos (Real.sqrt_pos.mpr hs_pos) (Real.sqrt_pos.mpr hs'_pos))
+      rw [hdiff_eq, abs_div, abs_mul, abs_of_nonneg hsd_pos.le, abs_of_pos hden_pos]
       calc Real.sqrt (d : ℝ) * |‖v‖ ^ 2 - ‖v'‖ ^ 2| /
               (Real.sqrt s * Real.sqrt s' * (Real.sqrt s + Real.sqrt s'))
           ≤ Real.sqrt (d : ℝ) * ((‖v‖ + ‖v'‖) * ‖v' - v‖) /
               (Real.sqrt s * Real.sqrt s' * (Real.sqrt s + Real.sqrt s')) := by gcongr
         _ = (Real.sqrt (d : ℝ) / (Real.sqrt s * Real.sqrt s')) *
-              ((‖v‖ + ‖v'‖) / (Real.sqrt s + Real.sqrt s')) * ‖v' - v‖ := by ring
+              ((‖v‖ + ‖v'‖) / (Real.sqrt s + Real.sqrt s')) * ‖v' - v‖ := by
+            field_simp [(Real.sqrt_pos.mpr hs_pos).ne', (Real.sqrt_pos.mpr hs'_pos).ne',
+              (add_pos (Real.sqrt_pos.mpr hs_pos) (Real.sqrt_pos.mpr hs'_pos)).ne']
         _ ≤ (Real.sqrt (d : ℝ) / ((d : ℝ) * εn)) * 1 * ‖v' - v‖ := by
             gcongr
-            rw [div_le_one (by positivity)]; linarith
+            rw [div_le_one (add_pos (Real.sqrt_pos.mpr hs_pos) (Real.sqrt_pos.mpr hs'_pos))]; linarith
         _ = (1 / (Real.sqrt (d : ℝ) * εn)) * ‖v' - v‖ := by
             have hsd2 : Real.sqrt (d : ℝ) ^ 2 = (d : ℝ) := Real.sq_sqrt hd_pos.le
-            field_simp [hsd_pos.ne', hεn.ne', hd_pos.ne']; nlinarith
+            field_simp [hsd_pos.ne', hεn.ne', hd_pos.ne']; rw [hsd2]
     have hφ_le : ‖φ‖ ≤ Real.sqrt (d : ℝ) := norm_rmsNormEps_le_sqrt_d hd hεn v
     have hφ'_le : ‖φ'‖ ≤ Real.sqrt (d : ℝ) := norm_rmsNormEps_le_sqrt_d hd hεn v'
     have hφ_lip : ‖φ' - φ‖ ≤ (2 / Real.sqrt εn) * ‖v' - v‖ :=
@@ -1679,7 +1708,8 @@ theorem rmsGrad_global_bound_and_lip {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 
       _ = (5 / (Real.sqrt (d : ℝ) * εn)) * ‖h‖ * ‖v' - v‖ := by
           have hsd2 : Real.sqrt (d : ℝ) ^ 2 = (d : ℝ) := Real.sq_sqrt hd_pos.le
           have hse2 : Real.sqrt εn ^ 2 = εn := Real.sq_sqrt hεn.le
-          field_simp [hsd_pos.ne', hse_pos.ne', hd_pos.ne', hεn.ne']; nlinarith
+          field_simp [hsd_pos.ne', hse_pos.ne', hd_pos.ne', hεn.ne']
+          rw [hsd2, hse2]; ring
   refine ⟨hG_nn, hLg_nn, ?_, ?_⟩
   · intro w i
     have hnorm : ‖TheoryLab.NNSubRiemannian.O40.rmsNormEpsDeriv εn (toEuc w)
@@ -1708,6 +1738,7 @@ theorem rmsGrad_global_bound_and_lip {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 
           TheoryLab.NNSubRiemannian.O40.rmsNormEpsDeriv εn v' r' -
           TheoryLab.NNSubRiemannian.O40.rmsNormEpsDeriv εn v' r := by
         unfold TheoryLab.NNSubRiemannian.O40.rmsNormEpsDeriv
+        dsimp only
         rw [inner_sub_right, sub_div, sub_smul, ← smul_sub]
         congr 1; abel
       rw [hlin]; abel
@@ -1730,7 +1761,8 @@ theorem rmsGrad_global_bound_and_lip {d : ℕ} {εn : ℝ} (hd : 0 < d) (hεn : 
             gcongr; exact hnorm_res v
         _ = Lg * ‖v' - v‖ := by
             have hse2 : Real.sqrt εn ^ 2 = εn := Real.sq_sqrt hεn.le
-            simp only [Lg]; field_simp [hsd_pos.ne', hse_pos.ne', hεn.ne']; nlinarith
+            simp only [Lg]; field_simp [hsd_pos.ne', hse_pos.ne', hεn.ne']
+            rw [hse2]; ring
     have hlhs : vecNormSq (rmsGrad εn yStar w' - rmsGrad εn yStar w) =
         ‖TheoryLab.NNSubRiemannian.O40.rmsNormEpsDeriv εn v' r' -
           TheoryLab.NNSubRiemannian.O40.rmsNormEpsDeriv εn v r‖ ^ 2 := by
@@ -1934,7 +1966,7 @@ theorem adamw_rmsnormEps_fixed_point_exists {d : ℕ} {εn εa lam : ℝ}
     adamwBarrierRadius_bounds hlam hεa hEcap_nn
   let K : Set (Fin d → ℝ) := {w | ∀ i, w i ∈ Set.Icc (-R) R}
   have hK_compact : IsCompact K := isCompact_pi_infinite fun _ => isCompact_Icc
-  have h0_mem : (0 : Fin d → ℝ) ∈ K := fun _ => ⟨by linarith, by linarith⟩
+  have h0_mem : (0 : Fin d → ℝ) ∈ K := fun _ => ⟨show -R ≤ 0 by linarith, show (0 : ℝ) ≤ R by linarith⟩
   have hcont : ContinuousOn (adamwObj (rmsLoss εn yStar) lam εa) K := by
     have hcontL : Continuous (rmsLoss εn yStar) := by
       unfold rmsLoss
@@ -1946,8 +1978,9 @@ theorem adamw_rmsnormEps_fixed_point_exists {d : ℕ} {εn εa lam : ℝ}
     refine hcontL.continuousOn.add (continuousOn_finset_sum _ fun i _ => ?_)
     intro w hw
     have hwi : |w i| < 1 / lam := lt_of_le_of_lt (abs_le.mpr (hw i)) hR_lt
-    exact ((hasDerivAt_adamwPsi hlam hεa hwi).continuousAt.comp
-      ((continuous_apply i).continuousAt (x := w))).continuousWithinAt
+    exact (ContinuousAt.comp (g := adamwPsi lam εa) (f := fun p : Fin d → ℝ => p i)
+      (hasDerivAt_adamwPsi hlam hεa hwi).continuousAt
+      (continuous_apply i).continuousAt).continuousWithinAt
   obtain ⟨w, hwK, hwMin⟩ := hK_compact.exists_isMinOn ⟨0, h0_mem⟩ hcont
   have hw_lt : ∀ i, |w i| < 1 / lam := fun i => lt_of_le_of_lt (abs_le.mpr (hwK i)) hR_lt
   have hglobal : ∀ u, (∀ i, |u i| < 1 / lam) →
@@ -2110,14 +2143,14 @@ theorem adamw_vs_l2_rotational_symmetry_breaking {εn εa lam y₀ y₁ : ℝ}
               inner ℝ (toEuc yStar) (toEuc yStar) := by
             rw [norm_sub_sq_real, norm_smul, inner_smul_left, RCLike.conj_to_real,
                 Real.norm_of_nonneg hαp.le, mul_pow, ← real_inner_self_eq_norm_sq,
-                ← real_inner_self_eq_norm_sq, inner_toEuc]
+                ← real_inner_self_eq_norm_sq, inner_toEuc u yStar]
             ring
           have h2 : ‖α • toEuc w - toEuc yStar‖ ^ 2 =
               α ^ 2 * inner ℝ (toEuc w) (toEuc w) - 2 * α * vecDot w yStar +
               inner ℝ (toEuc yStar) (toEuc yStar) := by
             rw [norm_sub_sq_real, norm_smul, inner_smul_left, RCLike.conj_to_real,
                 Real.norm_of_nonneg hαp.le, mul_pow, ← real_inner_self_eq_norm_sq,
-                ← real_inner_self_eq_norm_sq, inner_toEuc]
+                ← real_inner_self_eq_norm_sq, inner_toEuc w yStar]
             ring
           rw [h1, h2, hnorm_eq]; ring
         have hdot_gt : 0 < vecDot u yStar - vecDot w yStar := by
@@ -2127,12 +2160,14 @@ theorem adamw_vs_l2_rotational_symmetry_breaking {εn εa lam y₀ y₁ : ℝ}
             have : vecDot u yStar - vecDot w yStar = -2 * w 0 * y₀ := by
               simp only [vecDot, Fin.sum_univ_two, hu0, hu1, yStar, Matrix.cons_val_zero,
                 Matrix.cons_val_one]; ring
+            have hw0n : w 0 < 0 := hneg
             rw [this]; nlinarith
           · have hu0 : u 0 = w 0 := by simp [u]
             have hu1 : u 1 = -w 1 := by simp [u]
             have : vecDot u yStar - vecDot w yStar = -2 * w 1 * y₁ := by
               simp only [vecDot, Fin.sum_univ_two, hu0, hu1, yStar, Matrix.cons_val_zero,
                 Matrix.cons_val_one]; ring
+            have hw1n : w 1 < 0 := hneg
             rw [this]; nlinarith
         linarith [mul_pos hαp hdot_gt]
       have hcontra := hmin u hu_lt
@@ -2205,7 +2240,8 @@ theorem adamw_vs_l2_rotational_symmetry_breaking {εn εa lam y₀ y₁ : ℝ}
     have hg0 := hL2 0
     have hg1 := hL2 1
     have hdet : rmsGrad εn yStar wL2 1 * wL2 0 - rmsGrad εn yStar wL2 0 * wL2 1 = 0 := by
-      nlinarith [hg0, hg1]
+      rw [show rmsGrad εn yStar wL2 1 = -(lam * wL2 1) by linarith,
+          show rmsGrad εn yStar wL2 0 = -(lam * wL2 0) by linarith]; ring
     rw [rmsGrad_cross_det yStar wL2 0 1] at hdet
     have hzero := (mul_eq_zero.mp hdet).resolve_left (hα_pos wL2).ne'
     simp only [yStar, Matrix.cons_val_zero, Matrix.cons_val_one] at hzero
@@ -2314,7 +2350,7 @@ theorem o45_adamw_rmsnorm_eps_witness :
       0 < R ∧ R < 1 / (1 / 2 : ℝ) ∧ Ecap < adamwPsi (1 / 2) 1 R :=
     adamwBarrierRadius_bounds hhalf h1 hEcap_nn
   set R' := (R + 1 / (1 / 2 : ℝ)) / 2
-  have hRR' : R < R' := by linarith
+  have hRR' : R < R' := by simp only [R']; linarith
   set G := (Real.sqrt (2 : ℝ) + ‖toEuc yStar‖) / Real.sqrt 1
   set Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (2 : ℝ)) / 1
   set LPhi := Lg + 1 * (1 / 2 : ℝ) / (1 - (1 / 2 : ℝ) * R') ^ 2
