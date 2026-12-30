@@ -14,13 +14,13 @@ Advances `FRAMEWORK.md` **`O-3`** (*"open: non-commuting curvature coupled with 
 second-moment state `(m_t, v_t)`"*):
 
 1. **Universal Coordinate-Frame Condition-Number Collapse (`flat_eigenmode_diag_precond_lower`)**:
-   For ANY dimension `d`, ANY symmetric matrix `H` with top/bottom eigenvalues `λMax ≥ λMin > 0`
+   For ANY dimension `d`, ANY symmetric matrix `H` with top/bottom eigenvalues `lamMax ≥ lamMin > 0`
    whose eigenvectors `uMax, uMin` have equal entrywise magnitudes (`∀ i, uMax i ^ 2 = c ∧ uMin i ^ 2 = c`,
    `c > 0`, e.g., `R(π/4) diag(κ, 1) R(π/4)ᵀ` or ANY Hadamard/Walsh/DFT-rotated Hessian), and
    **EVERY** positive diagonal preconditioner `D = diag(d_i)` (`d_i > 0` — covering `AdaGrad`,
    `RMSProp`, `Adam`, `SignSGD`, and Jacobi scaling simultaneously), the preconditioned matrix
    `S = D^{-1/2} H D^{-1/2}` preserves the FULL condition number:
-   `R(S, wMax) / R(S, wMin) = λMax / λMin` (so `κ(S) ≥ κ(H)` — zero speedup!).
+   `R(S, wMax) / R(S, wMin) = lamMax / lamMin` (so `κ(S) ≥ κ(H)` — zero speedup!).
 2. **Exact 2D Rotation-Angle Jacobi / Steady-State RMSProp Condition Number
    (`rotated_2d_jacobi_cond_exact`)**:
    For `H(θ, κ) = R(θ) diag(κ, 1) R(θ)ᵀ` (`κ ≥ 1`, arbitrary `θ : ℝ`), Jacobi/RMSProp diagonal
@@ -62,18 +62,18 @@ noncomputable def diagPrecond {d : ℕ} (D : Fin d → ℝ) (H : Matrix (Fin d) 
     Matrix.diagonal (fun i => (Real.sqrt (D i))⁻¹)
 
 /-- **O38 Theorem 1 (Universal Coordinate-Frame Condition-Number Collapse)**:
-If a symmetric matrix `H` has positive eigenvalues `λMax ≥ λMin > 0` with flat eigenvectors
+If a symmetric matrix `H` has positive eigenvalues `lamMax ≥ lamMin > 0` with flat eigenvectors
 `uMax, uMin` (`∀ i, uMax i ^ 2 = c ∧ uMin i ^ 2 = c`, `c > 0`, as in ALL Hadamard/DFT/Walsh
 rotations and `R(π/4)`), then for **EVERY** positive diagonal preconditioner `D > 0`
 (covering `AdaGrad`, `RMSProp`, `Adam`, `SignSGD`, and Jacobi scaling), there exist nonzero
 vectors `wMax, wMin` whose Rayleigh quotients under `S = D^{-1/2} H D^{-1/2}` achieve ratio
-EXACTLY `λMax / λMin` (hence `κ(S) ≥ κ(H)` — zero condition-number reduction!). -/
+EXACTLY `lamMax / lamMin` (hence `κ(S) ≥ κ(H)` — zero condition-number reduction!). -/
 theorem flat_eigenmode_diag_precond_lower {d : ℕ} (hd : 0 < d)
     (H : Matrix (Fin d) (Fin d) ℝ) (D : Fin d → ℝ) (hD : ∀ i, 0 < D i)
-    (uMax uMin : Fin d → ℝ) {λMax λMin c : ℝ}
-    (hc : 0 < c) (hλMin : 0 < λMin)
-    (hMax_eig : H.mulVec uMax = λMax • uMax)
-    (hMin_eig : H.mulVec uMin = λMin • uMin)
+    (uMax uMin : Fin d → ℝ) {lamMax lamMin c : ℝ}
+    (hc : 0 < c) (hlamMin : 0 < lamMin)
+    (hMax_eig : H.mulVec uMax = lamMax • uMax)
+    (hMin_eig : H.mulVec uMin = lamMin • uMin)
     (hMax_flat : ∀ i, uMax i ^ 2 = c)
     (hMin_flat : ∀ i, uMin i ^ 2 = c) :
     let S := diagPrecond D H
@@ -82,11 +82,11 @@ theorem flat_eigenmode_diag_precond_lower {d : ℕ} (hd : 0 < d)
     0 < dotProduct wMax wMax ∧
     0 < dotProduct wMin wMin ∧
     dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax =
-      λMax * ((d : ℝ) * c) / (c * ∑ i : Fin d, D i) ∧
+      lamMax * ((d : ℝ) * c) / (c * ∑ i : Fin d, D i) ∧
     dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin =
-      λMin * ((d : ℝ) * c) / (c * ∑ i : Fin d, D i) ∧
+      lamMin * ((d : ℝ) * c) / (c * ∑ i : Fin d, D i) ∧
     (dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax) /
-      (dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin) = λMax / λMin := by
+      (dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin) = lamMax / lamMin := by
   intro S wMax wMin
   have hS_cancel : ∀ u : Fin d → ℝ,
       let w : Fin d → ℝ := fun i => Real.sqrt (D i) * u i
@@ -124,8 +124,8 @@ theorem flat_eigenmode_diag_precond_lower {d : ℕ} (hd : 0 < d)
                 _ = D i * c := by rw [hsq, hflat i]
                 _ = c * D i := mul_comm _ _
         _ = c * ∑ i : Fin d, D i := (Finset.mul_sum ..).symm
-  have ⟨hqMax, hnMax⟩ := hquad_eig uMax λMax hMax_eig hMax_flat
-  have ⟨hqMin, hnMin⟩ := hquad_eig uMin λMin hMin_eig hMin_flat
+  have ⟨hqMax, hnMax⟩ := hquad_eig uMax lamMax hMax_eig hMax_flat
+  have ⟨hqMin, hnMin⟩ := hquad_eig uMin lamMin hMin_eig hMin_flat
   have hsumD_pos : 0 < ∑ i : Fin d, D i :=
     Finset.sum_pos (fun i _ => hD i) (Finset.univ_nonempty_iff.mpr ⟨⟨0, hd⟩⟩)
   have hden_pos : 0 < c * ∑ i : Fin d, D i := mul_pos hc hsumD_pos
@@ -134,7 +134,7 @@ theorem flat_eigenmode_diag_precond_lower {d : ℕ} (hd : 0 < d)
   · rw [hqMax, hnMax]
   · rw [hqMin, hnMin]
   · rw [hqMax, hnMax, hqMin, hnMin]
-    field_simp [hden_pos.ne', hd_pos.ne', hc.ne', hλMin.ne']
+    field_simp [hden_pos.ne', hd_pos.ne', hc.ne', hlamMin.ne']
 
 /-! ### 2. Exact 2D Rotation-Angle Jacobi / Steady-State RMSProp Condition Number -/
 
@@ -197,37 +197,39 @@ theorem rotated_2d_jacobi_cond_exact (θ : ℝ) {κ : ℝ} (hκ : 1 ≤ κ) :
     have hsq1 : |ρ| ^ 2 < 1 := by rw [sq_abs]; linarith
     nlinarith [abs_nonneg ρ]
   have hS_eq : S = ![![1, ρ], ![ρ, 1]] := by
+    have hdiag_ent : ∀ i j : Fin 2, S i j =
+        (Real.sqrt (![h00, h11] i))⁻¹ * H i j * (Real.sqrt (![h00, h11] j))⁻¹ := fun i j => by
+      simp only [S, diagPrecond, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two,
+        Fin.isValue]
+      fin_cases i <;> fin_cases j <;> simp
     ext i j
+    rw [hdiag_ent i j]
     fin_cases i <;> fin_cases j
-    · simp only [S, diagPrecond, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue, ite_true, ite_false,
-        mul_zero, zero_mul, add_zero, zero_add]
+    · simp only [Fin.isValue, Matrix.cons_val_zero]
       have hs : Real.sqrt h00 ≠ 0 := (Real.sqrt_pos.mpr hh00_pos).ne'
-      change (Real.sqrt h00)⁻¹ * h00 * (Real.sqrt h00)⁻¹ = 1
       have hsq : Real.sqrt h00 * Real.sqrt h00 = h00 := Real.mul_self_sqrt hh00_pos.le
+      change (Real.sqrt h00)⁻¹ * h00 * (Real.sqrt h00)⁻¹ = 1
       field_simp [hs]; linarith [hsq]
-    · simp only [S, diagPrecond, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue, ite_true, ite_false,
-        mul_zero, zero_mul, add_zero, zero_add, ρ]
+    · simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, ρ]
       rw [Real.sqrt_mul hh00_pos.le h11]
       simp only [div_eq_mul_inv, mul_inv_rev]; ring
-    · simp only [S, diagPrecond, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue, ite_true, ite_false,
-        mul_zero, zero_mul, add_zero, zero_add, ρ]
+    · simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, ρ]
       have hsym : H 1 0 = H 0 1 := rfl
       rw [hsym, Real.sqrt_mul hh00_pos.le h11]
       simp only [div_eq_mul_inv, mul_inv_rev]; ring
-    · simp only [S, diagPrecond, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue, ite_true, ite_false,
-        mul_zero, zero_mul, add_zero, zero_add]
+    · simp only [Fin.isValue, Matrix.cons_val_one]
       have hs : Real.sqrt h11 ≠ 0 := (Real.sqrt_pos.mpr hh11_pos).ne'
-      change (Real.sqrt h11)⁻¹ * h11 * (Real.sqrt h11)⁻¹ = 1
       have hsq : Real.sqrt h11 * Real.sqrt h11 = h11 := Real.mul_self_sqrt hh11_pos.le
+      change (Real.sqrt h11)⁻¹ * h11 * (Real.sqrt h11)⁻¹ = 1
       field_simp [hs]; linarith [hsq]
   have heig1 : S.mulVec ![1, 1] = (1 + ρ) • ![1, 1] := by
-    rw [hS_eq]; ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+    rw [hS_eq]; ext i; fin_cases i <;>
+      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Pi.smul_apply, smul_eq_mul, Fin.isValue] <;> ring
   have heig2 : S.mulVec ![1, -1] = (1 - ρ) • ![1, -1] := by
-    rw [hS_eq]; ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+    rw [hS_eq]; ext i; fin_cases i <;>
+      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Pi.smul_apply, smul_eq_mul, Fin.isValue] <;> ring
   have hlo : 1 + ((κ - 1) ^ 2 / (4 * κ)) * Real.sin (2 * θ) ^ 2 ≤ κEff := by
     have h1m : 0 < 1 - |ρ| := by linarith
     have h1p : 1 ≤ 1 + |ρ| := by linarith [abs_nonneg ρ]
@@ -442,9 +444,10 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
                 _ = dotProduct x (H.mulVec dstep) := by rw [hHs, dotProduct_comm]
             rw [Matrix.mulVec_sub, Matrix.mulVec_smul, sub_dotProduct, smul_dotProduct,
               dotProduct_sub, dotProduct_sub, dotProduct_smul, dotProduct_smul,
-              smul_eq_mul, smul_eq_mul, smul_eq_mul, hsym]
-            simp only [g, dotProduct_comm dstep (H.mulVec x)]
-            ring
+              smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, hsym]
+            have hcomm : dotProduct (H.mulVec x) dstep = dotProduct x (H.mulVec dstep) := by
+              rw [dotProduct_comm, hsym]
+            rw [hcomm]; simp only [g, hsym]; ring
           rw [hexp]
           have hq_le : dotProduct dstep (H.mulVec dstep) ≤ (L * ε⁻¹) * dotProduct g dstep := by
             calc dotProduct dstep (H.mulVec dstep) ≤ L * dotProduct dstep dstep := hHhi dstep
@@ -482,7 +485,7 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
           simp only [dotProduct, dstep, Finset.mul_sum]
           refine Finset.sum_le_sum fun i _ => ?_
           have h := mul_le_mul_of_nonneg_right (hp_bounds i).1 (sq_nonneg (g i))
-          simpa only [sq, mul_assoc] using h
+          simpa only [sq, mul_left_comm, mul_comm] using h
         have hpl_step : f (traj (t + 1)).1 ≤ ρ * f x := by
           have h1 := hPL x
           have h2 : η * μ / (Real.sqrt VMax + ε) * f x ≤
@@ -495,7 +498,7 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
               (by simpa [f, mul_comm, mul_left_comm] using h1) (inv_pos.mpr hdenom_pos).le) hgd_ge
           dsimp only [ρ]; linarith
         refine ⟨by rw [hstep_eq]; exact hv'_bounds, ?_⟩
-        rw [pow_succ']
+        rw [pow_succ', mul_assoc]
         exact le_trans hpl_step (mul_le_mul_of_nonneg_left ih.2 hρ_nn)
   refine ⟨fun t => (hind t).1, ?_, fun t => (hind t).2⟩
   intro t
@@ -524,8 +527,10 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
     dsimp only [f]
     rw [Matrix.mulVec_sub, Matrix.mulVec_smul, sub_dotProduct, smul_dotProduct,
       dotProduct_sub, dotProduct_sub, dotProduct_smul, dotProduct_smul,
-      smul_eq_mul, smul_eq_mul, smul_eq_mul, hsym]
-    simp only [g, dotProduct_comm dstep (H.mulVec x)]; ring
+      smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, hsym]
+    have hcomm : dotProduct (H.mulVec x) dstep = dotProduct x (H.mulVec dstep) := by
+      rw [dotProduct_comm, hsym]
+    rw [hcomm]; simp only [g, hsym]; ring
   rw [hexp]
   have hq_le : dotProduct dstep (H.mulVec dstep) ≤ (L * ε⁻¹) * dotProduct g dstep := by
     calc dotProduct dstep (H.mulVec dstep) ≤ L * dotProduct dstep dstep := hHhi dstep
@@ -546,7 +551,15 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
   have hgd_nn : 0 ≤ dotProduct g dstep := by
     simp only [dotProduct, dstep]
     exact Finset.sum_nonneg fun i _ => by nlinarith [(hp_hi i).1, sq_nonneg (g i)]
-  nlinarith
+  have hquad : (η ^ 2 / 2) * dotProduct dstep (H.mulVec dstep) ≤ (η / 2) * dotProduct g dstep := by
+    calc (η ^ 2 / 2) * dotProduct dstep (H.mulVec dstep)
+        ≤ (η ^ 2 / 2) * (L * ε⁻¹ * dotProduct g dstep) :=
+            mul_le_mul_of_nonneg_left hq_le (by positivity)
+      _ = (η / 2) * ((η * (L * ε⁻¹)) * dotProduct g dstep) := by ring
+      _ ≤ (η / 2) * (1 * dotProduct g dstep) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hη_le_inv hgd_nn) (by linarith)
+      _ = (η / 2) * dotProduct g dstep := by ring
+  linarith only [hquad, mul_nonneg hη0.le hgd_nn]
 
 /-! ### 4. Universal Coupled `(m_t, v_t)` Adam Bias-Corrected Step Bound -/
 
@@ -566,7 +579,7 @@ lemma adamEma_eq_sum (β : ℝ) (g : ℕ → ℝ) :
           ∑ s ∈ Finset.range t, β ^ (t - s) * g s :=
         Finset.sum_congr rfl fun s hs => by
           have hs' : s < t := Finset.mem_range.mp hs
-          rw [show t - s = (t - 1 - s) + 1 by omega, pow_succ']; ring
+          rw [show t - s = (t - 1 - s) + 1 by omega, pow_succ']
       rw [hsum]; ring
 
 /-- **O38 Theorem 4 (Universal Coupled `(m_t, v_t)` Adam Bias-Corrected Step Bound)**:
@@ -596,11 +609,11 @@ theorem adam_ema_step_bound {β₁ β₂ ε : ℝ}
   have hgeom : ∑ s ∈ Finset.range t, γ ^ (t - 1 - s) ≤ 1 / (1 - γ) := by
     have hsum_eq : ∑ s ∈ Finset.range t, γ ^ (t - 1 - s) = ∑ k ∈ Finset.range t, γ ^ k :=
       Finset.sum_bij (fun s _ => t - 1 - s)
-        (fun s hs => Finset.mem_range.mpr (by have := Finset.mem_range.mp hs; omega))
+        (fun s hs => by rw [Finset.mem_range] at hs ⊢; omega)
         (fun s₁ hs₁ s₂ hs₂ h => by
-          have := Finset.mem_range.mp hs₁; have := Finset.mem_range.mp hs₂; omega)
-        (fun k hk => ⟨t - 1 - k, Finset.mem_range.mpr (by have := Finset.mem_range.mp hk; omega),
-          by have := Finset.mem_range.mp hk; omega⟩)
+          rw [Finset.mem_range] at hs₁ hs₂; dsimp only at h; omega)
+        (fun k hk => ⟨t - 1 - k, by rw [Finset.mem_range] at hk ⊢; omega,
+          by rw [Finset.mem_range] at hk; omega⟩)
         (fun _ _ => rfl)
     rw [hsum_eq, geom_sum_eq hγ1.ne, show (γ ^ t - 1) / (γ - 1) = (1 - γ ^ t) / (1 - γ) by
       field_simp [show γ - 1 ≠ 0 by linarith, show 1 - γ ≠ 0 by linarith]; ring]
@@ -670,6 +683,7 @@ theorem adam_ema_step_bound {β₁ β₂ ε : ℝ}
                   intro h; apply hv0; simp [vHat, h]
                 field_simp [hvt_ne, h1m1.ne', h1m2.ne',
                   show 1 - β₂ ≠ 0 by linarith, show 1 - γ ≠ 0 by linarith]
+                ring
       have hl_nn : 0 ≤ |mHat| / Real.sqrt vHat := div_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)
       have hr_nn : 0 ≤ ((1 - β₁) / (1 - β₁ ^ t)) *
           Real.sqrt ((1 - β₂ ^ t) / ((1 - β₂) * (1 - γ))) :=
@@ -790,7 +804,7 @@ theorem o38_noncommuting_adam_witness :
         simp [H100, rot2Hess, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hcos, hsin] <;>
         nlinarith [hsq2]
     have h := (flat_eigenmode_diag_precond_lower (by norm_num) H100 D hD ![1, 1] ![1, -1]
-      (λMax := 100) (λMin := 1) (c := 1) (by norm_num) (by norm_num) hMax hMin
+      (lamMax := 100) (lamMin := 1) (c := 1) (by norm_num) (by norm_num) hMax hMin
       (fun i => by fin_cases i <;> norm_num) (fun i => by fin_cases i <;> norm_num)).2.2.2.2
     linarith
   · have h := rmsprop_rotated_flat_mode_stall (κ := 100) (η := 1 / 2) (β₂ := 3 / 4)
