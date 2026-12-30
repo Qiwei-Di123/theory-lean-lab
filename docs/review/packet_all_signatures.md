@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c6c6086`, committed `2026-12-30 17:45:37 +0000`)
-- **Generated**: `2026-12-30 17:50 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 287 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `287` Lean files (`280,852` lines), **`1977`** public `theorem` declarations, **`1237`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=44 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ec60b1e`, committed `2026-12-30 18:24:56 +0000`)
+- **Generated**: `2026-12-30 18:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 288 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `288` Lean files (`282,508` lines), **`1989`** public `theorem` declarations, **`1248`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=42 (Architecture) | `O`=44 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
 
 ---
-## All 196 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 197 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -16585,7 +16585,7 @@ theorem d42_anisotropic_double_descent_witness :
 
 ```
 
-## === Pillar `M` (35 modules) ===
+## === Pillar `M` (36 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -20053,5 +20053,266 @@ theorem m35_random_init_ntk_witness :
       dotProduct v v = 2 ∧
       dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) xAnt W).mulVec v) = 0 ∧
       dotProduct v ((ntkPopGram (fun z => (Real.cosh z)⁻¹ ^ 2) xAnt (rademacherW 2)).mulVec v) = 0)
+
+```
+
+### `M36` — M36 (`M-2` | `M05 × M31`): — Coercive Regularized-MSE Energy Bounds, ReLU Kink-Crossing Trajectories & Post-Crossing NFA Decay
+*File*: `TheoryLab/NNSubRiemannian/M36ReLUKinkAndCoerciveNFA.lean` (1656 lines | 12 theorems, 11 lemmas, 8 defs)
+
+```lean
+theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
+    {g : Fin m → Fin N → ℝ} {t : ℝ}
+    (ha : ∀ j, HasDerivAt (fun s => a s j)
+      (-lam * a t j + ∑ α : Fin N, (y α - nlEval σ (a t) (W t) X α) *
+        σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ j k, HasDerivAt (fun s => W s j k)
+      (-lam * W t j k +
+        nlHorizWG (a t) X g (fun α => y α - nlEval σ (a t) (W t) X α) j k) t)
+    (hσz : ∀ j α, HasDerivAt (fun s => σ (nlPreAct (W s) X j α))
+      (g j α * ∑ k : Fin d,
+        (-lam * W t j k +
+          nlHorizWG (a t) X g (fun β => y β - nlEval σ (a t) (W t) X β) j k) * X k α) t) :
+    let u : Fin N → ℝ := fun α => y α - nlEval σ (a t) (W t) X α
+    let adot : Fin m → ℝ := fun j =>
+      -lam * a t j + ∑ α : Fin N, u α * σ (nlPreAct (W t) X j α)
+    let Wdot : Matrix (Fin m) (Fin d) ℝ :=
+      Matrix.of fun j k => -lam * W t j k + nlHorizWG (a t) X g u j k
+    HasDerivAt (fun s => regMSE σ lam X y (a s) (W s))
+      (-(∑ j : Fin m, adot j ^ 2) - frobNorm Wdot ^ 2) t
+
+theorem regMSE_piecewise_nonincreasing {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
+    {g : ℝ → Fin m → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
+    (ht : t₀ ≤ t₁)
+    (hσ_cont : Continuous σ)
+    (ha_cont : ∀ j, ContinuousOn (fun s => a s j) (Set.Icc t₀ t₁))
+    (hW_cont : ∀ j k, ContinuousOn (fun s => W s j k) (Set.Icc t₀ t₁))
+    (ha : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, (y α - nlEval σ (a t) (W t) X α) *
+          σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ j k,
+      HasDerivAt (fun s => W s j k)
+        (-lam * W t j k +
+          nlHorizWG (a t) X (g t) (fun α => y α - nlEval σ (a t) (W t) X α) j k) t)
+    (hσz : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ j α,
+      HasDerivAt (fun s => σ (nlPreAct (W s) X j α))
+        (g t j α * ∑ k : Fin d,
+          (-lam * W t j k +
+            nlHorizWG (a t) X (g t) (fun β => y β - nlEval σ (a t) (W t) X β) j k) * X k α) t) :
+    regMSE σ lam X y (a t₁) (W t₁) ≤ regMSE σ lam X y (a t₀) (W t₀)
+
+theorem regMSE_coercive_weight_bounds {m d N : ℕ} (σ : ℝ → ℝ) {lam E₀ : ℝ} (hlam : 0 < lam)
+    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
+    (hE : regMSE σ lam X y a W ≤ E₀) :
+    let B : ℝ := Real.sqrt (2 * E₀ / lam)
+    (∑ j : Fin m, a j ^ 2) ≤ 2 * E₀ / lam ∧
+    frobNorm W ^ 2 ≤ 2 * E₀ / lam ∧
+    (∀ mask : Fin m → Bool,
+      frobNorm (Matrix.of fun j k => if mask j then W j k else 0) ≤ B) ∧
+    (∀ j α, |nlPreAct W X j α| ≤ B * Real.sqrt (∑ k : Fin d, X k α ^ 2))
+
+theorem coercive_smooth_nfa_agop_frob_bound {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
+    {lam E₀ L₁ L₂ X_max : ℝ} (hlam : 0 < lam) (hX : 0 ≤ X_max)
+    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
+    (hE : regMSE σ lam X y a W ≤ E₀)
+    (hσ' : Differentiable ℝ (deriv σ))
+    (h0 : deriv σ 0 = 1)
+    (hb1 : ∀ ξ : ℝ, |deriv σ ξ| ≤ L₁)
+    (hb2 : ∀ ξ : ℝ, |deriv (deriv σ) ξ| ≤ L₂)
+    (hXmax : ∀ α : Fin N, Real.sqrt (∑ k : Fin d, X k α ^ 2) ≤ X_max) :
+    let B2 : ℝ := 2 * E₀ / lam
+    frobNorm (featGram W * featGram W - nlAGOP σ a W X) ≤
+      B2 * (frobNorm (nlImbalance a W) + 2 * L₁ * L₂ * (Real.sqrt B2 * X_max) * B2)
+
+theorem imbalance_cross_pattern_hasDerivAt {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
+    {g : Fin m → Fin N → ℝ} {u : Fin N → ℝ} {t : ℝ} {j₁ j₂ : Fin m}
+    (hhom₁ : ∀ α : Fin N, σ (nlPreAct (W t) X j₁ α) = nlPreAct (W t) X j₁ α * g j₁ α)
+    (hhom₂ : ∀ α : Fin N, σ (nlPreAct (W t) X j₂ α) = nlPreAct (W t) X j₂ α * g j₂ α)
+    (ha₁ : HasDerivAt (fun s => a s j₁)
+      (-lam * a t j₁ + ∑ α : Fin N, u α * σ (nlPreAct (W t) X j₁ α)) t)
+    (ha₂ : HasDerivAt (fun s => a s j₂)
+      (-lam * a t j₂ + ∑ α : Fin N, u α * σ (nlPreAct (W t) X j₂ α)) t)
+    (hW₁ : ∀ k, HasDerivAt (fun s => W s j₁ k)
+      (-lam * W t j₁ k + nlHorizWG (a t) X g u j₁ k) t)
+    (hW₂ : ∀ k, HasDerivAt (fun s => W s j₂ k)
+      (-lam * W t j₂ k + nlHorizWG (a t) X g u j₂ k) t) :
+    HasDerivAt (fun s => nlImbalance (a s) (W s) j₁ j₂)
+      (-(2 * lam) * nlImbalance (a t) (W t) j₁ j₂ +
+        ∑ α : Fin N, u α * (g j₁ α - g j₂ α) *
+          (a t j₁ * nlPreAct (W t) X j₂ α - a t j₂ * nlPreAct (W t) X j₁ α)) t
+
+theorem shared_pattern_imbalance_wd_decay_Icc {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
+    {g : ℝ → Fin m → Fin N → ℝ} {u : ℝ → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
+    {j₁ j₂ : Fin m} (ht : t₀ ≤ t₁)
+    (ha_cont : ∀ j, ContinuousOn (fun s => a s j) (Set.Icc t₀ t₁))
+    (hW_cont : ∀ j k, ContinuousOn (fun s => W s j k) (Set.Icc t₀ t₁))
+    (hhom₁ : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ α,
+      σ (nlPreAct (W t) X j₁ α) = nlPreAct (W t) X j₁ α * g t j₁ α)
+    (hhom₂ : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ α,
+      σ (nlPreAct (W t) X j₂ α) = nlPreAct (W t) X j₂ α * g t j₂ α)
+    (hshare : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ α, g t j₁ α = g t j₂ α)
+    (ha : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * σ (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ j k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizWG (a t) X (g t) (u t) j k) t) :
+    nlImbalance (a t₁) (W t₁) j₁ j₂ =
+      Real.exp (-(2 * lam) * (t₁ - t₀)) * nlImbalance (a t₀) (W t₀) j₁ j₂
+
+theorem relu_diagonal_balance_decay_across_kinks {m d N : ℕ} (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
+    {g : ℝ → Fin m → Fin N → ℝ} {u : ℝ → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
+    {j : Fin m} (ht : t₀ ≤ t₁)
+    (ha_cont : ContinuousOn (fun s => a s j) (Set.Icc t₀ t₁))
+    (hW_cont : ∀ k, ContinuousOn (fun s => W s j k) (Set.Icc t₀ t₁))
+    (hrelu_g : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ α,
+      relu (nlPreAct (W t) X j α) = nlPreAct (W t) X j α * g t j α)
+    (ha : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S →
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * relu (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizWG (a t) X (g t) (u t) j k) t) :
+    nlImbalance (a t₁) (W t₁) j j =
+      Real.exp (-(2 * lam) * (t₁ - t₀)) * nlImbalance (a t₀) (W t₀) j j
+
+theorem dead_neuron_trapping_relu {m d N : ℕ} (lam : ℝ)
+    (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
+    {g : ℝ → Fin m → Fin N → ℝ} {u : ℝ → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
+    {j : Fin m} (_ht : t₀ ≤ t₁)
+    (hinit : ∀ α : Fin N, nlPreAct (W t₀) X j α < 0)
+    (ha_cont : ContinuousOn (fun s => a s j) (Set.Icc t₀ t₁))
+    (hW_cont : ∀ k, ContinuousOn (fun s => W s j k) (Set.Icc t₀ t₁))
+    (hg_neg : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ α,
+      nlPreAct (W t) X j α < 0 → g t j α = 0)
+    (ha : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S →
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * relu (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t ∈ Set.Ioo t₀ t₁, t ∉ S → ∀ k,
+      HasDerivAt (fun s => W s j k) (-lam * W t j k + nlHorizWG (a t) X (g t) (u t) j k) t) :
+    ∀ t ∈ Set.Icc t₀ t₁,
+      (∀ α : Fin N, nlPreAct (W t) X j α < 0) ∧
+      a t j = Real.exp (-lam * (t - t₀)) * a t₀ j ∧
+      (∀ k : Fin d, W t j k = Real.exp (-lam * (t - t₀)) * W t₀ j k)
+
+theorem coercive_post_crossing_mixed_nfa_decay {m d N : ℕ} (hN : 0 < N)
+    {lam : ℝ} (hlam : 0 < lam)
+    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ) (isActive : Fin m → Bool)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
+    {g : ℝ → Fin m → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
+    (ht₀ : 0 ≤ t₀) (ht₁ : t₀ ≤ t₁)
+    (ha_cont : ∀ j, ContinuousOn (fun s => a s j) (Set.Icc 0 t₁))
+    (hW_cont : ∀ j k, ContinuousOn (fun s => W s j k) (Set.Icc 0 t₁))
+    (hg_pos : ∀ t ∈ Set.Ioo 0 t₁, t ∉ S → ∀ j α,
+      0 < nlPreAct (W t) X j α → g t j α = 1)
+    (hg_neg : ∀ t ∈ Set.Ioo 0 t₁, t ∉ S → ∀ j α,
+      nlPreAct (W t) X j α < 0 → g t j α = 0)
+    (ha : ∀ t ∈ Set.Ioo 0 t₁, t ∉ S → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, (y α - nlEval relu (a t) (W t) X α) *
+          relu (nlPreAct (W t) X j α)) t)
+    (hW : ∀ t ∈ Set.Ioo 0 t₁, t ∉ S → ∀ j k,
+      HasDerivAt (fun s => W s j k)
+        (-lam * W t j k +
+          nlHorizWG (a t) X (g t) (fun α => y α - nlEval relu (a t) (W t) X α) j k) t)
+    (hσz : ∀ t ∈ Set.Ioo 0 t₁, t ∉ S → ∀ j α,
+      HasDerivAt (fun s => relu (nlPreAct (W s) X j α))
+        (g t j α * ∑ k : Fin d,
+          (-lam * W t j k +
+            nlHorizWG (a t) X (g t) (fun β => y β - nlEval relu (a t) (W t) X β) j k) * X k α) t)
+    (hact : ∀ j, isActive j = true → ∀ t ∈ Set.Icc t₀ t₁, ∀ α, 0 < nlPreAct (W t) X j α)
+    (hdead_init : ∀ j, isActive j = false → ∀ α, nlPreAct (W t₀) X j α < 0) :
+    let B2 : ℝ := 2 * regMSE relu lam X y (a 0) (W 0) / lam
+    let W_A : ℝ → Matrix (Fin m) (Fin d) ℝ :=
+      fun t => Matrix.of fun j k => if isActive j then W t j k else 0
+    let W_D0 : Matrix (Fin m) (Fin d) ℝ :=
+      Matrix.of fun j k => if isActive j then 0 else W t₀ j k
+    let C_A0 : Matrix (Fin m) (Fin m) ℝ :=
+      Matrix.of fun j₁ j₂ =>
+        if isActive j₁ && isActive j₂ then nlImbalance (a t₀) (W t₀) j₁ j₂ else 0
+    let G_D0 : Matrix (Fin d) (Fin d) ℝ := featGram W_D0
+    (∀ t ∈ Set.Icc t₀ t₁,
+      featGram (W t) * featGram (W t) - nlAGOP relu (a t) (W t) X =
+        Real.exp (-(2 * lam) * (t - t₀)) •
+          ((W_A t)ᵀ * C_A0 * W_A t + featGram (W_A t) * G_D0 + G_D0 * featGram (W_A t) +
+            Real.exp (-(2 * lam) * (t - t₀)) • (G_D0 * G_D0))) ∧
+    (∀ t ∈ Set.Icc t₀ t₁,
+      frobNorm (featGram (W t) * featGram (W t) - nlAGOP relu (a t) (W t) X) ≤
+        Real.exp (-(2 * lam) * (t - t₀)) *
+          (B2 * frobNorm C_A0 + 2 * B2 * frobNorm G_D0 + frobNorm G_D0 ^ 2))
+
+theorem relu_autonomous_kink_crossing_exact :
+    ∃ tstar : ℝ,
+      tstar ∈ Set.Ioo 0 (Real.log (3 / 2)) ∧
+      nlPreAct (kinkW tstar) kinkX 0 1 = 0 ∧
+      (∀ t : ℝ, 0 < nlPreAct (kinkW t) kinkX 0 0) ∧
+      (∀ t ∈ Set.Ico 0 tstar, nlPreAct (kinkW t) kinkX 0 1 < 0) ∧
+      (∀ t, tstar < t → 0 < nlPreAct (kinkW t) kinkX 0 1) ∧
+      (∀ t ∈ Set.Ico 0 tstar,
+        HasDerivAt (fun s => kinkA s 0)
+          (-1 * kinkA t 0 + ∑ α : Fin 2, (kinkY α - nlEval relu (kinkA t) (kinkW t) kinkX α) *
+            relu (nlPreAct (kinkW t) kinkX 0 α)) t ∧
+        ∀ k : Fin 2, HasDerivAt (fun s => kinkW s 0 k)
+          (-1 * kinkW t 0 k + nlHorizW relu (kinkA t) (kinkW t) kinkX
+            (fun α => kinkY α - nlEval relu (kinkA t) (kinkW t) kinkX α) 0 k) t) ∧
+      (∀ t : ℝ, nlImbalance (kinkA t) (kinkW t) 0 0 = (9 / 4 : ℝ) * Real.exp (-2 * t)) ∧
+      regMSE relu 1 kinkX kinkY (kinkA 0) (kinkW 0) = 181 / 8 ∧
+      regMSE relu 1 kinkX kinkY (kinkA tstar) (kinkW tstar) <
+        regMSE relu 1 kinkX kinkY (kinkA 0) (kinkW 0)
+
+theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
+    (ht : tstar < t₁)
+    (hE_star : regMSE relu 1 kinkX kinkY (kinkA tstar) (kinkW tstar) ≤ 181 / 8)
+    {a : ℝ → Fin 1 → ℝ} {W : ℝ → Matrix (Fin 1) (Fin 2) ℝ}
+    (ha_init : a tstar = kinkA tstar)
+    (hW_init : W tstar = kinkW tstar)
+    (ha_cont : ContinuousOn (fun s => a s 0) (Set.Icc tstar t₁))
+    (hW_cont : ∀ k : Fin 2, ContinuousOn (fun s => W s 0 k) (Set.Icc tstar t₁))
+    (hlaunch : ∃ δ : ℝ, 0 < δ ∧ tstar + δ ≤ t₁ ∧
+      ∀ s ∈ Set.Ioo tstar (tstar + δ),
+        0 < a s 0 ∧ 0 < nlPreAct (W s) kinkX 0 0 ∧ 0 < nlPreAct (W s) kinkX 0 1)
+    (ha_ode : ∀ s ∈ Set.Ioo tstar t₁,
+      0 < nlPreAct (W s) kinkX 0 0 → 0 < nlPreAct (W s) kinkX 0 1 →
+      HasDerivAt (fun τ => a τ 0)
+        (-1 * a s 0 + ∑ α : Fin 2, (kinkY α - nlEval relu (a s) (W s) kinkX α) *
+          relu (nlPreAct (W s) kinkX 0 α)) s)
+    (hW_ode : ∀ s ∈ Set.Ioo tstar t₁,
+      0 < nlPreAct (W s) kinkX 0 0 → 0 < nlPreAct (W s) kinkX 0 1 →
+      ∀ k : Fin 2, HasDerivAt (fun τ => W τ 0 k)
+        (-1 * W s 0 k + nlHorizW relu (a s) (W s) kinkX
+          (fun α => kinkY α - nlEval relu (a s) (W s) kinkX α) 0 k) s) :
+    ∀ t ∈ Set.Ioc tstar t₁,
+      (0 < a t 0 ∧ 0 < nlPreAct (W t) kinkX 0 0 ∧ 0 < nlPreAct (W t) kinkX 0 1) ∧
+      featGram (W t) * featGram (W t) - nlAGOP relu (a t) (W t) kinkX =
+        Real.exp (-2 * (t - tstar)) • ((W t)ᵀ * nlImbalance (a tstar) (W tstar) * W t) ∧
+      frobNorm (featGram (W t) * featGram (W t) - nlAGOP relu (a t) (W t) kinkX) ≤
+        (181 / 4) * (9 / 4) * Real.exp (-2 * t)
+
+theorem relu_kink_offdiag_imbalance_generation_witness :
+    let X : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
+    let a₀ : Fin 2 → ℝ := ![1, -2]
+    let W₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![1, -3 / 2], ![-1 / 2, 1]]
+    let u₀ : Fin 2 → ℝ := ![2, 2]
+    nlImbalance a₀ W₀ 0 1 = 0 ∧
+    (0 < nlPreAct W₀ X 0 0 ∧ nlPreAct W₀ X 0 1 < 0) ∧
+    (nlPreAct W₀ X 1 0 < 0 ∧ 0 < nlPreAct W₀ X 1 1) ∧
+    ∀ (a : ℝ → Fin 2 → ℝ) (W : ℝ → Matrix (Fin 2) (Fin 2) ℝ),
+      a 0 = a₀ → W 0 = W₀ →
+      (∀ j, HasDerivAt (fun s => a s j)
+        (-1 * a 0 j + ∑ α : Fin 2, u₀ α * relu (nlPreAct (W 0) X j α)) 0) →
+      (∀ j k, HasDerivAt (fun s => W s j k)
+        (-1 * W 0 j k + nlHorizW relu (a 0) (W 0) X u₀ j k) 0) →
+      HasDerivAt (fun s => nlImbalance (a s) (W s) 0 1) 4 0
 
 ```
