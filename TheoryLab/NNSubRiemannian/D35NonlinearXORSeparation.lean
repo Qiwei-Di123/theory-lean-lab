@@ -5440,9 +5440,9 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     _ ≤ 2 * (4 * M_b ^ 2) * (80000 * Real.exp 7200 * ε ^ 2) +
         2 * ((80 * Real.exp 3600) * (2 * (Real.exp 1 * M_b) +
           2 * (α_a * K_g * 256 * M_b / c_min)) * (Real.log (d : ℝ))⁻¹) ^ 2 := by
-        exact add_le_add_right (mul_le_mul (by linarith only [hbT_sq]) hE_pop_sq
+        exact add_le_add (mul_le_mul (by linarith only [hbT_sq]) hE_pop_sq
           (bExp_nonneg fun _ => vecNormSq_nonneg _)
-          (mul_nonneg (by norm_num) (mul_nonneg (by norm_num) (sq_nonneg M_b)))) _
+          (mul_nonneg (by norm_num) (mul_nonneg (by norm_num) (sq_nonneg M_b)))) le_rfl
     _ = (8 * (M_b ^ 2 * (80000 * Real.exp 7200 * 256 ^ 2)) +
         2 * ((80 * Real.exp 3600) ^ 2 * (2 * (Real.exp 1 * M_b) +
           2 * (α_a * K_g * 256 * M_b / c_min)) ^ 2)) * (Real.log (d : ℝ))⁻¹ ^ 2 := by
@@ -6507,7 +6507,8 @@ theorem d35_stage2_xor_separation :
           (n : ℝ) * (4 * (d : ℝ) ^ (-18 : ℝ) * (Fintype.card Ω_S : ℝ)) := by
         have hc := (Finset.card_le_card hsub5).trans (Finset.card_biUnion_le.trans
           (Finset.sum_le_sum fun i _ => Finset.card_union_le _ _))
-        have hcr : _ ≤ ∑ i : Fin n,
+        have hcr : ((Finset.univ.filter (fun S : Ω_S => E5 (S, (fun _ => false, fun _ _ => false)))).card : ℝ) ≤
+            ∑ i : Fin n,
             (((Finset.univ.filter (fun S : Ω_S => 6 * Real.sqrt (Real.log (d : ℝ)) * (6 * ε) <
               |dotProduct (fun j => looVp S i j - sigVec p q 1 j) (xVec (S i))|)).card : ℝ) +
              ((Finset.univ.filter (fun S : Ω_S => 6 * Real.sqrt (Real.log (d : ℝ)) * (6 * ε) <
