@@ -116,7 +116,7 @@ theorem hasDerivAt_attnProb {T : ℕ} (hT : 2 ≤ T) (β : ℝ) :
   have hq := he.div (he.add_const ((T : ℝ) - 1)) hden.ne'
   have hval : (Real.exp β * (Real.exp β + ((T : ℝ) - 1)) - Real.exp β * Real.exp β) /
       (Real.exp β + ((T : ℝ) - 1)) ^ 2 = attnProb T β * (1 - attnProb T β) := by
-    unfold attnProb; field_simp [hden.ne']; ring
+    unfold attnProb; field_simp [hden.ne']
   rwa [hval] at hq
 
 /-- Full `(N + 2)`-parameter coupled empirical training loss (with `L₂` weight decay). -/
@@ -157,7 +157,7 @@ theorem hasDerivAt_attnGrokLoss_beta {N T : ℕ} (hN : 0 < N) (hT : 2 ≤ T)
       lam * β =
       w * (attnProb T β * (1 - attnProb T β)) * attnGrokMeanRes N T β w M + lam * β := by
     simp only [attnGrokMeanRes, ← Finset.sum_mul, ← Finset.mul_sum]
-    field_simp [hN_ne]; ring
+    field_simp [hN_ne]
   rwa [hval] at htot
 
 theorem hasDerivAt_attnGrokLoss_w {N T : ℕ} (hN : 0 < N)
@@ -172,7 +172,7 @@ theorem hasDerivAt_attnGrokLoss_w {N T : ℕ} (hN : 0 < N)
           (2 * (w * attnProb T β + M i - 1) * attnProb T β) w := by
       intro i _
       have hin := (((hasDerivAt_id w).mul_const (attnProb T β)).add_const (M i)).sub_const 1
-      convert hin.pow 2 using 1; ring
+      convert hin.pow 2 using 1; dsimp only [id]; ring
     exact HasDerivAt.fun_sum ht
   have hreg : HasDerivAt (fun u => (lam / 2) * (β ^ 2 + u ^ 2 + ∑ i : Fin N, (M i) ^ 2))
       (lam * w) w := by
@@ -183,7 +183,7 @@ theorem hasDerivAt_attnGrokLoss_w {N T : ℕ} (hN : 0 < N)
       ∑ i : Fin N, 2 * (w * attnProb T β + M i - 1) * attnProb T β + lam * w =
       attnProb T β * attnGrokMeanRes N T β w M + lam * w := by
     simp only [attnGrokMeanRes, ← Finset.sum_mul, ← Finset.mul_sum]
-    field_simp [hN_ne]; ring
+    field_simp [hN_ne]
   rwa [hval] at htot
 
 theorem hasDerivAt_attnGrokLoss_mem {N T : ℕ} (hN : 0 < N)
@@ -202,7 +202,7 @@ theorem hasDerivAt_attnGrokLoss_mem {N T : ℕ} (hN : 0 < N)
       · subst hi
         simp only [Function.update_self, ↓reduceIte]
         have hin := ((hasDerivAt_id (M i)).const_add (w * attnProb T β)).sub_const 1
-        convert hin.pow 2 using 1; ring
+        convert hin.pow 2 using 1; dsimp only [id]; ring
       · simp only [Function.update_of_ne hi, hi, ↓reduceIte]
         exact hasDerivAt_const _ _
     simpa using HasDerivAt.fun_sum ht
@@ -223,7 +223,7 @@ theorem hasDerivAt_attnGrokLoss_mem {N T : ℕ} (hN : 0 < N)
   have htot := (hsum.const_mul (1 / (2 * (N : ℝ)))).add hreg
   have hval : 1 / (2 * (N : ℝ)) * (2 * (w * attnProb T β + M i₀ - 1)) + lam / 2 * (2 * M i₀) =
       1 / (N : ℝ) * (w * attnProb T β + M i₀ - 1) + lam * M i₀ := by
-    field_simp [hN_ne]; ring
+    field_simp [hN_ne]
   rwa [hval] at htot
 
 /-- Full `(N + 2)`-parameter GD+WD step. -/
@@ -296,7 +296,9 @@ theorem attnGrok_pure_mem_opt {N T : ℕ} (hN : 0 < N) {lam : ℝ} (hlam : 0 < l
           lam / (1 + lam * (N : ℝ)) =
           ((1 + lam * (N : ℝ)) / (N : ℝ)) * (M i - 1 / (1 + lam * (N : ℝ))) ^ 2 := by
         field_simp [hN_pos.ne', hden.ne']; ring
-      linarith [div_nonneg hsq hN_pos.le, heq]
+      have hnn : 0 ≤ ((1 + lam * (N : ℝ)) / (N : ℝ)) * (M i - 1 / (1 + lam * (N : ℝ))) ^ 2 := by
+        rw [div_mul_eq_mul_div]; exact div_nonneg hsq hN_pos.le
+      linarith only [hnn, heq]
     have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin N))) fun i _ => hpt i
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
       Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
@@ -343,8 +345,12 @@ theorem attnGrok_global_min_generalizes {N T : ℕ} {lam δ : ℝ}
     have h1 : (lam / 2) * (B ^ 2 + (1 / (1 - δ)) ^ 2) * (2 * (1 + lam * (N : ℝ))) =
         lam * ((1 + lam * (N : ℝ)) * (B ^ 2 + (1 / (1 - δ)) ^ 2)) := by ring
     rw [h1]
-    have hδ_sq : δ ^ 2 * (N : ℝ) < (N : ℝ) := by nlinarith
-    nlinarith
+    have hδ_sq1 : δ ^ 2 < 1 := by nlinarith only [hδ0, hδ1]
+    have hδ_sq : δ ^ 2 * (N : ℝ) < (N : ℝ) := by
+      have := mul_lt_mul_of_pos_right hδ_sq1 hN_pos; linarith only [this]
+    have hlt := lt_trans hcross hδ_sq
+    have := mul_lt_mul_of_pos_left hlt hlam
+    linarith only [this]
   refine ⟨hlt_mem, ?_⟩
   intro β w M hle
   -- Eliminate M coordinatewise: (1/(2N))(r_i)² + (λ/2) M_i² ≥ λ/(2(1+λN)) (w p - 1)²
@@ -360,7 +366,9 @@ theorem attnGrok_global_min_generalizes {N T : ℕ} {lam δ : ℝ}
           lam / (1 + lam * (N : ℝ)) * c ^ 2 =
           ((1 + lam * (N : ℝ)) / (N : ℝ)) * (M i - c / (1 + lam * (N : ℝ))) ^ 2 := by
         field_simp [hN_pos.ne', hden.ne']; ring
-      linarith [div_nonneg hsq hN_pos.le, heq]
+      have hnn : 0 ≤ ((1 + lam * (N : ℝ)) / (N : ℝ)) * (M i - c / (1 + lam * (N : ℝ))) ^ 2 := by
+        rw [div_mul_eq_mul_div]; exact div_nonneg hsq hN_pos.le
+      linarith only [hnn, heq]
     have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin N))) fun i _ => hpt i
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
       Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
@@ -382,7 +390,7 @@ theorem attnGrok_global_min_generalizes {N T : ℕ} {lam δ : ℝ}
     rw [← hlossB]; exact le_trans hminM hle
   have hsq_lt : (w * attnProb T β - 1) ^ 2 < δ ^ 2 := by
     have hmul := mul_lt_mul_of_pos_left hcross (show 0 < lam / (2 * (1 + lam * (N : ℝ))) by positivity)
-    have hlhs := le_trans hcomb (by
+    have hlhs := lt_of_le_of_lt hcomb (by
       calc (lam / 2) * (B ^ 2 + (1 / (1 - δ)) ^ 2)
           = (lam / (2 * (1 + lam * (N : ℝ)))) *
               ((1 + lam * (N : ℝ)) * (B ^ 2 + (1 / (1 - δ)) ^ 2)) := by
@@ -395,6 +403,7 @@ theorem attnGrok_global_min_generalizes {N T : ℕ} {lam δ : ℝ}
 
 /-! ### 3. Zero-Weight-Decay Permanent Memorization Trap From Exact Zero `(0, 0, 0)` -/
 
+set_option maxHeartbeats 600000 in
 /-- Under `λ = 0`, for ALL `T ≥ 4 N`, `N ≥ 1`, `0 < η ≤ N / 2`, starting from exact `(0, 0, 0)`,
 the full `(N + 2)`-parameter coupled GD trajectory rapidly memorizes (`L_train → 0` exponentially)
 while attention **permanently fails** (`L_test(t) ≥ 9/32` for ALL `t : ℕ`). -/
@@ -423,7 +432,7 @@ theorem attnGrok_no_wd_memorization_trap {N T : ℕ} {η : ℝ}
     intro t
     induction t with
     | zero =>
-      simp [attnGrokRedStep]
+      simp
     | succ t ih =>
       obtain ⟨hβ0, hβm, hw0, hwm, hm0, hm1, he0, hee⟩ := ih
       set s := (attnGrokRedStep N T η 0)^[t] (0, 0, 0)
@@ -523,7 +532,8 @@ theorem attnGrok_no_wd_memorization_trap {N T : ℕ} {η : ℝ}
           calc p ^ 2 ≤ (2 / (T : ℝ)) ^ 2 := pow_le_pow_left₀ hp_pos.le hp_le 2
             _ = 4 / (T : ℝ) ^ 2 := by ring
             _ ≤ 4 / (4 * (N : ℝ)) ^ 2 :=
-                div_le_div_of_nonneg_left (by norm_num) (by positivity) (by nlinarith)
+                div_le_div_of_nonneg_left (by norm_num) (by positivity)
+                  (pow_le_pow_left₀ (by positivity) hT_ge 2)
             _ = 1 / (4 * (N : ℝ) ^ 2) := by ring
             _ ≤ 1 / (4 * (N : ℝ)) := by
                 apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
@@ -553,7 +563,9 @@ theorem attnGrok_no_wd_memorization_trap {N T : ℕ} {η : ℝ}
             _ ≤ η * (1 / (4 * (N : ℝ))) * e := by
                 have hNT2 : (N : ℝ) / (T : ℝ) ^ 2 ≤ 1 / (4 * (N : ℝ)) := by
                   rw [div_le_div_iff₀ (sq_pos_of_pos hT_pos) (by positivity)]
-                  nlinarith [sq_nonneg (T : ℝ)]
+                  have hTsq : (4 * (N : ℝ)) ^ 2 ≤ (T : ℝ) ^ 2 :=
+                    pow_le_pow_left₀ (by positivity) hT_ge 2
+                  linarith only [hTsq, sq_nonneg (N : ℝ)]
                 exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hNT2 hη0.le) he0
             _ = (η / (4 * (N : ℝ))) * e := by ring
         have hp1_mul : η * p ^ 2 * e ≤ (η / (4 * (N : ℝ))) * e := by
@@ -566,9 +578,10 @@ theorem attnGrok_no_wd_memorization_trap {N T : ℕ} {η : ℝ}
         linarith
       have he'0 : 0 ≤ e' := by
         have h2η : 2 * (η / (N : ℝ)) ≤ 1 := by
-          have : η / (N : ℝ) ≤ 1 / 2 := (div_le_iff₀ hN_pos).mpr (by linarith)
-          linarith
-        linarith [he'_eq, hinc_le, mul_le_mul_of_nonneg_right h2η he0]
+          have h1 : η / (N : ℝ) ≤ 1 / 2 := (div_le_iff₀ hN_pos).mpr (by linarith only [hηN])
+          linarith only [h1]
+        have h2e := mul_le_mul_of_nonneg_right h2η he0
+        linarith only [he'_eq, hinc_le, h2e]
       have hm'1 : s'.2.2 ≤ 1 := by
         have : s'.2.1 * attnProb T s'.1 ≥ 0 := mul_nonneg hw'0 (attnProb_pos hT2 s'.1).le
         linarith [show e' = 1 - s'.2.1 * attnProb T s'.1 - s'.2.2 from rfl]
@@ -739,7 +752,9 @@ theorem d43_attention_grokking_witness :
   · intro t
     have h := attnGrok_no_wd_memorization_trap (N := 1) (T := 4) (η := 1 / 2)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) t
-    exact ⟨by simpa using h.1, h.2.2.2⟩
+    have h1 := h.1
+    rw [show (1 : ℝ) - (1 / 2 : ℝ) / ((1 : ℕ) : ℝ) = 1 / 2 by norm_num] at h1
+    exact ⟨h1, h.2.2.2⟩
   · intro β w M hβ hw hM
     obtain ⟨m, _, _, _, _, _, hwp_gt, _⟩ :=
       attnGrok_every_crit_pt_generalizes (N := 160) (T := 4) (lam := 1 / 1600)
@@ -750,7 +765,7 @@ theorem d43_attention_grokking_witness :
     -- Also w * p < 1 because 1 - w*p = (1 + λN) m > 0!
     have hwp_lt1 : w * attnProb 4 β < 1 := by
       have h1 : ∀ i : Fin 160, M i = (1 - w * attnProb 4 β) / (1 + (1 / 1600 : ℝ) * 160) := by
-        intro i; have hi := hM i; field_simp at hi; linarith
+        intro i; have hi := hM i; rw [eq_div_iff (by norm_num : (1 + (1 / 1600 : ℝ) * 160) ≠ 0)]; linarith
       obtain ⟨m', hm'_eq, _, _, hm'_pos, _, _, _⟩ :=
         attnGrok_every_crit_pt_generalizes (N := 160) (T := 4) (lam := 1 / 1600)
           (by norm_num) (by norm_num) (by norm_num) hβ hw hM
@@ -782,9 +797,12 @@ theorem d43_attention_grokking_witness :
       nlinarith
     have hres := attnGrok_global_min_generalizes (N := 1000) (T := 4) (lam := 1 / 1000) (δ := 1 / 5)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hcross
-    exact ⟨by simpa [show (1 : ℝ) / (1 - 1 / 5) = 5 / 4 by norm_num] using hres.1,
-      fun β w M hle => by
-        have := hres.2 β w M (by simpa [show (1 : ℝ) / (1 - 1 / 5) = 5 / 4 by norm_num] using hle)
-        linarith⟩
+    have h54 : (1 : ℝ) / (1 - (1 / 5 : ℝ)) = 5 / 4 := by norm_num
+    have h1000 : ((1000 : ℕ) : ℝ) = (1000 : ℝ) := by norm_num
+    have h1 := hres.1
+    rw [h54, h1000] at h1
+    refine ⟨h1, fun β w M hle => ?_⟩
+    have h2 := hres.2 β w M (by rwa [h54])
+    linarith
 
 end D43AttnGrok
