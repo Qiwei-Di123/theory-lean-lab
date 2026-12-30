@@ -380,10 +380,10 @@ theorem staircase_prefix_ceiling {K : ℕ} (w : Fin K → ℝ) (i : Fin K)
         (fun m _ => m.val - (i.val + 1))
         (fun m hm => by
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm
-          have := m.isLt; rw [Finset.mem_range]; omega)
+          have hmlt := m.isLt; rw [Finset.mem_range]; dsimp only; omega)
         (fun m₁ hm₁ m₂ hm₂ heq => by
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm₁ hm₂
-          have := m₁.isLt; have := m₂.isLt
+          dsimp only at heq
           exact Fin.ext (by omega))
         (fun r hr => by
           rw [Finset.mem_range] at hr
@@ -750,8 +750,7 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
         refine Finset.prod_bij (fun j _ => j.val)
           (fun j hj => by
             simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
-            have := j.isLt; have := k.isLt
-            rw [Finset.mem_range]; omega)
+            rw [Finset.mem_range]; exact Nat.lt_succ_of_le hj)
           (fun j₁ _ j₂ _ h => Fin.ext h)
           (fun r hr => by
             rw [Finset.mem_range] at hr
@@ -762,7 +761,7 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
     have hR_bound : ∀ k : Fin K, |Rk k| ≤ η ^ 2 * C_R * gNormSq := fun k => by
       have htay := prefixProd_taylor_bound wExt gExt hM_ge1 hη0.le hwExt hgExt (k.val + 1)
       have hP' := hprefix_ext w' (fun j => wExt j + η * gExt j)
-        (fun j => by simp [wExt, gExt, j.isLt, w', stairGDStep]) k
+        (fun j => by simp [wExt, gExt, j.isLt, w', g, stairGDStep]) k
       have hP := hprefix_ext w wExt (fun j => by simp [wExt, j.isLt]) k
       have hL_eq : Lk k = ∑ j ∈ Finset.range (k.val + 1),
           gExt j * ∏ l ∈ (Finset.range (k.val + 1)).erase j, wExt l := by
@@ -770,8 +769,7 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
         refine Finset.sum_bij (fun j _ => j.val)
           (fun j hj => by
             simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
-            have := j.isLt; have := k.isLt
-            rw [Finset.mem_range]; omega)
+            rw [Finset.mem_range]; exact Nat.lt_succ_of_le hj)
           (fun j₁ _ j₂ _ h => Fin.ext h)
           (fun r hr => by
             rw [Finset.mem_range] at hr
@@ -785,7 +783,7 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
             refine Finset.prod_bij (fun l _ => l.val)
               (fun l hl => by
                 simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl
-                exact Finset.mem_erase.mpr ⟨fun h => hl.2 (Fin.ext h), Finset.mem_range.mpr (by have := l.isLt; have := k.isLt; omega)⟩)
+                exact Finset.mem_erase.mpr ⟨fun h => hl.2 (Fin.ext h), Finset.mem_range.mpr (Nat.lt_succ_of_le hl.1)⟩)
               (fun l₁ _ l₂ _ h => Fin.ext h)
               (fun r hr => by
                 rcases Finset.mem_erase.mp hr with ⟨hne, hr'⟩
@@ -963,7 +961,7 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
         (1 - η / (2 * C_PL)) ^ t * D38Staircase.staircaseLoss (fun _ => 1) w₀ := by
     intro t
     induction t with
-    | zero => exact ⟨hw₀, hL₀, by simp⟩
+    | zero => exact ⟨hw₀, hL₀, by simp [traj]⟩
     | succ t ih =>
         have hts : traj (t + 1) = stairGDStep (fun _ => 1) η (traj t) := by
           simp [traj, Function.iterate_succ_apply']
@@ -971,6 +969,9 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
         have ⟨_, hw_b⟩ := staircase_sublevel_active_box hδ0 hδ1 ih.1 ih.2.1
         have hpl := D38Staircase.staircase_pl_inequality (fun _ => 1) hδBox_pos hδM
           (fun i => (hw_b i).1) (fun i => (hw_b i).2)
+        have hpl' : D38Staircase.staircaseLoss (fun _ => 1) (traj t) ≤
+            C_PL * ∑ i : Fin K, D38Staircase.stairNegGrad (fun _ => 1) (traj t) i ^ 2 := by
+          simpa only [C_PL, δBox, M] using hpl
         have hgn_nn : 0 ≤ ∑ i : Fin K, D38Staircase.stairNegGrad (fun _ => 1) (traj t) i ^ 2 :=
           Finset.sum_nonneg fun _ _ => sq_nonneg _
         have hL_next_le : D38Staircase.staircaseLoss (fun _ => 1) (traj (t + 1)) ≤
@@ -980,7 +981,7 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
             (1 - η / (2 * C_PL)) * D38Staircase.staircaseLoss (fun _ => 1) (traj t) := by
           have h1 : (η / (2 * C_PL)) * D38Staircase.staircaseLoss (fun _ => 1) (traj t) ≤
               (η / 2) * ∑ i : Fin K, D38Staircase.stairNegGrad (fun _ => 1) (traj t) i ^ 2 := by
-            have := mul_le_mul_of_nonneg_left hpl (show 0 ≤ η / (2 * C_PL) by positivity)
+            have := mul_le_mul_of_nonneg_left hpl' (show 0 ≤ η / (2 * C_PL) by positivity)
             have hrew : (η / (2 * C_PL)) *
                 (C_PL * ∑ i : Fin K, D38Staircase.stairNegGrad (fun _ => 1) (traj t) i ^ 2) =
                 (η / 2) * ∑ i : Fin K, D38Staircase.stairNegGrad (fun _ => 1) (traj t) i ^ 2 := by
