@@ -89,6 +89,7 @@ theorem spectral_transfer_to_m04 {a b κ_lo κ_hi μ_lo μ_hi : ℝ} {lam cSq : 
     (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_hi * t → 2 * Nat.ceil ((κ_hi * t) ^ (1 / a)) ≤ M →
       μ_lo * c_lo * (κ_hi * t) ^ (-γ) ≤ generalSpectralLoss lam cSq M t) := by
   intro γ p c_lo c_hi
+  let _ := (hκlo, hκhi)
   have hm04 := spectral_powerlaw_scaling_law ha hb
   constructor
   · intro t ht hkt
@@ -268,7 +269,7 @@ theorem hierTreeCov_haar_eigenvalue_exact (L : ℕ) (q : ℝ) {d m : ℕ}
           by_cases hs : i.val / 2 ^ (L - d') = j.val / 2 ^ (L - d')
           · simp [hs, haarVec_eq_of_same_block hge hd'L hs]
           · simp [hs, Ne.symm hs]
-        rw [hconst, Finset.sum_ite, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, mul_zero, add_zero, nsmul_eq_mul]
+        rw [hconst, Finset.sum_ite, Finset.sum_const, Finset.sum_const, smul_zero, add_zero, nsmul_eq_mul]
         have hlt_c : i.val / 2 ^ (L - d') < 2 ^ (L - (L - d')) := by
           rw [show L - (L - d') = d' by omega]
           have hi_lt : i.val < 2 ^ (L - d') * 2 ^ d' := by
@@ -295,7 +296,7 @@ theorem hierTreeCov_haar_eigenvalue_exact (L : ℕ) (q : ℝ) {d m : ℕ}
         ∑ j : Fin (2 ^ L),
           if j.val / 2 ^ (L - d') = i.val / 2 ^ (L - d') then q ^ d' else 0 :=
       Finset.sum_congr rfl fun j _ => by by_cases hs : i.val / 2 ^ (L - d') = j.val / 2 ^ (L - d') <;> simp [hs, Ne.symm]
-    rw [hconst, Finset.sum_ite, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, mul_zero, add_zero, nsmul_eq_mul]
+    rw [hconst, Finset.sum_ite, Finset.sum_const, Finset.sum_const, smul_zero, add_zero, nsmul_eq_mul]
     have hlt_c : i.val / 2 ^ (L - d') < 2 ^ (L - (L - d')) := by
       rw [show L - (L - d') = d' by omega]
       have hi_lt : i.val < 2 ^ (L - d') * 2 ^ d' := by
@@ -346,15 +347,7 @@ theorem haarVec_orthogonal {L d₁ m₁ d₂ m₂ : ℕ}
     · simp only [hmeq, and_false, ↓reduceIte]
       refine Finset.sum_eq_zero fun i _ => ?_
       unfold haarVec; dsimp only
-      by_cases h0 : i.val / 2 ^ (L - 1 - d₁) = 2 * m₁
-      · have hne0 : i.val / 2 ^ (L - 1 - d₁) ≠ 2 * m₂ := by omega
-        have hne1 : i.val / 2 ^ (L - 1 - d₁) ≠ 2 * m₂ + 1 := by omega
-        simp only [h0, hne0, hne1, ↓reduceIte, mul_zero]
-      · by_cases h1 : i.val / 2 ^ (L - 1 - d₁) = 2 * m₁ + 1
-        · have hne0 : i.val / 2 ^ (L - 1 - d₁) ≠ 2 * m₂ := by omega
-          have hne1 : i.val / 2 ^ (L - 1 - d₁) ≠ 2 * m₂ + 1 := by omega
-          simp only [h0, h1, hne0, hne1, ↓reduceIte, mul_zero]
-        · simp only [h0, h1, ↓reduceIte, zero_mul]
+      split_ifs <;> first | ring | omega
   · simp only [hdeq, false_and, ↓reduceIte]
     have horth_lt : ∀ {a ma b mb : ℕ}, a < b → b < L → ma < 2 ^ a → mb < 2 ^ b →
         ∑ i : Fin (2 ^ L), haarVec L a ma i * haarVec L b mb i = 0 := by
@@ -481,33 +474,35 @@ theorem hierTree_emergent_powerlaw_scaling {L : ℕ} {q s : ℝ}
       have hd'L : d' ≤ L := (Finset.mem_Icc.mp hd').2
       dsimp only [r]
       have hpow : (2 : ℝ)⁻¹ ^ L * (2 : ℝ) ^ (L - d') = (2 : ℝ)⁻¹ ^ d' := by
-        rw [show L = d' + (L - d') by omega, pow_add, inv_pow, inv_pow]
-        field_simp [(pow_pos (by norm_num : (0 : ℝ) < 2) (L - d')).ne']
+        rw [show (2 : ℝ)⁻¹ ^ L = (2 : ℝ)⁻¹ ^ d' * (2 : ℝ)⁻¹ ^ (L - d') by
+              rw [← pow_add, show d' + (L - d') = L by omega],
+            mul_assoc, ← mul_pow, inv_mul_cancel₀ (by norm_num), one_pow, mul_one]
       rw [show (2 : ℝ)⁻¹ ^ L * (q ^ d' * (2 : ℝ) ^ (L - d')) =
-        q ^ d' * ((2 : ℝ)⁻¹ ^ L * (2 : ℝ) ^ (L - d')) by ring, hpow, ← mul_pow, div_eq_mul_inv]
+        q ^ d' * ((2 : ℝ)⁻¹ ^ L * (2 : ℝ) ^ (L - d')) by ring, hpow, ← mul_pow, ← div_eq_mul_inv]
     have hsum_lo : r ^ (d + 1) ≤ lam k := by
       rw [hlam_eq]
       exact Finset.single_le_sum (fun d' _ => pow_nonneg hr0.le d')
         (Finset.mem_Icc.mpr ⟨le_rfl, hdL⟩)
     have hsum_hi : lam k ≤ r ^ (d + 1) / (1 - r) := by
       rw [hlam_eq]
-      have hgeom : ∀ m : ℕ, ∑ j ∈ Finset.range m, r ^ j ≤ 1 / (1 - r) := fun m => by
-        have h := geom_sum_mul r m
-        have : (1 - r) * ∑ j ∈ Finset.range m, r ^ j = 1 - r ^ m := by linarith
-        rw [le_div_iff₀ (by linarith)]
-        linarith [pow_nonneg hr0.le m]
-      calc ∑ d' ∈ Finset.Icc (d + 1) L, r ^ d'
-          = ∑ j ∈ Finset.range (L - d), r ^ (d + 1 + j) := by
-            refine Finset.sum_bij (fun d' _ => d' - (d + 1)) ?_ ?_ ?_ ?_
-            · intro d' hd'; simp only [Finset.mem_Icc] at hd'; exact Finset.mem_range.mpr (by omega)
-            · intro d₁ h₁ d₂ h₂ he; simp only [Finset.mem_Icc] at h₁ h₂; omega
-            · intro j hj; refine ⟨d + 1 + j, Finset.mem_Icc.mpr ⟨by omega, by
-                have := Finset.mem_range.mp hj; omega⟩, by omega⟩
-            · intro d' hd'; simp only [Finset.mem_Icc] at hd'; congr 1; omega
-        _ = r ^ (d + 1) * ∑ j ∈ Finset.range (L - d), r ^ j := by
-            rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => pow_add r (d + 1) j
-        _ ≤ r ^ (d + 1) * (1 / (1 - r)) := mul_le_mul_of_nonneg_left (hgeom _) (pow_nonneg hr0.le _)
-        _ = r ^ (d + 1) / (1 - r) := by ring
+      have htele : ∀ n : ℕ, ∑ d' ∈ Finset.Icc (d + 1) (d + 1 + n), r ^ d' ≤
+          r ^ (d + 1) / (1 - r) := by
+        intro n
+        have hmul : (1 - r) * ∑ d' ∈ Finset.Icc (d + 1) (d + 1 + n), r ^ d' =
+            r ^ (d + 1) - r ^ (d + 1 + n + 1) := by
+          induction n with
+          | zero =>
+            simp only [add_zero, Finset.Icc_self, Finset.sum_singleton]; ring
+          | succ n ih =>
+            have hdisj : Finset.Icc (d + 1) (d + 1 + (n + 1)) =
+                insert (d + 1 + n + 1) (Finset.Icc (d + 1) (d + 1 + n)) := by
+              ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+            rw [hdisj, Finset.sum_insert (by simp), mul_add, ih]
+            ring
+        rw [le_div_iff₀ (by linarith : 0 < 1 - r)]
+        linarith [pow_nonneg hr0.le (d + 1 + n + 1)]
+      have h := htele (L - (d + 1))
+      rwa [show d + 1 + (L - (d + 1)) = L by omega] at h
     have hrd_lo : (k : ℝ) ^ (-a) ≤ r ^ d := by
       rw [hpow2_r d, Real.rpow_neg (by positivity), Real.rpow_neg (by positivity)]
       exact inv_anti₀ (Real.rpow_pos_of_pos (by positivity) a)
@@ -529,7 +524,9 @@ theorem hierTree_emergent_powerlaw_scaling {L : ℕ} {q s : ℝ}
             exact inv_anti₀ (Real.rpow_pos_of_pos (by positivity) a)
               (Real.rpow_le_rpow (by positivity) hdiv ha_pos.le)
         _ = (k : ℝ) ^ (-a) / (2 : ℝ) ^ (-a) := Real.div_rpow hk_pos.le (by norm_num) (-a)
-        _ = (2 : ℝ) ^ a * (k : ℝ) ^ (-a) := by rw [Real.rpow_neg (by norm_num), div_inv_eq_mul, mul_comm]
+        _ = (2 : ℝ) ^ a * (k : ℝ) ^ (-a) := by
+            rw [show (2 : ℝ) ^ (-a) = ((2 : ℝ) ^ a)⁻¹ from Real.rpow_neg (by norm_num) a,
+              div_inv_eq_mul, mul_comm]
     constructor
     · calc r * (k : ℝ) ^ (-a) ≤ r * r ^ d := mul_le_mul_of_nonneg_left hrd_lo hr0.le
         _ = r ^ (d + 1) := by rw [pow_succ']
@@ -568,8 +565,10 @@ theorem hierTree_emergent_powerlaw_scaling {L : ℕ} {q s : ℝ}
             exact inv_anti₀ (Real.rpow_pos_of_pos (by positivity) b)
               (Real.rpow_le_rpow (by positivity) (by linarith) (by linarith))
         _ = (k : ℝ) ^ (-b) / (2 : ℝ) ^ (-b) := Real.div_rpow hk_pos.le (by norm_num) (-b)
-        _ = (2 : ℝ) ^ b * (k : ℝ) ^ (-b) := by rw [Real.rpow_neg (by norm_num), div_inv_eq_mul, mul_comm]
-  have htr := spectral_transfer_to_m04 ha_pos hb_gt1 hr0 (by positivity)
+        _ = (2 : ℝ) ^ b * (k : ℝ) ^ (-b) := by
+            rw [show (2 : ℝ) ^ (-b) = ((2 : ℝ) ^ b)⁻¹ from Real.rpow_neg (by norm_num) b,
+              div_inv_eq_mul, mul_comm]
+  have htr := spectral_transfer_to_m04 ha_pos hb_gt1 hr0 (div_pos one_pos (by linarith))
     one_pos (inv_pos.mpr hs0)
     (fun k hk => (hlam_env k hk).1) (fun k hk => (hlam_env k hk).2)
     (fun k hk => (hc_env k hk).1) (fun k hk => (hc_env k hk).2)
@@ -619,14 +618,19 @@ theorem discrete_laplacian_eig_exact {N : ℕ} (hN : 1 ≤ N) (k x : ℤ) :
   rw [hcancel]
   congr 1
   have htrig : 2 - 2 * Real.cos (2 * φ) = 4 * Real.sin φ ^ 2 := by
-    rw [Real.cos_two_mul']; ring
+    rw [Real.cos_two_mul]; linarith [Real.sin_sq_add_cos_sq φ]
   rw [htrig]; unfold lapEig
   have hsq : Real.sin φ ^ 2 = Real.sin (Real.pi * (k.natAbs : ℝ) / (N : ℝ)) ^ 2 := by
+    dsimp only [φ]
     rcases Int.natAbs_eq k with hk | hk
-    · have hk_r : (k : ℝ) = (k.natAbs : ℝ) := by rw [hk]; simp
-      rw [show φ = Real.pi * (k.natAbs : ℝ) / (N : ℝ) by dsimp only [φ]; rw [hk_r]]
-    · have hk_r : (k : ℝ) = -(k.natAbs : ℝ) := by rw [hk]; push_cast; ring
-      rw [show φ = -(Real.pi * (k.natAbs : ℝ) / (N : ℝ)) by dsimp only [φ]; rw [hk_r]; ring,
+    · have hk_r : (k : ℝ) = (k.natAbs : ℝ) := by
+        calc (k : ℝ) = ((k.natAbs : ℤ) : ℝ) := by exact congrArg Int.cast hk
+          _ = (k.natAbs : ℝ) := Int.cast_natCast _
+      rw [hk_r]
+    · have hk_r : (k : ℝ) = -(k.natAbs : ℝ) := by
+        calc (k : ℝ) = ((-(k.natAbs : ℤ)) : ℝ) := by exact congrArg Int.cast hk
+          _ = -(k.natAbs : ℝ) := by rw [Int.cast_neg, Int.cast_natCast]
+      rw [hk_r, show Real.pi * -(k.natAbs : ℝ) / (N : ℝ) = -(Real.pi * (k.natAbs : ℝ) / (N : ℝ)) by ring,
         Real.sin_neg, neg_sq]
   rw [hsq]
 
@@ -880,13 +884,22 @@ theorem log_plateau_beats_every_powerlaw {α b γ C₁ C₂ : ℝ}
   have h1 : C₂ * (Real.log t / α + 1) ^ (b - 1) < C₁ * t ^ γ := by
     have := mul_lt_mul_of_pos_left hmul hC₂
     rwa [← mul_assoc, mul_div_cancel₀ _ hC₂.ne'] at this
+  have hx_ne : (Real.log t / α + 1) ^ (b - 1) ≠ 0 := (Real.rpow_pos_of_pos hnum_pos (b - 1)).ne'
+  have htg_ne : t ^ γ ≠ 0 := (Real.rpow_pos_of_pos ht_pos γ).ne'
   calc C₂ * (t ^ γ)⁻¹ = (C₂ * (Real.log t / α + 1) ^ (b - 1)) *
         ((t ^ γ)⁻¹ * ((Real.log t / α + 1) ^ (b - 1))⁻¹) := by
-        field_simp [(Real.rpow_pos_of_pos hnum_pos (b - 1)).ne']
+        rw [show (C₂ * (Real.log t / α + 1) ^ (b - 1)) *
+            ((t ^ γ)⁻¹ * ((Real.log t / α + 1) ^ (b - 1))⁻¹) =
+            C₂ * (t ^ γ)⁻¹ * ((Real.log t / α + 1) ^ (b - 1) * ((Real.log t / α + 1) ^ (b - 1))⁻¹) by ring,
+          mul_inv_cancel₀ hx_ne, mul_one]
     _ < (C₁ * t ^ γ) * ((t ^ γ)⁻¹ * ((Real.log t / α + 1) ^ (b - 1))⁻¹) :=
-        mul_lt_mul_of_pos_right h1 (by positivity)
+        mul_lt_mul_of_pos_right h1
+          (mul_pos (inv_pos.mpr (Real.rpow_pos_of_pos ht_pos γ))
+            (inv_pos.mpr (Real.rpow_pos_of_pos hnum_pos (b - 1))))
     _ = C₁ * ((Real.log t / α + 1) ^ (b - 1))⁻¹ := by
-        field_simp [(Real.rpow_pos_of_pos ht_pos γ).ne', (Real.rpow_pos_of_pos hnum_pos (b - 1)).ne']
+        rw [show (C₁ * t ^ γ) * ((t ^ γ)⁻¹ * ((Real.log t / α + 1) ^ (b - 1))⁻¹) =
+            C₁ * ((Real.log t / α + 1) ^ (b - 1))⁻¹ * (t ^ γ * (t ^ γ)⁻¹) by ring,
+          mul_inv_cancel₀ htg_ne, mul_one]
 
 /-- **M32 Theorem 4c (Power-Law Kernel + Analytic Target → Stretched-Exponential Decay)**:
 When covariance is power-law (`lam k = k^{-a}`, `a > 0`) while target energy is analytic
@@ -985,6 +998,7 @@ theorem powerlaw_kernel_analytic_target_stretched_exp {a β t : ℝ} {M : ℕ}
                 intro k₁ h₁ k₂ h₂ he
                 have g₁ := (Finset.mem_filter.mp (Finset.mem_coe.mp h₁)).2
                 have g₂ := (Finset.mem_filter.mp (Finset.mem_coe.mp h₂)).2
+                dsimp only at he
                 omega)]
             refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun _ _ _ => mul_nonneg (Real.exp_pos _).le (pow_nonneg hq_pos.le _)
             intro j hj
