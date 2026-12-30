@@ -1290,7 +1290,7 @@ theorem tanhShift_post_vs_pre_dichotomy :
           simpa [postNormEpsState] using postNormEpsFlow_zero_eq_state (1 / 4) 1 F x₀ k 0
         rw [hflow, zero_add]
         exact (hpost_inv k).2.2)
-      (fun k _ => hDF_norm _ _)
+      (fun k _ => hDF_norm k _)
     have hp : ((1 + (1 : ℝ) * (1 / 8)) / Real.sqrt (1 + (1 : ℝ) ^ 2 * (1 : ℝ) ^ 2)) ^ L ≤
         (4 / 5 : ℝ) ^ L := pow_le_pow_left₀ (by positivity) hq_le L
     exact ⟨le_trans hj.1 hp, le_trans hj.2 hp⟩
@@ -1364,7 +1364,7 @@ theorem tanhShift_post_vs_pre_dichotomy :
     have hcond := preNormEps_inv_depth_uniform_conditioning (d := 2) (L := L)
       (ε := 1 / 4) (c₀ := 1) (L_F := 1 / 8)
       (by decide) hL (by norm_num) (by norm_num) (by norm_num) F DF x₀ hγ_lt
-      hpre_lo (fun k _ => hDF_norm _ _) ℓ hℓ
+      hpre_lo (fun k _ => hDF_norm k _) ℓ hℓ
     exact ⟨fun v => ⟨by nlinarith [norm_nonneg v, (hcond.1 v).1],
         by nlinarith [norm_nonneg v, (hcond.1 v).2]⟩,
       fun v => ⟨by nlinarith [norm_nonneg v, (hcond.2 v).1],
@@ -1409,9 +1409,12 @@ theorem a39_pre_post_rmsnorm_witness :
   refine ⟨⟨?_, ?_⟩, ?_, ⟨?_, ?_⟩⟩
   · have h1 := hz.1
     dsimp only at h1
+    dsimp only [F0]
     rw [Nat.cast_ofNat] at h1
-    exact lt_of_lt_of_eq (by norm_num) h1.symm
+    have hlt : (1 / 2 : ℝ) < (1 - 1 / 2) / (1 - (1 / 2) ^ (10 + 1)) := by norm_num
+    rw [h1]; exact hlt
   · have h2 := hz.2
+    dsimp only [F0]
     rw [Nat.cast_ofNat] at h2
     exact le_trans h2 (by norm_num)
   · calc ‖rmsNormEpsDerivCLM (1 / 4) _‖
