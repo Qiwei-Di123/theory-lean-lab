@@ -215,27 +215,33 @@ theorem k3_phase1_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
   have hw1_le1 : w1 ≤ 1 := hw10.trans hw01
   have hw2_le1 : w2 ≤ 1 := hw21.trans hw1_le1
   have hp1_nn : 0 ≤ p1 := mul_nonneg hw0_nn hw1_nn
-  have hp1_le1 : p1 ≤ 1 := by nlinarith
+  have hp1_le1 : p1 ≤ 1 := by dsimp only [p1]; nlinarith only [hw0_nn, hw01, hw1_nn, hw1_le1]
   have hp2_nn : 0 ≤ p2 := mul_nonneg hp1_nn hw2_nn
-  have hp2_le1 : p2 ≤ 1 := by nlinarith
+  have hp2_le1 : p2 ≤ 1 := by dsimp only [p2]; nlinarith only [hp1_nn, hp1_le1, hw2_nn, hw2_le1]
   have hr1_nn : 0 ≤ r1 := add_nonneg (by linarith) (mul_nonneg hw2_nn (by linarith))
-  have hr1_le2 : r1 ≤ 2 := by dsimp only [r1]; nlinarith
-  have hg0_hi : g0 ≤ 3 := by rw [hg0_eq]; nlinarith
+  have hr1_le2 : r1 ≤ 2 := by dsimp only [r1]; nlinarith only [hp1_nn, hw2_nn, hw2_le1, hp2_nn]
+  have hg0_hi : g0 ≤ 3 := by rw [hg0_eq]; nlinarith only [hw0_lo, hw1_nn, hw1_hi, hr1_lo, hr1_hi] only [hw0_nn, hw1_nn, hw1_le1, hr1_nn, hr1_le2]
   have hg1_nn : 0 ≤ g1 := by rw [hg1_eq]; exact mul_nonneg hw0_nn hr1_nn
-  have hg1_hi : g1 ≤ 2 := by rw [hg1_eq]; nlinarith
+  have hg1_hi : g1 ≤ 2 := by rw [hg1_eq]; nlinarith only [hw0_nn, hw01, hr1_nn, hr1_le2]
   have hg2_nn : 0 ≤ g2 := by rw [hg2_eq]; exact mul_nonneg hp1_nn (by linarith)
-  have hg2_hi : g2 ≤ 1 := by rw [hg2_eq]; nlinarith
+  have hg2_hi : g2 ≤ 1 := by rw [hg2_eq]; nlinarith only [hp1_nn, hp1_le1, hp2_nn, hp2_hi] only [hp1_nn, hp1_le1, hp2_nn, hp2_le1]
   have hg0_lo : (4 / 25 : ℝ) ≤ g0 := by
     rw [hg0_eq]
     rcases le_or_gt w0 (4 / 5) with hle | hgt
-    · nlinarith
+    · nlinarith only [hle, hw1_nn, hr1_nn]
     · have hw1_lo : (29 / 100 : ℝ) ≤ w1 := by linarith
-      have hp1_le_w1 : p1 ≤ w1 := by dsimp only [p1]; nlinarith
+      have hp1_le_w1 : p1 ≤ w1 := by
+        dsimp only [p1]
+        have := mul_le_mul_of_nonneg_right hw01 hw1_nn
+        linarith
       have hquad : (4 / 25 : ℝ) ≤ w1 * (1 - w1) := by
         have hfac : 0 ≤ (w1 - 1 / 5) * (4 / 5 - w1) := mul_nonneg (by linarith) (by linarith)
-        nlinarith
-      have hr1_lo : 1 - w1 ≤ r1 := by dsimp only [r1]; nlinarith
-      nlinarith
+        nlinarith only [hfac]
+      have hr1_lo : 1 - w1 ≤ r1 := by
+        dsimp only [r1]
+        linarith [hp1_le_w1, mul_nonneg hw2_nn (show 0 ≤ 1 - p2 by linarith)]
+      have hmul : w1 * (1 - w1) ≤ w1 * r1 := mul_le_mul_of_nonneg_left hr1_lo hw1_nn
+      linarith [hw01, hquad, hmul]
   have hg0_nn : 0 ≤ g0 := by linarith
   have hw0'_eq : w' 0 = w0 + η * g0 := rfl
   have hw1'_eq : w' 1 = w1 + η * g1 := rfl
@@ -309,15 +315,15 @@ theorem k3_phase2_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
   have hw1_le1 : w1 ≤ 1 := by linarith
   have hw2_le : w2 ≤ 7 / 10 := hw21.trans hw1_hi
   have hp1_nn : 0 ≤ p1 := mul_nonneg hw0_nn hw1_nn
-  have hp1_hi : p1 ≤ 847 / 1000 := by dsimp only [p1]; nlinarith
+  have hp1_hi : p1 ≤ 847 / 1000 := by dsimp only [p1]; nlinarith only [hw0_nn, hw0_hi, hw1_nn, hw1_hi]
   have hp1_le1 : p1 ≤ 1 := by linarith
   have hp2_nn : 0 ≤ p2 := mul_nonneg hp1_nn hw2_nn
-  have hp2_hi : p2 ≤ 1 := by dsimp only [p2]; nlinarith
-  have hr1_lo : (153 / 1000 : ℝ) ≤ r1 := by dsimp only [r1]; nlinarith
-  have hr1_hi : r1 ≤ 17 / 10 := by dsimp only [r1]; nlinarith
+  have hp2_hi : p2 ≤ 1 := by dsimp only [p2]; nlinarith only [hp1_nn, hp1_hi, hw2_nn, hw2_le]
+  have hr1_lo : (153 / 1000 : ℝ) ≤ r1 := by dsimp only [r1]; linarith [hp1_hi, mul_nonneg hw2_nn (show 0 ≤ 1 - p2 by linarith)]
+  have hr1_hi : r1 ≤ 17 / 10 := by dsimp only [r1]; nlinarith only [hp1_nn, hw2_nn, hw2_le, hp2_nn]
   have hg0_hi : g0 ≤ 3 := by rw [hg0_eq]; nlinarith
-  have hg1_lo : (3 / 20 : ℝ) ≤ g1 := by rw [hg1_eq]; nlinarith
-  have hg1_hi : g1 ≤ 3 := by rw [hg1_eq]; nlinarith
+  have hg1_lo : (3 / 20 : ℝ) ≤ g1 := by rw [hg1_eq]; nlinarith only [hw0_lo, hr1_lo]
+  have hg1_hi : g1 ≤ 3 := by rw [hg1_eq]; nlinarith only [hw0_nn, hw0_hi, hr1_lo, hr1_hi]
   have hg2_nn : 0 ≤ g2 := by rw [hg2_eq]; exact mul_nonneg hp1_nn (by linarith)
   have hg2_hi : g2 ≤ 1 := by rw [hg2_eq]; nlinarith
   have hw0'_eq : w' 0 = w0 + η * g0 := rfl
@@ -326,10 +332,10 @@ theorem k3_phase2_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
   have hw0'_lo : 1 ≤ w' 0 := by
     rw [hw0'_eq]
     rcases le_or_gt w0 (107 / 100) with hle | hgt
-    · have hg0_nn : 0 ≤ g0 := by rw [hg0_eq]; nlinarith
+    · have hg0_nn : 0 ≤ g0 := by rw [hg0_eq]; nlinarith only [hle, hw1_lo, hr1_lo]
       linarith [mul_nonneg hη0.le hg0_nn]
-    · have hg0_lb : -(21 / 100 : ℝ) ≤ g0 := by rw [hg0_eq]; nlinarith
-      nlinarith
+    · have hg0_lb : -(21 / 100 : ℝ) ≤ g0 := by rw [hg0_eq]; nlinarith only [hw0_hi, hw1_nn, hr1_lo]
+      nlinarith only [hgt, hη0, hη_hi, hg0_lb]
   have hlag' : w' 0 - w' 1 ≤ 51 / 100 := by
     rw [hw0'_eq, hw1'_eq]
     have hg_diff : g0 - g1 ≤ 0 := by
@@ -511,10 +517,10 @@ theorem staircase_k3_gd_from_zero :
       have hN1_ge : 7 / η ≤ (N1 : ℝ) := Nat.le_ceil _
       have hwN1_ge1 : 1 ≤ w N1 0 := by
         calc (1 : ℝ) ≤ 28 / 25 := by norm_num
-          _ = (7 / η) * (4 * η / 25) := by field_simp [hη0.ne']
+          _ = (7 / η) * (4 * η / 25) := by field_simp [hη0.ne']; norm_num
           _ ≤ (N1 : ℝ) * (4 * η / 25) := mul_le_mul_of_nonneg_right hN1_ge (by positivity)
           _ ≤ w N1 0 := hprog N1 le_rfl
-      linarith [(hex N1 le_rfl).1]
+      exact absurd hwN1_ge1 (not_le_of_gt (hex N1 le_rfl).1)
   rcases hP1_exist with ⟨T1, hT1_le, hord1, hT1_exit, hwT1_0hi, hwT1_1le, hlagT1, hbarT1⟩
   -- Phase 2: if w₁ ≥ 4/5 already, immediate sublevel capture via k3_handoff_1b_loss_le;
   -- otherwise w₀ ≥ 1 and cross w_t 1 ≥ 7/10 within N₂ = Nat.ceil (5 / η) steps.
@@ -622,10 +628,10 @@ theorem staircase_k3_gd_from_zero :
           have hN2_ge : 5 / η ≤ (N2 : ℝ) := Nat.le_ceil _
           have hwN2_ge : (7 / 10 : ℝ) ≤ w (T1 + N2) 1 := by
             calc (7 / 10 : ℝ) ≤ 3 / 4 := by norm_num
-              _ = (5 / η) * (3 * η / 20) := by field_simp [hη0.ne']
+              _ = (5 / η) * (3 * η / 20) := by field_simp [hη0.ne']; norm_num
               _ ≤ (N2 : ℝ) * (3 * η / 20) := mul_le_mul_of_nonneg_right hN2_ge (by positivity)
               _ ≤ w (T1 + N2) 1 := hprog2 N2 le_rfl
-          linarith [hex2 N2 le_rfl]
+          exact absurd hwN2_ge (not_le_of_gt (hex2 N2 le_rfl))
   rcases hP2_exist with ⟨T, hT1T, hT_le, hordT, hlossT⟩
   have hT_real : (T : ℝ) ≤ 12 / η + 2 := by
     have h1 : (N1 : ℝ) < 7 / η + 1 := Nat.ceil_lt_add_one (by positivity)
@@ -681,8 +687,10 @@ theorem staircase_k3_gd_from_zero :
       have hsq : Tendsto (fun t => Real.sqrt ((f t - 1) ^ 2)) atTop (𝓝 0) :=
         squeeze_zero (fun t => Real.sqrt_nonneg _)
           (fun t => Real.sqrt_le_sqrt (hf t))
-          (by simpa [Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp
-            (by simpa using hL_tend.const_mul 2))
+          (by
+            have h2L : Tendsto (fun t => 2 * D38Staircase.staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) := by
+              simpa using hL_tend.const_mul 2
+            simpa [Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp h2L)
       exact hsq.congr fun t => Real.sqrt_sq_eq_abs _
     simpa using h0.add_const (1 : ℝ)
   have hp0_tend : Tendsto (fun t => w t 0) atTop (𝓝 1) :=
@@ -747,10 +755,13 @@ theorem d41_k3_staircase_from_zero_witness :
       (0 : Fin 3) (by decide)
     have h1 := staircase_adj_balance_diff (fun _ => 1) (![1 / 2, 1 / 3, 1 / 4] : Fin 3 → ℝ)
       (1 : Fin 3) (by decide)
-    dsimp only at h0 h1
+    have h0' : (![1 / 2, 1 / 3, 1 / 4] : Fin 3 → ℝ) 0 * D38Staircase.stairNegGrad (fun _ => 1) ![1 / 2, 1 / 3, 1 / 4] 0 -
+        (![1 / 2, 1 / 3, 1 / 4] : Fin 3 → ℝ) 1 * D38Staircase.stairNegGrad (fun _ => 1) ![1 / 2, 1 / 3, 1 / 4] 1 = _ := h0
+    have h1' : (![1 / 2, 1 / 3, 1 / 4] : Fin 3 → ℝ) 1 * D38Staircase.stairNegGrad (fun _ => 1) ![1 / 2, 1 / 3, 1 / 4] 1 -
+        (![1 / 2, 1 / 3, 1 / 4] : Fin 3 → ℝ) 2 * D38Staircase.stairNegGrad (fun _ => 1) ![1 / 2, 1 / 3, 1 / 4] 2 = _ := h1
     refine ⟨?_, ?_⟩
-    · rw [h0]; simp [D38Staircase.prefixProdW, Fin.prod_univ_three]; norm_num
-    · rw [h1]; simp [D38Staircase.prefixProdW, Fin.prod_univ_three]; norm_num
+    · rw [h0']; simp [D38Staircase.prefixProdW, Fin.prod_univ_three]; norm_num
+    · rw [h1']; simp [D38Staircase.prefixProdW, Fin.prod_univ_three]; norm_num
   · obtain ⟨C_PL, η₀, hCPL, hη₀, hconv⟩ := staircase_k3_gd_from_zero
     obtain ⟨T, hT, _, hlossT, hrate, _, hw0, hw1, hw2⟩ := hconv η₀ hη₀ le_rfl
     exact ⟨η₀, C_PL, hη₀, hCPL, T, hT, hlossT, hrate, hw0, hw1, hw2⟩
@@ -758,11 +769,9 @@ theorem d41_k3_staircase_from_zero_witness :
     have h0 := D38Staircase.leap_zero_trap (K := 3) (by decide) η 1 t
     rw [h0]
     simp [D38Staircase.leapLoss, D38Staircase.prefixProdW, Fin.prod_univ_three]
-    norm_num
   · intro T hT
     have h := D38Staircase.leap_gd_powerlaw_saddle_lower (K := 3) (by decide)
       (η := 1 / 3) (ε := 1 / 100) (by norm_num) (by norm_num) (by norm_num) (by norm_num) T hT
-    dsimp only at h
     linarith [show (294 : ℝ) ≤ (((1 / 100 : ℝ) ^ (3 - 2))⁻¹ - (2 : ℝ) ^ (3 - 2)) /
       (((3 - 2 : ℕ) : ℝ) * (1 / 3)) by norm_num]
 
