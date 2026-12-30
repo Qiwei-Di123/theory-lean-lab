@@ -366,25 +366,22 @@ theorem icl_pop_risk_exact {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)
                 Finset.sum_congr rfl fun j _ => by
                   rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => ?_
                   rw [Matrix.mul_apply, Finset.mul_sum, Finset.mul_sum]
-      change frobNormSq (P * S - 1) = _
-      rw [frobNormSq_eq_sum]; simp_rw [← sq]
-      calc ∑ i : Fin d, ∑ j : Fin d, (P * S - (1 : Matrix (Fin d) (Fin d) ℝ)) i j ^ 2
-          = (∑ i : Fin d, ∑ j : Fin d, (P * S) i j ^ 2) -
-            2 * (∑ i : Fin d, ∑ j : Fin d, (P * S) i j * (1 : Matrix (Fin d) (Fin d) ℝ) i j) +
-            (∑ i : Fin d, ∑ j : Fin d, (1 : Matrix (Fin d) (Fin d) ℝ) i j ^ 2) := by
-              simp_rw [Matrix.sub_apply, sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-                mul_assoc, ← Finset.mul_sum]
-        _ = frobNormSq (P * S) - 2 * (∑ i : Fin d, ∑ k : Fin d, P i k * S k i) + (d : ℝ) := by
-              have hf : ∑ i : Fin d, ∑ j : Fin d, (P * S) i j ^ 2 = frobNormSq (P * S) := by
-                rw [frobNormSq_eq_sum]; simp_rw [sq]
-              have ht : ∑ i : Fin d, ∑ j : Fin d, (P * S) i j * (1 : Matrix (Fin d) (Fin d) ℝ) i j =
-                  ∑ i : Fin d, ∑ k : Fin d, P i k * S k i :=
-                Finset.sum_congr rfl fun i _ => by simp [Matrix.one_apply, Matrix.mul_apply]
-              have hd1 : ∑ i : Fin d, ∑ j : Fin d, (1 : Matrix (Fin d) (Fin d) ℝ) i j ^ 2 = (d : ℝ) := by
-                simp [Matrix.one_apply]
-              rw [hf, ht, hd1]
-        _ = (∑ i : Fin d, ∑ j : Fin d, P i j * ∑ k : Fin d, P i k * (S * S) k j) -
-            2 * (∑ i : Fin d, ∑ k : Fin d, P i k * S k i) + (d : ℝ) := by rw [h1]
+      have hsub_sq : ∀ (A B : Matrix (Fin d) (Fin d) ℝ),
+          frobNormSq (A - B) =
+            frobNormSq A - 2 * (∑ i : Fin d, ∑ j : Fin d, A i j * B i j) + frobNormSq B := fun A B => by
+        simp only [frobNormSq_eq_sum, Matrix.sub_apply, Finset.mul_sum]
+        have h : ∀ i j : Fin d, (A i j - B i j) * (A i j - B i j) =
+            A i j * A i j - 2 * (A i j * B i j) + B i j * B i j := fun i j => by ring
+        simp_rw [h, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+      have ht : ∑ i : Fin d, ∑ j : Fin d, (P * S) i j * (1 : Matrix (Fin d) (Fin d) ℝ) i j =
+          ∑ i : Fin d, ∑ k : Fin d, P i k * S k i :=
+        Finset.sum_congr rfl fun i _ => by simp [Matrix.one_apply, Matrix.mul_apply]
+      have hd1 : frobNormSq (1 : Matrix (Fin d) (Fin d) ℝ) = (d : ℝ) := by
+        simp [frobNormSq_eq_sum, Matrix.one_apply]
+      change frobNormSq (P * S - 1) =
+        (∑ i : Fin d, ∑ j : Fin d, P i j * ∑ k : Fin d, P i k * (S * S) k j) -
+          2 * (∑ i : Fin d, ∑ k : Fin d, P i k * S k i) + (d : ℝ)
+      rw [hsub_sq (P * S) 1, h1, ht, hd1]
     simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_add, mul_sub]
     have ht1 : (((2 : ℝ) ^ d) ^ n)⁻¹ *
         ∑ X : Fin n → Fin d → Bool, ∑ i : Fin d, ∑ j : Fin d, P i j *
@@ -672,7 +669,7 @@ theorem icl_emp_gd_frob_contraction {d : ℕ}
         show (U * Matrix.diagonal lam * Uᵀ) * U = U * Matrix.diagonal lam * (Uᵀ * U) by
           simp only [Matrix.mul_assoc],
         hU1, Matrix.mul_one, ← Matrix.mulVec_mulVec]
-      have hd : (Matrix.diagonal lam).mulVec (Pi.single j (1 : ℝ)) = lam j • Pi.single j 1 := by
+      have hd : (Matrix.diagonal lam).mulVec (Pi.single j (1 : ℝ)) = lam j • (Pi.single j (1 : ℝ) : Fin d → ℝ) := by
         funext k; by_cases h : k = j <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, h]
       rw [hd, Matrix.mulVec_smul]; funext i; simp [Pi.smul_apply, smul_eq_mul, v]
     have hq := hquad v
@@ -983,14 +980,14 @@ theorem icl_finite_sample_meta_gd_pac {d n K : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n
       (μ := (1 - ε) ^ 3) (L := (1 + ε) ^ 3) (η := η)
       (pow_pos h1mε_pos 3) (pow_le_pow_left₀ h1mε_pos.le (by linarith) 3)
       hGq (inv_pos.mpr (pow_pos h1pε_pos 3)) (by simp [η]) hPeq T
-    have htraj_eq : iclEmpGDTraj p.1 p.2 η 0 T =
-        Nat.rec (0 : Matrix (Fin d) (Fin d) ℝ) (fun _ Pk => Pk - η • (Pk * (S * Wh * S) - Wh * S)) T := by
-      induction T with
+    have htraj_eq : ∀ t : ℕ, iclEmpGDTraj p.1 p.2 η 0 t =
+        Nat.rec (0 : Matrix (Fin d) (Fin d) ℝ) (fun _ Pk => Pk - η • (Pk * (S * Wh * S) - Wh * S)) t := by
+      intro t; induction t with
       | zero => rfl
       | succ k ih =>
         exact congrArg (fun M => M - η • (M * (S * Wh * S) - Wh * S)) ih
     dsimp only at hgd
-    rw [← htraj_eq] at hgd
+    rw [← htraj_eq T] at hgd
     have h0_sub : frobNormSq ((0 : Matrix (Fin d) (Fin d) ℝ) - S⁻¹) = frobNormSq S⁻¹ := by
       simp [frobNormSq_eq_sum]
     rw [h0_sub] at hgd
@@ -1020,16 +1017,14 @@ theorem icl_finite_sample_meta_gd_pac {d n K : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n
         _ ≤ (d : ℝ) * ((d : ℝ) / (n : ℝ)) ^ 2 :=
             mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hnn hle 2) hd_pos.le
     have hPT_bd : frobNormSq (iclEmpGDTraj p.1 p.2 η 0 T - α⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ)) ≤ errB := by
+      have hfrob_neg : ∀ M : Matrix (Fin d) (Fin d) ℝ, frobNormSq (-M) = frobNormSq M := fun M => by
+        simp only [frobNormSq_eq_sum, Matrix.neg_apply, neg_mul_neg]
       have ht1 := frobNormSq_sub_le_two
         (iclEmpGDTraj p.1 p.2 η 0 T - S⁻¹) (-(S⁻¹ - α⁻¹ • 1))
       rw [show (iclEmpGDTraj p.1 p.2 η 0 T - S⁻¹) - (-(S⁻¹ - α⁻¹ • 1)) =
-          iclEmpGDTraj p.1 p.2 η 0 T - α⁻¹ • 1 by abel,
-        show frobNormSq (-(S⁻¹ - α⁻¹ • 1)) = frobNormSq (S⁻¹ - α⁻¹ • 1) by
-          simp only [frobNormSq_eq_sum, Matrix.neg_apply, neg_mul_neg]] at ht1
+          iclEmpGDTraj p.1 p.2 η 0 T - α⁻¹ • 1 by abel, hfrob_neg] at ht1
       have ht2 := frobNormSq_sub_le_two (S⁻¹ - 1) (-(1 - α⁻¹ • 1))
-      rw [show (S⁻¹ - 1) - (-(1 - α⁻¹ • 1)) = S⁻¹ - α⁻¹ • 1 by abel,
-        show frobNormSq (-(1 - α⁻¹ • 1)) = frobNormSq (1 - α⁻¹ • 1) by
-          simp only [frobNormSq_eq_sum, Matrix.neg_apply, neg_mul_neg]] at ht2
+      rw [show (S⁻¹ - 1) - (-(1 - α⁻¹ • 1)) = S⁻¹ - α⁻¹ • 1 by abel, hfrob_neg] at ht2
       have hρ_pow_nn : 0 ≤ ρ ^ (2 * T) := by
         rw [pow_mul]; exact pow_nonneg (sq_nonneg _) T
       have hA : frobNormSq (iclEmpGDTraj p.1 p.2 η 0 T - S⁻¹) ≤
