@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "832976a",
-  "commit_date": "2026-12-30 10:49:32 +0000",
-  "generated_at": "2026-12-30 10:54 UTC",
+  "commit_sha": "78792b2",
+  "commit_date": "2026-12-30 11:57:10 +0000",
+  "generated_at": "2026-12-30 12:01 UTC",
   "integrity_passed": true,
-  "total_lean_files": 276,
-  "total_lines": 263756,
-  "total_theorems": 1834,
-  "total_lemmas": 1147,
+  "total_lean_files": 277,
+  "total_lines": 266044,
+  "total_theorems": 1846,
+  "total_lemmas": 1150,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 39,
+    "A": 40,
     "O": 41,
     "D": 39,
     "M": 33
   },
   "recent_modules": [
+    {
+      "id": "A40",
+      "title": "A40 (`A-5` | `A07 × A37`): — Coupled Task + Load-Balancing MoE Joint Training Trajectories, — Exact `λ_crit` Phase Transition, KL Lyapunov & Starved-Expert Extinction",
+      "theorems": 12,
+      "file": "TheoryLab/NNSubRiemannian/A40CoupledMoEJointTraining.lean"
+    },
     {
       "id": "M33",
       "title": "M33 (`M-1` | `M01 × M30` | Unconditional Nonlinear `NTK` Convergence & `μP` Coupling Limit)",
@@ -71,32 +77,26 @@
       "title": "M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction & Nullspace Alignment",
       "theorems": 9,
       "file": "TheoryLab/NNSubRiemannian/M31NonlinearNFAClosureControl.lean"
-    },
-    {
-      "id": "D37",
-      "title": "D37 (`D-2` | `D03 × A06`): — Coupled Multi-Layer Attention + Residual MLP Token Rank Dynamics, Softmax Cubic Collapse & Trained Conservation",
-      "theorems": 17,
-      "file": "TheoryLab/NNSubRiemannian/D37CoupledAttnMLPRankDynamics.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 100.7,
-      "est_tokens": 28779
+      "size_kb": 105.3,
+      "est_tokens": 30012
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 49.1,
-      "est_tokens": 13241
+      "size_kb": 55.2,
+      "est_tokens": 14905
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 210.2,
-      "est_tokens": 56694
+      "size_kb": 220.8,
+      "est_tokens": 59576
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1020.6,
-      "est_tokens": 277690
+      "size_kb": 1031.2,
+      "est_tokens": 280572
     }
   }
 }
