@@ -89,10 +89,11 @@ theorem flat_eigenmode_diag_precond_lower {d : ℕ} (hd : 0 < d)
       (dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin) = lamMax / lamMin := by
   intro S wMax wMin
   have hS_cancel : ∀ u : Fin d → ℝ,
-      let w : Fin d → ℝ := fun i => Real.sqrt (D i) * u i
-      S.mulVec w = (Matrix.diagonal (fun i => (Real.sqrt (D i))⁻¹)).mulVec (H.mulVec u) := fun u w => by
-    have hinv : (Matrix.diagonal (fun i => (Real.sqrt (D i))⁻¹)).mulVec w = u := by
-      ext i; simp only [Matrix.mulVec_diagonal, w]
+      S.mulVec (fun i => Real.sqrt (D i) * u i) =
+        (Matrix.diagonal (fun i => (Real.sqrt (D i))⁻¹)).mulVec (H.mulVec u) := fun u => by
+    have hinv : (Matrix.diagonal (fun i => (Real.sqrt (D i))⁻¹)).mulVec
+        (fun i => Real.sqrt (D i) * u i) = u := by
+      ext i; simp only [Matrix.mulVec_diagonal]
       have hs : Real.sqrt (D i) ≠ 0 := (Real.sqrt_pos.mpr (hD i)).ne'
       field_simp [hs]
     simp only [S, diagPrecond, ← Matrix.mulVec_mulVec, hinv]
@@ -205,8 +206,7 @@ theorem rotated_2d_jacobi_cond_exact (θ : ℝ) {κ : ℝ} (hκ : 1 ≤ κ) :
     ext i j
     rw [hdiag_ent i j]
     fin_cases i <;> fin_cases j
-    · simp only [Fin.isValue, Matrix.cons_val_zero]
-      have hs : Real.sqrt h00 ≠ 0 := (Real.sqrt_pos.mpr hh00_pos).ne'
+    · have hs : Real.sqrt h00 ≠ 0 := (Real.sqrt_pos.mpr hh00_pos).ne'
       have hsq : Real.sqrt h00 * Real.sqrt h00 = h00 := Real.mul_self_sqrt hh00_pos.le
       change (Real.sqrt h00)⁻¹ * h00 * (Real.sqrt h00)⁻¹ = 1
       field_simp [hs]; linarith [hsq]
@@ -215,19 +215,16 @@ theorem rotated_2d_jacobi_cond_exact (θ : ℝ) {κ : ℝ} (hκ : 1 ≤ κ) :
     · change (Real.sqrt h11)⁻¹ * H 1 0 * (Real.sqrt h00)⁻¹ = ρ
       have hsym : H 1 0 = H 0 1 := rfl
       simp only [hsym, ρ, Real.sqrt_mul hh00_pos.le h11, div_eq_mul_inv, mul_inv_rev]; ring
-    · simp only [Fin.isValue, Matrix.cons_val_one]
-      have hs : Real.sqrt h11 ≠ 0 := (Real.sqrt_pos.mpr hh11_pos).ne'
+    · have hs : Real.sqrt h11 ≠ 0 := (Real.sqrt_pos.mpr hh11_pos).ne'
       have hsq : Real.sqrt h11 * Real.sqrt h11 = h11 := Real.mul_self_sqrt hh11_pos.le
       change (Real.sqrt h11)⁻¹ * h11 * (Real.sqrt h11)⁻¹ = 1
       field_simp [hs]; linarith [hsq]
   have heig1 : S.mulVec ![1, 1] = (1 + ρ) • ![1, 1] := by
-    have hmul : (![![1, ρ], ![ρ, 1]] : Matrix (Fin 2) (Fin 2) ℝ).mulVec ![1, 1] = (1 + ρ) • ![1, 1] := by
-      ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
-    rwa [hS_eq]
+    rw [hS_eq]
+    ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
   have heig2 : S.mulVec ![1, -1] = (1 - ρ) • ![1, -1] := by
-    have hmul : (![![1, ρ], ![ρ, 1]] : Matrix (Fin 2) (Fin 2) ℝ).mulVec ![1, -1] = (1 - ρ) • ![1, -1] := by
-      ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
-    rwa [hS_eq]
+    rw [hS_eq]
+    ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
   have hlo : 1 + ((κ - 1) ^ 2 / (4 * κ)) * Real.sin (2 * θ) ^ 2 ≤ κEff := by
     have h1m : 0 < 1 - |ρ| := by linarith
     have h1p : 1 ≤ 1 + |ρ| := by linarith [abs_nonneg ρ]
@@ -339,7 +336,7 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
         simpa [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, u] using h
       have hq1 : dotProduct u (H.mulVec u) = lam i := by
         rw [hspec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
-        simp [Matrix.mulVec_diagonal, hUu, Pi.single_apply]
+        simp [hUu]
       have hlo := hHlo u; have hhi := hHhi u
       rw [hq1, hunorm, mul_one] at hlo hhi
       exact ⟨le_trans hμ.le hlo, hhi⟩
@@ -445,7 +442,7 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
               smul_eq_mul, smul_eq_mul, smul_eq_mul, hsym]
             have hcomm : dotProduct (H.mulVec x) dstep = dotProduct x (H.mulVec dstep) := by
               rw [dotProduct_comm, hsym]
-            rw [hcomm]; simp only [g, hsym]; ring
+            rw [hcomm]; ring
           rw [hexp]
           have hq_le : dotProduct dstep (H.mulVec dstep) ≤ (L * ε⁻¹) * dotProduct g dstep := by
             calc dotProduct dstep (H.mulVec dstep) ≤ L * dotProduct dstep dstep := hHhi dstep
@@ -482,8 +479,10 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
         have hgd_ge : (Real.sqrt VMax + ε)⁻¹ * dotProduct g g ≤ dotProduct g dstep := by
           simp only [dotProduct, dstep, Finset.mul_sum]
           refine Finset.sum_le_sum fun i _ => ?_
-          have h := mul_le_mul_of_nonneg_right (hp_bounds i).1 (sq_nonneg (g i))
-          exact h.trans_eq (by ring)
+          calc (Real.sqrt VMax + ε)⁻¹ * (g i * g i)
+              = (Real.sqrt VMax + ε)⁻¹ * g i ^ 2 := by ring
+            _ ≤ p i * g i ^ 2 := mul_le_mul_of_nonneg_right (hp_bounds i).1 (sq_nonneg (g i))
+            _ = g i * (p i * g i) := by ring
         have hpl_step : f (traj (t + 1)).1 ≤ ρ * f x := by
           have h1 := hPL x
           have h2 : η * μ / (Real.sqrt VMax + ε) * f x ≤
@@ -528,7 +527,7 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
       smul_eq_mul, smul_eq_mul, smul_eq_mul, hsym]
     have hcomm : dotProduct (H.mulVec x) dstep = dotProduct x (H.mulVec dstep) := by
       rw [dotProduct_comm, hsym]
-    rw [hcomm]; simp only [g, hsym]; ring
+    rw [hcomm]; ring
   rw [hexp]
   have hq_le : dotProduct dstep (H.mulVec dstep) ≤ (L * ε⁻¹) * dotProduct g dstep := by
     calc dotProduct dstep (H.mulVec dstep) ≤ L * dotProduct dstep dstep := hHhi dstep
@@ -676,7 +675,7 @@ theorem adam_ema_step_bound {β₁ β₂ ε : ℝ}
               (adamEma β₂ (fun s => g s ^ 2) t / (1 - β₂ ^ t)) := by
                 refine div_le_div_of_nonneg_right
                   (div_le_div_of_nonneg_right hm_sq (sq_nonneg _)) hv_pos.le
-          _ = ((1 - β₁) / (1 - β₁ ^ t)) ^ 2 * ((1 - β₂ ^ t) / ((1 - β₂) * (1 - γ))) := by
+          _ = (1 - β₁) ^ 2 / (1 - β₁ ^ t) ^ 2 * ((1 - β₂ ^ t) / ((1 - β₂) * (1 - γ))) := by
                 have hvt_ne : adamEma β₂ (fun s => g s ^ 2) t ≠ 0 := by
                   intro h; apply hv0; simp [vHat, h]
                 field_simp [hvt_ne, h1m1.ne', h1m2.ne',
