@@ -5326,7 +5326,7 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     rw [hsum] at h1
     have hM_ge : 501 * Real.exp 7200 ≤ M_b :=
       le_mul_of_one_le_left (by positivity) (Real.one_le_exp (by positivity))
-    linarith only [h1, hbStar_norm, hΔ_unif T₂ (le_refl _), hM_ge]
+    linarith only [h1, hbStar_norm, hΔ_unif T₂ (le_refl _), hM_ge, Real.exp_pos 7200]
   have hpt_risk : ∀ x : Fin d → Bool,
       (netEval (phase2Traj S p q W₁ a₀ T₂) W₁ x - walsh {p, q} x) ^ 2 ≤
         2 * (vecNormSq (b_traj T₂) * vecNormSq (E x)) +
@@ -5436,12 +5436,13 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     _ = 2 * vecNormSq (b_traj T₂) * bExp (fun x => vecNormSq (E x)) +
         2 * ((80 * Real.exp 3600) * (2 * (Real.exp 1 * M_b) +
           2 * (α_a * K_g * 256 * M_b / c_min)) * (Real.log (d : ℝ))⁻¹) ^ 2 := by
-        simp_rw [← mul_assoc]; rw [bExp_add, bExp_smul, bExp_smul, bExp_const]; ring
+        simp_rw [← mul_assoc]; rw [bExp_add, bExp_smul, bExp_smul, bExp_const]
     _ ≤ 2 * (4 * M_b ^ 2) * (80000 * Real.exp 7200 * ε ^ 2) +
         2 * ((80 * Real.exp 3600) * (2 * (Real.exp 1 * M_b) +
           2 * (α_a * K_g * 256 * M_b / c_min)) * (Real.log (d : ℝ))⁻¹) ^ 2 := by
         exact add_le_add_right (mul_le_mul (by linarith only [hbT_sq]) hE_pop_sq
-          (bExp_nonneg fun _ => vecNormSq_nonneg _) (by positivity)) _
+          (bExp_nonneg fun _ => vecNormSq_nonneg _)
+          (mul_nonneg (by norm_num) (mul_nonneg (by norm_num) (sq_nonneg M_b)))) _
     _ = (8 * (M_b ^ 2 * (80000 * Real.exp 7200 * 256 ^ 2)) +
         2 * ((80 * Real.exp 3600) ^ 2 * (2 * (Real.exp 1 * M_b) +
           2 * (α_a * K_g * 256 * M_b / c_min)) ^ 2)) * (Real.log (d : ℝ))⁻¹ ^ 2 := by
@@ -6425,7 +6426,7 @@ theorem d35_stage2_xor_separation :
               (if h : g1 then (hpick_eig M₁ hh1 (2 * ε) (by positivity) (by linarith) h).choose_spec.choose else sigVec p q (-1)) =
               (if h : g2 then (hpick_eig M₂ hh2 (2 * ε) (by positivity) (by linarith) h).choose_spec.choose else sigVec p q (-1)) := by
             intro M₁ M₂ hh1 hh2 hM; subst hM; exact ⟨rfl, rfl⟩
-          exact haux _ _ _ _ hMeq
+          exact haux _ _ (Mloo_herm (e.symm (xi₁, Srest)) i) (Mloo_herm (e.symm (xi₂, Srest)) i) hMeq
         funext j; dsimp only [dvOf]; cases s_flag <;> simp only [hpair.1, hpair.2]
       have hfib_bd : ∀ Srest : ∀ l : {l : Fin n // l ≠ i}, Fin d → Bool,
           ((Finset.univ.filter (fun xi : Fin d → Bool =>
