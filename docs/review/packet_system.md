@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4ab8032`, committed `2026-12-30 06:39:30 +0000`)
-- **Generated**: `2026-12-30 06:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 268 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `268` Lean files (`254,733` lines), **`1723`** public `theorem` declarations, **`1120`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `676722c`, committed `2026-12-30 07:07:08 +0000`)
+- **Generated**: `2026-12-30 07:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 270 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `270` Lean files (`256,597` lines), **`1746`** public `theorem` declarations, **`1122`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -131,7 +131,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-1`** | `A` | Softmax, Cross-Entropy & QK-Norm Attention Geometry | ✅ SOLID (component-level) | `A01, A04, A08, A11` — Fisher-Rao, sharp `1/2` smoothness, QK-Norm lock, label smoothing vs. margin growth, FlashAttention online-softmax monoid, Gemma-2 soft-capping. |
 | **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID (symmetry-level) | `A05, A09, A12, A13` — `SO(2)^F` invariance, infinite-context QK-Norm compatibility, Dirichlet decay, conformal breaking, `ALiBi` decay, `NTK`-aware `RoPE`. |
 | **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36` — deterministic envelopes + `A36` balanced continuous-flow power-law conditioning (`∀ L, d, U(t)`), end-to-end finite-step GD on non-commuting linear ResNets (`δ ≤ 1/40`, `[14/15, 16/15]… |
-| **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35` — activation identities, symmetric bifurcations & `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`); open: general deep `Swi… |
+| **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), & `A38` antipodal `… |
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37` — structural equivalences, LTI SSM identities & `A37` non-commuting selective-SSM unrolling/contraction/BIBO, Gated DeltaNet `α(I - β k kᵀ)` erasure & retention, common-Lyapunov non-normal st… |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality; open: coupled multi-step trajectories. |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39` — scalar spectral thresholds, 2D self-stabilization & `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x` (non-commuting `[S_t, S_{t+1}] ≠ 0`, `L²` oscillation energy `(2/η) tr(S₀… |
@@ -235,7 +235,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (37 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (38 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -273,8 +273,9 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A35`** (10 thms): A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
 - **`A36`** (12 thms): A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Grad…
 - **`A37`** (14 thms): A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Rout…
+- **`A38`** (8 thms): A38 (`A-4` | `A11 × M31`): — SwiGLU Exact Gate–Value Balance, SiLU Euler Asymmetry & Multi-Feature Specializat…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (39 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (40 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -314,6 +315,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O37`** (16 thms): O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
 - **`O38`** (6 thms): O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` …
 - **`O39`** (12 thms): O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Island…
+- **`O40`** (15 thms): O40 (`O-5` | `E04 × E07 × O08`): — Self-Consistent `ε > 0` RMSNorm Leakage, Weight-Decay Bifurcation & Coupled…
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (37 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -396,6 +398,78 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `A38` — A38 (`A-4` | `A11 × M31`): — SwiGLU Exact Gate–Value Balance, SiLU Euler Asymmetry & Multi-Feature Specialization Dynamics
+*File*: `TheoryLab/NNSubRiemannian/A38SwiGLUBalanceAndSpecialization.lean` (382 lines | 8 theorems, 2 lemmas, 4 defs)
+
+```lean
+theorem silu_sub_neg_eq_id (z : ℝ) : silu z - silu (-z) = z
+
+theorem swiglu_antipodal_pair_eq_mul (u v : ℝ) :
+    swiglu u v + swiglu (-u) (-v) = u * v
+
+theorem silu_euler_residual_identity (z : ℝ) :
+    z * siluDeriv z - silu z = z ^ 2 * sigmoid z * (1 - sigmoid z) ∧
+    0 ≤ z * siluDeriv z - silu z ∧
+    (z ≠ 0 → 0 < z * siluDeriv z - silu z)
+
+theorem swiglu_tail_bounds :
+    (∀ z : ℝ, 0 < z → z / 2 < silu z ∧ silu z < z) ∧
+    (∀ z : ℝ, z < 0 → silu z < 0 ∧ |silu z| ≤ |z| * Real.exp z)
+
+theorem swiglu_balance_and_gate_excess_ode {m d N : ℕ} (lam : ℝ)
+    (X : Fin N → Fin d → ℝ)
+    {a : ℝ → Fin m → ℝ} {Wg Wv : ℝ → Fin m → Fin d → ℝ} {u : ℝ → Fin N → ℝ}
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * swiglu (vdot (Wg t j) (X α)) (vdot (Wv t j) (X α))) t)
+    (hWv : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => Wv s j k)
+        (-lam * Wv t j k + a t j * ∑ α : Fin N, u t α * silu (vdot (Wg t j) (X α)) * X α k) t)
+    (hWg : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => Wg s j k)
+        (-lam * Wg t j k +
+          a t j * ∑ α : Fin N, u t α * siluDeriv (vdot (Wg t j) (X α)) * vdot (Wv t j) (X α) * X α k) t)
+    (j : Fin m) :
+    (∀ t : ℝ, 0 ≤ t →
+      (∑ k : Fin d, Wv t j k ^ 2) - a t j ^ 2 =
+        Real.exp (-(2 * lam) * t) * ((∑ k : Fin d, Wv 0 j k ^ 2) - a 0 j ^ 2)) ∧
+    (∀ t : ℝ, 0 ≤ t →
+      HasDerivAt (fun s => (∑ k : Fin d, Wg s j k ^ 2) - ∑ k : Fin d, Wv s j k ^ 2)
+        (-(2 * lam) * ((∑ k : Fin d, Wg t j k ^ 2) - ∑ k : Fin d, Wv t j k ^ 2) +
+          2 * a t j * ∑ α : Fin N, u t α * vdot (Wv t j) (X α) *
+            (vdot (Wg t j) (X α) ^ 2 * sigmoid (vdot (Wg t j) (X α)) *
+              (1 - sigmoid (vdot (Wg t j) (X α))))) t)
+
+theorem swiglu_multi_feature_specialization {k d : ℕ} (v : Fin k → Fin d → ℝ)
+    (horth : ∀ r₁ r₂ : Fin k, vdot (v r₁) (v r₂) = if r₁ = r₂ then 1 else 0)
+    (c a s : Fin k → ℝ) :
+    (∀ x : Fin d → ℝ, pairedSwiGLU v a s x = ∑ r : Fin k, (a r * s r ^ 2) * vdot (v r) x ^ 2) ∧
+    (∀ r₀ : Fin k, pairedSwiGLU v a s (v r₀) = a r₀ * s r₀ ^ 2) ∧
+    (∀ r₀ : Fin k,
+      HasDerivAt (fun ar => multiFeatureSwiGLULoss v c (Function.update a r₀ ar) s)
+        (-(s r₀ ^ 2 * (c r₀ - a r₀ * s r₀ ^ 2))) (a r₀)) ∧
+    (∀ r₀ : Fin k,
+      HasDerivAt (fun sr => multiFeatureSwiGLULoss v c a (Function.update s r₀ sr))
+        (-(2 * a r₀ * s r₀ * (c r₀ - a r₀ * s r₀ ^ 2))) (s r₀))
+
+theorem swiglu_paired_feature_balance_decay {lam : ℝ} {a s R : ℝ → ℝ}
+    (ha : ∀ t, 0 ≤ t → HasDerivAt a (-lam * a t + R t * s t ^ 2) t)
+    (hs : ∀ t, 0 ≤ t → HasDerivAt s (-lam * s t + 2 * R t * a t * s t) t) :
+    ∀ t : ℝ, 0 ≤ t →
+      s t ^ 2 - 2 * a t ^ 2 = Real.exp (-(2 * lam) * t) * (s 0 ^ 2 - 2 * a 0 ^ 2)
+
+theorem a38_swiglu_witness :
+    (swiglu 2 3 + swiglu (-2) (-3) = 6) ∧
+    (0 < 1 * siluDeriv 1 - silu 1) ∧
+    ((5 / 2 : ℝ) < silu 5 ∧ silu 5 < 5 ∧ silu (-5) < 0 ∧ |silu (-5)| ≤ 5 * Real.exp (-5)) ∧
+    (let v : Fin 2 → Fin 2 → ℝ := fun r i => if r = i then 1 else 0
+     pairedSwiGLU v ![1, 2] ![1, 1] (v 0) = 1 ∧
+     pairedSwiGLU v ![1, 2] ![1, 1] (v 1) = 2 ∧
+     HasDerivAt (fun ar => multiFeatureSwiGLULoss v ![2, 3] (Function.update ![1, 1] 0 ar) ![1, 1]) (-1) 1 ∧
+     HasDerivAt (fun sr => multiFeatureSwiGLULoss v ![2, 3] ![1, 1] (Function.update ![1, 1] 0 sr)) (-2) 1)
+
+```
 
 ### `M31` — M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction & Nullspace Alignment
 *File*: `TheoryLab/NNSubRiemannian/M31NonlinearNFAClosureControl.lean` (845 lines | 9 theorems, 8 lemmas, 0 defs)
@@ -545,192 +619,5 @@ theorem m31_nfa_closure_control_witness :
        ∀ t, 0 ≤ t →
          (∑ k₁ : Fin 2, ∑ k₂ : Fin 2, v k₁ * featGram (W t) k₁ k₂ * v k₂) =
            9 * Real.exp (-2 * t))
-
-```
-
-### `D37` — D37 (`D-2` | `D03 × A06`): — Coupled Multi-Layer Attention + Residual MLP Token Rank Dynamics, Softmax Cubic Collapse & Trained Conservation
-*File*: `TheoryLab/NNSubRiemannian/D37CoupledAttnMLPRankDynamics.lean` (1531 lines | 17 theorems, 16 lemmas, 9 defs)
-
-```lean
-theorem tokenStd_map_lip {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {f : E → E} {L_f : ℝ} (hL : 0 ≤ L_f)
-    (hlip : ∀ u v : E, ‖f u - f v‖ ≤ L_f * ‖u - v‖)
-    (x : Fin T → E) :
-    tokenStd (fun i => f (x i)) ≤ L_f * tokenStd x
-
-theorem tokenStd_map_antiLip {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {f : E → E} {μ_f : ℝ} (hμ : 0 ≤ μ_f)
-    (hanti : ∀ u v : E, μ_f * ‖u - v‖ ≤ ‖f u - f v‖)
-    (x : Fin T → E) :
-    μ_f * tokenStd x ≤ tokenStd (fun i => f (x i))
-
-theorem mlpSubStep_coexp_lower {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {M : E → E} {β μ_M : ℝ} (hβ : 0 ≤ β) (hdisc : 0 ≤ 1 + 2 * β * μ_M)
-    (hcoexp : ∀ u v : E, μ_M * ‖u - v‖ ^ 2 ≤ inner ℝ (u - v) (M u - M v))
-    (y : Fin T → E) :
-    Real.sqrt (1 + 2 * β * μ_M) * tokenStd y ≤ tokenStd (fun i => y i + β • M (y i))
-
-theorem coupled_attn_mlp_collapse_bound {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (A : ℕ → Fin T → Fin T → ℝ) (V M : ℕ → E → E) (α β : ℕ → ℝ)
-    {m L_V L_M r : ℝ}
-    (hm : 0 ≤ m) (hLV : 0 ≤ L_V) (hLM : 0 ≤ L_M) (hr : 0 ≤ r)
-    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
-    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
-    (hcol : ∀ ℓ j, ∑ i, A ℓ i j = 1)
-    (hfloor : ∀ ℓ i j, m ≤ A ℓ i j)
-    (hVlip : ∀ ℓ u v, ‖V ℓ u - V ℓ v‖ ≤ L_V * ‖u - v‖)
-    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
-    (hα0 : ∀ ℓ, 0 ≤ α ℓ) (hα1 : ∀ ℓ, α ℓ ≤ 1)
-    (hrate : ∀ ℓ, (1 + |β ℓ| * L_M) * ((1 - α ℓ) + α ℓ * (1 - (T : ℝ) * m) * L_V) ≤ r)
-    (x₀ : Fin T → E) (L : ℕ) :
-    tokenVar (transIter A V M α β x₀ L) ≤ r ^ (2 * L) * tokenVar x₀
-
-theorem coupled_attn_mlp_coexp_lower_bound {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (A : ℕ → Fin T → Fin T → ℝ) (V M : ℕ → E → E) (α β : ℕ → ℝ)
-    {C_col L_V μ_M ρ : ℝ}
-    (hC : 0 ≤ C_col) (hLV : 0 ≤ L_V) (hρ : 0 ≤ ρ)
-    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
-    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
-    (hcol : ∀ ℓ j, ∑ i, A ℓ i j ≤ C_col)
-    (hVlip : ∀ ℓ u v, ‖V ℓ u - V ℓ v‖ ≤ L_V * ‖u - v‖)
-    (hMco : ∀ ℓ u v, μ_M * ‖u - v‖ ^ 2 ≤ inner ℝ (u - v) (M ℓ u - M ℓ v))
-    (hα0 : ∀ ℓ, 0 ≤ α ℓ) (hα1 : ∀ ℓ, α ℓ ≤ 1)
-    (hβ0 : ∀ ℓ, 0 ≤ β ℓ) (hdisc : ∀ ℓ, 0 ≤ 1 + 2 * β ℓ * μ_M)
-    (hrate : ∀ ℓ, ρ ≤ Real.sqrt (1 + 2 * β ℓ * μ_M) * (1 - α ℓ - α ℓ * Real.sqrt C_col * L_V))
-    (x₀ : Fin T → E) (L : ℕ) :
-    ρ ^ (2 * L) * tokenVar x₀ ≤ tokenVar (transIter A V M α β x₀ L)
-
-theorem mlpSubStep_lip_lower {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {M : E → E} {β L_M : ℝ} (hβ : 0 ≤ β) (_hLM : 0 ≤ L_M) (hβLM : β * L_M ≤ 1)
-    (hlip : ∀ u v : E, ‖M u - M v‖ ≤ L_M * ‖u - v‖)
-    (y : Fin T → E) :
-    (1 - β * L_M) * tokenStd y ≤ tokenStd (mlpSubStep M β y)
-
-theorem coupled_attn_mlp_resnet_diversity_floor {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (A : ℕ → Fin T → Fin T → ℝ) (V M : ℕ → E → E)
-    {C_col L_V L_M : ℝ} (hC : 0 ≤ C_col) (hLV : 0 ≤ L_V) (hLM : 0 ≤ L_M)
-    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
-    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
-    (hcol : ∀ ℓ j, ∑ i, A ℓ i j ≤ C_col)
-    (hVlip : ∀ ℓ u v, ‖V ℓ u - V ℓ v‖ ≤ L_V * ‖u - v‖)
-    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
-    {L : ℕ} (hL_big : 2 * (1 + Real.sqrt C_col * L_V + L_M) ≤ (L : ℝ))
-    (x₀ : Fin T → E) :
-    Real.exp (-4 * (1 + Real.sqrt C_col * L_V + L_M)) * tokenVar x₀ ≤
-      tokenVar (transIter A V M (fun _ => (L : ℝ)⁻¹) (fun _ => (L : ℝ)⁻¹) x₀ L)
-
-theorem selfAttnWeight_qkNorm_floor {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (β : ℝ) (x : Fin T → E) {B : ℝ} (hB : ∀ i j, |β * inner ℝ (x i) (x j)| ≤ B)
-    (i j : Fin T) :
-    ((T : ℝ) * Real.exp (2 * B))⁻¹ ≤ selfAttnWeight β x i j
-
-theorem selfAttn_quadratic_collapse_bound {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (β : ℝ) (x : Fin T → E) {R : ℝ} (hR : 0 ≤ R) (hnorm : ∀ i, ‖x i‖ ≤ R)
-    (hsmall : 4 * |β| * R * tokenStd x ≤ 1) :
-    tokenVar (selfAttnApply β x) ≤ 32 * β ^ 2 * R ^ 2 * tokenVar x ^ 2
-
-theorem selfAttn_cubic_collapse_bound {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (β : ℝ) (x : Fin T → E)
-    (horth : ∀ i : Fin T, inner ℝ (tokenMean x) (x i - tokenMean x) = 0)
-    (hsmall : 8 * |β| * tokenVar x ≤ 1) :
-    tokenVar (selfAttnApply β x) ≤ (64 * β ^ 2 / (T : ℝ)) * tokenVar x ^ 3
-
-theorem selfAttn_balanced_tokens_exact {K : ℕ} (hK : 0 < K)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (β m r : ℝ) (μ δ : E) (s : Fin (2 * K) → ℝ)
-    (hpm : ∀ i, s i = 1 ∨ s i = -1)
-    (hbal : (Finset.univ.filter (fun i => s i = 1)).card = K)
-    (hμδ : inner ℝ μ δ = 0)
-    (hδ : ‖δ‖ ^ 2 = r ^ 2) :
-    let x : Fin (2 * K) → E := fun i => μ + s i • δ
-    (∀ i j, selfAttnWeight β x i j =
-      ((2 * K : ℕ) : ℝ)⁻¹ * (1 + s i * s j * Real.tanh (β * r ^ 2))) ∧
-    (∀ i, selfAttnApply β x i = μ + (Real.tanh (β * r ^ 2) * s i) • δ) ∧
-    (tokenVar (selfAttnApply β x) = Real.tanh (β * r ^ 2) ^ 2 * tokenVar x) ∧
-    (tokenVar (transBlockStep (selfAttnWeight β x) id id 1 m x) =
-      (1 + m) ^ 2 * Real.tanh (β * r ^ 2) ^ 2 * tokenVar x)
-
-theorem coupledDiscLoss_eq_and_grads {K : ℕ} (hK : 0 < K)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (s : Fin (2 * K) → ℝ) (δ : E) (c r β m : ℝ)
-    (hpm : ∀ i, s i = 1 ∨ s i = -1)
-    (hbal : (Finset.univ.filter (fun i => s i = 1)).card = K)
-    (hδ : ‖δ‖ ^ 2 = r ^ 2) :
-    (coupledDiscLoss s δ c β m =
-      (K : ℝ) * r ^ 2 * ((1 + m) * Real.tanh (β * r ^ 2) - c) ^ 2) ∧
-    HasDerivAt (fun β' => coupledDiscLoss s δ c β' m)
-      (-(2 * (K : ℝ) * r ^ 4 * (1 + m) * ((Real.cosh (β * r ^ 2)) ^ 2)⁻¹ *
-        (c - (1 + m) * Real.tanh (β * r ^ 2)))) β ∧
-    HasDerivAt (fun m' => coupledDiscLoss s δ c β m')
-      (-(2 * (K : ℝ) * r ^ 2 * Real.tanh (β * r ^ 2) *
-        (c - (1 + m) * Real.tanh (β * r ^ 2)))) m
-
-theorem coupled_attn_mlp_hyperbolic_conservation
-    {β m R : ℝ → ℝ} {r : ℝ}
-    (hβ : ∀ t : ℝ, 0 ≤ t →
-      HasDerivAt β (R t * (1 + m t) * r ^ 2 * ((Real.cosh (β t * r ^ 2)) ^ 2)⁻¹) t)
-    (hm : ∀ t : ℝ, 0 ≤ t →
-      HasDerivAt m (R t * Real.tanh (β t * r ^ 2)) t) :
-    (∀ t : ℝ, 0 ≤ t →
-      HasDerivAt (fun s => Real.sinh (β s * r ^ 2) ^ 2 - r ^ 4 * (1 + m s) ^ 2) 0 t) ∧
-    (∀ t : ℝ, 0 ≤ t →
-      Real.sinh (β t * r ^ 2) ^ 2 - r ^ 4 * (1 + m t) ^ 2 =
-        Real.sinh (β 0 * r ^ 2) ^ 2 - r ^ 4 * (1 + m 0) ^ 2) ∧
-    (r ≠ 0 → β 0 = 0 → m 0 = 0 → ∀ t : ℝ, 0 ≤ t → 1 ≤ (1 + m t) ^ 2)
-
-theorem coupled_diversity_preservation_mlp_req {β m r V₀ : ℝ} (hV : 0 < V₀)
-    (hkeep : V₀ ≤ (1 + m) ^ 2 * Real.tanh (β * r ^ 2) ^ 2 * V₀) :
-    Real.tanh (β * r ^ 2) ≠ 0 ∧ 1 < |1 + m| ∧ (|Real.tanh (β * r ^ 2)|)⁻¹ ≤ |1 + m|
-
-theorem causal_coupled_collapse_bound {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (A : ℕ → Fin T → Fin T → ℝ) (M : ℕ → E → E) (α β : ℕ → ℝ)
-    {m L_M r : ℝ} (_hm : 0 ≤ m) (hLM : 0 ≤ L_M) (hr : 0 ≤ r)
-    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
-    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
-    (hcausal : ∀ ℓ (i j : Fin T), i.val < j.val → A ℓ i j = 0)
-    (hbos : ∀ ℓ i, m ≤ A ℓ i ⟨0, hT⟩)
-    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
-    (hα0 : ∀ ℓ, 0 ≤ α ℓ) (hα1 : ∀ ℓ, α ℓ ≤ 1) (hβ0 : ∀ ℓ, 0 ≤ β ℓ)
-    (hrate : ∀ ℓ, (1 + β ℓ * L_M) * (1 - α ℓ * m) ≤ r)
-    (x₀ : Fin T → E) (L : ℕ) :
-    bosMaxDist hT (transIter A (fun _ => id) M α β x₀ L) ≤ r ^ L * bosMaxDist hT x₀
-
-theorem causal_coupled_resnet_floor {T : ℕ} (hT : 0 < T)
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (A : ℕ → Fin T → Fin T → ℝ) (M : ℕ → E → E)
-    {L_M : ℝ} (hLM : 0 ≤ L_M)
-    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
-    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
-    (hcausal : ∀ ℓ (i j : Fin T), i.val < j.val → A ℓ i j = 0)
-    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
-    {L : ℕ} (hL4 : 4 ≤ L) (hLLM : 2 * L_M ≤ (L : ℝ))
-    (x₀ : Fin T → E) :
-    Real.exp (-4 - 2 * L_M) * bosMaxDist hT x₀ ≤
-      bosMaxDist hT (transIter A (fun _ => id) M (fun _ => (L : ℝ)⁻¹) (fun _ => (L : ℝ)⁻¹) x₀ L)
-
-theorem d37_coupled_attn_mlp_witness :
-    (let A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
-     let x₀ : Fin 2 → ℝ := ![1, -1]
-     (∀ L : ℕ, tokenVar (transIter (fun _ => A) (fun _ => id) (fun _ => id)
-         (fun _ => 1) (fun _ => 1 / 2) x₀ L) ≤ (3 / 4 : ℝ) ^ (2 * L) * tokenVar x₀) ∧
-     (∀ L : ℕ, (5 / 4 : ℝ) ^ (2 * L) * tokenVar x₀ ≤
-       tokenVar (transIter (fun _ => A) (fun _ => id) (fun _ => id)
-         (fun _ => 1) (fun _ => 3 / 2) x₀ L))) ∧
-    (let x : Fin 2 → ℝ := ![1 / 4, -1 / 4]
-     tokenVar x = 1 / 16 ∧
-     tokenVar (selfAttnApply 1 x) ≤ 1 / 4096) ∧
-    (let s : Fin 4 → ℝ := fun i => if i.val < 2 then 1 else -1
-     HasDerivAt (fun β' => coupledDiscLoss (K
 
 ```

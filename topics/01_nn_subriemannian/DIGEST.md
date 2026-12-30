@@ -8178,3 +8178,27 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：导出 17 条独立可复用定理/引理（完整 Frobenius 次乘与 Hadamard 误差 API、`exp_decay_of_hasDerivAt`、`p`-齐次平衡衰减、活跃锥全矩阵衰减、死神经元消亡、混合活死 ReLU 精确 `e^{-2λt}` 分解与 Frobenius 衰减、Leaky-ReLU 与 `C²` 定量界、零光滑要求零空间消亡、以及 4 项定量见证），全部 `⊆ [propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`0` 错误，`6.1s` 极速通过，`2,850` 条验证声明里程碑！`M-2` 保持 `🟡 PROTOTYPE`；下一轮按 `M → A → O → D` 轮转推进 **`A38` (`A-4`)**：`SwiGLU` 多特征平衡守恒与配对特征专化动力学！）。
 ---
+
+## A38 — SwiGLU 精确读出–值平衡、SiLU 欧拉非齐次残差与配对 `k` 特征专化（`A-4`）
+- **状态**：`🟢 VERIFIED`（Lean 4.27.0-rc1 + Mathlib4，CI run `52700214945`，commit `676722c`，**`8014/8014` jobs，`5.0s`，0 错误、0 警告！**；`269` 文件、0 `sorry`、0 自定义 `axiom`；`2,860` 条验证声明，`10/10` 条 `A38` 公开声明全部 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A38SwiGLUBalanceAndSpecialization.lean`
+
+### 一句话白话
+针对现代大模型 FFN 主力 **`SwiGLU`**（明明门控 `SiLU` **不是**齐次函数，普通齐次平衡律直接失效！），证明了 4 件干净而深刻的事实：(1) **反号配对精确双线性化**：任意两个符号相反的 `SwiGLU` 神经元相加 `swiglu(u,v) + swiglu(-u,-v) = u·v`，把非线性门控完全抵消成精确二次交互；(2) **精确 `SiLU` 欧拉残差**：`z·SiLU'(z) - SiLU(z) = z² σ(z)(1-σ(z)) ≥ 0`（`z ≠ 0` 时严格为正！），同时给出了正半轴近线性（`z/2 < SiLU(z) < z`）与负半轴指数光滑抑制（`|SiLU(z)| ≤ |z| e^z`，无死亡 ReLU 折点）；(3) **完整 `SwiGLU` 权重衰减平衡律**：即使 `SiLU` 非齐次、宽度 `m`/维度 `d`/样本 `N`/时变余态 `u(t)` 全任意，**读出–值权重平衡依然精确按 `‖w_{v,j}(t)‖² - a_j(t)² = e^{-2λt}(‖w_{v,j}(0)‖² - a_j(0)²)` 指数衰减**，而门控–值范数差精确由 `SiLU` 欧拉残差驱动；(4) **`k` 特征正交专化**：`2k` 个反号配对 `SwiGLU` 神经元零串扰精确表示 `∑_r (a_r s_r²)(v_r · x)²`，梯度完全解耦且按 `p = 2` 齐次律满足 `s_r(t)² - 2 a_r(t)² = e^{-2λt}(s_r(0)² - 2 a_r(0)²)`！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+1. **三项透明审阅注记（`MINOR_DIFF`）**：
+   - **(a) 门控驱动符号条件**：文件头注记提到“在正信号上 gate 范数超过 value 范数”，而定理 `swiglu_balance_and_gate_excess_ode` 证的是精确 ODE（欧拉残差因子 `z_g² σ(z_g)(1-σ(z_g)) ≥ 0` 已锁定），驱动项实际符号还取决于 `a_j u_α z_{v,jα} > 0`（未单独打包为不等式合取项）。
+   - **(b) 连续流假设**：`swiglu_balance_and_gate_excess_ode` 假设沿 `t ≥ 0` 已有一条可微的连续时间 GD+WD 轨迹（未证离散步或 ODE 存在性）。
+   - **(c) 配对切面限制**：`swiglu_multi_feature_specialization` 研究的是反号配对且绑定门控–值方向（`w_{g,r} = w_{v,r} = s_r v_r`）在正交探针 `x = v_r` 上的动力学，尚未覆盖深层无约束随机初始化 `SwiGLU` 的完整训练收敛，故 `A-4` 保持 `🟡 PROTOTYPE`。
+
+### 极简具体例子（`a38_swiglu_witness`）
+1. **反号配对抵消**：`swiglu(2, 3) + swiglu(-2, -3) = 2 × 3 = 6`（无需知道 `e^{-2}` 的数值！）。
+2. **`SiLU` 欧拉残差与尾界**：`1 · silu'(1) - silu(1) = σ(1)(1-σ(1)) > 0`；`5/2 < silu(5) < 5`；`silu(-5) < 0` 且 `|silu(-5)| ≤ 5 e^{-5}`。
+3. **`k = 2, d = 2` 正交特征专化**：在 `a = (1, 2), s = (1, 1)` 下分别精确读出 `(1, 2)` 零串扰；在 `a = (1, 1), s = (1, 1), c = (2, 3)` 下特征 `0` 的精确梯度为 `(∂L/∂a₀, ∂L/∂s₀) = (-1, -2)`（与特征 `1` 完全解耦！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 10 条独立可复用定理/引理（`hasDerivAt_silu'`、`sigmoid_add_neg`、`silu_sub_neg_eq_id`、`swiglu_antipodal_pair_eq_mul`、`silu_euler_residual_identity`、`swiglu_tail_bounds`、`swiglu_balance_and_gate_excess_ode`、`swiglu_multi_feature_specialization`、`swiglu_paired_feature_balance_decay`、`a38_swiglu_witness`），零 mega-conjunction，0 错误 0 警告，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`A-4` 保持 `🟡 PROTOTYPE`；下一轮按 `A → O → D → M` 轮转推进 **`O40` (`O-5`)**：`RMSNorm_ε`（`ε > 0`）自洽泄漏、权重衰减 `1/4 → 1/2` 指数相变、治愈 `E07` 的 `ηλ=1` 周期-2 震荡、`ε_c = (a₀/λ)²` 坍缩分岔与双-`ε` `AdamW` 耦合动力学！）。
+---
+

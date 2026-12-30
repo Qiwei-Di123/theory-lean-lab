@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4ab8032`, committed `2026-12-30 06:39:30 +0000`)
-- **Generated**: `2026-12-30 06:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 268 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `268` Lean files (`254,733` lines), **`1723`** public `theorem` declarations, **`1120`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `676722c`, committed `2026-12-30 07:07:08 +0000`)
+- **Generated**: `2026-12-30 07:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 270 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `270` Lean files (`256,597` lines), **`1746`** public `theorem` declarations, **`1122`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
 
 ---
-## All 37 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 38 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -3377,5 +3377,77 @@ theorem a37_learned_moe_witness :
       ∀ s : Fin 2 → ℝ, moeRouterStep (1 / 10) 3 ![1, 0] s = s →
         (∀ e : Fin 2, (1 / 3 : ℝ) ≤ moeRouter s e) ∧
         (∀ i j : Fin 2, moeRouter s i - moeRouter s j ≤ (1 / 6 : ℝ)))
+
+```
+
+### `A38` — A38 (`A-4` | `A11 × M31`): — SwiGLU Exact Gate–Value Balance, SiLU Euler Asymmetry & Multi-Feature Specialization Dynamics
+*File*: `TheoryLab/NNSubRiemannian/A38SwiGLUBalanceAndSpecialization.lean` (382 lines | 8 theorems, 2 lemmas, 4 defs)
+
+```lean
+theorem silu_sub_neg_eq_id (z : ℝ) : silu z - silu (-z) = z
+
+theorem swiglu_antipodal_pair_eq_mul (u v : ℝ) :
+    swiglu u v + swiglu (-u) (-v) = u * v
+
+theorem silu_euler_residual_identity (z : ℝ) :
+    z * siluDeriv z - silu z = z ^ 2 * sigmoid z * (1 - sigmoid z) ∧
+    0 ≤ z * siluDeriv z - silu z ∧
+    (z ≠ 0 → 0 < z * siluDeriv z - silu z)
+
+theorem swiglu_tail_bounds :
+    (∀ z : ℝ, 0 < z → z / 2 < silu z ∧ silu z < z) ∧
+    (∀ z : ℝ, z < 0 → silu z < 0 ∧ |silu z| ≤ |z| * Real.exp z)
+
+theorem swiglu_balance_and_gate_excess_ode {m d N : ℕ} (lam : ℝ)
+    (X : Fin N → Fin d → ℝ)
+    {a : ℝ → Fin m → ℝ} {Wg Wv : ℝ → Fin m → Fin d → ℝ} {u : ℝ → Fin N → ℝ}
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * swiglu (vdot (Wg t j) (X α)) (vdot (Wv t j) (X α))) t)
+    (hWv : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => Wv s j k)
+        (-lam * Wv t j k + a t j * ∑ α : Fin N, u t α * silu (vdot (Wg t j) (X α)) * X α k) t)
+    (hWg : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => Wg s j k)
+        (-lam * Wg t j k +
+          a t j * ∑ α : Fin N, u t α * siluDeriv (vdot (Wg t j) (X α)) * vdot (Wv t j) (X α) * X α k) t)
+    (j : Fin m) :
+    (∀ t : ℝ, 0 ≤ t →
+      (∑ k : Fin d, Wv t j k ^ 2) - a t j ^ 2 =
+        Real.exp (-(2 * lam) * t) * ((∑ k : Fin d, Wv 0 j k ^ 2) - a 0 j ^ 2)) ∧
+    (∀ t : ℝ, 0 ≤ t →
+      HasDerivAt (fun s => (∑ k : Fin d, Wg s j k ^ 2) - ∑ k : Fin d, Wv s j k ^ 2)
+        (-(2 * lam) * ((∑ k : Fin d, Wg t j k ^ 2) - ∑ k : Fin d, Wv t j k ^ 2) +
+          2 * a t j * ∑ α : Fin N, u t α * vdot (Wv t j) (X α) *
+            (vdot (Wg t j) (X α) ^ 2 * sigmoid (vdot (Wg t j) (X α)) *
+              (1 - sigmoid (vdot (Wg t j) (X α))))) t)
+
+theorem swiglu_multi_feature_specialization {k d : ℕ} (v : Fin k → Fin d → ℝ)
+    (horth : ∀ r₁ r₂ : Fin k, vdot (v r₁) (v r₂) = if r₁ = r₂ then 1 else 0)
+    (c a s : Fin k → ℝ) :
+    (∀ x : Fin d → ℝ, pairedSwiGLU v a s x = ∑ r : Fin k, (a r * s r ^ 2) * vdot (v r) x ^ 2) ∧
+    (∀ r₀ : Fin k, pairedSwiGLU v a s (v r₀) = a r₀ * s r₀ ^ 2) ∧
+    (∀ r₀ : Fin k,
+      HasDerivAt (fun ar => multiFeatureSwiGLULoss v c (Function.update a r₀ ar) s)
+        (-(s r₀ ^ 2 * (c r₀ - a r₀ * s r₀ ^ 2))) (a r₀)) ∧
+    (∀ r₀ : Fin k,
+      HasDerivAt (fun sr => multiFeatureSwiGLULoss v c a (Function.update s r₀ sr))
+        (-(2 * a r₀ * s r₀ * (c r₀ - a r₀ * s r₀ ^ 2))) (s r₀))
+
+theorem swiglu_paired_feature_balance_decay {lam : ℝ} {a s R : ℝ → ℝ}
+    (ha : ∀ t, 0 ≤ t → HasDerivAt a (-lam * a t + R t * s t ^ 2) t)
+    (hs : ∀ t, 0 ≤ t → HasDerivAt s (-lam * s t + 2 * R t * a t * s t) t) :
+    ∀ t : ℝ, 0 ≤ t →
+      s t ^ 2 - 2 * a t ^ 2 = Real.exp (-(2 * lam) * t) * (s 0 ^ 2 - 2 * a 0 ^ 2)
+
+theorem a38_swiglu_witness :
+    (swiglu 2 3 + swiglu (-2) (-3) = 6) ∧
+    (0 < 1 * siluDeriv 1 - silu 1) ∧
+    ((5 / 2 : ℝ) < silu 5 ∧ silu 5 < 5 ∧ silu (-5) < 0 ∧ |silu (-5)| ≤ 5 * Real.exp (-5)) ∧
+    (let v : Fin 2 → Fin 2 → ℝ := fun r i => if r = i then 1 else 0
+     pairedSwiGLU v ![1, 2] ![1, 1] (v 0) = 1 ∧
+     pairedSwiGLU v ![1, 2] ![1, 1] (v 1) = 2 ∧
+     HasDerivAt (fun ar => multiFeatureSwiGLULoss v ![2, 3] (Function.update ![1, 1] 0 ar) ![1, 1]) (-1) 1 ∧
+     HasDerivAt (fun sr => multiFeatureSwiGLULoss v ![2, 3] ![1, 1] (Function.update ![1, 1] 0 sr)) (-2) 1)
 
 ```

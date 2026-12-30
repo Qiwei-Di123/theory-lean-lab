@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "4ab8032",
-  "commit_date": "2026-12-30 06:39:30 +0000",
-  "generated_at": "2026-12-30 06:44 UTC",
+  "commit_sha": "676722c",
+  "commit_date": "2026-12-30 07:07:08 +0000",
+  "generated_at": "2026-12-30 07:11 UTC",
   "integrity_passed": true,
-  "total_lean_files": 268,
-  "total_lines": 254733,
-  "total_theorems": 1723,
-  "total_lemmas": 1120,
+  "total_lean_files": 270,
+  "total_lines": 256597,
+  "total_theorems": 1746,
+  "total_lemmas": 1122,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 37,
-    "O": 39,
+    "A": 38,
+    "O": 40,
     "D": 37,
     "M": 31
   },
   "recent_modules": [
+    {
+      "id": "A38",
+      "title": "A38 (`A-4` | `A11 × M31`): — SwiGLU Exact Gate–Value Balance, SiLU Euler Asymmetry & Multi-Feature Specialization Dynamics",
+      "theorems": 8,
+      "file": "TheoryLab/NNSubRiemannian/A38SwiGLUBalanceAndSpecialization.lean"
+    },
     {
       "id": "M31",
       "title": "M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction & Nullspace Alignment",
@@ -71,38 +77,32 @@
       "title": "M29 (`M-5` | `M06 × M08 × Support.RademacherMatrixConc`): — Finite-Sample Meta-GD Discovery of In-Context Linear Regression",
       "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/M29ICLMetaGDFiniteSample.lean"
-    },
-    {
-      "id": "D35",
-      "title": "D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment",
-      "theorems": 19,
-      "file": "TheoryLab/NNSubRiemannian/D35NonlinearXORSeparation.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 104.0,
-      "est_tokens": 29676
+      "size_kb": 98.0,
+      "est_tokens": 28129
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 51.3,
-      "est_tokens": 13972
+      "size_kb": 45.4,
+      "est_tokens": 12384
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 194.9,
-      "est_tokens": 52659
+      "size_kb": 198.7,
+      "est_tokens": 53711
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 195.3,
-      "est_tokens": 52761
+      "size_kb": 204.7,
+      "est_tokens": 55282
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 962.2,
-      "est_tokens": 262042
+      "size_kb": 975.4,
+      "est_tokens": 265616
     }
   }
 }

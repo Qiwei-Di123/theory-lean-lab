@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4ab8032`, committed `2026-12-30 06:39:30 +0000`)
-- **Generated**: `2026-12-30 06:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 268 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `268` Lean files (`254,733` lines), **`1723`** public `theorem` declarations, **`1120`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `676722c`, committed `2026-12-30 07:07:08 +0000`)
+- **Generated**: `2026-12-30 07:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 270 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `270` Lean files (`256,597` lines), **`1746`** public `theorem` declarations, **`1122`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
 
 ---
-## All 39 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 40 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -3452,5 +3452,175 @@ theorem o39_highdim_eos_witness :
     (∀ ω η : ℝ, ∀ t : ℕ,
       dotProduct (rotGDIter ω η 2 2 ![1, 0] t) (rotGDIter ω η 2 2 ![1, 0] t) =
         (1 - 2 * η) ^ (2 * t))
+
+```
+
+### `O40` — O40 (`O-5` | `E04 × E07 × O08`): — Self-Consistent `ε > 0` RMSNorm Leakage, Weight-Decay Bifurcation & Coupled `AdamW` Dynamics
+*File*: `TheoryLab/NNSubRiemannian/O40SelfConsistentEpsRMSNormWD.lean` (1482 lines | 15 theorems, 0 lemmas, 4 defs)
+
+```lean
+theorem rmsNormEps_fderiv_exact {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (v h : EuclideanSpace ℝ (Fin d)) :
+    fderiv ℝ (rmsNormEps (d := d) ε) v h = rmsNormEpsDeriv ε v h
+
+theorem rmsNormEps_fderiv_selfAdjoint {d : ℕ} (ε : ℝ)
+    (v h₁ h₂ : EuclideanSpace ℝ (Fin d)) :
+    inner ℝ (rmsNormEpsDeriv ε v h₁) h₂ = inner ℝ h₁ (rmsNormEpsDeriv ε v h₂)
+
+theorem rmsNormEps_pullback_split {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    {v : EuclideanSpace ℝ (Fin d)} (hv : v ≠ 0) (h : EuclideanSpace ℝ (Fin d)) :
+    let r := ‖v‖
+    let γ := (d : ℝ) * ε
+    let s := r ^ 2 + γ
+    let α := rmsNormEpsLeakage ε v
+    let vHat := r⁻¹ • v
+    let a := inner ℝ vHat h
+    let hPerp := h - a • vHat
+    let g := rmsNormEpsDeriv ε v h
+    (inner ℝ v g = α * (Real.sqrt (d : ℝ) / Real.sqrt s) * r * a) ∧
+    (‖g‖ ^ 2 = ((d : ℝ) / s) * (‖hPerp‖ ^ 2 + α ^ 2 * a ^ 2)) ∧
+    (|inner ℝ v g| ≤ (|a| / Real.sqrt ε) * r) ∧
+    (|inner ℝ v g| ≤ (γ * Real.sqrt (d : ℝ) * |a|) / r ^ 2)
+
+theorem rmsnormEps_sgdw_tangential_step {d : ℕ} {ε η lam b : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (W h : EuclideanSpace ℝ (Fin d)) (horth : inner ℝ W h = 0) (hb : ‖h‖ = b) :
+    let g := rmsNormEpsDeriv ε W h
+    let W' := (1 - η * lam) • W + η • g
+    ‖W'‖ ^ 2 = epsSgdwMap ((1 - η * lam) ^ 2) (η ^ 2 * (d : ℝ) * b ^ 2) ((d : ℝ) * ε) (‖W‖ ^ 2)
+
+theorem rmsnormEps_sgdw_unique_eq_and_scaling {d : ℕ} {η lam b ε : ℝ}
+    (hd : 0 < d) (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 2)
+    (hb : 0 < b) (hε : 0 < ε) :
+    let γ := (d : ℝ) * ε
+    let q := (1 - η * lam) ^ 2
+    let K := η ^ 2 * (d : ℝ) * b ^ 2
+    let u₀ := rotEqRadius η lam ((d : ℝ) * b ^ 2) ^ 2
+    let uStar := epsSgdwEqSq γ u₀
+    (0 < uStar ∧ uStar * (uStar + γ) = u₀ ^ 2) ∧
+    (∃! u : ℝ, 0 < u ∧ epsSgdwMap q K γ u = u) ∧
+    (uStar < u₀ ∧ uStar < u₀ ^ 2 / γ ∧
+      η * Real.sqrt (d : ℝ) / Real.sqrt (uStar + γ) < η / Real.sqrt ε) ∧
+    (γ ≤ u₀ → u₀ / 2 ≤ uStar) ∧
+    (u₀ ≤ γ → u₀ ^ 2 / (2 * γ) ≤ uStar)
+
+theorem rmsnormEps_sgdw_global_contraction_and_chaos_cure {q K γ uStar : ℝ}
+    (hq0 : 0 ≤ q) (hq1 : q < 1) (hK : 0 < K) (hγ : 0 < γ)
+    (huStar_pos : 0 < uStar) (hfix : epsSgdwMap q K γ uStar = uStar) :
+    let ρ := max q ((1 - q) * uStar / γ - q)
+    (∀ u : ℝ, 0 ≤ u →
+      epsSgdwMap q K γ u - uStar = (u - uStar) * (q - (1 - q) * uStar / (u + γ))) ∧
+    ((1 - q) * uStar < (1 + q) * γ →
+      0 ≤ ρ ∧ ρ < 1 ∧
+      (∀ u₀ : ℝ, 0 ≤ u₀ → ∀ n : ℕ,
+        |(epsSgdwMap q K γ)^[n] u₀ - uStar| ≤ ρ ^ n * |u₀ - uStar|)) ∧
+    (HasDerivAt (epsSgdwMap q K γ) (q - (1 - q) * uStar / (uStar + γ)) uStar ∧
+      |q - (1 - q) * uStar / (uStar + γ)| < 1)
+
+theorem rmsnormEps_radial_step_exact {d : ℕ} {η lam a₀ ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (h1m : 0 ≤ 1 - η * lam) (hη : 0 ≤ η) (ha₀ : 0 ≤ a₀)
+    (W : EuclideanSpace ℝ (Fin d)) :
+    let h := a₀ • (‖W‖⁻¹ • W)
+    let W' := (1 - η * lam) • W + η • rmsNormEpsDeriv ε W h
+    ‖W'‖ = epsRadialMap d η lam a₀ ε ‖W‖
+
+theorem rmsnormEps_origin_collapse_subcritical {d : ℕ} {η lam a₀ ε : ℝ}
+    (hd : 0 < d) (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 1)
+    (ha₀ : 0 < a₀) (hε_gt : (a₀ / lam) ^ 2 < ε) :
+    let μ := (1 - η * lam) + η * a₀ / Real.sqrt ε
+    (0 < μ ∧ μ < 1) ∧
+    (∀ r₀ : ℝ, 0 ≤ r₀ →
+      (∀ n : ℕ, (epsRadialMap d η lam a₀ ε)^[n] r₀ ≤ μ ^ n * r₀) ∧
+      Tendsto (fun n : ℕ => (epsRadialMap d η lam a₀ ε)^[n] r₀) atTop (nhds 0))
+
+theorem rmsnormEps_origin_collapse_critical {d : ℕ} {η lam a₀ ε : ℝ}
+    (hd : 0 < d) (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 1)
+    (ha₀ : 0 < a₀) (hε_eq : ε = (a₀ / lam) ^ 2) :
+    ∀ r₀ : ℝ, 0 < r₀ →
+      (∀ n : ℕ, epsRadialMap d η lam a₀ ε ((epsRadialMap d η lam a₀ ε)^[n] r₀) <
+        (epsRadialMap d η lam a₀ ε)^[n] r₀) ∧
+      Tendsto (fun n : ℕ => (epsRadialMap d η lam a₀ ε)^[n] r₀) atTop (nhds 0)
+
+theorem rmsnormEps_radial_supercritical_convergence {d : ℕ} {η lam a₀ ε : ℝ}
+    (hd : 0 < d) (hη : 0 < η) (hlam : 0 < lam) (ha₀ : 0 < a₀) (hε_pos : 0 < ε)
+    (hε_lt : ε < (a₀ / lam) ^ 2) (hstep_ok : η * (lam + 2 * a₀ / Real.sqrt ε) ≤ 1) :
+    let rStar := Real.sqrt ((d : ℝ) * ((ε * a₀ / lam) ^ ((2 : ℝ) / 3) - ε))
+    (0 < rStar ∧ epsRadialMap d η lam a₀ ε rStar = rStar) ∧
+    (∀ r₀ : ℝ, 0 < r₀ →
+      Tendsto (fun n : ℕ => (epsRadialMap d η lam a₀ ε)^[n] r₀) atTop (nhds rStar))
+
+theorem rmsnormEps_sgdw_self_consistent_annulus {d : ℕ} {η lam ε b₀ B A : ℝ}
+    (hd : 0 < d) (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 1) (hε : 0 < ε)
+    (hb₀ : 0 < b₀) (hB : b₀ ≤ B) (hA : 0 ≤ A)
+    (W h : ℕ → EuclideanSpace ℝ (Fin d))
+    (hstep : ∀ n, W (n + 1) = (1 - η * lam) • W n + η • rmsNormEpsDeriv ε (W n) (h n))
+    (hrad : ∀ n, W n ≠ 0 → |inner ℝ (‖W n‖⁻¹ • W n) (h n)| ≤ A)
+    (hperp_lo : ∀ n, W n ≠ 0 → b₀ ≤ ‖h n - inner ℝ (‖W n‖⁻¹ • W n) (h n) • (‖W n‖⁻¹ • W n)‖)
+    (hperp_hi : ∀ n, ‖h n‖ ≤ Real.sqrt (B ^ 2 + A ^ 2)) :
+    let αMax := Real.sqrt ((B ^ 2 + A ^ 2) / ε)
+    let δMax := A / Real.sqrt ε
+    let rHi := leakageAbsorbRadius η lam αMax δMax
+    let rLo := η * b₀ * Real.sqrt (d : ℝ) / Real.sqrt (rHi ^ 2 + (d : ℝ) * ε)
+    let ρ := (1 + (1 - η * lam) ^ 2) / 2
+    0 < rLo ∧ rLo ≤ rHi ∧
+    (∀ n, max (‖W n‖ ^ 2 - rHi ^ 2) 0 ≤ ρ ^ n * max (‖W 0‖ ^ 2 - rHi ^ 2) 0) ∧
+    (∀ n, rLo ≤ ‖W n‖ → ‖W n‖ ≤ rHi →
+      rLo ≤ ‖W (n + 1)‖ ∧ ‖W (n + 1)‖ ≤ rHi ∧
+      rmsNormEpsLeakage ε (W n) ≤ (d : ℝ) * ε / (rLo ^ 2 + (d : ℝ) * ε) ∧
+      η * Real.sqrt (d : ℝ) / Real.sqrt (rHi ^ 2 + (d : ℝ) * ε) ≤
+        η * Real.sqrt (d : ℝ) / Real.sqrt (‖W n‖ ^ 2 + (d : ℝ) * ε) ∧
+      η * Real.sqrt (d : ℝ) / Real.sqrt (‖W n‖ ^ 2 + (d : ℝ) * ε) ≤
+        η * Real.sqrt (d : ℝ) / Real.sqrt (rLo ^ 2 + (d : ℝ) * ε))
+
+theorem adamw_rmsnormEps_double_eps_equilibrium {d : ℕ} {η lam b εn εa : ℝ}
+    (hd : 0 < d) (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 2)
+    (hb : 0 < b) (hεn : 0 < εn) (hεa : 0 < εa) :
+    let uAdam := normEqRadius η lam 1 ^ 2
+    let vOf := fun u : ℝ => (d : ℝ) * b ^ 2 / (u + (d : ℝ) * εn)
+    (∃! u : ℝ, 0 < u ∧ u = uAdam * (vOf u / (Real.sqrt (vOf u) + εa) ^ 2)) ∧
+    (∀ u : ℝ, 0 < u → u = uAdam * (vOf u / (Real.sqrt (vOf u) + εa) ^ 2) →
+      vOf u < b ^ 2 / εn ∧ u < uAdam ∧
+      (b ≤ εa * Real.sqrt εn →
+        Real.sqrt (vOf u) < εa ∧ u < uAdam * b ^ 2 / (εn * εa ^ 2))) ∧
+    (∀ u : ℝ, 0 < u →
+      (u = uAdam * (vOf u / (Real.sqrt (vOf u) + 0) ^ 2) ↔ u = uAdam))
+
+theorem adamw_rmsnormEps_coupled_invariant_trap {d : ℕ} {η lam β₂ εn εa B : ℝ}
+    (hd : 0 < d) (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam < 1)
+    (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1) (hεn : 0 < εn) (hεa : 0 < εa) (hB : 0 ≤ B)
+    (W h : ℕ → EuclideanSpace ℝ (Fin d)) (v : ℕ → ℝ)
+    (hv0 : 0 ≤ v 0) (hh : ∀ n, ‖h n‖ ≤ B)
+    (hvstep : ∀ n, v (n + 1) = β₂ * v n + (1 - β₂) * ‖rmsNormEpsDeriv εn (W n) (h n)‖ ^ 2)
+    (hWstep : ∀ n, W (n + 1) = (1 - η * lam) • W n +
+      (η / (Real.sqrt (v (n + 1)) + εa)) • rmsNormEpsDeriv εn (W n) (h n)) :
+    let vCap := max (v 0) (B ^ 2 / εn)
+    let rCap := max ‖W 0‖ (B / (lam * Real.sqrt εn * εa))
+    ∀ n : ℕ, 0 ≤ v n ∧ v n ≤ vCap ∧ ‖W n‖ ≤ rCap
+
+theorem rmsprop_zero_eps_adam_step1_cancel {d : ℕ} {η lam β₂ εn b : ℝ}
+    (hd : 0 < d) (hεn : 0 < εn) (hβ₂1 : β₂ < 1) (hb : 0 < b)
+    (W₀ h₀ : EuclideanSpace ℝ (Fin d)) (horth : inner ℝ W₀ h₀ = 0) (hnorm : ‖h₀‖ = b) :
+    let g₀ := rmsNormEpsDeriv εn W₀ h₀
+    let v₁ := (1 - β₂) * ‖g₀‖ ^ 2
+    let W₁ := (1 - η * lam) • W₀ + (η / Real.sqrt v₁) • g₀
+    ‖W₁‖ ^ 2 = (1 - η * lam) ^ 2 * ‖W₀‖ ^ 2 + η ^ 2 / (1 - β₂)
+
+theorem o40_self_consistent_eps_witness :
+    (let uStar := epsSgdwEqSq 1 1
+     uStar = (Real.sqrt 5 - 1) / 2 ∧
+     ∀ u₀ : ℝ, 0 ≤ u₀ → ∀ n : ℕ,
+       |(epsSgdwMap 0 1 1)^[n] u₀ - uStar| ≤ uStar ^ n * |u₀ - uStar|) ∧
+    (∀ r₀ : ℝ, 0 ≤ r₀ →
+      (∀ n : ℕ, (epsRadialMap 1 (1 / 2) 1 1 4)^[n] r₀ ≤ (3 / 4) ^ n * r₀) ∧
+      Tendsto (fun n : ℕ => (epsRadialMap 1 (1 / 2) 1 1 4)^[n] r₀) atTop (nhds 0)) ∧
+    (∀ r₀ : ℝ, 0 < r₀ →
+      Tendsto (fun n : ℕ => (epsRadialMap 1 (1 / 8) 1 1 (1 / 8))^[n] r₀) atTop
+        (nhds (Real.sqrt (1 / 8)))) ∧
+    (∃! u : ℝ, 0 < u ∧
+      u = normEqRadius (1 / 2) 1 1 ^ 2 *
+        ((1 * 1 ^ 2 / (u + 1 * (1 / 4))) / (Real.sqrt (1 * 1 ^ 2 / (u + 1 * (1 / 4))) + 3) ^ 2) ∧
+      Real.sqrt (1 * 1 ^ 2 / (u + 1 * (1 / 4))) < 3) ∧
+    (let u₀ := rotEqRadius (1 / 4) 1 (1 * 1 ^ 2) ^ 2
+     u₀ / 2 ≤ epsSgdwEqSq (1 / 100) u₀ ∧
+     u₀ ^ 2 / 20 ≤ epsSgdwEqSq 10 u₀ ∧ epsSgdwEqSq 10 u₀ < u₀ ^ 2 / 10)
 
 ```

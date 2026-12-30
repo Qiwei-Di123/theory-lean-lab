@@ -20,14 +20,88 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4ab8032`, committed `2026-12-30 06:39:30 +0000`)
-- **Generated**: `2026-12-30 06:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 268 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `268` Lean files (`254,733` lines), **`1723`** public `theorem` declarations, **`1120`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `676722c`, committed `2026-12-30 07:07:08 +0000`)
+- **Generated**: `2026-12-30 07:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 270 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `270` Lean files (`256,597` lines), **`1746`** public `theorem` declarations, **`1122`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A38` — A38 (`A-4` | `A11 × M31`): — SwiGLU Exact Gate–Value Balance, SiLU Euler Asymmetry & Multi-Feature Specialization Dynamics
+*File*: `TheoryLab/NNSubRiemannian/A38SwiGLUBalanceAndSpecialization.lean` (382 lines | 8 theorems, 2 lemmas, 4 defs)
+
+**Definitions**: `siluDeriv`, `vdot`, `pairedSwiGLU`, `multiFeatureSwiGLULoss`
+
+```lean
+theorem silu_sub_neg_eq_id (z : ℝ) : silu z - silu (-z) = z
+
+theorem swiglu_antipodal_pair_eq_mul (u v : ℝ) :
+    swiglu u v + swiglu (-u) (-v) = u * v
+
+theorem silu_euler_residual_identity (z : ℝ) :
+    z * siluDeriv z - silu z = z ^ 2 * sigmoid z * (1 - sigmoid z) ∧
+    0 ≤ z * siluDeriv z - silu z ∧
+    (z ≠ 0 → 0 < z * siluDeriv z - silu z)
+
+theorem swiglu_tail_bounds :
+    (∀ z : ℝ, 0 < z → z / 2 < silu z ∧ silu z < z) ∧
+    (∀ z : ℝ, z < 0 → silu z < 0 ∧ |silu z| ≤ |z| * Real.exp z)
+
+theorem swiglu_balance_and_gate_excess_ode {m d N : ℕ} (lam : ℝ)
+    (X : Fin N → Fin d → ℝ)
+    {a : ℝ → Fin m → ℝ} {Wg Wv : ℝ → Fin m → Fin d → ℝ} {u : ℝ → Fin N → ℝ}
+    (ha : ∀ t, 0 ≤ t → ∀ j,
+      HasDerivAt (fun s => a s j)
+        (-lam * a t j + ∑ α : Fin N, u t α * swiglu (vdot (Wg t j) (X α)) (vdot (Wv t j) (X α))) t)
+    (hWv : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => Wv s j k)
+        (-lam * Wv t j k + a t j * ∑ α : Fin N, u t α * silu (vdot (Wg t j) (X α)) * X α k) t)
+    (hWg : ∀ t, 0 ≤ t → ∀ j k,
+      HasDerivAt (fun s => Wg s j k)
+        (-lam * Wg t j k +
+          a t j * ∑ α : Fin N, u t α * siluDeriv (vdot (Wg t j) (X α)) * vdot (Wv t j) (X α) * X α k) t)
+    (j : Fin m) :
+    (∀ t : ℝ, 0 ≤ t →
+      (∑ k : Fin d, Wv t j k ^ 2) - a t j ^ 2 =
+        Real.exp (-(2 * lam) * t) * ((∑ k : Fin d, Wv 0 j k ^ 2) - a 0 j ^ 2)) ∧
+    (∀ t : ℝ, 0 ≤ t →
+      HasDerivAt (fun s => (∑ k : Fin d, Wg s j k ^ 2) - ∑ k : Fin d, Wv s j k ^ 2)
+        (-(2 * lam) * ((∑ k : Fin d, Wg t j k ^ 2) - ∑ k : Fin d, Wv t j k ^ 2) +
+          2 * a t j * ∑ α : Fin N, u t α * vdot (Wv t j) (X α) *
+            (vdot (Wg t j) (X α) ^ 2 * sigmoid (vdot (Wg t j) (X α)) *
+              (1 - sigmoid (vdot (Wg t j) (X α))))) t)
+
+theorem swiglu_multi_feature_specialization {k d : ℕ} (v : Fin k → Fin d → ℝ)
+    (horth : ∀ r₁ r₂ : Fin k, vdot (v r₁) (v r₂) = if r₁ = r₂ then 1 else 0)
+    (c a s : Fin k → ℝ) :
+    (∀ x : Fin d → ℝ, pairedSwiGLU v a s x = ∑ r : Fin k, (a r * s r ^ 2) * vdot (v r) x ^ 2) ∧
+    (∀ r₀ : Fin k, pairedSwiGLU v a s (v r₀) = a r₀ * s r₀ ^ 2) ∧
+    (∀ r₀ : Fin k,
+      HasDerivAt (fun ar => multiFeatureSwiGLULoss v c (Function.update a r₀ ar) s)
+        (-(s r₀ ^ 2 * (c r₀ - a r₀ * s r₀ ^ 2))) (a r₀)) ∧
+    (∀ r₀ : Fin k,
+      HasDerivAt (fun sr => multiFeatureSwiGLULoss v c a (Function.update s r₀ sr))
+        (-(2 * a r₀ * s r₀ * (c r₀ - a r₀ * s r₀ ^ 2))) (s r₀))
+
+theorem swiglu_paired_feature_balance_decay {lam : ℝ} {a s R : ℝ → ℝ}
+    (ha : ∀ t, 0 ≤ t → HasDerivAt a (-lam * a t + R t * s t ^ 2) t)
+    (hs : ∀ t, 0 ≤ t → HasDerivAt s (-lam * s t + 2 * R t * a t * s t) t) :
+    ∀ t : ℝ, 0 ≤ t →
+      s t ^ 2 - 2 * a t ^ 2 = Real.exp (-(2 * lam) * t) * (s 0 ^ 2 - 2 * a 0 ^ 2)
+
+theorem a38_swiglu_witness :
+    (swiglu 2 3 + swiglu (-2) (-3) = 6) ∧
+    (0 < 1 * siluDeriv 1 - silu 1) ∧
+    ((5 / 2 : ℝ) < silu 5 ∧ silu 5 < 5 ∧ silu (-5) < 0 ∧ |silu (-5)| ≤ 5 * Real.exp (-5)) ∧
+    (let v : Fin 2 → Fin 2 → ℝ := fun r i => if r = i then 1 else 0
+     pairedSwiGLU v ![1, 2] ![1, 1] (v 0) = 1 ∧
+     pairedSwiGLU v ![1, 2] ![1, 1] (v 1) = 2 ∧
+     HasDerivAt (fun ar => multiFeatureSwiGLULoss v ![2, 3] (Function.update ![1, 1] 0 ar) ![1, 1]) (-1) 1 ∧
+     HasDerivAt (fun sr => multiFeatureSwiGLULoss v ![2, 3] ![1, 1] (Function.update ![1, 1] 0 sr)) (-2) 1)
+
+```
 
 ### `M31` — M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction & Nullspace Alignment
 *File*: `TheoryLab/NNSubRiemannian/M31NonlinearNFAClosureControl.lean` (845 lines | 9 theorems, 8 lemmas, 0 defs)
@@ -700,168 +774,5 @@ theorem m30_mup_ntk_sp_witness {N : ℕ} (hN : 0 < N) :
     (extractMacro s2.1 s2.2).H 0 0 = 9 / 16 ∧
     (extractMacro a₀ W_ntk1).H 0 0 = 1 / (4 * (N : ℝ)) ∧
     dotProduct a₀ (W_sp1.mulVec (fun _ => 1)) = (N : ℝ) / 2
-
-```
-
-### `D36` — D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch GD + Weight Decay
-*File*: `TheoryLab/NNSubRiemannian/D36GrokkingDynamicalTransition.lean` (1855 lines | 12 theorems, 6 lemmas, 10 defs)
-
-**Definitions**: `GrokParams`, `grokNet`, `grokTrainLoss`, `grokLoss`, `grokTestLoss`, `grokFullStep`, `grokRedStep`, `signGauge`, `modParityFeature`, `xorPairFeature`
-
-```lean
-theorem hasDerivAt_grokLoss_ug {α : Type*} [DecidableEq α] {n : ℕ}
-    (φ : α → ℝ) (xTr : Fin n → α) (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) :
-    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨t, θ.vg, θ.u, θ.v⟩)
-      ((2 / (n : ℝ)) * (∑ i : Fin n, (grokNet φ xTr θ (xTr i) - yTr i) * φ (xTr i)) * θ.ug +
-        lam * θ.ug) θ.ug
-
-theorem hasDerivAt_grokLoss_vg {α : Type*} [DecidableEq α] {n : ℕ}
-    (φ : α → ℝ) (xTr : Fin n → α) (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) :
-    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, t, θ.u, θ.v⟩)
-      (-(2 / (n : ℝ)) * (∑ i : Fin n, (grokNet φ xTr θ (xTr i) - yTr i) * φ (xTr i)) * θ.vg +
-        lam * θ.vg) θ.vg
-
-theorem hasDerivAt_grokLoss_u {α : Type*} [DecidableEq α] {n : ℕ}
-    (φ : α → ℝ) (xTr : Fin n → α) (hinj : Function.Injective xTr)
-    (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) (i : Fin n) :
-    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, θ.vg, Function.update θ.u i t, θ.v⟩)
-      ((2 / (n : ℝ)) * (grokNet φ xTr θ (xTr i) - yTr i) * θ.u i + lam * θ.u i) (θ.u i)
-
-theorem hasDerivAt_grokLoss_v {α : Type*} [DecidableEq α] {n : ℕ}
-    (φ : α → ℝ) (xTr : Fin n → α) (hinj : Function.Injective xTr)
-    (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) (i : Fin n) :
-    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, θ.vg, θ.u, Function.update θ.v i t⟩)
-      (-(2 / (n : ℝ)) * (grokNet φ xTr θ (xTr i) - yTr i) * θ.v i + lam * θ.v i) (θ.v i)
-
-theorem grokFullGD_sign_gauge_reduction {α : Type*} [DecidableEq α] {n : ℕ}
-    (hn : 0 < n) (φ : α → ℝ) (hφ : ∀ x, φ x ^ 2 = 1)
-    (xTr : Fin n → α) (hinj : Function.Injective xTr)
-    (xTe : α) (hdisj : ∀ i : Fin n, xTe ≠ xTr i)
-    {s : ℝ} (hs : s = 1 ∨ s = -1) (η lam : ℝ) (st₀ : ℝ × ℝ × ℝ × ℝ) :
-    let yTr : Fin n → ℝ := fun i => s * φ (xTr i)
-    let yTe : ℝ := s * φ xTe
-    let full := fun t : ℕ => (grokFullStep φ xTr yTr η lam)^[t] (signGauge φ xTr s st₀)
-    let red := fun t : ℕ => (grokRedStep n η lam)^[t] st₀
-    (∀ t : ℕ, full t = signGauge φ xTr s (red t)) ∧
-    (∀ t : ℕ, grokTrainLoss φ xTr yTr (full t) =
-      (1 / 2 : ℝ) * (1 - ((red t).1 ^ 2 - (red t).2.1 ^ 2) -
-        ((red t).2.2.1 ^ 2 - (red t).2.2.2 ^ 2)) ^ 2) ∧
-    (∀ t : ℕ, grokTestLoss φ xTr xTe yTe (full t) =
-      (1 / 2 : ℝ) * (1 - ((red t).1 ^ 2 - (red t).2.1 ^ 2)) ^ 2)
-
-theorem grok_no_wd_never_generalizes {n : ℕ} (hn : 1 ≤ n)
-    {η r₀ m₀ : ℝ} (hη : 0 < η) (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
-    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
-    (hsmall : r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n ≤ 1) :
-    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η 0)^[t] (r₀, r₀, m₀, m₀)
-    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
-    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
-    let E := fun t => 1 - G t - M t
-    (∀ t : ℕ, 0 ≤ E t ∧ E t ≤ 1) ∧
-    (∀ t : ℕ, E t ≤ (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ t) ∧
-    (∀ t : ℕ, (traj t).1 ≤ r₀ * ((traj t).2.2.1 / m₀) ^ n) ∧
-    (∀ t : ℕ, G t ≤ r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n) ∧
-    (∀ t : ℕ, (1 / 2 : ℝ) * (1 - r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n) ^ 2 ≤
-      (1 / 2 : ℝ) * (1 - G t) ^ 2)
-
-theorem grok_wd_global_invariants {n : ℕ} (hn : 2 ≤ n)
-    {η lam r₀ m₀ : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
-    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
-    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1) :
-    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
-    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
-    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
-    let E := fun t => 1 - G t - M t
-    ∀ t : ℕ,
-      0 < (traj t).1 ∧ 0 ≤ (traj t).2.1 ∧ (traj t).2.1 ≤ (traj t).1 ∧
-      (traj t).2.1 ≤ r₀ * (1 - η * lam) ^ t ∧
-      0 < (traj t).2.2.1 ∧ 0 ≤ (traj t).2.2.2 ∧ (traj t).2.2.2 ≤ (traj t).2.2.1 ∧
-      (traj t).2.2.2 ≤ m₀ * (1 - η * lam) ^ t ∧
-      0 ≤ G t ∧ G t ≤ 1 ∧ 0 ≤ M t ∧ M t ≤ 1 ∧
-      0 ≤ E t ∧ E t ≤ 1 ∧
-      (traj t).1 ^ 2 ≤ 1 + r₀ ^ 2 ∧
-      (traj t).2.2.1 ^ 2 ≤ 1 + m₀ ^ 2 ∧
-      (traj t).2.2.1 * r₀ ≤ m₀ * (traj t).1
-
-theorem grok_phase1_fast_memorization {n : ℕ} (hn : 2 ≤ n)
-    {η lam r₀ m₀ : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
-    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
-    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
-    {T_mem : ℕ} (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam) :
-    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
-    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
-    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
-    let E := fun t => 1 - G t - M t
-    ∀ t : ℕ, T_mem ≤ t → E t ≤ (n : ℝ) * lam / 2 + 2 * η * lam
-
-theorem grok_phase2_plateau {n : ℕ} (hn : 2 ≤ n)
-    {η lam r₀ m₀ δ_te : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
-    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀) (hδ_le : δ_te ≤ 1)
-    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
-    {T_mem T_plat : ℕ} (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam)
-    (hplat : r₀ ^ 2 * (1 + 2 * η) ^ (2 * T_mem) *
-      (1 + η * ((n : ℝ) - 1) * lam + 4 * η ^ 2 * lam) ^ (2 * (T_plat - T_mem)) ≤ δ_te) :
-    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
-    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
-    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
-    let E := fun t => 1 - G t - M t
-    ∀ t : ℕ, T_mem ≤ t → t ≤ T_plat →
-      (1 / 2 : ℝ) * E t ^ 2 ≤ (1 / 2 : ℝ) * ((n : ℝ) * lam / 2 + 2 * η * lam) ^ 2 ∧
-      G t ≤ δ_te ∧
-      (1 / 2 : ℝ) * (1 - δ_te) ^ 2 ≤ (1 / 2 : ℝ) * (1 - G t) ^ 2
-
-theorem grok_phase3_delayed_generalization {n : ℕ} (hn : 2 ≤ n)
-    {η lam r₀ m₀ ε ε_M : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
-    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀) (hε0 : 0 < ε) (hε_le : ε ≤ 1 / 8)
-    (hεM0 : 0 < ε_M) (hεM_le : ε_M ≤ 1 / 4)
-    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
-    {T_mem T_dec T_r T_M T_fin : ℕ}
-    (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam)
-    (hT_dec : 4 * (r₀ ^ 2 + m₀ ^ 2 / (n : ℝ)) * (1 - η * lam) ^ (2 * T_dec) ≤ ε)
-    (hT_r : (1 - η) ^ T_r ≤ 2 * ε)
-    (hT_rec_le : max T_mem T_dec + T_r ≤ T_M)
-    (hT_M : (1 + r₀ ^ 2) * (m₀ / r₀) ^ 2 *
-      (1 - η * ((n : ℝ) - 1) * lam / (4 * (n : ℝ))) ^ (2 * (T_M - (max T_mem T_dec + T_r))) ≤ ε_M)
-    (hT_fin : (1 - η) ^ T_fin * ((n : ℝ) * lam / 2 + 2 * η * lam) ≤ lam * ε_M) :
-    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
-    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
-    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
-    let E := fun t => 1 - G t - M t
-    let T_grok := T_M + T_fin
-    ∀ t : ℕ, T_grok ≤ t →
-      M t ≤ ε_M ∧
-      lam / 2 - 2 * lam * ε ≤ E t ∧
-      E t ≤ lam / 2 + 3 * lam * ε_M ∧
-      1 - lam / 2 - (1 + 3 * lam) * ε_M ≤ G t ∧
-      (1 / 2 : ℝ) * E t ^ 2 ≤ (1 / 2 : ℝ) * (lam / 2 + 3 * lam * ε_M) ^ 2 ∧
-      (1 / 2 : ℝ) * (1 - G t) ^ 2 ≤ (1 / 2 : ℝ) * (lam / 2 + (1 + 3 * lam) * ε_M) ^ 2
-
-theorem d36_grokking_witness :
-    let r0 : ℝ := 1 / 10 ^ 12
-    let traj0 := fun t => (grokRedStep 10 (1 / 20) 0)^[t] (r0, r0, 4, 4)
-    let trajW := fun t => (grokRedStep 10 (1 / 20) (1 / 50))^[t] (r0, r0, 4, 4)
-    let G := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => (tr t).1 ^ 2 - (tr t).2.1 ^ 2
-    let M := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => (tr t).2.2.1 ^ 2 - (tr t).2.2.2 ^ 2
-    let E := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => 1 - G tr t - M tr t
-    ((1 / 2 : ℝ) * E traj0 18 ^ 2 < 1 / 1000 ∧
-      ∀ t : ℕ, (49 / 100 : ℝ) < (1 / 2 : ℝ) * (1 - G traj0 t) ^ 2) ∧
-    ((∀ t : ℕ, 18 ≤ t → (1 / 2 : ℝ) * E trajW t ^ 2 < 6 / 1000) ∧
-      (∀ t : ℕ, 18 ≤ t → t ≤ 2000 → (49 / 100 : ℝ) < (1 / 2 : ℝ) * (1 - G trajW t) ^ 2) ∧
-      (∃ T_grok : ℕ, ∀ t : ℕ, T_grok ≤ t →
-        M trajW t ≤ 1 / 1000 ∧
-        (1 / 2 : ℝ) * E trajW t ^ 2 < 1 / 1000 ∧
-        (1 / 2 : ℝ) * (1 - G trajW t) ^ 2 < 1 / 1000))
-
-theorem d36_zmod4_gauge_witness (t : ℕ) :
-    let xTr : Fin 10 → ZMod 4 × ZMod 4 :=
-      ![(0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3), (2, 0), (2, 1)]
-    let xTe : ZMod 4 × ZMod 4 := (3, 3)
-    let r0 : ℝ := 1 / 10 ^ 12
-    let yTr : Fin 10 → ℝ := fun i => -1 * modParityFeature 2 (xTr i)
-    let init : GrokParams 10 := ⟨r0, r0, fun _ => 4, fun _ => 4⟩
-    let full := (grokFullStep (modParityFeature 2) xTr yTr (1 / 20) (1 / 50))^[t] init
-    let red := (grokRedStep 10 (1 / 20) (1 / 50))^[t] (r0, r0, 4, 4)
-    grokTestLoss (modParityFeature 2) xTr xTe (-1 * modParityFeature 2 xTe) full =
-      (1 / 2 : ℝ) * (1 - (red.1 ^ 2 - red.2.1 ^ 2)) ^ 2
 
 ```
