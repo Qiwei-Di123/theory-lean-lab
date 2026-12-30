@@ -165,7 +165,7 @@ private lemma mat2_pow_complex_formula (M : Matrix (Fin 2) (Fin 2) ℝ)
             (Real.sin ((k : ℝ) * θ) / Real.sin θ) * (1 : Matrix (Fin 2) (Fin 2) ℝ) i j) =
             (Real.sin (((k + 1 : ℕ) : ℝ) * θ) / Real.sin θ) * M i j -
             r * (Real.sin ((k : ℝ) * θ) / Real.sin θ) * (1 : Matrix (Fin 2) (Fin 2) ℝ) i j := by
-          field_simp [hr_pos.ne', hsin_pos.ne']; ring
+          field_simp [hr_pos.ne', hsin_pos.ne']
         rw [h1, h2, hsin_rec]
       have hmul : (r ^ k • ((Real.sin ((k : ℝ) * θ) / Real.sin θ) • (r⁻¹ • M) -
             (Real.sin (((k : ℝ) - 1) * θ) / Real.sin θ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))) * M =
@@ -345,8 +345,12 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
             · rw [normSq2_eq]; simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
               positivity
             · ext i; fin_cases i
-              · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h01]
-                rw [h01, zero_mul, sub_zero] at hdet0; linarith
+              · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Fin.isValue,
+                  Matrix.cons_val_zero, Matrix.cons_val_one, Pi.smul_apply, smul_eq_mul]
+                rw [h01, zero_mul, add_zero]
+                rw [h01, zero_mul, sub_zero] at hdet0
+                have hfac : (M 0 0 - lam) * (lam - M 1 1) = 0 := by linarith
+                linarith
               · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
           · push_neg at h10
             rw [h01, h10, mul_zero, sub_zero, mul_eq_zero] at hdet0
@@ -480,7 +484,7 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
                 ((k + 1 : ℕ) : ℝ) ^ 2 * (lam ^ 2) ^ k
               have : (lam ^ 2)⁻¹ * (((k + 1 : ℕ) : ℝ) ^ 2 * (lam ^ 2) ^ (k + 1)) =
                   ((k + 1 : ℕ) : ℝ) ^ 2 * ((lam ^ 2) ^ (k + 1) * (lam ^ 2)⁻¹) := by ring
-              rw [this, pow_succ, mul_inv_cancel_right₀ hlam_pos.ne']
+              rw [this, pow_succ (lam ^ 2) k, mul_inv_cancel_right₀ hlam_pos.ne']
           simpa using (hscaled.const_mul 2).mul_const (dotProduct (N.mulVec x₀) (N.mulVec x₀))
       have hshift : Tendsto (fun k : ℕ =>
           dotProduct ((M ^ (k + 1)).mulVec x₀) ((M ^ (k + 1)).mulVec x₀)) atTop (𝓝 0) :=
