@@ -465,7 +465,7 @@ private lemma moeRouter_kl_step_ub {E : ℕ} (hE : 0 < E) (q s s' : Fin E → �
     have hp' : moeRouter s' k = p k * Real.exp (s' k - s k) / Z' := by
       rw [hnum k, hZ_eq, div_div_div_cancel_right₀ hZ₀_pos.ne']; rfl
     rw [hp']; field_simp [(hp_pos k).ne', hZ_pos.ne', (Real.exp_pos _).ne']
-    rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]; rfl
+    rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
   have hkl_eq : klDiv q (moeRouter s') - klDiv q p =
       -(∑ k : Fin E, q k * (s' k - s k)) + Real.log Z' := by
     unfold klDiv
@@ -947,7 +947,8 @@ private lemma moeRouterStep_vertex_collapse_step {E : ℕ} (hE : 0 < E) {η lam 
       have hpd : p k - p e₀ ≤ 1 := by linarith [hp_le1 k, hp_pos e₀]
       have hrd : r e₀ - r k ≤ R := hr e₀ k
       have heq : g k - g e₀ = lam * (E : ℝ) * (p k - p e₀) + (r e₀ - r k) := by dsimp [g]; ring
-      rw [heq]; dsimp [G]; nlinarith only [hlam, Nat.cast_nonneg (α := ℝ) E, hpd, hrd]
+      rw [heq]; dsimp [G]
+      linarith [mul_le_mul_of_nonneg_left hpd (mul_nonneg hlam (Nat.cast_nonneg (α := ℝ) E)), hrd]
     rw [mul_comm G]; exact mul_le_mul_of_nonneg_left hgk (hp_pos k).le
   have hsplit_lin : ∑ k : Fin E, (p k - Pi.single (M := fun _ => ℝ) e₀ (1 : ℝ) k) * (s' k - s k) =
       -(1 - p e₀) * (s' e₀ - s e₀) + ∑ k ∈ Finset.univ.erase e₀, p k * (s' k - s k) := by
@@ -966,7 +967,7 @@ private lemma moeRouterStep_vertex_collapse_step {E : ℕ} (hE : 0 < E) {η lam 
     have hd0 : s' e₀ - s e₀ = η * p e₀ * (gBar - g e₀) := by rw [hδ_eq e₀]; ring
     have hgb_nn : 0 ≤ gBar - g e₀ := le_trans (mul_nonneg hδGap0.le (by linarith [hp_le1 e₀])) hgb_lo
     have hq_le : 2 * p e₀ * (s' e₀ - s e₀) ^ 2 ≤ (1 / 2) * (1 - p e₀) * (s' e₀ - s e₀) := by
-      have habs0 : 0 ≤ s' e₀ - s e₀ := by rw [hd0]; positivity
+      have habs0 : 0 ≤ s' e₀ - s e₀ := by rw [hd0]; exact mul_nonneg (mul_nonneg hη0.le (hp_pos e₀).le) hgb_nn
       have hb1 : 2 * p e₀ * (s' e₀ - s e₀) ≤ 2 * (η * G) * (1 - p e₀) := by
         rw [hd0]
         have h1 : p e₀ ^ 2 ≤ 1 := by nlinarith only [hp_pos e₀, hp_le1 e₀]
@@ -977,7 +978,7 @@ private lemma moeRouterStep_vertex_collapse_step {E : ℕ} (hE : 0 < E) {η lam 
           _ = 2 * (η * G) * (1 - p e₀) := by ring
       have hb2 : 2 * (η * G) * (1 - p e₀) ≤ (1 / 2) * (1 - p e₀) :=
         mul_le_mul_of_nonneg_right (by linarith [hηG]) (by linarith [hp_le1 e₀])
-      exact mul_le_mul_of_nonneg_right (hb1.trans hb2) habs0
+      rw [sq, ← mul_assoc]; exact mul_le_mul_of_nonneg_right (hb1.trans hb2) habs0
     have hmain : -(1 / 2) * (1 - p e₀) * (s' e₀ - s e₀) ≤
         -(η / 2) * δGap * p e₀ * (1 - p e₀) ^ 2 := by
       rw [hd0]
@@ -1664,7 +1665,8 @@ theorem moe_joint_no_aux_collapse_and_extinction {E d : ℕ} (hE : 2 ≤ E)
     simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hp_lim
   -- Winner convergence to (1 + lamW)⁻¹ y e₀
   have hα_win_lim : Tendsto (fun t => |α t e₀ - (1 + lamW)⁻¹|) atTop (nhds 0) := by
-    refine tendsto_zero_of_rec_forcing (fun _ => abs_nonneg _)
+    refine tendsto_zero_of_rec_forcing (α := 1 - ηw * (1 + lamW)) (β := ηw)
+      (fun _ => abs_nonneg _)
       (by linarith [hηw_step]) (by linarith [mul_pos hηw (show 0 < 1 + lamW by linarith)]) hηw.le
       (fun t => by linarith [moeRouter_le_one' hEpos (traj t).1 e₀]) h1mp_lim (fun t => ?_)
     have hrec_eq : α (t + 1) e₀ - (1 + lamW)⁻¹ =
@@ -1692,8 +1694,9 @@ theorem moe_joint_no_aux_collapse_and_extinction {E d : ℕ} (hE : 2 ≤ E)
   have hw_ext_lim : ∀ e ≠ e₀, Tendsto (fun t => ∑ i : Fin d, ((traj t).2 e i) ^ 2) atTop (nhds 0) := by
     intro e he
     have hα_ext_lim : Tendsto (fun t => α t e) atTop (nhds 0) := by
-      refine tendsto_zero_of_rec_forcing (fun t => (hα_bd t e).1)
-        (by linarith [hηw_step, hηw]) (by linarith [mul_pos hηw hlamW0]) hηw.le
+      refine tendsto_zero_of_rec_forcing (α := 1 - ηw * lamW) (β := ηw)
+        (fun t => (hα_bd t e).1)
+        (by nlinarith only [hηw, hlamW0, hηw_step]) (by linarith [mul_pos hηw hlamW0]) hηw.le
         (fun t => by linarith [moeRouter_le_one' hEpos (traj t).1 e₀]) h1mp_lim (fun t => ?_)
       rw [hα_succ t e]
       have hpe : p t e ≤ 1 - p t e₀ := by
@@ -1961,12 +1964,12 @@ theorem moe_joint_aux_noncollapse {E d : ℕ} (hE : 0 < E)
           have hr' : ηs / (100 * lam * (E : ℝ) ^ 2) * lam ^ 2 =
               (ηs * lam / (50 * (E : ℝ))) * (1 / (2 * (E : ℝ))) := by field_simp [hlam.ne', hEpos.ne']; ring
           linarith
-        dsimp only [p] at hdrift ⊢
+        dsimp only [p] at hdrift ih hW_le ⊢
         rw [show traj (t + 1) = moeJointStep ηs ηw lam lamW y (traj t) by
           dsimp only [traj]; rw [Function.iterate_succ_apply']]
-        have := mul_le_mul_of_nonneg_left ih hdecay_nn
-        have := mul_le_mul_of_nonneg_left hW_le (show 0 ≤ 2 * ηs / (lam * (E : ℝ)) by positivity)
-        linarith
+        have h1 := mul_le_mul_of_nonneg_left ih hdecay_nn
+        have h2 := mul_le_mul_of_nonneg_left hW_le (show 0 ≤ 2 * ηs / (lam * (E : ℝ)) by positivity)
+        exact hdrift.trans (by linarith [h1, h2, hbal])
   have hfloor : ∀ t e, c₀ ≤ p t e := fun t e => by
     let r : Fin E → ℝ := fun k => -(1 / 2 : ℝ) * ∑ i : Fin d, ((traj t).2 k i - y k i) ^ 2
     exact (moeRouterStep_unif_kl_drift hE hηs hlam r (traj t).1
@@ -1988,7 +1991,9 @@ theorem moe_joint_aux_noncollapse {E d : ℕ} (hE : 0 < E)
           have hdiff : ((1 - ηw * (p t e + lamW)) * α t e + ηw * p t e) -
               ((1 - ηw * (c₀ + lamW)) * α t e + ηw * c₀) =
               ηw * (1 - α t e) * (p t e - c₀) := by ring
-          linarith [mul_nonneg (mul_nonneg hηw.le (by linarith [(htrack.2 t e).2])) (by linarith [hfloor t e])]
+          have hnn : 0 ≤ ηw * (1 - α t e) * (p t e - c₀) :=
+            mul_nonneg (mul_nonneg hηw.le (by linarith [(htrack.2 t e).2])) (by linarith [hfloor t e])
+          linarith [hdiff, hnn]
         have hstep2 := mul_le_mul_of_nonneg_left (ih e) hfac_nn
         have heq : (1 - ηw * (c₀ + lamW)) * ((c₀ / (c₀ + lamW)) * (1 - (1 - ηw * (c₀ + lamW)) ^ t)) +
             ηw * c₀ = (c₀ / (c₀ + lamW)) * (1 - (1 - ηw * (c₀ + lamW)) ^ (t + 1)) := by
@@ -2085,12 +2090,12 @@ theorem moe_joint_aux_zero_wd_convergence {E d : ℕ} (hE : 0 < E)
               (ηs * lam / (50 * (E : ℝ))) * (1 / (2 * (E : ℝ))) := by field_simp [hlam.ne', hEpos.ne']; ring
           linarith
         have hkln : klDiv (fun _ : Fin E => (E : ℝ)⁻¹) (p (t + 1)) ≤ 1 / (2 * (E : ℝ)) := by
-          dsimp only [p] at hdrift ⊢
+          dsimp only [p] at hdrift hklt hW_le ⊢
           rw [show traj (t + 1) = moeJointStep ηs ηw lam 0 y (traj t) by
             dsimp only [traj]; rw [Function.iterate_succ_apply']]
-          have := mul_le_mul_of_nonneg_left hklt hdecay_nn
-          have := mul_le_mul_of_nonneg_left hW_le (show 0 ≤ 2 * ηs / (lam * (E : ℝ)) by positivity)
-          linarith
+          have h1 := mul_le_mul_of_nonneg_left hklt hdecay_nn
+          have h2 := mul_le_mul_of_nonneg_left hW_le (show 0 ≤ 2 * ηs / (lam * (E : ℝ)) by positivity)
+          exact hdrift.trans (by linarith [h1, h2, hbal])
         exact ⟨hbn, hkln⟩
   have hfloor : ∀ t e, c₀ ≤ p t e := fun t e => by
     let r : Fin E → ℝ := fun k => -(1 / 2 : ℝ) * ∑ i : Fin d, ((traj t).2 k i - y k i) ^ 2
@@ -2164,12 +2169,13 @@ theorem moe_joint_aux_zero_wd_convergence {E d : ℕ} (hE : 0 < E)
               Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hr2 k) (moeRouter_pos' hE (traj t).1 k).le
           _ = (B ^ 2 / 2) ^ 2 * q ^ t := by rw [← Finset.sum_mul, moeRouter_sum' hE (traj t).1, one_mul]
       linarith [sq_nonneg rBar]
-    dsimp only [p, α, β] at hdrift ⊢
+    dsimp only [p, α, β] at hdrift hW_le ⊢
     rw [show traj (t + 1) = moeJointStep ηs ηw lam 0 y (traj t) by
       dsimp only [traj]; rw [Function.iterate_succ_apply']]
-    have := mul_le_mul_of_nonneg_left hW_le (show 0 ≤ 2 * ηs / (lam * (E : ℝ)) by positivity)
-    linarith
-  have hgeom := linear_recurrence_geom_bound (hkl_nn 0) hα0 hβ0 hq0 hα1 hq1 hkl_rec
+    have h2 := mul_le_mul_of_nonneg_left hW_le (show 0 ≤ 2 * ηs / (lam * (E : ℝ)) by positivity)
+    exact hdrift.trans (by dsimp only [unif]; linarith [h2])
+  have hgeom := linear_recurrence_geom_bound (a := fun t => klDiv unif (p t))
+    (hkl_nn 0) hα0 hβ0 hq0 hα1 hq1 hkl_rec
   rcases hgeom with ⟨hMγ, hγ1, hγ0, hkl_exp⟩
   set γ := (1 + max α q) / 2
   set C := klDiv unif (p 0) + β / (γ - max α q)
