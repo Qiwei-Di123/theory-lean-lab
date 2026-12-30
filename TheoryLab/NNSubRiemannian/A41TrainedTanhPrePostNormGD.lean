@@ -1755,8 +1755,11 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
           rw [hstep_e]
           calc ‖stepCLM (eseq m) + _ + _‖
               ≤ ‖stepCLM (eseq m)‖ + ((1 / (L : ℝ)) * (K1 * s ^ 2)) := by
-                have htri := (norm_add_le (stepCLM (eseq m) + _) _).trans
-                  (add_le_add (norm_add_le _ _) le_rfl)
+                have htri := (norm_add_le
+                  (stepCLM (eseq m) + (1 / (L : ℝ)) • matCLM (ΔW ⟨m, hm⟩) (tanhVec zm' - tanhVec zm))
+                  ((1 / (L : ℝ)) • matCLM (W ⟨m, hm⟩) (tanhVec zm' - tanhVec zm - tanhVecDeriv zm lz))).trans
+                  (add_le_add (norm_add_le (stepCLM (eseq m))
+                    ((1 / (L : ℝ)) • matCLM (ΔW ⟨m, hm⟩) (tanhVec zm' - tanhVec zm))) le_rfl)
                 simp only [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos one_pos hL_pos)] at htri
                 have hsum : (1 / (L : ℝ)) * ‖matCLM (ΔW ⟨m, hm⟩) (tanhVec zm' - tanhVec zm)‖ +
                     (1 / (L : ℝ)) * ‖matCLM (W ⟨m, hm⟩) (tanhVec zm' - tanhVec zm - tanhVecDeriv zm lz)‖ ≤
