@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `78792b2`, committed `2026-12-30 11:57:10 +0000`)
-- **Generated**: `2026-12-30 12:01 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 277 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `277` Lean files (`266,044` lines), **`1846`** public `theorem` declarations, **`1150`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=41 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=33 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `946d6bb`, committed `2026-12-30 12:30:58 +0000`)
+- **Generated**: `2026-12-30 12:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 278 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `278` Lean files (`267,624` lines), **`1858`** public `theorem` declarations, **`1158`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=42 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=33 (Macro Effective Theory) | Base=93
 
 ---
-## All 186 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 187 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -8544,7 +8544,7 @@ theorem a40_coupled_moe_witness :
 
 ```
 
-## === Pillar `O` (41 modules) ===
+## === Pillar `O` (42 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -12270,6 +12270,188 @@ theorem o41_muon_multistep_witness :
       (6 : ℝ) ≤ (T : ℝ)) ∧
     ((100 : ℝ) ≤ ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 1 1 /
       ((1 : ℝ) • ((frobNorm G)⁻¹ • G)) 1 1)
+
+```
+
+### `O42` — O42 (`O-3` | `O01 × O05 × E08 × O38`): — Coupled Stateful `(x_t, m_t, v_t)` Adam Global Linear Convergence, — Bias-Corrected Kingma–Ba Lyapunov, Warmup Boost & Cold-Start Instabili
+*File*: `TheoryLab/NNSubRiemannian/O42NonCommutingAdamGlobal.lean` (1580 lines | 12 theorems, 8 lemmas, 9 defs)
+
+```lean
+theorem symm_grad_sq_le_and_pl {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
+    {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
+    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
+    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x) :
+    (∀ x : Fin d → ℝ, dotProduct (H.mulVec x) (H.mulVec x) ≤ L * dotProduct x (H.mulVec x)) ∧
+    (∀ x : Fin d → ℝ, μ * dotProduct x (H.mulVec x) ≤ dotProduct (H.mulVec x) (H.mulVec x))
+
+theorem adam_single_step_lyapunov {d : ℕ}
+    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H) {L β₁ ε ηPrev ηCur α pCap : ℝ}
+    (hL : 0 < L) (hHhi : ∀ y : Fin d → ℝ, dotProduct y (H.mulVec y) ≤ L * dotProduct y y)
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hε : 0 < ε)
+    (hηP : 0 < ηPrev) (hηC : 0 < ηCur)
+    (hα0 : 0 < α) (hα1 : α ≤ 1) (hpCap : 0 < pCap)
+    (x m v v' : Fin d → ℝ)
+    (hv_nn : ∀ i, 0 ≤ v i)
+    (hvv' : ∀ i, α * v i ≤ v' i)
+    (hp_le : ∀ i, adamPrecond ε v' i ≤ pCap) :
+    let g := H.mulVec x
+    let m' : Fin d → ℝ := fun i => β₁ * m i + (1 - β₁) * g i
+    let x' : Fin d → ℝ := fun i => x i - ηCur * adamPrecond ε v' i * m' i
+    adamLyapunov H β₁ ε ηCur x' m' v' - adamLyapunov H β₁ ε ηPrev x m v ≤
+      -(ηCur * (1 - β₁) / 2) * (1 - ηCur * L * pCap) *
+          (∑ i : Fin d, adamPrecond ε v' i * g i ^ 2) -
+        (ηPrev / (2 * (1 - β₁))) *
+          (1 - (ηCur / ηPrev) * (Real.sqrt α)⁻¹ *
+            (β₁ ^ 2 + ηCur * (1 - β₁) * β₁ * L * pCap)) *
+          adamMomEnergy ε m v
+
+theorem adamRawStep_zero_beta1_eq_rmsprop {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ)
+    (η β₂ ε : ℝ) (x m v : Fin d → ℝ) :
+    let st' := adamRawStep H η 0 β₂ ε (x, m, v)
+    (st'.1, st'.2.2) = O38.rmspropStep H η β₂ ε (x, v)
+
+theorem adam_noncommuting_schedule_convergence {d : ℕ}
+    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
+    {μ L β₁ β₂ ε r VMax ηMin : ℝ} (ηSched : ℕ → ℝ)
+    (hμ : 0 < μ) (hμL : μ ≤ L)
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
+    (hε : 0 < ε) (hr1 : 1 ≤ r) (hγr : r * β₁ ^ 2 < Real.sqrt β₂)
+    (hη_pos : ∀ t : ℕ, 0 < ηSched t)
+    (hη_ramp : ∀ t : ℕ, ηSched (t + 1) ≤ r * ηSched t)
+    (hη_cap : ∀ t : ℕ, ηSched (t + 1) ≤ ε * (Real.sqrt β₂ - r * β₁ ^ 2) / (2 * r * L))
+    (hη_min : ∀ t : ℕ, ηMin ≤ ηSched t) (hηMin_pos : 0 < ηMin)
+    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
+    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
+    (x₀ m₀ v₀ : Fin d → ℝ) (hv₀ : ∀ i, 0 ≤ v₀ i)
+    (hVMax_v : ∀ i, v₀ i ≤ VMax)
+    (hVMax_E : 2 * L * adamLyapunov H β₁ ε (ηSched 0) x₀ m₀ v₀ ≤ VMax) :
+    let traj := adamRawTraj H ηSched β₁ β₂ ε (x₀, m₀, v₀)
+    let E : ℕ → ℝ := fun t => adamLyapunov H β₁ ε (ηSched t) (traj t).1 (traj t).2.1 (traj t).2.2
+    let ρ : ℝ := min (ηMin * (1 - β₁) * μ / (2 * (Real.sqrt VMax + ε)))
+      ((Real.sqrt β₂ - r * β₁ ^ 2) / (2 * Real.sqrt β₂))
+    0 < ρ ∧ ρ ≤ 1 / 2 ∧
+    (∀ t i, 0 ≤ (traj t).2.2 i ∧ (traj t).2.2 i ≤ VMax) ∧
+    (∀ t, E (t + 1) ≤ E t) ∧
+    (∀ t, E t ≤ (1 - ρ) ^ t * E 0) ∧
+    (∀ t, quadLoss H (traj t).1 ≤ (1 - ρ) ^ t * E 0) ∧
+    (∀ t, dotProduct (traj t).1 (traj t).1 ≤ (2 / μ) * (1 - ρ) ^ t * E 0) ∧
+    (∀ t, dotProduct (traj t).2.1 (traj t).2.1 ≤
+      (2 * (1 - β₁) * (Real.sqrt VMax + ε) / ηMin) * (1 - ρ) ^ t * E 0)
+
+theorem adam_noncommuting_global_convergence {d : ℕ}
+    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
+    {μ L η β₁ β₂ ε VMax : ℝ}
+    (hμ : 0 < μ) (hμL : μ ≤ L) (hη0 : 0 < η)
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
+    (hε : 0 < ε) (hγ : β₁ ^ 2 < Real.sqrt β₂)
+    (hη : η ≤ ε * (Real.sqrt β₂ - β₁ ^ 2) / (2 * L))
+    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
+    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
+    (x₀ m₀ v₀ : Fin d → ℝ) (hv₀ : ∀ i, 0 ≤ v₀ i)
+    (hVMax_v : ∀ i, v₀ i ≤ VMax)
+    (hVMax_E : 2 * L * adamLyapunov H β₁ ε η x₀ m₀ v₀ ≤ VMax) :
+    let traj := adamRawTraj H (fun _ => η) β₁ β₂ ε (x₀, m₀, v₀)
+    let E : ℕ → ℝ := fun t => adamLyapunov H β₁ ε η (traj t).1 (traj t).2.1 (traj t).2.2
+    let ρ : ℝ := min (η * (1 - β₁) * μ / (2 * (Real.sqrt VMax + ε)))
+      ((Real.sqrt β₂ - β₁ ^ 2) / (2 * Real.sqrt β₂))
+    0 < ρ ∧ ρ ≤ 1 / 2 ∧
+    (∀ t i, 0 ≤ (traj t).2.2 i ∧ (traj t).2.2 i ≤ VMax) ∧
+    (∀ t, E (t + 1) ≤ E t) ∧
+    (∀ t, E t ≤ (1 - ρ) ^ t * E 0) ∧
+    (∀ t, quadLoss H (traj t).1 ≤ (1 - ρ) ^ t * E 0)
+
+theorem adamBC_ema_bridge {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ)
+    (η β₁ β₂ ε : ℝ) (x₀ : Fin d → ℝ) :
+    ∀ t i,
+      let traj := adamBCTraj H η β₁ β₂ ε x₀
+      (traj t).2.1 i = O38.adamEma β₁ (fun s => (H.mulVec (traj s).1) i) t ∧
+      (traj t).2.2 i = O38.adamEma β₂ (fun s => (H.mulVec (traj s).1) i ^ 2) t
+
+theorem adam_bias_corrected_noncommuting_global_convergence {d : ℕ}
+    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
+    {μ L η β₁ β₂ ε : ℝ}
+    (hμ : 0 < μ) (hμL : μ ≤ L) (hη0 : 0 < η)
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
+    (hγ : β₁ ^ 2 < β₂) (hε : 0 < ε)
+    (hη : η ≤ ε * (1 - β₁) * (Real.sqrt β₂ - β₁) / (2 * L))
+    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
+    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
+    (x₀ : Fin d → ℝ) :
+    let traj := adamBCTraj H η β₁ β₂ ε x₀
+    let EBC := adamBCLyapunov H η β₁ β₂ ε x₀
+    let VMax := 2 * L * quadLoss H x₀
+    let ρ := min (η * (1 - β₁) * μ / (2 * (Real.sqrt VMax + ε)))
+      ((Real.sqrt β₂ - β₁) / (2 * Real.sqrt β₂))
+    0 < ρ ∧ ρ ≤ 1 / 2 ∧
+    (∀ t i, 0 ≤ (traj t).2.2 i ∧ (traj t).2.2 i ≤ (1 - β₂ ^ t) * VMax) ∧
+    (∀ t, EBC (t + 1) ≤ EBC t) ∧
+    (∀ t, EBC t ≤ (1 - ρ) ^ t * quadLoss H x₀) ∧
+    (∀ t, quadLoss H (traj t).1 ≤ (1 - ρ) ^ t * quadLoss H x₀) ∧
+    (∀ t, dotProduct (traj t).1 (traj t).1 ≤ (2 / μ) * (1 - ρ) ^ t * quadLoss H x₀) ∧
+    (∀ t i, |(traj (t + 1)).1 i - (traj t).1 i| ≤
+      η * ((1 - β₁) / (1 - β₁ ^ (t + 1))) *
+        Real.sqrt ((1 - β₂ ^ (t + 1)) / ((1 - β₂) * (1 - β₁ ^ 2 / β₂))))
+
+theorem adam_warmed_large_eta_descent {d : ℕ}
+    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
+    {L η β₁ β₂ ε vLo : ℝ}
+    (hL : 0 < L) (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
+    (hη0 : 0 < η) (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
+    (hε : 0 < ε) (_hvLo : 0 ≤ vLo) (hγ : β₁ ^ 2 < Real.sqrt β₂)
+    (hη : η ≤ (Real.sqrt vLo + ε) * (Real.sqrt β₂ - β₁ ^ 2) / (2 * L))
+    (x m v : Fin d → ℝ) (hv_nn : ∀ i, 0 ≤ v i)
+    (hv_warm : ∀ i, vLo ≤ β₂ * v i + (1 - β₂) * (H.mulVec x i) ^ 2) :
+    let st' := adamRawStep H η β₁ β₂ ε (x, m, v)
+    let g := H.mulVec x
+    adamLyapunov H β₁ ε η st'.1 st'.2.1 st'.2.2 ≤
+      adamLyapunov H β₁ ε η x m v -
+        (η * (1 - β₁) / 4) * (∑ i : Fin d, adamPrecond ε st'.2.2 i * g i ^ 2) -
+        ((Real.sqrt β₂ - β₁ ^ 2) / (2 * Real.sqrt β₂)) *
+          ((η / (2 * (1 - β₁))) * adamMomEnergy ε m v)
+
+theorem adam_linear_warmup_ratio_bound {ηMax r : ℝ} {Tw t₀ : ℕ}
+    (hηMax : 0 < ηMax) (hTw : 0 < Tw) (hr : 1 < r)
+    (ht₀ : 1 ≤ (r - 1) * ((t₀ : ℝ) + 1)) :
+    let ηLin : ℕ → ℝ := fun t => min ηMax (ηMax * ((t : ℝ) + 1) / (Tw : ℝ))
+    ∀ t : ℕ, t₀ ≤ t → ηLin (t + 1) ≤ r * ηLin t
+
+theorem adam_bias_corrected_step1_exact_and_overshoot_iff {d : ℕ}
+    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
+    {η β₁ β₂ ε : ℝ} (hη : 0 < η) (hβ₁ : β₁ ≠ 1) (hβ₂ : β₂ ≠ 1)
+    (x₀ : Fin d → ℝ) :
+    let g0 := H.mulVec x₀
+    let d0 : Fin d → ℝ := fun i => g0 i / (|g0 i| + ε)
+    let x1 := (adamBCStep H η β₁ β₂ ε 0 (x₀, 0, 0)).1
+    (∀ i, x1 i = x₀ i - η * d0 i) ∧
+    (quadLoss H x₀ < quadLoss H x1 ↔
+      2 * dotProduct g0 d0 < η * dotProduct d0 (H.mulVec d0))
+
+theorem adam_cold_start_heavyball_jury {β₁ α : ℝ} (_hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) :
+    let b := 1 + β₁ - α * (1 - β₁)
+    let P : ℝ → ℝ := fun z => z ^ 2 - b * z + β₁
+    (2 * (1 + β₁) / (1 - β₁) < α → ∃ z : ℝ, z < -1 ∧ P z = 0) ∧
+    (0 < α → α < 2 * (1 + β₁) / (1 - β₁) →
+      (∀ z : ℝ, P z = 0 → |z| < 1) ∧ (b ^ 2 - 4 * β₁ < 0 → β₁ < 1))
+
+theorem o42_noncommuting_adam_global_witness :
+    let H5 := O38.rot2Hess (Real.pi / 4) 5
+    let x0 : Fin 2 → ℝ := ![1, 0]
+    (H5 = ![![3, 2], ![2, 3]]) ∧
+    (let traj := adamRawTraj H5 (fun _ => 1 / 200) (1 / 2) (3 / 4) (1 / 10) (x0, ![1, -1], ![0, 0])
+     let E0 := adamLyapunov H5 (1 / 2) (1 / 10) (1 / 200) x0 ![1, -1] ![0, 0]
+     let ρ := min ((1 / 200 : ℝ) * (1 - 1 / 2) * 1 / (2 * (Real.sqrt 16 + 1 / 10)))
+       ((Real.sqrt (3 / 4) - (1 / 2) ^ 2) / (2 * Real.sqrt (3 / 4)))
+     0 < ρ ∧ ∀ t : ℕ, quadLoss H5 (traj t).1 ≤ (1 - ρ) ^ t * E0) ∧
+    (let traj := adamBCTraj H5 (1 / 800) (1 / 2) (3 / 4) (1 / 10) x0
+     let ρ := min ((1 / 800 : ℝ) * (1 - 1 / 2) * 1 / (2 * (Real.sqrt 15 + 1 / 10)))
+       ((Real.sqrt (3 / 4) - 1 / 2) / (2 * Real.sqrt (3 / 4)))
+     0 < ρ ∧ ∀ t : ℕ, quadLoss H5 (traj t).1 ≤ (1 - ρ) ^ t * (3 / 2)) ∧
+    (let st' := adamRawStep H5 (1 / 20) (1 / 2) (3 / 4) (1 / 100) (x0, ![0, 0], ![4 / 3, 4 / 3])
+     adamLyapunov H5 (1 / 2) (1 / 100) (1 / 20) st'.1 st'.2.1 st'.2.2 <
+       adamLyapunov H5 (1 / 2) (1 / 100) (1 / 20) x0 ![0, 0] ![4 / 3, 4 / 3]) ∧
+    (quadLoss H5 ![1 / 10, 0] <
+      quadLoss H5 (adamBCStep H5 1 (1 / 2) (3 / 4) (1 / 100) 0 (![1 / 10, 0], 0, 0)).1) ∧
+    (∃ z : ℝ, z < -1 ∧ z ^ 2 - (1 + (1 / 2 : ℝ) - 125 * (1 - 1 / 2)) * z + 1 / 2 = 0)
 
 ```
 

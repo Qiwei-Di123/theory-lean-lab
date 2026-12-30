@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "78792b2",
-  "commit_date": "2026-12-30 11:57:10 +0000",
-  "generated_at": "2026-12-30 12:01 UTC",
+  "commit_sha": "946d6bb",
+  "commit_date": "2026-12-30 12:30:58 +0000",
+  "generated_at": "2026-12-30 12:36 UTC",
   "integrity_passed": true,
-  "total_lean_files": 277,
-  "total_lines": 266044,
-  "total_theorems": 1846,
-  "total_lemmas": 1150,
+  "total_lean_files": 278,
+  "total_lines": 267624,
+  "total_theorems": 1858,
+  "total_lemmas": 1158,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 40,
-    "O": 41,
+    "O": 42,
     "D": 39,
     "M": 33
   },
   "recent_modules": [
+    {
+      "id": "O42",
+      "title": "O42 (`O-3` | `O01 × O05 × E08 × O38`): — Coupled Stateful `(x_t, m_t, v_t)` Adam Global Linear Convergence, — Bias-Corrected Kingma–Ba Lyapunov, Warmup Boost & Cold-Start Instabili",
+      "theorems": 12,
+      "file": "TheoryLab/NNSubRiemannian/O42NonCommutingAdamGlobal.lean"
+    },
     {
       "id": "A40",
       "title": "A40 (`A-5` | `A07 × A37`): — Coupled Task + Load-Balancing MoE Joint Training Trajectories, — Exact `λ_crit` Phase Transition, KL Lyapunov & Starved-Expert Extinction",
@@ -71,26 +77,20 @@
       "title": "A38 (`A-4` | `A11 × M31`): — SwiGLU Exact Gate–Value Balance, SiLU Euler Asymmetry & Multi-Feature Specialization Dynamics",
       "theorems": 8,
       "file": "TheoryLab/NNSubRiemannian/A38SwiGLUBalanceAndSpecialization.lean"
-    },
-    {
-      "id": "M31",
-      "title": "M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction & Nullspace Alignment",
-      "theorems": 9,
-      "file": "TheoryLab/NNSubRiemannian/M31NonlinearNFAClosureControl.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 105.3,
-      "est_tokens": 30012
+      "size_kb": 108.2,
+      "est_tokens": 30827
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 55.2,
-      "est_tokens": 14905
+      "size_kb": 57.9,
+      "est_tokens": 15558
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 212.1,
-      "est_tokens": 57279
+      "size_kb": 222.7,
+      "est_tokens": 60095
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1031.2,
-      "est_tokens": 280572
+      "size_kb": 1041.8,
+      "est_tokens": 283388
     }
   }
 }
