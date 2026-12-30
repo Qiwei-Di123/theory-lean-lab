@@ -20,7 +20,7 @@
 | **B04** | `C / O` (`O45` / `O48`) | **One-Sided Fiber Balance Breaking & Non-Stationary Gauge Connection**: (i) One-sided right-preconditioning breaks `E07` 2-layer balance in 1 step even at $a = b$ (`O45.one_sided_right_precond_breaks_balance_2x2`); (ii) under time-varying $W(t) = \tilde W(t) R(t)$, $\dot W = \dot{\tilde W} R + W(R^{-1}\dot R)$ leaves a gauge connection drift (full multi-layer covariant theorem queued as `O48`). | `P01` | 🟢 VERIFIED (`O45` + `O48`) |
 
 ## Framework-Native New Conjectures Catalyzed by Papers (Queued in `CONJECTURES.md`)
-- **`O47`** (*from `P01`*): Non-Aligned $(a, b)$ Asymmetric Polar Pareto Frontier & Limit-Cycle Boundary (`O02 × O05 × O15 × O41 × O44 × O45`).
+- **`O47`** (*from `P01`*, `🟢 VERIFIED` in `O47AsymmetricPolarParetoAndCycles.lean`): Non-Aligned $(a, b)$ Asymmetric Polar Pareto Frontier & Limit-Cycle Boundary (`O02 × O05 × O15 × O41 × O44 × O45`).
 - **`O48`** (*from `P01`*, `🟢 VERIFIED` in `O48GaugeCovariantFiberBalance.lean`): Gauge-Covariant Two-Sided Polar Balance Preservation on Multi-Layer Fibers (`C01 × C05 × E07 × O26 × O37 × O45`).
 - **`M37`** (*from `P01`*, `🟢 VERIFIED` in `M37MahalanobisModularAndRank1Spike.lean`): Data-Weighted Mahalanobis Modular Norm & Rank-1 Pre-RMSNorm Spike Separation (`M01 × A15 × A39 × O07`).
 - **`D44`** (*from `P01`*): Anisotropic Weight Decay as Implicit Spectral Filtering vs. Muon Tail Amplification (`O15 × E07 × O41 × O45 × M31`).

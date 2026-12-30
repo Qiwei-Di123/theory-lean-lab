@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "19a9679",
-  "commit_date": "2026-12-30 20:50:08 +0000",
-  "generated_at": "2026-12-30 20:54 UTC",
+  "commit_sha": "7c8befc",
+  "commit_date": "2026-12-30 21:25:26 +0000",
+  "generated_at": "2026-12-30 21:30 UTC",
   "integrity_passed": true,
-  "total_lean_files": 294,
-  "total_lines": 289900,
-  "total_theorems": 2056,
+  "total_lean_files": 295,
+  "total_lines": 291209,
+  "total_theorems": 2067,
   "total_lemmas": 1306,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 43,
-    "O": 47,
+    "O": 48,
     "D": 43,
     "M": 37
   },
   "recent_modules": [
+    {
+      "id": "O47",
+      "title": "O47 (`O-1` | `O02 × O05 × O15 × O41 × O44 × O45`): — Non-Aligned `(a, b)` Asymmetric Polar Dynamics, Hidden Lyapunov No-Limit-Cycle Theorem, — Pareto Frontier `(1/2, b)` vs. `(b, b",
+      "theorems": 11,
+      "file": "TheoryLab/NNSubRiemannian/O47AsymmetricPolarParetoAndCycles.lean"
+    },
     {
       "id": "O48",
       "title": "O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`): — Gauge-Covariant Two-Sided Polar Balance Preservation on Multi-Layer Fibers — & General Impossibility of Independent One-Sided",
@@ -71,32 +77,26 @@
       "title": "A42 (`A-5` | `A07 × A40`): Multi-Token Input-Dependent Soft-Mixture MoE — & Data-Dependent Selective-SSM (Mamba) Copy-With-Distractors Training Trajectories",
       "theorems": 16,
       "file": "TheoryLab/NNSubRiemannian/A42MultiTokenMoEAndSelectiveSSM.lean"
-    },
-    {
-      "id": "M35",
-      "title": "M35 (`M-1` | `M33 × M34`): Random-Init `λ_min(K(0))` & Output Concentration, — Unconditional High-Probability Global NTK Convergence & `n > d` Non-Orthogonal `tanh` Positivity",
-      "theorems": 15,
-      "file": "TheoryLab/NNSubRiemannian/M35RandomInitNTK.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 108.0,
-      "est_tokens": 30976
+      "size_kb": 109.8,
+      "est_tokens": 31506
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 54.9,
-      "est_tokens": 15174
+      "size_kb": 50.1,
+      "est_tokens": 13926
     },
     "papers": {
       "filename": "packet_papers.md",
       "rel_path": "docs/review/packet_papers.md",
-      "size_kb": 57.9,
-      "est_tokens": 16786
+      "size_kb": 68.1,
+      "est_tokens": 19626
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 264.2,
-      "est_tokens": 71497
+      "size_kb": 274.3,
+      "est_tokens": 74307
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1174.7,
-      "est_tokens": 319827
+      "size_kb": 1184.8,
+      "est_tokens": 322637
     }
   }
 }
