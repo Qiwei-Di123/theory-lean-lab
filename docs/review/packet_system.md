@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a6be47`, committed `2026-12-30 05:45:37 +0000`)
-- **Generated**: `2026-12-30 05:49 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 266 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `266` Lean files (`252,357` lines), **`1697`** public `theorem` declarations, **`1096`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `152c83b`, committed `2026-12-30 06:18:05 +0000`)
+- **Generated**: `2026-12-30 06:22 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 267 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `267` Lean files (`253,888` lines), **`1714`** public `theorem` declarations, **`1112`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -139,7 +139,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a concrete RoPE network (`rope_holonomy_tracking_witness`); open: non-… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15` — `ε = 0` scale invariance & prescribed leakage bounds; open: self-consistent evolution of `ε > 0` leakage along training. |
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35` — independent modes, 1D/linear trajectories & `D35` Stage 1+2 end-to-end reused-sample nonlinear XOR separation beyond `T₀` (`2`-phase GD, `d ≥ D₀`); open: general multi-task staircase & sim… |
-| **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF; open: coupled trained attention+MLP multi-layer dynamics. |
+| **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID (conditional analysis) | `D04, D08–D11, D13, D14` — conditional PL convergence, `∑ η_k` dichotomy, WSD noise floor & exact `O(1/n)` / linear cooldown variance laws. |
 | **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 reused-sample population risk `≤ 1/log d` vs `T₀` `≥ 1 - 1/log d` for trained gated-tanh XOR (`d ≥ D₀`), &… |
 | **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37, D36` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a concrete RoPE network (`S⁺ ≡ 0`, pure `S⁻` drift); `D36` closes the end-to-… |
@@ -315,7 +315,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O38`** (6 thms): O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` …
 - **`O39`** (12 thms): O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Island…
 
-#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (36 core modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (37 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -352,6 +352,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D34`** (4 thms): D46 (`D-12` | NEW Level-2 Frontier: Statistical-Physics Phase Transitions, Curie–Weiss Mean-Field Ising, Landa…
 - **`D35`** (19 thms): D35 (P1 Flagship #3, Stage 1): Initial Tangent-Space XOR Hardness & Gated-Tanh Signal Alignment
 - **`D36`** (12 thms): D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch …
+- **`D37`** (17 thms): D37 (`D-2` | `D03 × A06`): — Coupled Multi-Layer Attention + Residual MLP Token Rank Dynamics, Softmax Cubic C…
 
 #### Macro Layer (`M`) — Macroscopic Effective Theory (30 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -394,6 +395,193 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D37` — D37 (`D-2` | `D03 × A06`): — Coupled Multi-Layer Attention + Residual MLP Token Rank Dynamics, Softmax Cubic Collapse & Trained Conservation
+*File*: `TheoryLab/NNSubRiemannian/D37CoupledAttnMLPRankDynamics.lean` (1531 lines | 17 theorems, 16 lemmas, 9 defs)
+
+```lean
+theorem tokenStd_map_lip {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {f : E → E} {L_f : ℝ} (hL : 0 ≤ L_f)
+    (hlip : ∀ u v : E, ‖f u - f v‖ ≤ L_f * ‖u - v‖)
+    (x : Fin T → E) :
+    tokenStd (fun i => f (x i)) ≤ L_f * tokenStd x
+
+theorem tokenStd_map_antiLip {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {f : E → E} {μ_f : ℝ} (hμ : 0 ≤ μ_f)
+    (hanti : ∀ u v : E, μ_f * ‖u - v‖ ≤ ‖f u - f v‖)
+    (x : Fin T → E) :
+    μ_f * tokenStd x ≤ tokenStd (fun i => f (x i))
+
+theorem mlpSubStep_coexp_lower {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {M : E → E} {β μ_M : ℝ} (hβ : 0 ≤ β) (hdisc : 0 ≤ 1 + 2 * β * μ_M)
+    (hcoexp : ∀ u v : E, μ_M * ‖u - v‖ ^ 2 ≤ inner ℝ (u - v) (M u - M v))
+    (y : Fin T → E) :
+    Real.sqrt (1 + 2 * β * μ_M) * tokenStd y ≤ tokenStd (fun i => y i + β • M (y i))
+
+theorem coupled_attn_mlp_collapse_bound {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) (V M : ℕ → E → E) (α β : ℕ → ℝ)
+    {m L_V L_M r : ℝ}
+    (hm : 0 ≤ m) (hLV : 0 ≤ L_V) (hLM : 0 ≤ L_M) (hr : 0 ≤ r)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcol : ∀ ℓ j, ∑ i, A ℓ i j = 1)
+    (hfloor : ∀ ℓ i j, m ≤ A ℓ i j)
+    (hVlip : ∀ ℓ u v, ‖V ℓ u - V ℓ v‖ ≤ L_V * ‖u - v‖)
+    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
+    (hα0 : ∀ ℓ, 0 ≤ α ℓ) (hα1 : ∀ ℓ, α ℓ ≤ 1)
+    (hrate : ∀ ℓ, (1 + |β ℓ| * L_M) * ((1 - α ℓ) + α ℓ * (1 - (T : ℝ) * m) * L_V) ≤ r)
+    (x₀ : Fin T → E) (L : ℕ) :
+    tokenVar (transIter A V M α β x₀ L) ≤ r ^ (2 * L) * tokenVar x₀
+
+theorem coupled_attn_mlp_coexp_lower_bound {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) (V M : ℕ → E → E) (α β : ℕ → ℝ)
+    {C_col L_V μ_M ρ : ℝ}
+    (hC : 0 ≤ C_col) (hLV : 0 ≤ L_V) (hρ : 0 ≤ ρ)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcol : ∀ ℓ j, ∑ i, A ℓ i j ≤ C_col)
+    (hVlip : ∀ ℓ u v, ‖V ℓ u - V ℓ v‖ ≤ L_V * ‖u - v‖)
+    (hMco : ∀ ℓ u v, μ_M * ‖u - v‖ ^ 2 ≤ inner ℝ (u - v) (M ℓ u - M ℓ v))
+    (hα0 : ∀ ℓ, 0 ≤ α ℓ) (hα1 : ∀ ℓ, α ℓ ≤ 1)
+    (hβ0 : ∀ ℓ, 0 ≤ β ℓ) (hdisc : ∀ ℓ, 0 ≤ 1 + 2 * β ℓ * μ_M)
+    (hrate : ∀ ℓ, ρ ≤ Real.sqrt (1 + 2 * β ℓ * μ_M) * (1 - α ℓ - α ℓ * Real.sqrt C_col * L_V))
+    (x₀ : Fin T → E) (L : ℕ) :
+    ρ ^ (2 * L) * tokenVar x₀ ≤ tokenVar (transIter A V M α β x₀ L)
+
+theorem mlpSubStep_lip_lower {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {M : E → E} {β L_M : ℝ} (hβ : 0 ≤ β) (_hLM : 0 ≤ L_M) (hβLM : β * L_M ≤ 1)
+    (hlip : ∀ u v : E, ‖M u - M v‖ ≤ L_M * ‖u - v‖)
+    (y : Fin T → E) :
+    (1 - β * L_M) * tokenStd y ≤ tokenStd (mlpSubStep M β y)
+
+theorem coupled_attn_mlp_resnet_diversity_floor {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) (V M : ℕ → E → E)
+    {C_col L_V L_M : ℝ} (hC : 0 ≤ C_col) (hLV : 0 ≤ L_V) (hLM : 0 ≤ L_M)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcol : ∀ ℓ j, ∑ i, A ℓ i j ≤ C_col)
+    (hVlip : ∀ ℓ u v, ‖V ℓ u - V ℓ v‖ ≤ L_V * ‖u - v‖)
+    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
+    {L : ℕ} (hL_big : 2 * (1 + Real.sqrt C_col * L_V + L_M) ≤ (L : ℝ))
+    (x₀ : Fin T → E) :
+    Real.exp (-4 * (1 + Real.sqrt C_col * L_V + L_M)) * tokenVar x₀ ≤
+      tokenVar (transIter A V M (fun _ => (L : ℝ)⁻¹) (fun _ => (L : ℝ)⁻¹) x₀ L)
+
+theorem selfAttnWeight_qkNorm_floor {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (β : ℝ) (x : Fin T → E) {B : ℝ} (hB : ∀ i j, |β * inner ℝ (x i) (x j)| ≤ B)
+    (i j : Fin T) :
+    ((T : ℝ) * Real.exp (2 * B))⁻¹ ≤ selfAttnWeight β x i j
+
+theorem selfAttn_quadratic_collapse_bound {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (β : ℝ) (x : Fin T → E) {R : ℝ} (hR : 0 ≤ R) (hnorm : ∀ i, ‖x i‖ ≤ R)
+    (hsmall : 4 * |β| * R * tokenStd x ≤ 1) :
+    tokenVar (selfAttnApply β x) ≤ 32 * β ^ 2 * R ^ 2 * tokenVar x ^ 2
+
+theorem selfAttn_cubic_collapse_bound {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (β : ℝ) (x : Fin T → E)
+    (horth : ∀ i : Fin T, inner ℝ (tokenMean x) (x i - tokenMean x) = 0)
+    (hsmall : 8 * |β| * tokenVar x ≤ 1) :
+    tokenVar (selfAttnApply β x) ≤ (64 * β ^ 2 / (T : ℝ)) * tokenVar x ^ 3
+
+theorem selfAttn_balanced_tokens_exact {K : ℕ} (hK : 0 < K)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (β m r : ℝ) (μ δ : E) (s : Fin (2 * K) → ℝ)
+    (hpm : ∀ i, s i = 1 ∨ s i = -1)
+    (hbal : (Finset.univ.filter (fun i => s i = 1)).card = K)
+    (hμδ : inner ℝ μ δ = 0)
+    (hδ : ‖δ‖ ^ 2 = r ^ 2) :
+    let x : Fin (2 * K) → E := fun i => μ + s i • δ
+    (∀ i j, selfAttnWeight β x i j =
+      ((2 * K : ℕ) : ℝ)⁻¹ * (1 + s i * s j * Real.tanh (β * r ^ 2))) ∧
+    (∀ i, selfAttnApply β x i = μ + (Real.tanh (β * r ^ 2) * s i) • δ) ∧
+    (tokenVar (selfAttnApply β x) = Real.tanh (β * r ^ 2) ^ 2 * tokenVar x) ∧
+    (tokenVar (transBlockStep (selfAttnWeight β x) id id 1 m x) =
+      (1 + m) ^ 2 * Real.tanh (β * r ^ 2) ^ 2 * tokenVar x)
+
+theorem coupledDiscLoss_eq_and_grads {K : ℕ} (hK : 0 < K)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (s : Fin (2 * K) → ℝ) (δ : E) (c r β m : ℝ)
+    (hpm : ∀ i, s i = 1 ∨ s i = -1)
+    (hbal : (Finset.univ.filter (fun i => s i = 1)).card = K)
+    (hδ : ‖δ‖ ^ 2 = r ^ 2) :
+    (coupledDiscLoss s δ c β m =
+      (K : ℝ) * r ^ 2 * ((1 + m) * Real.tanh (β * r ^ 2) - c) ^ 2) ∧
+    HasDerivAt (fun β' => coupledDiscLoss s δ c β' m)
+      (-(2 * (K : ℝ) * r ^ 4 * (1 + m) * ((Real.cosh (β * r ^ 2)) ^ 2)⁻¹ *
+        (c - (1 + m) * Real.tanh (β * r ^ 2)))) β ∧
+    HasDerivAt (fun m' => coupledDiscLoss s δ c β m')
+      (-(2 * (K : ℝ) * r ^ 2 * Real.tanh (β * r ^ 2) *
+        (c - (1 + m) * Real.tanh (β * r ^ 2)))) m
+
+theorem coupled_attn_mlp_hyperbolic_conservation
+    {β m R : ℝ → ℝ} {r : ℝ}
+    (hβ : ∀ t : ℝ, 0 ≤ t →
+      HasDerivAt β (R t * (1 + m t) * r ^ 2 * ((Real.cosh (β t * r ^ 2)) ^ 2)⁻¹) t)
+    (hm : ∀ t : ℝ, 0 ≤ t →
+      HasDerivAt m (R t * Real.tanh (β t * r ^ 2)) t) :
+    (∀ t : ℝ, 0 ≤ t →
+      HasDerivAt (fun s => Real.sinh (β s * r ^ 2) ^ 2 - r ^ 4 * (1 + m s) ^ 2) 0 t) ∧
+    (∀ t : ℝ, 0 ≤ t →
+      Real.sinh (β t * r ^ 2) ^ 2 - r ^ 4 * (1 + m t) ^ 2 =
+        Real.sinh (β 0 * r ^ 2) ^ 2 - r ^ 4 * (1 + m 0) ^ 2) ∧
+    (r ≠ 0 → β 0 = 0 → m 0 = 0 → ∀ t : ℝ, 0 ≤ t → 1 ≤ (1 + m t) ^ 2)
+
+theorem coupled_diversity_preservation_mlp_req {β m r V₀ : ℝ} (hV : 0 < V₀)
+    (hkeep : V₀ ≤ (1 + m) ^ 2 * Real.tanh (β * r ^ 2) ^ 2 * V₀) :
+    Real.tanh (β * r ^ 2) ≠ 0 ∧ 1 < |1 + m| ∧ (|Real.tanh (β * r ^ 2)|)⁻¹ ≤ |1 + m|
+
+theorem causal_coupled_collapse_bound {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) (M : ℕ → E → E) (α β : ℕ → ℝ)
+    {m L_M r : ℝ} (_hm : 0 ≤ m) (hLM : 0 ≤ L_M) (hr : 0 ≤ r)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcausal : ∀ ℓ (i j : Fin T), i.val < j.val → A ℓ i j = 0)
+    (hbos : ∀ ℓ i, m ≤ A ℓ i ⟨0, hT⟩)
+    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
+    (hα0 : ∀ ℓ, 0 ≤ α ℓ) (hα1 : ∀ ℓ, α ℓ ≤ 1) (hβ0 : ∀ ℓ, 0 ≤ β ℓ)
+    (hrate : ∀ ℓ, (1 + β ℓ * L_M) * (1 - α ℓ * m) ≤ r)
+    (x₀ : Fin T → E) (L : ℕ) :
+    bosMaxDist hT (transIter A (fun _ => id) M α β x₀ L) ≤ r ^ L * bosMaxDist hT x₀
+
+theorem causal_coupled_resnet_floor {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) (M : ℕ → E → E)
+    {L_M : ℝ} (hLM : 0 ≤ L_M)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcausal : ∀ ℓ (i j : Fin T), i.val < j.val → A ℓ i j = 0)
+    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
+    {L : ℕ} (hL4 : 4 ≤ L) (hLLM : 2 * L_M ≤ (L : ℝ))
+    (x₀ : Fin T → E) :
+    Real.exp (-4 - 2 * L_M) * bosMaxDist hT x₀ ≤
+      bosMaxDist hT (transIter A (fun _ => id) M (fun _ => (L : ℝ)⁻¹) (fun _ => (L : ℝ)⁻¹) x₀ L)
+
+theorem d37_coupled_attn_mlp_witness :
+    (let A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
+     let x₀ : Fin 2 → ℝ := ![1, -1]
+     (∀ L : ℕ, tokenVar (transIter (fun _ => A) (fun _ => id) (fun _ => id)
+         (fun _ => 1) (fun _ => 1 / 2) x₀ L) ≤ (3 / 4 : ℝ) ^ (2 * L) * tokenVar x₀) ∧
+     (∀ L : ℕ, (5 / 4 : ℝ) ^ (2 * L) * tokenVar x₀ ≤
+       tokenVar (transIter (fun _ => A) (fun _ => id) (fun _ => id)
+         (fun _ => 1) (fun _ => 3 / 2) x₀ L))) ∧
+    (let x : Fin 2 → ℝ := ![1 / 4, -1 / 4]
+     tokenVar x = 1 / 16 ∧
+     tokenVar (selfAttnApply 1 x) ≤ 1 / 4096) ∧
+    (let s : Fin 4 → ℝ := fun i => if i.val < 2 then 1 else -1
+     HasDerivAt (fun β' => coupledDiscLoss (K
+
+```
 
 ### `O39` — O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Islands & Matrix Curvature
 *File*: `TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean` (823 lines | 12 theorems, 4 lemmas, 9 defs)
@@ -504,151 +692,5 @@ theorem o39_highdim_eos_witness :
     (∀ ω η : ℝ, ∀ t : ℕ,
       dotProduct (rotGDIter ω η 2 2 ![1, 0] t) (rotGDIter ω η 2 2 ![1, 0] t) =
         (1 - 2 * η) ^ (2 * t))
-
-```
-
-### `A37` — A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Routing Dynamics
-*File*: `TheoryLab/NNSubRiemannian/A37SelectiveSSMAndLearnedMoE.lean` (1614 lines | 14 theorems, 5 lemmas, 7 defs)
-
-```lean
-theorem selSSM_state_expansion {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
-    (u : ℕ → Fin N → ℝ) (t : ℕ) :
-    selState A u t = ∑ j ∈ Finset.Iic t, (selProd A j t).mulVec (u j)
-
-theorem selProd_scalar_eq_causalDecay {N : ℕ} (a : ℕ → ℝ) {j t : ℕ} (hjt : j ≤ t) :
-    selProd (fun m => a (m + 1) • (1 : Matrix (Fin N) (Fin N) ℝ)) j t =
-      causalDecay a t j • (1 : Matrix (Fin N) (Fin N) ℝ)
-
-theorem selSSM_contraction_and_bibo {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
-    {ρ : ℝ} (hρ_nn : 0 ≤ ρ) (hρ_lt : ρ < 1) (hA : ∀ t, SpecLe (A t) ρ) :
-    (∀ j t, j ≤ t → SpecLe (selProd A j t) (ρ ^ (t - j))) ∧
-    (∀ (u u' : ℕ → Fin N → ℝ) (s t : ℕ), s ≤ t →
-      (∀ m, s < m → m ≤ t → u m = u' m) →
-      dotProduct (selState A u t - selState A u' t) (selState A u t - selState A u' t) ≤
-        ρ ^ (2 * (t - s)) *
-          dotProduct (selState A u s - selState A u' s) (selState A u s - selState A u' s)) ∧
-    (∀ (u : ℕ → Fin N → ℝ) (U : ℝ) (t : ℕ), 0 ≤ U →
-      (∀ j ≤ t, Real.sqrt (dotProduct (u j) (u j)) ≤ U) →
-      Real.sqrt (dotProduct (selState A u t) (selState A u t)) ≤ U / (1 - ρ))
-
-theorem deltaNet_specLe_and_action {N : ℕ} {α β : ℝ} (k : Fin N → ℝ)
-    (hα : 0 ≤ α) (hβ0 : 0 ≤ β) (hβ2 : β ≤ 2) (hk : dotProduct k k ≤ 1) :
-    SpecLe (deltaNetMat α β k) α ∧
-    (∀ v : Fin N → ℝ, dotProduct k v = 0 → (deltaNetMat α β k).mulVec v = α • v) ∧
-    (dotProduct k k = 1 → (deltaNetMat α β k).mulVec k = (α * (1 - β)) • k)
-
-theorem selSSM_common_lyapunov_stability {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
-    (P : Matrix (Fin N) (Fin N) ℝ) {m M γ : ℝ}
-    (hm : 0 < m) (hM : m ≤ M) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
-    (hlo : ∀ v : Fin N → ℝ, m * dotProduct v v ≤ dotProduct v (P.mulVec v))
-    (hhi : ∀ v : Fin N → ℝ, dotProduct v (P.mulVec v) ≤ M * dotProduct v v)
-    (hdec : ∀ t (v : Fin N → ℝ),
-      dotProduct ((A t).mulVec v) (P.mulVec ((A t).mulVec v)) ≤
-        γ ^ 2 * dotProduct v (P.mulVec v)) :
-    (∀ j t, j ≤ t → SpecLe (selProd A j t) (Real.sqrt (M / m) * γ ^ (t - j))) ∧
-    (∀ (u : ℕ → Fin N → ℝ) (U : ℝ) (t : ℕ), 0 ≤ U →
-      (∀ j ≤ t, Real.sqrt (dotProduct (u j) (u j)) ≤ U) →
-      Real.sqrt (dotProduct (selState A u t) (selState A u t)) ≤
-        Real.sqrt (M / m) * U / (1 - γ))
-
-theorem spectral_radius_lt_one_noncommuting_explosion :
-    let A₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 2], ![0, 0]]
-    let A₁ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 0], ![2, 0]]
-    let A : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun t => if Even t then A₁ else A₀
-    A₀ * A₀ = 0 ∧ A₁ * A₁ = 0 ∧ A₀ * A₁ ≠ A₁ * A₀ ∧
-    ∀ k : ℕ, (selProd A 0 (2 * k)).mulVec ![1, 0] = ![(4 : ℝ) ^ k, 0] ∧
-      dotProduct ((selProd A 0 (2 * k)).mulVec ![1, 0])
-        ((selProd A 0 (2 * k)).mulVec ![1, 0]) = (16 : ℝ) ^ k
-
-theorem hasDerivAt_moeTaskLoss_plus_aux {E : ℕ} (hE : 0 < E) (lam : ℝ)
-    (r s : Fin E → ℝ) (e : Fin E) :
-    let p := moeRouter s
-    let rBar := ∑ k : Fin E, p k * r k
-    let pBar := ∑ k : Fin E, p k * p k
-    HasDerivAt
-      (fun t : ℝ =>
-        moeTaskLoss r (moeRouter (Function.update s e (s e + t))) +
-          lam * moeAuxLoss p (moeRouter (Function.update s e (s e + t))))
-      (-(p e * (r e - rBar)) + lam * (E : ℝ) * p e * (p e - pBar)) 0
-
-theorem moe_no_aux_self_reinforcing_collapse {E : ℕ} (hE : 2 ≤ E) {η : ℝ} (hη : 0 < η)
-    (s₀ : Fin E → ℝ) (e₀ : Fin E) (hlead : ∀ e : Fin E, e ≠ e₀ → s₀ e < s₀ e₀) :
-    let s : ℕ → Fin E → ℝ := fun t => (moeNoAuxSelfStep η)^[t] s₀
-    (∀ t e, e ≠ e₀ → s t e < s t e₀ ∧ s t e₀ - s t e < s (t + 1) e₀ - s (t + 1) e) ∧
-    (∀ M : ℝ, ∃ T : ℕ, ∀ t ≥ T, ∀ e : Fin E, e ≠ e₀ → M ≤ s t e₀ - s t e) ∧
-    (∀ ε : ℝ, 0 < ε → ∃ T : ℕ, ∀ t ≥ T, 1 - ε ≤ moeRouter (s t) e₀) ∧
-    (∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-      ∃ T : ℕ, ∀ t ≥ T, (E : ℝ) * (1 - ε) ^ 2 ≤ moeAuxLoss (moeRouter (s t)) (moeRouter (s t)))
-
-theorem moeKL_l2_sandwich {E : ℕ} (hE : 0 < E) (s : Fin E → ℝ) :
-    let p := moeRouter s
-    (2 * (E : ℝ))⁻¹ * ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2 ≤ moeKL s ∧
-    moeKL s ≤ ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2 / p k ∧
-    0 ≤ moeKL s ∧
-    (moeKL s = 0 ↔ ∀ k : Fin E, p k = (E : ℝ)⁻¹)
-
-theorem moe_aux_global_exp_convergence {E : ℕ} (hE : 0 < E) (s₀ : Fin E → ℝ)
-    {η : ℝ} (hη0 : 0 < η) (hη_le : η ≤ (4 * (E : ℝ))⁻¹) :
-    let s : ℕ → Fin E → ℝ := fun t => (moeRouterStep η 1 0)^[t] s₀
-    let c₀ : ℝ := ((E : ℝ)⁻¹) ^ E * Real.exp (-(E : ℝ) * moeKL s₀)
-    0 < c₀ ∧ 0 ≤ 1 - η * (E : ℝ) * c₀ ^ 2 / 2 ∧
-    (∀ t, moeKL (s (t + 1)) ≤ moeKL (s t) -
-      (η * (E : ℝ) / 2) * ∑ k : Fin E, moeRouter (s t) k *
-        (moeRouter (s t) k - ∑ j : Fin E, moeRouter (s t) j * moeRouter (s t) j) ^ 2) ∧
-    (∀ t k, c₀ ≤ moeRouter (s t) k) ∧
-    (∀ t, moeKL (s t) ≤ (1 - η * (E : ℝ) * c₀ ^ 2 / 2) ^ t * moeKL s₀) ∧
-    (∀ t, moeAuxLoss (moeRouter (s t)) (moeRouter (s t)) - 1 ≤
-      2 * (E : ℝ) ^ 2 * (1 - η * (E : ℝ) * c₀ ^ 2 / 2) ^ t * moeKL s₀)
-
-theorem moe_aux_starved_expert_revival {E : ℕ} (hE : 2 ≤ E) {η lam R : ℝ}
-    (hη : 0 < η) (hR : 0 ≤ R) (hlam : 2 * R < lam)
-    (r s : Fin E → ℝ) (hrange : ∀ i j : Fin E, r i - r j ≤ R)
-    (j : Fin E) (hstarve : moeRouter s j ≤ (2 * (E : ℝ))⁻¹) :
-    s j + η * moeRouter s j * (lam / 2 - R) ≤ moeRouterStep η lam r s j ∧
-    s j < moeRouterStep η lam r s j
-
-theorem moe_aux_stationary_balance {E : ℕ} (hE : 0 < E) {η lam R : ℝ}
-    (hη : 0 < η) (hlam : 0 < lam) (_hR : 0 ≤ R)
-    (r s : Fin E → ℝ) (hrange : ∀ i j : Fin E, r i - r j ≤ R)
-    (hstat : moeRouterStep η lam r s = s) :
-    (∀ e : Fin E, (1 - R / lam) * (E : ℝ)⁻¹ ≤ moeRouter s e) ∧
-    (∀ i j : Fin E, moeRouter s i - moeRouter s j ≤ R / (lam * (E : ℝ)))
-
-theorem a37_selective_ssm_witness :
-    let B₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 2], ![0, 0]]
-    let B₁ : Matrix (Fin 2) (Fin 2) ℝ := ![![1/4, 5/4], ![0, 0]]
-    let B : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := fun i => if i = 0 then B₀ else B₁
-    (dotProduct ((selProd (fun t => if Even t then ![![0, 0], ![2, 0]] else ![![0, 2], ![0, 0]])
-        0 10).mulVec ![1, 0])
-      ((selProd (fun t => if Even t then ![![0, 0], ![2, 0]] else ![![0, 2], ![0, 0]])
-        0 10).mulVec ![1, 0]) = 1048576) ∧
-    (B₀ * B₁ ≠ B₁ * B₀ ∧
-      1 < dotProduct (B₀.mulVec ![0, 1]) (B₀.mulVec ![0, 1]) ∧
-      1 < dotProduct (B₁.mulVec ![0, 1]) (B₁.mulVec ![0, 1]) ∧
-      ∀ (σ : ℕ → Fin 2) (j t : ℕ), j ≤ t →
-        SpecLe (selProd (fun m => B (σ m)) j t) (4 * (1 / 2 : ℝ) ^ (t - j))) ∧
-    (SpecLe (deltaNetMat (1 / 2) 1 ![1, 0]) (1 / 2) ∧
-      (deltaNetMat (1 / 2) 1 ![1, 0]).mulVec ![1, 0] = 0 ∧
-      (deltaNetMat (1 / 2) 1 ![1, 0]).mulVec ![0, 1] = ![0, 1 / 2] ∧
-      (deltaNetMat (1 / 2) 2 ![1, 0]).mulVec ![1, 0] = ![-1 / 2, 0])
-
-theorem a37_learned_moe_witness :
-    let c₀ : ℝ := ((2 : ℝ)⁻¹) ^ 2 * Real.exp (-2 * moeKL (![1, 0] : Fin 2 → ℝ))
-    (∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-      ∃ T : ℕ, ∀ t ≥ T,
-        1 - ε ≤ moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]) 0 ∧
-        2 * (1 - ε) ^ 2 ≤ moeAuxLoss (moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]))
-          (moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]))) ∧
-    (0 < c₀ ∧ ∀ t : ℕ,
-      moeKL ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0]) ≤
-        (1 - c₀ ^ 2 / 8) ^ t * moeKL (![1, 0] : Fin 2 → ℝ) ∧
-      moeAuxLoss (moeRouter ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0]))
-        (moeRouter ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0])) - 1 ≤
-        8 * (1 - c₀ ^ 2 / 8) ^ t * moeKL (![1, 0] : Fin 2 → ℝ)) ∧
-    (moeRouter (![2, 0] : Fin 2 → ℝ) 1 ≤ (4 : ℝ)⁻¹ ∧
-      (![2, 0] : Fin 2 → ℝ) 1 < moeRouterStep (1 / 10) 3 ![1, 0] ![2, 0] 1 ∧
-      ∀ s : Fin 2 → ℝ, moeRouterStep (1 / 10) 3 ![1, 0] s = s →
-        (∀ e : Fin 2, (1 / 3 : ℝ) ≤ moeRouter s e) ∧
-        (∀ i j : Fin 2, moeRouter s i - moeRouter s j ≤ (1 / 6 : ℝ)))
 
 ```

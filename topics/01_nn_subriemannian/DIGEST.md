@@ -8129,3 +8129,28 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：导出 16 条独立可复用定理/引理（`hasDerivAt_highDimEosLoss_{x,S}`、`highDim_eos_sym_trace_and_energy_bounds`、`highDim_eos_rayleigh_and_crossing`、`rot2_*`、`rotating_gd_corotating_reduction`、`rotating_eos_quarter_turn_iff`、`rotating_eos_isotropic_invariant`、`rotating_eos_kappa2_uniform_expansion`、`hasDerivAt_bilinearLoss_{a,B}`、`bilinear_highd_imbalance_cancellation`、`o39_highdim_eos_witness`），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`0` 错误 `0` 警告，`2,800` 条验证声明里程碑！`O-2` 保持 `🟡 PROTOTYPE`；下一轮按 `O → D → M → A` 轮转继续推进 **`D37` (`D-2`)**：耦合 Attention + Residual MLP 多层 token 秩坍缩与对抗平衡动力学！）。
 ---
+
+## D37 — 耦合多层 Attention + 残差 MLP 的 token 秩坍缩、Softmax 三次坍缩与训练守恒律（`D-2`）
+- **状态**：`🟢 VERIFIED`（Lean 4.27.0-rc1 + Mathlib4，CI run `52693497672`，commit `152c83b`，**`8012/8012` jobs，0 错误** [仅 4 条无害风格提示]；`267` 文件、0 `sorry`、0 自定义 `axiom`；`2,833` 条验证声明，`33/33` 条 `D37` 公开声明全部 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D37CoupledAttnMLPRankDynamics.lean`
+
+### 一句话白话
+把 `D-2` 从“单层/连续时间纯注意力”推进到**真实耦合的“Attention + 残差 MLP”多层网络与可训练参数动力学**：(1) 对任意 `T ≥ 1` tokens 和任意实内积空间 `E`，给出离散耦合块 `Attn → 残差 → MLP → 残差` 的**双向相图**（双随机坍缩阈值 + 扩张型 MLP 的 `√(1+2βμ_M)` 反坍缩下界 + 与深度无关的 `α=β=1/L` 残差多样性下界 `e^{-4(1+√C_col L_V+L_M)} V₀`）；(2) 对**数据相关的真实 Softmax 自注意力**证明：一旦 token 进入小邻域，注意力矩阵自动趋近均匀分布，引发**自我强化的二次坍缩 `V' ≤ 32 β² R² V²`**（中心化或 `μ ⊥ δ` 时更是**三次坍缩 `V' ≤ (64 β²/T) V³`**！）；(3) 在任意偶数 `T = 2K` 平衡 token 上对可训练 `(β, m)` 求精确 `HasDerivAt` 梯度，发现一条**精确到全阶的非线性双曲守恒律 `sinh²(β(t) r²) - r⁴ (1 + m(t))² ≡ const`**（哪怕残差 `R(t)` 任意随时间变化！），且从均匀注意力+恒等残差 `(0, 0)` 出发必有 `(1+m(t))² ≥ 1`；(4) 对**因果注意力 + 残差 MLP** 证明：哪怕 `<BOS>` 列和爆炸到 `C_col = T`，`α = β = 1/L` 仍锁死一个**完全与上下文长度 `T` 无关**的多样性下界 **`e^{-4 - 2 L_M} D₀`**！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+1. **四个透明审阅注记（`MINOR_DIFF`）**：
+   - **(a) 非因果坍缩边界**：`coupled_attn_mlp_collapse_bound` 复用 `A06.nonsym_l2_var_contraction`，需要双随机矩阵与包含对角元在内的统一下界 `m ≤ A_ℓ i j`。
+   - **(b) 三次坍缩的正交前提**：`selfAttn_cubic_collapse_bound` 需要 `∀ i, ⟪tokenMean x, x_i - tokenMean x⟫ = 0`（如零均值 token 或偏置 `μ` 与变化子空间正交）；一般 `μ ≠ 0` 情形落回二次坍缩 `32 β² R² V²`。
+   - **(c) 可训练耦合模型的简化**：`coupledDiscLoss_eq_and_grads` 取 `μ = 0` 与单层标量参数化 `(β, m)`（`V = id, M = id, α = 1`），而非完整多层矩阵参数 `(W_Q, W_K, W_V, W_M)` 的离散 GD 收敛轨迹；守恒律沿任意满足该 ODE 的连续可微曲线成立。
+   - **(d) 因果下界条件**：`causal_coupled_collapse_bound` 与 `causal_coupled_resnet_floor` 在任意赋范空间（甚至无需内积！）成立，固定了 `V = id`。故 `D-2` 保持 `🟡 PROTOTYPE`。
+
+### 极简具体例子（`d37_coupled_attn_mlp_witness`）
+1. **离散耦合相界（`T = 2, A = [[3/4, 1/4], [1/4, 3/4]], α = 1, V = M = id`）**：`β = 1/2` 时按 `(3/4)^{2L} V₀` 指数坍缩；`β = 3/2` 时按 `(5/4)^{2L} V₀` 指数放大！
+2. **真实 Softmax 单步 `256×` 三次坍缩（`T = 2, β = 1, x = (1/4, -1/4)`）**：`V₀ = 1/16`，仅经过 **1 层** 自注意力即压至 `V₁ ≤ 1/4096`（缩水 **`256×`**！）！
+3. **可训练 `(β, m)` 对称破缺（`K = 2, T = 4, r = 1, c = 1`）**：在均匀注意力初始化 `(β, m) = (0, 0)` 处，`∂(-L)/∂β = 4 > 0` 而 **`∂(-L)/∂m = 0`**——必须由注意力先打破均匀对称，MLP 才能接力放大；且沿流恒守 `sinh²(β) - (1+m)² = -1`！
+4. **因果 `<BOS>` 坍缩 vs 长度无关 `1/L` 下界（`T = 3, L ≥ 4, L_M = 1`）**：`α = 1, m = 1/2, β = 1/2` 时按 `(3/4)^L D₀ → 0` 塌向 `<BOS>`；而 `α = β = 1/L` 对所有 `L ≥ 4` 保持 `D(x_L) ≥ e^{-6} D(x₀)`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 33 条独立可复用定理/引理（`tokenStd` 完整半范数 API、离散耦合双向相界与 `1/L` 下界、真实 Softmax QK-Norm 下界与二次/三次坍缩、平衡 token 精确解、`HasDerivAt` 耦合梯度、全阶双曲守恒律、因果 `<BOS>` 坍缩与长度无关 `1/L` 下界、以及 4 合 1 见证），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`0` 错误，`D-2` 保持 `🟡 PROTOTYPE`；下一轮按 `D → M → A → O` 轮转推进 **`M31` (`M-2`)**：非线性 `p`-齐次/ReLU/LeakyReLU/光滑网络 `M₁² - AGOP` 动态闭环控制与零空间权重衰减消亡！）。
+---

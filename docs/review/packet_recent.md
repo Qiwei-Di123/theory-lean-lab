@@ -20,14 +20,203 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a6be47`, committed `2026-12-30 05:45:37 +0000`)
-- **Generated**: `2026-12-30 05:49 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 266 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `266` Lean files (`252,357` lines), **`1697`** public `theorem` declarations, **`1096`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `152c83b`, committed `2026-12-30 06:18:05 +0000`)
+- **Generated**: `2026-12-30 06:22 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 267 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `267` Lean files (`253,888` lines), **`1714`** public `theorem` declarations, **`1112`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D37` — D37 (`D-2` | `D03 × A06`): — Coupled Multi-Layer Attention + Residual MLP Token Rank Dynamics, Softmax Cubic Collapse & Trained Conservation
+*File*: `TheoryLab/NNSubRiemannian/D37CoupledAttnMLPRankDynamics.lean` (1531 lines | 17 theorems, 16 lemmas, 9 defs)
+
+**Definitions**: `tokenStd`, `attnSubStep`, `mlpSubStep`, `transBlockStep`, `transIter`, `selfAttnWeight`, `selfAttnApply`, `coupledDiscLoss`, `bosMaxDist`
+
+```lean
+theorem tokenStd_map_lip {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {f : E → E} {L_f : ℝ} (hL : 0 ≤ L_f)
+    (hlip : ∀ u v : E, ‖f u - f v‖ ≤ L_f * ‖u - v‖)
+    (x : Fin T → E) :
+    tokenStd (fun i => f (x i)) ≤ L_f * tokenStd x
+
+theorem tokenStd_map_antiLip {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {f : E → E} {μ_f : ℝ} (hμ : 0 ≤ μ_f)
+    (hanti : ∀ u v : E, μ_f * ‖u - v‖ ≤ ‖f u - f v‖)
+    (x : Fin T → E) :
+    μ_f * tokenStd x ≤ tokenStd (fun i => f (x i))
+
+theorem mlpSubStep_coexp_lower {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {M : E → E} {β μ_M : ℝ} (hβ : 0 ≤ β) (hdisc : 0 ≤ 1 + 2 * β * μ_M)
+    (hcoexp : ∀ u v : E, μ_M * ‖u - v‖ ^ 2 ≤ inner ℝ (u - v) (M u - M v))
+    (y : Fin T → E) :
+    Real.sqrt (1 + 2 * β * μ_M) * tokenStd y ≤ tokenStd (fun i => y i + β • M (y i))
+
+theorem coupled_attn_mlp_collapse_bound {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) (V M : ℕ → E → E) (α β : ℕ → ℝ)
+    {m L_V L_M r : ℝ}
+    (hm : 0 ≤ m) (hLV : 0 ≤ L_V) (hLM : 0 ≤ L_M) (hr : 0 ≤ r)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcol : ∀ ℓ j, ∑ i, A ℓ i j = 1)
+    (hfloor : ∀ ℓ i j, m ≤ A ℓ i j)
+    (hVlip : ∀ ℓ u v, ‖V ℓ u - V ℓ v‖ ≤ L_V * ‖u - v‖)
+    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
+    (hα0 : ∀ ℓ, 0 ≤ α ℓ) (hα1 : ∀ ℓ, α ℓ ≤ 1)
+    (hrate : ∀ ℓ, (1 + |β ℓ| * L_M) * ((1 - α ℓ) + α ℓ * (1 - (T : ℝ) * m) * L_V) ≤ r)
+    (x₀ : Fin T → E) (L : ℕ) :
+    tokenVar (transIter A V M α β x₀ L) ≤ r ^ (2 * L) * tokenVar x₀
+
+theorem coupled_attn_mlp_coexp_lower_bound {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) (V M : ℕ → E → E) (α β : ℕ → ℝ)
+    {C_col L_V μ_M ρ : ℝ}
+    (hC : 0 ≤ C_col) (hLV : 0 ≤ L_V) (hρ : 0 ≤ ρ)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcol : ∀ ℓ j, ∑ i, A ℓ i j ≤ C_col)
+    (hVlip : ∀ ℓ u v, ‖V ℓ u - V ℓ v‖ ≤ L_V * ‖u - v‖)
+    (hMco : ∀ ℓ u v, μ_M * ‖u - v‖ ^ 2 ≤ inner ℝ (u - v) (M ℓ u - M ℓ v))
+    (hα0 : ∀ ℓ, 0 ≤ α ℓ) (hα1 : ∀ ℓ, α ℓ ≤ 1)
+    (hβ0 : ∀ ℓ, 0 ≤ β ℓ) (hdisc : ∀ ℓ, 0 ≤ 1 + 2 * β ℓ * μ_M)
+    (hrate : ∀ ℓ, ρ ≤ Real.sqrt (1 + 2 * β ℓ * μ_M) * (1 - α ℓ - α ℓ * Real.sqrt C_col * L_V))
+    (x₀ : Fin T → E) (L : ℕ) :
+    ρ ^ (2 * L) * tokenVar x₀ ≤ tokenVar (transIter A V M α β x₀ L)
+
+theorem mlpSubStep_lip_lower {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {M : E → E} {β L_M : ℝ} (hβ : 0 ≤ β) (_hLM : 0 ≤ L_M) (hβLM : β * L_M ≤ 1)
+    (hlip : ∀ u v : E, ‖M u - M v‖ ≤ L_M * ‖u - v‖)
+    (y : Fin T → E) :
+    (1 - β * L_M) * tokenStd y ≤ tokenStd (mlpSubStep M β y)
+
+theorem coupled_attn_mlp_resnet_diversity_floor {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) (V M : ℕ → E → E)
+    {C_col L_V L_M : ℝ} (hC : 0 ≤ C_col) (hLV : 0 ≤ L_V) (hLM : 0 ≤ L_M)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcol : ∀ ℓ j, ∑ i, A ℓ i j ≤ C_col)
+    (hVlip : ∀ ℓ u v, ‖V ℓ u - V ℓ v‖ ≤ L_V * ‖u - v‖)
+    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
+    {L : ℕ} (hL_big : 2 * (1 + Real.sqrt C_col * L_V + L_M) ≤ (L : ℝ))
+    (x₀ : Fin T → E) :
+    Real.exp (-4 * (1 + Real.sqrt C_col * L_V + L_M)) * tokenVar x₀ ≤
+      tokenVar (transIter A V M (fun _ => (L : ℝ)⁻¹) (fun _ => (L : ℝ)⁻¹) x₀ L)
+
+theorem selfAttnWeight_qkNorm_floor {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (β : ℝ) (x : Fin T → E) {B : ℝ} (hB : ∀ i j, |β * inner ℝ (x i) (x j)| ≤ B)
+    (i j : Fin T) :
+    ((T : ℝ) * Real.exp (2 * B))⁻¹ ≤ selfAttnWeight β x i j
+
+theorem selfAttn_quadratic_collapse_bound {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (β : ℝ) (x : Fin T → E) {R : ℝ} (hR : 0 ≤ R) (hnorm : ∀ i, ‖x i‖ ≤ R)
+    (hsmall : 4 * |β| * R * tokenStd x ≤ 1) :
+    tokenVar (selfAttnApply β x) ≤ 32 * β ^ 2 * R ^ 2 * tokenVar x ^ 2
+
+theorem selfAttn_cubic_collapse_bound {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (β : ℝ) (x : Fin T → E)
+    (horth : ∀ i : Fin T, inner ℝ (tokenMean x) (x i - tokenMean x) = 0)
+    (hsmall : 8 * |β| * tokenVar x ≤ 1) :
+    tokenVar (selfAttnApply β x) ≤ (64 * β ^ 2 / (T : ℝ)) * tokenVar x ^ 3
+
+theorem selfAttn_balanced_tokens_exact {K : ℕ} (hK : 0 < K)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (β m r : ℝ) (μ δ : E) (s : Fin (2 * K) → ℝ)
+    (hpm : ∀ i, s i = 1 ∨ s i = -1)
+    (hbal : (Finset.univ.filter (fun i => s i = 1)).card = K)
+    (hμδ : inner ℝ μ δ = 0)
+    (hδ : ‖δ‖ ^ 2 = r ^ 2) :
+    let x : Fin (2 * K) → E := fun i => μ + s i • δ
+    (∀ i j, selfAttnWeight β x i j =
+      ((2 * K : ℕ) : ℝ)⁻¹ * (1 + s i * s j * Real.tanh (β * r ^ 2))) ∧
+    (∀ i, selfAttnApply β x i = μ + (Real.tanh (β * r ^ 2) * s i) • δ) ∧
+    (tokenVar (selfAttnApply β x) = Real.tanh (β * r ^ 2) ^ 2 * tokenVar x) ∧
+    (tokenVar (transBlockStep (selfAttnWeight β x) id id 1 m x) =
+      (1 + m) ^ 2 * Real.tanh (β * r ^ 2) ^ 2 * tokenVar x)
+
+theorem coupledDiscLoss_eq_and_grads {K : ℕ} (hK : 0 < K)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (s : Fin (2 * K) → ℝ) (δ : E) (c r β m : ℝ)
+    (hpm : ∀ i, s i = 1 ∨ s i = -1)
+    (hbal : (Finset.univ.filter (fun i => s i = 1)).card = K)
+    (hδ : ‖δ‖ ^ 2 = r ^ 2) :
+    (coupledDiscLoss s δ c β m =
+      (K : ℝ) * r ^ 2 * ((1 + m) * Real.tanh (β * r ^ 2) - c) ^ 2) ∧
+    HasDerivAt (fun β' => coupledDiscLoss s δ c β' m)
+      (-(2 * (K : ℝ) * r ^ 4 * (1 + m) * ((Real.cosh (β * r ^ 2)) ^ 2)⁻¹ *
+        (c - (1 + m) * Real.tanh (β * r ^ 2)))) β ∧
+    HasDerivAt (fun m' => coupledDiscLoss s δ c β m')
+      (-(2 * (K : ℝ) * r ^ 2 * Real.tanh (β * r ^ 2) *
+        (c - (1 + m) * Real.tanh (β * r ^ 2)))) m
+
+theorem coupled_attn_mlp_hyperbolic_conservation
+    {β m R : ℝ → ℝ} {r : ℝ}
+    (hβ : ∀ t : ℝ, 0 ≤ t →
+      HasDerivAt β (R t * (1 + m t) * r ^ 2 * ((Real.cosh (β t * r ^ 2)) ^ 2)⁻¹) t)
+    (hm : ∀ t : ℝ, 0 ≤ t →
+      HasDerivAt m (R t * Real.tanh (β t * r ^ 2)) t) :
+    (∀ t : ℝ, 0 ≤ t →
+      HasDerivAt (fun s => Real.sinh (β s * r ^ 2) ^ 2 - r ^ 4 * (1 + m s) ^ 2) 0 t) ∧
+    (∀ t : ℝ, 0 ≤ t →
+      Real.sinh (β t * r ^ 2) ^ 2 - r ^ 4 * (1 + m t) ^ 2 =
+        Real.sinh (β 0 * r ^ 2) ^ 2 - r ^ 4 * (1 + m 0) ^ 2) ∧
+    (r ≠ 0 → β 0 = 0 → m 0 = 0 → ∀ t : ℝ, 0 ≤ t → 1 ≤ (1 + m t) ^ 2)
+
+theorem coupled_diversity_preservation_mlp_req {β m r V₀ : ℝ} (hV : 0 < V₀)
+    (hkeep : V₀ ≤ (1 + m) ^ 2 * Real.tanh (β * r ^ 2) ^ 2 * V₀) :
+    Real.tanh (β * r ^ 2) ≠ 0 ∧ 1 < |1 + m| ∧ (|Real.tanh (β * r ^ 2)|)⁻¹ ≤ |1 + m|
+
+theorem causal_coupled_collapse_bound {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) (M : ℕ → E → E) (α β : ℕ → ℝ)
+    {m L_M r : ℝ} (_hm : 0 ≤ m) (hLM : 0 ≤ L_M) (hr : 0 ≤ r)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcausal : ∀ ℓ (i j : Fin T), i.val < j.val → A ℓ i j = 0)
+    (hbos : ∀ ℓ i, m ≤ A ℓ i ⟨0, hT⟩)
+    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
+    (hα0 : ∀ ℓ, 0 ≤ α ℓ) (hα1 : ∀ ℓ, α ℓ ≤ 1) (hβ0 : ∀ ℓ, 0 ≤ β ℓ)
+    (hrate : ∀ ℓ, (1 + β ℓ * L_M) * (1 - α ℓ * m) ≤ r)
+    (x₀ : Fin T → E) (L : ℕ) :
+    bosMaxDist hT (transIter A (fun _ => id) M α β x₀ L) ≤ r ^ L * bosMaxDist hT x₀
+
+theorem causal_coupled_resnet_floor {T : ℕ} (hT : 0 < T)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (A : ℕ → Fin T → Fin T → ℝ) (M : ℕ → E → E)
+    {L_M : ℝ} (hLM : 0 ≤ L_M)
+    (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
+    (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
+    (hcausal : ∀ ℓ (i j : Fin T), i.val < j.val → A ℓ i j = 0)
+    (hMlip : ∀ ℓ u v, ‖M ℓ u - M ℓ v‖ ≤ L_M * ‖u - v‖)
+    {L : ℕ} (hL4 : 4 ≤ L) (hLLM : 2 * L_M ≤ (L : ℝ))
+    (x₀ : Fin T → E) :
+    Real.exp (-4 - 2 * L_M) * bosMaxDist hT x₀ ≤
+      bosMaxDist hT (transIter A (fun _ => id) M (fun _ => (L : ℝ)⁻¹) (fun _ => (L : ℝ)⁻¹) x₀ L)
+
+theorem d37_coupled_attn_mlp_witness :
+    (let A : Fin 2 → Fin 2 → ℝ := fun i j => if i = j then 3 / 4 else 1 / 4
+     let x₀ : Fin 2 → ℝ := ![1, -1]
+     (∀ L : ℕ, tokenVar (transIter (fun _ => A) (fun _ => id) (fun _ => id)
+         (fun _ => 1) (fun _ => 1 / 2) x₀ L) ≤ (3 / 4 : ℝ) ^ (2 * L) * tokenVar x₀) ∧
+     (∀ L : ℕ, (5 / 4 : ℝ) ^ (2 * L) * tokenVar x₀ ≤
+       tokenVar (transIter (fun _ => A) (fun _ => id) (fun _ => id)
+         (fun _ => 1) (fun _ => 3 / 2) x₀ L))) ∧
+    (let x : Fin 2 → ℝ := ![1 / 4, -1 / 4]
+     tokenVar x = 1 / 16 ∧
+     tokenVar (selfAttnApply 1 x) ≤ 1 / 4096) ∧
+    (let s : Fin 4 → ℝ := fun i => if i.val < 2 then 1 else -1
+     HasDerivAt (fun β' => coupledDiscLoss (K
+
+```
 
 ### `O39` — O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Islands & Matrix Curvature
 *File*: `TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean` (823 lines | 12 theorems, 4 lemmas, 9 defs)
@@ -619,131 +808,5 @@ theorem o38_noncommuting_adam_witness :
        (1 / 2 : ℝ) * dotProduct ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1
          (H5.mulVec ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1) ≤
        (1 - (1 / 500 : ℝ) / (Real.sqrt 25 + 1 / 100)) ^ t * ((1 / 2 : ℝ) * dotProduct ![1, 0] (H5.mulVec ![1, 0])))
-
-```
-
-### `A36` — A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Gradient Flow and Finite-Step GD
-*File*: `TheoryLab/NNSubRiemannian/A36TrainedResNetConditioning.lean` (1959 lines | 12 theorems, 25 lemmas, 9 defs)
-
-**Definitions**: `partialLinear`, `resLoss`, `resGrad`, `resGDStep`, `resGDTraj`, `nonlinearResLayer`, `nonlinearResFlow`, `nonlinearResLayerJac`, `nonlinearResJac`
-
-```lean
-theorem prod_sub_one_specLe {L d : ℕ} (B : Fin L → Matrix (Fin d) (Fin d) ℝ) {b : ℝ}
-    (_hb : 0 ≤ b) (hB : ∀ k, SpecLe (B k) b) :
-    (∀ (i : ℕ) (hi : i ≤ L),
-      SpecLe (prefixProd (L
-
-theorem prefixProd_taylor_frob_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    {a b f : ℝ} (ha : 1 ≤ a) (hb : 0 ≤ b) (hf : 0 ≤ f)
-    (hA : ∀ k, SpecLe (A k) a) (hΔs : ∀ k, SpecLe (Δ k) b) (hΔf : ∀ k, frobNorm (Δ k) ≤ f) :
-    ∀ (i : ℕ) (hi : i ≤ L),
-      frobNorm (prefixProd (L
-
-theorem prefixProd_taylor_spec_le {L d : ℕ} (A Δ : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    {a b : ℝ} (ha : 1 ≤ a) (hb : 0 ≤ b)
-    (hA : ∀ k, SpecLe (A k) a) (hΔ : ∀ k, SpecLe (Δ k) b) :
-    ∀ (i : ℕ) (hi : i ≤ L),
-      SpecLe (prefixProd (L
-
-theorem resFlow_balanced_conditioning {m d : ℕ} (α : ℝ)
-    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
-    (W : ℝ → Fin (m + 1) → Matrix (Fin d) (Fin d) ℝ)
-    (U : ℝ → Matrix (Fin d) (Fin d) ℝ)
-    {t₀ t : ℝ} (ht₀ : t₀ ∈ s) (ht : t ∈ s)
-    (hinit : W t₀ = 0)
-    (hflow : ∀ τ ∈ s, ∀ k a b,
-      HasDerivAt (fun r => W r k a b) (resHorizStep α (W τ) (U τ) k a b) τ)
-    {cLo cHi : ℝ} (hcLo : 0 < cLo) (hcHi : cLo ≤ cHi)
-    (hR : ∀ v : Fin d → ℝ,
-      cLo ^ 2 * dotProduct v v ≤
-        dotProduct ((resRealize α (W t)).mulVec v) ((resRealize α (W t)).mulVec v) ∧
-      dotProduct ((resRealize α (W t)).mulVec v) ((resRealize α (W t)).mulVec v) ≤
-        cHi ^ 2 * dotProduct v v) :
-    (∀ j : Fin m, resImbalance α (W t) j = 0) ∧
-    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ m + 1) (v : Fin d → ℝ),
-      cLo ^ (2 * (ℓ : ℝ) / ((m + 1 : ℕ) : ℝ)) * dotProduct v v ≤
-        dotProduct ((prefixProd (L
-
-theorem hasDerivAt_resLoss_entry {L d : ℕ} (α : ℝ) (Y : Matrix (Fin d) (Fin d) ℝ)
-    (W : Fin L → Matrix (Fin d) (Fin d) ℝ) (k₀ : Fin L) (a₀ b₀ : Fin d) :
-    HasDerivAt (fun τ : ℝ => resLoss α Y (fun k =>
-        if k = k₀ then W k + τ • Matrix.single a₀ b₀ (1 : ℝ) else W k))
-      (resGrad α Y W k₀ a₀ b₀) 0
-
-theorem resGD_scaling_invariance {L d : ℕ} (hL : 0 < L)
-    {α₁ α₂ : ℝ} (hα₁ : α₁ ≠ 0) (hα₂ : α₂ ≠ 0)
-    (s : ℝ) (Y : Matrix (Fin d) (Fin d) ℝ) :
-    ∀ t : ℕ,
-      resWeights α₁ (resGDTraj (L
-
-theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L)
-    {α δ s : ℝ} (hα : 0 < α) (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 40) (hs0 : 0 < s) (hs : s ≤ 1 / 2)
-    (Y : Matrix (Fin d) (Fin d) ℝ) (hY : SpecLe (Y - 1) δ) :
-    let η := s / ((L : ℝ) * α ^ 2)
-    let W := resGDTraj (L := L) α η Y
-    ∀ t : ℕ,
-      SpecLe (resRealize α (W t) - Y) ((1 - s / 2) ^ t * δ) ∧
-      frobNorm (resRealize α (W t) - Y) ≤ (1 - s / 2) ^ t * frobNorm (1 - Y) ∧
-      (∀ k : Fin L, SpecLe (W t k) (1 / (16 * (L : ℝ) * α))) ∧
-      (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (v : Fin d → ℝ),
-        (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤
-          Real.sqrt (dotProduct ((prefixProd (L
-
-theorem hasFDerivAt_nonlinearResFlow {L d : ℕ} (α : ℝ) (σ σ' : ℝ → ℝ)
-    (hσ : ∀ z, HasDerivAt σ (σ' z) z) (W : Fin L → Matrix (Fin d) (Fin d) ℝ) :
-    ∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x : Fin d → ℝ),
-      HasFDerivAt (nonlinearResFlow α σ W ℓ₁ n h)
-        ((nonlinearResJac α σ σ' W ℓ₁ n h x).mulVecLin.toContinuousLinearMap) x
-
-theorem nonlinearRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
-    (α : ℝ) (hα : 0 < α) (σ σ' : ℝ → ℝ)
-    (hσ0 : σ 0 = 0) (hσd : ∀ z, HasDerivAt σ (σ' z) z)
-    {Lσ R : ℝ} (hLσ : 0 ≤ Lσ) (hR : 0 ≤ R) (hRL : R * Lσ ≤ 1 / 16)
-    (hσb : ∀ z, |σ' z| ≤ Lσ)
-    (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ k, SpecLe (W k) (R / (α * (L : ℝ)))) :
-    let c := R * Lσ
-    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (x : Fin d → ℝ),
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
-        Real.sqrt (dotProduct (nonlinearResFlow α σ W 0 ℓ (by omega) x)
-          (nonlinearResFlow α σ W 0 ℓ (by omega) x)) ∧
-      Real.sqrt (dotProduct (nonlinearResFlow α σ W 0 ℓ (by omega) x)
-          (nonlinearResFlow α σ W 0 ℓ (by omega) x)) ≤
-        (16 / 15 : ℝ) * Real.sqrt (dotProduct x x)) ∧
-    (∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x v : Fin d → ℝ),
-      let J := nonlinearResJac α σ σ' W ℓ₁ n h x
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ∧
-      Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) ∧
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ∧
-      Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v))
-
-theorem tanhRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
-    (α : ℝ) (hα : 0 < α) (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ k, SpecLe (W k) (1 / (16 * α * (L : ℝ)))) :
-    let σ' := fun z : ℝ => (Real.cosh z ^ 2)⁻¹
-    (∀ (ℓ : ℕ) (hℓ : ℓ ≤ L) (x : Fin d → ℝ),
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct x x) ≤
-        Real.sqrt (dotProduct (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)
-          (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)) ∧
-      Real.sqrt (dotProduct (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)
-          (nonlinearResFlow α Real.tanh W 0 ℓ (by omega) x)) ≤
-        (16 / 15 : ℝ) * Real.sqrt (dotProduct x x)) ∧
-    (∀ (ℓ₁ n : ℕ) (h : ℓ₁ + n ≤ L) (x v : Fin d → ℝ),
-      let J := nonlinearResJac α Real.tanh σ' W ℓ₁ n h x
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ∧
-      Real.sqrt (dotProduct (J.mulVec v) (J.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v) ∧
-      (14 / 15 : ℝ) * Real.sqrt (dotProduct v v) ≤ Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ∧
-      Real.sqrt (dotProduct (Jᵀ.mulVec v) (Jᵀ.mulVec v)) ≤ (16 / 15 : ℝ) * Real.sqrt (dotProduct v v))
-
-theorem resGD_unscaled_alpha_one_explosion {L d : ℕ} (s δ : ℝ) (hs : 0 ≤ s) (hδ : 0 ≤ δ) :
-    resRealize (L
-
-theorem a36_trained_resnet_witness :
-    let E01 : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1], ![0, 0]]
-    let Y : Matrix (Fin 2) (Fin 2) ℝ := 1 + (1 / 40 : ℝ) • E01
-    let W2 : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := resGDTraj (1 / 2) 1 Y 2
-    SpecLe (Y - 1) (1 / 40) ∧
-    (∀ (L : ℕ), 0 < L → ∀ t : ℕ,
-      SpecLe (resRealize (L
 
 ```
