@@ -552,9 +552,9 @@ theorem norm_rmsNormEps_sub_le_two {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (hε :
     _ ≤ (1 / Real.sqrt (c₀ + ε)) * ‖h' - h‖ + (1 / Real.sqrt (c₀ + ε)) * ‖h' - h‖ := add_le_add h1 h2
     _ = (2 / Real.sqrt (c₀ + ε)) * ‖h' - h‖ := by ring
 
+set_option maxHeartbeats 400000 in
 /-- Exact algebraic quadratic Taylor remainder bound for `rmsNormEps` (zero 2nd derivatives!):
 `‖rn ε h' - rn ε h - D(rn ε)(h)(h' - h)‖ ≤ (3 / ((c₀ + ε) √d)) * ‖h' - h‖²`. -/
-set_option maxHeartbeats 400000 in
 theorem norm_rmsNormEps_taylor_rem_le {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 < c₀)
     {h h' : Euc d} (hh : c₀ * (d : ℝ) ≤ ‖h‖ ^ 2) (hh' : c₀ * (d : ℝ) ≤ ‖h'‖ ^ 2) :
     ‖rmsNormEps ε h' - rmsNormEps ε h - rmsNormEpsDerivCLM ε h (h' - h)‖ ≤
