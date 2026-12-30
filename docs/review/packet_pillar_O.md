@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8a78d05`, committed `2026-12-30 13:52:31 +0000`)
-- **Generated**: `2026-12-30 13:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 281 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `281` Lean files (`273,313` lines), **`1902`** public `theorem` declarations, **`1200`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=34 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5d62948`, committed `2026-12-30 14:34:28 +0000`)
+- **Generated**: `2026-12-30 14:39 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 284 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `284` Lean files (`276,455` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
-## All 42 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 43 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -3935,5 +3935,161 @@ theorem o42_noncommuting_adam_global_witness :
     (quadLoss H5 ![1 / 10, 0] <
       quadLoss H5 (adamBCStep H5 1 (1 / 2) (3 / 4) (1 / 100) 0 (![1 / 10, 0], 0, 0)).1) ∧
     (∃ z : ℝ, z < -1 ∧ z ^ 2 - (1 + (1 / 2 : ℝ) - 125 * (1 - 1 / 2)) * z + 1 / 2 = 0)
+
+```
+
+### `O43` — O43 (`O-2` | `O03 × O39 × C01`): — General-Angle & Arbitrary-`d` Rotating-Eigenspace EoS Phase Diagrams — and Exact Multi-Step Coupled Bilinear EoS Self-Stabilization
+*File*: `TheoryLab/NNSubRiemannian/O43RotatingAndBilinearEoS.lean` (1683 lines | 13 theorems, 2 lemmas, 11 defs)
+
+```lean
+theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
+    (∀ x₀ : Fin 2 → ℝ, Tendsto (fun k => dotProduct ((M ^ k).mulVec x₀) ((M ^ k).mulVec x₀))
+      atTop (𝓝 0)) ↔
+    |Matrix.det M| < 1 ∧ |Matrix.trace M| < 1 + Matrix.det M
+
+theorem rotating_eos_general_angle_iff (ω η lam₁ lam₂ : ℝ) :
+    let d₁ := 1 - η * lam₁
+    let d₂ := 1 - η * lam₂
+    let x := fun x₀ => rotGDIter ω η lam₁ lam₂ x₀
+    Matrix.trace (monoMat ω η lam₁ lam₂) = (d₁ + d₂) * Real.cos ω ∧
+    Matrix.det (monoMat ω η lam₁ lam₂) = d₁ * d₂ ∧
+    ((∀ x₀ : Fin 2 → ℝ, Tendsto (fun t => dotProduct (x x₀ t) (x x₀ t)) atTop (𝓝 0)) ↔
+      |d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos ω| < 1 + d₁ * d₂)
+
+theorem rotating_eos_angle_monotonicity_and_opt (ω₁ ω₂ η lam₁ lam₂ : ℝ)
+    (hcos : |Real.cos ω₂| ≤ |Real.cos ω₁|) :
+    let d₁ := 1 - η * lam₁
+    let d₂ := 1 - η * lam₂
+    ((|d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos ω₁| < 1 + d₁ * d₂) →
+      (|d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos ω₂| < 1 + d₁ * d₂)) ∧
+    ((|d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos ω₁| < 1 + d₁ * d₂) →
+      |d₁ * d₂| < 1) ∧
+    (|d₁ * d₂| < 1 ↔
+      (|d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos (Real.pi / 2)| < 1 + d₁ * d₂))
+
+theorem rotating_eos_recovers_static (η lam₁ lam₂ : ℝ) :
+    let d₁ := 1 - η * lam₁
+    let d₂ := 1 - η * lam₂
+    (|d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos 0| < 1 + d₁ * d₂) ↔ (|d₁| < 1 ∧ |d₂| < 1)
+
+theorem cyclic_rotating_eos_iff {d : ℕ} (hd : 0 < d) (η : ℝ) (lam : Fin d → ℝ) :
+    let M := cycMonoMat hd η lam
+    let s : ℝ := if Even d then -1 else 1
+    let p : ℝ := ∏ i : Fin d, (1 - η * lam i)
+    let μ : ℝ := ∏ i : Fin d, |1 - η * lam i|
+    M ^ d = (s * p) • (1 : Matrix (Fin d) (Fin d) ℝ) ∧
+    (∀ x₀ k, dotProduct ((M ^ (k * d)).mulVec x₀) ((M ^ (k * d)).mulVec x₀) =
+      μ ^ (2 * k) * dotProduct x₀ x₀) ∧
+    (μ < 1 → ∀ x₀, Tendsto (fun t => dotProduct ((M ^ t).mulVec x₀) ((M ^ t).mulVec x₀))
+      atTop (𝓝 0)) ∧
+    (μ = 1 → ∀ x₀ k,
+      dotProduct ((M ^ (k * d)).mulVec x₀) ((M ^ (k * d)).mulVec x₀) = dotProduct x₀ x₀ ∧
+      (M ^ (2 * d * k)).mulVec x₀ = x₀) ∧
+    (1 < μ → ∀ x₀, 0 < dotProduct x₀ x₀ →
+      Tendsto (fun k => dotProduct ((M ^ (k * d)).mulVec x₀) ((M ^ (k * d)).mulVec x₀))
+        atTop atTop)
+
+theorem cyclic_rotating_eos_super_deadbeat {d : ℕ} (hd : 0 < d) (lam : Fin d → ℝ)
+    {i₀ : Fin d} (h1 : lam i₀ = 1) (x₀ : Fin d → ℝ) :
+    (cycMonoMat hd 1 lam ^ d).mulVec x₀ = 0
+
+theorem hasDerivAt_bilinearVecLoss {d : ℕ} (z : ℝ) (a b : Fin d → ℝ) (i : Fin d) :
+    HasDerivAt (fun s => bilinearVecLoss z (Function.update a i s) b)
+      (bilinearRes z a b * b i) (a i) ∧
+    HasDerivAt (fun s => bilinearVecLoss z a (Function.update b i s))
+      (bilinearRes z a b * a i) (b i)
+
+theorem bilinearVec_exact_macro_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
+    let (a', b') := bilinearVecStep η z (a, b)
+    let r := bilinearRes z a b
+    let S := bilinearSharp a b
+    let C := bilinearImb a b
+    let α := bilinearAlpha a b
+    let β := bilinearBeta a b
+    bilinearAlpha a' b' = (1 - η * r) ^ 2 * α ∧
+    bilinearBeta a' b' = (1 + η * r) ^ 2 * β ∧
+    bilinearAlpha a' b' * bilinearBeta a' b' = (1 - η ^ 2 * r ^ 2) ^ 2 * (α * β) ∧
+    bilinearImb a' b' = (1 - η ^ 2 * r ^ 2) * C ∧
+    bilinearSharp a' b' = S + η * r ^ 2 * (η * S - 4) - 4 * η * z * r ∧
+    bilinearRes z a' b' = (1 - η * S) * r + η ^ 2 * r ^ 2 * (r + z) ∧
+    S = α + β ∧ 2 * (r + z) = α - β ∧ S ^ 2 = 4 * (α * β) + 4 * (r + z) ^ 2 ∧
+    2 * |r + z| ≤ S
+
+theorem bilinear_z0_eos_self_stabilization {d : ℕ} {η : ℝ} (hη : 0 < η)
+    (a₀ b₀ : Fin d → ℝ) (_hS0_pos : 0 < bilinearSharp a₀ b₀)
+    (hS0_lt : η * bilinearSharp a₀ b₀ < 4) :
+    let traj := bilinearVecIter η 0 a₀ b₀
+    let r := fun t => bilinearRes 0 (traj t).1 (traj t).2
+    let S := fun t => bilinearSharp (traj t).1 (traj t).2
+    let C := fun t => bilinearImb (traj t).1 (traj t).2
+    (∀ t, 0 ≤ S t ∧ S (t + 1) ≤ S t ∧ (r t ≠ 0 → S (t + 1) < S t)) ∧
+    (∀ T, ∑ t ∈ Finset.range T, r t ^ 2 ≤ S 0 / (η * (4 - η * S 0))) ∧
+    Tendsto r atTop (𝓝 0) ∧
+    Tendsto (fun t => bilinearVecLoss 0 (traj t).1 (traj t).2) atTop (𝓝 0) ∧
+    (∃ S_inf : ℝ, 0 ≤ S_inf ∧ S_inf ≤ S 0 ∧ Tendsto S atTop (𝓝 S_inf) ∧
+      ((∀ t, r t ≠ 0) → S_inf ≤ 2 / η)) ∧
+    (η * S 0 < 2 * Real.sqrt 2 →
+      ∀ t, |C (t + 1)| ≤ |C t| ∧ (r t ≠ 0 → C t ≠ 0 → |C (t + 1)| < |C t|))
+
+theorem bilinear_z0_sharp_4_over_eta_boundary {d : ℕ} {η : ℝ} (hη : 0 < η)
+    (a₀ b₀ : Fin d → ℝ) :
+    let traj := bilinearVecIter η 0 a₀ b₀
+    let r := fun t => bilinearRes 0 (traj t).1 (traj t).2
+    let S := fun t => bilinearSharp (traj t).1 (traj t).2
+    (∀ t, 4 < η * S t → r t ≠ 0 → S t < S (t + 1)) ∧
+    (a₀ = b₀ → 0 < r 0 →
+      (η * S 0 = 4 → ∀ t, r t = r 0 ∧ S t = 4 / η) ∧
+      (4 < η * S 0 → (∀ t, r t < r (t + 1) ∧ S t < S (t + 1)) ∧
+        Tendsto r atTop atTop))
+
+theorem bilinear_z0_below_eos_contraction {d : ℕ} {η : ℝ} (hη : 0 < η)
+    (a b : Fin d → ℝ) (hS_pos : 0 < bilinearSharp a b) (hS_lt : η * bilinearSharp a b < 2) :
+    let (a', b') := bilinearVecStep η 0 (a, b)
+    let s := η * bilinearSharp a b
+    let ρ := max ((1 - s / 2) ^ 2) (s - 1)
+    ρ < 1 ∧ |bilinearRes 0 a' b'| ≤ ρ * |bilinearRes 0 a b|
+
+theorem bilinear_nonzero_target_hyperbolic_eos {d : ℕ} {η z c : ℝ}
+    (hη : 0 < η) (_hz : 0 ≤ z) (hc : c < 2)
+    (a₀ b₀ : Fin d → ℝ)
+    (hbnd : ∀ t, η ^ 2 * (bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) ^ 2 ≤ c) :
+    let traj := bilinearVecIter η z a₀ b₀
+    let r := fun t => bilinearRes z (traj t).1 (traj t).2
+    let S := fun t => bilinearSharp (traj t).1 (traj t).2
+    let C := fun t => bilinearImb (traj t).1 (traj t).2
+    let P := fun t => bilinearAlpha (traj t).1 (traj t).2 * bilinearBeta (traj t).1 (traj t).2
+    (∀ t, 0 ≤ P t ∧ P (t + 1) ≤ P t ∧ (r t ≠ 0 → 0 < P t → P (t + 1) < P t)) ∧
+    (∀ t, |C (t + 1)| ≤ |C t| ∧ (r t ≠ 0 → C t ≠ 0 → |C (t + 1)| < |C t|)) ∧
+    ∃ P_inf : ℝ, 0 ≤ P_inf ∧ Tendsto P atTop (𝓝 P_inf) ∧
+      (0 < P_inf →
+        Tendsto r atTop (𝓝 0) ∧
+        Tendsto S atTop (𝓝 (2 * Real.sqrt (P_inf + z ^ 2))) ∧
+        ((∀ t, r t ≠ 0) → 2 * Real.sqrt (P_inf + z ^ 2) ≤ 2 / η))
+
+theorem o43_rotating_and_bilinear_eos_witness :
+    (¬ (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t => dotProduct (rotGDIter 0 (17/40) 5 1 x₀ t)
+        (rotGDIter 0 (17/40) 5 1 x₀ t)) atTop (𝓝 0)) ∧
+     (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t => dotProduct (rotGDIter (Real.pi/3) (17/40) 5 1 x₀ t)
+        (rotGDIter (Real.pi/3) (17/40) 5 1 x₀ t)) atTop (𝓝 0)) ∧
+     ¬ (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t => dotProduct (rotGDIter (Real.pi/3) (11/10) 5 1 x₀ t)
+        (rotGDIter (Real.pi/3) (11/10) 5 1 x₀ t)) atTop (𝓝 0)) ∧
+     (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t => dotProduct (rotGDIter (Real.pi/2) (11/10) 5 1 x₀ t)
+        (rotGDIter (Real.pi/2) (11/10) 5 1 x₀ t)) atTop (𝓝 0))) ∧
+    (∀ x₀ : Fin 3 → ℝ, (cycMonoMat (by decide : 0 < 3) 1 ![10, 1, 1] ^ 3).mulVec x₀ = 0) ∧
+    (let tr := bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1]
+     bilinearSharp (tr 0).1 (tr 0).2 = 7 ∧
+     bilinearSharp (tr 1).1 (tr 1).2 = 27 / 4 ∧
+     bilinearSharp (tr 3).1 (tr 3).2 < 1 ∧
+     Tendsto (fun t => bilinearRes 0 (tr t).1 (tr t).2) atTop (𝓝 0) ∧
+     (∀ t, bilinearSharp (bilinearVecIter (1/2) 0 (![2, 0] : Fin 2 → ℝ) ![2, 0] t).1
+       (bilinearVecIter (1/2) 0 (![2, 0] : Fin 2 → ℝ) ![2, 0] t).2 = 8) ∧
+     Tendsto (fun t => bilinearRes 0 (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![2, 1] t).1
+       (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![2, 1] t).2) atTop atTop) ∧
+    (let tr := bilinearVecIter (1/2) 1 (![2, 1] : Fin 2 → ℝ) ![1/2, 1/5]
+     let P := fun t => bilinearAlpha (tr t).1 (tr t).2 * bilinearBeta (tr t).1 (tr t).2
+     let C := fun t => bilinearImb (tr t).1 (tr t).2
+     bilinearSharp (tr 0).1 (tr 0).2 = 529 / 100 ∧
+     P 2 < P 1 ∧ P 1 < P 0 ∧ C 2 < C 1 ∧ C 1 < C 0)
 
 ```

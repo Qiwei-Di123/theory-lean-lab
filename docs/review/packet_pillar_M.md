@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8a78d05`, committed `2026-12-30 13:52:31 +0000`)
-- **Generated**: `2026-12-30 13:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 281 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `281` Lean files (`273,313` lines), **`1902`** public `theorem` declarations, **`1200`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=34 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5d62948`, committed `2026-12-30 14:34:28 +0000`)
+- **Generated**: `2026-12-30 14:39 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 284 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `284` Lean files (`276,455` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
-## All 34 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 35 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -3230,5 +3230,111 @@ theorem m34_softmax_icl_witness :
               (Fintype.card (Prompt 2 4) : ℝ) ∧
           (Fintype.card (Prompt 2 4) : ℝ)⁻¹ *
               ∑ p : Prompt 2 4, valueCopyMSE (iclGDIter S η T 0) p.1 p.2 ≤ 1 / 2)
+
+```
+
+### `M35` — M35 (`M-1` | `M33 × M34`): — Random-Initialization `λ_min(K(0))` Positivity, Finite-Width NTK Concentration — & Discharging `M33`'s Du et al. Global Convergence Assumption
+*File*: `TheoryLab/NNSubRiemannian/M35RandomInitNTKConcentration.lean` (690 lines | 7 theorems, 5 lemmas, 5 defs)
+
+```lean
+theorem ntk_inf_gram_pd_of_input_gram_pd {n d : ℕ}
+    {σ' : ℝ → ℝ} {R c₀ μ : ℝ} (hc₀ : 0 ≤ c₀) (hμ : 0 ≤ μ)
+    (x : Fin n → Fin d → ℝ) (hx : ∀ i, M33MuPNTK.vecNorm (x i) ≤ R)
+    (hσ'_lo : ∀ z : ℝ, |z| ≤ Real.sqrt (d : ℝ) * R → c₀ ≤ |σ' z|)
+    (hX_pd : ∀ v : Fin n → ℝ, μ * dotProduct v v ≤
+      ∑ i : Fin n, ∑ i' : Fin n, v i * dotProduct (x i) (x i') * v i') :
+    ∀ v : Fin n → ℝ, c₀ ^ 2 * μ * dotProduct v v ≤
+      dotProduct v ((ntkInfGram σ' x).mulVec v)
+
+theorem ntk_rademacher_entry_concentration {M n d : ℕ} (hM : 0 < M)
+    {σ' : ℝ → ℝ} {L₁ R τ : ℝ} (hL₁ : 0 < L₁) (hR : 0 < R) (hτ : 0 ≤ τ)
+    (hσ' : ∀ z, |σ' z| ≤ L₁)
+    (x : Fin n → Fin d → ℝ) (hx : ∀ i, M33MuPNTK.vecNorm (x i) ≤ R)
+    (i i' : Fin n) :
+    let Ω := Fin d → Bool
+    ((Finset.univ.filter (fun S : Fin M → Ω =>
+        τ ≤ |M33MuPNTK.ntkGram σ' x (fun j => radVec (S j)) i i' -
+          ntkInfGram σ' x i i'|)).card : ℝ) /
+        (Fintype.card Ω : ℝ) ^ M ≤
+      2 * Real.exp (-((M : ℝ) * τ ^ 2) / (8 * L₁ ^ 4 * R ^ 4))
+
+theorem ntk_rademacher_spectral_concentration {M n d : ℕ} (hM : 0 < M)
+    {σ' : ℝ → ℝ} {L₁ R τ lamInf : ℝ} (hL₁ : 0 < L₁) (hR : 0 < R) (hτ : 0 ≤ τ)
+    (hσ' : ∀ z, |σ' z| ≤ L₁)
+    (x : Fin n → Fin d → ℝ) (hx : ∀ i, M33MuPNTK.vecNorm (x i) ≤ R)
+    (hKinf : ∀ v : Fin n → ℝ, lamInf * dotProduct v v ≤ dotProduct v ((ntkInfGram σ' x).mulVec v)) :
+    let Ω := Fin d → Bool
+    let good (S : Fin M → Ω) : Prop :=
+      ∀ v : Fin n → ℝ, (lamInf - (n : ℝ) * τ) * dotProduct v v ≤
+        dotProduct v ((M33MuPNTK.ntkGram σ' x (fun j => radVec (S j))).mulVec v)
+    ((Finset.univ.filter (fun S : Fin M → Ω => ¬ good S)).card : ℝ) /
+        (Fintype.card Ω : ℝ) ^ M ≤
+      2 * (n : ℝ) ^ 2 * Real.exp (-((M : ℝ) * τ ^ 2) / (8 * L₁ ^ 4 * R ^ 4))
+
+theorem paired_ntkRes_eq_neg_y {M n d : ℕ} (σ : ℝ → ℝ) (x : Fin n → Fin d → ℝ)
+    (y : Fin n → ℝ) (S : Fin M → (Fin d → Bool)) :
+    M33MuPNTK.ntkRes (pairedReadout M) σ x y (pairedWeights S) = fun i => -y i
+
+theorem paired_ntkGram_eq {M n d : ℕ} (hM : 0 < M) (σ' : ℝ → ℝ)
+    (x : Fin n → Fin d → ℝ) (S : Fin M → (Fin d → Bool)) :
+    M33MuPNTK.ntkGram σ' x (pairedWeights S) =
+      M33MuPNTK.ntkGram σ' x (fun k => radVec (S k))
+
+theorem ntk_random_init_discharges_m33 {M n d : ℕ} (hM : 0 < M) (hn : 0 < n)
+    {σ σ' : ℝ → ℝ} {L₁ L₂ R c₀ μ η δ : ℝ}
+    (hL₁ : 0 < L₁) (hL₂ : 0 ≤ L₂) (hR : 0 < R) (hc₀ : 0 < c₀) (hμ : 0 < μ)
+    (hη : 0 < η) (hδ0 : 0 < δ)
+    (hd : ∀ z, HasDerivAt σ (σ' z) z)
+    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
+    (x : Fin n → Fin d → ℝ) (hx : ∀ i, M33MuPNTK.vecNorm (x i) ≤ R)
+    (hσ'_lo : ∀ z : ℝ, |z| ≤ Real.sqrt (d : ℝ) * R → c₀ ≤ |σ' z|)
+    (hX_pd : ∀ v : Fin n → ℝ, μ * dotProduct v v ≤
+      ∑ i : Fin n, ∑ i' : Fin n, v i * dotProduct (x i) (x i') * v i')
+    (y : Fin n → ℝ)
+    (hη_ub : η * ((n : ℝ) * L₁ ^ 2 * R ^ 2) ≤ 1)
+    (hM_conc : 32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4 * Real.log (2 * (n : ℝ) ^ 2 / δ) ≤
+      (M : ℝ) * (c₀ ^ 2 * μ) ^ 2)
+    (hW1 : 2 * (n : ℝ) * L₁ * L₂ * R ^ 3 *
+        (8 * L₁ * R * Real.sqrt n * M33MuPNTK.vecNorm (fun i => -y i) /
+          ((c₀ ^ 2 * μ) * Real.sqrt (2 * M))) ≤ c₀ ^ 2 * μ / 4)
+    (hW2 : (η * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt (2 * M)) *
+        M33MuPNTK.vecNorm (fun i => -y i) ≤ c₀ ^ 2 * μ / 8) :
+    let Ω := Fin d → Bool
+    let lamInf := c₀ ^ 2 * μ
+    let lam₀ := lamInf / 2
+    let Good (S : Fin M → Ω) : Prop :=
+      let W₀ := pairedWeights S
+      let W : ℕ → Fin (2 * M) → Fin d → ℝ := fun t => (M33MuPNTK.ntkStep η (pairedReadout M) σ σ' x y)^[t] W₀
+      let r₀ := M33MuPNTK.vecNorm (fun i => -y i)
+      let ρ := 1 - η * lam₀ / 4
+      let Dmax := 4 * L₁ * R * Real.sqrt n * r₀ / (lam₀ * Real.sqrt (2 * M))
+      ∀ t : ℕ,
+        M33MuPNTK.vecNorm (M33MuPNTK.ntkRes (pairedReadout M) σ x y (W t)) ≤ ρ ^ t * r₀ ∧
+        (∀ j : Fin (2 * M), M33MuPNTK.vecNorm (fun k => W t j k - W₀ j k) ≤ Dmax) ∧
+        (∀ v : Fin n → ℝ, (lam₀ / 2) * dotProduct v v ≤
+          dotProduct v ((M33MuPNTK.ntkGram σ' x (W t)).mulVec v))
+    1 - δ ≤ ((Finset.univ.filter (fun S : Fin M → Ω => Good S)).card : ℝ) /
+      (Fintype.card Ω : ℝ) ^ M
+
+theorem m35_random_init_ntk_witness :
+    let x : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![1 / 2, 1 / 2]]
+    let y : Fin 2 → ℝ := ![1, -1]
+    let σ : ℝ → ℝ := Real.tanh
+    let σ' : ℝ → ℝ := fun z => (Real.cosh z)⁻¹ ^ 2
+    (∀ v : Fin 2 → ℝ, (1 / 100000 : ℝ) * dotProduct v v ≤
+      dotProduct v ((ntkInfGram σ' x).mulVec v)) ∧
+    (∃ (M : ℕ) (_ : 0 < M),
+      let Ω := Fin 2 → Bool
+      let η : ℝ := 1 / 2
+      (1 / 2 : ℝ) ≤ ((Finset.univ.filter (fun S : Fin M → Ω =>
+        let W₀ := pairedWeights S
+        let W : ℕ → Fin (2 * M) → Fin 2 → ℝ :=
+          fun t => (M33MuPNTK.ntkStep η (pairedReadout M) σ σ' x y)^[t] W₀
+        ∀ t : ℕ,
+          M33MuPNTK.vecNorm (M33MuPNTK.ntkRes (pairedReadout M) σ x y (W t)) ≤
+            (1 - η * (1 / 200000 : ℝ) / 4) ^ t * M33MuPNTK.vecNorm (fun i => -y i) ∧
+          (∀ v : Fin 2 → ℝ, (1 / 400000 : ℝ) * dotProduct v v ≤
+            dotProduct v ((M33MuPNTK.ntkGram σ' x (W t)).mulVec v)))).card : ℝ) /
+        (Fintype.card Ω : ℝ) ^ M)
 
 ```

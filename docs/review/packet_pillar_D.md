@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8a78d05`, committed `2026-12-30 13:52:31 +0000`)
-- **Generated**: `2026-12-30 13:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 281 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `281` Lean files (`273,313` lines), **`1902`** public `theorem` declarations, **`1200`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=34 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5d62948`, committed `2026-12-30 14:34:28 +0000`)
+- **Generated**: `2026-12-30 14:39 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 284 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `284` Lean files (`276,455` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
-## All 40 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 41 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -3417,5 +3417,99 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
 
 theorem d40_general_k_staircase_witness :
     (D38Staircase.stairNegGrad (K
+
+```
+
+### `D41` — D41 (`D-1` | `D38 × D40`): — Exact General-`K` Staircase Balance Identity & End-to-End `K = 3` — Simultaneous Discrete GD Convergence From Exact Zero `(0, 0, 0)`
+*File*: `TheoryLab/NNSubRiemannian/D41K3StaircaseFromZero.lean` (769 lines | 9 theorems, 0 lemmas, 2 defs)
+
+```lean
+theorem staircase_coord_energy_eq {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) :
+    w i * D38Staircase.stairNegGrad α w i =
+      ∑ m : Fin K, if i.val ≤ m.val then (α m - D38Staircase.prefixProdW w m.val) *
+        D38Staircase.prefixProdW w m.val else 0
+
+theorem staircase_adj_balance_diff {K : ℕ} (α w : Fin K → ℝ) (i : Fin K)
+    (hnext : i.val + 1 < K) :
+    let i1 : Fin K := ⟨i.val + 1, hnext⟩
+    w i * D38Staircase.stairNegGrad α w i - w i1 * D38Staircase.stairNegGrad α w i1 =
+      (α i - D38Staircase.prefixProdW w i.val) * D38Staircase.prefixProdW w i.val
+
+theorem k3_grad_and_loss_exact (w : Fin 3 → ℝ) :
+    let w0 := w 0; let w1 := w 1; let w2 := w 2
+    let p1 := w0 * w1; let p2 := p1 * w2
+    let r1 := (1 - p1) + w2 * (1 - p2)
+    D38Staircase.staircaseLoss (fun _ => 1) w =
+      (1 / 2 : ℝ) * ((1 - w0) ^ 2 + (1 - p1) ^ 2 + (1 - p2) ^ 2) ∧
+    D38Staircase.stairNegGrad (fun _ => 1) w 0 = (1 - w0) + w1 * r1 ∧
+    D38Staircase.stairNegGrad (fun _ => 1) w 1 = w0 * r1 ∧
+    D38Staircase.stairNegGrad (fun _ => 1) w 2 = p1 * (1 - p2)
+
+theorem k3_phase1_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw : InK3Phase1 η w) :
+    let w' := D40Staircase.stairGDStep (fun _ => 1) η w
+    let g0 := D38Staircase.stairNegGrad (fun _ => 1) w 0
+    let g1 := D38Staircase.stairNegGrad (fun _ => 1) w 1
+    let g2 := D38Staircase.stairNegGrad (fun _ => 1) w 2
+    (4 / 25 : ℝ) ≤ g0 ∧ g0 ≤ 3 ∧ 0 ≤ g1 ∧ g1 ≤ 2 ∧ 0 ≤ g2 ∧ g2 ≤ 1 ∧
+    w 0 ≤ w' 0 ∧ w 1 ≤ w' 1 ∧ w 2 ≤ w' 2 ∧
+    0 ≤ w' 2 ∧ w' 2 ≤ w' 1 ∧ w' 1 ≤ w' 0 ∧
+    w' 0 - w' 1 ≤ 51 / 100 ∧
+    w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2
+
+theorem k3_phase2_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw : InK3Phase2 η w) :
+    let w' := D40Staircase.stairGDStep (fun _ => 1) η w
+    let g0 := D38Staircase.stairNegGrad (fun _ => 1) w 0
+    let g1 := D38Staircase.stairNegGrad (fun _ => 1) w 1
+    let g2 := D38Staircase.stairNegGrad (fun _ => 1) w 2
+    w 0 ≤ 121 / 100 ∧ g0 ≤ 3 ∧ (3 / 20 : ℝ) ≤ g1 ∧ g1 ≤ 3 ∧ 0 ≤ g2 ∧ g2 ≤ 1 ∧
+    1 ≤ w' 0 ∧ w' 0 - w' 1 ≤ 51 / 100 ∧
+    0 ≤ w' 2 ∧ w' 2 ≤ w' 1 ∧ w' 1 ≤ w' 0 ∧
+    w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2
+
+theorem k3_handoff_loss_le {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw0_lo : 1 ≤ w 0) (hw0_hi : w 0 ≤ 122 / 100)
+    (hw1_lo : 7 / 10 ≤ w 1) (hw1_hi : w 1 ≤ 1 + 3 * η)
+    (hw2_le1 : w 2 ≤ 1 + 3 * η) (hbar : w 1 ^ 2 / 2 - 3 * η * w 1 ≤ w 2) :
+    D38Staircase.staircaseLoss (fun _ => 1) w ≤ (19 / 20 : ℝ) ^ 2 / 2
+
+theorem k3_handoff_1b_loss_le {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
+    {w : Fin 3 → ℝ} (hw1_lo : 4 / 5 ≤ w 1) (hw10 : w 1 ≤ w 0)
+    (hw0_hi : w 0 ≤ 1 + 3 * η) (hw21 : w 2 ≤ w 1)
+    (hbar : w 1 ^ 2 / 2 - 3 * η * w 1 ≤ w 2) :
+    D38Staircase.staircaseLoss (fun _ => 1) w ≤ (19 / 20 : ℝ) ^ 2 / 2
+
+theorem staircase_k3_gd_from_zero :
+    ∃ (C_PL η₀ : ℝ), 0 < C_PL ∧ 0 < η₀ ∧
+      ∀ η : ℝ, 0 < η → η ≤ η₀ →
+        let w : ℕ → Fin 3 → ℝ := fun t => (D40Staircase.stairGDStep (fun _ => 1) η)^[t] 0
+        ∃ T : ℕ, (T : ℝ) ≤ 12 / η + 2 ∧
+          (∀ t ≤ T, 0 ≤ w t 2 ∧ w t 2 ≤ w t 1 ∧ w t 1 ≤ w t 0) ∧
+          D38Staircase.staircaseLoss (fun _ => 1) (w T) ≤ (19 / 20 : ℝ) ^ 2 / 2 ∧
+          (∀ s : ℕ, D38Staircase.staircaseLoss (fun _ => 1) (w (T + s)) ≤
+            (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2)) ∧
+          Tendsto (fun t => D38Staircase.staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+          Tendsto (fun t => w t 0) atTop (𝓝 1) ∧
+          Tendsto (fun t => w t 1) atTop (𝓝 1) ∧
+          Tendsto (fun t => w t 2) atTop (𝓝 1)
+
+theorem d41_k3_staircase_from_zero_witness :
+    (let w : Fin 3 → ℝ := ![1 / 2, 1 / 3, 1 / 4]
+     w 0 * D38Staircase.stairNegGrad (fun _ => 1) w 0 -
+       w 1 * D38Staircase.stairNegGrad (fun _ => 1) w 1 = 1 / 4 ∧
+     w 1 * D38Staircase.stairNegGrad (fun _ => 1) w 1 -
+       w 2 * D38Staircase.stairNegGrad (fun _ => 1) w 2 = 5 / 36) ∧
+    (∃ (η C_PL : ℝ), 0 < η ∧ 0 < C_PL ∧
+      let w : ℕ → Fin 3 → ℝ := fun t => (D40Staircase.stairGDStep (fun _ => 1) η)^[t] 0
+      ∃ T : ℕ, (T : ℝ) ≤ 12 / η + 2 ∧
+        D38Staircase.staircaseLoss (fun _ => 1) (w T) ≤ (19 / 20 : ℝ) ^ 2 / 2 ∧
+        (∀ s : ℕ, D38Staircase.staircaseLoss (fun _ => 1) (w (T + s)) ≤
+          (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2)) ∧
+        Tendsto (fun t => w t 0) atTop (𝓝 1) ∧
+        Tendsto (fun t => w t 1) atTop (𝓝 1) ∧
+        Tendsto (fun t => w t 2) atTop (𝓝 1)) ∧
+    (∀ η : ℝ, ∀ t : ℕ,
+      D38Staircase.leapLoss (K
 
 ```

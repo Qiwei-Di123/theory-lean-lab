@@ -20,14 +20,172 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8a78d05`, committed `2026-12-30 13:52:31 +0000`)
-- **Generated**: `2026-12-30 13:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 281 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `281` Lean files (`273,313` lines), **`1902`** public `theorem` declarations, **`1200`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=34 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5d62948`, committed `2026-12-30 14:34:28 +0000`)
+- **Generated**: `2026-12-30 14:39 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 284 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `284` Lean files (`276,455` lines), **`1931`** public `theorem` declarations, **`1207`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=43 (Optimizers) | `D`=41 (Dynamics & Generalization) | `M`=35 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O43` — O43 (`O-2` | `O03 × O39 × C01`): — General-Angle & Arbitrary-`d` Rotating-Eigenspace EoS Phase Diagrams — and Exact Multi-Step Coupled Bilinear EoS Self-Stabilization
+*File*: `TheoryLab/NNSubRiemannian/O43RotatingAndBilinearEoS.lean` (1683 lines | 13 theorems, 2 lemmas, 11 defs)
+
+**Definitions**: `cycNext`, `signedCycShiftMat`, `cycMonoMat`, `bilinearVecLoss`, `bilinearRes`, `bilinearSharp`, `bilinearImb`, `bilinearAlpha`, `bilinearBeta`, `bilinearVecStep`, `bilinearVecIter`
+
+```lean
+theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
+    (∀ x₀ : Fin 2 → ℝ, Tendsto (fun k => dotProduct ((M ^ k).mulVec x₀) ((M ^ k).mulVec x₀))
+      atTop (𝓝 0)) ↔
+    |Matrix.det M| < 1 ∧ |Matrix.trace M| < 1 + Matrix.det M
+
+theorem rotating_eos_general_angle_iff (ω η lam₁ lam₂ : ℝ) :
+    let d₁ := 1 - η * lam₁
+    let d₂ := 1 - η * lam₂
+    let x := fun x₀ => rotGDIter ω η lam₁ lam₂ x₀
+    Matrix.trace (monoMat ω η lam₁ lam₂) = (d₁ + d₂) * Real.cos ω ∧
+    Matrix.det (monoMat ω η lam₁ lam₂) = d₁ * d₂ ∧
+    ((∀ x₀ : Fin 2 → ℝ, Tendsto (fun t => dotProduct (x x₀ t) (x x₀ t)) atTop (𝓝 0)) ↔
+      |d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos ω| < 1 + d₁ * d₂)
+
+theorem rotating_eos_angle_monotonicity_and_opt (ω₁ ω₂ η lam₁ lam₂ : ℝ)
+    (hcos : |Real.cos ω₂| ≤ |Real.cos ω₁|) :
+    let d₁ := 1 - η * lam₁
+    let d₂ := 1 - η * lam₂
+    ((|d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos ω₁| < 1 + d₁ * d₂) →
+      (|d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos ω₂| < 1 + d₁ * d₂)) ∧
+    ((|d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos ω₁| < 1 + d₁ * d₂) →
+      |d₁ * d₂| < 1) ∧
+    (|d₁ * d₂| < 1 ↔
+      (|d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos (Real.pi / 2)| < 1 + d₁ * d₂))
+
+theorem rotating_eos_recovers_static (η lam₁ lam₂ : ℝ) :
+    let d₁ := 1 - η * lam₁
+    let d₂ := 1 - η * lam₂
+    (|d₁ * d₂| < 1 ∧ |(d₁ + d₂) * Real.cos 0| < 1 + d₁ * d₂) ↔ (|d₁| < 1 ∧ |d₂| < 1)
+
+theorem cyclic_rotating_eos_iff {d : ℕ} (hd : 0 < d) (η : ℝ) (lam : Fin d → ℝ) :
+    let M := cycMonoMat hd η lam
+    let s : ℝ := if Even d then -1 else 1
+    let p : ℝ := ∏ i : Fin d, (1 - η * lam i)
+    let μ : ℝ := ∏ i : Fin d, |1 - η * lam i|
+    M ^ d = (s * p) • (1 : Matrix (Fin d) (Fin d) ℝ) ∧
+    (∀ x₀ k, dotProduct ((M ^ (k * d)).mulVec x₀) ((M ^ (k * d)).mulVec x₀) =
+      μ ^ (2 * k) * dotProduct x₀ x₀) ∧
+    (μ < 1 → ∀ x₀, Tendsto (fun t => dotProduct ((M ^ t).mulVec x₀) ((M ^ t).mulVec x₀))
+      atTop (𝓝 0)) ∧
+    (μ = 1 → ∀ x₀ k,
+      dotProduct ((M ^ (k * d)).mulVec x₀) ((M ^ (k * d)).mulVec x₀) = dotProduct x₀ x₀ ∧
+      (M ^ (2 * d * k)).mulVec x₀ = x₀) ∧
+    (1 < μ → ∀ x₀, 0 < dotProduct x₀ x₀ →
+      Tendsto (fun k => dotProduct ((M ^ (k * d)).mulVec x₀) ((M ^ (k * d)).mulVec x₀))
+        atTop atTop)
+
+theorem cyclic_rotating_eos_super_deadbeat {d : ℕ} (hd : 0 < d) (lam : Fin d → ℝ)
+    {i₀ : Fin d} (h1 : lam i₀ = 1) (x₀ : Fin d → ℝ) :
+    (cycMonoMat hd 1 lam ^ d).mulVec x₀ = 0
+
+theorem hasDerivAt_bilinearVecLoss {d : ℕ} (z : ℝ) (a b : Fin d → ℝ) (i : Fin d) :
+    HasDerivAt (fun s => bilinearVecLoss z (Function.update a i s) b)
+      (bilinearRes z a b * b i) (a i) ∧
+    HasDerivAt (fun s => bilinearVecLoss z a (Function.update b i s))
+      (bilinearRes z a b * a i) (b i)
+
+theorem bilinearVec_exact_macro_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
+    let (a', b') := bilinearVecStep η z (a, b)
+    let r := bilinearRes z a b
+    let S := bilinearSharp a b
+    let C := bilinearImb a b
+    let α := bilinearAlpha a b
+    let β := bilinearBeta a b
+    bilinearAlpha a' b' = (1 - η * r) ^ 2 * α ∧
+    bilinearBeta a' b' = (1 + η * r) ^ 2 * β ∧
+    bilinearAlpha a' b' * bilinearBeta a' b' = (1 - η ^ 2 * r ^ 2) ^ 2 * (α * β) ∧
+    bilinearImb a' b' = (1 - η ^ 2 * r ^ 2) * C ∧
+    bilinearSharp a' b' = S + η * r ^ 2 * (η * S - 4) - 4 * η * z * r ∧
+    bilinearRes z a' b' = (1 - η * S) * r + η ^ 2 * r ^ 2 * (r + z) ∧
+    S = α + β ∧ 2 * (r + z) = α - β ∧ S ^ 2 = 4 * (α * β) + 4 * (r + z) ^ 2 ∧
+    2 * |r + z| ≤ S
+
+theorem bilinear_z0_eos_self_stabilization {d : ℕ} {η : ℝ} (hη : 0 < η)
+    (a₀ b₀ : Fin d → ℝ) (_hS0_pos : 0 < bilinearSharp a₀ b₀)
+    (hS0_lt : η * bilinearSharp a₀ b₀ < 4) :
+    let traj := bilinearVecIter η 0 a₀ b₀
+    let r := fun t => bilinearRes 0 (traj t).1 (traj t).2
+    let S := fun t => bilinearSharp (traj t).1 (traj t).2
+    let C := fun t => bilinearImb (traj t).1 (traj t).2
+    (∀ t, 0 ≤ S t ∧ S (t + 1) ≤ S t ∧ (r t ≠ 0 → S (t + 1) < S t)) ∧
+    (∀ T, ∑ t ∈ Finset.range T, r t ^ 2 ≤ S 0 / (η * (4 - η * S 0))) ∧
+    Tendsto r atTop (𝓝 0) ∧
+    Tendsto (fun t => bilinearVecLoss 0 (traj t).1 (traj t).2) atTop (𝓝 0) ∧
+    (∃ S_inf : ℝ, 0 ≤ S_inf ∧ S_inf ≤ S 0 ∧ Tendsto S atTop (𝓝 S_inf) ∧
+      ((∀ t, r t ≠ 0) → S_inf ≤ 2 / η)) ∧
+    (η * S 0 < 2 * Real.sqrt 2 →
+      ∀ t, |C (t + 1)| ≤ |C t| ∧ (r t ≠ 0 → C t ≠ 0 → |C (t + 1)| < |C t|))
+
+theorem bilinear_z0_sharp_4_over_eta_boundary {d : ℕ} {η : ℝ} (hη : 0 < η)
+    (a₀ b₀ : Fin d → ℝ) :
+    let traj := bilinearVecIter η 0 a₀ b₀
+    let r := fun t => bilinearRes 0 (traj t).1 (traj t).2
+    let S := fun t => bilinearSharp (traj t).1 (traj t).2
+    (∀ t, 4 < η * S t → r t ≠ 0 → S t < S (t + 1)) ∧
+    (a₀ = b₀ → 0 < r 0 →
+      (η * S 0 = 4 → ∀ t, r t = r 0 ∧ S t = 4 / η) ∧
+      (4 < η * S 0 → (∀ t, r t < r (t + 1) ∧ S t < S (t + 1)) ∧
+        Tendsto r atTop atTop))
+
+theorem bilinear_z0_below_eos_contraction {d : ℕ} {η : ℝ} (hη : 0 < η)
+    (a b : Fin d → ℝ) (hS_pos : 0 < bilinearSharp a b) (hS_lt : η * bilinearSharp a b < 2) :
+    let (a', b') := bilinearVecStep η 0 (a, b)
+    let s := η * bilinearSharp a b
+    let ρ := max ((1 - s / 2) ^ 2) (s - 1)
+    ρ < 1 ∧ |bilinearRes 0 a' b'| ≤ ρ * |bilinearRes 0 a b|
+
+theorem bilinear_nonzero_target_hyperbolic_eos {d : ℕ} {η z c : ℝ}
+    (hη : 0 < η) (_hz : 0 ≤ z) (hc : c < 2)
+    (a₀ b₀ : Fin d → ℝ)
+    (hbnd : ∀ t, η ^ 2 * (bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) ^ 2 ≤ c) :
+    let traj := bilinearVecIter η z a₀ b₀
+    let r := fun t => bilinearRes z (traj t).1 (traj t).2
+    let S := fun t => bilinearSharp (traj t).1 (traj t).2
+    let C := fun t => bilinearImb (traj t).1 (traj t).2
+    let P := fun t => bilinearAlpha (traj t).1 (traj t).2 * bilinearBeta (traj t).1 (traj t).2
+    (∀ t, 0 ≤ P t ∧ P (t + 1) ≤ P t ∧ (r t ≠ 0 → 0 < P t → P (t + 1) < P t)) ∧
+    (∀ t, |C (t + 1)| ≤ |C t| ∧ (r t ≠ 0 → C t ≠ 0 → |C (t + 1)| < |C t|)) ∧
+    ∃ P_inf : ℝ, 0 ≤ P_inf ∧ Tendsto P atTop (𝓝 P_inf) ∧
+      (0 < P_inf →
+        Tendsto r atTop (𝓝 0) ∧
+        Tendsto S atTop (𝓝 (2 * Real.sqrt (P_inf + z ^ 2))) ∧
+        ((∀ t, r t ≠ 0) → 2 * Real.sqrt (P_inf + z ^ 2) ≤ 2 / η))
+
+theorem o43_rotating_and_bilinear_eos_witness :
+    (¬ (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t => dotProduct (rotGDIter 0 (17/40) 5 1 x₀ t)
+        (rotGDIter 0 (17/40) 5 1 x₀ t)) atTop (𝓝 0)) ∧
+     (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t => dotProduct (rotGDIter (Real.pi/3) (17/40) 5 1 x₀ t)
+        (rotGDIter (Real.pi/3) (17/40) 5 1 x₀ t)) atTop (𝓝 0)) ∧
+     ¬ (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t => dotProduct (rotGDIter (Real.pi/3) (11/10) 5 1 x₀ t)
+        (rotGDIter (Real.pi/3) (11/10) 5 1 x₀ t)) atTop (𝓝 0)) ∧
+     (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t => dotProduct (rotGDIter (Real.pi/2) (11/10) 5 1 x₀ t)
+        (rotGDIter (Real.pi/2) (11/10) 5 1 x₀ t)) atTop (𝓝 0))) ∧
+    (∀ x₀ : Fin 3 → ℝ, (cycMonoMat (by decide : 0 < 3) 1 ![10, 1, 1] ^ 3).mulVec x₀ = 0) ∧
+    (let tr := bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![1, -1]
+     bilinearSharp (tr 0).1 (tr 0).2 = 7 ∧
+     bilinearSharp (tr 1).1 (tr 1).2 = 27 / 4 ∧
+     bilinearSharp (tr 3).1 (tr 3).2 < 1 ∧
+     Tendsto (fun t => bilinearRes 0 (tr t).1 (tr t).2) atTop (𝓝 0) ∧
+     (∀ t, bilinearSharp (bilinearVecIter (1/2) 0 (![2, 0] : Fin 2 → ℝ) ![2, 0] t).1
+       (bilinearVecIter (1/2) 0 (![2, 0] : Fin 2 → ℝ) ![2, 0] t).2 = 8) ∧
+     Tendsto (fun t => bilinearRes 0 (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![2, 1] t).1
+       (bilinearVecIter (1/2) 0 (![2, 1] : Fin 2 → ℝ) ![2, 1] t).2) atTop atTop) ∧
+    (let tr := bilinearVecIter (1/2) 1 (![2, 1] : Fin 2 → ℝ) ![1/2, 1/5]
+     let P := fun t => bilinearAlpha (tr t).1 (tr t).2 * bilinearBeta (tr t).1 (tr t).2
+     let C := fun t => bilinearImb (tr t).1 (tr t).2
+     bilinearSharp (tr 0).1 (tr 0).2 = 529 / 100 ∧
+     P 2 < P 1 ∧ P 1 < P 0 ∧ C 2 < C 1 ∧ C 1 < C 0)
+
+```
 
 ### `A41` — A41 (`A-3` | `A39 × M31`): — Trained Zero-Bias `tanh` + Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Finite-Step GD Trajectories
 *File*: `TheoryLab/NNSubRiemannian/A41TrainedTanhPrePostNormGD.lean` (2053 lines | 10 theorems, 22 lemmas, 16 defs)
@@ -813,142 +971,5 @@ theorem a40_coupled_moe_witness :
         (moeRouter ((moeJointStep (1 / 32) (1 / 2) 1 0 yAux)^[t] (sAux, fun _ _ => 0)).1)
         (moeRouter ((moeJointStep (1 / 32) (1 / 2) 1 0 yAux)^[t] (sAux, fun _ _ => 0)).1))
       atTop (nhds 1))
-
-```
-
-### `M33` — M33 (`M-1` | `M01 × M30` | Unconditional Nonlinear `NTK` Convergence & `μP` Coupling Limit)
-*File*: `TheoryLab/NNSubRiemannian/M33NonlinearNTKAndMuPLimit.lean` (1522 lines | 10 theorems, 13 lemmas, 10 defs)
-
-**Definitions**: `vecNormSq`, `vecNorm`, `ntkPred`, `ntkRes`, `ntkGram`, `ntkStep`, `mupNLPred`, `mupNLFeatGram`, `mupNLStep`, `couplingDist`
-
-```lean
-theorem mvt_taylor1_remainder {σ σ' : ℝ → ℝ} {L₂ : ℝ} (hL₂ : 0 ≤ L₂)
-    (hd : ∀ z, HasDerivAt σ (σ' z) z)
-    (hlip : ∀ a b, |σ' a - σ' b| ≤ L₂ * |a - b|) (z₁ z₂ : ℝ) :
-    |σ z₂ - σ z₁ - σ' z₁ * (z₂ - z₁)| ≤ L₂ * (z₂ - z₁) ^ 2
-
-theorem symm_contraction_norm_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
-    (hSym : Aᵀ = A) {lamLo lamHi η : ℝ} (_hlo0 : 0 ≤ lamLo) (hη : 0 < η) (hηHi : η * lamHi ≤ 1)
-    (hlo : ∀ v : Fin n → ℝ, lamLo * dotProduct v v ≤ dotProduct v (A.mulVec v))
-    (hhi : ∀ v : Fin n → ℝ, dotProduct v (A.mulVec v) ≤ lamHi * dotProduct v v)
-    (r : Fin n → ℝ) :
-    vecNorm ((1 - η • A).mulVec r) ≤ (1 - η * lamLo) * vecNorm r
-
-theorem hasDerivAt_ntkLoss_entry {N n d : ℕ} (a : Fin N → ℝ) {σ σ' : ℝ → ℝ}
-    (hd : ∀ z, HasDerivAt σ (σ' z) z) (x : Fin n → Fin d → ℝ) (y : Fin n → ℝ)
-    (W : Fin N → Fin d → ℝ) (j₀ : Fin N) (k₀ : Fin d) :
-    HasDerivAt
-      (fun t : ℝ => (2 : ℝ)⁻¹ * vecNormSq (ntkRes a σ x y (Function.update W j₀ (Function.update (W j₀) k₀ t))))
-      (∑ i : Fin n, ntkRes a σ x y W i *
-        ((Real.sqrt N)⁻¹ * a j₀ * σ' (dotProduct (W j₀) (x i)) * x i k₀))
-      (W j₀ k₀)
-
-theorem ntkGram_psd_and_upper {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ} {L₁ R : ℝ}
-    (hL₁ : 0 ≤ L₁) (hR : 0 ≤ R) (hσ' : ∀ z, |σ' z| ≤ L₁)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (W : Fin N → Fin d → ℝ) (v : Fin n → ℝ) :
-    0 ≤ dotProduct v ((ntkGram σ' x W).mulVec v) ∧
-    dotProduct v ((ntkGram σ' x W).mulVec v) ≤ (n : ℝ) * L₁ ^ 2 * R ^ 2 * dotProduct v v
-
-theorem ntkGram_perturbation_bound {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ} {L₁ L₂ R D : ℝ}
-    (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂) (hR : 0 ≤ R) (hD : 0 ≤ D)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ a b, |σ' a - σ' b| ≤ L₂ * |a - b|)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (W W₀ : Fin N → Fin d → ℝ) (hW : ∀ j, vecNorm (W j - W₀ j) ≤ D)
-    (v : Fin n → ℝ) :
-    |dotProduct v ((ntkGram σ' x W - ntkGram σ' x W₀).mulVec v)| ≤
-      (2 * (n : ℝ) * L₁ * L₂ * R ^ 3 * D) * dotProduct v v
-
-theorem ntkStep_weight_drift {N n d : ℕ} {η L₁ R : ℝ}
-    (hη : 0 ≤ η) (hL₁ : 0 ≤ L₁) (hR : 0 ≤ R)
-    (a : Fin N → ℝ) (ha : ∀ j, (a j) ^ 2 = 1)
-    {σ σ' : ℝ → ℝ} (hσ' : ∀ z, |σ' z| ≤ L₁)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (y : Fin n → ℝ) (W : Fin N → Fin d → ℝ) (j : Fin N) :
-    vecNorm (ntkStep η a σ σ' x y W j - W j) ≤
-      (η * L₁ * R * Real.sqrt n / Real.sqrt N) * vecNorm (ntkRes a σ x y W)
-
-theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (hn : 0 < n)
-    (a : Fin N → ℝ) (ha : ∀ j, (a j) ^ 2 = 1)
-    {σ σ' : ℝ → ℝ} {L₁ L₂ R lam₀ η : ℝ}
-    (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂) (hR : 0 ≤ R) (hlam₀ : 0 < lam₀) (hη : 0 < η)
-    (hd : ∀ z, HasDerivAt σ (σ' z) z)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (y : Fin n → ℝ) (W₀ : Fin N → Fin d → ℝ)
-    (hη_ub : η * ((n : ℝ) * L₁ ^ 2 * R ^ 2) ≤ 1)
-    (hK₀ : ∀ v : Fin n → ℝ, lam₀ * dotProduct v v ≤ dotProduct v ((ntkGram σ' x W₀).mulVec v))
-    (hW1 : 2 * (n : ℝ) * L₁ * L₂ * R ^ 3 *
-        (4 * L₁ * R * Real.sqrt n * vecNorm (ntkRes a σ x y W₀) / (lam₀ * Real.sqrt N)) ≤ lam₀ / 2)
-    (hW2 : (η * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) *
-        vecNorm (ntkRes a σ x y W₀) ≤ lam₀ / 4) :
-    let W : ℕ → Fin N → Fin d → ℝ := fun t => (ntkStep η a σ σ' x y)^[t] W₀
-    let r₀ := vecNorm (ntkRes a σ x y W₀)
-    let ρ := 1 - η * lam₀ / 4
-    let Dmax := 4 * L₁ * R * Real.sqrt n * r₀ / (lam₀ * Real.sqrt N)
-    ∀ t : ℕ,
-      vecNorm (ntkRes a σ x y (W t)) ≤ ρ ^ t * r₀ ∧
-      (∀ j : Fin N, vecNorm (W t j - W₀ j) ≤ Dmax) ∧
-      (∀ v : Fin n → ℝ, |dotProduct v ((ntkGram σ' x (W t) - ntkGram σ' x W₀).mulVec v)| ≤
-        (lam₀ / 2) * dotProduct v v) ∧
-      (∀ v : Fin n → ℝ, (lam₀ / 2) * dotProduct v v ≤
-        dotProduct v ((ntkGram σ' x (W t)).mulVec v))
-
-theorem mup_nonlinear_replication_invariance {N k n d : ℕ} (hN : 0 < N) (hk : 0 < k)
-    (η : ℝ) (σ σ' : ℝ → ℝ) (x : Fin n → Fin d → ℝ) (y : Fin n → ℝ)
-    (st₀ : (Fin N → ℝ) × (Fin N → Fin d → ℝ)) :
-    let replIdx : Fin (N * k) → Fin N := fun j => ⟨j.val / k, Nat.div_lt_of_lt_mul (by linarith [j.isLt])⟩
-    let repl : (Fin N → ℝ) × (Fin N → Fin d → ℝ) →
-        (Fin (N * k) → ℝ) × (Fin (N * k) → Fin d → ℝ)
-
-theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
-    (hN₁ : 0 < N₁) (hN₂ : 0 < N₂)
-    (π : Fin N₁ → Fin N₂ → ℝ)
-    (hπ_nn : ∀ j l, 0 ≤ π j l)
-    (hπ_l : ∀ j : Fin N₁, ∑ l : Fin N₂, π j l = (N₁ : ℝ)⁻¹)
-    (hπ_r : ∀ l : Fin N₂, ∑ j : Fin N₁, π j l = (N₂ : ℝ)⁻¹)
-    {η B_σ L₁ L₂ R Y A : ℝ}
-    (hη : 0 ≤ η) (hB : 0 ≤ B_σ) (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂)
-    (hR : 0 ≤ R) (hY : 0 ≤ Y) (hA : 0 ≤ A)
-    {σ σ' : ℝ → ℝ}
-    (hd : ∀ z, HasDerivAt σ (σ' z) z)
-    (hσ_b : ∀ z, |σ z| ≤ B_σ) (hσ' : ∀ z, |σ' z| ≤ L₁)
-    (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (y : Fin n → ℝ) (hy : ∀ i, |y i| ≤ Y)
-    (st₁₀ : (Fin N₁ → ℝ) × (Fin N₁ → Fin d → ℝ))
-    (st₂₀ : (Fin N₂ → ℝ) × (Fin N₂ → Fin d → ℝ))
-    (hbd₁ : ∀ t < T, ∀ j : Fin N₁, |((mupNLStep η σ σ' x y)^[t] st₁₀).1 j| ≤ A)
-    (hbd₂ : ∀ t < T, ∀ l : Fin N₂, |((mupNLStep η σ σ' x y)^[t] st₂₀).1 l| ≤ A) :
-    let st₁ := fun t => (mupNLStep η σ σ' x y)^[t] st₁₀
-    let st₂ := fun t => (mupNLStep η σ σ' x y)^[t] st₂₀
-    let Kr := A * B_σ + Y
-    let Mf := max B_σ (A * L₁ * R)
-    let C := (n : ℝ) * ((B_σ + R * A * L₁) * Mf + max (R * Kr * L₁) (Kr * L₁ * R + R ^ 2 * Kr * A * L₂))
-    ∀ t ≤ T,
-      couplingDist π (st₁ t) (st₂ t) ≤ Real.exp (η * C * t) * couplingDist π st₁₀ st₂₀ ∧
-      (t < T → ∀ i : Fin n,
-        |mupNLPred σ (st₁ t) (x i) - mupNLPred σ (st₂ t) (x i)| ≤
-          Mf * Real.exp (η * C * t) * couplingDist π st₁₀ st₂₀)
-
-theorem m33_ntk_vs_mup_tanh_witness :
-    (∀ (N : ℕ), 1024 ≤ N →
-      let W₀ : Fin N → Fin 1 → ℝ := fun _ _ => 0
-      let a : Fin N → ℝ := fun _ => 1
-      let x : Fin 1 → Fin 1 → ℝ := fun _ _ => 1
-      let y : Fin 1 → ℝ := fun _ => 1
-      let W : ℕ → Fin N → Fin 1 → ℝ :=
-        fun t => (ntkStep (1 / 2) a Real.tanh (fun z => (Real.cosh z)⁻¹ ^ 2) x y)^[t] W₀
-      ∀ t : ℕ,
-        vecNorm (ntkRes a Real.tanh x y (W t)) ≤ (7 / 8 : ℝ) ^ t ∧
-        (∀ j : Fin N, vecNorm (W t j - W₀ j) ≤ 4 / Real.sqrt N)) ∧
-    (∀ (N : ℕ), 0 < N →
-      let st₀ : (Fin N → ℝ) × (Fin N → Fin 1 → ℝ) := (fun _ => 1, fun _ _ => 0)
-      let x : Fin 1 → Fin 1 → ℝ := fun _ _ => 1
-      let y : Fin 1 → ℝ := fun _ => 1
-      let st₁ := mupNLStep (1 / 2) Real.tanh (fun z => (Real.cosh z)⁻¹ ^ 2) x y st₀
-      (∀ j : Fin N, st₁.2 j 0 = 1 / 2) ∧
-      mupNLFeatGram Real.tanh x st₀.2 0 0 = 0 ∧
-      1 / 9 < mupNLFeatGram Real.tanh x st₁.2 0 0)
 
 ```

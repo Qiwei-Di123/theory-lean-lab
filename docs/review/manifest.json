@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "8a78d05",
-  "commit_date": "2026-12-30 13:52:31 +0000",
-  "generated_at": "2026-12-30 13:58 UTC",
+  "commit_sha": "5d62948",
+  "commit_date": "2026-12-30 14:34:28 +0000",
+  "generated_at": "2026-12-30 14:39 UTC",
   "integrity_passed": true,
-  "total_lean_files": 281,
-  "total_lines": 273313,
-  "total_theorems": 1902,
-  "total_lemmas": 1200,
+  "total_lean_files": 284,
+  "total_lines": 276455,
+  "total_theorems": 1931,
+  "total_lemmas": 1207,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 41,
-    "O": 42,
-    "D": 40,
-    "M": 34
+    "O": 43,
+    "D": 41,
+    "M": 35
   },
   "recent_modules": [
+    {
+      "id": "O43",
+      "title": "O43 (`O-2` | `O03 × O39 × C01`): — General-Angle & Arbitrary-`d` Rotating-Eigenspace EoS Phase Diagrams — and Exact Multi-Step Coupled Bilinear EoS Self-Stabilization",
+      "theorems": 13,
+      "file": "TheoryLab/NNSubRiemannian/O43RotatingAndBilinearEoS.lean"
+    },
     {
       "id": "A41",
       "title": "A41 (`A-3` | `A39 × M31`): — Trained Zero-Bias `tanh` + Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Finite-Step GD Trajectories",
@@ -71,26 +77,20 @@
       "title": "A39 (`A-3` | `A06 × A36 × O40`): — Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Gradient-Vanishing Dichotomy & Curse of Depth",
       "theorems": 17,
       "file": "TheoryLab/NNSubRiemannian/A39PrePostRMSNormEpsDichotomy.lean"
-    },
-    {
-      "id": "M32",
-      "title": "M32 (`M-4` | `M04`): — First-Principles Spectral Emergence & Systems-Overhead Distortion for Neural Scaling Laws",
-      "theorems": 14,
-      "file": "TheoryLab/NNSubRiemannian/M32SpectralEmergenceAndOverhead.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 105.8,
-      "est_tokens": 30304
+      "size_kb": 105.3,
+      "est_tokens": 30112
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 55.4,
-      "est_tokens": 15074
+      "size_kb": 56.4,
+      "est_tokens": 15428
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,20 +101,20 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 222.7,
-      "est_tokens": 60095
+      "size_kb": 231.5,
+      "est_tokens": 62472
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 194.1,
-      "est_tokens": 52742
+      "size_kb": 199.2,
+      "est_tokens": 54144
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 183.2,
-      "est_tokens": 49534
+      "size_kb": 189.1,
+      "est_tokens": 51131
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1064.1,
-      "est_tokens": 289510
+      "size_kb": 1083.8,
+      "est_tokens": 294887
     }
   }
 }
