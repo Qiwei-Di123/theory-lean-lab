@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "edf0108",
-  "commit_date": "2026-12-30 19:29:47 +0000",
-  "generated_at": "2026-12-30 19:36 UTC",
+  "commit_sha": "ec58512",
+  "commit_date": "2026-12-30 19:42:51 +0000",
+  "generated_at": "2026-12-30 19:48 UTC",
   "integrity_passed": true,
-  "total_lean_files": 290,
-  "total_lines": 286293,
-  "total_theorems": 2016,
-  "total_lemmas": 1285,
+  "total_lean_files": 291,
+  "total_lines": 287101,
+  "total_theorems": 2026,
+  "total_lemmas": 1291,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 43,
     "O": 45,
-    "D": 42,
+    "D": 43,
     "M": 36
   },
   "recent_modules": [
+    {
+      "id": "D43",
+      "title": "D43 (`D-5` | `D36 × M34`): — Coupled Softmax-Attention vs. Lookup-Memorizer Grokking Transition & — Universal `λ > 0` Stationary-Point Generalization Theorem",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/D43AttentionGrokking.lean"
+    },
     {
       "id": "O45",
       "title": "O45 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v_t)` Convergence — & Rotational Symmetry Breaking on Real `ε_n > 0` `R",
@@ -71,26 +77,20 @@
       "title": "O43 (`O-2` | `O03 × O39 × C01`): — General-Angle & Arbitrary-`d` Rotating-Eigenspace EoS Phase Diagrams — and Exact Multi-Step Coupled Bilinear EoS Self-Stabilization",
       "theorems": 13,
       "file": "TheoryLab/NNSubRiemannian/O43RotatingAndBilinearEoS.lean"
-    },
-    {
-      "id": "A41",
-      "title": "A41 (`A-3` | `A39 × M31`): — Trained Zero-Bias `tanh` + Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Finite-Step GD Trajectories",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/A41TrainedTanhPrePostNormGD.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 110.2,
-      "est_tokens": 31558
+      "size_kb": 106.9,
+      "est_tokens": 30676
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 56.9,
-      "est_tokens": 15670
+      "size_kb": 55.3,
+      "est_tokens": 15293
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -107,8 +107,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 204.2,
-      "est_tokens": 55538
+      "size_kb": 208.9,
+      "est_tokens": 56849
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1146.5,
-      "est_tokens": 312035
+      "size_kb": 1151.2,
+      "est_tokens": 313346
     }
   }
 }

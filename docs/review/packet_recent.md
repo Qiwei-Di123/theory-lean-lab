@@ -20,14 +20,103 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `edf0108`, committed `2026-12-30 19:29:47 +0000`)
-- **Generated**: `2026-12-30 19:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 290 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `290` Lean files (`286,293` lines), **`2016`** public `theorem` declarations, **`1285`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ec58512`, committed `2026-12-30 19:42:51 +0000`)
+- **Generated**: `2026-12-30 19:48 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 291 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `291` Lean files (`287,101` lines), **`2026`** public `theorem` declarations, **`1291`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D43` — D43 (`D-5` | `D36 × M34`): — Coupled Softmax-Attention vs. Lookup-Memorizer Grokking Transition & — Universal `λ > 0` Stationary-Point Generalization Theorem
+*File*: `TheoryLab/NNSubRiemannian/D43AttentionGrokking.lean` (808 lines | 10 theorems, 6 lemmas, 6 defs)
+
+**Definitions**: `attnProb`, `attnGrokLoss`, `attnGrokTestLoss`, `attnGrokMeanRes`, `attnGrokFullStep`, `attnGrokRedStep`
+
+```lean
+theorem hasDerivAt_attnProb {T : ℕ} (hT : 2 ≤ T) (β : ℝ) :
+    HasDerivAt (attnProb T) (attnProb T β * (1 - attnProb T β)) β
+
+theorem hasDerivAt_attnGrokLoss_beta {N T : ℕ} (hN : 0 < N) (hT : 2 ≤ T)
+    (lam β w : ℝ) (M : Fin N → ℝ) :
+    HasDerivAt (fun b => attnGrokLoss N T lam b w M)
+      (w * (attnProb T β * (1 - attnProb T β)) * attnGrokMeanRes N T β w M + lam * β) β
+
+theorem hasDerivAt_attnGrokLoss_w {N T : ℕ} (hN : 0 < N)
+    (lam β w : ℝ) (M : Fin N → ℝ) :
+    HasDerivAt (fun u => attnGrokLoss N T lam β u M)
+      (attnProb T β * attnGrokMeanRes N T β w M + lam * w) w
+
+theorem hasDerivAt_attnGrokLoss_mem {N T : ℕ} (hN : 0 < N)
+    (lam β w : ℝ) (M : Fin N → ℝ) (i₀ : Fin N) :
+    HasDerivAt (fun z => attnGrokLoss N T lam β w (Function.update M i₀ z))
+      ((1 / (N : ℝ)) * (w * attnProb T β + M i₀ - 1) + lam * M i₀) (M i₀)
+
+theorem attnGrok_fullGD_symmetry_reduction {N T : ℕ} (hN : 0 < N)
+    (η lam β₀ w₀ m₀ : ℝ) :
+    ∀ t : ℕ,
+      let full := (attnGrokFullStep N T η lam)^[t] (β₀, w₀, fun _ => m₀)
+      let red := (attnGrokRedStep N T η lam)^[t] (β₀, w₀, m₀)
+      full = (red.1, red.2.1, fun _ => red.2.2)
+
+theorem attnGrok_pure_mem_opt {N T : ℕ} (hN : 0 < N) {lam : ℝ} (hlam : 0 < lam) :
+    let mStar := 1 / (1 + lam * (N : ℝ))
+    attnGrokLoss N T lam 0 0 (fun _ => mStar) = lam * (N : ℝ) / (2 * (1 + lam * (N : ℝ))) ∧
+    attnGrokTestLoss T 0 0 = 1 / 2 ∧
+    (∀ M : Fin N → ℝ,
+      lam * (N : ℝ) / (2 * (1 + lam * (N : ℝ))) ≤ attnGrokLoss N T lam 0 0 M)
+
+theorem attnGrok_global_min_generalizes {N T : ℕ} {lam δ : ℝ}
+    (hN : 0 < N) (hT : 2 ≤ T) (hlam : 0 < lam) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hcross :
+      let B := Real.log ((1 - δ) * ((T : ℝ) - 1) / δ)
+      (1 + lam * (N : ℝ)) * (B ^ 2 + (1 / (1 - δ)) ^ 2) < δ ^ 2 * (N : ℝ)) :
+    let B := Real.log ((1 - δ) * ((T : ℝ) - 1) / δ)
+    attnGrokLoss N T lam B (1 / (1 - δ)) 0 < lam * (N : ℝ) / (2 * (1 + lam * (N : ℝ))) ∧
+    ∀ (β w : ℝ) (M : Fin N → ℝ),
+      attnGrokLoss N T lam β w M ≤ attnGrokLoss N T lam B (1 / (1 - δ)) 0 →
+      attnGrokTestLoss T β w < δ ^ 2 / 2
+
+theorem attnGrok_no_wd_memorization_trap {N T : ℕ} {η : ℝ}
+    (hN : 0 < N) (hTN : 4 * N ≤ T) (hη0 : 0 < η) (hηN : η ≤ (N : ℝ) / 2) :
+    ∀ t : ℕ,
+      let full := (attnGrokFullStep N T η 0)^[t] (0, 0, fun _ => 0)
+      attnGrokLoss N T 0 full.1 full.2.1 full.2.2 ≤ (1 / 2) * (1 - η / (N : ℝ)) ^ (2 * t) ∧
+      full.1 ≤ 4 * (N : ℝ) ^ 2 / (T : ℝ) ^ 2 ∧
+      full.2.1 ≤ 2 * (N : ℝ) / (T : ℝ) ∧
+      9 / 32 ≤ attnGrokTestLoss T full.1 full.2.1
+
+theorem attnGrok_every_crit_pt_generalizes {N T : ℕ} {lam β w : ℝ} {M : Fin N → ℝ}
+    (hN : 0 < N) (hT : 2 ≤ T) (hlam : 0 < lam)
+    (hβ : w * (attnProb T β * (1 - attnProb T β)) * attnGrokMeanRes N T β w M + lam * β = 0)
+    (hw : attnProb T β * attnGrokMeanRes N T β w M + lam * w = 0)
+    (hM : ∀ i : Fin N, (1 / (N : ℝ)) * (w * attnProb T β + M i - 1) + lam * M i = 0) :
+    ∃ m : ℝ,
+      (∀ i, M i = m) ∧
+      0 < β ∧ 0 < w ∧ 0 < m ∧
+      w * attnProb T β = (N : ℝ) * (attnProb T β) ^ 2 * m ∧
+      (N : ℝ) / ((T : ℝ) ^ 2 * (1 + lam * (N : ℝ)) + (N : ℝ)) < w * attnProb T β ∧
+      m < (T : ℝ) ^ 2 / ((T : ℝ) ^ 2 * (1 + lam * (N : ℝ)) + (N : ℝ))
+
+theorem d43_attention_grokking_witness :
+    (∀ t : ℕ,
+      let full := (attnGrokFullStep 1 4 (1 / 2) 0)^[t] (0, 0, fun _ => 0)
+      attnGrokLoss 1 4 0 full.1 full.2.1 full.2.2 ≤ (1 / 2) * (1 / 2 : ℝ) ^ (2 * t) ∧
+      9 / 32 ≤ attnGrokTestLoss 4 full.1 full.2.1) ∧
+    (∀ (β w : ℝ) (M : Fin 160 → ℝ),
+      w * (attnProb 4 β * (1 - attnProb 4 β)) * attnGrokMeanRes 160 4 β w M +
+        (1 / 1600 : ℝ) * β = 0 →
+      attnProb 4 β * attnGrokMeanRes 160 4 β w M + (1 / 1600 : ℝ) * w = 0 →
+      (∀ i, (1 / (160 : ℝ)) * (w * attnProb 4 β + M i - 1) + (1 / 1600 : ℝ) * M i = 0) →
+      9 / 10 < w * attnProb 4 β ∧ attnGrokTestLoss 4 β w < 1 / 200) ∧
+    (let B := Real.log ((1 - (1 / 5 : ℝ)) * ((4 : ℝ) - 1) / (1 / 5 : ℝ))
+     attnGrokLoss 1000 4 (1 / 1000) B (5 / 4) 0 < (1 / 1000 : ℝ) * 1000 / (2 * (1 + (1 / 1000 : ℝ) * 1000)) ∧
+     ∀ (β w : ℝ) (M : Fin 1000 → ℝ),
+       attnGrokLoss 1000 4 (1 / 1000) β w M ≤ attnGrokLoss 1000 4 (1 / 1000) B (5 / 4) 0 →
+       attnGrokTestLoss 4 β w < 1 / 50)
+
+```
 
 ### `O45` — O45 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v_t)` Convergence — & Rotational Symmetry Breaking on Real `ε_n > 0` `R
 *File*: `TheoryLab/NNSubRiemannian/O45AdamWRmsNormEpsNonlinear.lean` (2455 lines | 16 theorems, 26 lemmas, 17 defs)
@@ -892,126 +981,5 @@ theorem o44_nonaligned_and_momentum_muon_witness :
       let run (c : ℝ) : ℕ → ℝ × ℝ :=
         Nat.rec (1, 0) (fun _ p => let m' := (9 / 10 : ℝ) * p.2 + c * p.1; (p.1 - (1 / 4) * sgnR m', m'))
       (run 100 t).1 = (run 1 t).1)
-
-```
-
-### `A42` — A42 (`A-5` | `A07 × A40`): Multi-Token Input-Dependent Soft-Mixture MoE — & Data-Dependent Selective-SSM (Mamba) Copy-With-Distractors Training Trajectories
-*File*: `TheoryLab/NNSubRiemannian/A42MultiTokenMoEAndSelectiveSSM.lean` (1374 lines | 16 theorems, 7 lemmas, 15 defs)
-
-**Definitions**: `mtMoeProb`, `mtMoePred`, `mtMoeAvgLoad`, `mtMoeTaskLoss`, `mtMoeBatchAuxLoss`, `switchX`, `switchY`, `moe2Step`, `ltiState`, `ltiCopyLoss`, `selSigmoid`, `selState`, `selCopyLoss`, `selCopyGrad`, `selStep`
-
-```lean
-theorem mtMoeBatchAuxLoss_bounds {N E d : ℕ} (hN : 0 < N) (hE : 0 < E)
-    (R : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) :
-    1 ≤ mtMoeBatchAuxLoss R x ∧ mtMoeBatchAuxLoss R x ≤ (E : ℝ)
-
-theorem hasDerivAt_mtMoeTaskLoss_expert {N E d : ℕ}
-    (R W : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
-    (e₀ : Fin E) (k₀ : Fin d) :
-    HasDerivAt
-      (fun t : ℝ => mtMoeTaskLoss R (Function.update W e₀ (Function.update (W e₀) k₀ t)) x y)
-      ((N : ℝ)⁻¹ * ∑ i : Fin N, (mtMoePred R W x i - y i) * mtMoeProb R x i e₀ * x i k₀)
-      (W e₀ k₀)
-
-theorem hasDerivAt_mtMoeTaskLoss_router {N E d : ℕ} (hE : 0 < E)
-    (R W : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
-    (e₀ : Fin E) (k₀ : Fin d) :
-    HasDerivAt
-      (fun t : ℝ => mtMoeTaskLoss (Function.update R e₀ (Function.update (R e₀) k₀ t)) W x y)
-      ((N : ℝ)⁻¹ * ∑ i : Fin N,
-        (mtMoePred R W x i - y i) * mtMoeProb R x i e₀ *
-          (dotProduct (W e₀) (x i) - mtMoePred R W x i) * x i k₀)
-      (R e₀ k₀)
-
-theorem hasDerivAt_mtMoeBatchAuxLoss_router {N E d : ℕ} (hE : 0 < E)
-    (R : Fin E → Fin d → ℝ) (x : Fin N → Fin d → ℝ) (e₀ : Fin E) (k₀ : Fin d) :
-    HasDerivAt
-      (fun t : ℝ => (2 : ℝ)⁻¹ *
-        mtMoeBatchAuxLoss (Function.update R e₀ (Function.update (R e₀) k₀ t)) x)
-      (((E : ℝ) / (N : ℝ)) * ∑ i : Fin N,
-        mtMoeProb R x i e₀ *
-          (mtMoeAvgLoad R x e₀ - ∑ a : Fin E, mtMoeAvgLoad R x a * mtMoeProb R x i a) * x i k₀)
-      (R e₀ k₀)
-
-theorem dense_linear_task_switch_lower (ws wc b : ℝ) :
-    (2 * (4 : ℝ))⁻¹ * ∑ i : Fin 4, (ws * switchX i 0 + wc * switchX i 1 + b - switchY i) ^ 2 =
-      (2 : ℝ)⁻¹ * (ws ^ 2 + wc ^ 2 + b ^ 2 + 1) ∧
-    (2 : ℝ)⁻¹ ≤ (2 * (4 : ℝ))⁻¹ *
-      ∑ i : Fin 4, (ws * switchX i 0 + wc * switchX i 1 + b - switchY i) ^ 2
-
-theorem moe2_task_switch_exact (β w : ℝ) :
-    let R : Fin 2 → Fin 2 → ℝ := ![![0, β], ![0, -β]]
-    let W : Fin 2 → Fin 2 → ℝ := ![![w, 0], ![-w, 0]]
-    (∀ e : Fin 2, mtMoeAvgLoad R switchX e = (1 / 2 : ℝ)) ∧
-    mtMoeBatchAuxLoss R switchX = 1 ∧
-    mtMoeTaskLoss R W switchX switchY = (2 : ℝ)⁻¹ * (Real.tanh β * w - 1) ^ 2
-
-theorem moe2_zero_wd_global_exp_conv {η β₀ w₀ : ℝ}
-    (hβ₀ : 0 < β₀) (hw₀ : 0 ≤ w₀) (hr₀ : Real.tanh β₀ * w₀ ≤ 1)
-    (hη_pos : 0 < η) (hη_ub : η * ((Real.tanh β₀)⁻¹ + 1) ^ 2 ≤ 1) (t : ℕ) :
-    let p := (moe2Step η 0)^[t] (β₀, w₀)
-    let τ₀ := Real.tanh β₀
-    β₀ ≤ p.1 ∧ w₀ ≤ p.2 ∧ 0 ≤ 1 - Real.tanh p.1 * p.2 ∧
-    1 - Real.tanh p.1 * p.2 ≤ (1 - η * τ₀ ^ 2) ^ t * (1 - τ₀ * w₀) ∧
-    (2 : ℝ)⁻¹ * (Real.tanh p.1 * p.2 - 1) ^ 2 ≤
-      (1 - η * τ₀ ^ 2) ^ (2 * t) * ((2 : ℝ)⁻¹ * (τ₀ * w₀ - 1) ^ 2)
-
-theorem moe2_with_wd_hard_routing_emergence {η lamW β₀ w₀ : ℝ}
-    (hβ₀ : 1 ≤ β₀) (hlam0 : 0 < lamW) (hlam1 : lamW ≤ 1 / 4)
-    (hw₀ : 1 / 2 ≤ w₀) (hr₀ : lamW / 4 ≤ 1 - Real.tanh β₀ * w₀)
-    (hη_pos : 0 < η) (hη_ub : η ≤ lamW / 16) (t : ℕ) :
-    let p := (moe2Step η lamW)^[t] (β₀, w₀)
-    1 ≤ p.1 ∧ 1 / 2 ≤ p.2 ∧ p.2 ≤ 4 / 3 ∧
-    lamW / 4 ≤ 1 - Real.tanh p.1 * p.2 ∧
-    Real.exp (2 * β₀) + (η * lamW / 4) * (t : ℝ) ≤ Real.exp (2 * p.1) ∧
-    1 - (Real.exp (2 * β₀) + (η * lamW / 4) * (t : ℝ))⁻¹ ≤ moeRouter ![p.1, -p.1] 0
-
-theorem ltiCopyLoss_exact (T : ℕ) (a b : ℝ) :
-    ltiCopyLoss T a b = (b * a ^ T - 1) ^ 2 + b ^ 2 * ∑ k : Fin T, a ^ (2 * k.val)
-
-theorem lti_stable_copy_loss_lower (T : ℕ) (a b : ℝ) (ha : |a| ≤ 1) :
-    (T : ℝ) / ((T : ℝ) + 1) ≤ ltiCopyLoss T a b
-
-theorem lti_unstable_sensitivity_blowup (T : ℕ) {a b : ℝ} (hb : b * a ^ T = 1) (s : ℝ) :
-    |ltiState (2 * T) a b s (fun _ => 0) - ltiState (2 * T) a b (-s) (fun _ => 0)| =
-      2 * |a| ^ T * |s|
-
-theorem selState_bibo_stable (T : ℕ) (α s : ℝ) (d : Fin T → ℝ)
-    (hs : |s| ≤ 1) (hd : ∀ k : Fin T, |d k| ≤ 1) :
-    |selState T α s d| ≤ 1
-
-theorem selCopyLoss_exact (T : ℕ) (α : ℝ) :
-    let p := selSigmoid α
-    selCopyLoss T α = (1 - p ^ (T + 1)) ^ 2 + ((1 - p) / (1 + p)) * (1 - p ^ (2 * T))
-
-theorem hasDerivAt_selCopyLoss (T : ℕ) (hT : 1 ≤ T) (α : ℝ) :
-    HasDerivAt (selCopyLoss T) (selCopyGrad T α) α ∧ selCopyGrad T α < 0
-
-theorem sel_ssm_gd_global_convergence (T : ℕ) (hT : 1 ≤ T) {η α₀ : ℝ}
-    (hη : 0 < η) (hα₀ : 0 ≤ α₀) (t : ℕ) :
-    let α := (selStep T η)^[t] α₀
-    α₀ ≤ α ∧
-    Real.exp (2 * α₀) + (η / 8) * (t : ℝ) ≤ Real.exp (2 * α) ∧
-    1 - selSigmoid α ≤ (Real.sqrt (Real.exp (2 * α₀) + (η / 8) * (t : ℝ)))⁻¹ ∧
-    selCopyLoss T α ≤ (((T : ℝ) + 1) ^ 2 + 1) /
-      Real.sqrt (Real.exp (2 * α₀) + (η / 8) * (t : ℝ))
-
-theorem a42_mtmoe_and_selssm_witness :
-    (∀ ws wc b : ℝ, (2 : ℝ)⁻¹ ≤ (2 * (4 : ℝ))⁻¹ *
-      ∑ i : Fin 4, (ws * switchX i 0 + wc * switchX i 1 + b - switchY i) ^ 2) ∧
-    (∀ t : ℕ,
-      let p := (moe2Step (1 / 16) 0)^[t] (1, 1 / 2)
-      mtMoeBatchAuxLoss ![![0, p.1], ![0, -p.1]] switchX = 1 ∧
-      (2 : ℝ)⁻¹ * (Real.tanh p.1 * p.2 - 1) ^ 2 ≤
-        (1 - (9 / 256 : ℝ)) ^ (2 * t) * ((2 : ℝ)⁻¹ * (Real.tanh 1 * (1 / 2) - 1) ^ 2)) ∧
-    (∀ t : ℕ,
-      let p := (moe2Step (1 / 64) (1 / 4))^[t] (1, 1 / 2)
-      1 - (Real.exp 2 + (t : ℝ) / 1024)⁻¹ ≤ moeRouter ![p.1, -p.1] 0) ∧
-    (∀ a b : ℝ, |a| ≤ 1 → (10 / 11 : ℝ) ≤ ltiCopyLoss 10 a b) ∧
-    (∀ t : ℕ,
-      let α := (selStep 10 1)^[t] 0
-      (∀ s d, |s| ≤ 1 → (∀ k : Fin 10, |d k| ≤ 1) → |selState 10 α s d| ≤ 1) ∧
-      selCopyLoss 10 α ≤ (122 : ℝ) / Real.sqrt (1 + (t : ℝ) / 8)) ∧
-    (∃ t : ℕ, selCopyLoss 10 ((selStep 10 1)^[t] 0) < (1 / 2 : ℝ))
 
 ```

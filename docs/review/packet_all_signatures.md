@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `edf0108`, committed `2026-12-30 19:29:47 +0000`)
-- **Generated**: `2026-12-30 19:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 290 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `290` Lean files (`286,293` lines), **`2016`** public `theorem` declarations, **`1285`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ec58512`, committed `2026-12-30 19:42:51 +0000`)
+- **Generated**: `2026-12-30 19:48 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 291 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `291` Lean files (`287,101` lines), **`2026`** public `theorem` declarations, **`1291`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
 
 ---
-## All 199 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 200 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -13376,7 +13376,7 @@ theorem o45_adamw_rmsnorm_eps_witness :
 
 ```
 
-## === Pillar `D` (42 modules) ===
+## === Pillar `D` (43 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -16956,6 +16956,93 @@ theorem d42_anisotropic_double_descent_witness :
       0 < v₀ ∧ silvF s γ v₀ = 0 ∧
       anisoRisk s β γ 1 v₀ ≤ 41 / 128 ∧
       (15 / 16 : ℝ) ≤ D39DoubleDescent.ridgelessRisk γ 1 1)
+
+```
+
+### `D43` — D43 (`D-5` | `D36 × M34`): — Coupled Softmax-Attention vs. Lookup-Memorizer Grokking Transition & — Universal `λ > 0` Stationary-Point Generalization Theorem
+*File*: `TheoryLab/NNSubRiemannian/D43AttentionGrokking.lean` (808 lines | 10 theorems, 6 lemmas, 6 defs)
+
+```lean
+theorem hasDerivAt_attnProb {T : ℕ} (hT : 2 ≤ T) (β : ℝ) :
+    HasDerivAt (attnProb T) (attnProb T β * (1 - attnProb T β)) β
+
+theorem hasDerivAt_attnGrokLoss_beta {N T : ℕ} (hN : 0 < N) (hT : 2 ≤ T)
+    (lam β w : ℝ) (M : Fin N → ℝ) :
+    HasDerivAt (fun b => attnGrokLoss N T lam b w M)
+      (w * (attnProb T β * (1 - attnProb T β)) * attnGrokMeanRes N T β w M + lam * β) β
+
+theorem hasDerivAt_attnGrokLoss_w {N T : ℕ} (hN : 0 < N)
+    (lam β w : ℝ) (M : Fin N → ℝ) :
+    HasDerivAt (fun u => attnGrokLoss N T lam β u M)
+      (attnProb T β * attnGrokMeanRes N T β w M + lam * w) w
+
+theorem hasDerivAt_attnGrokLoss_mem {N T : ℕ} (hN : 0 < N)
+    (lam β w : ℝ) (M : Fin N → ℝ) (i₀ : Fin N) :
+    HasDerivAt (fun z => attnGrokLoss N T lam β w (Function.update M i₀ z))
+      ((1 / (N : ℝ)) * (w * attnProb T β + M i₀ - 1) + lam * M i₀) (M i₀)
+
+theorem attnGrok_fullGD_symmetry_reduction {N T : ℕ} (hN : 0 < N)
+    (η lam β₀ w₀ m₀ : ℝ) :
+    ∀ t : ℕ,
+      let full := (attnGrokFullStep N T η lam)^[t] (β₀, w₀, fun _ => m₀)
+      let red := (attnGrokRedStep N T η lam)^[t] (β₀, w₀, m₀)
+      full = (red.1, red.2.1, fun _ => red.2.2)
+
+theorem attnGrok_pure_mem_opt {N T : ℕ} (hN : 0 < N) {lam : ℝ} (hlam : 0 < lam) :
+    let mStar := 1 / (1 + lam * (N : ℝ))
+    attnGrokLoss N T lam 0 0 (fun _ => mStar) = lam * (N : ℝ) / (2 * (1 + lam * (N : ℝ))) ∧
+    attnGrokTestLoss T 0 0 = 1 / 2 ∧
+    (∀ M : Fin N → ℝ,
+      lam * (N : ℝ) / (2 * (1 + lam * (N : ℝ))) ≤ attnGrokLoss N T lam 0 0 M)
+
+theorem attnGrok_global_min_generalizes {N T : ℕ} {lam δ : ℝ}
+    (hN : 0 < N) (hT : 2 ≤ T) (hlam : 0 < lam) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hcross :
+      let B := Real.log ((1 - δ) * ((T : ℝ) - 1) / δ)
+      (1 + lam * (N : ℝ)) * (B ^ 2 + (1 / (1 - δ)) ^ 2) < δ ^ 2 * (N : ℝ)) :
+    let B := Real.log ((1 - δ) * ((T : ℝ) - 1) / δ)
+    attnGrokLoss N T lam B (1 / (1 - δ)) 0 < lam * (N : ℝ) / (2 * (1 + lam * (N : ℝ))) ∧
+    ∀ (β w : ℝ) (M : Fin N → ℝ),
+      attnGrokLoss N T lam β w M ≤ attnGrokLoss N T lam B (1 / (1 - δ)) 0 →
+      attnGrokTestLoss T β w < δ ^ 2 / 2
+
+theorem attnGrok_no_wd_memorization_trap {N T : ℕ} {η : ℝ}
+    (hN : 0 < N) (hTN : 4 * N ≤ T) (hη0 : 0 < η) (hηN : η ≤ (N : ℝ) / 2) :
+    ∀ t : ℕ,
+      let full := (attnGrokFullStep N T η 0)^[t] (0, 0, fun _ => 0)
+      attnGrokLoss N T 0 full.1 full.2.1 full.2.2 ≤ (1 / 2) * (1 - η / (N : ℝ)) ^ (2 * t) ∧
+      full.1 ≤ 4 * (N : ℝ) ^ 2 / (T : ℝ) ^ 2 ∧
+      full.2.1 ≤ 2 * (N : ℝ) / (T : ℝ) ∧
+      9 / 32 ≤ attnGrokTestLoss T full.1 full.2.1
+
+theorem attnGrok_every_crit_pt_generalizes {N T : ℕ} {lam β w : ℝ} {M : Fin N → ℝ}
+    (hN : 0 < N) (hT : 2 ≤ T) (hlam : 0 < lam)
+    (hβ : w * (attnProb T β * (1 - attnProb T β)) * attnGrokMeanRes N T β w M + lam * β = 0)
+    (hw : attnProb T β * attnGrokMeanRes N T β w M + lam * w = 0)
+    (hM : ∀ i : Fin N, (1 / (N : ℝ)) * (w * attnProb T β + M i - 1) + lam * M i = 0) :
+    ∃ m : ℝ,
+      (∀ i, M i = m) ∧
+      0 < β ∧ 0 < w ∧ 0 < m ∧
+      w * attnProb T β = (N : ℝ) * (attnProb T β) ^ 2 * m ∧
+      (N : ℝ) / ((T : ℝ) ^ 2 * (1 + lam * (N : ℝ)) + (N : ℝ)) < w * attnProb T β ∧
+      m < (T : ℝ) ^ 2 / ((T : ℝ) ^ 2 * (1 + lam * (N : ℝ)) + (N : ℝ))
+
+theorem d43_attention_grokking_witness :
+    (∀ t : ℕ,
+      let full := (attnGrokFullStep 1 4 (1 / 2) 0)^[t] (0, 0, fun _ => 0)
+      attnGrokLoss 1 4 0 full.1 full.2.1 full.2.2 ≤ (1 / 2) * (1 / 2 : ℝ) ^ (2 * t) ∧
+      9 / 32 ≤ attnGrokTestLoss 4 full.1 full.2.1) ∧
+    (∀ (β w : ℝ) (M : Fin 160 → ℝ),
+      w * (attnProb 4 β * (1 - attnProb 4 β)) * attnGrokMeanRes 160 4 β w M +
+        (1 / 1600 : ℝ) * β = 0 →
+      attnProb 4 β * attnGrokMeanRes 160 4 β w M + (1 / 1600 : ℝ) * w = 0 →
+      (∀ i, (1 / (160 : ℝ)) * (w * attnProb 4 β + M i - 1) + (1 / 1600 : ℝ) * M i = 0) →
+      9 / 10 < w * attnProb 4 β ∧ attnGrokTestLoss 4 β w < 1 / 200) ∧
+    (let B := Real.log ((1 - (1 / 5 : ℝ)) * ((4 : ℝ) - 1) / (1 / 5 : ℝ))
+     attnGrokLoss 1000 4 (1 / 1000) B (5 / 4) 0 < (1 / 1000 : ℝ) * 1000 / (2 * (1 + (1 / 1000 : ℝ) * 1000)) ∧
+     ∀ (β w : ℝ) (M : Fin 1000 → ℝ),
+       attnGrokLoss 1000 4 (1 / 1000) β w M ≤ attnGrokLoss 1000 4 (1 / 1000) B (5 / 4) 0 →
+       attnGrokTestLoss 4 β w < 1 / 50)
 
 ```
 
