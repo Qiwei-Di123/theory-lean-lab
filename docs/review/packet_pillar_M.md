@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ed71a1e`, committed `2026-12-30 12:47:20 +0000`)
-- **Generated**: `2026-12-30 12:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 279 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `279` Lean files (`268,668` lines), **`1869`** public `theorem` declarations, **`1160`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=33 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b357b64`, committed `2026-12-30 13:16:22 +0000`)
+- **Generated**: `2026-12-30 13:21 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 280 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `280` Lean files (`271,260` lines), **`1892`** public `theorem` declarations, **`1178`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=34 (Macro Effective Theory) | Base=93
 
 ---
-## All 33 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 34 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -3042,5 +3042,193 @@ theorem m33_ntk_vs_mup_tanh_witness :
       (∀ j : Fin N, st₁.2 j 0 = 1 / 2) ∧
       mupNLFeatGram Real.tanh x st₀.2 0 0 = 0 ∧
       1 / 9 < mupNLFeatGram Real.tanh x st₁.2 0 0)
+
+```
+
+### `M34` — M34 (`M-5` | `M29 × M31 × Support.BooleanFourierHypercontractivityAndArrow × Support.ProductAzuma`): — Fresh-Prompt-Per-Task Nonlinear Softmax Attention In-Context Retrieval & Full
+*File*: `TheoryLab/NNSubRiemannian/M34SoftmaxICLFreshPrompt.lean` (2592 lines | 23 theorems, 18 lemmas, 16 defs)
+
+```lean
+theorem iclCELoss_eq_lse_shift {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    iclCELoss Q X istar =
+      Real.log ((matchCount X istar : ℝ) +
+          ∑ j : Fin n, if X j ≠ X istar then Real.exp (shiftedLogit Q X istar j) else 0) -
+        Real.log (matchCount X istar : ℝ)
+
+theorem pop_matchCount_exact {d n : ℕ} (hn : 0 < n) :
+    (Fintype.card (Prompt d n) : ℝ)⁻¹ * ∑ p : Prompt d n, (matchCount p.1 p.2 : ℝ) =
+      1 + ((n : ℝ) - 1) * ((2 : ℝ)⁻¹) ^ d
+
+theorem iclPopCELoss_zero_lower {d n : ℕ} (hn : 0 < n) :
+    Real.log ((n : ℝ) / (1 + ((n : ℝ) - 1) * ((2 : ℝ)⁻¹) ^ d)) ≤
+      iclPopCELoss d n (0 : Matrix (Fin d) (Fin d) ℝ)
+
+theorem iclPopCELoss_zero_lower_of_le_pow {d n : ℕ} (hn : 0 < n) (hle : n ≤ 2 ^ d) :
+    Real.log ((n : ℝ) / 2) ≤ iclPopCELoss d n (0 : Matrix (Fin d) (Fin d) ℝ)
+
+theorem iclCELoss_scalar_upper {d n : ℕ} {β : ℝ} (hβ : 0 ≤ β)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    iclCELoss (β • (1 : Matrix (Fin d) (Fin d) ℝ)) X istar ≤
+      ((n : ℝ) - 1) * Real.exp (-2 * β)
+
+theorem hasDerivAt_iclCELoss_dir {d n : ℕ} (Q H : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    HasDerivAt (fun t : ℝ => iclCELoss (Q + t • H) X istar)
+      (frobInner (iclCEGrad Q X istar) H) 0
+
+theorem hasDerivAt_iclCELoss_entry {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) (a b : Fin d) :
+    HasDerivAt
+      (fun t : ℝ => iclCELoss (Q + t • Matrix.of (fun r c => if r = a ∧ c = b then (1 : ℝ) else 0))
+        X istar)
+      (iclCEGrad Q X istar a b) 0
+
+theorem iclCELoss_convex {d n : ℕ} (Q Q' : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    iclCELoss Q X istar + frobInner (iclCEGrad Q X istar) (Q' - Q) ≤ iclCELoss Q' X istar
+
+theorem iclCELoss_smooth {d n : ℕ} (Q Q' : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    iclCELoss Q' X istar ≤
+      iclCELoss Q X istar + frobInner (iclCEGrad Q X istar) (Q' - Q) +
+        (4 * (d : ℝ) ^ 2 / 2) * frobNorm (Q' - Q) ^ 2
+
+theorem iclCELoss_lipschitz {d n : ℕ} (Q Q' : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    |iclCELoss Q' X istar - iclCELoss Q X istar| ≤ 2 * (d : ℝ) * frobNorm (Q' - Q)
+
+theorem iclCELoss_ball_bound {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    0 ≤ iclCELoss Q X istar ∧
+      iclCELoss Q X istar ≤ Real.log (n : ℝ) + 2 * (d : ℝ) * frobNorm Q
+
+theorem iclPopCEGrad_zero {d n : ℕ} (hn : 0 < n) :
+    iclPopCEGrad d n (0 : Matrix (Fin d) (Fin d) ℝ) =
+      -(((n : ℝ) - 1) / (n : ℝ)) • (1 : Matrix (Fin d) (Fin d) ℝ)
+
+theorem iclPopCEGrad_scalar_diag {d n : ℕ} (hd : 0 < d) (hn : 0 < n) (β : ℝ) :
+    ∃ g : ℝ,
+      iclPopCEGrad d n (β • (1 : Matrix (Fin d) (Fin d) ℝ)) =
+        -g • (1 : Matrix (Fin d) (Fin d) ℝ) ∧
+      (2 / (d : ℝ)) *
+          ((Fintype.card (Prompt d n) : ℝ)⁻¹ *
+            ∑ p : Prompt d n, (1 - matchProb (β • (1 : Matrix (Fin d) (Fin d) ℝ)) p.1 p.2)) ≤ g ∧
+      g ≤ 2
+
+theorem valueCopyMSE_eq_bExp {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    bExp (fun v : Fin n → Bool =>
+      ((∑ j : Fin n, attnProb Q X (X istar) j *
+          (if X j = X istar then sgnB (v istar) else sgnB (v j))) - sgnB (v istar)) ^ 2) =
+      valueCopyMSE Q X istar
+
+theorem valueCopyMSE_le_two_ce {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    valueCopyMSE Q X istar ≤ 2 * iclCELoss Q X istar
+
+theorem prob_match_le_half_le_ce_div_log2 {d n : ℕ} (hn : 0 < n)
+    (Q : Matrix (Fin d) (Fin d) ℝ) :
+    ((Finset.univ.filter (fun p : Prompt d n => matchProb Q p.1 p.2 ≤ 1 / 2)).card : ℝ) /
+        (Fintype.card (Prompt d n) : ℝ) ≤
+      iclPopCELoss d n Q / Real.log 2
+
+theorem icl_emp_gd_descent {d n K : ℕ} (S : Fin K → Prompt d n) {η : ℝ}
+    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (4 * (d : ℝ) ^ 2)) (Q : Matrix (Fin d) (Fin d) ℝ) :
+    iclEmpCELoss S (iclGDStep S η Q) ≤
+      iclEmpCELoss S Q - (η / 2) * frobNorm (iclEmpCEGrad S Q) ^ 2
+
+theorem icl_emp_gd_loss_and_norm_bound {d n K T : ℕ} (hn : 0 < n) (hT : 0 < T)
+    (S : Fin K → Prompt d n)
+    {η β : ℝ} (hη_pos : 0 < η) (hη_le : η ≤ 1 / (4 * (d : ℝ) ^ 2)) (hβ : 0 ≤ β) :
+    let QT := iclGDIter S η T (0 : Matrix (Fin d) (Fin d) ℝ)
+    iclEmpCELoss S QT ≤
+        ((n : ℝ) - 1) * Real.exp (-2 * β) + (d : ℝ) * β ^ 2 / (2 * η * (T : ℝ)) ∧
+      (2 * η * (T : ℝ) * (((n : ℝ) - 1) * Real.exp (-2 * β)) ≤ (d : ℝ) * β ^ 2 →
+        frobNorm QT ≤ 3 * Real.sqrt (d : ℝ) * β)
+
+theorem finite_hoeffding_two_sided {Ω : Type*} [Fintype Ω] [Nonempty Ω]
+    (f : Ω → ℝ) {B : ℝ} (hB : 0 < B) (hbound : ∀ ω, 0 ≤ f ω ∧ f ω ≤ B)
+    (K : ℕ) (hK : 0 < K) {τ : ℝ} (hτ : 0 ≤ τ) :
+    let μ := (Fintype.card Ω : ℝ)⁻¹ * ∑ ω : Ω, f ω
+    ((Finset.univ.filter (fun S : Fin K → Ω =>
+        τ ≤ |(K : ℝ)⁻¹ * (∑ k : Fin K, f (S k)) - μ|)).card : ℝ) /
+        (Fintype.card Ω : ℝ) ^ K ≤
+      2 * Real.exp (-((K : ℝ) * τ ^ 2) / (2 * B ^ 2))
+
+theorem icl_uniform_conv_frob_ball {d n K m : ℕ} (hd : 0 < d) (hn : 0 < n) (hK : 0 < K)
+    (hmd : d ≤ m) {R τ : ℝ} (hR : 0 < R) (hτ : 0 < τ) :
+    let B := Real.log (n : ℝ) + 4 * (d : ℝ) * R
+    ((Finset.univ.filter (fun S : Fin K → Prompt d n =>
+        ∃ Q : Matrix (Fin d) (Fin d) ℝ, frobNorm Q ≤ R ∧
+          4 * (d : ℝ) * ((d : ℝ) * R / (m : ℝ)) + τ ≤
+            |iclPopCELoss d n Q - iclEmpCELoss S Q|)).card : ℝ) /
+        (Fintype.card (Prompt d n) : ℝ) ^ K ≤
+      2 * ((2 * m + 1 : ℝ) ^ (d * d)) *
+        Real.exp (-((K : ℝ) * τ ^ 2) / (2 * B ^ 2))
+
+theorem icl_softmax_fresh_prompt_meta_gd_pac {d n K T m : ℕ}
+    (hd : 0 < d) (hn : 0 < n) (hK : 0 < K) (hT : 0 < T) (hmd : d ≤ m)
+    {η β τ : ℝ} (hη_pos : 0 < η) (hη_le : η ≤ 1 / (4 * (d : ℝ) ^ 2))
+    (hβ_pos : 0 < β) (hτ_pos : 0 < τ)
+    (hball : 2 * η * (T : ℝ) * (((n : ℝ) - 1) * Real.exp (-2 * β)) ≤ (d : ℝ) * β ^ 2) :
+    let R := 3 * Real.sqrt (d : ℝ) * β
+    let B := Real.log (n : ℝ) + 4 * (d : ℝ) * R
+    let eps := ((n : ℝ) - 1) * Real.exp (-2 * β) +
+      (d : ℝ) * β ^ 2 / (2 * η * (T : ℝ)) +
+      4 * (d : ℝ) * ((d : ℝ) * R / (m : ℝ)) + τ
+    ((Finset.univ.filter (fun S : Fin K → Prompt d n =>
+        ¬ (iclPopCELoss d n (iclGDIter S η T 0) ≤ eps ∧
+          ((Finset.univ.filter (fun p : Prompt d n =>
+              matchProb (iclGDIter S η T 0) p.1 p.2 ≤ 1 / 2)).card : ℝ) /
+              (Fintype.card (Prompt d n) : ℝ) ≤ eps / Real.log 2 ∧
+          (Fintype.card (Prompt d n) : ℝ)⁻¹ *
+              ∑ p : Prompt d n, valueCopyMSE (iclGDIter S η T 0) p.1 p.2 ≤ 2 * eps))).card : ℝ) /
+        (Fintype.card (Prompt d n) : ℝ) ^ K ≤
+      2 * ((2 * m + 1 : ℝ) ^ (d * d)) *
+        Real.exp (-((K : ℝ) * τ ^ 2) / (2 * B ^ 2))
+
+theorem icl_softmax_beats_zero_pac {d n K : ℕ} (hd : 0 < d) (hn4 : 4 ≤ n) (hle : n ≤ 2 ^ d)
+    {γ : ℝ} (hγ : 0 < γ)
+    (hK_ge : let β := Real.log (4 * (n : ℝ))
+             let R := 3 * Real.sqrt (d : ℝ) * β
+             let m := Nat.ceil (64 * (d : ℝ) ^ 2 * R) + d
+             let B := Real.log (n : ℝ) + 4 * (d : ℝ) * R
+             512 * B ^ 2 * (2 * ((2 * m + 1 : ℝ) ^ (d * d)) / γ) ≤ (K : ℝ)) :
+    let η := 1 / (4 * (d : ℝ) ^ 2)
+    let β := Real.log (4 * (n : ℝ))
+    let T := Nat.ceil (8 * (d : ℝ) * β ^ 2 / η) + 1
+    ((Finset.univ.filter (fun S : Fin K → Prompt d n =>
+        ¬ (iclPopCELoss d n (iclGDIter S η T 0) ≤ 1 / 4 ∧
+          1 / 4 < iclPopCELoss d n (0 : Matrix (Fin d) (Fin d) ℝ) ∧
+          (1 : ℝ) / 2 < ((Finset.univ.filter (fun p : Prompt d n =>
+              (1 : ℝ) / 2 < matchProb (iclGDIter S η T 0) p.1 p.2)).card : ℝ) /
+              (Fintype.card (Prompt d n) : ℝ) ∧
+          (Fintype.card (Prompt d n) : ℝ)⁻¹ *
+              ∑ p : Prompt d n, valueCopyMSE (iclGDIter S η T 0) p.1 p.2 ≤ 1 / 2))).card : ℝ) /
+        (Fintype.card (Prompt d n) : ℝ) ^ K ≤ γ
+
+theorem m34_softmax_icl_witness :
+    Real.log 2 ≤ iclPopCELoss 2 4 (0 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+      iclPopCEGrad 2 4 (0 : Matrix (Fin 2) (Fin 2) ℝ) =
+        -(3 / 4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+      iclPopCELoss 2 4 ((2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) < 1 / 16 ∧
+      (1 : ℝ) / 16 < Real.log 2 ∧
+      (let X0 : Fin 4 → Fin 2 → Bool :=
+         ![![false, false], ![false, true], ![true, false], ![true, true]]
+       iclCEGrad (0 : Matrix (Fin 2) (Fin 2) ℝ) X0 0 = ![![(-1 : ℝ), -1], ![-1, -1]] ∧
+         iclCELoss (0 - (1 / 32 : ℝ) • iclCEGrad (0 : Matrix (Fin 2) (Fin 2) ℝ) X0 0) X0 0 <
+           iclCELoss (0 : Matrix (Fin 2) (Fin 2) ℝ) X0 0) ∧
+      (∃ (K : ℕ) (S : Fin K → Prompt 2 4),
+        let η := (1 : ℝ) / 16
+        let β := Real.log 16
+        let T := Nat.ceil (16 * β ^ 2 / η) + 1
+        iclPopCELoss 2 4 (iclGDIter S η T 0) ≤ 1 / 4 ∧
+          1 / 4 < iclPopCELoss 2 4 (0 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+          (1 : ℝ) / 2 < ((Finset.univ.filter (fun p : Prompt 2 4 =>
+              (1 : ℝ) / 2 < matchProb (iclGDIter S η T 0) p.1 p.2)).card : ℝ) /
+              (Fintype.card (Prompt 2 4) : ℝ) ∧
+          (Fintype.card (Prompt 2 4) : ℝ)⁻¹ *
+              ∑ p : Prompt 2 4, valueCopyMSE (iclGDIter S η T 0) p.1 p.2 ≤ 1 / 2)
 
 ```

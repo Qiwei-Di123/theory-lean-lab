@@ -8491,3 +8491,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（诚实标注 `K ≥ 3` Phase-1 逃逸缺口与 `witness` 细微注释差异；`D-1` 保持 `🟡 PROTOTYPE`；下一轮按 `D → M → A → O` 轮转建议推进 **`M34` (`M-2`/`M-4`/`M-5`)** 或继续攻克 `D40` 后续 `K = 3` Phase-1 从原点出发的端到端穿越！）。
 ---
 
+
+## M34 — 逐任务独立新 Prompt 的非线性 Softmax 注意力上下文检索与全矩阵 Meta-GD 发现（`M-5`）
+- **状态**：`🟢 VERIFIED`（Lean 4.27.0-rc1 + Mathlib4，CI run `52757861713` / job `163290772800`，commit `b357b64`，**`8025/8025` jobs，`37s`，0 错误、0 警告**；`280` 文件、0 `sorry`、0 自定义 `axiom`；总验证声明升至 **`3,077`** 条！`41/41` 条 `M34SoftmaxICL` 公开定理/引理全部核验 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M34SoftmaxICLFreshPrompt.lean`（命名空间 `M34SoftmaxICL`）
+
+### 一句话白话
+把 `M29`（只能共享同一组 Prompt `X` 的**线性**注意力）彻底升级为**每个任务抽一份全新独立 Prompt** 的真 **1 层非线性 Softmax 自注意力**检索模型（查询-键矩阵 `Q ∈ ℝ^{d × d}` 完全无约束，不加任何对角/标量限制，也不加投影或正则），证明从全零初始化 `Q₀ = 0` 出发跑无约束全矩阵梯度下降就能学会精确检索并严格击败零注意力：
+1. **全局凸性、光滑性与零注意力下界**：把重复键 `M = {j | X_j = X_{i*}}` 干净吸收进移位 Log-Sum-Exp，证明 `ℓ_CE(Q)` 在整个 `ℝ^{d × d}` 上**全局凸、`4d²`-光滑、`2d`-Lipschitz**；同时精确算出期望匹配键数 `𝔼[|M|] = 1 + (n - 1) 2^{-d}`，只要 `n ≤ 2^d`，零注意力的总体损失至少 **`log(n / 2)`**。
+2. **精确总体梯度对称性（`I_d` 对齐）**：在 `Q = 0` 处总体梯度**精确等于 `-((n - 1)/n) · I_d`**（非对角噪音因坐标翻转对称性完全抵消！）；在任意标量射线 `Q = β I_d` 上，总体梯度始终精确平行于 `-I_d`，且系数 `g(β) ∈ [2 d⁻¹ 𝔼[1 - matchProb], 2]`。
+3. **自动球内约束 + 逐任务新样本 PAC 发现**：无需投影或权重衰减，直接利用凸光滑 GD 望远镜不等式，对任意 `K` 份独立新 Prompt `S : Fin K → Prompt d n` 同时给出 `O(1/T)` 经验损失率和**自动 Frobenius 球约束 `‖Q_T‖_F ≤ 3√d β`**；再配合自包含有限乘积 Hoeffding（复用 `ProductAzuma.cosh_le_exp_half_sq`）与显式 `(2m + 1)^{d²}` 网格一致收敛，对所有 `4 ≤ n ≤ 2^d` 证明以 `≥ 1 - γ` 概率同时做到：**总体 CE `≤ 1/4 < log 2 ≤ L_pop(0)`、Top-1 检索命中率 `> 1/2`、价值拷贝 MSE `≤ 1/2`**！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **四项透明审阅注记（`MINOR_DIFF`）**：
+  - **(a)** 任务是**精确匹配关联检索**（`x_q = X_{i*}` 且 value-copy head 固定，损失为交叉熵并通过 `valueCopyMSE ≤ 2 * iclCELoss` 桥接到 MSE），而非多层联合训练 `(W_Q, W_K, W_V, W_O)` 的归纳头或含噪/上下文外回归；
+  - **(b)** `icl_softmax_beats_zero_pac` 为简洁起见用 `1 + X ≤ exp X` 化简了样本量条件（导致 `K` 对 `1/γ` 为多项式、对 `d²` 为指数），但主定理 `icl_softmax_fresh_prompt_meta_gd_pac` 本身已保留锐利的指数尾 `2 (2m + 1)^{d²} exp(-K τ² / (2 B²))`；
+  - **(c)** `icl_emp_gd_loss_and_norm_bound` 补加了显式 `hn : 0 < n`（修复 `K = 0` 空样本边界），`Part 6–8` 使用 `attribute [local instance] Classical.propDecidable` 统一 `Finset.filter` 实例；
+  - **(d)** 多层注意力与含噪非线性回归仍待攻克，故 **`M-5` 保持 `🟡 PROTOTYPE`**。
+
+### 极简具体例子（`m34_softmax_icl_witness`，`d = 2, n = 4`）
+- **零注意力下界**：`n = 4 = 2²`，`iclPopCELoss 2 4 0 ≥ log 2 ≈ 0.693`。
+- **总体梯度精确对角**：`iclPopCEGrad 2 4 0 = -(3/4) • I₂`（非对角元严格为 `0`！）。
+- **单样本噪音对比**：在单份包含全部 4 个 `{±1}²` 向量的 Prompt `X₀` 上，梯度为全 `-1` 矩阵 `![![-1, -1], ![-1, -1]]`（充满非对角噪音！），但一步 `η = 1/32` 全矩阵 GD 仍严格降损。
+- **标量与 PAC 非空见证**：`Q = 2 I₂` 时 `iclPopCELoss 2 4 (2 I₂) ≤ 3 e^{-4} < 1/16 < log 2`；且定理显式证毕 **`∃ K S`** 实现 `icl_softmax_beats_zero_pac` 全部四项分离不等式（非空真！）。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 41 条独立可复用定理/引理 + 16 个核心定义/缩写（`8025/8025` jobs，`37s` 编译，**0 错误、0 警告**，全部 `⊆ [propext, Classical.choice, Quot.sound]`，总验证声明升至 **`3,077`** 条！）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（诚实标注精确检索任务、固定 value head 与多项式化 `K` 推论；`M-5` 保持 `🟡 PROTOTYPE`；下一轮按 `M → A → O → D` 轮转推进 **`A41` (`A-3`)**：真 `RMSNorm_ε` + 零偏置非线性 `tanh` 深度残差网 Pre-Norm vs. Post-Norm 端到端有限步 GD 轨迹分离！）。
+---

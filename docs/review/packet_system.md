@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ed71a1e`, committed `2026-12-30 12:47:20 +0000`)
-- **Generated**: `2026-12-30 12:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 279 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `279` Lean files (`268,668` lines), **`1869`** public `theorem` declarations, **`1160`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=33 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b357b64`, committed `2026-12-30 13:16:22 +0000`)
+- **Generated**: `2026-12-30 13:21 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 280 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `280` Lean files (`271,260` lines), **`1892`** public `theorem` declarations, **`1178`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=34 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -147,7 +147,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction & `M31` dynamic WD closure control (`p`-homogeneous `e^{-2λt}` balance decay, full-matrix acti… |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID (coercivity discharged on RoPE) | `M03, M07, O37` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking with coercivity (`κ = 1`) discharged on concrete nonlinear RoPE… |
 | **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13, M32` — scaling laws from prescribed spectra PLUS `M32` (`272` files, `2,903` decls): first-principles `2^L × 2^L` hierarchical-tree Haar & discrete 1D periodic Sobolev/Matérn emergence (`γ =… |
-| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29` — constructed ICL circuits, static depth separations & `M29` finite-sample empirical meta-GD discovery of 1-layer linear-attention ICL (`iclPopRisk < d/4 < d/2`, shared prompt `X` + `K` i.i.… |
+| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29, M34` — constructed ICL circuits, static depth separations, `M29` shared-prompt linear-attention meta-GD (`iclPopRisk < d/4 < d/2`), AND `M34` (`280` files, **`3,077` decls**, `0` warnings!)… |
 
 ### 6.2 Level 2+ Deep & Unexplored Frontiers (Open-Ended — Freely Extensible to `X-10+`!)
 
@@ -363,7 +363,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D39`** (24 thms): D39 (`D-4` | `D05 × D09 × M16` | High-Dimensional Isotropic Ridge & Ridgeless Double Descent)
 - **`D40`** (11 thms): D40 (`D-1` | `D38`): — General-`K` Coupled Hierarchical Staircase Geometry: — Unique Critical Point on `[0, ∞)…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (33 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (34 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -397,6 +397,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M31`** (9 thms): M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction &…
 - **`M32`** (14 thms): M32 (`M-4` | `M04`): — First-Principles Spectral Emergence & Systems-Overhead Distortion for Neural Scaling La…
 - **`M33`** (10 thms): M33 (`M-1` | `M01 × M30` | Unconditional Nonlinear `NTK` Convergence & `μP` Coupling Limit)
+- **`M34`** (23 thms): M34 (`M-5` | `M29 × M31 × Support.BooleanFourierHypercontractivityAndArrow × Support.ProductAzuma`): — Fresh-P…
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (44 unnumbered Support + 25 sealed `E` modules)
 - `TheoryLab/Support/` (44 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
@@ -407,6 +408,194 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `M34` — M34 (`M-5` | `M29 × M31 × Support.BooleanFourierHypercontractivityAndArrow × Support.ProductAzuma`): — Fresh-Prompt-Per-Task Nonlinear Softmax Attention In-Context Retrieval & Full
+*File*: `TheoryLab/NNSubRiemannian/M34SoftmaxICLFreshPrompt.lean` (2592 lines | 23 theorems, 18 lemmas, 16 defs)
+
+```lean
+theorem iclCELoss_eq_lse_shift {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    iclCELoss Q X istar =
+      Real.log ((matchCount X istar : ℝ) +
+          ∑ j : Fin n, if X j ≠ X istar then Real.exp (shiftedLogit Q X istar j) else 0) -
+        Real.log (matchCount X istar : ℝ)
+
+theorem pop_matchCount_exact {d n : ℕ} (hn : 0 < n) :
+    (Fintype.card (Prompt d n) : ℝ)⁻¹ * ∑ p : Prompt d n, (matchCount p.1 p.2 : ℝ) =
+      1 + ((n : ℝ) - 1) * ((2 : ℝ)⁻¹) ^ d
+
+theorem iclPopCELoss_zero_lower {d n : ℕ} (hn : 0 < n) :
+    Real.log ((n : ℝ) / (1 + ((n : ℝ) - 1) * ((2 : ℝ)⁻¹) ^ d)) ≤
+      iclPopCELoss d n (0 : Matrix (Fin d) (Fin d) ℝ)
+
+theorem iclPopCELoss_zero_lower_of_le_pow {d n : ℕ} (hn : 0 < n) (hle : n ≤ 2 ^ d) :
+    Real.log ((n : ℝ) / 2) ≤ iclPopCELoss d n (0 : Matrix (Fin d) (Fin d) ℝ)
+
+theorem iclCELoss_scalar_upper {d n : ℕ} {β : ℝ} (hβ : 0 ≤ β)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    iclCELoss (β • (1 : Matrix (Fin d) (Fin d) ℝ)) X istar ≤
+      ((n : ℝ) - 1) * Real.exp (-2 * β)
+
+theorem hasDerivAt_iclCELoss_dir {d n : ℕ} (Q H : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    HasDerivAt (fun t : ℝ => iclCELoss (Q + t • H) X istar)
+      (frobInner (iclCEGrad Q X istar) H) 0
+
+theorem hasDerivAt_iclCELoss_entry {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) (a b : Fin d) :
+    HasDerivAt
+      (fun t : ℝ => iclCELoss (Q + t • Matrix.of (fun r c => if r = a ∧ c = b then (1 : ℝ) else 0))
+        X istar)
+      (iclCEGrad Q X istar a b) 0
+
+theorem iclCELoss_convex {d n : ℕ} (Q Q' : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    iclCELoss Q X istar + frobInner (iclCEGrad Q X istar) (Q' - Q) ≤ iclCELoss Q' X istar
+
+theorem iclCELoss_smooth {d n : ℕ} (Q Q' : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    iclCELoss Q' X istar ≤
+      iclCELoss Q X istar + frobInner (iclCEGrad Q X istar) (Q' - Q) +
+        (4 * (d : ℝ) ^ 2 / 2) * frobNorm (Q' - Q) ^ 2
+
+theorem iclCELoss_lipschitz {d n : ℕ} (Q Q' : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    |iclCELoss Q' X istar - iclCELoss Q X istar| ≤ 2 * (d : ℝ) * frobNorm (Q' - Q)
+
+theorem iclCELoss_ball_bound {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    0 ≤ iclCELoss Q X istar ∧
+      iclCELoss Q X istar ≤ Real.log (n : ℝ) + 2 * (d : ℝ) * frobNorm Q
+
+theorem iclPopCEGrad_zero {d n : ℕ} (hn : 0 < n) :
+    iclPopCEGrad d n (0 : Matrix (Fin d) (Fin d) ℝ) =
+      -(((n : ℝ) - 1) / (n : ℝ)) • (1 : Matrix (Fin d) (Fin d) ℝ)
+
+theorem iclPopCEGrad_scalar_diag {d n : ℕ} (hd : 0 < d) (hn : 0 < n) (β : ℝ) :
+    ∃ g : ℝ,
+      iclPopCEGrad d n (β • (1 : Matrix (Fin d) (Fin d) ℝ)) =
+        -g • (1 : Matrix (Fin d) (Fin d) ℝ) ∧
+      (2 / (d : ℝ)) *
+          ((Fintype.card (Prompt d n) : ℝ)⁻¹ *
+            ∑ p : Prompt d n, (1 - matchProb (β • (1 : Matrix (Fin d) (Fin d) ℝ)) p.1 p.2)) ≤ g ∧
+      g ≤ 2
+
+theorem valueCopyMSE_eq_bExp {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    bExp (fun v : Fin n → Bool =>
+      ((∑ j : Fin n, attnProb Q X (X istar) j *
+          (if X j = X istar then sgnB (v istar) else sgnB (v j))) - sgnB (v istar)) ^ 2) =
+      valueCopyMSE Q X istar
+
+theorem valueCopyMSE_le_two_ce {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar : Fin n) :
+    valueCopyMSE Q X istar ≤ 2 * iclCELoss Q X istar
+
+theorem prob_match_le_half_le_ce_div_log2 {d n : ℕ} (hn : 0 < n)
+    (Q : Matrix (Fin d) (Fin d) ℝ) :
+    ((Finset.univ.filter (fun p : Prompt d n => matchProb Q p.1 p.2 ≤ 1 / 2)).card : ℝ) /
+        (Fintype.card (Prompt d n) : ℝ) ≤
+      iclPopCELoss d n Q / Real.log 2
+
+theorem icl_emp_gd_descent {d n K : ℕ} (S : Fin K → Prompt d n) {η : ℝ}
+    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (4 * (d : ℝ) ^ 2)) (Q : Matrix (Fin d) (Fin d) ℝ) :
+    iclEmpCELoss S (iclGDStep S η Q) ≤
+      iclEmpCELoss S Q - (η / 2) * frobNorm (iclEmpCEGrad S Q) ^ 2
+
+theorem icl_emp_gd_loss_and_norm_bound {d n K T : ℕ} (hn : 0 < n) (hT : 0 < T)
+    (S : Fin K → Prompt d n)
+    {η β : ℝ} (hη_pos : 0 < η) (hη_le : η ≤ 1 / (4 * (d : ℝ) ^ 2)) (hβ : 0 ≤ β) :
+    let QT := iclGDIter S η T (0 : Matrix (Fin d) (Fin d) ℝ)
+    iclEmpCELoss S QT ≤
+        ((n : ℝ) - 1) * Real.exp (-2 * β) + (d : ℝ) * β ^ 2 / (2 * η * (T : ℝ)) ∧
+      (2 * η * (T : ℝ) * (((n : ℝ) - 1) * Real.exp (-2 * β)) ≤ (d : ℝ) * β ^ 2 →
+        frobNorm QT ≤ 3 * Real.sqrt (d : ℝ) * β)
+
+theorem finite_hoeffding_two_sided {Ω : Type*} [Fintype Ω] [Nonempty Ω]
+    (f : Ω → ℝ) {B : ℝ} (hB : 0 < B) (hbound : ∀ ω, 0 ≤ f ω ∧ f ω ≤ B)
+    (K : ℕ) (hK : 0 < K) {τ : ℝ} (hτ : 0 ≤ τ) :
+    let μ := (Fintype.card Ω : ℝ)⁻¹ * ∑ ω : Ω, f ω
+    ((Finset.univ.filter (fun S : Fin K → Ω =>
+        τ ≤ |(K : ℝ)⁻¹ * (∑ k : Fin K, f (S k)) - μ|)).card : ℝ) /
+        (Fintype.card Ω : ℝ) ^ K ≤
+      2 * Real.exp (-((K : ℝ) * τ ^ 2) / (2 * B ^ 2))
+
+theorem icl_uniform_conv_frob_ball {d n K m : ℕ} (hd : 0 < d) (hn : 0 < n) (hK : 0 < K)
+    (hmd : d ≤ m) {R τ : ℝ} (hR : 0 < R) (hτ : 0 < τ) :
+    let B := Real.log (n : ℝ) + 4 * (d : ℝ) * R
+    ((Finset.univ.filter (fun S : Fin K → Prompt d n =>
+        ∃ Q : Matrix (Fin d) (Fin d) ℝ, frobNorm Q ≤ R ∧
+          4 * (d : ℝ) * ((d : ℝ) * R / (m : ℝ)) + τ ≤
+            |iclPopCELoss d n Q - iclEmpCELoss S Q|)).card : ℝ) /
+        (Fintype.card (Prompt d n) : ℝ) ^ K ≤
+      2 * ((2 * m + 1 : ℝ) ^ (d * d)) *
+        Real.exp (-((K : ℝ) * τ ^ 2) / (2 * B ^ 2))
+
+theorem icl_softmax_fresh_prompt_meta_gd_pac {d n K T m : ℕ}
+    (hd : 0 < d) (hn : 0 < n) (hK : 0 < K) (hT : 0 < T) (hmd : d ≤ m)
+    {η β τ : ℝ} (hη_pos : 0 < η) (hη_le : η ≤ 1 / (4 * (d : ℝ) ^ 2))
+    (hβ_pos : 0 < β) (hτ_pos : 0 < τ)
+    (hball : 2 * η * (T : ℝ) * (((n : ℝ) - 1) * Real.exp (-2 * β)) ≤ (d : ℝ) * β ^ 2) :
+    let R := 3 * Real.sqrt (d : ℝ) * β
+    let B := Real.log (n : ℝ) + 4 * (d : ℝ) * R
+    let eps := ((n : ℝ) - 1) * Real.exp (-2 * β) +
+      (d : ℝ) * β ^ 2 / (2 * η * (T : ℝ)) +
+      4 * (d : ℝ) * ((d : ℝ) * R / (m : ℝ)) + τ
+    ((Finset.univ.filter (fun S : Fin K → Prompt d n =>
+        ¬ (iclPopCELoss d n (iclGDIter S η T 0) ≤ eps ∧
+          ((Finset.univ.filter (fun p : Prompt d n =>
+              matchProb (iclGDIter S η T 0) p.1 p.2 ≤ 1 / 2)).card : ℝ) /
+              (Fintype.card (Prompt d n) : ℝ) ≤ eps / Real.log 2 ∧
+          (Fintype.card (Prompt d n) : ℝ)⁻¹ *
+              ∑ p : Prompt d n, valueCopyMSE (iclGDIter S η T 0) p.1 p.2 ≤ 2 * eps))).card : ℝ) /
+        (Fintype.card (Prompt d n) : ℝ) ^ K ≤
+      2 * ((2 * m + 1 : ℝ) ^ (d * d)) *
+        Real.exp (-((K : ℝ) * τ ^ 2) / (2 * B ^ 2))
+
+theorem icl_softmax_beats_zero_pac {d n K : ℕ} (hd : 0 < d) (hn4 : 4 ≤ n) (hle : n ≤ 2 ^ d)
+    {γ : ℝ} (hγ : 0 < γ)
+    (hK_ge : let β := Real.log (4 * (n : ℝ))
+             let R := 3 * Real.sqrt (d : ℝ) * β
+             let m := Nat.ceil (64 * (d : ℝ) ^ 2 * R) + d
+             let B := Real.log (n : ℝ) + 4 * (d : ℝ) * R
+             512 * B ^ 2 * (2 * ((2 * m + 1 : ℝ) ^ (d * d)) / γ) ≤ (K : ℝ)) :
+    let η := 1 / (4 * (d : ℝ) ^ 2)
+    let β := Real.log (4 * (n : ℝ))
+    let T := Nat.ceil (8 * (d : ℝ) * β ^ 2 / η) + 1
+    ((Finset.univ.filter (fun S : Fin K → Prompt d n =>
+        ¬ (iclPopCELoss d n (iclGDIter S η T 0) ≤ 1 / 4 ∧
+          1 / 4 < iclPopCELoss d n (0 : Matrix (Fin d) (Fin d) ℝ) ∧
+          (1 : ℝ) / 2 < ((Finset.univ.filter (fun p : Prompt d n =>
+              (1 : ℝ) / 2 < matchProb (iclGDIter S η T 0) p.1 p.2)).card : ℝ) /
+              (Fintype.card (Prompt d n) : ℝ) ∧
+          (Fintype.card (Prompt d n) : ℝ)⁻¹ *
+              ∑ p : Prompt d n, valueCopyMSE (iclGDIter S η T 0) p.1 p.2 ≤ 1 / 2))).card : ℝ) /
+        (Fintype.card (Prompt d n) : ℝ) ^ K ≤ γ
+
+theorem m34_softmax_icl_witness :
+    Real.log 2 ≤ iclPopCELoss 2 4 (0 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+      iclPopCEGrad 2 4 (0 : Matrix (Fin 2) (Fin 2) ℝ) =
+        -(3 / 4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+      iclPopCELoss 2 4 ((2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) < 1 / 16 ∧
+      (1 : ℝ) / 16 < Real.log 2 ∧
+      (let X0 : Fin 4 → Fin 2 → Bool :=
+         ![![false, false], ![false, true], ![true, false], ![true, true]]
+       iclCEGrad (0 : Matrix (Fin 2) (Fin 2) ℝ) X0 0 = ![![(-1 : ℝ), -1], ![-1, -1]] ∧
+         iclCELoss (0 - (1 / 32 : ℝ) • iclCEGrad (0 : Matrix (Fin 2) (Fin 2) ℝ) X0 0) X0 0 <
+           iclCELoss (0 : Matrix (Fin 2) (Fin 2) ℝ) X0 0) ∧
+      (∃ (K : ℕ) (S : Fin K → Prompt 2 4),
+        let η := (1 : ℝ) / 16
+        let β := Real.log 16
+        let T := Nat.ceil (16 * β ^ 2 / η) + 1
+        iclPopCELoss 2 4 (iclGDIter S η T 0) ≤ 1 / 4 ∧
+          1 / 4 < iclPopCELoss 2 4 (0 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+          (1 : ℝ) / 2 < ((Finset.univ.filter (fun p : Prompt 2 4 =>
+              (1 : ℝ) / 2 < matchProb (iclGDIter S η T 0) p.1 p.2)).card : ℝ) /
+              (Fintype.card (Prompt 2 4) : ℝ) ∧
+          (Fintype.card (Prompt 2 4) : ℝ)⁻¹ *
+              ∑ p : Prompt 2 4, valueCopyMSE (iclGDIter S η T 0) p.1 p.2 ≤ 1 / 2)
+
+```
 
 ### `D40` — D40 (`D-1` | `D38`): — General-`K` Coupled Hierarchical Staircase Geometry: — Unique Critical Point on `[0, ∞)^K`, Prefix Ceilings & Global Sublevel-Set GD Convergence
 *File*: `TheoryLab/NNSubRiemannian/D40GeneralKStaircaseGD.lean` (1044 lines | 11 theorems, 2 lemmas, 4 defs)
@@ -477,187 +666,5 @@ theorem staircase_sublevel_global_exp_conv {K : ℕ} (hK : 1 ≤ K) {δ : ℝ}
 
 theorem d40_general_k_staircase_witness :
     (D38Staircase.stairNegGrad (K
-
-```
-
-### `O42` — O42 (`O-3` | `O01 × O05 × E08 × O38`): — Coupled Stateful `(x_t, m_t, v_t)` Adam Global Linear Convergence, — Bias-Corrected Kingma–Ba Lyapunov, Warmup Boost & Cold-Start Instabili
-*File*: `TheoryLab/NNSubRiemannian/O42NonCommutingAdamGlobal.lean` (1580 lines | 12 theorems, 8 lemmas, 9 defs)
-
-```lean
-theorem symm_grad_sq_le_and_pl {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
-    {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
-    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
-    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x) :
-    (∀ x : Fin d → ℝ, dotProduct (H.mulVec x) (H.mulVec x) ≤ L * dotProduct x (H.mulVec x)) ∧
-    (∀ x : Fin d → ℝ, μ * dotProduct x (H.mulVec x) ≤ dotProduct (H.mulVec x) (H.mulVec x))
-
-theorem adam_single_step_lyapunov {d : ℕ}
-    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H) {L β₁ ε ηPrev ηCur α pCap : ℝ}
-    (hL : 0 < L) (hHhi : ∀ y : Fin d → ℝ, dotProduct y (H.mulVec y) ≤ L * dotProduct y y)
-    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hε : 0 < ε)
-    (hηP : 0 < ηPrev) (hηC : 0 < ηCur)
-    (hα0 : 0 < α) (hα1 : α ≤ 1) (hpCap : 0 < pCap)
-    (x m v v' : Fin d → ℝ)
-    (hv_nn : ∀ i, 0 ≤ v i)
-    (hvv' : ∀ i, α * v i ≤ v' i)
-    (hp_le : ∀ i, adamPrecond ε v' i ≤ pCap) :
-    let g := H.mulVec x
-    let m' : Fin d → ℝ := fun i => β₁ * m i + (1 - β₁) * g i
-    let x' : Fin d → ℝ := fun i => x i - ηCur * adamPrecond ε v' i * m' i
-    adamLyapunov H β₁ ε ηCur x' m' v' - adamLyapunov H β₁ ε ηPrev x m v ≤
-      -(ηCur * (1 - β₁) / 2) * (1 - ηCur * L * pCap) *
-          (∑ i : Fin d, adamPrecond ε v' i * g i ^ 2) -
-        (ηPrev / (2 * (1 - β₁))) *
-          (1 - (ηCur / ηPrev) * (Real.sqrt α)⁻¹ *
-            (β₁ ^ 2 + ηCur * (1 - β₁) * β₁ * L * pCap)) *
-          adamMomEnergy ε m v
-
-theorem adamRawStep_zero_beta1_eq_rmsprop {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ)
-    (η β₂ ε : ℝ) (x m v : Fin d → ℝ) :
-    let st' := adamRawStep H η 0 β₂ ε (x, m, v)
-    (st'.1, st'.2.2) = O38.rmspropStep H η β₂ ε (x, v)
-
-theorem adam_noncommuting_schedule_convergence {d : ℕ}
-    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
-    {μ L β₁ β₂ ε r VMax ηMin : ℝ} (ηSched : ℕ → ℝ)
-    (hμ : 0 < μ) (hμL : μ ≤ L)
-    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
-    (hε : 0 < ε) (hr1 : 1 ≤ r) (hγr : r * β₁ ^ 2 < Real.sqrt β₂)
-    (hη_pos : ∀ t : ℕ, 0 < ηSched t)
-    (hη_ramp : ∀ t : ℕ, ηSched (t + 1) ≤ r * ηSched t)
-    (hη_cap : ∀ t : ℕ, ηSched (t + 1) ≤ ε * (Real.sqrt β₂ - r * β₁ ^ 2) / (2 * r * L))
-    (hη_min : ∀ t : ℕ, ηMin ≤ ηSched t) (hηMin_pos : 0 < ηMin)
-    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
-    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
-    (x₀ m₀ v₀ : Fin d → ℝ) (hv₀ : ∀ i, 0 ≤ v₀ i)
-    (hVMax_v : ∀ i, v₀ i ≤ VMax)
-    (hVMax_E : 2 * L * adamLyapunov H β₁ ε (ηSched 0) x₀ m₀ v₀ ≤ VMax) :
-    let traj := adamRawTraj H ηSched β₁ β₂ ε (x₀, m₀, v₀)
-    let E : ℕ → ℝ := fun t => adamLyapunov H β₁ ε (ηSched t) (traj t).1 (traj t).2.1 (traj t).2.2
-    let ρ : ℝ := min (ηMin * (1 - β₁) * μ / (2 * (Real.sqrt VMax + ε)))
-      ((Real.sqrt β₂ - r * β₁ ^ 2) / (2 * Real.sqrt β₂))
-    0 < ρ ∧ ρ ≤ 1 / 2 ∧
-    (∀ t i, 0 ≤ (traj t).2.2 i ∧ (traj t).2.2 i ≤ VMax) ∧
-    (∀ t, E (t + 1) ≤ E t) ∧
-    (∀ t, E t ≤ (1 - ρ) ^ t * E 0) ∧
-    (∀ t, quadLoss H (traj t).1 ≤ (1 - ρ) ^ t * E 0) ∧
-    (∀ t, dotProduct (traj t).1 (traj t).1 ≤ (2 / μ) * (1 - ρ) ^ t * E 0) ∧
-    (∀ t, dotProduct (traj t).2.1 (traj t).2.1 ≤
-      (2 * (1 - β₁) * (Real.sqrt VMax + ε) / ηMin) * (1 - ρ) ^ t * E 0)
-
-theorem adam_noncommuting_global_convergence {d : ℕ}
-    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
-    {μ L η β₁ β₂ ε VMax : ℝ}
-    (hμ : 0 < μ) (hμL : μ ≤ L) (hη0 : 0 < η)
-    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
-    (hε : 0 < ε) (hγ : β₁ ^ 2 < Real.sqrt β₂)
-    (hη : η ≤ ε * (Real.sqrt β₂ - β₁ ^ 2) / (2 * L))
-    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
-    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
-    (x₀ m₀ v₀ : Fin d → ℝ) (hv₀ : ∀ i, 0 ≤ v₀ i)
-    (hVMax_v : ∀ i, v₀ i ≤ VMax)
-    (hVMax_E : 2 * L * adamLyapunov H β₁ ε η x₀ m₀ v₀ ≤ VMax) :
-    let traj := adamRawTraj H (fun _ => η) β₁ β₂ ε (x₀, m₀, v₀)
-    let E : ℕ → ℝ := fun t => adamLyapunov H β₁ ε η (traj t).1 (traj t).2.1 (traj t).2.2
-    let ρ : ℝ := min (η * (1 - β₁) * μ / (2 * (Real.sqrt VMax + ε)))
-      ((Real.sqrt β₂ - β₁ ^ 2) / (2 * Real.sqrt β₂))
-    0 < ρ ∧ ρ ≤ 1 / 2 ∧
-    (∀ t i, 0 ≤ (traj t).2.2 i ∧ (traj t).2.2 i ≤ VMax) ∧
-    (∀ t, E (t + 1) ≤ E t) ∧
-    (∀ t, E t ≤ (1 - ρ) ^ t * E 0) ∧
-    (∀ t, quadLoss H (traj t).1 ≤ (1 - ρ) ^ t * E 0)
-
-theorem adamBC_ema_bridge {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ)
-    (η β₁ β₂ ε : ℝ) (x₀ : Fin d → ℝ) :
-    ∀ t i,
-      let traj := adamBCTraj H η β₁ β₂ ε x₀
-      (traj t).2.1 i = O38.adamEma β₁ (fun s => (H.mulVec (traj s).1) i) t ∧
-      (traj t).2.2 i = O38.adamEma β₂ (fun s => (H.mulVec (traj s).1) i ^ 2) t
-
-theorem adam_bias_corrected_noncommuting_global_convergence {d : ℕ}
-    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
-    {μ L η β₁ β₂ ε : ℝ}
-    (hμ : 0 < μ) (hμL : μ ≤ L) (hη0 : 0 < η)
-    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
-    (hγ : β₁ ^ 2 < β₂) (hε : 0 < ε)
-    (hη : η ≤ ε * (1 - β₁) * (Real.sqrt β₂ - β₁) / (2 * L))
-    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
-    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
-    (x₀ : Fin d → ℝ) :
-    let traj := adamBCTraj H η β₁ β₂ ε x₀
-    let EBC := adamBCLyapunov H η β₁ β₂ ε x₀
-    let VMax := 2 * L * quadLoss H x₀
-    let ρ := min (η * (1 - β₁) * μ / (2 * (Real.sqrt VMax + ε)))
-      ((Real.sqrt β₂ - β₁) / (2 * Real.sqrt β₂))
-    0 < ρ ∧ ρ ≤ 1 / 2 ∧
-    (∀ t i, 0 ≤ (traj t).2.2 i ∧ (traj t).2.2 i ≤ (1 - β₂ ^ t) * VMax) ∧
-    (∀ t, EBC (t + 1) ≤ EBC t) ∧
-    (∀ t, EBC t ≤ (1 - ρ) ^ t * quadLoss H x₀) ∧
-    (∀ t, quadLoss H (traj t).1 ≤ (1 - ρ) ^ t * quadLoss H x₀) ∧
-    (∀ t, dotProduct (traj t).1 (traj t).1 ≤ (2 / μ) * (1 - ρ) ^ t * quadLoss H x₀) ∧
-    (∀ t i, |(traj (t + 1)).1 i - (traj t).1 i| ≤
-      η * ((1 - β₁) / (1 - β₁ ^ (t + 1))) *
-        Real.sqrt ((1 - β₂ ^ (t + 1)) / ((1 - β₂) * (1 - β₁ ^ 2 / β₂))))
-
-theorem adam_warmed_large_eta_descent {d : ℕ}
-    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
-    {L η β₁ β₂ ε vLo : ℝ}
-    (hL : 0 < L) (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
-    (hη0 : 0 < η) (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
-    (hε : 0 < ε) (_hvLo : 0 ≤ vLo) (hγ : β₁ ^ 2 < Real.sqrt β₂)
-    (hη : η ≤ (Real.sqrt vLo + ε) * (Real.sqrt β₂ - β₁ ^ 2) / (2 * L))
-    (x m v : Fin d → ℝ) (hv_nn : ∀ i, 0 ≤ v i)
-    (hv_warm : ∀ i, vLo ≤ β₂ * v i + (1 - β₂) * (H.mulVec x i) ^ 2) :
-    let st' := adamRawStep H η β₁ β₂ ε (x, m, v)
-    let g := H.mulVec x
-    adamLyapunov H β₁ ε η st'.1 st'.2.1 st'.2.2 ≤
-      adamLyapunov H β₁ ε η x m v -
-        (η * (1 - β₁) / 4) * (∑ i : Fin d, adamPrecond ε st'.2.2 i * g i ^ 2) -
-        ((Real.sqrt β₂ - β₁ ^ 2) / (2 * Real.sqrt β₂)) *
-          ((η / (2 * (1 - β₁))) * adamMomEnergy ε m v)
-
-theorem adam_linear_warmup_ratio_bound {ηMax r : ℝ} {Tw t₀ : ℕ}
-    (hηMax : 0 < ηMax) (hTw : 0 < Tw) (hr : 1 < r)
-    (ht₀ : 1 ≤ (r - 1) * ((t₀ : ℝ) + 1)) :
-    let ηLin : ℕ → ℝ := fun t => min ηMax (ηMax * ((t : ℝ) + 1) / (Tw : ℝ))
-    ∀ t : ℕ, t₀ ≤ t → ηLin (t + 1) ≤ r * ηLin t
-
-theorem adam_bias_corrected_step1_exact_and_overshoot_iff {d : ℕ}
-    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
-    {η β₁ β₂ ε : ℝ} (hη : 0 < η) (hβ₁ : β₁ ≠ 1) (hβ₂ : β₂ ≠ 1)
-    (x₀ : Fin d → ℝ) :
-    let g0 := H.mulVec x₀
-    let d0 : Fin d → ℝ := fun i => g0 i / (|g0 i| + ε)
-    let x1 := (adamBCStep H η β₁ β₂ ε 0 (x₀, 0, 0)).1
-    (∀ i, x1 i = x₀ i - η * d0 i) ∧
-    (quadLoss H x₀ < quadLoss H x1 ↔
-      2 * dotProduct g0 d0 < η * dotProduct d0 (H.mulVec d0))
-
-theorem adam_cold_start_heavyball_jury {β₁ α : ℝ} (_hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) :
-    let b := 1 + β₁ - α * (1 - β₁)
-    let P : ℝ → ℝ := fun z => z ^ 2 - b * z + β₁
-    (2 * (1 + β₁) / (1 - β₁) < α → ∃ z : ℝ, z < -1 ∧ P z = 0) ∧
-    (0 < α → α < 2 * (1 + β₁) / (1 - β₁) →
-      (∀ z : ℝ, P z = 0 → |z| < 1) ∧ (b ^ 2 - 4 * β₁ < 0 → β₁ < 1))
-
-theorem o42_noncommuting_adam_global_witness :
-    let H5 := O38.rot2Hess (Real.pi / 4) 5
-    let x0 : Fin 2 → ℝ := ![1, 0]
-    (H5 = ![![3, 2], ![2, 3]]) ∧
-    (let traj := adamRawTraj H5 (fun _ => 1 / 200) (1 / 2) (3 / 4) (1 / 10) (x0, ![1, -1], ![0, 0])
-     let E0 := adamLyapunov H5 (1 / 2) (1 / 10) (1 / 200) x0 ![1, -1] ![0, 0]
-     let ρ := min ((1 / 200 : ℝ) * (1 - 1 / 2) * 1 / (2 * (Real.sqrt 16 + 1 / 10)))
-       ((Real.sqrt (3 / 4) - (1 / 2) ^ 2) / (2 * Real.sqrt (3 / 4)))
-     0 < ρ ∧ ∀ t : ℕ, quadLoss H5 (traj t).1 ≤ (1 - ρ) ^ t * E0) ∧
-    (let traj := adamBCTraj H5 (1 / 800) (1 / 2) (3 / 4) (1 / 10) x0
-     let ρ := min ((1 / 800 : ℝ) * (1 - 1 / 2) * 1 / (2 * (Real.sqrt 15 + 1 / 10)))
-       ((Real.sqrt (3 / 4) - 1 / 2) / (2 * Real.sqrt (3 / 4)))
-     0 < ρ ∧ ∀ t : ℕ, quadLoss H5 (traj t).1 ≤ (1 - ρ) ^ t * (3 / 2)) ∧
-    (let st' := adamRawStep H5 (1 / 20) (1 / 2) (3 / 4) (1 / 100) (x0, ![0, 0], ![4 / 3, 4 / 3])
-     adamLyapunov H5 (1 / 2) (1 / 100) (1 / 20) st'.1 st'.2.1 st'.2.2 <
-       adamLyapunov H5 (1 / 2) (1 / 100) (1 / 20) x0 ![0, 0] ![4 / 3, 4 / 3]) ∧
-    (quadLoss H5 ![1 / 10, 0] <
-      quadLoss H5 (adamBCStep H5 1 (1 / 2) (3 / 4) (1 / 100) 0 (![1 / 10, 0], 0, 0)).1) ∧
-    (∃ z : ℝ, z < -1 ∧ z ^ 2 - (1 + (1 / 2 : ℝ) - 125 * (1 - 1 / 2)) * z + 1 / 2 = 0)
 
 ```
