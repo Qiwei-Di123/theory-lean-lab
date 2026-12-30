@@ -115,7 +115,7 @@ lemma vecNorm_sum_le {ι : Type*} {d : ℕ} (s : Finset ι) (f : ι → Fin d �
       have heq : (fun k => ∑ i ∈ insert a s, f i k) = f a + (fun k => ∑ i ∈ s, f i k) := by
         ext k; simp [Finset.sum_insert ha]
       rw [heq, Finset.sum_insert ha]
-      exact (vecNorm_add_le _ _).trans (add_le_add_left ih _)
+      exact (vecNorm_add_le _ _).trans (add_le_add (le_refl _) ih)
 
 lemma sum_abs_le_sqrt_card_mul_vecNorm {n : ℕ} (v : Fin n → ℝ) :
     ∑ i : Fin n, |v i| ≤ Real.sqrt n * vecNorm v := by
@@ -194,6 +194,32 @@ theorem mvt_taylor1_remainder {σ σ' : ℝ → ℝ} {L₂ : ℝ} (hL₂ : 0 ≤
 /-- Spectral contraction for real symmetric matrices:
 if `Aᵀ = A`, `λ_lo ‖v‖² ≤ vᵀ A v ≤ λ_hi ‖v‖²`, `0 < η`, `η * λ_hi ≤ 1`, and `0 ≤ λ_lo`,
 then `‖(I - η A) r‖₂ ≤ (1 - η * λ_lo) * ‖r‖₂`. -/
+private lemma m33_orth_norm {n : ℕ} {U : Matrix (Fin n) (Fin n) ℝ} (hU : Uᵀ * U = 1) (v : Fin n → ℝ) :
+    dotProduct (U.mulVec v) (U.mulVec v) = dotProduct v v := by
+  calc dotProduct (U.mulVec v) (U.mulVec v)
+      = dotProduct v (Uᵀ.mulVec (U.mulVec v)) := by
+          unfold dotProduct Matrix.mulVec
+          simp_rw [Finset.mul_sum, Finset.sum_mul, Matrix.transpose_apply]
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun j _ => by
+            rw [Finset.sum_comm]
+            exact Finset.sum_congr rfl fun k _ => by ring
+    _ = dotProduct v ((Uᵀ * U).mulVec v) := by rw [Matrix.mulVec_mulVec]
+    _ = dotProduct v v := by rw [hU, Matrix.one_mulVec]
+
+private lemma m33_orth_quad {n : ℕ} {A U : Matrix (Fin n) (Fin n) ℝ} {d : Fin n → ℝ}
+    (hU : Uᵀ * U = 1) (hspec : A = U * Matrix.diagonal d * Uᵀ) (i : Fin n) :
+    dotProduct (U.mulVec (Pi.single i 1)) (A.mulVec (U.mulVec (Pi.single i 1))) = d i := by
+  have h1 : A.mulVec (U.mulVec (Pi.single i 1)) = U.mulVec (d i • Pi.single i 1) := by
+    rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+      show (U * Matrix.diagonal d * Uᵀ) * U = U * Matrix.diagonal d * (Uᵀ * U) by
+        simp [Matrix.mul_assoc],
+      hU, Matrix.mul_one, ← Matrix.mulVec_mulVec]
+    congr 1; ext j
+    by_cases h : j = i <;> simp [Matrix.mulVec_diagonal, Pi.single_apply, h]
+  rw [h1, Matrix.mulVec_smul, dotProduct_smul, m33_orth_norm hU]
+  simp [dotProduct, Pi.single_apply]
+
 theorem symm_contraction_norm_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (hSym : Aᵀ = A) {lamLo lamHi η : ℝ} (hlo0 : 0 ≤ lamLo) (hη : 0 < η) (hηHi : η * lamHi ≤ 1)
     (hlo : ∀ v : Fin n → ℝ, lamLo * dotProduct v v ≤ dotProduct v (A.mulVec v))
@@ -202,7 +228,7 @@ theorem symm_contraction_norm_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     vecNorm ((1 - η • A).mulVec r) ≤ (1 - η * lamLo) * vecNorm r := by
   obtain ⟨U, d, hU1, hU2, hspec⟩ := real_symm_spectral hSym
   set w : Fin n → ℝ := Uᵀ.mulVec r
-  have hw_sq : dotProduct w w = dotProduct r r := orth_mulVec_norm (U := Uᵀ)
+  have hw_sq : dotProduct w w = dotProduct r r := m33_orth_norm (U := Uᵀ)
     (by simpa [Matrix.transpose_transpose] using hU1) r
   have hnorm_eq : vecNormSq ((1 - η • A).mulVec r) = ∑ i : Fin n, (1 - η * d i) ^ 2 * (w i) ^ 2 := by
     have hM : 1 - η • A = U * Matrix.diagonal (fun i => 1 - η * d i) * Uᵀ := by
@@ -216,25 +242,25 @@ theorem symm_contraction_norm_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     set z := Matrix.diagonal (fun i => 1 - η * d i) *ᵥ w
     have h1 : ((U * Matrix.diagonal (fun i => 1 - η * d i) * Uᵀ) *ᵥ r) = U *ᵥ z := by
       simp [z, w, Matrix.mulVec_mulVec, Matrix.mul_assoc]
-    rw [h1, orth_mulVec_norm hU2 z]
+    rw [h1, m33_orth_norm hU2 z]
     simp only [z, dotProduct, Matrix.mulVec_diagonal]
     exact Finset.sum_congr rfl fun i _ => by ring
   have hd_bounds : ∀ i : Fin n, lamLo ≤ d i ∧ d i ≤ lamHi := by
     intro i
     let v : Fin n → ℝ := U *ᵥ Pi.single i 1
     have hv_norm : dotProduct v v = 1 := by
-      dsimp only [v]; rw [orth_mulVec_norm hU2]; simp [dotProduct, Pi.single_apply]
-    have hq : dotProduct v (A *ᵥ v) = d i := orth_spec_eig_quad hU2 hspec i
+      dsimp only [v]; rw [m33_orth_norm hU2]; simp [dotProduct, Pi.single_apply]
+    have hq : dotProduct v (A *ᵥ v) = d i := m33_orth_quad hU2 hspec i
     exact ⟨by have := hlo v; rw [hv_norm, hq, mul_one] at this; exact this,
            by have := hhi v; rw [hv_norm, hq, mul_one] at this; exact this⟩
   have hsq : vecNorm ((1 - η • A).mulVec r) ^ 2 ≤ ((1 - η * lamLo) * vecNorm r) ^ 2 := by
-    rw [vecNorm_sq, hnorm_eq, mul_pow, vecNorm_sq, vecNormSq]
-    rw [Finset.mul_sum]
+    rw [vecNorm_sq, hnorm_eq, mul_pow, vecNorm_sq, vecNormSq_eq_dot, ← hw_sq, dotProduct, Finset.mul_sum]
     refine Finset.sum_le_sum fun i _ => ?_
     obtain ⟨hdi_lo, hdi_hi⟩ := hd_bounds i
     have h0 : 0 ≤ 1 - η * d i := by nlinarith [hη, hηHi, hdi_hi]
     have hle : 1 - η * d i ≤ 1 - η * lamLo := by nlinarith [hη, hdi_lo]
     have hsq_i : (1 - η * d i) ^ 2 ≤ (1 - η * lamLo) ^ 2 := by nlinarith [h0, hle]
+    rw [← sq]
     exact mul_le_mul_of_nonneg_right hsq_i (sq_nonneg (w i))
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [vecNorm, vecNormSq]
@@ -363,59 +389,41 @@ theorem ntkGram_psd_and_upper {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ} {L�
       (N : ℝ)⁻¹ * ∑ j : Fin N, vecNormSq (fun k => ∑ i : Fin n, v i * σ' (dotProduct (W j) (x i)) * x i k) := by
     unfold dotProduct Matrix.mulVec ntkGram vecNormSq
     simp only [Matrix.of_apply]
+    have hexp : ∀ i i' : Fin n,
+        v i * (((N : ℝ)⁻¹ * ∑ j : Fin N, σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i')) *
+          ∑ k : Fin d, x i k * x i' k) * v i') =
+        ∑ j : Fin N, ∑ k : Fin d,
+          (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
+            (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := fun i i' => by
+      rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun k _ => by ring
+    let f : Fin n → Fin n → Fin N → Fin d → ℝ := fun i i' j k =>
+      (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
+        (v i' * σ' (dotProduct (W j) (x i')) * x i' k))
+    have hswap : ∑ i : Fin n, ∑ i' : Fin n, ∑ j : Fin N, ∑ k : Fin d, f i i' j k =
+        ∑ j : Fin N, ∑ k : Fin d, ∑ i : Fin n, ∑ i' : Fin n, f i i' j k := by
+      calc ∑ i, ∑ i', ∑ j, ∑ k, f i i' j k
+          = ∑ i, ∑ j, ∑ i', ∑ k, f i i' j k := Finset.sum_congr rfl fun i _ => Finset.sum_comm
+        _ = ∑ j, ∑ i, ∑ i', ∑ k, f i i' j k := Finset.sum_comm
+        _ = ∑ j, ∑ i, ∑ k, ∑ i', f i i' j k :=
+            Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => Finset.sum_comm
+        _ = ∑ j, ∑ k, ∑ i, ∑ i', f i i' j k := Finset.sum_congr rfl fun j _ => Finset.sum_comm
     calc ∑ i : Fin n, v i * ∑ i' : Fin n,
             ((N : ℝ)⁻¹ * ∑ j : Fin N, σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i')) *
               ∑ k : Fin d, x i k * x i' k) * v i'
-        = (N : ℝ)⁻¹ * ∑ j : Fin N, ∑ k : Fin d,
-            ∑ i : Fin n, ∑ i' : Fin n,
-              (v i * σ' (dotProduct (W j) (x i)) * x i k) *
-              (v i' * σ' (dotProduct (W j) (x i')) * x i' k) := by
-          have hexp : ∀ i i' : Fin n,
-              v i * (((N : ℝ)⁻¹ * ∑ j : Fin N, σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i')) *
-                ∑ k : Fin d, x i k * x i' k) * v i') =
-              ∑ j : Fin N, ∑ k : Fin d,
-                (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
-                  (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := fun i i' => by
-            rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
-            refine Finset.sum_congr rfl fun j _ => ?_
-            rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
-            exact Finset.sum_congr rfl fun k _ => by ring
-          calc ∑ i : Fin n, v i * ∑ i' : Fin n,
-                  ((N : ℝ)⁻¹ * ∑ j : Fin N, σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i')) *
-                    ∑ k : Fin d, x i k * x i' k) * v i'
-              = ∑ i : Fin n, ∑ i' : Fin n, ∑ j : Fin N, ∑ k : Fin d,
-                  (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
-                    (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := by
-                refine Finset.sum_congr rfl fun i _ => ?_
-                rw [Finset.mul_sum]
-                exact Finset.sum_congr rfl fun i' _ => hexp i i'
-              = ∑ i : Fin n, ∑ j : Fin N, ∑ i' : Fin n, ∑ k : Fin d,
-                  (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
-                    (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := by
-                refine Finset.sum_congr rfl fun i _ => Finset.sum_comm
-            _ = ∑ j : Fin N, ∑ i : Fin n, ∑ i' : Fin n, ∑ k : Fin d,
-                  (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
-                    (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := by
-                rw [Finset.sum_comm]
-            _ = ∑ j : Fin N, ∑ k : Fin d, ∑ i : Fin n, ∑ i' : Fin n,
-                  (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
-                    (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := by
-                refine Finset.sum_congr rfl fun j _ => ?_
-                trans ∑ i : Fin n, ∑ k : Fin d, ∑ i' : Fin n,
-                    (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
-                      (v i' * σ' (dotProduct (W j) (x i')) * x i' k))
-                · exact Finset.sum_congr rfl fun i _ => Finset.sum_comm
-                · exact Finset.sum_comm
-            _ = (N : ℝ)⁻¹ * ∑ j : Fin N, ∑ k : Fin d, ∑ i : Fin n, ∑ i' : Fin n,
-                  (v i * σ' (dotProduct (W j) (x i)) * x i k) *
-                  (v i' * σ' (dotProduct (W j) (x i')) * x i' k) := by
-                simp_rw [← Finset.mul_sum]
+        = ∑ i : Fin n, ∑ i' : Fin n, ∑ j : Fin N, ∑ k : Fin d, f i i' j k := by
+            refine Finset.sum_congr rfl fun i _ => ?_
+            rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i' _ => hexp i i'
+      _ = ∑ j : Fin N, ∑ k : Fin d, ∑ i : Fin n, ∑ i' : Fin n, f i i' j k := hswap
       _ = (N : ℝ)⁻¹ * ∑ j : Fin N, ∑ k : Fin d,
             (∑ i : Fin n, v i * σ' (dotProduct (W j) (x i)) * x i k) ^ 2 := by
-          congr 1
-          refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
-          rw [sq, Finset.sum_mul]
-          exact Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
+            simp_rw [f, ← Finset.mul_sum]
+            congr 1
+            refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
+            rw [sq, Finset.sum_mul]
+            exact Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
   rw [hquad]
   constructor
   · exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N))
@@ -528,7 +536,7 @@ theorem ntkGram_perturbation_bound {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ
         ≤ (N : ℝ)⁻¹ * (((N : ℝ) * (2 * L₁ * L₂ * R * D)) * R ^ 2) :=
             mul_le_mul_of_nonneg_left (mul_le_mul hsum hdot_le (abs_nonneg _) (by positivity))
               (inv_nonneg.mpr (Nat.cast_nonneg N))
-      _ = 2 * L₁ * L₂ * R ^ 3 * D := by field_simp [hN_ne]; ring
+      _ = 2 * L₁ * L₂ * R ^ 3 * D := by field_simp [hN_ne]
   set E := 2 * L₁ * L₂ * R ^ 3 * D
   have hE_nn : 0 ≤ E := by positivity
   calc |dotProduct v ((ntkGram σ' x W - ntkGram σ' x W₀).mulVec v)|
@@ -721,58 +729,46 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
                     rw [hlhs, Finset.sum_comm, Finset.mul_sum]
                     refine Finset.sum_congr rfl fun i' _ => ?_
                     rw [Finset.mul_sum, Finset.mul_sum]
-                    exact Finset.sum_congr rfl fun k _ => by ring
                 _ = _ := rfl
-            simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, Pi.sub_apply,
-              Pi.smul_apply, smul_eq_mul, Matrix.mulVec, ntkGram, Matrix.of_apply, dotProduct]
-            have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
             have hsqN : Real.sqrt N * Real.sqrt N = (N : ℝ) := Real.mul_self_sqrt (Nat.cast_nonneg N)
             have hmain : (Real.sqrt N)⁻¹ * ∑ j : Fin N,
                 a j * σ' (dotProduct (W t j) (x i)) * dotProduct (W (t + 1) j - W t j) (x i) =
                 -(η * ∑ i' : Fin n, ((N : ℝ)⁻¹ * ∑ j : Fin N,
                   σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
                     dotProduct (x i) (x i')) * rt i') := by
-              simp_rw [hlin_j]
-              rw [Finset.mul_sum]
-              calc ∑ j : Fin N, (Real.sqrt N)⁻¹ * (a j * σ' (dotProduct (W t j) (x i)) *
-                      (-η * (Real.sqrt N)⁻¹ * a j *
-                        ∑ i' : Fin n, rt i' * σ' (dotProduct (W t j) (x i')) *
-                          dotProduct (x i') (x i)))
-                  = -(η * (N : ℝ)⁻¹ * ∑ j : Fin N, ∑ i' : Fin n,
-                      σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
-                        dotProduct (x i) (x i') * rt i') := by
-                    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
-                    refine Finset.sum_congr rfl fun j _ => ?_
-                    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
-                    refine Finset.sum_congr rfl fun i' _ => ?_
-                    have haj : a j ^ 2 = 1 := ha j
-                    have hdc : dotProduct (x i') (x i) = dotProduct (x i) (x i') := dotProduct_comm _ _
-                    have hinv : (Real.sqrt N)⁻¹ * (Real.sqrt N)⁻¹ = (N : ℝ)⁻¹ := by
-                      rw [← mul_inv, hsqN]
-                    rw [hdc]
-                    calc (Real.sqrt N)⁻¹ * (a j * σ' (dotProduct (W t j) (x i)) *
-                            (-η * (Real.sqrt N)⁻¹ * a j *
-                              (rt i' * σ' (dotProduct (W t j) (x i')) * dotProduct (x i) (x i'))))
-                        = -(η * ((Real.sqrt N)⁻¹ * (Real.sqrt N)⁻¹) * a j ^ 2 *
-                            (σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
-                              dotProduct (x i) (x i') * rt i')) := by ring
-                      _ = -(η * (N : ℝ)⁻¹ *
-                            (σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
-                              dotProduct (x i) (x i') * rt i')) := by rw [hinv, haj]; ring
-                _ = _ := by
-                    rw [Finset.sum_comm, Finset.mul_sum, Finset.mul_sum]
-                    congr 1; refine Finset.sum_congr rfl fun i' _ => ?_
-                    rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
-                    exact Finset.sum_congr rfl fun j _ => by ring
-            have hmain' : (Real.sqrt N)⁻¹ * ∑ j : Fin N,
-                a j * σ' (dotProduct (W t j) (x i)) * dotProduct (W (t + 1) j - W t j) (x i) =
-                -(η * ∑ i' : Fin n, ((N : ℝ)⁻¹ * ∑ j : Fin N,
+              have hlhs : (Real.sqrt N)⁻¹ * ∑ j : Fin N,
+                  a j * σ' (dotProduct (W t j) (x i)) * dotProduct (W (t + 1) j - W t j) (x i) =
+                  ∑ j : Fin N, ∑ i' : Fin n,
+                    -(η * (N : ℝ)⁻¹ * (σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
+                      dotProduct (x i) (x i') * rt i')) := by
+                rw [Finset.mul_sum]
+                refine Finset.sum_congr rfl fun j _ => ?_
+                rw [hlin_j j, Finset.mul_sum, Finset.mul_sum]
+                refine Finset.sum_congr rfl fun i' _ => ?_
+                have haj : a j ^ 2 = 1 := ha j
+                have hdc : dotProduct (x i') (x i) = dotProduct (x i) (x i') := dotProduct_comm _ _
+                have hinv : (Real.sqrt N)⁻¹ * (Real.sqrt N)⁻¹ = (N : ℝ)⁻¹ := by rw [← mul_inv, hsqN]
+                rw [hdc]
+                calc (Real.sqrt N)⁻¹ * (a j * σ' (dotProduct (W t j) (x i)) *
+                        (-η * (Real.sqrt N)⁻¹ * a j * (rt i' * σ' (dotProduct (W t j) (x i')) * dotProduct (x i) (x i'))))
+                    = -(η * ((Real.sqrt N)⁻¹ * (Real.sqrt N)⁻¹) * a j ^ 2 *
+                        (σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
+                          dotProduct (x i) (x i') * rt i')) := by ring
+                  _ = _ := by rw [hinv, haj]; ring
+              rw [hlhs, Finset.sum_comm]
+              simp_rw [Finset.sum_neg_distrib, ← Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
+              rw [← Finset.sum_neg_distrib]
+              exact Finset.sum_congr rfl fun i' _ => by
+                rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
+                exact Finset.sum_congr rfl fun j _ => by ring
+            have hlhs_eq : ((1 - η • ntkGram σ' x (W t)).mulVec rt) i =
+                rt i - η * ∑ i' : Fin n, ((N : ℝ)⁻¹ * ∑ j : Fin N,
                   σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
-                    ∑ k : Fin d, x i k * x i' k) * rt i') := hmain
-            change rt i - η * ∑ i' : Fin n, ((N : ℝ)⁻¹ * ∑ j : Fin N,
-                σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
-                  ∑ k : Fin d, x i k * x i' k) * rt i' = _
-            linarith [hmain']
+                    dotProduct (x i) (x i')) * rt i' := by
+              rw [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec]
+              rfl
+            rw [hlhs_eq]
+            linarith [hmain]
           have hrem_eq : rem i = (Real.sqrt N)⁻¹ * ∑ j : Fin N, a j *
               (σ (dotProduct (W (t + 1) j) (x i)) - σ (dotProduct (W t j) (x i)) -
                 σ' (dotProduct (W t j) (x i)) * dotProduct (W (t + 1) j - W t j) (x i)) := by
@@ -833,7 +829,6 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
                   have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
                   rw [mul_pow, div_pow, mul_pow, mul_pow, mul_pow, hsqn, hsqN]
                   field_simp [hN_ne, hsqrtN_pos.ne']
-                  ring
         have hrem_norm : vecNorm rem ≤ (η * lam₀ / 4) * vecNorm rt := by
           have hsq : vecNorm rem ^ 2 ≤
               ((η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) *
@@ -847,7 +842,12 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
               _ = (n : ℝ) * c ^ 2 := by simp
               _ = (Real.sqrt n * c) ^ 2 := by rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
               _ = ((η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) *
-                    vecNorm rt ^ 2) ^ 2 := by dsimp only [c]; rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]; ring
+                    vecNorm rt ^ 2) ^ 2 := by
+                    dsimp only [c]
+                    rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
+                    rw [show η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N =
+                        Real.sqrt n * (η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) / Real.sqrt N) by ring]
+                    rw [mul_assoc, mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
           have h1 : vecNorm rem ≤
               (η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) * vecNorm rt ^ 2 :=
             le_of_sq_le_sq hsq (by positivity)
@@ -1175,9 +1175,10 @@ theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
             (s₁.1 j - s₂.1 l) - η * ∑ i : Fin n,
               ((mupNLPred σ s₁ (x i) - y i) * σ (dotProduct (s₁.2 j) (x i)) -
                (mupNLPred σ s₂ (x i) - y i) * σ (dotProduct (s₂.2 l) (x i))) := by
-          have hs := (Finset.sum_sub_distrib Finset.univ
-            (fun i : Fin n => (mupNLPred σ s₁ (x i) - y i) * σ (dotProduct (s₁.2 j) (x i)))
-            (fun i : Fin n => (mupNLPred σ s₂ (x i) - y i) * σ (dotProduct (s₂.2 l) (x i)))).symm
+          have hs := (Finset.sum_sub_distrib
+            (s := Finset.univ)
+            (f := fun i : Fin n => (mupNLPred σ s₁ (x i) - y i) * σ (dotProduct (s₁.2 j) (x i)))
+            (g := fun i : Fin n => (mupNLPred σ s₂ (x i) - y i) * σ (dotProduct (s₂.2 l) (x i)))).symm
           linarith [congrArg (η * ·) hs]
         rw [hrew]
         refine (abs_sub _ _).trans (add_le_add (le_refl da) ?_)
@@ -1217,9 +1218,10 @@ theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
               ((mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) -
                (mupNLPred σ s₂ (x i) - y i) * s₂.1 l * σ' (dotProduct (s₂.2 l) (x i))) • x i k) := by
           ext k; simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          have hs := (Finset.sum_sub_distrib Finset.univ
-            (fun i : Fin n => (mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) * x i k)
-            (fun i : Fin n => (mupNLPred σ s₂ (x i) - y i) * s₂.1 l * σ' (dotProduct (s₂.2 l) (x i)) * x i k)).symm
+          have hs := (Finset.sum_sub_distrib
+            (s := Finset.univ)
+            (f := fun i : Fin n => (mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) * x i k)
+            (g := fun i : Fin n => (mupNLPred σ s₂ (x i) - y i) * s₂.1 l * σ' (dotProduct (s₂.2 l) (x i)) * x i k)).symm
           have hr : ∑ i : Fin n, ((mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) * x i k -
               (mupNLPred σ s₂ (x i) - y i) * s₂.1 l * σ' (dotProduct (s₂.2 l) (x i)) * x i k) =
               ∑ i : Fin n, ((mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) -
@@ -1256,14 +1258,18 @@ theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
                   _ = |r1 - r2| * |s₁.1 j| * |g1| + |r2| * da * |g1| +
                         |r2| * |s₂.1 l| * |g1 - g2| := by
                       simp only [abs_mul, da]
-                  _ ≤ (Mf * D) * A * L₁ + Kr * da * L₁ + Kr * A * (L₂ * R * dw) :=
-                      add_le_add (add_le_add
-                        (mul_le_mul (mul_le_mul hdr (hbd₁ t ht j) (abs_nonneg _) (mul_nonneg hMf_nn hD_nn))
-                          (hσ' _) (abs_nonneg _) (mul_nonneg (mul_nonneg hMf_nn hD_nn) hA))
-                        (mul_le_mul (mul_le_mul_of_nonneg_right hr2 (abs_nonneg _))
-                          (hσ' _) (abs_nonneg _) (mul_nonneg hKr_nn (abs_nonneg _))))
-                        (mul_le_mul (mul_le_mul hr2 (hbd₂ t ht l) (abs_nonneg _) hKr_nn)
-                          hdg (abs_nonneg _) (mul_nonneg hKr_nn hA))
+                  _ ≤ (Mf * D) * A * L₁ + Kr * da * L₁ + Kr * A * (L₂ * R * dw) := by
+                      have hda_nn : 0 ≤ da := abs_nonneg _
+                      have ht1 : |r1 - r2| * |s₁.1 j| * |g1| ≤ (Mf * D) * A * L₁ :=
+                        mul_le_mul (mul_le_mul hdr (hbd₁ t ht j) (abs_nonneg _) (mul_nonneg hMf_nn hD_nn))
+                          (hσ' _) (abs_nonneg _) (mul_nonneg (mul_nonneg hMf_nn hD_nn) hA)
+                      have ht2 : |r2| * da * |g1| ≤ Kr * da * L₁ :=
+                        mul_le_mul (mul_le_mul_of_nonneg_right hr2 hda_nn)
+                          (hσ' _) (abs_nonneg _) (mul_nonneg hKr_nn hda_nn)
+                      have ht3 : |r2| * |s₂.1 l| * |g1 - g2| ≤ Kr * A * (L₂ * R * dw) :=
+                        mul_le_mul (mul_le_mul hr2 (hbd₂ t ht l) (abs_nonneg _) hKr_nn)
+                          hdg (abs_nonneg _) (mul_nonneg hKr_nn hA)
+                      linarith [ht1, ht2, ht3]
                   _ = A * L₁ * Mf * D + Kr * L₁ * da + R * Kr * A * L₂ * dw := by ring
               calc |r1 * s₁.1 j * g1 - r2 * s₂.1 l * g2| * vecNorm (x i)
                   ≤ (A * L₁ * Mf * D + Kr * L₁ * da + R * Kr * A * L₂ * dw) * R :=
@@ -1297,14 +1303,22 @@ theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
             mul_le_mul_of_nonneg_left (hpt j l) (hπ_nn j l)
       _ = (η * (n : ℝ) * (B_σ + R * A * L₁) * Mf) * D * (∑ j : Fin N₁, ∑ l : Fin N₂, π j l) +
           (1 + η * (n : ℝ) * max (R * Kr * L₁) (Kr * L₁ * R + R ^ 2 * Kr * A * L₂)) * D := by
-          simp_rw [mul_add, Finset.sum_add_distrib]
+          set β := (η * (n : ℝ) * (B_σ + R * A * L₁) * Mf) * D
+          set α := 1 + η * (n : ℝ) * max (R * Kr * L₁) (Kr * L₁ * R + R ^ 2 * Kr * A * L₂)
+          have hsum_split : ∑ j : Fin N₁, ∑ l : Fin N₂, π j l *
+              (β + α * (|s₁.1 j - s₂.1 l| + vecNorm (s₁.2 j - s₂.2 l))) =
+              (∑ j : Fin N₁, ∑ l : Fin N₂, π j l * β) +
+              (∑ j : Fin N₁, ∑ l : Fin N₂, π j l * (α * (|s₁.1 j - s₂.1 l| + vecNorm (s₁.2 j - s₂.2 l)))) := by
+            rw [← Finset.sum_add_distrib]
+            refine Finset.sum_congr rfl fun j _ => ?_
+            rw [← Finset.sum_add_distrib]
+            exact Finset.sum_congr rfl fun l _ => by ring
+          rw [hsum_split]
           congr 1
           · rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by
               rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun l _ => by ring
-          · set α := 1 + η * (n : ℝ) * max (R * Kr * L₁) (Kr * L₁ * R + R ^ 2 * Kr * A * L₂)
-            change ∑ j : Fin N₁, ∑ l : Fin N₂, π j l * (α * (|s₁.1 j - s₂.1 l| + vecNorm (s₁.2 j - s₂.2 l))) =
-              α * ∑ j : Fin N₁, ∑ l : Fin N₂, π j l * (|s₁.1 j - s₂.1 l| + vecNorm (s₁.2 j - s₂.2 l))
-            rw [Finset.mul_sum]
+          · rw [show D = ∑ j : Fin N₁, ∑ l : Fin N₂, π j l *
+                (|s₁.1 j - s₂.1 l| + vecNorm (s₁.2 j - s₂.2 l)) from rfl, Finset.mul_sum]
             exact Finset.sum_congr rfl fun j _ => by
               rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun l _ => by ring
       _ = (1 + η * C) * D := by rw [hπ_tot]; dsimp only [C]; ring
@@ -1367,7 +1381,7 @@ lemma tanh_smooth_bounds :
     have h1 := ((Real.hasDerivAt_cosh z).inv hc).pow 2
     refine h1.congr_deriv ?_
     change ↑2 * (Real.cosh z)⁻¹ ^ (2 - 1) * (-Real.sinh z / Real.cosh z ^ 2) = _
-    rw [Real.tanh_eq_sinh_div_cosh]; field_simp [hc]; ring
+    rw [Real.tanh_eq_sinh_div_cosh]; field_simp [hc]; rw [mul_inv_cancel₀ hc, one_mul]
   have hlip : ∀ z₁ z₂ : ℝ, |(Real.cosh z₁)⁻¹ ^ 2 - (Real.cosh z₂)⁻¹ ^ 2| ≤ 2 * |z₁ - z₂| := fun z₁ z₂ => by
     have hbd2 : ∀ z : ℝ, |-2 * Real.tanh z * (Real.cosh z)⁻¹ ^ 2| ≤ 2 := fun z => by
       rw [abs_mul, abs_mul, abs_neg, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
