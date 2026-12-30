@@ -154,13 +154,13 @@ lemma exp_decay_Icc_of_hasDerivAt_except_finset {f : ℝ → ℝ} {c : ℝ} (S :
       (continuous_const.mul (continuous_id.sub continuous_const)))).mul hcont
   have hderiv_h : ∀ t ∈ Set.Ioo a b, t ∉ S → HasDerivAt h 0 t := fun t ht htS => by
     have he : HasDerivAt (fun s => Real.exp (c * (s - a))) (Real.exp (c * (t - a)) * c) t :=
-      (((hasDerivAt_id t).sub_const a).const_mul c).exp.congr_deriv (by simp only [mul_one])
+      (((hasDerivAt_id t).sub_const a).const_mul c).exp.congr_deriv (by dsimp only [id_eq]; ring)
     exact (he.mul (hderiv t ht htS)).congr_deriv (by ring)
   have hle1 : h b ≤ h a :=
     le_of_hasDerivAt_nonpos_except_finset S hab hcont_h fun t ht htS =>
       ⟨0, hderiv_h t ht htS, le_rfl⟩
   have hle2 : -h b ≤ -h a :=
-    le_of_hasDerivAt_nonpos_except_finset S hab hcont_h.neg fun t ht htS =>
+    le_of_hasDerivAt_nonpos_except_finset (f := fun s => -h s) S hab hcont_h.neg fun t ht htS =>
       ⟨0, (hderiv_h t ht htS).neg.congr_deriv neg_zero, le_rfl⟩
   have heq : h b = h a := le_antisymm hle1 (by linarith)
   dsimp only [h] at heq
@@ -211,7 +211,7 @@ theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (
           a t j * (g j α * ∑ k : Fin d, Wdot j k * X k α))) t := by
     have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun α _ =>
       (((hf α).sub_const (y α)).pow 2).congr_deriv (by
-        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat, mul_one])
+        dsimp only; ring)
     exact (hsum.const_mul (1 / 2 : ℝ)).congr_deriv (by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun α _ => by ring)
@@ -219,7 +219,7 @@ theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (
       (∑ j : Fin m, 2 * a t j * adot j) t :=
     HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
       ((ha j).pow 2).congr_deriv (by
-        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat, mul_one])
+        dsimp only; ring)
   have hwd_W : HasDerivAt (fun s => frobNorm (W s) ^ 2)
       (∑ j : Fin m, ∑ k : Fin d, 2 * W t j k * Wdot j k) t := by
     have hfun : (fun s => frobNorm (W s) ^ 2) =
@@ -229,7 +229,7 @@ theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (
     exact HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
       HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
         ((hW j k).pow 2).congr_deriv (by
-          simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat, mul_one])
+          dsimp only; ring)
   have hreg : HasDerivAt (fun s => (lam / 2) * ((∑ j : Fin m, a s j ^ 2) + frobNorm (W s) ^ 2))
       (lam * (∑ j : Fin m, a t j * adot j) +
         lam * (∑ j : Fin m, ∑ k : Fin d, W t j k * Wdot j k)) t :=
@@ -276,7 +276,6 @@ theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (
           congr 1
           refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
           simp only [nlHorizWG, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun α _ => by ring
   have hmse_split : ∑ α : Fin N, (nlEval σ (a t) (W t) X α - y α) *
         ∑ j : Fin m, (adot j * σ (nlPreAct (W t) X j α) +
           a t j * (g j α * ∑ k : Fin d, Wdot j k * X k α)) =
@@ -942,7 +941,7 @@ lemma hasDerivAt_kinkR (t : ℝ) : HasDerivAt kinkR (kinkR t * (4 - kinkR t ^ 2)
   have hsq_pos : 0 < Real.sqrt D := Real.sqrt_pos.mpr hD_pos
   have hD_deriv : HasDerivAt (fun s => 1 + 3 * Real.exp (-8 * s)) (-24 * Real.exp (-8 * t)) t := by
     have he : HasDerivAt (fun s => Real.exp (-8 * s)) (Real.exp (-8 * t) * (-8)) t :=
-      ((hasDerivAt_id t).const_mul (-8)).exp.congr_deriv (by simp only [mul_one])
+      ((hasDerivAt_id t).const_mul (-8)).exp.congr_deriv (by simp only [id_eq, mul_one])
     exact ((he.const_mul 3).const_add 1).congr_deriv (by ring)
   have hsr : HasDerivAt (fun s => Real.sqrt (1 + 3 * Real.exp (-8 * s)))
       ((-24 * Real.exp (-8 * t)) / (2 * Real.sqrt D)) t :=
@@ -1101,11 +1100,16 @@ theorem relu_autonomous_kink_crossing_exact :
     have hr0 := kinkR_zero
     have hf0 : nlEval relu (kinkA 0) (kinkW 0) kinkX 0 = 1 := by
       simp [nlEval, kinkA, hz0, hr0, relu]
+    have hz1_0' : nlPreAct (kinkW 0) kinkX 0 1 = -1 / 2 := hz1_zero
     have hf1 : nlEval relu (kinkA 0) (kinkW 0) kinkX 1 = 0 := by
-      simp [nlEval, show nlPreAct (kinkW 0) kinkX 0 1 = -1 / 2 from hz1_zero, relu]
-    rw [regMSE, M31.frobNorm_sq_eq_sum]
-    simp only [Fin.sum_univ_two, Fin.sum_univ_one, hf0, hf1, kinkA, kinkW, kinkY, hr0,
-      neg_zero, Real.exp_zero, Matrix.cons_val_zero, Matrix.cons_val_one]
+      simp only [nlEval, Fin.sum_univ_one, hz1_0', relu]; norm_num
+    have hka0 : kinkA 0 0 = 1 := hr0
+    have hkw00 : kinkW 0 0 0 = 1 := hr0
+    have hkw01 : kinkW 0 0 1 = -3 / 2 := by simp [kinkW]; norm_num
+    have hky0 : kinkY 0 = 5 := rfl
+    have hky1 : kinkY 1 = 5 := rfl
+    rw [regMSE, M31.frobNorm_sq_eq_sum, Fin.sum_univ_two, Fin.sum_univ_one, Fin.sum_univ_one,
+      Fin.sum_univ_two, hf0, hf1, hka0, hkw00, hkw01, hky0, hky1]
     norm_num
   have hE_drop : regMSE relu 1 kinkX kinkY (kinkA tstar) (kinkW tstar) <
       regMSE relu 1 kinkX kinkY (kinkA 0) (kinkW 0) := by
@@ -1118,30 +1122,40 @@ theorem relu_autonomous_kink_crossing_exact :
       have hf0 : nlEval relu (kinkA s) (kinkW s) kinkX 0 = kinkR s ^ 2 := by
         simp [nlEval, kinkA, hz0, relu, max_eq_left (kinkR_pos s).le, sq]
       have hf1 : nlEval relu (kinkA s) (kinkW s) kinkX 1 = 0 := by
-        simp [nlEval, relu, max_eq_right hz1_le]
+        simp only [nlEval, Fin.sum_univ_one, relu, max_eq_right hz1_le, mul_zero]
+      have hka_s : kinkA s 0 = kinkR s := rfl
+      have hkw0_s : kinkW s 0 0 = kinkR s := rfl
+      have hkw1_s : kinkW s 0 1 = -(3 / 2 : ℝ) * Real.exp (-s) := rfl
+      have hky0 : kinkY 0 = 5 := rfl
+      have hky1 : kinkY 1 = 5 := rfl
       dsimp only [E]
-      rw [regMSE, M31.frobNorm_sq_eq_sum]
-      simp only [Fin.sum_univ_two, Fin.sum_univ_one, hf0, hf1, kinkA, kinkW, kinkY,
-        Matrix.cons_val_zero, Matrix.cons_val_one]
+      rw [regMSE, M31.frobNorm_sq_eq_sum, Fin.sum_univ_two, Fin.sum_univ_one, Fin.sum_univ_one,
+        Fin.sum_univ_two, hf0, hf1, hka_s, hkw0_s, hkw1_s, hky0, hky1]
       have he : Real.exp (-s) ^ 2 = Real.exp (-2 * s) := by
         rw [← Real.exp_nat_mul]; congr 1; ring
-      ring_nf; rw [he]; ring
+      have hterm : (-(3 / 2 : ℝ) * Real.exp (-s)) ^ 2 = (9 / 4 : ℝ) * Real.exp (-2 * s) := by
+        rw [mul_pow, he]; norm_num
+      rw [hterm]; ring
     let Eaux : ℝ → ℝ := fun s =>
       (1 / 2 : ℝ) * (kinkR s ^ 2 - 5) ^ 2 + 25 / 2 +
         (1 / 2 : ℝ) * (2 * kinkR s ^ 2 + (9 / 4 : ℝ) * Real.exp (-2 * s))
     have hEaux_d : ∀ s : ℝ, HasDerivAt Eaux
         (-2 * (kinkR s * (4 - kinkR s ^ 2)) ^ 2 - (9 / 4 : ℝ) * Real.exp (-2 * s)) s := fun s => by
+      have hr2 : HasDerivAt (fun τ => kinkR τ ^ 2) (2 * kinkR s * (kinkR s * (4 - kinkR s ^ 2))) s :=
+        ((hasDerivAt_kinkR s).pow 2).congr_deriv (by ring)
+      have h1a : HasDerivAt (fun τ => (kinkR τ ^ 2 - 5) ^ 2)
+          (2 * (kinkR s ^ 2 - 5) * (2 * kinkR s * (kinkR s * (4 - kinkR s ^ 2)))) s :=
+        ((hr2.sub_const 5).pow 2).congr_deriv (by ring)
       have h1 : HasDerivAt (fun τ => (1 / 2 : ℝ) * (kinkR τ ^ 2 - 5) ^ 2)
           (2 * (kinkR s ^ 2 - 5) * kinkR s * (kinkR s * (4 - kinkR s ^ 2))) s :=
-        ((((hasDerivAt_kinkR s).pow 2).sub_const 5).pow 2 |>.const_mul (1 / 2)).congr_deriv (by
-          simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
+        (h1a.const_mul (1 / 2)).congr_deriv (by ring)
+      have he : HasDerivAt (fun τ => (9 / 4 : ℝ) * Real.exp (-2 * τ))
+          (-(9 / 2 : ℝ) * Real.exp (-2 * s)) s :=
+        (((hasDerivAt_id s).const_mul (-2)).exp.const_mul (9 / 4)).congr_deriv (by
+          simp only [id_eq]; ring)
       have h2 : HasDerivAt (fun τ => (1 / 2 : ℝ) * (2 * kinkR τ ^ 2 + (9 / 4 : ℝ) * Real.exp (-2 * τ)))
-          (2 * kinkR s * (kinkR s * (4 - kinkR s ^ 2)) - (9 / 4 : ℝ) * Real.exp (-2 * s)) s := by
-        have he : HasDerivAt (fun τ => (9 / 4 : ℝ) * Real.exp (-2 * τ))
-            (-(9 / 2 : ℝ) * Real.exp (-2 * s)) s :=
-          (((hasDerivAt_id s).const_mul (-2)).exp.const_mul (9 / 4)).congr_deriv (by ring)
-        exact (((((hasDerivAt_kinkR s).pow 2).const_mul 2).add he).const_mul (1 / 2)).congr_deriv (by
-          simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
+          (2 * kinkR s * (kinkR s * (4 - kinkR s ^ 2)) - (9 / 4 : ℝ) * Real.exp (-2 * s)) s :=
+        (((hr2.const_mul 2).add he).const_mul (1 / 2)).congr_deriv (by ring)
       exact ((h1.add_const (25 / 2 : ℝ)).add h2).congr_deriv (by ring)
     have hstrict : StrictAnti Eaux :=
       strictAnti_of_deriv_neg fun s => by
@@ -1208,18 +1222,27 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
       nlImbalance (a T) (W T) 0 0 = (9 / 4 : ℝ) * Real.exp (-2 * T) ∧
       regMSE relu 1 kinkX kinkY (a T) (W T) ≤ 181 / 8 := by
     intro T hT hpos
+    have hg_eq_one : ∀ s ∈ Set.Ioo tstar T, ∀ k : Fin 2,
+        nlHorizWG (a s) kinkX (fun _ _ => (1 : ℝ)) (fun α => kinkY α - nlEval relu (a s) (W s) kinkX α) 0 k =
+          nlHorizW relu (a s) (W s) kinkX (fun α => kinkY α - nlEval relu (a s) (W s) kinkX α) 0 k := by
+      intro s hs k; unfold nlHorizWG nlHorizW
+      congr 1; refine Finset.sum_congr rfl fun α _ => ?_
+      fin_cases α
+      · dsimp only [Fin.zero_eta, Fin.isValue]; rw [deriv_relu_pos (hpos s hs).1]
+      · dsimp only [Fin.mk_one, Fin.isValue]; rw [deriv_relu_pos (hpos s hs).2]
     have hbal_T := relu_diagonal_balance_decay_across_kinks 1 kinkX
-      (g := fun s j α => deriv relu (nlPreAct (W s) kinkX j α))
+      (g := fun _ _ _ => (1 : ℝ))
       (u := fun s α => kinkY α - nlEval relu (a s) (W s) kinkX α)
       (S := ∅) hT.1
       (ha_cont.mono (Set.Icc_subset_Icc le_rfl hT.2))
       (fun k => (hW_cont k).mono (Set.Icc_subset_Icc le_rfl hT.2))
       (fun s hs _ α => by
         fin_cases α
-        · dsimp only [Fin.zero_eta, Fin.isValue]; rw [deriv_relu_pos (hpos s hs).1, mul_one, relu, max_eq_left (hpos s hs).1.le]
-        · dsimp only [Fin.mk_one, Fin.isValue]; rw [deriv_relu_pos (hpos s hs).2, mul_one, relu, max_eq_left (hpos s hs).2.le])
+        · dsimp only [Fin.zero_eta, Fin.isValue]; rw [mul_one, relu, max_eq_left (hpos s hs).1.le]
+        · dsimp only [Fin.mk_one, Fin.isValue]; rw [mul_one, relu, max_eq_left (hpos s hs).2.le])
       (fun s hs _ => ha_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2)
-      (fun s hs _ k => hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2 k)
+      (fun s hs _ k => (hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2 k).congr_deriv
+        (by rw [hg_eq_one s hs k]))
     have hbal_star : nlImbalance (a tstar) (W tstar) 0 0 =
         (9 / 4 : ℝ) * Real.exp (-2 * tstar) := by
       rw [ha_init, hW_init]
@@ -1241,7 +1264,7 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
     have hE_T : regMSE relu 1 kinkX kinkY (a T) (W T) ≤
         regMSE relu 1 kinkX kinkY (a tstar) (W tstar) :=
       regMSE_piecewise_nonincreasing relu 1 kinkX kinkY (S := ∅)
-        (g := fun s j α => deriv relu (nlPreAct (W s) kinkX j α))
+        (g := fun _ _ _ => (1 : ℝ))
         hT.1 hrelu_cont
         (fun j => by rw [Fin.eq_zero j]; exact ha_cont.mono (Set.Icc_subset_Icc le_rfl hT.2))
         (fun j k => by rw [Fin.eq_zero j]; exact (hW_cont k).mono (Set.Icc_subset_Icc le_rfl hT.2))
@@ -1250,25 +1273,25 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
           exact ha_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2)
         (fun s hs _ j k => by
           rw [Fin.eq_zero j]
-          exact hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2 k)
+          exact (hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2 k).congr_deriv
+            (by rw [hg_eq_one s hs k]))
         (fun s hs _ j α => by
           rw [Fin.eq_zero j]
           have hpre_d : HasDerivAt (fun τ => nlPreAct (W τ) kinkX 0 α)
-              (∑ k : Fin 2, (-1 * W s 0 k + nlHorizW relu (a s) (W s) kinkX
+              (∑ k : Fin 2, (-1 * W s 0 k + nlHorizWG (a s) kinkX (fun _ _ => (1 : ℝ))
                 (fun β => kinkY β - nlEval relu (a s) (W s) kinkX β) 0 k) * kinkX k α) s := by
             have hfun : (fun τ => nlPreAct (W τ) kinkX 0 α) =
                 fun τ => ∑ k : Fin 2, W τ 0 k * kinkX k α := by
               ext τ; simp [nlPreAct, Matrix.mul_apply]
             rw [hfun]
             exact HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
-              (hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2 k).mul_const _
+              ((hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2 k).congr_deriv
+                (by rw [hg_eq_one s hs k])).mul_const _
           fin_cases α
           · dsimp only [Fin.zero_eta, Fin.isValue]
-            exact (hasDerivAt_relu_pos (hpos s hs).1).comp s hpre_d |>.congr_deriv (by
-              rw [deriv_relu_pos (hpos s hs).1]; rfl)
+            exact ((hasDerivAt_relu_pos (hpos s hs).1).comp s hpre_d).congr_deriv (by ring)
           · dsimp only [Fin.mk_one, Fin.isValue]
-            exact (hasDerivAt_relu_pos (hpos s hs).2).comp s hpre_d |>.congr_deriv (by
-              rw [deriv_relu_pos (hpos s hs).2]; rfl))
+            exact ((hasDerivAt_relu_pos (hpos s hs).2).comp s hpre_d).congr_deriv (by ring))
     rw [ha_init, hW_init] at hE_T
     exact ⟨hbal_eq, hE_T.trans hE_star⟩
   -- Rule out any exit from the strict positive cone via left-limiting inward velocity
@@ -1323,17 +1346,17 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
       have ha_nn : 0 ≤ a te 0 := by
         have htend := (ha_cont.mono (Set.Icc_subset_Icc le_rfl hte_icc.2)).continuousWithinAt
           (Set.right_mem_Icc.mpr hte_gt.le)
-        exact ge_of_tendsto (htend.mono_left (nhdsWithin_mono te fun s hs => ⟨hs.1.le, hs.2.le⟩))
+        exact ge_of_tendsto (htend.mono_left (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) fun s hs => ⟨hs.1.le, hs.2.le⟩))
           (Filter.eventually_of_mem (Ioo_mem_nhdsLT hte_gt) fun s hs => (hpos_open s hs).1.le)
       have hz0_nn : 0 ≤ nlPreAct (W te) kinkX 0 0 := by
         have htend := (hz0_cont.mono (Set.Icc_subset_Icc le_rfl hte_icc.2)).continuousWithinAt
           (Set.right_mem_Icc.mpr hte_gt.le)
-        exact ge_of_tendsto (htend.mono_left (nhdsWithin_mono te fun s hs => ⟨hs.1.le, hs.2.le⟩))
+        exact ge_of_tendsto (htend.mono_left (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) fun s hs => ⟨hs.1.le, hs.2.le⟩))
           (Filter.eventually_of_mem (Ioo_mem_nhdsLT hte_gt) fun s hs => (hpos_open s hs).2.1.le)
       have hz1_nn : 0 ≤ nlPreAct (W te) kinkX 0 1 := by
         have htend := (hz1_cont.mono (Set.Icc_subset_Icc le_rfl hte_icc.2)).continuousWithinAt
           (Set.right_mem_Icc.mpr hte_gt.le)
-        exact ge_of_tendsto (htend.mono_left (nhdsWithin_mono te fun s hs => ⟨hs.1.le, hs.2.le⟩))
+        exact ge_of_tendsto (htend.mono_left (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) fun s hs => ⟨hs.1.le, hs.2.le⟩))
           (Filter.eventually_of_mem (Ioo_mem_nhdsLT hte_gt) fun s hs => (hpos_open s hs).2.2.le)
       have ⟨hbal_te, hE_te⟩ := hbal_and_E te hte_icc fun s hs =>
         ⟨(hpos_open s hs).2.1, (hpos_open s hs).2.2⟩
@@ -1341,13 +1364,12 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
       have no_left_zero : ∀ {f rhs : ℝ → ℝ},
           f te = 0 → 0 < rhs te →
           ContinuousOn f (Set.Icc tstar te) →
-          ContinuousWithinAt rhs (Set.Iic te) te →
+          ContinuousWithinAt rhs (Set.Iio te) te →
           (∀ s ∈ Set.Ioo tstar te, HasDerivAt f (rhs s) s) →
           (∀ s ∈ Set.Ioo tstar te, 0 < f s) → False := by
         intro f rhs hfte hrpos hfcont hrcont hfd hfpos
         have hev : ∀ᶠ s in nhdsWithin te (Set.Iio te), 0 < rhs s :=
-          (hrcont.mono_left (nhdsWithin_mono te fun s hs => le_of_lt hs)).eventually
-            (Ioi_mem_nhds hrpos)
+          hrcont.eventually (Ioi_mem_nhds hrpos)
         rw [Metric.eventually_nhdsWithin_iff] at hev
         rcases hev with ⟨ε, hε_pos, hε⟩
         let c : ℝ := max (tstar + (te - tstar) / 2) (te - ε / 2)
@@ -1404,10 +1426,13 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
         have hfun : (fun τ => nlPreAct (W τ) kinkX 0 0) = fun τ => W τ 0 0 := funext hz0_eq
         rw [hfun]
         refine (hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hte_icc.2⟩ hp.2.1 hp.2.2 0).congr_deriv ?_
-        simp only [nlHorizW, Fin.sum_univ_two, nlEval, Fin.sum_univ_one, kinkY, kinkX, relu,
-          deriv_relu_pos hp.2.1, deriv_relu_pos hp.2.2,
-          max_eq_left hp.2.1.le, max_eq_left hp.2.2.le, Matrix.cons_val_zero, Matrix.cons_val_one,
-          F0, hz0_eq]
+        have hky0 : kinkY 0 = 5 := rfl
+        have hky1 : kinkY 1 = 5 := rfl
+        have hkx00 : kinkX 0 0 = 1 := rfl
+        have hkx01 : kinkX 0 1 = 1 := rfl
+        dsimp only [F0, nlHorizW]
+        rw [Fin.sum_univ_two, deriv_relu_pos hp.2.1, deriv_relu_pos hp.2.2, hky0, hky1, hkx00, hkx01]
+        simp only [nlEval, Fin.sum_univ_one, relu, max_eq_left hp.2.1.le, max_eq_left hp.2.2.le, hz0_eq]
         ring
       have hf1_d : ∀ s ∈ Set.Ioo tstar te,
           HasDerivAt (fun τ => nlPreAct (W τ) kinkX 0 1) (F1 s) s := fun s hs => by
@@ -1417,10 +1442,16 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
         have hd0 := hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hte_icc.2⟩ hp.2.1 hp.2.2 0
         have hd1 := hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hte_icc.2⟩ hp.2.1 hp.2.2 1
         refine (hd0.add hd1).congr_deriv ?_
-        simp only [nlHorizW, Fin.sum_univ_two, nlEval, Fin.sum_univ_one, kinkY, kinkX, relu,
-          deriv_relu_pos hp.2.1, deriv_relu_pos hp.2.2,
-          max_eq_left hp.2.1.le, max_eq_left hp.2.2.le, Matrix.cons_val_zero, Matrix.cons_val_one,
-          F1, hz1_eq]
+        have hky0 : kinkY 0 = 5 := rfl
+        have hky1 : kinkY 1 = 5 := rfl
+        have hkx00 : kinkX 0 0 = 1 := rfl
+        have hkx01 : kinkX 0 1 = 1 := rfl
+        have hkx10 : kinkX 1 0 = 0 := rfl
+        have hkx11 : kinkX 1 1 = 1 := rfl
+        dsimp only [F1, nlHorizW]
+        rw [Fin.sum_univ_two, Fin.sum_univ_two, deriv_relu_pos hp.2.1, deriv_relu_pos hp.2.2,
+          hky0, hky1, hkx00, hkx01, hkx10, hkx11]
+        simp only [nlEval, Fin.sum_univ_one, relu, max_eq_left hp.2.1.le, max_eq_left hp.2.2.le, hz1_eq]
         ring
       -- First prove `a te 0 > 0`
       have ha_pos_te : 0 < a te 0 := by
@@ -1439,7 +1470,7 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
         have hFapos : 0 < Fa te := by dsimp only [Fa]; rw [ha0']; linarith
         exact no_left_zero ha0' hFapos (ha_cont.mono hsub)
           ((hfa_cont.continuousWithinAt (Set.right_mem_Icc.mpr hte_gt.le)).mono_left
-            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) (fun s hs => ⟨hs.1.le, hs.2.le⟩))
+            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) (fun s hs => ⟨hs.1.le, hs.2.le⟩)))
           hfa_d (fun s hs => (hpos_open s hs).1)
       -- Now check `z₀₁(te) > 0` and `z₀₀(te) > 0`
       have hf0_bnd : nlPreAct (W te) kinkX 0 1 = 0 → a te 0 * nlPreAct (W te) kinkX 0 0 ≤ 19 / 2 := by
@@ -1469,14 +1500,14 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
           dsimp only [F0]; rw [hz00_eq]; nlinarith [hf1_bnd hz00_eq]
         exact no_left_zero hz00_eq hF0pos (hz0_cont.mono hsub)
           ((hf0_cont.continuousWithinAt (Set.right_mem_Icc.mpr hte_gt.le)).mono_left
-            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) (fun s hs => ⟨hs.1.le, hs.2.le⟩))
+            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) (fun s hs => ⟨hs.1.le, hs.2.le⟩)))
           hf0_d (fun s hs => (hpos_open s hs).2.1)
       · have hz11_eq : nlPreAct (W te) kinkX 0 1 = 0 := le_antisymm h11 hz1_nn
         have hF1pos : 0 < F1 te := by
           dsimp only [F1]; rw [hz11_eq]; nlinarith [hf0_bnd hz11_eq]
         exact no_left_zero hz11_eq hF1pos (hz1_cont.mono hsub)
           ((hf1_cont.continuousWithinAt (Set.right_mem_Icc.mpr hte_gt.le)).mono_left
-            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) (fun s hs => ⟨hs.1.le, hs.2.le⟩))
+            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) (fun s hs => ⟨hs.1.le, hs.2.le⟩)))
           hf1_d (fun s hs => (hpos_open s hs).2.2)
     intro t ht'
     by_cases hltδ : t < tstar + δ
