@@ -6519,11 +6519,16 @@ theorem d35_stage2_xor_separation :
               Finset.sum_le_sum fun i _ => by
                 have h1 := (div_le_iff₀ (by rw [hcard_S]; positivity)).mp (hper_i i false)
                 have h2 := (div_le_iff₀ (by rw [hcard_S]; positivity)).mp (hper_i i true)
-                simp at h1 h2
-                rw [show (d : ℝ) ^ (-18 : ℝ) = ((d : ℝ) ^ 18)⁻¹ by
-                  rw [Real.rpow_neg hd_pos.le, show (18 : ℝ) = ((18 : ℕ) : ℝ) by norm_num,
-                    Real.rpow_natCast]]
-                linarith only [h1, h2]
+                rw [show (4 : ℝ) * (d : ℝ) ^ (-18 : ℝ) * (Fintype.card Ω_S : ℝ) =
+                    2 * (d : ℝ) ^ (-18 : ℝ) * (Fintype.card Ω_S : ℝ) +
+                    2 * (d : ℝ) ^ (-18 : ℝ) * (Fintype.card Ω_S : ℝ) by ring]
+                refine add_le_add ?_ ?_
+                · refine (Nat.cast_le.mpr (Finset.card_le_card fun S hS => ?_)).trans h1
+                  rw [Finset.mem_filter] at hS ⊢
+                  exact ⟨hS.1, by simpa using hS.2⟩
+                · refine (Nat.cast_le.mpr (Finset.card_le_card fun S hS => ?_)).trans h2
+                  rw [Finset.mem_filter] at hS ⊢
+                  exact ⟨hS.1, by simpa using hS.2⟩
           _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       rw [div_le_iff₀ (by rw [hcard_S]; positivity)]
       have hn_le_d2 : (n : ℝ) ≤ 2 * (d : ℝ) ^ 2 := by
