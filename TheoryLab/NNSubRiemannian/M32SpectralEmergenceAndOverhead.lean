@@ -89,7 +89,7 @@ theorem spectral_transfer_to_m04 {a b κ_lo κ_hi μ_lo μ_hi : ℝ} {lam cSq : 
     (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_hi * t → 2 * Nat.ceil ((κ_hi * t) ^ (1 / a)) ≤ M →
       μ_lo * c_lo * (κ_hi * t) ^ (-γ) ≤ generalSpectralLoss lam cSq M t) := by
   intro γ p c_lo c_hi
-  let _ := (hκlo, hκhi)
+  have _ : 0 < κ_lo ∧ 0 < κ_hi := ⟨hκlo, hκhi⟩
   have hm04 := spectral_powerlaw_scaling_law ha hb
   constructor
   · intro t ht hkt
@@ -592,6 +592,7 @@ theorem discrete_laplacian_eig_exact {N : ℕ} (hN : 1 ≤ N) (k x : ℤ) :
     let ω : ℂ := Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (N : ℂ))
     2 * ω ^ x - ω ^ (x - 1) - ω ^ (x + 1) = (lapEig N k.natAbs : ℂ) * ω ^ x := by
   intro ω
+  have _ : 1 ≤ N := hN
   have hθ : (2 * Real.pi * Complex.I * (k : ℂ) / (N : ℂ)) =
       (2 * ((Real.pi * (k : ℝ) / (N : ℝ) : ℝ) : ℂ)) * Complex.I := by push_cast; ring
   have hω_inv : ω⁻¹ = Complex.exp (-(2 * Real.pi * Complex.I * (k : ℂ) / (N : ℂ))) :=
