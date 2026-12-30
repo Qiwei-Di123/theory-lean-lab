@@ -640,11 +640,16 @@ theorem o41_muon_multistep_witness :
       (B := 1) (η := 1 / 4) (ε := 1 / 4) (by norm_num) (by norm_num) (by norm_num)).2 T hsp
     have h4 : Real.sqrt (4 : ℝ) = 2 := by
       rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-    rw [Nat.cast_ofNat, h4] at hsp4; norm_num at hsp4; exact hsp4
+    rw [Nat.cast_ofNat, h4] at hsp4; norm_num at hsp4; exact_mod_cast hsp4
   · have hsp2 := (muon_spiked_tail_amplification (n := 2) (by decide) (ε := 1 / 100) (η := 1)
       (by norm_num) (by norm_num) (by norm_num)).2 1 (by decide)
     have h := hsp2.2.2
+    have hG11 : G 1 1 = (1 / 100 : ℝ) := by simp [G]
     norm_num at h ⊢
-    exact h
+    rw [hG11]
+    have hG_eq : (Matrix.diagonal fun i : Fin 2 => if i = 0 then (1 : ℝ) else 1 / 100) = G := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [G]
+    rw [hG_eq] at h
+    norm_num; exact h
 
 end TheoryLab.NNSubRiemannian.O41Muon
