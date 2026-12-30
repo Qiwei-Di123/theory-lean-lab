@@ -403,7 +403,7 @@ private lemma exp_neg_two_mul_le_one_sub {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 
 /-- Reverse-triangle lower bound for any `L_M`-Lipschitz residual MLP `y ↦ y + β M(y)` (`β ≥ 0, β L_M ≤ 1`). -/
 theorem mlpSubStep_lip_lower {T : ℕ} (hT : 0 < T)
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {M : E → E} {β L_M : ℝ} (hβ : 0 ≤ β) (hLM : 0 ≤ L_M) (hβLM : β * L_M ≤ 1)
+    {M : E → E} {β L_M : ℝ} (hβ : 0 ≤ β) (_hLM : 0 ≤ L_M) (hβLM : β * L_M ≤ 1)
     (hlip : ∀ u v : E, ‖M u - M v‖ ≤ L_M * ‖u - v‖)
     (y : Fin T → E) :
     (1 - β * L_M) * tokenStd y ≤ tokenStd (mlpSubStep M β y) := by
@@ -879,7 +879,7 @@ theorem selfAttn_balanced_tokens_exact {K : ℕ} (hK : 0 < K)
     dsimp [x]
     rw [inner_add_left, inner_add_right, inner_add_right, inner_smul_left, inner_smul_right,
       inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
-      hδ, RCLike.conj_to_real, real_inner_comm δ μ, hμδ]
+      hδ, RCLike.conj_to_real, hμδ, real_inner_comm δ μ, hμδ]
     simp; ring
   have hsum_exp_s : ∀ u : ℝ, ∑ j : Fin (2 * K), Real.exp (s j * u) =
       ((2 * K : ℕ) : ℝ) * Real.cosh u := fun u => by
@@ -1030,7 +1030,7 @@ theorem coupledDiscLoss_eq_and_grads {K : ℕ} (hK : 0 < K)
     have htanh := (hasDerivAt_tanh (β * r ^ 2)).comp β hlin
     have hinner := (htanh.const_mul (1 + m)).sub_const c
     have hsq := (hinner.pow 2).const_mul ((K : ℝ) * r ^ 2)
-    exact hsq.congr_deriv (by simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
+    exact hsq.congr_deriv (by simp only [Function.comp_apply, Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
   have hm_deriv : HasDerivAt (fun m' => coupledDiscLoss s δ c β m')
       (-(2 * (K : ℝ) * r ^ 2 * Real.tanh (β * r ^ 2) *
         (c - (1 + m) * Real.tanh (β * r ^ 2)))) m := by
@@ -1069,7 +1069,7 @@ theorem coupled_attn_mlp_hyperbolic_conservation
     have h1 := hsh.pow 2
     have h2 := (((hm t ht).const_add 1).pow 2).const_mul (r ^ 4)
     refine (h1.sub h2).congr_deriv ?_
-    simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat, Real.tanh_eq_sinh_div_cosh]
+    simp only [Function.comp_apply, Nat.add_one_sub_one, pow_one, Nat.cast_ofNat, Real.tanh_eq_sinh_div_cosh]
     field_simp [(Real.cosh_pos _).ne']; ring
   have hQconst : ∀ t : ℝ, 0 ≤ t → Q t = Q 0 := by
     intro t ht
@@ -1163,7 +1163,7 @@ if `(1 + β_ℓ L_M)(1 - α_ℓ m) ≤ r`, then `bosMaxDist (x_L) ≤ r^L * bosM
 theorem causal_coupled_collapse_bound {T : ℕ} (hT : 0 < T)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (A : ℕ → Fin T → Fin T → ℝ) (M : ℕ → E → E) (α β : ℕ → ℝ)
-    {m L_M r : ℝ} (hm : 0 ≤ m) (hLM : 0 ≤ L_M) (hr : 0 ≤ r)
+    {m L_M r : ℝ} (_hm : 0 ≤ m) (hLM : 0 ≤ L_M) (hr : 0 ≤ r)
     (hnn : ∀ ℓ i j, 0 ≤ A ℓ i j)
     (hrow : ∀ ℓ i, ∑ j, A ℓ i j = 1)
     (hcausal : ∀ ℓ (i j : Fin T), i.val < j.val → A ℓ i j = 0)
@@ -1418,7 +1418,7 @@ theorem d37_coupled_attn_mlp_witness :
      tokenVar x = 1 / 16 ∧
      tokenVar (selfAttnApply 1 x) ≤ 1 / 4096) ∧
     -- (3) Exact trained coupled gradients at (β=0, m=0) for K=2, r=1, c=1
-    (let s : Fin 4 → ℝ := ![1, 1, -1, -1]
+    (let s : Fin 4 → ℝ := fun i => if i.val < 2 then 1 else -1
      HasDerivAt (fun β' => coupledDiscLoss (K := 2) s (1 : ℝ) 1 β' 0) (-4) 0 ∧
      HasDerivAt (fun m' => coupledDiscLoss (K := 2) s (1 : ℝ) 1 0 m') 0 0) ∧
     -- (4) Causal `<BOS>` sink collapse vs. context-free `1/L` floor
@@ -1445,7 +1445,8 @@ theorem d37_coupled_attn_mlp_witness :
       fin_cases i <;> fin_cases j <;> simp [A] <;> norm_num
     refine ⟨fun L => ?_, fun L => ?_⟩
     · exact coupled_attn_mlp_collapse_bound (by norm_num) (fun _ => A) (fun _ => id) (fun _ => id)
-        (fun _ => 1) (fun _ => 1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+        (fun _ => 1) (fun _ => 1 / 2) (m := 1 / 4) (L_V := 1) (L_M := 1) (r := 3 / 4)
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num)
         (fun _ => hnn) (fun _ => hrow) (fun _ => hcol) (fun _ => hfl)
         (fun _ u v => by simp) (fun _ u v => by simp) (fun _ => by norm_num) (fun _ => by norm_num)
         (fun _ => by norm_num) x₀ L
@@ -1463,11 +1464,11 @@ theorem d37_coupled_attn_mlp_witness :
       rw [hiter L]
       have hstd := tokenStd_smul ((5 / 4 : ℝ) ^ L) x₀
       have hsq := congrArg (· ^ 2) hstd
-      simp only [tokenStd_sq, mul_pow, sq_abs] at hsq
+      simp only [tokenStd_sq, mul_pow, sq_abs, smul_eq_mul] at hsq
       rw [show (5 / 4 : ℝ) ^ (2 * L) = ((5 / 4 : ℝ) ^ L) ^ 2 by rw [← pow_mul, mul_comm]]
       linarith
   · intro x
-    have hmean : tokenMean x = 0 := by unfold tokenMean; simp [x, Fin.sum_univ_two]
+    have hmean : tokenMean x = 0 := by unfold tokenMean; simp [x, Fin.sum_univ_two]; norm_num
     have hvar : tokenVar x = 1 / 16 := by
       unfold tokenVar; rw [hmean]; simp [x, Fin.sum_univ_two]; norm_num
     refine ⟨hvar, ?_⟩
@@ -1476,14 +1477,16 @@ theorem d37_coupled_attn_mlp_witness :
         ext i; fin_cases i <;> norm_num
       rw [hset]; simp
     have hxeq : x = fun i => (0 : ℝ) + (![1, -1] : Fin 2 → ℝ) i • (1 / 4 : ℝ) := by
-      ext i; fin_cases i <;> simp [x]
+      ext i; fin_cases i <;> simp [x] <;> norm_num
     have hVA := (selfAttn_balanced_tokens_exact (K := 1) (by norm_num) 1 0 (1 / 4) (0 : ℝ) (1 / 4 : ℝ)
       (![1, -1] : Fin 2 → ℝ)
       (fun i => by fin_cases i <;> simp) hbal (inner_zero_left _) (by norm_num)).2.2.1
     rw [← hxeq] at hVA
     rw [hVA, hvar]
     have ht : |Real.tanh (1 * (1 / 4 : ℝ) ^ 2)| ≤ |1 * (1 / 4 : ℝ) ^ 2| := by
-      simpa [Real.tanh_eq_sinh_div_cosh] using abs_tanh_sub_le (1 * (1 / 4 : ℝ) ^ 2) 0
+      have h0 : Real.tanh 0 = 0 := by simp [Real.tanh_eq_sinh_div_cosh]
+      have h := abs_tanh_sub_le (1 * (1 / 4 : ℝ) ^ 2) 0
+      rwa [h0, sub_zero, sub_zero] at h
     have hsq := pow_le_pow_left₀ (abs_nonneg _) ht 2
     rw [sq_abs, sq_abs] at hsq
     nlinarith
@@ -1492,10 +1495,12 @@ theorem d37_coupled_attn_mlp_witness :
       have hset : Finset.univ.filter (fun i : Fin 4 => s i = 1) = {0, 1} := by
         ext i; fin_cases i <;> simp [s] <;> norm_num
       rw [hset]; decide
-    have hg1 := (coupledDiscLoss_eq_and_grads (K := 2) (by norm_num) s (1 : ℝ) 1 1 0 0
-      (fun i => by fin_cases i <;> simp [s]) hbal (by norm_num)).2.1
-    have hg2 := (coupledDiscLoss_eq_and_grads (K := 2) (by norm_num) s (1 : ℝ) 1 1 0 0
-      (fun i => by fin_cases i <;> simp [s]) hbal (by norm_num)).2.2
+    have hpm : ∀ i : Fin 4, s i = 1 ∨ s i = -1 := fun i => by
+      dsimp [s]; split_ifs <;> simp
+    have hgrads := coupledDiscLoss_eq_and_grads (K := 2) (by norm_num) s (1 : ℝ) 1 1 0 0
+      hpm hbal (by norm_num)
+    have hg1 := hgrads.2.1
+    have hg2 := hgrads.2.2
     refine ⟨hg1.congr_deriv ?_, hg2.congr_deriv ?_⟩
     · simp [Real.cosh_zero, Real.tanh_eq_sinh_div_cosh]; norm_num
     · simp [Real.tanh_eq_sinh_div_cosh]
@@ -1510,7 +1515,8 @@ theorem d37_coupled_attn_mlp_witness :
       fin_cases i <;> simp [A_c] <;> norm_num
     refine ⟨fun L => ?_, fun L hL => ?_⟩
     · exact causal_coupled_collapse_bound (by norm_num) (fun _ => A_c) (fun _ => id)
-        (fun _ => 1) (fun _ => 1 / 2) (by norm_num) (by norm_num) (by norm_num)
+        (fun _ => 1) (fun _ => 1 / 2) (m := 1 / 2) (L_M := 1) (r := 3 / 4)
+        (by norm_num) (by norm_num) (by norm_num)
         (fun _ => hnn) (fun _ => hrow) (fun _ => hcausal) (fun _ => hbos)
         (fun _ u v => by simp) (fun _ => by norm_num) (fun _ => by norm_num) (fun _ => by norm_num)
         (fun _ => by norm_num) x₀ L
