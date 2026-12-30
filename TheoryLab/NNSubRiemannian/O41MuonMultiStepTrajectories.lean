@@ -74,7 +74,7 @@ theorem spec_smooth_muon_descent_step {m n : ℕ}
     (0 ≤ η * Matrix.trace S) := by
   have hvn := rect_polar_vonNeumann_duality hpol
   have htr_nn : 0 ≤ Matrix.trace S := by
-    have h0 := hvn.2.1 0 ⟨by norm_num, fun v => by simp [Matrix.zero_mulVec]⟩
+    have h0 := hvn.2.1 0 ⟨by norm_num, fun v => by simp [Matrix.zero_mulVec, Finset.sum_nonneg, mul_self_nonneg]⟩
     have hf0 : frobInner G 0 = 0 := by unfold frobInner; simp
     linarith
   exact ⟨by rwa [hvn.1] at hsmooth, hvn.2.1, htr_nn, mul_nonneg hη htr_nn⟩
@@ -141,8 +141,10 @@ theorem muon_nonconvex_stationarity_rate {T : ℕ} (hT : 0 < T)
   have heq1 : Δ / (Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) * (T : ℝ)) +
       (L_spec / 2) * Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) =
       L_spec * Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) := by
+    have hsq2 : Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) ^ 2 * (L_spec * (T : ℝ)) = 2 * Δ := by
+      rw [hsq]; field_simp [hL.ne', hT_pos.ne']
     field_simp [hr_pos.ne', hT_pos.ne']
-    nlinarith [hsq]
+    nlinarith [hsq2]
   rw [heq1]
   have hsq_eq : (L_spec * Real.sqrt (2 * Δ / (L_spec * (T : ℝ)))) ^ 2 =
       2 * L_spec * Δ / (T : ℝ) := by
@@ -162,14 +164,22 @@ theorem isRectPolar_orth_conj {m n : ℕ}
     IsRectPolar (U * G * Vᵀ) (U * P * Vᵀ) (V * S * Vᵀ) ∧
     Matrix.trace (V * S * Vᵀ) = Matrix.trace S := by
   have hspec : SpecLe (U * P * Vᵀ) 1 := by
-    have h1 := specLe_of_orth_left U hU2 hpol.spec_le_one
-    have hV2' : Vᵀᵀ * Vᵀ = 1 := by rwa [Matrix.transpose_transpose]
-    exact specLe_of_orth_right Vᵀ hV2' h1
+    refine ⟨by norm_num, fun v => ?_⟩
+    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+    have hUiso : ∀ w : Fin m → ℝ, dotProduct (U.mulVec w) (U.mulVec w) = dotProduct w w := fun w => by
+      rw [dotProduct_mulVec_transpose, Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
+    have hViso : dotProduct (Vᵀ.mulVec v) (Vᵀ.mulVec v) = dotProduct v v := by
+      rw [dotProduct_mulVec_transpose, Matrix.transpose_transpose, Matrix.mulVec_mulVec, hV1,
+        Matrix.one_mulVec]
+    rw [hUiso]
+    have hp := hpol.spec_le_one.2 (Vᵀ.mulVec v)
+    rwa [hViso] at hp
   have hpsd : IsPSD (V * S * Vᵀ) := by
     refine ⟨by simp [Matrix.transpose_mul, hpol.psd.1, Matrix.mul_assoc], fun v => ?_⟩
     have := hpol.psd.2 (Vᵀ.mulVec v)
-    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, dotProduct_mulVec_transpose] at this ⊢
-    exact this
+    have heq : dotProduct v ((V * S * Vᵀ).mulVec v) = dotProduct (Vᵀ.mulVec v) (S.mulVec (Vᵀ.mulVec v)) := by
+      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
+    rwa [heq]
   have hmul : U * G * Vᵀ = (U * P * Vᵀ) * (V * S * Vᵀ) := by
     rw [hpol.eq_mul]
     simp only [Matrix.mul_assoc]
@@ -269,12 +279,19 @@ theorem muon_aniso_const_hit_and_exp_decay {n : ℕ}
       simp only [dotProduct, Matrix.mulVec_diagonal]
       rw [Finset.mul_sum]
       refine Finset.sum_le_sum fun i _ => ?_
-      have hsq : d i ^ 2 ≤ c ^ 2 := by
-        have := sq_le_sq.mpr (by rw [abs_of_nonneg hc]; exact hd i)
-        exact this
+      have hab := abs_le.mp (hd i)
+      have hsq : d i ^ 2 ≤ c ^ 2 := by nlinarith
       nlinarith [sq_nonneg (v i)]
-    have hU2' : Uᵀᵀ * Uᵀ = 1 := by rwa [Matrix.transpose_transpose]
-    exact specLe_of_orth_right Uᵀ hU2' (specLe_of_orth_left U hU2 hd_spec)
+    refine ⟨hc, fun v => ?_⟩
+    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+    have hUiso : ∀ w : Fin n → ℝ, dotProduct (U.mulVec w) (U.mulVec w) = dotProduct w w := fun w => by
+      rw [dotProduct_mulVec_transpose, Matrix.mulVec_mulVec, hU2, Matrix.one_mulVec]
+    have hUTiso : dotProduct (Uᵀ.mulVec v) (Uᵀ.mulVec v) = dotProduct v v := by
+      rw [dotProduct_mulVec_transpose, Matrix.transpose_transpose, Matrix.mulVec_mulVec, hU1,
+        Matrix.one_mulVec]
+    rw [hUiso]
+    have hp := hd_spec.2 (Uᵀ.mulVec v)
+    rwa [hUTiso] at hp
   refine ⟨?_, ?_, ?_⟩
   · intro η t
     have hrec : R η (t + 1) = R η t - η t • P η t := by
@@ -282,8 +299,8 @@ theorem muon_aniso_const_hit_and_exp_decay {n : ℕ}
       rw [← Matrix.smul_mul, ← Matrix.mul_smul, ← Matrix.sub_mul, ← Matrix.mul_sub]
       congr 2; ext i j
       by_cases hij : i = j
-      · subst hij; simp [Matrix.diagonal_apply]
-      · simp [Matrix.diagonal_apply, hij]
+      · subst hij; simp
+      · simp [hij]
     have hpol_diag : IsRectPolar
         (Matrix.diagonal (fun i => a i * traj η t i))
         (Matrix.diagonal (fun i => realSign (traj η t i)))
@@ -383,7 +400,8 @@ theorem gd_aniso_stability_lower {κ η rMin : ℝ} (hκ : 2 ≤ κ) (hη0 : 0 �
   have hnn : 0 ≤ 1 - 2 / κ := by
     have : 2 / κ ≤ 1 := by rw [div_le_one hκ_pos]; linarith
     linarith
-  rw [abs_mul, abs_pow, abs_of_nonneg (by linarith)]
+  have h1nn : 0 ≤ 1 - η := by linarith
+  rw [abs_mul, abs_pow, abs_of_nonneg h1nn]
   exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hnn h1 T) (abs_nonneg rMin)
 
 /-! ### 4. Constant-Step Period-2 Limit Cycle & `MuonW` Exact Finite-Time Envelope -/
@@ -415,12 +433,16 @@ theorem muon_const_step_period2_cycle {m n : ℕ}
     · simp [Matrix.mul_smul, Matrix.mul_one]
     · rw [hPP, Matrix.one_mul]
   have hpol_neg : ∀ s : ℝ, 0 ≤ s → IsRectPolar ((-s) • P) (-P) (s • 1) := fun s hs => by
-    refine ⟨specLe_of_orth_left (-1 : Matrix (Fin m) (Fin m) ℝ) (by simp)
-      (by simpa using hPspec), ?_, ?_, ?_⟩
+    refine ⟨by
+      refine ⟨by norm_num, fun v => ?_⟩
+      simpa [Matrix.neg_mulVec] using hPspec.2 v, ?_, ?_, ?_⟩
     · exact (hpol_pos s hs).psd
     · simp [Matrix.mul_smul, Matrix.mul_one, neg_smul, smul_neg]
     · simp [Matrix.transpose_neg, Matrix.neg_mul, Matrix.mul_neg, hPP]
-  refine ⟨fun t => ?_, fun t => ⟨by rcases le_total c (η - c) with h | h <;> simp [max_eq_right, max_eq_left, h] <;> linarith, ?_⟩⟩
+  refine ⟨fun t => ?_, fun t => ⟨by
+    rcases le_total c (η - c) with h | h
+    · rw [max_eq_right h]; linarith
+    · rw [max_eq_left h]; linarith, ?_⟩⟩
   · by_cases ht : Even t
     · have ht1 : ¬ Even (t + 1) := by simpa [Nat.even_add_one] using ht
       refine ⟨?_, ?_⟩
@@ -441,7 +463,7 @@ theorem muon_const_step_period2_cycle {m n : ℕ}
 Along ANY decoupled `MuonW` trajectory `W_{t+1} = (1 - ηλ) W_t - η P_t` (`0 < ηλ ≤ 1`,
 `SpecLe P_t 1`, `SpecLe W₀ R₀`), prove the exact finite-time geometric transient envelope for ALL `t`. -/
 theorem muonW_finite_time_spec_envelope {m n : ℕ} {η lam R₀ : ℝ}
-    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1) (hR₀ : 0 ≤ R₀)
+    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1) (_hR₀ : 0 ≤ R₀)
     (W P : ℕ → Matrix (Fin m) (Fin n) ℝ)
     (hW₀ : SpecLe (W 0) R₀)
     (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t - η • P t)
@@ -494,7 +516,7 @@ theorem muon_vs_normFrob_rank_speedup {m n : ℕ}
     hv1, hPv1, mul_one, mul_one] at hbound
   have hsq : ((T : ℝ) * (η / Real.sqrt (r : ℝ)) - B) ^ 2 ≤ ε ^ 2 := by nlinarith
   have habs : |B - (T : ℝ) * (η / Real.sqrt (r : ℝ))| ≤ ε := by
-    have := abs_le_of_sq_le_sq hsq hε0
+    have := abs_le.mp (abs_le_of_sq_le_sq hsq hε0)
     exact abs_le.mpr ⟨by linarith [this.2], by linarith [this.1]⟩
   have hlo : B - ε ≤ (T : ℝ) * (η / Real.sqrt (r : ℝ)) := by linarith [(abs_le.mp habs).2]
   have hrt_pos : 0 < Real.sqrt (r : ℝ) := Real.sqrt_pos.mpr hr_pos
@@ -522,7 +544,7 @@ theorem muon_spiked_tail_amplification {n : ℕ} (hn : 2 ≤ n) {ε η : ℝ}
   have hpol : IsRectPolar G 1 G := by
     refine ⟨⟨by norm_num, fun v => by simp [Matrix.one_mulVec]⟩,
       ⟨Matrix.diagonal_transpose g, fun v => by
-        simp only [dotProduct, Matrix.mulVec_diagonal]
+        simp only [dotProduct, G, Matrix.mulVec_diagonal]
         exact Finset.sum_nonneg fun i _ => by
           have hg_nn : 0 ≤ g i := by dsimp only [g]; split_ifs <;> linarith
           nlinarith [sq_nonneg (v i)]⟩,
@@ -534,7 +556,7 @@ theorem muon_spiked_tail_amplification {n : ℕ} (hn : 2 ≤ n) {ε η : ℝ}
     have h0_mem : (⟨0, by omega⟩ : Fin n) ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ _
     have hterm : g ⟨0, by omega⟩ * g ⟨0, by omega⟩ = 1 := by simp [g]
     unfold frobInner
-    rw [Matrix.trace_eq_sum_diag]
+    simp only [Matrix.trace, Matrix.diag]
     calc (1 : ℝ)
         = (Gᵀ * G) ⟨0, by omega⟩ ⟨0, by omega⟩ := by
             simp [G, Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, hterm]
@@ -570,6 +592,7 @@ theorem o41_muon_multistep_witness :
     let U : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![q, -q], ![q, q]]
     let a : Fin 2 → ℝ := ![100, 1]
     let r₀ : Fin 2 → ℝ := ![1, 1]
+    let G : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal (fun i : Fin 2 => if i.val = 0 then 1 else 1 / 100)
     (∀ η : ℝ, 0 ≤ η → |1 - η * 100| ≤ 1 → (4 / 5 : ℝ) ≤ |(1 - η) ^ 10 * 1|) ∧
     (SpecLe (U * Matrix.diagonal
       (fun i => Nat.rec (r₀ i) (fun k x => x - (1 / 2 : ℝ) ^ (k + 1) * realSign x) 10) * Uᵀ)
@@ -580,10 +603,9 @@ theorem o41_muon_multistep_witness :
     (∀ T : ℕ, SpecLe (((T : ℝ) * ((1 / 4 : ℝ) / frobNorm (1 : Matrix (Fin 4) (Fin 4) ℝ))) •
         (1 : Matrix (Fin 4) (Fin 4) ℝ) - (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) (1 / 4) →
       (6 : ℝ) ≤ (T : ℝ)) ∧
-    (let G : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal (fun i : Fin 2 => if i.val = 0 then 1 else 1 / 100)
-      (100 : ℝ) ≤ ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 1 1 /
-        ((1 : ℝ) • ((frobNorm G)⁻¹ • G)) 1 1) := by
-  intro q U a r₀
+    ((100 : ℝ) ≤ ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 1 1 /
+      ((1 : ℝ) • ((frobNorm G)⁻¹ • G)) 1 1) := by
+  intro q U a r₀ G
   have hq_sq : q * q = 1 / 2 := by
     dsimp only [q]
     rw [← mul_inv, Real.mul_self_sqrt (by norm_num)]
@@ -608,7 +630,7 @@ theorem o41_muon_multistep_witness :
   · intro T hsp
     have hsp4 := (muon_vs_normFrob_rank_speedup (m := 4) (n := 4)
       (P := (1 : Matrix (Fin 4) (Fin 4) ℝ)) (r := 4) (by decide)
-      (by unfold frobInner; simp [Matrix.trace_eq_sum_diag])
+      (by unfold frobInner; simp [Matrix.trace, Matrix.diag])
       ⟨![1, 0, 0, 0], by simp [dotProduct, Fin.sum_univ_four],
         by simp [Matrix.one_mulVec, dotProduct, Fin.sum_univ_four]⟩
       (B := 1) (η := 1 / 4) (ε := 1 / 4) (by norm_num) (by norm_num) (by norm_num)).2 T hsp
