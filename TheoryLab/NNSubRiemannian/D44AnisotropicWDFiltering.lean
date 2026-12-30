@@ -104,7 +104,9 @@ theorem spikedCov_eq_sum_add_proj {n : ℕ}
         simp [Finset.sum_ite_mem],
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
-  by_cases hi : i ∈ S <;> simp [hi] <;> ring
+  by_cases hi : i ∈ S
+  · simp [hi]; ring
+  · simp [hi]
 
 /-- **D44 Theorem 1b (`shaped_wd_monotone_cap_iff`)**:
 For `0 < σ2 < cBar`, `0 < η`, `0 < lam`, and noise-mode scale `r_noise = (σ2 / cBar) ^ (-b)`:
@@ -369,8 +371,11 @@ theorem shaped_wd_compensates_muon_tail_amplification {n : ℕ} (hn : 2 ≤ n)
     have hbase : Real.sqrt (η / lam) ≤ 1 / (lam * r) := by
       rw [le_div_iff₀ (mul_pos hlam hr)]
       have hmul : Real.sqrt (η / lam) * lam = Real.sqrt (η * lam) := by
-        rw [← Real.sqrt_sq hlam.le, ← Real.sqrt_mul (div_pos hη hlam).le]
-        congr 1; field_simp [hlam.ne']
+        calc Real.sqrt (η / lam) * lam
+            = Real.sqrt (η / lam) * Real.sqrt (lam ^ 2) := by rw [Real.sqrt_sq hlam.le]
+          _ = Real.sqrt (η / lam * lam ^ 2) := (Real.sqrt_mul (div_pos hη hlam).le _).symm
+          _ = Real.sqrt (η * lam) := by
+                congr 1; rw [sq, ← mul_assoc, div_mul_cancel₀ _ hlam.ne']
       calc Real.sqrt (η / lam) * (lam * r)
           = r * Real.sqrt (η * lam) := by rw [← mul_assoc, hmul, mul_comm]
         _ ≤ 1 := by
@@ -384,7 +389,7 @@ theorem shaped_wd_compensates_muon_tail_amplification {n : ℕ} (hn : 2 ≤ n)
       have hsq : (Real.sqrt (η / (2 * lam)) * (lam * r)) ^ 2 ≤ 1 ^ 2 := by
         rw [mul_pow, Real.sq_sqrt (div_pos hη (by linarith)).le]
         have : η / (2 * lam) * (lam * r) ^ 2 = η * lam * r ^ 2 / 2 := by
-          field_simp [hlam.ne']; ring
+          field_simp [hlam.ne']
         rw [this]; linarith
       exact (le_abs_self _).trans (abs_le_of_sq_le_sq hsq (by norm_num))
     calc s * Real.sqrt (η / (2 * lam)) ≤ s * (1 / (lam * r)) := mul_le_mul_of_nonneg_left hbase hs
@@ -569,8 +574,8 @@ theorem shaped_wd_spectral_filter_and_subspace_invariance {m n : ℕ}
       rw [hstep t, Matrix.sub_mulVec, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
         ← Matrix.mulVec_mulVec, hRq r, Matrix.mulVec_smul, hO0 t, smul_zero, smul_zero, sub_zero,
         Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
-        hRq r, Matrix.mulVec_smul, hRq r, smul_smul, Matrix.mulVec_sub, ih,
-        Matrix.mulVec_smul, ih, smul_zero, sub_self]
+        hRq r, Matrix.mulVec_smul, hRq r, smul_smul, Matrix.mulVec_sub]
+      simp only [Matrix.mulVec_smul, q, ih, smul_zero, sub_self]
 
 /-! ### 6. Concrete `n = 4` Spiked-Covariance Witness -/
 
