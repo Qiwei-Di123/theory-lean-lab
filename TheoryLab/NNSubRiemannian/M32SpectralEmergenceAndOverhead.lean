@@ -120,9 +120,10 @@ theorem spectral_transfer_to_m04 {a b κ_lo κ_hi μ_lo μ_hi : ℝ} {lam cSq : 
         _ ≤ cSq k * Real.exp (-2 * lam k * t) :=
             mul_le_mul (hc_lo k hk) hexp (Real.exp_pos _).le
               (le_trans (mul_nonneg hμlo.le (Real.rpow_nonneg (Nat.cast_nonneg k) _)) (hc_lo k hk))
-    exact (by
+    have h1 : μ_lo * c_lo * (κ_hi * t) ^ (-γ) ≤ μ_lo * spectralLoss a b M (κ_hi * t) := by
       rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_left (hm04.2.2 (κ_hi * t) hkt M hM) hμlo.le).trans hsum_ge
+      exact mul_le_mul_of_nonneg_left (hm04.2.2 (κ_hi * t) hkt M hM) hμlo.le
+    exact h1.trans hsum_ge
 
 /-! ### 2. Mechanism 1: Hierarchical Latent Tree Covariance & Haar Eigenbasis -/
 
@@ -159,7 +160,7 @@ private lemma card_dyadic_block {L k c : ℕ} (hk : k ≤ L) (hc : c < 2 ^ (L - 
       apply Fin.ext
       have hd1 := Nat.div_add_mod j₁.val (2 ^ k)
       have hd2 := Nat.div_add_mod j₂.val (2 ^ k)
-      omega
+      rw [← hd1, ← hd2, hq₁, hq₂, hmod]
     · intro r _
       have hlt : c * 2 ^ k + r.val < 2 ^ L := by
         have h1 : (c + 1) * 2 ^ k ≤ 2 ^ (L - k) * 2 ^ k := Nat.mul_le_mul_right _ hc
@@ -168,10 +169,11 @@ private lemma card_dyadic_block {L k c : ℕ} (hk : k ≤ L) (hc : c < 2 ^ (L - 
         omega
       refine ⟨⟨c * 2 ^ k + r.val, hlt⟩, ?_, ?_⟩
       · refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-        rw [mul_comm, Nat.mul_add_div hpos, Nat.div_eq_of_lt r.isLt, add_zero]
+        dsimp only
+        rw [mul_comm c (2 ^ k), Nat.mul_add_div hpos, Nat.div_eq_of_lt r.isLt, add_zero]
       · apply Fin.ext
         dsimp only
-        rw [mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt r.isLt]
+        rw [mul_comm c (2 ^ k), Nat.mul_add_mod, Nat.mod_eq_of_lt r.isLt]
   rw [hbij, Finset.card_univ, Fintype.card_fin]
 
 /-- Fine-block constancy: on any depth-`d'` block with `d + 1 ≤ d' ≤ L`, `haarVec L d m` is constant. -/
@@ -213,12 +215,12 @@ private lemma sum_haarVec_coarse_block {L d m d' c : ℕ} (hd : d < L) (hd' : d'
     by_cases h0 : j.val / 2 ^ (L - 1 - d) = 2 * m
     · rw [hrel, h0]; simp
     · by_cases h1 : j.val / 2 ^ (L - 1 - d) = 2 * m + 1
-      · rw [hrel, h1, ← htwo_dvd]; simp [h0]
+      · rw [hrel, h1, ← htwo_dvd]; simp
       · simp [h0, h1]
   simp_rw [hrewrite]
   by_cases hc : c = 2 * m / 2 ^ (d + 1 - d')
   · simp only [hc, ↓reduceIte, Finset.sum_sub_distrib, Finset.sum_ite, Finset.sum_const,
-      Finset.sum_const_zero, add_zero, nsmul_eq_mul, mul_one]
+      nsmul_eq_mul, mul_one, mul_zero, add_zero]
     have hsub : L - (L - 1 - d) = d + 1 := by omega
     have hlt0 : 2 * m < 2 ^ (L - (L - 1 - d)) := by rw [hsub, pow_succ']; omega
     have hlt1 : 2 * m + 1 < 2 ^ (L - (L - 1 - d)) := by rw [hsub, pow_succ']; omega
@@ -266,12 +268,12 @@ theorem hierTreeCov_haar_eigenvalue_exact (L : ℕ) (q : ℝ) {d m : ℕ}
           by_cases hs : i.val / 2 ^ (L - d') = j.val / 2 ^ (L - d')
           · simp [hs, haarVec_eq_of_same_block hge hd'L hs]
           · simp [hs, Ne.symm hs]
-        rw [hconst, Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, nsmul_eq_mul]
+        rw [hconst, Finset.sum_ite, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, mul_zero, add_zero, nsmul_eq_mul]
         have hlt_c : i.val / 2 ^ (L - d') < 2 ^ (L - (L - d')) := by
           rw [show L - (L - d') = d' by omega]
-          exact Nat.div_lt_of_lt_mul (by
-            have := i.isLt
-            rwa [← pow_add, show L - d' + d' = L by omega] at this)
+          have hi_lt : i.val < 2 ^ (L - d') * 2 ^ d' := by
+            rw [← pow_add, show L - d' + d' = L by omega]; exact i.isLt
+          exact Nat.div_lt_of_lt_mul hi_lt
         rw [card_dyadic_block (by omega : L - d' ≤ L) hlt_c]
         push_cast; ring
       · simp only [hge, ↓reduceIte]
@@ -293,12 +295,12 @@ theorem hierTreeCov_haar_eigenvalue_exact (L : ℕ) (q : ℝ) {d m : ℕ}
         ∑ j : Fin (2 ^ L),
           if j.val / 2 ^ (L - d') = i.val / 2 ^ (L - d') then q ^ d' else 0 :=
       Finset.sum_congr rfl fun j _ => by by_cases hs : i.val / 2 ^ (L - d') = j.val / 2 ^ (L - d') <;> simp [hs, Ne.symm]
-    rw [hconst, Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, nsmul_eq_mul]
+    rw [hconst, Finset.sum_ite, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, mul_zero, add_zero, nsmul_eq_mul]
     have hlt_c : i.val / 2 ^ (L - d') < 2 ^ (L - (L - d')) := by
       rw [show L - (L - d') = d' by omega]
-      exact Nat.div_lt_of_lt_mul (by
-        have := i.isLt
-        rwa [← pow_add, show L - d' + d' = L by omega] at this)
+      have hi_lt : i.val < 2 ^ (L - d') * 2 ^ d' := by
+        rw [← pow_add, show L - d' + d' = L by omega]; exact i.isLt
+      exact Nat.div_lt_of_lt_mul hi_lt
     rw [card_dyadic_block (by omega : L - d' ≤ L) hlt_c]
     push_cast; ring
 
@@ -314,7 +316,7 @@ theorem haarVec_orthogonal {L d₁ m₁ d₂ m₂ : ℕ}
   have hzero_dc : ∑ i : Fin (2 ^ L), haarVec L d₁ m₁ i = 0 := by
     have h := sum_haarVec_coarse_block (L := L) (d := d₁) (m := m₁) (d' := 0) (c := 0)
       hd₁ (Nat.zero_le _) hm₁
-    refine h.symm.trans (Finset.sum_congr rfl fun j _ => ?_)
+    refine (Finset.sum_congr rfl fun j _ => ?_).trans h
     simp [Nat.div_eq_of_lt j.isLt]
   refine ⟨hzero_dc, ?_⟩
   by_cases hdeq : d₁ = d₂
@@ -326,12 +328,13 @@ theorem haarVec_orthogonal {L d₁ m₁ d₂ m₂ : ℕ}
           haarVec L d₁ m₁ i * haarVec L d₁ m₁ i =
             (if i.val / 2 ^ (L - 1 - d₁) = 2 * m₁ then (1 : ℝ) else 0) +
             (if i.val / 2 ^ (L - 1 - d₁) = 2 * m₁ + 1 then (1 : ℝ) else 0) := fun i => by
-        unfold haarVec
+        unfold haarVec; dsimp only
         by_cases h0 : i.val / 2 ^ (L - 1 - d₁) = 2 * m₁
         · simp [h0]
         · by_cases h1 : i.val / 2 ^ (L - 1 - d₁) = 2 * m₁ + 1 <;> simp [h0, h1]
-      simp_rw [hsq, Finset.sum_add_distrib, Finset.sum_ite, Finset.sum_const,
-        Finset.sum_const_zero, add_zero, nsmul_eq_mul, mul_one]
+      simp_rw [hsq]
+      rw [Finset.sum_add_distrib]
+      simp only [Finset.sum_ite, Finset.sum_const, nsmul_eq_mul, mul_one, mul_zero, add_zero]
       have hsub : L - (L - 1 - d₁) = d₁ + 1 := by omega
       have hlt0 : 2 * m₁ < 2 ^ (L - (L - 1 - d₁)) := by rw [hsub, pow_succ']; omega
       have hlt1 : 2 * m₁ + 1 < 2 ^ (L - (L - 1 - d₁)) := by rw [hsub, pow_succ']; omega
@@ -342,16 +345,16 @@ theorem haarVec_orthogonal {L d₁ m₁ d₂ m₂ : ℕ}
       exact_mod_cast hpow_eq.symm
     · simp only [hmeq, and_false, ↓reduceIte]
       refine Finset.sum_eq_zero fun i _ => ?_
-      unfold haarVec
+      unfold haarVec; dsimp only
       by_cases h0 : i.val / 2 ^ (L - 1 - d₁) = 2 * m₁
-      · have hne0 : ¬ (i.val / 2 ^ (L - 1 - d₁) = 2 * m₂) := by omega
-        have hne1 : ¬ (i.val / 2 ^ (L - 1 - d₁) = 2 * m₂ + 1) := by omega
-        simp [h0, hne0, hne1]
+      · have hne0 : i.val / 2 ^ (L - 1 - d₁) ≠ 2 * m₂ := by omega
+        have hne1 : i.val / 2 ^ (L - 1 - d₁) ≠ 2 * m₂ + 1 := by omega
+        simp only [h0, hne0, hne1, ↓reduceIte, mul_zero]
       · by_cases h1 : i.val / 2 ^ (L - 1 - d₁) = 2 * m₁ + 1
-        · have hne0 : ¬ (i.val / 2 ^ (L - 1 - d₁) = 2 * m₂) := by omega
-          have hne1 : ¬ (i.val / 2 ^ (L - 1 - d₁) = 2 * m₂ + 1) := by omega
-          simp [h0, h1, hne0, hne1]
-        · simp [h0, h1]
+        · have hne0 : i.val / 2 ^ (L - 1 - d₁) ≠ 2 * m₂ := by omega
+          have hne1 : i.val / 2 ^ (L - 1 - d₁) ≠ 2 * m₂ + 1 := by omega
+          simp only [h0, h1, hne0, hne1, ↓reduceIte, mul_zero]
+        · simp only [h0, h1, ↓reduceIte, zero_mul]
   · simp only [hdeq, false_and, ↓reduceIte]
     have horth_lt : ∀ {a ma b mb : ℕ}, a < b → b < L → ma < 2 ^ a → mb < 2 ^ b →
         ∑ i : Fin (2 ^ L), haarVec L a ma i * haarVec L b mb i = 0 := by
@@ -360,7 +363,7 @@ theorem haarVec_orthogonal {L d₁ m₁ d₂ m₂ : ℕ}
           i.val / 2 ^ (L - b) = mb := fun i hne => by
         have hrel := block_idx_of_half hb le_rfl i.val
         rw [show b + 1 - b = 1 by omega, pow_one] at hrel
-        unfold haarVec at hne
+        unfold haarVec at hne; dsimp only at hne
         split_ifs at hne with h0 h1
         · rw [hrel, h0]; omega
         · rw [hrel, h1]; omega
@@ -382,7 +385,7 @@ theorem haarVec_orthogonal {L d₁ m₁ d₂ m₂ : ℕ}
       have hsum_b : ∑ i : Fin (2 ^ L), haarVec L b mb i = 0 := by
         have h := sum_haarVec_coarse_block (L := L) (d := b) (m := mb) (d' := 0) (c := 0)
           hb (Nat.zero_le _) hmb
-        refine h.symm.trans (Finset.sum_congr rfl fun j _ => ?_)
+        refine (Finset.sum_congr rfl fun j _ => ?_).trans h
         simp [Nat.div_eq_of_lt j.isLt]
       rw [hfac, hsum_b, mul_zero]
     rcases lt_or_gt_of_ne hdeq with h | h
@@ -455,7 +458,7 @@ theorem hierTree_emergent_powerlaw_scaling {L : ℕ} {q s : ℝ}
     rw [hbase, ← Real.rpow_natCast ((2 : ℝ) ^ (-b)) d, ← Real.rpow_mul (by norm_num),
       ← Real.rpow_natCast (2 : ℝ) d, ← Real.rpow_mul (by norm_num)]
     congr 1; ring
-  have hlam_env : ∀ k ∈ Finset.Icc 1 (2 ^ L - 1),
+  have hlam_env : ∀ k ∈ Finset.Icc (1 : ℕ) (2 ^ L - 1),
       r * (k : ℝ) ^ (-a) ≤ lam k ∧ lam k ≤ (1 / (1 - r)) * (k : ℝ) ^ (-a) := by
     intro k hk
     have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
@@ -478,11 +481,10 @@ theorem hierTree_emergent_powerlaw_scaling {L : ℕ} {q s : ℝ}
       have hd'L : d' ≤ L := (Finset.mem_Icc.mp hd').2
       dsimp only [r]
       have hpow : (2 : ℝ)⁻¹ ^ L * (2 : ℝ) ^ (L - d') = (2 : ℝ)⁻¹ ^ d' := by
-        rw [show L = d' + (L - d') by omega, pow_add]
+        rw [show L = d' + (L - d') by omega, pow_add, inv_pow, inv_pow]
         field_simp [(pow_pos (by norm_num : (0 : ℝ) < 2) (L - d')).ne']
       rw [show (2 : ℝ)⁻¹ ^ L * (q ^ d' * (2 : ℝ) ^ (L - d')) =
-        q ^ d' * ((2 : ℝ)⁻¹ ^ L * (2 : ℝ) ^ (L - d')) by ring, hpow, ← mul_pow]
-      congr 1; ring
+        q ^ d' * ((2 : ℝ)⁻¹ ^ L * (2 : ℝ) ^ (L - d')) by ring, hpow, ← mul_pow, div_eq_mul_inv]
     have hsum_lo : r ^ (d + 1) ≤ lam k := by
       rw [hlam_eq]
       exact Finset.single_le_sum (fun d' _ => pow_nonneg hr0.le d')
@@ -537,7 +539,7 @@ theorem hierTree_emergent_powerlaw_scaling {L : ℕ} {q s : ℝ}
         _ ≤ (r * (r⁻¹ * (k : ℝ) ^ (-a))) / (1 - r) :=
             div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hrd_hi hr0.le) (by linarith)
         _ = (1 / (1 - r)) * (k : ℝ) ^ (-a) := by field_simp [hr0.ne']
-  have hc_env : ∀ k ∈ Finset.Icc 1 (2 ^ L - 1),
+  have hc_env : ∀ k ∈ Finset.Icc (1 : ℕ) (2 ^ L - 1),
       1 * (k : ℝ) ^ (-b) ≤ cSq k ∧ cSq k ≤ s⁻¹ * (k : ℝ) ^ (-b) := by
     intro k hk
     have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
@@ -611,7 +613,9 @@ theorem discrete_laplacian_eig_exact {N : ℕ} (hN : 1 ≤ N) (k x : ℤ) :
   have hcancel :
       (2 : ℂ) - (Complex.cos (2 * (φ : ℂ)) + -(Complex.sin (2 * (φ : ℂ)) * Complex.I)) -
       (Complex.cos (2 * (φ : ℂ)) + Complex.sin (2 * (φ : ℂ)) * Complex.I) =
-      ((2 - 2 * Real.cos (2 * φ) : ℝ) : ℂ) := by push_cast; ring
+      ((2 - 2 * Real.cos (2 * φ) : ℝ) : ℂ) := by
+    rw [show (2 : ℂ) * (φ : ℂ) = ((2 * φ : ℝ) : ℂ) by push_cast; ring, ← Complex.ofReal_cos]
+    push_cast; ring
   rw [hcancel]
   congr 1
   have htrig : 2 - 2 * Real.cos (2 * φ) = 4 * Real.sin φ ^ 2 := by
@@ -619,10 +623,10 @@ theorem discrete_laplacian_eig_exact {N : ℕ} (hN : 1 ≤ N) (k x : ℤ) :
   rw [htrig]; unfold lapEig
   have hsq : Real.sin φ ^ 2 = Real.sin (Real.pi * (k.natAbs : ℝ) / (N : ℝ)) ^ 2 := by
     rcases Int.natAbs_eq k with hk | hk
-    · have : (k : ℝ) = (k.natAbs : ℝ) := by exact_mod_cast hk
-      rw [show φ = Real.pi * (k.natAbs : ℝ) / (N : ℝ) by dsimp only [φ]; rw [this]]
-    · have : (k : ℝ) = -(k.natAbs : ℝ) := by exact_mod_cast hk
-      rw [show φ = -(Real.pi * (k.natAbs : ℝ) / (N : ℝ)) by dsimp only [φ]; rw [this]; ring,
+    · have hk_r : (k : ℝ) = (k.natAbs : ℝ) := by rw [hk]; simp
+      rw [show φ = Real.pi * (k.natAbs : ℝ) / (N : ℝ) by dsimp only [φ]; rw [hk_r]]
+    · have hk_r : (k : ℝ) = -(k.natAbs : ℝ) := by rw [hk]; push_cast; ring
+      rw [show φ = -(Real.pi * (k.natAbs : ℝ) / (N : ℝ)) by dsimp only [φ]; rw [hk_r]; ring,
         Real.sin_neg, neg_sq]
   rw [hsq]
 
@@ -742,21 +746,25 @@ theorem sobolev_matern_emergent_scaling {N M : ℕ} {α s : ℝ}
     have hk_eq : ((k : ℝ) ^ 2) ^ (-r) = (k : ℝ) ^ (-(2 * r)) := by
       rw [← Real.rpow_natCast (k : ℝ) 2, ← Real.rpow_mul (Nat.cast_nonneg k)]
       congr 1; push_cast; ring
+    have hkpos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk1
+    have hNl_pos : 0 < (N : ℝ) ^ 2 * lapEig N k := by nlinarith [hlo, sq_pos_of_pos hkpos]
     constructor
     · calc (4 * Real.pi ^ 2) ^ (-r) * (k : ℝ) ^ (-(2 * r))
-          = (4 * Real.pi ^ 2 * (k : ℝ) ^ 2) ^ (-r) := by
-            rw [Real.mul_rpow (by positivity) (by positivity), hk_eq]
+          = (4 * Real.pi ^ 2) ^ (-r) * ((k : ℝ) ^ 2) ^ (-r) := by rw [hk_eq]
+        _ = (4 * Real.pi ^ 2 * (k : ℝ) ^ 2) ^ (-r) :=
+            (Real.mul_rpow (by positivity) (by positivity)).symm
         _ ≤ ((N : ℝ) ^ 2 * lapEig N k) ^ (-r) := by
-            rw [Real.rpow_neg (by positivity), Real.rpow_neg (by linarith)]
-            exact inv_anti₀ (Real.rpow_pos_of_pos (by linarith) r)
-              (Real.rpow_le_rpow (by linarith) hhi hr.le)
+            rw [Real.rpow_neg (by positivity), Real.rpow_neg hNl_pos.le]
+            exact inv_anti₀ (Real.rpow_pos_of_pos hNl_pos r)
+              (Real.rpow_le_rpow hNl_pos.le hhi hr.le)
     · calc ((N : ℝ) ^ 2 * lapEig N k) ^ (-r)
           ≤ (16 * (k : ℝ) ^ 2) ^ (-r) := by
-            rw [Real.rpow_neg (by positivity), Real.rpow_neg (by positivity)]
+            rw [Real.rpow_neg hNl_pos.le, Real.rpow_neg (by positivity)]
             exact inv_anti₀ (Real.rpow_pos_of_pos (by positivity) r)
               (Real.rpow_le_rpow (by positivity) hlo hr.le)
-        _ = (16 : ℝ) ^ (-r) * (k : ℝ) ^ (-(2 * r)) := by
-            rw [Real.mul_rpow (by norm_num) (by positivity), hk_eq]
+        _ = (16 : ℝ) ^ (-r) * ((k : ℝ) ^ 2) ^ (-r) :=
+            Real.mul_rpow (by norm_num) (by positivity)
+        _ = (16 : ℝ) ^ (-r) * (k : ℝ) ^ (-(2 * r)) := by rw [hk_eq]
   have htr := spectral_transfer_to_m04 (a := a) (b := b)
     (κ_lo := κ_lo) (κ_hi := κ_hi) (μ_lo := μ_lo) (μ_hi := μ_hi)
     (lam := lam) (cSq := cSq) (M := M)
@@ -795,15 +803,17 @@ theorem exp_kernel_rough_target_log_plateau {α b t : ℝ} {M : ℕ}
   calc (2 : ℝ) ^ (-b) * Real.exp (-2) * (Real.log t / α + 1) ^ (-(b - 1))
       ≤ (2 : ℝ) ^ (-b) * Real.exp (-2) * (k₀ : ℝ) ^ (-(b - 1)) := by
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-        rw [Real.rpow_neg (by positivity), Real.rpow_neg hk₀_rpos.le]
+        have hlog_nn : 0 ≤ Real.log t / α + 1 := by linarith [div_nonneg (Real.log_nonneg ht) hα.le]
+        rw [Real.rpow_neg hlog_nn, Real.rpow_neg hk₀_rpos.le]
         exact inv_anti₀ (Real.rpow_pos_of_pos hk₀_rpos (b - 1))
           (Real.rpow_le_rpow hk₀_rpos.le hk₀_le (by linarith))
     _ = (k₀ : ℝ) * (((2 * k₀ : ℕ) : ℝ) ^ (-b) * Real.exp (-2)) := by
         push_cast
         rw [Real.mul_rpow (by norm_num) hk₀_rpos.le]
         have hcomb : (k₀ : ℝ) * (k₀ : ℝ) ^ (-b) = (k₀ : ℝ) ^ (-(b - 1)) := by
-          conv_lhs => rw [← Real.rpow_one (k₀ : ℝ)]
-          rw [← Real.rpow_add hk₀_rpos]; congr 1; ring
+          rw [show (k₀ : ℝ) * (k₀ : ℝ) ^ (-b) = (k₀ : ℝ) ^ (1 : ℝ) * (k₀ : ℝ) ^ (-b) by
+            rw [Real.rpow_one], ← Real.rpow_add hk₀_rpos]
+          congr 1; ring
         rw [← hcomb]; ring
     _ ≤ ((Finset.Icc k₀ (2 * k₀)).card : ℝ) * (((2 * k₀ : ℕ) : ℝ) ^ (-b) * Real.exp (-2)) :=
         mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hcard) (by positivity)
@@ -850,8 +860,8 @@ theorem log_plateau_beats_every_powerlaw {α b γ C₁ C₂ : ℝ}
         atTop (nhds 0) := by simpa only [add_zero] using h1.add h2
     refine hsum.congr' ?_
     filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht1
-    rw [add_div, div_div, mul_comm α (t ^ (γ / (b - 1))), ← div_div, one_div,
-      ← Real.rpow_neg (by linarith : 0 ≤ t)]
+    rw [Real.rpow_neg (by linarith : 0 ≤ t)]
+    field_simp [hα.ne', (Real.rpow_pos_of_pos (by linarith : 0 < t) (γ / (b - 1))).ne']
   have hδ : 0 < (C₁ / C₂) ^ (1 / (b - 1)) := Real.rpow_pos_of_pos (div_pos hC₁ hC₂) _
   filter_upwards [hlim.eventually (gt_mem_nhds hδ), eventually_ge_atTop (1 : ℝ)] with t ht ht1
   have ht_pos : 0 < t := lt_of_lt_of_le zero_lt_one ht1
@@ -876,7 +886,7 @@ theorem log_plateau_beats_every_powerlaw {α b γ C₁ C₂ : ℝ}
     _ < (C₁ * t ^ γ) * ((t ^ γ)⁻¹ * ((Real.log t / α + 1) ^ (b - 1))⁻¹) :=
         mul_lt_mul_of_pos_right h1 (by positivity)
     _ = C₁ * ((Real.log t / α + 1) ^ (b - 1))⁻¹ := by
-        field_simp [(Real.rpow_pos_of_pos ht_pos γ).ne']
+        field_simp [(Real.rpow_pos_of_pos ht_pos γ).ne', (Real.rpow_pos_of_pos hnum_pos (b - 1)).ne']
 
 /-- **M32 Theorem 4c (Power-Law Kernel + Analytic Target → Stretched-Exponential Decay)**:
 When covariance is power-law (`lam k = k^{-a}`, `a > 0`) while target energy is analytic
@@ -898,7 +908,7 @@ theorem powerlaw_kernel_analytic_target_stretched_exp {a β t : ℝ} {M : ℕ}
   have hu_pos : 0 < u := lt_of_lt_of_le zero_lt_one hu_ge1
   set K : ℕ := Nat.floor u
   have hK_le : (K : ℝ) ≤ u := Nat.floor_le hu_pos.le
-  have hu_lt : u ≤ ((K + 1 : ℕ) : ℝ) := (Nat.lt_floor_add_one u).le
+  have hu_lt : u ≤ ((K + 1 : ℕ) : ℝ) := by push_cast; exact (Nat.lt_floor_add_one u).le
   have hsplit : generalSpectralLoss (fun k => (k : ℝ) ^ (-a))
         (fun k => Real.exp (-β * (k : ℝ))) M t =
       (∑ k ∈ (Finset.Icc 1 M).filter (· ≤ K),
@@ -911,9 +921,9 @@ theorem powerlaw_kernel_analytic_target_stretched_exp {a β t : ℝ} {M : ℕ}
       (1 / (1 - Real.exp (-β))) * Real.exp (-2 * u) := by
     have hu_pow : u ^ (-a) * t = u := by
       dsimp only [u]
-      rw [← Real.rpow_mul (by linarith : 0 ≤ t)]
-      conv_lhs => rw [← Real.rpow_one t]
-      rw [← Real.rpow_add (by linarith : 0 < t)]
+      rw [← Real.rpow_mul (by linarith : 0 ≤ t),
+        show t ^ (1 / (a + 1) * -a) * t = t ^ (1 / (a + 1) * -a) * t ^ (1 : ℝ) by rw [Real.rpow_one],
+        ← Real.rpow_add (by linarith : 0 < t)]
       congr 1; field_simp [(by linarith : a + 1 ≠ 0)]; ring
     calc ∑ k ∈ (Finset.Icc 1 M).filter (· ≤ K),
           Real.exp (-β * (k : ℝ)) * Real.exp (-2 * (k : ℝ) ^ (-a) * t)
@@ -973,8 +983,8 @@ theorem powerlaw_kernel_analytic_target_stretched_exp {a β t : ℝ} {M : ℕ}
             rw [← Finset.sum_image (f := fun j => Real.exp (-β * u) * (Real.exp (-β)) ^ j)
               (g := fun k => k - (K + 1)) (by
                 intro k₁ h₁ k₂ h₂ he
-                have g₁ := (Finset.mem_filter.mp h₁).2
-                have g₂ := (Finset.mem_filter.mp h₂).2
+                have g₁ := (Finset.mem_filter.mp (Finset.mem_coe.mp h₁)).2
+                have g₂ := (Finset.mem_filter.mp (Finset.mem_coe.mp h₂)).2
                 omega)]
             refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun _ _ _ => mul_nonneg (Real.exp_pos _).le (pow_nonneg hq_pos.le _)
             intro j hj
@@ -1024,7 +1034,7 @@ theorem fixed_overhead_apparent_plateau_and_recovery {cStep cFixed γ c_lo c_hi 
   constructor
   · intro hle
     have hmul : cStep * t ≤ cFixed := by rwa [le_div_iff₀' hcs] at hle
-    refine ⟨by dsimp only [C]; linarith, by dsimp only [C]; linarith, ?_⟩
+    refine ⟨by dsimp only [C]; linarith [mul_nonneg hcs.le ht.le], by dsimp only [C]; linarith, ?_⟩
     calc c_lo * (cFixed / cStep) ^ (-γ)
         ≤ c_lo * t ^ (-γ) := by
           refine mul_le_mul_of_nonneg_left ?_ hlo.le
@@ -1138,9 +1148,11 @@ theorem m32_spectral_emergence_witness :
   · rw [show (1 / (2 * (1 / 4 : ℝ)) : ℝ) = 2 by norm_num, show (2 / (1 : ℝ) : ℝ) = 2 by norm_num]
     exact div_self (Real.log_pos (by norm_num)).ne'
   · unfold lapEig
+    push_cast
     rw [show Real.pi * (2 : ℝ) / (8 : ℝ) = Real.pi / 4 by ring, Real.sin_pi_div_four]
     rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
   · unfold lapEig
+    push_cast
     rw [show Real.pi * (4 : ℝ) / (8 : ℝ) = Real.pi / 2 by ring, Real.sin_pi_div_two]
     norm_num
   · exact (discrete_laplacian_two_sided_bound (N := 8) (k := 2) (by norm_num) (by norm_num) (by norm_num)).1
@@ -1155,7 +1167,10 @@ theorem m32_spectral_emergence_witness :
   · intro t ht M
     have h := powerlaw_kernel_analytic_target_stretched_exp (a := 1) (β := 1) (t := t) (M := M)
       one_pos one_pos ht
-    norm_num at h; exact h
+    have harg : -min (2 : ℝ) 1 * t ^ ((1 : ℝ) / (1 + 1)) = -t ^ (1 / 2 : ℝ) := by
+      rw [show min (2 : ℝ) 1 = 1 by norm_num, neg_one_mul,
+        show (1 : ℝ) / (1 + 1) = 1 / 2 by norm_num]
+    rwa [harg] at h
   · intro t ht
     have h := (superlinear_overhead_degrades_exponent
       (cLo := 1) (cHi := 1) (β := 2) (γ := 1) (c_lo := 1) (c_hi := 1)
