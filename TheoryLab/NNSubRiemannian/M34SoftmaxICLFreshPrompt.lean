@@ -80,7 +80,9 @@ abbrev Prompt (d n : ℕ) := (Fin n → Fin d → Bool) × Fin n
 
 lemma card_prompt_eq (d n : ℕ) :
     Fintype.card (Prompt d n) = (2 ^ d) ^ n * n := by
-  simp [Prompt, Fintype.card_prod, Fintype.card_pi, Fintype.card_bool]
+  change Fintype.card ((Fin n → Fin d → Bool) × Fin n) = (2 ^ d) ^ n * n
+  rw [Fintype.card_prod, Fintype.card_pi, Fintype.card_fin]
+  simp only [Fintype.card_pi, Fintype.card_bool, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 lemma card_prompt_pos {d n : ℕ} (hn : 0 < n) :
     0 < (Fintype.card (Prompt d n) : ℝ) := by
@@ -204,6 +206,13 @@ lemma matchCount_pos {d n : ℕ} (X : Fin n → Fin d → Bool) (istar : Fin n) 
     0 < matchCount X istar :=
   Finset.card_pos.mpr ⟨istar, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩⟩
 
+private lemma shiftedLogit_eq_zero_of_eq {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
+    (X : Fin n → Fin d → Bool) (istar j : Fin n) (h : X j = X istar) :
+    shiftedLogit Q X istar j = 0 := by
+  dsimp only [shiftedLogit, attnLogit]
+  simp_rw [h]
+  ring
+
 lemma matchProb_pos {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
     (X : Fin n → Fin d → Bool) (istar : Fin n) :
     0 < matchProb Q X istar := by
@@ -212,7 +221,7 @@ lemma matchProb_pos {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
       ∑ j : Fin n, if X j = X istar then attnProb Q X (X istar) j else 0 := by
     have := Finset.single_le_sum (s := Finset.univ)
       (f := fun j : Fin n => if X j = X istar then attnProb Q X (X istar) j else 0)
-      (fun j _ => by split_ifs; exact (attnProb_pos Q X (X istar) j).le; exact le_rfl)
+      (fun j _ => by dsimp only; split_ifs; exact (attnProb_pos Q X (X istar) j).le; exact le_rfl)
       (Finset.mem_univ istar)
     simpa only [↓reduceIte] using this
   exact lt_of_lt_of_le (attnProb_pos Q X (X istar) istar) hle
@@ -249,8 +258,7 @@ lemma matchProb_eq_count_div_shifted {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ
           ∑ l : Fin n, Real.exp (shiftedLogit Q X istar l) := fun j => by
     by_cases hj : X j = X istar
     · rw [if_pos hj, if_pos hj, attnProb_eq_shifted]
-      have h0 : shiftedLogit Q X istar j = 0 := by
-        dsimp only [shiftedLogit]; rw [hj, sub_self]
+      have h0 : shiftedLogit Q X istar j = 0 := shiftedLogit_eq_zero_of_eq Q X istar j hj
       rw [h0, Real.exp_zero]
     · rw [if_neg hj, if_neg hj, zero_div]
   simp_rw [hcongr]
@@ -279,10 +287,9 @@ theorem iclCELoss_eq_lse_shift {d n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
           (if X l = X istar then (1 : ℝ) else 0) +
             (if X l ≠ X istar then Real.exp (shiftedLogit Q X istar l) else 0) := fun l => by
       by_cases hl : X l = X istar
-      · have h0 : shiftedLogit Q X istar l = 0 := by
-          dsimp only [shiftedLogit]; rw [hl, sub_self]
-        simp [hl, h0]
-      · simp [hl]
+      · rw [if_pos hl, if_neg (not_not.mpr hl), shiftedLogit_eq_zero_of_eq Q X istar l hl,
+          Real.exp_zero, add_zero]
+      · rw [if_neg hl, if_pos hl, zero_add]
     simp_rw [hpt]
     rw [Finset.sum_add_distrib]
     congr 1
@@ -371,21 +378,16 @@ theorem pop_matchCount_exact {d n : ℕ} (hn : 0 < n) :
             Fintype.card_fin]
         exact_mod_cast hc
     simp_rw [hterm]
-    rw [Finset.sum_ite_eq' Finset.univ istar]
-    have hsum_split :
-        ∑ j : Fin n, (if j = istar then ((2 : ℝ) ^ d) ^ n else ((2 : ℝ) ^ d) ^ (n - 1)) =
-          ((2 : ℝ) ^ d) ^ n + ((n : ℝ) - 1) * ((2 : ℝ) ^ d) ^ (n - 1) := by
-      have hsub : ∀ j : Fin n,
-          (if j = istar then ((2 : ℝ) ^ d) ^ n else ((2 : ℝ) ^ d) ^ (n - 1)) =
-            ((2 : ℝ) ^ d) ^ (n - 1) +
-              (if j = istar then ((2 : ℝ) ^ d) ^ n - ((2 : ℝ) ^ d) ^ (n - 1) else 0) := by
-        intro j; by_cases hj : j = istar <;> simp [hj]
-      simp_rw [hsub]
-      rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-        nsmul_eq_mul, Finset.sum_ite_eq' Finset.univ istar]
-      simp only [Finset.mem_univ, ↓reduceIte]
-      ring
-    simpa only [Finset.sum_ite_eq' Finset.univ istar, Finset.mem_univ, ↓reduceIte] using hsum_split
+    have hsub : ∀ j : Fin n,
+        (if j = istar then ((2 : ℝ) ^ d) ^ n else ((2 : ℝ) ^ d) ^ (n - 1)) =
+          ((2 : ℝ) ^ d) ^ (n - 1) +
+            (if j = istar then ((2 : ℝ) ^ d) ^ n - ((2 : ℝ) ^ d) ^ (n - 1) else 0) := by
+      intro j; by_cases hj : j = istar <;> simp [hj]
+    simp_rw [hsub]
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul, Finset.sum_ite_eq' Finset.univ istar]
+    simp only [Finset.mem_univ, ↓reduceIte]
+    ring
   have hcard_pos := card_prompt_pos (d := d) hn
   rw [Fintype.sum_prod_type_right]
   simp_rw [hinner]
@@ -448,7 +450,7 @@ theorem iclPopCELoss_zero_lower {d n : ℕ} (hn : 0 < n) :
       rw [← mul_assoc, inv_mul_cancel₀ hC_pos.ne', one_mul]
     rw [this]
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  rw [hpop_eq, Real.log_div hn_pos.ne' (by rwa [← hμ_eq]), ← hμ_eq]
+  rw [hpop_eq, Real.log_div hn_pos.ne' (by rw [← hμ_eq]; exact hμ_pos.ne'), ← hμ_eq]
   linarith
 
 /-- Whenever `n ≤ 2^d`, zero attention suffers at least `log (n / 2)` population CE loss. -/
@@ -498,7 +500,7 @@ theorem iclCELoss_scalar_upper {d n : ℕ} {β : ℝ} (hβ : 0 ≤ β)
       rw [← Finset.sum_sub_distrib, Finset.mul_sum]
       refine Finset.sum_congr rfl fun a _ => ?_
       have hsq := sgnB_mul_self (X istar a)
-      calc sgnB (X j a) * (β * sgnB (X istar a)) - sgnB (X istar a) * (β * sgnB (X istar a))
+      calc sgnB (X j a) * β * sgnB (X istar a) - sgnB (X istar a) * β * sgnB (X istar a)
           = β * (sgnB (X j a) * sgnB (X istar a) - sgnB (X istar a) * sgnB (X istar a)) := by ring
         _ = β * (sgnB (X j a) * sgnB (X istar a) - 1) := by rw [hsq]
     have hterm_np : ∀ a : Fin d, sgnB (X j a) * sgnB (X istar a) - 1 ≤ 0 := fun a => by
@@ -513,6 +515,7 @@ theorem iclCELoss_scalar_upper {d n : ℕ} {β : ℝ} (hβ : 0 ≤ β)
       have hle := Finset.single_le_sum (s := Finset.univ)
         (f := fun a : Fin d => -(sgnB (X j a) * sgnB (X istar a) - 1))
         (fun a _ => by linarith [hterm_np a]) (Finset.mem_univ a0)
+      dsimp only at hle
       rw [Finset.sum_neg_distrib, hterm_a0] at hle
       linarith
     rw [hs_eq]
@@ -521,7 +524,7 @@ theorem iclCELoss_scalar_upper {d n : ℕ} {β : ℝ} (hβ : 0 ≤ β)
       _ = -2 * β := by ring
   rw [iclCELoss_eq_lse_shift]
   set M : ℝ := (matchCount X istar : ℝ)
-  have hM_ge1 : 1 ≤ M := by exact_mod_cast matchCount_pos X istar
+  have hM_ge1 : 1 ≤ M := by exact_mod_cast Nat.succ_le_of_lt (matchCount_pos X istar)
   have hM_pos : 0 < M := lt_of_lt_of_le one_pos hM_ge1
   set S : ℝ := ∑ j : Fin n,
     if X j ≠ X istar then Real.exp (shiftedLogit (β • (1 : Matrix (Fin d) (Fin d) ℝ)) X istar j)
@@ -577,7 +580,7 @@ private lemma hasDerivAt_lseLine {n : ℕ} (hn : 0 < n) (a b : Fin n → ℝ) (t
     convert hlin.exp using 1; ring
   have hsum : HasDerivAt (fun s => ∑ j : Fin n, Real.exp (a j + s * b j))
       (∑ j : Fin n, b j * Real.exp (a j + t * b j)) t :=
-    HasDerivAt.sum fun j _ => hterm j
+    HasDerivAt.fun_sum fun j _ => hterm j
   have hZ_pos : 0 < ∑ j : Fin n, Real.exp (a j + t * b j) :=
     Finset.sum_pos (fun _ _ => Real.exp_pos _) ⟨⟨0, hn⟩, Finset.mem_univ _⟩
   exact hsum.log hZ_pos.ne'
@@ -596,10 +599,10 @@ private lemma hasDerivAt_lseLineMean {n : ℕ} (hn : 0 < n) (a b : Fin n → ℝ
     convert hlin.exp using 1; ring
   have hZ_d : HasDerivAt (fun s => ∑ j : Fin n, Real.exp (a j + s * b j))
       (∑ j : Fin n, b j * Real.exp (a j + t * b j)) t :=
-    HasDerivAt.sum fun j _ => hexp_d j
+    HasDerivAt.fun_sum fun j _ => hexp_d j
   have hN_d : HasDerivAt (fun s => ∑ j : Fin n, b j * Real.exp (a j + s * b j))
       (∑ j : Fin n, b j ^ 2 * Real.exp (a j + t * b j)) t := by
-    refine HasDerivAt.sum fun j _ => ?_
+    refine HasDerivAt.fun_sum fun j _ => ?_
     convert (hexp_d j).const_mul (b j) using 1; ring
   set Z := ∑ j : Fin n, Real.exp (a j + t * b j)
   set N := ∑ j : Fin n, b j * Real.exp (a j + t * b j)
@@ -694,7 +697,11 @@ private lemma lseLine_convex_smooth_lip {n : ℕ} (hn : 0 < n) (a b : Fin n → 
     · intro t _
       have hd1 : HasDerivAt (fun s => B ^ 2 * s) (B ^ 2) t := by
         simpa only [mul_one] using (hasDerivAt_id t).const_mul (B ^ 2)
-      have hd := hd1.sub (hasDerivAt_lseLineMean hn a b t)
+      have hd : HasDerivAt (fun s => B ^ 2 * s - lseLineMean a b s)
+          (B ^ 2 - (let Z := ∑ j : Fin n, Real.exp (a j + t * b j)
+            let μ := lseLineMean a b t
+            ∑ j : Fin n, (Real.exp (a j + t * b j) / Z) * (b j - μ) ^ 2)) t :=
+        hd1.sub (hasDerivAt_lseLineMean hn a b t)
       rw [hd.deriv]
       have hup := (hvar_bounds t).2
       rw [(hasDerivAt_lseLineMean hn a b t).deriv] at hup
@@ -710,6 +717,7 @@ private lemma lseLine_convex_smooth_lip {n : ℕ} (hn : 0 < n) (a b : Fin n → 
         (fun t _ => (hgd t).continuousAt.continuousWithinAt)
         (fun t _ => (hgd t).differentiableAt.differentiableWithinAt)
         (fun t ht => by
+          rw [interior_Icc] at ht
           rw [(hgd t).deriv]
           have hmt := hmean_mono ⟨le_rfl, zero_le_one⟩ ⟨ht.1.le, ht.2.le⟩ ht.1.le
           linarith)
@@ -728,6 +736,7 @@ private lemma lseLine_convex_smooth_lip {n : ℕ} (hn : 0 < n) (a b : Fin n → 
         (fun t _ => (hgd t).continuousAt.continuousWithinAt)
         (fun t _ => (hgd t).differentiableAt.differentiableWithinAt)
         (fun t ht => by
+          rw [interior_Icc] at ht
           rw [(hgd t).deriv]
           have hmt := hmean_sub_anti ⟨le_rfl, zero_le_one⟩ ⟨ht.1.le, ht.2.le⟩ ht.1.le
           simp only [mul_zero, zero_sub] at hmt
@@ -820,8 +829,7 @@ private lemma lseLineMean_zero_eq_frobInner {d n : ℕ} (Q H : Matrix (Fin d) (F
         ← attnProb_eq_shifted, hshift]
     · push_neg at hne
       rw [if_neg (not_not.mpr hne)]
-      have h0 : shiftedLogit H X istar j = 0 := by
-        dsimp only [shiftedLogit]; rw [hne, sub_self]
+      have h0 : shiftedLogit H X istar j = 0 := shiftedLogit_eq_zero_of_eq H X istar j hne
       rw [h0, zero_mul, zero_div]
   simp_rw [hpt]
   rw [frobInner_eq_sum, Fintype.sum_prod_type]
@@ -1224,7 +1232,8 @@ theorem iclPopCEGrad_scalar_diag {d n : ℕ} (hd : 0 < d) (hn : 0 < n) (β : ℝ
         rwa [Equiv.swap_apply_self] at hc
     by_cases hne : p.1 j ≠ p.1 p.2
     · rw [if_pos (hiff.mpr hne), if_pos hne, attnProb_scalar_swap β a b p j]
-      simp [swapPromptCoord, Equiv.swap_apply_left]
+      dsimp only [swapPromptCoord, Equiv.coe_fn_mk]
+      simp only [Equiv.swap_apply_left]
     · rw [if_neg (mt hiff.mp hne), if_neg hne]
   let a0 : Fin d := ⟨0, hd⟩
   let g : ℝ := -iclPopCEGrad d n Q a0 a0
@@ -1251,7 +1260,7 @@ theorem iclPopCEGrad_scalar_diag {d n : ℕ} (hd : 0 < d) (hn : 0 < n) (β : ℝ
       linarith
     rw [hd_sum]
     dsimp only [iclPopCEGrad, Matrix.of_apply]
-    rw [← Finset.mul_sum, ← neg_mul_eq_mul_neg, Finset.sum_comm, ← Finset.sum_neg_distrib]
+    rw [← Finset.mul_sum, ← mul_neg, Finset.sum_comm, ← Finset.sum_neg_distrib]
     congr 1
     refine Finset.sum_congr rfl fun p _ => ?_
     dsimp only [iclCEGrad, Matrix.of_apply]
@@ -1343,7 +1352,7 @@ theorem iclPopCEGrad_scalar_diag {d n : ℕ} (hd : 0 < d) (hn : 0 < n) (β : ℝ
                 exact mul_nonneg (attnProb_pos Q p.1 (p.1 p.2) j).le (by positivity)
           _ = 2 * (d : ℝ) := by rw [← Finset.sum_mul, attnProb_sum_eq_one hn, one_mul]
       calc _ ≤ ∑ _p : Prompt d n, (2 * (d : ℝ)) := Finset.sum_le_sum fun p _ => hpt p
-        _ = C * (2 * (d : ℝ)) := by simp [C]
+        _ = C * (2 * (d : ℝ)) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     have hmul := mul_le_mul_of_nonneg_left hsum_hi (inv_nonneg.mpr hC_pos.le)
     calc C⁻¹ * _ ≤ C⁻¹ * (C * (2 * (d : ℝ))) := hmul
       _ = 2 * (d : ℝ) := by rw [← mul_assoc, inv_mul_cancel₀ hC_pos.ne', one_mul]
@@ -1522,11 +1531,10 @@ lemma iclEmpCELoss_convex {d n K : ℕ} (S : Fin K → Prompt d n)
   have hfi : frobInner (iclEmpCEGrad S Q) (Q' - Q) =
       (K : ℝ)⁻¹ * ∑ k : Fin K, frobInner (iclCEGrad Q (S k).1 (S k).2) (Q' - Q) := by
     simp only [frobInner_eq_sum, iclEmpCEGrad, Matrix.of_apply]
-    rw [Finset.mul_sum]
-    simp_rw [mul_assoc, ← Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finset.sum_mul]
+    trans ∑ p : Fin d × Fin d, (K : ℝ)⁻¹ *
+        ∑ k : Fin K, iclCEGrad Q (S k).1 (S k).2 p.1 p.2 * (Q' - Q) p.1 p.2
+    · refine Finset.sum_congr rfl fun p _ => by rw [mul_assoc, Finset.sum_mul]
+    · rw [← Finset.mul_sum, Finset.sum_comm]
   rw [hfi, ← mul_add, ← Finset.sum_add_distrib]
   exact mul_le_mul_of_nonneg_left
     (Finset.sum_le_sum fun k _ => iclCELoss_convex Q Q' (S k).1 (S k).2) (by positivity)
@@ -1540,11 +1548,10 @@ lemma iclEmpCELoss_smooth {d n K : ℕ} (S : Fin K → Prompt d n)
   have hfi : frobInner (iclEmpCEGrad S Q) (Q' - Q) =
       (K : ℝ)⁻¹ * ∑ k : Fin K, frobInner (iclCEGrad Q (S k).1 (S k).2) (Q' - Q) := by
     simp only [frobInner_eq_sum, iclEmpCEGrad, Matrix.of_apply]
-    rw [Finset.mul_sum]
-    simp_rw [mul_assoc, ← Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finset.sum_mul]
+    trans ∑ p : Fin d × Fin d, (K : ℝ)⁻¹ *
+        ∑ k : Fin K, iclCEGrad Q (S k).1 (S k).2 p.1 p.2 * (Q' - Q) p.1 p.2
+    · refine Finset.sum_congr rfl fun p _ => by rw [mul_assoc, Finset.sum_mul]
+    · rw [← Finset.mul_sum, Finset.sum_comm]
   by_cases hK : K = 0
   · subst hK; simp; positivity
   · have hK_pos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hK
@@ -1560,7 +1567,7 @@ lemma iclEmpCELoss_lipschitz {d n K : ℕ} (S : Fin K → Prompt d n)
     (Q Q' : Matrix (Fin d) (Fin d) ℝ) :
     |iclEmpCELoss S Q' - iclEmpCELoss S Q| ≤ 2 * (d : ℝ) * frobNorm (Q' - Q) := by
   by_cases hK : K = 0
-  · subst hK; simp [iclEmpCELoss]; positivity
+  · subst hK; simp [iclEmpCELoss]; exact mul_nonneg (by positivity) (frobNorm_nonneg _)
   · have hK_pos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hK
     dsimp only [iclEmpCELoss]
     rw [← mul_sub, ← Finset.sum_sub_distrib, abs_mul, abs_of_pos (inv_pos.mpr hK_pos)]
@@ -1657,7 +1664,9 @@ theorem icl_emp_gd_loss_and_norm_bound {d n K T : ℕ} (hn : 0 < n) (hT : 0 < T)
         2 * η * (Lstar - iclEmpCELoss S (Qseq t)) := by
       have := mul_le_mul_of_nonneg_left (show frobInner (iclEmpCEGrad S (Qseq t)) (Qstar - Qseq t) ≤
         Lstar - iclEmpCELoss S (Qseq t) by linarith) (by positivity : 0 ≤ 2 * η)
-      linarith
+      rw [show -2 * η * frobInner (iclEmpCEGrad S (Qseq t)) (Qseq t - Qstar) =
+        2 * η * (-frobInner (iclEmpCEGrad S (Qseq t)) (Qseq t - Qstar)) by ring, hflip]
+      exact this
     linarith
   have htel : frobNorm (Qseq T - Qstar) ^ 2 - frobNorm (Qseq 0 - Qstar) ^ 2 ≤
       2 * η * ∑ t ∈ Finset.range T, (Lstar - iclEmpCELoss S (Qseq (t + 1))) := by
@@ -1729,10 +1738,11 @@ theorem icl_emp_gd_loss_and_norm_bound {d n K T : ℕ} (hn : 0 < n) (hT : 0 < T)
       rwa [Real.sqrt_sq (frobNorm_nonneg _), Real.sqrt_sq (by positivity)] at hsr
     have hQstar_norm : frobNorm Qstar = Real.sqrt (d : ℝ) * β := by
       have hsq : frobNorm Qstar ^ 2 = (Real.sqrt (d : ℝ) * β) ^ 2 := by
-        have : frobNorm (0 - Qstar) = frobNorm Qstar := by
+        have h0q : frobNorm (Qseq 0 - Qstar) = frobNorm Qstar := by
+          change frobNorm (0 - Qstar) = frobNorm Qstar
           rw [zero_sub]
           simpa only [neg_one_smul, abs_neg, abs_one, one_mul] using frobNorm_smul (-1 : ℝ) Qstar
-        rw [← this, hQ0_sq, mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
+        rw [← h0q, hQ0_sq, mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
       have hsr := Real.sqrt_le_sqrt hsq.le
       rw [Real.sqrt_sq (frobNorm_nonneg _), Real.sqrt_sq (by positivity)] at hsr
       have hsr2 := Real.sqrt_le_sqrt hsq.ge
@@ -1818,6 +1828,7 @@ theorem finite_hoeffding_two_sided {Ω : Type*} [Fintype Ω] [Nonempty Ω]
         τ ≤ |(K : ℝ)⁻¹ * (∑ k : Fin K, f (S k)) - μ|)).card : ℝ) /
         (Fintype.card Ω : ℝ) ^ K ≤
       2 * Real.exp (-((K : ℝ) * τ ^ 2) / (2 * B ^ 2)) := by
+  classical
   have hC_pos : 0 < (Fintype.card Ω : ℝ) := by exact_mod_cast Fintype.card_pos (α := Ω)
   have hK_pos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast hK
   set μ : ℝ := (Fintype.card Ω : ℝ)⁻¹ * ∑ ω : Ω, f ω
@@ -1874,10 +1885,12 @@ theorem finite_hoeffding_two_sided {Ω : Type*} [Fintype Ω] [Nonempty Ω]
         Fintype.card_fin, nsmul_eq_mul]
     have hscaled : (K : ℝ) * τ ≤ |∑ k : Fin K, g (S k)| := by
       have hm := mul_le_mul_of_nonneg_left hle hK_pos.le
-      rw [← abs_of_pos hK_pos, ← abs_mul] at hm
       have heq : (K : ℝ) * ((K : ℝ)⁻¹ * (∑ k : Fin K, f (S k)) - μ) = ∑ k : Fin K, g (S k) := by
         rw [hsum_g, mul_sub, ← mul_assoc, mul_inv_cancel₀ hK_pos.ne', one_mul]
-      rwa [heq, abs_of_pos hK_pos] at hm
+      calc (K : ℝ) * τ ≤ (K : ℝ) * |(K : ℝ)⁻¹ * (∑ k : Fin K, f (S k)) - μ| := hm
+        _ = |(K : ℝ) * ((K : ℝ)⁻¹ * (∑ k : Fin K, f (S k)) - μ)| := by
+            rw [abs_mul, abs_of_pos hK_pos]
+        _ = |∑ k : Fin K, g (S k)| := by rw [heq]
     simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
     rw [le_abs] at hscaled
     rcases hscaled with h1 | h2
@@ -1987,6 +2000,7 @@ lemma frobBallNet_cover {d m : ℕ} {R : ℝ} (hR : 0 < R) (hmd : d ≤ m) (hm :
     have hδ_le : (d : ℝ) * R / (m : ℝ) ≤ R := by
       rw [div_le_iff₀ hm_pos]
       have hmd_r : (d : ℝ) ≤ (m : ℝ) := by exact_mod_cast hmd
+      rw [mul_comm R (m : ℝ)]
       exact mul_le_mul_of_nonneg_right hmd_r hR.le
     have hswap : frobNorm (Q' - Q) = frobNorm (Q - Q') := by
       have : Q' - Q = (-1 : ℝ) • (Q - Q') := by ext a b; simp
@@ -1999,6 +2013,8 @@ lemma frobBallNet_cover {d m : ℕ} {R : ℝ} (hR : 0 < R) (hmd : d ≤ m) (hm :
   refine ⟨Q', ?_, hdist⟩
   exact Finset.mem_filter.mpr
     ⟨Finset.mem_image.mpr ⟨c, Finset.mem_univ c, rfl⟩, hQ'_norm⟩
+
+attribute [local instance] Classical.propDecidable
 
 /-- Uniform convergence of fresh-prompt-per-task empirical CE loss over `{Q : ‖Q‖_F ≤ R}`. -/
 theorem icl_uniform_conv_frob_ball {d n K m : ℕ} (hd : 0 < d) (hn : 0 < n) (hK : 0 < K)
@@ -2062,10 +2078,12 @@ theorem icl_uniform_conv_frob_ball {d n K m : ℕ} (hd : 0 < d) (hn : 0 < n) (hK
       linarith
     have hL1 : |iclPopCELoss d n Q - iclPopCELoss d n Q'| ≤ 2 * (d : ℝ) * δ :=
       (hpop_lip Q Q').trans (mul_le_mul_of_nonneg_left hdist (by positivity))
+    have hdist_sym : frobNorm (Q' - Q) ≤ δ := by
+      have : Q' - Q = (-1 : ℝ) • (Q - Q') := by ext a b; simp
+      rw [this, frobNorm_smul, abs_neg, abs_one, one_mul]; exact hdist
     have hL2 : |iclEmpCELoss S Q' - iclEmpCELoss S Q| ≤ 2 * (d : ℝ) * δ :=
-      (iclEmpCELoss_lipschitz S Q Q').trans (mul_le_mul_of_nonneg_left hdist (by positivity))
-    rw [abs_sub_comm] at hbad ⊢
-    rw [abs_sub_comm (iclPopCELoss d n Q') (iclEmpCELoss S Q')] at htri
+      (iclEmpCELoss_lipschitz S Q Q').trans (mul_le_mul_of_nonneg_left hdist_sym (by positivity))
+    rw [abs_sub_comm (iclEmpCELoss S Q') (iclPopCELoss d n Q')]
     linarith
   have hcard_le : ((Finset.univ.filter (fun S : Fin K → Prompt d n =>
       ∃ Q : Matrix (Fin d) (Fin d) ℝ, frobNorm Q ≤ R ∧
@@ -2216,8 +2234,8 @@ theorem icl_softmax_beats_zero_pac {d n K : ℕ} (hd : 0 < d) (hn4 : 4 ≤ n) (h
   have hη_pos : 0 < η := by positivity
   set β : ℝ := Real.log (4 * (n : ℝ))
   have hβ_gt1 : 1 < β := by
-    have he : Real.exp 1 < 4 * (n : ℝ) :=
-      lt_of_lt_of_le (lt_trans Real.exp_one_lt_d9 (by norm_num)) (by linarith)
+    have he1 : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+    have he : Real.exp 1 < 4 * (n : ℝ) := by linarith
     calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
       _ < Real.log (4 * (n : ℝ)) := Real.log_lt_log (Real.exp_pos 1) he
   have hβ_pos : 0 < β := lt_trans one_pos hβ_gt1
@@ -2235,16 +2253,17 @@ theorem icl_softmax_beats_zero_pac {d n K : ℕ} (hd : 0 < d) (hn4 : 4 ≤ n) (h
   have hK_pos : 0 < K := by
     have hpos : (0 : ℝ) < 512 * B ^ 2 * (2 * ((2 * m + 1 : ℝ) ^ (d * d)) / γ) := by positivity
     exact_mod_cast lt_of_lt_of_le hpos hK_ge
-  have hexp_term : ((n : ℝ) - 1) * Real.exp (-2 * β) ≤ 1 / 16 := by
-    have he2 : Real.exp (-2 * β) = ((4 * (n : ℝ)) ^ 2)⁻¹ := by
-      have : -2 * β = -(2 * β) := by ring
-      rw [this, Real.exp_neg]
-      congr 1
-      rw [two_mul, Real.exp_add, Real.exp_log (by positivity), sq]
-    rw [he2]
-    have hden_pos : 0 < (4 * (n : ℝ)) ^ 2 := by positivity
-    rw [mul_inv_le_iff₀ hden_pos]
-    nlinarith
+  have hsq_n : 4 * (n : ℝ) ≤ (n : ℝ) ^ 2 := by
+    rw [sq]; exact mul_le_mul_of_nonneg_right hn4_r hn_pos.le
+  have hexp_beta2 : Real.exp (-2 * β) = ((4 * (n : ℝ)) ^ 2)⁻¹ := by
+    have : -2 * β = -(2 * β) := by ring
+    rw [this, Real.exp_neg]
+    congr 1
+    rw [two_mul, Real.exp_add, Real.exp_log (by positivity), sq]
+  have hexp_sharp : ((n : ℝ) - 1) * Real.exp (-2 * β) ≤ 1 / 64 := by
+    rw [hexp_beta2, mul_inv_le_iff₀ (by positivity)]
+    linarith
+  have hexp_term : ((n : ℝ) - 1) * Real.exp (-2 * β) ≤ 1 / 16 := by linarith
   have hT_lo : 8 * (d : ℝ) * β ^ 2 / η ≤ (T : ℝ) := by
     have h1 := Nat.le_ceil (8 * (d : ℝ) * β ^ 2 / η)
     push_cast [T]; linarith
@@ -2268,24 +2287,22 @@ theorem icl_softmax_beats_zero_pac {d n K : ℕ} (hd : 0 < d) (hn4 : 4 ≤ n) (h
       linarith
     have hη_le_db : 4 * η ≤ 4 * ((d : ℝ) * β ^ 2) := by
       have hd1 : (1 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-      have h1_db : 1 ≤ (d : ℝ) * β ^ 2 := by nlinarith
+      have hβ1 : 1 ≤ β ^ 2 := one_le_pow₀ hβ_gt1.le
+      have h1_db : 1 ≤ (d : ℝ) * β ^ 2 := one_le_mul_of_one_le_of_one_le hd1 hβ1
       have hη_le1 : η ≤ 1 := by
         dsimp only [η]
         rw [div_le_one (by positivity)]
-        nlinarith
-      nlinarith
-    have hexp_sharp : ((n : ℝ) - 1) * Real.exp (-2 * β) ≤ 1 / 64 := by
-      have he2 : Real.exp (-2 * β) = ((4 * (n : ℝ)) ^ 2)⁻¹ := by
-        have : -2 * β = -(2 * β) := by ring
-        rw [this, Real.exp_neg]
-        congr 1; rw [two_mul, Real.exp_add, Real.exp_log (by positivity), sq]
-      rw [he2, mul_inv_le_iff₀ (by positivity)]
-      nlinarith
+        have hd_sq : (1 : ℝ) ≤ (d : ℝ) ^ 2 := one_le_pow₀ hd1
+        linarith
+      linarith
+
+    have hcoeff_nn : 0 ≤ ((n : ℝ) - 1) * Real.exp (-2 * β) :=
+      mul_nonneg (by linarith) (Real.exp_pos _).le
+    have hT_le20 : 2 * η * (T : ℝ) ≤ 20 * ((d : ℝ) * β ^ 2) := by linarith
+    have hdb_nn : 0 ≤ 20 * ((d : ℝ) * β ^ 2) := by positivity
     calc 2 * η * (T : ℝ) * (((n : ℝ) - 1) * Real.exp (-2 * β))
-        ≤ (20 * ((d : ℝ) * β ^ 2)) * (1 / 64) := by
-          have : 0 ≤ ((n : ℝ) - 1) * Real.exp (-2 * β) :=
-            mul_nonneg (by linarith) (Real.exp_pos _).le
-          nlinarith
+        ≤ (20 * ((d : ℝ) * β ^ 2)) * (1 / 64) :=
+          mul_le_mul hT_le20 hexp_sharp hcoeff_nn hdb_nn
       _ ≤ (d : ℝ) * β ^ 2 := by linarith
   have hgrid_term : 4 * (d : ℝ) * ((d : ℝ) * R / (m : ℝ)) ≤ 1 / 16 := by
     have hm_lo : 64 * (d : ℝ) ^ 2 * R ≤ (m : ℝ) := by
@@ -2431,9 +2448,10 @@ theorem m34_softmax_icl_witness :
     exact this
   have h2 : iclPopCEGrad 2 4 (0 : Matrix (Fin 2) (Fin 2) ℝ) =
       -(3 / 4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
-    have := iclPopCEGrad_zero (d := 2) (n := 4) (by omega)
-    norm_num at this
-    exact this
+    have h := iclPopCEGrad_zero (d := 2) (n := 4) (by omega)
+    norm_num at h
+    rw [neg_smul]
+    exact h
   have h3 : iclPopCELoss 2 4 ((2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) < 1 / 16 := by
     have hC_pos : 0 < (Fintype.card (Prompt 2 4) : ℝ) := card_prompt_pos (d := 2) (n := 4) (by omega)
     have hpt : ∀ p : Prompt 2 4,
@@ -2456,7 +2474,9 @@ theorem m34_softmax_icl_witness :
       have hpow : Real.exp 4 = Real.exp 1 ^ 4 := by
         rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) * 1 by norm_num, Real.exp_nat_mul]
       rw [hpow]
-      nlinarith [sq_nonneg (Real.exp 1 - 2.71), sq_nonneg (Real.exp 1)]
+      have h2 : (2.71 : ℝ) ^ 2 ≤ Real.exp 1 ^ 2 := pow_le_pow_left₀ (by norm_num) he1.le 2
+      have h4 : (2.71 : ℝ) ^ 4 < Real.exp 1 ^ 4 := pow_lt_pow_left₀ he1 (by norm_num) (by norm_num)
+      linarith [show (48 : ℝ) < (2.71 : ℝ) ^ 4 by norm_num]
     have hlt : 3 * Real.exp (-4) < 1 / 16 := by
       rw [Real.exp_neg]
       rw [show (3 : ℝ) * (Real.exp 4)⁻¹ = 3 / Real.exp 4 by ring]
@@ -2472,7 +2492,7 @@ theorem m34_softmax_icl_witness :
     let X0 : Fin 4 → Fin 2 → Bool :=
       ![![false, false], ![false, true], ![true, false], ![true, true]]
     have hprob : ∀ j : Fin 4, attnProb (0 : Matrix (Fin 2) (Fin 2) ℝ) X0 (X0 0) j = 1 / 4 := by
-      intro j; simp [attnProb, attnLogit]; norm_num
+      intro j; simp [attnProb, attnLogit]
     have hne1 : X0 1 ≠ X0 0 := fun h => by
       have := congrFun h 1; simp [X0] at this
     have hne2 : X0 2 ≠ X0 0 := fun h => by
@@ -2484,7 +2504,7 @@ theorem m34_softmax_icl_witness :
       dsimp only [iclCEGrad, Matrix.of_apply]
       rw [Fin.sum_univ_four]
       simp only [ne_eq, not_true_eq_false, ↓reduceIte, hne1, hne2, hne3, not_false_eq_true, hprob]
-      fin_cases a <;> fin_cases b <;> norm_num [X0, sgnB]
+      fin_cases a <;> fin_cases b <;> simp [X0, sgnB] <;> norm_num
     have hdesc : iclCELoss (0 - (1 / 32 : ℝ) • iclCEGrad (0 : Matrix (Fin 2) (Fin 2) ℝ) X0 0) X0 0 <
         iclCELoss (0 : Matrix (Fin 2) (Fin 2) ℝ) X0 0 := by
       let G := iclCEGrad (0 : Matrix (Fin 2) (Fin 2) ℝ) X0 0
@@ -2506,6 +2526,7 @@ theorem m34_softmax_icl_witness :
         rw [frobNorm_smul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 32), mul_pow, hG_sq]
         norm_num
       rw [hfi, hfn] at hsm
+      rw [zero_sub]
       norm_num at hsm
       linarith
     exact ⟨hg, hdesc⟩
