@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `676722c`, committed `2026-12-30 07:07:08 +0000`)
-- **Generated**: `2026-12-30 07:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 270 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `270` Lean files (`256,597` lines), **`1746`** public `theorem` declarations, **`1122`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e833837`, committed `2026-12-30 07:40:58 +0000`)
+- **Generated**: `2026-12-30 07:46 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 272 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `272` Lean files (`258,419` lines), **`1766`** public `theorem` declarations, **`1126`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
 
 ---
 ## All 38 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)

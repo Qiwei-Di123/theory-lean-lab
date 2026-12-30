@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `676722c`, committed `2026-12-30 07:07:08 +0000`)
-- **Generated**: `2026-12-30 07:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 270 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `270` Lean files (`256,597` lines), **`1746`** public `theorem` declarations, **`1122`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=37 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e833837`, committed `2026-12-30 07:40:58 +0000`)
+- **Generated**: `2026-12-30 07:46 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 272 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `272` Lean files (`258,419` lines), **`1766`** public `theorem` declarations, **`1126`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
 
 ---
-## All 179 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 181 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -11594,7 +11594,7 @@ theorem o39_highdim_eos_witness :
 ```
 
 ### `O40` — O40 (`O-5` | `E04 × E07 × O08`): — Self-Consistent `ε > 0` RMSNorm Leakage, Weight-Decay Bifurcation & Coupled `AdamW` Dynamics
-*File*: `TheoryLab/NNSubRiemannian/O40SelfConsistentEpsRMSNormWD.lean` (1482 lines | 15 theorems, 0 lemmas, 4 defs)
+*File*: `TheoryLab/NNSubRiemannian/O40SelfConsistentEpsRMSNormWD.lean` (1588 lines | 15 theorems, 0 lemmas, 4 defs)
 
 ```lean
 theorem rmsNormEps_fderiv_exact {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
@@ -11657,7 +11657,7 @@ theorem rmsnormEps_sgdw_global_contraction_and_chaos_cure {q K γ uStar : ℝ}
 theorem rmsnormEps_radial_step_exact {d : ℕ} {η lam a₀ ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
     (h1m : 0 ≤ 1 - η * lam) (hη : 0 ≤ η) (ha₀ : 0 ≤ a₀)
     (W : EuclideanSpace ℝ (Fin d)) :
-    let h := a₀ • (‖W‖⁻¹ • W)
+    let h := a₀ • W
     let W' := (1 - η * lam) • W + η • rmsNormEpsDeriv ε W h
     ‖W'‖ = epsRadialMap d η lam a₀ ε ‖W‖
 
@@ -11763,7 +11763,7 @@ theorem o40_self_consistent_eps_witness :
 
 ```
 
-## === Pillar `D` (37 modules) ===
+## === Pillar `D` (38 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -14868,7 +14868,89 @@ theorem d37_coupled_attn_mlp_witness :
 
 ```
 
-## === Pillar `M` (31 modules) ===
+### `D38` — D38 (`D-1` | `D01 × D08 × M31`): — Coupled Hierarchical Staircase Learning on `Bool^d` vs. Pure Leap-`K` Parity Saddle Trap
+*File*: `TheoryLab/NNSubRiemannian/D38CoupledStaircaseLearning.lean` (1068 lines | 12 theorems, 2 lemmas, 13 defs)
+
+```lean
+theorem unifCube_stairChi_mul {d k₁ k₂ : ℕ} (hk₁ : k₁ ≤ d) (hk₂ : k₂ ≤ d) :
+    unifCube d (fun x => stairChi k₁ x * stairChi k₂ x) = if k₁ = k₂ then 1 else 0
+
+theorem staircase_pop_loss_exact {K d : ℕ} (hKd : K ≤ d) (α w : Fin K → ℝ) :
+    (1 / 2 : ℝ) * unifCube d (fun x => (stairNet w x - stairTarget α x) ^ 2) =
+      staircaseLoss α w
+
+theorem leap_pop_loss_exact {K d : ℕ} (hKd : K ≤ d) (a : ℝ) (w : Fin K → ℝ) :
+    (1 / 2 : ℝ) * unifCube d (fun x => (prefixProdW w (K - 1) * stairChi K x - a * stairChi K x) ^ 2) =
+      leapLoss a w
+
+theorem hasDerivAt_staircaseLoss {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) :
+    HasDerivAt (fun s => staircaseLoss α (Function.update w i s)) (-(stairNegGrad α w i)) (w i)
+
+theorem hasDerivAt_leapLoss {K : ℕ} (hK : 1 ≤ K) (a : ℝ) (w : Fin K → ℝ) (i : Fin K) :
+    HasDerivAt (fun s => leapLoss a (Function.update w i s))
+      (-((a - prefixProdW w (K - 1)) * prodExcept w (K - 1) i)) (w i)
+
+theorem staircase_exact_wavefront_separation {K : ℕ} {η : ℝ} {α : Fin K → ℝ}
+    (hη : 0 < η) :
+    (∀ t : ℕ, ∀ i : Fin K, t ≤ i.val → (stairGD η α)^[t] 0 i = 0) ∧
+    ((∀ t : ℕ, t < K → ∀ m : Fin K, prefixProdW ((stairGD η α)^[t] 0) m.val < α m) →
+      ∀ t : ℕ, t ≤ K → ∀ i : Fin K,
+        0 ≤ (stairGD η α)^[t] 0 i ∧ (i.val < t → 0 < (stairGD η α)^[t] 0 i))
+
+theorem leap_zero_trap {K : ℕ} (hK : 2 ≤ K) (η a : ℝ) :
+    ∀ t : ℕ, (leapGD η a)^[t] 0 = 0
+
+theorem leap_gd_powerlaw_saddle_lower {K : ℕ} (hK : 3 ≤ K) {η ε : ℝ}
+    (hη : 0 < η) (hη_le : η ≤ 1 / (K : ℝ)) (hε0 : 0 < ε) (hε1 : ε < 1 / 2) :
+    let m := K - 2
+    let step := fun u : ℝ => u + η * (1 - u ^ K) * u ^ (K - 1)
+    ∀ T : ℕ, (1 / 2 : ℝ) ≤ step^[T] ε →
+      ((ε ^ m)⁻¹ - (2 : ℝ) ^ m) / ((m : ℝ) * η) ≤ (T : ℝ)
+
+theorem staircase_pl_inequality {K : ℕ} (α : Fin K → ℝ) {δ M : ℝ}
+    (hδ : 0 < δ) (hδM : δ ≤ M) {w : Fin K → ℝ}
+    (hw_lo : ∀ i : Fin K, δ ≤ w i) (hw_hi : ∀ i : Fin K, w i ≤ M) :
+    let B := (1 + M) ^ K
+    let D := max 1 δ⁻¹
+    let A := D ^ K * (1 + (K : ℝ) * B)
+    let C := (1 / 2 : ℝ) * ∑ j : Fin K, A ^ (2 * (K - j.val))
+    staircaseLoss α w ≤ C * ∑ i : Fin K, stairNegGrad α w i ^ 2
+
+theorem staircase_active_exp_decay {K : ℕ} (α : Fin K → ℝ) {δ M : ℝ}
+    (hδ : 0 < δ) (hδM : δ ≤ M) {w : ℝ → Fin K → ℝ}
+    (hflow : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin K, HasDerivAt (fun s => w s i) (stairNegGrad α (w t) i) t)
+    (hw_lo : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin K, δ ≤ w t i)
+    (hw_hi : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin K, w t i ≤ M)
+    (hK : 1 ≤ K) :
+    let B := (1 + M) ^ K
+    let D := max 1 δ⁻¹
+    let A := D ^ K * (1 + (K : ℝ) * B)
+    let C := (1 / 2 : ℝ) * ∑ j : Fin K, A ^ (2 * (K - j.val))
+    ∀ t : ℝ, 0 ≤ t → staircaseLoss α (w t) ≤ Real.exp (-(1 / C) * t) * staircaseLoss α (w 0)
+
+theorem staircase_k2_gd_from_zero {η : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 / 8) :
+    let w : ℕ → Fin 2 → ℝ := fun t => (stairGD η ![1, 1])^[t] 0
+    (∀ t : ℕ, InStairTrapezoid (w t)) ∧
+    (∀ t : ℕ, staircaseLoss ![1, 1] (w t) ≤ (1 - η / 12) ^ t) ∧
+    Tendsto (fun t : ℕ => staircaseLoss ![1, 1] (w t)) atTop (nhds 0) ∧
+    Tendsto (fun t : ℕ => w t 0) atTop (nhds 1) ∧
+    Tendsto (fun t : ℕ => w t 1) atTop (nhds 1)
+
+theorem d38_coupled_staircase_witness :
+    (∀ w : Fin 3 → ℝ,
+      (1 / 2 : ℝ) * unifCube 3 (fun x => (stairNet w x - stairTarget ![1, 1, 1] x) ^ 2) =
+        staircaseLoss ![1, 1, 1] w) ∧
+    (let w := fun t => (stairGD (1 / 4) (![1, 1, 1] : Fin 3 → ℝ))^[t] 0
+     w 1 0 = 1 / 4 ∧ w 1 1 = 0 ∧ w 1 2 = 0 ∧
+     0 < w 2 1 ∧ w 2 2 = 0 ∧ 0 < w 3 2) ∧
+    ((∀ t : ℕ, (leapGD (1 / 3) 1 : (Fin 3 → ℝ) → Fin 3 → ℝ)^[t] 0 = 0) ∧
+     (∀ T : ℕ, (1 / 2 : ℝ) ≤ (fun u : ℝ => u + (1 / 3) * (1 - u ^ 3) * u ^ 2)^[T] (1 / 100) →
+       (294 : ℝ) ≤ (T : ℝ))) ∧
+    (∀ t : ℕ, staircaseLoss ![1, 1] ((stairGD (1 / 8) ![1, 1])^[t] 0) ≤ (95 / 96 : ℝ) ^ t)
+
+```
+
+## === Pillar `M` (32 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -17610,5 +17692,64 @@ theorem m31_nfa_closure_control_witness :
        ∀ t, 0 ≤ t →
          (∑ k₁ : Fin 2, ∑ k₂ : Fin 2, v k₁ * featGram (W t) k₁ k₂ * v k₂) =
            9 * Real.exp (-2 * t))
+
+```
+
+### `M32` — M32 (`M-4` | `M04 × D05`): — First-Principles Sobolev–Fourier Spectral Emergence & Minimax Ridge Scaling Laws
+*File*: `TheoryLab/NNSubRiemannian/M32SpectralEmergenceScaling.lean` (648 lines | 8 theorems, 2 lemmas, 7 defs)
+
+```lean
+theorem discLap_cosMode_eigen {N : ℕ} (hN : 0 < N) (k : ℕ) (j : Fin N) :
+    discLap hN (cosMode N k) j = lapEig N k * cosMode N k j
+
+theorem discLap_sinMode_eigen {N : ℕ} (hN : 0 < N) (k : ℕ) (j : Fin N) :
+    discLap hN (sinMode N k) j = lapEig N k * sinMode N k j
+
+theorem discLap_selfAdjoint {N : ℕ} (hN : 0 < N) (f g : Fin N → ℝ) :
+    ∑ j : Fin N, discLap hN f j * g j = ∑ j : Fin N, f j * discLap hN g j
+
+theorem discLap_eigenvalue_jordan_bounds {N k : ℕ} (hN : 2 ≤ N) (hk : 2 * k ≤ N) :
+    16 * (k : ℝ) ^ 2 ≤ (N : ℝ) ^ 2 * lapEig N k ∧
+    (N : ℝ) ^ 2 * lapEig N k ≤ 4 * Real.pi ^ 2 * (k : ℝ) ^ 2
+
+theorem sobolev_smoothness_implies_powerlaw {N s k : ℕ} (hN : 2 ≤ N)
+    (hk1 : 1 ≤ k) (hk2 : 2 * k ≤ N) {E : ℝ} (f : Fin N → ℝ)
+    (hE : (N : ℝ)⁻¹ * ∑ j : Fin N, (((fun g => fun j => (N : ℝ) ^ 2 * discLap (by omega) g j)^[s] f) j) ^ 2 ≤ E) :
+    ((N : ℝ)⁻¹ * ∑ j : Fin N, f j * cosMode N k j) ^ 2 ≤ E * (16 * (k : ℝ) ^ 2) ^ (-(2 * s : ℤ)) ∧
+    ((N : ℝ)⁻¹ * ∑ j : Fin N, f j * sinMode N k j) ^ 2 ≤ E * (16 * (k : ℝ) ^ 2) ^ (-(2 * s : ℤ))
+
+theorem emergent_ridge_scaling_law {a b C₀ σ : ℝ}
+    (ha : 1 / 2 < a) (hb1 : 1 < b) (hb2 : b < 1 + 2 * a)
+    (hC₀ : 0 ≤ C₀) (hσ : 0 ≤ σ) {θ : ℕ → ℝ}
+    (hθ : ∀ k : ℕ, 1 ≤ k → θ k ^ 2 ≤ C₀ * (k : ℝ) ^ (-b))
+    {K M n : ℕ} (hK : 1 ≤ K) (hn : 1 ≤ n) :
+    let ρ := (n : ℝ) ^ (-a / (a + b - 1))
+    let Ccap := C₀ * (1 + 1 / (b - 1))
+    let Cbias := C₀ * (2 ^ (1 + 2 * a - b + 1) * max 1 (1 / (1 + 2 * a - b)) + (1 + 1 / (b - 1)))
+    let Cvar := σ ^ 2 * (2 + (1 + 1 / (2 * a - 1)))
+    spectralRidgeRisk a b σ θ K M n ρ ≤
+      Ccap * (K : ℝ) ^ (-(b - 1)) + (Cbias + Cvar) * (n : ℝ) ^ (-(b - 1) / (a + b - 1))
+
+theorem zipf_chinchilla_50_50_and_ridge_split {A B a b C : ℝ}
+    (hA : 0 < A) (hB : 0 < B) (ha : 1 ≤ a) (hb : 1 < b) (hC : 0 < C) :
+    (a = 1 →
+      let α := b - 1
+      let β := (b - 1) / a
+      let r := (a * A / B) ^ (1 / (α + β))
+      let Nstar := r * C ^ (1 / (a + 1))
+      let Tstar := r⁻¹ * C ^ (a / (a + 1))
+      1 / (a + 1) = 1 / 2 ∧ a / (a + 1) = 1 / 2 ∧
+      Nstar / Tstar = (A / B) ^ (1 / (b - 1))) ∧
+    (1 < a → 1 / (a + 1) < a / (a + 1))
+
+theorem m32_spectral_emergence_witness :
+    (16 ≤ (8 : ℝ) ^ 2 * lapEig 8 1 ∧ (8 : ℝ) ^ 2 * lapEig 8 1 ≤ 4 * Real.pi ^ 2) ∧
+    (64 ≤ (8 : ℝ) ^ 2 * lapEig 8 2 ∧ (8 : ℝ) ^ 2 * lapEig 8 2 ≤ 16 * Real.pi ^ 2) ∧
+    (∀ f : Fin 8 → ℝ, ∀ E : ℝ,
+      (8 : ℝ)⁻¹ * ∑ j : Fin 8, (((fun g => fun j => (8 : ℝ) ^ 2 * discLap (by norm_num) g j) f) j) ^ 2 ≤ E →
+      ((8 : ℝ)⁻¹ * ∑ j : Fin 8, f j * cosMode 8 1 j) ^ 2 ≤ E / 256) ∧
+    (let a := (2 : ℝ); let b := (4 : ℝ)
+     (-(b - 1) / (a + b - 1) = -3 / 5) ∧ (1 / (3 + 1 : ℝ) = 1 / 4 ∧ 3 / (3 + 1 : ℝ) = 3 / 4) ∧
+     (1 / (1 + 1 : ℝ) = 1 / 2 ∧ 1 / (1 + 1 : ℝ) = 1 / 2))
 
 ```
