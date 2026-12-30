@@ -231,7 +231,7 @@ theorem rotated_2d_jacobi_cond_exact (θ : ℝ) {κ : ℝ} (hκ : 1 ≤ κ) :
     have hinv_eq : h00 * h11 / κ = 1 / (1 - ρ ^ 2) := by
       rw [hsq_rho, one_div_div]
     have hlhs : 1 + ((κ - 1) ^ 2 / (4 * κ)) * Real.sin (2 * θ) ^ 2 = h00 * h11 / κ := by
-      rw [hprod_eq]; field_simp [show κ ≠ 0 by linarith]; ring
+      rw [hprod_eq]; field_simp [show κ ≠ 0 by linarith]
     rw [hlhs, hinv_eq]
     have hfac : 1 - ρ ^ 2 = (1 - |ρ|) * (1 + |ρ|) := by rw [← sq_abs ρ]; ring
     rw [hfac]
