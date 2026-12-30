@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "8ba0dd5",
-  "commit_date": "2026-12-30 04:53:31 +0000",
-  "generated_at": "2026-12-30 04:57 UTC",
+  "commit_sha": "c1bf5ff",
+  "commit_date": "2026-12-30 05:25:11 +0000",
+  "generated_at": "2026-12-30 05:29 UTC",
   "integrity_passed": true,
-  "total_lean_files": 264,
-  "total_lines": 249920,
-  "total_theorems": 1671,
-  "total_lemmas": 1087,
+  "total_lean_files": 266,
+  "total_lines": 252332,
+  "total_theorems": 1697,
+  "total_lemmas": 1096,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 36,
-    "O": 38,
+    "A": 37,
+    "O": 39,
     "D": 36,
     "M": 30
   },
   "recent_modules": [
+    {
+      "id": "A37",
+      "title": "A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Routing Dynamics",
+      "theorems": 14,
+      "file": "TheoryLab/NNSubRiemannian/A37SelectiveSSMAndLearnedMoE.lean"
+    },
     {
       "id": "M30",
       "title": "M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & Nonlinear NTK Freezing",
@@ -71,38 +77,32 @@
       "title": "A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling",
       "theorems": 15,
       "file": "TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean"
-    },
-    {
-      "id": "A02",
-      "title": "A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)",
-      "theorems": 8,
-      "file": "TheoryLab/NNSubRiemannian/A02MultiNeuronCompetition.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 98.3,
-      "est_tokens": 28143
+      "size_kb": 97.5,
+      "est_tokens": 27934
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 46.4,
-      "est_tokens": 12801
+      "size_kb": 42.4,
+      "est_tokens": 11623
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 186.4,
-      "est_tokens": 50350
+      "size_kb": 194.9,
+      "est_tokens": 52659
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 188.5,
-      "est_tokens": 50905
+      "size_kb": 195.3,
+      "est_tokens": 52760
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 928.3,
-      "est_tokens": 252888
+      "size_kb": 943.6,
+      "est_tokens": 257052
     }
   }
 }

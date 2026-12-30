@@ -8075,3 +8075,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：导出 6 条独立可复用定理/引理（`mupNet_eval_eq_macro`、`extractMacro_mupNetStep`、`mup_multistep_exact_closure`、`mup_exact_width_transfer`、`ntk_nonlinear_multistep_kernel_freeze`、`m30_mup_ntk_sp_witness`），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（且主动加强了 `HasDerivAt` 诚实性！`M-1` 保持 `🟡 PROTOTYPE`；下一轮按 `M → A → O → D` 轮转继续推进 **`A37`**！）。
 ---
+
+## A37 — 非交换选择性 SSM（Mamba/DeltaNet）稳定性与可学习 Softmax MoE 路由动力学（`A-5`）
+- **状态**：`🟢 VERIFIED`（Lean 4.27.0-rc1 + Mathlib4，CI run `52686566435`，commit `c1bf5ff`，**`8010/8010` jobs，0 错误、0 警告！**；`265` 文件、0 `sorry`、0 自定义 `axiom`；`19/19` 公开声明全部 `⊆ [propext, Classical.choice, Quot.sound]`）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/A37SelectiveSSMAndLearnedMoE.lean`
+
+### 一句话白话
+一次性把 `A-5` 中悬而未决的两大半壁江山——**非交换矩阵下的选择性 SSM（Mamba / Gated DeltaNet）稳定性** 与 **可学习 Softmax MoE 路由动力学**——全部锁死成可复用定理：(1) 即使每个 token 的状态转移矩阵 `A_t` 特征值全为 `0`（谱半径 `ρ = 0 < 1`），只要彼此**不交换**，交替相乘照样指数爆炸到 `4^k`；反过来，只要满足统一谱范数收缩 `SpecLe (A_t) ρ`（含 `Gated DeltaNet` 秩-1 擦写矩阵 `α(I - β k kᵀ)`），或者哪怕单个 `‖A_t‖_op > 1` 但共享公共二次 Lyapunov 度量 `P`，**任意非交换序列**都指数遗忘、BIBO 有界！(2) 对 `E` 专家 Softmax 路由器，**没有辅助损失**时自强化反馈必导致赢者通吃（`p_{e₀} → 1`，`auxLoss → E`）；**加上 `A07` 的辅助负载均衡损失**后，不仅任何饥饿专家 `p_j ≤ 1/(2E)` 在 `λ > 2R` 时必被拉升、稳态下全员满足 `p_e ≥ (1 - R/λ)/E` 与极差 `≤ R/(λE)`，纯辅助 GD（`0 < η ≤ 1/(4E)`）还给出**全时间步非坍缩下界 `c₀ = E⁻ᴱ exp(-E D_KL(u ‖ p₀)) > 0`** 并以几何速率全局收敛到完全均匀路由！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+1. **非交换 SSM 稳定性**：`selSSM_contraction_and_bibo` 零交换性假设（仅需 `∀ t, SpecLe (A_t) ρ`、`0 ≤ ρ < 1`）；`selSSM_common_lyapunov_stability` 甚至不要求 `P` 对称（只需 `m ‖v‖² ≤ vᵀ P v ≤ M ‖v‖²` 与 `0 < m ≤ M`）。`deltaNet_specLe_and_action` 覆盖所有 `0 ≤ α, 0 ≤ β ≤ 2, ‖k‖₂² ≤ 1`。
+2. **两项透明审阅注记（`MINOR_DIFF`）**：
+   - **(a) MoE 坍缩模型的解耦与存在性**：`moe_no_aux_self_reinforcing_collapse` 采用自强化反馈奖励 `r = sg(p)`（未与专家 MLP 权重联合反向传播），且给出渐近存在性 `∃ T` 而非显式步数上界。
+   - **(b) 完整任务+辅助损失耦合轨迹仍开放**：`moe_aux_global_exp_convergence` 严格证明纯辅助损失 GD（`r = 0`、`0 < η ≤ 1/(4E)`）的全局非坍缩与指数收敛；有界任务奖励 `r ≠ 0` 下的防坍缩已由饥饿复活 `moe_aux_starved_expert_revival` 与稳态界 `moe_aux_stationary_balance` 锁死，但耦合轨迹收敛仍待推进，故 `A-5` 保持 `🟡 PROTOTYPE`。
+
+### 极简具体例子（`a37_selective_ssm_witness` & `a37_learned_moe_witness`）
+1. **非交换选择性 SSM（`2 × 2`）**：
+   - **反例（谱半径为 0 仍爆炸）**：`A₀ = ![![0, 2], ![0, 0]]`、`A₁ = ![![0, 0], ![2, 0]]` 满足 `A₀² = A₁² = 0`，但交替 10 步后状态平方范数炸到 **`16⁵ = 1,048,576`**！
+   - **正例（公共 Lyapunov 压制瞬态增长）**：`B₀ = ![![0, 2], ![0, 0]]`、`B₁ = ![![1/4, 5/4], ![0, 0]]` 互不交换且两者的 `‖B_t e₁‖₂ > 1`，但共享 `P = diag(1, 16)`，因此对**所有**输入切换序列 `σ` 恒有 **`SpecLe (selProd (B ∘ σ) j t) (4 · (1/2)^{t-j})`**！
+   - **DeltaNet（`α = 1/2, k = (1, 0)`）**：`β = 1` 将旧键 `(1, 0)` 精准清零并保留正交记忆 `(0, 1) → (0, 1/2)`；`β = 2` 做 Householder 反射 `(1, 0) → (-1/2, 0)`，两者谱范数均 `≤ 1/2`。
+2. **`E = 2` 可学习 MoE 路由（`s₀ = (1, 0)`）**：
+   - **无辅助损失（`η = 1`）**：`p₀(t) → 1`、`auxLoss → 2`（彻底坍缩到单专家）。
+   - **有辅助损失（`η = 1/8`）**：保持非坍缩下界 `c₀ = (1/4) exp(-2 KL₀) > 0`，`KL` 与 `auxLoss - 1` 均按 `(1 - c₀²/8)^t` 几何归零！
+   - **对抗任务奖励 `r = (1, 0)`、`λ = 3 > 2`**：饥饿状态 `s = (2, 0)`（`p₁ ≤ 1/4`）下专家 1 严格上涨；任何稳态点必有 `p_e ≥ 1/3` 且 `|p₀ - p₁| ≤ 1/6`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 19 条独立可复用定理/引理（涵盖非交换乘积展开与 `A07.causalDecay` 桥接、一致收缩/BIBO、DeltaNet 擦写与正交记忆保留、公共 Lyapunov 稳定性、幂零非交换爆炸、真实 `HasDerivAt` 路由梯度、MoE 坍缩、`KL–L₂/χ²` 双侧夹逼、全局非坍缩指数收敛、饥饿复活、稳态负载均衡与两大定量见证），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`0` 错误 `0` 警告干净过审！`A-5` 保持 `🟡 PROTOTYPE`；下一轮按 `A → O → D → M` 轮转立即推进 **`O39` (`O-2`)**：高维旋转特征空间与全矩阵状态相关曲率的 Edge of Stability！）。
+---

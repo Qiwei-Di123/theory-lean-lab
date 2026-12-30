@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8ba0dd5`, committed `2026-12-30 04:53:31 +0000`)
-- **Generated**: `2026-12-30 04:57 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 264 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `264` Lean files (`249,920` lines), **`1671`** public `theorem` declarations, **`1087`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c1bf5ff`, committed `2026-12-30 05:25:11 +0000`)
+- **Generated**: `2026-12-30 05:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 266 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `266` Lean files (`252,332` lines), **`1697`** public `theorem` declarations, **`1096`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -132,7 +132,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID (symmetry-level) | `A05, A09, A12, A13` — `SO(2)^F` invariance, infinite-context QK-Norm compatibility, Dirichlet decay, conformal breaking, `ALiBi` decay, `NTK`-aware `RoPE`. |
 | **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36` — deterministic envelopes + `A36` balanced continuous-flow power-law conditioning (`∀ L, d, U(t)`), end-to-end finite-step GD on non-commuting linear ResNets (`δ ≤ 1/40`, `[14/15, 16/15]… |
 | **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35` — activation identities, symmetric bifurcations & `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`); open: general deep `Swi… |
-| **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57` — structural equivalences & LTI SSM identities; open: learned routing & input-dependent selective-SSM stability under non-commuting matrices. |
+| **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37` — structural equivalences, LTI SSM identities & `A37` non-commuting selective-SSM unrolling/contraction/BIBO, Gated DeltaNet `α(I - β k kᵀ)` erasure & retention, common-Lyapunov non-normal st… |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality; open: coupled multi-step trajectories. |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15` — scalar spectral thresholds & 2D self-stabilization; open: rotating eigenspaces & high-D state-dependent curvature. |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38` — diagonal blocks + `O38` universal flat-eigenmode diagonal-preconditioning condition-number collapse (`∀ D > 0`), exact 2D rotated Jacobi `κ_eff`, global Lyapunov convergence of coupled st… |
@@ -235,7 +235,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (36 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (37 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -272,8 +272,9 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A34`** (6 thms): A46 (`A-12` | NEW Level-2 Frontier: Modern Hopfield Networks, Dense Associative Memory & Attention Equivalence…
 - **`A35`** (10 thms): A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
 - **`A36`** (12 thms): A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Grad…
+- **`A37`** (14 thms): A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Rout…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (38 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (39 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -312,6 +313,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O36`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
 - **`O37`** (16 thms): O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
 - **`O38`** (6 thms): O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` …
+- **`O39`** (12 thms): O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Island…
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (36 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -393,6 +395,152 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
 
+### `A37` — A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Routing Dynamics
+*File*: `TheoryLab/NNSubRiemannian/A37SelectiveSSMAndLearnedMoE.lean` (1614 lines | 14 theorems, 5 lemmas, 7 defs)
+
+```lean
+theorem selSSM_state_expansion {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
+    (u : ℕ → Fin N → ℝ) (t : ℕ) :
+    selState A u t = ∑ j ∈ Finset.Iic t, (selProd A j t).mulVec (u j)
+
+theorem selProd_scalar_eq_causalDecay {N : ℕ} (a : ℕ → ℝ) {j t : ℕ} (hjt : j ≤ t) :
+    selProd (fun m => a (m + 1) • (1 : Matrix (Fin N) (Fin N) ℝ)) j t =
+      causalDecay a t j • (1 : Matrix (Fin N) (Fin N) ℝ)
+
+theorem selSSM_contraction_and_bibo {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
+    {ρ : ℝ} (hρ_nn : 0 ≤ ρ) (hρ_lt : ρ < 1) (hA : ∀ t, SpecLe (A t) ρ) :
+    (∀ j t, j ≤ t → SpecLe (selProd A j t) (ρ ^ (t - j))) ∧
+    (∀ (u u' : ℕ → Fin N → ℝ) (s t : ℕ), s ≤ t →
+      (∀ m, s < m → m ≤ t → u m = u' m) →
+      dotProduct (selState A u t - selState A u' t) (selState A u t - selState A u' t) ≤
+        ρ ^ (2 * (t - s)) *
+          dotProduct (selState A u s - selState A u' s) (selState A u s - selState A u' s)) ∧
+    (∀ (u : ℕ → Fin N → ℝ) (U : ℝ) (t : ℕ), 0 ≤ U →
+      (∀ j ≤ t, Real.sqrt (dotProduct (u j) (u j)) ≤ U) →
+      Real.sqrt (dotProduct (selState A u t) (selState A u t)) ≤ U / (1 - ρ))
+
+theorem deltaNet_specLe_and_action {N : ℕ} {α β : ℝ} (k : Fin N → ℝ)
+    (hα : 0 ≤ α) (hβ0 : 0 ≤ β) (hβ2 : β ≤ 2) (hk : dotProduct k k ≤ 1) :
+    SpecLe (deltaNetMat α β k) α ∧
+    (∀ v : Fin N → ℝ, dotProduct k v = 0 → (deltaNetMat α β k).mulVec v = α • v) ∧
+    (dotProduct k k = 1 → (deltaNetMat α β k).mulVec k = (α * (1 - β)) • k)
+
+theorem selSSM_common_lyapunov_stability {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
+    (P : Matrix (Fin N) (Fin N) ℝ) {m M γ : ℝ}
+    (hm : 0 < m) (hM : m ≤ M) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
+    (hlo : ∀ v : Fin N → ℝ, m * dotProduct v v ≤ dotProduct v (P.mulVec v))
+    (hhi : ∀ v : Fin N → ℝ, dotProduct v (P.mulVec v) ≤ M * dotProduct v v)
+    (hdec : ∀ t (v : Fin N → ℝ),
+      dotProduct ((A t).mulVec v) (P.mulVec ((A t).mulVec v)) ≤
+        γ ^ 2 * dotProduct v (P.mulVec v)) :
+    (∀ j t, j ≤ t → SpecLe (selProd A j t) (Real.sqrt (M / m) * γ ^ (t - j))) ∧
+    (∀ (u : ℕ → Fin N → ℝ) (U : ℝ) (t : ℕ), 0 ≤ U →
+      (∀ j ≤ t, Real.sqrt (dotProduct (u j) (u j)) ≤ U) →
+      Real.sqrt (dotProduct (selState A u t) (selState A u t)) ≤
+        Real.sqrt (M / m) * U / (1 - γ))
+
+theorem spectral_radius_lt_one_noncommuting_explosion :
+    let A₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 2], ![0, 0]]
+    let A₁ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 0], ![2, 0]]
+    let A : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun t => if Even t then A₁ else A₀
+    A₀ * A₀ = 0 ∧ A₁ * A₁ = 0 ∧ A₀ * A₁ ≠ A₁ * A₀ ∧
+    ∀ k : ℕ, (selProd A 0 (2 * k)).mulVec ![1, 0] = ![(4 : ℝ) ^ k, 0] ∧
+      dotProduct ((selProd A 0 (2 * k)).mulVec ![1, 0])
+        ((selProd A 0 (2 * k)).mulVec ![1, 0]) = (16 : ℝ) ^ k
+
+theorem hasDerivAt_moeTaskLoss_plus_aux {E : ℕ} (hE : 0 < E) (lam : ℝ)
+    (r s : Fin E → ℝ) (e : Fin E) :
+    let p := moeRouter s
+    let rBar := ∑ k : Fin E, p k * r k
+    let pBar := ∑ k : Fin E, p k * p k
+    HasDerivAt
+      (fun t : ℝ =>
+        moeTaskLoss r (moeRouter (Function.update s e (s e + t))) +
+          lam * moeAuxLoss p (moeRouter (Function.update s e (s e + t))))
+      (-(p e * (r e - rBar)) + lam * (E : ℝ) * p e * (p e - pBar)) 0
+
+theorem moe_no_aux_self_reinforcing_collapse {E : ℕ} (hE : 2 ≤ E) {η : ℝ} (hη : 0 < η)
+    (s₀ : Fin E → ℝ) (e₀ : Fin E) (hlead : ∀ e : Fin E, e ≠ e₀ → s₀ e < s₀ e₀) :
+    let s : ℕ → Fin E → ℝ := fun t => (moeNoAuxSelfStep η)^[t] s₀
+    (∀ t e, e ≠ e₀ → s t e < s t e₀ ∧ s t e₀ - s t e < s (t + 1) e₀ - s (t + 1) e) ∧
+    (∀ M : ℝ, ∃ T : ℕ, ∀ t ≥ T, ∀ e : Fin E, e ≠ e₀ → M ≤ s t e₀ - s t e) ∧
+    (∀ ε : ℝ, 0 < ε → ∃ T : ℕ, ∀ t ≥ T, 1 - ε ≤ moeRouter (s t) e₀) ∧
+    (∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∃ T : ℕ, ∀ t ≥ T, (E : ℝ) * (1 - ε) ^ 2 ≤ moeAuxLoss (moeRouter (s t)) (moeRouter (s t)))
+
+theorem moeKL_l2_sandwich {E : ℕ} (hE : 0 < E) (s : Fin E → ℝ) :
+    let p := moeRouter s
+    (2 * (E : ℝ))⁻¹ * ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2 ≤ moeKL s ∧
+    moeKL s ≤ ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2 / p k ∧
+    0 ≤ moeKL s ∧
+    (moeKL s = 0 ↔ ∀ k : Fin E, p k = (E : ℝ)⁻¹)
+
+theorem moe_aux_global_exp_convergence {E : ℕ} (hE : 0 < E) (s₀ : Fin E → ℝ)
+    {η : ℝ} (hη0 : 0 < η) (hη_le : η ≤ (4 * (E : ℝ))⁻¹) :
+    let s : ℕ → Fin E → ℝ := fun t => (moeRouterStep η 1 0)^[t] s₀
+    let c₀ : ℝ := ((E : ℝ)⁻¹) ^ E * Real.exp (-(E : ℝ) * moeKL s₀)
+    0 < c₀ ∧ 0 ≤ 1 - η * (E : ℝ) * c₀ ^ 2 / 2 ∧
+    (∀ t, moeKL (s (t + 1)) ≤ moeKL (s t) -
+      (η * (E : ℝ) / 2) * ∑ k : Fin E, moeRouter (s t) k *
+        (moeRouter (s t) k - ∑ j : Fin E, moeRouter (s t) j * moeRouter (s t) j) ^ 2) ∧
+    (∀ t k, c₀ ≤ moeRouter (s t) k) ∧
+    (∀ t, moeKL (s t) ≤ (1 - η * (E : ℝ) * c₀ ^ 2 / 2) ^ t * moeKL s₀) ∧
+    (∀ t, moeAuxLoss (moeRouter (s t)) (moeRouter (s t)) - 1 ≤
+      2 * (E : ℝ) ^ 2 * (1 - η * (E : ℝ) * c₀ ^ 2 / 2) ^ t * moeKL s₀)
+
+theorem moe_aux_starved_expert_revival {E : ℕ} (hE : 2 ≤ E) {η lam R : ℝ}
+    (hη : 0 < η) (hR : 0 ≤ R) (hlam : 2 * R < lam)
+    (r s : Fin E → ℝ) (hrange : ∀ i j : Fin E, r i - r j ≤ R)
+    (j : Fin E) (hstarve : moeRouter s j ≤ (2 * (E : ℝ))⁻¹) :
+    s j + η * moeRouter s j * (lam / 2 - R) ≤ moeRouterStep η lam r s j ∧
+    s j < moeRouterStep η lam r s j
+
+theorem moe_aux_stationary_balance {E : ℕ} (hE : 0 < E) {η lam R : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (_hR : 0 ≤ R)
+    (r s : Fin E → ℝ) (hrange : ∀ i j : Fin E, r i - r j ≤ R)
+    (hstat : moeRouterStep η lam r s = s) :
+    (∀ e : Fin E, (1 - R / lam) * (E : ℝ)⁻¹ ≤ moeRouter s e) ∧
+    (∀ i j : Fin E, moeRouter s i - moeRouter s j ≤ R / (lam * (E : ℝ)))
+
+theorem a37_selective_ssm_witness :
+    let B₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 2], ![0, 0]]
+    let B₁ : Matrix (Fin 2) (Fin 2) ℝ := ![![1/4, 5/4], ![0, 0]]
+    let B : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := fun i => if i = 0 then B₀ else B₁
+    (dotProduct ((selProd (fun t => if Even t then ![![0, 0], ![2, 0]] else ![![0, 2], ![0, 0]])
+        0 10).mulVec ![1, 0])
+      ((selProd (fun t => if Even t then ![![0, 0], ![2, 0]] else ![![0, 2], ![0, 0]])
+        0 10).mulVec ![1, 0]) = 1048576) ∧
+    (B₀ * B₁ ≠ B₁ * B₀ ∧
+      1 < dotProduct (B₀.mulVec ![0, 1]) (B₀.mulVec ![0, 1]) ∧
+      1 < dotProduct (B₁.mulVec ![0, 1]) (B₁.mulVec ![0, 1]) ∧
+      ∀ (σ : ℕ → Fin 2) (j t : ℕ), j ≤ t →
+        SpecLe (selProd (fun m => B (σ m)) j t) (4 * (1 / 2 : ℝ) ^ (t - j))) ∧
+    (SpecLe (deltaNetMat (1 / 2) 1 ![1, 0]) (1 / 2) ∧
+      (deltaNetMat (1 / 2) 1 ![1, 0]).mulVec ![1, 0] = 0 ∧
+      (deltaNetMat (1 / 2) 1 ![1, 0]).mulVec ![0, 1] = ![0, 1 / 2] ∧
+      (deltaNetMat (1 / 2) 2 ![1, 0]).mulVec ![1, 0] = ![-1 / 2, 0])
+
+theorem a37_learned_moe_witness :
+    let c₀ : ℝ := ((2 : ℝ)⁻¹) ^ 2 * Real.exp (-2 * moeKL (![1, 0] : Fin 2 → ℝ))
+    (∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∃ T : ℕ, ∀ t ≥ T,
+        1 - ε ≤ moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]) 0 ∧
+        2 * (1 - ε) ^ 2 ≤ moeAuxLoss (moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]))
+          (moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]))) ∧
+    (0 < c₀ ∧ ∀ t : ℕ,
+      moeKL ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0]) ≤
+        (1 - c₀ ^ 2 / 8) ^ t * moeKL (![1, 0] : Fin 2 → ℝ) ∧
+      moeAuxLoss (moeRouter ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0]))
+        (moeRouter ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0])) - 1 ≤
+        8 * (1 - c₀ ^ 2 / 8) ^ t * moeKL (![1, 0] : Fin 2 → ℝ)) ∧
+    (moeRouter (![2, 0] : Fin 2 → ℝ) 1 ≤ (4 : ℝ)⁻¹ ∧
+      (![2, 0] : Fin 2 → ℝ) 1 < moeRouterStep (1 / 10) 3 ![1, 0] ![2, 0] 1 ∧
+      ∀ s : Fin 2 → ℝ, moeRouterStep (1 / 10) 3 ![1, 0] s = s →
+        (∀ e : Fin 2, (1 / 3 : ℝ) ≤ moeRouter s e) ∧
+        (∀ i j : Fin 2, moeRouter s i - moeRouter s j ≤ (1 / 6 : ℝ)))
+
+```
+
 ### `M30` — M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & Nonlinear NTK Freezing
 *File*: `TheoryLab/NNSubRiemannian/M30MuPMultiStepFeatureEvolution.lean` (748 lines | 4 theorems, 2 lemmas, 6 defs)
 
@@ -460,166 +608,5 @@ theorem m30_mup_ntk_sp_witness {N : ℕ} (hN : 0 < N) :
     (extractMacro s2.1 s2.2).H 0 0 = 9 / 16 ∧
     (extractMacro a₀ W_ntk1).H 0 0 = 1 / (4 * (N : ℝ)) ∧
     dotProduct a₀ (W_sp1.mulVec (fun _ => 1)) = (N : ℝ) / 2
-
-```
-
-### `D36` — D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch GD + Weight Decay
-*File*: `TheoryLab/NNSubRiemannian/D36GrokkingDynamicalTransition.lean` (1855 lines | 12 theorems, 6 lemmas, 10 defs)
-
-```lean
-theorem hasDerivAt_grokLoss_ug {α : Type*} [DecidableEq α] {n : ℕ}
-    (φ : α → ℝ) (xTr : Fin n → α) (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) :
-    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨t, θ.vg, θ.u, θ.v⟩)
-      ((2 / (n : ℝ)) * (∑ i : Fin n, (grokNet φ xTr θ (xTr i) - yTr i) * φ (xTr i)) * θ.ug +
-        lam * θ.ug) θ.ug
-
-theorem hasDerivAt_grokLoss_vg {α : Type*} [DecidableEq α] {n : ℕ}
-    (φ : α → ℝ) (xTr : Fin n → α) (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) :
-    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, t, θ.u, θ.v⟩)
-      (-(2 / (n : ℝ)) * (∑ i : Fin n, (grokNet φ xTr θ (xTr i) - yTr i) * φ (xTr i)) * θ.vg +
-        lam * θ.vg) θ.vg
-
-theorem hasDerivAt_grokLoss_u {α : Type*} [DecidableEq α] {n : ℕ}
-    (φ : α → ℝ) (xTr : Fin n → α) (hinj : Function.Injective xTr)
-    (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) (i : Fin n) :
-    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, θ.vg, Function.update θ.u i t, θ.v⟩)
-      ((2 / (n : ℝ)) * (grokNet φ xTr θ (xTr i) - yTr i) * θ.u i + lam * θ.u i) (θ.u i)
-
-theorem hasDerivAt_grokLoss_v {α : Type*} [DecidableEq α] {n : ℕ}
-    (φ : α → ℝ) (xTr : Fin n → α) (hinj : Function.Injective xTr)
-    (yTr : Fin n → ℝ) (lam : ℝ) (θ : GrokParams n) (i : Fin n) :
-    HasDerivAt (fun t : ℝ => grokLoss φ xTr yTr lam ⟨θ.ug, θ.vg, θ.u, Function.update θ.v i t⟩)
-      (-(2 / (n : ℝ)) * (grokNet φ xTr θ (xTr i) - yTr i) * θ.v i + lam * θ.v i) (θ.v i)
-
-theorem grokFullGD_sign_gauge_reduction {α : Type*} [DecidableEq α] {n : ℕ}
-    (hn : 0 < n) (φ : α → ℝ) (hφ : ∀ x, φ x ^ 2 = 1)
-    (xTr : Fin n → α) (hinj : Function.Injective xTr)
-    (xTe : α) (hdisj : ∀ i : Fin n, xTe ≠ xTr i)
-    {s : ℝ} (hs : s = 1 ∨ s = -1) (η lam : ℝ) (st₀ : ℝ × ℝ × ℝ × ℝ) :
-    let yTr : Fin n → ℝ := fun i => s * φ (xTr i)
-    let yTe : ℝ := s * φ xTe
-    let full := fun t : ℕ => (grokFullStep φ xTr yTr η lam)^[t] (signGauge φ xTr s st₀)
-    let red := fun t : ℕ => (grokRedStep n η lam)^[t] st₀
-    (∀ t : ℕ, full t = signGauge φ xTr s (red t)) ∧
-    (∀ t : ℕ, grokTrainLoss φ xTr yTr (full t) =
-      (1 / 2 : ℝ) * (1 - ((red t).1 ^ 2 - (red t).2.1 ^ 2) -
-        ((red t).2.2.1 ^ 2 - (red t).2.2.2 ^ 2)) ^ 2) ∧
-    (∀ t : ℕ, grokTestLoss φ xTr xTe yTe (full t) =
-      (1 / 2 : ℝ) * (1 - ((red t).1 ^ 2 - (red t).2.1 ^ 2)) ^ 2)
-
-theorem grok_no_wd_never_generalizes {n : ℕ} (hn : 1 ≤ n)
-    {η r₀ m₀ : ℝ} (hη : 0 < η) (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
-    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
-    (hsmall : r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n ≤ 1) :
-    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η 0)^[t] (r₀, r₀, m₀, m₀)
-    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
-    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
-    let E := fun t => 1 - G t - M t
-    (∀ t : ℕ, 0 ≤ E t ∧ E t ≤ 1) ∧
-    (∀ t : ℕ, E t ≤ (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ t) ∧
-    (∀ t : ℕ, (traj t).1 ≤ r₀ * ((traj t).2.2.1 / m₀) ^ n) ∧
-    (∀ t : ℕ, G t ≤ r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n) ∧
-    (∀ t : ℕ, (1 / 2 : ℝ) * (1 - r₀ ^ 2 * (1 + 1 / m₀ ^ 2) ^ n) ^ 2 ≤
-      (1 / 2 : ℝ) * (1 - G t) ^ 2)
-
-theorem grok_wd_global_invariants {n : ℕ} (hn : 2 ≤ n)
-    {η lam r₀ m₀ : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
-    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
-    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1) :
-    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
-    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
-    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
-    let E := fun t => 1 - G t - M t
-    ∀ t : ℕ,
-      0 < (traj t).1 ∧ 0 ≤ (traj t).2.1 ∧ (traj t).2.1 ≤ (traj t).1 ∧
-      (traj t).2.1 ≤ r₀ * (1 - η * lam) ^ t ∧
-      0 < (traj t).2.2.1 ∧ 0 ≤ (traj t).2.2.2 ∧ (traj t).2.2.2 ≤ (traj t).2.2.1 ∧
-      (traj t).2.2.2 ≤ m₀ * (1 - η * lam) ^ t ∧
-      0 ≤ G t ∧ G t ≤ 1 ∧ 0 ≤ M t ∧ M t ≤ 1 ∧
-      0 ≤ E t ∧ E t ≤ 1 ∧
-      (traj t).1 ^ 2 ≤ 1 + r₀ ^ 2 ∧
-      (traj t).2.2.1 ^ 2 ≤ 1 + m₀ ^ 2 ∧
-      (traj t).2.2.1 * r₀ ≤ m₀ * (traj t).1
-
-theorem grok_phase1_fast_memorization {n : ℕ} (hn : 2 ≤ n)
-    {η lam r₀ m₀ : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
-    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀)
-    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
-    {T_mem : ℕ} (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam) :
-    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
-    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
-    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
-    let E := fun t => 1 - G t - M t
-    ∀ t : ℕ, T_mem ≤ t → E t ≤ (n : ℝ) * lam / 2 + 2 * η * lam
-
-theorem grok_phase2_plateau {n : ℕ} (hn : 2 ≤ n)
-    {η lam r₀ m₀ δ_te : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
-    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀) (hδ_le : δ_te ≤ 1)
-    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
-    {T_mem T_plat : ℕ} (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam)
-    (hplat : r₀ ^ 2 * (1 + 2 * η) ^ (2 * T_mem) *
-      (1 + η * ((n : ℝ) - 1) * lam + 4 * η ^ 2 * lam) ^ (2 * (T_plat - T_mem)) ≤ δ_te) :
-    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
-    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
-    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
-    let E := fun t => 1 - G t - M t
-    ∀ t : ℕ, T_mem ≤ t → t ≤ T_plat →
-      (1 / 2 : ℝ) * E t ^ 2 ≤ (1 / 2 : ℝ) * ((n : ℝ) * lam / 2 + 2 * η * lam) ^ 2 ∧
-      G t ≤ δ_te ∧
-      (1 / 2 : ℝ) * (1 - δ_te) ^ 2 ≤ (1 / 2 : ℝ) * (1 - G t) ^ 2
-
-theorem grok_phase3_delayed_generalization {n : ℕ} (hn : 2 ≤ n)
-    {η lam r₀ m₀ ε ε_M : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hnlam : (n : ℝ) * lam ≤ 1 / 2)
-    (hr₀ : 0 < r₀) (hm₀ : 0 < m₀) (hε0 : 0 < ε) (hε_le : ε ≤ 1 / 8)
-    (hεM0 : 0 < ε_M) (hεM_le : ε_M ≤ 1 / 4)
-    (hstep : 2 * η * (3 + 4 * r₀ ^ 2 + (3 + 4 * m₀ ^ 2) / (n : ℝ)) ≤ 1)
-    {T_mem T_dec T_r T_M T_fin : ℕ}
-    (hT_mem : (1 - 4 * η * m₀ ^ 2 / (n : ℝ)) ^ T_mem ≤ 2 * η * lam)
-    (hT_dec : 4 * (r₀ ^ 2 + m₀ ^ 2 / (n : ℝ)) * (1 - η * lam) ^ (2 * T_dec) ≤ ε)
-    (hT_r : (1 - η) ^ T_r ≤ 2 * ε)
-    (hT_rec_le : max T_mem T_dec + T_r ≤ T_M)
-    (hT_M : (1 + r₀ ^ 2) * (m₀ / r₀) ^ 2 *
-      (1 - η * ((n : ℝ) - 1) * lam / (4 * (n : ℝ))) ^ (2 * (T_M - (max T_mem T_dec + T_r))) ≤ ε_M)
-    (hT_fin : (1 - η) ^ T_fin * ((n : ℝ) * lam / 2 + 2 * η * lam) ≤ lam * ε_M) :
-    let traj : ℕ → ℝ × ℝ × ℝ × ℝ := fun t => (grokRedStep n η lam)^[t] (r₀, r₀, m₀, m₀)
-    let G := fun t => (traj t).1 ^ 2 - (traj t).2.1 ^ 2
-    let M := fun t => (traj t).2.2.1 ^ 2 - (traj t).2.2.2 ^ 2
-    let E := fun t => 1 - G t - M t
-    let T_grok := T_M + T_fin
-    ∀ t : ℕ, T_grok ≤ t →
-      M t ≤ ε_M ∧
-      lam / 2 - 2 * lam * ε ≤ E t ∧
-      E t ≤ lam / 2 + 3 * lam * ε_M ∧
-      1 - lam / 2 - (1 + 3 * lam) * ε_M ≤ G t ∧
-      (1 / 2 : ℝ) * E t ^ 2 ≤ (1 / 2 : ℝ) * (lam / 2 + 3 * lam * ε_M) ^ 2 ∧
-      (1 / 2 : ℝ) * (1 - G t) ^ 2 ≤ (1 / 2 : ℝ) * (lam / 2 + (1 + 3 * lam) * ε_M) ^ 2
-
-theorem d36_grokking_witness :
-    let r0 : ℝ := 1 / 10 ^ 12
-    let traj0 := fun t => (grokRedStep 10 (1 / 20) 0)^[t] (r0, r0, 4, 4)
-    let trajW := fun t => (grokRedStep 10 (1 / 20) (1 / 50))^[t] (r0, r0, 4, 4)
-    let G := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => (tr t).1 ^ 2 - (tr t).2.1 ^ 2
-    let M := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => (tr t).2.2.1 ^ 2 - (tr t).2.2.2 ^ 2
-    let E := fun (tr : ℕ → ℝ × ℝ × ℝ × ℝ) t => 1 - G tr t - M tr t
-    ((1 / 2 : ℝ) * E traj0 18 ^ 2 < 1 / 1000 ∧
-      ∀ t : ℕ, (49 / 100 : ℝ) < (1 / 2 : ℝ) * (1 - G traj0 t) ^ 2) ∧
-    ((∀ t : ℕ, 18 ≤ t → (1 / 2 : ℝ) * E trajW t ^ 2 < 6 / 1000) ∧
-      (∀ t : ℕ, 18 ≤ t → t ≤ 2000 → (49 / 100 : ℝ) < (1 / 2 : ℝ) * (1 - G trajW t) ^ 2) ∧
-      (∃ T_grok : ℕ, ∀ t : ℕ, T_grok ≤ t →
-        M trajW t ≤ 1 / 1000 ∧
-        (1 / 2 : ℝ) * E trajW t ^ 2 < 1 / 1000 ∧
-        (1 / 2 : ℝ) * (1 - G trajW t) ^ 2 < 1 / 1000))
-
-theorem d36_zmod4_gauge_witness (t : ℕ) :
-    let xTr : Fin 10 → ZMod 4 × ZMod 4 :=
-      ![(0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3), (2, 0), (2, 1)]
-    let xTe : ZMod 4 × ZMod 4 := (3, 3)
-    let r0 : ℝ := 1 / 10 ^ 12
-    let yTr : Fin 10 → ℝ := fun i => -1 * modParityFeature 2 (xTr i)
-    let init : GrokParams 10 := ⟨r0, r0, fun _ => 4, fun _ => 4⟩
-    let full := (grokFullStep (modParityFeature 2) xTr yTr (1 / 20) (1 / 50))^[t] init
-    let red := (grokRedStep 10 (1 / 20) (1 / 50))^[t] (r0, r0, 4, 4)
-    grokTestLoss (modParityFeature 2) xTr xTe (-1 * modParityFeature 2 xTe) full =
-      (1 / 2 : ℝ) * (1 - (red.1 ^ 2 - red.2.1 ^ 2)) ^ 2
 
 ```

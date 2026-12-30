@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8ba0dd5`, committed `2026-12-30 04:53:31 +0000`)
-- **Generated**: `2026-12-30 04:57 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 264 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `264` Lean files (`249,920` lines), **`1671`** public `theorem` declarations, **`1087`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c1bf5ff`, committed `2026-12-30 05:25:11 +0000`)
+- **Generated**: `2026-12-30 05:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 266 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `266` Lean files (`252,332` lines), **`1697`** public `theorem` declarations, **`1096`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=37 (Architecture) | `O`=39 (Optimizers) | `D`=36 (Dynamics & Generalization) | `M`=30 (Macro Effective Theory) | Base=93
 
 ---
-## All 173 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 175 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (36 modules) ===
+## === Pillar `A` (37 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -7947,7 +7947,153 @@ theorem a36_trained_resnet_witness :
 
 ```
 
-## === Pillar `O` (38 modules) ===
+### `A37` — A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Routing Dynamics
+*File*: `TheoryLab/NNSubRiemannian/A37SelectiveSSMAndLearnedMoE.lean` (1614 lines | 14 theorems, 5 lemmas, 7 defs)
+
+```lean
+theorem selSSM_state_expansion {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
+    (u : ℕ → Fin N → ℝ) (t : ℕ) :
+    selState A u t = ∑ j ∈ Finset.Iic t, (selProd A j t).mulVec (u j)
+
+theorem selProd_scalar_eq_causalDecay {N : ℕ} (a : ℕ → ℝ) {j t : ℕ} (hjt : j ≤ t) :
+    selProd (fun m => a (m + 1) • (1 : Matrix (Fin N) (Fin N) ℝ)) j t =
+      causalDecay a t j • (1 : Matrix (Fin N) (Fin N) ℝ)
+
+theorem selSSM_contraction_and_bibo {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
+    {ρ : ℝ} (hρ_nn : 0 ≤ ρ) (hρ_lt : ρ < 1) (hA : ∀ t, SpecLe (A t) ρ) :
+    (∀ j t, j ≤ t → SpecLe (selProd A j t) (ρ ^ (t - j))) ∧
+    (∀ (u u' : ℕ → Fin N → ℝ) (s t : ℕ), s ≤ t →
+      (∀ m, s < m → m ≤ t → u m = u' m) →
+      dotProduct (selState A u t - selState A u' t) (selState A u t - selState A u' t) ≤
+        ρ ^ (2 * (t - s)) *
+          dotProduct (selState A u s - selState A u' s) (selState A u s - selState A u' s)) ∧
+    (∀ (u : ℕ → Fin N → ℝ) (U : ℝ) (t : ℕ), 0 ≤ U →
+      (∀ j ≤ t, Real.sqrt (dotProduct (u j) (u j)) ≤ U) →
+      Real.sqrt (dotProduct (selState A u t) (selState A u t)) ≤ U / (1 - ρ))
+
+theorem deltaNet_specLe_and_action {N : ℕ} {α β : ℝ} (k : Fin N → ℝ)
+    (hα : 0 ≤ α) (hβ0 : 0 ≤ β) (hβ2 : β ≤ 2) (hk : dotProduct k k ≤ 1) :
+    SpecLe (deltaNetMat α β k) α ∧
+    (∀ v : Fin N → ℝ, dotProduct k v = 0 → (deltaNetMat α β k).mulVec v = α • v) ∧
+    (dotProduct k k = 1 → (deltaNetMat α β k).mulVec k = (α * (1 - β)) • k)
+
+theorem selSSM_common_lyapunov_stability {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
+    (P : Matrix (Fin N) (Fin N) ℝ) {m M γ : ℝ}
+    (hm : 0 < m) (hM : m ≤ M) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
+    (hlo : ∀ v : Fin N → ℝ, m * dotProduct v v ≤ dotProduct v (P.mulVec v))
+    (hhi : ∀ v : Fin N → ℝ, dotProduct v (P.mulVec v) ≤ M * dotProduct v v)
+    (hdec : ∀ t (v : Fin N → ℝ),
+      dotProduct ((A t).mulVec v) (P.mulVec ((A t).mulVec v)) ≤
+        γ ^ 2 * dotProduct v (P.mulVec v)) :
+    (∀ j t, j ≤ t → SpecLe (selProd A j t) (Real.sqrt (M / m) * γ ^ (t - j))) ∧
+    (∀ (u : ℕ → Fin N → ℝ) (U : ℝ) (t : ℕ), 0 ≤ U →
+      (∀ j ≤ t, Real.sqrt (dotProduct (u j) (u j)) ≤ U) →
+      Real.sqrt (dotProduct (selState A u t) (selState A u t)) ≤
+        Real.sqrt (M / m) * U / (1 - γ))
+
+theorem spectral_radius_lt_one_noncommuting_explosion :
+    let A₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 2], ![0, 0]]
+    let A₁ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 0], ![2, 0]]
+    let A : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun t => if Even t then A₁ else A₀
+    A₀ * A₀ = 0 ∧ A₁ * A₁ = 0 ∧ A₀ * A₁ ≠ A₁ * A₀ ∧
+    ∀ k : ℕ, (selProd A 0 (2 * k)).mulVec ![1, 0] = ![(4 : ℝ) ^ k, 0] ∧
+      dotProduct ((selProd A 0 (2 * k)).mulVec ![1, 0])
+        ((selProd A 0 (2 * k)).mulVec ![1, 0]) = (16 : ℝ) ^ k
+
+theorem hasDerivAt_moeTaskLoss_plus_aux {E : ℕ} (hE : 0 < E) (lam : ℝ)
+    (r s : Fin E → ℝ) (e : Fin E) :
+    let p := moeRouter s
+    let rBar := ∑ k : Fin E, p k * r k
+    let pBar := ∑ k : Fin E, p k * p k
+    HasDerivAt
+      (fun t : ℝ =>
+        moeTaskLoss r (moeRouter (Function.update s e (s e + t))) +
+          lam * moeAuxLoss p (moeRouter (Function.update s e (s e + t))))
+      (-(p e * (r e - rBar)) + lam * (E : ℝ) * p e * (p e - pBar)) 0
+
+theorem moe_no_aux_self_reinforcing_collapse {E : ℕ} (hE : 2 ≤ E) {η : ℝ} (hη : 0 < η)
+    (s₀ : Fin E → ℝ) (e₀ : Fin E) (hlead : ∀ e : Fin E, e ≠ e₀ → s₀ e < s₀ e₀) :
+    let s : ℕ → Fin E → ℝ := fun t => (moeNoAuxSelfStep η)^[t] s₀
+    (∀ t e, e ≠ e₀ → s t e < s t e₀ ∧ s t e₀ - s t e < s (t + 1) e₀ - s (t + 1) e) ∧
+    (∀ M : ℝ, ∃ T : ℕ, ∀ t ≥ T, ∀ e : Fin E, e ≠ e₀ → M ≤ s t e₀ - s t e) ∧
+    (∀ ε : ℝ, 0 < ε → ∃ T : ℕ, ∀ t ≥ T, 1 - ε ≤ moeRouter (s t) e₀) ∧
+    (∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∃ T : ℕ, ∀ t ≥ T, (E : ℝ) * (1 - ε) ^ 2 ≤ moeAuxLoss (moeRouter (s t)) (moeRouter (s t)))
+
+theorem moeKL_l2_sandwich {E : ℕ} (hE : 0 < E) (s : Fin E → ℝ) :
+    let p := moeRouter s
+    (2 * (E : ℝ))⁻¹ * ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2 ≤ moeKL s ∧
+    moeKL s ≤ ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2 / p k ∧
+    0 ≤ moeKL s ∧
+    (moeKL s = 0 ↔ ∀ k : Fin E, p k = (E : ℝ)⁻¹)
+
+theorem moe_aux_global_exp_convergence {E : ℕ} (hE : 0 < E) (s₀ : Fin E → ℝ)
+    {η : ℝ} (hη0 : 0 < η) (hη_le : η ≤ (4 * (E : ℝ))⁻¹) :
+    let s : ℕ → Fin E → ℝ := fun t => (moeRouterStep η 1 0)^[t] s₀
+    let c₀ : ℝ := ((E : ℝ)⁻¹) ^ E * Real.exp (-(E : ℝ) * moeKL s₀)
+    0 < c₀ ∧ 0 ≤ 1 - η * (E : ℝ) * c₀ ^ 2 / 2 ∧
+    (∀ t, moeKL (s (t + 1)) ≤ moeKL (s t) -
+      (η * (E : ℝ) / 2) * ∑ k : Fin E, moeRouter (s t) k *
+        (moeRouter (s t) k - ∑ j : Fin E, moeRouter (s t) j * moeRouter (s t) j) ^ 2) ∧
+    (∀ t k, c₀ ≤ moeRouter (s t) k) ∧
+    (∀ t, moeKL (s t) ≤ (1 - η * (E : ℝ) * c₀ ^ 2 / 2) ^ t * moeKL s₀) ∧
+    (∀ t, moeAuxLoss (moeRouter (s t)) (moeRouter (s t)) - 1 ≤
+      2 * (E : ℝ) ^ 2 * (1 - η * (E : ℝ) * c₀ ^ 2 / 2) ^ t * moeKL s₀)
+
+theorem moe_aux_starved_expert_revival {E : ℕ} (hE : 2 ≤ E) {η lam R : ℝ}
+    (hη : 0 < η) (hR : 0 ≤ R) (hlam : 2 * R < lam)
+    (r s : Fin E → ℝ) (hrange : ∀ i j : Fin E, r i - r j ≤ R)
+    (j : Fin E) (hstarve : moeRouter s j ≤ (2 * (E : ℝ))⁻¹) :
+    s j + η * moeRouter s j * (lam / 2 - R) ≤ moeRouterStep η lam r s j ∧
+    s j < moeRouterStep η lam r s j
+
+theorem moe_aux_stationary_balance {E : ℕ} (hE : 0 < E) {η lam R : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (_hR : 0 ≤ R)
+    (r s : Fin E → ℝ) (hrange : ∀ i j : Fin E, r i - r j ≤ R)
+    (hstat : moeRouterStep η lam r s = s) :
+    (∀ e : Fin E, (1 - R / lam) * (E : ℝ)⁻¹ ≤ moeRouter s e) ∧
+    (∀ i j : Fin E, moeRouter s i - moeRouter s j ≤ R / (lam * (E : ℝ)))
+
+theorem a37_selective_ssm_witness :
+    let B₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 2], ![0, 0]]
+    let B₁ : Matrix (Fin 2) (Fin 2) ℝ := ![![1/4, 5/4], ![0, 0]]
+    let B : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := fun i => if i = 0 then B₀ else B₁
+    (dotProduct ((selProd (fun t => if Even t then ![![0, 0], ![2, 0]] else ![![0, 2], ![0, 0]])
+        0 10).mulVec ![1, 0])
+      ((selProd (fun t => if Even t then ![![0, 0], ![2, 0]] else ![![0, 2], ![0, 0]])
+        0 10).mulVec ![1, 0]) = 1048576) ∧
+    (B₀ * B₁ ≠ B₁ * B₀ ∧
+      1 < dotProduct (B₀.mulVec ![0, 1]) (B₀.mulVec ![0, 1]) ∧
+      1 < dotProduct (B₁.mulVec ![0, 1]) (B₁.mulVec ![0, 1]) ∧
+      ∀ (σ : ℕ → Fin 2) (j t : ℕ), j ≤ t →
+        SpecLe (selProd (fun m => B (σ m)) j t) (4 * (1 / 2 : ℝ) ^ (t - j))) ∧
+    (SpecLe (deltaNetMat (1 / 2) 1 ![1, 0]) (1 / 2) ∧
+      (deltaNetMat (1 / 2) 1 ![1, 0]).mulVec ![1, 0] = 0 ∧
+      (deltaNetMat (1 / 2) 1 ![1, 0]).mulVec ![0, 1] = ![0, 1 / 2] ∧
+      (deltaNetMat (1 / 2) 2 ![1, 0]).mulVec ![1, 0] = ![-1 / 2, 0])
+
+theorem a37_learned_moe_witness :
+    let c₀ : ℝ := ((2 : ℝ)⁻¹) ^ 2 * Real.exp (-2 * moeKL (![1, 0] : Fin 2 → ℝ))
+    (∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∃ T : ℕ, ∀ t ≥ T,
+        1 - ε ≤ moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]) 0 ∧
+        2 * (1 - ε) ^ 2 ≤ moeAuxLoss (moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]))
+          (moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]))) ∧
+    (0 < c₀ ∧ ∀ t : ℕ,
+      moeKL ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0]) ≤
+        (1 - c₀ ^ 2 / 8) ^ t * moeKL (![1, 0] : Fin 2 → ℝ) ∧
+      moeAuxLoss (moeRouter ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0]))
+        (moeRouter ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0])) - 1 ≤
+        8 * (1 - c₀ ^ 2 / 8) ^ t * moeKL (![1, 0] : Fin 2 → ℝ)) ∧
+    (moeRouter (![2, 0] : Fin 2 → ℝ) 1 ≤ (4 : ℝ)⁻¹ ∧
+      (![2, 0] : Fin 2 → ℝ) 1 < moeRouterStep (1 / 10) 3 ![1, 0] ![2, 0] 1 ∧
+      ∀ s : Fin 2 → ℝ, moeRouterStep (1 / 10) 3 ![1, 0] s = s →
+        (∀ e : Fin 2, (1 / 3 : ℝ) ≤ moeRouter s e) ∧
+        (∀ i j : Fin 2, moeRouter s i - moeRouter s j ≤ (1 / 6 : ℝ)))
+
+```
+
+## === Pillar `O` (39 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -11260,6 +11406,118 @@ theorem o38_noncommuting_adam_witness :
        (1 / 2 : ℝ) * dotProduct ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1
          (H5.mulVec ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1) ≤
        (1 - (1 / 500 : ℝ) / (Real.sqrt 25 + 1 / 100)) ^ t * ((1 / 2 : ℝ) * dotProduct ![1, 0] (H5.mulVec ![1, 0])))
+
+```
+
+### `O39` — O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Islands & Matrix Curvature
+*File*: `TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean` (798 lines | 12 theorems, 4 lemmas, 8 defs)
+
+```lean
+theorem hasDerivAt_highDimEosLoss_x {d : ℕ} (x : Fin d → ℝ)
+    (S : Matrix (Fin d) (Fin d) ℝ) (hS : Sᵀ = S) (i : Fin d) :
+    HasDerivAt (fun t : ℝ => highDimEosLoss (Function.update x i (x i + t)) S)
+      (S.mulVec x i) 0
+
+theorem hasDerivAt_highDimEosLoss_S {d : ℕ} (x : Fin d → ℝ)
+    (S : Matrix (Fin d) (Fin d) ℝ) (i j : Fin d) :
+    HasDerivAt (fun t : ℝ => highDimEosLoss x (S + t • outer (fun k => if k = i then 1 else 0)
+        (fun k => if k = j then 1 else 0)))
+      ((1 / 2 : ℝ) * x i * x j) 0
+
+theorem highDim_eos_sym_trace_and_energy_bounds {d : ℕ} {η : ℝ} (hη : 0 < η)
+    (x₀ : Fin d → ℝ) (S₀ : Matrix (Fin d) (Fin d) ℝ) (hS₀ : S₀ᵀ = S₀) :
+    let p : ℕ → (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ := fun t => (highDimEosStep η)^[t] (x₀, S₀)
+    (∀ t, (p t).2ᵀ = (p t).2) ∧
+    (∀ t, Matrix.trace (p (t + 1)).2 = Matrix.trace (p t).2 - (η / 2) * dotProduct (p t).1 (p t).1) ∧
+    (∀ t, (p t).2 * (p (t + 1)).2 - (p (t + 1)).2 * (p t).2 =
+      -(η / 2) • ((p t).2 * outer (p t).1 (p t).1 - outer (p t).1 (p t).1 * (p t).2)) ∧
+    (∀ t, frobNorm ((p (t + 1)).2 - (p t).2) = (η / 2) * dotProduct (p t).1 (p t).1) ∧
+    (∀ T : ℕ, (∀ v : Fin d → ℝ, 0 ≤ dotProduct v ((p T).2.mulVec v)) →
+      (∑ t ∈ Finset.range T, dotProduct (p t).1 (p t).1 ≤ (2 / η) * Matrix.trace S₀) ∧
+      (∑ t ∈ Finset.range T, frobNorm ((p (t + 1)).2 - (p t).2) ≤ Matrix.trace S₀))
+
+theorem highDim_eos_rayleigh_and_crossing {d : ℕ} (hd : 0 < d) {η : ℝ} (hη : 0 < η)
+    (x₀ : Fin d → ℝ) (hx₀ : 0 < dotProduct x₀ x₀)
+    (S₀ : Matrix (Fin d) (Fin d) ℝ) (hS₀ : S₀ᵀ = S₀) :
+    let p : ℕ → (Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ := fun t => (highDimEosStep η)^[t] (x₀, S₀)
+    (∀ (x : Fin d → ℝ) (S : Matrix (Fin d) (Fin d) ℝ), Sᵀ = S →
+      dotProduct (x - η • S.mulVec x) (x - η • S.mulVec x) - dotProduct x x =
+        η * (η * dotProduct (S.mulVec x) (S.mulVec x) - 2 * dotProduct x (S.mulVec x))) ∧
+    (∀ (x : Fin d → ℝ) (S : Matrix (Fin d) (Fin d) ℝ), Sᵀ = S →
+      (∀ v : Fin d → ℝ, (2 / η) * dotProduct v v ≤ dotProduct v (S.mulVec v)) →
+      dotProduct x x ≤ dotProduct (x - η • S.mulVec x) (x - η • S.mulVec x)) ∧
+    (∃ N : ℕ, (∃ v : Fin d → ℝ, dotProduct v ((p N).2.mulVec v) < (2 / η) * dotProduct v v) ∧
+      (∀ t : ℕ, (∀ s ≤ t, ∀ v : Fin d → ℝ, (2 / η) * dotProduct v v ≤ dotProduct v ((p s).2.mulVec v)) →
+        Matrix.trace (p t).2 ≤ Matrix.trace S₀ - (t : ℝ) * ((η / 2) * dotProduct x₀ x₀)))
+
+theorem rotating_gd_corotating_reduction (ω η lam₁ lam₂ : ℝ) (x₀ : Fin 2 → ℝ) (t : ℕ) :
+    let x := rotGDIter ω η lam₁ lam₂ x₀
+    let M := monoMat ω η lam₁ lam₂
+    (rot2 ((t : ℝ) * ω))ᵀ.mulVec (x t) = (M ^ t).mulVec x₀ ∧
+    dotProduct (x t) (x t) = dotProduct ((M ^ t).mulVec x₀) ((M ^ t).mulVec x₀)
+
+theorem rotating_eos_quarter_turn_iff (η lam₁ lam₂ : ℝ) :
+    let M := monoMat (Real.pi / 2) η lam₁ lam₂
+    let μ := |(1 - η * lam₁) * (1 - η * lam₂)|
+    let x := fun x₀ => rotGDIter (Real.pi / 2) η lam₁ lam₂ x₀
+    M ^ 2 = -((1 - η * lam₁) * (1 - η * lam₂)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+    (∀ x₀ k, dotProduct (x x₀ (2 * k)) (x x₀ (2 * k)) = μ ^ (2 * k) * dotProduct x₀ x₀) ∧
+    (μ < 1 → ∀ x₀, Tendsto (fun t => dotProduct (x x₀ t) (x x₀ t)) atTop (𝓝 0)) ∧
+    (μ = 1 → ∀ x₀ k, dotProduct (x x₀ (2 * k)) (x x₀ (2 * k)) = dotProduct x₀ x₀ ∧
+      x x₀ (4 * k) = x₀) ∧
+    (1 < μ → ∀ x₀, 0 < dotProduct x₀ x₀ →
+      Tendsto (fun k => dotProduct (x x₀ (2 * k)) (x x₀ (2 * k))) atTop atTop)
+
+theorem rotating_eos_isotropic_invariant (ω η lam : ℝ) (x₀ : Fin 2 → ℝ) (t : ℕ) :
+    dotProduct (rotGDIter ω η lam lam x₀ t) (rotGDIter ω η lam lam x₀ t) =
+      (1 - η * lam) ^ (2 * t) * dotProduct x₀ x₀
+
+theorem rotating_eos_kappa2_uniform_expansion {η : ℝ} (hη0 : 0 < η) (hη_lt : η < 3 / 2) :
+    |(1 - η * 2) * (1 - η * 1)| < 1 ∧
+    (∀ x₀ : Fin 2 → ℝ, Tendsto (fun t =>
+      dotProduct (rotGDIter (Real.pi / 2) η 2 1 x₀ t) (rotGDIter (Real.pi / 2) η 2 1 x₀ t))
+      atTop (𝓝 0)) ∧
+    (1 < η → Tendsto (fun t => |quadGDIter η 2 1 t|) atTop atTop)
+
+theorem hasDerivAt_bilinearLoss_a {d r : ℕ} (y : Fin d → ℝ) (a : Fin r → ℝ)
+    (B : Matrix (Fin d) (Fin r) ℝ) (j : Fin r) :
+    HasDerivAt (fun t : ℝ => bilinearLoss y (Function.update a j (a j + t)) B)
+      (Bᵀ.mulVec (B.mulVec a - y) j) 0
+
+theorem hasDerivAt_bilinearLoss_B {d r : ℕ} (y : Fin d → ℝ) (a : Fin r → ℝ)
+    (B : Matrix (Fin d) (Fin r) ℝ) (i : Fin d) (j : Fin r) :
+    HasDerivAt (fun t : ℝ => bilinearLoss y a
+        (B + t • outer (fun k => if k = i then 1 else 0) (fun k => if k = j then 1 else 0)))
+      ((B.mulVec a - y) i * a j) 0
+
+theorem bilinear_highd_imbalance_cancellation {d r : ℕ} (η : ℝ) (y : Fin d → ℝ)
+    (a : Fin r → ℝ) (B : Matrix (Fin d) (Fin r) ℝ) :
+    let e := B.mulVec a - y
+    let g := Bᵀ.mulVec e
+    let a' := a - η • g
+    let B' := B - η • outer e a
+    B'ᵀ * B' - outer a' a' =
+      (Bᵀ * B - outer a a) + η ^ 2 • (dotProduct e e • outer a a - outer g g)
+
+theorem o39_highdim_eos_witness :
+    let S₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![4, 1], ![1, 2]]
+    let p := fun t => (highDimEosStep 1)^[t] (![1, 0], S₀)
+    (S₀ * (p 1).2 - (p 1).2 * S₀ ≠ 0 ∧
+      Matrix.trace (p 1).2 = 11 / 2 ∧
+      ∃ N : ℕ, ∃ v : Fin 2 → ℝ, dotProduct v ((p N).2.mulVec v) < 2 * dotProduct v v) ∧
+    (dotProduct (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] 2)
+        (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] 2) = (3 / 8 : ℝ) ^ 2 ∧
+      Tendsto (fun t => dotProduct (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] t)
+        (rotGDIter (Real.pi / 2) (5 / 4) 2 1 ![1, 0] t)) atTop (𝓝 0) ∧
+      Tendsto (fun t => |quadGDIter (5 / 4) 2 1 t|) atTop atTop) ∧
+    (dotProduct (rotGDIter (Real.pi / 2) (1 / 2) 10 1 ![1, 0] 2)
+        (rotGDIter (Real.pi / 2) (1 / 2) 10 1 ![1, 0] 2) = 4 ∧
+      (∀ x₀ : Fin 2 → ℝ, rotGDIter (Real.pi / 2) 1 10 1 x₀ 2 = 0) ∧
+      dotProduct (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2)
+        (rotGDIter (Real.pi / 2) (21 / 20) 10 1 ![1, 0] 2) = (11 / 20 : ℝ) ^ 2) ∧
+    (∀ ω η : ℝ, ∀ t : ℕ,
+      dotProduct (rotGDIter ω η 2 2 ![1, 0] t) (rotGDIter ω η 2 2 ![1, 0] t) =
+        (1 - 2 * η) ^ (2 * t))
 
 ```
 
