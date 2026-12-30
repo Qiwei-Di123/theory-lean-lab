@@ -4644,7 +4644,7 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
             have hpos : 0 ≤ Real.exp 7200 * ε ^ 2 := by positivity
             linarith only [hA, hB, hC', h4', hpos]
         _ = 80000 * Real.exp 7200 * ε ^ 2 / (m : ℝ) := by ring
-    have := Finset.sum_le_sum fun r _ => hper_r r
+    have := Finset.sum_le_sum (s := Finset.univ) fun r _ => hper_r r
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
       mul_div_cancel₀ _ hm_pos.ne'] at this
     exact this
@@ -4895,53 +4895,94 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
         linarith [Real.exp_le_exp.mpr (by norm_num : (20 : ℝ) ≤ 600)]
       calc _ ≤ Real.exp 600 * Real.exp 14400 := mul_le_mul_of_nonneg_right he (Real.exp_pos _).le
         _ = K_g := by simp only [K_g]; rw [← Real.exp_add]; norm_num
+    have he36 : Real.exp 3600 * Real.exp 3600 = Real.exp 7200 := by rw [← Real.exp_add]; norm_num
+    have he72_sq : Real.exp 7200 * Real.exp 7200 = Real.exp 14400 := by rw [← Real.exp_add]; norm_num
+    have he1 : ε ≤ 1 := hε_le_1.trans (by norm_num)
+    have hε2 : ε ^ 2 ≤ ε := by nlinarith only [hε_pos, he1]
     have h1b : vecNorm Δ * (300 * Real.exp 3600 * ε) * (300 * Real.exp 3600 * ε) ≤
         90000 * Real.exp 7200 * ε * vecNorm Δ := by
-      have he1 : ε ≤ 1 := hε_le_1.trans (by norm_num)
-      calc _ = 90000 * Real.exp 7200 * ε ^ 2 * vecNorm Δ := by
-            rw [show Real.exp 3600 * Real.exp 3600 = Real.exp 7200 by rw [← Real.exp_add]; norm_num]; ring
-        _ ≤ _ := by nlinarith [Real.exp_pos 7200, vecNorm_nonneg Δ]
+      calc vecNorm Δ * (300 * Real.exp 3600 * ε) * (300 * Real.exp 3600 * ε)
+          = 90000 * (Real.exp 3600 * Real.exp 3600) * ε ^ 2 * vecNorm Δ := by ring
+        _ = 90000 * Real.exp 7200 * ε ^ 2 * vecNorm Δ := by rw [he36]
+        _ = (90000 * Real.exp 7200 * vecNorm Δ) * ε ^ 2 := by ring
+        _ ≤ (90000 * Real.exp 7200 * vecNorm Δ) * ε :=
+            mul_le_mul_of_nonneg_left hε2
+              (mul_nonneg (mul_nonneg (by norm_num) (Real.exp_pos _).le) (vecNorm_nonneg Δ))
+        _ = 90000 * Real.exp 7200 * ε * vecNorm Δ := by ring
     have h2b : vecNorm Δ * (300 * Real.exp 3600 * ε) * (40 * Real.exp 3600) =
         12000 * Real.exp 7200 * ε * vecNorm Δ := by
-      rw [show Real.exp 3600 * Real.exp 3600 = Real.exp 7200 by rw [← Real.exp_add]; norm_num]; ring
+      calc vecNorm Δ * (300 * Real.exp 3600 * ε) * (40 * Real.exp 3600)
+          = 12000 * (Real.exp 3600 * Real.exp 3600) * ε * vecNorm Δ := by ring
+        _ = 12000 * Real.exp 7200 * ε * vecNorm Δ := by rw [he36]
     have h4b : vecNorm bStar * (300 * Real.exp 3600 * ε) * (300 * Real.exp 3600 * ε) ≤
         45 * 10 ^ 6 * Real.exp 14400 * ε := by
-      have he1 : ε ≤ 1 := hε_le_1.trans (by norm_num)
-      calc _ ≤ (500 * Real.exp 7200) * (90000 * Real.exp 7200 * ε ^ 2) := by
-            rw [show (300 * Real.exp 3600 * ε) * (300 * Real.exp 3600 * ε) =
-              90000 * Real.exp 7200 * ε ^ 2 by
-                rw [show Real.exp 3600 * Real.exp 3600 = Real.exp 7200 by rw [← Real.exp_add]; norm_num]; ring]
-            exact mul_le_mul_of_nonneg_right hbStar_norm (by positivity)
-        _ = 45 * 10 ^ 6 * Real.exp 14400 * ε ^ 2 := by
-            rw [show Real.exp 7200 * Real.exp 7200 = Real.exp 14400 by rw [← Real.exp_add]; norm_num]; ring
-        _ ≤ _ := by nlinarith [Real.exp_pos 14400]
+      calc vecNorm bStar * (300 * Real.exp 3600 * ε) * (300 * Real.exp 3600 * ε)
+          = vecNorm bStar * (90000 * (Real.exp 3600 * Real.exp 3600) * ε ^ 2) := by ring
+        _ = vecNorm bStar * (90000 * Real.exp 7200 * ε ^ 2) := by rw [he36]
+        _ ≤ (500 * Real.exp 7200) * (90000 * Real.exp 7200 * ε ^ 2) :=
+            mul_le_mul_of_nonneg_right hbStar_norm
+              (mul_nonneg (mul_nonneg (by norm_num) (Real.exp_pos _).le) (sq_nonneg ε))
+        _ = 45 * 10 ^ 6 * (Real.exp 7200 * Real.exp 7200) * ε ^ 2 := by ring
+        _ = (45 * 10 ^ 6 * Real.exp 14400) * ε ^ 2 := by rw [he72_sq]
+        _ ≤ (45 * 10 ^ 6 * Real.exp 14400) * ε :=
+            mul_le_mul_of_nonneg_left hε2 (mul_nonneg (by norm_num) (Real.exp_pos _).le)
     have h5b : vecNorm bStar * (300 * Real.exp 3600 * ε) * (40 * Real.exp 3600) ≤
         6 * 10 ^ 6 * Real.exp 14400 * ε := by
-      calc _ ≤ (500 * Real.exp 7200) * (12000 * Real.exp 7200 * ε) := by
-            rw [show (300 * Real.exp 3600 * ε) * (40 * Real.exp 3600) = 12000 * Real.exp 7200 * ε by
-              rw [show Real.exp 3600 * Real.exp 3600 = Real.exp 7200 by rw [← Real.exp_add]; norm_num]; ring]
-            exact mul_le_mul_of_nonneg_right hbStar_norm (by positivity)
-        _ = _ := by
-            rw [show Real.exp 7200 * Real.exp 7200 = Real.exp 14400 by rw [← Real.exp_add]; norm_num]; ring
+      calc vecNorm bStar * (300 * Real.exp 3600 * ε) * (40 * Real.exp 3600)
+          = vecNorm bStar * (12000 * (Real.exp 3600 * Real.exp 3600) * ε) := by ring
+        _ = vecNorm bStar * (12000 * Real.exp 7200 * ε) := by rw [he36]
+        _ ≤ (500 * Real.exp 7200) * (12000 * Real.exp 7200 * ε) :=
+            mul_le_mul_of_nonneg_right hbStar_norm
+              (mul_nonneg (mul_nonneg (by norm_num) (Real.exp_pos _).le) hε_pos.le)
+        _ = 6 * 10 ^ 6 * (Real.exp 7200 * Real.exp 7200) * ε := by ring
+        _ = 6 * 10 ^ 6 * Real.exp 14400 * ε := by rw [he72_sq]
     have he72 : Real.exp 7200 ≤ Real.exp 14400 := Real.exp_le_exp.mpr (by norm_num)
-    have h1' := h1.trans (mul_le_mul (mul_le_mul_of_nonneg_left hE_s (vecNorm_nonneg _)) hE_s (Real.sqrt_nonneg _) (by positivity))
-    have h2' := h2.trans (mul_le_mul (mul_le_mul_of_nonneg_left hE_s (vecNorm_nonneg _)) hΦs_s (Real.sqrt_nonneg _) (by positivity))
-    have h3' := h3.trans (mul_le_mul (mul_le_mul_of_nonneg_left hΦs_s (vecNorm_nonneg _)) hE_s (Real.sqrt_nonneg _) (by positivity))
-    have h4' := h4.trans (mul_le_mul (mul_le_mul_of_nonneg_left hE_s (vecNorm_nonneg _)) hE_s (Real.sqrt_nonneg _) (by positivity))
-    have h5' := h5.trans (mul_le_mul (mul_le_mul_of_nonneg_left hE_s (vecNorm_nonneg _)) hΦs_s (Real.sqrt_nonneg _) (by positivity))
+    have hE_rhs_nn : 0 ≤ 300 * Real.exp 3600 * ε :=
+      mul_nonneg (mul_nonneg (by norm_num) (Real.exp_pos _).le) hε_pos.le
+    have hΦ_rhs_nn : 0 ≤ 40 * Real.exp 3600 := mul_nonneg (by norm_num) (Real.exp_pos _).le
+    have h1' := h1.trans (mul_le_mul (mul_le_mul_of_nonneg_left hE_s (vecNorm_nonneg _)) hE_s
+      (Real.sqrt_nonneg _) (mul_nonneg (vecNorm_nonneg _) hE_rhs_nn))
+    have h2' := h2.trans (mul_le_mul (mul_le_mul_of_nonneg_left hE_s (vecNorm_nonneg _)) hΦs_s
+      (Real.sqrt_nonneg _) (mul_nonneg (vecNorm_nonneg _) hE_rhs_nn))
+    have h3' := h3.trans (mul_le_mul (mul_le_mul_of_nonneg_left hΦs_s (vecNorm_nonneg _)) hE_s
+      (Real.sqrt_nonneg _) (mul_nonneg (vecNorm_nonneg _) hΦ_rhs_nn))
+    have h4' := h4.trans (mul_le_mul (mul_le_mul_of_nonneg_left hE_s (vecNorm_nonneg _)) hE_s
+      (Real.sqrt_nonneg _) (mul_nonneg (vecNorm_nonneg _) hE_rhs_nn))
+    have h5' := h5.trans (mul_le_mul (mul_le_mul_of_nonneg_left hE_s (vecNorm_nonneg _)) hΦs_s
+      (Real.sqrt_nonneg _) (mul_nonneg (vecNorm_nonneg _) hE_rhs_nn))
     have h3b : vecNorm Δ * (40 * Real.exp 3600) * (300 * Real.exp 3600 * ε) =
         12000 * Real.exp 7200 * ε * vecNorm Δ := by
-      rw [show vecNorm Δ * (40 * Real.exp 3600) * (300 * Real.exp 3600 * ε) =
-        12000 * (Real.exp 3600 * Real.exp 3600) * ε * vecNorm Δ by ring, ← Real.exp_add]; norm_num
-    have he_mul := mul_le_mul_of_nonneg_right he72 (mul_nonneg hε_pos.le (vecNorm_nonneg Δ))
-    have hcoeff : (114000 * vecNorm Δ + 51 * 10 ^ 6) * Real.exp 14400 * ε ≤
-        10 ^ 8 * Real.exp 14400 * ε * (vecNorm Δ + 1) := by
-      have hpos : 0 ≤ Real.exp 14400 * ε := by positivity
-      have := mul_le_mul_of_nonneg_right (show 114000 * vecNorm Δ + 51 * 10 ^ 6 ≤ 10 ^ 8 * (vecNorm Δ + 1) by
-        linarith only [vecNorm_nonneg Δ]) hpos
-      linarith only [this]
-    have hfin := mul_le_mul_of_nonneg_right hK_big (mul_nonneg hε_pos.le (add_nonneg (vecNorm_nonneg Δ) (by norm_num)))
-    linarith only [htri, h1', h1b, h2', h2b, h3', h3b, h4', h4b, h5', h5b, he_mul, hcoeff, hfin]
+      calc vecNorm Δ * (40 * Real.exp 3600) * (300 * Real.exp 3600 * ε)
+          = 12000 * (Real.exp 3600 * Real.exp 3600) * ε * vecNorm Δ := by ring
+        _ = 12000 * Real.exp 7200 * ε * vecNorm Δ := by rw [he36]
+    have h123_le : 114000 * Real.exp 7200 * ε * vecNorm Δ ≤
+        114000 * Real.exp 14400 * ε * vecNorm Δ := by
+      calc 114000 * Real.exp 7200 * ε * vecNorm Δ
+          = Real.exp 7200 * (114000 * ε * vecNorm Δ) := by ring
+        _ ≤ Real.exp 14400 * (114000 * ε * vecNorm Δ) :=
+            mul_le_mul_of_nonneg_right he72
+              (mul_nonneg (mul_nonneg (by norm_num) hε_pos.le) (vecNorm_nonneg Δ))
+        _ = 114000 * Real.exp 14400 * ε * vecNorm Δ := by ring
+    calc vecNorm (fun r => t1 r + t2 r + t3 r + t4 r + t5 r)
+        ≤ vecNorm t1 + vecNorm t2 + vecNorm t3 + vecNorm t4 + vecNorm t5 := htri
+      _ ≤ 90000 * Real.exp 7200 * ε * vecNorm Δ +
+          12000 * Real.exp 7200 * ε * vecNorm Δ +
+          12000 * Real.exp 7200 * ε * vecNorm Δ +
+          45 * 10 ^ 6 * Real.exp 14400 * ε +
+          6 * 10 ^ 6 * Real.exp 14400 * ε := by
+          linarith only [h1', h1b, h2', h2b, h3', h3b, h4', h4b, h5', h5b]
+      _ = 114000 * Real.exp 7200 * ε * vecNorm Δ + 51 * 10 ^ 6 * Real.exp 14400 * ε := by ring
+      _ ≤ 114000 * Real.exp 14400 * ε * vecNorm Δ + 51 * 10 ^ 6 * Real.exp 14400 * ε := by
+          linarith only [h123_le]
+      _ = (114000 * vecNorm Δ + 51 * 10 ^ 6) * (Real.exp 14400 * ε) := by ring
+      _ ≤ (10 ^ 8 * (vecNorm Δ + 1)) * (Real.exp 14400 * ε) :=
+          mul_le_mul_of_nonneg_right (by linarith only [vecNorm_nonneg Δ])
+            (mul_nonneg (Real.exp_pos _).le hε_pos.le)
+      _ = (10 ^ 8 * Real.exp 14400) * (ε * (vecNorm Δ + 1)) := by ring
+      _ ≤ K_g * (ε * (vecNorm Δ + 1)) :=
+          mul_le_mul_of_nonneg_right hK_big
+            (mul_nonneg hε_pos.le (add_nonneg (vecNorm_nonneg Δ) zero_le_one))
+      _ = K_g * ε * (vecNorm Δ + 1) := by ring
   -- Contraction of `I - α_a G*` in `ℓ₂`
   have hI_G_nonexp : ∀ v : Fin m → ℝ,
       vecNorm (fun r => v r - α_a * (4 * fp * dotProduct v pp * pp r + 4 * fm * dotProduct v pm * pm r)) ≤
@@ -5264,15 +5305,17 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
           _ = Real.exp (-14420) * Real.exp 20000 := by rw [← Real.exp_add]; norm_num
           _ ≤ c_min * Real.log (d : ℝ) := mul_le_mul_of_nonneg_left h15 (Real.exp_pos _).le
       have hc1 : c_min ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num)
-      linarith
+      linarith only [h2, h3, hc1, hlog_pos]
     calc (1 - c_min) ^ T₂
-        ≤ (Real.exp (-c_min)) ^ T₂ := pow_le_pow_left₀ (by linarith [hlam_p_bd.1, hlam_p_bd.2])
-            (by linarith [Real.add_one_le_exp (-c_min)]) T₂
+        ≤ (Real.exp (-c_min)) ^ T₂ := pow_le_pow_left₀ (by linarith only [hlam_p_bd.1, hlam_p_bd.2])
+            (by linarith only [Real.add_one_le_exp (-c_min)]) T₂
       _ = Real.exp (-(T₂ : ℝ) * c_min) := by rw [← Real.exp_nat_mul]; congr 1; ring
       _ ≤ Real.exp (1 - Real.log (Real.log (d : ℝ))) := Real.exp_le_exp.mpr (by
-            have : (2 * Real.log (d : ℝ) - 1) * c_min ≤ (T₂ : ℝ) * c_min :=
-              mul_le_mul_of_nonneg_right hT₂_lo (Real.exp_pos _).le
-            linarith)
+            have hTmul : 2 * c_min * Real.log (d : ℝ) - c_min ≤ (T₂ : ℝ) * c_min := by
+              calc 2 * c_min * Real.log (d : ℝ) - c_min
+                  = (2 * Real.log (d : ℝ) - 1) * c_min := by ring
+                _ ≤ (T₂ : ℝ) * c_min := mul_le_mul_of_nonneg_right hT₂_lo (Real.exp_pos _).le
+            linarith only [hTmul, hloglog])
       _ = Real.exp 1 * (Real.log (d : ℝ))⁻¹ := by
             rw [sub_eq_add_neg, Real.exp_add, Real.exp_neg, Real.exp_log hlog_pos]
   -- Assemble `bExp_x [(netEval a_{T₂} W₁ x - y(x))²] ≤ 1 / log d`
@@ -5283,7 +5326,7 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     rw [hsum] at h1
     have hM_ge : 501 * Real.exp 7200 ≤ M_b :=
       le_mul_of_one_le_left (by positivity) (Real.one_le_exp (by positivity))
-    linarith [hbStar_norm, hΔ_unif T₂ (le_refl _)]
+    linarith only [h1, hbStar_norm, hΔ_unif T₂ (le_refl _), hM_ge]
   have hpt_risk : ∀ x : Fin d → Bool,
       (netEval (phase2Traj S p q W₁ a₀ T₂) W₁ x - walsh {p, q} x) ^ 2 ≤
         2 * (vecNormSq (b_traj T₂) * vecNormSq (E x)) +
@@ -5296,7 +5339,7 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     have hcs : dotProduct (b_traj T₂) (E x) ^ 2 ≤ vecNormSq (b_traj T₂) * vecNormSq (E x) := by
       have h := pow_le_pow_left₀ (abs_nonneg _) (dotProduct_le_vecNorm_mul (b_traj T₂) (E x)) 2
       rwa [sq_abs, mul_pow, vecNorm_sq, vecNorm_sq] at h
-    nlinarith [sq_nonneg (dotProduct (b_traj T₂) (E x) - dotProduct (Δ T₂) (Φs x))]
+    nlinarith only [hcs, sq_nonneg (dotProduct (b_traj T₂) (E x) - dotProduct (Δ T₂) (Φs x))]
   have hterm2_pt : ∀ x : Fin d → Bool,
       (dotProduct (Δ T₂) (Φs x)) ^ 2 ≤
         ((80 * Real.exp 3600) * (2 * (Real.exp 1 * M_b) +
@@ -5328,37 +5371,68 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
       congr 1 <;> exact Finset.sum_congr rfl fun _ _ => by ring
     have hval : walsh {p, q} x = 1 ∨ walsh {p, q} x = -1 := by
       rw [walsh, Finset.prod_pair hpq]; cases x p <;> cases x q <;> simp [sgnB]
+    have hM_nn : 0 ≤ M_b := by positivity
+    have hdec_M : (1 - c_min) ^ T₂ * M_b ≤ Real.exp 1 * M_b * (Real.log (d : ℝ))⁻¹ := by
+      have h1 := mul_le_mul_of_nonneg_right hdec_pow hM_nn
+      calc (1 - c_min) ^ T₂ * M_b ≤ Real.exp 1 * (Real.log (d : ℝ))⁻¹ * M_b := h1
+        _ = Real.exp 1 * M_b * (Real.log (d : ℝ))⁻¹ := by ring
+    have herr_eq : herr / c_min = (α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹ := by
+      simp only [herr, hε_eq]; ring
     have hbound : |dotProduct (Δ T₂) up| ≤
         (Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹ := by
-      have herr_eq : herr / c_min = (α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹ := by
-        simp only [herr, hε_eq]; ring
-      refine hΔp.trans ?_; rw [herr_eq]
-      nlinarith [hdec_pow, show 0 ≤ M_b by positivity]
+      calc |dotProduct (Δ T₂) up|
+          ≤ (1 - c_min) ^ T₂ * M_b + herr / c_min := hΔp
+        _ ≤ Real.exp 1 * M_b * (Real.log (d : ℝ))⁻¹ +
+            (α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹ := by
+            rw [herr_eq]; linarith only [hdec_M]
+        _ = (Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹ := by ring
     have hbound_m : |dotProduct (Δ T₂) um| ≤
         (Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹ := by
-      have herr_eq : herr / c_min = (α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹ := by
-        simp only [herr, hε_eq]; ring
-      refine hΔm.trans ?_; rw [herr_eq]
-      nlinarith [hdec_pow, show 0 ≤ M_b by positivity]
+      calc |dotProduct (Δ T₂) um|
+          ≤ (1 - c_min) ^ T₂ * M_b + herr / c_min := hΔm
+        _ ≤ Real.exp 1 * M_b * (Real.log (d : ℝ))⁻¹ +
+            (α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹ := by
+            rw [herr_eq]; linarith only [hdec_M]
+        _ = (Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹ := by ring
+    have hB_nn : 0 ≤ (Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹ := by
+      positivity
     have habs : |dotProduct (Δ T₂) (Φs x)| ≤
         (80 * Real.exp 3600) * (2 * (Real.exp 1 * M_b) +
           2 * (α_a * K_g * 256 * M_b / c_min)) * (Real.log (d : ℝ))⁻¹ := by
       rw [hdp_eq]
       rcases hval with h1 | h1 <;> rw [h1] <;> norm_num [abs_mul, abs_of_nonneg (vecNorm_nonneg _)]
-      · have := mul_le_mul hpp_n hbound (abs_nonneg _) (by positivity)
-        nlinarith [Real.exp_pos 3600, show 0 ≤ M_b by positivity, show 0 ≤ α_a * K_g * 256 * M_b / c_min by positivity]
-      · have := mul_le_mul hpm_n hbound_m (abs_nonneg _) (by positivity)
-        nlinarith [Real.exp_pos 3600, show 0 ≤ M_b by positivity, show 0 ≤ α_a * K_g * 256 * M_b / c_min by positivity]
+      · have hm := mul_le_mul hpp_n hbound (abs_nonneg _) (by positivity)
+        have hstep : 0 ≤ Real.exp 3600 * ((Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹) :=
+          mul_nonneg (Real.exp_pos _).le hB_nn
+        calc 2 * (vecNorm pp * |dotProduct (Δ T₂) up|)
+            ≤ 2 * (18 * Real.exp 3600 * ((Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹)) := by
+              linarith only [hm]
+          _ = 36 * (Real.exp 3600 * ((Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹)) := by ring
+          _ ≤ 160 * (Real.exp 3600 * ((Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹)) := by
+              linarith only [hstep]
+          _ = (80 * Real.exp 3600) * (2 * (Real.exp 1 * M_b) +
+                2 * (α_a * K_g * 256 * M_b / c_min)) * (Real.log (d : ℝ))⁻¹ := by ring
+      · have hm := mul_le_mul hpm_n hbound_m (abs_nonneg _) (by positivity)
+        have hstep : 0 ≤ Real.exp 3600 * ((Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹) :=
+          mul_nonneg (Real.exp_pos _).le hB_nn
+        calc 2 * (vecNorm pm * |dotProduct (Δ T₂) um|)
+            ≤ 2 * (18 * Real.exp 3600 * ((Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹)) := by
+              linarith only [hm]
+          _ = 36 * (Real.exp 3600 * ((Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹)) := by ring
+          _ ≤ 160 * (Real.exp 3600 * ((Real.exp 1 * M_b + α_a * K_g * 256 * M_b / c_min) * (Real.log (d : ℝ))⁻¹)) := by
+              linarith only [hstep]
+          _ = (80 * Real.exp 3600) * (2 * (Real.exp 1 * M_b) +
+                2 * (α_a * K_g * 256 * M_b / c_min)) * (Real.log (d : ℝ))⁻¹ := by ring
     have := pow_le_pow_left₀ (abs_nonneg _) habs 2; rwa [sq_abs] at this
   -- Finish: `bExp ≤ (16 * (...) / (log d)²) ≤ 1 / log d`!
   have hbT_sq : vecNormSq (b_traj T₂) ≤ 4 * M_b ^ 2 := by
-    have := pow_le_pow_left₀ (vecNorm_nonneg _) hbT_norm2 2
-    rw [vecNorm_sq] at this; linarith
+    have h := pow_le_pow_left₀ (vecNorm_nonneg _) hbT_norm2 2
+    rw [vecNorm_sq] at h; linarith only [h]
   calc bExp (fun x => (netEval (phase2Traj S p q W₁ a₀ T₂) W₁ x - walsh {p, q} x) ^ 2)
       ≤ bExp (fun x => 2 * (vecNormSq (b_traj T₂) * vecNormSq (E x)) +
           2 * ((80 * Real.exp 3600) * (2 * (Real.exp 1 * M_b) +
             2 * (α_a * K_g * 256 * M_b / c_min)) * (Real.log (d : ℝ))⁻¹) ^ 2) :=
-        bExp_mono fun x => (hpt_risk x).trans (by linarith [hterm2_pt x])
+        bExp_mono fun x => (hpt_risk x).trans (by linarith only [hterm2_pt x])
     _ = 2 * vecNormSq (b_traj T₂) * bExp (fun x => vecNormSq (E x)) +
         2 * ((80 * Real.exp 3600) * (2 * (Real.exp 1 * M_b) +
           2 * (α_a * K_g * 256 * M_b / c_min)) * (Real.log (d : ℝ))⁻¹) ^ 2 := by
@@ -5366,14 +5440,15 @@ theorem d35_phase2_readout_risk {d m n T₂ : ℕ}
     _ ≤ 2 * (4 * M_b ^ 2) * (80000 * Real.exp 7200 * ε ^ 2) +
         2 * ((80 * Real.exp 3600) * (2 * (Real.exp 1 * M_b) +
           2 * (α_a * K_g * 256 * M_b / c_min)) * (Real.log (d : ℝ))⁻¹) ^ 2 := by
-        exact add_le_add_right (mul_le_mul (by linarith) hE_pop_sq
+        exact add_le_add_right (mul_le_mul (by linarith only [hbT_sq]) hE_pop_sq
           (bExp_nonneg fun _ => vecNormSq_nonneg _) (by positivity)) _
     _ = (8 * (M_b ^ 2 * (80000 * Real.exp 7200 * 256 ^ 2)) +
         2 * ((80 * Real.exp 3600) ^ 2 * (2 * (Real.exp 1 * M_b) +
           2 * (α_a * K_g * 256 * M_b / c_min)) ^ 2)) * (Real.log (d : ℝ))⁻¹ ^ 2 := by
         rw [hε_eq]; field_simp [hlog_pos.ne']; ring
     _ ≤ Real.log (d : ℝ) * (Real.log (d : ℝ))⁻¹ ^ 2 :=
-        mul_le_mul_of_nonneg_right (by linarith [hlog_dom, show 0 ≤ M_b ^ 2 * (80000 * Real.exp 7200 * 256 ^ 2) by positivity,
+        mul_le_mul_of_nonneg_right (by linarith only [hlog_dom,
+          show 0 ≤ M_b ^ 2 * (80000 * Real.exp 7200 * 256 ^ 2) by positivity,
           show 0 ≤ (80 * Real.exp 3600) ^ 2 * (2 * (Real.exp 1 * M_b) + 2 * (α_a * K_g * 256 * M_b / c_min)) ^ 2 by positivity])
           (by positivity)
     _ = (Real.log (d : ℝ))⁻¹ := by field_simp [hlog_pos.ne']
@@ -6157,11 +6232,32 @@ theorem d35_stage2_xor_separation :
             vecNormSq ((TheoryLab.Support.empQuadMat (walsh {p, q}) S - targetMat p q).mulVec u)) := by
         intro S hS; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, E3] at hS ⊢
         exact hS
-      have hc_le : ((Finset.univ.filter (fun S : Ω_S => E3 (S, (fun _ => false, fun _ _ => false)))).card : ℝ) ≤ _ :=
-        by exact_mod_cast (Finset.card_le_card hsub3).trans hu
-      rw [hcard_S]; rw [div_le_iff₀ (by positivity)]
+      have hc_le : ((Finset.univ.filter (fun S : Ω_S => E3 (S, (fun _ => false, fun _ _ => false)))).card : ℝ) ≤
+          ((Finset.univ.filter (fun S : Ω_S => ∃ u : Fin d → ℝ, ε ^ 2 * vecNormSq u <
+            vecNormSq ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec u))).card : ℝ) +
+          ((Finset.univ.filter (fun S : Ω_S => ∃ u : Fin d → ℝ, ε ^ 2 * vecNormSq u <
+            vecNormSq ((TheoryLab.Support.empQuadMat (walsh {p, q}) S - targetMat p q).mulVec u))).card : ℝ) := by
+        exact_mod_cast (Finset.card_le_card hsub3).trans hu
+      rw [hcard_S, div_le_iff₀ (by positivity)]
       rw [div_le_iff₀ (by positivity)] at h1 h2
-      linarith [mul_le_mul_of_nonneg_left h9e' (by positivity : (0 : ℝ) ≤ 2 * ((2 : ℝ) ^ d) ^ n)]
+      have h9m := mul_le_mul_of_nonneg_left h9e' (by positivity : (0 : ℝ) ≤ 4 * ((2 : ℝ) ^ d) ^ n)
+      calc ((Finset.univ.filter (fun S : Ω_S => E3 (S, (fun _ => false, fun _ _ => false)))).card : ℝ)
+          ≤ ((Finset.univ.filter (fun S : Ω_S => ∃ u : Fin d → ℝ, ε ^ 2 * vecNormSq u <
+              vecNormSq ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec u))).card : ℝ) +
+            ((Finset.univ.filter (fun S : Ω_S => ∃ u : Fin d → ℝ, ε ^ 2 * vecNormSq u <
+              vecNormSq ((TheoryLab.Support.empQuadMat (walsh {p, q}) S - targetMat p q).mulVec u))).card : ℝ) := hc_le
+        _ ≤ 2 * (9 : ℝ) ^ d * Real.exp (-(n : ℝ) * ε ^ 2 / 16384) * ((2 : ℝ) ^ d) ^ n +
+            2 * (9 : ℝ) ^ d * Real.exp (-(n : ℝ) * ε ^ 2 / 16384) * ((2 : ℝ) ^ d) ^ n := by
+            have h1' : ((Finset.univ.filter (fun S : Ω_S => ∃ u : Fin d → ℝ, ε ^ 2 * vecNormSq u <
+                vecNormSq ((TheoryLab.Support.empQuadMat (fun _ => 1) S - 1).mulVec u))).card : ℝ) ≤
+                2 * (9 : ℝ) ^ d * Real.exp (-(n : ℝ) * ε ^ 2 / 16384) * ((2 : ℝ) ^ d) ^ n := h1
+            have h2' : ((Finset.univ.filter (fun S : Ω_S => ∃ u : Fin d → ℝ, ε ^ 2 * vecNormSq u <
+                vecNormSq ((TheoryLab.Support.empQuadMat (walsh {p, q}) S - targetMat p q).mulVec u))).card : ℝ) ≤
+                2 * (9 : ℝ) ^ d * Real.exp (-(n : ℝ) * ε ^ 2 / 16384) * ((2 : ℝ) ^ d) ^ n := h2
+            linarith only [h1', h2']
+        _ = 4 * ((2 : ℝ) ^ d) ^ n * ((9 : ℝ) ^ d * Real.exp (-(n : ℝ) * ε ^ 2 / 16384)) := by ring
+        _ ≤ 4 * ((2 : ℝ) ^ d) ^ n * Real.exp (-(d : ℝ)) := h9m
+        _ = 4 * Real.exp (-(d : ℝ)) * ((2 : ℝ) ^ d) ^ n := by ring
     have hswap := card_filter_prod_le_of_forall (α := Ω_z) (β := Ω_S)
       (fun _ S => E3 (S, (fun _ => false, fun _ _ => false))) (fun _ => hS)
     have heq_swap : ((Finset.univ.filter E3).card : ℝ) / (Fintype.card (Ω_S × Ω_z) : ℝ) =
