@@ -20,14 +20,218 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `6c4ab69`, committed `2026-12-30 11:48:10 -0800`)
-- **Generated**: `2026-12-30 19:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 290 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `290` Lean files (`284,739` lines), **`2009`** public `theorem` declarations, **`1259`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `b698817`, committed `2026-12-30 11:58:56 -0800`)
+- **Generated**: `2026-12-30 21:08 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 293 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `293` Lean files (`288,069` lines), **`2031`** public `theorem` declarations, **`1265`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=46 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O45` — O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br
+*File*: `TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean` (1632 lines | 17 theorems, 6 lemmas, 3 defs)
+
+**Definitions**: `orthDiag`, `asymPolar2`, `vecNorm2`
+
+```lean
+theorem asymmetric_polar_universal_descent {m n : ℕ}
+    (M P : Matrix (Fin m) (Fin n) ℝ) (Q S : Matrix (Fin n) (Fin n) ℝ)
+    (d_a d_b : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i)
+    (hpol : IsRectPolar (M * orthDiag Q d_a) P S) :
+    let H_b := orthDiag Q d_b
+    frobInner M (P * H_b) = ∑ i : Fin n, (d_b i / d_a i) * (Qᵀ * S * Q) i i ∧
+    (∀ c_lo : ℝ, (∀ i, c_lo ≤ d_b i / d_a i) → c_lo * Matrix.trace S ≤ frobInner M (P * H_b)) ∧
+    (∀ c_hi : ℝ, (∀ i, d_b i / d_a i ≤ c_hi) → frobInner M (P * H_b) ≤ c_hi * Matrix.trace S) ∧
+    0 ≤ frobInner M (P * H_b) ∧
+    (M ≠ 0 → 0 < frobInner M (P * H_b))
+
+theorem symmetric_polar_monotone_1x2 {r x₁ y₁ x₂ y₂ : ℝ} (_hr : 0 < r)
+    (h1 : (r * x₁) ^ 2 + y₁ ^ 2 > 0) (h2 : (r * x₂) ^ 2 + y₂ ^ 2 > 0) :
+    let d1 := asymPolar2 r r x₁ y₁
+    let d2 := asymPolar2 r r x₂ y₂
+    0 ≤ (x₂ - x₁) * (d2.1 - d1.1) + (y₂ - y₁) * (d2.2 - d1.2)
+
+theorem asymmetric_polar_symm_jac_det {r_a r_b x y : ℝ}
+    (hra : 0 < r_a) (_hrb : 0 < r_b) (hρsq : 0 < (r_a * x) ^ 2 + y ^ 2) :
+    let u := r_a * x
+    let ρ := Real.sqrt (u ^ 2 + y ^ 2)
+    let j11 := r_a * r_b * y ^ 2 / ρ ^ 3
+    let j12 := -(r_b * u * y) / ρ ^ 3
+    let j21 := -(r_a * u * y) / ρ ^ 3
+    let j22 := u ^ 2 / ρ ^ 3
+    HasDerivAt (fun t => (asymPolar2 r_a r_b t y).1) j11 x ∧
+    HasDerivAt (fun t => (asymPolar2 r_a r_b x t).1) j12 y ∧
+    HasDerivAt (fun t => (asymPolar2 r_a r_b t y).2) j21 x ∧
+    HasDerivAt (fun t => (asymPolar2 r_a r_b x t).2) j22 y ∧
+    j11 * j22 - ((j12 + j21) / 2) ^ 2 = -((r_a - r_b) ^ 2 / 4) * (u ^ 2 * y ^ 2 / ρ ^ 6) ∧
+    (j11 * j22 - ((j12 + j21) / 2) ^ 2 < 0 ↔ r_a ≠ r_b ∧ x ≠ 0 ∧ y ≠ 0)
+
+theorem asymmetric_polar_equilibration_and_three_line_intersection
+    {κ a b x y ρ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≠ 1) (hx : x ≠ 0) (hy : y ≠ 0) (hρ : 0 < ρ) :
+    let xdot := -(κ ^ (1 - a - b) * x) / ρ
+    let ydot := -y / ρ
+    xdot / x - ydot / y = (1 - κ ^ (1 - (a + b))) / ρ ∧
+    (xdot / x - ydot / y = 0 ↔ a + b = 1) ∧
+    ((a = 1 / 2 ∧ a = b ∧ a + b = 1) ↔ (a = 1 / 2 ∧ b = 1 / 2))
+
+theorem right_precond_noise_whitening_unique {n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) {τ a : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hc : ∀ i, 0 < c i) (hτ : 0 < τ) :
+    let C := orthDiag Q c
+    let H_a := orthDiag Q (fun i => c i ^ (-a))
+    H_a * (τ • C) * H_a = τ • orthDiag Q (fun i => c i ^ (1 - 2 * a)) ∧
+    (a = 1 / 2 → H_a * (τ • C) * H_a = τ • (1 : Matrix (Fin n) (Fin n) ℝ)) ∧
+    ((∃ i j : Fin n, c i ≠ c j) →
+      (H_a * (τ • C) * H_a = τ • (1 : Matrix (Fin n) (Fin n) ℝ) ↔ a = 1 / 2))
+
+theorem anisotropic_shaped_wd_inverse_ball {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
+    (W O : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    {η lam s : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hr : ∀ i, 0 < r i) (hη : 0 < η) (hlam : 0 < lam) (hs : 0 ≤ s)
+    (hO : ∀ t, SpecLe (O t) 1)
+    (hstep : ∀ t, W (t + 1) =
+      W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)) - (η * s) • (O t * orthDiag Q r)) :
+    let R := orthDiag Q r
+    let q : Fin n → (Fin n → ℝ) := fun i j => Q j i
+    (∀ i : Fin n, η * lam * r i ^ 2 ≤ 1 → ∀ t : ℕ,
+      vecNorm2 ((W t).mulVec (q i)) ≤
+        (1 - η * lam * r i ^ 2) ^ t * vecNorm2 ((W 0).mulVec (q i)) +
+        (s / (lam * r i)) * (1 - (1 - η * lam * r i ^ 2) ^ t)) ∧
+    (∀ i : Fin n, η * lam * r i ^ 2 ≤ 1 →
+      vecNorm2 ((W 0 * R).mulVec (q i)) ≤ s / lam →
+      ∀ t : ℕ, vecNorm2 ((W t * R).mulVec (q i)) ≤ s / lam) ∧
+    ((∀ i : Fin n, η * lam * r i ^ 2 ≤ 1) →
+      (∀ i : Fin n, vecNorm2 ((W 0 * R).mulVec (q i)) ≤ s / lam) →
+      ∀ t : ℕ, frobInner (W t * R) (W t * R) ≤ (n : ℝ) * (s / lam) ^ 2)
+
+theorem anisotropic_shaped_wd_divergence {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
+    (W : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    {η lam : ℝ} (hQ2 : Qᵀ * Q = 1)
+    (hstep : ∀ t, W (t + 1) = W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)))
+    (i : Fin n) (hdiv : 2 < η * lam * r i ^ 2) :
+    let q : Fin n → ℝ := fun j => Q j i
+    1 < |1 - η * lam * r i ^ 2| ∧
+    ∀ t : ℕ,
+      (W t).mulVec q = (1 - η * lam * r i ^ 2) ^ t • ((W 0).mulVec q) ∧
+      vecNorm2 ((W t).mulVec q) = |1 - η * lam * r i ^ 2| ^ t * vecNorm2 ((W 0).mulVec q)
+
+theorem anisotropic_shaped_wd_tendsto_atTop {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
+    (W : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    {η lam : ℝ} (hQ2 : Qᵀ * Q = 1)
+    (hstep : ∀ t, W (t + 1) = W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)))
+    (i : Fin n) (hdiv : 2 < η * lam * r i ^ 2)
+    (hinit : (W 0).mulVec (fun j => Q j i) ≠ 0) :
+    Filter.Tendsto (fun t : ℕ => vecNorm2 ((W t).mulVec (fun j => Q j i)))
+      Filter.atTop Filter.atTop
+
+theorem shaped_wd_operator_norm_exceeds_one_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, (1 / 2 : ℝ)]
+    let O₀ : Matrix (Fin 1) (Fin 2) ℝ := !![0, -1]
+    let O₁ : Matrix (Fin 1) (Fin 2) ℝ := !![-1, 0]
+    let X₀ : Matrix (Fin 1) (Fin 2) ℝ := 0
+    let X₁ := X₀ * (1 - A) - O₀ * A
+    let X₂ := X₁ * (1 - A) - O₁ * A
+    SpecLe O₀ 1 ∧ SpecLe O₁ 1 ∧
+    X₂ = !![1, (1 / 4 : ℝ)] ∧
+    frobInner X₂ X₂ = 17 / 16 ∧ (1 : ℝ) < frobInner X₂ X₂
+
+theorem shaped_wd_stationary_variance_cancellation {η lam r s v : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hr : 0 < r) (hstab : η * lam * r ^ 2 < 2) :
+    (η ^ 2 * s ^ 2 * r ^ 2 * v) / (1 - (1 - η * lam * r ^ 2) ^ 2) =
+      (η * s ^ 2 * v) / (lam * (2 - η * lam * r ^ 2))
+
+theorem asymmetric_polar_weighted_monotonicity {m n : ℕ}
+    (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (Q S₁ S₂ : Matrix (Fin n) (Fin n) ℝ)
+    (d_a d_b : Fin n → ℝ)
+    (hQ2 : Qᵀ * Q = 1) (hdb : ∀ i, 0 < d_b i)
+    (hpol₁ : IsRectPolar (M₁ * orthDiag Q d_a) P₁ S₁)
+    (hpol₂ : IsRectPolar (M₂ * orthDiag Q d_a) P₂ S₂) :
+    let R := orthDiag Q d_b
+    let Tinv := orthDiag Q (fun i => d_a i / d_b i)
+    0 ≤ frobInner (M₁ - M₂) ((P₁ * R - P₂ * R) * Tinv)
+
+theorem asymmetric_polar_frob_monotone_iff {m n : ℕ} (hm : 0 < m)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (d_a d_b : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i) :
+    let H := orthDiag Q d_a
+    let R := orthDiag Q d_b
+    ((∃ α : ℝ, 0 < α ∧ ∀ i, d_b i / d_a i = α) →
+      ∀ (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ),
+        IsRectPolar (M₁ * H) P₁ S₁ → IsRectPolar (M₂ * H) P₂ S₂ →
+        0 ≤ frobInner (M₁ - M₂) (P₁ * R - P₂ * R)) ∧
+    ((∃ i₀ j₀ : Fin n, d_b i₀ / d_a i₀ ≠ d_b j₀ / d_a j₀) →
+      ∃ (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ),
+        IsRectPolar (M₁ * H) P₁ S₁ ∧ IsRectPolar (M₂ * H) P₂ S₂ ∧
+        frobInner (M₁ - M₂) (P₁ * R - P₂ * R) < 0)
+
+theorem asymmetric_polar_kantorovich_alignment {m n : ℕ}
+    (M P P_R : Matrix (Fin m) (Fin n) ℝ) (Q S S_R : Matrix (Fin n) (Fin n) ℝ)
+    (d_a d_b : Fin n → ℝ) {ℓ u : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i)
+    (hℓ : 0 < ℓ) (hbound : ∀ i, ℓ ≤ d_b i / d_a i ∧ d_b i / d_a i ≤ u)
+    (hpol : IsRectPolar (M * orthDiag Q d_a) P S)
+    (hpolR : IsRectPolar (M * orthDiag Q d_b) P_R S_R) :
+    let R := orthDiag Q d_b
+    (2 * Real.sqrt (ℓ * u) / (ℓ + u)) * Matrix.trace S_R ≤ frobInner M (P * R) ∧
+    frobInner M (P * R) ≤ Matrix.trace S_R
+
+theorem deterministic_asymmetric_polar_conjugacy {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (E P : ℕ → Matrix (Fin m) (Fin n) ℝ) (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    {η a b : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
+    (hpol : ∀ t, IsRectPolar (E t * orthDiag Q (fun i => c i ^ (1 - a))) (P t) (S t))
+    (hstep : ∀ t, E (t + 1) = E t - η • (P t * orthDiag Q (fun i => c i ^ (-b)))) :
+    let Y : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t => E t * orthDiag Q (fun i => c i ^ b)
+    (∀ t, Y (t + 1) = Y t - η • P t) ∧
+    (∀ t, IsRectPolar (Y t * orthDiag Q (fun i => c i ^ (1 - a - b))) (P t) (S t))
+
+theorem ordinary_muon_breaks_general_balance_2x2 {η : ℝ} :
+    let S : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, (1 : ℝ)]
+    let U : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
+    let W₁' := S + η • U
+    let W₂' := S + η • U
+    imbalance S S = 0 ∧
+    IsPolarDecomp (horizStep1 S U) U (Matrix.diagonal ![1, (2 : ℝ)]) ∧
+    IsPolarDecomp (horizStep2 S U) U S ∧
+    imbalance W₁' W₂' = !![0, -(2 * η); -(2 * η), 0] ∧
+    (η ≠ 0 → imbalance W₁' W₂' ≠ 0)
+
+theorem one_sided_right_precond_breaks_balance_2x2 {r₁ r₂ η : ℝ}
+    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) :
+    let W₁ : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let W₂ : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let U : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
+    let R : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![r₁, r₂]
+    let W₁' := W₁ + η • (U * R)
+    let W₂' := W₂ + η • (U * R)
+    IsPolarDecomp (horizStep1 W₂ U * R) U R ∧
+    IsPolarDecomp (horizStep2 W₁ U * R) U R ∧
+    imbalance W₁ W₂ = 0 ∧
+    imbalance W₁' W₂' = Matrix.diagonal ![-(r₁ ^ 2 - r₂ ^ 2) * η ^ 2, (r₁ ^ 2 - r₂ ^ 2) * η ^ 2] ∧
+    (r₁ ≠ r₂ → η ≠ 0 → imbalance W₁' W₂' ≠ 0)
+
+theorem o45_asymmetric_polar_and_shaped_wd_witness :
+    let d1 := asymPolar2 (1 / 16) (1 / 2) 64 3
+    let d2 := asymPolar2 (1 / 16) (1 / 2) 96 8
+    d1 = (2 / 5, 3 / 5) ∧
+    d2 = (3 / 10, 4 / 5) ∧
+    (96 - 64 : ℝ) * (d2.1 - d1.1) + (8 - 3 : ℝ) * (d2.2 - d1.2) = -11 / 5 ∧
+    (96 - 64 : ℝ) * (d2.1 - d1.1) + (8 - 3 : ℝ) * (d2.2 - d1.2) < 0 ∧
+    imbalance ((1 : Matrix (Fin 2) (Fin 2) ℝ) + (1 / 10 : ℝ) • (!![0, 1; -1, 0] * Matrix.diagonal ![(2 : ℝ), 1]))
+              ((1 : Matrix (Fin 2) (Fin 2) ℝ) + (1 / 10 : ℝ) • (!![0, 1; -1, 0] * Matrix.diagonal ![(2 : ℝ), 1])) =
+      Matrix.diagonal ![(-3 / 100 : ℝ), 3 / 100] ∧
+    (1 : ℝ) < |(1 : ℝ) - 3|
+
+```
 
 ### `A43` — A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditioning & PL Theory
 *File*: `TheoryLab/NNSubRiemannian/A43MultiTokenAttnPrePostNorm.lean` (1330 lines | 11 theorems, 11 lemmas, 12 defs)
@@ -779,272 +983,5 @@ theorem a42_mtmoe_and_selssm_witness :
       (∀ s d, |s| ≤ 1 → (∀ k : Fin 10, |d k| ≤ 1) → |selState 10 α s d| ≤ 1) ∧
       selCopyLoss 10 α ≤ (122 : ℝ) / Real.sqrt (1 + (t : ℝ) / 8)) ∧
     (∃ t : ℕ, selCopyLoss 10 ((selStep 10 1)^[t] 0) < (1 / 2 : ℝ))
-
-```
-
-### `M35` — M35 (`M-1` | `M33 × M34`): Random-Init `λ_min(K(0))` & Output Concentration, — Unconditional High-Probability Global NTK Convergence & `n > d` Non-Orthogonal `tanh` Positivity
-*File*: `TheoryLab/NNSubRiemannian/M35RandomInitNTK.lean` (1573 lines | 15 theorems, 10 lemmas, 7 defs)
-
-**Definitions**: `NeuronInit`, `initA`, `initW`, `rademacherW`, `ntkFeatPopGram`, `ntkPopGram`, `biasData3`
-
-```lean
-theorem ntkPopGram_psd_and_upper {Ω : Type*} [Fintype Ω] [Nonempty Ω] {n d : ℕ}
-    {σ' : ℝ → ℝ} {L₁ R : ℝ} (hL₁ : 0 ≤ L₁) (hR : 0 ≤ R)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (wOf : Ω → Fin d → ℝ) (v : Fin n → ℝ) :
-    0 ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v) ∧
-    dotProduct v ((ntkPopGram σ' x wOf).mulVec v) ≤
-      ((n : ℝ) * L₁ ^ 2 * R ^ 2) * dotProduct v v
-
-theorem ntkPopGram_quad_ge_feature_mul_min_norm_sq {Ω : Type*} [Fintype Ω] {n d : ℕ}
-    (σ' : ℝ → ℝ) (x : Fin n → Fin d → ℝ) (wOf : Ω → Fin d → ℝ)
-    {lamH rMin : ℝ} (hlamH : 0 ≤ lamH) (hrMin : 0 ≤ rMin)
-    (hH : ∀ u : Fin n → ℝ,
-      lamH * dotProduct u u ≤ dotProduct u ((ntkFeatPopGram σ' x wOf).mulVec u))
-    (hx : ∀ i : Fin n, rMin ≤ vecNorm (x i)) (v : Fin n → ℝ) :
-    (lamH * rMin ^ 2) * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v)
-
-theorem finite_hoeffding_abs_bound {Ω : Type*} [Fintype Ω] [Nonempty Ω]
-    (g : Ω → ℝ) {M : ℝ} (hM : 0 < M) (hbound : ∀ ω, |g ω| ≤ M)
-    (N : ℕ) (hN : 0 < N) {τ : ℝ} (hτ : 0 ≤ τ) :
-    let μ := (Fintype.card Ω : ℝ)⁻¹ * ∑ ω : Ω, g ω
-    ((Finset.univ.filter (fun s : Fin N → Ω =>
-        τ ≤ |(N : ℝ)⁻¹ * (∑ j : Fin N, g (s j)) - μ|)).card : ℝ) /
-        (Fintype.card Ω : ℝ) ^ N ≤
-      2 * Real.exp (-((N : ℝ) * τ ^ 2) / (8 * M ^ 2))
-
-theorem ntkGram_spectral_conc {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n) {σ' : ℝ → ℝ} {L₁ R ε : ℝ}
-    (hL₁ : 0 < L₁) (hR : 0 < R) (hε : 0 < ε)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (wOf : Ω → Fin d → ℝ) :
-    ((Finset.univ.filter (fun Widx : Fin N → Ω =>
-        ∃ v : Fin n → ℝ,
-          ε * dotProduct v v <
-            |dotProduct v ((ntkGram σ' x (fun j => wOf (Widx j)) -
-              ntkPopGram σ' x wOf).mulVec v)|)).card : ℝ) /
-        (Fintype.card Ω : ℝ) ^ N ≤
-      2 * (n : ℝ) ^ 2 * Real.exp (-((N : ℝ) * ε ^ 2) / (8 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4))
-
-theorem ntkGram_lambda_min_conc {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n) {σ' : ℝ → ℝ} {L₁ R lamInf : ℝ}
-    (hL₁ : 0 < L₁) (hR : 0 < R) (hlamInf : 0 < lamInf)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (wOf : Ω → Fin d → ℝ)
-    (hKInf : ∀ v : Fin n → ℝ,
-      lamInf * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v)) :
-    ((Finset.univ.filter (fun Widx : Fin N → Ω =>
-        ¬ ∀ v : Fin n → ℝ,
-          (lamInf / 2) * dotProduct v v ≤
-            dotProduct v ((ntkGram σ' x (fun j => wOf (Widx j))).mulVec v))).card : ℝ) /
-        (Fintype.card Ω : ℝ) ^ N ≤
-      2 * (n : ℝ) ^ 2 * Real.exp (-((N : ℝ) * lamInf ^ 2) / (32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4))
-
-theorem ntkGram_lambda_min_conc_paired {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n) {σ' : ℝ → ℝ} {L₁ R lamInf : ℝ}
-    (hL₁ : 0 < L₁) (hR : 0 < R) (hlamInf : 0 < lamInf)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (wOf : Ω → Fin d → ℝ)
-    (hKInf : ∀ v : Fin n → ℝ,
-      lamInf * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v)) :
-    ((Finset.univ.filter (fun s : Fin N → NeuronInit Ω =>
-        ¬ ∀ v : Fin n → ℝ,
-          (lamInf / 2) * dotProduct v v ≤
-            dotProduct v ((ntkGram σ' x (initW wOf s)).mulVec v))).card : ℝ) /
-        (Fintype.card (NeuronInit Ω) : ℝ) ^ N ≤
-      2 * (n : ℝ) ^ 2 * Real.exp (-((N : ℝ) * lamInf ^ 2) / (32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4))
-
-theorem ntkPred_init_conc_paired {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) {σ : ℝ → ℝ} {R Bσ t : ℝ}
-    (_hR : 0 ≤ R) (hBσ : 0 < Bσ) (ht : 0 ≤ t)
-    (hσ_bd : ∀ z, |z| ≤ R → |σ z| ≤ Bσ)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (wOf : Ω → Fin d → ℝ) (hw : ∀ ω, vecNorm (wOf ω) ≤ 1) :
-    ((Finset.univ.filter (fun s : Fin N → NeuronInit Ω =>
-        ∃ i : Fin n, t < |ntkPred (initA s) σ (initW wOf s) (x i)|)).card : ℝ) /
-        (Fintype.card (NeuronInit Ω) : ℝ) ^ N ≤
-      2 * (n : ℝ) * Real.exp (-(t ^ 2) / (8 * Bσ ^ 2))
-
-theorem ntk_random_init_global_exp_conv_whp {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n)
-    {σ σ' : ℝ → ℝ} {L₁ L₂ R Bσ lamInf η t δ : ℝ}
-    (hL₁ : 0 < L₁) (hL₂ : 0 ≤ L₂) (hR : 0 < R) (hBσ : 0 < Bσ)
-    (hlamInf : 0 < lamInf) (hη : 0 < η) (ht : 0 ≤ t)
-    (hd : ∀ z, HasDerivAt σ (σ' z) z)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
-    (hσ_bd : ∀ z, |z| ≤ R → |σ z| ≤ Bσ)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (y : Fin n → ℝ) (wOf : Ω → Fin d → ℝ) (hw : ∀ ω, vecNorm (wOf ω) ≤ 1)
-    (hKInf : ∀ v : Fin n → ℝ,
-      lamInf * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v))
-    (hη_ub : η * ((n : ℝ) * L₁ ^ 2 * R ^ 2) ≤ 1)
-    (hprobK : 2 * (n : ℝ) ^ 2 *
-        Real.exp (-((N : ℝ) * lamInf ^ 2) / (32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4)) ≤ δ / 2)
-    (hprobF : 2 * (n : ℝ) * Real.exp (-(t ^ 2) / (8 * Bσ ^ 2)) ≤ δ / 2)
-    (hW1 : 2 * (n : ℝ) * L₁ * L₂ * R ^ 3 *
-        (4 * L₁ * R * Real.sqrt n * (vecNorm y + Real.sqrt n * t) /
-          ((lamInf / 2) * Real.sqrt N)) ≤ (lamInf / 2) / 2) :
-    let rBound := vecNorm y + Real.sqrt n * t
-    let ρ := 1 - η * lamInf / 8
-    let Dmax := 8 * L₁ * R * Real.sqrt n * rBound / (lamInf * Real.sqrt N)
-    let Good := Finset.univ.filter (fun s : Fin N → NeuronInit Ω =>
-      let W : ℕ → Fin N → Fin d → ℝ :=
-        fun k => (ntkStep η (initA s) σ σ' x y)^[k] (initW wOf s)
-      vecNorm (ntkRes (initA s) σ x y (initW wOf s)) ≤ rBound ∧
-      (∀ v : Fin n → ℝ, (lamInf / 2) * dotProduct v v ≤
-        dotProduct v ((ntkGram σ' x (initW wOf s)).mulVec v)) ∧
-      (∀ k : ℕ,
-        vecNorm (ntkRes (initA s) σ x y (W k)) ≤ ρ ^ k * rBound ∧
-        (∀ j : Fin N, vecNorm (W k j - initW wOf s j) ≤ Dmax) ∧
-        (∀ v : Fin n → ℝ,
-          |dotProduct v ((ntkGram σ' x (W k) - ntkGram σ' x (initW wOf s)).mulVec v)| ≤
-            (lamInf / 4) * dotProduct v v) ∧
-        (∀ v : Fin n → ℝ, (lamInf / 4) * dotProduct v v ≤
-          dotProduct v ((ntkGram σ' x (W k)).mulVec v))))
-    1 - δ ≤ (Good.card : ℝ) / (Fintype.card (NeuronInit Ω) : ℝ) ^ N
-
-theorem ntk_random_init_global_exp_conv_explicit_N {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n)
-    {σ σ' : ℝ → ℝ} {L₁ L₂ R Bσ lamInf η δ : ℝ}
-    (hL₁ : 0 < L₁) (hL₂ : 0 ≤ L₂) (hR : 0 < R) (hBσ : 0 < Bσ)
-    (hlamInf : 0 < lamInf) (hη : 0 < η) (hδ0 : 0 < δ) (hδ1 : δ < 1)
-    (hd : ∀ z, HasDerivAt σ (σ' z) z)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
-    (hσ_bd : ∀ z, |z| ≤ R → |σ z| ≤ Bσ)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (y : Fin n → ℝ) (wOf : Ω → Fin d → ℝ) (hw : ∀ ω, vecNorm (wOf ω) ≤ 1)
-    (hKInf : ∀ v : Fin n → ℝ,
-      lamInf * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x wOf).mulVec v))
-    (hη_ub : η * ((n : ℝ) * L₁ ^ 2 * R ^ 2) ≤ 1)
-    (hNK : (32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4 / lamInf ^ 2) *
-        Real.log (4 * (n : ℝ) ^ 2 / δ) ≤ (N : ℝ))
-    (hNW : let t := Bσ * Real.sqrt (8 * Real.log (4 * (n : ℝ) / δ))
-        let rBound := vecNorm y + Real.sqrt n * t
-        4096 * (n : ℝ) ^ 3 * L₁ ^ 4 * L₂ ^ 2 * R ^ 8 * rBound ^ 2 / lamInf ^ 4 ≤ (N : ℝ)) :
-    let t := Bσ * Real.sqrt (8 * Real.log (4 * (n : ℝ) / δ))
-    let rBound := vecNorm y + Real.sqrt n * t
-    let ρ := 1 - η * lamInf / 8
-    let Dmax := 8 * L₁ * R * Real.sqrt n * rBound / (lamInf * Real.sqrt N)
-    let Good := Finset.univ.filter (fun s : Fin N → NeuronInit Ω =>
-      let W : ℕ → Fin N → Fin d → ℝ :=
-        fun k => (ntkStep η (initA s) σ σ' x y)^[k] (initW wOf s)
-      vecNorm (ntkRes (initA s) σ x y (initW wOf s)) ≤ rBound ∧
-      (∀ v : Fin n → ℝ, (lamInf / 2) * dotProduct v v ≤
-        dotProduct v ((ntkGram σ' x (initW wOf s)).mulVec v)) ∧
-      (∀ k : ℕ,
-        vecNorm (ntkRes (initA s) σ x y (W k)) ≤ ρ ^ k * rBound ∧
-        (∀ j : Fin N, vecNorm (W k j - initW wOf s j) ≤ Dmax) ∧
-        (∀ v : Fin n → ℝ,
-          |dotProduct v ((ntkGram σ' x (W k) - ntkGram σ' x (initW wOf s)).mulVec v)| ≤
-            (lamInf / 4) * dotProduct v v) ∧
-        (∀ v : Fin n → ℝ, (lamInf / 4) * dotProduct v v ≤
-          dotProduct v ((ntkGram σ' x (W k)).mulVec v))))
-    1 - δ ≤ (Good.card : ℝ) / (Fintype.card (NeuronInit Ω) : ℝ) ^ N ∧ Good.Nonempty
-
-theorem ntk_rademacher_init_global_exp_conv_explicit_N {N n d : ℕ}
-    (hN : 0 < N) (hn : 0 < n) (hd_pos : 0 < d)
-    {σ σ' : ℝ → ℝ} {L₁ L₂ R Bσ lamInf η δ : ℝ}
-    (hL₁ : 0 < L₁) (hL₂ : 0 ≤ L₂) (hR : 0 < R) (hBσ : 0 < Bσ)
-    (hlamInf : 0 < lamInf) (hη : 0 < η) (hδ0 : 0 < δ) (hδ1 : δ < 1)
-    (hd : ∀ z, HasDerivAt σ (σ' z) z)
-    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
-    (hσ_bd : ∀ z, |z| ≤ R → |σ z| ≤ Bσ)
-    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
-    (y : Fin n → ℝ)
-    (hKInf : ∀ v : Fin n → ℝ,
-      lamInf * dotProduct v v ≤ dotProduct v ((ntkPopGram σ' x (rademacherW d)).mulVec v))
-    (hη_ub : η * ((n : ℝ) * L₁ ^ 2 * R ^ 2) ≤ 1)
-    (hNK : (32 * (n : ℝ) ^ 2 * L₁ ^ 4 * R ^ 4 / lamInf ^ 2) *
-        Real.log (4 * (n : ℝ) ^ 2 / δ) ≤ (N : ℝ))
-    (hNW : let t := Bσ * Real.sqrt (8 * Real.log (4 * (n : ℝ) / δ))
-        let rBound := vecNorm y + Real.sqrt n * t
-        4096 * (n : ℝ) ^ 3 * L₁ ^ 4 * L₂ ^ 2 * R ^ 8 * rBound ^ 2 / lamInf ^ 4 ≤ (N : ℝ)) :
-    let t := Bσ * Real.sqrt (8 * Real.log (4 * (n : ℝ) / δ))
-    let rBound := vecNorm y + Real.sqrt n * t
-    let ρ := 1 - η * lamInf / 8
-    let Dmax := 8 * L₁ * R * Real.sqrt n * rBound / (lamInf * Real.sqrt N)
-    let Good := Finset.univ.filter (fun s : Fin N → NeuronInit (Fin d → Bool) =>
-      let W : ℕ → Fin N → Fin d → ℝ :=
-        fun k => (ntkStep η (initA s) σ σ' x y)^[k] (initW (rademacherW d) s)
-      vecNorm (ntkRes (initA s) σ x y (initW (rademacherW d) s)) ≤ rBound ∧
-      (∀ v : Fin n → ℝ, (lamInf / 2) * dotProduct v v ≤
-        dotProduct v ((ntkGram σ' x (initW (rademacherW d) s)).mulVec v)) ∧
-      (∀ k : ℕ,
-        vecNorm (ntkRes (initA s) σ x y (W k)) ≤ ρ ^ k * rBound ∧
-        (∀ j : Fin N, vecNorm (W k j - initW (rademacherW d) s j) ≤ Dmax) ∧
-        (∀ v : Fin n → ℝ,
-          |dotProduct v ((ntkGram σ' x (W k) - ntkGram σ' x (initW (rademacherW d) s)).mulVec v)| ≤
-            (lamInf / 4) * dotProduct v v) ∧
-        (∀ v : Fin n → ℝ, (lamInf / 4) * dotProduct v v ≤
-          dotProduct v ((ntkGram σ' x (W k)).mulVec v))))
-    1 - δ ≤ (Good.card : ℝ) / (Fintype.card (NeuronInit (Fin d → Bool)) : ℝ) ^ N ∧
-      Good.Nonempty
-
-theorem ntkGram_orthogonal_det_lambda_min {N n d : ℕ} (hN : 0 < N)
-    {σ' : ℝ → ℝ} {R rMin cMin : ℝ} (hrMin : 0 ≤ rMin) (hcMin : 0 ≤ cMin)
-    (x : Fin n → Fin d → ℝ)
-    (horth : ∀ i i' : Fin n, i ≠ i' → dotProduct (x i) (x i') = 0)
-    (hnorm_lo : ∀ i : Fin n, rMin ≤ vecNorm (x i))
-    (hnorm_hi : ∀ i : Fin n, vecNorm (x i) ≤ R)
-    (hσ'_lo : ∀ z : ℝ, |z| ≤ R → cMin ≤ |σ' z|)
-    (W : Fin N → Fin d → ℝ) (hW : ∀ j : Fin N, vecNorm (W j) ≤ 1)
-    (v : Fin n → ℝ) :
-    (cMin ^ 2 * rMin ^ 2) * dotProduct v v ≤ dotProduct v ((ntkGram σ' x W).mulVec v)
-
-theorem ntkGram_antipodal_singular {N n d : ℕ}
-    {σ' : ℝ → ℝ} (heven : ∀ z, σ' (-z) = σ' z)
-    (x : Fin n → Fin d → ℝ) {i₀ i₁ : Fin n} (hne : i₀ ≠ i₁) (hant : x i₁ = -x i₀)
-    (W : Fin N → Fin d → ℝ) :
-    let v : Fin n → ℝ := Pi.single i₀ 1 + Pi.single i₁ 1
-    dotProduct v v = 2 ∧ dotProduct v ((ntkGram σ' x W).mulVec v) = 0
-
-theorem ntkPopGram_antipodal_singular {Ω : Type*} [Fintype Ω] {n d : ℕ}
-    {σ' : ℝ → ℝ} (heven : ∀ z, σ' (-z) = σ' z)
-    (x : Fin n → Fin d → ℝ) {i₀ i₁ : Fin n} (hne : i₀ ≠ i₁) (hant : x i₁ = -x i₀)
-    (wOf : Ω → Fin d → ℝ) :
-    let v : Fin n → ℝ := Pi.single i₀ 1 + Pi.single i₁ 1
-    dotProduct v v = 2 ∧ dotProduct v ((ntkPopGram σ' x wOf).mulVec v) = 0
-
-theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
-    (1 / 144 : ℝ) * dotProduct v v ≤
-      dotProduct v ((ntkPopGram (fun z => (Real.cosh z)⁻¹ ^ 2) biasData3 (rademacherW 2)).mulVec v)
-
-theorem m35_random_init_ntk_witness :
-    (∀ v : Fin 3 → ℝ,
-      (1 / 144 : ℝ) * dotProduct v v ≤
-        dotProduct v ((ntkPopGram (fun z => (Real.cosh z)⁻¹ ^ 2) biasData3 (rademacherW 2)).mulVec v)) ∧
-    (∀ (N : ℕ), 0 < N →
-      let y : Fin 3 → ℝ := ![1, -1, 1]
-      let t := Real.sqrt (8 * Real.log 120)
-      let rBound := vecNorm y + Real.sqrt 3 * t
-      let Dmax := 8 * Real.sqrt 2 * Real.sqrt 3 * rBound / ((1 / 144 : ℝ) * Real.sqrt N)
-      ((32 * 9 * 1 * 4 / ((1 / 144 : ℝ) ^ 2)) * Real.log 360 ≤ (N : ℝ)) →
-      (4096 * 27 * 1 * 4 * 16 * rBound ^ 2 / ((1 / 144 : ℝ) ^ 4) ≤ (N : ℝ)) →
-      let Good := Finset.univ.filter (fun s : Fin N → NeuronInit (Fin 2 → Bool) =>
-        let W : ℕ → Fin N → Fin 2 → ℝ :=
-          fun k => (ntkStep (1 / 6) (initA s) Real.tanh (fun z => (Real.cosh z)⁻¹ ^ 2)
-            biasData3 y)^[k] (initW (rademacherW 2) s)
-        vecNorm (ntkRes (initA s) Real.tanh biasData3 y (initW (rademacherW 2) s)) ≤ rBound ∧
-        (∀ v : Fin 3 → ℝ, (1 / 288 : ℝ) * dotProduct v v ≤
-          dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) biasData3
-            (initW (rademacherW 2) s)).mulVec v)) ∧
-        (∀ k : ℕ,
-          vecNorm (ntkRes (initA s) Real.tanh biasData3 y (W k)) ≤
-            (1 - (1 / 6912 : ℝ)) ^ k * rBound ∧
-          (∀ j : Fin N, vecNorm (W k j - initW (rademacherW 2) s j) ≤ Dmax) ∧
-          (∀ v : Fin 3 → ℝ, (1 / 576 : ℝ) * dotProduct v v ≤
-            dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) biasData3 (W k)).mulVec v))))
-      (9 / 10 : ℝ) ≤ (Good.card : ℝ) / (Fintype.card (NeuronInit (Fin 2 → Bool)) : ℝ) ^ N ∧
-        Good.Nonempty) ∧
-    (∀ (N : ℕ), 0 < N → ∀ (W : Fin N → Fin 2 → ℝ), (∀ j, vecNorm (W j) ≤ 1) →
-      let xOrth : Fin 2 → Fin 2 → ℝ := ![![(1 : ℝ), 0], ![0, 1]]
-      ∀ v : Fin 2 → ℝ, (1 / 16 : ℝ) * dotProduct v v ≤
-        dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) xOrth W).mulVec v)) ∧
-    (∀ (N : ℕ) (W : Fin N → Fin 2 → ℝ),
-      let xAnt : Fin 2 → Fin 2 → ℝ := ![![(-1 : ℝ), 1], ![1, -1]]
-      let v : Fin 2 → ℝ := Pi.single 0 1 + Pi.single 1 1
-      dotProduct v v = 2 ∧
-      dotProduct v ((ntkGram (fun z => (Real.cosh z)⁻¹ ^ 2) xAnt W).mulVec v) = 0 ∧
-      dotProduct v ((ntkPopGram (fun z => (Real.cosh z)⁻¹ ^ 2) xAnt (rademacherW 2)).mulVec v) = 0)
 
 ```

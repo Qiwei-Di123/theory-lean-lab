@@ -4,11 +4,11 @@
 > **Do NOT flatter the authors or pad your response with generic praise or background summaries.**
 > Every Lean 4 proof body in this repository has already been machine-checked by Lean 4.27 (`0 sorry`, `0 custom axioms`), so **do NOT question whether the formal proofs compile** — focus exclusively on what the Lean kernel *cannot* catch: **mathematical substance, assumption realism, novelty, and theoretical unity**.
 >
-> **Review Mode**: Real-Paper Synthesis, Mathematical Audit & Catalyzed Conjectures Audit (`P` Track + Promoted Lean Modules)
+> **Review Mode**: Real-Paper Synthesis, Mathematical Audit & Paper-Motivated Core Modules (`P` Track + Promoted Lean Modules)
 > **Primary Audit Criteria**:
-> - Audit our Positive and Adversarial mathematical claims on each paper (e.g., P01 Toner): verify whether our attacks (non-monotonicity iff a != b, shaped-WD inverse absorbing ball & discrete divergence, raw-basis AdamT vs O38, one-sided balance breaking, rank-1 mean spike) are mathematically airtight or contain any flaw/overstatement;
-> - Audit the exact Lean 4 theorem statements of promoted paper-motivated modules (e.g., O45) below for vacuousness, hidden hypotheses, or gaps relative to the paper claims;
-> - Critique the 4 framework-native new conjectures catalyzed by the paper (O46, O47, M37, D43): identify which are genuinely deep & well-posed, fix any missing hypotheses, and spot any subtle pitfalls before Lean formalization.
+> - Audit our Positive and Adversarial mathematical claims on each paper (e.g., P01 Toner) AND verify every Evidence Tag (`EXACT_INSTANCE`, `CONDITIONAL_TRANSFER`, `COUNTEREXAMPLE`, `EMPIRICAL_HYPOTHESIS`, `ANALOGY`) for overstatement or invalid theorem transfer;
+> - Audit the exact Lean 4 theorem statements of ALL promoted paper-motivated core modules below (`O45`, `M37`, `D43`, `O46`, ...) for vacuousness, hidden hypotheses, or gaps relative to the claimed mathematical conclusions;
+> - Identify any remaining subtle mathematical gaps or next high-leverage bridge conjectures needed before moving to the next paper.
 >
 > ### Output your referee report in exactly these 4 structured sections (in English):
 > 1. **🔴 Red-Flag Audit (Boilerplate, Trivial Wrappers & Over-Strong Assumptions)**: Call out specific modules or theorem statements that are mechanical template repetitions, cosmetic swaps, or weakened by overly restrictive hypotheses that disconnect them from real neural networks.
@@ -20,186 +20,130 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `6c4ab69`, committed `2026-12-30 11:48:10 -0800`)
-- **Generated**: `2026-12-30 19:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 290 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `290` Lean files (`284,739` lines), **`2009`** public `theorem` declarations, **`1259`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `b698817`, committed `2026-12-30 11:58:56 -0800`)
+- **Generated**: `2026-12-30 21:08 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 293 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `293` Lean files (`288,069` lines), **`2031`** public `theorem` declarations, **`1265`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=46 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=93
 
 ---
 ## Real-Paper Synthesis Atlas & General Theorem Pool (`PAPERS_ATLAS.md`)
 
 # Real-Paper Synthesis Atlas (`theory-lean-lab`)
 
-> Living map linking real ML papers into our verified `C / A / O / D / M` mathematical coordinate system — uncovering shared hidden mechanisms, reversed implicit biases, and cross-paper equivalences/contradictions.
+> Living map linking real ML papers into our verified `C / A / O / D / M` mathematical coordinate system — uncovering shared hidden mechanisms, exact obstructions, and cross-paper equivalences/contradictions.
+> Every Support/Attack claim carries an explicit **Evidence Tag**: `EXACT_INSTANCE` | `CONDITIONAL_TRANSFER` | `COUNTEREXAMPLE` | `EMPIRICAL_HYPOTHESIS` | `ANALOGY`.
 
 ## Audited Papers
 
-| # | Paper | Core Mathematical Essence | Key Library Bridges | Sharpest Adversarial Catch | Report |
-| :---: | :--- | :--- | :--- | :--- | :--- |
-| **P01** | **Toner** (*Improving Muon and AdamW with Input Geometry*, [arXiv:2612.47176v1](https://arxiv.org/abs/2612.47176v1)) | Data-adapted Mahalanobis/Finsler spectral descent $D_{a,b} = \operatorname{polar}(M C^{-a}) C^{-b}$; inner $a = 1/2$ whitens stochastic noise RMS ($\propto C^{1/2}$) while preserving energy-metric signal ($\Delta W C^{1/2}$). | `M01`, `O02`, `O05`, `O07`, `O15`, `O26/O30`, `O37`, `O38`, `O41`, `O44`, **`O45`**, `E07`, `A15`, `D03` | (1) Shaped WD $-\eta\lambda W R_b^2$ enforces the per-eigenmode **inverse** absorbing ball $\|(W_t R_b) q_i\|_2 \le s/\lambda$ ($\|W q_i\| \propto c_i^{+b}$) & explodes when $\eta\lambda r_{b,i}^2 > 2$; (2) $D_{a,b}$ is **non-monotone** iff $a \neq b$ ($\det J_{\text{sym}} = -\frac{(r_a-r_b)^2}{4}\frac{u^2v^2}{\rho^6} < 0$, witness $-11/5$); (3) 96–98% of $c_1$ is rank-1 mean $\bar x\bar x^\top$ (unablated); (4) `AdamT` raw-basis squaring defeated by `O38`; (5) one-sided right-preconditioning breaks `E07` 2-layer balance. | [P01_Toner_2612.47176.md](papers/P01_Toner_2612.47176.md) |
+| # | Paper | Core Mathematical Essence | Key Library Bridges | Sharpest Verified Catches (Post-Referee Audit) | Report |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| **P01** | **Toner** (*Improving Muon and AdamW with Input Geometry*, [arXiv:2612.47176v1](https://arxiv.org/abs/2612.47176v1)) | Asymmetric right-preconditioned polar descent $D_{a,b} = \operatorname{polar}(M C^{-a}) C^{-b}$ + shaped WD $-\eta\lambda W R_b^2$; weighted-monotone in $\langle\cdot,\cdot\rangle_{T^{-1}}$, Kantorovich alignment $\ge \frac{2\sqrt{\ell u}}{\ell+u}\|MR\|_*$; wide-matrix projector derivative $g'(a) < 0$ drives $a^* > b$ (`M37`). | `O02`, `O07`, `O15`, `O38`, `O41`, `O44`, **`O45`**, **`M37`**, **`D43`**, **`O46`**, `E07` | (1) [`EXACT_INSTANCE`] Frobenius-monotone iff $H^{-1}R = \alpha I$ in ALL dims (`O45`); (2) [`COUNTEREXAMPLE`] Shaped WD does NOT preserve inverse operator-norm ball ($\sqrt{17}/4 > 1$) — sharp moving amplification is $\Theta(\sqrt{\Gamma\log(1+T/\Gamma)})$ (`D43`), and i.i.d. stationary variance cancels $r_i^2$ (`O45`); (3) [`EXACT_INSTANCE`] Wide-matrix 1-step Gaussian risk forces $a^* \in (b, 1]$ for $m < n$ vs $a^* = b$ for $m \ge n$, with LR-optimized batch-size no-go (`M37`); (4) [`EXACT_INSTANCE`] Wide zero-target dynamics converge to top-$m$ two-cycle $(-1)^t Y_t \to \eta s P_\infty B^{-1}$ (`O46`); (5) [`EMPIRICAL_HYPOTHESIS`] 96–98% across-token mean spike $\bar x\bar x^\top$ unablated against rank-1 deflation. | [P01_Toner_2612.47176.md](papers/P01_Toner_2612.47176.md) |
 
-## General Theorem Pool (`B` Pool — Paper-Independent Theorems Eligible for Lean Promotion)
+## General Theorem Pool (`B` Pool — Paper-Independent Theorems)
 
-> **Admission Rule (Intrinsic Generality Only)**: Only theorems that remain clean, general mathematical statements after erasing the motivating paper's name enter this pool. Paper-specific quirks/counterexamples stay inside `papers/P<NN>_*.md`. When promoted to Lean 4, closely related `B` items are grouped into one paper-agnostic `A/O/D/M` module.
+> **Admission Rule (Intrinsic Generality Only)**: Only theorems that remain clean, general mathematical statements after erasing the motivating paper's name enter this pool. Paper-specific quirks, scalar bookkeeping, and unverified empirical hypotheses stay inside `papers/P<NN>_*.md`.
 
 | ID | Target Pillar | General Mathematical Statement | Motivated By | Status |
 | :---: | :---: | :--- | :---: | :---: |
-| **B01** | `O` (`O45`) | **Asymmetric Polar Operator Dichotomy & Three-Line Phase Diagram**: For $C \succ 0$ and $D_{a,b}(M) = \operatorname{polar}(M C^{-a}) C^{-b}$: (i) universal first-order descent $\langle M, D_{a,b}(M)\rangle_F = \operatorname{tr}(C^{a-b} S_a) \ge 0$ (strict $>0$ for $M \neq 0$) for ALL shapes $(m,n)$; (ii) $M \mapsto D_{a,b}(M)$ is monotone **iff $a = b$** ($\det J_{\text{sym}} = -\frac{(r_a - r_b)^2}{4}\frac{(r_a x)^2 y^2}{\rho^6} < 0$ when $r_a \neq r_b$); (iii) continuous 2-mode equilibration $\dot x/x - \dot y/y = 0 \iff a + b = 1$, intersecting $a=1/2$ and $a=b$ uniquely at $(1/2, 1/2)$. | `P01` | 🟢 VERIFIED (`O45`) |
-| **B02** | `O` (`O45`) | **Anisotropic Shaped Weight Decay Inverse-Ball & Instability**: For $W_{t+1} = W_t(I - \eta\lambda R^2) - \eta s O_t R$ ($R = Q\operatorname{diag}(r_i)Q^\top \succ 0$, $\|O_t\|_{\mathrm{op}} \le 1$): (i) if $\eta\lambda r_i^2 \le 1$, exact per-eigenmode inverse absorbing ball $\|(W_t R) q_i\|_2 \le s/\lambda$ and Frobenius bound $\|W_t R\|_F^2 \le n(s/\lambda)^2$ (inverse of transformed-coordinate ball $\|(W_t R^{-1}) q_i\|_2 \le s/\lambda$); (ii) if $\eta\lambda r_i^2 > 2$, zero-gradient dynamics diverge geometrically with sign flip. | `P01` | 🟢 VERIFIED (`O45`) |
-| **B03** | `O / M` (`O45`) | **Right-Preconditioned Noise-Whitening Uniqueness**: For non-scalar $C = Q\operatorname{diag}(c)Q^\top \succ 0$, the right-preconditioned noise covariance $H_a(\tau C)H_a = \tau Q\operatorname{diag}(c^{1-2a})Q^\top$ equals $\tau I_n$ **iff $a = 1/2$**. | `P01` | 🟢 VERIFIED (`O45`) |
-| **B04** | `C / O` (`O45` / `O47`) | **One-Sided Fiber Balance Breaking & Non-Stationary Gauge Connection**: (i) One-sided right-preconditioning breaks `E07` 2-layer balance in 1 step even at $a = b$ (`O45.one_sided_right_precond_breaks_balance_2x2`); (ii) under time-varying $W(t) = \tilde W(t) R(t)$, $\dot W = \dot{\tilde W} R + W(R^{-1}\dot R)$ leaves a gauge connection drift (full multi-layer covariant theorem queued as `O47`). | `P01` | 🟡 PARTIAL (`O45` + `O47`) |
-
-## Framework-Native New Conjectures Catalyzed by Papers (Queued in `CONJECTURES.md`)
-- **`O46`** (*from `P01`*): Non-Aligned $(a, b)$ Asymmetric Polar Pareto Frontier & Limit-Cycle Boundary (`O02 × O05 × O15 × O41 × O44 × O45`).
-- **`O47`** (*from `P01`*): Gauge-Covariant Two-Sided Polar Balance Preservation on Multi-Layer Fibers (`C01 × C05 × E07 × O26 × O37 × O45`).
-- **`M37`** (*from `P01`*): Data-Weighted Mahalanobis Modular Norm & Rank-1 Pre-RMSNorm Spike Separation (`M01 × A15 × A39 × O07`).
-- **`D43`** (*from `P01`*): Anisotropic Weight Decay as Implicit Spectral Filtering vs. Muon Tail Amplification (`O15 × E07 × O41 × O45 × M31`).
+| **B01** | `O` (`O45`) | **Asymmetric Polar Weighted Monotonicity, Arbitrary-Dim Frobenius Dichotomy & Kantorovich Alignment**: For commuting $H, R \succ 0$ ($T = H^{-1}R$): (i) universal positive alignment $\langle M, P R\rangle_F = \operatorname{tr}(T S) \ge 0$; (ii) exact weighted monotonicity $\langle M_1 - M_2, (D(M_1)-D(M_2))T^{-1}\rangle_F \ge 0$; (iii) Frobenius-monotone in ANY dimension $m, n \ge 1$ **iff $T = \alpha I$**; (iv) sharp alignment sandwich $\frac{2\sqrt{\ell u}}{\ell+u}\|M R\|_* \le \langle M, D(M)\rangle_F \le \|M R\|_*$. | `P01` | 🟢 VERIFIED (`O45`) |
+| **B02** | `O / D` (`O45`, `D43`) | **Fixed-Geometry & Moving Shaped Weight Decay Envelopes + Sharp Amplification**: (i) Per-eigenmode inverse envelope $\|(W_t R) q_i\|_2 \le s/\lambda$, Frobenius bound, homogeneous instability $d_i > 2$, and i.i.d. stationary variance cancellation (`O45`); (ii) non-commuting moving shaped-WD sharp operator amplification $c\sqrt{\Gamma\log(1+T/\Gamma)} \le \mathcal{A}(T, \Gamma) \le \sqrt{2\Gamma\log(1+T/\Gamma)}$ (`D43`). | `P01` | 🟢 VERIFIED (`O45`, `D43`) |
+| **B03** | `O` (`O45`) | **Power Whitening Under Proportional Covariance**: For non-scalar $C = Q\operatorname{diag}(c)Q^\top \succ 0$, $H_a(\tau C)H_a = \tau I_n \iff a = 1/2$ (supporting spectral lemma; full Gaussian regression retains $+C^{1/2}ee^\top C^{1/2}$). | `P01` | 🟢 VERIFIED (`O45`) |
+| **B04** | `C / O` (`O45`) | **Two-Layer Balance Breaking (Ordinary First-Order & One-Sided Second-Order)**: Ordinary Muon already breaks general 2-layer balance at 1st order ($S = \operatorname{diag}(2, 1)$); one-sided anisotropic right-preconditioning breaks balance at 2nd order even at $W_1 = W_2 = I_2$ (and universal 2nd-order preservation at $I_2$ forces $R_1 = R_2 = c I$). | `P01` | 🟢 VERIFIED (`O45`) |
+| **B05** | `M` (`M37`) | **Wide-Matrix Projector Derivative & Batch-Size No-Go**: Pointwise projector identity $\frac{d}{da}\operatorname{tr}(C^{1-2b}\Pi_a) = -\sum_{i,j}(c_i^{1-2b}-c_j^{1-2b})(\log c_i - \log c_j)(\Pi_a)_{ij}^2 < 0$ for wide $m < n$ forces $a^* \in (b, 1]$ vs. $a^* = b$ for $m \ge n$; LR-optimized $a^*$ is independent of batch size $B$. | `P01` | 🟢 VERIFIED (`M37`) |
+| **B06** | `O` (`O46`) | **Wide Asymmetric Polar Lyapunov Two-Cycle Selection**: Convex even Lyapunov $V(Z) = \|Z\|_F^2 - g(Z)$ proves $Z_t + Z_{t+1} \to 0$, exact two-cycle classification, unique global minimization at $\Pi_{\mathrm{top}\,m}(K B^{-1})$, strict saddle instability of non-principal subspaces, and global top-mode convergence on $1\times n$ vectors. | `P01` | 🟢 VERIFIED (`O46`) |
 
 ## Emerging Cross-Paper Threads
-*(Will be populated automatically as Paper #02, #03, ... connect to P01 and our verified foundation!)*
-1. **Anisotropic Input/Noise Geometry vs. Spectral Preconditioning**: `P01 (Toner)` ↔ `M01` (isotropic RMS-op) ↔ `O05` (critical batch size) ↔ `O37` (anisotropic covariance activating $S^-$ holonomy).
-2. **Shaped / Non-Uniform Weight Decay Equilibrium Balls**: `P01 (Toner shaped WD)` ↔ `O15 / E07` (absorbing balls & $\eta\lambda$ instability) ↔ `O40 / O44` (RMSNorm + WD equilibrium).
-3. **Rank-1 Mean / Offset Spike in Transformer Activations**: `P01 Appendix E.1` ($96–98\%$ of $c_1$ from $\bar x\bar x^\top$) ↔ `A07 / A15 / D03` (`<BOS>` sink, RMSNorm shift-non-invariance, token mean conservation).
+1. **Asymmetric Spectral Preconditioning & Wide-Matrix Projector Geometry**: `P01 (Toner)` ↔ `O07` (weighted spectral oracle) ↔ `O45` (weighted monotonicity & Kantorovich factor) ↔ `M37` (wide-matrix projector derivative & batch no-go) ↔ `O46` (wide two-cycle mode selection).
+2. **Moving Non-Commuting Preconditioned Weight Decay**: `P01 (Toner shaped WD)` ↔ `O15 / E07` (fixed scalar envelopes) ↔ `O45` (per-mode envelope & variance cancellation) ↔ `D43` ($\Theta(\sqrt{\Gamma\log(1+T/\Gamma)})$ sharp moving amplification).
+3. **Across-Token Mean Spikes vs. Within-Token Normalization**: `P01 Appendix E.1` (across-token $\bar x\bar x^\top$, unablated rank-1 deflation) vs. `A15` (within-token RMSNorm vs. LayerNorm).
 
 ---
 
 ## Full Mathematical Audit Report: `P01_Toner_2612.47176.md`
 
-# Paper Audit #01 — *Toner: Improving Muon and AdamW with Input Geometry*
+# Paper Audit #01 — *Toner: Improving Muon and AdamW with Input Geometry* (Revised Post-Referee Audit)
 
 - **Paper**: Mohamad Amin Mohamadi, Kaiyue Wen, Tianhao Wang, Zhiyuan Li — *Toner: Improving Muon and AdamW with Input Geometry* ([arXiv:2612.47176v1](https://arxiv.org/abs/2612.47176v1), PDF: [2612.47176v1.pdf](https://arxiv.org/pdf/2612.47176v1))
-- **Paper Type**: Empirical & heuristic-derivation optimizer paper (zero formal convergence or stability theorems; relies on static coordinate-change intuition + large-scale LLM pretraining experiments up to 1.2B).
-- **Library Anchors**: `M01` (Finite-Width RMS-to-RMS Modular Geometry), `O02 / O07 / O41 / O44` (Finsler Duality & Multi-Step/Non-Aligned Muon), `O05` (Block-Heterogeneous Curvature & Critical Batch Size), `O15 / E07` (Decoupled WD Absorbing Ball & `ηλ` Oscillation), `O26 / O30` [formerly `O38 / O42`] (Natural Gradient, K-FAC & Non-Commuting Curvature), `O37` (Anisotropic Fiber Drift), `A07 / A15 / D03` (Attention Sink, RMSNorm Shift-Non-Invariance, Token Mean Conservation).
+- **Paper Type**: Empirical & heuristic-derivation optimizer paper (explicitly separates fixed-coordinate derivations from practical dynamic algorithms; credits GO-MUON for the matched two-sided weighted spectral oracle; acknowledges wide-matrix limitations and open batch-size mechanism).
+- **Referee Audit Applied**: Revised strictly per [2026-12-30_p01_toner_audit.md](../reviews/2026-12-30_p01_toner_audit.md) — removing semantic inflation, adding mandatory **Evidence Tags** (`EXACT_INSTANCE` | `CONDITIONAL_TRANSFER` | `COUNTEREXAMPLE` | `EMPIRICAL_HYPOTHESIS` | `ANALOGY`), and upgrading all bridged theorems and conjectures.
+- **Library Anchors**: `O02 / O07 / O41 / O44 / O45` (Finsler Duality, Multi-Step Muon & Asymmetric Polar Geometry), `O15 / E07` (Decoupled WD Envelopes & Orthogonal-Scaled Balance), `O26 / O30` (K-FAC & SOAP), `O38` (Frozen Diagonal Preconditioning Obstruction), `M37`, `D43`, `O46`.
 
 ---
 
-## 1. Positive Mathematical Audit (True Mathematical Essence & Connections to Our Library)
+## 1. Positive Mathematical Audit (Verified Structure & Honest Scope)
 
-Stripped of heuristic language, **Toner** uncovers **three genuine mathematical structures** that sit directly on top of our verified `M01 / O02 / O07 / O26` backbone:
-
-### 1.1 Data-Adapted Finsler / Mahalanobis Operator Geometry (Upgrading `M01` & `O02`)
-- **What standard Muon assumes (`M01`, `O02`, `O07`)**: In `M01` (`rmsOpLe_iff_specLe`) and `O07`, we proved that Muon's spectral norm bound $\|D\|_{\mathrm{op}} \le s$ is exact steepest descent for controlling the **isotropic** RMS-to-RMS output change $\sup_{x \neq 0} \|D x\|_{\mathrm{RMS}} / \|x\|_{\mathrm{RMS}}$, which implicitly treats the layer input second-moment matrix $C = \mathbb{E}[x x^\top]$ as isotropic ($C \propto I$).
-- **What Toner actually replaces it with**: Reparameterizing $W = \tilde W R$ ($R \succ 0$ symmetric, $y = \tilde W(R x)$) pulls the spectral norm back to the **weighted operator norm** $\|D R^{-1}\|_{\mathrm{op}} \le 1$. When $R = C^{-1/2}$, this norm is exact:
-  $$\|D C^{1/2}\|_{\mathrm{op}} = \sup_{\|u\|_2 = 1} \sqrt{\mathbb{E}\big[(u^\top D x)^2\big]},$$
-  i.e., the **worst-case directional RMS output perturbation under the true data input distribution** rather than the uniform unit sphere!
-- **Exact Dual Pairing (`O02 × O07`)**: Under our `O02.IsDualPairing` framework, the dual norm of $\|D R^{-1}\|_{\mathrm{op}}$ is the weighted nuclear norm $\|M R\|_*$, and the exact steepest-descent direction is
-  $$D_{\alpha,\alpha} = \operatorname{polar}(M R_\alpha)\, R_\alpha, \qquad R_\alpha \propto C^{-\alpha}.$$
-- **One-Sided K-FAC / Curvature Pullback (`O26 × O30`)**: Under K-FAC (`O26`, $G_{\text{K-FAC}} = C \otimes C_\delta$), directional loss curvature along rank-1 perturbations $E_i = u q_i^\top$ scales linearly with $c_i$ (confirmed empirically in Appendix E.2, median log-log slope `0.99–1.02`). Toner is thus the **one-sided input-curvature pullback of K-FAC into spectral/Finsler geometry**, avoiding the $d_{\text{out}} \times d_{\text{out}}$ output-gradient factor $C_\delta$.
-
-### 1.2 The Decoupled $(a, b)$ Phenomenon — What the Paper Observes vs. Its Real Signal-to-Noise Essence
-The paper's most genuinely interesting empirical finding is that **decoupling the inner and outer exponents** in $D_{a,b} = \operatorname{polar}(M R_a) R_b$ to **`(a, b) = (1/2, 1/8)`** systematically outperforms *every* equal-exponent choice `(1/8, 1/8)`, `(1/4, 1/4)`, `(1/2, 1/2)` — even though Appendix A.1 proves that for fixed $b$, equal exponents strictly maximize 1-step linear alignment ($\langle M, D_{b,b}\rangle \ge \langle M, D_{a,b}\rangle$).
-
-Using our verified library (`O02`, `O05`, `O26`, `O44`), we can extract the **exact mathematical reason** why `a = 1/2` is special while `b = 1/2` fails:
-1. **Why inner $a = 1/2$ is the canonical noise-whitening / energy-metric exponent**:
-   - On a quadratic layer objective $L(W) = \frac{1}{2}\mathbb{E}[\|(W - W_*) x\|_2^2] = \frac{1}{2}\|(W - W_*) C^{1/2}\|_F^2$, the stochastic mini-batch gradient decomposes as
-     $$G_t = \underbrace{(W_t - W_*) C}_{\text{signal } \propto\, C^1} + \underbrace{\frac{1}{\sqrt{B}} \Xi_t}_{\text{noise RMS } \propto\, C^{1/2}}.$$
-   - Right-multiplying by $C^{-a}$ transforms signal $\mapsto (W_t - W_*) C^{1-a}$ and noise RMS $\mapsto B^{-1/2} C^{1/2 - a}$:
-     - At **$a = 0$ (vanilla Muon)**: $C$ dominates the singular values of $M_t$, so $\operatorname{polar}(M_t)$ aligns almost exclusively with the top eigenspace of $C$ (where $c_1 \approx 140 \bar c$), starving misaligned weak directions (our `O44` non-aligned Muon bottleneck).
-     - At **$a = 1/2$**: stochastic gradient noise is **exactly whitened** ($C^{1/2 - 1/2} = I$) while the signal equals $(W_t - W_*) C^{1/2}$, i.e., the exact gradient in the **loss-energy coordinates** $\tilde W = W C^{1/2}$!
-     - At **$a = 1$ (Newton-Muon / FOOF)**: the signal becomes $W_t - W_*$, **but noise along tiny-$c_i$ directions blows up by $c_i^{-1/2}$**, explaining why Figure 3 degrades sharply at $a = 1$ for small batches (`128K–512K`) and shifts toward $a = 3/4$ only at large batches (`1M–2M`) where $1/\sqrt{B}$ suppresses the amplified noise!
-2. **Exact Guarantee of First-Order Descent for ALL $(a, b)$ and ALL Shapes**:
-   - Even though $D_{a,b}$ is not a steepest-descent direction when $a \neq b$, let $X = M R_a = U \Sigma V^\top$ (compact SVD, any rank $r \le \min(d_{\text{out}}, d_{\text{in}})$) and $S = V \Sigma V^\top \succeq 0$. Since $X^\top \operatorname{polar}(X) = V \Sigma U^\top U V^\top = S \succeq 0$ for **both tall and wide matrices**, we have the exact identity:
-     $$\langle M, D_{a,b}\rangle = \operatorname{tr}\!\big(M^\top \operatorname{polar}(M R_a) R_b\big) = \operatorname{tr}\!\big(R_a^{-1} X^\top \operatorname{polar}(X) R_b\big) = \operatorname{tr}\!\big(R_b R_a^{-1} S\big) = \operatorname{tr}\!\big(C^{a - b} S\big) \ge 0$$
-     (strictly positive whenever $M \neq 0$ and $C \succ 0$). So $D_{a,b}$ is always a valid first-order descent direction with respect to $M$, even for wide MLP down-projections ($d_{\text{out}} < d_{\text{in}}$).
-
-### 1.3 Connecting the Paper's Open Question ("Why Gains Grow with Batch Size") to `O05 × O38`
-Section 7 explicitly leaves open *"Why MuonT's advantage over Muon grows with batch size."* Within our framework (`O05` Critical Batch Size $B_{\text{crit}} = \sigma^2 / \|\nabla L\|^2$ + `O26/O38` non-commuting curvature), the mechanism is immediate:
-- At **small batch size ($B \ll B_{\text{crit}}$)**, stochastic gradient variance dominates progress; preconditioning by $C^{-a}$ and $C^{-b}$ amplifies noise along small-$c_i$ directions (costing variance $\propto \operatorname{tr}(C_{\text{noise}} R_b^2)/B$), offsetting the curvature conditioning gain.
-- At **large batch size ($B \gg B_{\text{crit}}$)**, training enters the curvature-limited deterministic regime where vanilla Muon is bottlenecked by the anisotropic input spectrum $\kappa(C)$ (and cannot raise $\eta$ without destabilizing the dominant $c_1$ direction, `O03/O43` EoS). Input preconditioning raises the **effective critical batch size** $B_{\text{crit}}$, which is directly why MuonT matches Muon at $0.5\text{M}$ but saves `13–22.5%` tokens at `4M–8M` and beats Muon in $1/3$ fewer updates!
+1. **Matched Weighted Spectral Steepest Descent ($a = b$, fixed SPD $R$) [`EXACT_INSTANCE` of `O07` / GO-MUON]**:
+   - Under a fixed right coordinate pullback $\tilde W = W R^{-1}$ ($R = C^{-b}$), a unit spectral-norm step in $\tilde W$ (`SpecLe ΔW̃ 1`) maps to $\Delta W = \Delta \tilde W R$, i.e. $\|\Delta W R^{-1}\|_{\mathrm{op}} \le 1$, and any polar factor $P$ of $M R$ (`IsRectPolar (M * R) P S`) maximizes $\langle M, \Delta W\rangle_F$ over $\|\Delta W R^{-1}\|_{\mathrm{op}} \le 1$ (exact value $\operatorname{tr}(S) = \|M R\|_*$).
+   - *Precision note*: For rank-deficient $M$, the maximizing polar completion $P$ is **not unique** on $\ker(M R)$ (`G = diag(1, 0)` admits `P_z = diag(1, z)` for all `|z| ≤ 1`). Toner uses the canonical zero-completion compact SVD polar map.
+2. **Universal Positive Alignment & Weighted Monotonicity for Asymmetric Polar ($a \neq b$, commuting SPD $H, R$) [`EXACT_INSTANCE` of `O45`]**:
+   - For **arbitrary rectangular shapes $(m, n)$ and ranks** (including wide matrices $m < n$), writing $M H = P S$ (`IsRectPolar`) and $T = H^{-1} R = Q \operatorname{diag}(d_b/d_a) Q^\top \succ 0$:
+     $$\langle M,\; P R \rangle_F = \operatorname{tr}(T S) = \sum_{i=1}^n \frac{d_{b,i}}{d_{a,i}} (Q^\top S Q)_{ii} \ge 0 \qquad (> 0 \text{ whenever } M \neq 0).$$
+     *(Note: this is positive alignment with the supplied momentum matrix $M$, NOT automatically loss descent when $M_t \neq \nabla L(W_t)$.)*
+   - **Weighted Monotonicity Preserved**: Because $D(M) T^{-1} = \operatorname{polar}(M H) H \in \partial \|M H\|_*$, $D$ remains **monotone in the fixed Hilbert inner product** $\langle A, B\rangle_{T^{-1}} = \operatorname{tr}(A^\top B T^{-1})$:
+     $$\langle M_1 - M_2,\; (D(M_1) - D(M_2)) T^{-1}\rangle_F \ge 0.$$
+   - **Sharp Kantorovich Alignment Factor**: With $\ell = \lambda_{\min}(T)$ and $u = \lambda_{\max}(T)$,
+     $$\frac{2\sqrt{\ell u}}{\ell + u} \|M R\|_* \;\le\; \langle M,\; D(M)\rangle_F \;\le\; \|M R\|_*$$
+     (yielding $\frac{2\kappa(C)^{|a-b|/2}}{1 + \kappa(C)^{|a-b|}}$ for power preconditioners, attained by rank-1 inputs).
+3. **Power Whitening Under Proportional Exogenous Noise (`a = 1/2`) [`CONDITIONAL_TRANSFER` of `O45`]**:
+   - If gradient noise has covariance **proportional to $C$** ($\tau C$, e.g., near a well-specified optimum with dominant independent homoscedastic label noise), then $H_a (\tau C) H_a = \tau C^{1-2a}$ equals $\tau I$ iff $a = 1/2$ (for non-scalar $C$ and zero damping $\epsilon = 0$).
+   - *Crucial caveat*: In full Gaussian linear regression $g = x(x^\top e - \varepsilon)$, exact 4th-moment calculation gives $\operatorname{Cov}(g) = (e^\top C e + \sigma_\varepsilon^2) C + C e e^\top C$, leaving an unwhitened rank-1 term $C^{1/2} e e^\top C^{1/2}$ away from $e = 0$; moreover, positive damping $\epsilon > 0$ makes $H_{1/2} C H_{1/2} = \bar c C(C + \epsilon\bar c I)^{-1}$ non-isotropic. Any benefit of $a = 1/2$ must act via **cross-mode competition inside the nonlinear polar map** (formalized in `M37-R`), not per-mode SNR alone.
 
 ---
 
-## 2. Adversarial Mathematical Audit (Flaws, Reversed Implicit Bias & Hidden Gaps)
+## 2. Adversarial Mathematical Audit (Verified Obstructions, Counterexamples & Corrected Diagnoses)
 
-When audited strictly from mathematics, **Toner's theoretical justification has five sharp mathematical flaws or unexamined gaps**:
+### 2.1 Arbitrary-Dimensional Frobenius Non-Monotonicity vs. Weighted Monotonicity (`O45`) [`EXACT_INSTANCE`]
+- For commuting $H, R \succ 0$ and $T = H^{-1} R$, $M \mapsto D(M) = \operatorname{polar}(M H) R$ is **Frobenius-monotone iff $T = \alpha I$ for some $\alpha > 0$** (in EVERY matrix dimension $m \ge 1, n \ge 1$!).
+  - *Direct necessity proof (no Jacobians)*: If $T$ is non-scalar, pick unit $z$ not an eigenvector of $T$, $v = T z / \|T z\|$, unit $w \in \mathbb{R}^m$, and set $M_1 = t w z^\top H^{-1}$, $M_2 = w v^\top H^{-1}$. Then $\langle M_1 - M_2, D(M_1) - D(M_2)\rangle_F = (t z - v)^\top T(z - v)$, whose linear-$t$ coefficient is $z^\top T z - \|T z\| < 0$, yielding a strictly negative pairing for large $t$!
+  - *Exact rational witness* (`O45`): At $(a, b) = (1/2, 1/8)$ and $C = \operatorname{diag}(256, 1)$ ($r_a = 1/16, r_b = 1/2$), $m_1 = (64, 3), m_2 = (96, 8) \implies \langle m_2 - m_1, D(m_2) - D(m_1)\rangle = -11/5 < 0$.
+- *Corrected interpretation*: Frobenius non-monotonicity rules out a standard-Frobenius support-oracle / LMO interpretation, **NOT** all convex-duality or preconditioned monotonicity methods (since weighted monotonicity under $T^{-1}$ still holds, and on deterministic quadratics $Y_t = E_t C^b$ conjugates $E_{t+1} = E_t - \eta \operatorname{polar}(E_t C^{1-a}) C^{-b}$ exactly to $Y_{t+1} = Y_t - \eta\operatorname{polar}(Y_t C^{1-a-b})$!).
 
-### 2.1 Shaped Weight Decay Enforces the *INVERSE* Norm Constraint — Contradicting the Paper's Own Motivation!
-This is the sharpest mathematical catch in the paper (Section 3.1 Eq. (3) & Section 3.2 Eq. (5)).
-- The paper motivates MuonT via the coordinate change $W = \tilde W R_b$ ($R_b \propto C^{-b}$), under which the update constraint is $\|D R_b^{-1}\|_{\mathrm{op}} \le s$.
-- It then introduces "shaped weight decay" $\Delta W_{\text{decay}} = -\eta \lambda W R_b^2$ (derived as an Euclidean gradient step on $\frac{\lambda}{2}\|W\|_F^2$ in $\tilde W$-coordinates) and claims this *"aligns weight decay with the rescaling induced by the outer factor $R_b$."*
-- **Do the exact absorbing-ball calculation (`O15`, `O41`, `O44`) along any eigenvector $q_i$ of $C$ ($R_b q_i = r_{b,i} q_i$, $r_{b,i} \propto c_i^{-b}$)**:
-  $$W_{t+1} q_i = (1 - \eta \lambda r_{b,i}^2) W_t q_i - \eta s r_{b,i} (O_t q_i).$$
-  Taking norms with $\|O_t q_i\|_2 \le 1$, the exact steady-state absorbing radius along direction $q_i$ is:
-  $$R_i^* = \frac{\eta s r_{b,i}}{\eta \lambda r_{b,i}^2} = \frac{s}{\lambda \, r_{b,i}} \;\propto\; \frac{s}{\lambda}\, c_i^{+b} \quad\Longleftrightarrow\quad \|(W_t R_b) q_i\|_2 \le \frac{s}{\lambda} \quad (\text{and } \|W_t R_b\|_F \le \sqrt{d_{\text{in}}}\,\tfrac{s}{\lambda})!$$
-- **Look at the direct contradiction with the paper's narrative**:
-  - **Uniform weight decay ($b_{\text{wd}} = 0$)** actually aligns with the transformed-coordinate Muon ball: $R_i^* = \frac{s}{\lambda} r_{b,i} \propto c_i^{-b} \iff \|(W_t R_b^{-1}) q_i\|_2 \le s/\lambda$ — which **inflates** steady-state weights along tiny noisy tail directions ($c_i^{-b} \to \infty$)!
-  - **Shaped weight decay ($b_{\text{wd}} = b$)** imposes the **EXACT INVERSE per-eigenmode ball** $\|(W_t R_b) q_i\|_2 \le s/\lambda$ (and global Frobenius bound $\|W_t R_b\|_F^2 \le d_{\text{in}}(s/\lambda)^2$, proved in `O45`)! *(Note: Lean 4 formalization caught that while per-eigenmode and Frobenius invariance are exact, mixed-eigenmode operator norm $\|W_t R_b\|_{\mathrm{op}}$ can lose up to a $\sqrt{2}$ factor when $R_b$ has distinct eigenvalues.)* Because decay scales as $r_{b,i}^2$ while the step scales as $r_{b,i}$, shaped WD **shrinks steady-state weights on noisy small-$c_i$ directions ($\propto c_i^{+b}$)** while letting high-energy signal directions hold larger steady-state norms!
-  - **Bonus catch — Stability Explosion (`E07` discrete WD boundary)**: Because $A_t$ has floor $\epsilon = 10^{-3}$, at $b = 1/2$ the largest eigenvalue of $R_b^2$ is $\sim O(\epsilon^{-1} / \operatorname{mean}(A_t^{-1})) \gg 1$, and at $b \in \{3/4, 1\}$, $\eta \lambda r_{b,i}^2$ readily exceeds $2$ (`E07` `ηλ = 1` / `ηλ = 2` oscillation & divergence threshold!). This **directly explains the divergence crosses (`×`) for large $b$ in Figure 3** — a failure mode the paper never diagnoses!
+### 2.2 Fixed-Geometry Shaped Weight Decay: Inverse Eigenmode Envelope, Non-Invariance of Operator Norm & Homogeneous Instability (`O45`, `D43-R`) [`EXACT_INSTANCE` / `COUNTEREXAMPLE` / `EMPIRICAL_HYPOTHESIS`]
+- *No contradiction with Toner's derivation*: Differentiating the original penalty $\frac{\lambda}{2}\|\tilde W R\|_F^2$ in $\tilde W$-coordinates and mapping back gives $-\eta\lambda W R^2$ directly. The distinct powers of $R$ reflect three distinct objects (instantaneous update constraint, parameter penalty, forced discrete invariant set).
+- **Fixed-geometry eigenmode envelope (`EXACT_INSTANCE` in `O45`)**: Along each eigenvector $q_i$ with $d_i = \eta\lambda r_i^2$, $w_{t+1,i} = (1 - d_i) w_{t,i} - \eta s r_i o_{t,i}$ gives worst-case limiting radius $R_i^* = \frac{\eta s r_i}{1 - |1 - d_i|}$ for $0 < d_i < 2$ ($= s / (\lambda r_i)$ for $0 < d_i \le 1$, oscillatory amplification $\frac{\eta s r_i}{2 - d_i}$ for $1 < d_i < 2$, homogeneous divergence for $d_i > 2$ when $w_{0,i} \neq 0$). Forward invariance holds on the closed eigenmode ball $\|(W_t R) q_i\|_2 \le s/\lambda$ (and global Frobenius ball $\|W_t R\|_F^2 \le n(s/\lambda)^2$), whereas exact closed-ball absorption is asymptotic, not finite-time.
+- **False operator-norm ball refuted (`COUNTEREXAMPLE` in `O45`, resolved sharply in `D43-R`)**: Setting $X_t = \frac{\lambda}{s} W_t R$, $A = \operatorname{diag}(1, 1/2)$, $X_0 = (0, 0)$, $O_0 = (0, -1)$, $O_1 = (-1, 0)$ gives $X_2 = (1, 1/4)$ with $\|X_2\|_{\mathrm{op}} = \sqrt{17}/4 > 1$! Worst-case terminal operator amplification over $T$ steps with moving metric variation $\Gamma$ scales as $\Theta(\sqrt{\Gamma \log(1 + T/\Gamma)})$ (`D43-R`), NOT $O(1)$.
+- **Stationary stochastic variance cancellation (`COUNTEREXAMPLE` in `O45`)**: Under centered i.i.d. forcing $O_t q_i$ with second moment $v_i$, $\lim_{t\to\infty}\mathbb{E}\|W_t q_i\|^2 = \frac{\eta s^2 v_i}{\lambda(2 - \eta\lambda r_i^2)}$ — the $r_i^2$ factor cancels at small $\eta$ and increases variance at larger $\eta$, separating deterministic worst-case envelopes from stochastic variance filtering.
+- **Figure 3 divergence check (`EMPIRICAL_HYPOTHESIS`)**: Because normalization forces $r_{\max}^2 \le n$, at Toner's 512K sweep ($\eta = 0.025, \lambda = 0.05$), width-768 layers satisfy $\eta\lambda r_{\max}^2 \le 0.96 < 1$ for *all* $b$; only width-3072 down-projections with $>52\%$ trace concentration in a single inverse mode can cross $d_{\max} > 2$. Hence shaped-WD instability is a testable mechanism, not an established diagnosis of Figure 3.
 
-### 2.2 Decoupled $(a \neq b)$ Breaks Monotonicity & Convex-Norm Duality — Exact Determinant Obstruction
-Appendix A.1 dismisses $a \neq b$ as merely having smaller 1-step inner product $\langle M, D_{a,b}\rangle \le \langle M, D_{b,b}\rangle$. The structural break is much deeper:
-- **Exact Counterexample / Obstruction (`1 × 2` row vector, $R_a = \operatorname{diag}(r_a, 1), R_b = \operatorname{diag}(r_b, 1)$)**:
-  For $m = (x, y) \neq 0$, write $u = r_a x$, $v = y$, $\rho = \sqrt{u^2 + v^2}$. Then $D_{a,b}(x, y) = \big(r_b u / \rho,\; v / \rho\big)$. Its Jacobian $J = \frac{\partial D_{a,b}}{\partial (x, y)}$ is:
-  $$J = \frac{1}{\rho^3}\begin{pmatrix} r_a r_b v^2 & -r_b u v \\ -r_a u v & u^2 \end{pmatrix}.$$
-  Its symmetric part $J_{\text{sym}} = \frac{1}{2}(J + J^\top)$ has **exact determinant**:
-  $$\det(J_{\text{sym}}) = \frac{u^2 v^2}{\rho^6}\left(r_a r_b - \frac{(r_a + r_b)^2}{4}\right) = -\frac{(r_a - r_b)^2}{4}\frac{u^2 v^2}{\rho^6} \;<\; 0 \quad\text{whenever } r_a \neq r_b \text{ and } u v \neq 0!$$
-- **Consequence**:
-  1. $D_{a,b}$ is a monotone operator (and a subgradient of *any* convex dual norm / Finsler potential) **if and only if $a = b$**.
-  2. For every $a \neq b$ (including MuonT's default `(1/2, 1/8)`), $M \mapsto D_{a,b}(M)$ has **nonzero curl (rotational non-conservative field)** and **fails monotonicity**: there exist $M_1, M_2$ with $\langle M_1 - M_2, D_{a,b}(M_1) - D_{a,b}(M_2)\rangle < 0$. Hence **none of the standard convex-duality / LMO / Bregman convergence proofs for Muon (`O02`, `O41`, Chen et al. 2025) apply to MuonT without controlling the skew distortion factor $(r_a - r_b)^2$!**
+### 2.3 Frozen Diagonal Component of `AdamT` (`CONDITIONAL_TRANSFER` of `O38`)
+- Under a 1-row quadratic $G = e C$, frozen positive diagonal denominator $D$, and $H = C^{-1/4}$, `AdamT`'s linear operator is similar to $D^{-1/2} H C H D^{-1/2} = D^{-1/2} C^{1/2} D^{-1/2}$ (NOT $C^{3/4}$).
+- Thus `O38.flat_eigenmode_diag_precond_lower` shows only that on exact flat-eigenvector $C$, the frozen diagonal factor $D$ cannot reduce the *remaining* condition number below $\sqrt{\kappa(C)}$ — while `AdamT`'s dense $H$ factors *do* achieve a genuine square-root improvement over $\kappa(C)$. The deeper open obstruction for `AdamT` is that diagonal second moments cannot be exactly transported across time-varying dense eigenbases $Q_t$ without reconstructing discarded cross-moments.
 
-### 2.3 Appendix E.1 Undermines the Need for Full $O(d_{\text{in}}^3)$ Matrix Preconditioning (Unabated Rank-1 Mean Confounder!)
-- Appendix E.1 discloses a striking empirical fact: in layers 2–32, **$96.3\%–98.4\%$ of the leading eigenvalue $c_1$ comes solely from the uncentered mean vector $\bar x \bar x^\top$** (a shared rank-1 offset across tokens, related to `A15` RMSNorm shift-non-invariance and `D03` token mean conservation). Centering alone collapses $c_1 / \bar c$ from `140.1` to `18.8`!
-- Yet the paper **never ablates a rank-1 mean-deflation baseline** ($R = I - \gamma \hat{\bar x}\hat{\bar x}^\top$, cost $O(d_{\text{in}})$ instead of $O(d_{\text{in}}^3)$!) or explicit layer centering / learnable bias. Thus the paper does **not mathematically separate** how much of Toner's 13–22% gain is genuine multi-dimensional spectral whitening of $\operatorname{Cov}(x)$ vs. merely damping a single rank-1 mean spike $\bar x \bar x^\top$!
+### 2.4 Two-Layer Balance Breaking: Exact Scope Relative to `E07` (`COUNTEREXAMPLE` in `O45`)
+- `E07.muon_polar_preserves_balance` proves 1-step balance preservation ONLY for **scalar-orthogonal** factors $W_1 = r_0 Q_1, W_2 = r_0 Q_2$.
+- **Ordinary unpreconditioned Muon already breaks general balance at first order**: at balanced $W_1 = W_2 = S = \operatorname{diag}(2, 1)$ and $U = \begin{pmatrix}0&1\\-1&0\end{pmatrix}$, $W_1' = W_2' = S + \eta U \implies C'_{\text{bal}} = 2\eta(U S - S U) = -2\eta\begin{pmatrix}0&1\\1&0\end{pmatrix} \neq 0$ (`O45.ordinary_muon_breaks_general_balance_2x2`).
+- `O45.one_sided_right_precond_breaks_balance_2x2` isolates an additional **second-order** breakdown right at the identity $W_1 = W_2 = I_2$ (where ordinary Muon preserves balance), coming from the quadratic Euler remainder rather than a first-order vertical tangent.
 
-### 2.4 Non-Stationary Gauge Connection Error ($\dot R_t \neq 0$) & Broken Coordinate Derivation in `AdamT`
-- **Time-varying $R_t$ breaks coordinate equivalence**: Section 3.1 derives Toner for a *static* $R$. In Algorithm 1, $C_t$ evolves with EMA decay $\rho = 0.938$ (~16-step memory). Under time-varying $W(t) = \tilde W(t) R(t)$, the true chain rule is $\dot W = \dot{\tilde W} R + \tilde W \dot R$, creating an unmodeled **connection / Coriolis drift** $W R^{-1} \dot R$. Moreover, accumulating momentum $P_t$ in raw coordinates and multiplying by the *current* $H_{a,t}$ mixes past gradients from stale eigenbases with the current preconditioner without transport (directly analogous to the non-commuting rotating-curvature gap in `O39/O43`).
-- **`AdamT` (Algorithm 2) violates basis invariance (`O26 / O38`)**:
-  - Unlike `SOAP` (which rotates $G_t$ into the eigenbasis $Q$ of the preconditioner before elementwise squaring), `AdamT` computes $(G_t H_t)^{\odot 2}$ in the **raw coordinate basis**!
-  - By our verified theorem `O38.flat_eigenmode_diag_precond_lower`, whenever $C$'s eigenvectors are delocalized/rotated relative to the standard basis, elementwise squaring in the standard basis **destroys diagonalization** and introduces spurious cross-terms (which Appendix A.3 acknowledges in passing without analyzing!).
-  - Furthermore, step 10 of Algorithm 2 artificially rescales $U_t R_t$ back to $\|U_t\|_F$, which collapses the global step-size effect of $R_t$ while leaving the shaped WD term $\lambda W_t R_t^2$ unrescaled — breaking the matching between update and decay scaling.
-
-### 2.5 Missing Analysis of Wide Matrices & Heuristic Extrapolation of Token Savings
-- **Wide-matrix rank deficiency ($d_{\text{out}} < d_{\text{in}}$)**: As Appendix A.1 notes, for the MLP down-projection ($d_{\text{in}} = 4 d_{\text{model}}$, which accounts for $64/67$ of Toner's $d^3$ cost!), $M$ cannot have full column rank, so $\Pi_a = O_a^\top O_a$ is a rank-$d_{\text{out}}$ projector that depends nonlinearly on $a$. Thus Eq. (4) — the paper's main analytical formula for directional output energy — **does not even hold on the single most expensive matrix in every Transformer block!**
-- **Single-seed / extrapolated savings**: At 1.2B/8M, the headline `22.5%` token saving relies on power-law extrapolation from a single seed with transferred baseline hyperparameters (honestly noted in Section 7 Limitations).
+### 2.5 Unablated Rank-1 Across-Token Mean Spike & Wide-Matrix Acknowledgment (`EMPIRICAL_HYPOTHESIS`)
+- In Appendix E.1 (130M Muon checkpoint, layers 2–32), $(q_1^\top \bar x)^2 / c_1 = 96.3\%–98.4\%$ (and layer 16 drops $c_1/\bar c$ from `140.1` to `18.8` upon centering). Isolating a rank-1 across-token mean-deflation baseline (cost $O(n)$ estimation/storage, $O(mn)$ application vs. $O(n^3)$ factor computation) remains an unablated experimental question.
+- *Correction*: This is an **across-token vector mean** $\bar x = \mathbb{E}_{\text{token}}[x]$, NOT `A15`'s within-token scalar feature mean $\frac{1}{d}\sum_j x_j$ (so LayerNorm need not remove $\bar x$). Also, Toner explicitly acknowledges and analyzes the wide-matrix projector $\Pi_a$ dependence in Appendix A.1 rather than omitting it.
 
 ---
 
-## 3. Synthesis & Potential Unifying Bridge Lemma for `theory-lean-lab`
+## 3. Exact Framework-Grounded Support & Attack Matrix (`theory-lean-lab`)
 
-**Core Placement in Our Framework**:
-- **Toner = Data-Induced Mahalanobis Extension of `M01` + `O07` (Muon) + `O26` (One-Sided K-FAC)**, empirically discovering two genuinely new theoretical phenomena our library has not yet formalized:
-  1. **The Decoupled-Exponent Paradox ($a \neq b$)**: Exact non-monotonicity obstruction $\det(J_{\text{sym}}(D_{a,b})) = -\frac{(r_a - r_b)^2}{4}\frac{u^2 v^2}{\rho^6} < 0$ vs. strict descent $\langle M, D_{a,b}\rangle = \operatorname{tr}(C^{a-b} S) > 0$, plus the exact signal-to-noise whitening optimality of $a = 1/2$ under stochastic noise $\propto C^{1/2}$.
-  2. **The Inverse-Ball Shaped Weight Decay Theorem**: Exact proof that shaped WD $-\eta\lambda W R_b^2$ enforces $\|W R_b\|_{\mathrm{op}} \le s/\lambda$ (shrinking noisy small-$c_i$ weights as $c_i^{+b}$, the **inverse** of the transformed-coordinate Muon ball $\|W R_b^{-1}\|_{\mathrm{op}} \le s/\lambda$!) and triggers exact discrete WD instability whenever $\eta \lambda \max_i r_{b,i}^2 \ge 2$.
-
----
-
-## 4. Exact Framework-Grounded Support & Attack Matrix (`theory-lean-lab`)
-
-### 4.1 Existing Lean-Verified Theorems That Directly SUPPORT or ATTACK Toner
-
-| Direction | Verified Module & Exact Theorem | Exact Mathematical Verdict on Toner (`arXiv:2612.47176v1`) |
-|---|---|---|
-| **SUPPORT** | `O44.muon_2x2_det_pos_freezes_anisotropy_and_hits_zero` | **Rigorous reason plain Muon fails under anisotropic $C$ and why Toner's inner $H_a$ helps**: On $L(W) = \frac{1}{2}\|(W-W_*)C^{1/2}\|_F^2$ ($G = R C$), plain Muon (`a=b=0`) freezes the entire traceless-symmetric error $(p_2(R_t), q_2(R_t))$ while $\det R_t > 0$ and drifts into $\{\det < 0\}$. Under matched preconditioning $a = b = 1/2$, $\tilde R_t = R_t C^{1/2}$ obeys exact isotropic Muon $\tilde R_{t+1} = \tilde R_t - \eta \operatorname{polar}(\tilde R_t)$, completely eliminating the anisotropy freeze! |
-| **SUPPORT** | `O07.rect_polar_vonNeumann_duality` & `O07.rmsOpLe_muon_dual_pairing` | **Exact Finsler duality when $a = b$**: By setting $\tilde W = W R^{-1}$, `O07` proves `polar(G R) R` is the unique steepest-descent direction under the Mahalanobis operator norm $\|D R^{-1}\|_{\mathrm{op}} \le 1$, attaining exact dual pairing $\operatorname{tr}(S_R)$. |
-| **SUPPORT** | `O41.muon_spiked_tail_amplification` | **Explains why $b = 1/2$ fails and why Toner must shrink $b$ to $1/8$**: Plain `polar` already amplifies small-eigenvalue tail modes by $1/\varepsilon$; multiplying on the right by $R_b \propto C^{-b}$ amplifies tail parameter steps by an additional $\varepsilon^{-b}$, so large $b$ explodes tail noise/updates while small $b = 1/8$ keeps output-space tail steps damped as $\varepsilon^{3/8}$. |
-| **SUPPORT** | `O05.critical_batch_size_and_pareto_law` | **Explains why Toner's gain increases with batch size** (2M → 8M tokens/step): At larger $B$, stochastic variance $\propto B^{-1}$ drops below signal $\Delta W C$, allowing $C$-preconditioning to reduce $B_{\text{crit}}$ without amplifying mini-batch noise. |
-| **SUPPORT** | `A15.rmsnorm_vs_layernorm_separation` | **Explains Appendix E.1's 96–98% rank-1 mean spike $\bar x \bar x^\top$**: Unlike LayerNorm, RMSNorm is NOT shift-invariant (`rmsSq x = lnVar x + lnMean x ^ 2`), so Pre-RMSNorm residual streams accumulate a persistent nonzero mean $\bar x$, creating the rank-1 spike $c_1 \approx \|\bar x\|^2$ that Toner suppresses. |
-| **ATTACK** | `O38.flat_eigenmode_diag_precond_lower` & `O30.shampoo_soap_polar_equivalence_and_adam_rank_collapse` | **Direct rigorous attack on `AdamT` (Algorithm 2)**: `AdamT` computes $v_t = \beta_2 v_{t-1} + (1-\beta_2)(G_t H_t)^{\odot 2}$ in the **raw coordinate basis** rather than rotating into the eigenbasis of $C$ (as SOAP does in `O30`). On any delocalized/45°-rotated $C = R_{45}\operatorname{diag}(\lambda_{\max},\lambda_{\min})R_{45}^\top$, `O38` proves EVERY positive diagonal preconditioner leaves $\kappa(D^{-1/2} C^{3/4} D^{-1/2}) \ge (\lambda_{\max}/\lambda_{\min})^{3/4}$ (zero extra conditioning benefit from raw-basis Adam!). |
-| **ATTACK** | `O15.decoupled_wd_absorbing_ball`, `O41.muonW_finite_time_spec_envelope` & `E07.sgwd_eta_lam_one_period2_counterexample` | **Direct rigorous attack on Shaped Weight Decay ($-\eta\lambda W R_b^2$)**: Applying `O15`/`O41` coordinatewise in the eigenbasis of $C$ proves shaped WD enforces the per-eigenmode inverse ball $\|(W_t R_b) q_i\|_2 \le s/\lambda$ (and $\|W_t R_b\|_F \le \sqrt{n}\,s/\lambda$) — the **exact inverse** of the coordinate-change Muon ball $\|(W_t R_b^{-1}) q_i\|_2 \le s/\lambda$ — AND triggers discrete oscillation/explosion once $\eta \lambda \max_i r_{b,i}^2 > 2$ (for $d=1024$ and one $\epsilon=10^{-3}$ mode, $\max_i r_b^2$ jumps from $4.71$ at $b=1/8$ to $938.33$ at $b=3/4$ and $1019.84$ at $b=1$, explaining Figure 3's `×` divergences!). **Formally proved in `O45`.** |
-| **ATTACK** | `E07.muon_polar_preserves_balance` & `C01.imbalance_const_of_horizFlow` | **Direct rigorous attack on multi-layer sub-Riemannian balance**: `E07` proved standard Muon preserves exact 2-layer balance $C_{\text{bal}} = W_1 W_1^\top - W_2^\top W_2 = 0$ to **ALL orders in $\eta, \lambda$**. Right-multiplying by anisotropic $H_a, R_b$ **breaks `C01`/`E07` balance in 1 step** — even at matched $a = b$ (`O45.one_sided_right_precond_breaks_balance_2x2`: $W_1 = W_2 = I_2, U = \begin{pmatrix}0&1\\-1&0\end{pmatrix}, R = \operatorname{diag}(r_1, r_2) \implies C'_{\text{bal}} = \operatorname{diag}(-(r_1^2-r_2^2)\eta^2, (r_1^2-r_2^2)\eta^2) \neq 0$), injecting vertical fiber drift (`O37`). |
-
-### 4.2 Promoted Lean-Verified Core Module (`O45AsymmetricPolarAndShapedWD.lean`)
-
-The paper-independent theorems (`B01`, `B02`, `B03`, and the 2×2 balance-breaking part of `B04`) have been promoted into the paper-agnostic Lean 4 core module **`TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean`**:
-1. `asymmetric_polar_universal_descent` — exact spectral trace formula $\langle M, P H_b\rangle_F = \sum_i (d_{b,i}/d_{a,i})(Q^\top S Q)_{ii} \ge 0$ (strict $>0$ for $M \neq 0$) for ALL shapes $(m, n)$ and ranks.
-2. `symmetric_polar_monotone_1x2` & `asymmetric_polar_symm_jac_det` — global monotonicity at $r_a = r_b$ vs. exact `HasDerivAt`-verified $\det J_{\text{sym}} = -\frac{(r_a-r_b)^2}{4}\frac{(r_a x)^2 y^2}{\rho^6} < 0 \iff r_a \neq r_b \land x \neq 0 \land y \neq 0$.
-3. `asymmetric_polar_equilibration_and_three_line_intersection` — exact log-ratio rate $\dot x/x - \dot y/y = (1 - \kappa^{1-(a+b)})/\rho$ (equilibration iff $a+b=1$) and unique intersection of $a=1/2$, $a=b$, $a+b=1$ at $(1/2, 1/2)$.
-4. `right_precond_noise_whitening_unique` — $H_a (\tau C) H_a = \tau I \iff a = 1/2$ for any non-scalar $C$.
-5. `anisotropic_shaped_wd_inverse_ball` & `anisotropic_shaped_wd_divergence` — exact per-eigenmode inverse absorbing ball $\|(W_t R) q_i\|_2 \le s/\lambda$, global Frobenius bound $\|W_t R\|_F^2 \le n(s/\lambda)^2$, and geometric sign-flipping divergence for $\eta\lambda r_i^2 > 2$.
-6. `one_sided_right_precond_breaks_balance_2x2` — exact symbolic 1-step balance breaking $C'_{\text{bal}} = \operatorname{diag}(-(r_1^2-r_2^2)\eta^2, (r_1^2-r_2^2)\eta^2)$.
-7. `o45_asymmetric_polar_and_shaped_wd_witness` — exact rational witness $m_1=(64,3), m_2=(96,8) \implies \langle\Delta m, \Delta D\rangle = -11/5 < 0$ at $(a,b)=(1/2,1/8)$, plus $2\times 2$ balance and divergence witnesses.
+| Direction | Evidence Tag | Module & Exact Theorem | Exact Scoped Mathematical Verdict on `P01` |
+| :---: | :---: | :--- | :--- |
+| **SUPPORT** | `EXACT_INSTANCE` | `O07.rect_polar_vonNeumann_duality` | Matched ($a=b$) fixed-geometry `polar(M R) R` maximizes $\langle M, \Delta W\rangle_F$ over $\|\Delta W R^{-1}\|_{\mathrm{op}} \le 1$ (non-unique on $\ker(M R)$). |
+| **SUPPORT** | `EXACT_INSTANCE` | `O45.asymmetric_polar_universal_descent` & `asymmetric_polar_kantorovich_alignment` | Arbitrary-shape positive momentum alignment $\langle M, P R\rangle_F = \operatorname{tr}(T S) \ge \frac{2\sqrt{\ell u}}{\ell+u}\|M R\|_*$, plus exact weighted monotonicity in $\langle\cdot,\cdot\rangle_{T^{-1}}$. |
+| **SUPPORT** | `CONDITIONAL_TRANSFER` | `O45.right_precond_noise_whitening_unique` | Under exogenous noise covariance $\propto C$ and zero damping, $H_a(\tau C)H_a = \tau I \iff a = 1/2$ (fails away from $e=0$ in full Gaussian regression due to $+Cee^\top C$). |
+| **SUPPORT** | `EXACT_INSTANCE` | `M37` (`M37-R` Wide-Matrix Risk Theorem) | On wide matrices ($m < n$) under isotropic Gaussian error + proportional noise, $g'(a) < 0$ rigorously forces $a^* \in (b, 1]$, whereas $m \ge n$ has $a^* = b$. |
+| **ATTACK** | `EXACT_INSTANCE` | `O45.asymmetric_polar_frob_monotone_iff` | In ALL dimensions $m, n \ge 1$, $M \mapsto \operatorname{polar}(M H) R$ is Frobenius-monotone iff $H^{-1} R = \alpha I$ (rational witness $-11/5$ at $(1/2, 1/8)$). |
+| **ATTACK** | `COUNTEREXAMPLE` | `O45.shaped_wd_operator_norm_exceeds_one_witness` & `D43` (`D43-R`) | Shaped WD does NOT preserve the inverse operator-norm ball ($\|X_2\|_{\mathrm{op}} = \sqrt{17}/4 > 1$); worst-case moving amplification is $\Theta(\sqrt{\Gamma\log(1+T/\Gamma)})$. |
+| **ATTACK** | `COUNTEREXAMPLE` | `O45.shaped_wd_stationary_variance_cancellation` | Under i.i.d. centered forcing, shaped WD stationary variance is $\frac{\eta s^2 v_i}{\lambda(2-\eta\lambda r_i^2)}$ ($r_i^2$ cancels at small $\eta$, grows at large $\eta$). |
+| **ATTACK** | `CONDITIONAL_TRANSFER` | `O38.flat_eigenmode_diag_precond_lower` | On exact flat-eigenvector $C$, the frozen diagonal part of `AdamT` cannot improve the remaining $\sqrt{\kappa(C)}$ condition number left by $H = C^{-1/4}$. |
+| **ATTACK** | `COUNTEREXAMPLE` | `O45.one_sided_right_precond_breaks_balance_2x2` | Even at $W_1=W_2=I_2$ (where ordinary Muon preserves balance), one-sided anisotropic right-preconditioning breaks balance at 2nd order (while ordinary Muon already breaks general balance at 1st order). |
+| **ATTACK** | `EXACT_INSTANCE` | `M37` (`M37-R` Batch-Size No-Go Theorem) | After optimizing learning rate $h > 0$, the 1-step Gaussian model's optimal $a^*$ is **100% independent of batch size $B$** — ruling out simple 1-step Gaussian noise as the sole explanation of empirical batch-size shifts. |
 
 ---
 
-## 5. Framework-Native New Conjectures Catalyzed by `P01` (Queued in `CONJECTURES.md`)
+## 4. Upgraded Replacement Conjectures (All 3 Formalized & Closed in Lean 4!)
 
-1. **`O46` (`O` Pillar · `O02 × O05 × O15 × O41 × O44 × O45`) — Non-Aligned `(a, b)` Asymmetric Polar Pareto Frontier & Limit-Cycle Boundary**: Extend `O45`'s 1×2 three-line phase diagram (`a = 1/2`, `a = b`, `a + b = 1`) and `O44`'s non-aligned `2×2` anisotropy-freeze analysis to general $n \times n$ non-commuting $G = R C$: determine the exact Pareto trade-off between sliding down the noise-whitening line $(1/2, b)$ vs. staying on the monotone Finsler line $(b, b)$ under the discrete tail-stability cap $b < b_{\max}(\kappa)$, and characterize whether curl in $D_{a,b}$ ($a \neq b$) induces limit cycles on non-aligned quadratics.
-2. **`O47` (`C × O` Pillar · `C01 × C05 × E07 × O26 × O37 × O45`) — Gauge-Covariant Two-Sided Polar Balance Preservation on Multi-Layer Fibers**: Extending `O45.one_sided_right_precond_breaks_balance_2x2`, prove (a) impossibility of standard balance preservation under independent one-sided preconditioning on general $W_2 W_1$, and (b) exact all-order preservation of the metric-coupled balance $G^{-1} W_1 R_{\text{in}}^{-2} W_1^\top G^{-\top} - G^\top W_2^\top R_{\text{out}}^2 W_2 G = 0$ under covariant-contravariant two-sided preconditioning across the shared hidden fiber (matching K-FAC's Kronecker pair).
-3. **`M37` (`M × A` Pillar · `M01 × A15 × A39 × O07`) — Data-Weighted Mahalanobis Modular Norm & Rank-1 Pre-RMSNorm Spike Separation**: Generalize `M01.modular_deep_perturbation_bound` to $\|W\|_{C_\ell \to C_{\ell+1}} = \|C_{\ell+1}^{-1/2} W C_\ell^{1/2}\|_{\mathrm{op}}$, and on $C = \sigma^2 I + \mu^2 u u^\top$ ($\mu \gg \sigma$, modeling `A15`'s Pre-RMSNorm mean offset), prove an exact $\mu/\sigma$ slowdown of isotropic Muon on $u^\perp$ and exact zero-error equivalence between $O(d_{\text{in}})$ rank-1 deflation $R_{\text{rank1}}$ and $O(d_{\text{in}}^3)$ full $C^{-a}$ preconditioning whenever $C|_{u^\perp}$ is isotropic.
-4. **`D43` (`D × O` Pillar · `O15 × E07 × O41 × O45 × M31`) — Anisotropic Weight Decay as Implicit Spectral Filtering vs. Muon Tail Amplification**: On a spiked signal+noise covariance $C = \sum_{i\le k} \lambda_i u_i u_i^\top + \sigma^2 P_\perp$, prove that shaped WD $-\eta\lambda W R_b^2$ within $0 < b < \frac{\ln(1/(\eta\lambda))}{2\ln(\bar c/\sigma^2)}$ suppresses noise-subspace weights by an extra factor $(\sigma^2/\bar c)^b$ relative to isotropic MuonW, rigorously compensating `O41.muon_spiked_tail_amplification` and improving finite-time signal-to-noise ratio.
-
-*(Paper Atlas Entry #01 — Lean-verified core bridge in `O45`, 4 framework-native conjectures queued, ready for external review & Paper #02!)*
+Per the referee audit, naive `O46`, `O47(b)`, `M37`, and `D43` were withdrawn/refactored and replaced by the referee's three mathematically airtight P0 targets (plus the standalone `O47(a)` universal balance-obstruction lemma):
+1. **`M37` (`M37-R` → `M37WidePolarRiskAndBatchNoGo.lean`)**: Rectangularity-dependent optimal preconditioning (`m ≥ n ⟹ a* = b` vs. wide `m < n ⟹ g'(a) < 0` and `a* ∈ (b, 1]`), fixed-$h$ batch comparative statics, and the LR-optimized batch-size no-go theorem!
+2. **`D43` (`D43-R` → `D43MovingShapedWDAmplification.lean`)**: Exact two-sided sharp operator-norm amplification bounds $c\sqrt{\Gamma \log(1 + T/\Gamma)} \le \mathcal{A}(T, \Gamma) \le \sqrt{2\Gamma\log(1 + T/\Gamma)}$ under non-commuting time-varying shaped weight decay!
+3. **`O46` (`O46-R` → `O46WideAsymmetricPolarTwoCycle.lean`)**: Exact convex even Lyapunov potential $V(Z) = \|Z\|_F^2 - g(Z)$, asymptotic sign reversal $Z_t + Z_{t+1} \to 0$, exact classification of all two-cycles and unique global minimization on $\Pi_{\mathrm{top}\,m}(K B^{-1})$, strict saddle instability of all non-principal invariant subspaces, and global convergence to the top-mode two-cycle on wide $1\times n$ vectors!
 
 ---
 
@@ -207,8 +151,146 @@ The paper-independent theorems (`B01`, `B02`, `B03`, and the 2×2 balance-breaki
 
 ---
 
+### `D43` — D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay
+*File*: `TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean` (668 lines | 3 theorems, 0 lemmas, 2 defs)
+
+**Definitions**: `SPDContraction`, `backVec`
+
+```lean
+theorem loewner_inv_of_loewner {n : ℕ} (X Y : SPDContraction n) {γ : ℝ} (hγ : 0 ≤ γ)
+    (hloew : ∀ u : Fin n → ℝ, dotProduct u (X.A.mulVec u) ≤ γ * dotProduct u (Y.A.mulVec u)) :
+    ∀ v : Fin n → ℝ, dotProduct v (Y.Ainv.mulVec v) ≤ γ * dotProduct v (X.Ainv.mulVec v)
+
+theorem moving_shaped_wd_upper_bound {m n T : ℕ} (hT : 1 ≤ T)
+    (M : ℕ → SPDContraction n)
+    (F O : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (γ : ℕ → ℝ) {Γ : ℝ} (hΓ : 1 ≤ Γ)
+    (hγ_ge : ∀ t, 1 ≤ γ t)
+    (hγ_prod : ∏ t ∈ Finset.range (T - 1), γ t ≤ Γ)
+    (hvar : ∀ t < T - 1, ∀ u : Fin n → ℝ,
+      dotProduct u ((M (t + 1)).A.mulVec u) ≤ γ t * dotProduct u ((M t).A.mulVec u))
+    (hO : ∀ t, SpecLe (O t) 1)
+    (hF0 : F 0 = 0)
+    (hFstep : ∀ t, F (t + 1) = F t * (1 - (M t).A) - O t * (M t).As) :
+    SpecLe (F T * (M (T - 1)).As) (Real.sqrt (2 * Γ * Real.log (1 + (T : ℝ) / Γ)))
+
+theorem moving_shaped_wd_lower_bound {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL : 1 ≤ L) :
+    let G := Nat.ceil Γ
+    let T := G * (2 ^ L - 1) + 1
+    let a : Fin L → ℝ := fun j => (2 : ℝ) ^ (-(j.val + 1 : ℤ))
+    let c_mode : Fin L → ℝ := fun j =>
+      ∑ k ∈ Finset.Ico (G * (2 ^ j.val - 1) + 1) (G * (2 ^ (j.val + 1) - 1) + 1),
+        (a j / Real.sqrt Γ) * (1 - a j) * (1 - a j / Γ) ^ (k - 1)
+    (∀ j : Fin L, (Real.exp (-4) / 4) * Real.sqrt Γ ≤ c_mode j) ∧
+    (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
+      ∑ j : Fin L, c_mode j ^ 2
+
+```
+
+---
+
+### `M37` — M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Preconditioning, — Wide-Matrix Projector Derivative & Batch-Size No-Go T
+*File*: `TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean` (594 lines | 7 theorems, 0 lemmas, 3 defs)
+
+**Definitions**: `HasMatDerivAt`, `batchSignalFactor`, `oneStepRisk`
+
+```lean
+theorem rowspace_projector_hasDerivAt {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (Ginv : ℝ → Matrix (Fin m) (Fin m) ℝ)
+    (Ginv' : Matrix (Fin m) (Fin m) ℝ)
+    (L : Matrix (Fin n) (Fin n) ℝ) {a₀ : ℝ}
+    (hL : Lᵀ = L)
+    (hA : HasMatDerivAt A (-(A a₀ * L)) a₀)
+    (hGinv : HasMatDerivAt Ginv Ginv' a₀)
+    (hinv_left : ∀ a, Ginv a * (A a * (A a)ᵀ) = 1)
+    (hinv_right0 : (A a₀ * (A a₀)ᵀ) * Ginv a₀ = 1) :
+    let Proj : ℝ → Matrix (Fin n) (Fin n) ℝ := fun a => (A a)ᵀ * Ginv a * A a
+    HasMatDerivAt Proj (-(Proj a₀ * L * (1 - Proj a₀) + (1 - Proj a₀) * L * Proj a₀)) a₀
+
+theorem wide_projector_curvature_cost_hasDerivAt {n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (Proj : ℝ → Matrix (Fin n) (Fin n) ℝ) {b a₀ : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
+    (hP_symm : (Proj a₀)ᵀ = Proj a₀) (hP_idem : Proj a₀ * Proj a₀ = Proj a₀)
+    (hP_deriv : HasMatDerivAt Proj
+      (-(Proj a₀ * orthDiag Q (fun i => Real.log (c i)) * (1 - Proj a₀) +
+        (1 - Proj a₀) * orthDiag Q (fun i => Real.log (c i)) * Proj a₀)) a₀) :
+    let M := orthDiag Q (fun i => c i ^ (1 - 2 * b))
+    let g' := -∑ i : Fin n, ∑ j : Fin n,
+      (c i ^ (1 - 2 * b) - c j ^ (1 - 2 * b)) *
+      (Real.log (c i) - Real.log (c j)) *
+      (Qᵀ * Proj a₀ * Q) i j ^ 2
+    HasDerivAt (fun a => Matrix.trace (M * Proj a)) g' a₀ ∧
+    (b < 1 / 2 → g' ≤ 0) ∧
+    (b < 1 / 2 → (∃ i j : Fin n, c i ≠ c j ∧ (Qᵀ * Proj a₀ * Q) i j ≠ 0) → g' < 0)
+
+theorem tall_square_risk_minimizer_eq_b {mn B τ h b g₀ : ℝ} {f g : ℝ → ℝ}
+    (hB : 0 < B) (hh : 0 < h)
+    (hg : ∀ a, g a = g₀)
+    (hf_max : ∀ a, a ≠ b → f a < f b) :
+    ∀ a, a ≠ b → oneStepRisk mn B τ h f g b < oneStepRisk mn B τ h f g a
+
+theorem wide_risk_minimizer_strictly_gt_b {mn B τ h b g' : ℝ} {f g : ℝ → ℝ}
+    (hh : 0 < h) (hb0 : 0 ≤ b) (hb1 : b < 1)
+    (hf_max : ∀ a ∈ Set.Icc (0 : ℝ) 1, f a ≤ f b)
+    (hf_deriv : HasDerivAt f 0 b)
+    (hg_anti : ∀ a ∈ Set.Icc (0 : ℝ) b, g b ≤ g a)
+    (hg_deriv : HasDerivAt g g' b) (hg'_neg : g' < 0) :
+    HasDerivAt (oneStepRisk mn B τ h f g) ((h ^ 2 / 2) * g') b ∧
+    (h ^ 2 / 2) * g' < 0 ∧
+    (∀ a ∈ Set.Icc (0 : ℝ) b, ∃ a' ∈ Set.Ioc b 1,
+      oneStepRisk mn B τ h f g a' < oneStepRisk mn B τ h f g a) ∧
+    (∀ aStar ∈ Set.Icc (0 : ℝ) 1,
+      (∀ a ∈ Set.Icc (0 : ℝ) 1, oneStepRisk mn B τ h f g aStar ≤ oneStepRisk mn B τ h f g a) →
+      b < aStar)
+
+theorem fixed_step_batch_comparative_statics {mn B₁ B₂ τ h : ℝ} {f g : ℝ → ℝ}
+    {S : Set ℝ} {a₁ a₂ : ℝ}
+    (hB1 : 0 < B₁) (hB12 : B₁ < B₂) (hτ : 0 < τ) (hh : 0 < h)
+    (ha1 : a₁ ∈ S) (ha2 : a₂ ∈ S)
+    (hmin1 : ∀ a ∈ S, oneStepRisk mn B₁ τ h f g a₁ ≤ oneStepRisk mn B₁ τ h f g a)
+    (hmin2 : ∀ a ∈ S, oneStepRisk mn B₂ τ h f g a₂ ≤ oneStepRisk mn B₂ τ h f g a) :
+    f a₁ ≤ f a₂ ∧
+    g a₁ ≤ g a₂ ∧
+    (StrictAntiOn f S → a₂ ≤ a₁)
+
+theorem lr_optimized_batch_size_nogo {mn B₁ B₂ τ : ℝ} {f g : ℝ → ℝ}
+    (hB1 : 0 < B₁) (hB2 : 0 < B₂) :
+    (∀ B : ℝ, 0 < B → ∀ a : ℝ, 0 < f a → 0 < g a →
+      let hStar := batchSignalFactor B τ * f a / g a
+      0 < hStar ∧
+      oneStepRisk mn B τ hStar f g a =
+        mn / 2 - (1 / (2 * (1 + τ ^ 2 / B))) * (f a ^ 2 / g a) ∧
+      ∀ h : ℝ, oneStepRisk mn B τ hStar f g a ≤ oneStepRisk mn B τ h f g a) ∧
+    (∀ (S : Set ℝ) (aStar : ℝ), (∀ a ∈ S, 0 < f a ∧ 0 < g a) → aStar ∈ S →
+      ((∀ a ∈ S,
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f aStar / g aStar) f g aStar ≤
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f a / g a) f g a) ↔
+       (∀ a ∈ S, f a ^ 2 / g a ≤ f aStar ^ 2 / g aStar)) ∧
+      ((∀ a ∈ S,
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f aStar / g aStar) f g aStar ≤
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f a / g a) f g a) ↔
+       (∀ a ∈ S,
+          oneStepRisk mn B₂ τ (batchSignalFactor B₂ τ * f aStar / g aStar) f g aStar ≤
+          oneStepRisk mn B₂ τ (batchSignalFactor B₂ τ * f a / g a) f g a)))
+
+theorem m37_wide_polar_risk_witness :
+    let c : Fin 2 → ℝ := ![4, 1]
+    let Proj₀ : Matrix (Fin 2) (Fin 2) ℝ := (1 / 5 : ℝ) • !![4, 2; 2, 1]
+    Proj₀ᵀ = Proj₀ ∧
+    Proj₀ * Proj₀ = Proj₀ ∧
+    (-∑ i : Fin 2, ∑ j : Fin 2,
+      (c i ^ (1 - 2 * (0 : ℝ)) - c j ^ (1 - 2 * (0 : ℝ))) *
+      (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = -(24 / 25 : ℝ) * Real.log 4 ∧
+    -(24 / 25 : ℝ) * Real.log 4 < 0
+
+```
+
+---
+
 ### `O45` — O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br
-*File*: `TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean` (901 lines | 9 theorems, 0 lemmas, 3 defs)
+*File*: `TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean` (1632 lines | 17 theorems, 6 lemmas, 3 defs)
 
 **Definitions**: `orthDiag`, `asymPolar2`, `vecNorm2`
 
@@ -299,6 +381,90 @@ theorem anisotropic_shaped_wd_divergence {m n : ℕ}
       (W t).mulVec q = (1 - η * lam * r i ^ 2) ^ t • ((W 0).mulVec q) ∧
       vecNorm2 ((W t).mulVec q) = |1 - η * lam * r i ^ 2| ^ t * vecNorm2 ((W 0).mulVec q)
 
+theorem anisotropic_shaped_wd_tendsto_atTop {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
+    (W : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    {η lam : ℝ} (hQ2 : Qᵀ * Q = 1)
+    (hstep : ∀ t, W (t + 1) = W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)))
+    (i : Fin n) (hdiv : 2 < η * lam * r i ^ 2)
+    (hinit : (W 0).mulVec (fun j => Q j i) ≠ 0) :
+    Filter.Tendsto (fun t : ℕ => vecNorm2 ((W t).mulVec (fun j => Q j i)))
+      Filter.atTop Filter.atTop
+
+theorem shaped_wd_operator_norm_exceeds_one_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, (1 / 2 : ℝ)]
+    let O₀ : Matrix (Fin 1) (Fin 2) ℝ := !![0, -1]
+    let O₁ : Matrix (Fin 1) (Fin 2) ℝ := !![-1, 0]
+    let X₀ : Matrix (Fin 1) (Fin 2) ℝ := 0
+    let X₁ := X₀ * (1 - A) - O₀ * A
+    let X₂ := X₁ * (1 - A) - O₁ * A
+    SpecLe O₀ 1 ∧ SpecLe O₁ 1 ∧
+    X₂ = !![1, (1 / 4 : ℝ)] ∧
+    frobInner X₂ X₂ = 17 / 16 ∧ (1 : ℝ) < frobInner X₂ X₂
+
+theorem shaped_wd_stationary_variance_cancellation {η lam r s v : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hr : 0 < r) (hstab : η * lam * r ^ 2 < 2) :
+    (η ^ 2 * s ^ 2 * r ^ 2 * v) / (1 - (1 - η * lam * r ^ 2) ^ 2) =
+      (η * s ^ 2 * v) / (lam * (2 - η * lam * r ^ 2))
+
+theorem asymmetric_polar_weighted_monotonicity {m n : ℕ}
+    (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (Q S₁ S₂ : Matrix (Fin n) (Fin n) ℝ)
+    (d_a d_b : Fin n → ℝ)
+    (hQ2 : Qᵀ * Q = 1) (hdb : ∀ i, 0 < d_b i)
+    (hpol₁ : IsRectPolar (M₁ * orthDiag Q d_a) P₁ S₁)
+    (hpol₂ : IsRectPolar (M₂ * orthDiag Q d_a) P₂ S₂) :
+    let R := orthDiag Q d_b
+    let Tinv := orthDiag Q (fun i => d_a i / d_b i)
+    0 ≤ frobInner (M₁ - M₂) ((P₁ * R - P₂ * R) * Tinv)
+
+theorem asymmetric_polar_frob_monotone_iff {m n : ℕ} (hm : 0 < m)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (d_a d_b : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i) :
+    let H := orthDiag Q d_a
+    let R := orthDiag Q d_b
+    ((∃ α : ℝ, 0 < α ∧ ∀ i, d_b i / d_a i = α) →
+      ∀ (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ),
+        IsRectPolar (M₁ * H) P₁ S₁ → IsRectPolar (M₂ * H) P₂ S₂ →
+        0 ≤ frobInner (M₁ - M₂) (P₁ * R - P₂ * R)) ∧
+    ((∃ i₀ j₀ : Fin n, d_b i₀ / d_a i₀ ≠ d_b j₀ / d_a j₀) →
+      ∃ (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ),
+        IsRectPolar (M₁ * H) P₁ S₁ ∧ IsRectPolar (M₂ * H) P₂ S₂ ∧
+        frobInner (M₁ - M₂) (P₁ * R - P₂ * R) < 0)
+
+theorem asymmetric_polar_kantorovich_alignment {m n : ℕ}
+    (M P P_R : Matrix (Fin m) (Fin n) ℝ) (Q S S_R : Matrix (Fin n) (Fin n) ℝ)
+    (d_a d_b : Fin n → ℝ) {ℓ u : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i)
+    (hℓ : 0 < ℓ) (hbound : ∀ i, ℓ ≤ d_b i / d_a i ∧ d_b i / d_a i ≤ u)
+    (hpol : IsRectPolar (M * orthDiag Q d_a) P S)
+    (hpolR : IsRectPolar (M * orthDiag Q d_b) P_R S_R) :
+    let R := orthDiag Q d_b
+    (2 * Real.sqrt (ℓ * u) / (ℓ + u)) * Matrix.trace S_R ≤ frobInner M (P * R) ∧
+    frobInner M (P * R) ≤ Matrix.trace S_R
+
+theorem deterministic_asymmetric_polar_conjugacy {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (E P : ℕ → Matrix (Fin m) (Fin n) ℝ) (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    {η a b : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
+    (hpol : ∀ t, IsRectPolar (E t * orthDiag Q (fun i => c i ^ (1 - a))) (P t) (S t))
+    (hstep : ∀ t, E (t + 1) = E t - η • (P t * orthDiag Q (fun i => c i ^ (-b)))) :
+    let Y : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t => E t * orthDiag Q (fun i => c i ^ b)
+    (∀ t, Y (t + 1) = Y t - η • P t) ∧
+    (∀ t, IsRectPolar (Y t * orthDiag Q (fun i => c i ^ (1 - a - b))) (P t) (S t))
+
+theorem ordinary_muon_breaks_general_balance_2x2 {η : ℝ} :
+    let S : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, (1 : ℝ)]
+    let U : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
+    let W₁' := S + η • U
+    let W₂' := S + η • U
+    imbalance S S = 0 ∧
+    IsPolarDecomp (horizStep1 S U) U (Matrix.diagonal ![1, (2 : ℝ)]) ∧
+    IsPolarDecomp (horizStep2 S U) U S ∧
+    imbalance W₁' W₂' = !![0, -(2 * η); -(2 * η), 0] ∧
+    (η ≠ 0 → imbalance W₁' W₂' ≠ 0)
+
 theorem one_sided_right_precond_breaks_balance_2x2 {r₁ r₂ η : ℝ}
     (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) :
     let W₁ : Matrix (Fin 2) (Fin 2) ℝ := 1
@@ -324,5 +490,83 @@ theorem o45_asymmetric_polar_and_shaped_wd_witness :
               ((1 : Matrix (Fin 2) (Fin 2) ℝ) + (1 / 10 : ℝ) • (!![0, 1; -1, 0] * Matrix.diagonal ![(2 : ℝ), 1])) =
       Matrix.diagonal ![(-3 / 100 : ℝ), 3 / 100] ∧
     (1 : ℝ) < |(1 : ℝ) - 3|
+
+```
+
+---
+
+### `O46` — O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Convex Even Lyapunov Potential, Asymptotic Sign Reversal, — Top-`m` Two-Cycle Global 
+*File*: `TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean` (1337 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem wide_polar_lyapunov_descent_and_sign_reversal {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (lam k : Fin n → ℝ)
+    (Z P : ℕ → Matrix (Fin m) (Fin n) ℝ) (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    {η s : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1)
+    (hk : ∀ i, 0 < k i) (hη : 0 < η) (hs : 0 < s)
+    (hpol : ∀ t, IsRectPolar (Z t * orthDiag Q (fun i => Real.sqrt (k i))) (P t) (S t))
+    (hstep : ∀ t, Z (t + 1) =
+      Z t * (1 - orthDiag Q lam) - (η * s) • (P t * orthDiag Q (fun i => Real.sqrt (k i)))) :
+    let Λs := orthDiag Q (fun i => Real.sqrt (lam i))
+    let V : ℕ → ℝ := fun t =>
+      frobInner (Z t) (Z t) - (1 / 2) * frobInner (Z t * Λs) (Z t * Λs) -
+      (η * s) * Matrix.trace (S t)
+    (∀ t : ℕ, V (t + 1) - V t ≤
+      -(1 / 2) * frobInner ((Z t + Z (t + 1)) * Λs) ((Z t + Z (t + 1)) * Λs)) ∧
+    (∀ t : ℕ, -((η * s) ^ 2 / 2) * ∑ i : Fin n, (k i / (2 - lam i)) ≤ V t) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        frobInner ((Z t + Z (t + 1)) * Λs) ((Z t + Z (t + 1)) * Λs) ≤
+        2 * (V 0 + ((η * s) ^ 2 / 2) * ∑ i : Fin n, (k i / (2 - lam i)))) ∧
+    Filter.Tendsto (fun t : ℕ => frobInner (Z t + Z (t + 1)) (Z t + Z (t + 1)))
+      Filter.atTop (nhds 0)
+
+theorem wide_polar_two_cycle_classification_and_top_m_minimum {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (lam k : Fin n → ℝ)
+    {η s : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1)
+    (hk : ∀ i, 0 < k i) (hη : 0 < η) (hs : 0 < s) :
+    let Λ := orthDiag Q lam
+    let Λs := orthDiag Q (fun i => Real.sqrt (lam i))
+    let Ks := orthDiag Q (fun i => Real.sqrt (k i))
+    let B := orthDiag Q (fun i => 2 - lam i)
+    let Binv := orthDiag Q (fun i => (2 - lam i)⁻¹)
+    (∀ (Z P : Matrix (Fin m) (Fin n) ℝ),
+      Z * (1 - Λ) - (η * s) • (P * Ks) = -Z ↔ Z * B = (η * s) • (P * Ks)) ∧
+    (∀ (S : Finset (Fin n)) (P_S : Matrix (Fin m) (Fin n) ℝ),
+      SpecLe P_S 1 →
+      P_Sᵀ * P_S = orthDiag Q (fun i => if i ∈ S then (1 : ℝ) else 0) →
+      let Z_S := (η * s) • (P_S * Ks * Binv)
+      let S_mat := (η * s) • orthDiag Q (fun i => if i ∈ S then k i / (2 - lam i) else 0)
+      IsRectPolar (Z_S * Ks) P_S S_mat ∧
+      Z_S * (1 - Λ) - (η * s) • (P_S * Ks) = -Z_S ∧
+      frobInner Z_S Z_S - (1 / 2) * frobInner (Z_S * Λs) (Z_S * Λs) - (η * s) * Matrix.trace S_mat =
+        -((η * s) ^ 2 / 2) * ∑ i ∈ S, (k i / (2 - lam i)))
+
+theorem wide_polar_1xn_saddle_and_local_contraction {n : ℕ} (hn : 0 < n)
+    (lam k : Fin n → ℝ)
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1) (hk : ∀ i, 0 < k i)
+    (htop : ∀ i : Fin n, i ≠ ⟨0, hn⟩ → k i / (2 - lam i) < k ⟨0, hn⟩ / (2 - lam ⟨0, hn⟩)) :
+    let b : Fin n → ℝ := fun i => 2 - lam i
+    let μ : Fin n → ℝ := fun i => k i / b i
+    (∀ j : Fin n, j ≠ ⟨0, hn⟩ → 1 < 1 + b ⟨0, hn⟩ * (μ ⟨0, hn⟩ / μ j - 1)) ∧
+    (∀ i : Fin n, i ≠ ⟨0, hn⟩ → |1 + b i * (μ i / μ ⟨0, hn⟩ - 1)| < 1)
+
+theorem wide_polar_1xn_global_top_mode_convergence {n : ℕ} (hn : 0 < n)
+    (lam k : Fin n → ℝ) (Y : ℕ → (Fin n → ℝ)) {η s : ℝ}
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1)
+    (hk : ∀ i, 0 < k i) (hη : 0 < η) (hs : 0 < s)
+    (htop : ∀ i : Fin n, i ≠ ⟨0, hn⟩ → k i / (2 - lam i) < k ⟨0, hn⟩ / (2 - lam ⟨0, hn⟩))
+    (hY0_ne : ∀ t : ℕ, Y t ⟨0, hn⟩ ≠ 0)
+    (hstep : ∀ t i, Y (t + 1) i =
+      (1 - lam i) * Y t i - (η * s) * (k i * Y t i / vecNorm2 (fun j => k j * Y t j))) :
+    let b : Fin n → ℝ := fun i => 2 - lam i
+    let μ : Fin n → ℝ := fun i => k i / b i
+    let α : ℕ → ℝ := fun t => (η * s) / vecNorm2 (fun j => k j * Y t j)
+    Filter.Tendsto α Filter.atTop (nhds (1 / μ ⟨0, hn⟩)) ∧
+    (∀ i : Fin n, i ≠ ⟨0, hn⟩ → Filter.Tendsto (fun t => Y t i) Filter.atTop (nhds 0)) ∧
+    (∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
+      Filter.Tendsto (fun t => (-1 : ℝ) ^ t * Y t ⟨0, hn⟩) Filter.atTop
+        (nhds (σ * (η * s / b ⟨0, hn⟩))))
 
 ```

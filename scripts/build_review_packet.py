@@ -504,11 +504,11 @@ def main() -> int:
     paper_files = sorted(papers_dir.glob("P*.md")) if papers_dir.exists() else []
     if atlas_path.exists() or paper_files:
         pap_prompt = make_referee_prompt(
-            "Real-Paper Synthesis, Mathematical Audit & Catalyzed Conjectures Audit (`P` Track + Promoted Lean Modules)",
+            "Real-Paper Synthesis, Mathematical Audit & Paper-Motivated Core Modules (`P` Track + Promoted Lean Modules)",
             [
-                "Audit our Positive and Adversarial mathematical claims on each paper (e.g., P01 Toner): verify whether our attacks (non-monotonicity iff a != b, shaped-WD inverse absorbing ball & discrete divergence, raw-basis AdamT vs O38, one-sided balance breaking, rank-1 mean spike) are mathematically airtight or contain any flaw/overstatement;",
-                "Audit the exact Lean 4 theorem statements of promoted paper-motivated modules (e.g., O45) below for vacuousness, hidden hypotheses, or gaps relative to the paper claims;",
-                "Critique the 4 framework-native new conjectures catalyzed by the paper (O46, O47, M37, D43): identify which are genuinely deep & well-posed, fix any missing hypotheses, and spot any subtle pitfalls before Lean formalization.",
+                "Audit our Positive and Adversarial mathematical claims on each paper (e.g., P01 Toner) AND verify every Evidence Tag (`EXACT_INSTANCE`, `CONDITIONAL_TRANSFER`, `COUNTEREXAMPLE`, `EMPIRICAL_HYPOTHESIS`, `ANALOGY`) for overstatement or invalid theorem transfer;",
+                "Audit the exact Lean 4 theorem statements of ALL promoted paper-motivated core modules below (`O45`, `M37`, `D43`, `O46`, ...) for vacuousness, hidden hypotheses, or gaps relative to the claimed mathematical conclusions;",
+                "Identify any remaining subtle mathematical gaps or next high-leverage bridge conjectures needed before moving to the next paper.",
             ],
         )
         pap_parts = []

@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `6c4ab69`, committed `2026-12-30 11:48:10 -0800`)
-- **Generated**: `2026-12-30 19:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 290 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `290` Lean files (`284,739` lines), **`2009`** public `theorem` declarations, **`1259`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=45 (Optimizers) | `D`=42 (Dynamics & Generalization) | `M`=36 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `b698817`, committed `2026-12-30 11:58:56 -0800`)
+- **Generated**: `2026-12-30 21:08 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 293 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `293` Lean files (`288,069` lines), **`2031`** public `theorem` declarations, **`1265`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=46 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=93
 
 ---
-## All 36 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 37 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -3756,5 +3756,101 @@ theorem relu_kink_offdiag_imbalance_generation_witness :
       (∀ j k, HasDerivAt (fun s => W s j k)
         (-1 * W 0 j k + nlHorizW relu (a 0) (W 0) X u₀ j k) 0) →
       HasDerivAt (fun s => nlImbalance (a s) (W s) 0 1) 4 0
+
+```
+
+### `M37` — M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Preconditioning, — Wide-Matrix Projector Derivative & Batch-Size No-Go T
+*File*: `TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean` (594 lines | 7 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem rowspace_projector_hasDerivAt {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (Ginv : ℝ → Matrix (Fin m) (Fin m) ℝ)
+    (Ginv' : Matrix (Fin m) (Fin m) ℝ)
+    (L : Matrix (Fin n) (Fin n) ℝ) {a₀ : ℝ}
+    (hL : Lᵀ = L)
+    (hA : HasMatDerivAt A (-(A a₀ * L)) a₀)
+    (hGinv : HasMatDerivAt Ginv Ginv' a₀)
+    (hinv_left : ∀ a, Ginv a * (A a * (A a)ᵀ) = 1)
+    (hinv_right0 : (A a₀ * (A a₀)ᵀ) * Ginv a₀ = 1) :
+    let Proj : ℝ → Matrix (Fin n) (Fin n) ℝ := fun a => (A a)ᵀ * Ginv a * A a
+    HasMatDerivAt Proj (-(Proj a₀ * L * (1 - Proj a₀) + (1 - Proj a₀) * L * Proj a₀)) a₀
+
+theorem wide_projector_curvature_cost_hasDerivAt {n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (Proj : ℝ → Matrix (Fin n) (Fin n) ℝ) {b a₀ : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
+    (hP_symm : (Proj a₀)ᵀ = Proj a₀) (hP_idem : Proj a₀ * Proj a₀ = Proj a₀)
+    (hP_deriv : HasMatDerivAt Proj
+      (-(Proj a₀ * orthDiag Q (fun i => Real.log (c i)) * (1 - Proj a₀) +
+        (1 - Proj a₀) * orthDiag Q (fun i => Real.log (c i)) * Proj a₀)) a₀) :
+    let M := orthDiag Q (fun i => c i ^ (1 - 2 * b))
+    let g' := -∑ i : Fin n, ∑ j : Fin n,
+      (c i ^ (1 - 2 * b) - c j ^ (1 - 2 * b)) *
+      (Real.log (c i) - Real.log (c j)) *
+      (Qᵀ * Proj a₀ * Q) i j ^ 2
+    HasDerivAt (fun a => Matrix.trace (M * Proj a)) g' a₀ ∧
+    (b < 1 / 2 → g' ≤ 0) ∧
+    (b < 1 / 2 → (∃ i j : Fin n, c i ≠ c j ∧ (Qᵀ * Proj a₀ * Q) i j ≠ 0) → g' < 0)
+
+theorem tall_square_risk_minimizer_eq_b {mn B τ h b g₀ : ℝ} {f g : ℝ → ℝ}
+    (hB : 0 < B) (hh : 0 < h)
+    (hg : ∀ a, g a = g₀)
+    (hf_max : ∀ a, a ≠ b → f a < f b) :
+    ∀ a, a ≠ b → oneStepRisk mn B τ h f g b < oneStepRisk mn B τ h f g a
+
+theorem wide_risk_minimizer_strictly_gt_b {mn B τ h b g' : ℝ} {f g : ℝ → ℝ}
+    (hh : 0 < h) (hb0 : 0 ≤ b) (hb1 : b < 1)
+    (hf_max : ∀ a ∈ Set.Icc (0 : ℝ) 1, f a ≤ f b)
+    (hf_deriv : HasDerivAt f 0 b)
+    (hg_anti : ∀ a ∈ Set.Icc (0 : ℝ) b, g b ≤ g a)
+    (hg_deriv : HasDerivAt g g' b) (hg'_neg : g' < 0) :
+    HasDerivAt (oneStepRisk mn B τ h f g) ((h ^ 2 / 2) * g') b ∧
+    (h ^ 2 / 2) * g' < 0 ∧
+    (∀ a ∈ Set.Icc (0 : ℝ) b, ∃ a' ∈ Set.Ioc b 1,
+      oneStepRisk mn B τ h f g a' < oneStepRisk mn B τ h f g a) ∧
+    (∀ aStar ∈ Set.Icc (0 : ℝ) 1,
+      (∀ a ∈ Set.Icc (0 : ℝ) 1, oneStepRisk mn B τ h f g aStar ≤ oneStepRisk mn B τ h f g a) →
+      b < aStar)
+
+theorem fixed_step_batch_comparative_statics {mn B₁ B₂ τ h : ℝ} {f g : ℝ → ℝ}
+    {S : Set ℝ} {a₁ a₂ : ℝ}
+    (hB1 : 0 < B₁) (hB12 : B₁ < B₂) (hτ : 0 < τ) (hh : 0 < h)
+    (ha1 : a₁ ∈ S) (ha2 : a₂ ∈ S)
+    (hmin1 : ∀ a ∈ S, oneStepRisk mn B₁ τ h f g a₁ ≤ oneStepRisk mn B₁ τ h f g a)
+    (hmin2 : ∀ a ∈ S, oneStepRisk mn B₂ τ h f g a₂ ≤ oneStepRisk mn B₂ τ h f g a) :
+    f a₁ ≤ f a₂ ∧
+    g a₁ ≤ g a₂ ∧
+    (StrictAntiOn f S → a₂ ≤ a₁)
+
+theorem lr_optimized_batch_size_nogo {mn B₁ B₂ τ : ℝ} {f g : ℝ → ℝ}
+    (hB1 : 0 < B₁) (hB2 : 0 < B₂) :
+    (∀ B : ℝ, 0 < B → ∀ a : ℝ, 0 < f a → 0 < g a →
+      let hStar := batchSignalFactor B τ * f a / g a
+      0 < hStar ∧
+      oneStepRisk mn B τ hStar f g a =
+        mn / 2 - (1 / (2 * (1 + τ ^ 2 / B))) * (f a ^ 2 / g a) ∧
+      ∀ h : ℝ, oneStepRisk mn B τ hStar f g a ≤ oneStepRisk mn B τ h f g a) ∧
+    (∀ (S : Set ℝ) (aStar : ℝ), (∀ a ∈ S, 0 < f a ∧ 0 < g a) → aStar ∈ S →
+      ((∀ a ∈ S,
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f aStar / g aStar) f g aStar ≤
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f a / g a) f g a) ↔
+       (∀ a ∈ S, f a ^ 2 / g a ≤ f aStar ^ 2 / g aStar)) ∧
+      ((∀ a ∈ S,
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f aStar / g aStar) f g aStar ≤
+          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f a / g a) f g a) ↔
+       (∀ a ∈ S,
+          oneStepRisk mn B₂ τ (batchSignalFactor B₂ τ * f aStar / g aStar) f g aStar ≤
+          oneStepRisk mn B₂ τ (batchSignalFactor B₂ τ * f a / g a) f g a)))
+
+theorem m37_wide_polar_risk_witness :
+    let c : Fin 2 → ℝ := ![4, 1]
+    let Proj₀ : Matrix (Fin 2) (Fin 2) ℝ := (1 / 5 : ℝ) • !![4, 2; 2, 1]
+    Proj₀ᵀ = Proj₀ ∧
+    Proj₀ * Proj₀ = Proj₀ ∧
+    (-∑ i : Fin 2, ∑ j : Fin 2,
+      (c i ^ (1 - 2 * (0 : ℝ)) - c j ^ (1 - 2 * (0 : ℝ))) *
+      (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = -(24 / 25 : ℝ) * Real.log 4 ∧
+    -(24 / 25 : ℝ) * Real.log 4 < 0
 
 ```
