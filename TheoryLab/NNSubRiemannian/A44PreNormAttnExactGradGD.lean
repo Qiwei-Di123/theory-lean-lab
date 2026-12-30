@@ -2905,6 +2905,12 @@ private lemma exactGrad_fwd_diff_le {T d L : ℕ} {ε R_W M_B : ℝ}
         have hbase := norm_le_tokMax hT (fun j => X' k j - X k j) i
         have hmul := mul_le_mul_of_nonneg_left (htri2.trans (add_le_add (add_le_add h1 h2) h3))
           (div_nonneg zero_le_one hL_pos.le)
+        have halg : (1 + γ_fwd / (L : ℝ)) * tokMax hT (fun i => X' k i - X k i) +
+            (1 / (L : ℝ)) * (sqd * frobNorm (ΔW idx) + R_W * L_AB * frobNorm (ΔB idx)) =
+            tokMax hT (fun j => X' k j - X k j) +
+            (1 / (L : ℝ)) * (sqd * frobNorm (ΔW idx) + R_W * L_AB * frobNorm (ΔB idx) +
+              γ_fwd * tokMax hT (fun j => X' k j - X k j)) := by ring
+        rw [halg]
         linarith only [htri, hbase, hmul]
       have hsplit : (∑ j : Fin L, if j.val < k + 1 then (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) else 0) =
           (∑ j : Fin L, if j.val < k then (sqd * frobNorm (ΔW j) + R_W * L_AB * frobNorm (ΔB j)) else 0) +
@@ -3500,6 +3506,8 @@ private lemma exactGrad_combine_le {T d L : ℕ} {ε R_W M_B β₀ : ℝ}
   have hsr := Real.sqrt_le_sqrt hsq_all
   rwa [Real.sqrt_sq (mul_nonneg (div_nonneg hβ_pos.le hL_pos.le) hD_nn)] at hsr
 
+set_option maxHeartbeats 2400000 in
+set_option profiler true in
 private theorem exactGrad_lipschitz_from_spec {T d L : ℕ} {ε R_W M_B R_r β₀ : ℝ}
     (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
     (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hRr : 0 ≤ R_r)
@@ -3641,7 +3649,6 @@ theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
   exactGrad_lipschitz_from_spec hT hd hL hε hRW_pos hRW_lt hMB hRr X₀ YStar hX₀_lo B W B' W'
     hW hW' hB hB' hr_le hr'_le
     (mkSmoothConsts T d ε R_W M_B R_r) (mkSmoothConsts_spec T d ε R_W M_B R_r)
-    (smoothConst0 T d ε R_W M_B R_r)
     (mkSmoothConsts_spec T d ε R_W M_B R_r).hβ
     (smoothConst0_pos T d hε hRW_pos.le hMB hRr)
 
