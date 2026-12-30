@@ -2,6 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -191,7 +192,7 @@ lemma tanh_taylor_rem_le (a δ : ℝ) :
       have hgd : ∀ t, HasDerivAt g (2 * t - ((Real.cosh (a + t) ^ 2)⁻¹ - (Real.cosh a ^ 2)⁻¹)) t :=
         fun t => by
           have hp : HasDerivAt (fun s => s ^ 2) (2 * t) t := by
-            simpa only [pow_one] using hasDerivAt_pow 2 t
+            convert hasDerivAt_pow 2 t using 1; norm_num
           exact hp.sub (hrd t)
       have hmono : MonotoneOn g (Set.Ici 0) :=
         monotoneOn_of_deriv_nonneg (convex_Ici 0)
@@ -209,7 +210,7 @@ lemma tanh_taylor_rem_le (a δ : ℝ) :
       have hgd : ∀ t, HasDerivAt g (2 * t + ((Real.cosh (a + t) ^ 2)⁻¹ - (Real.cosh a ^ 2)⁻¹)) t :=
         fun t => by
           have hp : HasDerivAt (fun s => s ^ 2) (2 * t) t := by
-            simpa only [pow_one] using hasDerivAt_pow 2 t
+            convert hasDerivAt_pow 2 t using 1; norm_num
           exact hp.add (hrd t)
       have hmono : MonotoneOn g (Set.Ici 0) :=
         monotoneOn_of_deriv_nonneg (convex_Ici 0)
@@ -259,7 +260,8 @@ lemma tanh_taylor_rem_le (a δ : ℝ) :
       have hup : r (-δ) ≤ (-δ) ^ 2 := by
         let g := fun t => t ^ 2 - r t
         have hgd : ∀ t, HasDerivAt g (2 * t - ((Real.cosh (-a + t) ^ 2)⁻¹ - (Real.cosh (-a) ^ 2)⁻¹)) t :=
-          fun t => (by simpa only [pow_one] using hasDerivAt_pow 2 t).sub (hrd t)
+          fun t => (show HasDerivAt (fun s => s ^ 2) (2 * t) t by
+            convert hasDerivAt_pow 2 t using 1; norm_num).sub (hrd t)
         have hmono : MonotoneOn g (Set.Ici 0) := monotoneOn_of_deriv_nonneg (convex_Ici 0)
           (fun t _ => (hgd t).continuousAt.continuousWithinAt)
           (fun t _ => (hgd t).differentiableAt.differentiableWithinAt)
@@ -267,11 +269,13 @@ lemma tanh_taylor_rem_le (a δ : ℝ) :
             rw [interior_Ici] at ht; rw [(hgd t).deriv]
             have := (abs_le.mp (hlip' t)).2; rw [abs_of_pos ht] at this; linarith)
         have hh := hmono Set.left_mem_Ici (show 0 ≤ -δ by linarith) (show 0 ≤ -δ by linarith)
-        dsimp only [g, r] at hh; simp at hh; linarith
+        dsimp only [g, r] at hh; simp only [add_zero, sub_self, mul_zero, zero_pow (by norm_num : 2 ≠ 0)] at hh
+        linarith
       have hlo : -((-δ) ^ 2) ≤ r (-δ) := by
         let g := fun t => t ^ 2 + r t
         have hgd : ∀ t, HasDerivAt g (2 * t + ((Real.cosh (-a + t) ^ 2)⁻¹ - (Real.cosh (-a) ^ 2)⁻¹)) t :=
-          fun t => (by simpa only [pow_one] using hasDerivAt_pow 2 t).add (hrd t)
+          fun t => (show HasDerivAt (fun s => s ^ 2) (2 * t) t by
+            convert hasDerivAt_pow 2 t using 1; norm_num).add (hrd t)
         have hmono : MonotoneOn g (Set.Ici 0) := monotoneOn_of_deriv_nonneg (convex_Ici 0)
           (fun t _ => (hgd t).continuousAt.continuousWithinAt)
           (fun t _ => (hgd t).differentiableAt.differentiableWithinAt)
@@ -279,7 +283,8 @@ lemma tanh_taylor_rem_le (a δ : ℝ) :
             rw [interior_Ici] at ht; rw [(hgd t).deriv]
             have := (abs_le.mp (hlip' t)).1; rw [abs_of_pos ht] at this; linarith)
         have hh := hmono Set.left_mem_Ici (show 0 ≤ -δ by linarith) (show 0 ≤ -δ by linarith)
-        dsimp only [g, r] at hh; simp at hh; linarith
+        dsimp only [g, r] at hh; simp only [add_zero, sub_self, mul_zero, zero_pow (by norm_num : 2 ≠ 0)] at hh
+        linarith
       exact abs_le.mpr ⟨hlo, hup⟩
     have heq : Real.tanh (-a + -δ) - Real.tanh (-a) - (Real.cosh (-a) ^ 2)⁻¹ * (-δ) =
         -(Real.tanh (a + δ) - Real.tanh a - (Real.cosh a ^ 2)⁻¹ * δ) := by
@@ -304,14 +309,14 @@ noncomputable def tanhVecDeriv {d : ℕ} (z : Euc d) : Euc d →L[ℝ] Euc d :=
 
 lemma tanhVecDeriv_apply {d : ℕ} (z v : Euc d) (i : Fin d) :
     tanhVecDeriv z v i = (Real.cosh (z i) ^ 2)⁻¹ * v i := by
-  simp [tanhVecDeriv, stdBasis, innerSL_apply_apply, inner_stdBasis, EuclideanSpace.single_apply]
+  simp [tanhVecDeriv, inner_stdBasis, stdBasis, EuclideanSpace.single_apply, Pi.single_apply]
 
 /-- Exact Fréchet derivative of arbitrary-dimension `tanhVec`. -/
 theorem hasFDerivAt_tanhVec {d : ℕ} (z : Euc d) :
     HasFDerivAt tanhVec (tanhVecDeriv z) z := by
   have hfun : tanhVec (d := d) = fun x => ∑ i : Fin d, Real.tanh (inner ℝ (stdBasis i) x) • stdBasis i := by
     funext x; ext j
-    simp [tanhVec, stdBasis, inner_stdBasis, EuclideanSpace.single_apply]
+    simp [tanhVec, inner_stdBasis, stdBasis, EuclideanSpace.single_apply, Pi.single_apply]
   rw [hfun]
   have hd : ∀ i : Fin d,
       HasFDerivAt (fun x : Euc d => Real.tanh (inner ℝ (stdBasis i) x) • stdBasis i)
@@ -409,7 +414,7 @@ noncomputable def matCLM {d : ℕ} (W : Matrix (Fin d) (Fin d) ℝ) : Euc d →L
 
 lemma matCLM_apply {d : ℕ} (W : Matrix (Fin d) (Fin d) ℝ) (v : Euc d) (i : Fin d) :
     matCLM W v i = ∑ j : Fin d, W i j * v j := by
-  simp [matCLM, stdBasis, innerSL_apply_apply, inner_stdBasis, EuclideanSpace.single_apply]
+  simp [matCLM, inner_stdBasis, stdBasis, EuclideanSpace.single_apply, Pi.single_apply]
 
 lemma matCLM_zero {d : ℕ} : matCLM (0 : Matrix (Fin d) (Fin d) ℝ) = 0 := by
   ext v i; simp [matCLM_apply]
@@ -486,14 +491,15 @@ theorem norm_rmsNormEps_sub_le_two {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (hε :
   have hr1_pos : 0 < r1 := lt_of_lt_of_le hr_pos hlo.2
   have hrn_eq : ∀ v : Euc d, rmsNormEps ε v = (Real.sqrt (‖v‖ ^ 2 / (d : ℝ) + ε))⁻¹ • v := fun v => by
     dsimp only [rmsNormEps]
+    rw [real_inner_self_eq_norm_sq]
     have hs : Real.sqrt (‖v‖ ^ 2 + (d : ℝ) * ε) = Real.sqrt (d : ℝ) * Real.sqrt (‖v‖ ^ 2 / (d : ℝ) + ε) := by
       rw [← Real.sqrt_mul hd_pos.le]; congr 1; field_simp [hd_pos.ne']
-    rw [hs, mul_inv, ← mul_assoc, mul_inv_cancel₀ (Real.sqrt_pos.mpr hd_pos).ne', one_mul]
+    rw [hs, div_eq_mul_inv, mul_inv, ← mul_assoc, mul_inv_cancel₀ (Real.sqrt_pos.mpr hd_pos).ne', one_mul]
   have hdiff : rmsNormEps ε h' - rmsNormEps ε h = r1⁻¹ • (h' - h) + (r1⁻¹ - r0⁻¹) • h := by
     rw [hrn_eq h', hrn_eq h]; simp only [smul_sub, sub_smul]; abel
   have hnorm_le_r : ∀ v : Euc d, ‖v‖ ≤ Real.sqrt (d : ℝ) * Real.sqrt (‖v‖ ^ 2 / (d : ℝ) + ε) := fun v => by
     have hsq : (‖v‖ / Real.sqrt (d : ℝ)) ^ 2 ≤ Real.sqrt (‖v‖ ^ 2 / (d : ℝ) + ε) ^ 2 := by
-      rw [div_pow, Real.sq_sqrt hd_pos.le, Real.sq_sqrt (by positivity)]; linarith
+      rw [div_pow, Real.sq_sqrt hd_pos.le, Real.sq_sqrt (by positivity)]; linarith [hε]
     have hsr := Real.sqrt_le_sqrt hsq
     rw [Real.sqrt_sq (by positivity), Real.sqrt_sq (Real.sqrt_nonneg _)] at hsr
     exact (div_le_iff₀' (Real.sqrt_pos.mpr hd_pos)).mp hsr
@@ -507,14 +513,19 @@ theorem norm_rmsNormEps_sub_le_two {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (hε :
           ≤ (Real.sqrt (d : ℝ) * (r1 + r0)) * Real.sqrt (d : ℝ) :=
             mul_le_mul_of_nonneg_right (by linarith [hnorm_le_r h', hnorm_le_r h]) (by positivity)
         _ = (d : ℝ) * (r1 + r0) := by
-            have := Real.mul_self_sqrt hd_pos.le; linarith
+            have := Real.mul_self_sqrt hd_pos.le
+            calc (Real.sqrt (d : ℝ) * (r1 + r0)) * Real.sqrt (d : ℝ)
+                = (Real.sqrt (d : ℝ) * Real.sqrt (d : ℝ)) * (r1 + r0) := by ring
+              _ = (d : ℝ) * (r1 + r0) := by rw [this]
     have heq : r1 - r0 = (‖h'‖ - ‖h‖) * ((‖h'‖ + ‖h‖) / ((d : ℝ) * (r1 + r0))) := by
       field_simp [hd_pos.ne', hsum_pos.ne']
-      nlinarith
-    rw [heq, abs_mul, abs_of_nonneg (by positivity)]
+      have h1 : (r1 ^ 2 - r0 ^ 2) * (d : ℝ) = ‖h'‖ ^ 2 - ‖h‖ ^ 2 := by
+        rw [hsq]; field_simp [hd_pos.ne']
+      linarith
+    rw [heq, abs_mul, abs_of_nonneg (div_nonneg (by positivity) (by positivity))]
     calc |‖h'‖ - ‖h‖| * ((‖h'‖ + ‖h‖) / ((d : ℝ) * (r1 + r0)))
         ≤ ‖h' - h‖ * (1 / Real.sqrt (d : ℝ)) :=
-          mul_le_mul (abs_norm_sub_norm_le h' h) hratio (by positivity) (norm_nonneg _)
+          mul_le_mul (abs_norm_sub_norm_le h' h) hratio (div_nonneg (by positivity) (by positivity)) (norm_nonneg _)
       _ = ‖h' - h‖ / Real.sqrt (d : ℝ) := by ring
   have h1 : ‖r1⁻¹ • (h' - h)‖ ≤ (1 / Real.sqrt (c₀ + ε)) * ‖h' - h‖ := by
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hr1_pos), one_div]
@@ -555,20 +566,22 @@ theorem norm_rmsNormEps_taylor_rem_le {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (h�
   have hr1_pos : 0 < r1 := lt_of_lt_of_le hr_pos hlo.2
   have hnorm_le_r : ∀ v : Euc d, ‖v‖ ≤ Real.sqrt (d : ℝ) * Real.sqrt (‖v‖ ^ 2 / (d : ℝ) + ε) := fun v => by
     have hsq : (‖v‖ / Real.sqrt (d : ℝ)) ^ 2 ≤ Real.sqrt (‖v‖ ^ 2 / (d : ℝ) + ε) ^ 2 := by
-      rw [div_pow, Real.sq_sqrt hd_pos.le, Real.sq_sqrt (by positivity)]; linarith
+      rw [div_pow, Real.sq_sqrt hd_pos.le, Real.sq_sqrt (by positivity)]; linarith [hε]
     have hsr := Real.sqrt_le_sqrt hsq
     rw [Real.sqrt_sq (by positivity), Real.sqrt_sq (Real.sqrt_nonneg _)] at hsr
     exact (div_le_iff₀' (Real.sqrt_pos.mpr hd_pos)).mp hsr
   have hrn_eq : ∀ v : Euc d, rmsNormEps ε v = (Real.sqrt (‖v‖ ^ 2 / (d : ℝ) + ε))⁻¹ • v := fun v => by
     dsimp only [rmsNormEps]
+    rw [real_inner_self_eq_norm_sq]
     have hs : Real.sqrt (‖v‖ ^ 2 + (d : ℝ) * ε) = Real.sqrt (d : ℝ) * Real.sqrt (‖v‖ ^ 2 / (d : ℝ) + ε) := by
       rw [← Real.sqrt_mul hd_pos.le]; congr 1; field_simp [hd_pos.ne']
-    rw [hs, mul_inv, ← mul_assoc, mul_inv_cancel₀ (Real.sqrt_pos.mpr hd_pos).ne', one_mul]
+    rw [hs, div_eq_mul_inv, mul_inv, ← mul_assoc, mul_inv_cancel₀ (Real.sqrt_pos.mpr hd_pos).ne', one_mul]
   set δr : ℝ := r1 - r0
   set r0' : ℝ := inner ℝ h w / ((d : ℝ) * r0)
   have hderiv_eq : rmsNormEpsDerivCLM ε h w = r0⁻¹ • w - (r0' / r0 ^ 2) • h := by
     rw [rmsNormEpsDerivCLM_apply]
     dsimp only [O40.rmsNormEpsDeriv, r0']
+    rw [real_inner_self_eq_norm_sq]
     have hs : Real.sqrt (‖h‖ ^ 2 + (d : ℝ) * ε) = Real.sqrt (d : ℝ) * r0 := by
       rw [← Real.sqrt_mul hd_pos.le]; congr 1; field_simp [hd_pos.ne']
     have hs3 : (Real.sqrt (‖h‖ ^ 2 + (d : ℝ) * ε)) ^ 3 = (d : ℝ) * Real.sqrt (d : ℝ) * r0 ^ 3 := by
@@ -585,37 +598,47 @@ theorem norm_rmsNormEps_taylor_rem_le {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (h�
     simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, δr]
     field_simp [hr0_pos.ne', hr1_pos.ne']
     ring
+  have hsum_pos : 0 < r1 + r0 := by linarith
   have hδr_le : |δr| ≤ ‖w‖ / Real.sqrt (d : ℝ) := by
     have hsq : r1 ^ 2 - r0 ^ 2 = (‖h'‖ ^ 2 - ‖h‖ ^ 2) / (d : ℝ) := by
       rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]; ring
-    have hsum_pos : 0 < r1 + r0 := by linarith
     have hratio : (‖h'‖ + ‖h‖) / ((d : ℝ) * (r1 + r0)) ≤ 1 / Real.sqrt (d : ℝ) := by
       rw [div_le_div_iff₀ (mul_pos hd_pos hsum_pos) (Real.sqrt_pos.mpr hd_pos), one_mul]
       calc (‖h'‖ + ‖h‖) * Real.sqrt (d : ℝ)
           ≤ (Real.sqrt (d : ℝ) * (r1 + r0)) * Real.sqrt (d : ℝ) :=
             mul_le_mul_of_nonneg_right (by linarith [hnorm_le_r h', hnorm_le_r h]) (by positivity)
         _ = (d : ℝ) * (r1 + r0) := by
-            have := Real.mul_self_sqrt hd_pos.le; linarith
+            have hsd := Real.mul_self_sqrt hd_pos.le
+            calc (Real.sqrt (d : ℝ) * (r1 + r0)) * Real.sqrt (d : ℝ)
+                = (Real.sqrt (d : ℝ) * Real.sqrt (d : ℝ)) * (r1 + r0) := by ring
+              _ = (d : ℝ) * (r1 + r0) := by rw [hsd]
     have heq : δr = (‖h'‖ - ‖h‖) * ((‖h'‖ + ‖h‖) / ((d : ℝ) * (r1 + r0))) := by
-      dsimp only [δr]; field_simp [hd_pos.ne', hsum_pos.ne']; nlinarith
-    rw [heq, abs_mul, abs_of_nonneg (by positivity)]
+      dsimp only [δr]; field_simp [hd_pos.ne', hsum_pos.ne']
+      have h1 : (r1 ^ 2 - r0 ^ 2) * (d : ℝ) = ‖h'‖ ^ 2 - ‖h‖ ^ 2 := by
+        rw [hsq]; field_simp [hd_pos.ne']
+      linarith
+    have hpos_rat : 0 ≤ (‖h'‖ + ‖h‖) / ((d : ℝ) * (r1 + r0)) :=
+      div_nonneg (by positivity) (by positivity)
+    rw [heq, abs_mul, abs_of_nonneg hpos_rat]
     calc |‖h'‖ - ‖h‖| * ((‖h'‖ + ‖h‖) / ((d : ℝ) * (r1 + r0)))
         ≤ ‖w‖ * (1 / Real.sqrt (d : ℝ)) :=
-          mul_le_mul (abs_norm_sub_norm_le h' h) hratio (by positivity) (norm_nonneg _)
+          mul_le_mul (abs_norm_sub_norm_le h' h) hratio hpos_rat (norm_nonneg _)
       _ = ‖w‖ / Real.sqrt (d : ℝ) := by ring
   have hnorm_sq_diff : ‖h'‖ ^ 2 - ‖h‖ ^ 2 = 2 * inner ℝ h w + ‖w‖ ^ 2 := by
     rw [show h' = h + w by dsimp only [w]; abel, norm_add_sq_real]; ring
   have hδr_sub_r0' : r0' - δr =
       (inner ℝ h w * δr) / ((d : ℝ) * r0 * (r1 + r0)) - ‖w‖ ^ 2 / ((d : ℝ) * (r1 + r0)) := by
-    have hsum_pos : 0 < r1 + r0 := by linarith
     have hsq : r1 ^ 2 - r0 ^ 2 = (2 * inner ℝ h w + ‖w‖ ^ 2) / (d : ℝ) := by
       rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity), ← hnorm_sq_diff]; ring
     have hδr_eq : δr = (2 * inner ℝ h w + ‖w‖ ^ 2) / ((d : ℝ) * (r1 + r0)) := by
-      dsimp only [δr]; field_simp [hd_pos.ne', hsum_pos.ne']; nlinarith
+      dsimp only [δr]; field_simp [hd_pos.ne', hsum_pos.ne']
+      have h1 : (r1 ^ 2 - r0 ^ 2) * (d : ℝ) = 2 * inner ℝ h w + ‖w‖ ^ 2 := by
+        rw [hsq]; field_simp [hd_pos.ne']
+      linarith
     dsimp only [r0']
     rw [hδr_eq]
     field_simp [hd_pos.ne', hr0_pos.ne', hsum_pos.ne']
-    dsimp only [δr]; ring
+    ring
   have hT1 : ‖(-(δr / (r1 * r0))) • w‖ ≤ (1 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖w‖ ^ 2 := by
     rw [norm_smul, Real.norm_eq_abs, abs_neg, abs_div, abs_of_pos (mul_pos hr1_pos hr0_pos)]
     have hprod_ge : c₀ + ε ≤ r1 * r0 := by
@@ -624,35 +647,39 @@ theorem norm_rmsNormEps_taylor_rem_le {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (h�
     calc |δr| / (r1 * r0) * ‖w‖
         ≤ (‖w‖ / Real.sqrt (d : ℝ)) / (c₀ + ε) * ‖w‖ :=
           mul_le_mul_of_nonneg_right
-            (div_le_div (by positivity) hδr_le (by linarith) hprod_ge) (norm_nonneg _)
-      _ = (1 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖w‖ ^ 2 := by ring
+            (div_le_div₀ (by positivity) hδr_le (by linarith) hprod_ge) (norm_nonneg _)
+      _ = (1 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖w‖ ^ 2 := by ring_nf
   have hT2 : ‖((r0' - δr) / r0 ^ 2) • h‖ ≤ (1 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖w‖ ^ 2 := by
     rw [norm_smul, Real.norm_eq_abs, abs_div, abs_of_pos (sq_pos_of_pos hr0_pos)]
-    have hsum_ge : r1 + r0 ≥ 2 * Real.sqrt (c₀ + ε) := by linarith [hlo.1, hlo.2]
+    have hsum_ge : 2 * Real.sqrt (c₀ + ε) ≤ r1 + r0 := by linarith [hlo.1, hlo.2]
     have hinner_bd : |inner ℝ h w| ≤ ‖h‖ * ‖w‖ := abs_real_inner_le_norm h w
+    have hden_p : 0 < (d : ℝ) * r0 * (r1 + r0) := mul_pos (mul_pos hd_pos hr0_pos) hsum_pos
     have h1 : |(inner ℝ h w * δr) / ((d : ℝ) * r0 * (r1 + r0))| ≤
         ‖w‖ ^ 2 / (2 * (d : ℝ) * Real.sqrt (c₀ + ε)) := by
-      rw [abs_div, abs_mul, abs_of_pos (by positivity)]
+      rw [abs_div, abs_of_pos hden_p, abs_mul]
       calc |inner ℝ h w| * |δr| / ((d : ℝ) * r0 * (r1 + r0))
           ≤ (‖h‖ * ‖w‖) * (‖w‖ / Real.sqrt (d : ℝ)) / ((d : ℝ) * r0 * (r1 + r0)) :=
             div_le_div_of_nonneg_right
-              (mul_le_mul hinner_bd hδr_le (abs_nonneg _) (by positivity)) (by positivity)
+              (mul_le_mul hinner_bd hδr_le (abs_nonneg _) (by positivity)) hden_p.le
         _ ≤ (Real.sqrt (d : ℝ) * r0 * ‖w‖) * (‖w‖ / Real.sqrt (d : ℝ)) / ((d : ℝ) * r0 * (r1 + r0)) :=
             div_le_div_of_nonneg_right
               (mul_le_mul_of_nonneg_right
                 (mul_le_mul_of_nonneg_right (hnorm_le_r h) (norm_nonneg w)) (by positivity))
-              (by positivity)
+              hden_p.le
         _ = ‖w‖ ^ 2 / ((d : ℝ) * (r1 + r0)) := by
-            field_simp [(Real.sqrt_pos.mpr hd_pos).ne', hd_pos.ne', hr0_pos.ne', (by linarith : r1 + r0 ≠ 0)]
+            field_simp [(Real.sqrt_pos.mpr hd_pos).ne', hd_pos.ne', hr0_pos.ne', hsum_pos.ne']
         _ ≤ ‖w‖ ^ 2 / (2 * (d : ℝ) * Real.sqrt (c₀ + ε)) :=
             div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) (by nlinarith)
     have h2 : |‖w‖ ^ 2 / ((d : ℝ) * (r1 + r0))| ≤ ‖w‖ ^ 2 / (2 * (d : ℝ) * Real.sqrt (c₀ + ε)) := by
-      rw [abs_of_nonneg (by positivity)]
+      rw [abs_of_nonneg (div_nonneg (sq_nonneg _) (mul_pos hd_pos hsum_pos).le)]
       exact div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) (by nlinarith)
     have hsub_le : |r0' - δr| ≤ ‖w‖ ^ 2 / ((d : ℝ) * Real.sqrt (c₀ + ε)) := by
       rw [hδr_sub_r0']
       have := abs_sub ((inner ℝ h w * δr) / ((d : ℝ) * r0 * (r1 + r0)))
         (‖w‖ ^ 2 / ((d : ℝ) * (r1 + r0)))
+      have hhalf : ‖w‖ ^ 2 / (2 * (d : ℝ) * Real.sqrt (c₀ + ε)) +
+          ‖w‖ ^ 2 / (2 * (d : ℝ) * Real.sqrt (c₀ + ε)) =
+          ‖w‖ ^ 2 / ((d : ℝ) * Real.sqrt (c₀ + ε)) := by ring
       linarith
     calc |r0' - δr| / r0 ^ 2 * ‖h‖
         ≤ (‖w‖ ^ 2 / ((d : ℝ) * Real.sqrt (c₀ + ε))) / r0 ^ 2 * (Real.sqrt (d : ℝ) * r0) :=
@@ -660,7 +687,7 @@ theorem norm_rmsNormEps_taylor_rem_le {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (h�
             (norm_nonneg _) (by positivity)
       _ = ‖w‖ ^ 2 / (Real.sqrt (d : ℝ) * Real.sqrt (c₀ + ε) * r0) := by
           field_simp [(Real.sqrt_pos.mpr hd_pos).ne', hd_pos.ne', hr0_pos.ne', hr_pos.ne']
-          rw [show Real.sqrt (d : ℝ) ^ 2 = (d : ℝ) from Real.sq_sqrt hd_pos.le]; ring
+          rw [show Real.sqrt (d : ℝ) ^ 2 = (d : ℝ) from Real.sq_sqrt hd_pos.le]
       _ ≤ (1 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖w‖ ^ 2 := by
           rw [one_div, inv_mul_eq_div]
           refine div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) ?_
@@ -752,10 +779,10 @@ theorem postNorm_tanh_gd_early_layer_freezing {d L T : ℕ} {ε α b L_F η : �
       let F := fun j => if hj : j < L then tanhBlock (Wt ⟨j, hj⟩) else fun _ => 0
       (1 + α ^ 2 * b ^ 2) * (d : ℝ) ≤
         ‖postNormEpsState ε α F x₀ k + α • F k (postNormEpsState ε α F x₀ k)‖ ^ 2 + (d : ℝ) * ε)
-    (hlip : ∀ t < T, ∀ k < L,
+    (hlip : ∀ t < T, ∀ k (hk : k < L),
       let Wt := postNormTanhGD ε α η x₀ yStar W₀ t
       let F := fun j => if hj : j < L then tanhBlock (Wt ⟨j, hj⟩) else fun _ => 0
-      ‖tanhBlockDeriv (Wt ⟨k, by omega⟩) (postNormEpsState ε α F x₀ k)‖ ≤ L_F) :
+      ‖tanhBlockDeriv (Wt ⟨k, hk⟩) (postNormEpsState ε α F x₀ k)‖ ≤ L_F) :
     let q := (1 + α * L_F) / Real.sqrt (1 + α ^ 2 * b ^ 2)
     ∀ ℓ : Fin L,
       (∀ t < T,
@@ -797,7 +824,7 @@ theorem postNorm_tanh_gd_early_layer_freezing {d L T : ℕ} {ε α b L_F η : �
       have hsr := Real.sqrt_le_sqrt hsq
       rwa [Real.sqrt_sq (norm_nonneg _)] at hsr
     have hgL_le : ‖gL‖ ≤ Real.sqrt (d : ℝ) + ‖yStar‖ :=
-      (norm_sub_le xL yStar).trans (add_le_add_right hxL_le _)
+      (norm_sub_le xL yStar).trans (add_le_add_left hxL_le _)
     have hu_le : ‖u‖ ≤ q ^ (L - 1 - ℓ.val) * (1 / Real.sqrt (1 + α ^ 2 * b ^ 2)) * ‖gL‖ := by
       have hden_ℓ := hden t ht ℓ.val ℓ.isLt
       have hrn_op : ‖ContinuousLinearMap.adjoint (rmsNormEpsDerivCLM ε (xℓ + α • F ℓ.val xℓ))‖ ≤
@@ -817,7 +844,7 @@ theorem postNorm_tanh_gd_early_layer_freezing {d L T : ℕ} {ε α b L_F η : �
         exact (postNormEps_jacobian_exp_vanishing hd hε hα hLF F DF hDF x₀ (ℓ.val + 1) L
           (by omega)
           (fun k hk1 hk2 => hden t ht k hk2)
-          (fun k hk1 hk2 => by
+          (fun k _ hk2 => by
             simpa only [DF, dif_pos hk2] using hlip t ht k hk2)).1
       calc ‖u‖ ≤ ‖ContinuousLinearMap.adjoint (rmsNormEpsDerivCLM ε (xℓ + α • F ℓ.val xℓ))‖ *
               ‖ContinuousLinearMap.adjoint J gL‖ := ContinuousLinearMap.le_opNorm _ _
@@ -842,7 +869,7 @@ theorem postNorm_tanh_gd_early_layer_freezing {d L T : ℕ} {ε α b L_F η : �
       _ = q ^ (L - 1 - ℓ.val) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) * Real.sqrt (d : ℝ) *
             (Real.sqrt (d : ℝ) + ‖yStar‖) := by ring
   refine ⟨hgrad_bd, ?_⟩
-  set C := q ^ (L - 1 - ℓ.val) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) * Real.sqrt (d : ℝ) *
+  set C : ℝ := q ^ (L - 1 - ℓ.val) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) * Real.sqrt (d : ℝ) *
     (Real.sqrt (d : ℝ) + ‖yStar‖)
   have hwalk : ∀ m ≤ T, frobNorm (postNormTanhGD ε α η x₀ yStar W₀ m ℓ - W₀ ℓ) ≤ η * (m : ℝ) * C := by
     intro m hm
@@ -863,7 +890,7 @@ theorem postNorm_tanh_gd_early_layer_freezing {d L T : ℕ} {ε α b L_F η : �
         _ ≤ η * (k : ℝ) * C + η * C :=
             add_le_add (ih (by omega)) (mul_le_mul_of_nonneg_left (hgrad_bd k (by omega)) hη)
         _ = η * ((k + 1 : ℕ) : ℝ) * C := by push_cast; ring
-  exact hwalk T le_rfl
+  simpa only [C, mul_assoc] using hwalk T le_rfl
 
 /-- Elementary rational bounds on `Real.tanh` on `[4/5, 6/5]` (proved from `Real.exp_one_gt_d9/lt_d9`). -/
 lemma tanh_bounds_four_fifths_six_fifths :
@@ -912,6 +939,138 @@ For `d = 2, ε = 1/4, α = 1, x₀ = (1, 1)`, ANY depth `L ≥ 1`, and ANY weigh
 1. Every layer state stays inside `[4/5, 6/5]²` (zero bias, pure `tanh` saturation!);
 2. Every layer obeys `(1 + 13.3²)·2 ≤ ‖z_k‖² + 2·(1/4)` and `‖DF_k‖_op ≤ 11.55`, giving
    **strict exponential decay factor `q ≤ 19/20 < 1`** across ALL depths `L ≥ 1`! -/
+private lemma postNorm_tanh_saturated_step (x : Euc 2) (A : Matrix (Fin 2) (Fin 2) ℝ)
+    (hx : ∀ i : Fin 2, (4 : ℝ) / 5 ≤ x i ∧ x i ≤ 6 / 5)
+    (hA : frobNorm (A - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) :
+    (∀ i : Fin 2, (4 : ℝ) / 5 ≤ rmsNormEps (1 / 4) (x + tanhBlock A x) i ∧
+      rmsNormEps (1 / 4) (x + tanhBlock A x) i ≤ (6 : ℝ) / 5) ∧
+    (1 + (133 / 10 : ℝ) ^ 2) * 2 ≤ ‖x + tanhBlock A x‖ ^ 2 + 2 * (1 / 4) ∧
+    ‖tanhBlockDeriv A x‖ ≤ (1155 : ℝ) / 100 := by
+  have htb := tanh_bounds_four_fifths_six_fifths
+  have htanh_mono : Monotone Real.tanh := by
+    refine monotone_of_deriv_nonneg (fun t => (hasDerivAt_tanh' t).differentiableAt) fun t => ?_
+    rw [(hasDerivAt_tanh' t).deriv]; positivity
+  have htv_bd : ∀ i : Fin 2, (33 : ℝ) / 50 ≤ Real.tanh (x i) ∧ Real.tanh (x i) ≤ (17 : ℝ) / 20 :=
+    fun i => ⟨htb.1.le.trans (htanh_mono (hx i).1), (htanh_mono (hx i).2).trans htb.2.le⟩
+  have htv_norm : ‖tanhVec x‖ ≤ Real.sqrt 2 * (17 / 20) := by
+    have hsq : ‖tanhVec x‖ ^ 2 ≤ (Real.sqrt 2 * (17 / 20)) ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, mul_pow, Real.sq_sqrt (by norm_num)]
+      simp only [tanhVec, WithLp.ofLp_toLp, Real.norm_eq_abs]
+      have h0 := htv_bd 0; have h1 := htv_bd 1
+      rw [abs_of_nonneg (by linarith [h0.1]), abs_of_nonneg (by linarith [h1.1])]
+      nlinarith [h0.2, h1.2]
+    have hsr := Real.sqrt_le_sqrt hsq
+    rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (by positivity)] at hsr
+  let Δ := A - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+  have hΔ_bd : ∀ i : Fin 2, |matCLM Δ (tanhVec x) i| ≤ (61 : ℝ) / 100 := fun i => by
+    have h1 : ‖matCLM Δ (tanhVec x) i‖ ≤ ‖matCLM Δ (tanhVec x)‖ := by
+      have hs : ‖matCLM Δ (tanhVec x) i‖ ^ 2 ≤ ‖matCLM Δ (tanhVec x)‖ ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        exact Finset.single_le_sum (fun j _ => sq_nonneg ‖matCLM Δ (tanhVec x) j‖) (Finset.mem_univ i)
+      have hsr := Real.sqrt_le_sqrt hs
+      rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)] at hsr
+    have h2 := (ContinuousLinearMap.le_opNorm (matCLM Δ) (tanhVec x)).trans
+      (mul_le_mul (matCLM_opNorm_le_frobNorm Δ) htv_norm (norm_nonneg _) (frobNorm_nonneg Δ))
+    have h3 : frobNorm Δ * (Real.sqrt 2 * (17 / 20)) ≤ (1 / 2) * (Real.sqrt 2 * (17 / 20)) :=
+      mul_le_mul_of_nonneg_right hA (by positivity)
+    have hsq2 : Real.sqrt 2 ≤ (142 : ℝ) / 100 := by
+      have := Real.sqrt_le_sqrt (show (2 : ℝ) ≤ ((142 : ℝ) / 100) ^ 2 by norm_num)
+      rwa [Real.sqrt_sq (by norm_num)] at this
+    rw [Real.norm_eq_abs] at h1
+    linarith [h1.trans (h2.trans h3), hsq2]
+  have hz_bd : ∀ i : Fin 2, (134 : ℝ) / 10 ≤ (x + tanhBlock A x) i ∧
+      (x + tanhBlock A x) i ≤ (188 : ℝ) / 10 := fun i => by
+    have hA_eq : A = (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + Δ := by
+      dsimp only [Δ]; abel
+    have hbl : tanhBlock A x i = 20 * Real.tanh (x i) + matCLM Δ (tanhVec x) i := by
+      dsimp only [tanhBlock]
+      rw [hA_eq, matCLM_add, matCLM_smul, matCLM_one]
+      simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, tanhVec]
+    rw [PiLp.add_apply, hbl]
+    have hd := abs_le.mp (hΔ_bd i)
+    have hxi := hx i
+    have htvi := htv_bd i
+    exact ⟨by linarith [hxi.1, htvi.1, hd.1], by linarith [hxi.2, htvi.2, hd.2]⟩
+  have hrms_bd : ∀ i : Fin 2, (4 : ℝ) / 5 ≤ rmsNormEps (1 / 4) (x + tanhBlock A x) i ∧
+      rmsNormEps (1 / 4) (x + tanhBlock A x) i ≤ (6 : ℝ) / 5 := fun i => by
+    set z := x + tanhBlock A x
+    have hz0 := hz_bd 0; have hz1 := hz_bd 1
+    have hden_eq : ‖z‖ ^ 2 + (2 : ℝ) * (1 / 4) = z 0 ^ 2 + z 1 ^ 2 + 1 / 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+      simp only [Real.norm_eq_abs, sq_abs]; ring
+    have hrn_i : rmsNormEps (1 / 4) z i =
+        Real.sqrt 2 * z i / Real.sqrt (‖z‖ ^ 2 + (2 : ℝ) * (1 / 4)) := by
+      dsimp only [rmsNormEps]; rw [real_inner_self_eq_norm_sq, PiLp.smul_apply, smul_eq_mul]; ring
+    rw [hrn_i, hden_eq]
+    have hden_pos : 0 < z 0 ^ 2 + z 1 ^ 2 + 1 / 2 := by nlinarith
+    have hsp : 0 < Real.sqrt (z 0 ^ 2 + z 1 ^ 2 + 1 / 2) := Real.sqrt_pos.mpr hden_pos
+    have hsq_lo : ((4 : ℝ) / 5) ^ 2 * (z 0 ^ 2 + z 1 ^ 2 + 1 / 2) ≤ 2 * z i ^ 2 := by
+      fin_cases i
+      · have h0l : (134 / 10 : ℝ) ^ 2 ≤ z 0 ^ 2 := pow_le_pow_left₀ (by norm_num) hz0.1 2
+        have h1h : z 1 ^ 2 ≤ (188 / 10 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith [hz1.1]) hz1.2 2
+        nlinarith [mul_le_mul h0l (by linarith : z 1 ^ 2 + 1 / 2 ≤ (188 / 10 : ℝ) ^ 2 + 1 / 2) (by positivity) (by positivity)]
+      · have h1l : (134 / 10 : ℝ) ^ 2 ≤ z 1 ^ 2 := pow_le_pow_left₀ (by norm_num) hz1.1 2
+        have h0h : z 0 ^ 2 ≤ (188 / 10 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith [hz0.1]) hz0.2 2
+        nlinarith [mul_le_mul h1l (by linarith : z 0 ^ 2 + 1 / 2 ≤ (188 / 10 : ℝ) ^ 2 + 1 / 2) (by positivity) (by positivity)]
+    have hsq_hi : 2 * z i ^ 2 ≤ ((6 : ℝ) / 5) ^ 2 * (z 0 ^ 2 + z 1 ^ 2 + 1 / 2) := by
+      fin_cases i
+      · have h0h : z 0 ^ 2 ≤ (188 / 10 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith [hz0.1]) hz0.2 2
+        have h1l : (134 / 10 : ℝ) ^ 2 ≤ z 1 ^ 2 := pow_le_pow_left₀ (by norm_num) hz1.1 2
+        nlinarith [mul_le_mul h0h (by linarith : (134 / 10 : ℝ) ^ 2 + 1 / 2 ≤ z 1 ^ 2 + 1 / 2) (by positivity) (by positivity)]
+      · have h1h : z 1 ^ 2 ≤ (188 / 10 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith [hz1.1]) hz1.2 2
+        have h0l : (134 / 10 : ℝ) ^ 2 ≤ z 0 ^ 2 := pow_le_pow_left₀ (by norm_num) hz0.1 2
+        nlinarith [mul_le_mul h1h (by linarith : (134 / 10 : ℝ) ^ 2 + 1 / 2 ≤ z 0 ^ 2 + 1 / 2) (by positivity) (by positivity)]
+    have hz_i_nn : 0 ≤ z i := by linarith [(hz_bd i).1]
+    constructor
+    · rw [le_div_iff₀ hsp]
+      have hsr := Real.sqrt_le_sqrt hsq_lo
+      rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by norm_num),
+        Real.sqrt_mul (by norm_num), Real.sqrt_sq hz_i_nn] at hsr
+      exact hsr
+    · rw [div_le_iff₀ hsp]
+      have hsr := Real.sqrt_le_sqrt hsq_hi
+      rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by norm_num),
+        Real.sqrt_mul (by norm_num), Real.sqrt_sq hz_i_nn] at hsr
+      exact hsr
+  have hden_ge : (1 + (133 / 10 : ℝ) ^ 2) * 2 ≤ ‖x + tanhBlock A x‖ ^ 2 + 2 * (1 / 4) := by
+    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+    simp only [Real.norm_eq_abs, sq_abs]
+    have h0 := (hz_bd 0).1; have h1 := (hz_bd 1).1
+    nlinarith
+  have hDF_le : ‖tanhBlockDeriv A x‖ ≤ (1155 : ℝ) / 100 := by
+    have hA_op : ‖matCLM A‖ ≤ (205 : ℝ) / 10 := by
+      have hA_eq : A = (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + Δ := by
+        dsimp only [Δ]; abel
+      rw [hA_eq, matCLM_add, matCLM_smul, matCLM_one]
+      have hI : ‖(20 : ℝ) • ContinuousLinearMap.id ℝ (Euc 2)‖ ≤ 20 := by
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 20)]
+        have : ‖ContinuousLinearMap.id ℝ (Euc 2)‖ ≤ 1 :=
+          ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by simp
+        linarith
+      exact (norm_add_le _ _).trans (by linarith [matCLM_opNorm_le_frobNorm Δ])
+    have htvd_op : ‖tanhVecDeriv x‖ ≤ (5644 : ℝ) / 10000 := by
+      refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun v => ?_
+      have hsq : ‖tanhVecDeriv x v‖ ^ 2 ≤ ((5644 / 10000 : ℝ) * ‖v‖) ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq, mul_pow, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
+        refine Finset.sum_le_sum fun i _ => ?_
+        rw [tanhVecDeriv_apply, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, mul_pow,
+          sech_sq_eq_one_sub_tanh_sq]
+        have hlo := (htv_bd i).1
+        have hhi := (htv_bd i).2
+        have hs_bd : 0 ≤ 1 - Real.tanh (x i) ^ 2 ∧ 1 - Real.tanh (x i) ^ 2 ≤ (5644 : ℝ) / 10000 :=
+          ⟨by nlinarith, by nlinarith⟩
+        have hs_sq : (1 - Real.tanh (x i) ^ 2) ^ 2 ≤ ((5644 : ℝ) / 10000) ^ 2 :=
+          pow_le_pow_left₀ hs_bd.1 hs_bd.2 2
+        exact mul_le_mul_of_nonneg_right hs_sq (sq_nonneg (v i))
+      have hsr := Real.sqrt_le_sqrt hsq
+      rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (by positivity)] at hsr
+    calc ‖tanhBlockDeriv A x‖ ≤ ‖matCLM A‖ * ‖tanhVecDeriv x‖ :=
+          ContinuousLinearMap.opNorm_comp_le _ _
+      _ ≤ (205 / 10 : ℝ) * (5644 / 10000 : ℝ) :=
+          mul_le_mul hA_op htvd_op (norm_nonneg _) (by norm_num)
+      _ ≤ (1155 : ℝ) / 100 := by norm_num
+  exact ⟨hrms_bd, hden_ge, hDF_le⟩
+
 theorem postNorm_tanh_saturated_ball_freezing {L : ℕ}
     (W : Fin L → Matrix (Fin 2) (Fin 2) ℝ)
     (hball : ∀ ℓ : Fin L, frobNorm (W ℓ - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) :
@@ -920,128 +1079,13 @@ theorem postNorm_tanh_saturated_ball_freezing {L : ℕ}
     (∀ ℓ ≤ L, ∀ i : Fin 2,
       (4 : ℝ) / 5 ≤ postNormEpsState (1 / 4) 1 F x₀ ℓ i ∧
       postNormEpsState (1 / 4) 1 F x₀ ℓ i ≤ (6 : ℝ) / 5) ∧
-    (∀ k < L,
+    (∀ k (hk : k < L),
       (1 + (133 / 10 : ℝ) ^ 2) * 2 ≤
         ‖postNormEpsState (1 / 4) 1 F x₀ k + F k (postNormEpsState (1 / 4) 1 F x₀ k)‖ ^ 2 + 2 * (1 / 4) ∧
-      ‖tanhBlockDeriv (W ⟨k, by omega⟩) (postNormEpsState (1 / 4) 1 F x₀ k)‖ ≤ (1155 : ℝ) / 100) ∧
+      ‖tanhBlockDeriv (W ⟨k, hk⟩) (postNormEpsState (1 / 4) 1 F x₀ k)‖ ≤ (1155 : ℝ) / 100) ∧
     (1 + (1155 : ℝ) / 100) / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2) ≤ (19 : ℝ) / 20 := by
   intro x₀ F
-  have htb := tanh_bounds_four_fifths_six_fifths
-  have htanh_mono : Monotone Real.tanh := by
-    refine monotone_of_deriv_nonneg (fun t => (hasDerivAt_tanh' t).differentiableAt) fun t => ?_
-    rw [(hasDerivAt_tanh' t).deriv]; positivity
-  have hstep : ∀ (x : Euc 2) (A : Matrix (Fin 2) (Fin 2) ℝ),
-      (∀ i : Fin 2, (4 : ℝ) / 5 ≤ x i ∧ x i ≤ 6 / 5) →
-      frobNorm (A - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2 →
-      (∀ i : Fin 2, (134 : ℝ) / 10 ≤ (x + tanhBlock A x) i ∧ (x + tanhBlock A x) i ≤ (188 : ℝ) / 10) ∧
-      (∀ i : Fin 2, (4 : ℝ) / 5 ≤ rmsNormEps (1 / 4) (x + tanhBlock A x) i ∧
-        rmsNormEps (1 / 4) (x + tanhBlock A x) i ≤ (6 : ℝ) / 5) ∧
-      (1 + (133 / 10 : ℝ) ^ 2) * 2 ≤ ‖x + tanhBlock A x‖ ^ 2 + 2 * (1 / 4) ∧
-      ‖tanhBlockDeriv A x‖ ≤ (1155 : ℝ) / 100 := by
-    intro x A hx hA
-    have htv_bd : ∀ i : Fin 2, (33 : ℝ) / 50 ≤ Real.tanh (x i) ∧ Real.tanh (x i) ≤ (17 : ℝ) / 20 :=
-      fun i => ⟨htb.1.le.trans (htanh_mono (hx i).1), (htanh_mono (hx i).2).trans htb.2.le⟩
-    have htv_norm : ‖tanhVec x‖ ≤ Real.sqrt 2 * (17 / 20) := by
-      have hsq : ‖tanhVec x‖ ^ 2 ≤ (Real.sqrt 2 * (17 / 20)) ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, mul_pow, Real.sq_sqrt (by norm_num)]
-        simp only [tanhVec, WithLp.ofLp_toLp, Real.norm_eq_abs]
-        have h0 := htv_bd 0; have h1 := htv_bd 1
-        rw [abs_of_nonneg (by linarith [h0.1]), abs_of_nonneg (by linarith [h1.1])]
-        nlinarith [h0.2, h1.2]
-      have hsr := Real.sqrt_le_sqrt hsq
-      rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (by positivity)] at hsr
-    let Δ := A - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-    have hΔ_bd : ∀ i : Fin 2, |matCLM Δ (tanhVec x) i| ≤ (61 : ℝ) / 100 := fun i => by
-      have h1 : ‖matCLM Δ (tanhVec x) i‖ ≤ ‖matCLM Δ (tanhVec x)‖ := by
-        have hs : ‖matCLM Δ (tanhVec x) i‖ ^ 2 ≤ ‖matCLM Δ (tanhVec x)‖ ^ 2 := by
-          rw [EuclideanSpace.norm_sq_eq]
-          exact Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ i)
-        have hsr := Real.sqrt_le_sqrt hs
-        rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)] at hsr
-      have h2 := (ContinuousLinearMap.le_opNorm (matCLM Δ) (tanhVec x)).trans
-        (mul_le_mul (matCLM_opNorm_le_frobNorm Δ) htv_norm (norm_nonneg _) (frobNorm_nonneg Δ))
-      have h3 : frobNorm Δ * (Real.sqrt 2 * (17 / 20)) ≤ (1 / 2) * (Real.sqrt 2 * (17 / 20)) :=
-        mul_le_mul_of_nonneg_right hA (by positivity)
-      have hsq2 : Real.sqrt 2 ≤ (142 : ℝ) / 100 := by
-        have := Real.sqrt_le_sqrt (show (2 : ℝ) ≤ ((142 : ℝ) / 100) ^ 2 by norm_num)
-        rwa [Real.sqrt_sq (by norm_num)] at this
-      rw [Real.norm_eq_abs] at h1
-      linarith [h1.trans (h2.trans h3), hsq2]
-    have hz_bd : ∀ i : Fin 2, (134 : ℝ) / 10 ≤ (x + tanhBlock A x) i ∧
-        (x + tanhBlock A x) i ≤ (188 : ℝ) / 10 := fun i => by
-      have hA_eq : A = (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + Δ := by
-        dsimp only [Δ]; abel
-      have hbl : tanhBlock A x i = 20 * Real.tanh (x i) + matCLM Δ (tanhVec x) i := by
-        dsimp only [tanhBlock]
-        rw [hA_eq, matCLM_add, matCLM_smul, matCLM_one]
-        simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, tanhVec]
-      rw [PiLp.add_apply, hbl]
-      have hd := abs_le.mp (hΔ_bd i)
-      constructor <;> linarith [(hx i).1, (hx i).2, (htv_bd i).1, (htv_bd i).2]
-    have hrms_bd : ∀ i : Fin 2, (4 : ℝ) / 5 ≤ rmsNormEps (1 / 4) (x + tanhBlock A x) i ∧
-        rmsNormEps (1 / 4) (x + tanhBlock A x) i ≤ (6 : ℝ) / 5 := fun i => by
-      set z := x + tanhBlock A x
-      have hz0 := hz_bd 0; have hz1 := hz_bd 1
-      have hden_eq : ‖z‖ ^ 2 + (2 : ℝ) * (1 / 4) = z 0 ^ 2 + z 1 ^ 2 + 1 / 2 := by
-        rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
-        simp only [Real.norm_eq_abs, sq_abs]; ring
-      have hrn_i : rmsNormEps (1 / 4) z i =
-          Real.sqrt 2 * z i / Real.sqrt (‖z‖ ^ 2 + (2 : ℝ) * (1 / 4)) := by
-        dsimp only [rmsNormEps]; rw [PiLp.smul_apply, smul_eq_mul]; ring
-      rw [hrn_i, hden_eq]
-      have hden_pos : 0 < z 0 ^ 2 + z 1 ^ 2 + 1 / 2 := by nlinarith
-      have hsp : 0 < Real.sqrt (z 0 ^ 2 + z 1 ^ 2 + 1 / 2) := Real.sqrt_pos.mpr hden_pos
-      have hsq_lo : ((4 : ℝ) / 5) ^ 2 * (z 0 ^ 2 + z 1 ^ 2 + 1 / 2) ≤ 2 * z i ^ 2 := by
-        fin_cases i <;> nlinarith [hz0.1, hz0.2, hz1.1, hz1.2]
-      have hsq_hi : 2 * z i ^ 2 ≤ ((6 : ℝ) / 5) ^ 2 * (z 0 ^ 2 + z 1 ^ 2 + 1 / 2) := by
-        fin_cases i <;> nlinarith [hz0.1, hz0.2, hz1.1, hz1.2]
-      constructor
-      · rw [le_div_iff₀ hsp]
-        have hsr := Real.sqrt_le_sqrt hsq_lo
-        rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by norm_num),
-          Real.sqrt_mul (by norm_num), Real.sqrt_sq (by linarith [(hz_bd i).1])] at hsr
-        exact hsr
-      · rw [div_le_iff₀ hsp]
-        have hsr := Real.sqrt_le_sqrt hsq_hi
-        rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by norm_num),
-          Real.sqrt_mul (by norm_num), Real.sqrt_sq (by linarith [(hz_bd i).1])] at hsr
-        exact hsr
-    have hden_ge : (1 + (133 / 10 : ℝ) ^ 2) * 2 ≤ ‖x + tanhBlock A x‖ ^ 2 + 2 * (1 / 4) := by
-      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
-      simp only [Real.norm_eq_abs, sq_abs]
-      have h0 := (hz_bd 0).1; have h1 := (hz_bd 1).1
-      nlinarith
-    have hDF_le : ‖tanhBlockDeriv A x‖ ≤ (1155 : ℝ) / 100 := by
-      have hA_op : ‖matCLM A‖ ≤ (205 : ℝ) / 10 := by
-        have hA_eq : A = (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + Δ := by
-          dsimp only [Δ]; abel
-        rw [hA_eq, matCLM_add, matCLM_smul, matCLM_one]
-        have hI : ‖(20 : ℝ) • ContinuousLinearMap.id ℝ (Euc 2)‖ ≤ 20 := by
-          rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 20)]
-          have : ‖ContinuousLinearMap.id ℝ (Euc 2)‖ ≤ 1 :=
-            ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by simp
-          linarith
-        exact (norm_add_le _ _).trans (by linarith [matCLM_opNorm_le_frobNorm Δ])
-      have htvd_op : ‖tanhVecDeriv x‖ ≤ (5644 : ℝ) / 10000 := by
-        refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun v => ?_
-        have hsq : ‖tanhVecDeriv x v‖ ^ 2 ≤ ((5644 / 10000 : ℝ) * ‖v‖) ^ 2 := by
-          rw [EuclideanSpace.norm_sq_eq, mul_pow, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
-          refine Finset.sum_le_sum fun i _ => ?_
-          rw [tanhVecDeriv_apply, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, mul_pow,
-            sech_sq_eq_one_sub_tanh_sq]
-          have hlo := (htv_bd i).1
-          have hhi := (htv_bd i).2
-          have hs_bd : 0 ≤ 1 - Real.tanh (x i) ^ 2 ∧ 1 - Real.tanh (x i) ^ 2 ≤ (5644 : ℝ) / 10000 :=
-            ⟨by nlinarith, by nlinarith⟩
-          nlinarith [sq_nonneg (v i)]
-        have hsr := Real.sqrt_le_sqrt hsq
-        rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (by positivity)] at hsr
-      calc ‖tanhBlockDeriv A x‖ ≤ ‖matCLM A‖ * ‖tanhVecDeriv x‖ :=
-            ContinuousLinearMap.opNorm_comp_le _ _
-        _ ≤ (205 / 10 : ℝ) * (5644 / 10000 : ℝ) :=
-            mul_le_mul hA_op htvd_op (norm_nonneg _) (by norm_num)
-        _ ≤ (1155 : ℝ) / 100 := by norm_num
-    exact ⟨hz_bd, hrms_bd, hden_ge, hDF_le⟩
+  have hstep := postNorm_tanh_saturated_step
   have hinv : ∀ ℓ ≤ L, ∀ i : Fin 2,
       (4 : ℝ) / 5 ≤ postNormEpsState (1 / 4) 1 F x₀ ℓ i ∧
       postNormEpsState (1 / 4) 1 F x₀ ℓ i ≤ (6 : ℝ) / 5 := by
@@ -1056,14 +1100,14 @@ theorem postNorm_tanh_saturated_ball_freezing {L : ℕ}
             tanhBlock (W ⟨k, hk⟩) (postNormEpsState (1 / 4) 1 F x₀ k)) := by
         simp [postNormEpsState, F, hk]
       rw [hst]
-      exact (hstep _ (W ⟨k, hk⟩) (ih (by omega)) (hball ⟨k, hk⟩)).2.1
-  have hcond : ∀ k < L,
+      exact (hstep _ (W ⟨k, hk⟩) (ih (by omega)) (hball ⟨k, hk⟩)).1
+  have hcond : ∀ k (hk : k < L),
       (1 + (133 / 10 : ℝ) ^ 2) * 2 ≤
         ‖postNormEpsState (1 / 4) 1 F x₀ k + F k (postNormEpsState (1 / 4) 1 F x₀ k)‖ ^ 2 + 2 * (1 / 4) ∧
-      ‖tanhBlockDeriv (W ⟨k, by omega⟩) (postNormEpsState (1 / 4) 1 F x₀ k)‖ ≤ (1155 : ℝ) / 100 := by
+      ‖tanhBlockDeriv (W ⟨k, hk⟩) (postNormEpsState (1 / 4) 1 F x₀ k)‖ ≤ (1155 : ℝ) / 100 := by
     intro k hk
     have hs := hstep (postNormEpsState (1 / 4) 1 F x₀ k) (W ⟨k, hk⟩) (hinv k hk.le) (hball ⟨k, hk⟩)
-    exact ⟨by simpa only [F, dif_pos hk] using hs.2.2.1, hs.2.2.2⟩
+    exact ⟨by simpa only [F, dif_pos hk] using hs.2.1, hs.2.2⟩
   have hq : (1 + (1155 : ℝ) / 100) / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2) ≤ (19 : ℝ) / 20 := by
     rw [div_le_iff₀ (Real.sqrt_pos.mpr (by norm_num))]
     have hsq : ((1 + (1155 : ℝ) / 100) / ((19 : ℝ) / 20)) ^ 2 ≤ 1 + (133 / 10 : ℝ) ^ 2 := by norm_num
@@ -1211,14 +1255,16 @@ theorem preNorm_tanh_ball_conditioning_and_balance {d L : ℕ} {ε R : ℝ}
       have hsq : (Real.sqrt ((1 - R) ^ 2 / ((1 - R) ^ 2 + ε)) * Real.sqrt (d : ℝ)) ^ 2 ≤
           ‖rmsNormEps ε hℓ‖ ^ 2 := by
         rw [(rmsNormEps_norm_sq_eq hd hε hℓ).1, mul_pow,
-          Real.sq_sqrt (by positivity), Real.sq_sqrt hd_pos.le]
+          Real.sq_sqrt (div_nonneg hc0_pos.le (by linarith)), Real.sq_sqrt hd_pos.le]
         have hh_sq : (1 - R) ^ 2 * (d : ℝ) ≤ ‖hℓ‖ ^ 2 := by
           have := pow_le_pow_left₀ (by positivity) (hnorm_lo ℓ.val ℓ.isLt.le) 2
           rw [mul_pow, Real.sq_sqrt hd_pos.le] at this; exact this
-        rw [div_mul_eq_mul_div, div_le_div_iff₀ (by linarith) (by positivity)]
-        nlinarith
+        have hden_p : 0 < ‖hℓ‖ ^ 2 + (d : ℝ) * ε := by positivity
+        rw [div_mul_eq_mul_div, div_le_div_iff₀ (by linarith) hden_p]
+        nlinarith [mul_le_mul_of_nonneg_left hh_sq (by linarith : 0 ≤ (d : ℝ) * ε)]
       have hsr := Real.sqrt_le_sqrt hsq
       rwa [Real.sqrt_sq (by positivity), Real.sqrt_sq (norm_nonneg _)] at hsr
+    have hmv_nn : 0 ≤ mv := by dsimp only [mv]; positivity
     have hv_lo : mv * Real.sqrt (d : ℝ) ≤ ‖tanhVec (rmsNormEps ε hℓ)‖ := by
       have hle_sd : ‖rmsNormEps ε hℓ‖ ≤ Real.sqrt (d : ℝ) := by
         have hsr := Real.sqrt_le_sqrt (rmsNormEps_norm_sq_eq hd hε hℓ).2.le
@@ -1236,7 +1282,7 @@ theorem preNorm_tanh_ball_conditioning_and_balance {d L : ℕ} {ε R : ℝ}
       dsimp only [preNormTanhGrad]
       rw [frobNorm_smul, abs_of_pos (div_pos one_pos hL_pos), frobNorm_outerVec]
     rw [hgn]
-    have hγ_nn : 0 ≤ 1 - γ := by linarith
+    have hγ_nn : 0 ≤ 1 - γ := by dsimp only [γ]; linarith [hγ_lt]
     constructor
     · calc ((1 - γ) * mv * Real.sqrt (d : ℝ) / (L : ℝ)) * ‖r‖
           = (1 / (L : ℝ)) * (((1 - γ) * ‖r‖) * (mv * Real.sqrt (d : ℝ))) := by ring
@@ -1254,34 +1300,43 @@ theorem preNorm_tanh_ball_conditioning_and_balance {d L : ℕ} {ε R : ℝ}
         = (L : ℝ) * (((1 - γ) * mv * Real.sqrt (d : ℝ) / (L : ℝ)) *
             ‖preNormTanhState ε x₀ W L - yStar‖) ^ 2 := by
           dsimp only [preNormTanhLoss]
-          rw [mul_pow, div_pow, mul_pow, mul_pow, Real.sq_sqrt hd_pos.le]
-          field_simp [hL_pos.ne']
+          have h1 : (((1 - γ) * mv * Real.sqrt (d : ℝ) / (L : ℝ)) *
+              ‖preNormTanhState ε x₀ W L - yStar‖) ^ 2 =
+              ((1 - γ) * mv) ^ 2 * (d : ℝ) / (L : ℝ) ^ 2 *
+                ‖preNormTanhState ε x₀ W L - yStar‖ ^ 2 := by
+            rw [mul_pow, div_pow, mul_pow, Real.sq_sqrt hd_pos.le]; ring
+          rw [h1]; field_simp [hL_pos.ne']
       _ = ∑ _ℓ : Fin L, (((1 - γ) * mv * Real.sqrt (d : ℝ) / (L : ℝ)) *
             ‖preNormTanhState ε x₀ W L - yStar‖) ^ 2 := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       _ ≤ ∑ ℓ : Fin L, frobNorm (preNormTanhGrad ε x₀ yStar W ℓ) ^ 2 :=
           Finset.sum_le_sum fun ℓ _ => pow_le_pow_left₀ (by
-            have hγ_nn : 0 ≤ 1 - γ := by linarith
+            have hγ_nn : 0 ≤ 1 - γ := by dsimp only [γ]; linarith [hγ_lt]
+            have hmv_nn : 0 ≤ mv := by dsimp only [mv]; positivity
             positivity) (hgrad_bd ℓ).1 2
   exact ⟨hnorm_lo, hcond, hgrad_bd, hpl⟩
+
+private noncomputable def preNormLinSeq {d L : ℕ} (ε : ℝ) (x₀ : Euc d)
+    (W ΔW : Fin L → Matrix (Fin d) (Fin d) ℝ) : ℕ → Euc d
+  | 0 => 0
+  | k + 1 =>
+      let F := fun j => if hj : j < L then tanhBlock (W ⟨j, hj⟩) else fun _ => 0
+      let DF := fun j z => if hj : j < L then tanhBlockDeriv (W ⟨j, hj⟩) z else 0
+      let hkState := preNormEpsState ε (1 / (L : ℝ)) F x₀ k
+      (ContinuousLinearMap.id ℝ (Euc d) + (1 / (L : ℝ)) •
+        ((DF k (rmsNormEps ε hkState)).comp (rmsNormEpsDerivCLM ε hkState)))
+        (preNormLinSeq ε x₀ W ΔW k) +
+      if hk : k < L then
+        (1 / (L : ℝ)) • matCLM (ΔW ⟨k, hk⟩) (tanhVec (rmsNormEps ε hkState))
+      else 0
 
 /-- **Exact Linearization Identity**: `⟨h_L - y*, lin_L⟩ = ∑_ℓ ⟨∇_{W_ℓ} L(W), ΔW_ℓ⟩_F`. -/
 private lemma inner_lin_eq_sum_frobInner_grad {d L : ℕ} (ε : ℝ) (x₀ yStar : Euc d)
     (W ΔW : Fin L → Matrix (Fin d) (Fin d) ℝ) :
-    let F := fun k => if hk : k < L then tanhBlock (W ⟨k, hk⟩) else fun _ => 0
-    let DF := fun k z => if hk : k < L then tanhBlockDeriv (W ⟨k, hk⟩) z else 0
-    let lin : ℕ → Euc d := fun ℓ =>
-      Nat.rec 0 (fun k prev =>
-        (ContinuousLinearMap.id ℝ (Euc d) + (1 / (L : ℝ)) •
-          ((DF k (rmsNormEps ε (preNormEpsState ε (1 / (L : ℝ)) F x₀ k))).comp
-            (rmsNormEpsDerivCLM ε (preNormEpsState ε (1 / (L : ℝ)) F x₀ k)))) prev +
-        if hk : k < L then
-          (1 / (L : ℝ)) • matCLM (ΔW ⟨k, hk⟩)
-            (tanhVec (rmsNormEps ε (preNormEpsState ε (1 / (L : ℝ)) F x₀ k)))
-        else 0) ℓ
-    inner ℝ (preNormTanhState ε x₀ W L - yStar) (lin L) =
+    inner ℝ (preNormTanhState ε x₀ W L - yStar) (preNormLinSeq ε x₀ W ΔW L) =
       ∑ ℓ : Fin L, frobInner (preNormTanhGrad ε x₀ yStar W ℓ) (ΔW ℓ) := by
-  intro F DF lin
+  let F := fun k => if hk : k < L then tanhBlock (W ⟨k, hk⟩) else fun _ => 0
+  let DF := fun k z => if hk : k < L then tanhBlockDeriv (W ⟨k, hk⟩) z else 0
   let stepCLM (k : ℕ) : Euc d →L[ℝ] Euc d :=
     ContinuousLinearMap.id ℝ (Euc d) + (1 / (L : ℝ)) •
       ((DF k (rmsNormEps ε (preNormEpsState ε (1 / (L : ℝ)) F x₀ k))).comp
@@ -1291,9 +1346,10 @@ private lemma inner_lin_eq_sum_frobInner_grad {d L : ℕ} (ε : ℝ) (x₀ yStar
         (stepCLM (m + s)).comp
           (preNormEpsJac ε (1 / (L : ℝ)) F DF m s (preNormEpsState ε (1 / (L : ℝ)) F x₀ m)) := by
     intro m s
-    simp [preNormEpsJac, stepCLM, preNormEpsFlow_zero_eq_state]
+    dsimp only [preNormEpsJac, stepCLM]
+    rw [preNormEpsFlow_zero_eq_state]
   have hlin_sum : ∀ m ≤ L,
-      lin m = ∑ k : Fin L,
+      preNormLinSeq ε x₀ W ΔW m = ∑ k : Fin L,
         if k.val < m then
           preNormEpsJac ε (1 / (L : ℝ)) F DF (k.val + 1) (m - 1 - k.val)
             (preNormEpsState ε (1 / (L : ℝ)) F x₀ (k.val + 1))
@@ -1302,13 +1358,15 @@ private lemma inner_lin_eq_sum_frobInner_grad {d L : ℕ} (ε : ℝ) (x₀ yStar
         else 0 := by
     intro m hm
     induction m with
-    | zero => simp [lin]
+    | zero => simp [preNormLinSeq]
     | succ s ih =>
       have hs : s < L := by omega
-      change stepCLM s (lin s) +
-          (1 / (L : ℝ)) • matCLM (ΔW ⟨s, hs⟩)
-            (tanhVec (rmsNormEps ε (preNormEpsState ε (1 / (L : ℝ)) F x₀ s))) = _
-      rw [ih hs.le, map_sum]
+      have hsucc : preNormLinSeq ε x₀ W ΔW (s + 1) =
+          stepCLM s (preNormLinSeq ε x₀ W ΔW s) +
+            (1 / (L : ℝ)) • matCLM (ΔW ⟨s, hs⟩)
+              (tanhVec (rmsNormEps ε (preNormEpsState ε (1 / (L : ℝ)) F x₀ s))) := by
+        simp only [preNormLinSeq, dif_pos hs, stepCLM, F, DF]
+      rw [hsucc, ih hs.le, map_sum]
       have hterm : ∀ k : Fin L,
           stepCLM s (if k.val < s then
             preNormEpsJac ε (1 / (L : ℝ)) F DF (k.val + 1) (s - 1 - k.val)
@@ -1349,7 +1407,7 @@ private lemma inner_lin_eq_sum_frobInner_grad {d L : ℕ} (ε : ℝ) (x₀ yStar
       exact Finset.sum_congr rfl fun k _ => hterm k
   rw [hlin_sum L le_rfl, inner_sum]
   refine Finset.sum_congr rfl fun ℓ _ => ?_
-  rw [if_pos ℓ.isLt, ContinuousLinearMap.adjoint_inner_left.symm]
+  rw [if_pos ℓ.isLt, ← ContinuousLinearMap.adjoint_inner_left]
   dsimp only [preNormTanhGrad]
   rw [inner_smul_right, inner_matCLM_eq_frobInner]
   simp only [frobInner_eq_sum, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
@@ -1396,7 +1454,7 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
         frobNorm (Wt t ℓ) ≤
           (2 * Real.exp γ * Real.sqrt (d : ℝ) / μ₀) * ‖x₀ - yStar‖) ∧
       preNormTanhLoss ε x₀ yStar (Wt t) ≤
-        (1 - η₀ * μ₀) ^ t * preNormTanhLoss ε x₀ yStar (fun _ => 0) := by
+        (1 - η₀ * μ₀) ^ t * preNormTanhLoss ε x₀ yStar (fun _ : Fin L => 0) := by
   intro γ c₀ mv μ₀ Wt
   have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
   have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
@@ -1418,7 +1476,9 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
     induction ℓ with
     | zero => rfl
     | succ k ih =>
-      dsimp only [preNormTanhState, preNormEpsState]
+      change preNormTanhState ε x₀ (fun _ : Fin L => (0 : Matrix (Fin d) (Fin d) ℝ)) k +
+          (1 / (L : ℝ)) • (if hk : k < L then tanhBlock (0 : Matrix (Fin d) (Fin d) ℝ) else fun _ => 0)
+            (rmsNormEps ε (preNormTanhState ε x₀ (fun _ : Fin L => (0 : Matrix (Fin d) (Fin d) ℝ)) k)) = x₀
       rw [ih]; split_ifs <;> simp [tanhBlock, matCLM_zero]
   have hW0_loss : preNormTanhLoss ε x₀ yStar (fun _ => 0) = (1 / 2 : ℝ) * ‖x₀ - yStar‖ ^ 2 := by
     simp [preNormTanhLoss, hW0_state L]
@@ -1472,12 +1532,7 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
     let h := fun ℓ => preNormEpsState ε (1 / (L : ℝ)) F x₀ ℓ
     let h' := fun ℓ => preNormEpsState ε (1 / (L : ℝ)) F' x₀ ℓ
     let dseq := fun ℓ => h' ℓ - h ℓ
-    let lin : ℕ → Euc d := fun ℓ =>
-      Nat.rec 0 (fun k prev =>
-        (ContinuousLinearMap.id ℝ (Euc d) + (1 / (L : ℝ)) •
-          ((DF k (rmsNormEps ε (h k))).comp (rmsNormEpsDerivCLM ε (h k)))) prev +
-        if hk : k < L then (1 / (L : ℝ)) • matCLM (ΔW ⟨k, hk⟩) (tanhVec (rmsNormEps ε (h k)))
-        else 0) ℓ
+    let lin : ℕ → Euc d := preNormLinSeq ε x₀ W ΔW
     let eseq := fun ℓ => dseq ℓ - lin ℓ
     have hnorm_sq_h : ∀ k ≤ L, c₀ * (d : ℝ) ≤ ‖h k‖ ^ 2 ∧ c₀ * (d : ℝ) ≤ ‖h' k‖ ^ 2 := fun k hk => by
       constructor
@@ -1569,10 +1624,18 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
           have hstep_e : eseq (m + 1) = stepCLM (eseq m) +
               (1 / (L : ℝ)) • matCLM (ΔW ⟨m, hm⟩) (tanhVec zm' - tanhVec zm) +
               (1 / (L : ℝ)) • matCLM (W ⟨m, hm⟩) (tanhVec zm' - tanhVec zm - tanhVecDeriv zm lz) := by
-            dsimp only [eseq, dseq, lin, h, h', preNormEpsState, F, F', DF, stepCLM, zm, zm', lz]
-            simp only [dif_pos hm, tanhBlock, tanhBlockDeriv, ContinuousLinearMap.add_apply,
-              ContinuousLinearMap.id_apply, ContinuousLinearMap.smul_apply,
-              ContinuousLinearMap.comp_apply, map_sub, smul_add, smul_sub]
+            have hlin_s : lin (m + 1) = stepCLM (lin m) +
+                (1 / (L : ℝ)) • matCLM (ΔW ⟨m, hm⟩) (tanhVec zm) := by
+              simp only [lin, preNormLinSeq, dif_pos hm, stepCLM, F, DF, h, zm]
+            have hd_s : dseq (m + 1) = dseq m + (1 / (L : ℝ)) •
+                (tanhBlock (W' ⟨m, hm⟩) zm' - tanhBlock (W ⟨m, hm⟩) zm) := by
+              dsimp only [dseq, h, h', preNormEpsState, F, F', zm, zm']
+              simp only [dif_pos hm, smul_sub]; abel
+            change dseq (m + 1) - lin (m + 1) = _
+            rw [hd_s, hlin_s]
+            dsimp only [stepCLM, eseq, DF, tanhBlock, tanhBlockDeriv]
+            simp only [dif_pos hm, ContinuousLinearMap.add_apply, ContinuousLinearMap.id_apply,
+              ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply, map_sub, smul_add, smul_sub]
             rw [hW_eq, matCLM_add, ContinuousLinearMap.add_apply, map_sub]; abel
           have hstep_op : ‖stepCLM‖ ≤ 1 + γ / (L : ℝ) := by
             have hDF_le : ‖DF m zm‖ ≤ R := by
@@ -1847,18 +1910,18 @@ theorem a41_trained_tanh_pre_post_witness :
           ∀ t : ℕ,
             (∀ ℓ : Fin L, frobNorm (Wt t ℓ) ≤ 2 / 5) ∧
             preNormTanhLoss (1 / 4) x₀ yStar (Wt t) ≤
-              (1 - η₀ * μ₀) ^ t * preNormTanhLoss (1 / 4) x₀ yStar (fun _ => 0)) := by
+              (1 - η₀ * μ₀) ^ t * preNormTanhLoss (1 / 4) x₀ yStar (fun _ : Fin L => 0)) := by
   intro x₀
   refine ⟨?_, ?_, ?_⟩
   · intro L T η yStar W₀ hη hstay ℓ
     have hball_t : ∀ t < T,
         let Wt := postNormTanhGD (1 / 4) 1 η x₀ yStar W₀ t
         let F := fun k => if hk : k < L then tanhBlock (Wt ⟨k, hk⟩) else fun _ => 0
-        (∀ k < L,
+        (∀ k (hk : k < L),
           (1 + 1 ^ 2 * (133 / 10 : ℝ) ^ 2) * (2 : ℝ) ≤
             ‖postNormEpsState (1 / 4) 1 F x₀ k + (1 : ℝ) • F k (postNormEpsState (1 / 4) 1 F x₀ k)‖ ^ 2 +
               (2 : ℝ) * (1 / 4) ∧
-          ‖tanhBlockDeriv (Wt ⟨k, by omega⟩) (postNormEpsState (1 / 4) 1 F x₀ k)‖ ≤ (1155 : ℝ) / 100) := by
+          ‖tanhBlockDeriv (Wt ⟨k, hk⟩) (postNormEpsState (1 / 4) 1 F x₀ k)‖ ≤ (1155 : ℝ) / 100) := by
       intro t ht
       have hs := (postNorm_tanh_saturated_ball_freezing
         (postNormTanhGD (1 / 4) 1 η x₀ yStar W₀ t) (hstay t ht)).2.1
@@ -1877,12 +1940,18 @@ theorem a41_trained_tanh_pre_post_witness :
       linarith
     have hpow := pow_le_pow_left₀ (by positivity) hq_le (L - 1 - ℓ.val)
     refine hfr.trans ?_
+    have hcoef_nn : 0 ≤ η * (T : ℝ) * (1 / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2)) *
+        Real.sqrt 2 * (Real.sqrt 2 + ‖yStar‖) := by positivity
     calc η * (T : ℝ) * ((1 + 1 * (1155 / 100 : ℝ)) / Real.sqrt (1 + 1 ^ 2 * (133 / 10 : ℝ) ^ 2)) ^ (L - 1 - ℓ.val) *
             (1 / Real.sqrt (1 + 1 ^ 2 * (133 / 10 : ℝ) ^ 2)) * Real.sqrt 2 * (Real.sqrt 2 + ‖yStar‖)
-        ≤ η * (T : ℝ) * ((19 : ℝ) / 20) ^ (L - 1 - ℓ.val) *
-            (1 / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2)) * Real.sqrt 2 * (Real.sqrt 2 + ‖yStar‖) := by
-          simp only [one_pow, one_mul]
-          gcongr
+        = (η * (T : ℝ) * (1 / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2)) * Real.sqrt 2 * (Real.sqrt 2 + ‖yStar‖)) *
+            ((1 + 1 * (1155 / 100 : ℝ)) / Real.sqrt (1 + 1 ^ 2 * (133 / 10 : ℝ) ^ 2)) ^ (L - 1 - ℓ.val) := by
+          simp only [one_pow, one_mul]; ring
+      _ ≤ (η * (T : ℝ) * (1 / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2)) * Real.sqrt 2 * (Real.sqrt 2 + ‖yStar‖)) *
+            ((19 : ℝ) / 20) ^ (L - 1 - ℓ.val) :=
+          mul_le_mul_of_nonneg_left hpow hcoef_nn
+      _ = η * (T : ℝ) * ((19 : ℝ) / 20) ^ (L - 1 - ℓ.val) *
+            (1 / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2)) * Real.sqrt 2 * (Real.sqrt 2 + ‖yStar‖) := by ring
   · rw [div_lt_iff₀ (Real.sqrt_pos.mpr (by norm_num))]
     have hsq : (((2 : ℝ) / 5) / (4 / 7)) ^ 2 < (1 - (2 : ℝ) / 5) ^ 2 + 1 / 4 := by norm_num
     have hsr := Real.sqrt_lt_sqrt (by norm_num) hsq
