@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `11d53ae`, committed `2026-12-30 03:40:16 +0000`)
-- **Generated**: `2026-12-30 03:45 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 261 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `261` Lean files (`246,471` lines), **`1649`** public `theorem` declarations, **`1078`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `21877f1`, committed `2026-12-30 04:10:47 +0000`)
+- **Generated**: `2026-12-30 04:14 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 262 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `262` Lean files (`247,317` lines), **`1655`** public `theorem` declarations, **`1079`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -135,7 +135,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57` — structural equivalences & LTI SSM identities; open: learned routing & input-dependent selective-SSM stability under non-commuting matrices. |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality; open: coupled multi-step trajectories. |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15` — scalar spectral thresholds & 2D self-stabilization; open: rotating eigenspaces & high-D state-dependent curvature. |
-| **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14` — diagonal/independent blocks; open: non-commuting curvature coupled with adaptive second-moment state `(m_t, v_t)`. |
+| **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38` — diagonal blocks + `O38` universal flat-eigenmode diagonal-preconditioning condition-number collapse (`∀ D > 0`), exact 2D rotated Jacobi `κ_eff`, global Lyapunov convergence of coupled st… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a concrete RoPE network (`rope_holonomy_tracking_witness`); open: non-… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15` — `ε = 0` scale invariance & prescribed leakage bounds; open: self-consistent evolution of `ε > 0` leakage along training. |
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35` — independent modes, 1D/linear trajectories & `D35` Stage 1+2 end-to-end reused-sample nonlinear XOR separation beyond `T₀` (`2`-phase GD, `d ≥ D₀`); open: general multi-task staircase & sim… |
@@ -273,7 +273,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A35`** (10 thms): A35 (P0 Flagship #1, Stage 1): Training-Order Variance from Vertical Holonomy
 - **`A36`** (12 thms): A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Grad…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (37 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (38 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -311,6 +311,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O35`** (5 thms): O47 (`O-12` | NEW Level-2 Frontier: Monotone Operators, Splitting, ADMM & Primal–Dual Optimization)
 - **`O36`** (4 thms): O48 (`O-13` | NEW Level-2 Frontier: Constrained Optimization, KKT, Self-Concordant Barriers & Frank–Wolfe)
 - **`O37`** (16 thms): O37 (P0 Flagship #2, Stage 1): Anisotropic Label-Noise Fiber Drift & Holonomy Activation
+- **`O38`** (6 thms): O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` …
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (35 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -389,6 +390,100 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `O38` — O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` / `Adam`)
+*File*: `TheoryLab/NNSubRiemannian/O38NonCommutingAdam.lean` (846 lines | 6 theorems, 1 lemmas, 4 defs)
+
+```lean
+theorem flat_eigenmode_diag_precond_lower {d : ℕ} (hd : 0 < d)
+    (H : Matrix (Fin d) (Fin d) ℝ) (D : Fin d → ℝ) (hD : ∀ i, 0 < D i)
+    (uMax uMin : Fin d → ℝ) {lamMax lamMin c : ℝ}
+    (hc : 0 < c) (hlamMin : 0 < lamMin)
+    (hMax_eig : H.mulVec uMax = lamMax • uMax)
+    (hMin_eig : H.mulVec uMin = lamMin • uMin)
+    (hMax_flat : ∀ i, uMax i ^ 2 = c)
+    (hMin_flat : ∀ i, uMin i ^ 2 = c) :
+    let S := diagPrecond D H
+    let wMax : Fin d → ℝ := fun i => Real.sqrt (D i) * uMax i
+    let wMin : Fin d → ℝ := fun i => Real.sqrt (D i) * uMin i
+    0 < dotProduct wMax wMax ∧
+    0 < dotProduct wMin wMin ∧
+    dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax =
+      lamMax * ((d : ℝ) * c) / (c * ∑ i : Fin d, D i) ∧
+    dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin =
+      lamMin * ((d : ℝ) * c) / (c * ∑ i : Fin d, D i) ∧
+    (dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax) /
+      (dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin) = lamMax / lamMin
+
+theorem rotated_2d_jacobi_cond_exact (θ : ℝ) {κ : ℝ} (hκ : 1 ≤ κ) :
+    let H := rot2Hess θ κ
+    let h00 := H 0 0
+    let h11 := H 1 1
+    let ρ := H 0 1 / Real.sqrt (h00 * h11)
+    let S := diagPrecond ![h00, h11] H
+    let κEff := (1 + |ρ|) / (1 - |ρ|)
+    0 < h00 ∧ 0 < h11 ∧
+    S = ![![1, ρ], ![ρ, 1]] ∧
+    |ρ| < 1 ∧
+    S.mulVec ![1, 1] = (1 + ρ) • ![1, 1] ∧
+    S.mulVec ![1, -1] = (1 - ρ) • ![1, -1] ∧
+    1 + ((κ - 1) ^ 2 / (4 * κ)) * Real.sin (2 * θ) ^ 2 ≤ κEff ∧
+    κEff ≤ κ
+
+theorem rmsprop_noncommuting_global_convergence {d : ℕ}
+    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
+    {μ L η β₂ ε VMax : ℝ}
+    (hμ : 0 < μ) (hμL : μ ≤ L) (hη0 : 0 < η) (hη : η ≤ ε / L)
+    (hβ0 : 0 ≤ β₂) (hβ1 : β₂ < 1) (hε : 0 < ε)
+    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
+    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
+    (x₀ v₀ : Fin d → ℝ) (hv₀ : ∀ i, 0 ≤ v₀ i)
+    (hVMax_v : ∀ i, v₀ i ≤ VMax)
+    (hVMax_g : L * dotProduct x₀ (H.mulVec x₀) ≤ VMax) :
+    let f : (Fin d → ℝ) → ℝ := fun x => (1 / 2 : ℝ) * dotProduct x (H.mulVec x)
+    let traj : ℕ → (Fin d → ℝ) × (Fin d → ℝ) := fun t => (rmspropStep H η β₂ ε)^[t] (x₀, v₀)
+    (∀ t i, 0 ≤ (traj t).2 i ∧ (traj t).2 i ≤ VMax) ∧
+    (∀ t, f (traj (t + 1)).1 ≤ f (traj t).1) ∧
+    (∀ t, f (traj t).1 ≤ (1 - η * μ / (Real.sqrt VMax + ε)) ^ t * f x₀)
+
+theorem adam_ema_step_bound {β₁ β₂ ε : ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
+    (hγ : β₁ ^ 2 < β₂) (hε : 0 < ε) (g : ℕ → ℝ) {t : ℕ} (ht : 1 ≤ t) :
+    let mHat := adamEma β₁ g t / (1 - β₁ ^ t)
+    let vHat := adamEma β₂ (fun s => g s ^ 2) t / (1 - β₂ ^ t)
+    0 ≤ vHat ∧
+    |mHat| / (Real.sqrt vHat + ε) ≤
+      ((1 - β₁) / (1 - β₁ ^ t)) *
+        Real.sqrt ((1 - β₂ ^ t) / ((1 - β₂) * (1 - β₁ ^ 2 / β₂)))
+
+theorem rmsprop_rotated_flat_mode_stall {κ η β₂ ε c w vStar : ℝ}
+    (hη : 0 ≤ η) (hβ0 : 0 ≤ β₂) (hβ1 : β₂ < 1) (hε : 0 < ε)
+    (hw : 0 < w) (hgap : w < κ * c) (hv : 0 ≤ vStar) :
+    let H := rot2Hess (Real.pi / 4) κ
+    let st' := rmspropStep H η β₂ ε (![c + w, c - w], ![vStar, vStar])
+    let w' := (st'.1 0 - st'.1 1) / 2
+    w * (1 - η / (Real.sqrt (1 - β₂) * (κ * c - w) + ε)) ≤ w'
+
+theorem o38_noncommuting_adam_witness :
+    let H100 := rot2Hess (Real.pi / 4) 100
+    (∀ D : Fin 2 → ℝ, (∀ i, 0 < D i) →
+      let S := diagPrecond D H100
+      let wMax : Fin 2 → ℝ := fun i => Real.sqrt (D i) * ![1, 1] i
+      let wMin : Fin 2 → ℝ := fun i => Real.sqrt (D i) * ![1, -1] i
+      (dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax) /
+        (dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin) = 100) ∧
+    (98 / 100 : ℝ) <
+      ((rmspropStep H100 (1 / 2) (3 / 4) (1 / 100) (![2, 0], ![0, 0])).1 0 -
+        (rmspropStep H100 (1 / 2) (3 / 4) (1 / 100) (![2, 0], ![0, 0])).1 1) / 2 ∧
+    (rmspropStep ![![100, 0], ![0, 1]] (1 / 2) (3 / 4) (1 / 100) (![1, 1], ![0, 0])).1 1 <
+      1 / 10 ∧
+    (let H5 := rot2Hess (Real.pi / 4) 5
+     ∀ t : ℕ,
+       (1 / 2 : ℝ) * dotProduct ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1
+         (H5.mulVec ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1) ≤
+       (1 - (1 / 500 : ℝ) / (Real.sqrt 25 + 1 / 100)) ^ t * ((1 / 2 : ℝ) * dotProduct ![1, 0] (H5.mulVec ![1, 0])))
+
+```
 
 ### `A36` — A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Gradient Flow and Finite-Step GD
 *File*: `TheoryLab/NNSubRiemannian/A36TrainedResNetConditioning.lean` (1959 lines | 12 theorems, 25 lemmas, 9 defs)
@@ -511,97 +606,5 @@ theorem a36_trained_resnet_witness :
     SpecLe (Y - 1) (1 / 40) ∧
     (∀ (L : ℕ), 0 < L → ∀ t : ℕ,
       SpecLe (resRealize (L
-
-```
-
-### `M29` — M29 (`M-5` | `M06 × M08 × Support.RademacherMatrixConc`): — Finite-Sample Meta-GD Discovery of In-Context Linear Regression
-*File*: `TheoryLab/NNSubRiemannian/M29ICLMetaGDFiniteSample.lean` (1236 lines | 7 theorems, 2 lemmas, 4 defs)
-
-```lean
-theorem icl_pop_risk_exact {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)
-    (P : Matrix (Fin d) (Fin d) ℝ) :
-    let α := ((n : ℝ) + (d : ℝ) - 1) / (n : ℝ)
-    iclPopRisk d n P =
-      (2 : ℝ)⁻¹ * (α * frobNormSq (P - α⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ)) +
-        (d : ℝ) * ((d : ℝ) - 1) / ((n : ℝ) + (d : ℝ) - 1)) ∧
-    iclPopRisk d n 0 = (d : ℝ) / 2
-
-theorem hasDerivAt_iclEmpMetaLoss_entry {d n K : ℕ}
-    (X : Fin n → Fin d → Bool) (W_data : Fin K → Fin d → Bool)
-    (P : Matrix (Fin d) (Fin d) ℝ) (a b : Fin d) :
-    HasDerivAt
-      (fun t : ℝ => iclEmpMetaLoss X W_data (Matrix.updateRow P a (Function.update (P a) b t)))
-      (iclEmpMetaGrad X W_data P a b) (P a b)
-
-theorem icl_emp_gd_frob_contraction {d : ℕ}
-    (G B P₀ P_star : Matrix (Fin d) (Fin d) ℝ) (hG : G.IsHermitian)
-    {μ L η : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
-    (hquad : ∀ v : Fin d → ℝ,
-      μ * ∑ j : Fin d, v j ^ 2 ≤ dotProduct v (G.mulVec v) ∧
-      dotProduct v (G.mulVec v) ≤ L * ∑ j : Fin d, v j ^ 2)
-    (hη0 : 0 < η) (hηL : η ≤ 1 / L)
-    (hPstar : P_star * G = B) :
-    let P : ℕ → Matrix (Fin d) (Fin d) ℝ :=
-      Nat.rec P₀ fun _ Pk => Pk - η • (Pk * G - B)
-    ∀ t : ℕ, frobNormSq (P t - P_star) ≤ (1 - η * μ) ^ (2 * t) * frobNormSq (P₀ - P_star)
-
-theorem emp_meta_spectral_and_inv_bound {d : ℕ}
-    (S Wh : Matrix (Fin d) (Fin d) ℝ)
-    (hS_sym : S.IsHermitian) (hW_sym : Wh.IsHermitian)
-    {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1)
-    (hS_bd : ∀ u : Fin d → ℝ,
-      ∑ j : Fin d, ((S - 1).mulVec u j) ^ 2 ≤ ε ^ 2 * ∑ j : Fin d, u j ^ 2)
-    (hW_bd : ∀ u : Fin d → ℝ,
-      ∑ j : Fin d, ((Wh - 1).mulVec u j) ^ 2 ≤ ε ^ 2 * ∑ j : Fin d, u j ^ 2) :
-    IsUnit S.det ∧
-    S⁻¹ * S = 1 ∧
-    (S * Wh * S).IsHermitian ∧
-    (∀ v : Fin d → ℝ,
-      (1 - ε) ^ 3 * ∑ j : Fin d, v j ^ 2 ≤ dotProduct v ((S * Wh * S).mulVec v) ∧
-      dotProduct v ((S * Wh * S).mulVec v) ≤ (1 + ε) ^ 3 * ∑ j : Fin d, v j ^ 2) ∧
-    S⁻¹ * (S * Wh * S) = Wh * S ∧
-    frobNormSq S⁻¹ ≤ (d : ℝ) / (1 - ε) ^ 2 ∧
-    frobNormSq (S⁻¹ - 1) ≤ (d : ℝ) * (ε / (1 - ε)) ^ 2
-
-theorem icl_finite_sample_meta_gd_pac {d n K : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) (hK : 1 ≤ K)
-    {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (T : ℕ) :
-    let α := ((n : ℝ) + (d : ℝ) - 1) / (n : ℝ)
-    let η := ((1 + ε) ^ 3)⁻¹
-    let ρ := 1 - η * (1 - ε) ^ 3
-    let errB := 2 * ρ ^ (2 * T) * ((d : ℝ) / (1 - ε) ^ 2) +
-      4 * (d : ℝ) * ((ε / (1 - ε)) ^ 2 + ((d : ℝ) / (n : ℝ)) ^ 2)
-    let Ω := (Fin n → Fin d → Bool) × (Fin K → Fin d → Bool)
-    ((Finset.univ.filter (fun p : Ω =>
-      let PT := iclEmpGDTraj p.1 p.2 η 0 T
-      ¬(frobNormSq (PT - α⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ)) ≤ errB ∧
-        iclPopRisk d n PT ≤
-          (2 : ℝ)⁻¹ * (α * errB + (d : ℝ) * ((d : ℝ) - 1) / ((n : ℝ) + (d : ℝ) - 1))))).card : ℝ) /
-      (Fintype.card Ω : ℝ) ≤
-      2 * (9 : ℝ) ^ d * Real.exp (-(n : ℝ) * ε ^ 2 / 16384) +
-      2 * (9 : ℝ) ^ d * Real.exp (-(K : ℝ) * ε ^ 2 / 16384)
-
-theorem icl_meta_gd_strictly_beats_zero_pac {d n K T : ℕ}
-    (hd : 1 ≤ d) (hn : 10 * d ≤ n) (hK : 1 ≤ K) (hT : 6 ≤ T) :
-    let η := ((1 + (1 / 8 : ℝ)) ^ 3)⁻¹
-    let Ω := (Fin n → Fin d → Bool) × (Fin K → Fin d → Bool)
-    ((Finset.univ.filter (fun p : Ω =>
-      ¬(iclPopRisk d n (iclEmpGDTraj p.1 p.2 η 0 T) < (d : ℝ) / 4 ∧
-        (d : ℝ) / 4 < iclPopRisk d n 0))).card : ℝ) /
-      (Fintype.card Ω : ℝ) ≤
-      2 * (9 : ℝ) ^ d * Real.exp (-(n : ℝ) / 1048576) +
-      2 * (9 : ℝ) ^ d * Real.exp (-(K : ℝ) / 1048576)
-
-theorem m29_icl_finite_sample_witness :
-    iclPopRisk 2 2 ((2 / 3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) = 1 / 3 ∧
-    iclPopRisk 2 2 (1 : Matrix (Fin 2) (Fin 2) ℝ) = 1 / 2 ∧
-    iclPopRisk 2 2 (0 : Matrix (Fin 2) (Fin 2) ℝ) = 1 ∧
-    let S : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1 / 4], ![1 / 4, 1]]
-    let Wh : Matrix (Fin 2) (Fin 2) ℝ := ![![1, -(1 / 8)], ![-(1 / 8), 1]]
-    let Pstar : Matrix (Fin 2) (Fin 2) ℝ := ![![16 / 15, -(4 / 15)], ![-(4 / 15), 16 / 15]]
-    Pstar * S = 1 ∧
-    Pstar * (S * Wh * S) = Wh * S ∧
-    (∀ v : Fin 2 → ℝ,
-      (27 / 64 : ℝ) * ∑ j : Fin 2, v j ^ 2 ≤ dotProduct v ((S * Wh * S).mulVec v) ∧
-      dotProduct v ((S * Wh * S).mulVec v) ≤ (125 / 64 : ℝ) * ∑ j : Fin 2, v j ^ 2)
 
 ```

@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `11d53ae`, committed `2026-12-30 03:40:16 +0000`)
-- **Generated**: `2026-12-30 03:45 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 261 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `261` Lean files (`246,471` lines), **`1649`** public `theorem` declarations, **`1078`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `21877f1`, committed `2026-12-30 04:10:47 +0000`)
+- **Generated**: `2026-12-30 04:14 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 262 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `262` Lean files (`247,317` lines), **`1655`** public `theorem` declarations, **`1079`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
 
 ---
-## All 37 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 38 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -3246,5 +3246,99 @@ theorem rope_holonomy_tracking_witness :
               (TheoryLab.Support.pref k hk ω)).1 -
             ropeZ ((k : ℝ) * η ^ 2)‖ > CT * Real.sqrt (η * Real.log η⁻¹)} ≤
         ENNReal.ofReal η)
+
+```
+
+### `O38` — O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` / `Adam`)
+*File*: `TheoryLab/NNSubRiemannian/O38NonCommutingAdam.lean` (846 lines | 6 theorems, 1 lemmas, 4 defs)
+
+```lean
+theorem flat_eigenmode_diag_precond_lower {d : ℕ} (hd : 0 < d)
+    (H : Matrix (Fin d) (Fin d) ℝ) (D : Fin d → ℝ) (hD : ∀ i, 0 < D i)
+    (uMax uMin : Fin d → ℝ) {lamMax lamMin c : ℝ}
+    (hc : 0 < c) (hlamMin : 0 < lamMin)
+    (hMax_eig : H.mulVec uMax = lamMax • uMax)
+    (hMin_eig : H.mulVec uMin = lamMin • uMin)
+    (hMax_flat : ∀ i, uMax i ^ 2 = c)
+    (hMin_flat : ∀ i, uMin i ^ 2 = c) :
+    let S := diagPrecond D H
+    let wMax : Fin d → ℝ := fun i => Real.sqrt (D i) * uMax i
+    let wMin : Fin d → ℝ := fun i => Real.sqrt (D i) * uMin i
+    0 < dotProduct wMax wMax ∧
+    0 < dotProduct wMin wMin ∧
+    dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax =
+      lamMax * ((d : ℝ) * c) / (c * ∑ i : Fin d, D i) ∧
+    dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin =
+      lamMin * ((d : ℝ) * c) / (c * ∑ i : Fin d, D i) ∧
+    (dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax) /
+      (dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin) = lamMax / lamMin
+
+theorem rotated_2d_jacobi_cond_exact (θ : ℝ) {κ : ℝ} (hκ : 1 ≤ κ) :
+    let H := rot2Hess θ κ
+    let h00 := H 0 0
+    let h11 := H 1 1
+    let ρ := H 0 1 / Real.sqrt (h00 * h11)
+    let S := diagPrecond ![h00, h11] H
+    let κEff := (1 + |ρ|) / (1 - |ρ|)
+    0 < h00 ∧ 0 < h11 ∧
+    S = ![![1, ρ], ![ρ, 1]] ∧
+    |ρ| < 1 ∧
+    S.mulVec ![1, 1] = (1 + ρ) • ![1, 1] ∧
+    S.mulVec ![1, -1] = (1 - ρ) • ![1, -1] ∧
+    1 + ((κ - 1) ^ 2 / (4 * κ)) * Real.sin (2 * θ) ^ 2 ≤ κEff ∧
+    κEff ≤ κ
+
+theorem rmsprop_noncommuting_global_convergence {d : ℕ}
+    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
+    {μ L η β₂ ε VMax : ℝ}
+    (hμ : 0 < μ) (hμL : μ ≤ L) (hη0 : 0 < η) (hη : η ≤ ε / L)
+    (hβ0 : 0 ≤ β₂) (hβ1 : β₂ < 1) (hε : 0 < ε)
+    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
+    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
+    (x₀ v₀ : Fin d → ℝ) (hv₀ : ∀ i, 0 ≤ v₀ i)
+    (hVMax_v : ∀ i, v₀ i ≤ VMax)
+    (hVMax_g : L * dotProduct x₀ (H.mulVec x₀) ≤ VMax) :
+    let f : (Fin d → ℝ) → ℝ := fun x => (1 / 2 : ℝ) * dotProduct x (H.mulVec x)
+    let traj : ℕ → (Fin d → ℝ) × (Fin d → ℝ) := fun t => (rmspropStep H η β₂ ε)^[t] (x₀, v₀)
+    (∀ t i, 0 ≤ (traj t).2 i ∧ (traj t).2 i ≤ VMax) ∧
+    (∀ t, f (traj (t + 1)).1 ≤ f (traj t).1) ∧
+    (∀ t, f (traj t).1 ≤ (1 - η * μ / (Real.sqrt VMax + ε)) ^ t * f x₀)
+
+theorem adam_ema_step_bound {β₁ β₂ ε : ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
+    (hγ : β₁ ^ 2 < β₂) (hε : 0 < ε) (g : ℕ → ℝ) {t : ℕ} (ht : 1 ≤ t) :
+    let mHat := adamEma β₁ g t / (1 - β₁ ^ t)
+    let vHat := adamEma β₂ (fun s => g s ^ 2) t / (1 - β₂ ^ t)
+    0 ≤ vHat ∧
+    |mHat| / (Real.sqrt vHat + ε) ≤
+      ((1 - β₁) / (1 - β₁ ^ t)) *
+        Real.sqrt ((1 - β₂ ^ t) / ((1 - β₂) * (1 - β₁ ^ 2 / β₂)))
+
+theorem rmsprop_rotated_flat_mode_stall {κ η β₂ ε c w vStar : ℝ}
+    (hη : 0 ≤ η) (hβ0 : 0 ≤ β₂) (hβ1 : β₂ < 1) (hε : 0 < ε)
+    (hw : 0 < w) (hgap : w < κ * c) (hv : 0 ≤ vStar) :
+    let H := rot2Hess (Real.pi / 4) κ
+    let st' := rmspropStep H η β₂ ε (![c + w, c - w], ![vStar, vStar])
+    let w' := (st'.1 0 - st'.1 1) / 2
+    w * (1 - η / (Real.sqrt (1 - β₂) * (κ * c - w) + ε)) ≤ w'
+
+theorem o38_noncommuting_adam_witness :
+    let H100 := rot2Hess (Real.pi / 4) 100
+    (∀ D : Fin 2 → ℝ, (∀ i, 0 < D i) →
+      let S := diagPrecond D H100
+      let wMax : Fin 2 → ℝ := fun i => Real.sqrt (D i) * ![1, 1] i
+      let wMin : Fin 2 → ℝ := fun i => Real.sqrt (D i) * ![1, -1] i
+      (dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax) /
+        (dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin) = 100) ∧
+    (98 / 100 : ℝ) <
+      ((rmspropStep H100 (1 / 2) (3 / 4) (1 / 100) (![2, 0], ![0, 0])).1 0 -
+        (rmspropStep H100 (1 / 2) (3 / 4) (1 / 100) (![2, 0], ![0, 0])).1 1) / 2 ∧
+    (rmspropStep ![![100, 0], ![0, 1]] (1 / 2) (3 / 4) (1 / 100) (![1, 1], ![0, 0])).1 1 <
+      1 / 10 ∧
+    (let H5 := rot2Hess (Real.pi / 4) 5
+     ∀ t : ℕ,
+       (1 / 2 : ℝ) * dotProduct ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1
+         (H5.mulVec ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1) ≤
+       (1 - (1 / 500 : ℝ) / (Real.sqrt 25 + 1 / 100)) ^ t * ((1 / 2 : ℝ) * dotProduct ![1, 0] (H5.mulVec ![1, 0])))
 
 ```

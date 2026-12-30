@@ -20,14 +20,110 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `11d53ae`, committed `2026-12-30 03:40:16 +0000`)
-- **Generated**: `2026-12-30 03:45 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 261 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `261` Lean files (`246,471` lines), **`1649`** public `theorem` declarations, **`1078`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=37 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `21877f1`, committed `2026-12-30 04:10:47 +0000`)
+- **Generated**: `2026-12-30 04:14 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 262 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `262` Lean files (`247,317` lines), **`1655`** public `theorem` declarations, **`1079`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=36 (Architecture) | `O`=38 (Optimizers) | `D`=35 (Dynamics & Generalization) | `M`=29 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O38` — O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` / `Adam`)
+*File*: `TheoryLab/NNSubRiemannian/O38NonCommutingAdam.lean` (846 lines | 6 theorems, 1 lemmas, 4 defs)
+
+**Definitions**: `diagPrecond`, `rot2Hess`, `rmspropStep`, `adamEma`
+
+```lean
+theorem flat_eigenmode_diag_precond_lower {d : ℕ} (hd : 0 < d)
+    (H : Matrix (Fin d) (Fin d) ℝ) (D : Fin d → ℝ) (hD : ∀ i, 0 < D i)
+    (uMax uMin : Fin d → ℝ) {lamMax lamMin c : ℝ}
+    (hc : 0 < c) (hlamMin : 0 < lamMin)
+    (hMax_eig : H.mulVec uMax = lamMax • uMax)
+    (hMin_eig : H.mulVec uMin = lamMin • uMin)
+    (hMax_flat : ∀ i, uMax i ^ 2 = c)
+    (hMin_flat : ∀ i, uMin i ^ 2 = c) :
+    let S := diagPrecond D H
+    let wMax : Fin d → ℝ := fun i => Real.sqrt (D i) * uMax i
+    let wMin : Fin d → ℝ := fun i => Real.sqrt (D i) * uMin i
+    0 < dotProduct wMax wMax ∧
+    0 < dotProduct wMin wMin ∧
+    dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax =
+      lamMax * ((d : ℝ) * c) / (c * ∑ i : Fin d, D i) ∧
+    dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin =
+      lamMin * ((d : ℝ) * c) / (c * ∑ i : Fin d, D i) ∧
+    (dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax) /
+      (dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin) = lamMax / lamMin
+
+theorem rotated_2d_jacobi_cond_exact (θ : ℝ) {κ : ℝ} (hκ : 1 ≤ κ) :
+    let H := rot2Hess θ κ
+    let h00 := H 0 0
+    let h11 := H 1 1
+    let ρ := H 0 1 / Real.sqrt (h00 * h11)
+    let S := diagPrecond ![h00, h11] H
+    let κEff := (1 + |ρ|) / (1 - |ρ|)
+    0 < h00 ∧ 0 < h11 ∧
+    S = ![![1, ρ], ![ρ, 1]] ∧
+    |ρ| < 1 ∧
+    S.mulVec ![1, 1] = (1 + ρ) • ![1, 1] ∧
+    S.mulVec ![1, -1] = (1 - ρ) • ![1, -1] ∧
+    1 + ((κ - 1) ^ 2 / (4 * κ)) * Real.sin (2 * θ) ^ 2 ≤ κEff ∧
+    κEff ≤ κ
+
+theorem rmsprop_noncommuting_global_convergence {d : ℕ}
+    (H : Matrix (Fin d) (Fin d) ℝ) (hHs : Hᵀ = H)
+    {μ L η β₂ ε VMax : ℝ}
+    (hμ : 0 < μ) (hμL : μ ≤ L) (hη0 : 0 < η) (hη : η ≤ ε / L)
+    (hβ0 : 0 ≤ β₂) (hβ1 : β₂ < 1) (hε : 0 < ε)
+    (hHlo : ∀ x : Fin d → ℝ, μ * dotProduct x x ≤ dotProduct x (H.mulVec x))
+    (hHhi : ∀ x : Fin d → ℝ, dotProduct x (H.mulVec x) ≤ L * dotProduct x x)
+    (x₀ v₀ : Fin d → ℝ) (hv₀ : ∀ i, 0 ≤ v₀ i)
+    (hVMax_v : ∀ i, v₀ i ≤ VMax)
+    (hVMax_g : L * dotProduct x₀ (H.mulVec x₀) ≤ VMax) :
+    let f : (Fin d → ℝ) → ℝ := fun x => (1 / 2 : ℝ) * dotProduct x (H.mulVec x)
+    let traj : ℕ → (Fin d → ℝ) × (Fin d → ℝ) := fun t => (rmspropStep H η β₂ ε)^[t] (x₀, v₀)
+    (∀ t i, 0 ≤ (traj t).2 i ∧ (traj t).2 i ≤ VMax) ∧
+    (∀ t, f (traj (t + 1)).1 ≤ f (traj t).1) ∧
+    (∀ t, f (traj t).1 ≤ (1 - η * μ / (Real.sqrt VMax + ε)) ^ t * f x₀)
+
+theorem adam_ema_step_bound {β₁ β₂ ε : ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1)
+    (hγ : β₁ ^ 2 < β₂) (hε : 0 < ε) (g : ℕ → ℝ) {t : ℕ} (ht : 1 ≤ t) :
+    let mHat := adamEma β₁ g t / (1 - β₁ ^ t)
+    let vHat := adamEma β₂ (fun s => g s ^ 2) t / (1 - β₂ ^ t)
+    0 ≤ vHat ∧
+    |mHat| / (Real.sqrt vHat + ε) ≤
+      ((1 - β₁) / (1 - β₁ ^ t)) *
+        Real.sqrt ((1 - β₂ ^ t) / ((1 - β₂) * (1 - β₁ ^ 2 / β₂)))
+
+theorem rmsprop_rotated_flat_mode_stall {κ η β₂ ε c w vStar : ℝ}
+    (hη : 0 ≤ η) (hβ0 : 0 ≤ β₂) (hβ1 : β₂ < 1) (hε : 0 < ε)
+    (hw : 0 < w) (hgap : w < κ * c) (hv : 0 ≤ vStar) :
+    let H := rot2Hess (Real.pi / 4) κ
+    let st' := rmspropStep H η β₂ ε (![c + w, c - w], ![vStar, vStar])
+    let w' := (st'.1 0 - st'.1 1) / 2
+    w * (1 - η / (Real.sqrt (1 - β₂) * (κ * c - w) + ε)) ≤ w'
+
+theorem o38_noncommuting_adam_witness :
+    let H100 := rot2Hess (Real.pi / 4) 100
+    (∀ D : Fin 2 → ℝ, (∀ i, 0 < D i) →
+      let S := diagPrecond D H100
+      let wMax : Fin 2 → ℝ := fun i => Real.sqrt (D i) * ![1, 1] i
+      let wMin : Fin 2 → ℝ := fun i => Real.sqrt (D i) * ![1, -1] i
+      (dotProduct wMax (S.mulVec wMax) / dotProduct wMax wMax) /
+        (dotProduct wMin (S.mulVec wMin) / dotProduct wMin wMin) = 100) ∧
+    (98 / 100 : ℝ) <
+      ((rmspropStep H100 (1 / 2) (3 / 4) (1 / 100) (![2, 0], ![0, 0])).1 0 -
+        (rmspropStep H100 (1 / 2) (3 / 4) (1 / 100) (![2, 0], ![0, 0])).1 1) / 2 ∧
+    (rmspropStep ![![100, 0], ![0, 1]] (1 / 2) (3 / 4) (1 / 100) (![1, 1], ![0, 0])).1 1 <
+      1 / 10 ∧
+    (let H5 := rot2Hess (Real.pi / 4) 5
+     ∀ t : ℕ,
+       (1 / 2 : ℝ) * dotProduct ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1
+         (H5.mulVec ((rmspropStep H5 (1 / 500) (3 / 4) (1 / 100))^[t] (![1, 0], ![0, 0])).1) ≤
+       (1 - (1 / 500 : ℝ) / (Real.sqrt 25 + 1 / 100)) ^ t * ((1 / 2 : ℝ) * dotProduct ![1, 0] (H5.mulVec ![1, 0])))
+
+```
 
 ### `A36` — A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Gradient Flow and Finite-Step GD
 *File*: `TheoryLab/NNSubRiemannian/A36TrainedResNetConditioning.lean` (1959 lines | 12 theorems, 25 lemmas, 9 defs)
@@ -843,120 +939,5 @@ theorem a35_stage2_sharpness_witness (h : ℝ) (hh_pos : 0 < h) (hh_le : h ≤ 1
        (∑ i : Fin 2, (∑ j : Fin 2, bij i j) ^ 2)) = h ^ 4 / 16 ∧
     |permUnifExpect 2 (fun π => (Δ π) ^ 2) - h ^ 4 / 16| ≤
       stage2Const 2 3 2 2 0 * (h ^ 5 / 2)
-
-```
-
-### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
-*File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
-
-**Definitions**: `onesVec_a01`, `softmaxEucl`, `pMean`, `pCov`, `pCum3`, `softmaxJac`, `logSumExp`, `negEntropy`, `shannonEntropy`, `fisherRaoOp`
-
-```lean
-theorem softmaxEucl_add_smul_ones {T : ℕ} (z : EuclideanSpace ℝ (Fin T)) (c : ℝ) :
-    softmaxEucl (z + c • onesVec_a01) = softmaxEucl z
-
-theorem hasFDerivAt_softmaxEucl {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
-    HasFDerivAt softmaxEucl (softmaxJac (fun k => softmaxEucl z k)) z
-
-theorem contDiff_softmaxEucl {T : ℕ} (hT : 0 < T) {n : WithTop ℕ∞} :
-    ContDiff ℝ n (softmaxEucl (T := T))
-
-theorem inner_softmaxJac_eq_pCov {T : ℕ} {p : Fin T → ℝ} (hsum : ∑ k : Fin T, p k = 1)
-    (u v : EuclideanSpace ℝ (Fin T)) :
-    inner ℝ u (softmaxJac p v) = pCov p (fun i => u i) (fun i => v i)
-
-theorem softmaxJac_symm_and_psd {T : ℕ} {p : Fin T → ℝ}
-    (hnonneg : ∀ i, 0 ≤ p i) (hsum : ∑ k : Fin T, p k = 1)
-    (u v : EuclideanSpace ℝ (Fin T)) :
-    inner ℝ u (softmaxJac p v) = inner ℝ (softmaxJac p u) v ∧
-    0 ≤ inner ℝ u (softmaxJac p u)
-
-theorem softmax_vertSpace_eq_span_ones {T : ℕ} (hT : 0 < T)
-    (z v : EuclideanSpace ℝ (Fin T)) :
-    v ∈ vertSpace softmaxEucl z ↔ ∃ c : ℝ, v = c • onesVec_a01
-
-theorem softmax_horizField_and_ntk2 {T : ℕ} (hT : 0 < T)
-    (z a b : EuclideanSpace ℝ (Fin T)) :
-    horizField softmaxEucl a z = softmaxJac (fun k => softmaxEucl z k) a ∧
-    ntk2 softmaxEucl z a b =
-      inner ℝ (softmaxJac (fun k => softmaxEucl z k) a)
-        (softmaxJac (fun k => softmaxEucl z k) b)
-
-theorem softmaxJac_trace_and_frob_bounds {T : ℕ} (hT : 0 < T) {p : Fin T → ℝ}
-    (hnonneg : ∀ i, 0 ≤ p i) (hsum : ∑ k : Fin T, p k = 1) :
-    (∑ i : Fin T, softmaxJac p (stdE i) i = 1 - ∑ i : Fin T, p i ^ 2) ∧
-    (0 ≤ 1 - ∑ i : Fin T, p i ^ 2) ∧
-    (1 - ∑ i : Fin T, p i ^ 2 ≤ 1 - 1 / (T : ℝ)) ∧
-    ((1 - ∑ i : Fin T, p i ^ 2) -
-        ∑ i : Fin T, ∑ j : Fin T, (softmaxJac p (stdE j) i) ^ 2 =
-      ∑ i : Fin T, p i * (1 - p i) ^ 2 +
-        ∑ i : Fin T, p i * (p i - ∑ k : Fin T, p k ^ 2) ^ 2) ∧
-    (∑ i : Fin T, ∑ j : Fin T, (softmaxJac p (stdE j) i) ^ 2 ≤
-      1 - ∑ i : Fin T, p i ^ 2)
-
-theorem logSumExp_gradient_and_hessian {T : ℕ} (hT : 0 < T) (z : EuclideanSpace ℝ (Fin T)) :
-    gradient logSumExp z = softmaxEucl z ∧
-    fderiv ℝ (gradient logSumExp) z = softmaxJac (fun k => softmaxEucl z k)
-
-theorem negEntropy_hessian_and_fisherRao_duality {T : ℕ}
-    {p : EuclideanSpace ℝ (Fin T)}
-    (hpos : ∀ i, 0 < p i) :
-    (gradient negEntropy p = WithLp.toLp 2 (fun i => Real.log (p i) + 1)) ∧
-    (fderiv ℝ (gradient negEntropy) p = fisherRaoOp (fun i => p i)) ∧
-    (∀ v : EuclideanSpace ℝ (Fin T), ∑ i : Fin T, v i = 0 →
-      softmaxJac (fun i => p i) (fisherRaoOp (fun i => p i) v) = v) ∧
-    (∀ w : EuclideanSpace ℝ (Fin T),
-      fisherRaoOp (fun i => p i) (softmaxJac (fun i => p i) w) =
-        w - pMean (fun i => p i) (fun i => w i) • onesVec_a01)
-
-theorem softmax_horizField_deriv_eq_pCum3 {T : ℕ} (hT : 0 < T)
-    (z a b w : EuclideanSpace ℝ (Fin T)) :
-    inner ℝ b (fderiv ℝ (horizField softmaxEucl a) z w) =
-      pCum3 (fun k => softmaxEucl z k) (fun k => a k) (fun k => b k) (fun k => w k)
-
-theorem softmax_vertCoupling_eq_zero {T : ℕ} (hT : 0 < T)
-    (z a b : EuclideanSpace ℝ (Fin T)) :
-    vertCoupling softmaxEucl z a b = 0 ∧
-    vertCouplingPlus softmaxEucl z a b = 0 ∧
-    vertCouplingMinus softmaxEucl z a b = 0
-
-theorem softmax_collapse_exponential_bound {T : ℕ} (hT : 0 < T)
-    (z : Fin T → ℝ) (i₀ : Fin T) (Δ : ℝ)
-    (hgap : ∀ j : Fin T, j ≠ i₀ → Δ ≤ z i₀ - z j) :
-    (∀ j : Fin T, j ≠ i₀ → softmaxVec z j ≤ Real.exp (-Δ)) ∧
-    (1 - softmaxVec z i₀ ≤ ((T : ℝ) - 1) * Real.exp (-Δ)) ∧
-    (1 - ∑ k : Fin T, softmaxVec z k ^ 2 ≤ 2 * ((T : ℝ) - 1) * Real.exp (-Δ))
-
-theorem qknorm_temperature_lock_theorem {T d : ℕ} (hT : 2 ≤ T)
-    (q : EuclideanSpace ℝ (Fin d)) (K : Fin T → EuclideanSpace ℝ (Fin d))
-    {τ R_q R_k : ℝ} (hτ : 0 < τ) (hRq : 0 ≤ R_q)
-    (hq : ‖q‖ ≤ R_q) (hK : ∀ j, ‖K j‖ ≤ R_k) :
-    let z : Fin T → ℝ := fun j => inner ℝ q (K j) / τ
-    let p : Fin T → ℝ := softmaxVec z
-    let m : ℝ := (1 + ((T : ℝ) - 1) * Real.exp (2 * R_q * R_k / τ))⁻¹
-    0 < m ∧
-    (∀ j : Fin T, m ≤ p j) ∧
-    (((T : ℝ) - 1) * m ≤ 1 - ∑ k : Fin T, p k ^ 2) ∧
-    (((T : ℝ) - 1) * m ≤ shannonEntropy p)
-
-theorem softmax_a01_witnesses :
-    let z0 : EuclideanSpace ℝ (Fin 2) := 0
-    let z1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![Real.log 3, 0]
-    let p0 : Fin 2 → ℝ := fun k => softmaxEucl z0 k
-    let p1 : Fin 2 → ℝ := fun k => softmaxEucl z1 k
-    (p0 0 = 1 / 2 ∧ p0 1 = 1 / 2 ∧
-      ∑ i : Fin 2, softmaxJac p0 (stdE i) i = 1 / 2 ∧
-      pCum3 p0 (fun k => stdE 0 k) (fun k => stdE 0 k) (fun k => stdE 0 k) = 0 ∧
-      shannonEntropy p0 = Real.log 2) ∧
-    (p1 0 = 3 / 4 ∧ p1 1 = 1 / 4 ∧
-      ∑ i : Fin 2, softmaxJac p1 (stdE i) i = 3 / 8 ∧
-      pCum3 p1 (fun k => stdE 0 k) (fun k => stdE 0 k) (fun k => stdE 0 k) = -3 / 32) ∧
-    (let q : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
-     let K : Fin 2 → EuclideanSpace ℝ (Fin 1) :=
-       ![WithLp.toLp 2 ![1], WithLp.toLp 2 ![-1]]
-     let pK := softmaxVec (fun j : Fin 2 => inner ℝ q (K j) / 1)
-     (1 + Real.exp 2)⁻¹ ≤ pK 0 ∧ (1 + Real.exp 2)⁻¹ ≤ pK 1 ∧
-     (1 + Real.exp 2)⁻¹ ≤ 1 - ∑ k : Fin 2, pK k ^ 2 ∧
-     (1 + Real.exp 2)⁻¹ ≤ shannonEntropy pK)
 
 ```

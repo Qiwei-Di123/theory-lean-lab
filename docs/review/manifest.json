@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "11d53ae",
-  "commit_date": "2026-12-30 03:40:16 +0000",
-  "generated_at": "2026-12-30 03:45 UTC",
+  "commit_sha": "21877f1",
+  "commit_date": "2026-12-30 04:10:47 +0000",
+  "generated_at": "2026-12-30 04:14 UTC",
   "integrity_passed": true,
-  "total_lean_files": 261,
-  "total_lines": 246471,
-  "total_theorems": 1649,
-  "total_lemmas": 1078,
+  "total_lean_files": 262,
+  "total_lines": 247317,
+  "total_theorems": 1655,
+  "total_lemmas": 1079,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 36,
-    "O": 37,
+    "O": 38,
     "D": 35,
     "M": 29
   },
   "recent_modules": [
+    {
+      "id": "O38",
+      "title": "O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` / `Adam`)",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/O38NonCommutingAdam.lean"
+    },
     {
       "id": "A36",
       "title": "A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Gradient Flow and Finite-Step GD",
@@ -71,26 +77,20 @@
       "title": "A04 (Pillar 4.4): Softmax Cross-Entropy Loss Geometry, Sharp Smoothness & Implicit Margin Bias",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/A04CrossEntropyGeometry.lean"
-    },
-    {
-      "id": "A05",
-      "title": "A05 (Pillar 4.5): Rotary Position Embedding (RoPE) Geometry, QK-Norm Lock & Conformal Symmetry Breaking",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/A05RoPEGeometry.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 95.6,
-      "est_tokens": 27448
+      "size_kb": 95.9,
+      "est_tokens": 27553
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 54.8,
-      "est_tokens": 15114
+      "size_kb": 54.0,
+      "est_tokens": 14866
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -101,8 +101,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 183.7,
-      "est_tokens": 49574
+      "size_kb": 188.5,
+      "est_tokens": 50905
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 909.8,
-      "est_tokens": 247869
+      "size_kb": 914.6,
+      "est_tokens": 249200
     }
   }
 }

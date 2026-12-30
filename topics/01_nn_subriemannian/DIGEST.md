@@ -7996,3 +7996,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`A-3` 保持 `🟡 PROTOTYPE`，诚实标注有限步 GD 的 `δ ≤ 1/40` 线性域与非线性 `tanh` 权重球前提；下一步轮转推进 **`O38` (`O-3`)**：非交换曲率下有状态自适应 `RMSProp`/`Adam` 的条件数失效与全局收敛）。
 ---
 
+
+## 2026-12-29 · O38（推进 `O-3`）验真卡片：非交换曲率下有状态自适应预处理（`RMSProp` / `Adam`）的条件数失效、全局收敛与平缓模态停滞
+
+- **状态**：`🟢 VERIFIED`（**第 262 个 Lean 文件！**）｜ **审阅一致性**：`MINOR_DIFF`（定理 1、3、4、5 全部 **`MATCHES` 逐字满分** [定理 1 甚至不需要 `Hᵀ = H` 与 `lamMax ≥ lamMin`]；三项透明审阅注记已如实披露；**0 `sorry`、0 错误、0 自定义公理**；Lean 代码 commit `21877f1`，GitHub Actions 真实 Lean `4.27.0-rc1` + Mathlib4 全绿通过 `run 52676836273`，**`8007/8007` jobs**，`O38NonCommutingAdam` **`24s`、0 错误** [仅 line 224 一条无害 `<;>` 风格提示]，`TheoryLab` **`4.8s`**；`check_integrity.py` **262 Lean files, 0 `sorry`, 0 custom axioms**；`Checked 2741 declarations (visited 73539 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，**7/7** 条 `O38` 公开定理逐字打印干净！）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O38NonCommutingAdam.lean`
+
+### 一句话白话
+把 `O-3` 从“对角/独立分块”推进到了**任意旋转、非交换曲率耦合自适应二阶矩状态 `(m_t, v_t)`**：(1) 只要 Hessian 的最大/最小特征向量在坐标轴上“摊平”（如 `45°` 旋转矩阵、任意 Hadamard/DFT/Walsh 旋转），**无论选任何正对角预处理器 `D > 0`**（一次性锁死 `AdaGrad`、`RMSProp`、`Adam`、`SignSGD` 和 Jacobi 缩放！），预处理后条件数比值依然严格等于 **`λ_max / λ_min`**，提速为 **0**；(2) 对任意二维旋转角 `θ`，精确求出 Jacobi / 稳态 `RMSProp` 有效条件数并锁定 **`1 + ((κ-1)²/(4κ)) sin²(2θ) ≤ κ_eff ≤ κ`**；(3) 给出耦合 `(x_t, v_t)` 有状态 `RMSProp` 在**任意非交换 SPD 二次型**上的全局单调下降、二阶矩一致封顶与线性收敛定理；(4) 证明耦合 `(m_t, v_t)` 偏置修正 `Adam` 更新步长与梯度幅值无关的通用 Cauchy–Schwarz 上界。
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+1. **平缓特征向量无对称性冗余假设**：`flat_eigenmode_diag_precond_lower` 只需 `d > 0`、`c > 0`、`lamMin > 0`、`∀ i, 0 < D i` 与 `u_i² = c`（甚至不需 `Hᵀ = H` 或 `lamMax ≥ lamMin`）。
+2. **三项透明注记（`MINOR_DIFF`）**：
+   - **(a) 极端角度未单列子条款**：`rotated_2d_jacobi_cond_exact` 锁死了 `S = ![![1, ρ], ![ρ, 1]]`、`|ρ| < 1`、特征向量 `1 ± ρ` 以及双侧界 `1 + ((κ-1)²/(4κ)) sin²(2θ) ≤ κ_eff ≤ κ`，但未把 `κ_eff(0, κ) = 1` 与 `κ_eff(π/4, κ) = κ` 单列为合取子项（`o38_noncommuting_adam_witness` 同理；直接代入 `θ = 0, π/4` 立得）。
+   - **(b) 冷启动步长偏保守**：`rmsprop_noncommuting_global_convergence` 要求 `0 < η ≤ ε / L`（覆盖任意 `v₀ ≥ 0` 包含冷启动 `v₀ = 0` 的全轨迹单调下降）；实际训练预热后使用更大 `η` 的轨迹尚待刻画。
+   - **(c) 完整多步 `Adam` 轨迹率仍开放**：`adam_ema_step_bound` 锁死了全时间步 `t ≥ 1` 的 `(m_t, v_t)` 通用步长上界（需 `β₁² < β₂` 与 `ε > 0`），而耦合 `(m_t, v_t)` 的非交换多步收敛速率仍开放，故 `O-3` 保持 `🟡 PROTOTYPE`。
+
+### 极简具体例子（`o38_noncommuting_adam_witness`，`κ = 100`）
+取 `45°` 旋转 Hessian `H_{π/4} = R(π/4) diag(100, 1) R(π/4)ᵀ`：
+- **对角预处理全面失效**：对**所有** `D = (d₀, d₁) > 0`，`S = D^{-1/2} H_{π/4} D^{-1/2}` 在 `wMax = √D ⊙ (1, 1)` 与 `wMin = √D ⊙ (1, -1)` 上的 Rayleigh 商之比恒精确等于 **`100`**！
+- **单步停滞 vs 对齐加速（`β₂ = 3/4, ε = 1/100, η = 1/2, v₀ = 0`）**：从 `x₀ = (2, 0)`（平缓分量 `w = 1`）出发，在旋转 `H_{π/4}` 上一步后 `w₁ > 98/100`（几乎纹丝不动！）；而在对齐 `diag(100, 1)` 上从 `x₀ = (1, 1)` 出发，平缓分量一步跌到 **`x₁,₁ < 1/10`**（快 `> 10×`！）。
+- **非交换全局收敛（`κ = 5, η = 1/500`）**：从 `(1, 0), v₀ = (0, 0)` 出发，有状态 `RMSProp` 满足全时间步 `f(x_t) ≤ (1 - (1/500)/(5 + 1/100))^t f(x₀)`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：导出 7 条独立可复用定理/引理（`flat_eigenmode_diag_precond_lower`、`rotated_2d_jacobi_cond_exact`、`rmsprop_noncommuting_global_convergence`、`adamEma_eq_sum`、`adam_ema_step_bound`、`rmsprop_rotated_flat_mode_stall`、`o38_noncommuting_adam_witness`），零 mega-conjunction，全部 `⊆ [propext, Classical.choice, Quot.sound]`。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`O-3` 保持 `🟡 PROTOTYPE`；下一步轮转推进 **`D36` (`D-5`, `D-4`)**：全批量 GD + 权重衰减下的完整两阶段动力学 Grokking 相变！）。
+---
