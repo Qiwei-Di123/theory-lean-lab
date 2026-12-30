@@ -482,7 +482,7 @@ theorem asymPolar_lyapunov_and_loss_hasDerivAt {m n : ℕ}
           R t * orthDiag Q (fun i => c i ^ (1 - a)) := by
         rw [Matrix.mul_assoc, ← orthDiag_rpow_one Q c, orthDiag_rpow_mul hQ2 hc]
         have hexp : (fun i => c i ^ ((1 : ℝ) + -a)) = (fun i => c i ^ (1 - a)) :=
-          funext fun i => by congr 1; ring
+          funext fun i => by simp only [sub_eq_add_neg]
         rw [hexp]
       rwa [heq])
   have hRC_ne : R t * orthDiag Q c ≠ 0 := by
@@ -948,7 +948,7 @@ ALL `η > 0`, ANY unit output vector `u : Fin m → ℝ`, and ANY eigenvector `q
 theorem asymPolar_exact_period2_cycle {m n : ℕ}
     (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
     (u : Fin m → ℝ) (i₀ : Fin n) {a b η : ℝ}
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i) (hη : 0 < η)
+    (_hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i) (hη : 0 < η)
     (hu : dotProduct u u = 1) :
     let q : Fin n → ℝ := fun j => Q j i₀
     let E : Matrix (Fin m) (Fin n) ℝ := Matrix.of fun r s => u r * q s
