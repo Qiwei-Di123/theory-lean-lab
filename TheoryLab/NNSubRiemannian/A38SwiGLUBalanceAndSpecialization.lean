@@ -93,7 +93,7 @@ theorem swiglu_tail_bounds :
       unfold sigmoid
       have he : Real.exp (-z) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
       rw [one_div]
-      exact (inv_lt_inv₀ (by linarith [Real.exp_pos (-z)]) (by norm_num)).mpr (by linarith)
+      exact (inv_lt_inv₀ (by norm_num : (0 : ℝ) < 2) (by linarith [Real.exp_pos (-z)])).mpr (by linarith)
     unfold silu
     exact ⟨by nlinarith, by nlinarith [hsig.2]⟩
   · have hsig := hasDerivAt_silu_and_floor.1 z
@@ -149,7 +149,7 @@ theorem swiglu_balance_and_gate_excess_ode {m d N : ℕ} (lam : ℝ)
     intro t ht
     have hd := HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
       ((hWv t ht j k).pow 2).congr_deriv (by
-        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat])
+        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
     refine hd.congr_deriv ?_
     have hcross : ∑ k : Fin d, Wv t j k * (a t j * ∑ α : Fin N, u t α * silu (vdot (Wg t j) (X α)) * X α k) =
         a t j * ∑ α : Fin N, u t α * swiglu (vdot (Wg t j) (X α)) (vdot (Wv t j) (X α)) := by
@@ -178,7 +178,7 @@ theorem swiglu_balance_and_gate_excess_ode {m d N : ℕ} (lam : ℝ)
   refine ⟨?_, ?_⟩
   · refine M31.exp_decay_of_hasDerivAt fun t ht => ?_
     have ha_sq := ((ha t ht j).pow 2).congr_deriv (by
-      simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat])
+      simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
     exact ((hWv_sq t ht).sub ha_sq).congr_deriv (by ring)
   · intro t ht
     have hWg_sq : HasDerivAt (fun s => ∑ k : Fin d, Wg s j k ^ 2)
@@ -187,7 +187,7 @@ theorem swiglu_balance_and_gate_excess_ode {m d N : ℕ} (lam : ℝ)
             (vdot (Wg t j) (X α) * siluDeriv (vdot (Wg t j) (X α)))) t := by
       have hd := HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
         ((hWg t ht j k).pow 2).congr_deriv (by
-          simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat])
+          simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
       refine hd.congr_deriv ?_
       have hcross : ∑ k : Fin d, Wg t j k *
             (a t j * ∑ α : Fin N, u t α * siluDeriv (vdot (Wg t j) (X α)) * vdot (Wv t j) (X α) * X α k) =
@@ -291,9 +291,10 @@ theorem swiglu_multi_feature_specialization {k d : ℕ} (v : Fin k → Fin d →
       refine HasDerivAt.fun_sum (u := Finset.univ) fun r _ => ?_
       by_cases h : r = r₀
       · subst h
+        simp only [↓reduceIte]
         have hd := (((hasDerivAt_id (a r)).mul_const (s r ^ 2)).sub_const (c r)).pow 2
         refine hd.congr_deriv ?_
-        simp only [id_eq, ↓reduceIte, Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]
+        simp only [id_eq, Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring
       · simp only [if_neg h]; exact hasDerivAt_const _ _
     have hmul := hsum.const_mul (1 / 2 : ℝ)
     refine hmul.congr_deriv ?_
@@ -312,9 +313,10 @@ theorem swiglu_multi_feature_specialization {k d : ℕ} (v : Fin k → Fin d →
       refine HasDerivAt.fun_sum (u := Finset.univ) fun r _ => ?_
       by_cases h : r = r₀
       · subst h
+        simp only [↓reduceIte]
         have hd := (((hasDerivAt_pow 2 (s r)).const_mul (a r)).sub_const (c r)).pow 2
         refine hd.congr_deriv ?_
-        simp only [↓reduceIte, Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring
+        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring
       · simp only [if_neg h]; exact hasDerivAt_const _ _
     have hmul := hsum.const_mul (1 / 2 : ℝ)
     refine hmul.congr_deriv ?_
@@ -328,9 +330,9 @@ theorem swiglu_paired_feature_balance_decay {lam : ℝ} {a s R : ℝ → ℝ}
       s t ^ 2 - 2 * a t ^ 2 = Real.exp (-(2 * lam) * t) * (s 0 ^ 2 - 2 * a 0 ^ 2) := by
   refine M31.exp_decay_of_hasDerivAt fun t ht => ?_
   have h1 := ((hs t ht).pow 2).congr_deriv (by
-    simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat])
+    simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
   have h2 := (((ha t ht).pow 2).const_mul 2).congr_deriv (by
-    simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat])
+    simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat]; ring)
   exact (h1.sub h2).congr_deriv (by ring)
 
 /-! ### 4. Concrete Quantitative Witness (`a38_swiglu_witness`) -/
@@ -358,11 +360,11 @@ theorem a38_swiglu_witness :
      by simpa using (swiglu_tail_bounds.2 (-5) (by norm_num)).2⟩, ?_⟩
   intro v
   have horth : ∀ r₁ r₂ : Fin 2, vdot (v r₁) (v r₂) = if r₁ = r₂ then 1 else 0 := fun r₁ r₂ => by
-    fin_cases r₁ <;> fin_cases r₂ <;> simp [v, vdot, Fin.sum_univ_two]
+    fin_cases r₁ <;> fin_cases r₂ <;> simp [v, vdot]
   have hspec1 := swiglu_multi_feature_specialization v horth ![2, 3] ![1, 2] ![1, 1]
   have hspec2 := swiglu_multi_feature_specialization v horth ![2, 3] ![1, 1] ![1, 1]
   refine ⟨by simpa using hspec1.2.1 0, by simpa using hspec1.2.1 1, ?_, ?_⟩
-  · simpa using (hspec2.2.2.1 0).congr_deriv (by simp)
+  · simpa using (hspec2.2.2.1 0).congr_deriv (by simp; norm_num)
   · simpa using (hspec2.2.2.2 0).congr_deriv (by simp; norm_num)
 
 end TheoryLab.NNSubRiemannian.A38
