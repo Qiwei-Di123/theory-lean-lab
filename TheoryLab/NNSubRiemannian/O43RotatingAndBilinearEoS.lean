@@ -347,6 +347,7 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
             · ext i; fin_cases i
               · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Fin.isValue,
                   Matrix.cons_val_zero, Matrix.cons_val_one, Pi.smul_apply, smul_eq_mul]
+                change M 0 0 * (lam - M 1 1) + M 0 1 * M 1 0 = lam * (lam - M 1 1)
                 rw [h01, zero_mul, add_zero]
                 rw [h01, zero_mul, sub_zero] at hdet0
                 have hfac : (M 0 0 - lam) * (lam - M 1 1) = 0 := by linarith
