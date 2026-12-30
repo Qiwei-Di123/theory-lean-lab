@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "b357b64",
-  "commit_date": "2026-12-30 13:16:22 +0000",
-  "generated_at": "2026-12-30 13:21 UTC",
+  "commit_sha": "8a78d05",
+  "commit_date": "2026-12-30 13:52:31 +0000",
+  "generated_at": "2026-12-30 13:58 UTC",
   "integrity_passed": true,
-  "total_lean_files": 280,
-  "total_lines": 271260,
-  "total_theorems": 1892,
-  "total_lemmas": 1178,
+  "total_lean_files": 281,
+  "total_lines": 273313,
+  "total_theorems": 1902,
+  "total_lemmas": 1200,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 40,
+    "A": 41,
     "O": 42,
     "D": 40,
     "M": 34
   },
   "recent_modules": [
+    {
+      "id": "A41",
+      "title": "A41 (`A-3` | `A39 × M31`): — Trained Zero-Bias `tanh` + Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Finite-Step GD Trajectories",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/A41TrainedTanhPrePostNormGD.lean"
+    },
     {
       "id": "M34",
       "title": "M34 (`M-5` | `M29 × M31 × Support.BooleanFourierHypercontractivityAndArrow × Support.ProductAzuma`): — Fresh-Prompt-Per-Task Nonlinear Softmax Attention In-Context Retrieval & Full",
@@ -71,32 +77,26 @@
       "title": "M32 (`M-4` | `M04`): — First-Principles Spectral Emergence & Systems-Overhead Distortion for Neural Scaling Laws",
       "theorems": 14,
       "file": "TheoryLab/NNSubRiemannian/M32SpectralEmergenceAndOverhead.lean"
-    },
-    {
-      "id": "D38",
-      "title": "D38 (`D-1` | `D01 × D08 × M31`): — Coupled Hierarchical Staircase Learning on `Bool^d` vs. Pure Leap-`K` Parity Saddle Trap",
-      "theorems": 12,
-      "file": "TheoryLab/NNSubRiemannian/D38CoupledStaircaseLearning.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 101.0,
-      "est_tokens": 29046
+      "size_kb": 105.8,
+      "est_tokens": 30304
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 52.9,
-      "est_tokens": 14446
+      "size_kb": 55.4,
+      "est_tokens": 15074
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 220.8,
-      "est_tokens": 59576
+      "size_kb": 229.3,
+      "est_tokens": 61859
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1055.6,
-      "est_tokens": 287226
+      "size_kb": 1064.1,
+      "est_tokens": 289510
     }
   }
 }

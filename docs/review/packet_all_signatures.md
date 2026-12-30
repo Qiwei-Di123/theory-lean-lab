@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b357b64`, committed `2026-12-30 13:16:22 +0000`)
-- **Generated**: `2026-12-30 13:21 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 280 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `280` Lean files (`271,260` lines), **`1892`** public `theorem` declarations, **`1178`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=40 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=34 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8a78d05`, committed `2026-12-30 13:52:31 +0000`)
+- **Generated**: `2026-12-30 13:58 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 281 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `281` Lean files (`273,313` lines), **`1902`** public `theorem` declarations, **`1200`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=41 (Architecture) | `O`=42 (Optimizers) | `D`=40 (Dynamics & Generalization) | `M`=34 (Macro Effective Theory) | Base=93
 
 ---
-## All 189 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 190 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (40 modules) ===
+## === Pillar `A` (41 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -8541,6 +8541,153 @@ theorem a40_coupled_moe_witness :
         (moeRouter ((moeJointStep (1 / 32) (1 / 2) 1 0 yAux)^[t] (sAux, fun _ _ => 0)).1)
         (moeRouter ((moeJointStep (1 / 32) (1 / 2) 1 0 yAux)^[t] (sAux, fun _ _ => 0)).1))
       atTop (nhds 1))
+
+```
+
+### `A41` — A41 (`A-3` | `A39 × M31`): — Trained Zero-Bias `tanh` + Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Finite-Step GD Trajectories
+*File*: `TheoryLab/NNSubRiemannian/A41TrainedTanhPrePostNormGD.lean` (2053 lines | 10 theorems, 22 lemmas, 16 defs)
+
+```lean
+theorem hasFDerivAt_tanhVec {d : ℕ} (z : Euc d) :
+    HasFDerivAt tanhVec (tanhVecDeriv z) z
+
+theorem tanhVecDeriv_opNorm_le_one {d : ℕ} (z : Euc d) :
+    ‖tanhVecDeriv z‖ ≤ 1
+
+theorem matCLM_opNorm_le_frobNorm {d : ℕ} (W : Matrix (Fin d) (Fin d) ℝ) :
+    ‖matCLM W‖ ≤ frobNorm W
+
+theorem norm_rmsNormEps_sub_le_two {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 < c₀)
+    {h h' : Euc d} (hh : c₀ * (d : ℝ) ≤ ‖h‖ ^ 2) (hh' : c₀ * (d : ℝ) ≤ ‖h'‖ ^ 2) :
+    ‖rmsNormEps ε h' - rmsNormEps ε h‖ ≤ (2 / Real.sqrt (c₀ + ε)) * ‖h' - h‖
+
+theorem norm_rmsNormEps_taylor_rem_le {d : ℕ} {ε c₀ : ℝ} (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 < c₀)
+    {h h' : Euc d} (hh : c₀ * (d : ℝ) ≤ ‖h‖ ^ 2) (hh' : c₀ * (d : ℝ) ≤ ‖h'‖ ^ 2) :
+    ‖rmsNormEps ε h' - rmsNormEps ε h - rmsNormEpsDerivCLM ε h (h' - h)‖ ≤
+      (3 / ((c₀ + ε) * Real.sqrt (d : ℝ))) * ‖h' - h‖ ^ 2
+
+theorem postNorm_tanh_gd_early_layer_freezing {d L T : ℕ} {ε α b L_F η : ℝ}
+    (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hLF : 0 ≤ L_F) (hη : 0 ≤ η)
+    (x₀ yStar : Euc d) (W₀ : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hden : ∀ t < T, ∀ k < L,
+      let Wt := postNormTanhGD ε α η x₀ yStar W₀ t
+      let F := fun j => if hj : j < L then tanhBlock (Wt ⟨j, hj⟩) else fun _ => 0
+      (1 + α ^ 2 * b ^ 2) * (d : ℝ) ≤
+        ‖postNormEpsState ε α F x₀ k + α • F k (postNormEpsState ε α F x₀ k)‖ ^ 2 + (d : ℝ) * ε)
+    (hlip : ∀ t < T, ∀ k (hk : k < L),
+      let Wt := postNormTanhGD ε α η x₀ yStar W₀ t
+      let F := fun j => if hj : j < L then tanhBlock (Wt ⟨j, hj⟩) else fun _ => 0
+      ‖tanhBlockDeriv (Wt ⟨k, hk⟩) (postNormEpsState ε α F x₀ k)‖ ≤ L_F) :
+    let q := (1 + α * L_F) / Real.sqrt (1 + α ^ 2 * b ^ 2)
+    ∀ ℓ : Fin L,
+      (∀ t < T,
+        frobNorm (postNormTanhGrad ε α x₀ yStar (postNormTanhGD ε α η x₀ yStar W₀ t) ℓ) ≤
+          q ^ (L - 1 - ℓ.val) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) * Real.sqrt (d : ℝ) *
+            (Real.sqrt (d : ℝ) + ‖yStar‖)) ∧
+      frobNorm (postNormTanhGD ε α η x₀ yStar W₀ T ℓ - W₀ ℓ) ≤
+        η * (T : ℝ) * q ^ (L - 1 - ℓ.val) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) *
+          Real.sqrt (d : ℝ) * (Real.sqrt (d : ℝ) + ‖yStar‖)
+
+theorem postNorm_tanh_saturated_ball_freezing {L : ℕ}
+    (W : Fin L → Matrix (Fin 2) (Fin 2) ℝ)
+    (hball : ∀ ℓ : Fin L, frobNorm (W ℓ - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) :
+    let x₀ : Euc 2 := WithLp.toLp 2 ![1, 1]
+    let F := fun k => if hk : k < L then tanhBlock (W ⟨k, hk⟩) else fun _ => 0
+    (∀ ℓ ≤ L, ∀ i : Fin 2,
+      (4 : ℝ) / 5 ≤ postNormEpsState (1 / 4) 1 F x₀ ℓ i ∧
+      postNormEpsState (1 / 4) 1 F x₀ ℓ i ≤ (6 : ℝ) / 5) ∧
+    (∀ k (hk : k < L),
+      (1 + (133 / 10 : ℝ) ^ 2) * 2 ≤
+        ‖postNormEpsState (1 / 4) 1 F x₀ k + F k (postNormEpsState (1 / 4) 1 F x₀ k)‖ ^ 2 + 2 * (1 / 4) ∧
+      ‖tanhBlockDeriv (W ⟨k, hk⟩) (postNormEpsState (1 / 4) 1 F x₀ k)‖ ≤ (1158 : ℝ) / 100) ∧
+    (1 + (1158 : ℝ) / 100) / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2) ≤ (19 : ℝ) / 20
+
+theorem preNorm_tanh_ball_conditioning_and_balance {d L : ℕ} {ε R : ℝ}
+    (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hR_pos : 0 < R) (hR_lt : R < 1)
+    (hγ_lt : R / Real.sqrt ((1 - R) ^ 2 + ε) < 1)
+    (x₀ yStar : Euc d) (hx₀_lo : Real.sqrt (d : ℝ) ≤ ‖x₀‖)
+    (W : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R) :
+    let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
+    let mv := Real.sqrt ((1 - R) ^ 2 / ((1 - R) ^ 2 + ε)) / Real.cosh (Real.sqrt (d : ℝ))
+    let F := fun k => if hk : k < L then tanhBlock (W ⟨k, hk⟩) else fun _ => 0
+    let DF := fun k z => if hk : k < L then tanhBlockDeriv (W ⟨k, hk⟩) z else 0
+    (∀ ℓ ≤ L, (1 - R) * Real.sqrt (d : ℝ) ≤ ‖preNormTanhState ε x₀ W ℓ‖) ∧
+    (∀ ℓ ≤ L,
+      let J := preNormEpsJac ε (1 / (L : ℝ)) F DF ℓ (L - ℓ) (preNormEpsState ε (1 / (L : ℝ)) F x₀ ℓ)
+      (∀ v : Euc d, (1 - γ) * ‖v‖ ≤ ‖J v‖ ∧ ‖J v‖ ≤ Real.exp γ * ‖v‖) ∧
+      (∀ v : Euc d,
+        (1 - γ) * ‖v‖ ≤ ‖ContinuousLinearMap.adjoint J v‖ ∧
+        ‖ContinuousLinearMap.adjoint J v‖ ≤ Real.exp γ * ‖v‖)) ∧
+    (∀ ℓ : Fin L,
+      ((1 - γ) * mv * Real.sqrt (d : ℝ) / (L : ℝ)) * ‖preNormTanhState ε x₀ W L - yStar‖ ≤
+        frobNorm (preNormTanhGrad ε x₀ yStar W ℓ) ∧
+      frobNorm (preNormTanhGrad ε x₀ yStar W ℓ) ≤
+        (Real.exp γ * Real.sqrt (d : ℝ) / (L : ℝ)) * ‖preNormTanhState ε x₀ W L - yStar‖) ∧
+    (2 * ((1 - γ) * mv) ^ 2 * (d : ℝ) / (L : ℝ)) * preNormTanhLoss ε x₀ yStar W ≤
+      ∑ ℓ : Fin L, frobNorm (preNormTanhGrad ε x₀ yStar W ℓ) ^ 2
+
+theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
+    (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hR_pos : 0 < R) (hR_lt : R < 1)
+    (hγ_lt : R / Real.sqrt ((1 - R) ^ 2 + ε) < 1)
+    (x₀ yStar : Euc d) (hx₀_lo : Real.sqrt (d : ℝ) ≤ ‖x₀‖)
+    (hη₀_pos : 0 < η₀)
+    (hη₀_le :
+      let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
+      let c₀ := (1 - R) ^ 2
+      let mv := Real.sqrt (c₀ / (c₀ + ε)) / Real.cosh (Real.sqrt (d : ℝ))
+      let μ₀ := ((1 - γ) * mv) ^ 2 * (d : ℝ)
+      let Lφ := 2 / Real.sqrt (c₀ + ε)
+      let Kφ := 4 / (c₀ + ε) + 3 / ((c₀ + ε) * Real.sqrt (d : ℝ))
+      let K1 := Lφ * Real.exp (2 * γ) * Real.sqrt (d : ℝ) + R * Kφ * Real.exp (4 * γ) * (d : ℝ)
+      let Cs := Real.exp γ * Real.sqrt (d : ℝ)
+      let Cpos := (Real.exp (2 * γ) * Real.sqrt (d : ℝ) + Real.exp γ * K1) ^ 2 * Cs ^ 2 +
+        2 * Real.exp γ * K1 * Cs ^ 2
+      η₀ * Cs ≤ 1 ∧ η₀ ≤ μ₀ / Cpos ∧ η₀ * μ₀ ≤ 1)
+    (hr₀_le :
+      let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
+      let c₀ := (1 - R) ^ 2
+      let mv := Real.sqrt (c₀ / (c₀ + ε)) / Real.cosh (Real.sqrt (d : ℝ))
+      let μ₀ := ((1 - γ) * mv) ^ 2 * (d : ℝ)
+      let Cs := Real.exp γ * Real.sqrt (d : ℝ)
+      ‖x₀ - yStar‖ ≤ 1 ∧ (2 * Cs / μ₀) * ‖x₀ - yStar‖ ≤ R) :
+    let γ := R / Real.sqrt ((1 - R) ^ 2 + ε)
+    let c₀ := (1 - R) ^ 2
+    let mv := Real.sqrt (c₀ / (c₀ + ε)) / Real.cosh (Real.sqrt (d : ℝ))
+    let μ₀ := ((1 - γ) * mv) ^ 2 * (d : ℝ)
+    let Wt := preNormTanhGD ε (η₀ * (L : ℝ)) x₀ yStar (fun _ => 0)
+    ∀ t : ℕ,
+      (∀ ℓ : Fin L, frobNorm (Wt t ℓ) ≤ R) ∧
+      (∀ ℓ : Fin L,
+        frobNorm (Wt t ℓ) ≤
+          (2 * Real.exp γ * Real.sqrt (d : ℝ) / μ₀) * ‖x₀ - yStar‖) ∧
+      preNormTanhLoss ε x₀ yStar (Wt t) ≤
+        (1 - η₀ * μ₀) ^ t * preNormTanhLoss ε x₀ yStar (fun _ : Fin L => 0)
+
+theorem a41_trained_tanh_pre_post_witness :
+    let x₀ : Euc 2 := WithLp.toLp 2 ![1, 1]
+    (∀ (L T : ℕ) (η : ℝ) (yStar : Euc 2) (W₀ : Fin L → Matrix (Fin 2) (Fin 2) ℝ),
+      0 ≤ η →
+      (∀ t < T, ∀ ℓ : Fin L,
+        frobNorm (postNormTanhGD (1 / 4) 1 η x₀ yStar W₀ t ℓ -
+          (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) →
+      ∀ ℓ : Fin L,
+        frobNorm (postNormTanhGD (1 / 4) 1 η x₀ yStar W₀ T ℓ - W₀ ℓ) ≤
+          η * (T : ℝ) * ((19 : ℝ) / 20) ^ (L - 1 - ℓ.val) *
+            (1 / Real.sqrt (1 + (133 / 10 : ℝ) ^ 2)) * Real.sqrt 2 * (Real.sqrt 2 + ‖yStar‖)) ∧
+    ((2 / 5 : ℝ) / Real.sqrt ((1 - (2 / 5 : ℝ)) ^ 2 + 1 / 4) < 4 / 7) ∧
+    (∀ (L : ℕ), 0 < L →
+      ∃ (η₀ r₀ : ℝ), 0 < η₀ ∧ 0 < r₀ ∧
+        ∀ yStar : Euc 2, ‖x₀ - yStar‖ ≤ r₀ →
+          let γ := (2 / 5 : ℝ) / Real.sqrt ((1 - (2 / 5 : ℝ)) ^ 2 + 1 / 4)
+          let c₀ := (1 - (2 / 5 : ℝ)) ^ 2
+          let mv := Real.sqrt (c₀ / (c₀ + 1 / 4)) / Real.cosh (Real.sqrt 2)
+          let μ₀ := ((1 - γ) * mv) ^ 2 * 2
+          let Wt := preNormTanhGD (1 / 4) (η₀ * (L : ℝ)) x₀ yStar (fun _ => 0)
+          ∀ t : ℕ,
+            (∀ ℓ : Fin L, frobNorm (Wt t ℓ) ≤ 2 / 5) ∧
+            preNormTanhLoss (1 / 4) x₀ yStar (Wt t) ≤
+              (1 - η₀ * μ₀) ^ t * preNormTanhLoss (1 / 4) x₀ yStar (fun _ : Fin L => 0))
 
 ```
 
