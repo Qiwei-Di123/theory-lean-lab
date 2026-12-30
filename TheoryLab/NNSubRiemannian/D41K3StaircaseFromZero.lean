@@ -284,7 +284,7 @@ theorem k3_phase1_step {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 512)
   have hbar' : w' 1 ^ 2 / 2 - 3 * η * w' 1 ≤ w' 2 := by
     rw [hw1'_eq, hw2'_eq, hg1_eq, hg2_eq]
     exact quad_barrier_step hη0 hw0_nn hw1_nn hw10 hw1_le1 hw2_nn hp2_le1 hp1_le1 hbar
-      (by dsimp only [p1, p2, r1] at hg1_hi ⊢; linarith)
+      (by rw [hg1_eq] at hg1_hi; linarith only [hg1_hi])
   exact ⟨hg0_lo, hg0_hi, hg1_nn, hg1_hi, hg2_nn, hg2_hi,
     hw0_inc, hw1_inc, hw2_inc, hw2_nn.trans hw2_inc, h21', h10', hlag', hbar'⟩
 
@@ -664,13 +664,13 @@ theorem staircase_k3_gd_from_zero :
   have hq_nn : 0 ≤ 1 - η / (2 * C_PL) := by
     have htest := hsub hη0 hη_sub' ![1, 1, 3 / 4]
       (fun i => by fin_cases i <;> norm_num)
-      (by rw [(k3_grad_and_loss_exact ![1, 1, 3 / 4]).1]; norm_num)
+      (by rw [(k3_grad_and_loss_exact ![1, 1, 3 / 4]).1]; simp; norm_num)
     have h1 := htest.2.2.2 1
     have hL_nn : 0 ≤ D38Staircase.staircaseLoss (fun _ => 1)
         ((D40Staircase.stairGDStep (fun _ => 1) η)^[1] ![1, 1, 3 / 4]) := by
       rw [(k3_grad_and_loss_exact _).1]; positivity
     have hL0 : D38Staircase.staircaseLoss (fun _ => 1) ![1, 1, 3 / 4] = 1 / 32 := by
-      rw [(k3_grad_and_loss_exact ![1, 1, 3 / 4]).1]; norm_num
+      rw [(k3_grad_and_loss_exact ![1, 1, 3 / 4]).1]; simp; norm_num
     rw [pow_one, hL0] at h1
     linarith only [h1, hL_nn]
   have hphase3 := hsub hη0 hη_sub' (w T) hwT_nn hlossT
@@ -680,12 +680,14 @@ theorem staircase_k3_gd_from_zero :
     have hs := hphase3.2.2.2 s
     rw [hshift_eq s] at hs
     exact hs.trans (mul_le_mul_of_nonneg_left hlossT (pow_nonneg hq_nn s))
+  have hL_nn_all : ∀ v : Fin 3 → ℝ, 0 ≤ D38Staircase.staircaseLoss (fun _ => 1) v := fun v => by
+    rw [(k3_grad_and_loss_exact v).1]; positivity
   have hL_tend : Tendsto (fun t => D38Staircase.staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) := by
+    have hpow0 : Tendsto (fun s : ℕ => (1 - η / (2 * C_PL)) ^ s * ((19 / 20 : ℝ) ^ 2 / 2)) atTop (𝓝 0) := by
+      have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one hq_nn hq_lt1).mul_const ((19 / 20 : ℝ) ^ 2 / 2)
+      rwa [zero_mul] at ht
     have hshift : Tendsto (fun s => D38Staircase.staircaseLoss (fun _ => 1) (w (T + s))) atTop (𝓝 0) :=
-      squeeze_zero
-        (fun s => by rw [(k3_grad_and_loss_exact _).1]; positivity)
-        hrate
-        (by simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq_nn hq_lt1).mul_const _)
+      squeeze_zero (fun s => hL_nn_all (w (T + s))) hrate hpow0
     exact (tendsto_add_atTop_iff_nat T).mp (by simpa [add_comm] using hshift)
   have hsq_tend : ∀ f : ℕ → ℝ,
       (∀ t, (f t - 1) ^ 2 ≤ 2 * D38Staircase.staircaseLoss (fun _ => 1) (w t)) →
@@ -704,13 +706,16 @@ theorem staircase_k3_gd_from_zero :
     simpa using h0.add_const (1 : ℝ)
   have hp0_tend : Tendsto (fun t => w t 0) atTop (𝓝 1) :=
     hsq_tend (fun t => w t 0) fun t => by
-      rw [(k3_grad_and_loss_exact _).1]; nlinarith
+      have h := (k3_grad_and_loss_exact (w t)).1; dsimp only at h
+      rw [h]; nlinarith only [sq_nonneg (1 - w t 0 * w t 1), sq_nonneg (1 - w t 0 * w t 1 * w t 2)]
   have hp1_tend : Tendsto (fun t => w t 0 * w t 1) atTop (𝓝 1) :=
     hsq_tend (fun t => w t 0 * w t 1) fun t => by
-      rw [(k3_grad_and_loss_exact _).1]; nlinarith
+      have h := (k3_grad_and_loss_exact (w t)).1; dsimp only at h
+      rw [h]; nlinarith only [sq_nonneg (1 - w t 0), sq_nonneg (1 - w t 0 * w t 1 * w t 2)]
   have hp2_tend : Tendsto (fun t => w t 0 * w t 1 * w t 2) atTop (𝓝 1) :=
     hsq_tend (fun t => w t 0 * w t 1 * w t 2) fun t => by
-      rw [(k3_grad_and_loss_exact _).1]; nlinarith
+      have h := (k3_grad_and_loss_exact (w t)).1; dsimp only at h
+      rw [h]; nlinarith only [sq_nonneg (1 - w t 0), sq_nonneg (1 - w t 0 * w t 1)]
   have hw1_tend : Tendsto (fun t => w t 1) atTop (𝓝 1) := by
     have hdiv := hp1_tend.div hp0_tend (by norm_num)
     rw [div_one] at hdiv
