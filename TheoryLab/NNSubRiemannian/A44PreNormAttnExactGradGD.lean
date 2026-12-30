@@ -528,7 +528,7 @@ theorem rmsNormEpsDerivCLM_sub_le {d : ℕ} {ε c₀ : ℝ}
     simp only [smul_sub, smul_smul]
     exact congrArg₂ (fun a b : Euc d => a - b)
       (congrArg (fun c : ℝ => c • v) (by field_simp [hsz_pos.ne']))
-      (congrArg (fun c : ℝ => c • z) (by field_simp [hsz_pos.ne']; ring))
+      (congrArg (fun c : ℝ => c • z) (by field_simp [hsz_pos.ne']))
   rw [hrepr x sx rfl, hrepr y sy rfl, ← smul_sub,
     norm_smul, Real.norm_eq_abs, abs_of_pos (Real.sqrt_pos.mpr hd_pos)]
   have hinner_diff :
@@ -2812,8 +2812,7 @@ private lemma exactGrad_fwd_diff_le {T d L : ℕ} {ε R_W M_B : ℝ}
               matCLM (W idx) (attnAvg (B idx) (rnSeq ε (X' k)) i - attnAvg (B idx) (rnSeq ε (X k)) i)) := by
           dsimp only [X, X', ΔW]; rw [preNormAttnState.eq_2, preNormAttnState.eq_2, dif_pos hk_lt, dif_pos hk_lt]
           dsimp only [attnOut]
-          rw [matCLM_sub, ContinuousLinearMap.sub_apply, map_sub, map_sub, smul_sub]
-          simp only [smul_add]; abel
+          simp only [matCLM_sub, ContinuousLinearMap.sub_apply, map_sub, smul_sub, smul_add]; abel
         rw [heq]
         have h1 : ‖matCLM (ΔW idx) (attnAvg (B' idx) (rnSeq ε (X' k)) i)‖ ≤ sqd * frobNorm (ΔW idx) := by
           rw [hsqd]
@@ -2879,7 +2878,7 @@ private lemma exactGrad_fwd_diff_le {T d L : ℕ} {ε R_W M_B : ℝ}
               (1 + γ_fwd / (L : ℝ)) ^ (k + 1) *
               ((1 / (L : ℝ)) * (sqd * frobNorm (ΔW idx) + R_W * L_AB * frobNorm (ΔB idx))) := by
             rw [← mul_assoc, ← pow_succ']
-            exact add_le_add_left (by simpa only [one_mul] using mul_le_mul_of_nonneg_right h1_le hnn) _
+            exact add_le_add le_rfl (by simpa only [one_mul] using mul_le_mul_of_nonneg_right h1_le hnn)
         _ = _ := by ring
   intro k hk
   have hexp : (1 + γ_fwd / (L : ℝ)) ^ k ≤ Real.exp γ_fwd := by
@@ -2921,15 +2920,19 @@ private lemma exactGrad_fwd_diff_le {T d L : ℕ} {ε R_W M_B : ℝ}
             · exact le_rfl))
           (Real.exp_pos _).le)
     _ = (C_fwd / Real.sqrt (L : ℝ)) * paramDist ΔB ΔW := by
+        have hfrac : Real.sqrt (L : ℝ) / (L : ℝ) = 1 / Real.sqrt (L : ℝ) := by
+          rw [div_eq_div_iff hL_pos.ne' (Real.sqrt_pos.mpr hL_pos).ne', one_mul]
+          exact Real.mul_self_sqrt hL_pos.le
         rw [hCf, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-        have hLsq : Real.sqrt (L : ℝ) * Real.sqrt (L : ℝ) = (L : ℝ) := Real.mul_self_sqrt hL_pos.le
-        field_simp [(Real.sqrt_pos.mpr hL_pos).ne']
-        nlinarith only [hLsq]
+        calc Real.exp γ_fwd * (1 / (L : ℝ) * ((sqd + R_W * L_AB) * (Real.sqrt 2 * Real.sqrt (L : ℝ) * paramDist ΔB ΔW)))
+            = Real.exp γ_fwd * Real.sqrt 2 * (sqd + R_W * L_AB) * (Real.sqrt (L : ℝ) / (L : ℝ)) * paramDist ΔB ΔW := by ring
+          _ = Real.exp γ_fwd * Real.sqrt 2 * (sqd + R_W * L_AB) * (1 / Real.sqrt (L : ℝ)) * paramDist ΔB ΔW := by rw [hfrac]
+          _ = Real.exp γ_fwd * Real.sqrt 2 * (sqd + R_W * L_AB) / Real.sqrt (L : ℝ) * paramDist ΔB ΔW := by ring
 
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 1200000 in
 private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
     (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hRr : 0 ≤ R_r)
+    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (_hRr : 0 ≤ R_r)
     (sqd sqT Lφ1 LφZ Lφ2 L_pZ L_pB L_AZ L_AB C_fwd Kg γ_bk R_δ K_gB K_gZ C_δ : ℝ)
     (hsqd : sqd = Real.sqrt (d : ℝ))
     (hsqT : sqT = Real.sqrt (T : ℝ))
@@ -3002,6 +3005,7 @@ private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
     induction s with
     | zero =>
       simp only [Nat.sub_zero, pow_zero, one_mul]
+      dsimp only [δ', δ]
       rw [deltaAt_top, deltaAt_top]
       have hsub : (fun i => (X' L i - YStar i) - (X L i - YStar i)) = fun i => X' L i - X L i := by
         funext i; abel
@@ -3045,14 +3049,17 @@ private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
                 (rmsNormEpsDerivCLM ε (X' k i) (g i) - rmsNormEpsDerivCLM ε (X k i) (g i)) := by
             funext i; rw [map_sub]; abel
           rw [hs2]
-          have h1 := sqrt_tokNormSq_le_of_norm_le _ (fun i => g' i - g i) hLφ1_nn fun i => by
+          have h1 := sqrt_tokNormSq_le_of_norm_le
+            (fun i => rmsNormEpsDerivCLM ε (X' k i) (g' i - g i)) (fun i => g' i - g i) hLφ1_nn fun i => by
             have hxsq : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖X' k i‖ ^ 2 := by
               have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX'_lo k hk.le i) 2
               rw [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this; exact this
             rw [hLφ1]
             exact (ContinuousLinearMap.le_opNorm _ _).trans
               (mul_le_mul_of_nonneg_right (rmsNormEpsDerivCLM_opNorm_le_div hd hε (by linarith only [hRW_lt]) hxsq) (norm_nonneg _))
-          have h2 := sqrt_tokNormSq_le_of_norm_le _ g (mul_nonneg hLφ2_nn (tokMax_nonneg hT _)) fun i => by
+          have h2 := sqrt_tokNormSq_le_of_norm_le
+            (fun i => rmsNormEpsDerivCLM ε (X' k i) (g i) - rmsNormEpsDerivCLM ε (X k i) (g i)) g
+            (mul_nonneg hLφ2_nn (tokMax_nonneg hT (fun j => X' k j - X k j))) fun i => by
             have hxsq : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖X k i‖ ^ 2 := by
               have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX_lo k hk.le i) 2
               rw [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this; exact this
@@ -3062,7 +3069,7 @@ private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
             rw [hLφ2, hsqd]
             exact (rmsNormEpsDerivCLM_sub_le hd hε (by linarith only [hRW_lt]) hxsq' hxsq (g i)).trans
               (mul_le_mul_of_nonneg_right
-                (mul_le_mul_of_nonneg_left (norm_le_tokMax hT _ i)
+                (mul_le_mul_of_nonneg_left (norm_le_tokMax hT (fun j => X' k j - X k j) i)
                   (div_nonneg (by norm_num) (mul_nonneg (Real.sqrt_nonneg _) (add_nonneg (sq_nonneg _) hε.le))))
                 (norm_nonneg _))
           linarith only [h1, h2, sqrt_tokNormSq_add_le (fun i => rmsNormEpsDerivCLM ε (X' k i) (g' i - g i))
@@ -3085,7 +3092,8 @@ private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
         have hdZ_bd : tokMax hT (fun j => rnSeq ε (X' k) j - rnSeq ε (X k) j) ≤
             LφZ * ((C_fwd / Real.sqrt (L : ℝ)) * D) :=
           (hZ_diff_le k hk.le).trans (mul_le_mul_of_nonneg_left (hfwd_le k hk.le) hLφZ_nn)
-        have htri := sqrt_tokNormSq_add_le (fun i => δ' (k + 1) i - δ (k + 1) i) _
+        have htri := sqrt_tokNormSq_add_le (fun i => δ' (k + 1) i - δ (k + 1) i)
+          (fun i => (1 / (L : ℝ)) • (rmsNormEpsDerivCLM ε (X' k i) (g' i) - rmsNormEpsDerivCLM ε (X k i) (g i)))
         rw [sqrt_tokNormSq_smul, abs_of_pos (div_pos one_pos hL_pos)] at htri
         have hmul_L := mul_le_mul_of_nonneg_left hphi_split (div_nonneg zero_le_one hL_pos.le)
         have h1 := mul_le_mul_of_nonneg_left hdg_bd hLφ1_nn
@@ -3113,12 +3121,12 @@ private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
             ≤ Real.sqrt (tokNormSq (fun i => δ' (k + 1) i - δ (k + 1) i)) +
               (1 / (L : ℝ)) * (Lφ1 * Real.sqrt (tokNormSq (fun i => g' i - g i)) +
                 Lφ2 * tokMax hT (fun j => X' k j - X k j) * Real.sqrt (tokNormSq g)) :=
-              htri.trans (add_le_add_left hmul_L _)
+              htri.trans (add_le_add le_rfl hmul_L)
           _ ≤ Real.sqrt (tokNormSq (fun i => δ' (k + 1) i - δ (k + 1) i)) +
               (1 / (L : ℝ)) * (γ_bk * Real.sqrt (tokNormSq (fun i => δ' (k + 1) i - δ (k + 1) i)) +
                 ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB idx) + frobNorm (ΔW idx)) +
                   (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D)) :=
-              add_le_add_left hcore_L _
+              add_le_add le_rfl hcore_L
           _ = _ := by ring
       rw [hsucc] at hstep
       have hsplit : (∑ j : Fin L, if k ≤ j.val then
@@ -3131,12 +3139,21 @@ private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
            (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) := by
         rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ idx),
           ← Finset.add_sum_erase Finset.univ
-            (fun j : Fin L => if L - s ≤ j.val then _ else 0) (Finset.mem_univ idx)]
+            (fun j : Fin L => if L - s ≤ j.val then
+              ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) +
+               (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) else 0)
+            (Finset.mem_univ idx)]
         have hk_ge : k ≤ idx.val := le_rfl
         have hk_not : ¬ L - s ≤ idx.val := by dsimp only [idx]; omega
         rw [if_pos hk_ge, if_neg hk_not, zero_add]
-        have hr : ∑ x ∈ Finset.univ.erase idx, (if k ≤ x.val then _ else 0) =
-            ∑ x ∈ Finset.univ.erase idx, (if L - s ≤ x.val then _ else 0) :=
+        have hr : ∑ x ∈ Finset.univ.erase idx,
+            (if k ≤ x.val then
+              ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB x) + frobNorm (ΔW x)) +
+               (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) else 0) =
+            ∑ x ∈ Finset.univ.erase idx,
+            (if L - s ≤ x.val then
+              ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB x) + frobNorm (ΔW x)) +
+               (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) else 0) :=
           Finset.sum_congr rfl fun x hx => by
             have hne : x.val ≠ k := fun h => (Finset.ne_of_mem_erase hx) (Fin.ext h)
             simp only [show k ≤ x.val ↔ L - s ≤ x.val by omega]
@@ -3162,7 +3179,7 @@ private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
                 ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB idx) + frobNorm (ΔW idx)) +
                  (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D)) := by
             rw [← mul_assoc, ← pow_succ']
-            exact add_le_add_left (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hge1 hnn_term) _
+            exact add_le_add le_rfl (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hge1 hnn_term)
         _ = _ := by ring
   intro k hk
   have hs := hbk_sum (L - k) (by omega)
@@ -3182,7 +3199,9 @@ private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
          (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) else 0) ≤
       (Real.sqrt 2 * (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) +
         (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * C_fwd) * (D / Real.sqrt (L : ℝ)) := by
-    have hdrop : ∑ j : Fin L, (if k ≤ j.val then _ else 0) ≤
+    have hdrop : ∑ j : Fin L, (if k ≤ j.val then
+          ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) +
+           (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) else 0) ≤
         (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * ∑ j : Fin L, (frobNorm (ΔB j) + frobNorm (ΔW j)) +
         (L : ℝ) * ((Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) := by
       calc _ ≤ ∑ j : Fin L, ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) +
@@ -3193,16 +3212,21 @@ private lemma exactGrad_bwd_diff_le {T d L : ℕ} {ε R_W M_B R_r : ℝ}
     have hcs_bd := mul_le_mul_of_nonneg_left (sum_frobNorm_le_sqrt_L_paramDist ΔB ΔW)
       (add_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hKg_nn) hRδ_nn)
         (mul_nonneg (mul_nonneg (mul_nonneg hLφ1_nn hRW_pos.le) hRδ_nn) hKgB_nn))
-    have hLsq : Real.sqrt (L : ℝ) * Real.sqrt (L : ℝ) = (L : ℝ) := Real.mul_self_sqrt hL_pos.le
+    have hfrac : Real.sqrt (L : ℝ) / (L : ℝ) = 1 / Real.sqrt (L : ℝ) := by
+      rw [div_eq_div_iff hL_pos.ne' (Real.sqrt_pos.mpr hL_pos).ne', one_mul]
+      exact Real.mul_self_sqrt hL_pos.le
     calc _ ≤ (1 / (L : ℝ)) * ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (Real.sqrt (2 * (L : ℝ)) * D) +
             (L : ℝ) * ((Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D)) :=
           mul_le_mul_of_nonneg_left (hdrop.trans (add_le_add hcs_bd le_rfl)) (div_nonneg zero_le_one hL_pos.le)
-      _ = _ := by
+      _ = Real.sqrt 2 * (Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * D * (Real.sqrt (L : ℝ) / (L : ℝ)) +
+            (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * C_fwd * (D / Real.sqrt (L : ℝ)) := by
           rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-          field_simp [(Real.sqrt_pos.mpr hL_pos).ne']
-          nlinarith only [hLsq]
+          field_simp [hL_pos.ne']
+      _ = _ := by rw [hfrac]; ring
   have hnn_in : 0 ≤ sqT * (C_fwd / Real.sqrt (L : ℝ)) * D +
-      (1 / (L : ℝ)) * ∑ j : Fin L, if k ≤ j.val then _ else 0 :=
+      (1 / (L : ℝ)) * ∑ j : Fin L, if k ≤ j.val then
+        ((Lφ1 * Kg * R_δ + Lφ1 * R_W * R_δ * K_gB) * (frobNorm (ΔB j) + frobNorm (ΔW j)) +
+         (Lφ2 * Kg * R_W * R_δ + Lφ1 * R_W * R_δ * K_gZ * LφZ) * (C_fwd / Real.sqrt (L : ℝ)) * D) else 0 :=
     add_nonneg (mul_nonneg (mul_nonneg hsqT_nn (div_nonneg hCf_nn (Real.sqrt_nonneg _))) hD_nn)
       (mul_nonneg (div_nonneg zero_le_one hL_pos.le) (Finset.sum_nonneg fun j _ => by
         split_ifs; · exact hterm_nn j; · exact le_rfl))
@@ -3299,11 +3323,11 @@ private lemma exactGrad_combine_le {T d L : ℕ} {ε R_W M_B β₀ : ℝ}
       have h2 := mul_le_mul_of_nonneg_left hdZ_ℓ (mul_nonneg (mul_nonneg hsqT_nn hRδ_nn) hLAZ_nn)
       rw [hbW, hcW]; linarith only [h1, h2]
     · have h1 := mul_le_mul_of_nonneg_left hdδ_ℓ
-        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le)
+        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le)
       have h2 := mul_le_mul_of_nonneg_left hdZ_ℓ (add_nonneg (add_nonneg
         (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hsqT_nn hd_pos.le) hRW_pos.le) hRδ_nn) (add_nonneg zero_le_one hLAZ_nn))
-        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn) hLpZ_nn))
-        (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqT_nn) (mul_nonneg hRW_pos.le hRδ_nn)))
+        (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn) hLpZ_nn))
+        (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) hd_pos.le) hsqT_nn) (mul_nonneg hRW_pos.le hRδ_nn)))
       rw [haB, hbB, hcB]; linarith only [h1, h2]
   have hsq_all : paramDistSq
         (fun ℓ => exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ)
@@ -3365,6 +3389,7 @@ private lemma exactGrad_combine_le {T d L : ℕ} {ε R_W M_B β₀ : ℝ}
             have hB_sum : ∑ ℓ : Fin L, frobNorm (ΔB ℓ) ^ 2 ≤ D ^ 2 := by
               rw [show D ^ 2 = paramDistSq ΔB ΔW from Real.sq_sqrt (paramDistSq_nonneg _ _)]
               exact Finset.sum_le_sum fun ℓ _ => le_add_of_nonneg_right (sq_nonneg _)
+            rw [mul_assoc]
             refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
             have t1 := mul_le_mul_of_nonneg_left hW_sum (mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) (sq_nonneg a_B))
             have t2 := mul_le_mul_of_nonneg_left hB_sum (add_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) (sq_nonneg b_B))
@@ -3372,18 +3397,18 @@ private lemma exactGrad_combine_le {T d L : ℕ} {ε R_W M_B β₀ : ℝ}
             linarith only [t1, t2, mul_nonneg (show 0 ≤ (3 : ℝ) * c_B ^ 2 + 2 * c_W ^ 2 by positivity) (sq_nonneg D)]
     have hconst : 3 * a_B ^ 2 + 3 * b_B ^ 2 + 3 * c_B ^ 2 + 2 * b_W ^ 2 + 2 * c_W ^ 2 ≤ β₀ ^ 2 := by
       have haB_nn : 0 ≤ a_B := by
-        rw [haB]; exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRδ_nn
+        rw [haB]; exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hd_pos.le) hsqd_nn) hsqT_nn) hRδ_nn
       have hbB_nn : 0 ≤ b_B := by
         rw [hbB]
-        exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn)
+        exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn)
           (add_nonneg (div_nonneg hLAB_nn hsqd_nn) hLpB_nn)
       have hcB_nn : 0 ≤ c_B := by
         rw [hcB]
         exact add_nonneg (add_nonneg (add_nonneg
-          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hCδ_nn)
+          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hCδ_nn)
           (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hsqT_nn hd_pos.le) hRW_pos.le) hRδ_nn) (add_nonneg zero_le_one hLAZ_nn)) hLφZ_nn) hCf_nn))
-          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn) hLpZ_nn) hLφZ_nn) hCf_nn))
-          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hd_pos.le) hsqT_nn) hRW_pos.le) hRδ_nn) hLφZ_nn) hCf_nn)
+          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hd_pos.le) hsqd_nn) hsqT_nn) hRW_pos.le) hRδ_nn) hLpZ_nn) hLφZ_nn) hCf_nn))
+          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) hd_pos.le) hsqT_nn) hRW_pos.le) hRδ_nn) hLφZ_nn) hCf_nn)
       have hbW_nn : 0 ≤ b_W := by rw [hbW]; exact mul_nonneg (mul_nonneg hsqT_nn hRδ_nn) hLAB_nn
       have hcW_nn : 0 ≤ c_W := by
         rw [hcW]; exact add_nonneg (mul_nonneg (mul_nonneg hsqT_nn hsqd_nn) hCδ_nn)
@@ -3412,6 +3437,7 @@ private lemma exactGrad_combine_le {T d L : ℕ} {ε R_W M_B β₀ : ℝ}
   have hsr := Real.sqrt_le_sqrt hsq_all
   rwa [Real.sqrt_sq (mul_nonneg (div_nonneg hβ_pos.le hL_pos.le) hD_nn)] at hsr
 
+set_option maxHeartbeats 800000 in
 /-- **A44 Theorem 3 (Full-Stack `(β₀ / L)`-Smoothness on the Parameter Ball)**:
 For ALL `T, d, L ≥ 1`, ALL `ε > 0`, `0 < R_W < 1`, `0 ≤ M_B`, and ANY `(B, W), (B', W')` inside
 `{‖W_ℓ‖_F ≤ R_W, ‖B_ℓ‖_F ≤ M_B}` (with `‖X_{0,i}‖ ≥ √d` and `‖r‖₂ ≤ R_r`):
@@ -4419,7 +4445,7 @@ theorem a44_exact_grad_gd_and_learnedB_post_witness :
           have h12 : (1 : ℝ) ≤ 2 * (1 - Lφ1 * Kg2 * R_W) := by
             rw [mul_sub, mul_one]
             exact le_sub_iff_add_le.mpr
-              ((add_le_add_left h2x 1).trans_eq (by norm_num))
+              ((add_le_add le_rfl h2x).trans_eq (by norm_num : (1 : ℝ) + 1 = 2))
           calc Lφ1 * Kg2 * R_W = (Lφ1 * Kg2 * R_W) * 1 := (mul_one _).symm
             _ ≤ (Lφ1 * Kg2 * R_W) * (2 * (1 - Lφ1 * Kg2 * R_W)) := mul_le_mul_of_nonneg_left h12 hx0
             _ = 2 * (Lφ1 * Kg2 * R_W) * (1 - Lφ1 * Kg2 * R_W) := by ring
