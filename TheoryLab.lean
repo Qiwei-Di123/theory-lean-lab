@@ -278,3 +278,4 @@ import TheoryLab.NNSubRiemannian.A39PrePostRMSNormEpsDichotomy
 import TheoryLab.NNSubRiemannian.O41MuonMultiStepTrajectories
 import TheoryLab.NNSubRiemannian.D39HighDimDoubleDescent
 import TheoryLab.NNSubRiemannian.M33NonlinearNTKAndMuPLimit
+import TheoryLab.NNSubRiemannian.A40CoupledMoEJointTraining
