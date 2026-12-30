@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d2b5afa`, committed `2026-12-30 08:53:20 +0000`)
-- **Generated**: `2026-12-30 08:58 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 272 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `272` Lean files (`259,172` lines), **`1772`** public `theorem` declarations, **`1124`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b2e8b22`, committed `2026-12-30 09:23:12 +0000`)
+- **Generated**: `2026-12-30 09:27 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 273 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `273` Lean files (`260,605` lines), **`1789`** public `theorem` declarations, **`1130`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
 
 ---
-## All 38 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 39 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -3449,5 +3449,196 @@ theorem a38_swiglu_witness :
      pairedSwiGLU v ![1, 2] ![1, 1] (v 1) = 2 ∧
      HasDerivAt (fun ar => multiFeatureSwiGLULoss v ![2, 3] (Function.update ![1, 1] 0 ar) ![1, 1]) (-1) 1 ∧
      HasDerivAt (fun sr => multiFeatureSwiGLULoss v ![2, 3] ![1, 1] (Function.update ![1, 1] 0 sr)) (-2) 1)
+
+```
+
+### `A39` — A39 (`A-3` | `A06 × A36 × O40`): — Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Gradient-Vanishing Dichotomy & Curse of Depth
+*File*: `TheoryLab/NNSubRiemannian/A39PrePostRMSNormEpsDichotomy.lean` (1433 lines | 17 theorems, 6 lemmas, 10 defs)
+
+```lean
+theorem rmsNormEps_norm_sq_eq {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (v : EuclideanSpace ℝ (Fin d)) :
+    ‖rmsNormEps ε v‖ ^ 2 = ((d : ℝ) * ‖v‖ ^ 2) / (‖v‖ ^ 2 + (d : ℝ) * ε) ∧
+    ‖rmsNormEps ε v‖ ^ 2 < (d : ℝ)
+
+theorem hasFDerivAt_rmsNormEps {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (v : EuclideanSpace ℝ (Fin d)) :
+    HasFDerivAt (rmsNormEps (d := d) ε) (rmsNormEpsDerivCLM ε v) v
+
+theorem rmsNormEpsDeriv_norm_le {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (v h : EuclideanSpace ℝ (Fin d)) :
+    ‖rmsNormEpsDeriv ε v h‖ ≤ (Real.sqrt (d : ℝ) / Real.sqrt (‖v‖ ^ 2 + (d : ℝ) * ε)) * ‖h‖
+
+theorem rmsNormEpsDerivCLM_opNorm_le {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (v : EuclideanSpace ℝ (Fin d)) :
+    ‖rmsNormEpsDerivCLM ε v‖ ≤ Real.sqrt (d : ℝ) / Real.sqrt (‖v‖ ^ 2 + (d : ℝ) * ε)
+
+theorem rmsNormEpsDeriv_radial_and_perp {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (v : EuclideanSpace ℝ (Fin d)) :
+    let s := ‖v‖ ^ 2 + (d : ℝ) * ε
+    let μPerp := Real.sqrt (d : ℝ) / Real.sqrt s
+    let μRad := rmsNormEpsLeakage ε v * μPerp
+    (rmsNormEpsDeriv ε v v = μRad • v) ∧
+    (∀ h : EuclideanSpace ℝ (Fin d), inner ℝ v h = 0 → rmsNormEpsDeriv ε v h = μPerp • h) ∧
+    (v ≠ 0 → 0 < μRad ∧ μRad < μPerp)
+
+theorem postNormEps_forward_invariant {d : ℕ} {ε α b : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (x₀ : EuclideanSpace ℝ (Fin d))
+    (hx₀ : (1 - ε) * (d : ℝ) ≤ ‖x₀‖ ^ 2)
+    (halign : ∀ ℓ, 0 ≤ inner ℝ (postNormEpsState ε α F x₀ ℓ)
+      (F ℓ (postNormEpsState ε α F x₀ ℓ)))
+    (hα : 0 ≤ α)
+    (hnorm : ∀ ℓ, b ^ 2 * (d : ℝ) ≤ ‖F ℓ (postNormEpsState ε α F x₀ ℓ)‖ ^ 2) :
+    ∀ ℓ : ℕ,
+      (1 - ε) * (d : ℝ) ≤ ‖postNormEpsState ε α F x₀ ℓ‖ ^ 2 ∧
+      (1 ≤ ℓ → ‖postNormEpsState ε α F x₀ ℓ‖ ^ 2 < (d : ℝ)) ∧
+      (1 + α ^ 2 * b ^ 2) * (d : ℝ) ≤
+        ‖postNormEpsState ε α F x₀ ℓ + α • F ℓ (postNormEpsState ε α F x₀ ℓ)‖ ^ 2 +
+          (d : ℝ) * ε
+
+theorem postNormEps_zero_branch_exact {d : ℕ} {ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (x₀ : EuclideanSpace ℝ (Fin d)) (hx₀ : ‖x₀‖ ^ 2 = (d : ℝ)) :
+    let F0 : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) := fun _ _ => 0
+    let u : ℕ → ℝ := fun ℓ => ‖postNormEpsState ε 1 F0 x₀ ℓ‖ ^ 2 / (d : ℝ)
+    (∀ L : ℕ, 0 < u L ∧ (u L)⁻¹ = ∑ k ∈ Finset.range (L + 1), ε ^ k) ∧
+    (ε < 1 → ∀ L : ℕ,
+      u L = (1 - ε) / (1 - ε ^ (L + 1)) ∧
+      ∏ k ∈ Finset.range L,
+        (rmsNormEpsLeakage ε (postNormEpsState ε 1 F0 x₀ k) *
+          (Real.sqrt (d : ℝ) / Real.sqrt (‖postNormEpsState ε 1 F0 x₀ k‖ ^ 2 + (d : ℝ) * ε))) ≤
+        ε ^ L) ∧
+    (ε = 1 → ∀ L : ℕ, u L = 1 / ((L : ℝ) + 1)) ∧
+    (1 < ε → ∀ L : ℕ, u L ≤ (ε⁻¹) ^ L)
+
+theorem hasFDerivAt_postNormEpsState {d : ℕ} {ε α : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
+      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
+    (hDF : ∀ k x, HasFDerivAt (F k) (DF k x) x) :
+    ∀ (n ℓ : ℕ) (x : EuclideanSpace ℝ (Fin d)),
+      HasFDerivAt (postNormEpsFlow ε α F ℓ n) (postNormEpsJac ε α F DF ℓ n x) x
+
+theorem postNormEps_jacobian_exp_vanishing {d : ℕ} {ε α b L_F : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (hα : 0 ≤ α) (hLF : 0 ≤ L_F)
+    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
+      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))) :
+    ∀ (n ℓ : ℕ) (x : EuclideanSpace ℝ (Fin d)),
+      (∀ k < n,
+        (1 + α ^ 2 * b ^ 2) * (d : ℝ) ≤
+          ‖postNormEpsFlow ε α F ℓ k x + α • F (ℓ + k) (postNormEpsFlow ε α F ℓ k x)‖ ^ 2 +
+            (d : ℝ) * ε) →
+      (∀ k < n, ‖DF (ℓ + k) (postNormEpsFlow ε α F ℓ k x)‖ ≤ L_F) →
+      let q := (1 + α * L_F) / Real.sqrt (1 + α ^ 2 * b ^ 2)
+      ‖postNormEpsJac ε α F DF ℓ n x‖ ≤ q ^ n ∧
+      ‖ContinuousLinearMap.adjoint (postNormEpsJac ε α F DF ℓ n x)‖ ≤ q ^ n
+
+theorem postNormEps_param_grad_vanishing {d : ℕ} {ε α b L_F : ℝ} {P : Type*}
+    [NormedAddCommGroup P] [NormedSpace ℝ P]
+    (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hLF : 0 ≤ L_F)
+    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
+      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
+    (hDF : ∀ k x, HasFDerivAt (F k) (DF k x) x)
+    (x₀ gL : EuclideanSpace ℝ (Fin d)) (ℓ L : ℕ) (hℓL : ℓ < L)
+    (Bℓ : P → EuclideanSpace ℝ (Fin d)) (DBℓ : P →L[ℝ] EuclideanSpace ℝ (Fin d)) (θ₀ : P)
+    (hB : HasFDerivAt Bℓ DBℓ θ₀)
+    (hB_eq : Bℓ θ₀ = F ℓ (postNormEpsState ε α F x₀ ℓ))
+    (hden : ∀ k, ℓ ≤ k → k < L →
+      (1 + α ^ 2 * b ^ 2) * (d : ℝ) ≤
+        ‖postNormEpsState ε α F x₀ k + α • F k (postNormEpsState ε α F x₀ k)‖ ^ 2 + (d : ℝ) * ε)
+    (hlip : ∀ k, ℓ < k → k < L → ‖DF k (postNormEpsState ε α F x₀ k)‖ ≤ L_F) :
+    let xℓ := postNormEpsState ε α F x₀ ℓ
+    let obj : P → ℝ := fun θ =>
+      inner ℝ gL (postNormEpsFlow ε α F (ℓ + 1) (L - 1 - ℓ) (rmsNormEps ε (xℓ + α • Bℓ θ)))
+    let gradCLM := (innerSL ℝ gL).comp
+      ((postNormEpsJac ε α F DF (ℓ + 1) (L - 1 - ℓ) (postNormEpsState ε α F x₀ (ℓ + 1))).comp
+        ((rmsNormEpsDerivCLM ε (xℓ + α • F ℓ xℓ)).comp (α • DBℓ)))
+    let q := (1 + α * L_F) / Real.sqrt (1 + α ^ 2 * b ^ 2)
+    HasFDerivAt obj gradCLM θ₀ ∧
+    ‖gradCLM‖ ≤ q ^ (L - 1 - ℓ) * (α / Real.sqrt (1 + α ^ 2 * b ^ 2)) * ‖DBℓ‖ * ‖gL‖
+
+theorem preNormEps_forward_growth_and_damping {d : ℕ} {ε α b B : ℝ}
+    (hd : 0 < d) (hε : 0 < ε) (hα : 0 ≤ α) (hb : 0 ≤ b) (_hB : 0 ≤ B)
+    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (x₀ : EuclideanSpace ℝ (Fin d)) :
+    ((∀ k, ‖F k (rmsNormEps ε (preNormEpsState ε α F x₀ k))‖ ≤ B * Real.sqrt (d : ℝ)) →
+      ∀ ℓ : ℕ, ‖preNormEpsState ε α F x₀ ℓ‖ ≤ ‖x₀‖ + (ℓ : ℝ) * α * B * Real.sqrt (d : ℝ)) ∧
+    ((∀ k, inner ℝ (preNormEpsState ε α F x₀ k)
+        (F k (rmsNormEps ε (preNormEpsState ε α F x₀ k))) = 0) →
+      (∀ k, b * Real.sqrt (d : ℝ) ≤ ‖F k (rmsNormEps ε (preNormEpsState ε α F x₀ k))‖ ∧
+        ‖F k (rmsNormEps ε (preNormEpsState ε α F x₀ k))‖ ≤ B * Real.sqrt (d : ℝ)) →
+      ∀ ℓ : ℕ,
+        ‖x₀‖ ^ 2 + (ℓ : ℝ) * α ^ 2 * b ^ 2 * (d : ℝ) ≤ ‖preNormEpsState ε α F x₀ ℓ‖ ^ 2 ∧
+        ‖preNormEpsState ε α F x₀ ℓ‖ ^ 2 ≤ ‖x₀‖ ^ 2 + (ℓ : ℝ) * α ^ 2 * B ^ 2 * (d : ℝ) ∧
+        ‖rmsNormEpsDerivCLM ε (preNormEpsState ε α F x₀ ℓ)‖ ≤
+          1 / Real.sqrt (‖x₀‖ ^ 2 / (d : ℝ) + (ℓ : ℝ) * α ^ 2 * b ^ 2 + ε))
+
+theorem hasFDerivAt_preNormEpsState {d : ℕ} {ε α : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
+      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
+    (hDF : ∀ k z, HasFDerivAt (F k) (DF k z) z) :
+    ∀ (n ℓ : ℕ) (h : EuclideanSpace ℝ (Fin d)),
+      HasFDerivAt (preNormEpsFlow ε α F ℓ n) (preNormEpsJac ε α F DF ℓ n h) h
+
+theorem preNormEps_jacobian_two_sided_bounds {d : ℕ} {ε α : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    (hα : 0 ≤ α)
+    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
+      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
+    (γ : ℕ → ℝ) :
+    ∀ (n ℓ : ℕ) (h : EuclideanSpace ℝ (Fin d)),
+      (∀ k < n, 0 ≤ γ (ℓ + k) ∧ γ (ℓ + k) ≤ 1) →
+      (∀ k < n,
+        α * ‖DF (ℓ + k) (rmsNormEps ε (preNormEpsFlow ε α F ℓ k h))‖ *
+          (Real.sqrt (d : ℝ) /
+            Real.sqrt (‖preNormEpsFlow ε α F ℓ k h‖ ^ 2 + (d : ℝ) * ε)) ≤ γ (ℓ + k)) →
+      let J := preNormEpsJac ε α F DF ℓ n h
+      (∀ v : EuclideanSpace ℝ (Fin d),
+        (∏ k ∈ Finset.range n, (1 - γ (ℓ + k))) * ‖v‖ ≤ ‖J v‖ ∧
+        ‖J v‖ ≤ (∏ k ∈ Finset.range n, (1 + γ (ℓ + k))) * ‖v‖) ∧
+      (∀ v : EuclideanSpace ℝ (Fin d),
+        (∏ k ∈ Finset.range n, (1 - γ (ℓ + k))) * ‖v‖ ≤ ‖ContinuousLinearMap.adjoint J v‖ ∧
+        ‖ContinuousLinearMap.adjoint J v‖ ≤ (∏ k ∈ Finset.range n, (1 + γ (ℓ + k))) * ‖v‖)
+
+theorem preNormEps_inv_depth_uniform_conditioning {d L : ℕ} {ε c₀ L_F : ℝ}
+    (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hc₀ : 0 < c₀) (hLF : 0 ≤ L_F)
+    (F : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (DF : ℕ → EuclideanSpace ℝ (Fin d) →
+      (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
+    (x₀ : EuclideanSpace ℝ (Fin d))
+    (hγ_lt : L_F / Real.sqrt (c₀ + ε) < 1)
+    (hnorm_lo : ∀ k < L, c₀ * (d : ℝ) ≤ ‖preNormEpsState ε (1 / (L : ℝ)) F x₀ k‖ ^ 2)
+    (hlip : ∀ k < L, ‖DF k (rmsNormEps ε (preNormEpsState ε (1 / (L : ℝ)) F x₀ k))‖ ≤ L_F) :
+    let γ := L_F / Real.sqrt (c₀ + ε)
+    ∀ ℓ ≤ L,
+      let J := preNormEpsJac ε (1 / (L : ℝ)) F DF ℓ (L - ℓ) (preNormEpsState ε (1 / (L : ℝ)) F x₀ ℓ)
+      (∀ v : EuclideanSpace ℝ (Fin d), (1 - γ) * ‖v‖ ≤ ‖J v‖ ∧ ‖J v‖ ≤ Real.exp γ * ‖v‖) ∧
+      (∀ v : EuclideanSpace ℝ (Fin d),
+        (1 - γ) * ‖v‖ ≤ ‖ContinuousLinearMap.adjoint J v‖ ∧
+        ‖ContinuousLinearMap.adjoint J v‖ ≤ Real.exp γ * ‖v‖)
+
+theorem preNormEps_unscaled_skew_damping {ε : ℝ} (hε : 0 < ε)
+    (x₀ : EuclideanSpace ℝ (Fin 2)) (hx₀ : ‖x₀‖ ^ 2 = 2) :
+    ∀ ℓ : ℕ,
+      1 + (ℓ : ℝ) / (1 + ε) ≤ ‖preNormEpsState ε 1 (fun _ => skew2) x₀ ℓ‖ ^ 2 / 2 ∧
+      ‖rmsNormEpsDerivCLM ε (preNormEpsState ε 1 (fun _ => skew2) x₀ ℓ)‖ ≤
+        1 / Real.sqrt (1 + (ℓ : ℝ) / (1 + ε) + ε)
+
+theorem tanhShift_post_vs_pre_dichotomy :
+    let F : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+      fun _ z => WithLp.toLp 2 ![1, 1] + (1 / 8 : ℝ) • tanhVec2 z
+    let DF : ℕ → EuclideanSpace ℝ (Fin 2) →
+        (EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2))
+
+theorem a39_pre_post_rmsnorm_witness :
+    let x₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
+    let F0 : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun _ _ => 0
+    let Ftanh : ℕ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+      fun _ z => WithLp.toLp 2 ![1, 1] + (1 / 8 : ℝ) • tanhVec2 z
+    let DFtanh : ℕ → EuclideanSpace ℝ (Fin 2) →
+        (EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2))
 
 ```

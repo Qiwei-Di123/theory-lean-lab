@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "d2b5afa",
-  "commit_date": "2026-12-30 08:53:20 +0000",
-  "generated_at": "2026-12-30 08:58 UTC",
+  "commit_sha": "b2e8b22",
+  "commit_date": "2026-12-30 09:23:12 +0000",
+  "generated_at": "2026-12-30 09:27 UTC",
   "integrity_passed": true,
-  "total_lean_files": 272,
-  "total_lines": 259172,
-  "total_theorems": 1772,
-  "total_lemmas": 1124,
+  "total_lean_files": 273,
+  "total_lines": 260605,
+  "total_theorems": 1789,
+  "total_lemmas": 1130,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 38,
+    "A": 39,
     "O": 40,
     "D": 38,
     "M": 32
   },
   "recent_modules": [
+    {
+      "id": "A39",
+      "title": "A39 (`A-3` | `A06 × A36 × O40`): — Real `RMSNorm_ε` Pre-Norm vs. Post-Norm Gradient-Vanishing Dichotomy & Curse of Depth",
+      "theorems": 17,
+      "file": "TheoryLab/NNSubRiemannian/A39PrePostRMSNormEpsDichotomy.lean"
+    },
     {
       "id": "M32",
       "title": "M32 (`M-4` | `M04`): — First-Principles Spectral Emergence & Systems-Overhead Distortion for Neural Scaling Laws",
@@ -71,32 +77,26 @@
       "title": "M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & Nonlinear NTK Freezing",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M30MuPMultiStepFeatureEvolution.lean"
-    },
-    {
-      "id": "D36",
-      "title": "D36 (`D-5`, `D-4` | `D01 × D30 × E04`): — End-to-End Two-Stage Dynamical Grokking Transition Under Full-Batch GD + Weight Decay",
-      "theorems": 12,
-      "file": "TheoryLab/NNSubRiemannian/D36GrokkingDynamicalTransition.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 98.5,
-      "est_tokens": 28250
+      "size_kb": 105.7,
+      "est_tokens": 30087
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 47.9,
-      "est_tokens": 13032
+      "size_kb": 49.3,
+      "est_tokens": 13345
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 198.7,
-      "est_tokens": 53711
+      "size_kb": 210.2,
+      "est_tokens": 56694
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 987.8,
-      "est_tokens": 268979
+      "size_kb": 999.2,
+      "est_tokens": 271961
     }
   }
 }
