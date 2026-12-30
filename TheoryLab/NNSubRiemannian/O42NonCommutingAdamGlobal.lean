@@ -1093,7 +1093,10 @@ theorem adam_bias_corrected_noncommuting_global_convergence {d : ℕ}
                 have hsq : Real.sqrt ((k : ℝ) / ((k : ℝ) + 1)) *
                     Real.sqrt ((k : ℝ) / ((k : ℝ) + 1)) = (k : ℝ) / ((k : ℝ) + 1) :=
                   Real.mul_self_sqrt hpos_frac.le
-                rw [← hsq, mul_inv_rev, ← mul_assoc, mul_assoc (Real.sqrt _), mul_inv_cancel₀ hs_ne, mul_one]
+                have h1 : (k : ℝ) / ((k : ℝ) + 1) * (Real.sqrt ((k : ℝ) / ((k : ℝ) + 1)))⁻¹ =
+                    Real.sqrt ((k : ℝ) / ((k : ℝ) + 1)) := by
+                  rw [mul_inv_eq_iff_eq_mul₀ hs_ne]; exact hsq.symm
+                rw [mul_inv_rev, ← mul_assoc, h1]
             _ ≤ 1 * (Real.sqrt β₂)⁻¹ :=
                 mul_le_mul_of_nonneg_right
                   ((Real.sqrt_le_sqrt hfrac_le1).trans_eq Real.sqrt_one)
@@ -1191,7 +1194,9 @@ theorem adam_bias_corrected_noncommuting_global_convergence {d : ℕ}
               (ηP / (2 * (1 - β₁))) *
                 (1 - (ηC / ηP) * (Real.sqrt α)⁻¹ * (β₁ ^ 2 + ηC * (1 - β₁) * β₁ * L * ε⁻¹)) *
                 adamMomEnergy ε m vHat := by
-          simpa only [EBC, adamBCLyapunov, htraj_s, vHat', ηC, ηP, st, x, m, v, vHat, g, m', v'] using hlyap
+          have htraj_s' : adamBCTraj H η β₁ β₂ ε x₀ (k + 1) =
+              (fun i => x i - ηC * adamPrecond ε vHat' i * m' i, m', v') := htraj_s
+          simpa only [EBC, adamBCLyapunov, htraj_s', traj, vHat', ηC, ηP, st, x, m, v, vHat, g, m', v'] using hlyap
         have hEk_eq : EBC k = quadLoss H x + (ηP / (2 * (1 - β₁))) * adamMomEnergy ε m vHat := rfl
         have hρE : ρ * EBC k = ρ * quadLoss H x + ρ * ((ηP / (2 * (1 - β₁))) * adamMomEnergy ε m vHat) := by rw [hEk_eq]; ring
         refine ⟨by rw [htraj_s]; exact hv'_b, by linarith only [hE_diff, hterm_g, hterm_m, hρE]⟩
