@@ -107,7 +107,7 @@ lemma deriv_relu_neg {z : ℝ} (hz : z < 0) : deriv relu z = 0 :=
 
 /-- Nonincreasing property on `[a, b]` when a continuous function has nonpositive derivative
 outside a finite set `S : Finset ℝ` of kink times. -/
-lemma le_of_hasDerivAt_nonpos_except_finset {f : ℝ → ℝ} {S : Finset ℝ} {a b : ℝ}
+lemma le_of_hasDerivAt_nonpos_except_finset {f : ℝ → ℝ} (S : Finset ℝ) {a b : ℝ}
     (hab : a ≤ b)
     (hcont : ContinuousOn f (Set.Icc a b))
     (hderiv : ∀ t ∈ Set.Ioo a b, t ∉ S → ∃ d : ℝ, HasDerivAt f d t ∧ d ≤ 0) :
@@ -118,11 +118,11 @@ lemma le_of_hasDerivAt_nonpos_except_finset {f : ℝ → ℝ} {S : Finset ℝ} {
     · rcases hex with ⟨s, hsS, has, hsb⟩
       have hcard : (S.erase s).card < n := by
         rw [← hn]; exact Finset.card_erase_lt_of_mem hsS
-      have h1 : f s ≤ f a := ih _ hcard (S.erase s) has.le
+      have h1 : f s ≤ f a := ih (S.erase s).card hcard (S.erase s) has.le
         (hcont.mono (Set.Icc_subset_Icc le_rfl hsb.le))
         (fun t ht htS => hderiv t ⟨ht.1, ht.2.trans hsb⟩ fun hmem =>
           htS (Finset.mem_erase.mpr ⟨ht.2.ne, hmem⟩)) rfl
-      have h2 : f b ≤ f s := ih _ hcard (S.erase s) hsb.le
+      have h2 : f b ≤ f s := ih (S.erase s).card hcard (S.erase s) hsb.le
         (hcont.mono (Set.Icc_subset_Icc has.le le_rfl))
         (fun t ht htS => hderiv t ⟨has.trans ht.1, ht.2⟩ fun hmem =>
           htS (Finset.mem_erase.mpr ⟨ht.1.ne', hmem⟩)) rfl
@@ -143,7 +143,7 @@ lemma le_of_hasDerivAt_nonpos_except_finset {f : ℝ → ℝ} {S : Finset ℝ} {
 
 /-- Exact exponential decay on `[a, b]` when a continuous function satisfies `f' = -c f`
 outside a finite set `S : Finset ℝ` of kink times. -/
-lemma exp_decay_Icc_of_hasDerivAt_except_finset {f : ℝ → ℝ} {c : ℝ} {S : Finset ℝ} {a b : ℝ}
+lemma exp_decay_Icc_of_hasDerivAt_except_finset {f : ℝ → ℝ} {c : ℝ} (S : Finset ℝ) {a b : ℝ}
     (hab : a ≤ b)
     (hcont : ContinuousOn f (Set.Icc a b))
     (hderiv : ∀ t ∈ Set.Ioo a b, t ∉ S → HasDerivAt f (-c * f t) t) :
@@ -154,14 +154,14 @@ lemma exp_decay_Icc_of_hasDerivAt_except_finset {f : ℝ → ℝ} {c : ℝ} {S :
       (continuous_const.mul (continuous_id.sub continuous_const)))).mul hcont
   have hderiv_h : ∀ t ∈ Set.Ioo a b, t ∉ S → HasDerivAt h 0 t := fun t ht htS => by
     have he : HasDerivAt (fun s => Real.exp (c * (s - a))) (Real.exp (c * (t - a)) * c) t :=
-      (((hasDerivAt_id t).sub_const a).const_mul c).exp.congr_deriv (by ring)
+      (((hasDerivAt_id t).sub_const a).const_mul c).exp.congr_deriv (by simp only [mul_one])
     exact (he.mul (hderiv t ht htS)).congr_deriv (by ring)
   have hle1 : h b ≤ h a :=
-    le_of_hasDerivAt_nonpos_except_finset hab hcont_h fun t ht htS =>
+    le_of_hasDerivAt_nonpos_except_finset S hab hcont_h fun t ht htS =>
       ⟨0, hderiv_h t ht htS, le_rfl⟩
   have hle2 : -h b ≤ -h a :=
-    le_of_hasDerivAt_nonpos_except_finset hab hcont_h.neg fun t ht htS =>
-      ⟨0, (hderiv_h t ht htS).neg.congr_deriv (by ring), le_rfl⟩
+    le_of_hasDerivAt_nonpos_except_finset S hab hcont_h.neg fun t ht htS =>
+      ⟨0, (hderiv_h t ht htS).neg.congr_deriv neg_zero, le_rfl⟩
   have heq : h b = h a := le_antisymm hle1 (by linarith)
   dsimp only [h] at heq
   rw [sub_self, mul_zero, Real.exp_zero, one_mul] at heq
@@ -211,7 +211,7 @@ theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (
           a t j * (g j α * ∑ k : Fin d, Wdot j k * X k α))) t := by
     have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun α _ =>
       (((hf α).sub_const (y α)).pow 2).congr_deriv (by
-        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat])
+        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat, mul_one])
     exact (hsum.const_mul (1 / 2 : ℝ)).congr_deriv (by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun α _ => by ring)
@@ -219,7 +219,7 @@ theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (
       (∑ j : Fin m, 2 * a t j * adot j) t :=
     HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
       ((ha j).pow 2).congr_deriv (by
-        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat])
+        simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat, mul_one])
   have hwd_W : HasDerivAt (fun s => frobNorm (W s) ^ 2)
       (∑ j : Fin m, ∑ k : Fin d, 2 * W t j k * Wdot j k) t := by
     have hfun : (fun s => frobNorm (W s) ^ 2) =
@@ -229,7 +229,7 @@ theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (
     exact HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
       HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
         ((hW j k).pow 2).congr_deriv (by
-          simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat])
+          simp only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat, mul_one])
   have hreg : HasDerivAt (fun s => (lam / 2) * ((∑ j : Fin m, a s j ^ 2) + frobNorm (W s) ^ 2))
       (lam * (∑ j : Fin m, a t j * adot j) +
         lam * (∑ j : Fin m, ∑ k : Fin d, W t j k * Wdot j k)) t :=
@@ -251,9 +251,9 @@ theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (
       _ = ∑ j : Fin m, ∑ α : Fin N, -(adot j * (u α * σ (nlPreAct (W t) X j α))) :=
           Finset.sum_comm
       _ = -(∑ j : Fin m, adot j * ∑ α : Fin N, u α * σ (nlPreAct (W t) X j α)) := by
-          rw [← Finset.sum_neg_distrib]
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [Finset.sum_neg_distrib, ← Finset.mul_sum]
+          simp_rw [Finset.sum_neg_distrib]
+          congr 1
+          refine Finset.sum_congr rfl fun j _ => (Finset.mul_sum _ _ _).symm
   have hpartW : ∑ α : Fin N, (-u α) *
         ∑ j : Fin m, a t j * (g j α * ∑ k : Fin d, Wdot j k * X k α) =
       -(∑ j : Fin m, ∑ k : Fin d, Wdot j k * nlHorizWG (a t) X g u j k) := by
@@ -273,12 +273,10 @@ theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (
           Finset.sum_congr rfl fun _ _ => Finset.sum_comm
       _ = -(∑ j : Fin m, ∑ k : Fin d, Wdot j k * nlHorizWG (a t) X g u j k) := by
           simp_rw [Finset.sum_neg_distrib]
-          rw [← Finset.sum_neg_distrib]
-          refine Finset.sum_congr rfl fun j _ => by
-            rw [← Finset.sum_neg_distrib]
-            refine Finset.sum_congr rfl fun k _ => ?_
-            simp only [nlHorizWG, Finset.mul_sum]
-            refine congrArg Neg.neg (Finset.sum_congr rfl fun α _ => by ring)
+          congr 1
+          refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
+          simp only [nlHorizWG, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun α _ => by ring
   have hmse_split : ∑ α : Fin N, (nlEval σ (a t) (W t) X α - y α) *
         ∑ j : Fin m, (adot j * σ (nlPreAct (W t) X j α) +
           a t j * (g j α * ∑ k : Fin d, Wdot j k * X k α)) =
@@ -350,7 +348,7 @@ theorem regMSE_piecewise_nonincreasing {m d N : ℕ} (σ : ℝ → ℝ) (lam : �
   have hcont : ContinuousOn (fun s => regMSE σ lam X y (a s) (W s)) (Set.Icc t₀ t₁) :=
     hmse_cont.add (continuousOn_const.mul
       ((continuousOn_finset_sum Finset.univ fun j _ => (ha_cont j).pow 2).add hfrob_cont))
-  refine le_of_hasDerivAt_nonpos_except_finset ht hcont fun t ht' htS => ?_
+  refine le_of_hasDerivAt_nonpos_except_finset S ht hcont fun t ht' htS => ?_
   refine ⟨_, regMSE_hasDerivAt_dissipation_subgrad σ lam X y (ha t ht' htS) (hW t ht' htS)
     (hσz t ht' htS), ?_⟩
   have h1 : 0 ≤ ∑ j : Fin m,
@@ -487,7 +485,7 @@ theorem imbalance_cross_pattern_hasDerivAt {m d N : ℕ} (σ : ℝ → ℝ) (lam
         W t j₁ k * (-lam * W t j₂ k + nlHorizWG (a t) X g u j₂ k))) t :=
     HasDerivAt.fun_sum (u := Finset.univ) fun k _ => (hW₁ k).mul (hW₂ k)
   have haa := ha₁.mul ha₂
-  have hfun : ((fun s => ∑ k : Fin d, W s j₁ k * W s j₂ k) - fun s => a s j₁ * a s j₂) =
+  have hfun : ((fun s => ∑ k : Fin d, W s j₁ k * W s j₂ k) - (fun s => a s j₁) * fun s => a s j₂) =
       fun s => nlImbalance (a s) (W s) j₁ j₂ := by
     ext s; simp [nlImbalance, Matrix.mul_apply, Matrix.transpose_apply]
   have hd := hWW.sub haa
@@ -565,7 +563,7 @@ theorem shared_pattern_imbalance_wd_decay_Icc {m d N : ℕ} (σ : ℝ → ℝ) (
       continuousOn_finset_sum Finset.univ fun k _ => (hW_cont j₁ k).mul (hW_cont j₂ k)
     simpa [nlImbalance, Matrix.mul_apply, Matrix.transpose_apply] using
       h1.sub ((ha_cont j₁).mul (ha_cont j₂))
-  refine exp_decay_Icc_of_hasDerivAt_except_finset ht hcont fun t ht' htS => ?_
+  refine exp_decay_Icc_of_hasDerivAt_except_finset S ht hcont fun t ht' htS => ?_
   have hd := imbalance_cross_pattern_hasDerivAt σ lam X
     (hhom₁ t ht' htS) (hhom₂ t ht' htS)
     (ha t ht' htS j₁) (ha t ht' htS j₂) (hW t ht' htS j₁) (hW t ht' htS j₂)
@@ -600,7 +598,7 @@ theorem relu_diagonal_balance_decay_across_kinks {m d N : ℕ} (lam : ℝ)
       continuousOn_finset_sum Finset.univ fun k _ => (hW_cont k).mul (hW_cont k)
     simpa [nlImbalance, Matrix.mul_apply, Matrix.transpose_apply] using
       h1.sub (ha_cont.mul ha_cont)
-  refine exp_decay_Icc_of_hasDerivAt_except_finset ht hcont fun t ht' htS => ?_
+  refine exp_decay_Icc_of_hasDerivAt_except_finset S ht hcont fun t ht' htS => ?_
   have hd := imbalance_cross_pattern_hasDerivAt relu lam X
     (hrelu_g t ht' htS) (hrelu_g t ht' htS)
     (ha t ht' htS) (ha t ht' htS) (hW t ht' htS) (hW t ht' htS)
@@ -615,7 +613,7 @@ theorem dead_neuron_trapping_relu {m d N : ℕ} (lam : ℝ)
     (X : Matrix (Fin d) (Fin N) ℝ)
     {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
     {g : ℝ → Fin m → Fin N → ℝ} {u : ℝ → Fin N → ℝ} {S : Finset ℝ} {t₀ t₁ : ℝ}
-    {j : Fin m} (ht : t₀ ≤ t₁)
+    {j : Fin m} (_ht : t₀ ≤ t₁)
     (hinit : ∀ α : Fin N, nlPreAct (W t₀) X j α < 0)
     (ha_cont : ContinuousOn (fun s => a s j) (Set.Icc t₀ t₁))
     (hW_cont : ∀ k, ContinuousOn (fun s => W s j k) (Set.Icc t₀ t₁))
@@ -656,7 +654,7 @@ theorem dead_neuron_trapping_relu {m d N : ℕ} (lam : ℝ)
       have hsB : s ∈ B := ⟨⟨hs.1.le, hs.2.le.trans hte_mem.1.2⟩, ⟨α, hge⟩⟩
       exact not_le_of_gt hs.2 (csInf_le hbdd hsB)
     have hW_te : ∀ k, W te j k = Real.exp (-lam * (te - t₀)) * W t₀ j k := fun k =>
-      exp_decay_Icc_of_hasDerivAt_except_finset hte_gt.le
+      exp_decay_Icc_of_hasDerivAt_except_finset S hte_gt.le
         ((hW_cont k).mono (Set.Icc_subset_Icc le_rfl hte_mem.1.2))
         fun s hs hsS => by
           have hs' : s ∈ Set.Ioo t₀ t₁ := ⟨hs.1, lt_of_lt_of_le hs.2 hte_mem.1.2⟩
@@ -681,7 +679,7 @@ theorem dead_neuron_trapping_relu {m d N : ℕ} (lam : ℝ)
     exact hmem
   intro t ht'
   refine ⟨hall_neg t ht', ?_, ?_⟩
-  · exact exp_decay_Icc_of_hasDerivAt_except_finset ht'.1
+  · exact exp_decay_Icc_of_hasDerivAt_except_finset S ht'.1
       (ha_cont.mono (Set.Icc_subset_Icc le_rfl ht'.2))
       fun s hs hsS => by
         have hs' : s ∈ Set.Ioo t₀ t₁ := ⟨hs.1, lt_of_lt_of_le hs.2 ht'.2⟩
@@ -691,7 +689,7 @@ theorem dead_neuron_trapping_relu {m d N : ℕ} (lam : ℝ)
             rw [relu, max_eq_right (hall_neg s ⟨hs'.1.le, hs'.2.le⟩ α).le, mul_zero]
         rw [hzero, add_zero]
   · intro k
-    exact exp_decay_Icc_of_hasDerivAt_except_finset ht'.1
+    exact exp_decay_Icc_of_hasDerivAt_except_finset S ht'.1
       ((hW_cont k).mono (Set.Icc_subset_Icc le_rfl ht'.2))
       fun s hs hsS => by
         have hs' : s ∈ Set.Ioo t₀ t₁ := ⟨hs.1, lt_of_lt_of_le hs.2 ht'.2⟩
@@ -944,7 +942,7 @@ lemma hasDerivAt_kinkR (t : ℝ) : HasDerivAt kinkR (kinkR t * (4 - kinkR t ^ 2)
   have hsq_pos : 0 < Real.sqrt D := Real.sqrt_pos.mpr hD_pos
   have hD_deriv : HasDerivAt (fun s => 1 + 3 * Real.exp (-8 * s)) (-24 * Real.exp (-8 * t)) t := by
     have he : HasDerivAt (fun s => Real.exp (-8 * s)) (Real.exp (-8 * t) * (-8)) t :=
-      ((hasDerivAt_id t).const_mul (-8)).exp.congr_deriv (by ring)
+      ((hasDerivAt_id t).const_mul (-8)).exp.congr_deriv (by simp only [mul_one])
     exact ((he.const_mul 3).const_add 1).congr_deriv (by ring)
   have hsr : HasDerivAt (fun s => Real.sqrt (1 + 3 * Real.exp (-8 * s)))
       ((-24 * Real.exp (-8 * t)) / (2 * Real.sqrt D)) t :=
@@ -1028,8 +1026,6 @@ theorem relu_autonomous_kink_crossing_exact :
   have hz1_log : 0 < z1 (Real.log (3 / 2 : ℝ)) := by
     rw [hz1_eq, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 3 / 2)]
     have hr_gt1 : 1 < kinkR (Real.log (3 / 2 : ℝ)) := by
-      rw [← kinkR_zero]
-      refine lt_of_le_of_lt ?_ (le_refl _)
       have hsq : 1 < kinkR (Real.log (3 / 2 : ℝ)) ^ 2 := by
         rw [kinkR_sq, one_lt_div (by positivity)]
         have he_lt : Real.exp (-8 * Real.log (3 / 2 : ℝ)) < 1 :=
@@ -1059,25 +1055,37 @@ theorem relu_autonomous_kink_crossing_exact :
     have hpos0 : 0 < nlPreAct (kinkW t) kinkX 0 0 := by rw [hz0]; exact kinkR_pos t
     have hf0 : nlEval relu (kinkA t) (kinkW t) kinkX 0 = kinkR t ^ 2 := by
       simp [nlEval, kinkA, hz0, relu, max_eq_left (kinkR_pos t).le, sq]
+    have hka : kinkA t 0 = kinkR t := rfl
+    have hkw0 : kinkW t 0 0 = kinkR t := rfl
+    have hkw1 : kinkW t 0 1 = -(3 / 2 : ℝ) * Real.exp (-t) := rfl
+    have hky0 : kinkY 0 = 5 := rfl
+    have hkx00 : kinkX 0 0 = 1 := rfl
+    have hkx10 : kinkX 1 0 = 0 := rfl
+    have hdr0 : deriv relu (nlPreAct (kinkW t) kinkX 0 0) = 1 := deriv_relu_pos hpos0
+    have hdr1 : deriv relu (nlPreAct (kinkW t) kinkX 0 1) = 0 := deriv_relu_neg hneg1
+    have hr0 : relu (nlPreAct (kinkW t) kinkX 0 0) = kinkR t := by
+      rw [hz0, relu, max_eq_left (kinkR_pos t).le]
+    have hr1 : relu (nlPreAct (kinkW t) kinkX 0 1) = 0 := by
+      rw [relu, max_eq_right hneg1.le]
     refine ⟨?_, ?_⟩
     · refine (hasDerivAt_kinkR t).congr_deriv ?_
-      simp only [Fin.sum_univ_two, hf0, hz0, kinkA, kinkY, relu,
-        max_eq_left (kinkR_pos t).le, max_eq_right hneg1.le,
-        Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, add_zero]
+      rw [Fin.sum_univ_two, hka, hky0, hf0, hr0, hr1]
       ring
     · intro k; fin_cases k
       · refine (hasDerivAt_kinkR t).congr_deriv ?_
-        simp only [nlHorizW, Fin.sum_univ_two, hf0, deriv_relu_pos hpos0, deriv_relu_neg hneg1,
-          kinkA, kinkW, kinkX, kinkY, Matrix.cons_val_zero, Matrix.cons_val_one,
-          mul_zero, zero_mul, add_zero]
+        change kinkR t * (4 - kinkR t ^ 2) = -1 * kinkW t 0 0 +
+          kinkA t 0 * ∑ α : Fin 2, (kinkY α - nlEval relu (kinkA t) (kinkW t) kinkX α) *
+            deriv relu (nlPreAct (kinkW t) kinkX 0 α) * kinkX 0 α
+        rw [Fin.sum_univ_two, hkw0, hka, hky0, hf0, hdr0, hdr1, hkx00]
         ring
       · have hw1_d : HasDerivAt (fun s => -(3 / 2 : ℝ) * Real.exp (-s))
             (-1 * (-(3 / 2 : ℝ) * Real.exp (-t))) t :=
           (((hasDerivAt_neg t).exp).const_mul (-(3 / 2 : ℝ))).congr_deriv (by ring)
         refine hw1_d.congr_deriv ?_
-        simp only [nlHorizW, Fin.sum_univ_two, deriv_relu_pos hpos0, deriv_relu_neg hneg1,
-          kinkW, kinkX, Matrix.cons_val_zero, Matrix.cons_val_one,
-          mul_zero, zero_mul, add_zero]
+        change -1 * kinkW t 0 1 = -1 * kinkW t 0 1 +
+          kinkA t 0 * ∑ α : Fin 2, (kinkY α - nlEval relu (kinkA t) (kinkW t) kinkX α) *
+            deriv relu (nlPreAct (kinkW t) kinkX 0 α) * kinkX 1 α
+        rw [Fin.sum_univ_two, hdr0, hdr1, hkx10]
         ring
   have hbal : ∀ t : ℝ, nlImbalance (kinkA t) (kinkW t) 0 0 = (9 / 4 : ℝ) * Real.exp (-2 * t) := by
     intro t
@@ -1200,13 +1208,16 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
       nlImbalance (a T) (W T) 0 0 = (9 / 4 : ℝ) * Real.exp (-2 * T) ∧
       regMSE relu 1 kinkX kinkY (a T) (W T) ≤ 181 / 8 := by
     intro T hT hpos
-    have hbal_T := relu_diagonal_balance_decay_across_kinks 1 kinkX (S := ∅) hT.1
+    have hbal_T := relu_diagonal_balance_decay_across_kinks 1 kinkX
+      (g := fun s j α => deriv relu (nlPreAct (W s) kinkX j α))
+      (u := fun s α => kinkY α - nlEval relu (a s) (W s) kinkX α)
+      (S := ∅) hT.1
       (ha_cont.mono (Set.Icc_subset_Icc le_rfl hT.2))
       (fun k => (hW_cont k).mono (Set.Icc_subset_Icc le_rfl hT.2))
       (fun s hs _ α => by
         fin_cases α
-        · rw [deriv_relu_pos (hpos s hs).1, mul_one, relu, max_eq_left (hpos s hs).1.le]
-        · rw [deriv_relu_pos (hpos s hs).2, mul_one, relu, max_eq_left (hpos s hs).2.le])
+        · dsimp only [Fin.zero_eta, Fin.isValue]; rw [deriv_relu_pos (hpos s hs).1, mul_one, relu, max_eq_left (hpos s hs).1.le]
+        · dsimp only [Fin.mk_one, Fin.isValue]; rw [deriv_relu_pos (hpos s hs).2, mul_one, relu, max_eq_left (hpos s hs).2.le])
       (fun s hs _ => ha_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2)
       (fun s hs _ k => hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2 k)
     have hbal_star : nlImbalance (a tstar) (W tstar) 0 0 =
@@ -1252,9 +1263,11 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
             exact HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
               (hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2 k).mul_const _
           fin_cases α
-          · exact (hasDerivAt_relu_pos (hpos s hs).1).comp s hpre_d |>.congr_deriv (by
+          · dsimp only [Fin.zero_eta, Fin.isValue]
+            exact (hasDerivAt_relu_pos (hpos s hs).1).comp s hpre_d |>.congr_deriv (by
               rw [deriv_relu_pos (hpos s hs).1]; rfl)
-          · exact (hasDerivAt_relu_pos (hpos s hs).2).comp s hpre_d |>.congr_deriv (by
+          · dsimp only [Fin.mk_one, Fin.isValue]
+            exact (hasDerivAt_relu_pos (hpos s hs).2).comp s hpre_d |>.congr_deriv (by
               rw [deriv_relu_pos (hpos s hs).2]; rfl))
     rw [ha_init, hW_init] at hE_T
     exact ⟨hbal_eq, hE_T.trans hE_star⟩
@@ -1426,8 +1439,7 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
         have hFapos : 0 < Fa te := by dsimp only [Fa]; rw [ha0']; linarith
         exact no_left_zero ha0' hFapos (ha_cont.mono hsub)
           ((hfa_cont.continuousWithinAt (Set.right_mem_Icc.mpr hte_gt.le)).mono_left
-            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt)
-              fun s hs => ⟨hs.1.le, hs.2.le⟩))
+            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) (fun s hs => ⟨hs.1.le, hs.2.le⟩))
           hfa_d (fun s hs => (hpos_open s hs).1)
       -- Now check `z₀₁(te) > 0` and `z₀₀(te) > 0`
       have hf0_bnd : nlPreAct (W te) kinkX 0 1 = 0 → a te 0 * nlPreAct (W te) kinkX 0 0 ≤ 19 / 2 := by
@@ -1457,16 +1469,14 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
           dsimp only [F0]; rw [hz00_eq]; nlinarith [hf1_bnd hz00_eq]
         exact no_left_zero hz00_eq hF0pos (hz0_cont.mono hsub)
           ((hf0_cont.continuousWithinAt (Set.right_mem_Icc.mpr hte_gt.le)).mono_left
-            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt)
-              fun s hs => ⟨hs.1.le, hs.2.le⟩))
+            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) (fun s hs => ⟨hs.1.le, hs.2.le⟩))
           hf0_d (fun s hs => (hpos_open s hs).2.1)
       · have hz11_eq : nlPreAct (W te) kinkX 0 1 = 0 := le_antisymm h11 hz1_nn
         have hF1pos : 0 < F1 te := by
           dsimp only [F1]; rw [hz11_eq]; nlinarith [hf0_bnd hz11_eq]
         exact no_left_zero hz11_eq hF1pos (hz1_cont.mono hsub)
           ((hf1_cont.continuousWithinAt (Set.right_mem_Icc.mpr hte_gt.le)).mono_left
-            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt)
-              fun s hs => ⟨hs.1.le, hs.2.le⟩))
+            (by rw [nhdsWithin_le_iff]; exact Filter.mem_of_superset (Ioo_mem_nhdsLT hte_gt) (fun s hs => ⟨hs.1.le, hs.2.le⟩))
           hf1_d (fun s hs => (hpos_open s hs).2.2)
     intro t ht'
     by_cases hltδ : t < tstar + δ
@@ -1592,12 +1602,12 @@ theorem relu_kink_offdiag_imbalance_generation_witness :
     (g := fun j α => deriv relu (nlPreAct (W 0) X j α)) (u := u₀) (j₁ := 0) (j₂ := 1)
     (fun α => by
       rw [hW0]; fin_cases α
-      · rw [deriv_relu_pos hp00, mul_one, relu, max_eq_left hp00.le]
-      · rw [deriv_relu_neg hp01, mul_zero, relu, max_eq_right hp01.le])
+      · dsimp only [Fin.zero_eta, Fin.isValue]; rw [deriv_relu_pos hp00, mul_one, relu, max_eq_left hp00.le]
+      · dsimp only [Fin.mk_one, Fin.isValue]; rw [deriv_relu_neg hp01, mul_zero, relu, max_eq_right hp01.le])
     (fun α => by
       rw [hW0]; fin_cases α
-      · rw [deriv_relu_neg hp10, mul_zero, relu, max_eq_right hp10.le]
-      · rw [deriv_relu_pos hp11, mul_one, relu, max_eq_left hp11.le])
+      · dsimp only [Fin.zero_eta, Fin.isValue]; rw [deriv_relu_neg hp10, mul_zero, relu, max_eq_right hp10.le]
+      · dsimp only [Fin.mk_one, Fin.isValue]; rw [deriv_relu_pos hp11, mul_one, relu, max_eq_left hp11.le])
     (ha 0) (ha 1) (hW 0) (hW 1)
   refine hd.congr_deriv ?_
   rw [ha0, hW0, hC0]
@@ -1608,7 +1618,7 @@ theorem relu_kink_offdiag_imbalance_generation_witness :
   have hv01 : nlPreAct W₀ X 0 1 = -1 / 2 := by
     simp [nlPreAct, Matrix.mul_apply, Fin.sum_univ_two, W₀, X]; norm_num
   have hv10 : nlPreAct W₀ X 1 0 = -1 / 2 := by
-    simp [nlPreAct, Matrix.mul_apply, Fin.sum_univ_two, W₀, X]; norm_num
+    simp [nlPreAct, Matrix.mul_apply, Fin.sum_univ_two, W₀, X]
   have hv11 : nlPreAct W₀ X 1 1 = 1 / 2 := by
     simp [nlPreAct, Matrix.mul_apply, Fin.sum_univ_two, W₀, X]; norm_num
   rw [hv00, hv01, hv10, hv11]
