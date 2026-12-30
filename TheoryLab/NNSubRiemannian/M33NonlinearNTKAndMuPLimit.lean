@@ -207,8 +207,10 @@ private lemma m33_orth_norm {n : ℕ} {U : Matrix (Fin n) (Fin n) ℝ} (hU : U�
             exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ =>
               Finset.sum_congr rfl fun l _ => by ring
           refine Finset.sum_congr rfl fun k _ => ?_
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun j _ => by simp only [Matrix.transpose_apply]
+          dsimp only; rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          dsimp only; rw [Finset.mul_sum, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun l _ => by simp only [Matrix.transpose_apply]
     _ = dotProduct v ((Uᵀ * U).mulVec v) := by rw [Matrix.mulVec_mulVec]
     _ = dotProduct v v := by rw [hU, Matrix.one_mulVec]
 
@@ -217,7 +219,7 @@ private lemma m33_orth_quad {n : ℕ} {A U : Matrix (Fin n) (Fin n) ℝ} {d : Fi
     dotProduct (U.mulVec (Pi.single i 1)) (A.mulVec (U.mulVec (Pi.single i 1))) = d i := by
   let e : Fin n → ℝ := Pi.single i 1
   have h1 : A.mulVec (U.mulVec e) = U.mulVec (d i • e) := by
-    rw [hspec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+    rw [hspec, Matrix.mulVec_mulVec,
       show (U * Matrix.diagonal d * Uᵀ) * U = U * Matrix.diagonal d * (Uᵀ * U) by
         simp [Matrix.mul_assoc],
       hU, Matrix.mul_one, ← Matrix.mulVec_mulVec]
@@ -406,7 +408,7 @@ theorem ntkGram_psd_and_upper {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ} {L�
             (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := fun i i' => by
       rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
-      simp_rw [Finset.mul_sum, Finset.sum_mul]
+      rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
       exact Finset.sum_congr rfl fun k _ => by ring
     let f : Fin n → Fin n → Fin N → Fin d → ℝ := fun i i' j k =>
       (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
@@ -432,7 +434,6 @@ theorem ntkGram_psd_and_upper {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ} {L�
             congr 1
             refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
             rw [sq, Finset.sum_mul]
-            exact Finset.sum_congr rfl fun i _ => by rw [Finset.mul_sum]
   rw [hquad]
   constructor
   · exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N))
@@ -773,8 +774,9 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
                   _ = _ := by rw [hinv, haj]; ring
               rw [hlhs, Finset.sum_comm, Finset.mul_sum, ← Finset.sum_neg_distrib]
               refine Finset.sum_congr rfl fun i' _ => ?_
-              rw [Finset.sum_neg_distrib, Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+              rw [Finset.sum_neg_distrib]
               congr 1
+              rw [mul_comm _ (rt i'), ← mul_assoc, Finset.mul_sum]
               exact Finset.sum_congr rfl fun j _ => by ring
             have hlhs_eq : ((1 - η • ntkGram σ' x (W t)).mulVec rt) i =
                 rt i - η * ∑ i' : Fin n, ((N : ℝ)⁻¹ * ∑ j : Fin N,
@@ -855,15 +857,12 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
                 ≤ ∑ _i : Fin n, c ^ 2 := Finset.sum_le_sum fun i _ => by
                     rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hrem_i i) 2
               _ = (n : ℝ) * c ^ 2 := by simp
-              _ = (Real.sqrt n * c) ^ 2 := by rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
+              _ = (Real.sqrt n * c) ^ 2 := by rw [show (Real.sqrt n * c) ^ 2 = Real.sqrt n ^ 2 * c ^ 2 from mul_pow _ _ 2, Real.sq_sqrt (Nat.cast_nonneg n)]
               _ = ((η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) *
                     vecNorm rt ^ 2) ^ 2 := by
-                    dsimp only [c]
-                    rw [mul_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
-                    rw [show η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N =
-                        Real.sqrt n * (η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) / Real.sqrt N) by ring]
-                    rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
-                    ring
+                    have hmul : (η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) *
+                        vecNorm rt ^ 2 = Real.sqrt n * c := by dsimp only [c]; ring
+                    rw [hmul]
           have h1 : vecNorm rem ≤
               (η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) * vecNorm rt ^ 2 :=
             le_of_sq_le_sq hsq (by positivity)
@@ -1273,7 +1272,7 @@ theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
                         r2 * s₂.1 l * (g1 - g2)| := by congr 1; ring
                   _ ≤ |(r1 - r2) * s₁.1 j * g1| + |r2 * (s₁.1 j - s₂.1 l) * g1| +
                         |r2 * s₂.1 l * (g1 - g2)| :=
-                      (abs_add_le _ _).trans (add_le_add_right (abs_add_le _ _) _)
+                      (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) (le_refl _))
                   _ = |r1 - r2| * |s₁.1 j| * |g1| + |r2| * da * |g1| +
                         |r2| * |s₂.1 l| * |g1 - g2| := by
                       simp only [abs_mul, da]
@@ -1292,9 +1291,9 @@ theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
                   _ = A * L₁ * Mf * D + Kr * L₁ * da + R * Kr * A * L₂ * dw := by ring
               calc |r1 * s₁.1 j * g1 - r2 * s₂.1 l * g2| * vecNorm (x i)
                   ≤ (A * L₁ * Mf * D + Kr * L₁ * da + R * Kr * A * L₂ * dw) * R :=
-                    mul_le_mul hcoef (hx i) (vecNorm_nonneg _) (by positivity)
+                    mul_le_mul hcoef (hx i) (vecNorm_nonneg _) (by have := abs_nonneg (s₁.1 j - s₂.1 l); have := vecNorm_nonneg (s₁.2 j - s₂.2 l); positivity)
                 _ = R * A * L₁ * Mf * D + R * Kr * L₁ * da + R ^ 2 * Kr * A * L₂ * dw := by ring
-          _ = (n : ℝ) * (R * A * L₁ * Mf * D + R * Kr * L₁ * da + R ^ 2 * Kr * A * L₂ * dw) := by simp
+          _ = (n : ℝ) * (R * A * L₁ * Mf * D + R * Kr * L₁ * da + R ^ 2 * Kr * A * L₂ * dw) := by simp; ring
       have hmax1 : R * Kr * L₁ ≤ max (R * Kr * L₁) (Kr * L₁ * R + R ^ 2 * Kr * A * L₂) := le_max_left _ _
       have hmax2 : Kr * L₁ * R + R ^ 2 * Kr * A * L₂ ≤
           max (R * Kr * L₁) (Kr * L₁ * R + R ^ 2 * Kr * A * L₂) := le_max_right _ _
