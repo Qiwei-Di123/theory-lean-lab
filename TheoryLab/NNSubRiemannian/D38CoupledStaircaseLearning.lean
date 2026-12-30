@@ -107,9 +107,7 @@ private lemma sum_cube_prod : ∀ (d : ℕ) (f : Fin d → Bool → ℝ),
           rw [Fintype.sum_prod_type]
           refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun y _ => ?_
           rw [Fin.prod_univ_succ]
-          congr 1
-          · simp [e]
-          · refine Finset.prod_congr rfl fun j _ => ?_; simp [e]
+          exact congrArg₂ (· * ·) (by simp [e]) (Finset.prod_congr rfl fun j _ => by simp [e])
       _ = (f 0 true + f 0 false) * ∑ y : Fin d → Bool, ∏ j : Fin d, f j.succ (y j) := by
           rw [Fintype.sum_bool, ← Finset.mul_sum, ← Finset.mul_sum, ← add_mul]
       _ = (f 0 true + f 0 false) * ∏ j : Fin d, (f j.succ true + f j.succ false) := by
@@ -210,7 +208,8 @@ theorem staircase_pop_loss_exact {K d : ℕ} (hKd : K ≤ d) (α w : Fin K → �
         · intro k₂ _ hk
           rw [unifCube_stairChi_mul (Nat.succ_le_of_lt (lt_of_lt_of_le k₁.isLt hKd))
             (Nat.succ_le_of_lt (lt_of_lt_of_le k₂.isLt hKd))]
-          simp [show k₁.val + 1 ≠ k₂.val + 1 by intro h; exact hk (Fin.ext (by omega)).symm]
+          have hne : k₁.val + 1 ≠ k₂.val + 1 := fun h => hk (Fin.ext (by omega)).symm
+          rw [if_neg hne, mul_zero]
         · intro h; exact absurd (Finset.mem_univ k₁) h
 
 /-- Exact Boolean-hypercube population MSE identity for pure leap-`K` parity (ALL `1 ≤ K ≤ d`). -/
@@ -293,7 +292,7 @@ theorem hasDerivAt_staircaseLoss {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) :
   unfold stairNegGrad
   rw [← Finset.sum_neg_distrib, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
-  by_cases h : i.val ≤ m.val <;> simp [h] <;> ring
+  by_cases h : i.val ≤ m.val <;> (simp [h]; try ring)
 
 /-- Exact `HasDerivAt` gradient of `leapLoss` w.r.t. every coordinate `w_i` (`1 ≤ K`). -/
 theorem hasDerivAt_leapLoss {K : ℕ} (hK : 1 ≤ K) (a : ℝ) (w : Fin K → ℝ) (i : Fin K) :
@@ -436,7 +435,8 @@ theorem leap_zero_trap {K : ℕ} (hK : 2 ≤ K) (η a : ℝ) :
         dsimp only [j₀]; by_cases h : i.val = 0
         · simp only [h, ↓reduceIte]; intro he; have := congrArg Fin.val he; omega
         · simp only [if_neg h]; intro he; have := congrArg Fin.val he; exact h this.symm
-      have hj_le : j₀.val ≤ K - 1 := by omega
+      have hj_le : j₀.val ≤ K - 1 := by
+        dsimp only [j₀]; by_cases h : i.val = 0 <;> simp [h] <;> omega
       unfold prodExcept
       exact Finset.prod_eq_zero (Finset.mem_univ j₀) (by simp [hj_le, hne])
     simp [hpe]
@@ -707,6 +707,7 @@ private lemma hasDerivAt_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset �
     have hfa := hf a (Finset.mem_insert_self a s)
     have hfs := ih fun j hj => hf j (Finset.mem_insert_of_mem hj)
     have hmul := hfa.mul hfs
+    change HasDerivAt (fun x => f a x * ∏ j ∈ s, f j x) _ t at hmul
     have hfn : (fun x => f a x * ∏ j ∈ s, f j x) = fun x => ∏ j ∈ insert a s, f j x := by
       ext x; rw [Finset.prod_insert ha]
     rw [hfn] at hmul
@@ -794,7 +795,7 @@ theorem staircase_active_exp_decay {K : ℕ} (α : Fin K → ℝ) {δ M : ℝ}
           rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun m _ => ?_
           rw [Finset.mul_sum, Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
-          by_cases h : i.val ≤ m.val <;> simp [h] <;> ring
+          by_cases h : i.val ≤ m.val <;> (simp [h]; try ring)
       _ = ∑ i : Fin K, stairNegGrad α (w t) i *
             ∑ m : Fin K, (if i.val ≤ m.val then (prefixProdW (w t) m.val - α m) * prodExcept (w t) m.val i else 0) := by
           rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
@@ -806,7 +807,7 @@ theorem staircase_active_exp_decay {K : ℕ} (α : Fin K → ℝ) {δ M : ℝ}
               -(stairNegGrad α (w t) i) := by
             unfold stairNegGrad; rw [← Finset.sum_neg_distrib]
             refine Finset.sum_congr rfl fun m _ => ?_
-            by_cases h : i.val ≤ m.val <;> simp [h] <;> ring
+            by_cases h : i.val ≤ m.val <;> (simp [h]; try ring)
           rw [this]; ring
   let g : ℝ → ℝ := fun s => Real.exp ((1 / C) * s) * staircaseLoss α (w s)
   have hgd_le : ∀ t : ℝ, 0 ≤ t → ∃ g', HasDerivAt g g' t ∧ g' ≤ 0 := fun t ht => by
@@ -1034,8 +1035,8 @@ private lemma k2_decay_step {η u0 u1 : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 /
         have hu1_sq : u1 ^ 2 ≤ 1 := by nlinarith
         have hstep2 : (u1 * (u0 * u1 - 1)) ^ 2 ≤ (u0 * u1 - 1) ^ 2 := by
           rw [mul_pow]; nlinarith [sq_nonneg (u0 * u1 - 1)]
-        linarith
-      linarith
+        linarith only [hstep1, hstep2]
+      linarith only [hr_sq, h0_sq, sq_nonneg g0]
   have hdiff :
       (1 / 2 : ℝ) * (((u0 + η * g0) - 1) ^ 2 + ((u0 + η * g0) * (u1 + η * g1) - 1) ^ 2) -
       (1 / 2 : ℝ) * ((u0 - 1) ^ 2 + (u0 * u1 - 1) ^ 2) =
@@ -1043,52 +1044,54 @@ private lemma k2_decay_step {η u0 u1 : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 /
         (g0 ^ 2 + 2 * (u0 * u1 - 1) * g0 * g1 + (u1 * g0 + u0 * g1) ^ 2 +
           2 * η * (u1 * g0 + u0 * g1) * g0 * g1 + η ^ 2 * g0 ^ 2 * g1 ^ 2) := by
     dsimp only [g0, g1]; ring
-  have habs_r : |u0 * u1 - 1| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+  have habs_r : |u0 * u1 - 1| ≤ 1 := abs_le.mpr ⟨by linarith only [hprod_nn], by linarith only [hprod_le]⟩
   have h2ab : 2 * |g0| * |g1| ≤ g0 ^ 2 + g1 ^ 2 := by
-    nlinarith [sq_nonneg (|g0| - |g1|), sq_abs g0, sq_abs g1]
+    nlinarith only [sq_nonneg (|g0| - |g1|), sq_abs g0, sq_abs g1]
   have ht1 : 2 * (u0 * u1 - 1) * g0 * g1 ≤ g0 ^ 2 + g1 ^ 2 := by
     have h1 : 2 * (u0 * u1 - 1) * g0 * g1 ≤ 2 * |u0 * u1 - 1| * |g0| * |g1| := by
       simpa [abs_mul, mul_assoc] using le_abs_self (2 * (u0 * u1 - 1) * g0 * g1)
     have h2 : 2 * |u0 * u1 - 1| * |g0| * |g1| ≤ 2 * |g0| * |g1| := by
       have := mul_le_mul_of_nonneg_right habs_r (mul_nonneg (abs_nonneg g0) (abs_nonneg g1))
-      linarith
-    linarith
+      linarith only [this]
+    linarith only [h1, h2, h2ab]
   have ht2 : (u1 * g0 + u0 * g1) ^ 2 ≤ 2 * g0 ^ 2 + 4 * g1 ^ 2 := by
-    have hu1_sq : u1 ^ 2 ≤ 1 := by nlinarith
-    have hu0_sq : u0 ^ 2 ≤ 2 := by nlinarith
+    have hu1_sq : u1 ^ 2 ≤ 1 := by nlinarith only [h1lo, h1hi]
+    have hu0_sq : u0 ^ 2 ≤ 2 := by nlinarith only [h0lo, h0hi]
     have h1 : (u1 * g0 + u0 * g1) ^ 2 ≤ 2 * (u1 ^ 2 * g0 ^ 2) + 2 * (u0 ^ 2 * g1 ^ 2) := by
-      nlinarith [sq_nonneg (u1 * g0 - u0 * g1)]
+      nlinarith only [sq_nonneg (u1 * g0 - u0 * g1)]
     have h2 : u1 ^ 2 * g0 ^ 2 ≤ 1 * g0 ^ 2 := mul_le_mul_of_nonneg_right hu1_sq (sq_nonneg g0)
     have h3 : u0 ^ 2 * g1 ^ 2 ≤ 2 * g1 ^ 2 := mul_le_mul_of_nonneg_right hu0_sq (sq_nonneg g1)
-    linarith
-  have h1m_ge : -(1 / 4 : ℝ) ≤ 1 - u0 * u1 := by linarith
-  have h1m_le : 1 - u0 * u1 ≤ 1 := by linarith
+    linarith only [h1, h2, h3]
+  have h1m_ge : -(1 / 4 : ℝ) ≤ 1 - u0 * u1 := by linarith only [hprod_le]
+  have h1m_le : 1 - u0 * u1 ≤ 1 := by linarith only [hprod_nn]
   have hu1_neg_bd : -(1 / 4 : ℝ) ≤ u1 * (1 - u0 * u1) := by
-    calc -(1 / 4 : ℝ) ≤ u1 * (-(1 / 4)) := by nlinarith
+    calc -(1 / 4 : ℝ) ≤ u1 * (-(1 / 4)) := by linarith only [h1hi]
       _ ≤ u1 * (1 - u0 * u1) := mul_le_mul_of_nonneg_left h1m_ge h1lo
   have hu1_pos_bd : u1 * (1 - u0 * u1) ≤ 1 := by
     calc u1 * (1 - u0 * u1) ≤ u1 * 1 := mul_le_mul_of_nonneg_left h1m_le h1lo
-      _ ≤ 1 := by linarith
-  have hg0_bd : |g0| ≤ 2 := abs_le.mpr ⟨by dsimp only [g0]; linarith, by dsimp only [g0]; linarith⟩
+      _ ≤ 1 := by linarith only [h1hi]
+  have hg0_bd : |g0| ≤ 2 := abs_le.mpr
+    ⟨by dsimp only [g0]; linarith only [h0hi, hu1_neg_bd],
+     by dsimp only [g0]; linarith only [h0lo, hu1_pos_bd]⟩
   have hg1_bd : |g1| ≤ 2 := abs_le.mpr ⟨by
       dsimp only [g1]
       have : -(5 / 16 : ℝ) ≤ u0 * (1 - u0 * u1) := by
-        calc -(5 / 16 : ℝ) ≤ u0 * (-(1 / 4)) := by nlinarith
+        calc -(5 / 16 : ℝ) ≤ u0 * (-(1 / 4)) := by linarith only [h0hi]
           _ ≤ u0 * (1 - u0 * u1) := mul_le_mul_of_nonneg_left h1m_ge h0lo
-      linarith,
+      linarith only [this],
     by
       dsimp only [g1]
       have : u0 * (1 - u0 * u1) ≤ 5 / 4 := by
         calc u0 * (1 - u0 * u1) ≤ u0 * 1 := mul_le_mul_of_nonneg_left h1m_le h0lo
-          _ ≤ 5 / 4 := by linarith
-      linarith⟩
+          _ ≤ 5 / 4 := by linarith only [h0hi]
+      linarith only [this]⟩
   have hlin_bd : |u1 * g0 + u0 * g1| ≤ 9 / 2 := by
     have h1 : |u1 * g0 + u0 * g1| ≤ |u1| * |g0| + |u0| * |g1| := by
       simpa [abs_mul] using abs_add_le (u1 * g0) (u0 * g1)
     rw [abs_of_nonneg h1lo, abs_of_nonneg h0lo] at h1
     have h2 : u1 * |g0| ≤ 1 * 2 := mul_le_mul h1hi hg0_bd (abs_nonneg g0) (by norm_num)
     have h3 : u0 * |g1| ≤ (5 / 4) * 2 := mul_le_mul h0hi hg1_bd (abs_nonneg g1) (by norm_num)
-    linarith
+    linarith only [h1, h2, h3]
   have ht3 : 2 * η * (u1 * g0 + u0 * g1) * g0 * g1 ≤ g0 ^ 2 + g1 ^ 2 := by
     have h1 : 2 * η * (u1 * g0 + u0 * g1) * g0 * g1 ≤
         2 * η * |u1 * g0 + u0 * g1| * |g0| * |g1| := by
@@ -1097,25 +1100,25 @@ private lemma k2_decay_step {η u0 u1 : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 /
     have hc : 2 * η * |u1 * g0 + u0 * g1| ≤ 2 := by
       have : η * |u1 * g0 + u0 * g1| ≤ (1 / 8) * (9 / 2) :=
         mul_le_mul hη_le hlin_bd (abs_nonneg _) (by norm_num)
-      linarith
+      linarith only [this]
     have h2 : 2 * η * |u1 * g0 + u0 * g1| * |g0| * |g1| ≤ 2 * |g0| * |g1| := by
       have := mul_le_mul_of_nonneg_right hc (mul_nonneg (abs_nonneg g0) (abs_nonneg g1))
-      linarith
-    linarith
+      linarith only [this]
+    linarith only [h1, h2, h2ab]
   have ht4 : η ^ 2 * g0 ^ 2 * g1 ^ 2 ≤ g0 ^ 2 + g1 ^ 2 := by
     have hg1_sq : g1 ^ 2 ≤ 4 := by
       have : |g1| ^ 2 ≤ 2 ^ 2 := pow_le_pow_left₀ (abs_nonneg g1) hg1_bd 2
       rwa [sq_abs] at this
-    have hη_sq : η ^ 2 ≤ 1 / 64 := by nlinarith
+    have hη_sq : η ^ 2 ≤ 1 / 64 := by nlinarith only [hη, hη_le]
     have hp : η ^ 2 * g1 ^ 2 ≤ 1 := by
       have := mul_le_mul hη_sq hg1_sq (sq_nonneg g1) (by norm_num)
-      linarith
+      linarith only [this]
     have := mul_le_mul_of_nonneg_right hp (sq_nonneg g0)
-    nlinarith [sq_nonneg g1]
+    linarith only [this, sq_nonneg g1]
   have hres_le : g0 ^ 2 + 2 * (u0 * u1 - 1) * g0 * g1 + (u1 * g0 + u0 * g1) ^ 2 +
       2 * η * (u1 * g0 + u0 * g1) * g0 * g1 + η ^ 2 * g0 ^ 2 * g1 ^ 2 ≤
       8 * (g0 ^ 2 + g1 ^ 2) := by
-    linarith [sq_nonneg g0, sq_nonneg g1]
+    linarith only [ht1, ht2, ht3, ht4, sq_nonneg g0, sq_nonneg g1]
   have hsm_mul : (η ^ 2 / 2) *
       (g0 ^ 2 + 2 * (u0 * u1 - 1) * g0 * g1 + (u1 * g0 + u0 * g1) ^ 2 +
         2 * η * (u1 * g0 + u0 * g1) * g0 * g1 + η ^ 2 * g0 ^ 2 * g1 ^ 2) ≤
@@ -1123,13 +1126,13 @@ private lemma k2_decay_step {η u0 u1 : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 /
     mul_le_mul_of_nonneg_left hres_le (by positivity)
   have hsm : (1 / 2 : ℝ) * (((u0 + η * g0) - 1) ^ 2 + ((u0 + η * g0) * (u1 + η * g1) - 1) ^ 2) -
       (1 / 2 : ℝ) * ((u0 - 1) ^ 2 + (u0 * u1 - 1) ^ 2) ≤ -(η / 2) * (g0 ^ 2 + g1 ^ 2) := by
-    have h4η : 4 * η ^ 2 ≤ η / 2 := by nlinarith
+    have h4η : 4 * η ^ 2 ≤ η / 2 := by nlinarith only [hη, hη_le]
     have := mul_le_mul_of_nonneg_right h4η (add_nonneg (sq_nonneg g0) (sq_nonneg g1))
-    linarith
+    linarith only [hdiff, hsm_mul, this]
   have hpl_mul : (η / 12) * ((1 / 2 : ℝ) * ((u0 - 1) ^ 2 + (u0 * u1 - 1) ^ 2)) ≤
       (η / 12) * (6 * (g0 ^ 2 + g1 ^ 2)) :=
     mul_le_mul_of_nonneg_left hpl (by positivity)
-  linarith
+  linarith only [hsm, hpl_mul]
 
 /-- **D38 Theorem 4 (End-to-End Simultaneous `K = 2` Discrete GD From Exact Zero `w⁽⁰⁾ = 0`)**:
 For ANY `0 < η ≤ 1/8`, simultaneous GD on `staircaseLoss ![1, 1]` starting from `w⁽⁰⁾ = (0, 0)`:
@@ -1193,8 +1196,9 @@ theorem staircase_k2_gd_from_zero {η : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 /
       rw [k2_loss_eq, Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs]
       exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (w t 0 * w t 1 - 1)])
     refine squeeze_zero (fun _ => norm_nonneg _) hbd ?_
-    simpa [Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp
-      (by simpa only [mul_zero] using hL_tend.const_mul 2)
+    have h2L : Tendsto (fun t : ℕ => 2 * staircaseLoss ![1, 1] (w t)) atTop (nhds 0) := by
+      simpa only [mul_zero] using hL_tend.const_mul 2
+    simpa only [Function.comp_def, Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp h2L
   have hw1_tend : Tendsto (fun t : ℕ => w t 1) atTop (nhds 1) := by
     have hprod_tend : Tendsto (fun t : ℕ => w t 0 * w t 1) atTop (nhds 1) := by
       rw [tendsto_iff_norm_sub_tendsto_zero]
@@ -1202,8 +1206,9 @@ theorem staircase_k2_gd_from_zero {η : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 /
         rw [k2_loss_eq, Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs]
         exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (w t 0 - 1)])
       refine squeeze_zero (fun _ => norm_nonneg _) hbd ?_
-      simpa [Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp
-        (by simpa only [mul_zero] using hL_tend.const_mul 2)
+      have h2L : Tendsto (fun t : ℕ => 2 * staircaseLoss ![1, 1] (w t)) atTop (nhds 0) := by
+        simpa only [mul_zero] using hL_tend.const_mul 2
+      simpa only [Function.comp_def, Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp h2L
     have hdiv := hprod_tend.div hw0_tend one_ne_zero
     rw [div_one] at hdiv
     refine hdiv.congr' ?_
