@@ -301,9 +301,13 @@ theorem hasDerivAt_ntkLoss_entry {N n d : ℕ} (a : Fin N → ℝ) {σ σ' : ℝ
     have hcomp : HasDerivAt
         (fun t : ℝ => a j₀ * σ (dotProduct (Function.update (W j₀) k₀ t) (x i)))
         (a j₀ * (σ' (dotProduct (W j₀) (x i)) * x i k₀)) (W j₀ k₀) := by
-      have h0 : Function.update (W j₀) k₀ (W j₀ k₀) = W j₀ := Function.update_eq_self k₀ (W j₀)
-      have hc := (hd (dotProduct (W j₀) (x i))).comp (W j₀ k₀) (by rw [← h0]; exact hdot)
-      exact (hc.const_mul (a j₀)).congr_deriv (by simp [h0])
+      have h0 : dotProduct (Function.update (W j₀) k₀ (W j₀ k₀)) (x i) = dotProduct (W j₀) (x i) := by
+        rw [Function.update_eq_self]
+      have hd0 : HasDerivAt σ (σ' (dotProduct (W j₀) (x i)))
+          (dotProduct (Function.update (W j₀) k₀ (W j₀ k₀)) (x i)) := by
+        rw [h0]; exact hd _
+      have hc := hd0.comp (W j₀ k₀) hdot
+      exact (hc.const_mul (a j₀)).congr_deriv (by ring)
     have hsum : HasDerivAt
         (fun t : ℝ => ∑ j : Fin N, a j * σ (dotProduct (Function.update W j₀ (Function.update (W j₀) k₀ t) j) (x i)))
         (a j₀ * (σ' (dotProduct (W j₀) (x i)) * x i k₀)) (W j₀ k₀) := by
@@ -366,17 +370,29 @@ theorem ntkGram_psd_and_upper {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ} {L�
             ∑ i : Fin n, ∑ i' : Fin n,
               (v i * σ' (dotProduct (W j) (x i)) * x i k) *
               (v i' * σ' (dotProduct (W j) (x i')) * x i' k) := by
-          simp_rw [Finset.mul_sum]
-          calc ∑ i : Fin n, ∑ i' : Fin n, ∑ j : Fin N, ∑ k : Fin d,
-                  v i * ((N : ℝ)⁻¹ * (σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i')) *
-                    (x i k * x i' k)) * v i')
-              = ∑ i : Fin n, ∑ j : Fin N, ∑ i' : Fin n, ∑ k : Fin d,
+          have hexp : ∀ i i' : Fin n,
+              v i * (((N : ℝ)⁻¹ * ∑ j : Fin N, σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i')) *
+                ∑ k : Fin d, x i k * x i' k) * v i') =
+              ∑ j : Fin N, ∑ k : Fin d,
+                (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
+                  (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := fun i i' => by
+            rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
+            refine Finset.sum_congr rfl fun j _ => ?_
+            rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
+            exact Finset.sum_congr rfl fun k _ => by ring
+          calc ∑ i : Fin n, v i * ∑ i' : Fin n,
+                  ((N : ℝ)⁻¹ * ∑ j : Fin N, σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i')) *
+                    ∑ k : Fin d, x i k * x i' k) * v i'
+              = ∑ i : Fin n, ∑ i' : Fin n, ∑ j : Fin N, ∑ k : Fin d,
                   (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
                     (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := by
                 refine Finset.sum_congr rfl fun i _ => ?_
-                rw [Finset.sum_comm]
-                exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i' _ =>
-                  Finset.sum_congr rfl fun k _ => by ring
+                rw [Finset.mul_sum]
+                exact Finset.sum_congr rfl fun i' _ => hexp i i'
+              = ∑ i : Fin n, ∑ j : Fin N, ∑ i' : Fin n, ∑ k : Fin d,
+                  (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
+                    (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := by
+                refine Finset.sum_congr rfl fun i _ => Finset.sum_comm
             _ = ∑ j : Fin N, ∑ i : Fin n, ∑ i' : Fin n, ∑ k : Fin d,
                   (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
                     (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := by
@@ -390,9 +406,10 @@ theorem ntkGram_psd_and_upper {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ} {L�
                       (v i' * σ' (dotProduct (W j) (x i')) * x i' k))
                 · exact Finset.sum_congr rfl fun i _ => Finset.sum_comm
                 · exact Finset.sum_comm
-            _ = ∑ j : Fin N, ∑ k : Fin d, ∑ i : Fin n, ∑ i' : Fin n,
-                  (N : ℝ)⁻¹ * ((v i * σ' (dotProduct (W j) (x i)) * x i k) *
-                    (v i' * σ' (dotProduct (W j) (x i')) * x i' k)) := rfl
+            _ = (N : ℝ)⁻¹ * ∑ j : Fin N, ∑ k : Fin d, ∑ i : Fin n, ∑ i' : Fin n,
+                  (v i * σ' (dotProduct (W j) (x i)) * x i k) *
+                  (v i' * σ' (dotProduct (W j) (x i')) * x i' k) := by
+                simp_rw [← Finset.mul_sum]
       _ = (N : ℝ)⁻¹ * ∑ j : Fin N, ∑ k : Fin d,
             (∑ i : Fin n, v i * σ' (dotProduct (W j) (x i)) * x i k) ^ 2 := by
           congr 1
@@ -498,7 +515,7 @@ theorem ntkGram_perturbation_bound {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ
             (mul_le_mul (hσ' _) hdb (abs_nonneg _) hL₁)
         _ = 2 * L₁ * L₂ * R * D := by ring
     unfold ntkGram
-    simp only [Matrix.of_apply, ← mul_sub, ← Finset.sum_sub_distrib, ← sub_mul]
+    simp only [Matrix.of_apply, ← mul_sub, ← Finset.sum_sub_distrib, ← sub_mul, ← Finset.sum_mul]
     rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N)), abs_mul]
     have hsum : |∑ j : Fin N, (σ' (dotProduct (W j) (x i)) * σ' (dotProduct (W j) (x i')) -
         σ' (dotProduct (W₀ j) (x i)) * σ' (dotProduct (W₀ j) (x i')))| ≤
@@ -518,8 +535,9 @@ theorem ntkGram_perturbation_bound {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ
       = |∑ i : Fin n, ∑ i' : Fin n, v i * (ntkGram σ' x W i i' - ntkGram σ' x W₀ i i') * v i'| := by
           unfold dotProduct Matrix.mulVec
           congr 1; refine Finset.sum_congr rfl fun i _ => ?_
+          change v i * ∑ i' : Fin n, (ntkGram σ' x W i i' - ntkGram σ' x W₀ i i') * v i' = _
           rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun i' _ => by simp [Matrix.sub_apply]; ring
+          exact Finset.sum_congr rfl fun i' _ => by ring
     _ ≤ ∑ i : Fin n, ∑ i' : Fin n, |v i| * E * |v i'| := by
           refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ =>
             (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i' _ => ?_))
@@ -527,7 +545,7 @@ theorem ntkGram_perturbation_bound {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ
           exact mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_left (hentry i i') (abs_nonneg _)) (abs_nonneg _)
     _ = E * (∑ i : Fin n, |v i|) ^ 2 := by
-          rw [sq, Finset.mul_sum, Finset.sum_mul]
+          rw [sq, Finset.sum_mul, Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Finset.mul_sum, Finset.mul_sum]
           exact Finset.sum_congr rfl fun i' _ => by ring
@@ -555,7 +573,8 @@ theorem ntkStep_weight_drift {N n d : ℕ} {η L₁ R : ℝ}
   have hdiff : ntkStep η a σ σ' x y W j - W j =
       (-η) • (fun k => ∑ i : Fin n,
         (ntkRes a σ x y W i * ((Real.sqrt N)⁻¹ * a j * σ' (dotProduct (W j) (x i)))) • x i k) := by
-    ext k; simp [ntkStep, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
+    ext k; simp only [ntkStep, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_sub_cancel_left]
+    rw [neg_mul]; congr 2; exact Finset.sum_congr rfl fun i _ => by ring
   rw [hdiff, vecNorm_smul, abs_neg, abs_of_nonneg hη]
   have hsum : vecNorm (fun k => ∑ i : Fin n,
       (ntkRes a σ x y W i * ((Real.sqrt N)⁻¹ * a j * σ' (dotProduct (W j) (x i)))) • x i k) ≤
@@ -623,7 +642,9 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
     have hhi0 := (ntkGram_psd_and_upper hN hL₁ hR hσ' x hx W₀ e).2; rw [he1, mul_one] at hhi0
     have hle : lam₀ ≤ (n : ℝ) * L₁ ^ 2 * R ^ 2 := hlo0.trans hhi0
     dsimp only [ρ]; nlinarith [hη, hη_ub, hle]
-  have hDmax_nn : 0 ≤ Dmax := by dsimp only [Dmax, r₀]; positivity
+  have hDmax_nn : 0 ≤ Dmax := by
+    dsimp only [Dmax, r₀]
+    exact div_nonneg (mul_nonneg (by positivity) (vecNorm_nonneg _)) (by positivity)
   -- Key inductive lemma with exact geometric partial sum `s * ∑_{k<t} ρ^k`
   have hind : ∀ t : ℕ,
       vecNorm (ntkRes a σ x y (W t)) ≤ ρ ^ t * r₀ ∧
@@ -632,7 +653,7 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
     intro t
     induction t with
     | zero =>
-        simp [W, Dmax, r₀]
+        simp [W, Dmax, r₀, vecNorm, vecNormSq]
     | succ t ih =>
         obtain ⟨hr_ih, hW_ih⟩ := ih
         have hWt_Dmax : ∀ j : Fin N, vecNorm (W t j - W₀ j) ≤ Dmax := fun j =>
@@ -689,10 +710,18 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
                   = -η * (Real.sqrt N)⁻¹ * a j *
                       ∑ i' : Fin n, rt i' * σ' (dotProduct (W t j) (x i')) *
                         ∑ k : Fin d, x i' k * x i k := by
-                    simp_rw [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, Finset.mul_sum,
-                      Finset.sum_mul]
-                    rw [Finset.sum_comm]
-                    exact Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun k _ => by ring
+                    have hlhs : ∑ k : Fin d, (-(η * ∑ i' : Fin n, rt i' *
+                        ((Real.sqrt N)⁻¹ * a j * σ' (dotProduct (W t j) (x i')) * x i' k))) * x i k =
+                        ∑ k : Fin d, ∑ i' : Fin n,
+                          -η * (Real.sqrt N)⁻¹ * a j *
+                            (rt i' * σ' (dotProduct (W t j) (x i')) * (x i' k * x i k)) := by
+                      refine Finset.sum_congr rfl fun k _ => ?_
+                      rw [neg_mul, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_neg_distrib]
+                      exact Finset.sum_congr rfl fun i' _ => by ring
+                    rw [hlhs, Finset.sum_comm, Finset.mul_sum]
+                    refine Finset.sum_congr rfl fun i' _ => ?_
+                    rw [Finset.mul_sum, Finset.mul_sum]
+                    exact Finset.sum_congr rfl fun k _ => by ring
                 _ = _ := rfl
             simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, Pi.sub_apply,
               Pi.smul_apply, smul_eq_mul, Matrix.mulVec, ntkGram, Matrix.of_apply, dotProduct]
@@ -712,7 +741,7 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
                   = -(η * (N : ℝ)⁻¹ * ∑ j : Fin N, ∑ i' : Fin n,
                       σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
                         dotProduct (x i) (x i') * rt i') := by
-                    rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
+                    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
                     refine Finset.sum_congr rfl fun j _ => ?_
                     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
                     refine Finset.sum_congr rfl fun i' _ => ?_
@@ -733,13 +762,16 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
                 _ = _ := by
                     rw [Finset.sum_comm, Finset.mul_sum, Finset.mul_sum]
                     congr 1; refine Finset.sum_congr rfl fun i' _ => ?_
-                    rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+                    rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
                     exact Finset.sum_congr rfl fun j _ => by ring
             have hmain' : (Real.sqrt N)⁻¹ * ∑ j : Fin N,
                 a j * σ' (dotProduct (W t j) (x i)) * dotProduct (W (t + 1) j - W t j) (x i) =
                 -(η * ∑ i' : Fin n, ((N : ℝ)⁻¹ * ∑ j : Fin N,
                   σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
                     ∑ k : Fin d, x i k * x i' k) * rt i') := hmain
+            change rt i - η * ∑ i' : Fin n, ((N : ℝ)⁻¹ * ∑ j : Fin N,
+                σ' (dotProduct (W t j) (x i)) * σ' (dotProduct (W t j) (x i')) *
+                  ∑ k : Fin d, x i k * x i' k) * rt i' = _
             linarith [hmain']
           have hrem_eq : rem i = (Real.sqrt N)⁻¹ * ∑ j : Fin N, a j *
               (σ (dotProduct (W (t + 1) j) (x i)) - σ (dotProduct (W t j) (x i)) -
@@ -750,12 +782,8 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
                 (Real.sqrt N)⁻¹ * ∑ j : Fin N, a j *
                   (σ (dotProduct (W (t + 1) j) (x i)) - σ (dotProduct (W t j) (x i))) := by
               unfold rt ntkRes ntkPred
-              rw [show (∑ j : Fin N, a j * σ (dotProduct (W (t + 1) j) (x i))) -
-                  (∑ j : Fin N, a j * σ (dotProduct (W t j) (x i))) =
-                  ∑ j : Fin N, a j * (σ (dotProduct (W (t + 1) j) (x i)) -
-                    σ (dotProduct (W t j) (x i))) by
-                rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun j _ => by ring]
-              ring
+              rw [sub_sub_sub_cancel_right, ← mul_sub, ← Finset.sum_sub_distrib]
+              congr 1; exact Finset.sum_congr rfl fun j _ => by ring
             have hrew : (Real.sqrt N)⁻¹ * ∑ j : Fin N, a j *
                 (σ (dotProduct (W (t + 1) j) (x i)) - σ (dotProduct (W t j) (x i)) -
                   σ' (dotProduct (W t j) (x i)) * dotProduct (W (t + 1) j - W t j) (x i)) =
@@ -786,7 +814,7 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
                 ((η * L₁ * R * Real.sqrt n / Real.sqrt N) * vecNorm rt) * R := by
               rw [hd_eq]
               exact (abs_dot_le_vecNorm_mul _ _).trans
-                (mul_le_mul (hdw_j j) (hx i) (vecNorm_nonneg _) (by positivity))
+                (mul_le_mul (hdw_j j) (hx i) (vecNorm_nonneg _) (mul_nonneg (by positivity) (vecNorm_nonneg rt)))
             have hdz_sq : (dotProduct (W (t + 1) j) (x i) - dotProduct (W t j) (x i)) ^ 2 ≤
                 (((η * L₁ * R * Real.sqrt n / Real.sqrt N) * vecNorm rt) * R) ^ 2 := by
               rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hdz 2
@@ -803,7 +831,7 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
                   have hsqN : Real.sqrt N ^ 2 = (N : ℝ) := Real.sq_sqrt (Nat.cast_nonneg N)
                   have hsqn : Real.sqrt n ^ 2 = (n : ℝ) := Real.sq_sqrt (Nat.cast_nonneg n)
                   have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
-                  rw [div_pow, mul_pow, mul_pow, mul_pow, mul_pow, hsqn, hsqN]
+                  rw [mul_pow, div_pow, mul_pow, mul_pow, mul_pow, hsqn, hsqN]
                   field_simp [hN_ne, hsqrtN_pos.ne']
                   ring
         have hrem_norm : vecNorm rem ≤ (η * lam₀ / 4) * vecNorm rt := by
@@ -819,7 +847,7 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
               _ = (n : ℝ) * c ^ 2 := by simp
               _ = (Real.sqrt n * c) ^ 2 := by rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
               _ = ((η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) *
-                    vecNorm rt ^ 2) ^ 2 := by dsimp only [c]; ring
+                    vecNorm rt ^ 2) ^ 2 := by dsimp only [c]; rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]; ring
           have h1 : vecNorm rem ≤
               (η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) * vecNorm rt ^ 2 :=
             le_of_sq_le_sq hsq (by positivity)
@@ -837,7 +865,12 @@ theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (
               _ = η * lam₀ / 4 := by ring
           calc vecNorm rem
               ≤ ((η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) * vecNorm rt) *
-                  vecNorm rt := by rw [← sq]; linarith [h1]
+                  vecNorm rt := by
+                  have hsq' : (η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) *
+                      vecNorm rt * vecNorm rt =
+                      (η ^ 2 * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) *
+                      vecNorm rt ^ 2 := by ring
+                  linarith [h1, hsq']
             _ ≤ (η * lam₀ / 4) * vecNorm rt := mul_le_mul_of_nonneg_right h2 (vecNorm_nonneg rt)
         -- Combine contraction + Taylor remainder!
         have hcontr : vecNorm ((1 - η • ntkGram σ' x (W t)).mulVec rt) ≤
@@ -1142,9 +1175,12 @@ theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
             (s₁.1 j - s₂.1 l) - η * ∑ i : Fin n,
               ((mupNLPred σ s₁ (x i) - y i) * σ (dotProduct (s₁.2 j) (x i)) -
                (mupNLPred σ s₂ (x i) - y i) * σ (dotProduct (s₂.2 l) (x i))) := by
-          rw [← Finset.sum_sub_distrib]; ring
+          have hs := (Finset.sum_sub_distrib Finset.univ
+            (fun i : Fin n => (mupNLPred σ s₁ (x i) - y i) * σ (dotProduct (s₁.2 j) (x i)))
+            (fun i : Fin n => (mupNLPred σ s₂ (x i) - y i) * σ (dotProduct (s₂.2 l) (x i)))).symm
+          linarith [congrArg (η * ·) hs]
         rw [hrew]
-        refine (abs_sub _ _).trans (add_le_add_left ?_ da)
+        refine (abs_sub _ _).trans (add_le_add (le_refl da) ?_)
         rw [abs_mul, abs_of_nonneg hη]
         refine mul_le_mul_of_nonneg_left ?_ hη
         calc |∑ i : Fin n, _| ≤ ∑ i : Fin n, |_| := Finset.abs_sum_le_sum_abs _ _
@@ -1173,24 +1209,25 @@ theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
       have hw_step : vecNorm ((mupNLStep η σ σ' x y s₁).2 j - (mupNLStep η σ σ' x y s₂).2 l) ≤
           dw + η * ((n : ℝ) * (R * A * L₁ * Mf * D + R * Kr * L₁ * da + R ^ 2 * Kr * A * L₂ * dw)) := by
         dsimp only [mupNLStep]
-        have hrew : (fun k => (s₁.2 j k - η * ∑ i : Fin n,
+        have hrew : ((fun k => s₁.2 j k - η * ∑ i : Fin n,
               (mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) * x i k) -
-            (s₂.2 l k - η * ∑ i : Fin n,
+            (fun k => s₂.2 l k - η * ∑ i : Fin n,
               (mupNLPred σ s₂ (x i) - y i) * s₂.1 l * σ' (dotProduct (s₂.2 l) (x i)) * x i k)) =
             (s₁.2 j - s₂.2 l) + (-η) • (fun k => ∑ i : Fin n,
               ((mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) -
                (mupNLPred σ s₂ (x i) - y i) * s₂.1 l * σ' (dotProduct (s₂.2 l) (x i))) • x i k) := by
           ext k; simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          rw [← Finset.sum_sub_distrib]
-          have : ∑ i : Fin n, ((mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) * x i k -
+          have hs := (Finset.sum_sub_distrib Finset.univ
+            (fun i : Fin n => (mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) * x i k)
+            (fun i : Fin n => (mupNLPred σ s₂ (x i) - y i) * s₂.1 l * σ' (dotProduct (s₂.2 l) (x i)) * x i k)).symm
+          have hr : ∑ i : Fin n, ((mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) * x i k -
               (mupNLPred σ s₂ (x i) - y i) * s₂.1 l * σ' (dotProduct (s₂.2 l) (x i)) * x i k) =
               ∑ i : Fin n, ((mupNLPred σ s₁ (x i) - y i) * s₁.1 j * σ' (dotProduct (s₁.2 j) (x i)) -
               (mupNLPred σ s₂ (x i) - y i) * s₂.1 l * σ' (dotProduct (s₂.2 l) (x i))) * x i k :=
             Finset.sum_congr rfl fun i _ => by ring
-          linarith
-        change vecNorm (fun k => _) ≤ _
+          linarith [congrArg (η * ·) (hs.trans hr)]
         rw [hrew]
-        refine (vecNorm_add_le _ _).trans (add_le_add_left ?_ dw)
+        refine (vecNorm_add_le _ _).trans (add_le_add (le_refl dw) ?_)
         rw [vecNorm_smul, abs_neg, abs_of_nonneg hη]
         refine mul_le_mul_of_nonneg_left ?_ hη
         calc vecNorm (fun k => ∑ i : Fin n, _ • x i k)
@@ -1246,7 +1283,10 @@ theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
               linarith [ha_step, hw_step]
         _ ≤ (η * (n : ℝ) * (B_σ + R * A * L₁) * Mf) * D +
               (1 + η * (n : ℝ) * max (R * Kr * L₁) (Kr * L₁ * R + R ^ 2 * Kr * A * L₂)) * (da + dw) := by
-              nlinarith [hηn, hmax1, hmax2, hda_nn, hdw_nn]
+              have h1 := mul_le_mul_of_nonneg_right hmax1 hda_nn
+              have h2 := mul_le_mul_of_nonneg_right hmax2 hdw_nn
+              have h3 := mul_le_mul_of_nonneg_left (add_le_add h1 h2) hηn
+              linarith [h3]
     unfold couplingDist
     calc ∑ j : Fin N₁, ∑ l : Fin N₂, π j l * _
         ≤ ∑ j : Fin N₁, ∑ l : Fin N₂, π j l *
@@ -1261,8 +1301,10 @@ theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
           congr 1
           · rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by
               rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun l _ => by ring
-          · rw [show D = ∑ j : Fin N₁, ∑ l : Fin N₂, π j l *
-                (|s₁.1 j - s₂.1 l| + vecNorm (s₁.2 j - s₂.2 l)) from rfl, Finset.mul_sum]
+          · set α := 1 + η * (n : ℝ) * max (R * Kr * L₁) (Kr * L₁ * R + R ^ 2 * Kr * A * L₂)
+            change ∑ j : Fin N₁, ∑ l : Fin N₂, π j l * (α * (|s₁.1 j - s₂.1 l| + vecNorm (s₁.2 j - s₂.2 l))) =
+              α * ∑ j : Fin N₁, ∑ l : Fin N₂, π j l * (|s₁.1 j - s₂.1 l| + vecNorm (s₁.2 j - s₂.2 l))
+            rw [Finset.mul_sum]
             exact Finset.sum_congr rfl fun j _ => by
               rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun l _ => by ring
       _ = (1 + η * C) * D := by rw [hπ_tot]; dsimp only [C]; ring
@@ -1300,9 +1342,14 @@ lemma tanh_smooth_bounds :
     (∀ z : ℝ, |Real.tanh z| ≤ 1) ∧
     (∀ z : ℝ, |(Real.cosh z)⁻¹ ^ 2| ≤ 1) ∧
     (∀ z₁ z₂ : ℝ, |(Real.cosh z₁)⁻¹ ^ 2 - (Real.cosh z₂)⁻¹ ^ 2| ≤ 2 * |z₁ - z₂|) := by
-  have hd : ∀ z : ℝ, HasDerivAt Real.tanh ((Real.cosh z)⁻¹ ^ 2) z := fun z =>
-    (Real.hasDerivAt_tanh z).congr_deriv (by rw [inv_pow, one_div])
   have hcosh_ge : ∀ z : ℝ, 1 ≤ Real.cosh z := Real.one_le_cosh
+  have hd : ∀ z : ℝ, HasDerivAt Real.tanh ((Real.cosh z)⁻¹ ^ 2) z := fun z => by
+    have hc : Real.cosh z ≠ 0 := (by linarith [hcosh_ge z] : 0 < Real.cosh z).ne'
+    have hfn : Real.tanh = fun t => Real.sinh t / Real.cosh t := funext Real.tanh_eq_sinh_div_cosh
+    rw [hfn]
+    refine ((Real.hasDerivAt_sinh z).div (Real.hasDerivAt_cosh z) hc).congr_deriv ?_
+    have hid := Real.cosh_sq_sub_sinh_sq z
+    field_simp [hc]; linarith [hid]
   have hsech_bd : ∀ z : ℝ, |(Real.cosh z)⁻¹ ^ 2| ≤ 1 := fun z => by
     have hp : 0 < (Real.cosh z)⁻¹ := inv_pos.mpr (by linarith [hcosh_ge z])
     have hle : (Real.cosh z)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (hcosh_ge z)
@@ -1313,12 +1360,13 @@ lemma tanh_smooth_bounds :
       have hid := Real.cosh_sq_sub_sinh_sq z
       rw [Real.tanh_eq_sinh_div_cosh]; field_simp [hc]; linarith [hid]
     have hle : Real.tanh z ^ 2 ≤ 1 := by linarith [sq_nonneg (Real.cosh z)⁻¹]
-    exact abs_le.mpr (by nlinarith [hle])
+    exact abs_le.mpr ⟨by nlinarith [hle], by nlinarith [hle]⟩
   have hd2 : ∀ z : ℝ, HasDerivAt (fun t : ℝ => (Real.cosh t)⁻¹ ^ 2)
       (-2 * Real.tanh z * (Real.cosh z)⁻¹ ^ 2) z := fun z => by
     have hc : Real.cosh z ≠ 0 := (by linarith [hcosh_ge z] : 0 < Real.cosh z).ne'
     have h1 := ((Real.hasDerivAt_cosh z).inv hc).pow 2
     refine h1.congr_deriv ?_
+    change ↑2 * (Real.cosh z)⁻¹ ^ (2 - 1) * (-Real.sinh z / Real.cosh z ^ 2) = _
     rw [Real.tanh_eq_sinh_div_cosh]; field_simp [hc]; ring
   have hlip : ∀ z₁ z₂ : ℝ, |(Real.cosh z₁)⁻¹ ^ 2 - (Real.cosh z₂)⁻¹ ^ 2| ≤ 2 * |z₁ - z₂| := fun z₁ z₂ => by
     have hbd2 : ∀ z : ℝ, |-2 * Real.tanh z * (Real.cosh z)⁻¹ ^ 2| ≤ 2 := fun z => by
@@ -1385,11 +1433,15 @@ theorem m33_ntk_vs_mup_tanh_witness :
     have hconv := ntk_nonlinear_unconditional_global_exp_conv hN (by decide : 0 < 1) a (fun _ => by simp [a])
       (L₁ := 1) (L₂ := 2) (R := 1) (lam₀ := 1) (η := 1 / 2)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      hd hsech hlip x hx y W₀ (by norm_num) hK₀ hW1 hW2
+      hd hsech hlip x hx y W₀ (by norm_num) hK₀ (by simpa using hW1) (by simpa using hW2)
     intro t
     obtain ⟨h1, h2, _, _⟩ := hconv t
-    refine ⟨by simpa [hr₀, show (1 : ℝ) - 1 / 2 * 1 / 4 = 7 / 8 by norm_num] using h1, fun j => ?_⟩
-    simpa [hr₀] using h2 j
+    rw [hr₀, mul_one, show (1 : ℝ) - 1 / 2 * 1 / 4 = 7 / 8 by norm_num] at h1
+    rw [hr₀] at h2
+    refine ⟨h1, fun j => ?_⟩
+    have hj := h2 j
+    rw [show 4 * 1 * 1 * Real.sqrt (1 : ℕ) * 1 / (1 * Real.sqrt N) = 4 / Real.sqrt N by simp] at hj
+    exact hj
   · intro N hN st₀ x y st₁
     have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
     have hw1 : ∀ j : Fin N, st₁.2 j 0 = 1 / 2 := fun j => by
