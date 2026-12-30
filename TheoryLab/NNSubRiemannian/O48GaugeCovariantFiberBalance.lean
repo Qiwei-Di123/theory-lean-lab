@@ -416,8 +416,10 @@ lemma planeSwap_orth {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
             if k = a then (if a = b then 1 else 0) else 0 := fun k => by
           by_cases hka : k = a
           · subst k
-            by_cases hab : a = b <;> simp [hai, haj, hab]
-          · simp [hai, haj, Ne.symm hka]
+            by_cases hab : a = b
+            · subst b; simp [hai, haj]
+            · simp [hai, haj, hab]
+          · simp [hai, haj, hka, Ne.symm hka]
         rw [show (∑ k : Fin n, (if a = i ∧ k = j then (1 : ℝ) else if a = j ∧ k = i then 1 else if a = k ∧ a ≠ i ∧ a ≠ j then 1 else 0) *
             (if k = i ∧ b = j then 1 else if k = j ∧ b = i then 1 else if k = b ∧ k ≠ i ∧ k ≠ j then 1 else 0)) =
             ∑ k : Fin n, if k = a then (if a = b then 1 else 0) else 0 from Finset.sum_congr rfl fun k _ => hterm k]
@@ -465,7 +467,7 @@ theorem independent_right_precond_imbalance_exact {n : Type*} [Fintype n] [Decid
         _ = R₂ * R₂ := by rw [hU2, Matrix.mul_one]
     rw [hU2_mid]
     rw [show U * R₁ * (R₁ * Uᵀ) = U * (R₁ * R₁) * Uᵀ by simp only [Matrix.mul_assoc]]
-    simp only [Matrix.mul_sub, Matrix.sub_mul, smul_add, smul_sub,
+    simp only [Matrix.mul_sub, Matrix.sub_mul, smul_sub,
       show (1 - η * lam) * η = η * (1 - η * lam) by ring,
       show η * η = η ^ 2 by ring]
     abel
