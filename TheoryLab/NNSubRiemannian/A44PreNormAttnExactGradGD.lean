@@ -3506,7 +3506,7 @@ private lemma exactGrad_combine_le {T d L : ℕ} {ε R_W M_B β₀ : ℝ}
   have hsr := Real.sqrt_le_sqrt hsq_all
   rwa [Real.sqrt_sq (mul_nonneg (div_nonneg hβ_pos.le hL_pos.le) hD_nn)] at hsr
 
-set_option maxHeartbeats 2400000 in
+set_option maxHeartbeats 800000 in
 set_option profiler true in
 private theorem exactGrad_lipschitz_from_spec {T d L : ℕ} {ε R_W M_B R_r β₀ : ℝ}
     (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
@@ -3623,11 +3623,16 @@ private theorem exactGrad_lipschitz_from_spec {T d L : ℕ} {ε R_W M_B R_r β�
     s.hsqd s.hsqT s.hLφ1 s.hLφ2 s.hLpZ s.hLpB s.hLAZ s.hLAB s.hKg s.hγb s.hKgB s.hKgZ s.hCδ
     hsqd_nn hsqT_nn hLφ1_nn hLφZ_nn hLφ2_nn hCf_nn hKg_nn hγb_nn hRδ_nn hKgB_nn hKgZ_nn
     X₀ YStar B W B' W' hW hW' hB hB' hX_lo hX'_lo hZ_diff_le hfwd_le hδ_bd hδ'_bd
-  exact exactGrad_combine_le hT hd hL hε hRW_pos hMB hβ_pos
+  refine @exactGrad_combine_le T d L ε R_W M_B β₀ hT hd hL hε hRW_pos hMB hβ_pos
     c.sqd c.sqT c.LφZ c.L_pZ c.L_pB c.L_AZ c.L_AB c.C_fwd c.R_δ c.C_δ c.b_W c.c_W c.a_B c.b_B c.c_B
     s.hsqd s.hsqT s.hLpZ s.hLpB s.hLAZ s.hLAB s.hbW s.hcW s.haB s.hbB s.hcB hβ
     hsqd_nn hsqT_nn hLφZ_nn hLpZ_nn hLpB_nn hLAZ_nn hLAB_nn hCf_nn hRδ_nn hCδ_nn
-    X₀ YStar B W B' W' hW hB hZ_diff_le hfwd_le hδ_bd hδ'_bd hδ_diff_le
+    X₀ YStar B W B' W' hW hB ?_ ?_ ?_ ?_ ?_
+  · exact hZ_diff_le
+  · exact hfwd_le
+  · exact hδ_bd
+  · exact hδ'_bd
+  · exact hδ_diff_le
 
 /-- **A44 Theorem 3 (Full-Stack `(β₀ / L)`-Smoothness on the Parameter Ball)**:
 For ALL `T, d, L ≥ 1`, ALL `ε > 0`, `0 < R_W < 1`, `0 ≤ M_B`, and ANY `(B, W), (B', W')` inside
