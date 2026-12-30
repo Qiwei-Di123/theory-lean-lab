@@ -267,3 +267,4 @@ import TheoryLab.NNSubRiemannian.O38NonCommutingAdam
 import TheoryLab.NNSubRiemannian.D36GrokkingDynamicalTransition
 import TheoryLab.NNSubRiemannian.M30MuPMultiStepFeatureEvolution
 import TheoryLab.NNSubRiemannian.A37SelectiveSSMAndLearnedMoE
+import TheoryLab.NNSubRiemannian.O39HighDimEoSRotatingCurvature
