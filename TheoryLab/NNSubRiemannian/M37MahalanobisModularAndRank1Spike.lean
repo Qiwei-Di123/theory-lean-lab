@@ -693,7 +693,7 @@ theorem rank1Deflation_mul_and_whitening_unique {n : ℕ} {σ μ : ℝ}
       calc _ = (σ ^ 2 + μ ^ 2) ^ (-a) * (σ ^ 2 + μ ^ 2) ^ (-b) - σ ^ (-2 * a) * σ ^ (-2 * b) := by ring
         _ = (σ ^ 2 + μ ^ 2) ^ (-(a + b)) - σ ^ (-2 * (a + b)) := by rw [hr, hs]
     rw [hs]
-    simp only [← add_smul]
+    simp only [add_assoc, ← add_smul]
     rw [hcoeff]
   have hR_neg1 : rank1Deflation σ μ (-1) u = spikeCov σ μ u := by
     unfold rank1Deflation spikeCov
@@ -1035,7 +1035,6 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
     · rw [frobInner_smul_left, frobInner_smul_left, hfEu, hfEv]
       field_simp [he₀.ne', hρ_pos.ne', hσ.ne']
       rw [hr2]
-      field_simp [hσ.ne']
     · rw [frobInner_smul_left, frobInner_smul_right, hfEv]
       have hden_eq : c_iso * ρ_iso = Real.sqrt (r ^ 4 + σ ^ 4) := by
         rw [← Real.sqrt_mul (by positivity : 0 ≤ (r ^ 4 + σ ^ 4) / (r ^ 2 + σ ^ 2))]
@@ -1131,9 +1130,9 @@ theorem mahalanobis_spike_m37_witness :
     refine ⟨hm, hv, ?_⟩
     rw [h.2.2.2.2, hm, hv]; norm_num
   · intro u v r ρ
-    have hu : dotProduct u u = 1 := by simp [u, dotProduct, Fin.sum_univ_two]
-    have hv : dotProduct v v = 1 := by simp [v, dotProduct, Fin.sum_univ_two]
-    have huv : dotProduct u v = 0 := by simp [u, v, dotProduct, Fin.sum_univ_two]
+    have hu : dotProduct u u = 1 := by simp [u, dotProduct]
+    have hv : dotProduct v v = 1 := by simp [v, dotProduct]
+    have huv : dotProduct u v = 0 := by simp [u, v, dotProduct]
     have hslow := iso_muon_vs_rank1_spike_slowdown (m := 2) (n := 2)
       (σ := 1) (μ := 10) (e₀ := 1) (a := u) (u := u) (v := v)
       (by norm_num) (by norm_num) (by norm_num) hu hu hv huv
