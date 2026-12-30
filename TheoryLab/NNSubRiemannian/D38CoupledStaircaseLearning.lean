@@ -55,7 +55,7 @@ with coupled multiplicative prefix features `p_k(w) = ∏_{j ≤ k} w_j`:
 open scoped BigOperators
 open Filter Topology
 
-namespace TheoryLab.NNSubRiemannian.D38
+namespace TheoryLab.NNSubRiemannian.D38Staircase
 
 /-! ### 1. Exact Boolean-Hypercube Walsh Orthogonality & Population Losses -/
 
@@ -436,7 +436,7 @@ theorem leap_zero_trap {K : ℕ} (hK : 2 ≤ K) (η a : ℝ) :
         · simp only [h, ↓reduceIte]; intro he; have hv : (1 : ℕ) = i.val := congrArg Fin.val he; omega
         · simp only [if_neg h]; intro he; have := congrArg Fin.val he; exact h this.symm
       have hj_le : j₀.val ≤ K - 1 := by
-        dsimp only [j₀]; by_cases h : i.val = 0 <;> simp [h] <;> omega
+        dsimp only [j₀]; by_cases h : i.val = 0 <;> (simp [h]; try omega)
       unfold prodExcept
       exact Finset.prod_eq_zero (Finset.mem_univ j₀) (by simp [hj_le, hne])
     simp [hpe]
@@ -1271,4 +1271,4 @@ theorem d38_coupled_staircase_witness :
     have h := (staircase_k2_gd_from_zero (η := 1 / 8) (by norm_num) le_rfl).2.1 t
     rwa [show (1 - (1 / 8 : ℝ) / 12) = 95 / 96 by norm_num] at h
 
-end TheoryLab.NNSubRiemannian.D38
+end TheoryLab.NNSubRiemannian.D38Staircase
