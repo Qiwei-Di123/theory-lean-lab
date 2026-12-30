@@ -1356,9 +1356,9 @@ theorem tanhShift_post_vs_pre_dichotomy :
       have h3 : Real.exp (1 / 8 : ℝ) ≤ 8 / 7 := by
         rw [Real.exp_neg] at h2
         have hpos := Real.exp_pos (1 / 8 : ℝ)
-        have hinv := (inv_le_inv₀ (by norm_num : (0 : ℝ) < 7 / 8) hpos).mp h2
-        norm_num at hinv
-        exact hinv
+        have hmul := mul_le_mul_of_nonneg_right h2 hpos.le
+        rw [inv_mul_cancel₀ hpos.ne'] at hmul
+        linarith
       linarith
     have hcond := preNormEps_inv_depth_uniform_conditioning (d := 2) (L := L)
       (ε := 1 / 4) (c₀ := 1) (L_F := 1 / 8)
@@ -1415,8 +1415,7 @@ theorem a39_pre_post_rmsnorm_witness :
           (Real.sqrt 2 / Real.sqrt (‖postNormEpsState (1 / 2) 1 F0 x₀ k‖ ^ 2 + 2 * (1 / 2))) ≤
         (1 / 2 : ℝ) ^ 10 := by
       simpa only [Nat.cast_ofNat] using hz.2
-    norm_num at h2 ⊢
-    exact h2
+    exact le_trans h2 (by norm_num)
   · calc ‖rmsNormEpsDerivCLM (1 / 4) _‖
         ≤ 1 / Real.sqrt (1 + (100 : ℝ) / (1 + 1 / 4) + 1 / 4) := hsk
       _ ≤ 1 / 9 := by
@@ -1428,8 +1427,6 @@ theorem a39_pre_post_rmsnorm_witness :
         ≤ (4 / 5 : ℝ) ^ 100 := (hdi.2.1 100).1
       _ < (1 : ℝ) / 10 ^ 9 := by norm_num
   · intro ℓ hℓ v
-    have := (hdi.2.2 100 (by decide) ℓ hℓ).1 v
-    norm_num at this
-    exact this
+    simpa only [Nat.cast_ofNat] using (hdi.2.2 100 (by decide) ℓ hℓ).1 v
 
 end TheoryLab.NNSubRiemannian.A39PrePostNorm
