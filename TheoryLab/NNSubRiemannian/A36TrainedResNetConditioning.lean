@@ -769,6 +769,15 @@ theorem resFlow_balanced_conditioning {m d : ℕ} (α : ℝ)
     exact (prefixProd_last (L := m + 1) (dims := fun _ => d) A).symm
   have hR_eq_S : resRealize α (W t) = suffixProd (L := m + 1) (dims := fun _ => d) A 0 (Nat.zero_le _) :=
     rfl
+  have hqtm : ∀ (M : Matrix (Fin d) (Fin d) ℝ) (x : Fin d → ℝ),
+      dotProduct x ((Mᵀ * M).mulVec x) = dotProduct (M.mulVec x) (M.mulVec x) := fun M x => by
+    calc dotProduct x ((Mᵀ * M).mulVec x)
+        = dotProduct (Mᵀ.mulVec (M.mulVec x)) x := by
+            rw [← Matrix.mulVec_mulVec, dotProduct_comm]
+      _ = dotProduct (M.mulVec x) (M.mulVec x) := (dotProduct_mulVec_transpose M (M.mulVec x) x).symm
+  have hqmt : ∀ (M : Matrix (Fin d) (Fin d) ℝ) (x : Fin d → ℝ),
+      dotProduct x ((M * Mᵀ).mulVec x) = dotProduct (Mᵀ.mulVec x) (Mᵀ.mulVec x) := fun M x => by
+    simpa only [Matrix.transpose_transpose] using hqtm Mᵀ x
   refine ⟨hbal, ?_, ?_⟩
   · intro ℓ hℓ v
     cases ℓ with
@@ -780,23 +789,16 @@ theorem resFlow_balanced_conditioning {m d : ℕ} (α : ℝ)
           (A ⟨0, Nat.zero_lt_succ m⟩)ᵀ * A ⟨0, Nat.zero_lt_succ m⟩
         have hGRs : gramRᵀ = gramR := by simp [gramR, Matrix.transpose_mul]
         have hGRpsd : ∀ x, 0 ≤ dotProduct x (gramR.mulVec x) := fun x => by
-          rw [show dotProduct x (gramR.mulVec x) =
-            dotProduct ((A ⟨0, Nat.zero_lt_succ m⟩).mulVec x) ((A ⟨0, Nat.zero_lt_succ m⟩).mulVec x)
-            from by simp only [gramR, ← Matrix.mulVec_mulVec]; rw [← dotProduct_mulVec_transpose]]
-          exact dotProduct_self_nonneg _
+          rw [hqtm]; exact dotProduct_self_nonneg _
         have hGR_pow : gramR ^ (m + 1) = (resRealize α (W t))ᵀ * resRealize α (W t) := by
           rw [hR_eq_P, ← prefixProd_gram_right_balanced A hbal m (Nat.lt_succ_self m)]
         have hGRL : ∀ x,
             cLo ^ 2 * dotProduct x x ≤ dotProduct x ((gramR ^ (m + 1)).mulVec x) ∧
             dotProduct x ((gramR ^ (m + 1)).mulVec x) ≤ cHi ^ 2 * dotProduct x x := fun x => by
-          rw [hGR_pow, show dotProduct x (((resRealize α (W t))ᵀ * resRealize α (W t)).mulVec x) =
-            dotProduct ((resRealize α (W t)).mulVec x) ((resRealize α (W t)).mulVec x)
-            from by rw [← Matrix.mulVec_mulVec, ← dotProduct_mulVec_transpose]]
-          exact hR x
+          rw [hGR_pow, hqtm]; exact hR x
         have hPk : dotProduct ((prefixProd A (k + 1) hℓ).mulVec v)
             ((prefixProd A (k + 1) hℓ).mulVec v) = dotProduct v ((gramR ^ (k + 1)).mulVec v) := by
-          rw [← prefixProd_gram_right_balanced A hbal k hk, ← Matrix.mulVec_mulVec,
-            ← dotProduct_mulVec_transpose]
+          rw [← prefixProd_gram_right_balanced A hbal k hk, hqtm]
         rw [hPk]
         exact psd_pow_rayleigh_transfer (Nat.zero_lt_succ m) gramR hGRs hGRpsd hcLo hcHi hGRL (k + 1) v
   · intro ℓ hℓ v
@@ -808,23 +810,19 @@ theorem resFlow_balanced_conditioning {m d : ℕ} (α : ℝ)
         A ⟨m, Nat.lt_succ_self m⟩ * (A ⟨m, Nat.lt_succ_self m⟩)ᵀ
       have hGLs : gramLᵀ = gramL := by simp [gramL, Matrix.transpose_mul]
       have hGLpsd : ∀ x, 0 ≤ dotProduct x (gramL.mulVec x) := fun x => by
-        rw [show dotProduct x (gramL.mulVec x) =
-          dotProduct ((A ⟨m, Nat.lt_succ_self m⟩)ᵀ.mulVec x) ((A ⟨m, Nat.lt_succ_self m⟩)ᵀ.mulVec x)
-          from by simp only [gramL, ← Matrix.mulVec_mulVec]; rw [dotProduct_mulVec_transpose]]
-        exact dotProduct_self_nonneg _
+        rw [hqmt]; exact dotProduct_self_nonneg _
       have hGL_pow : gramL ^ (m + 1) = resRealize α (W t) * (resRealize α (W t))ᵀ := by
-        rw [hR_eq_S, ← suffixProd_gram_left_balanced A hbal 0 (Nat.zero_lt_succ m)]
+        have h0 := suffixProd_gram_left_balanced A hbal 0 (Nat.zero_lt_succ m)
+        simp only [Nat.sub_zero] at h0
+        rw [hR_eq_S, ← h0]
       have hGLL : ∀ x,
           cLo ^ 2 * dotProduct x x ≤ dotProduct x ((gramL ^ (m + 1)).mulVec x) ∧
           dotProduct x ((gramL ^ (m + 1)).mulVec x) ≤ cHi ^ 2 * dotProduct x x := fun x => by
-        rw [hGL_pow, show dotProduct x ((resRealize α (W t) * (resRealize α (W t))ᵀ).mulVec x) =
-          dotProduct ((resRealize α (W t))ᵀ.mulVec x) ((resRealize α (W t))ᵀ.mulVec x)
-          from by rw [← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]]
+        rw [hGL_pow, hqmt]
         exact sq_transpose_rayleigh_transfer (resRealize α (W t)) hcLo hcHi hR x
       have hSk : dotProduct ((suffixProd A ℓ hℓ)ᵀ.mulVec v)
           ((suffixProd A ℓ hℓ)ᵀ.mulVec v) = dotProduct v ((gramL ^ (m + 1 - ℓ)).mulVec v) := by
-        have hgram := suffixProd_gram_left_balanced A hbal ℓ hℓlt
-        rw [← hgram, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
+        rw [← suffixProd_gram_left_balanced A hbal ℓ hℓlt, hqmt]
       rw [hSk]
       exact psd_pow_rayleigh_transfer (Nat.zero_lt_succ m) gramL hGLs hGLpsd hcLo hcHi hGLL
         (m + 1 - ℓ) v
@@ -1130,7 +1128,8 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
             simp only [Δ, deepHorizStep, Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum,
               Matrix.mul_assoc]
           have hT1_eq : T1 = s • E + partialLinear A Δ L le_rfl := by
-            rw [hlin]; simp only [T1, Finset.sum_sub_distrib, smul_sub, hsumE, neg_smul, sub_eq_add_neg]; abel
+            rw [hlin]; simp only [T1, Finset.sum_sub_distrib, smul_sub, hsumE, neg_smul,
+              Matrix.mul_assoc, sub_eq_add_neg]; abel
           rw [hRnext, hT1_eq]; simp only [T2, E, ← hRcurr]
           rw [sub_smul, one_smul]; abel
         -- Shared numerical bounds on `T1` and `T2` coefficients
@@ -1261,30 +1260,35 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
           have h1 : frobNorm ((1 - s) • E) = (1 - s) * frobNorm E := by
             rw [frobNorm_smul, abs_of_nonneg (by linarith)]
           have hT1 : frobNorm T1 ≤ s * (1 / 3) * frobNorm E := by
-            have hterm : ∀ k : Fin L,
-                frobNorm (E - suffixProd (L := L) (dims := fun _ => d) A (k.val + 1) k.isLt *
-                  (suffixProd (L := L) (dims := fun _ => d) A (k.val + 1) k.isLt)ᵀ * E *
-                  (prefixProd (L := L) (dims := fun _ => d) A k.val (Nat.le_of_lt k.isLt))ᵀ *
-                  prefixProd (L := L) (dims := fun _ => d) A k.val (Nat.le_of_lt k.isLt)) ≤
-                  (1 / 3 : ℝ) * frobNorm E := fun k => by
+            let t1Term : Fin L → Matrix (Fin d) (Fin d) ℝ := fun k =>
+              E - suffixProd (L := L) (dims := fun _ => d) A (k.val + 1) k.isLt *
+                (suffixProd (L := L) (dims := fun _ => d) A (k.val + 1) k.isLt)ᵀ * E *
+                (prefixProd (L := L) (dims := fun _ => d) A k.val (Nat.le_of_lt k.isLt))ᵀ *
+                prefixProd (L := L) (dims := fun _ => d) A k.val (Nat.le_of_lt k.isLt)
+            have hterm : ∀ k : Fin L, frobNorm (t1Term k) ≤ (1 / 3 : ℝ) * frobNorm E := fun k => by
               set Sk := suffixProd (L := L) (dims := fun _ => d) A (k.val + 1) k.isLt
               set Pk := prefixProd (L := L) (dims := fun _ => d) A k.val (Nat.le_of_lt k.isLt)
-              have hrew : E - Sk * Skᵀ * E * Pkᵀ * Pk =
+              have hrew : t1Term k =
                   -((Sk * Skᵀ - 1) * E * (Pkᵀ * Pk) + E * (Pkᵀ * Pk - 1)) := by
-                simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one,
-                  Matrix.mul_assoc]
+                simp only [t1Term, Sk, Pk, Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul,
+                  Matrix.mul_one, Matrix.mul_assoc]
                 abel
               rw [hrew, frobNorm_neg]
               have ha := le_trans (frobNorm_mul_right_le _ (hPP_spec k))
                 (mul_le_mul_of_nonneg_left (frobNorm_mul_left_le (hSS_sub k) E) (sq_nonneg _))
               have hb := frobNorm_mul_right_le E (hPP_sub k)
               have htri := le_trans (frobNorm_add_le _ _) (add_le_add ha hb)
-              nlinarith [frobNorm_nonneg E]
+              calc frobNorm ((Sk * Skᵀ - 1) * E * (Pkᵀ * Pk) + E * (Pkᵀ * Pk - 1))
+                  ≤ (ε * (2 + ε) * (1 + ε) ^ 2 + ε * (2 + ε)) * frobNorm E := by
+                      exact htri.trans_eq (by ring)
+                _ ≤ (1 / 3 : ℝ) * frobNorm E :=
+                      mul_le_mul_of_nonneg_right hT1_coeff (frobNorm_nonneg E)
             calc frobNorm T1
-                = (s / (L : ℝ)) * frobNorm (∑ k : Fin L, _) := by
-                    simp only [T1, frobNorm_smul, abs_of_pos (div_pos hs0 hLpos)]
-              _ ≤ (s / (L : ℝ)) * ∑ k : Fin L, frobNorm _ :=
-                    mul_le_mul_of_nonneg_left (frobNorm_sum_le Finset.univ _)
+                = (s / (L : ℝ)) * frobNorm (∑ k : Fin L, t1Term k) := by
+                    change frobNorm ((s / (L : ℝ)) • ∑ k : Fin L, t1Term k) = _
+                    rw [frobNorm_smul, abs_of_pos (div_pos hs0 hLpos)]
+              _ ≤ (s / (L : ℝ)) * ∑ k : Fin L, frobNorm (t1Term k) :=
+                    mul_le_mul_of_nonneg_left (frobNorm_sum_le Finset.univ t1Term)
                       (div_pos hs0 hLpos).le
               _ ≤ (s / (L : ℝ)) * ∑ _k : Fin L, ((1 / 3 : ℝ) * frobNorm E) :=
                     mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k _ => hterm k)
@@ -1295,7 +1299,9 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
           have hT2 : frobNorm T2 ≤ s * (1 / 100) * frobNorm E := by
             have hr0 : 0 ≤ r := by norm_num [r]
             have ha1 : 1 ≤ 1 + r / (L : ℝ) := by linarith [div_nonneg hr0 hLpos.le]
-            have hraw := (prefixProd_taylor_frob_le A Δ ha1 hb0 (by positivity) hAs hΔs hΔf L le_rfl).2
+            have hf0 : 0 ≤ (s / (L : ℝ)) * (1 + ε) ^ 2 * frobNorm E :=
+              mul_nonneg (mul_nonneg (div_pos hs0 hLpos).le (sq_nonneg _)) (frobNorm_nonneg E)
+            have hraw := (prefixProd_taylor_frob_le A Δ ha1 hb0 hf0 hAs hΔs hΔf L le_rfl).2
             have hcancel : (L : ℝ) ^ 2 / 2 * (1 + r / (L : ℝ) + b) ^ L * b *
                 ((s / (L : ℝ)) * (1 + ε) ^ 2 * frobNorm E) =
                 ((1 / 2 : ℝ) * (1 + r / (L : ℝ) + b) ^ L * (s * (1 + ε) ^ 2 * δ) *
@@ -1304,14 +1310,19 @@ theorem resGD_uniform_depth_convergence_and_conditioning {L d : ℕ} (hL : 0 < L
             rw [hcancel] at hraw
             have hfac : (1 / 2 : ℝ) * (1 + r / (L : ℝ) + b) ^ L * (s * (1 + ε) ^ 2 * δ) *
                 (1 + ε) ^ 2 ≤ 1 / 100 := by
-              calc (1 / 2 : ℝ) * (1 + r / (L : ℝ) + b) ^ L * (s * (1 + ε) ^ 2 * δ) * (1 + ε) ^ 2
-                  ≤ (1 / 2 : ℝ) * (11 / 10) * (s * (1 + ε) ^ 2 * δ) * (1 + ε) ^ 2 := by
-                    refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
-                    exact mul_le_mul_of_nonneg_right
-                      (mul_le_mul_of_nonneg_left hab_L (by norm_num)) (by positivity)
-                _ ≤ 1 / 100 := hT2_coeff
-            exact hraw.trans ((mul_le_mul_of_nonneg_right hfac
-              (mul_nonneg hs0.le (frobNorm_nonneg E))).trans_eq (by ring))
+              have hsd_nn : 0 ≤ s * (1 + ε) ^ 2 * δ :=
+                mul_nonneg (mul_nonneg hs0.le (sq_nonneg _)) hδ0
+              have hstep1 : (1 / 2 : ℝ) * (1 + r / (L : ℝ) + b) ^ L ≤ (1 / 2 : ℝ) * (11 / 10) :=
+                mul_le_mul_of_nonneg_left hab_L (by norm_num)
+              have hstep2 : (1 / 2 : ℝ) * (1 + r / (L : ℝ) + b) ^ L * (s * (1 + ε) ^ 2 * δ) ≤
+                  (1 / 2 : ℝ) * (11 / 10) * (s * (1 + ε) ^ 2 * δ) :=
+                mul_le_mul_of_nonneg_right hstep1 hsd_nn
+              have hstep3 := mul_le_mul_of_nonneg_right hstep2 (sq_nonneg (1 + ε))
+              exact hstep3.trans hT2_coeff
+            exact hraw.trans (by
+              rw [mul_assoc]
+              exact (mul_le_mul_of_nonneg_right hfac
+                (mul_nonneg hs0.le (frobNorm_nonneg E))).trans_eq (by ring))
           have htri := le_trans (frobNorm_add_le _ _)
             (add_le_add (le_trans (frobNorm_add_le _ _) (add_le_add h1.le hT1)) hT2)
           have hse : 0 ≤ s * frobNorm E := mul_nonneg hs0.le (frobNorm_nonneg E)
@@ -1678,7 +1689,7 @@ theorem nonlinearRes_signal_and_jacobian_conditioning {L d : ℕ} (hL : 0 < L)
         have : x = y + (-(y - x)) := by abel
         have h1 := hnorm_add y (-(y - x))
         have hneg_eq : dotProduct (-(y - x)) (-(y - x)) = dotProduct (y - x) (y - x) := by
-          simp [dotProduct]
+          rw [dotProduct_neg, neg_dotProduct, neg_neg]
         rw [← this, hneg_eq] at h1; exact h1
       linarith
     · have htri : Real.sqrt (dotProduct y y) ≤
