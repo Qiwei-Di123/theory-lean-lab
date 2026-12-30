@@ -767,7 +767,6 @@ private lemma moe2_wd_step_alg {τk sk q2 τ' lamW η : ℝ}
           _ ≤ (τk * q2 - (9 / 32 : ℝ) * η * lamW) + (9 / 32 : ℝ) * η * lamW :=
               add_le_add le_rfl h49
           _ = τk * q2 := by ring
-      dsimp only [rk] at hrk_lo
       linarith only [hrk_lo, hcomb]
   have hw'_hi : w' ≤ 4 / 3 := by nlinarith
   exact ⟨hw'_lo, hw'_hi, hr'_lo⟩
@@ -955,7 +954,7 @@ theorem ltiCopyLoss_exact (T : ℕ) (a b : ℝ) :
       ltiState T a b (sgnB (x 0)) (fun k => sgnB (x k.succ)) - sgnB (x 0) =
         ∑ i : Fin (T + 1), c i * sgnB (x i) := fun x => by
     rw [Fin.sum_univ_succ]; simp only [c, Fin.cons_zero, Fin.cons_succ, ltiState]
-    rw [Finset.mul_sum]; ring
+    rw [Finset.mul_sum]; simp_rw [mul_assoc]; ring
   unfold ltiCopyLoss
   simp_rw [hsum]
   rw [bExp_linear_sq c, Fin.sum_univ_succ]
