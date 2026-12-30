@@ -167,9 +167,8 @@ theorem rmsNormEps_fderiv_selfAdjoint {d : ℕ} (ε : ℝ)
     inner ℝ (rmsNormEpsDeriv ε v h₁) h₂ = inner ℝ h₁ (rmsNormEpsDeriv ε v h₂) := by
   unfold rmsNormEpsDeriv
   have h1 : inner ℝ h₁ v = inner ℝ v h₁ := real_inner_comm _ _
-  have h2 : inner ℝ h₂ v = inner ℝ v h₂ := real_inner_comm _ _
   simp only [inner_smul_left, inner_smul_right, inner_sub_left, inner_sub_right,
-    RCLike.conj_to_real, h1, h2]
+    RCLike.conj_to_real, h1]
   ring
 
 /-- **O40 Theorem 1 (Exact Pullback Splitting & Self-Consistent Dimension-Free `1/√ε` Leakage)**:
@@ -548,7 +547,7 @@ theorem rmsnormEps_radial_step_exact {d : ℕ} {η lam a₀ ε : ℝ} (hd : 0 < 
       have hvh : inner ℝ W (a₀ • (‖W‖⁻¹ • W)) = a₀ * ‖W‖ := by
         rw [inner_smul_right, inner_smul_right, hvv]
         field_simp [hr_pos.ne']
-      rw [hvh, smul_smul, smul_smul, ← sub_smul, smul_smul]
+      rw [hvh, smul_smul, ← sub_smul, smul_smul]
       congr 1
       have hγs : s - ‖W‖ ^ 2 = γ := by dsimp only [s]; ring
       change Real.sqrt (d : ℝ) / Real.sqrt s * (a₀ * ‖W‖⁻¹) -
@@ -724,6 +723,90 @@ theorem rmsnormEps_origin_collapse_critical {d : ℕ} {η lam a₀ ε : ℝ}
   rw [hL_zero] at hL_tend
   exact ⟨fun n => by have := hdec n; dsimp only [seq] at this; rwa [Function.iterate_succ_apply'] at this, hL_tend⟩
 
+private lemma hasDerivAt_epsRadialMap {d : ℕ} {η lam a₀ ε : ℝ} (hd : 0 < d) (hε_pos : 0 < ε)
+    (r : ℝ) :
+    let γ := (d : ℝ) * ε
+    let s := r ^ 2 + γ
+    HasDerivAt (epsRadialMap d η lam a₀ ε)
+      ((1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s)) r := by
+  intro γ s
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hγ_pos : 0 < γ := mul_pos hd_pos hε_pos
+  have hs_pos : 0 < s := by positivity
+  have hrt_pos : 0 < Real.sqrt s := Real.sqrt_pos.mpr hs_pos
+  have hsq : Real.sqrt s ^ 2 = s := Real.sq_sqrt hs_pos.le
+  have hs_d : HasDerivAt (fun x : ℝ => x ^ 2 + γ) (2 * r) r := by
+    simpa only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat] using
+      (hasDerivAt_pow 2 r).add_const γ
+  have hrt_d : HasDerivAt (fun x : ℝ => Real.sqrt (x ^ 2 + γ)) (r / Real.sqrt s) r :=
+    (hs_d.sqrt hs_pos.ne').congr_deriv (by
+      change 2 * r / (2 * Real.sqrt s) = r / Real.sqrt s; ring)
+  have hden_d : HasDerivAt (fun x : ℝ => (x ^ 2 + γ) * Real.sqrt (x ^ 2 + γ))
+      (3 * r * Real.sqrt s) r :=
+    (hs_d.mul hrt_d).congr_deriv (by
+      change 2 * r * Real.sqrt s + s * (r / Real.sqrt s) = 3 * r * Real.sqrt s
+      field_simp [hrt_pos.ne']; rw [hsq]; ring)
+  have hc_d : HasDerivAt (fun x : ℝ =>
+      (1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) / ((x ^ 2 + γ) * Real.sqrt (x ^ 2 + γ)))
+      (-(η * a₀ * γ * Real.sqrt (d : ℝ) * (3 * r) / (s ^ 2 * Real.sqrt s))) r := by
+    have hd0 := (hasDerivAt_const r (1 - η * lam)).add
+      ((hasDerivAt_const r (η * a₀ * γ * Real.sqrt (d : ℝ))).div hden_d
+        (mul_pos hs_pos hrt_pos).ne')
+    refine hd0.congr_deriv ?_
+    change 0 + (0 * (s * Real.sqrt s) - η * a₀ * γ * Real.sqrt (d : ℝ) * (3 * r * Real.sqrt s)) /
+        (s * Real.sqrt s) ^ 2 =
+      -(η * a₀ * γ * Real.sqrt (d : ℝ) * (3 * r) / (s ^ 2 * Real.sqrt s))
+    field_simp [hs_pos.ne', hrt_pos.ne']
+    ring
+  unfold epsRadialMap
+  refine (hc_d.mul (hasDerivAt_id r)).congr_deriv ?_
+  change -(η * a₀ * γ * Real.sqrt (d : ℝ) * (3 * r) / (s ^ 2 * Real.sqrt s)) * r +
+      ((1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)) * 1 =
+    (1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s)
+  field_simp [hs_pos.ne', hrt_pos.ne']
+  rw [show γ = s - r ^ 2 by dsimp only [s]; ring]
+  ring
+
+private lemma monotoneOn_epsRadialMap {d : ℕ} {η lam a₀ ε : ℝ}
+    (hd : 0 < d) (hη : 0 < η) (hlam : 0 < lam) (ha₀ : 0 < a₀) (hε_pos : 0 < ε)
+    (hstep_ok : η * (lam + 2 * a₀ / Real.sqrt ε) ≤ 1) :
+    MonotoneOn (epsRadialMap d η lam a₀ ε) (Set.Ici 0) := by
+  have _ := hlam
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  set γ := (d : ℝ) * ε
+  have hγ_pos : 0 < γ := mul_pos hd_pos hε_pos
+  have hf_deriv := fun r => hasDerivAt_epsRadialMap (d := d) (η := η) (lam := lam) (a₀ := a₀) hd hε_pos r
+  refine monotoneOn_of_deriv_nonneg (convex_Ici 0)
+    (continuous_epsRadialMap (d := d) (η := η) (lam := lam) (a₀ := a₀) hd hε_pos).continuousOn
+    (fun r _ => (hf_deriv r).differentiableAt.differentiableWithinAt)
+    (fun r _ => ?_)
+  rw [(hf_deriv r).deriv]
+  set s := r ^ 2 + γ
+  have hs_pos : 0 < s := by positivity
+  have hrt_pos : 0 < Real.sqrt s := Real.sqrt_pos.mpr hs_pos
+  have hnum_ge : -2 * s ≤ γ - 2 * r ^ 2 := by dsimp only [s]; linarith [hγ_pos]
+  have hterm_ge : -(2 / Real.sqrt ε) ≤
+      γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s) := by
+    have h1 : γ * Real.sqrt (d : ℝ) * (-2 * s) / (s ^ 2 * Real.sqrt s) ≤
+        γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s) :=
+      div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hnum_ge (by positivity)) (by positivity)
+    have h2 : γ * Real.sqrt (d : ℝ) * (-2 * s) / (s ^ 2 * Real.sqrt s) =
+        -2 * (γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)) := by
+      field_simp [hs_pos.ne', hrt_pos.ne']
+    have h3 : γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s) ≤ 1 / Real.sqrt ε :=
+      radial_coeff_le_inv_sqrt (d := d) (ε := ε) (r := r) hd hε_pos
+    have h4 : -(2 / Real.sqrt ε) ≤ -2 * (γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)) := by
+      have := mul_le_mul_of_nonneg_left h3 (by norm_num : (0 : ℝ) ≤ 2)
+      linarith [show 2 * (1 / Real.sqrt ε) = 2 / Real.sqrt ε by ring]
+    exact h4.trans (h2 ▸ h1)
+  have hmul_ge := mul_le_mul_of_nonneg_left hterm_ge (mul_nonneg hη.le ha₀.le)
+  have heq_f : η * a₀ * γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s) =
+      η * a₀ * (γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s)) := by ring
+  rw [heq_f]
+  have heq_r : η * a₀ * -(2 / Real.sqrt ε) = -(η * (2 * a₀ / Real.sqrt ε)) := by ring
+  linarith [hstep_ok, hmul_ge, heq_r]
+
 /-- **O40 Theorem 3c (Supercritical Positive Equilibrium: `ε < (a₀ / λ)² ⇒ r_n → r_* > 0`)**:
 Exact closed-form equilibrium `r_* = √(d ((ε a₀ / λ)^{2/3} - ε))` with global monotone convergence
 from ALL `r₀ > 0` under the non-overshoot step-size bound `η (λ + 2 a₀ / √ε) ≤ 1`! -/
@@ -817,80 +900,8 @@ theorem rmsnormEps_radial_supercritical_convergence {d : ℕ} {η lam a₀ ε : 
       rw [hcoeff_eq]
       have : η * lam * ((sStar * Real.sqrt sStar) / (s * Real.sqrt s)) < η * lam := by nlinarith [mul_pos hη hlam]
       nlinarith
-  have hf_deriv : ∀ r : ℝ,
-      let s := r ^ 2 + γ
-      HasDerivAt (epsRadialMap d η lam a₀ ε)
-        ((1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s)) r := by
-    intro r s
-    have hs_pos : 0 < s := by positivity
-    have hrt_pos : 0 < Real.sqrt s := Real.sqrt_pos.mpr hs_pos
-    have hsq : Real.sqrt s ^ 2 = s := Real.sq_sqrt hs_pos.le
-    have hs_d : HasDerivAt (fun x : ℝ => x ^ 2 + γ) (2 * r) r := by
-      simpa only [Nat.add_one_sub_one, pow_one, Nat.cast_ofNat] using
-        (hasDerivAt_pow 2 r).add_const γ
-    have hrt_d : HasDerivAt (fun x : ℝ => Real.sqrt (x ^ 2 + γ)) (r / Real.sqrt s) r :=
-      (hs_d.sqrt hs_pos.ne').congr_deriv (by
-        change 2 * r / (2 * Real.sqrt s) = r / Real.sqrt s; ring)
-    have hden_d : HasDerivAt (fun x : ℝ => (x ^ 2 + γ) * Real.sqrt (x ^ 2 + γ))
-        (3 * r * Real.sqrt s) r :=
-      (hs_d.mul hrt_d).congr_deriv (by
-        change 2 * r * Real.sqrt s + s * (r / Real.sqrt s) = 3 * r * Real.sqrt s
-        field_simp [hrt_pos.ne']; rw [hsq]; ring)
-    have hc_d : HasDerivAt (fun x : ℝ =>
-        (1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) / ((x ^ 2 + γ) * Real.sqrt (x ^ 2 + γ)))
-        (-(η * a₀ * γ * Real.sqrt (d : ℝ) * (3 * r) / (s ^ 2 * Real.sqrt s))) r := by
-      have hd0 := (hasDerivAt_const r (1 - η * lam)).add
-        ((hasDerivAt_const r (η * a₀ * γ * Real.sqrt (d : ℝ))).div hden_d
-          (mul_pos hs_pos hrt_pos).ne')
-      refine hd0.congr_deriv ?_
-      change 0 + (0 * (s * Real.sqrt s) - η * a₀ * γ * Real.sqrt (d : ℝ) * (3 * r * Real.sqrt s)) /
-          (s * Real.sqrt s) ^ 2 =
-        -(η * a₀ * γ * Real.sqrt (d : ℝ) * (3 * r) / (s ^ 2 * Real.sqrt s))
-      field_simp [hs_pos.ne', hrt_pos.ne']
-      rw [hsq]; ring
-    unfold epsRadialMap
-    refine (hc_d.mul (hasDerivAt_id r)).congr_deriv ?_
-    change -(η * a₀ * γ * Real.sqrt (d : ℝ) * (3 * r) / (s ^ 2 * Real.sqrt s)) * r +
-        ((1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)) * 1 =
-      (1 - η * lam) + η * a₀ * γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s)
-    field_simp [hs_pos.ne', hrt_pos.ne']
-    rw [show γ = s - r ^ 2 by dsimp only [s]; ring]
-    ring
-  have hmono : MonotoneOn (epsRadialMap d η lam a₀ ε) (Set.Ici 0) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      (continuous_epsRadialMap (d := d) (η := η) (lam := lam) (a₀ := a₀) hd hε_pos).continuousOn
-      (fun r _ => (hf_deriv r).differentiableAt.differentiableWithinAt)
-      (fun r _ => ?_)
-    rw [(hf_deriv r).deriv]
-    set s := r ^ 2 + γ
-    have hs_pos : 0 < s := by positivity
-    have hrt_pos : 0 < Real.sqrt s := Real.sqrt_pos.mpr hs_pos
-    have hnum_ge : -2 * s ≤ γ - 2 * r ^ 2 := by dsimp only [s]; linarith [hγ_pos]
-    have hterm_ge : -(2 / Real.sqrt ε) ≤
-        γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s) := by
-      have h1 : γ * Real.sqrt (d : ℝ) * (-2 * s) / (s ^ 2 * Real.sqrt s) ≤
-          γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s) :=
-        div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left hnum_ge (by positivity)) (by positivity)
-      have h2 : γ * Real.sqrt (d : ℝ) * (-2 * s) / (s ^ 2 * Real.sqrt s) =
-          -2 * (γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)) := by
-        field_simp [hs_pos.ne', hrt_pos.ne']
-      have h3 : γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s) ≤ 1 / Real.sqrt ε :=
-        radial_coeff_le_inv_sqrt (d := d) (ε := ε) (r := r) hd hε_pos
-      have h4 : -(2 / Real.sqrt ε) ≤ -2 * (γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)) := by
-        have := mul_le_mul_of_nonneg_left h3 (by norm_num : (0 : ℝ) ≤ 2)
-        linarith [show 2 * (1 / Real.sqrt ε) = 2 / Real.sqrt ε by ring]
-      exact h4.trans (h2 ▸ h1)
-    have hmul_ge := mul_le_mul_of_nonneg_left hterm_ge (mul_nonneg hη.le ha₀.le)
-    have heq_f : η * a₀ * γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s) =
-        η * a₀ * (γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s)) := by ring
-    rw [heq_f]
-    have heq_r : η * a₀ * -(2 / Real.sqrt ε) = -(η * (2 * a₀ / Real.sqrt ε)) := by ring
-    calc 0 ≤ 1 - η * (lam + 2 * a₀ / Real.sqrt ε) := by linarith [hstep_ok]
-      _ = (1 - η * lam) + -(η * (2 * a₀ / Real.sqrt ε)) := by ring
-      _ = (1 - η * lam) + η * a₀ * -(2 / Real.sqrt ε) := by rw [heq_r]
-      _ ≤ (1 - η * lam) + η * a₀ * (γ * Real.sqrt (d : ℝ) * (γ - 2 * r ^ 2) / (s ^ 2 * Real.sqrt s)) :=
-          add_le_add_left hmul_ge _
+  have hmono : MonotoneOn (epsRadialMap d η lam a₀ ε) (Set.Ici 0) :=
+    monotoneOn_epsRadialMap hd hη hlam ha₀ hε_pos hstep_ok
   refine ⟨⟨hrStar_pos, (hcmp rStar hrStar_pos).2.1 rfl⟩, fun r₀ hr₀ => ?_⟩
   set seq : ℕ → ℝ := fun n => (epsRadialMap d η lam a₀ ε)^[n] r₀
   have hsucc : ∀ n, seq (n + 1) = epsRadialMap d η lam a₀ ε (seq n) :=
@@ -973,6 +984,65 @@ theorem rmsnormEps_radial_supercritical_convergence {d : ℕ} {η lam a₀ ε : 
     rwa [hL_eq] at hL_tend
 
 /-! ### 4. General Mixed Radial+Tangential Self-Consistent Absorbing Annulus (`E04 × O08`) -/
+
+private lemma rmsNormEps_step_orth_decomp {d : ℕ} {η lam ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
+    {w h : EuclideanSpace ℝ (Fin d)} (hw : w ≠ 0) :
+    let r := ‖w‖
+    let s := r ^ 2 + (d : ℝ) * ε
+    let vHat := r⁻¹ • w
+    let a := inner ℝ vHat h
+    let hp := h - a • vHat
+    let c₀ := Real.sqrt (d : ℝ) / Real.sqrt s
+    let α₀ := rmsNormEpsLeakage ε w
+    let rEff := (1 - η * lam) * r + η * c₀ * (α₀ * a)
+    ‖(1 - η * lam) • w + η • rmsNormEpsDeriv ε w h‖ ^ 2 =
+      rEff ^ 2 + (η * c₀) ^ 2 * ‖hp‖ ^ 2 := by
+  intro r s vHat a hp c₀ α₀ rEff
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hr_pos : 0 < r := norm_pos_iff.mpr hw
+  have hs_pos : 0 < s := by positivity
+  have hvHat_1 : inner ℝ vHat vHat = 1 := by
+    dsimp only [vHat]
+    rw [inner_smul_left, inner_smul_right, RCLike.conj_to_real, real_inner_self_eq_norm_sq]
+    change r⁻¹ * (r⁻¹ * r ^ 2) = 1
+    field_simp [hr_pos.ne']
+  have horth_hp : inner ℝ vHat hp = 0 := by
+    dsimp only [hp]
+    rw [inner_sub_right, inner_smul_right, hvHat_1, mul_one, show inner ℝ vHat h = a from rfl,
+      sub_self]
+  have hw_eq_r : w = r • vHat := by
+    dsimp only [vHat]; rw [smul_smul, mul_inv_cancel₀ hr_pos.ne', one_smul]
+  have hvh_eq : inner ℝ w h = r * a := by
+    dsimp only [a, vHat]; rw [inner_smul_left, RCLike.conj_to_real]; field_simp [hr_pos.ne']
+  have hhh : h = a • vHat + hp := by dsimp only [hp]; abel
+  have hrad_c : a - r * a / s * r = α₀ * a := by
+    dsimp only [α₀]; unfold rmsNormEpsLeakage; rw [real_inner_self_eq_norm_sq]
+    change a - r * a / s * r = (d : ℝ) * ε / s * a
+    have hγs : s - r ^ 2 = (d : ℝ) * ε := by dsimp only [s]; ring
+    field_simp [hs_pos.ne']
+    rw [show a * (s - r ^ 2) = a * (d : ℝ) * ε by rw [hγs]; ring]
+  have hinner_d : rmsNormEpsDeriv ε w h = c₀ • ((α₀ * a) • vHat + hp) := by
+    have hww : inner ℝ w w + (d : ℝ) * ε = s := by
+      dsimp only [s, r]; rw [real_inner_self_eq_norm_sq]
+    have hv_term : (inner ℝ w h / s) • w = (r * a / s * r) • vHat := by
+      rw [hvh_eq, congrArg ((r * a / s) • ·) hw_eq_r, smul_smul]
+    unfold rmsNormEpsDeriv
+    dsimp only
+    rw [hww, hv_term, hhh]
+    change c₀ • ((a • vHat + hp) - (r * a / s * r) • vHat) = c₀ • ((α₀ * a) • vHat + hp)
+    rw [show a • vHat + hp - (r * a / s * r) • vHat = (a - r * a / s * r) • vHat + hp by
+      rw [sub_smul]; abel, hrad_c]
+  have hdecomp : (1 - η * lam) • w + η • rmsNormEpsDeriv ε w h = rEff • vHat + (η * c₀) • hp := by
+    have hw_term : (1 - η * lam) • w = ((1 - η * lam) * r) • vHat := by
+      rw [congrArg ((1 - η * lam) • ·) hw_eq_r, smul_smul]
+    have hd_term : η • rmsNormEpsDeriv ε w h = (η * c₀ * (α₀ * a)) • vHat + (η * c₀) • hp := by
+      rw [hinner_d, smul_add, smul_add, smul_smul, smul_smul, smul_smul]
+    rw [hw_term, hd_term, ← add_assoc, ← add_smul]
+  rw [hdecomp, ← real_inner_self_eq_norm_sq]
+  have hc : inner ℝ hp vHat = 0 := by rw [real_inner_comm]; exact horth_hp
+  simp only [inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
+    RCLike.conj_to_real, hvHat_1, horth_hp, hc, real_inner_self_eq_norm_sq]
+  ring
 
 /-- **O40 Theorem 4 (Self-Consistent Absorbing Annulus & Effective-LR Lock for `RMSNorm_ε + SGDW`)**:
 Without prescribing ANY constant leakage parameter `δ`, discharges `O08.adamw_radial_leakage_absorbing_ball`
@@ -1102,50 +1172,12 @@ theorem rmsnormEps_sgdw_self_consistent_annulus {d : ℕ} {η lam ε b₀ B A : 
     have hW1_sq : rLo ^ 2 ≤ ‖W (n + 1)‖ ^ 2 := by
       set s := r ^ 2 + (d : ℝ) * ε
       have hs_pos : 0 < s := by positivity
-      have hr_pos : 0 < r := norm_pos_iff.mpr hW_ne
-      have hvHat_1 : inner ℝ vHat vHat = 1 := by
-        dsimp only [vHat]
-        rw [inner_smul_left, inner_smul_right, RCLike.conj_to_real, real_inner_self_eq_norm_sq]
-        change r⁻¹ * (r⁻¹ * r ^ 2) = 1
-        field_simp [hr_pos.ne']
-      have horth_hp : inner ℝ vHat hp = 0 := by
-        dsimp only [hp]
-        rw [inner_sub_right, inner_smul_right, hvHat_1, mul_one, show inner ℝ vHat (h n) = a from rfl, sub_self]
-      have hW_eq_r : W n = r • vHat := by
-        dsimp only [vHat]; rw [smul_smul, mul_inv_cancel₀ hr_pos.ne', one_smul]
-      have hvh_eq : inner ℝ (W n) (h n) = r * a := by
-        dsimp only [a, vHat]; rw [inner_smul_left, RCLike.conj_to_real]; field_simp [hr_pos.ne']
-      have hhh : h n = a • vHat + hp := by dsimp only [hp]; abel
       set c₀ := Real.sqrt (d : ℝ) / Real.sqrt s
       set α₀ := rmsNormEpsLeakage ε (W n)
       set rEff := (1 - η * lam) * r + η * c₀ * (α₀ * a)
-      have hdecomp : W (n + 1) = rEff • vHat + (η * c₀) • hp := by
-        have hrad_c : a - r * a / s * r = α₀ * a := by
-          dsimp only [α₀]; unfold rmsNormEpsLeakage; rw [real_inner_self_eq_norm_sq]
-          change a - r * a / s * r = (d : ℝ) * ε / s * a
-          have hγs : s - r ^ 2 = (d : ℝ) * ε := by dsimp only [s]; ring
-          field_simp [hs_pos.ne']
-          rw [show a * (s - r ^ 2) = a * (d : ℝ) * ε by rw [hγs]; ring]
-        have hinner_d : rmsNormEpsDeriv ε (W n) (h n) = c₀ • ((α₀ * a) • vHat + hp) := by
-          have hv_term : (inner ℝ (W n) (h n) / s) • W n = (r * a / s * r) • vHat := by
-            rw [hvh_eq]; conv_lhs => rw [hW_eq_r]
-            rw [smul_smul]
-          unfold rmsNormEpsDeriv
-          rw [show inner ℝ (W n) (W n) + (d : ℝ) * ε = s from by dsimp only [s]; rw [real_inner_self_eq_norm_sq],
-            hv_term, hhh]
-          change c₀ • ((a • vHat + hp) - (r * a / s * r) • vHat) = c₀ • ((α₀ * a) • vHat + hp)
-          rw [show a • vHat + hp - (r * a / s * r) • vHat = (a - r * a / s * r) • vHat + hp by
-            rw [sub_smul]; abel, hrad_c]
-        rw [hstep n, hinner_d, smul_add, smul_smul, smul_smul]
-        conv_lhs => rw [hW_eq_r]
-        rw [smul_smul, ← add_assoc, ← add_smul]
-        congr 2; dsimp only [rEff]; ring
       have hpyth : ‖W (n + 1)‖ ^ 2 = rEff ^ 2 + (η * c₀) ^ 2 * ‖hp‖ ^ 2 := by
-        rw [hdecomp, ← real_inner_self_eq_norm_sq]
-        have hc : inner ℝ hp vHat = 0 := by rw [real_inner_comm]; exact horth_hp
-        simp only [inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
-          RCLike.conj_to_real, hvHat_1, horth_hp, hc, real_inner_self_eq_norm_sq]
-        ring
+        rw [hstep n]
+        exact rmsNormEps_step_orth_decomp (η := η) (lam := lam) (ε := ε) (h := h n) hd hε hW_ne
       have hrLo_sq : rLo ^ 2 = η ^ 2 * ((d : ℝ) / (rHi ^ 2 + (d : ℝ) * ε)) * b₀ ^ 2 := by
         dsimp only [rLo]
         rw [div_pow, mul_pow, mul_pow, Real.sq_sqrt hd_pos.le, Real.sq_sqrt (by positivity)]; ring
@@ -1471,8 +1503,11 @@ theorem o40_self_consistent_eps_witness :
     have hfix : epsSgdwMap 0 1 1 uStar = uStar := by
       unfold epsSgdwMap; rw [hu_eq]
       have hsq := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)
-      have hden : (Real.sqrt 5 - 1) / 2 + 1 ≠ 0 := by nlinarith
-      field_simp [hden]; linarith [show (Real.sqrt 5 - 1) * (Real.sqrt 5 - 1 + 2) = 4 by nlinarith [hsq]]
+      have hrt_pos : 0 < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
+      have hden : (Real.sqrt 5 - 1) / 2 + 1 ≠ 0 := by linarith
+      have hden2 : Real.sqrt 5 - 1 + 2 ≠ 0 := by linarith
+      field_simp [hden, hden2]
+      nlinarith [hsq]
     have hcond : (1 - (0 : ℝ)) * uStar < (1 + 0) * 1 := by
       rw [hu_eq]
       have hsq := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)
@@ -1543,7 +1578,8 @@ theorem o40_self_consistent_eps_witness :
         Real.sqrt_le_sqrt (by norm_num : (1 / 7 : ℝ) ≤ 10 ^ 2)
     refine ⟨?_, ?_, ?_⟩
     · have r1 := h1.2.2.2.1 hsmall
-      simpa only [hu₀_def, Nat.cast_one, one_mul] using r1
+      rw [hu₀_def] at r1
+      simpa only [Nat.cast_one, one_mul] using r1
     · have r2 := h2.2.2.2.2 hlarge
       rw [hu₀_def] at r2
       simpa only [Nat.cast_one, one_mul, show (2 : ℝ) * 10 = 20 by norm_num] using r2
