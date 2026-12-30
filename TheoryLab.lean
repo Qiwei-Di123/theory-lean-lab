@@ -264,3 +264,4 @@ import TheoryLab.NNSubRiemannian.D35NonlinearXORSeparation
 import TheoryLab.NNSubRiemannian.M29ICLMetaGDFiniteSample
 import TheoryLab.NNSubRiemannian.A36TrainedResNetConditioning
 import TheoryLab.NNSubRiemannian.O38NonCommutingAdam
+import TheoryLab.NNSubRiemannian.D36GrokkingDynamicalTransition
