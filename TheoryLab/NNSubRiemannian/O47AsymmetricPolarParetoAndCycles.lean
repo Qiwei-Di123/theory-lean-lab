@@ -481,7 +481,9 @@ theorem asymPolar_lyapunov_and_loss_hasDerivAt {m n : ℕ}
       have heq : R t * orthDiag Q c * orthDiag Q (fun i => c i ^ (-a)) =
           R t * orthDiag Q (fun i => c i ^ (1 - a)) := by
         rw [Matrix.mul_assoc, ← orthDiag_rpow_one Q c, orthDiag_rpow_mul hQ2 hc]
-        congr 2; funext i; congr 1; ring
+        have hexp : (fun i => c i ^ ((1 : ℝ) + -a)) = (fun i => c i ^ (1 - a)) :=
+          funext fun i => by congr 1; ring
+        rw [hexp]
       rwa [heq])
   have hRC_ne : R t * orthDiag Q c ≠ 0 := by
     intro h0
@@ -1032,7 +1034,7 @@ theorem asymPolar_exact_period2_cycle {m n : ℕ}
         simpa [dotProduct, sq] using h
       rw [Matrix.smul_mulVec, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul,
         ← mul_assoc, ← sq, hsq1, one_mul, hEv]
-      exact hcs
+      simpa using hcs
     · refine ⟨by ext r s; simp [S, mul_comm], fun v => ?_⟩
       dsimp only [S]
       have hc_nn : 0 ≤ (η / 2) * c i₀ ^ (1 - (a + b)) :=
@@ -1064,10 +1066,11 @@ theorem asymPolar_exact_period2_cycle {m n : ℕ}
           = (-1 : ℝ) ^ t * ((η / 2) * (c i₀ ^ (-b) * c i₀ ^ (1 - a))) := by ring
         _ = (-1 : ℝ) ^ t * ((η / 2) * c i₀ ^ (1 - (a + b))) := by rw [hcp]
     · dsimp only [P, S]
-      rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
       have hsq1 : (-1 : ℝ) ^ t * (-1 : ℝ) ^ t = 1 := by
         rw [← pow_add, show t + t = 2 * t by ring, pow_mul]; norm_num
-      rw [hsq1, one_smul, hEtE, Matrix.mul_smul, hQQ_sq]
+      have hPtP : ((-1 : ℝ) ^ t • E)ᵀ * ((-1 : ℝ) ^ t • E) = Matrix.of fun r s => q r * q s := by
+        rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hsq1, one_smul, hEtE]
+      rw [hPtP, Matrix.mul_smul, hQQ_sq]
   · intro t
     dsimp only [R, P]
     rw [Matrix.smul_mul, hE_mul_orth, smul_smul, smul_smul, ← sub_smul]
