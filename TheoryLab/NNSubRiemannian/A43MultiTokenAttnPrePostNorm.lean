@@ -466,6 +466,20 @@ theorem postNorm_attn_jacobian_exp_vanishing {T d L : ℕ} {ε α b_s L_F : ℝ}
       _ ≤ q * (q ^ j * tokMax hT v) := mul_le_mul_of_nonneg_left (ih (by omega)) hq_nn
       _ = q ^ (j + 1) * tokMax hT v := by ring
 
+private lemma matCLM_twenty_ball_opNorm_le (W : Matrix (Fin 2) (Fin 2) ℝ)
+    (hW : frobNorm (W - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) :
+    ‖matCLM W‖ ≤ 205 / 10 := by
+  let Δ := W - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+  have hsp : matCLM W = (20 : ℝ) • ContinuousLinearMap.id ℝ (Euc 2) + matCLM Δ := by
+    rw [show W = (20 : ℝ) • 1 + Δ by dsimp only [Δ]; abel, matCLM_add, matCLM_smul, matCLM_one]
+  rw [hsp]
+  have h1 : ‖(20 : ℝ) • ContinuousLinearMap.id ℝ (Euc 2)‖ ≤ 20 := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 20)]
+    have hid : ‖ContinuousLinearMap.id ℝ (Euc 2)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
+    linarith
+  linarith [norm_add_le ((20 : ℝ) • ContinuousLinearMap.id ℝ (Euc 2)) (matCLM Δ),
+    (matCLM_opNorm_le_frobNorm Δ).trans hW]
+
 /-- **A43 Theorem 2 (Post-Norm `tanh`-Value Multi-Token Attention Invariance & `q ≤ 19/20 < 1`)**:
 On the large ball `‖W - 20 • I₂‖_F ≤ 1/2` (`d = 2, ε = 1/4, α = 1`, uniform attention across ANY
 number of tokens `T ≥ 1`):
@@ -551,35 +565,23 @@ theorem postNorm_attn_tanh_saturated_contraction {T : ℕ} (hT : 0 < T)
   have hrms_inv : ∀ i : Fin T, ∀ k : Fin 2,
       (4 / 5 : ℝ) ≤ rmsNormEps (1 / 4) (post i) k ∧ rmsNormEps (1 / 4) (post i) k ≤ 6 / 5 := by
     intro i k
-    have hnorm_hi : ‖post i‖ ^ 2 ≤ (1881 / 100 : ℝ) ^ 2 * 2 := by
-      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
-      simp only [Real.norm_eq_abs, sq_abs]
-      have h0 := hpost_bd i 0; have h1 := hpost_bd i 1
-      nlinarith
     have hs_pos : 0 < ‖post i‖ ^ 2 + 2 * (1 / 4 : ℝ) := by positivity
     have hval : rmsNormEps (1 / 4) (post i) k =
         Real.sqrt 2 / Real.sqrt (‖post i‖ ^ 2 + 2 * (1 / 4 : ℝ)) * post i k := by
       unfold rmsNormEps; rw [real_inner_self_eq_norm_sq]; simp [PiLp.smul_apply, smul_eq_mul]
     rw [hval]
     have hpk := hpost_bd i k
-    have hpk_other : ∀ k' : Fin 2, (1339 : ℝ) / 100 ≤ post i k' ∧ post i k' ≤ (1881 : ℝ) / 100 :=
-      hpost_bd i
+    have hpk_other := hpost_bd i
     have hother_sq : ‖post i‖ ^ 2 ≤ post i k ^ 2 + (1881 / 100 : ℝ) ^ 2 := by
       rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp only [Real.norm_eq_abs, sq_abs]
       fin_cases k
-      · dsimp only [Fin.zero_eta, Fin.mk_one, Fin.isValue]
-        nlinarith [(hpk_other 1).1, (hpk_other 1).2]
-      · dsimp only [Fin.zero_eta, Fin.mk_one, Fin.isValue]
-        nlinarith [(hpk_other 0).1, (hpk_other 0).2]
+      · dsimp only [Fin.zero_eta, Fin.mk_one, Fin.isValue]; nlinarith [(hpk_other 1).1, (hpk_other 1).2]
+      · dsimp only [Fin.zero_eta, Fin.mk_one, Fin.isValue]; nlinarith [(hpk_other 0).1, (hpk_other 0).2]
     have hother_lo : post i k ^ 2 + (1339 / 100 : ℝ) ^ 2 ≤ ‖post i‖ ^ 2 := by
       rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp only [Real.norm_eq_abs, sq_abs]
       fin_cases k
-      · dsimp only [Fin.zero_eta, Fin.mk_one, Fin.isValue]
-        nlinarith [(hpk_other 1).1]
-      · dsimp only [Fin.zero_eta, Fin.mk_one, Fin.isValue]
-        nlinarith [(hpk_other 0).1]
-    have hpk_lo : (1339 : ℝ) / 100 ≤ post i k := hpk.1
-    have hpk_hi : post i k ≤ (1881 : ℝ) / 100 := hpk.2
+      · dsimp only [Fin.zero_eta, Fin.mk_one, Fin.isValue]; nlinarith [(hpk_other 1).1]
+      · dsimp only [Fin.zero_eta, Fin.mk_one, Fin.isValue]; nlinarith [(hpk_other 0).1]
     have hbound_aux : ∀ (P2 pk : ℝ),
         (1339 / 100 : ℝ) ≤ pk → pk ≤ 1881 / 100 →
         pk ^ 2 + (1339 / 100 : ℝ) ^ 2 ≤ P2 →
@@ -587,40 +589,29 @@ theorem postNorm_attn_tanh_saturated_contraction {T : ℕ} (hT : 0 < T)
         (4 / 5 : ℝ) ^ 2 * (P2 + 2 * (1 / 4 : ℝ)) ≤ 2 * pk ^ 2 ∧
         2 * pk ^ 2 ≤ (6 / 5 : ℝ) ^ 2 * (P2 + 2 * (1 / 4 : ℝ)) := fun P2 pk hlo hhi hPlo hPhi =>
       ⟨by nlinarith, by nlinarith⟩
-    have ⟨hsq_lo, hsq_hi⟩ := hbound_aux (‖post i‖ ^ 2) (post i k) hpk_lo hpk_hi hother_lo hother_sq
+    have ⟨hsq_lo, hsq_hi⟩ := hbound_aux (‖post i‖ ^ 2) (post i k) hpk.1 hpk.2 hother_lo hother_sq
+    have hpk_nn : 0 ≤ Real.sqrt 2 * post i k :=
+      mul_nonneg (Real.sqrt_nonneg _) (by linarith [hpk.1])
     constructor
     · rw [div_mul_eq_mul_div, le_div_iff₀ (Real.sqrt_pos.mpr hs_pos)]
       have hsq : ((4 / 5 : ℝ) * Real.sqrt (‖post i‖ ^ 2 + 2 * (1 / 4 : ℝ))) ^ 2 ≤
           (Real.sqrt 2 * post i k) ^ 2 := by
-        rw [mul_pow, mul_pow, Real.sq_sqrt hs_pos.le, Real.sq_sqrt (by norm_num)]
-        exact hsq_lo
+        rw [mul_pow, mul_pow, Real.sq_sqrt hs_pos.le, Real.sq_sqrt (by norm_num)]; exact hsq_lo
       have hsr := Real.sqrt_le_sqrt hsq
-      have hrhs_nn : 0 ≤ Real.sqrt 2 * post i k :=
-        mul_nonneg (Real.sqrt_nonneg _) (by linarith [hpk_lo])
-      rwa [Real.sqrt_sq (by positivity), Real.sqrt_sq hrhs_nn] at hsr
+      rw [Real.sqrt_sq (mul_nonneg (by norm_num) (Real.sqrt_nonneg _)), Real.sqrt_sq hpk_nn] at hsr
+      exact hsr
     · rw [div_mul_eq_mul_div, div_le_iff₀ (Real.sqrt_pos.mpr hs_pos)]
       have hsq : (Real.sqrt 2 * post i k) ^ 2 ≤
           ((6 / 5 : ℝ) * Real.sqrt (‖post i‖ ^ 2 + 2 * (1 / 4 : ℝ))) ^ 2 := by
-        rw [mul_pow, mul_pow, Real.sq_sqrt hs_pos.le, Real.sq_sqrt (by norm_num)]
-        exact hsq_hi
+        rw [mul_pow, mul_pow, Real.sq_sqrt hs_pos.le, Real.sq_sqrt (by norm_num)]; exact hsq_hi
       have hsr := Real.sqrt_le_sqrt hsq
-      have hlhs_nn : 0 ≤ Real.sqrt 2 * post i k :=
-        mul_nonneg (Real.sqrt_nonneg _) (by linarith [hpk_lo])
-      rw [Real.sqrt_sq hlhs_nn, Real.sqrt_sq (mul_nonneg (by norm_num) (Real.sqrt_nonneg _))] at hsr
+      rw [Real.sqrt_sq hpk_nn, Real.sqrt_sq (mul_nonneg (by norm_num) (Real.sqrt_nonneg _))] at hsr
       exact hsr
+  have hW_op : ‖matCLM W‖ ≤ 205 / 10 := matCLM_twenty_ball_opNorm_le W hW
   have hDF_le : ∀ v : Fin T → Euc 2,
       tokMax hT (fun _ => matCLM W (tanhVecDeriv avg ((T : ℝ)⁻¹ • ∑ j : Fin T, v j))) ≤
         (1158 / 100 : ℝ) * tokMax hT v := by
     intro v
-    have hW_op : ‖matCLM W‖ ≤ 205 / 10 := by
-      have hsp : matCLM W = (20 : ℝ) • ContinuousLinearMap.id ℝ (Euc 2) + matCLM Δ := by
-        rw [show W = (20 : ℝ) • 1 + Δ by dsimp only [Δ]; abel, matCLM_add, matCLM_smul, matCLM_one]
-      rw [hsp]
-      have h1 : ‖(20 : ℝ) • ContinuousLinearMap.id ℝ (Euc 2)‖ ≤ 20 := by
-        rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 20)]
-        nlinarith [ContinuousLinearMap.norm_id_le (𝕜 := ℝ) (E := Euc 2)]
-      linarith [norm_add_le ((20 : ℝ) • ContinuousLinearMap.id ℝ (Euc 2)) (matCLM Δ),
-        (matCLM_opNorm_le_frobNorm Δ).trans hW]
     have hsech : ∀ k : Fin 2, (Real.cosh (avg k) ^ 2)⁻¹ ≤ 5644 / 10000 := fun k => by
       rw [sech_sq_eq_one_sub_tanh_sq]
       nlinarith [(htv_bd k).1]
@@ -961,7 +952,7 @@ theorem preNorm_attn_ball_conditioning {T d L : ℕ} {ε R_W M_B : ℝ}
       have : (1 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
       have : γ₂ / (L : ℝ) ≤ γ₂ := div_le_self hγ_nn this
       linarith) m
-    linarith
+    simpa only [← sub_eq_add_neg, mul_neg] using h
   have hm_div : (m : ℝ) * (γ₂ / (L : ℝ)) ≤ γ₂ := by
     have hmL : (m : ℝ) ≤ (L : ℝ) := by exact_mod_cast (by omega : m ≤ L)
     calc (m : ℝ) * (γ₂ / (L : ℝ)) = ((m : ℝ) / (L : ℝ)) * γ₂ := by ring
@@ -1051,7 +1042,7 @@ theorem preNorm_attn_orth_pl_lower {T d L : ℕ} {ε β R_W : ℝ}
         ContinuousLinearMap.id_apply, smul_smul, inner_smul_left, inner_smul_right]
       simp only [conj_trivial]
       rw [inner_stdBasis]
-      simp only [stdBasis, EuclideanSpace.single_apply, Pi.single_apply]
+      simp only [stdBasis, EuclideanSpace.single_apply]
       by_cases hri : r = i
       · subst hri; simp only [↓reduceIte, mul_one]
         dsimp only [s, s₀]
@@ -1094,7 +1085,7 @@ theorem preNorm_attn_orth_pl_lower {T d L : ℕ} {ε β R_W : ℝ}
               attnProb (β • 1) Z₀ i j *
                 (s₀ * if q = ⟨j.val, lt_of_lt_of_le j.isLt hTd⟩ then 1 else 0) := fun j => by
           rw [inner_smul_right, hZ₀_eq j, inner_smul_right, inner_stdBasis]
-          simp only [stdBasis, EuclideanSpace.single_apply, Pi.single_apply]
+          simp only [stdBasis, EuclideanSpace.single_apply]
         rw [Finset.sum_congr rfl fun j _ => hterm j]
         split_ifs with hq
         · rw [Finset.sum_eq_single ⟨q.val, hq⟩]
