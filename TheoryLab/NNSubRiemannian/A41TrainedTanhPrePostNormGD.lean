@@ -1670,8 +1670,8 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
             rw [hd_s, hlin_s]
             dsimp only [stepCLM, eseq, DF, tanhBlock, tanhBlockDeriv, lz]
             simp only [dif_pos hm, ContinuousLinearMap.add_apply, ContinuousLinearMap.id_apply,
-              ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply, map_sub, smul_add, smul_sub]
-            rw [hW_eq, matCLM_add, ContinuousLinearMap.add_apply, map_sub]; abel
+              ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply, map_sub, smul_sub]
+            rw [hW_eq, matCLM_add, ContinuousLinearMap.add_apply, smul_add]; abel
           have hstep_op : ‖stepCLM‖ ≤ 1 + γ / (L : ℝ) := by
             have hDF_le : ‖DF m zm‖ ≤ R := by
               simp only [DF, dif_pos hm, tanhBlockDeriv]
@@ -1757,7 +1757,7 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
               ≤ ‖stepCLM (eseq m)‖ + ((1 / (L : ℝ)) * (K1 * s ^ 2)) := by
                 have htri := (norm_add_le (stepCLM (eseq m) + _) _).trans
                   (add_le_add (norm_add_le _ _) le_rfl)
-                rw [norm_smul, norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos one_pos hL_pos)] at htri
+                simp only [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos one_pos hL_pos)] at htri
                 have hsum : (1 / (L : ℝ)) * ‖matCLM (ΔW ⟨m, hm⟩) (tanhVec zm' - tanhVec zm)‖ +
                     (1 / (L : ℝ)) * ‖matCLM (W ⟨m, hm⟩) (tanhVec zm' - tanhVec zm - tanhVecDeriv zm lz)‖ ≤
                     (1 / (L : ℝ)) * (K1 * s ^ 2) := by
@@ -1911,7 +1911,7 @@ theorem preNorm_tanh_global_gd_convergence {d L : ℕ} {ε R η₀ : ℝ}
   have hd_t : ∀ ℓ : Fin L, frobNorm (Wt t ℓ) ≤ (2 * Cs / μ₀) * ‖x₀ - yStar‖ := fun ℓ =>
     ((hind t).1 ℓ).trans (mul_le_of_le_one_right (by positivity)
       (by linarith [pow_nonneg (show 0 ≤ 1 - η₀ * μ₀ / 2 by linarith [hη₀_le.2.2]) t]))
-  exact ⟨fun ℓ => (hd_t ℓ).trans hr₀_le.2, hd_t, (hind t).2⟩
+  exact ⟨fun ℓ => (hd_t ℓ).trans hr₀_le.2, by simpa only [Cs, mul_assoc] using hd_t, (hind t).2⟩
 
 /-! ### 5. Concrete Witness (`d = 2, ε = 1/4, x₀ = (1, 1)`, ALL Depths `L ≥ 1`) -/
 
