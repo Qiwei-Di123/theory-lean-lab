@@ -92,16 +92,17 @@ theorem spikedCov_eq_sum_add_proj {n : ℕ}
       ∑ i : Fin n, (if i ∈ S then sigEig i else σ2) * (Q a i * Q b i) := by
     unfold orthDiag
     simp only [Matrix.mul_apply, Matrix.diagonal_apply, Matrix.transpose_apply, mul_ite, mul_zero]
-    rw [Finset.sum_congr rfl fun i _ => by rw [Finset.sum_ite_eq' Finset.univ i]; simp]
-    exact Finset.sum_congr rfl fun i _ => by ring
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.sum_ite_eq' Finset.univ i, if_pos (Finset.mem_univ i)]
+    by_cases hi : i ∈ S <;> simp [hi] <;> ring
   have hR : ((∑ i ∈ S, (sigEig i - σ2) • rankOne (q i)) + σ2 • (1 : Matrix (Fin n) (Fin n) ℝ)) a b =
       (∑ i ∈ S, (sigEig i - σ2) * (Q a i * Q b i)) + σ2 * (∑ i : Fin n, Q a i * Q b i) := by
     simp [Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply, rankOne, q, hQab]
-  rw [hL, hR, Finset.mul_sum, ← Finset.sum_filter (s := Finset.univ) (p := fun i => i ∈ S)]
-  have hfilt : Finset.univ.filter (fun i : Fin n => i ∈ S) = S := by ext i; simp
-  rw [hfilt, ← Finset.sum_ite_mem Finset.univ S (fun i => (sigEig i - σ2) * (Q a i * Q b i))]
-  simp only [Finset.mem_univ, true_and]
-  rw [← Finset.sum_add_distrib]
+  rw [hL, hR, Finset.mul_sum,
+    show (∑ i ∈ S, (sigEig i - σ2) * (Q a i * Q b i)) =
+      ∑ i : Fin n, if i ∈ S then (sigEig i - σ2) * (Q a i * Q b i) else 0 by
+        simp [Finset.sum_ite_mem],
+    ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases hi : i ∈ S <;> simp [hi] <;> ring
 
@@ -323,7 +324,7 @@ theorem shaped_wd_compensates_muon_tail_amplification {n : ℕ} (hn : 2 ≤ n)
   have hcBar : 0 < cBar := hσ.trans hσc
   have hlog_pos : 0 < Real.log (cBar / σ2) := Real.log_pos ((one_lt_div hσ).mpr hσc)
   have hηl_pos : 0 < η * lam := mul_pos hη hlam
-  have hO41 := muon_spiked_tail_amplification hn hε0 hε1 hη
+  have hO41 := O41Muon.muon_spiked_tail_amplification hn hε0 hε1 hη
   refine ⟨fun i hi => (hO41.2 i hi).2.2, ?_, ?_, ?_, ?_⟩
   · have hrewrite : (σ2 / cBar) ^ b ≤ ε ↔ (1 / ε) ≤ (cBar / σ2) ^ b := by
       have hpos : 0 < (σ2 / cBar) ^ b := Real.rpow_pos_of_pos (div_pos hσ hcBar) b
@@ -548,7 +549,8 @@ theorem shaped_wd_spectral_filter_and_subspace_invariance {m n : ℕ}
         unfold specFilter
         rw [← Real.div_rpow (div_pos (hc₁.trans h12) hcBar).le (div_pos hc₁ hcBar).le,
           div_div_div_cancel_right₀ hcBar.ne']⟩,
-    fun j q h0 hO0 t => ?_⟩
+    fun j h0 hO0 t => ?_⟩
+  let q : Fin n → ℝ := fun k => Q k j
   have hRq : ∀ d : Fin n → ℝ, (orthDiag Q d).mulVec q = d j • q := fun d => by
     have hQtq : Qᵀ.mulVec q = Pi.single j (1 : ℝ) := by
       ext k
@@ -650,7 +652,7 @@ theorem d44_anisotropic_wd_filtering_witness :
       exact (inv_lt_inv₀ (Real.exp_pos _) (by norm_num)).mpr h3
     exact h2.trans_lt h4
   refine ⟨⟨hrSig, hrNoise, by rw [hrNoise]; dsimp only [η, lam]; norm_num⟩,
-    ⟨by dsimp only [η, lam, ε]; norm_num, hsup, by rw [hsup]; dsimp only [ε]; norm_num⟩,
+    ⟨by dsimp only [η, lam, ε]; norm_num, hsup, hsup.le⟩,
     ⟨by rw [hrNoise]; dsimp only [s, lam]; norm_num,
       by rw [hrSig]; dsimp only [s, lam]; norm_num,
       by rw [hrSig, hrNoise]; dsimp only [s, lam]; norm_num,
@@ -668,7 +670,6 @@ theorem d44_anisotropic_wd_filtering_witness :
       have : (1 - (1 / 16 : ℝ) * 1 * 1 ^ 2) ^ 30 = (1 - (1 / 16 : ℝ)) ^ 30 := by norm_num
       linarith
     norm_num at hcap_n hlo_iso ⊢
-    linarith
   · unfold modeNorm; rw [hrNoise, hrSig]; dsimp only [η, lam, s]
     have hcap_n : (1 / 2 : ℝ) * (1 - (1 - (1 / 16 : ℝ) * 1 * 2 ^ 2) ^ 30) ≤ 1 / 2 := by
       have : 0 ≤ (1 - (1 / 16 : ℝ) * 1 * 2 ^ 2) ^ 30 := pow_nonneg (by norm_num) 30
@@ -677,6 +678,5 @@ theorem d44_anisotropic_wd_filtering_witness :
       have : (1 - (1 / 16 : ℝ) * 1 * (1 / 2) ^ 2) ^ 30 = (1 - (1 / 64 : ℝ)) ^ 30 := by norm_num
       linarith
     norm_num at hcap_n hlo_sig ⊢
-    linarith
 
 end TheoryLab.NNSubRiemannian.D44SpectralFilter
