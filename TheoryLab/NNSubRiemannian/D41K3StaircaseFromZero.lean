@@ -403,6 +403,7 @@ theorem k3_handoff_1b_loss_le {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / 51
 
 /-! ### 3. End-to-End `K = 3` Simultaneous Discrete GD From Exact Zero -/
 
+set_option maxHeartbeats 600000 in
 /-- **D41 Theorem 2 (End-to-End `K = 3` Coupled Staircase Discrete GD From Exact `(0, 0, 0)`)**:
 There exist explicit constants `C_PL > 0` and `η₀ > 0` such that for ALL `0 < η ≤ η₀`,
 discrete GD `w_{t+1} = stairGDStep 1 η w_t` starting from **exact zero `w₀ = (0, 0, 0)`**:
@@ -410,7 +411,6 @@ discrete GD `w_{t+1} = stairGDStep 1 η w_t` starting from **exact zero `w₀ = 
    while preserving exact causal ordering `0 ≤ w_t 2 ≤ w_t 1 ≤ w_t 0` for all `t ≤ T`;
 2. Converges globally geometrically thereafter: `L(w_{T + s}) ≤ (1 - η / (2 C_PL))^s * (19/20)² / 2`;
 3. Drives `L(w_t) → 0` and `w_t → (1, 1, 1)` (simultaneously learning `x₀`, `x₀ x₁`, and `x₀ x₁ x₂`!). -/
-set_option maxHeartbeats 600000 in
 theorem staircase_k3_gd_from_zero :
     ∃ (C_PL η₀ : ℝ), 0 < C_PL ∧ 0 < η₀ ∧
       ∀ η : ℝ, 0 < η → η ≤ η₀ →
@@ -703,33 +703,34 @@ theorem staircase_k3_gd_from_zero :
           (by
             have h2L : Tendsto (fun t => 2 * D38Staircase.staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) := by
               simpa using hL_tend.const_mul 2
-            simpa [Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp h2L)
+            have hcomp := (Real.continuous_sqrt.tendsto 0).comp h2L
+            rw [Real.sqrt_zero] at hcomp; exact hcomp)
       exact hsq.congr fun t => Real.sqrt_sq_eq_abs _
     simpa using h0.add_const (1 : ℝ)
   have hp0_tend : Tendsto (fun t => w t 0) atTop (𝓝 1) :=
     hsq_tend (fun t => w t 0) fun t => by
-      have h := (k3_grad_and_loss_exact (w t)).1; dsimp only at h
+      have h := (k3_grad_and_loss_exact (w t)).1
       rw [h]; nlinarith only [sq_nonneg (1 - w t 0 * w t 1), sq_nonneg (1 - w t 0 * w t 1 * w t 2)]
   have hp1_tend : Tendsto (fun t => w t 0 * w t 1) atTop (𝓝 1) :=
     hsq_tend (fun t => w t 0 * w t 1) fun t => by
-      have h := (k3_grad_and_loss_exact (w t)).1; dsimp only at h
+      have h := (k3_grad_and_loss_exact (w t)).1
       rw [h]; nlinarith only [sq_nonneg (1 - w t 0), sq_nonneg (1 - w t 0 * w t 1 * w t 2)]
   have hp2_tend : Tendsto (fun t => w t 0 * w t 1 * w t 2) atTop (𝓝 1) :=
     hsq_tend (fun t => w t 0 * w t 1 * w t 2) fun t => by
-      have h := (k3_grad_and_loss_exact (w t)).1; dsimp only at h
+      have h := (k3_grad_and_loss_exact (w t)).1
       rw [h]; nlinarith only [sq_nonneg (1 - w t 0), sq_nonneg (1 - w t 0 * w t 1)]
   have hw1_tend : Tendsto (fun t => w t 1) atTop (𝓝 1) := by
     have hdiv := hp1_tend.div hp0_tend (by norm_num)
     rw [div_one] at hdiv
     refine hdiv.congr' ?_
     filter_upwards [hp0_tend.eventually (lt_mem_nhds (by norm_num : (0 : ℝ) < 1))] with t ht
-    field_simp [ht.ne']
+    change (w t 0 * w t 1) / w t 0 = w t 1; field_simp [ht.ne']
   have hw2_tend : Tendsto (fun t => w t 2) atTop (𝓝 1) := by
     have hdiv := hp2_tend.div hp1_tend (by norm_num)
     rw [div_one] at hdiv
     refine hdiv.congr' ?_
     filter_upwards [hp1_tend.eventually (lt_mem_nhds (by norm_num : (0 : ℝ) < 1))] with t ht
-    field_simp [ht.ne']
+    change (w t 0 * w t 1 * w t 2) / (w t 0 * w t 1) = w t 2; field_simp [ht.ne']
   exact ⟨T, hT_real, hordT, hlossT, hrate, hL_tend, hp0_tend, hw1_tend, hw2_tend⟩
 
 /-! ### 4. Concrete `K = 3` Staircase-vs-Leap-3 Separation Witness -/
