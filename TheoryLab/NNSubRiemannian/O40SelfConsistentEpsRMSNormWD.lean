@@ -550,8 +550,7 @@ theorem rmsnormEps_radial_step_exact {d : ℕ} {η lam a₀ ε : ℝ} (hd : 0 < 
       rw [hvh, smul_smul, ← sub_smul, smul_smul]
       congr 1
       have hγs : s - ‖W‖ ^ 2 = γ := by dsimp only [s]; ring
-      change Real.sqrt (d : ℝ) / Real.sqrt s * (a₀ * ‖W‖⁻¹) -
-          Real.sqrt (d : ℝ) / Real.sqrt s * (a₀ * ‖W‖ / s) =
+      change Real.sqrt (d : ℝ) / Real.sqrt s * (a₀ * ‖W‖⁻¹ - a₀ * ‖W‖ / s) =
         a₀ * γ * Real.sqrt (d : ℝ) / (s * Real.sqrt s)
       field_simp [hr_pos.ne', hs_pos.ne', (Real.sqrt_pos.mpr hs_pos).ne']
       nlinarith [hγs]
@@ -922,7 +921,7 @@ theorem rmsnormEps_radial_supercritical_convergence {d : ℕ} {η lam a₀ ε : 
             _ ≤ epsRadialMap d η lam a₀ ε rStar := hmono hp.le hrStar_pos.le ih.2
             _ = rStar := (hcmp rStar hrStar_pos).2.1 rfl
         exact ⟨ih.1.trans hge, hup⟩
-    have hmon : Monotone seq := monotone_nat_of_succ_le fun n => by
+    have hmon : Monotone seq := monotone_nat_of_le_succ fun n => by
       have hp : 0 < seq n := lt_of_lt_of_le hr₀ (hstep_bnd n).1
       rw [hsucc n]
       rcases eq_or_lt_of_le (hstep_bnd n).2 with heq | hlt
@@ -1036,7 +1035,7 @@ private lemma rmsNormEps_step_orth_decomp {d : ℕ} {η lam ε : ℝ} (hd : 0 < 
     have hw_term : (1 - η * lam) • w = ((1 - η * lam) * r) • vHat := by
       rw [congrArg ((1 - η * lam) • ·) hw_eq_r, smul_smul]
     have hd_term : η • rmsNormEpsDeriv ε w h = (η * c₀ * (α₀ * a)) • vHat + (η * c₀) • hp := by
-      rw [hinner_d, smul_add, smul_add, smul_smul, smul_smul, smul_smul]
+      rw [hinner_d, smul_add, smul_add, smul_smul η c₀, smul_smul (η * c₀) (α₀ * a), smul_smul η c₀ hp]
     rw [hw_term, hd_term, ← add_assoc, ← add_smul]
   rw [hdecomp, ← real_inner_self_eq_norm_sq]
   have hc : inner ℝ hp vHat = 0 := by rw [real_inner_comm]; exact horth_hp
