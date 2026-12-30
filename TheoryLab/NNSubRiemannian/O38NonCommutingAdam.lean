@@ -90,7 +90,7 @@ theorem flat_eigenmode_diag_precond_lower {d : ℕ} (hd : 0 < d)
   intro S wMax wMin
   have hS_cancel : ∀ u : Fin d → ℝ,
       let w : Fin d → ℝ := fun i => Real.sqrt (D i) * u i
-      S.mulVec w = (Matrix.diagonal (fun i => (Real.sqrt (D i))⁻¹)).mulVec (H.mulVec u) := fun u => by
+      S.mulVec w = (Matrix.diagonal (fun i => (Real.sqrt (D i))⁻¹)).mulVec (H.mulVec u) := fun u w => by
     have hinv : (Matrix.diagonal (fun i => (Real.sqrt (D i))⁻¹)).mulVec w = u := by
       ext i; simp only [Matrix.mulVec_diagonal, w]
       have hs : Real.sqrt (D i) ≠ 0 := (Real.sqrt_pos.mpr (hD i)).ne'
@@ -109,7 +109,7 @@ theorem flat_eigenmode_diag_precond_lower {d : ℕ} (hd : 0 < d)
           = ∑ i : Fin d, lam * (u i ^ 2) := by
               refine Finset.sum_congr rfl fun i _ => ?_
               have hs : Real.sqrt (D i) ≠ 0 := (Real.sqrt_pos.mpr (hD i)).ne'
-              field_simp [hs]; ring
+              field_simp [hs]
         _ = ∑ _i : Fin d, (lam * c) := Finset.sum_congr rfl fun i _ => by rw [hflat i]
         _ = lam * ((d : ℝ) * c) := by
               rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
@@ -210,26 +210,24 @@ theorem rotated_2d_jacobi_cond_exact (θ : ℝ) {κ : ℝ} (hκ : 1 ≤ κ) :
       have hsq : Real.sqrt h00 * Real.sqrt h00 = h00 := Real.mul_self_sqrt hh00_pos.le
       change (Real.sqrt h00)⁻¹ * h00 * (Real.sqrt h00)⁻¹ = 1
       field_simp [hs]; linarith [hsq]
-    · simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, ρ]
-      rw [Real.sqrt_mul hh00_pos.le h11]
-      simp only [div_eq_mul_inv, mul_inv_rev]; ring
-    · simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, ρ]
+    · change (Real.sqrt h00)⁻¹ * H 0 1 * (Real.sqrt h11)⁻¹ = ρ
+      simp only [ρ, Real.sqrt_mul hh00_pos.le h11, div_eq_mul_inv, mul_inv_rev]; ring
+    · change (Real.sqrt h11)⁻¹ * H 1 0 * (Real.sqrt h00)⁻¹ = ρ
       have hsym : H 1 0 = H 0 1 := rfl
-      rw [hsym, Real.sqrt_mul hh00_pos.le h11]
-      simp only [div_eq_mul_inv, mul_inv_rev]; ring
+      simp only [hsym, ρ, Real.sqrt_mul hh00_pos.le h11, div_eq_mul_inv, mul_inv_rev]; ring
     · simp only [Fin.isValue, Matrix.cons_val_one]
       have hs : Real.sqrt h11 ≠ 0 := (Real.sqrt_pos.mpr hh11_pos).ne'
       have hsq : Real.sqrt h11 * Real.sqrt h11 = h11 := Real.mul_self_sqrt hh11_pos.le
       change (Real.sqrt h11)⁻¹ * h11 * (Real.sqrt h11)⁻¹ = 1
       field_simp [hs]; linarith [hsq]
   have heig1 : S.mulVec ![1, 1] = (1 + ρ) • ![1, 1] := by
-    rw [hS_eq]; ext i; fin_cases i <;>
-      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Pi.smul_apply, smul_eq_mul, Fin.isValue] <;> ring
+    have hmul : (![![1, ρ], ![ρ, 1]] : Matrix (Fin 2) (Fin 2) ℝ).mulVec ![1, 1] = (1 + ρ) • ![1, 1] := by
+      ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+    rwa [hS_eq]
   have heig2 : S.mulVec ![1, -1] = (1 - ρ) • ![1, -1] := by
-    rw [hS_eq]; ext i; fin_cases i <;>
-      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Pi.smul_apply, smul_eq_mul, Fin.isValue] <;> ring
+    have hmul : (![![1, ρ], ![ρ, 1]] : Matrix (Fin 2) (Fin 2) ℝ).mulVec ![1, -1] = (1 - ρ) • ![1, -1] := by
+      ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+    rwa [hS_eq]
   have hlo : 1 + ((κ - 1) ^ 2 / (4 * κ)) * Real.sin (2 * θ) ^ 2 ≤ κEff := by
     have h1m : 0 < 1 - |ρ| := by linarith
     have h1p : 1 ≤ 1 + |ρ| := by linarith [abs_nonneg ρ]
@@ -444,7 +442,7 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
                 _ = dotProduct x (H.mulVec dstep) := by rw [hHs, dotProduct_comm]
             rw [Matrix.mulVec_sub, Matrix.mulVec_smul, sub_dotProduct, smul_dotProduct,
               dotProduct_sub, dotProduct_sub, dotProduct_smul, dotProduct_smul,
-              smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, hsym]
+              smul_eq_mul, smul_eq_mul, smul_eq_mul, hsym]
             have hcomm : dotProduct (H.mulVec x) dstep = dotProduct x (H.mulVec dstep) := by
               rw [dotProduct_comm, hsym]
             rw [hcomm]; simp only [g, hsym]; ring
@@ -485,7 +483,7 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
           simp only [dotProduct, dstep, Finset.mul_sum]
           refine Finset.sum_le_sum fun i _ => ?_
           have h := mul_le_mul_of_nonneg_right (hp_bounds i).1 (sq_nonneg (g i))
-          simpa only [sq, mul_left_comm, mul_comm] using h
+          exact h.trans_eq (by ring)
         have hpl_step : f (traj (t + 1)).1 ≤ ρ * f x := by
           have h1 := hPL x
           have h2 : η * μ / (Real.sqrt VMax + ε) * f x ≤
@@ -527,7 +525,7 @@ theorem rmsprop_noncommuting_global_convergence {d : ℕ}
     dsimp only [f]
     rw [Matrix.mulVec_sub, Matrix.mulVec_smul, sub_dotProduct, smul_dotProduct,
       dotProduct_sub, dotProduct_sub, dotProduct_smul, dotProduct_smul,
-      smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, hsym]
+      smul_eq_mul, smul_eq_mul, smul_eq_mul, hsym]
     have hcomm : dotProduct (H.mulVec x) dstep = dotProduct x (H.mulVec dstep) := by
       rw [dotProduct_comm, hsym]
     rw [hcomm]; simp only [g, hsym]; ring
@@ -579,8 +577,8 @@ lemma adamEma_eq_sum (β : ℝ) (g : ℕ → ℝ) :
           ∑ s ∈ Finset.range t, β ^ (t - s) * g s :=
         Finset.sum_congr rfl fun s hs => by
           have hs' : s < t := Finset.mem_range.mp hs
-          rw [show t - s = (t - 1 - s) + 1 by omega, pow_succ']
-      rw [hsum]; ring
+          rw [show t - s = (t - 1 - s) + 1 by omega, pow_succ', mul_assoc]
+      rw [hsum]
 
 /-- **O38 Theorem 4 (Universal Coupled `(m_t, v_t)` Adam Bias-Corrected Step Bound)**:
 For ANY `0 ≤ β₁ < 1`, `0 < β₂ < 1` with `β₁² < β₂`, ANY `ε > 0`, ANY gradient sequence `g : ℕ → ℝ`,
@@ -609,11 +607,11 @@ theorem adam_ema_step_bound {β₁ β₂ ε : ℝ}
   have hgeom : ∑ s ∈ Finset.range t, γ ^ (t - 1 - s) ≤ 1 / (1 - γ) := by
     have hsum_eq : ∑ s ∈ Finset.range t, γ ^ (t - 1 - s) = ∑ k ∈ Finset.range t, γ ^ k :=
       Finset.sum_bij (fun s _ => t - 1 - s)
-        (fun s hs => by rw [Finset.mem_range] at hs ⊢; omega)
+        (fun s hs => by rw [Finset.mem_range] at hs ⊢; dsimp only; omega)
         (fun s₁ hs₁ s₂ hs₂ h => by
           rw [Finset.mem_range] at hs₁ hs₂; dsimp only at h; omega)
         (fun k hk => ⟨t - 1 - k, by rw [Finset.mem_range] at hk ⊢; omega,
-          by rw [Finset.mem_range] at hk; omega⟩)
+          by rw [Finset.mem_range] at hk; dsimp only; omega⟩)
         (fun _ _ => rfl)
     rw [hsum_eq, geom_sum_eq hγ1.ne, show (γ ^ t - 1) / (γ - 1) = (1 - γ ^ t) / (1 - γ) by
       field_simp [show γ - 1 ≠ 0 by linarith, show 1 - γ ≠ 0 by linarith]; ring]
@@ -683,7 +681,6 @@ theorem adam_ema_step_bound {β₁ β₂ ε : ℝ}
                   intro h; apply hv0; simp [vHat, h]
                 field_simp [hvt_ne, h1m1.ne', h1m2.ne',
                   show 1 - β₂ ≠ 0 by linarith, show 1 - γ ≠ 0 by linarith]
-                ring
       have hl_nn : 0 ≤ |mHat| / Real.sqrt vHat := div_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)
       have hr_nn : 0 ≤ ((1 - β₁) / (1 - β₁ ^ t)) *
           Real.sqrt ((1 - β₂ ^ t) / ((1 - β₂) * (1 - γ))) :=
