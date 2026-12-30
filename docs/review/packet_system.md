@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `03f0a1a`, committed `2026-12-30 10:22:12 +0000`)
-- **Generated**: `2026-12-30 10:26 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 275 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `275` Lean files (`262,234` lines), **`1824`** public `theorem` declarations, **`1134`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=41 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `832976a`, committed `2026-12-30 10:49:32 +0000`)
+- **Generated**: `2026-12-30 10:54 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 276 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `276` Lean files (`263,756` lines), **`1834`** public `theorem` declarations, **`1147`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=39 (Architecture) | `O`=41 (Optimizers) | `D`=39 (Dynamics & Generalization) | `M`=33 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -143,7 +143,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID (conditional analysis) | `D04, D08–D11, D13, D14` — conditional PL convergence, `∑ η_k` dichotomy, WSD noise floor & exact `O(1/n)` / linear cooldown variance laws. |
 | **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, AND `D39` exact high-dimensional isotropic Ri… |
 | **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37, D36` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a concrete RoPE network (`S⁺ ≡ 0`, pure `S⁻` drift); `D36` closes the end-to-… |
-| **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30` — dimensionally consistent update rules & `abc`-parametrization, plus `M30` exact multi-step `μP` macroscopic `(α, p, H)` closure & width transfer across ANY `N₁, N₂ ≥ 1`, `∀ t : ℕ`, `∀ gFn` (2-layer line… |
+| **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30, M33` — dimensionally consistent update rules, `M30` exact linear multi-step `μP` closure, AND `M33` unconditional Du et al. smooth-activation `NTK` global exponential convergence (ZERO assumed loss bounds… |
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction & `M31` dynamic WD closure control (`p`-homogeneous `e^{-2λt}` balance decay, full-matrix acti… |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID (coercivity discharged on RoPE) | `M03, M07, O37` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking with coercivity (`κ = 1`) discharged on concrete nonlinear RoPE… |
 | **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13, M32` — scaling laws from prescribed spectra PLUS `M32` (`272` files, `2,903` decls): first-principles `2^L × 2^L` hierarchical-tree Haar & discrete 1D periodic Sobolev/Matérn emergence (`γ =… |
@@ -360,7 +360,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D38`** (12 thms): D38 (`D-1` | `D01 × D08 × M31`): — Coupled Hierarchical Staircase Learning on `Bool^d` vs. Pure Leap-`K` Parit…
 - **`D39`** (24 thms): D39 (`D-4` | `D05 × D09 × M16` | High-Dimensional Isotropic Ridge & Ridgeless Double Descent)
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (32 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (33 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -393,6 +393,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M30`** (4 thms): M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & No…
 - **`M31`** (9 thms): M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction &…
 - **`M32`** (14 thms): M32 (`M-4` | `M04`): — First-Principles Spectral Emergence & Systems-Overhead Distortion for Neural Scaling La…
+- **`M33`** (10 thms): M33 (`M-1` | `M01 × M30` | Unconditional Nonlinear `NTK` Convergence & `μP` Coupling Limit)
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (44 unnumbered Support + 25 sealed `E` modules)
 - `TheoryLab/Support/` (44 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
@@ -403,6 +404,141 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `M33` — M33 (`M-1` | `M01 × M30` | Unconditional Nonlinear `NTK` Convergence & `μP` Coupling Limit)
+*File*: `TheoryLab/NNSubRiemannian/M33NonlinearNTKAndMuPLimit.lean` (1522 lines | 10 theorems, 13 lemmas, 10 defs)
+
+```lean
+theorem mvt_taylor1_remainder {σ σ' : ℝ → ℝ} {L₂ : ℝ} (hL₂ : 0 ≤ L₂)
+    (hd : ∀ z, HasDerivAt σ (σ' z) z)
+    (hlip : ∀ a b, |σ' a - σ' b| ≤ L₂ * |a - b|) (z₁ z₂ : ℝ) :
+    |σ z₂ - σ z₁ - σ' z₁ * (z₂ - z₁)| ≤ L₂ * (z₂ - z₁) ^ 2
+
+theorem symm_contraction_norm_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hSym : Aᵀ = A) {lamLo lamHi η : ℝ} (_hlo0 : 0 ≤ lamLo) (hη : 0 < η) (hηHi : η * lamHi ≤ 1)
+    (hlo : ∀ v : Fin n → ℝ, lamLo * dotProduct v v ≤ dotProduct v (A.mulVec v))
+    (hhi : ∀ v : Fin n → ℝ, dotProduct v (A.mulVec v) ≤ lamHi * dotProduct v v)
+    (r : Fin n → ℝ) :
+    vecNorm ((1 - η • A).mulVec r) ≤ (1 - η * lamLo) * vecNorm r
+
+theorem hasDerivAt_ntkLoss_entry {N n d : ℕ} (a : Fin N → ℝ) {σ σ' : ℝ → ℝ}
+    (hd : ∀ z, HasDerivAt σ (σ' z) z) (x : Fin n → Fin d → ℝ) (y : Fin n → ℝ)
+    (W : Fin N → Fin d → ℝ) (j₀ : Fin N) (k₀ : Fin d) :
+    HasDerivAt
+      (fun t : ℝ => (2 : ℝ)⁻¹ * vecNormSq (ntkRes a σ x y (Function.update W j₀ (Function.update (W j₀) k₀ t))))
+      (∑ i : Fin n, ntkRes a σ x y W i *
+        ((Real.sqrt N)⁻¹ * a j₀ * σ' (dotProduct (W j₀) (x i)) * x i k₀))
+      (W j₀ k₀)
+
+theorem ntkGram_psd_and_upper {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ} {L₁ R : ℝ}
+    (hL₁ : 0 ≤ L₁) (hR : 0 ≤ R) (hσ' : ∀ z, |σ' z| ≤ L₁)
+    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
+    (W : Fin N → Fin d → ℝ) (v : Fin n → ℝ) :
+    0 ≤ dotProduct v ((ntkGram σ' x W).mulVec v) ∧
+    dotProduct v ((ntkGram σ' x W).mulVec v) ≤ (n : ℝ) * L₁ ^ 2 * R ^ 2 * dotProduct v v
+
+theorem ntkGram_perturbation_bound {N n d : ℕ} (hN : 0 < N) {σ' : ℝ → ℝ} {L₁ L₂ R D : ℝ}
+    (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂) (hR : 0 ≤ R) (hD : 0 ≤ D)
+    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ a b, |σ' a - σ' b| ≤ L₂ * |a - b|)
+    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
+    (W W₀ : Fin N → Fin d → ℝ) (hW : ∀ j, vecNorm (W j - W₀ j) ≤ D)
+    (v : Fin n → ℝ) :
+    |dotProduct v ((ntkGram σ' x W - ntkGram σ' x W₀).mulVec v)| ≤
+      (2 * (n : ℝ) * L₁ * L₂ * R ^ 3 * D) * dotProduct v v
+
+theorem ntkStep_weight_drift {N n d : ℕ} {η L₁ R : ℝ}
+    (hη : 0 ≤ η) (hL₁ : 0 ≤ L₁) (hR : 0 ≤ R)
+    (a : Fin N → ℝ) (ha : ∀ j, (a j) ^ 2 = 1)
+    {σ σ' : ℝ → ℝ} (hσ' : ∀ z, |σ' z| ≤ L₁)
+    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
+    (y : Fin n → ℝ) (W : Fin N → Fin d → ℝ) (j : Fin N) :
+    vecNorm (ntkStep η a σ σ' x y W j - W j) ≤
+      (η * L₁ * R * Real.sqrt n / Real.sqrt N) * vecNorm (ntkRes a σ x y W)
+
+theorem ntk_nonlinear_unconditional_global_exp_conv {N n d : ℕ} (hN : 0 < N) (hn : 0 < n)
+    (a : Fin N → ℝ) (ha : ∀ j, (a j) ^ 2 = 1)
+    {σ σ' : ℝ → ℝ} {L₁ L₂ R lam₀ η : ℝ}
+    (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂) (hR : 0 ≤ R) (hlam₀ : 0 < lam₀) (hη : 0 < η)
+    (hd : ∀ z, HasDerivAt σ (σ' z) z)
+    (hσ' : ∀ z, |σ' z| ≤ L₁) (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
+    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
+    (y : Fin n → ℝ) (W₀ : Fin N → Fin d → ℝ)
+    (hη_ub : η * ((n : ℝ) * L₁ ^ 2 * R ^ 2) ≤ 1)
+    (hK₀ : ∀ v : Fin n → ℝ, lam₀ * dotProduct v v ≤ dotProduct v ((ntkGram σ' x W₀).mulVec v))
+    (hW1 : 2 * (n : ℝ) * L₁ * L₂ * R ^ 3 *
+        (4 * L₁ * R * Real.sqrt n * vecNorm (ntkRes a σ x y W₀) / (lam₀ * Real.sqrt N)) ≤ lam₀ / 2)
+    (hW2 : (η * L₁ ^ 2 * L₂ * R ^ 4 * (n : ℝ) * Real.sqrt n / Real.sqrt N) *
+        vecNorm (ntkRes a σ x y W₀) ≤ lam₀ / 4) :
+    let W : ℕ → Fin N → Fin d → ℝ := fun t => (ntkStep η a σ σ' x y)^[t] W₀
+    let r₀ := vecNorm (ntkRes a σ x y W₀)
+    let ρ := 1 - η * lam₀ / 4
+    let Dmax := 4 * L₁ * R * Real.sqrt n * r₀ / (lam₀ * Real.sqrt N)
+    ∀ t : ℕ,
+      vecNorm (ntkRes a σ x y (W t)) ≤ ρ ^ t * r₀ ∧
+      (∀ j : Fin N, vecNorm (W t j - W₀ j) ≤ Dmax) ∧
+      (∀ v : Fin n → ℝ, |dotProduct v ((ntkGram σ' x (W t) - ntkGram σ' x W₀).mulVec v)| ≤
+        (lam₀ / 2) * dotProduct v v) ∧
+      (∀ v : Fin n → ℝ, (lam₀ / 2) * dotProduct v v ≤
+        dotProduct v ((ntkGram σ' x (W t)).mulVec v))
+
+theorem mup_nonlinear_replication_invariance {N k n d : ℕ} (hN : 0 < N) (hk : 0 < k)
+    (η : ℝ) (σ σ' : ℝ → ℝ) (x : Fin n → Fin d → ℝ) (y : Fin n → ℝ)
+    (st₀ : (Fin N → ℝ) × (Fin N → Fin d → ℝ)) :
+    let replIdx : Fin (N * k) → Fin N := fun j => ⟨j.val / k, Nat.div_lt_of_lt_mul (by linarith [j.isLt])⟩
+    let repl : (Fin N → ℝ) × (Fin N → Fin d → ℝ) →
+        (Fin (N * k) → ℝ) × (Fin (N * k) → Fin d → ℝ)
+
+theorem mup_nonlinear_w1_coupling_gronwall {N₁ N₂ n d T : ℕ}
+    (hN₁ : 0 < N₁) (hN₂ : 0 < N₂)
+    (π : Fin N₁ → Fin N₂ → ℝ)
+    (hπ_nn : ∀ j l, 0 ≤ π j l)
+    (hπ_l : ∀ j : Fin N₁, ∑ l : Fin N₂, π j l = (N₁ : ℝ)⁻¹)
+    (hπ_r : ∀ l : Fin N₂, ∑ j : Fin N₁, π j l = (N₂ : ℝ)⁻¹)
+    {η B_σ L₁ L₂ R Y A : ℝ}
+    (hη : 0 ≤ η) (hB : 0 ≤ B_σ) (hL₁ : 0 ≤ L₁) (hL₂ : 0 ≤ L₂)
+    (hR : 0 ≤ R) (hY : 0 ≤ Y) (hA : 0 ≤ A)
+    {σ σ' : ℝ → ℝ}
+    (hd : ∀ z, HasDerivAt σ (σ' z) z)
+    (hσ_b : ∀ z, |σ z| ≤ B_σ) (hσ' : ∀ z, |σ' z| ≤ L₁)
+    (hlip : ∀ z₁ z₂, |σ' z₁ - σ' z₂| ≤ L₂ * |z₁ - z₂|)
+    (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
+    (y : Fin n → ℝ) (hy : ∀ i, |y i| ≤ Y)
+    (st₁₀ : (Fin N₁ → ℝ) × (Fin N₁ → Fin d → ℝ))
+    (st₂₀ : (Fin N₂ → ℝ) × (Fin N₂ → Fin d → ℝ))
+    (hbd₁ : ∀ t < T, ∀ j : Fin N₁, |((mupNLStep η σ σ' x y)^[t] st₁₀).1 j| ≤ A)
+    (hbd₂ : ∀ t < T, ∀ l : Fin N₂, |((mupNLStep η σ σ' x y)^[t] st₂₀).1 l| ≤ A) :
+    let st₁ := fun t => (mupNLStep η σ σ' x y)^[t] st₁₀
+    let st₂ := fun t => (mupNLStep η σ σ' x y)^[t] st₂₀
+    let Kr := A * B_σ + Y
+    let Mf := max B_σ (A * L₁ * R)
+    let C := (n : ℝ) * ((B_σ + R * A * L₁) * Mf + max (R * Kr * L₁) (Kr * L₁ * R + R ^ 2 * Kr * A * L₂))
+    ∀ t ≤ T,
+      couplingDist π (st₁ t) (st₂ t) ≤ Real.exp (η * C * t) * couplingDist π st₁₀ st₂₀ ∧
+      (t < T → ∀ i : Fin n,
+        |mupNLPred σ (st₁ t) (x i) - mupNLPred σ (st₂ t) (x i)| ≤
+          Mf * Real.exp (η * C * t) * couplingDist π st₁₀ st₂₀)
+
+theorem m33_ntk_vs_mup_tanh_witness :
+    (∀ (N : ℕ), 1024 ≤ N →
+      let W₀ : Fin N → Fin 1 → ℝ := fun _ _ => 0
+      let a : Fin N → ℝ := fun _ => 1
+      let x : Fin 1 → Fin 1 → ℝ := fun _ _ => 1
+      let y : Fin 1 → ℝ := fun _ => 1
+      let W : ℕ → Fin N → Fin 1 → ℝ :=
+        fun t => (ntkStep (1 / 2) a Real.tanh (fun z => (Real.cosh z)⁻¹ ^ 2) x y)^[t] W₀
+      ∀ t : ℕ,
+        vecNorm (ntkRes a Real.tanh x y (W t)) ≤ (7 / 8 : ℝ) ^ t ∧
+        (∀ j : Fin N, vecNorm (W t j - W₀ j) ≤ 4 / Real.sqrt N)) ∧
+    (∀ (N : ℕ), 0 < N →
+      let st₀ : (Fin N → ℝ) × (Fin N → Fin 1 → ℝ) := (fun _ => 1, fun _ _ => 0)
+      let x : Fin 1 → Fin 1 → ℝ := fun _ _ => 1
+      let y : Fin 1 → ℝ := fun _ => 1
+      let st₁ := mupNLStep (1 / 2) Real.tanh (fun z => (Real.cosh z)⁻¹ ^ 2) x y st₀
+      (∀ j : Fin N, st₁.2 j 0 = 1 / 2) ∧
+      mupNLFeatGram Real.tanh x st₀.2 0 0 = 0 ∧
+      1 / 9 < mupNLFeatGram Real.tanh x st₁.2 0 0)
+
+```
 
 ### `D39` — D39 (`D-4` | `D05 × D09 × M16` | High-Dimensional Isotropic Ridge & Ridgeless Double Descent)
 *File*: `TheoryLab/NNSubRiemannian/D39HighDimDoubleDescent.lean` (974 lines | 24 theorems, 3 lemmas, 9 defs)
@@ -535,136 +671,5 @@ theorem d39_double_descent_witness :
     (3 : ℝ) < 2 ^ 2 ∧
     hdRidgeOptRisk 1 2 1 = (Real.sqrt 17 - 1) / 2 ∧
     hdRidgeOptRisk 1 2 1 < 2
-
-```
-
-### `O41` — O41 (`O-1` | `O02 × O07 × E08`): — Coupled Multi-Step `Muon` Trajectories: Spectral Stationarity, `O(m) × O(n)` Equivariance, — `κ`-Free Rates, Period-2 Limit Cycles & `√r` Speedup
-*File*: `TheoryLab/NNSubRiemannian/O41MuonMultiStepTrajectories.lean` (655 lines | 11 theorems, 1 lemmas, 1 defs)
-
-```lean
-theorem spec_smooth_muon_descent_step {m n : ℕ}
-    {f : Matrix (Fin m) (Fin n) ℝ → ℝ}
-    {W G P : Matrix (Fin m) (Fin n) ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
-    {η L_spec : ℝ} (hη : 0 ≤ η) (hpol : IsRectPolar G P S)
-    (hsmooth : f (W - η • P) ≤ f W - η * frobInner G P + (L_spec / 2) * η ^ 2) :
-    f (W - η • P) ≤ f W - η * Matrix.trace S + (L_spec / 2) * η ^ 2 ∧
-    (∀ V : Matrix (Fin m) (Fin n) ℝ, SpecLe V 1 → frobInner G V ≤ Matrix.trace S) ∧
-    (0 ≤ Matrix.trace S) ∧
-    (0 ≤ η * Matrix.trace S)
-
-theorem muon_nonconvex_stationarity_rate {T : ℕ} (hT : 0 < T)
-    (fVal gNuc : ℕ → ℝ) {fStar η L_spec : ℝ}
-    (hη : 0 < η) (hL : 0 < L_spec)
-    (hf_lo : fStar ≤ fVal T)
-    (hstep : ∀ t < T, fVal (t + 1) ≤ fVal t - η * gNuc t + (L_spec / 2) * η ^ 2) :
-    (∑ t ∈ Finset.range T, gNuc t ≤ (fVal 0 - fStar) / η + (L_spec / 2) * η * (T : ℝ)) ∧
-    (∃ t < T, gNuc t ≤ (fVal 0 - fStar) / (η * (T : ℝ)) + (L_spec / 2) * η) ∧
-    (∀ Δ : ℝ, fVal 0 - fStar ≤ Δ → 0 < Δ →
-      η = Real.sqrt (2 * Δ / (L_spec * (T : ℝ))) →
-      ∃ t < T, gNuc t ≤ Real.sqrt (2 * L_spec * Δ / (T : ℝ)))
-
-theorem isRectPolar_orth_conj {m n : ℕ}
-    {G P : Matrix (Fin m) (Fin n) ℝ} {S : Matrix (Fin n) (Fin n) ℝ}
-    {U : Matrix (Fin m) (Fin m) ℝ} {V : Matrix (Fin n) (Fin n) ℝ}
-    (_hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
-    (hV1 : V * Vᵀ = 1) (hV2 : Vᵀ * V = 1)
-    (hpol : IsRectPolar G P S) :
-    IsRectPolar (U * G * Vᵀ) (U * P * Vᵀ) (V * S * Vᵀ) ∧
-    Matrix.trace (V * S * Vᵀ) = Matrix.trace S
-
-theorem muonIter_orth_equivariant {m n : ℕ}
-    (U : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin n) (Fin n) ℝ)
-    (hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
-    (hV1 : V * Vᵀ = 1) (hV2 : Vᵀ * V = 1)
-    (η : ℕ → ℝ) (W P : ℕ → Matrix (Fin m) (Fin n) ℝ)
-    (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
-    (g : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin m) (Fin n) ℝ)
-    (hg_eq : ∀ X, g (U * X * Vᵀ) = U * g X * Vᵀ)
-    (hstep : ∀ t, W (t + 1) = W t - η t • P t ∧ IsRectPolar (g (W t)) (P t) (S t)) :
-    let Wt : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t => U * W t * Vᵀ
-    let Pt : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t => U * P t * Vᵀ
-    let St : ℕ → Matrix (Fin n) (Fin n) ℝ := fun t => V * S t * Vᵀ
-    ∀ t : ℕ, Wt (t + 1) = Wt t - η t • Pt t ∧ IsRectPolar (g (Wt t)) (Pt t) (St t) ∧
-      Matrix.trace (St t) = Matrix.trace (S t)
-
-theorem muon_aniso_const_hit_and_exp_decay {n : ℕ}
-    (U : Matrix (Fin n) (Fin n) ℝ) (hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
-    (a r₀ : Fin n → ℝ) (ha : ∀ i, 0 < a i) {B : ℝ} (hB : 0 ≤ B)
-    (hr₀ : ∀ i, |r₀ i| ≤ B) :
-    let A : Matrix (Fin n) (Fin n) ℝ := U * Matrix.diagonal a * Uᵀ
-    let traj (η : ℕ → ℝ) (t : ℕ) (i : Fin n) : ℝ :=
-      Nat.rec (r₀ i) (fun k x => x - η k * realSign x) t
-    let R (η : ℕ → ℝ) (t : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-      U * Matrix.diagonal (traj η t) * Uᵀ
-    let P (η : ℕ → ℝ) (t : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-      U * Matrix.diagonal (fun i => realSign (traj η t i)) * Uᵀ
-    let S (η : ℕ → ℝ) (t : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-      U * Matrix.diagonal (fun i => a i * |traj η t i|) * Uᵀ
-    (∀ η t, R η (t + 1) = R η t - η t • P η t ∧ IsRectPolar (A * R η t) (P η t) (S η t)) ∧
-    (∀ η : ℝ, 0 < η → ∀ T : ℕ, B ≤ (T : ℝ) * η → SpecLe (R (fun _ => η) T) η) ∧
-    (∀ t : ℕ, SpecLe (R (fun k => B * ((1 / 2 : ℝ) ^ (k + 1))) t) (B * (1 / 2 : ℝ) ^ t))
-
-theorem gd_aniso_stability_lower {κ η rMin : ℝ} (hκ : 2 ≤ κ) (_hη0 : 0 ≤ η)
-    (hstab : |1 - η * κ| ≤ 1) (T : ℕ) :
-    (1 - 2 / κ) ^ T * |rMin| ≤ |(1 - η) ^ T * rMin|
-
-theorem muon_const_step_period2_cycle {m n : ℕ}
-    {P : Matrix (Fin m) (Fin n) ℝ} (hPP : Pᵀ * P = 1) {c η : ℝ}
-    (hc0 : 0 < c) (hcη : c < η) :
-    let R : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t =>
-      if Even t then c • P else (-(η - c)) • P
-    let dir : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t =>
-      if Even t then P else -P
-    let S : ℕ → Matrix (Fin n) (Fin n) ℝ := fun t =>
-      (if Even t then c else (η - c)) • (1 : Matrix (Fin n) (Fin n) ℝ)
-    (∀ t : ℕ, R (t + 1) = R t - η • dir t ∧ IsRectPolar (R t) (dir t) (S t)) ∧
-    (∀ t : ℕ, η / 2 ≤ max c (η - c) ∧
-      (R (t + 2) = R t))
-
-theorem muonW_finite_time_spec_envelope {m n : ℕ} {η lam R₀ : ℝ}
-    (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1) (_hR₀ : 0 ≤ R₀)
-    (W P : ℕ → Matrix (Fin m) (Fin n) ℝ)
-    (hW₀ : SpecLe (W 0) R₀)
-    (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t - η • P t)
-    (hP : ∀ t, SpecLe (P t) 1) :
-    ∀ t : ℕ, SpecLe (W t) ((1 - η * lam) ^ t * R₀ + (1 - (1 - η * lam) ^ t) / lam)
-
-theorem muon_vs_normFrob_rank_speedup {m n : ℕ}
-    {P : Matrix (Fin m) (Fin n) ℝ} {r : ℕ} (hr : 0 < r)
-    (hP_frob : frobInner P P = (r : ℝ))
-    (hP_norm1 : ∃ v : Fin n → ℝ, dotProduct v v = 1 ∧ dotProduct (P.mulVec v) (P.mulVec v) = 1)
-    {B η ε : ℝ} (_hB : 0 < B) (hη : 0 < η) (hε0 : 0 ≤ ε) :
-    let W_nf (t : ℕ) : Matrix (Fin m) (Fin n) ℝ := ((t : ℝ) * (η / frobNorm P)) • P
-    frobNorm P = Real.sqrt (r : ℝ) ∧
-    (∀ T : ℕ, SpecLe (W_nf T - B • P) ε → Real.sqrt (r : ℝ) * (B - ε) / η ≤ (T : ℝ))
-
-theorem muon_spiked_tail_amplification {n : ℕ} (hn : 2 ≤ n) {ε η : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε < 1) (hη : 0 < η) :
-    let g : Fin n → ℝ := fun i => if i.val = 0 then 1 else ε
-    let G : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal g
-    IsRectPolar G 1 G ∧
-    (∀ i : Fin n, i.val ≠ 0 →
-      (η • (1 : Matrix (Fin n) (Fin n) ℝ)) i i = η ∧
-      (η • ((frobNorm G)⁻¹ • G)) i i ≤ η * ε ∧
-      1 / ε ≤ (η • (1 : Matrix (Fin n) (Fin n) ℝ)) i i / (η • ((frobNorm G)⁻¹ • G)) i i)
-
-theorem o41_muon_multistep_witness :
-    let q : ℝ := (Real.sqrt 2)⁻¹
-    let U : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![q, -q], ![q, q]]
-    let a : Fin 2 → ℝ := ![100, 1]
-    let r₀ : Fin 2 → ℝ := ![1, 1]
-    let G : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal (fun i : Fin 2 => if i.val = 0 then 1 else 1 / 100)
-    (∀ η : ℝ, 0 ≤ η → |1 - η * 100| ≤ 1 → (4 / 5 : ℝ) ≤ |(1 - η) ^ 10 * 1|) ∧
-    (SpecLe (U * Matrix.diagonal
-      (fun i => Nat.rec (r₀ i) (fun k x => x - (1 / 2 : ℝ) ^ (k + 1) * realSign x) 10) * Uᵀ)
-      (1 / 1024 : ℝ)) ∧
-    (∀ t : ℕ, max (1 / 3 : ℝ) (1 - 1 / 3) = 2 / 3 ∧
-      (if Even (t + 2) then (1 / 3 : ℝ) else -(1 - 1 / 3)) =
-      (if Even t then (1 / 3 : ℝ) else -(1 - 1 / 3))) ∧
-    (∀ T : ℕ, SpecLe (((T : ℝ) * ((1 / 4 : ℝ) / frobNorm (1 : Matrix (Fin 4) (Fin 4) ℝ))) •
-        (1 : Matrix (Fin 4) (Fin 4) ℝ) - (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) (1 / 4) →
-      (6 : ℝ) ≤ (T : ℝ)) ∧
-    ((100 : ℝ) ≤ ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 1 1 /
-      ((1 : ℝ) • ((frobNorm G)⁻¹ • G)) 1 1)
 
 ```

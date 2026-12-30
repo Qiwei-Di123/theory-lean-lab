@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "03f0a1a",
-  "commit_date": "2026-12-30 10:22:12 +0000",
-  "generated_at": "2026-12-30 10:26 UTC",
+  "commit_sha": "832976a",
+  "commit_date": "2026-12-30 10:49:32 +0000",
+  "generated_at": "2026-12-30 10:54 UTC",
   "integrity_passed": true,
-  "total_lean_files": 275,
-  "total_lines": 262234,
-  "total_theorems": 1824,
-  "total_lemmas": 1134,
+  "total_lean_files": 276,
+  "total_lines": 263756,
+  "total_theorems": 1834,
+  "total_lemmas": 1147,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 39,
     "O": 41,
     "D": 39,
-    "M": 32
+    "M": 33
   },
   "recent_modules": [
+    {
+      "id": "M33",
+      "title": "M33 (`M-1` | `M01 × M30` | Unconditional Nonlinear `NTK` Convergence & `μP` Coupling Limit)",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/M33NonlinearNTKAndMuPLimit.lean"
+    },
     {
       "id": "D39",
       "title": "D39 (`D-4` | `D05 × D09 × M16` | High-Dimensional Isotropic Ridge & Ridgeless Double Descent)",
@@ -71,26 +77,20 @@
       "title": "D37 (`D-2` | `D03 × A06`): — Coupled Multi-Layer Attention + Residual MLP Token Rank Dynamics, Softmax Cubic Collapse & Trained Conservation",
       "theorems": 17,
       "file": "TheoryLab/NNSubRiemannian/D37CoupledAttnMLPRankDynamics.lean"
-    },
-    {
-      "id": "O39",
-      "title": "O39 (`O-2` | `O03 × E08`): — High-Dimensional Edge of Stability: Rotating Eigenspaces, Re-Stabilization Islands & Matrix Curvature",
-      "theorems": 12,
-      "file": "TheoryLab/NNSubRiemannian/O39HighDimEoSRotatingCurvature.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 100.1,
-      "est_tokens": 28704
+      "size_kb": 100.7,
+      "est_tokens": 28779
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 50.6,
-      "est_tokens": 13701
+      "size_kb": 49.1,
+      "est_tokens": 13241
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 165.4,
-      "est_tokens": 44720
+      "size_kb": 173.3,
+      "est_tokens": 46761
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1012.7,
-      "est_tokens": 275649
+      "size_kb": 1020.6,
+      "est_tokens": 277690
     }
   }
 }
