@@ -242,7 +242,7 @@ theorem dataOpLe_iff_mahal {m n : ℕ}
     have harg : (S_out_inv * W * S_in).mulVec (S_in_inv.mulVec x) =
         S_out_inv.mulVec (W.mulVec x) := by
       rw [Matrix.mulVec_mulVec, Matrix.mul_assoc, Matrix.mulVec_mulVec, hLR,
-        Matrix.one_mulVec, ← Matrix.mulVec_mulVec]
+        Matrix.mul_one, ← Matrix.mulVec_mulVec]
     rw [harg, hlhs, hrhs] at hx
     exact hx
   · rintro ⟨hc, hmahal⟩
@@ -277,9 +277,8 @@ theorem dataOpLe_iff_directional_cov {m n : ℕ}
     refine ⟨hc, fun u => ?_⟩
     linarith [ht u, heq u]
   · rintro ⟨hc, hcov⟩
-    refine specLe_transpose ?_
-    refine ⟨hc, fun u => ?_⟩
-    linarith [hcov u, heq u]
+    have hspec : SpecLe (W * S_in)ᵀ c := ⟨hc, fun u => by linarith [hcov u, heq u]⟩
+    simpa only [Matrix.transpose_transpose] using specLe_transpose hspec
 
 /-- **M37 Theorem 1c (`dataOpLe_eq_rmsOpLe`)**:
 Exact recovery of `M01.RmsOpLe`: at isotropic width-scaled metrics `S_in = √n • 1`
@@ -298,8 +297,7 @@ theorem dataOpLe_eq_rmsOpLe {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
       (Real.sqrt (n : ℝ) / Real.sqrt (m : ℝ)) • W := by
     rw [Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, Matrix.mul_one, smul_smul]
     congr 1
-    ring
-  rw [DataOpLe, hmat, rmsOpLe_iff_specLe hm hn, Real.sqrt_div hn'.le]
+  rw [DataOpLe, hmat, rmsOpLe_iff_specLe hm hn]
   have hratio_pos : 0 < Real.sqrt (n : ℝ) / Real.sqrt (m : ℝ) := div_pos hsqn hsqm
   have hcancel : (Real.sqrt (m : ℝ) / Real.sqrt (n : ℝ)) *
       (Real.sqrt (n : ℝ) / Real.sqrt (m : ℝ)) = 1 := by
@@ -515,7 +513,7 @@ theorem pre_rmsnorm_mean_spike_split {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) 
   have hux : dotProduct u x = Real.sqrt (d : ℝ) * lnMean x := by
     simp only [dotProduct, u, lnMean, ← Finset.mul_sum]
     field_simp [hd'.ne', hsq_ne]
-    rw [hsq]
+    rw [hsq]; ring
   have hux_perp : dotProduct u x_perp = 0 := by
     simp only [x_perp, dotProduct_sub, dotProduct_smul, huu, smul_eq_mul, mul_one, sub_self]
   have hmean_sq : (dotProduct u x) ^ 2 = (d : ℝ) * lnMean x ^ 2 := by
@@ -574,27 +572,27 @@ theorem spikeCov_action_and_cond {n : ℕ} {σ μ : ℝ} {u v : Fin n → ℝ}
 
 private lemma orthDiag_single_spike {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     (hQ1 : Q * Qᵀ = 1) (i₀ : Fin n) (u : Fin n → ℝ) (hcol : ∀ j, Q j i₀ = u j)
-    (λ₀ λ₁ : ℝ) :
-    orthDiag Q (fun i => if i = i₀ then λ₁ else λ₀) =
-      λ₀ • (1 : Matrix (Fin n) (Fin n) ℝ) + (λ₁ - λ₀) • Matrix.vecMulVec u u := by
+    (lam₀ lam₁ : ℝ) :
+    orthDiag Q (fun i => if i = i₀ then lam₁ else lam₀) =
+      lam₀ • (1 : Matrix (Fin n) (Fin n) ℝ) + (lam₁ - lam₀) • Matrix.vecMulVec u u := by
   ext j k
   simp only [orthDiag, Matrix.mul_apply, Matrix.diagonal_apply, Matrix.transpose_apply,
     Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.vecMulVec_apply, smul_eq_mul]
   have hQ_jk : ∑ i : Fin n, Q j i * Q k i = if j = k then 1 else 0 := by
     have h := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M j k) hQ1
     simpa [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] using h
-  calc ∑ l : Fin n, (∑ i : Fin n, Q j i * if i = l then (if i = i₀ then λ₁ else λ₀) else 0) * Q k l
-      = ∑ l : Fin n, Q j l * (if l = i₀ then λ₁ else λ₀) * Q k l := by
+  calc ∑ l : Fin n, (∑ i : Fin n, Q j i * if i = l then (if i = i₀ then lam₁ else lam₀) else 0) * Q k l
+      = ∑ l : Fin n, Q j l * (if l = i₀ then lam₁ else lam₀) * Q k l := by
           refine Finset.sum_congr rfl fun l _ => ?_
           congr 1
           simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-    _ = ∑ l : Fin n, (λ₀ * (Q j l * Q k l) + (if l = i₀ then (λ₁ - λ₀) * (Q j l * Q k l) else 0)) := by
+    _ = ∑ l : Fin n, (lam₀ * (Q j l * Q k l) + (if l = i₀ then (lam₁ - lam₀) * (Q j l * Q k l) else 0)) := by
           refine Finset.sum_congr rfl fun l _ => ?_
           by_cases h : l = i₀ <;> simp [h] <;> ring
-    _ = λ₀ * (∑ l : Fin n, Q j l * Q k l) + (λ₁ - λ₀) * (Q j i₀ * Q k i₀) := by
+    _ = lam₀ * (∑ l : Fin n, Q j l * Q k l) + (lam₁ - lam₀) * (Q j i₀ * Q k i₀) := by
           rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq']
           simp
-    _ = λ₀ * (if j = k then 1 else 0) + (λ₁ - λ₀) * (u j * u k) := by
+    _ = lam₀ * (if j = k then 1 else 0) + (lam₁ - lam₀) * (u j * u k) := by
           rw [hQ_jk, hcol j, hcol k]
 
 /-- **M37 Theorem 5a (`rank1Deflation_eq_orthDiag_pow`)**:
@@ -687,12 +685,14 @@ theorem rank1Deflation_mul_and_whitening_unique {n : ℕ} {σ μ : ℝ}
         (σ ^ 2 + μ ^ 2) ^ (-(a + b)) := by
       rw [← Real.rpow_add hr2_pos]; congr 1; ring
     rw [hs]
-    have hcomb : ∀ (X : Matrix (Fin n) (Fin n) ℝ) (c₁ c₂ c₃ : ℝ),
-        c₁ • X + c₂ • X + c₃ • X = (c₁ + c₂ + c₃) • X := fun X c₁ c₂ c₃ => by
-      rw [← add_smul, ← add_smul]
-    rw [add_assoc, hcomb]
+    simp only [← add_smul]
     congr 2
-    linarith [hs, hr]
+    calc σ ^ (-2 * a) * ((σ ^ 2 + μ ^ 2) ^ (-b) - σ ^ (-2 * b)) +
+          (((σ ^ 2 + μ ^ 2) ^ (-a) - σ ^ (-2 * a)) * σ ^ (-2 * b) +
+            ((σ ^ 2 + μ ^ 2) ^ (-a) - σ ^ (-2 * a)) * ((σ ^ 2 + μ ^ 2) ^ (-b) - σ ^ (-2 * b)))
+        = (σ ^ 2 + μ ^ 2) ^ (-a) * (σ ^ 2 + μ ^ 2) ^ (-b) - σ ^ (-2 * a) * σ ^ (-2 * b) := by
+            ring
+      _ = (σ ^ 2 + μ ^ 2) ^ (-(a + b)) - σ ^ (-2 * (a + b)) := by rw [hr, hs]
   have hR_neg1 : rank1Deflation σ μ (-1) u = spikeCov σ μ u := by
     unfold rank1Deflation spikeCov
     have h1 : σ ^ (-2 * (-1 : ℝ)) = σ ^ 2 := by
@@ -701,7 +701,6 @@ theorem rank1Deflation_mul_and_whitening_unique {n : ℕ} {σ μ : ℝ}
       norm_num
     rw [h1, h2]
     congr 2
-    ring
   have hR_zero : rank1Deflation σ μ 0 u = 1 := by
     unfold rank1Deflation
     simp
@@ -814,14 +813,14 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
      frobInner Eu P_iso / frobInner Ev P_iso = r / σ ∧
      μ / σ < r / σ ∧
      (0 < μ → frobInner Ev P_iso < σ / μ) ∧
-     (frobInner (e₀ * r • Eu) P_iso) / (frobInner (e₀ * σ • Ev) P_iso) = 1 + μ ^ 2 / σ ^ 2 ∧
+     (frobInner ((e₀ * r) • Eu) P_iso) / (frobInner ((e₀ * σ) • Ev) P_iso) = 1 + μ ^ 2 / σ ^ 2 ∧
      DataOpLe (1 : Matrix (Fin m) (Fin m) ℝ) S_C (c_iso⁻¹ • P_iso) 1 ∧
-     frobInner (e₀ * σ • Ev) (c_iso⁻¹ • P_iso) ≤ e₀ * (σ ^ 2 / r ^ 2)) ∧
+     frobInner ((e₀ * σ) • Ev) (c_iso⁻¹ • P_iso) ≤ e₀ * (σ ^ 2 / r ^ 2)) ∧
     -- 3. Rank-1 deflated symmetric polar exact 1:1 energy drop
     (IsRectPolar (G * R_half) P_r1 S_r1 ∧
      DataOpLe (1 : Matrix (Fin m) (Fin m) ℝ) S_C D_r1 1 ∧
-     frobInner (e₀ * r • Eu) (Matrix.vecMulVec a ((Real.sqrt 2 * r)⁻¹ • u)) = e₀ / Real.sqrt 2 ∧
-     frobInner (e₀ * σ • Ev) (Matrix.vecMulVec a ((Real.sqrt 2 * σ)⁻¹ • v)) = e₀ / Real.sqrt 2 ∧
+     frobInner ((e₀ * r) • Eu) (Matrix.vecMulVec a ((Real.sqrt 2 * r)⁻¹ • u)) = e₀ / Real.sqrt 2 ∧
+     frobInner ((e₀ * σ) • Ev) (Matrix.vecMulVec a ((Real.sqrt 2 * σ)⁻¹ • v)) = e₀ / Real.sqrt 2 ∧
      D_r1 = Matrix.vecMulVec a ((Real.sqrt 2 * r)⁻¹ • u) +
        Matrix.vecMulVec a ((Real.sqrt 2 * σ)⁻¹ • v)) := by
   intro r C S_C R_half E G Eu Ev w_iso ρ_iso P_iso S_iso c_iso P_r1 S_r1 D_r1
@@ -859,7 +858,7 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
       vecMulVec_mulVec_eq, hu, one_smul, ← add_smul]
     congr 1
     have h1 : (σ ^ 2 + μ ^ 2) ^ (-(1 / 2 : ℝ)) = r⁻¹ := by
-      dsimp only [r]; rw [Real.sqrt_eq_rpow, ← Real.rpow_neg (by positivity)]; congr 1; ring
+      dsimp only [r]; rw [Real.sqrt_eq_rpow, ← Real.rpow_neg (by positivity)]; congr 1
     linarith
   have hR_v : R_half.mulVec v = σ⁻¹ • v := by
     unfold R_half rank1Deflation
@@ -884,7 +883,6 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
     simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.vecMulVec_apply, Pi.add_apply,
       Pi.smul_apply, smul_eq_mul]
     field_simp [hr_pos.ne', hσ.ne']
-    ring
   have hC_action := spikeCov_action_and_cond hσ hμ hu huv
   have hC_sym : Cᵀ = C := by
     ext i j
@@ -899,7 +897,6 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
       Pi.smul_apply, smul_eq_mul]
     rw [← hr2]
     field_simp [hr_pos.ne', hσ.ne']
-    ring
   have hsm := rank1Deflation_mul_and_whitening_unique (μ := μ) hσ hu
   have huv_norm : dotProduct (u + v) (u + v) = 2 := by
     rw [add_dotProduct, dotProduct_add, dotProduct_add, hu, hv, huv, hvu]
@@ -926,11 +923,8 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
         rw [show e₀ / ρ_iso = e₀ * ρ_iso⁻¹ by ring, mul_assoc]
         exact mul_nonneg he₀.le hpos
     · rw [h0.eq_mul]
-      dsimp only [S_iso]
-      rw [show e₀ / ρ_iso = e₀ * ρ_iso⁻¹ by ring,
-        show (e₀ * ρ_iso⁻¹) • Matrix.vecMulVec w_iso w_iso =
-          e₀ • (ρ_iso⁻¹ • Matrix.vecMulVec w_iso w_iso) by rw [smul_smul],
-        Matrix.mul_smul]
+      dsimp only [S_iso, P_iso]
+      rw [Matrix.mul_smul, Matrix.mul_smul, smul_smul, div_eq_mul_inv]
     · dsimp only [S_iso]
       rw [show e₀ / ρ_iso = e₀ * ρ_iso⁻¹ by ring,
         show (e₀ * ρ_iso⁻¹) • Matrix.vecMulVec w_iso w_iso =
@@ -999,11 +993,8 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
         rw [show e₀ / Real.sqrt 2 = e₀ * (Real.sqrt 2)⁻¹ by ring, mul_assoc]
         exact mul_nonneg he₀.le hpos
     · rw [h0.eq_mul]
-      dsimp only [S_r1]
-      rw [show e₀ / Real.sqrt 2 = e₀ * (Real.sqrt 2)⁻¹ by ring,
-        show (e₀ * (Real.sqrt 2)⁻¹) • Matrix.vecMulVec (u + v) (u + v) =
-          e₀ • ((Real.sqrt 2)⁻¹ • Matrix.vecMulVec (u + v) (u + v)) by rw [smul_smul],
-        Matrix.mul_smul]
+      dsimp only [S_r1, P_r1]
+      rw [Matrix.mul_smul, Matrix.mul_smul, smul_smul, div_eq_mul_inv]
     · dsimp only [S_r1]
       rw [show e₀ / Real.sqrt 2 = e₀ * (Real.sqrt 2)⁻¹ by ring,
         show (e₀ * (Real.sqrt 2)⁻¹) • Matrix.vecMulVec (u + v) (u + v) =
@@ -1016,7 +1007,6 @@ theorem iso_muon_vs_rank1_spike_slowdown {m n : ℕ}
     ext i j
     simp only [Matrix.add_apply, Matrix.vecMulVec_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     field_simp [hsq2_pos.ne', hr_pos.ne', hσ.ne']
-    ring
   have hDr1_mahal : DataOpLe (1 : Matrix (Fin m) (Fin m) ℝ) S_C D_r1 1 := by
     unfold DataOpLe
     rw [Matrix.one_mul]
@@ -1116,9 +1106,9 @@ theorem mahalanobis_spike_m37_witness :
        (fun i => (if i = 0 then 1 ^ 2 + 10 ^ 2 else 1 ^ 2) ^ (-(1 / 2 : ℝ))) =
        rank1Deflation 1 10 (1 / 2) u ∧
      (r / ρ) / (1 / ρ) = r ∧
-     frobInner (1 * 1 • Matrix.vecMulVec u v)
+     frobInner ((1 * 1) • Matrix.vecMulVec u v)
        (Matrix.vecMulVec u ((Real.sqrt 2 * 1)⁻¹ • v)) = 1 / Real.sqrt 2 ∧
-     frobInner (1 * r • Matrix.vecMulVec u u)
+     frobInner ((1 * r) • Matrix.vecMulVec u u)
        (Matrix.vecMulVec u ((Real.sqrt 2 * r)⁻¹ • u)) = 1 / Real.sqrt 2) ∧
     -- 3. Anisotropic u⊥ failure on diag(100, 4, 1)
     (∀ α β τ : ℝ, 0 < τ →
@@ -1131,7 +1121,7 @@ theorem mahalanobis_spike_m37_witness :
       let Sinv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 10, 1]
       let W : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ => 1
       let ΔW : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ => (η / (L : ℝ)) • 1
-      DataOpLe Sinv S (modProd (fun k => W k + ΔW k) L - modProd W L) (Real.exp η - 1)) := by
+      DataOpLe Sinv S (modProd (dims := fun _ => 2) (fun k => W k + ΔW k) L - modProd (dims := fun _ => 2) W L) (Real.exp η - 1)) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · have h := pre_rmsnorm_mean_spike_split (by norm_num : 0 < 2) ![11, 9]
     have hm : lnMean ![11, 9] = 10 := by
@@ -1170,14 +1160,17 @@ theorem mahalanobis_spike_m37_witness :
       ext i j; fin_cases i <;> fin_cases j <;> simp [S, Sinv, Matrix.mul_apply, Fin.sum_univ_two]
     have hRL : Sinv * S = 1 := by
       ext i j; fin_cases i <;> fin_cases j <;> simp [S, Sinv, Matrix.mul_apply, Fin.sum_univ_two]
-    have hW1 : ∀ _ : ℕ, DataOpLe Sinv S 1 1 := fun _ => dataOpLe_one hRL
+    have hW1 : ∀ _ : ℕ, DataOpLe Sinv S (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 := fun _ => dataOpLe_one hRL
     have hΔW1 : ∀ _ : ℕ, DataOpLe Sinv S ((η / (L : ℝ)) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) (η / (L : ℝ)) := fun _ => by
       unfold DataOpLe
       rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hRL]
       have h := specLe_smul (η / (L : ℝ)) (specLe_one (n := 2))
       rwa [mul_one, abs_of_nonneg (by positivity)] at h
     exact (mahalanobis_deep_perturbation_bound (dims := fun _ => 2)
-      (fun _ => S) (fun _ => Sinv) (fun _ => hLR) (fun _ => hRL) W ΔW hW1 hΔW1 L).2.2 η hη hL rfl
+      (fun _ => S) (fun _ => Sinv) (fun _ => hLR) (fun _ => hRL)
+      (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ))
+      (fun _ => (η / (L : ℝ)) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+      hW1 hΔW1 L).2.2 η hη hL rfl
 
 end TheoryLab.NNSubRiemannian.M37Mahalanobis
 
