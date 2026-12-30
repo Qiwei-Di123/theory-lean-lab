@@ -226,7 +226,7 @@ theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (
     rw [hfun]
     exact HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
       HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
-        ((hW j k).pow 2).congr_deriv (by ring)
+        ((hW j k).pow 2).congr_deriv (by dsimp only [Wdot]; simp only [Matrix.of_apply]; ring)
   have hreg : HasDerivAt (fun s => (lam / 2) * ((∑ j : Fin m, a s j ^ 2) + frobNorm (W s) ^ 2))
       (lam * (∑ j : Fin m, a t j * adot j) +
         lam * (∑ j : Fin m, ∑ k : Fin d, W t j k * Wdot j k)) t :=
@@ -1285,8 +1285,8 @@ theorem relu_post_crossing_positive_cone_invariance {tstar t₁ : ℝ}
               ((hW_ode s ⟨hs.1, lt_of_lt_of_le hs.2 hT.2⟩ (hpos s hs).1 (hpos s hs).2 k).congr_deriv
                 (by rw [hg_eq_one s hs k])).mul_const _
           fin_cases α
-          · exact ((hasDerivAt_relu_pos (hpos s hs).1).comp s (hpre_d 0)).congr_deriv (by ring)
-          · exact ((hasDerivAt_relu_pos (hpos s hs).2).comp s (hpre_d 1)).congr_deriv (by ring))
+          · exact (hasDerivAt_relu_pos (hpos s hs).1).comp s (hpre_d 0)
+          · exact (hasDerivAt_relu_pos (hpos s hs).2).comp s (hpre_d 1))
     rw [ha_init, hW_init] at hE_T
     exact ⟨hbal_eq, hE_T.trans hE_star⟩
   -- Rule out any exit from the strict positive cone via left-limiting inward velocity
