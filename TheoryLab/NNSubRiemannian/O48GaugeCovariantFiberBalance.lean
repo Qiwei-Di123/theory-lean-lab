@@ -72,7 +72,7 @@ namespace TheoryLab.NNSubRiemannian.O48GaugeCovariant
 
 private lemma mat_isUnit {r : Type*} [Fintype r] [DecidableEq r] {A B : Matrix r r ℝ}
     (hAB : A * B = 1) : IsUnit A :=
-  ⟨⟨A, B, hAB, Matrix.Matrix.mul_eq_one_comm.mp hAB⟩, rfl⟩
+  ⟨⟨A, B, hAB, Matrix.mul_eq_one_comm.mp hAB⟩, rfl⟩
 
 /-! ### 1. Metric-Coupled Balance & Covariant Coordinate Pullback -/
 
@@ -152,7 +152,7 @@ theorem cov_endToEnd_and_gradient_pullback {d_in r d_out : Type*}
   · have hsum : Wt2 * dWt1 + dWt2 * Wt1 = R_out * (W₂ * ΔW₁ + ΔW₂ * W₁) * R_in_inv := by
       rw [hprod W₂ ΔW₁, hprod ΔW₂ W₁, Matrix.mul_add, Matrix.add_mul]
     rw [hsum]
-    unfold frobInner covCostate
+    unfold frobInner Ut covCostate
     rw [Matrix.transpose_mul, Matrix.transpose_mul, hRin_sym, hRout_inv_sym]
     calc Matrix.trace (Uᵀ * (W₂ * ΔW₁ + ΔW₂ * W₁))
         = Matrix.trace (Uᵀ * (R_out_inv * R_out) * (W₂ * ΔW₁ + ΔW₂ * W₁) *
@@ -165,6 +165,7 @@ theorem cov_endToEnd_and_gradient_pullback {d_in r d_out : Type*}
       _ = Matrix.trace (R_in * (Uᵀ * R_out_inv) * (R_out * (W₂ * ΔW₁ + ΔW₂ * W₁) * R_in_inv)) := by
             simp only [Matrix.mul_assoc]
   · simp only [horizStep1, Wt2, Ut, covW2, covCostate, Matrix.transpose_mul, hRout_sym]
+    rw [← Matrix.mul_assoc Gᵀ W₂ᵀ R_out]
     calc Gᵀ * W₂ᵀ * R_out * (R_out_inv * U * R_in)
         = Gᵀ * W₂ᵀ * (R_out * R_out_inv) * U * R_in := by simp only [Matrix.mul_assoc]
       _ = Gᵀ * (W₂ᵀ * U) * R_in := by rw [hRout_LR, Matrix.mul_one]; simp only [Matrix.mul_assoc]
@@ -388,9 +389,13 @@ lemma planeSwap_orth {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
           (if k = i ∧ b = j then 1 else if k = j ∧ b = i then 1 else if k = b ∧ k ≠ i ∧ k ≠ j then 1 else 0) =
           if k = j then (if i = b then 1 else 0) else 0 := fun k => by
         by_cases hkj : k = j
-        · subst k; simp [Ne.symm hij, eq_comm]
-        · simp [hkj]
-      simp_rw [hterm]; rw [Finset.sum_ite_eq']; simp
+        · subst k
+          by_cases hib : i = b <;> simp [hib, Ne.symm hij, eq_comm]
+        · simp [hkj, hij]
+      rw [show (∑ k : Fin n, (if i = i ∧ k = j then (1 : ℝ) else if i = j ∧ k = i then 1 else if i = k ∧ i ≠ i ∧ i ≠ j then 1 else 0) *
+          (if k = i ∧ b = j then 1 else if k = j ∧ b = i then 1 else if k = b ∧ k ≠ i ∧ k ≠ j then 1 else 0)) =
+          ∑ k : Fin n, if k = j then (if i = b then 1 else 0) else 0 from Finset.sum_congr rfl fun k _ => hterm k]
+      simp
     · by_cases haj : a = j
       · subst a
         have hterm : ∀ k : Fin n,
@@ -398,17 +403,25 @@ lemma planeSwap_orth {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
             (if k = i ∧ b = j then 1 else if k = j ∧ b = i then 1 else if k = b ∧ k ≠ i ∧ k ≠ j then 1 else 0) =
             if k = i then (if j = b then 1 else 0) else 0 := fun k => by
           by_cases hki : k = i
-          · subst k; simp [hij, eq_comm]
+          · subst k
+            by_cases hjb : j = b <;> simp [hjb, hij, eq_comm]
           · simp [hki, Ne.symm hij]
-        simp_rw [hterm]; rw [Finset.sum_ite_eq']; simp
+        rw [show (∑ k : Fin n, (if j = i ∧ k = j then (1 : ℝ) else if j = j ∧ k = i then 1 else if j = k ∧ j ≠ i ∧ j ≠ j then 1 else 0) *
+            (if k = i ∧ b = j then 1 else if k = j ∧ b = i then 1 else if k = b ∧ k ≠ i ∧ k ≠ j then 1 else 0)) =
+            ∑ k : Fin n, if k = i then (if j = b then 1 else 0) else 0 from Finset.sum_congr rfl fun k _ => hterm k]
+        simp
       · have hterm : ∀ k : Fin n,
             (if a = i ∧ k = j then (1 : ℝ) else if a = j ∧ k = i then 1 else if a = k ∧ a ≠ i ∧ a ≠ j then 1 else 0) *
             (if k = i ∧ b = j then 1 else if k = j ∧ b = i then 1 else if k = b ∧ k ≠ i ∧ k ≠ j then 1 else 0) =
             if k = a then (if a = b then 1 else 0) else 0 := fun k => by
           by_cases hka : k = a
-          · subst k; simp [hai, haj]
+          · subst k
+            by_cases hab : a = b <;> simp [hai, haj, hab]
           · simp [hai, haj, Ne.symm hka]
-        simp_rw [hterm]; rw [Finset.sum_ite_eq']; simp
+        rw [show (∑ k : Fin n, (if a = i ∧ k = j then (1 : ℝ) else if a = j ∧ k = i then 1 else if a = k ∧ a ≠ i ∧ a ≠ j then 1 else 0) *
+            (if k = i ∧ b = j then 1 else if k = j ∧ b = i then 1 else if k = b ∧ k ≠ i ∧ k ≠ j then 1 else 0)) =
+            ∑ k : Fin n, if k = a then (if a = b then 1 else 0) else 0 from Finset.sum_congr rfl fun k _ => hterm k]
+        simp
   exact ⟨hsym, by rwa [hsym], by rwa [hsym]⟩
 
 /-- **O48 Theorem 3a (`independent_right_precond_imbalance_exact`)**:
@@ -452,7 +465,7 @@ theorem independent_right_precond_imbalance_exact {n : Type*} [Fintype n] [Decid
         _ = R₂ * R₂ := by rw [hU2, Matrix.mul_one]
     rw [hU2_mid]
     rw [show U * R₁ * (R₁ * Uᵀ) = U * (R₁ * R₁) * Uᵀ by simp only [Matrix.mul_assoc]]
-    rw [Matrix.mul_sub, Matrix.sub_mul, smul_add, smul_sub,
+    simp only [Matrix.mul_sub, Matrix.sub_mul, smul_add, smul_sub,
       show (1 - η * lam) * η = η * (1 - η * lam) by ring,
       show η * η = η ^ 2 by ring]
     abel
