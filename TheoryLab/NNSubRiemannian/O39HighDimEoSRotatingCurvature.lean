@@ -101,7 +101,7 @@ private lemma frobNorm_smul_outer {d : ℕ} (c : ℝ) (hc : 0 ≤ c) (x : Fin d 
       fun j i => by simp [outer, Matrix.smul_apply, smul_eq_mul]; ring
     simp_rw [h1, ← Finset.mul_sum, ← Finset.sum_mul]
     simp only [dotProduct, ← sq]
-    rw [← Finset.mul_sum, ← sq]
+    rw [← Finset.mul_sum, ← sq, ← mul_pow]
   rw [hsum, Real.sqrt_sq (mul_nonneg hc (dotProduct_self_nn x))]
 
 /-! ### 1. Full-Matrix High-D State-Dependent Curvature EoS -/
