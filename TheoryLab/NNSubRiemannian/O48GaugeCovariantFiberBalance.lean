@@ -175,7 +175,7 @@ theorem cov_endToEnd_and_gradient_pullback {d_in r d_out : Type*}
       calc R_in_invᵀ = R_in_invᵀ * (R_in * R_in_inv) := by rw [hRin_LR, Matrix.mul_one]
         _ = (R_in_invᵀ * R_in) * R_in_inv := by simp only [Matrix.mul_assoc]
         _ = R_in_inv := by rw [h1, Matrix.one_mul]
-    rw [hRin_inv_sym]
+    rw [hRin_inv_sym, ← Matrix.mul_assoc R_in_inv W₁ᵀ G_invᵀ]
     calc R_out_inv * U * R_in * (R_in_inv * W₁ᵀ * G_invᵀ)
         = R_out_inv * U * (R_in * R_in_inv) * W₁ᵀ * G_invᵀ := by simp only [Matrix.mul_assoc]
       _ = R_out_inv * (U * W₁ᵀ) * G_invᵀ := by
@@ -261,6 +261,22 @@ theorem gauge_covariant_two_sided_polar_preserves_balance {r : Type*} [Fintype r
       hW₁'_tilde, hW₂'_tilde]
     exact he07.2
 
+private lemma hasDerivAt_mul_const_left_right {p q s u : Type*} [Fintype p] [Fintype q]
+    (A : Matrix s p ℝ) (B : Matrix q u ℝ) (M : ℝ → Matrix p q ℝ)
+    (M' : Matrix p q ℝ) (t : ℝ)
+    (hM : ∀ i j, HasDerivAt (fun τ => M τ i j) (M' i j) t) :
+    ∀ i j, HasDerivAt (fun τ => (A * M τ * B) i j) ((A * M' * B) i j) t :=
+  fun i j => by
+    have hsum : ∀ τ, (A * M τ * B) i j =
+        ∑ k, ∑ l, A i l * M τ l k * B k j := fun τ => by
+      simp [Matrix.mul_apply, Finset.sum_mul]
+    simp_rw [hsum]
+    have hd : HasDerivAt (fun τ => ∑ k, ∑ l, A i l * M τ l k * B k j)
+        (∑ k, ∑ l, A i l * M' l k * B k j) t :=
+      HasDerivAt.fun_sum fun k _ => HasDerivAt.fun_sum fun l _ =>
+        ((hM l k).const_mul (A i l)).mul_const (B k j)
+    simpa only [Matrix.mul_apply, Finset.sum_mul] using hd
+
 /-- **O48 Theorem 2 (`gauge_covariant_horizFlow_preserves_metricBalance`)**:
 Continuous-time all-`t` conservation of `metricBalance` for arbitrary **rectangular**
 dimensions `(d_in, r, d_out)` along any metric-covariant horizontal gradient flow with
@@ -299,24 +315,9 @@ theorem gauge_covariant_horizFlow_preserves_metricBalance
   let Wt1 : ℝ → Matrix r d_in ℝ := fun t => covW1 G_inv R_in_inv (W₁ t)
   let Wt2 : ℝ → Matrix d_out r ℝ := fun t => covW2 G R_out (W₂ t)
   let Ut : ℝ → Matrix d_out d_in ℝ := fun t => covCostate R_in R_out_inv (U t)
-  have hlin_deriv : ∀ {p q s u : Type*} [Fintype p] [Fintype q]
-      (A : Matrix s p ℝ) (B : Matrix q u ℝ) (M : ℝ → Matrix p q ℝ)
-      (M' : Matrix p q ℝ) (t : ℝ),
-      (∀ i j, HasDerivAt (fun τ => M τ i j) (M' i j) t) →
-      ∀ i j, HasDerivAt (fun τ => (A * M τ * B) i j) ((A * M' * B) i j) t :=
-    fun A B M M' t hM i j => by
-      have hsum : ∀ τ, (A * M τ * B) i j =
-          ∑ k, ∑ l, A i l * M τ l k * B k j := fun τ => by
-        simp [Matrix.mul_apply, Finset.sum_mul]
-      simp_rw [hsum]
-      have hd : HasDerivAt (fun τ => ∑ k, ∑ l, A i l * M τ l k * B k j)
-          (∑ k, ∑ l, A i l * M' l k * B k j) t :=
-        HasDerivAt.fun_sum fun k _ => HasDerivAt.fun_sum fun l _ =>
-          ((hM l k).const_mul (A i l)).mul_const (B k j)
-      simpa only [Matrix.mul_apply, Finset.sum_mul] using hd
   have hWt1_d : ∀ t i j, HasDerivAt (fun τ => Wt1 τ i j) (horizStep1 (Wt2 t) (Ut t) i j) t :=
     fun t i j => by
-      have hd := hlin_deriv G_inv R_in_inv W₁
+      have hd := hasDerivAt_mul_const_left_right G_inv R_in_inv W₁
         (G * Gᵀ * horizStep1 (W₂ t) (U t) * (R_in * R_in)) t (hW₁ t) i j
       have heq : G_inv * (G * Gᵀ * horizStep1 (W₂ t) (U t) * (R_in * R_in)) * R_in_inv =
           horizStep1 (Wt2 t) (Ut t) := by
@@ -332,7 +333,7 @@ theorem gauge_covariant_horizFlow_preserves_metricBalance
       simpa only [Wt1, covW1, heq] using hd
   have hWt2_d : ∀ t i j, HasDerivAt (fun τ => Wt2 τ i j) (horizStep2 (Wt1 t) (Ut t) i j) t :=
     fun t i j => by
-      have hd := hlin_deriv R_out G W₂
+      have hd := hasDerivAt_mul_const_left_right R_out G W₂
         ((R_out_inv * R_out_inv) * horizStep2 (W₁ t) (U t) * (G_invᵀ * G_inv)) t (hW₂ t) i j
       have heq : R_out * ((R_out_inv * R_out_inv) * horizStep2 (W₁ t) (U t) * (G_invᵀ * G_inv)) * G =
           horizStep2 (Wt1 t) (Ut t) := by
@@ -387,9 +388,9 @@ lemma planeSwap_orth {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
           (if k = i ∧ b = j then 1 else if k = j ∧ b = i then 1 else if k = b ∧ k ≠ i ∧ k ≠ j then 1 else 0) =
           if k = j then (if i = b then 1 else 0) else 0 := fun k => by
         by_cases hkj : k = j
-        · subst k; simp [hij, Ne.symm hij, eq_comm]
-        · simp [hkj, hij]
-      simp_rw [hterm]; simp
+        · subst k; simp [Ne.symm hij, eq_comm]
+        · simp [hkj]
+      simp_rw [hterm]; rw [Finset.sum_ite_eq']; simp
     · by_cases haj : a = j
       · subst a
         have hterm : ∀ k : Fin n,
@@ -397,9 +398,9 @@ lemma planeSwap_orth {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
             (if k = i ∧ b = j then 1 else if k = j ∧ b = i then 1 else if k = b ∧ k ≠ i ∧ k ≠ j then 1 else 0) =
             if k = i then (if j = b then 1 else 0) else 0 := fun k => by
           by_cases hki : k = i
-          · subst k; simp [hij, Ne.symm hij, eq_comm]
+          · subst k; simp [hij, eq_comm]
           · simp [hki, Ne.symm hij]
-        simp_rw [hterm]; simp
+        simp_rw [hterm]; rw [Finset.sum_ite_eq']; simp
       · have hterm : ∀ k : Fin n,
             (if a = i ∧ k = j then (1 : ℝ) else if a = j ∧ k = i then 1 else if a = k ∧ a ≠ i ∧ a ≠ j then 1 else 0) *
             (if k = i ∧ b = j then 1 else if k = j ∧ b = i then 1 else if k = b ∧ k ≠ i ∧ k ≠ j then 1 else 0) =
@@ -407,7 +408,7 @@ lemma planeSwap_orth {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
           by_cases hka : k = a
           · subst k; simp [hai, haj]
           · simp [hai, haj, Ne.symm hka]
-        simp_rw [hterm]; simp
+        simp_rw [hterm]; rw [Finset.sum_ite_eq']; simp
   exact ⟨hsym, by rwa [hsym], by rwa [hsym]⟩
 
 /-- **O48 Theorem 3a (`independent_right_precond_imbalance_exact`)**:
@@ -445,13 +446,12 @@ theorem independent_right_precond_imbalance_exact {n : Type*} [Fintype n] [Decid
     simp only [imbalance, W₁', W₂', W₁, W₂, Matrix.transpose_add, Matrix.transpose_smul,
       Matrix.transpose_one, Matrix.transpose_mul, hR₁.1, hR₂.1,
       Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
-      Matrix.one_mul, Matrix.mul_one, smul_smul]
+      Matrix.one_mul, Matrix.mul_one, smul_add, smul_smul]
     have hU2_mid : R₂ * Uᵀ * (U * R₂) = R₂ * R₂ := by
       calc R₂ * Uᵀ * (U * R₂) = R₂ * (Uᵀ * U) * R₂ := by simp only [Matrix.mul_assoc]
         _ = R₂ * R₂ := by rw [hU2, Matrix.mul_one]
     rw [hU2_mid]
     rw [show U * R₁ * (R₁ * Uᵀ) = U * (R₁ * R₁) * Uᵀ by simp only [Matrix.mul_assoc]]
-    simp only [smul_smul]
     rw [Matrix.mul_sub, Matrix.sub_mul, smul_add, smul_sub,
       show (1 - η * lam) * η = η * (1 - η * lam) by ring,
       show η * η = η ^ 2 by ring]
@@ -529,6 +529,7 @@ theorem independent_diag_right_precond_iff_scalar {n : ℕ}
         simp only [R₁, Matrix.diagonal_mul_diagonal, Matrix.mul_apply, Matrix.diagonal_apply,
           planeSwap, Matrix.of_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
           ↓reduceIte, and_self, mul_one]
+      dsimp only at hij_eq
       rw [hlhs, hrhs] at hij_eq
       nlinarith [hr₁ i, hr₁ j]
   · rintro ⟨hr_eq, hconst⟩ U hU1 hU2
@@ -579,7 +580,9 @@ theorem nonstationary_gauge_connection_drift {m n : Type*}
   · have hsum : ∀ τ, W τ i j = ∑ k : n, Wt τ i k * R τ k j := fun τ => by
       simp [W, Matrix.mul_apply]
     simp_rw [hsum]
-    have hd := HasDerivAt.fun_sum fun k _ => (hWt i k).mul (hR k j)
+    have hd : HasDerivAt (fun τ => ∑ k : n, Wt τ i k * R τ k j)
+        (∑ k : n, (Wt' i k * R t k j + Wt t i k * R' k j)) t :=
+      HasDerivAt.fun_sum fun k _ => (hWt i k).mul (hR k j)
     have hval : ∑ k : n, (Wt' i k * R t k j + Wt t i k * R' k j) =
         (Wt' * R t + drift) i j := by
       rw [hdrift, Finset.sum_add_distrib]
@@ -666,13 +669,13 @@ theorem o48_gauge_covariant_fiber_witness :
       rw [← Matrix.transpose_mul, hG_RL, Matrix.transpose_one])
     have hGinvT_unit : IsUnit G_invᵀ := mat_isUnit (B := Gᵀ) (by
       rw [← Matrix.transpose_mul, hG_LR, Matrix.transpose_one])
-    have hW₂T_unit : IsUnit W₂ᵀ := mat_isUnit (B := G * R_out) (by
+    have hW₂T_unit : IsUnit W₂ᵀ := mat_isUnit (B := (G * R_out)ᵀ) (by
       have := congrArg Matrix.transpose (show (G * R_out) * W₂ = 1 by
         calc G * R_out * (R_out_inv * G_inv) = G * (R_out * R_out_inv) * G_inv := by
               simp only [Matrix.mul_assoc]
           _ = 1 := by rw [hRout_LR, Matrix.mul_one, hG_LR])
       simpa only [Matrix.transpose_mul, Matrix.transpose_one] using this)
-    have hW₁T_unit : IsUnit W₁ᵀ := mat_isUnit (B := R_in_inv * G_inv) (by
+    have hW₁T_unit : IsUnit W₁ᵀ := mat_isUnit (B := (R_in_inv * G_inv)ᵀ) (by
       have := congrArg Matrix.transpose (show (R_in_inv * G_inv) * W₁ = 1 by
         calc R_in_inv * G_inv * (G * R_in) = R_in_inv * (G_inv * G) * R_in := by
               simp only [Matrix.mul_assoc]
