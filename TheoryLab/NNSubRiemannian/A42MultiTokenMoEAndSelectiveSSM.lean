@@ -767,7 +767,7 @@ private lemma moe2_wd_step_alg {τk sk q2 τ' lamW η : ℝ}
           _ ≤ (τk * q2 - (9 / 32 : ℝ) * η * lamW) + (9 / 32 : ℝ) * η * lamW :=
               add_le_add le_rfl h49
           _ = τk * q2 := by ring
-      dsimp only [rk] at hrk_lo ⊢
+      dsimp only [rk] at hrk_lo
       linarith only [hrk_lo, hcomb]
   have hw'_hi : w' ≤ 4 / 3 := by nlinarith
   exact ⟨hw'_lo, hw'_hi, hr'_lo⟩
