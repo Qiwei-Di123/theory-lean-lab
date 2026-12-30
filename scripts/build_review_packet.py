@@ -4,8 +4,9 @@ Build lightweight, proof-stripped English Markdown review packets for external A
 (designed specifically for zero-API-key ChatGPT Plus/Pro/Deep Research web subscriptions).
 
 Outputs under docs/review/:
-  - packet_system.md         : System-level architecture, roadmap, coverage & novelty audit (~60 KB)
-  - packet_recent.md         : Exact stripped Lean theorem statements of the 6 newest modules (~50 KB)
+  - packet_system.md         : Full-project evaluation (foundation + all papers + promoted Lean signatures)
+  - packet_recent.md         : Exact stripped Lean theorem statements of the 6 newest modules (~55 KB)
+  - packet_papers.md         : Focused real-paper slice (PAPERS_ATLAS + P01+ reports + promoted signatures)
   - packet_pillar_A.md       : Pillar A (Architecture) full theorem statements
   - packet_pillar_O.md       : Pillar O (Optimizers) full theorem statements
   - packet_pillar_D.md       : Pillar D (Dynamics & Generalization) full theorem statements
@@ -413,11 +414,22 @@ def main() -> int:
         else f"FAILED ({len(violations)} issues)"
     )
 
+    papers_dir = TOPIC_DIR / "papers"
+    atlas_path = TOPIC_DIR / "PAPERS_ATLAS.md"
+    paper_files = sorted(papers_dir.glob("P*.md")) if papers_dir.exists() else []
+    promoted_mods = sorted(
+        [
+            m for m in modules
+            if "Motivated by `P" in (LEAN_DIR / m.filename).read_text(encoding="utf-8")
+        ],
+        key=lambda x: (x.prefix, x.number),
+    )
+
     header_meta = f"""## Repository Snapshot (Machine-Extracted)
 - **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `{branch}` @ `{commit_sha}`, committed `{commit_date}`)
 - **Generated**: `{generated_at}`
 - **Lean 4 Integrity Scan**: `{integrity_line}`
-- **Scale**: `{len(all_lean)}` Lean files (`{total_lines:,}` lines), **`{total_theorems}`** public `theorem` declarations, **`{total_lemmas}`** public `lemma` declarations
+- **Scale**: `{len(all_lean)}` Lean files (`{total_lines:,}` lines), **`{total_theorems}`** public `theorem` declarations, **`{total_lemmas}`** public `lemma` declarations, **`{len(paper_files)}`** audited real paper(s) (`{len(promoted_mods)}` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`={counts['C']} (Core Base) | `E`={counts['E']} (Linear Matrix Geometry, CLOSED) | `A`={counts['A']} (Architecture) | `O`={counts['O']} (Optimizers) | `D`={counts['D']} (Dynamics & Generalization) | `M`={counts['M']} (Macro Effective Theory) | Base={len(all_lean) - sum(counts[k] for k in 'CEADOM')}
 
 ---
@@ -425,14 +437,14 @@ def main() -> int:
 
     written: dict[str, Path] = {}
 
-    # 1. packet_system.md
+    # 1. packet_system.md — Unified Full-Project Evaluation (Foundation + All Audited Papers + Promoted Lean Signatures)
     sys_prompt = make_referee_prompt(
-        "System-Level Architecture & Research-Direction Audit",
+        "Full-Project Audit (Foundational Theory Library + Real-Paper Synthesis Track)",
         [
-            "Evaluate whether the 4 active tracks (`A / O / D / M`) plus `C / E` form a genuinely coherent, reusable mathematical foundation for deep learning, or a fragmented collection of disconnected lemmas;",
-            "Inspect the full catalog to pinpoint repetitive boilerplate stretches (diminishing returns) and boxes marked SOLID that still rest on 1D/linear toy assumptions;",
-            "Audit the 2 sampled latest modules' exact Lean theorem statements for hidden or over-strong hypotheses;",
-            "Identify the 3 highest-leverage blind spots and propose 3 sharp next conjectures.",
+            "Evaluate the ENTIRE project holistically: do the foundational tracks (`C / E / A / O / D / M`) AND the real-paper synthesis track (`PAPERS_ATLAS`, `P01+` audits, general `B`-pool theorems) form a genuinely coherent, reusable mathematical theory of deep learning, or a fragmented set of disconnected lemmas?",
+            "Audit both (a) foundational modules/coverage (flagging boilerplate, over-strong toy assumptions, or inflated SOLID boxes) AND (b) every audited paper's Positive/Adversarial claims and Evidence Tags (`EXACT_INSTANCE`, `CONDITIONAL_TRANSFER`, `COUNTEREXAMPLE`, `EMPIRICAL_HYPOTHESIS`, `ANALOGY`) for overstatement or invalid theorem transfer;",
+            "Audit the exact Lean 4 theorem statements included below (all paper-motivated promoted modules + newest foundational modules) for vacuousness, hidden hypotheses, or gaps relative to the prose claims;",
+            "Identify the 3 highest-leverage blind spots across the whole project and propose 3 sharp next conjectures (or structural refactors).",
         ],
     )
     index_lines = ["## Module Catalog (3-Shelf Organization — Boilerplate Collapsed)\n"]
@@ -470,16 +482,36 @@ def main() -> int:
     )
     index_lines.append("")
 
-    recent2_block = ["## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)\n"]
-    for m in recent_10[:2]:
-        recent2_block.append(format_module_signatures(m, include_lemmas=False, include_defs=False))
+    # Real-paper section embedded directly in packet_system.md (full reports for up to 3 latest papers + atlas)
+    sys_paper_parts: list[str] = []
+    if atlas_path.exists():
+        sys_paper_parts.append("## Real-Paper Synthesis Atlas & General Theorem Pool (`PAPERS_ATLAS.md`)\n\n" + atlas_path.read_text(encoding="utf-8").strip() + "\n")
+    for pf in paper_files[-3:]:
+        sys_paper_parts.append(f"## Audited Paper Report: `{pf.name}`\n\n" + pf.read_text(encoding="utf-8").strip() + "\n")
+    if len(paper_files) > 3:
+        older = ", ".join(f"`{pf.name}`" for pf in paper_files[:-3])
+        sys_paper_parts.append(f"*(Older paper reports summarized in `PAPERS_ATLAS.md` and included in full in `packet_papers.md`: {older}.)*\n")
+
+    # Signatures included in packet_system.md: all promoted paper-motivated modules + up to 2 newest non-paper modules (deduplicated)
+    promoted_ids = {m.module_id for m in promoted_mods}
+    extra_recent = [m for m in recent_10 if m.module_id not in promoted_ids][:2]
+    sig_mods = promoted_mods + extra_recent
+    sig_block = [
+        f"## Exact Stripped Lean 4 Theorem Signatures ({len(promoted_mods)} Paper-Motivated Modules + {len(extra_recent)} Latest Foundational Modules)\n"
+    ]
+    for m in sig_mods:
+        sig_block.append(format_module_signatures(m, include_lemmas=False, include_defs=True))
 
     p_sys = OUT_DIR / "packet_system.md"
     compact_fw = compact_framework_for_packet(framework_text)
-    p_sys.write_text(
-        sys_prompt + header_meta + "## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)\n\n" + compact_fw + "\n\n---\n\n" + "\n".join(index_lines) + "\n---\n\n" + "\n".join(recent2_block),
-        encoding="utf-8",
-    )
+    sys_sections = [
+        sys_prompt + header_meta + "## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)\n\n" + compact_fw,
+        "\n".join(index_lines),
+    ]
+    if sys_paper_parts:
+        sys_sections.append("\n---\n\n".join(sys_paper_parts))
+    sys_sections.append("\n".join(sig_block))
+    p_sys.write_text("\n\n---\n\n".join(sys_sections), encoding="utf-8")
     written["system"] = p_sys
 
     # 2. packet_recent.md
@@ -498,17 +530,14 @@ def main() -> int:
     p_rec.write_text(rec_prompt + header_meta + "\n".join(rec_body), encoding="utf-8")
     written["recent"] = p_rec
 
-    # 2b. packet_papers.md (Real-Paper Audits + General B-Pool + Promoted Lean Signatures + Catalyzed Conjectures)
-    papers_dir = TOPIC_DIR / "papers"
-    atlas_path = TOPIC_DIR / "PAPERS_ATLAS.md"
-    paper_files = sorted(papers_dir.glob("P*.md")) if papers_dir.exists() else []
+    # 2b. packet_papers.md (Focused Real-Paper Slice)
     if atlas_path.exists() or paper_files:
         pap_prompt = make_referee_prompt(
-            "Real-Paper Synthesis, Mathematical Audit & Catalyzed Conjectures Audit (`P` Track + Promoted Lean Modules)",
+            "Focused Real-Paper Synthesis & Promoted Lean Modules Slice (`P` Track Only)",
             [
-                "Audit our Positive and Adversarial mathematical claims on each paper (e.g., P01 Toner): verify whether our attacks (non-monotonicity iff a != b, shaped-WD inverse absorbing ball & discrete divergence, raw-basis AdamT vs O38, one-sided balance breaking, rank-1 mean spike) are mathematically airtight or contain any flaw/overstatement;",
-                "Audit the exact Lean 4 theorem statements of promoted paper-motivated modules (e.g., O45) below for vacuousness, hidden hypotheses, or gaps relative to the paper claims;",
-                "Critique the 4 framework-native new conjectures catalyzed by the paper (O46, O47, M37, D43): identify which are genuinely deep & well-posed, fix any missing hypotheses, and spot any subtle pitfalls before Lean formalization.",
+                "Audit our Positive and Adversarial mathematical claims on each paper AND verify every Evidence Tag (`EXACT_INSTANCE`, `CONDITIONAL_TRANSFER`, `COUNTEREXAMPLE`, `EMPIRICAL_HYPOTHESIS`, `ANALOGY`) for overstatement or invalid theorem transfer;",
+                "Audit the exact Lean 4 theorem statements of ALL promoted paper-motivated core modules below for vacuousness, hidden hypotheses, or gaps relative to the claimed mathematical conclusions;",
+                "Identify any remaining subtle mathematical gaps or next high-leverage bridge conjectures needed before moving to the next paper.",
             ],
         )
         pap_parts = []
@@ -516,11 +545,6 @@ def main() -> int:
             pap_parts.append("## Real-Paper Synthesis Atlas & General Theorem Pool (`PAPERS_ATLAS.md`)\n\n" + atlas_path.read_text(encoding="utf-8").strip() + "\n")
         for pf in paper_files:
             pap_parts.append(f"## Full Mathematical Audit Report: `{pf.name}`\n\n" + pf.read_text(encoding="utf-8").strip() + "\n")
-        # Include exact stripped Lean signatures of promoted paper-motivated modules (detect via `Motivated by \`P` or `O45`)
-        promoted_mods = [
-            m for m in modules
-            if "Motivated by `P" in (LEAN_DIR / m.filename).read_text(encoding="utf-8")
-        ]
         if promoted_mods:
             pap_parts.append("## Exact Stripped Lean 4 Signatures of Paper-Motivated Core Modules\n")
             for m in promoted_mods:

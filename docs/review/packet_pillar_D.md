@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7c8befc`, committed `2026-12-30 21:25:26 +0000`)
-- **Generated**: `2026-12-30 21:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 295 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `295` Lean files (`291,209` lines), **`2067`** public `theorem` declarations, **`1306`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=48 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e9941a1`, committed `2026-12-30 21:30:47 +0000`)
+- **Generated**: `2026-12-30 21:33 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 299 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `299` Lean files (`295,221` lines), **`2096`** public `theorem` declarations, **`1313`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=49 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=93
 
 ---
-## All 43 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 45 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -3694,5 +3694,165 @@ theorem d43_attention_grokking_witness :
      ∀ (β w : ℝ) (M : Fin 1000 → ℝ),
        attnGrokLoss 1000 4 (1 / 1000) β w M ≤ attnGrokLoss 1000 4 (1 / 1000) B (5 / 4) 0 →
        attnGrokTestLoss 4 β w < 1 / 50)
+
+```
+
+### `D43` — D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay
+*File*: `TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean` (668 lines | 3 theorems, 0 lemmas, 2 defs)
+
+```lean
+theorem loewner_inv_of_loewner {n : ℕ} (X Y : SPDContraction n) {γ : ℝ} (hγ : 0 ≤ γ)
+    (hloew : ∀ u : Fin n → ℝ, dotProduct u (X.A.mulVec u) ≤ γ * dotProduct u (Y.A.mulVec u)) :
+    ∀ v : Fin n → ℝ, dotProduct v (Y.Ainv.mulVec v) ≤ γ * dotProduct v (X.Ainv.mulVec v)
+
+theorem moving_shaped_wd_upper_bound {m n T : ℕ} (hT : 1 ≤ T)
+    (M : ℕ → SPDContraction n)
+    (F O : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (γ : ℕ → ℝ) {Γ : ℝ} (hΓ : 1 ≤ Γ)
+    (hγ_ge : ∀ t, 1 ≤ γ t)
+    (hγ_prod : ∏ t ∈ Finset.range (T - 1), γ t ≤ Γ)
+    (hvar : ∀ t < T - 1, ∀ u : Fin n → ℝ,
+      dotProduct u ((M (t + 1)).A.mulVec u) ≤ γ t * dotProduct u ((M t).A.mulVec u))
+    (hO : ∀ t, SpecLe (O t) 1)
+    (hF0 : F 0 = 0)
+    (hFstep : ∀ t, F (t + 1) = F t * (1 - (M t).A) - O t * (M t).As) :
+    SpecLe (F T * (M (T - 1)).As) (Real.sqrt (2 * Γ * Real.log (1 + (T : ℝ) / Γ)))
+
+theorem moving_shaped_wd_lower_bound {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL : 1 ≤ L) :
+    let G := Nat.ceil Γ
+    let T := G * (2 ^ L - 1) + 1
+    let a : Fin L → ℝ := fun j => (2 : ℝ) ^ (-(j.val + 1 : ℤ))
+    let c_mode : Fin L → ℝ := fun j =>
+      ∑ k ∈ Finset.Ico (G * (2 ^ j.val - 1) + 1) (G * (2 ^ (j.val + 1) - 1) + 1),
+        (a j / Real.sqrt Γ) * (1 - a j) * (1 - a j / Γ) ^ (k - 1)
+    (∀ j : Fin L, (Real.exp (-4) / 4) * Real.sqrt Γ ≤ c_mode j) ∧
+    (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
+      ∑ j : Fin L, c_mode j ^ 2
+
+```
+
+### `D44` — D44 (`D × O` | `O15 × E07 × O41 × O45 × M31`): — Anisotropic Shaped Weight Decay as Implicit Spectral Filtering, — Exact `O41` Tail-Amplification Compensation & Early-vs.-Late SNR 
+*File*: `TheoryLab/NNSubRiemannian/D44AnisotropicWDFiltering.lean` (682 lines | 7 theorems, 1 lemmas, 3 defs)
+
+```lean
+theorem spikedCov_eq_sum_add_proj {n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (S : Finset (Fin n)) (sigEig : Fin n → ℝ) (σ2 : ℝ)
+    (hQ1 : Q * Qᵀ = 1) :
+    let q : Fin n → (Fin n → ℝ) := fun i j => Q j i
+    orthDiag Q (fun i => if i ∈ S then sigEig i else σ2) =
+      (∑ i ∈ S, (sigEig i - σ2) • rankOne (q i)) + σ2 • (1 : Matrix (Fin n) (Fin n) ℝ)
+
+theorem shaped_wd_monotone_cap_iff {σ2 cBar η lam b : ℝ}
+    (hσ : 0 < σ2) (hσc : σ2 < cBar) (hη : 0 < η) (hlam : 0 < lam) :
+    let rNoise := (σ2 / cBar) ^ (-b)
+    rNoise = (cBar / σ2) ^ b ∧
+    (η * lam * rNoise ^ 2 < 1 ↔ b < Real.log (1 / (η * lam)) / (2 * Real.log (cBar / σ2))) ∧
+    (η * lam * rNoise ^ 2 ≤ 1 ↔ b ≤ Real.log (1 / (η * lam)) / (2 * Real.log (cBar / σ2))) ∧
+    (0 ≤ b → ∀ ci : ℝ, σ2 ≤ ci →
+      η * lam * ((ci / cBar) ^ (-b)) ^ 2 ≤ η * lam * rNoise ^ 2)
+
+theorem shaped_wd_noise_suppression_and_snr {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (S : Finset (Fin n)) (c : Fin n → ℝ)
+    (W O : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    {σ2 cBar b η lam s : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hσ : 0 < σ2) (hσc : σ2 < cBar) (hb : 0 < b)
+    (hη : 0 < η) (hlam : 0 < lam) (hs : 0 ≤ s)
+    (hc_pos : ∀ i, 0 < c i)
+    (hnoise : ∀ i, i ∉ S → c i = σ2)
+    (hcap : η * lam * (cBar / σ2) ^ (2 * b) ≤ 1)
+    (hO : ∀ t, SpecLe (O t) 1)
+    (hstep : ∀ t,
+      let r : Fin n → ℝ := fun i => (c i / cBar) ^ (-b)
+      W (t + 1) =
+        W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)) - (η * s) • (O t * orthDiag Q r))
+    (hinit : ∀ i, i ∉ S →
+      vecNorm2 ((W 0 * orthDiag Q (fun j => (c j / cBar) ^ (-b))).mulVec (fun k => Q k i)) ≤ s / lam) :
+    let q : Fin n → (Fin n → ℝ) := fun i j => Q j i
+    let r : Fin n → ℝ := fun i => (c i / cBar) ^ (-b)
+    (∀ i, i ∉ S → ∀ t : ℕ,
+      vecNorm2 ((W t).mulVec (q i)) ≤ (s / lam) * (σ2 / cBar) ^ b ∧
+      (0 < s → (s / lam) * (σ2 / cBar) ^ b < s / lam)) ∧
+    (∀ t : ℕ,
+      (∑ i ∈ Sᶜ, vecNorm2 ((W t).mulVec (q i)) ^ 2) ≤
+        (Sᶜ.card : ℝ) * (s / lam) ^ 2 * (σ2 / cBar) ^ (2 * b) ∧
+      (∑ i ∈ Sᶜ, σ2 * vecNorm2 ((W t).mulVec (q i)) ^ 2) ≤
+        (Sᶜ.card : ℝ) * σ2 * (s / lam) ^ 2 * (σ2 / cBar) ^ (2 * b)) ∧
+    (0 < s → ∀ i ∈ S, ∀ j, j ∉ S → σ2 < c i →
+      (s / (lam * r i)) / (s / (lam * r j)) = (c i / σ2) ^ b ∧
+      1 < (c i / σ2) ^ b ∧
+      (Real.sqrt (c i) * (s / (lam * r i))) / (Real.sqrt σ2 * (s / (lam * r j))) =
+        (c i / σ2) ^ (b + 1 / 2))
+
+theorem shaped_wd_compensates_muon_tail_amplification {n : ℕ} (hn : 2 ≤ n)
+    {ε σ2 cBar b η lam s : ℝ}
+    (hε0 : 0 < ε) (hε1 : ε < 1)
+    (hσ : 0 < σ2) (hσc : σ2 < cBar)
+    (hη : 0 < η) (hlam : 0 < lam) (hs : 0 ≤ s) :
+    let g : Fin n → ℝ := fun i => if i.val = 0 then 1 else ε
+    let G : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal g
+    (∀ i : Fin n, i.val ≠ 0 →
+      1 / ε ≤ (η • (1 : Matrix (Fin n) (Fin n) ℝ)) i i / (η • ((frobNorm G)⁻¹ • G)) i i) ∧
+    ((σ2 / cBar) ^ b ≤ ε ↔ Real.log (1 / ε) / Real.log (cBar / σ2) ≤ b) ∧
+    (Real.log (1 / ε) / Real.log (cBar / σ2) < Real.log (1 / (η * lam)) / (2 * Real.log (cBar / σ2)) ↔
+      η * lam < ε ^ 2) ∧
+    (∀ r : ℝ, 0 < r → η * lam * r ^ 2 ≤ 1 → s * Real.sqrt (η / lam) ≤ s / (lam * r)) ∧
+    (∀ r : ℝ, 0 < r → η * lam * r ^ 2 ≤ 2 → s * Real.sqrt (η / (2 * lam)) ≤ s / (lam * r))
+
+theorem shaped_wd_early_inflation_vs_late_suppression
+    {η lam s r rSig rNoise : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hs : 0 < s) :
+    let a := η * lam
+    (1 < r →
+      modeNorm a s lam r 1 = η * s * r ∧
+      modeNorm a s lam 1 1 < modeNorm a s lam r 1 ∧
+      modeNorm a s lam r 1 / modeNorm a s lam 1 1 = r) ∧
+    (1 < r → a * r ^ 2 ≤ 1 → ∀ t : ℕ,
+      Real.log (r / (r - 1)) / a < (t : ℝ) →
+      modeNorm a s lam r t < modeNorm a s lam 1 t) ∧
+    (0 < rSig → rSig < 1 → 1 < rNoise → a * rNoise ^ 2 ≤ 1 →
+      modeNorm a s lam rSig 1 / modeNorm a s lam rNoise 1 = rSig / rNoise ∧
+      modeNorm a s lam rSig 1 / modeNorm a s lam rNoise 1 < 1 ∧
+      ∀ t : ℕ, Real.log (rNoise / (rNoise - rSig)) / (a * rSig ^ 2) < (t : ℝ) →
+        modeNorm a s lam rNoise t < modeNorm a s lam rSig t)
+
+theorem shaped_wd_spectral_filter_and_subspace_invariance {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
+    (W O : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    {cBar b η lam s : ℝ} (hQ2 : Qᵀ * Q = 1) (hcBar : 0 < cBar) (hb : 0 < b)
+    (hstep : ∀ t, W (t + 1) =
+      W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)) - (η * s) • (O t * orthDiag Q r)) :
+    (∀ c, 0 < c → c < cBar → specFilter cBar b c < 1) ∧
+    (specFilter cBar b cBar = 1) ∧
+    (∀ c, cBar < c → 1 < specFilter cBar b c) ∧
+    (∀ c₁ c₂, 0 < c₁ → c₁ < c₂ →
+      specFilter cBar b c₁ < specFilter cBar b c₂ ∧
+      specFilter cBar b c₂ / specFilter cBar b c₁ = (c₂ / c₁) ^ b) ∧
+    (∀ j : Fin n,
+      let q : Fin n → ℝ := fun k => Q k j
+      (W 0).mulVec q = 0 → (∀ t, (O t).mulVec q = 0) → ∀ t : ℕ, (W t).mulVec q = 0)
+
+theorem d44_anisotropic_wd_filtering_witness :
+    let σ2 : ℝ := 1
+    let cBar : ℝ := 4
+    let cSig : ℝ := 16
+    let b : ℝ := 1 / 2
+    let η : ℝ := 1 / 16
+    let lam : ℝ := 1
+    let s : ℝ := 1
+    let ε : ℝ := 1 / 2
+    let rSig := (cSig / cBar) ^ (-b)
+    let rNoise := (σ2 / cBar) ^ (-b)
+    (rSig = 1 / 2 ∧ rNoise = 2 ∧ η * lam * rNoise ^ 2 = 1 / 4) ∧
+    (η * lam < ε ^ 2 ∧ (σ2 / cBar) ^ b = 1 / 2 ∧ (σ2 / cBar) ^ b ≤ ε) ∧
+    (s / (lam * rNoise) = 1 / 2 ∧ s / (lam * rSig) = 2 ∧
+      (s / (lam * rSig)) / (s / (lam * rNoise)) = 4 ∧
+      (Real.sqrt cSig * (s / (lam * rSig))) / (Real.sqrt σ2 * (s / (lam * rNoise))) = 16 ∧
+      s * Real.sqrt (η / lam) = 1 / 4) ∧
+    (modeNorm (η * lam) s lam rNoise 1 = 1 / 8 ∧
+      modeNorm (η * lam) s lam 1 1 = 1 / 16 ∧
+      modeNorm (η * lam) s lam rSig 1 / modeNorm (η * lam) s lam rNoise 1 = 1 / 4 ∧
+      modeNorm (η * lam) s lam rNoise 30 < modeNorm (η * lam) s lam 1 30 ∧
+      modeNorm (η * lam) s lam rNoise 30 < modeNorm (η * lam) s lam rSig 30)
 
 ```

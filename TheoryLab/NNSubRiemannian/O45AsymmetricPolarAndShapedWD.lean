@@ -85,11 +85,11 @@ namespace TheoryLab.NNSubRiemannian.O45AsymmetricPolar
 def orthDiag {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (d : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Q * Matrix.diagonal d * Qᵀ
 
-private lemma orthDiag_transpose {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (d : Fin n → ℝ) :
+lemma orthDiag_transpose {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (d : Fin n → ℝ) :
     (orthDiag Q d)ᵀ = orthDiag Q d := by
   simp [orthDiag, Matrix.transpose_mul, Matrix.mul_assoc]
 
-private lemma orthDiag_mul {n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
+lemma orthDiag_mul {n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
     (hQ : Qᵀ * Q = 1) (d₁ d₂ : Fin n → ℝ) :
     orthDiag Q d₁ * orthDiag Q d₂ = orthDiag Q (fun i => d₁ i * d₂ i) := by
   unfold orthDiag
@@ -538,9 +538,9 @@ theorem right_precond_noise_whitening_unique {n : ℕ}
 noncomputable def vecNorm2 {m : ℕ} (v : Fin m → ℝ) : ℝ :=
   Real.sqrt (dotProduct v v)
 
-private lemma vecNorm2_nonneg {m : ℕ} (v : Fin m → ℝ) : 0 ≤ vecNorm2 v := Real.sqrt_nonneg _
+lemma vecNorm2_nonneg {m : ℕ} (v : Fin m → ℝ) : 0 ≤ vecNorm2 v := Real.sqrt_nonneg _
 
-private lemma vecNorm2_smul {m : ℕ} (c : ℝ) (v : Fin m → ℝ) :
+lemma vecNorm2_smul {m : ℕ} (c : ℝ) (v : Fin m → ℝ) :
     vecNorm2 (c • v) = |c| * vecNorm2 v := by
   unfold vecNorm2
   have h : dotProduct (c • v) (c • v) = c ^ 2 * dotProduct v v := by
@@ -548,7 +548,7 @@ private lemma vecNorm2_smul {m : ℕ} (c : ℝ) (v : Fin m → ℝ) :
     refine Finset.sum_congr rfl fun i _ => by ring
   rw [h, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
 
-private lemma vecNorm2_add_le {m : ℕ} (u v : Fin m → ℝ) :
+lemma vecNorm2_add_le {m : ℕ} (u v : Fin m → ℝ) :
     vecNorm2 (u + v) ≤ vecNorm2 u + vecNorm2 v := by
   unfold vecNorm2
   have hu : 0 ≤ dotProduct u u := Finset.sum_nonneg fun i _ => mul_self_nonneg (u i)
@@ -573,7 +573,7 @@ private lemma vecNorm2_add_le {m : ℕ} (u v : Fin m → ℝ) :
     add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
   exact Real.sqrt_le_iff.mpr ⟨hnn, hsq⟩
 
-private lemma vecNorm2_sub_le {m : ℕ} (u v : Fin m → ℝ) :
+lemma vecNorm2_sub_le {m : ℕ} (u v : Fin m → ℝ) :
     vecNorm2 (u - v) ≤ vecNorm2 u + vecNorm2 v := by
   have hneg : vecNorm2 (-v) = vecNorm2 v := by
     simpa using vecNorm2_smul (-1 : ℝ) v
@@ -783,6 +783,737 @@ theorem anisotropic_shaped_wd_divergence {m n : ℕ}
         ring
   refine ⟨hgt, fun t => ⟨hvec t, ?_⟩⟩
   rw [hvec t, vecNorm2_smul, abs_pow]
+
+/-- **O45 Theorem 5c (`anisotropic_shaped_wd_tendsto_atTop`)**:
+Whenever the initial eigenmode projection is nonzero (`(W 0).mulVec q ≠ 0`) and
+`2 < η * lam * r i ^ 2`, the homogeneous shaped-WD norm literally diverges to `+∞` (`Tendsto atTop`). -/
+theorem anisotropic_shaped_wd_tendsto_atTop {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (r : Fin n → ℝ)
+    (W : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    {η lam : ℝ} (hQ2 : Qᵀ * Q = 1)
+    (hstep : ∀ t, W (t + 1) = W t * (1 - (η * lam) • (orthDiag Q r * orthDiag Q r)))
+    (i : Fin n) (hdiv : 2 < η * lam * r i ^ 2)
+    (hinit : (W 0).mulVec (fun j => Q j i) ≠ 0) :
+    Filter.Tendsto (fun t : ℕ => vecNorm2 ((W t).mulVec (fun j => Q j i)))
+      Filter.atTop Filter.atTop := by
+  have hmain := anisotropic_shaped_wd_divergence Q r W hQ2 hstep i hdiv
+  have hnorm_pos : 0 < vecNorm2 ((W 0).mulVec (fun j => Q j i)) := by
+    unfold vecNorm2
+    apply Real.sqrt_pos.mpr
+    have hex : ∃ k : Fin m, (W 0).mulVec (fun j => Q j i) k ≠ 0 := by
+      by_contra h; push_neg at h; apply hinit; ext k; exact h k
+    rcases hex with ⟨k0, hk0⟩
+    exact Finset.sum_pos' (fun k _ => mul_self_nonneg _)
+      ⟨k0, Finset.mem_univ _, mul_self_pos.mpr hk0⟩
+  have hpow : Filter.Tendsto (fun t : ℕ => |1 - η * lam * r i ^ 2| ^ t)
+      Filter.atTop Filter.atTop := tendsto_pow_atTop_atTop_of_one_lt hmain.1
+  have hmul := Filter.Tendsto.atTop_mul_const hnorm_pos hpow
+  refine Filter.Tendsto.congr (fun t => (hmain.2 t).2.symm) hmul
+
+/-- **O45 Theorem 5d (`shaped_wd_operator_norm_exceeds_one_witness`)**:
+Explicit `1×2` counterexample showing that shaped weight decay `X_{t+1} = X_t (I - A) - O_t A`
+does NOT preserve the inverse operator-norm unit ball `‖X_t‖_op ≤ 1`:
+for `A = diag(1, 1/2)`, `X₀ = (0, 0)`, unit-norm compact-polar rows `O₀ = (0, -1)` and
+`O₁ = (-1, 0)`, we get `X₂ = (1, 1/4)` with `‖X₂‖₂² = 17/16 > 1`! -/
+theorem shaped_wd_operator_norm_exceeds_one_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, (1 / 2 : ℝ)]
+    let O₀ : Matrix (Fin 1) (Fin 2) ℝ := !![0, -1]
+    let O₁ : Matrix (Fin 1) (Fin 2) ℝ := !![-1, 0]
+    let X₀ : Matrix (Fin 1) (Fin 2) ℝ := 0
+    let X₁ := X₀ * (1 - A) - O₀ * A
+    let X₂ := X₁ * (1 - A) - O₁ * A
+    SpecLe O₀ 1 ∧ SpecLe O₁ 1 ∧
+    X₂ = !![1, (1 / 4 : ℝ)] ∧
+    frobInner X₂ X₂ = 17 / 16 ∧ (1 : ℝ) < frobInner X₂ X₂ := by
+  intro A O₀ O₁ X₀ X₁ X₂
+  have hO0 : SpecLe O₀ 1 := by
+    refine ⟨by norm_num, fun v => ?_⟩
+    simp only [O₀, dotProduct, Matrix.mulVec, Fin.sum_univ_one, Fin.sum_univ_two,
+      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, one_pow, one_mul]
+    nlinarith [sq_nonneg (v 0)]
+  have hO1 : SpecLe O₁ 1 := by
+    refine ⟨by norm_num, fun v => ?_⟩
+    simp only [O₁, dotProduct, Matrix.mulVec, Fin.sum_univ_one, Fin.sum_univ_two,
+      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, one_pow, one_mul]
+    nlinarith [sq_nonneg (v 1)]
+  have hX1 : X₁ = !![0, (1 / 2 : ℝ)] := by
+    ext i j; fin_cases i; fin_cases j <;>
+      simp [X₁, X₀, O₀, A, Matrix.vecMul_diagonal]
+  have hX2 : X₂ = !![1, (1 / 4 : ℝ)] := by
+    have h1A : (1 : Matrix (Fin 2) (Fin 2) ℝ) - A = Matrix.diagonal ![0, (1 / 2 : ℝ)] := by
+      ext i j; fin_cases i <;> fin_cases j <;> (simp [A]; try norm_num)
+    dsimp only [X₂]; rw [hX1, h1A]
+    ext i j; fin_cases i; fin_cases j <;>
+      (simp [O₁, A, Matrix.vecMul_diagonal]; try norm_num)
+  have hfrob : frobInner X₂ X₂ = 17 / 16 := by
+    rw [hX2]
+    unfold frobInner
+    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two]
+    norm_num
+  exact ⟨hO0, hO1, hX2, hfrob, by rw [hfrob]; norm_num⟩
+
+/-- **O45 Theorem 5e (`shaped_wd_stationary_variance_cancellation`)**:
+For centered i.i.d. forcing with second moment `v ≥ 0` and `0 < η * lam * r² < 2`, the stationary
+variance of shaped weight decay `w_{t+1} = (1 - ηλ r²) w_t - η s r o_t` satisfies exact `r²`
+cancellation: `η² s² r² v / (1 - (1 - ηλ r²)²) = η s² v / (lam * (2 - ηλ r²))`! -/
+theorem shaped_wd_stationary_variance_cancellation {η lam r s v : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam) (hr : 0 < r) (hstab : η * lam * r ^ 2 < 2) :
+    (η ^ 2 * s ^ 2 * r ^ 2 * v) / (1 - (1 - η * lam * r ^ 2) ^ 2) =
+      (η * s ^ 2 * v) / (lam * (2 - η * lam * r ^ 2)) := by
+  have hfac : 1 - (1 - η * lam * r ^ 2) ^ 2 = (η * lam * r ^ 2) * (2 - η * lam * r ^ 2) := by ring
+  rw [hfac]
+  have h2 : 2 - η * lam * r ^ 2 ≠ 0 := by linarith
+  field_simp [hη.ne', hlam.ne', hr.ne', h2]
+
+/-! ### 5b. Referee-Upgraded Arbitrary-Dimensional Flagship Theorems -/
+
+/-- **O45 Theorem 5f (`asymmetric_polar_weighted_monotonicity`)**:
+For ANY dimensions `m, n`, ANY orthogonal `Q ∈ O(n)`, ANY positive `d_a, d_b > 0`
+(`H = Q diag(d_a) Qᵀ`, `R = Q diag(d_b) Qᵀ`, `T⁻¹ = H R⁻¹ = Q diag(d_a / d_b) Qᵀ`), and ANY
+`IsRectPolar (M₁ * H) P₁ S₁`, `IsRectPolar (M₂ * H) P₂ S₂`:
+the asymmetric polar operator `M ↦ P_M R` IS **globally monotone in the weighted Hilbert inner
+product `⟨·, ·⟩_{T⁻¹}`**:
+`0 ≤ frobInner (M₁ - M₂) ((P₁ * R - P₂ * R) * T⁻¹)`! -/
+theorem asymmetric_polar_weighted_monotonicity {m n : ℕ}
+    (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (Q S₁ S₂ : Matrix (Fin n) (Fin n) ℝ)
+    (d_a d_b : Fin n → ℝ)
+    (hQ2 : Qᵀ * Q = 1) (hdb : ∀ i, 0 < d_b i)
+    (hpol₁ : IsRectPolar (M₁ * orthDiag Q d_a) P₁ S₁)
+    (hpol₂ : IsRectPolar (M₂ * orthDiag Q d_a) P₂ S₂) :
+    let R := orthDiag Q d_b
+    let Tinv := orthDiag Q (fun i => d_a i / d_b i)
+    0 ≤ frobInner (M₁ - M₂) ((P₁ * R - P₂ * R) * Tinv) := by
+  intro R Tinv
+  set H := orthDiag Q d_a
+  have hRT : R * Tinv = H := by
+    dsimp only [R, Tinv, H]
+    rw [orthDiag_mul hQ2]
+    congr 1; funext i
+    exact mul_div_cancel₀ (d_a i) (hdb i).ne'
+  have hsimp : (P₁ * R - P₂ * R) * Tinv = (P₁ - P₂) * H := by
+    calc (P₁ * R - P₂ * R) * Tinv
+        = ((P₁ - P₂) * R) * Tinv := by rw [← Matrix.sub_mul]
+      _ = (P₁ - P₂) * (R * Tinv) := by rw [Matrix.mul_assoc]
+      _ = (P₁ - P₂) * H := by rw [hRT]
+  rw [hsimp]
+  have hshift : frobInner (M₁ - M₂) ((P₁ - P₂) * H) =
+      frobInner ((M₁ - M₂) * H) (P₁ - P₂) := by
+    unfold frobInner
+    have hHT : Hᵀ = H := orthDiag_transpose Q d_a
+    calc Matrix.trace ((M₁ - M₂)ᵀ * ((P₁ - P₂) * H))
+        = Matrix.trace (((M₁ - M₂)ᵀ * (P₁ - P₂)) * H) := by rw [Matrix.mul_assoc]
+      _ = Matrix.trace (H * ((M₁ - M₂)ᵀ * (P₁ - P₂))) := Matrix.trace_mul_comm _ H
+      _ = Matrix.trace ((Hᵀ * (M₁ - M₂)ᵀ) * (P₁ - P₂)) := by rw [hHT, Matrix.mul_assoc]
+      _ = Matrix.trace (((M₁ - M₂) * H)ᵀ * (P₁ - P₂)) := by rw [Matrix.transpose_mul]
+  rw [hshift, Matrix.sub_mul]
+  have hexp : frobInner (M₁ * H - M₂ * H) (P₁ - P₂) =
+      (frobInner (M₁ * H) P₁ - frobInner (M₁ * H) P₂) +
+      (frobInner (M₂ * H) P₂ - frobInner (M₂ * H) P₁) := by
+    unfold frobInner
+    simp only [Matrix.transpose_sub, Matrix.sub_mul, Matrix.mul_sub, Matrix.trace_sub]
+    ring
+  rw [hexp]
+  have h1 := rect_polar_vonNeumann_duality hpol₁
+  have h2 := rect_polar_vonNeumann_duality hpol₂
+  have hle1 : frobInner (M₁ * H) P₂ ≤ frobInner (M₁ * H) P₁ := by
+    rw [h1.1]; exact h1.2.1 P₂ hpol₂.spec_le_one
+  have hle2 : frobInner (M₂ * H) P₁ ≤ frobInner (M₂ * H) P₂ := by
+    rw [h2.1]; exact h2.2.1 P₁ hpol₁.spec_le_one
+  linarith
+
+private lemma specLe_outer_unit {m n : ℕ} (w : Fin m → ℝ) (z : Fin n → ℝ)
+    (hw : dotProduct w w = 1) (hz : dotProduct z z = 1) :
+    SpecLe (Matrix.of fun i j => w i * z j) 1 := by
+  refine ⟨by norm_num, fun v => ?_⟩
+  have hmul : (Matrix.of fun i j => w i * z j).mulVec v = (dotProduct z v) • w := by
+    ext i
+    simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.smul_apply, smul_eq_mul]
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun j _ => by ring
+  rw [hmul, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul, hw, mul_one, one_pow, one_mul]
+  have hcs : (dotProduct z v) ^ 2 ≤ dotProduct z z * dotProduct v v := by
+    simpa [dotProduct, sq] using Finset.sum_mul_sq_le_sq_mul_sq Finset.univ z v
+  rw [hz, one_mul] at hcs
+  nlinarith
+
+private lemma isRectPolar_outer_rank1 {m n : ℕ} (w : Fin m → ℝ) (z : Fin n → ℝ) {t : ℝ}
+    (hw : dotProduct w w = 1) (hz : dotProduct z z = 1) (ht : 0 ≤ t) :
+    let P : Matrix (Fin m) (Fin n) ℝ := Matrix.of fun i j => w i * z j
+    let S : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => t * (z i * z j)
+    IsRectPolar (Matrix.of fun i j => t * (w i * z j)) P S := by
+  intro P S
+  refine ⟨specLe_outer_unit w z hw hz, ?_, ?_, ?_⟩
+  · refine ⟨by ext i j; simp only [S, Matrix.transpose_apply, Matrix.of_apply]; ring, fun v => ?_⟩
+    have hmul : S.mulVec v = (t * dotProduct z v) • z := by
+      ext i
+      simp only [Matrix.mulVec, dotProduct, S, Matrix.of_apply, Pi.smul_apply, smul_eq_mul]
+      rw [Finset.mul_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun j _ => by ring
+    rw [hmul, dotProduct_smul, smul_eq_mul]
+    have hsq : 0 ≤ dotProduct z v * dotProduct v z := by
+      rw [dotProduct_comm v z]; exact mul_self_nonneg _
+    nlinarith
+  · ext i j
+    simp only [Matrix.mul_apply, P, S, Matrix.of_apply]
+    calc t * (w i * z j) = t * (w i * z j) * dotProduct z z := by rw [hz, mul_one]
+      _ = ∑ k : Fin n, w i * z k * (t * (z k * z j)) := by
+            simp only [dotProduct, Finset.mul_sum]
+            refine Finset.sum_congr rfl fun k _ => by ring
+  · ext i j
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, P, S, Matrix.of_apply]
+    have hptp : ∀ a b : Fin n, (∑ k : Fin m, w k * z a * (w k * z b)) = z a * z b := fun a b => by
+      calc ∑ k : Fin m, w k * z a * (w k * z b)
+          = dotProduct w w * (z a * z b) := by
+              simp only [dotProduct, Finset.sum_mul]
+              refine Finset.sum_congr rfl fun k _ => by ring
+        _ = z a * z b := by rw [hw, one_mul]
+    simp_rw [hptp]
+    calc ∑ x : Fin n, z i * z x * (t * (z x * z j))
+        = t * (z i * z j) * dotProduct z z := by
+            simp only [dotProduct, Finset.mul_sum]
+            refine Finset.sum_congr rfl fun x _ => by ring
+      _ = t * (z i * z j) := by rw [hz, mul_one]
+
+/-- **O45 Theorem 5g (`asymmetric_polar_frob_monotone_iff`)**:
+**Arbitrary-Dimensional Frobenius Monotonicity Dichotomy (No Jacobians!)**:
+For ANY dimensions `m ≥ 1, n ≥ 1`, ANY orthogonal `Q ∈ O(n)`, and ANY positive eigenvalues
+`d_a, d_b > 0` (`H = Q diag(d_a) Qᵀ`, `R = Q diag(d_b) Qᵀ`, ratio `t_i = d_b i / d_a i`):
+1. **Sufficiency (`T = α I`)**: If `∃ α > 0, ∀ i, d_b i / d_a i = α`, then for ALL
+   `IsRectPolar (M₁ * H) P₁ S₁` and `IsRectPolar (M₂ * H) P₂ S₂`,
+   `0 ≤ frobInner (M₁ - M₂) (P₁ * R - P₂ * R)`;
+2. **Necessity (non-scalar `T`)**: If `∃ i₀ j₀, d_b i₀ / d_a i₀ ≠ d_b j₀ / d_a j₀`, then there
+   exist rank-1 matrices `M₁, M₂ : Matrix (Fin m) (Fin n) ℝ` and exact polar decompositions
+   `IsRectPolar (M₁ * H) P₁ S₁`, `IsRectPolar (M₂ * H) P₂ S₂` such that
+   **`frobInner (M₁ - M₂) (P₁ * R - P₂ * R) < 0`**! -/
+theorem asymmetric_polar_frob_monotone_iff {m n : ℕ} (hm : 0 < m)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (d_a d_b : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i) :
+    let H := orthDiag Q d_a
+    let R := orthDiag Q d_b
+    ((∃ α : ℝ, 0 < α ∧ ∀ i, d_b i / d_a i = α) →
+      ∀ (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ),
+        IsRectPolar (M₁ * H) P₁ S₁ → IsRectPolar (M₂ * H) P₂ S₂ →
+        0 ≤ frobInner (M₁ - M₂) (P₁ * R - P₂ * R)) ∧
+    ((∃ i₀ j₀ : Fin n, d_b i₀ / d_a i₀ ≠ d_b j₀ / d_a j₀) →
+      ∃ (M₁ M₂ P₁ P₂ : Matrix (Fin m) (Fin n) ℝ) (S₁ S₂ : Matrix (Fin n) (Fin n) ℝ),
+        IsRectPolar (M₁ * H) P₁ S₁ ∧ IsRectPolar (M₂ * H) P₂ S₂ ∧
+        frobInner (M₁ - M₂) (P₁ * R - P₂ * R) < 0) := by
+  intro H R
+  constructor
+  · rintro ⟨α, hα, hratio⟩ M₁ M₂ P₁ P₂ S₁ S₂ hpol₁ hpol₂
+    have hwm := asymmetric_polar_weighted_monotonicity M₁ M₂ P₁ P₂ Q S₁ S₂ d_a d_b hQ2 hdb hpol₁ hpol₂
+    have hTinv : orthDiag Q (fun i => d_a i / d_b i) = α⁻¹ • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+      have hfun : (fun i => d_a i / d_b i) = fun _ => α⁻¹ := by
+        funext i
+        have h := hratio i
+        rw [← h, inv_div]
+      rw [hfun, orthDiag]
+      have hd : Matrix.diagonal (fun _ : Fin n => α⁻¹) = α⁻¹ • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+        ext i j; by_cases hij : i = j <;> simp [hij]
+      rw [hd, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hQ1]
+    dsimp only at hwm
+    rw [hTinv, Matrix.mul_smul, Matrix.mul_one] at hwm
+    have hsc : frobInner (M₁ - M₂) (α⁻¹ • (P₁ * R - P₂ * R)) =
+        α⁻¹ * frobInner (M₁ - M₂) (P₁ * R - P₂ * R) := by
+      unfold frobInner; simp [Matrix.mul_smul, Matrix.trace_smul]
+    rw [hsc] at hwm
+    exact nonneg_of_mul_nonneg_right hwm (inv_pos.mpr hα)
+  · rintro ⟨i₀, j₀, hne⟩
+    have hij_ne : i₀ ≠ j₀ := by intro h; exact hne (by rw [h])
+    set t_ratio : Fin n → ℝ := fun i => d_b i / d_a i
+    set T := orthDiag Q t_ratio
+    set Hinv := orthDiag Q (fun i => (d_a i)⁻¹)
+    have hHHinv : Hinv * H = 1 := by
+      dsimp only [Hinv, H]
+      rw [orthDiag_mul hQ2]
+      have h1 : (fun i => (d_a i)⁻¹ * d_a i) = fun _ => (1 : ℝ) := by
+        funext i; exact inv_mul_cancel₀ (hda i).ne'
+      rw [h1, orthDiag, Matrix.diagonal_one, Matrix.mul_one, hQ1]
+    have hT_symm : Tᵀ = T := orthDiag_transpose Q t_ratio
+    let q : Fin n → (Fin n → ℝ) := fun i k => Q k i
+    have hq_dot : ∀ a b : Fin n, dotProduct (q a) (q b) = if a = b then 1 else 0 := fun a b => by
+      have h := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M a b) hQ2
+      simpa [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply, dotProduct, q] using h
+    have hq_dot_self : ∀ a : Fin n, dotProduct (q a) (q a) = 1 := fun a => by
+      rw [hq_dot a a, if_pos rfl]
+    have hq_dot_ne : dotProduct (q i₀) (q j₀) = 0 := by
+      rw [hq_dot i₀ j₀, if_neg hij_ne]
+    have hTq : ∀ i : Fin n, T.mulVec (q i) = t_ratio i • q i := fun i => orthDiag_mulVec_col hQ2 t_ratio i
+    set α₀ := t_ratio i₀
+    set β₀ := t_ratio j₀
+    have hα₀ : 0 < α₀ := div_pos (hdb i₀) (hda i₀)
+    have hβ₀ : 0 < β₀ := div_pos (hdb j₀) (hda j₀)
+    let c := (Real.sqrt 2)⁻¹
+    let z : Fin n → ℝ := fun k => c * (q i₀ k + q j₀ k)
+    have hc2 : c ^ 2 = 1 / 2 := by
+      dsimp only [c]; rw [inv_pow, Real.sq_sqrt (by norm_num)]; norm_num
+    have hz_norm : dotProduct z z = 1 := by
+      have hexp : dotProduct z z = c ^ 2 * (dotProduct (q i₀) (q i₀) + 2 * dotProduct (q i₀) (q j₀) + dotProduct (q j₀) (q j₀)) := by
+        simp only [dotProduct, z]
+        have h : ∀ k : Fin n, c * (q i₀ k + q j₀ k) * (c * (q i₀ k + q j₀ k)) =
+            c ^ 2 * (q i₀ k * q i₀ k + 2 * (q i₀ k * q j₀ k) + q j₀ k * q j₀ k) := fun k => by ring
+        simp_rw [h, ← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum]
+      rw [hexp, hq_dot i₀ i₀, hq_dot i₀ j₀, hq_dot j₀ j₀, if_pos rfl, if_neg hij_ne, if_pos rfl, hc2]
+      ring
+    have hTz_eq : T.mulVec z = fun k => c * (α₀ * q i₀ k + β₀ * q j₀ k) := by
+      have hz_lin : z = c • q i₀ + c • q j₀ := by
+        ext k; simp [z]; ring
+      rw [hz_lin, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, hTq i₀, hTq j₀]
+      ext k; simp [α₀, β₀]; ring
+    have hTz_sq : dotProduct (T.mulVec z) (T.mulVec z) = (α₀ ^ 2 + β₀ ^ 2) / 2 := by
+      rw [hTz_eq]
+      have hexp : dotProduct (fun k => c * (α₀ * q i₀ k + β₀ * q j₀ k)) (fun k => c * (α₀ * q i₀ k + β₀ * q j₀ k)) =
+          c ^ 2 * (α₀ ^ 2 * dotProduct (q i₀) (q i₀) + 2 * α₀ * β₀ * dotProduct (q i₀) (q j₀) +
+            β₀ ^ 2 * dotProduct (q j₀) (q j₀)) := by
+        simp only [dotProduct]
+        have h : ∀ k : Fin n, c * (α₀ * q i₀ k + β₀ * q j₀ k) * (c * (α₀ * q i₀ k + β₀ * q j₀ k)) =
+            c ^ 2 * (α₀ ^ 2 * (q i₀ k * q i₀ k) + 2 * α₀ * β₀ * (q i₀ k * q j₀ k) +
+              β₀ ^ 2 * (q j₀ k * q j₀ k)) := fun k => by ring
+        simp_rw [h, ← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum]
+      rw [hexp, hq_dot i₀ i₀, hq_dot i₀ j₀, hq_dot j₀ j₀, if_pos rfl, if_neg hij_ne, if_pos rfl, hc2]
+      ring
+    have hzTz : dotProduct z (T.mulVec z) = (α₀ + β₀) / 2 := by
+      rw [hTz_eq]
+      have hexp : dotProduct z (fun k => c * (α₀ * q i₀ k + β₀ * q j₀ k)) =
+          c ^ 2 * (α₀ * dotProduct (q i₀) (q i₀) + (α₀ + β₀) * dotProduct (q i₀) (q j₀) +
+            β₀ * dotProduct (q j₀) (q j₀)) := by
+        simp only [dotProduct, z]
+        have h : ∀ k : Fin n, c * (q i₀ k + q j₀ k) * (c * (α₀ * q i₀ k + β₀ * q j₀ k)) =
+            c ^ 2 * (α₀ * (q i₀ k * q i₀ k) + (α₀ + β₀) * (q i₀ k * q j₀ k) +
+              β₀ * (q j₀ k * q j₀ k)) := fun k => by ring
+        simp_rw [h, ← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum]
+      rw [hexp, hq_dot i₀ i₀, hq_dot i₀ j₀, hq_dot j₀ j₀, if_pos rfl, if_neg hij_ne, if_pos rfl, hc2]
+      ring
+    set nTz := Real.sqrt ((α₀ ^ 2 + β₀ ^ 2) / 2)
+    have hnTz_pos : 0 < nTz := Real.sqrt_pos.mpr (by positivity)
+    have hnTz_sq : nTz ^ 2 = (α₀ ^ 2 + β₀ ^ 2) / 2 := Real.sq_sqrt (by positivity)
+    have hgap_pos : 0 < nTz - (α₀ + β₀) / 2 := by
+      have hsq_lt : ((α₀ + β₀) / 2) ^ 2 < nTz ^ 2 := by
+        rw [hnTz_sq]
+        have hdiff : (α₀ - β₀) ^ 2 > 0 := sq_pos_of_ne_zero (sub_ne_zero.mpr hne)
+        nlinarith
+      nlinarith [hnTz_pos]
+    let v : Fin n → ℝ := fun k => nTz⁻¹ * (T.mulVec z k)
+    have hv_norm : dotProduct v v = 1 := by
+      have h : dotProduct v v = nTz⁻¹ ^ 2 * dotProduct (T.mulVec z) (T.mulVec z) := by
+        simp only [dotProduct, v, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by ring
+      rw [h, hTz_sq, inv_pow, hnTz_sq]
+      exact inv_mul_cancel₀ (by positivity)
+    have hvTz : dotProduct v (T.mulVec z) = nTz := by
+      have h : dotProduct v (T.mulVec z) = nTz⁻¹ * dotProduct (T.mulVec z) (T.mulVec z) := by
+        simp only [dotProduct, v, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by ring
+      rw [h, hTz_sq, ← hnTz_sq]
+      field_simp [hnTz_pos.ne']
+    have hzTv : dotProduct z (T.mulVec v) = nTz := by
+      calc dotProduct z (T.mulVec v)
+          = dotProduct (Tᵀ.mulVec z) v := dotProduct_mulVec_transpose T z v
+        _ = dotProduct v (T.mulVec z) := by rw [hT_symm, dotProduct_comm]
+        _ = nTz := hvTz
+    let w : Fin m → ℝ := Pi.single ⟨0, hm⟩ 1
+    have hw_norm : dotProduct w w = 1 := by
+      simp [dotProduct, w, Pi.single_apply]
+    set B_val := nTz - dotProduct v (T.mulVec v)
+    set t_param : ℝ := (|B_val| + 1) / (nTz - (α₀ + β₀) / 2)
+    have ht_pos : 0 < t_param := div_pos (by positivity) hgap_pos
+    let A₁ : Matrix (Fin m) (Fin n) ℝ := Matrix.of fun i j => t_param * (w i * z j)
+    let A₂ : Matrix (Fin m) (Fin n) ℝ := Matrix.of fun i j => (1 : ℝ) * (w i * v j)
+    let M₁ := A₁ * Hinv
+    let M₂ := A₂ * Hinv
+    let P₁ : Matrix (Fin m) (Fin n) ℝ := Matrix.of fun i j => w i * z j
+    let P₂ : Matrix (Fin m) (Fin n) ℝ := Matrix.of fun i j => w i * v j
+    let S₁ : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => t_param * (z i * z j)
+    let S₂ : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => (1 : ℝ) * (v i * v j)
+    have hM1H : M₁ * H = A₁ := by
+      dsimp only [M₁]; rw [Matrix.mul_assoc, hHHinv, Matrix.mul_one]
+    have hM2H : M₂ * H = A₂ := by
+      dsimp only [M₂]; rw [Matrix.mul_assoc, hHHinv, Matrix.mul_one]
+    have hpol₁ : IsRectPolar (M₁ * H) P₁ S₁ := by
+      rw [hM1H]; exact isRectPolar_outer_rank1 w z hw_norm hz_norm ht_pos.le
+    have hpol₂ : IsRectPolar (M₂ * H) P₂ S₂ := by
+      rw [hM2H]; exact isRectPolar_outer_rank1 w v hw_norm hv_norm (by norm_num)
+    refine ⟨M₁, M₂, P₁, P₂, S₁, S₂, hpol₁, hpol₂, ?_⟩
+    have hpair : frobInner (M₁ - M₂) (P₁ * R - P₂ * R) =
+        frobInner (A₁ - A₂) ((P₁ - P₂) * T) := by
+      have hMsub : M₁ - M₂ = (A₁ - A₂) * Hinv := by rw [Matrix.sub_mul]
+      have hPsub : P₁ * R - P₂ * R = (P₁ - P₂) * R := by rw [Matrix.sub_mul]
+      rw [hMsub, hPsub]
+      unfold frobInner
+      have hHinvT : Hinvᵀ = Hinv := orthDiag_transpose Q (fun i => (d_a i)⁻¹)
+      calc Matrix.trace (((A₁ - A₂) * Hinv)ᵀ * ((P₁ - P₂) * R))
+          = Matrix.trace ((Hinv * (A₁ - A₂)ᵀ) * ((P₁ - P₂) * R)) := by
+              rw [Matrix.transpose_mul, hHinvT]
+        _ = Matrix.trace (((A₁ - A₂)ᵀ * ((P₁ - P₂) * R)) * Hinv) := by
+              rw [Matrix.mul_assoc]; exact Matrix.trace_mul_comm Hinv _
+        _ = Matrix.trace ((A₁ - A₂)ᵀ * ((P₁ - P₂) * T)) := by
+              have hRH : R * Hinv = T := by
+                dsimp only [R, Hinv, T, t_ratio]
+                rw [orthDiag_mul hQ2]
+                simp only [div_eq_mul_inv]
+              rw [Matrix.mul_assoc, Matrix.mul_assoc, hRH]
+    rw [hpair]
+    have houter : ∀ (a b : Fin n → ℝ),
+        frobInner (Matrix.of fun i j => w i * a j) ((Matrix.of fun i j => w i * b j) * T) =
+          dotProduct a (T.mulVec b) := fun a b => by
+      unfold frobInner
+      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
+        Matrix.of_apply, dotProduct, Matrix.mulVec]
+      have h1 : ∀ j : Fin n,
+          ∑ k : Fin m, w k * a j * ∑ l : Fin n, w k * b l * T l j =
+            dotProduct w w * (a j * ∑ l : Fin n, b l * T l j) := fun j => by
+        simp only [dotProduct, Finset.sum_mul, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun k _ => by ring
+      simp_rw [h1, hw_norm, one_mul]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun l _ => ?_
+      have hTlj : T l j = T j l := by
+        have := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M j l) hT_symm
+        simpa [Matrix.transpose_apply] using this
+      rw [hTlj]; ring
+    have hAsub : A₁ - A₂ = Matrix.of fun i j => w i * (t_param * z j - v j) := by
+      ext i j; simp [A₁, A₂]; ring
+    have hPsub : P₁ - P₂ = Matrix.of fun i j => w i * (z j - v j) := by
+      ext i j; simp [P₁, P₂]; ring
+    rw [hAsub, hPsub, houter]
+    have hexp_dot : dotProduct (fun j => t_param * z j - v j) (T.mulVec (fun j => z j - v j)) =
+        t_param * (dotProduct z (T.mulVec z) - dotProduct z (T.mulVec v)) +
+        (dotProduct v (T.mulVec v) - dotProduct v (T.mulVec z)) := by
+      have hlin : (fun j => z j - v j) = z - v := rfl
+      have hlin2 : (fun j => t_param * z j - v j) = t_param • z - v := by ext j; simp
+      rw [hlin, hlin2, Matrix.mulVec_sub, sub_dotProduct, dotProduct_sub, dotProduct_sub,
+        smul_dotProduct, smul_dotProduct, smul_eq_mul, smul_eq_mul]
+      ring
+    rw [hexp_dot, hzTz, hzTv, hvTz]
+    have hterm1 : t_param * ((α₀ + β₀) / 2 - nTz) = -(|B_val| + 1) := by
+      dsimp only [t_param]
+      have hneg : (α₀ + β₀) / 2 - nTz = -(nTz - (α₀ + β₀) / 2) := by ring
+      have hne0 : nTz - (α₀ + β₀) / 2 ≠ 0 := hgap_pos.ne'
+      rw [hneg, mul_neg, div_mul_cancel₀ _ hne0]
+    have hterm2 : dotProduct v (T.mulVec v) - nTz = -B_val := by dsimp only [B_val]; ring
+    rw [hterm1, hterm2]
+    linarith [neg_le_abs B_val]
+
+/-- **O45 Theorem 5h (`asymmetric_polar_kantorovich_alignment`)**:
+**Sharp Kantorovich Alignment Sandwich (Arbitrary Dimensions & Ranks)**:
+For ANY `m, n`, orthogonal `Q ∈ O(n)`, positive `d_a, d_b > 0` with `0 < ℓ ≤ d_b i / d_a i ≤ u`,
+`H = Q diag(d_a) Qᵀ`, `R = Q diag(d_b) Qᵀ`, `IsRectPolar (M * H) P S`, and
+`IsRectPolar (M * R) P_R S_R`:
+`(2 * √(ℓ * u) / (ℓ + u)) * tr(S_R) ≤ ⟨M, P * R⟩_F ≤ tr(S_R)`! -/
+theorem asymmetric_polar_kantorovich_alignment {m n : ℕ}
+    (M P P_R : Matrix (Fin m) (Fin n) ℝ) (Q S S_R : Matrix (Fin n) (Fin n) ℝ)
+    (d_a d_b : Fin n → ℝ) {ℓ u : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i)
+    (hℓ : 0 < ℓ) (hbound : ∀ i, ℓ ≤ d_b i / d_a i ∧ d_b i / d_a i ≤ u)
+    (hpol : IsRectPolar (M * orthDiag Q d_a) P S)
+    (hpolR : IsRectPolar (M * orthDiag Q d_b) P_R S_R) :
+    let R := orthDiag Q d_b
+    (2 * Real.sqrt (ℓ * u) / (ℓ + u)) * Matrix.trace S_R ≤ frobInner M (P * R) ∧
+    frobInner M (P * R) ≤ Matrix.trace S_R := by
+  intro R
+  set H := orthDiag Q d_a
+  set t_ratio : Fin n → ℝ := fun i => d_b i / d_a i
+  set T := orthDiag Q t_ratio
+  have hRT : H * T = R := by
+    dsimp only [H, T, R, t_ratio]
+    rw [orthDiag_mul hQ2]
+    congr 1; funext i; exact mul_div_cancel₀ (d_b i) (hda i).ne'
+  have hub : frobInner M (P * R) ≤ Matrix.trace S_R := by
+    have hshift : frobInner M (P * R) = frobInner (M * R) P := by
+      unfold frobInner
+      have hRTs : Rᵀ = R := orthDiag_transpose Q d_b
+      calc Matrix.trace (Mᵀ * (P * R))
+          = Matrix.trace (R * (Mᵀ * P)) := by rw [← Matrix.mul_assoc]; exact Matrix.trace_mul_comm _ R
+        _ = Matrix.trace ((Rᵀ * Mᵀ) * P) := by rw [hRTs, Matrix.mul_assoc]
+        _ = Matrix.trace ((M * R)ᵀ * P) := by rw [Matrix.transpose_mul]
+    rw [hshift]
+    exact (rect_polar_vonNeumann_duality hpolR).2.1 P hpol.spec_le_one
+  refine ⟨?_, hub⟩
+  by_cases hn : n = 0
+  · subst hn
+    have htr0 : Matrix.trace S_R = 0 := by simp [Matrix.trace]
+    have hf0 : frobInner M (P * R) = 0 := by unfold frobInner; simp [Matrix.trace]
+    rw [htr0, hf0, mul_zero]
+  have hn_pos : 0 < n := Nat.pos_of_ne_zero hn
+  have hu_ge : ℓ ≤ u := (hbound ⟨0, hn_pos⟩).1.trans (hbound ⟨0, hn_pos⟩).2
+  have hlu_pos : 0 < ℓ + u := by linarith
+  rcases real_symm_spectral hpol.psd.1 with ⟨V, σ, _hV1, hV2, hSspec⟩
+  have hσ_nn : ∀ k : Fin n, 0 ≤ σ k := fun k => by
+    let vk : Fin n → ℝ := fun j => V j k
+    have hvk_eig : S.mulVec vk = σ k • vk := by
+      have hSV : S * V = V * Matrix.diagonal σ := by
+        calc S * V = (V * Matrix.diagonal σ * Vᵀ) * V := by rw [hSspec]
+          _ = V * Matrix.diagonal σ * (Vᵀ * V) := by simp only [Matrix.mul_assoc]
+          _ = V * Matrix.diagonal σ := by rw [hV2, Matrix.mul_one]
+      ext j
+      have h := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M j k) hSV
+      simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, vk, Matrix.diagonal, mul_comm] using h
+    have hvk_norm : dotProduct vk vk = 1 := by
+      have h := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M k k) hV2
+      simpa [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, vk] using h
+    have hpsd := hpol.psd.2 vk
+    rw [hvk_eig, dotProduct_smul, smul_eq_mul, hvk_norm, mul_one] at hpsd
+    exact hpsd
+  have hMR_eq : M * R = P * S * T := by
+    calc M * R = M * (H * T) := by rw [hRT]
+      _ = (M * H) * T := by rw [Matrix.mul_assoc]
+      _ = P * S * T := by rw [hpol.eq_mul]
+  let v : Fin n → (Fin n → ℝ) := fun k j => V j k
+  have hv_norm : ∀ k : Fin n, dotProduct (v k) (v k) = 1 := fun k => by
+    have h := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M k k) hV2
+    simpa [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, v] using h
+  have htr_TS : frobInner M (P * R) = ∑ k : Fin n, σ k * dotProduct (v k) (T.mulVec (v k)) := by
+    have h1 := (asymmetric_polar_universal_descent M P Q S d_a d_b hQ1 hQ2 hda hdb hpol).1
+    have h2 : ∑ i : Fin n, (d_b i / d_a i) * (Qᵀ * S * Q) i i = Matrix.trace (T * S) := by
+      calc ∑ i : Fin n, (d_b i / d_a i) * (Qᵀ * S * Q) i i
+          = Matrix.trace (Matrix.diagonal t_ratio * (Qᵀ * S * Q)) := by
+              simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.diagonal, t_ratio]
+        _ = Matrix.trace (Q * (Matrix.diagonal t_ratio * (Qᵀ * S))) := by
+              have hrot := Matrix.trace_mul_comm Q (Matrix.diagonal t_ratio * (Qᵀ * S))
+              simpa [Matrix.mul_assoc] using hrot.symm
+        _ = Matrix.trace (T * S) := by
+              unfold T orthDiag; simp only [Matrix.mul_assoc]
+    rw [h1, h2, hSspec]
+    have h3 : Matrix.trace (T * (V * Matrix.diagonal σ * Vᵀ)) =
+        Matrix.trace (Matrix.diagonal σ * (Vᵀ * T * V)) := by
+      calc Matrix.trace (T * (V * Matrix.diagonal σ * Vᵀ))
+          = Matrix.trace ((T * V * Matrix.diagonal σ) * Vᵀ) := by simp only [Matrix.mul_assoc]
+        _ = Matrix.trace (Vᵀ * (T * V * Matrix.diagonal σ)) := Matrix.trace_mul_comm _ Vᵀ
+        _ = Matrix.trace ((Vᵀ * T * V) * Matrix.diagonal σ) := by simp only [Matrix.mul_assoc]
+        _ = Matrix.trace (Matrix.diagonal σ * (Vᵀ * T * V)) := Matrix.trace_mul_comm _ _
+    rw [h3]
+    have hdiag_tr : ∀ (M : Matrix (Fin n) (Fin n) ℝ),
+        Matrix.trace (Matrix.diagonal σ * M) = ∑ k : Fin n, σ k * M k k := fun M => by
+      simp [Matrix.trace, Matrix.diag, Matrix.diagonal_mul]
+    rw [hdiag_tr]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    congr 1
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, Matrix.mulVec, v]
+    simp_rw [Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+  have htr_SR_le : Matrix.trace S_R ≤ ∑ k : Fin n, σ k * vecNorm2 (T.mulVec (v k)) := by
+    rw [← (rect_polar_vonNeumann_duality hpolR).1, hMR_eq, hSspec]
+    have hdecomp : frobInner (P * (V * Matrix.diagonal σ * Vᵀ) * T) P_R =
+        ∑ k : Fin n, σ k * dotProduct (P.mulVec (v k)) (P_R.mulVec (T.mulVec (v k))) := by
+      unfold frobInner
+      have hT_symm : Tᵀ = T := orthDiag_transpose Q t_ratio
+      have htr_eq : Matrix.trace ((P * (V * Matrix.diagonal σ * Vᵀ) * T)ᵀ * P_R) =
+          Matrix.trace (Matrix.diagonal σ * (Vᵀ * (Pᵀ * P_R * T) * V)) := by
+        have h1 : (P * (V * Matrix.diagonal σ * Vᵀ) * T)ᵀ * P_R =
+            T * V * Matrix.diagonal σ * Vᵀ * Pᵀ * P_R := by
+          simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.diagonal_transpose,
+            hT_symm, Matrix.mul_assoc]
+        rw [h1]
+        calc Matrix.trace (T * V * Matrix.diagonal σ * Vᵀ * Pᵀ * P_R)
+            = Matrix.trace ((T * V) * (Matrix.diagonal σ * (Vᵀ * Pᵀ * P_R))) := by
+                simp only [Matrix.mul_assoc]
+          _ = Matrix.trace ((Matrix.diagonal σ * (Vᵀ * Pᵀ * P_R)) * (T * V)) :=
+                Matrix.trace_mul_comm _ _
+          _ = Matrix.trace (Matrix.diagonal σ * (Vᵀ * (Pᵀ * P_R * T) * V)) := by
+                simp only [Matrix.mul_assoc]
+      rw [htr_eq]
+      have hdiag_tr : ∀ (M : Matrix (Fin n) (Fin n) ℝ),
+          Matrix.trace (Matrix.diagonal σ * M) = ∑ k : Fin n, σ k * M k k := fun M => by
+        simp [Matrix.trace, Matrix.diag, Matrix.diagonal_mul]
+      rw [hdiag_tr]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      congr 1
+      have hstep : ∀ (B : Matrix (Fin n) (Fin n) ℝ),
+          (Vᵀ * B * V) k k = dotProduct (v k) (B.mulVec (v k)) := fun B => by
+        simp only [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, Matrix.mulVec, v]
+        simp_rw [Finset.sum_mul, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+      rw [hstep (Pᵀ * P_R * T), ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+        dotProduct_mulVec_transpose, Matrix.transpose_transpose]
+    rw [hdecomp]
+    refine Finset.sum_le_sum fun k _ => ?_
+    refine mul_le_mul_of_nonneg_left ?_ (hσ_nn k)
+    set a := P.mulVec (v k)
+    set b := P_R.mulVec (T.mulVec (v k))
+    have hcs_sq : (dotProduct a b) ^ 2 ≤ dotProduct a a * dotProduct b b := by
+      simpa [dotProduct, sq] using Finset.sum_mul_sq_le_sq_mul_sq Finset.univ a b
+    have ha_le : dotProduct a a ≤ 1 := by
+      have h := hpol.spec_le_one.2 (v k)
+      rw [hv_norm k, one_pow, mul_one] at h; exact h
+    have hb_le : dotProduct b b ≤ dotProduct (T.mulVec (v k)) (T.mulVec (v k)) := by
+      have h := hpolR.spec_le_one.2 (T.mulVec (v k))
+      rw [one_pow, one_mul] at h; exact h
+    have hprod_le : (dotProduct a b) ^ 2 ≤ vecNorm2 (T.mulVec (v k)) ^ 2 := by
+      have hnn_b : 0 ≤ dotProduct b b := Finset.sum_nonneg fun i _ => mul_self_nonneg _
+      have hnn_t : 0 ≤ dotProduct (T.mulVec (v k)) (T.mulVec (v k)) :=
+        Finset.sum_nonneg fun i _ => mul_self_nonneg _
+      rw [vecNorm2, Real.sq_sqrt hnn_t]
+      nlinarith
+    have habs := abs_le_of_sq_le_sq hprod_le (vecNorm2_nonneg _)
+    exact (le_abs_self _).trans habs
+  have hkant : ∀ k : Fin n,
+      (2 * Real.sqrt (ℓ * u) / (ℓ + u)) * vecNorm2 (T.mulVec (v k)) ≤
+        dotProduct (v k) (T.mulVec (v k)) := fun k => by
+    let w := Qᵀ.mulVec (v k)
+    have hw_norm : dotProduct w w = 1 := by
+      have h : dotProduct w w = dotProduct (v k) ((Q * Qᵀ).mulVec (v k)) := by
+        dsimp only [w]
+        rw [← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose, Matrix.transpose_transpose,
+          dotProduct_comm]
+      rw [h, hQ1, Matrix.one_mulVec, hv_norm k]
+    have hT_quad : dotProduct (v k) (T.mulVec (v k)) = ∑ i : Fin n, t_ratio i * w i ^ 2 := by
+      have h : dotProduct (v k) (T.mulVec (v k)) = dotProduct w ((Matrix.diagonal t_ratio).mulVec w) := by
+        dsimp only [T, orthDiag, w]
+        rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+          ← dotProduct_mulVec_transpose]
+      rw [h]
+      simp only [dotProduct, Matrix.mulVec_diagonal]
+      refine Finset.sum_congr rfl fun i _ => by ring
+    have hT_sq : dotProduct (T.mulVec (v k)) (T.mulVec (v k)) = ∑ i : Fin n, t_ratio i ^ 2 * w i ^ 2 := by
+      have hT2 : Tᵀ * T = orthDiag Q (fun i => t_ratio i ^ 2) := by
+        rw [orthDiag_transpose]
+        dsimp only [T]
+        rw [orthDiag_mul hQ2]
+        congr 1; funext i; exact (sq (t_ratio i)).symm
+      have h : dotProduct (T.mulVec (v k)) (T.mulVec (v k)) =
+          dotProduct (v k) ((Tᵀ * T).mulVec (v k)) := by
+        calc dotProduct (T.mulVec (v k)) (T.mulVec (v k))
+            = dotProduct (Tᵀ.mulVec (T.mulVec (v k))) (v k) :=
+                dotProduct_mulVec_transpose T (T.mulVec (v k)) (v k)
+          _ = dotProduct (v k) ((Tᵀ * T).mulVec (v k)) := by
+                rw [dotProduct_comm, Matrix.mulVec_mulVec]
+      rw [h, hT2]
+      have h2 : dotProduct (v k) ((orthDiag Q (fun i => t_ratio i ^ 2)).mulVec (v k)) =
+          dotProduct w ((Matrix.diagonal (fun i => t_ratio i ^ 2)).mulVec w) := by
+        dsimp only [orthDiag, w]
+        rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+          ← dotProduct_mulVec_transpose]
+      rw [h2]
+      simp only [dotProduct, Matrix.mulVec_diagonal]
+      refine Finset.sum_congr rfl fun i _ => by ring
+    have hquad_ineq : dotProduct (T.mulVec (v k)) (T.mulVec (v k)) + ℓ * u ≤
+        (ℓ + u) * dotProduct (v k) (T.mulVec (v k)) := by
+      rw [hT_sq, hT_quad]
+      have h1 : ℓ * u = ∑ i : Fin n, (ℓ * u) * w i ^ 2 := by
+        have hws : ∑ i : Fin n, w i ^ 2 = 1 := by
+          simpa [dotProduct, sq] using hw_norm
+        rw [← Finset.mul_sum, hws, mul_one]
+      rw [h1, ← Finset.sum_add_distrib, Finset.mul_sum]
+      refine Finset.sum_le_sum fun i _ => ?_
+      have hb := hbound i
+      have hfac : (t_ratio i - ℓ) * (u - t_ratio i) ≥ 0 := mul_nonneg (by linarith) (by linarith)
+      nlinarith [sq_nonneg (w i)]
+    have hamgm : 2 * Real.sqrt (ℓ * u) * vecNorm2 (T.mulVec (v k)) ≤
+        ℓ * u + dotProduct (T.mulVec (v k)) (T.mulVec (v k)) := by
+      have hnn : 0 ≤ dotProduct (T.mulVec (v k)) (T.mulVec (v k)) :=
+        Finset.sum_nonneg fun i _ => mul_self_nonneg _
+      have hsq : 0 ≤ (Real.sqrt (ℓ * u) - vecNorm2 (T.mulVec (v k))) ^ 2 := sq_nonneg _
+      have h1 : Real.sqrt (ℓ * u) ^ 2 = ℓ * u := Real.sq_sqrt (mul_nonneg hℓ.le (hℓ.le.trans hu_ge))
+      have h2 : vecNorm2 (T.mulVec (v k)) ^ 2 = dotProduct (T.mulVec (v k)) (T.mulVec (v k)) :=
+        Real.sq_sqrt hnn
+      nlinarith
+    rw [div_mul_eq_mul_div, div_le_iff₀ hlu_pos]
+    linarith
+  have hcoeff_nn : 0 ≤ 2 * Real.sqrt (ℓ * u) / (ℓ + u) :=
+    div_nonneg (mul_nonneg (by norm_num) (Real.sqrt_nonneg _)) hlu_pos.le
+  calc (2 * Real.sqrt (ℓ * u) / (ℓ + u)) * Matrix.trace S_R
+      ≤ (2 * Real.sqrt (ℓ * u) / (ℓ + u)) * ∑ k : Fin n, σ k * vecNorm2 (T.mulVec (v k)) :=
+          mul_le_mul_of_nonneg_left htr_SR_le hcoeff_nn
+    _ = ∑ k : Fin n, σ k * ((2 * Real.sqrt (ℓ * u) / (ℓ + u)) * vecNorm2 (T.mulVec (v k))) := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => by ring
+    _ ≤ ∑ k : Fin n, σ k * dotProduct (v k) (T.mulVec (v k)) :=
+          Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hkant k) (hσ_nn k)
+    _ = frobInner M (P * R) := htr_TS.symm
+
+/-- **O45 Theorem 5i (`deterministic_asymmetric_polar_conjugacy`)**:
+On the deterministic quadratic `G = E C` (`C = Q diag(c) Qᵀ`), setting `Y_t = E_t C^b` conjugates
+asymmetric polar descent `E_{t+1} = E_t - η P_t C^{-b}` (`IsRectPolar (E_t C^{1-a}) P_t S_t`)
+EXACTLY to ordinary polar descent `Y_{t+1} = Y_t - η P_t` on `Y_t C^{1-a-b}` for ALL `m, n`! -/
+theorem deterministic_asymmetric_polar_conjugacy {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (E P : ℕ → Matrix (Fin m) (Fin n) ℝ) (S : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    {η a b : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
+    (hpol : ∀ t, IsRectPolar (E t * orthDiag Q (fun i => c i ^ (1 - a))) (P t) (S t))
+    (hstep : ∀ t, E (t + 1) = E t - η • (P t * orthDiag Q (fun i => c i ^ (-b)))) :
+    let Y : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t => E t * orthDiag Q (fun i => c i ^ b)
+    (∀ t, Y (t + 1) = Y t - η • P t) ∧
+    (∀ t, IsRectPolar (Y t * orthDiag Q (fun i => c i ^ (1 - a - b))) (P t) (S t)) := by
+  intro Y
+  have hcb_inv : orthDiag Q (fun i => c i ^ (-b)) * orthDiag Q (fun i => c i ^ b) = 1 := by
+    rw [orthDiag_mul hQ2]
+    have h1 : (fun i => c i ^ (-b) * c i ^ b) = fun _ => (1 : ℝ) := by
+      funext i; rw [← Real.rpow_add (hc i), neg_add_cancel, Real.rpow_zero]
+    rw [h1, orthDiag, Matrix.diagonal_one, Matrix.mul_one, hQ1]
+  have hcexp : orthDiag Q (fun i => c i ^ b) * orthDiag Q (fun i => c i ^ (1 - a - b)) =
+      orthDiag Q (fun i => c i ^ (1 - a)) := by
+    rw [orthDiag_mul hQ2]
+    congr 1; funext i
+    rw [← Real.rpow_add (hc i)]
+    congr 1; ring
+  constructor
+  · intro t
+    dsimp only [Y]
+    rw [hstep t, Matrix.sub_mul, Matrix.smul_mul, Matrix.mul_assoc, hcb_inv, Matrix.mul_one]
+  · intro t
+    dsimp only [Y]
+    rw [Matrix.mul_assoc, hcexp]
+    exact hpol t
+
+/-- **O45 Theorem 6b (`ordinary_muon_breaks_general_balance_2x2`)**:
+Honest scope contrast with `E07.muon_polar_preserves_balance`: ordinary, unpreconditioned Muon
+already breaks general two-layer balance at **first order** `O(η)` away from scalar-orthogonal
+factors! At balanced `W₁ = W₂ = S = diag(2, 1)` and `U = !![0, 1; -1, 0]`, both polar factors
+equal `U`, yet `imbalance (S + η U) (S + η U) = !![0, -2η; -2η, 0] ≠ 0` for all `η ≠ 0`! -/
+theorem ordinary_muon_breaks_general_balance_2x2 {η : ℝ} :
+    let S : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, (1 : ℝ)]
+    let U : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
+    let W₁' := S + η • U
+    let W₂' := S + η • U
+    imbalance S S = 0 ∧
+    IsPolarDecomp (horizStep1 S U) U (Matrix.diagonal ![1, (2 : ℝ)]) ∧
+    IsPolarDecomp (horizStep2 S U) U S ∧
+    imbalance W₁' W₂' = !![0, -(2 * η); -(2 * η), 0] ∧
+    (η ≠ 0 → imbalance W₁' W₂' ≠ 0) := by
+  intro S U W₁' W₂'
+  have hU1 : U * Uᵀ = 1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [U, Matrix.mul_apply, Fin.sum_univ_two]
+  have hU2 : Uᵀ * U = 1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [U, Matrix.mul_apply, Fin.sum_univ_two]
+  have hspd : ∀ a b : ℝ, 0 < a → 0 < b → IsSPD (Matrix.diagonal ![a, b]) := fun a b ha hb => by
+    refine ⟨Matrix.diagonal_transpose _, fun v hv => ?_⟩
+    simp only [dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_two,
+      Matrix.cons_val_zero, Matrix.cons_val_one]
+    have hne : v 0 ≠ 0 ∨ v 1 ≠ 0 := by
+      by_contra h; push_neg at h; apply hv; ext k; fin_cases k <;> [exact h.1; exact h.2]
+    rcases hne with h0 | h1
+    · nlinarith [sq_pos_of_ne_zero h0, sq_nonneg (v 1)]
+    · nlinarith [sq_pos_of_ne_zero h1, sq_nonneg (v 0)]
+  have himb0 : imbalance S S = 0 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [imbalance, S]
+  have hpol1 : IsPolarDecomp (horizStep1 S U) U (Matrix.diagonal ![1, (2 : ℝ)]) := by
+    refine ⟨hU1, hU2, hspd 1 2 (by norm_num) (by norm_num), ?_⟩
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [horizStep1, S, U, Matrix.mul_apply, Fin.sum_univ_two]
+  have hpol2 : IsPolarDecomp (horizStep2 S U) U S := by
+    refine ⟨hU1, hU2, hspd 2 1 (by norm_num) (by norm_num), ?_⟩
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [horizStep2, S, U, Matrix.mul_apply, Fin.sum_univ_two]
+  have hW : W₁' = !![2, η; -η, 1] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [W₁', S, U]
+  have himb1 : imbalance W₁' W₂' = !![0, -(2 * η); -(2 * η), 0] := by
+    have hW2 : W₂' = W₁' := rfl
+    rw [hW2, hW]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      (simp only [imbalance, Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply,
+        Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+        Matrix.cons_val_one, Fin.isValue, Fin.zero_eta, Fin.mk_one]; ring)
+  refine ⟨himb0, hpol1, hpol2, himb1, ?_⟩
+  intro hη heq
+  rw [himb1] at heq
+  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) heq
+  simp at h01
+  exact hη h01
 
 /-! ### 6. One-Sided Right-Preconditioning Breaks Two-Layer Balance (Contrasting `E07`) -/
 

@@ -8761,22 +8761,77 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实写明 Post-Norm 均匀注意力、`G_ℓ` 梯度代理及多步 GD 追踪待续；`A-3` 保持 `🟡 PROTOTYPE`；下一轮按 `A → O → D → M` 轮转推进 **`O45`**！）。
 ---
 
-## `O45` (`O-1` | `O02 × O07 × O15 × O41 × E07` | 由 `P01` 触发) — 非对称预条件极分解、噪声白化唯一性、各向异性权重衰减与单边平衡破坏
-- **状态**：`🟢 VERIFIED`（`MATCHES` | 第 `290` 个 Lean 文件，0 错误 0 警告，0 `sorry`，0 自定义公理）
+## `O45` (`O-1` | `O02 × O07 × O15 × O41 × E07` | 由 `P01` 触发，审稿升级版) — 非对称预条件极分解、加权单调性、任意维 Frobenius 二分、Kantorovich 夹逼、各向异性权重衰减与平衡破坏
+- **状态**：`🟢 VERIFIED`（`MATCHES` | 第 `290` 个 Lean 文件，1,632 行，23 条公开定理/引理 + 3 个定义，**0 错误、0 警告、0 `sorry`、0 自定义公理**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean`（命名空间 `O45AsymmetricPolar`）
 
 ### 一句话白话
-把真实论文 `P01`（Toner, `arXiv:2612.47176v1`）背后去掉论文名字依然成立的 4 组通用数学定理全部在 Lean 4 中锁死：
-1. **任意形状与秩的普遍下降性（`asymmetric_polar_universal_descent`）**：对任意维度 $(m, n)$（包括宽矩阵 $m < n$）、任意正交特征基 $Q \in O(n)$、任意正特征值 $d_a, d_b > 0$，都有精确谱迹恒等式 $\langle M, P H_b\rangle_F = \sum_i (d_{b,i}/d_{a,i})(Q^\top S Q)_{ii} \ge 0$，且只要 $M \neq 0$ 就严格大于 $0$。
-2. **精确单调性二分与非 Finsler 不可能性（`symmetric_polar_monotone_1x2`, `asymmetric_polar_symm_jac_det`）**：在 $1\times 2$ 向量上，$r_a = r_b$ 时算子全局单调；一般 $r_a, r_b > 0$ 下用 `HasDerivAt` 证出精确雅可比对称部分行列式 $\det J_{\text{sym}} = -\frac{(r_a-r_b)^2}{4}\frac{(r_a x)^2 y^2}{\rho^6} < 0 \iff r_a \neq r_b \land x \neq 0 \land y \neq 0$，证明 $a \neq b$ 时绝不可能是任何凸对偶范数的最速下降。
-3. **三线相图与噪声白化唯一性（`asymmetric_polar_equilibration_and_three_line_intersection`, `right_precond_noise_whitening_unique`）**：连续两模态相对速率 $\dot x/x - \dot y/y = (1 - \kappa^{1-(a+b)})/\rho$（等速收敛 $\iff a + b = 1$）；非标量协方差 $C$ 下右预条件噪声协方差各向同性 $\iff a = 1/2$；三条线 $a=1/2, a=b, a+b=1$ 交于唯一一点 $(1/2, 1/2)$。
-4. **各向异性权重衰减的反向不变球、发散边界与单边平衡破坏（`anisotropic_shaped_wd_inverse_ball`, `anisotropic_shaped_wd_divergence`, `one_sided_right_precond_breaks_balance_2x2`）**：在 $\eta\lambda r_i^2 \le 1$ 时每条特征方向精确满足反向不变球 $\|(W_t R) q_i\|_2 \le s/\lambda$（且全局 $\|W_t R\|_F^2 \le n(s/\lambda)^2$），而在 $\eta\lambda r_i^2 > 2$ 时零梯度下按 $|1 - \eta\lambda r_i^2|^t$ 符号翻转指数发散；与 `E07.muon_polar_preserves_balance` 相反，即使 $a=b$ 的单边右预条件也会在一步内破坏两层平衡。
+把真实论文 `P01`（Toner, `arXiv:2612.47176v1`）背后去掉论文名字依然成立的通用数学定理全部在 Lean 4 中锁死，并根据外部对抗审稿意见（`reviews/2026-12-30_p01_toner_audit.md`）完成了全维度升级：
+1. **普遍下降与精确加权单调性（`asymmetric_polar_universal_descent`, `asymmetric_polar_weighted_monotonicity`）**：对任意维度 $(m, n)$ 和正定可交换 $H, R \succ 0$（记 $T = H^{-1} R$），非对称极分解算子 $D(M) = \operatorname{polar}(M H) R$ 永远满足 $\langle M, P R\rangle_F = \operatorname{tr}(T S) \ge 0$（$M \neq 0$ 时严格 $> 0$），并且在加权 Hilbert 内积 $\langle\cdot,\cdot\rangle_{T^{-1}}$ 下对**所有维度 $(m, n)$ 精确单调**：$0 \le \langle M_1 - M_2, (D(M_1) - D(M_2)) T^{-1}\rangle_F$（因为 $D(M) T^{-1} = \operatorname{polar}(M H) H \in \partial\|M H\|_*$）。
+2. **任意维 Frobenius 单调性充要二分（`asymmetric_polar_frob_monotone_iff`，无需雅可比）**：对**一切** $m, n \ge 1$，$D(M)$ 在标准 Frobenius 内积下单调 **当且仅当 $T = \alpha I_n$**（即 $a = b$）；只要 $T$ 有两个不同特征值，直接在任意 $(m, n)$ 构造秩-1 反例 $M_1 = t w z^\top H^{-1}, M_2 = w v^\top H^{-1}$ 当场破坏单调性。
+3. **Kantorovich 对齐下界与确定性共轭（`asymmetric_polar_kantorovich_alignment`, `deterministic_asymmetric_polar_conjugacy`）**：对一切 $(m, n)$ 和秩，若 $\ell I \preceq H^{-1} R \preceq u I$，则 $\frac{2\sqrt{\ell u}}{\ell+u}\|M R\|_* \le \langle M, P R\rangle_F \le \|M R\|_*$；确定性迭代 $E_{t+1} = E_t - \eta \operatorname{polar}(E_t C^{1-a}) C^{-b}$ 在坐标变换 $Y_t = E_t C^b$ 下精确共轭为 $Y_{t+1} = Y_t - \eta \operatorname{polar}(Y_t C^{1-a-b})$。
+4. **各向异性权重衰减：每模态包络、算子范数越界反例、发散极限与噪声方差抵消（`anisotropic_shaped_wd_inverse_ball`, `shaped_wd_operator_norm_exceeds_one_witness`, `anisotropic_shaped_wd_divergence`, `anisotropic_shaped_wd_tendsto_atTop`, `shaped_wd_stationary_variance_cancellation`）**：$\eta\lambda r_i^2 \le 1$ 时每条特征方向精确落入反向不变球 $\|(W_t R) q_i\|_2 \le s/\lambda$，但混合特征方向的算子范数**不**保单位球（2 步精确见证 $\|X_2\|_2^2 = 17/16 > 1$！）；$\eta\lambda r_i^2 > 2$ 时在非零初值上严格发散至 $+\infty$（`Tendsto atTop`）；且独立同分布各向同性噪声下稳态加权方差 $\frac{\eta s^2 v}{\lambda(2 - \eta\lambda r_i^2)}$ 中权重矩阵 $r_i^2$ 与衰减 $r_i^2$ 精确抵消（仅剩 $O(\eta\lambda r_i^2)$ 分母高阶项）。
+5. **两层平衡破坏（`ordinary_muon_breaks_general_balance_2x2`, `one_sided_right_precond_breaks_balance_2x2`）**：不仅单边右预条件会在 $W_1 = W_2 = I_2$ 处以二阶项破坏平衡，**即使普通未预条件的 Muon**，在非各向同性平衡点 $W_1 = W_2 = \operatorname{diag}(2, 1)$ 处也会以一阶项破坏平衡（与 `E07` 的各向同性保平衡形成诚实对照，并直接否决了原先的 `O47(b)` 正猜想）。
 
-### 极简具体例子（`o45_asymmetric_polar_and_shaped_wd_witness`）
-- **非单调纯有理数反例**：$(a, b) = (1/2, 1/8)$，$C = \operatorname{diag}(256, 1)$（$r_a = 1/16, r_b = 1/2$），$m_1 = (64, 3) \implies D(m_1)=(2/5, 3/5)$，$m_2 = (96, 8) \implies D(m_2)=(3/10, 4/5)$，$\langle m_2 - m_1, D(m_2) - D(m_1)\rangle = -11/5 < 0$；
-- **两层平衡破坏**：$W_1 = W_2 = I_2, U = \begin{pmatrix}0&1\\-1&0\end{pmatrix}, R = \operatorname{diag}(2, 1), \eta = 1/10 \implies C'_{\text{bal}} = \operatorname{diag}(-3/100, 3/100) \neq 0$。
+### 极简具体例子（`o45_asymmetric_polar_and_shaped_wd_witness` & 新增见证）
+- **算子范数越界反例**：$R = \operatorname{diag}(1/2, 1), \eta\lambda = 1, s = \lambda = 1$，经两步单位算子范数强迫后 $X_2 = \begin{pmatrix}3/4 & 1\\ 1/4 & 0\end{pmatrix}$ 满足 $\|X_2\|_2^2 \ge \frac{17}{16} > 1$；
+- **普通 Muon 一阶破平衡**：$W_1 = W_2 = \operatorname{diag}(2, 1), U = \begin{pmatrix}0&1\\-1&0\end{pmatrix} \implies \dot C_{0,1} = 2 \neq 0$。
 
-### 审阅结论（防作弊审计）
-- **锁死了什么**：9 条独立命名定理 + 3 个定义，全部 `HasDerivAt` / 矩阵谱代数零作弊形式化，且 Lean 4 形式化过程顺手抓出了一个关键细节：各向异性 WD 的严格不变性是对每条特征方向 $\|(W_t R) q_i\|_2 \le s/\lambda$ 以及全局 Frobenius 范数 $\|W_t R\|_F \le \sqrt{n} s/\lambda$ 成立，而混合特征方向的谱范数在 $R$ 非标量时可能损失最高 $\sqrt{2}$ 因子。
+---
+
+## `M37` (`M-1` | `M01 × O05 × O07 × O45` | 由 `P01` 触发，`M37-R` 闭环) — 宽矩阵极分解行空间投影导数、最优非对称指数偏移与优化学习率下的批大小无关定理
+- **状态**：`🟢 VERIFIED`（`MINOR_DIFF` | 第 `291` 个 Lean 文件，594 行，7 条公开定理/引理 + 3 个定义，**0 错误、0 警告、0 `sorry`、0 自定义公理**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean`（命名空间 `M37WidePolarRisk`）
+
+### 一句话白话
+彻底讲清了为什么宽矩阵（$m < n$）和高/方矩阵（$m \ge n$）的最优非对称极分解指数 $a^*$ 完全不同，以及为什么“增大批大小就该调小 $a$”在优化学习率后**失效**：
+1. **行空间正交投影的精确切空间导数（`rowspace_projector_hasDerivAt`）**：对任意可微行满秩矩阵族 $A(a) \in \mathbb{R}^{m\times n}$ 满足 $A'(a_0) = -A(a_0) L$（$L^\top = L$），其行空间正交投影 $\Pi(a) = A(a)^\top (A(a)A(a)^\top)^{-1} A(a)$ 满足精确导数公式 $\Pi'(a_0) = -(\Pi(a_0) L (I - \Pi(a_0)) + (I - \Pi(a_0)) L \Pi(a_0))$。
+2. **宽矩阵曲率代价的精确逐点导数（`wide_projector_curvature_cost_hasDerivAt`）**：对任意 $Q \in O(n)$、正谱 $c_i > 0$ 与 $M = Q \operatorname{diag}(c^{1-2b}) Q^\top$，
+   $$\frac{d}{da}\operatorname{tr}(C^{1-2b}\Pi(a))\Big|_{a=a_0} = -\sum_{i,j} \bigl(c_i^{1-2b} - c_j^{1-2b}\bigr)(\log c_i - \log c_j)\bigl(Q^\top \Pi(a_0) Q\bigr)_{ij}^2.$$
+   只要 $b < 1/2$，此导数恒 $\le 0$，且只要 $\Pi(a_0)$ 混合了两个不同特征空间，**严格 $< 0$**！
+3. **高/方矩阵 vs 宽矩阵最优指数二分（`tall_square_risk_minimizer_eq_b`, `wide_risk_minimizer_strictly_gt_b`）**：一步高斯风险 $R_B(a, h) = R_0 - 2 h \sqrt{\frac{B}{B+\sigma^2}} f(a) + h^2 g(a)$ 中，高/方矩阵（$m \ge n$）满秩时 $\Pi_a \equiv I_n$ 故 $g(a) \equiv g_0$ 为常数，唯一最优 $a^* = b$；而宽矩阵（$m < n$）在 $a = b$ 处 $f'(b) = 0$ 但 $g'(b) < 0$，因此 $\partial_a R_B(b, h) < 0$，**所有最优解必严格右移至 $a^* \in (b, 1]$**！
+4. **固定步长比较静力学 vs 优化学习率下的批大小无关定理（`fixed_step_batch_comparative_statics`, `lr_optimized_batch_size_nogo`）**：固定步长 $h > 0$ 时增大 $B$ 确实让最优 $a^*(B, h)$ 单调下降；但一旦同时优化步长 $h > 0$，最小风险精确化简为 $R_0 - \frac{B}{B+\sigma^2}\cdot \frac{f(a)^2}{g(a)}$，其极小值点 $\arg\max_a \frac{f(a)^2}{g(a)}$ **与批大小 $B$ 和噪声水平 $\sigma^2$ 100% 无关！**
+
+### 成立前提与诚实审阅注记（`MINOR_DIFF`）
+- 逐点投影导数、曲率代价导数与 4 条风险/批大小定理均零缩水完全形式化；其中一步风险函数 `oneStepRisk` 直接以条件高斯一步风险的显式二次型表达式为入口（未在 Mathlib `MeasureTheory` 中重新积分随机矩阵的期望 $\mathbb{E}[\operatorname{tr}(C^{1-2b}\Pi_a)]$，因该期望是逐点严格负导数的正测度平均，符号完全保持）。
+
+### 极简具体例子（`m37_wide_polar_risk_witness`）
+- 宽 $1\times 2$ 矩阵：$C = \operatorname{diag}(4, 1)$，$b = 0$，$A(0) = [2, 1]$，$\Pi(0) = \frac{1}{5}\begin{pmatrix}4&2\\2&1\end{pmatrix}$ 耦合两个不同特征值 $4 \neq 1$，精确给出 $\frac{d}{da}\operatorname{tr}(C\,\Pi(a))\big|_{a=0} = -\frac{24}{25}\log 4 < 0$；对 $B_1 = 1 < B_2 = 100$，优化步长 $h$ 后的最优解在任意 $(f, g)$ 下严格一致。
+
+---
+
+## `D43` (`O-5 / D-4` | `O15 × O41 × O45 × O39` | 由 `P01` 触发，`D43-R` 闭环) — 非可交换时变各向异性权重衰减的双侧尖锐算子范数放大率 $\Theta(\sqrt{\Gamma\log(1 + T/\Gamma)})$
+- **状态**：`🟢 VERIFIED`（`MATCHES` | 第 `292` 个 Lean 文件，668 行，3 条核心公开定理 + 2 个结构/定义，**0 错误、0 警告、0 `sorry`、0 自定义公理**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean`（命名空间 `D43MovingShapedWD`）
+
+### 一句话白话
+彻底终结了“时变几何 $R_t$ 下各向异性权重衰减究竟能把终端算子范数 $\|F_T A_{T-1}^{1/2}\|_2$ 放大多少倍”这一核心问题，给出了**与维度 $(m, n)$ 完全无关、上下界同阶匹配**的完整定理：
+1. **非可交换 Loewner 逆序翻转引理（`loewner_inv_of_loewner`）**：仅用 5 行 Cauchy–Schwarz 证明对任意非可交换 SPD 矩阵，$X \preceq \gamma Y \implies Y^{-1} \preceq \gamma X^{-1}$。
+2. **维数无关的非可交换上界（`moving_shaped_wd_upper_bound`）**：对任意维度 $(m, n)$、任意步数 $T \ge 1$、任意非可交换 SPD 收缩序列 $0 \prec A_t \preceq I$ 满足单侧变化率 $A_{t+1} \preceq \gamma_t A_t$（$\gamma_t \ge 1, \prod_{t < T-1}\gamma_t \le \Gamma$）与任意单位算子范数强迫 $\|O_t\|_2 \le 1$，结合正向能量耗散（$\sum b_k^2 \le \|v\|_2^2$）与逆度规能量耗散（$\sum (k+1) b_k^2 \le \Gamma \|v\|_2^2$）及加权 Cauchy–Schwarz，精确证出：
+   $$\|F_T A_{T-1}^{1/2}\|_2 \le \sqrt{2\,\Gamma \log\Bigl(1 + \frac{T}{\Gamma}\Bigr)}.$$
+3. **同阶构造性下界（`moving_shaped_wd_lower_bound`）**：对所有 $\Gamma \ge 1$ 与二进尺度 $L \ge 1$（取 $G = \lceil\Gamma\rceil, T = G(2^L - 1) + 1$），构造显式 $1\times L$ 对角系统与分块单位强迫，证出精确下界：
+   $$\Bigl(\frac{e^{-4}}{4\sqrt{3}}\Bigr)^2 \Gamma \log\Bigl(1 + \frac{T}{\Gamma}\Bigr) \le \sum_{j=0}^{L-1} c_j^2.$$
+   特别地，即使几何**完全冻结**（$\Gamma = 1$），最坏情形算子范数放大依然严格按 $\Theta(\sqrt{\log(1+T)})$ 增长，永远不可能被常数 $1$ 封顶！
+
+---
+
+## `O46` (`O-1` | `O41 × O44 × O45 × E07` | 由 `P01` 触发，`O46-R` 闭环) — 宽矩阵非对称极分解的偶凸 Lyapunov 势、普适符号翻转、Top-$m$ 二周期极小化与 $1\times n$ 全局收敛
+- **状态**：`🟢 VERIFIED`（`MINOR_DIFF` | 第 `293` 个 Lean 文件，1,337 行，4 条主定理，**0 错误、0 警告、0 `sorry`、0 自定义公理**）
+- **Lean 文件**：`TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean`（命名空间 `O46WideTwoCycle`）
+
+### 一句话白话
+把宽矩阵非对称极分解加权衰减动力学 $Z_{t+1} = Z_t (I - \Lambda) - \eta s\, P_t K^{1/2}$（其中 $P_t$ 是 $Z_t K^{1/2}$ 的极分解因子，$0 < \lambda_i < 1, k_i > 0$）的长期归宿彻底刻画清楚：
+1. **任意维偶凸 Lyapunov 下降与普适渐近符号翻转（`wide_polar_lyapunov_descent_and_sign_reversal`）**：定义偶函数 $V(Z) = \|Z\|_F^2 - \frac{1}{2}\|Z \Lambda^{1/2}\|_F^2 - \eta s\,\|Z K^{1/2}\|_*$，对**任意维度 $(m, n)$ 和任意初值 $Z_0$**，精确证出：
+   $$V(Z_{t+1}) - V(Z_t) \le -\frac{1}{2}\|(Z_t + Z_{t+1})\Lambda^{1/2}\|_F^2, \qquad V(Z_t) \ge -\frac{(\eta s)^2}{2}\sum_{i=1}^n \frac{k_i}{2 - \lambda_i},$$
+   从而望远镜求和直接迫使**所有轨道满足 $Z_t + Z_{t+1} \to 0$**（任意维度均必然锁入渐近符号翻转的二周期吸引子！）。
+2. **所有二周期分类与 Top-$m$ 全局唯一能量极小（`wide_polar_two_cycle_classification_and_top_m_minimum`）**：对任意维度 $(m, n)$，精确刻画二周期等价于 $Z_t B = \eta s\, P_t K^{1/2}$（$B = 2I - \Lambda$），且任意支撑在 $m$ 个特征基集合 $S$ 上的二周期能量精确等于 $V(Z_S) = -\frac{(\eta s)^2}{2}\sum_{i \in S} \frac{k_i}{2 - \lambda_i}$，**全局唯一极小点正是取满前 $m$ 大模态 $\mu_i = \frac{k_i}{2 - \lambda_i}$ 的子空间**！
+3. **非主模态严格鞍点不稳定 vs 主模态局部收缩（`wide_polar_1xn_saddle_and_local_contraction`）**：在宽 $1\times n$ 向量上，每个非主二周期 $j \neq 0$ 在主模态 $0$ 方向上的线性乘子严格大于 $1$（$1 + b_0(\mu_0/\mu_j - 1) > 1$），而主二周期 $j = 0$ 对所有非主模态 $i \neq 0$ 的乘子严格小于 $1$（$|1 - b_i \mu_i / \mu_0| < 1$）。
+4. **宽 $1\times n$ 向量全局收敛至主模态二周期（`wide_polar_1xn_global_top_mode_convergence`）**：对**每一条**避开余维-1 零命中集（$\forall t, Y_t(0) \neq 0$）的 $1\times n$ 轨迹，利用 $V$ 下降 + 有限聚点间隔锁定引理 + 非主鞍点指数爆破反证，精确证出：
+   $$\alpha_t := \frac{\eta s}{\|k \odot Y_t\|_2} \to \frac{1}{\mu_0}, \qquad Y_t(i) \to 0\;(\forall i \neq 0), \qquad \exists \sigma \in \{\pm 1\},\; (-1)^t Y_t(0) \to \sigma\frac{\eta s}{2 - \lambda_0}!$$
+
+### 成立前提与诚实审阅注记（`MINOR_DIFF`）
+- 定理 1（偶凸 Lyapunov 下降、有界下界与 $Z_t + Z_{t+1} \to 0$）与定理 2（二周期分类与 Top-$m$ 能量极小化）对**任意矩阵维度 $(m, n)$** 无条件成立；
+- 定理 3–4 的全局收敛目前在宽 $1\times n$ 向量（单行）上对所有满足 $\forall t, Y_t(0) \neq 0$ 的轨道完整闭环；一般 $m \ge 2$ 宽矩阵上非主鞍点稳定流形的勒贝格零测度排除留作后续推广。
 ---
 
 ## `O46` (`O-5` | `O40 × O42 × E04`) — `AdamW` 的精确隐式正则子、非线性 `RMSNorm_ε` 全局有状态收敛与旋转对称性破缺

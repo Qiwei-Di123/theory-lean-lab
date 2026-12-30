@@ -1,21 +1,21 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "7c8befc",
-  "commit_date": "2026-12-30 21:25:26 +0000",
-  "generated_at": "2026-12-30 21:30 UTC",
+  "commit_sha": "e9941a1",
+  "commit_date": "2026-12-30 21:30:47 +0000",
+  "generated_at": "2026-12-30 21:33 UTC",
   "integrity_passed": true,
-  "total_lean_files": 295,
-  "total_lines": 291209,
-  "total_theorems": 2067,
-  "total_lemmas": 1306,
+  "total_lean_files": 299,
+  "total_lines": 295221,
+  "total_theorems": 2096,
+  "total_lemmas": 1313,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 43,
-    "O": 48,
-    "D": 43,
-    "M": 37
+    "O": 49,
+    "D": 45,
+    "M": 38
   },
   "recent_modules": [
     {
@@ -39,7 +39,7 @@
     {
       "id": "O45",
       "title": "O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br",
-      "theorems": 9,
+      "theorems": 17,
       "file": "TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean"
     },
     {
@@ -83,56 +83,56 @@
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 109.8,
-      "est_tokens": 31506
+      "size_kb": 194.1,
+      "est_tokens": 55219
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 50.1,
-      "est_tokens": 13926
+      "size_kb": 54.6,
+      "est_tokens": 15170
     },
     "papers": {
       "filename": "packet_papers.md",
       "rel_path": "docs/review/packet_papers.md",
-      "size_kb": 68.1,
-      "est_tokens": 19626
+      "size_kb": 81.0,
+      "est_tokens": 22947
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 243.6,
-      "est_tokens": 65749
+      "size_kb": 243.7,
+      "est_tokens": 65771
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 274.3,
-      "est_tokens": 74307
+      "size_kb": 283.3,
+      "est_tokens": 76779
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 208.9,
-      "est_tokens": 56849
+      "size_kb": 217.4,
+      "est_tokens": 59189
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 223.2,
-      "est_tokens": 60453
+      "size_kb": 228.3,
+      "est_tokens": 61836
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
       "rel_path": "docs/review/packet_core_CE.md",
-      "size_kb": 42.2,
-      "est_tokens": 11824
+      "size_kb": 42.3,
+      "est_tokens": 11846
     },
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1184.8,
-      "est_tokens": 322637
+      "size_kb": 1207.2,
+      "est_tokens": 328788
     }
   }
 }
