@@ -281,3 +281,4 @@ import TheoryLab.NNSubRiemannian.M33NonlinearNTKAndMuPLimit
 import TheoryLab.NNSubRiemannian.A40CoupledMoEJointTraining
 import TheoryLab.NNSubRiemannian.O42NonCommutingAdamGlobal
 import TheoryLab.NNSubRiemannian.D40GeneralKStaircaseGD
+import TheoryLab.NNSubRiemannian.M34SoftmaxICLFreshPrompt
