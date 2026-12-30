@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e833837`, committed `2026-12-30 07:40:58 +0000`)
-- **Generated**: `2026-12-30 07:46 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 272 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `272` Lean files (`258,419` lines), **`1766`** public `theorem` declarations, **`1126`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bbff7dc`, committed `2026-12-30 08:20:02 +0000`)
+- **Generated**: `2026-12-30 08:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 271 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `271` Lean files (`257,977` lines), **`1758`** public `theorem` declarations, **`1124`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
 
 ---
 ## All 38 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -3133,7 +3133,7 @@ theorem d37_coupled_attn_mlp_witness :
 ```
 
 ### `D38` — D38 (`D-1` | `D01 × D08 × M31`): — Coupled Hierarchical Staircase Learning on `Bool^d` vs. Pure Leap-`K` Parity Saddle Trap
-*File*: `TheoryLab/NNSubRiemannian/D38CoupledStaircaseLearning.lean` (1068 lines | 12 theorems, 2 lemmas, 13 defs)
+*File*: `TheoryLab/NNSubRiemannian/D38CoupledStaircaseLearning.lean` (1274 lines | 12 theorems, 2 lemmas, 13 defs)
 
 ```lean
 theorem unifCube_stairChi_mul {d k₁ k₂ : ℕ} (hk₁ : k₁ ≤ d) (hk₂ : k₂ ≤ d) :
@@ -3162,7 +3162,7 @@ theorem staircase_exact_wavefront_separation {K : ℕ} {η : ℝ} {α : Fin K �
         0 ≤ (stairGD η α)^[t] 0 i ∧ (i.val < t → 0 < (stairGD η α)^[t] 0 i))
 
 theorem leap_zero_trap {K : ℕ} (hK : 2 ≤ K) (η a : ℝ) :
-    ∀ t : ℕ, (leapGD η a)^[t] 0 = 0
+    ∀ t : ℕ, (leapGD (K := K) η a)^[t] 0 = 0
 
 theorem leap_gd_powerlaw_saddle_lower {K : ℕ} (hK : 3 ≤ K) {η ε : ℝ}
     (hη : 0 < η) (hη_le : η ≤ 1 / (K : ℝ)) (hε0 : 0 < ε) (hε1 : ε < 1 / 2) :

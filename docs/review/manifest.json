@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "e833837",
-  "commit_date": "2026-12-30 07:40:58 +0000",
-  "generated_at": "2026-12-30 07:46 UTC",
+  "commit_sha": "bbff7dc",
+  "commit_date": "2026-12-30 08:20:02 +0000",
+  "generated_at": "2026-12-30 08:24 UTC",
   "integrity_passed": true,
-  "total_lean_files": 272,
-  "total_lines": 258419,
-  "total_theorems": 1766,
-  "total_lemmas": 1126,
+  "total_lean_files": 271,
+  "total_lines": 257977,
+  "total_theorems": 1758,
+  "total_lemmas": 1124,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 38,
     "O": 40,
     "D": 38,
-    "M": 32
+    "M": 31
   },
   "recent_modules": [
+    {
+      "id": "D38",
+      "title": "D38 (`D-1` | `D01 × D08 × M31`): — Coupled Hierarchical Staircase Learning on `Bool^d` vs. Pure Leap-`K` Parity Saddle Trap",
+      "theorems": 12,
+      "file": "TheoryLab/NNSubRiemannian/D38CoupledStaircaseLearning.lean"
+    },
     {
       "id": "O40",
       "title": "O40 (`O-5` | `E04 × E07 × O08`): — Self-Consistent `ε > 0` RMSNorm Leakage, Weight-Decay Bifurcation & Coupled `AdamW` Dynamics",
@@ -71,26 +77,20 @@
       "title": "O38 (`O-3` | `O01 × O05 × E08`): — Non-Commuting Curvature Under Stateful Adaptive Preconditioning (`RMSProp` / `Adam`)",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/O38NonCommutingAdam.lean"
-    },
-    {
-      "id": "A36",
-      "title": "A36 (`A-3` | `A03 × A06 × E05 × E08`): — Trained Deep Residual Stack Signal & Gradient Conditioning Along Gradient Flow and Finite-Step GD",
-      "theorems": 12,
-      "file": "TheoryLab/NNSubRiemannian/A36TrainedResNetConditioning.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 99.3,
-      "est_tokens": 28436
+      "size_kb": 99.7,
+      "est_tokens": 28530
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 50.8,
-      "est_tokens": 13820
+      "size_kb": 46.7,
+      "est_tokens": 12718
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -108,13 +108,13 @@
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
       "size_kb": 184.1,
-      "est_tokens": 49986
+      "est_tokens": 49988
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 160.6,
-      "est_tokens": 43416
+      "size_kb": 157.4,
+      "est_tokens": 42539
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -125,8 +125,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 982.9,
-      "est_tokens": 267672
+      "size_kb": 979.8,
+      "est_tokens": 266797
     }
   }
 }

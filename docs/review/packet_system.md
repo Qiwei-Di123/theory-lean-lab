@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e833837`, committed `2026-12-30 07:40:58 +0000`)
-- **Generated**: `2026-12-30 07:46 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 272 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `272` Lean files (`258,419` lines), **`1766`** public `theorem` declarations, **`1126`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bbff7dc`, committed `2026-12-30 08:20:02 +0000`)
+- **Generated**: `2026-12-30 08:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 271 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `271` Lean files (`257,977` lines), **`1758`** public `theorem` declarations, **`1124`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -138,7 +138,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38` — diagonal blocks + `O38` universal flat-eigenmode diagonal-preconditioning condition-number collapse (`∀ D > 0`), exact 2D rotated Jacobi `κ_eff`, global Lyapunov convergence of coupled st… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a concrete RoPE network (`rope_holonomy_tracking_witness`); open: non-… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40` — `ε = 0` scale invariance, prescribed leakage bounds, AND `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage (`1/√ε` bound, `1/4 → 1/2` exponent shift, `ηλ = 1` chaos cure, `ε_c = (a₀/λ… |
-| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35` — independent modes, 1D/linear trajectories & `D35` Stage 1+2 end-to-end reused-sample nonlinear XOR separation beyond `T₀` (`2`-phase GD, `d ≥ D₀`); open: general multi-task staircase & sim… |
+| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 end-to-end reused-sample nonlinear XOR separation beyond `T₀`, & `D38` coupled `Bool^d` hierarchical staircase exact Walsh o… |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | ✅ SOLID (conditional analysis) | `D04, D08–D11, D13, D14` — conditional PL convergence, `∑ η_k` dichotomy, WSD noise floor & exact `O(1/n)` / linear cooldown variance laws. |
 | **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 reused-sample population risk `≤ 1/log d` vs `T₀` `≥ 1 - 1/log d` for trained gated-tanh XOR (`d ≥ D₀`), &… |
@@ -357,7 +357,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D37`** (17 thms): D37 (`D-2` | `D03 × A06`): — Coupled Multi-Layer Attention + Residual MLP Token Rank Dynamics, Softmax Cubic C…
 - **`D38`** (12 thms): D38 (`D-1` | `D01 × D08 × M31`): — Coupled Hierarchical Staircase Learning on `Bool^d` vs. Pure Leap-`K` Parit…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (32 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (31 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -389,7 +389,6 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M29`** (7 thms): M29 (`M-5` | `M06 × M08 × Support.RademacherMatrixConc`): — Finite-Sample Meta-GD Discovery of In-Context Line…
 - **`M30`** (4 thms): M30 (`M-1` | `M01 × M02 × E08`): — Multi-Step Finite-Width `μP` Macroscopic Closure, Exact Width Transfer & No…
 - **`M31`** (9 thms): M31 (`M-2` | `M05 × E08`): — Dynamic Nonlinear NFA / AGOP Closure Control, Mixed Active+Dead ReLU Extinction &…
-- **`M32`** (8 thms): M32 (`M-4` | `M04 × D05`): — First-Principles Sobolev–Fourier Spectral Emergence & Minimax Ridge Scaling Laws
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (44 unnumbered Support + 25 sealed `E` modules)
 - `TheoryLab/Support/` (44 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
@@ -400,6 +399,88 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 ---
 
 ## Exact Lean Theorem Signatures of the 2 Newest Modules (Full Recent-6 in `packet_recent.md`)
+
+### `D38` — D38 (`D-1` | `D01 × D08 × M31`): — Coupled Hierarchical Staircase Learning on `Bool^d` vs. Pure Leap-`K` Parity Saddle Trap
+*File*: `TheoryLab/NNSubRiemannian/D38CoupledStaircaseLearning.lean` (1274 lines | 12 theorems, 2 lemmas, 13 defs)
+
+```lean
+theorem unifCube_stairChi_mul {d k₁ k₂ : ℕ} (hk₁ : k₁ ≤ d) (hk₂ : k₂ ≤ d) :
+    unifCube d (fun x => stairChi k₁ x * stairChi k₂ x) = if k₁ = k₂ then 1 else 0
+
+theorem staircase_pop_loss_exact {K d : ℕ} (hKd : K ≤ d) (α w : Fin K → ℝ) :
+    (1 / 2 : ℝ) * unifCube d (fun x => (stairNet w x - stairTarget α x) ^ 2) =
+      staircaseLoss α w
+
+theorem leap_pop_loss_exact {K d : ℕ} (hKd : K ≤ d) (a : ℝ) (w : Fin K → ℝ) :
+    (1 / 2 : ℝ) * unifCube d (fun x => (prefixProdW w (K - 1) * stairChi K x - a * stairChi K x) ^ 2) =
+      leapLoss a w
+
+theorem hasDerivAt_staircaseLoss {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) :
+    HasDerivAt (fun s => staircaseLoss α (Function.update w i s)) (-(stairNegGrad α w i)) (w i)
+
+theorem hasDerivAt_leapLoss {K : ℕ} (hK : 1 ≤ K) (a : ℝ) (w : Fin K → ℝ) (i : Fin K) :
+    HasDerivAt (fun s => leapLoss a (Function.update w i s))
+      (-((a - prefixProdW w (K - 1)) * prodExcept w (K - 1) i)) (w i)
+
+theorem staircase_exact_wavefront_separation {K : ℕ} {η : ℝ} {α : Fin K → ℝ}
+    (hη : 0 < η) :
+    (∀ t : ℕ, ∀ i : Fin K, t ≤ i.val → (stairGD η α)^[t] 0 i = 0) ∧
+    ((∀ t : ℕ, t < K → ∀ m : Fin K, prefixProdW ((stairGD η α)^[t] 0) m.val < α m) →
+      ∀ t : ℕ, t ≤ K → ∀ i : Fin K,
+        0 ≤ (stairGD η α)^[t] 0 i ∧ (i.val < t → 0 < (stairGD η α)^[t] 0 i))
+
+theorem leap_zero_trap {K : ℕ} (hK : 2 ≤ K) (η a : ℝ) :
+    ∀ t : ℕ, (leapGD (K := K) η a)^[t] 0 = 0
+
+theorem leap_gd_powerlaw_saddle_lower {K : ℕ} (hK : 3 ≤ K) {η ε : ℝ}
+    (hη : 0 < η) (hη_le : η ≤ 1 / (K : ℝ)) (hε0 : 0 < ε) (hε1 : ε < 1 / 2) :
+    let m := K - 2
+    let step := fun u : ℝ => u + η * (1 - u ^ K) * u ^ (K - 1)
+    ∀ T : ℕ, (1 / 2 : ℝ) ≤ step^[T] ε →
+      ((ε ^ m)⁻¹ - (2 : ℝ) ^ m) / ((m : ℝ) * η) ≤ (T : ℝ)
+
+theorem staircase_pl_inequality {K : ℕ} (α : Fin K → ℝ) {δ M : ℝ}
+    (hδ : 0 < δ) (hδM : δ ≤ M) {w : Fin K → ℝ}
+    (hw_lo : ∀ i : Fin K, δ ≤ w i) (hw_hi : ∀ i : Fin K, w i ≤ M) :
+    let B := (1 + M) ^ K
+    let D := max 1 δ⁻¹
+    let A := D ^ K * (1 + (K : ℝ) * B)
+    let C := (1 / 2 : ℝ) * ∑ j : Fin K, A ^ (2 * (K - j.val))
+    staircaseLoss α w ≤ C * ∑ i : Fin K, stairNegGrad α w i ^ 2
+
+theorem staircase_active_exp_decay {K : ℕ} (α : Fin K → ℝ) {δ M : ℝ}
+    (hδ : 0 < δ) (hδM : δ ≤ M) {w : ℝ → Fin K → ℝ}
+    (hflow : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin K, HasDerivAt (fun s => w s i) (stairNegGrad α (w t) i) t)
+    (hw_lo : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin K, δ ≤ w t i)
+    (hw_hi : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin K, w t i ≤ M)
+    (hK : 1 ≤ K) :
+    let B := (1 + M) ^ K
+    let D := max 1 δ⁻¹
+    let A := D ^ K * (1 + (K : ℝ) * B)
+    let C := (1 / 2 : ℝ) * ∑ j : Fin K, A ^ (2 * (K - j.val))
+    ∀ t : ℝ, 0 ≤ t → staircaseLoss α (w t) ≤ Real.exp (-(1 / C) * t) * staircaseLoss α (w 0)
+
+theorem staircase_k2_gd_from_zero {η : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 / 8) :
+    let w : ℕ → Fin 2 → ℝ := fun t => (stairGD η ![1, 1])^[t] 0
+    (∀ t : ℕ, InStairTrapezoid (w t)) ∧
+    (∀ t : ℕ, staircaseLoss ![1, 1] (w t) ≤ (1 - η / 12) ^ t) ∧
+    Tendsto (fun t : ℕ => staircaseLoss ![1, 1] (w t)) atTop (nhds 0) ∧
+    Tendsto (fun t : ℕ => w t 0) atTop (nhds 1) ∧
+    Tendsto (fun t : ℕ => w t 1) atTop (nhds 1)
+
+theorem d38_coupled_staircase_witness :
+    (∀ w : Fin 3 → ℝ,
+      (1 / 2 : ℝ) * unifCube 3 (fun x => (stairNet w x - stairTarget ![1, 1, 1] x) ^ 2) =
+        staircaseLoss ![1, 1, 1] w) ∧
+    (let w := fun t => (stairGD (1 / 4) (![1, 1, 1] : Fin 3 → ℝ))^[t] 0
+     w 1 0 = 1 / 4 ∧ w 1 1 = 0 ∧ w 1 2 = 0 ∧
+     0 < w 2 1 ∧ w 2 2 = 0 ∧ 0 < w 3 2) ∧
+    ((∀ t : ℕ, (leapGD (1 / 3) 1 : (Fin 3 → ℝ) → Fin 3 → ℝ)^[t] 0 = 0) ∧
+     (∀ T : ℕ, (1 / 2 : ℝ) ≤ (fun u : ℝ => u + (1 / 3) * (1 - u ^ 3) * u ^ 2)^[T] (1 / 100) →
+       (294 : ℝ) ≤ (T : ℝ))) ∧
+    (∀ t : ℕ, staircaseLoss ![1, 1] ((stairGD (1 / 8) ![1, 1])^[t] 0) ≤ (95 / 96 : ℝ) ^ t)
+
+```
 
 ### `O40` — O40 (`O-5` | `E04 × E07 × O08`): — Self-Consistent `ε > 0` RMSNorm Leakage, Weight-Decay Bifurcation & Coupled `AdamW` Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O40SelfConsistentEpsRMSNormWD.lean` (1588 lines | 15 theorems, 0 lemmas, 4 defs)
@@ -568,77 +649,5 @@ theorem o40_self_consistent_eps_witness :
     (let u₀ := rotEqRadius (1 / 4) 1 (1 * 1 ^ 2) ^ 2
      u₀ / 2 ≤ epsSgdwEqSq (1 / 100) u₀ ∧
      u₀ ^ 2 / 20 ≤ epsSgdwEqSq 10 u₀ ∧ epsSgdwEqSq 10 u₀ < u₀ ^ 2 / 10)
-
-```
-
-### `A38` — A38 (`A-4` | `A11 × M31`): — SwiGLU Exact Gate–Value Balance, SiLU Euler Asymmetry & Multi-Feature Specialization Dynamics
-*File*: `TheoryLab/NNSubRiemannian/A38SwiGLUBalanceAndSpecialization.lean` (382 lines | 8 theorems, 2 lemmas, 4 defs)
-
-```lean
-theorem silu_sub_neg_eq_id (z : ℝ) : silu z - silu (-z) = z
-
-theorem swiglu_antipodal_pair_eq_mul (u v : ℝ) :
-    swiglu u v + swiglu (-u) (-v) = u * v
-
-theorem silu_euler_residual_identity (z : ℝ) :
-    z * siluDeriv z - silu z = z ^ 2 * sigmoid z * (1 - sigmoid z) ∧
-    0 ≤ z * siluDeriv z - silu z ∧
-    (z ≠ 0 → 0 < z * siluDeriv z - silu z)
-
-theorem swiglu_tail_bounds :
-    (∀ z : ℝ, 0 < z → z / 2 < silu z ∧ silu z < z) ∧
-    (∀ z : ℝ, z < 0 → silu z < 0 ∧ |silu z| ≤ |z| * Real.exp z)
-
-theorem swiglu_balance_and_gate_excess_ode {m d N : ℕ} (lam : ℝ)
-    (X : Fin N → Fin d → ℝ)
-    {a : ℝ → Fin m → ℝ} {Wg Wv : ℝ → Fin m → Fin d → ℝ} {u : ℝ → Fin N → ℝ}
-    (ha : ∀ t, 0 ≤ t → ∀ j,
-      HasDerivAt (fun s => a s j)
-        (-lam * a t j + ∑ α : Fin N, u t α * swiglu (vdot (Wg t j) (X α)) (vdot (Wv t j) (X α))) t)
-    (hWv : ∀ t, 0 ≤ t → ∀ j k,
-      HasDerivAt (fun s => Wv s j k)
-        (-lam * Wv t j k + a t j * ∑ α : Fin N, u t α * silu (vdot (Wg t j) (X α)) * X α k) t)
-    (hWg : ∀ t, 0 ≤ t → ∀ j k,
-      HasDerivAt (fun s => Wg s j k)
-        (-lam * Wg t j k +
-          a t j * ∑ α : Fin N, u t α * siluDeriv (vdot (Wg t j) (X α)) * vdot (Wv t j) (X α) * X α k) t)
-    (j : Fin m) :
-    (∀ t : ℝ, 0 ≤ t →
-      (∑ k : Fin d, Wv t j k ^ 2) - a t j ^ 2 =
-        Real.exp (-(2 * lam) * t) * ((∑ k : Fin d, Wv 0 j k ^ 2) - a 0 j ^ 2)) ∧
-    (∀ t : ℝ, 0 ≤ t →
-      HasDerivAt (fun s => (∑ k : Fin d, Wg s j k ^ 2) - ∑ k : Fin d, Wv s j k ^ 2)
-        (-(2 * lam) * ((∑ k : Fin d, Wg t j k ^ 2) - ∑ k : Fin d, Wv t j k ^ 2) +
-          2 * a t j * ∑ α : Fin N, u t α * vdot (Wv t j) (X α) *
-            (vdot (Wg t j) (X α) ^ 2 * sigmoid (vdot (Wg t j) (X α)) *
-              (1 - sigmoid (vdot (Wg t j) (X α))))) t)
-
-theorem swiglu_multi_feature_specialization {k d : ℕ} (v : Fin k → Fin d → ℝ)
-    (horth : ∀ r₁ r₂ : Fin k, vdot (v r₁) (v r₂) = if r₁ = r₂ then 1 else 0)
-    (c a s : Fin k → ℝ) :
-    (∀ x : Fin d → ℝ, pairedSwiGLU v a s x = ∑ r : Fin k, (a r * s r ^ 2) * vdot (v r) x ^ 2) ∧
-    (∀ r₀ : Fin k, pairedSwiGLU v a s (v r₀) = a r₀ * s r₀ ^ 2) ∧
-    (∀ r₀ : Fin k,
-      HasDerivAt (fun ar => multiFeatureSwiGLULoss v c (Function.update a r₀ ar) s)
-        (-(s r₀ ^ 2 * (c r₀ - a r₀ * s r₀ ^ 2))) (a r₀)) ∧
-    (∀ r₀ : Fin k,
-      HasDerivAt (fun sr => multiFeatureSwiGLULoss v c a (Function.update s r₀ sr))
-        (-(2 * a r₀ * s r₀ * (c r₀ - a r₀ * s r₀ ^ 2))) (s r₀))
-
-theorem swiglu_paired_feature_balance_decay {lam : ℝ} {a s R : ℝ → ℝ}
-    (ha : ∀ t, 0 ≤ t → HasDerivAt a (-lam * a t + R t * s t ^ 2) t)
-    (hs : ∀ t, 0 ≤ t → HasDerivAt s (-lam * s t + 2 * R t * a t * s t) t) :
-    ∀ t : ℝ, 0 ≤ t →
-      s t ^ 2 - 2 * a t ^ 2 = Real.exp (-(2 * lam) * t) * (s 0 ^ 2 - 2 * a 0 ^ 2)
-
-theorem a38_swiglu_witness :
-    (swiglu 2 3 + swiglu (-2) (-3) = 6) ∧
-    (0 < 1 * siluDeriv 1 - silu 1) ∧
-    ((5 / 2 : ℝ) < silu 5 ∧ silu 5 < 5 ∧ silu (-5) < 0 ∧ |silu (-5)| ≤ 5 * Real.exp (-5)) ∧
-    (let v : Fin 2 → Fin 2 → ℝ := fun r i => if r = i then 1 else 0
-     pairedSwiGLU v ![1, 2] ![1, 1] (v 0) = 1 ∧
-     pairedSwiGLU v ![1, 2] ![1, 1] (v 1) = 2 ∧
-     HasDerivAt (fun ar => multiFeatureSwiGLULoss v ![2, 3] (Function.update ![1, 1] 0 ar) ![1, 1]) (-1) 1 ∧
-     HasDerivAt (fun sr => multiFeatureSwiGLULoss v ![2, 3] ![1, 1] (Function.update ![1, 1] 0 sr)) (-2) 1)
 
 ```

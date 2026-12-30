@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e833837`, committed `2026-12-30 07:40:58 +0000`)
-- **Generated**: `2026-12-30 07:46 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 272 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `272` Lean files (`258,419` lines), **`1766`** public `theorem` declarations, **`1126`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bbff7dc`, committed `2026-12-30 08:20:02 +0000`)
+- **Generated**: `2026-12-30 08:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 271 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `271` Lean files (`257,977` lines), **`1758`** public `theorem` declarations, **`1124`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
 
 ---
-## All 32 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 31 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -2769,64 +2769,5 @@ theorem m31_nfa_closure_control_witness :
        ∀ t, 0 ≤ t →
          (∑ k₁ : Fin 2, ∑ k₂ : Fin 2, v k₁ * featGram (W t) k₁ k₂ * v k₂) =
            9 * Real.exp (-2 * t))
-
-```
-
-### `M32` — M32 (`M-4` | `M04 × D05`): — First-Principles Sobolev–Fourier Spectral Emergence & Minimax Ridge Scaling Laws
-*File*: `TheoryLab/NNSubRiemannian/M32SpectralEmergenceScaling.lean` (648 lines | 8 theorems, 2 lemmas, 7 defs)
-
-```lean
-theorem discLap_cosMode_eigen {N : ℕ} (hN : 0 < N) (k : ℕ) (j : Fin N) :
-    discLap hN (cosMode N k) j = lapEig N k * cosMode N k j
-
-theorem discLap_sinMode_eigen {N : ℕ} (hN : 0 < N) (k : ℕ) (j : Fin N) :
-    discLap hN (sinMode N k) j = lapEig N k * sinMode N k j
-
-theorem discLap_selfAdjoint {N : ℕ} (hN : 0 < N) (f g : Fin N → ℝ) :
-    ∑ j : Fin N, discLap hN f j * g j = ∑ j : Fin N, f j * discLap hN g j
-
-theorem discLap_eigenvalue_jordan_bounds {N k : ℕ} (hN : 2 ≤ N) (hk : 2 * k ≤ N) :
-    16 * (k : ℝ) ^ 2 ≤ (N : ℝ) ^ 2 * lapEig N k ∧
-    (N : ℝ) ^ 2 * lapEig N k ≤ 4 * Real.pi ^ 2 * (k : ℝ) ^ 2
-
-theorem sobolev_smoothness_implies_powerlaw {N s k : ℕ} (hN : 2 ≤ N)
-    (hk1 : 1 ≤ k) (hk2 : 2 * k ≤ N) {E : ℝ} (f : Fin N → ℝ)
-    (hE : (N : ℝ)⁻¹ * ∑ j : Fin N, (((fun g => fun j => (N : ℝ) ^ 2 * discLap (by omega) g j)^[s] f) j) ^ 2 ≤ E) :
-    ((N : ℝ)⁻¹ * ∑ j : Fin N, f j * cosMode N k j) ^ 2 ≤ E * (16 * (k : ℝ) ^ 2) ^ (-(2 * s : ℤ)) ∧
-    ((N : ℝ)⁻¹ * ∑ j : Fin N, f j * sinMode N k j) ^ 2 ≤ E * (16 * (k : ℝ) ^ 2) ^ (-(2 * s : ℤ))
-
-theorem emergent_ridge_scaling_law {a b C₀ σ : ℝ}
-    (ha : 1 / 2 < a) (hb1 : 1 < b) (hb2 : b < 1 + 2 * a)
-    (hC₀ : 0 ≤ C₀) (hσ : 0 ≤ σ) {θ : ℕ → ℝ}
-    (hθ : ∀ k : ℕ, 1 ≤ k → θ k ^ 2 ≤ C₀ * (k : ℝ) ^ (-b))
-    {K M n : ℕ} (hK : 1 ≤ K) (hn : 1 ≤ n) :
-    let ρ := (n : ℝ) ^ (-a / (a + b - 1))
-    let Ccap := C₀ * (1 + 1 / (b - 1))
-    let Cbias := C₀ * (2 ^ (1 + 2 * a - b + 1) * max 1 (1 / (1 + 2 * a - b)) + (1 + 1 / (b - 1)))
-    let Cvar := σ ^ 2 * (2 + (1 + 1 / (2 * a - 1)))
-    spectralRidgeRisk a b σ θ K M n ρ ≤
-      Ccap * (K : ℝ) ^ (-(b - 1)) + (Cbias + Cvar) * (n : ℝ) ^ (-(b - 1) / (a + b - 1))
-
-theorem zipf_chinchilla_50_50_and_ridge_split {A B a b C : ℝ}
-    (hA : 0 < A) (hB : 0 < B) (ha : 1 ≤ a) (hb : 1 < b) (hC : 0 < C) :
-    (a = 1 →
-      let α := b - 1
-      let β := (b - 1) / a
-      let r := (a * A / B) ^ (1 / (α + β))
-      let Nstar := r * C ^ (1 / (a + 1))
-      let Tstar := r⁻¹ * C ^ (a / (a + 1))
-      1 / (a + 1) = 1 / 2 ∧ a / (a + 1) = 1 / 2 ∧
-      Nstar / Tstar = (A / B) ^ (1 / (b - 1))) ∧
-    (1 < a → 1 / (a + 1) < a / (a + 1))
-
-theorem m32_spectral_emergence_witness :
-    (16 ≤ (8 : ℝ) ^ 2 * lapEig 8 1 ∧ (8 : ℝ) ^ 2 * lapEig 8 1 ≤ 4 * Real.pi ^ 2) ∧
-    (64 ≤ (8 : ℝ) ^ 2 * lapEig 8 2 ∧ (8 : ℝ) ^ 2 * lapEig 8 2 ≤ 16 * Real.pi ^ 2) ∧
-    (∀ f : Fin 8 → ℝ, ∀ E : ℝ,
-      (8 : ℝ)⁻¹ * ∑ j : Fin 8, (((fun g => fun j => (8 : ℝ) ^ 2 * discLap (by norm_num) g j) f) j) ^ 2 ≤ E →
-      ((8 : ℝ)⁻¹ * ∑ j : Fin 8, f j * cosMode 8 1 j) ^ 2 ≤ E / 256) ∧
-    (let a := (2 : ℝ); let b := (4 : ℝ)
-     (-(b - 1) / (a + b - 1) = -3 / 5) ∧ (1 / (3 + 1 : ℝ) = 1 / 4 ∧ 3 / (3 + 1 : ℝ) = 3 / 4) ∧
-     (1 / (1 + 1 : ℝ) = 1 / 2 ∧ 1 / (1 + 1 : ℝ) = 1 / 2))
 
 ```

@@ -20,14 +20,98 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e833837`, committed `2026-12-30 07:40:58 +0000`)
-- **Generated**: `2026-12-30 07:46 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 272 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `272` Lean files (`258,419` lines), **`1766`** public `theorem` declarations, **`1126`** public `lemma` declarations
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=32 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `bbff7dc`, committed `2026-12-30 08:20:02 +0000`)
+- **Generated**: `2026-12-30 08:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 271 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `271` Lean files (`257,977` lines), **`1758`** public `theorem` declarations, **`1124`** public `lemma` declarations
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=38 (Architecture) | `O`=40 (Optimizers) | `D`=38 (Dynamics & Generalization) | `M`=31 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D38` — D38 (`D-1` | `D01 × D08 × M31`): — Coupled Hierarchical Staircase Learning on `Bool^d` vs. Pure Leap-`K` Parity Saddle Trap
+*File*: `TheoryLab/NNSubRiemannian/D38CoupledStaircaseLearning.lean` (1274 lines | 12 theorems, 2 lemmas, 13 defs)
+
+**Definitions**: `bitSign`, `unifCube`, `stairChi`, `prefixProdW`, `prodExcept`, `stairNet`, `stairTarget`, `staircaseLoss`, `leapLoss`, `stairNegGrad`, `stairGD`, `leapGD`, `InStairTrapezoid`
+
+```lean
+theorem unifCube_stairChi_mul {d k₁ k₂ : ℕ} (hk₁ : k₁ ≤ d) (hk₂ : k₂ ≤ d) :
+    unifCube d (fun x => stairChi k₁ x * stairChi k₂ x) = if k₁ = k₂ then 1 else 0
+
+theorem staircase_pop_loss_exact {K d : ℕ} (hKd : K ≤ d) (α w : Fin K → ℝ) :
+    (1 / 2 : ℝ) * unifCube d (fun x => (stairNet w x - stairTarget α x) ^ 2) =
+      staircaseLoss α w
+
+theorem leap_pop_loss_exact {K d : ℕ} (hKd : K ≤ d) (a : ℝ) (w : Fin K → ℝ) :
+    (1 / 2 : ℝ) * unifCube d (fun x => (prefixProdW w (K - 1) * stairChi K x - a * stairChi K x) ^ 2) =
+      leapLoss a w
+
+theorem hasDerivAt_staircaseLoss {K : ℕ} (α w : Fin K → ℝ) (i : Fin K) :
+    HasDerivAt (fun s => staircaseLoss α (Function.update w i s)) (-(stairNegGrad α w i)) (w i)
+
+theorem hasDerivAt_leapLoss {K : ℕ} (hK : 1 ≤ K) (a : ℝ) (w : Fin K → ℝ) (i : Fin K) :
+    HasDerivAt (fun s => leapLoss a (Function.update w i s))
+      (-((a - prefixProdW w (K - 1)) * prodExcept w (K - 1) i)) (w i)
+
+theorem staircase_exact_wavefront_separation {K : ℕ} {η : ℝ} {α : Fin K → ℝ}
+    (hη : 0 < η) :
+    (∀ t : ℕ, ∀ i : Fin K, t ≤ i.val → (stairGD η α)^[t] 0 i = 0) ∧
+    ((∀ t : ℕ, t < K → ∀ m : Fin K, prefixProdW ((stairGD η α)^[t] 0) m.val < α m) →
+      ∀ t : ℕ, t ≤ K → ∀ i : Fin K,
+        0 ≤ (stairGD η α)^[t] 0 i ∧ (i.val < t → 0 < (stairGD η α)^[t] 0 i))
+
+theorem leap_zero_trap {K : ℕ} (hK : 2 ≤ K) (η a : ℝ) :
+    ∀ t : ℕ, (leapGD (K := K) η a)^[t] 0 = 0
+
+theorem leap_gd_powerlaw_saddle_lower {K : ℕ} (hK : 3 ≤ K) {η ε : ℝ}
+    (hη : 0 < η) (hη_le : η ≤ 1 / (K : ℝ)) (hε0 : 0 < ε) (hε1 : ε < 1 / 2) :
+    let m := K - 2
+    let step := fun u : ℝ => u + η * (1 - u ^ K) * u ^ (K - 1)
+    ∀ T : ℕ, (1 / 2 : ℝ) ≤ step^[T] ε →
+      ((ε ^ m)⁻¹ - (2 : ℝ) ^ m) / ((m : ℝ) * η) ≤ (T : ℝ)
+
+theorem staircase_pl_inequality {K : ℕ} (α : Fin K → ℝ) {δ M : ℝ}
+    (hδ : 0 < δ) (hδM : δ ≤ M) {w : Fin K → ℝ}
+    (hw_lo : ∀ i : Fin K, δ ≤ w i) (hw_hi : ∀ i : Fin K, w i ≤ M) :
+    let B := (1 + M) ^ K
+    let D := max 1 δ⁻¹
+    let A := D ^ K * (1 + (K : ℝ) * B)
+    let C := (1 / 2 : ℝ) * ∑ j : Fin K, A ^ (2 * (K - j.val))
+    staircaseLoss α w ≤ C * ∑ i : Fin K, stairNegGrad α w i ^ 2
+
+theorem staircase_active_exp_decay {K : ℕ} (α : Fin K → ℝ) {δ M : ℝ}
+    (hδ : 0 < δ) (hδM : δ ≤ M) {w : ℝ → Fin K → ℝ}
+    (hflow : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin K, HasDerivAt (fun s => w s i) (stairNegGrad α (w t) i) t)
+    (hw_lo : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin K, δ ≤ w t i)
+    (hw_hi : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin K, w t i ≤ M)
+    (hK : 1 ≤ K) :
+    let B := (1 + M) ^ K
+    let D := max 1 δ⁻¹
+    let A := D ^ K * (1 + (K : ℝ) * B)
+    let C := (1 / 2 : ℝ) * ∑ j : Fin K, A ^ (2 * (K - j.val))
+    ∀ t : ℝ, 0 ≤ t → staircaseLoss α (w t) ≤ Real.exp (-(1 / C) * t) * staircaseLoss α (w 0)
+
+theorem staircase_k2_gd_from_zero {η : ℝ} (hη : 0 < η) (hη_le : η ≤ 1 / 8) :
+    let w : ℕ → Fin 2 → ℝ := fun t => (stairGD η ![1, 1])^[t] 0
+    (∀ t : ℕ, InStairTrapezoid (w t)) ∧
+    (∀ t : ℕ, staircaseLoss ![1, 1] (w t) ≤ (1 - η / 12) ^ t) ∧
+    Tendsto (fun t : ℕ => staircaseLoss ![1, 1] (w t)) atTop (nhds 0) ∧
+    Tendsto (fun t : ℕ => w t 0) atTop (nhds 1) ∧
+    Tendsto (fun t : ℕ => w t 1) atTop (nhds 1)
+
+theorem d38_coupled_staircase_witness :
+    (∀ w : Fin 3 → ℝ,
+      (1 / 2 : ℝ) * unifCube 3 (fun x => (stairNet w x - stairTarget ![1, 1, 1] x) ^ 2) =
+        staircaseLoss ![1, 1, 1] w) ∧
+    (let w := fun t => (stairGD (1 / 4) (![1, 1, 1] : Fin 3 → ℝ))^[t] 0
+     w 1 0 = 1 / 4 ∧ w 1 1 = 0 ∧ w 1 2 = 0 ∧
+     0 < w 2 1 ∧ w 2 2 = 0 ∧ 0 < w 3 2) ∧
+    ((∀ t : ℕ, (leapGD (1 / 3) 1 : (Fin 3 → ℝ) → Fin 3 → ℝ)^[t] 0 = 0) ∧
+     (∀ T : ℕ, (1 / 2 : ℝ) ≤ (fun u : ℝ => u + (1 / 3) * (1 - u ^ 3) * u ^ 2)^[T] (1 / 100) →
+       (294 : ℝ) ≤ (T : ℝ))) ∧
+    (∀ t : ℕ, staircaseLoss ![1, 1] ((stairGD (1 / 8) ![1, 1])^[t] 0) ≤ (95 / 96 : ℝ) ^ t)
+
+```
 
 ### `O40` — O40 (`O-5` | `E04 × E07 × O08`): — Self-Consistent `ε > 0` RMSNorm Leakage, Weight-Decay Bifurcation & Coupled `AdamW` Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O40SelfConsistentEpsRMSNormWD.lean` (1588 lines | 15 theorems, 0 lemmas, 4 defs)
@@ -726,153 +810,5 @@ theorem o39_highdim_eos_witness :
     (∀ ω η : ℝ, ∀ t : ℕ,
       dotProduct (rotGDIter ω η 2 2 ![1, 0] t) (rotGDIter ω η 2 2 ![1, 0] t) =
         (1 - 2 * η) ^ (2 * t))
-
-```
-
-### `A37` — A37 (`A-5` | `A07 × E08`): — Non-Commuting Selective-SSM (Mamba/DeltaNet) Stability & Learned Softmax MoE Routing Dynamics
-*File*: `TheoryLab/NNSubRiemannian/A37SelectiveSSMAndLearnedMoE.lean` (1614 lines | 14 theorems, 5 lemmas, 7 defs)
-
-**Definitions**: `selProd`, `selState`, `deltaNetMat`, `moeTaskLoss`, `moeRouterStep`, `moeNoAuxSelfStep`, `moeKL`
-
-```lean
-theorem selSSM_state_expansion {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
-    (u : ℕ → Fin N → ℝ) (t : ℕ) :
-    selState A u t = ∑ j ∈ Finset.Iic t, (selProd A j t).mulVec (u j)
-
-theorem selProd_scalar_eq_causalDecay {N : ℕ} (a : ℕ → ℝ) {j t : ℕ} (hjt : j ≤ t) :
-    selProd (fun m => a (m + 1) • (1 : Matrix (Fin N) (Fin N) ℝ)) j t =
-      causalDecay a t j • (1 : Matrix (Fin N) (Fin N) ℝ)
-
-theorem selSSM_contraction_and_bibo {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
-    {ρ : ℝ} (hρ_nn : 0 ≤ ρ) (hρ_lt : ρ < 1) (hA : ∀ t, SpecLe (A t) ρ) :
-    (∀ j t, j ≤ t → SpecLe (selProd A j t) (ρ ^ (t - j))) ∧
-    (∀ (u u' : ℕ → Fin N → ℝ) (s t : ℕ), s ≤ t →
-      (∀ m, s < m → m ≤ t → u m = u' m) →
-      dotProduct (selState A u t - selState A u' t) (selState A u t - selState A u' t) ≤
-        ρ ^ (2 * (t - s)) *
-          dotProduct (selState A u s - selState A u' s) (selState A u s - selState A u' s)) ∧
-    (∀ (u : ℕ → Fin N → ℝ) (U : ℝ) (t : ℕ), 0 ≤ U →
-      (∀ j ≤ t, Real.sqrt (dotProduct (u j) (u j)) ≤ U) →
-      Real.sqrt (dotProduct (selState A u t) (selState A u t)) ≤ U / (1 - ρ))
-
-theorem deltaNet_specLe_and_action {N : ℕ} {α β : ℝ} (k : Fin N → ℝ)
-    (hα : 0 ≤ α) (hβ0 : 0 ≤ β) (hβ2 : β ≤ 2) (hk : dotProduct k k ≤ 1) :
-    SpecLe (deltaNetMat α β k) α ∧
-    (∀ v : Fin N → ℝ, dotProduct k v = 0 → (deltaNetMat α β k).mulVec v = α • v) ∧
-    (dotProduct k k = 1 → (deltaNetMat α β k).mulVec k = (α * (1 - β)) • k)
-
-theorem selSSM_common_lyapunov_stability {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) ℝ)
-    (P : Matrix (Fin N) (Fin N) ℝ) {m M γ : ℝ}
-    (hm : 0 < m) (hM : m ≤ M) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
-    (hlo : ∀ v : Fin N → ℝ, m * dotProduct v v ≤ dotProduct v (P.mulVec v))
-    (hhi : ∀ v : Fin N → ℝ, dotProduct v (P.mulVec v) ≤ M * dotProduct v v)
-    (hdec : ∀ t (v : Fin N → ℝ),
-      dotProduct ((A t).mulVec v) (P.mulVec ((A t).mulVec v)) ≤
-        γ ^ 2 * dotProduct v (P.mulVec v)) :
-    (∀ j t, j ≤ t → SpecLe (selProd A j t) (Real.sqrt (M / m) * γ ^ (t - j))) ∧
-    (∀ (u : ℕ → Fin N → ℝ) (U : ℝ) (t : ℕ), 0 ≤ U →
-      (∀ j ≤ t, Real.sqrt (dotProduct (u j) (u j)) ≤ U) →
-      Real.sqrt (dotProduct (selState A u t) (selState A u t)) ≤
-        Real.sqrt (M / m) * U / (1 - γ))
-
-theorem spectral_radius_lt_one_noncommuting_explosion :
-    let A₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 2], ![0, 0]]
-    let A₁ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 0], ![2, 0]]
-    let A : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun t => if Even t then A₁ else A₀
-    A₀ * A₀ = 0 ∧ A₁ * A₁ = 0 ∧ A₀ * A₁ ≠ A₁ * A₀ ∧
-    ∀ k : ℕ, (selProd A 0 (2 * k)).mulVec ![1, 0] = ![(4 : ℝ) ^ k, 0] ∧
-      dotProduct ((selProd A 0 (2 * k)).mulVec ![1, 0])
-        ((selProd A 0 (2 * k)).mulVec ![1, 0]) = (16 : ℝ) ^ k
-
-theorem hasDerivAt_moeTaskLoss_plus_aux {E : ℕ} (hE : 0 < E) (lam : ℝ)
-    (r s : Fin E → ℝ) (e : Fin E) :
-    let p := moeRouter s
-    let rBar := ∑ k : Fin E, p k * r k
-    let pBar := ∑ k : Fin E, p k * p k
-    HasDerivAt
-      (fun t : ℝ =>
-        moeTaskLoss r (moeRouter (Function.update s e (s e + t))) +
-          lam * moeAuxLoss p (moeRouter (Function.update s e (s e + t))))
-      (-(p e * (r e - rBar)) + lam * (E : ℝ) * p e * (p e - pBar)) 0
-
-theorem moe_no_aux_self_reinforcing_collapse {E : ℕ} (hE : 2 ≤ E) {η : ℝ} (hη : 0 < η)
-    (s₀ : Fin E → ℝ) (e₀ : Fin E) (hlead : ∀ e : Fin E, e ≠ e₀ → s₀ e < s₀ e₀) :
-    let s : ℕ → Fin E → ℝ := fun t => (moeNoAuxSelfStep η)^[t] s₀
-    (∀ t e, e ≠ e₀ → s t e < s t e₀ ∧ s t e₀ - s t e < s (t + 1) e₀ - s (t + 1) e) ∧
-    (∀ M : ℝ, ∃ T : ℕ, ∀ t ≥ T, ∀ e : Fin E, e ≠ e₀ → M ≤ s t e₀ - s t e) ∧
-    (∀ ε : ℝ, 0 < ε → ∃ T : ℕ, ∀ t ≥ T, 1 - ε ≤ moeRouter (s t) e₀) ∧
-    (∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-      ∃ T : ℕ, ∀ t ≥ T, (E : ℝ) * (1 - ε) ^ 2 ≤ moeAuxLoss (moeRouter (s t)) (moeRouter (s t)))
-
-theorem moeKL_l2_sandwich {E : ℕ} (hE : 0 < E) (s : Fin E → ℝ) :
-    let p := moeRouter s
-    (2 * (E : ℝ))⁻¹ * ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2 ≤ moeKL s ∧
-    moeKL s ≤ ∑ k : Fin E, (p k - (E : ℝ)⁻¹) ^ 2 / p k ∧
-    0 ≤ moeKL s ∧
-    (moeKL s = 0 ↔ ∀ k : Fin E, p k = (E : ℝ)⁻¹)
-
-theorem moe_aux_global_exp_convergence {E : ℕ} (hE : 0 < E) (s₀ : Fin E → ℝ)
-    {η : ℝ} (hη0 : 0 < η) (hη_le : η ≤ (4 * (E : ℝ))⁻¹) :
-    let s : ℕ → Fin E → ℝ := fun t => (moeRouterStep η 1 0)^[t] s₀
-    let c₀ : ℝ := ((E : ℝ)⁻¹) ^ E * Real.exp (-(E : ℝ) * moeKL s₀)
-    0 < c₀ ∧ 0 ≤ 1 - η * (E : ℝ) * c₀ ^ 2 / 2 ∧
-    (∀ t, moeKL (s (t + 1)) ≤ moeKL (s t) -
-      (η * (E : ℝ) / 2) * ∑ k : Fin E, moeRouter (s t) k *
-        (moeRouter (s t) k - ∑ j : Fin E, moeRouter (s t) j * moeRouter (s t) j) ^ 2) ∧
-    (∀ t k, c₀ ≤ moeRouter (s t) k) ∧
-    (∀ t, moeKL (s t) ≤ (1 - η * (E : ℝ) * c₀ ^ 2 / 2) ^ t * moeKL s₀) ∧
-    (∀ t, moeAuxLoss (moeRouter (s t)) (moeRouter (s t)) - 1 ≤
-      2 * (E : ℝ) ^ 2 * (1 - η * (E : ℝ) * c₀ ^ 2 / 2) ^ t * moeKL s₀)
-
-theorem moe_aux_starved_expert_revival {E : ℕ} (hE : 2 ≤ E) {η lam R : ℝ}
-    (hη : 0 < η) (hR : 0 ≤ R) (hlam : 2 * R < lam)
-    (r s : Fin E → ℝ) (hrange : ∀ i j : Fin E, r i - r j ≤ R)
-    (j : Fin E) (hstarve : moeRouter s j ≤ (2 * (E : ℝ))⁻¹) :
-    s j + η * moeRouter s j * (lam / 2 - R) ≤ moeRouterStep η lam r s j ∧
-    s j < moeRouterStep η lam r s j
-
-theorem moe_aux_stationary_balance {E : ℕ} (hE : 0 < E) {η lam R : ℝ}
-    (hη : 0 < η) (hlam : 0 < lam) (_hR : 0 ≤ R)
-    (r s : Fin E → ℝ) (hrange : ∀ i j : Fin E, r i - r j ≤ R)
-    (hstat : moeRouterStep η lam r s = s) :
-    (∀ e : Fin E, (1 - R / lam) * (E : ℝ)⁻¹ ≤ moeRouter s e) ∧
-    (∀ i j : Fin E, moeRouter s i - moeRouter s j ≤ R / (lam * (E : ℝ)))
-
-theorem a37_selective_ssm_witness :
-    let B₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 2], ![0, 0]]
-    let B₁ : Matrix (Fin 2) (Fin 2) ℝ := ![![1/4, 5/4], ![0, 0]]
-    let B : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := fun i => if i = 0 then B₀ else B₁
-    (dotProduct ((selProd (fun t => if Even t then ![![0, 0], ![2, 0]] else ![![0, 2], ![0, 0]])
-        0 10).mulVec ![1, 0])
-      ((selProd (fun t => if Even t then ![![0, 0], ![2, 0]] else ![![0, 2], ![0, 0]])
-        0 10).mulVec ![1, 0]) = 1048576) ∧
-    (B₀ * B₁ ≠ B₁ * B₀ ∧
-      1 < dotProduct (B₀.mulVec ![0, 1]) (B₀.mulVec ![0, 1]) ∧
-      1 < dotProduct (B₁.mulVec ![0, 1]) (B₁.mulVec ![0, 1]) ∧
-      ∀ (σ : ℕ → Fin 2) (j t : ℕ), j ≤ t →
-        SpecLe (selProd (fun m => B (σ m)) j t) (4 * (1 / 2 : ℝ) ^ (t - j))) ∧
-    (SpecLe (deltaNetMat (1 / 2) 1 ![1, 0]) (1 / 2) ∧
-      (deltaNetMat (1 / 2) 1 ![1, 0]).mulVec ![1, 0] = 0 ∧
-      (deltaNetMat (1 / 2) 1 ![1, 0]).mulVec ![0, 1] = ![0, 1 / 2] ∧
-      (deltaNetMat (1 / 2) 2 ![1, 0]).mulVec ![1, 0] = ![-1 / 2, 0])
-
-theorem a37_learned_moe_witness :
-    let c₀ : ℝ := ((2 : ℝ)⁻¹) ^ 2 * Real.exp (-2 * moeKL (![1, 0] : Fin 2 → ℝ))
-    (∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-      ∃ T : ℕ, ∀ t ≥ T,
-        1 - ε ≤ moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]) 0 ∧
-        2 * (1 - ε) ^ 2 ≤ moeAuxLoss (moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]))
-          (moeRouter ((moeNoAuxSelfStep 1)^[t] ![1, 0]))) ∧
-    (0 < c₀ ∧ ∀ t : ℕ,
-      moeKL ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0]) ≤
-        (1 - c₀ ^ 2 / 8) ^ t * moeKL (![1, 0] : Fin 2 → ℝ) ∧
-      moeAuxLoss (moeRouter ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0]))
-        (moeRouter ((moeRouterStep (1 / 8) 1 0)^[t] ![1, 0])) - 1 ≤
-        8 * (1 - c₀ ^ 2 / 8) ^ t * moeKL (![1, 0] : Fin 2 → ℝ)) ∧
-    (moeRouter (![2, 0] : Fin 2 → ℝ) 1 ≤ (4 : ℝ)⁻¹ ∧
-      (![2, 0] : Fin 2 → ℝ) 1 < moeRouterStep (1 / 10) 3 ![1, 0] ![2, 0] 1 ∧
-      ∀ s : Fin 2 → ℝ, moeRouterStep (1 / 10) 3 ![1, 0] s = s →
-        (∀ e : Fin 2, (1 / 3 : ℝ) ≤ moeRouter s e) ∧
-        (∀ i j : Fin 2, moeRouter s i - moeRouter s j ≤ (1 / 6 : ℝ)))
 
 ```
