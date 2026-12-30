@@ -167,8 +167,11 @@ lemma quad_ntkPopGram_eq_sum_sq {Ω : Type*} [Fintype Ω] {n d : ℕ}
       rw [Finset.mul_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => by ring
     refine Eq.trans ?_ hmul
-    congr 1; congr 1
-    exact (Finset.sum_mul _ _ _).symm
+    dsimp only [dotProduct]
+    exact congrArg (fun z => v i * ((Fintype.card Ω : ℝ)⁻¹ * z))
+      (Finset.sum_mul Finset.univ
+        (fun ω : Ω => σ' (∑ k : Fin d, wOf ω k * x i k) *
+          σ' (∑ k : Fin d, wOf ω k * x i' k) * (∑ k : Fin d, x i k * x i' k)) (v i')).symm
   rw [h1]
   congr 1
   calc ∑ i : Fin n, ∑ i' : Fin n, ∑ ω : Ω, ∑ k : Fin d,
@@ -642,7 +645,7 @@ theorem ntkGram_lambda_min_conc_paired {Ω : Type*} [Fintype Ω] [Nonempty Ω] {
       · intro p hp
         refine ⟨e.symm p, ?_, e.apply_symm_apply p⟩
         simp only [Finset.mem_product, Finset.mem_univ, true_and, badW, Finset.mem_filter] at hp
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, initW, e, Equiv.coe_fn_symm_mk]
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, e, Equiv.coe_fn_symm_mk]
         exact hp
     rw [hbij, Finset.card_product, Finset.card_univ, Fintype.card_pi]
     simp [Fintype.card_bool]
@@ -658,7 +661,7 @@ theorem ntkGram_lambda_min_conc_paired {Ω : Type*} [Fintype Ω] [Nonempty Ω] {
 `Pr(∃ i, |ntkPred (initA s) σ (initW wOf s) (x i)| > t) ≤ 2 n exp(-t² / (8 Bσ²))`. -/
 theorem ntkPred_init_conc_paired {Ω : Type*} [Fintype Ω] [Nonempty Ω] {N n d : ℕ}
     (hN : 0 < N) {σ : ℝ → ℝ} {R Bσ t : ℝ}
-    (hR : 0 ≤ R) (hBσ : 0 < Bσ) (ht : 0 ≤ t)
+    (_hR : 0 ≤ R) (hBσ : 0 < Bσ) (ht : 0 ≤ t)
     (hσ_bd : ∀ z, |z| ≤ R → |σ z| ≤ Bσ)
     (x : Fin n → Fin d → ℝ) (hx : ∀ i, vecNorm (x i) ≤ R)
     (wOf : Ω → Fin d → ℝ) (hw : ∀ ω, vecNorm (wOf ω) ≤ 1) :
@@ -1331,8 +1334,8 @@ theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
     have hinv_nn : 0 ≤ 1 / Real.sqrt 2 := by positivity
     have hc_le : Real.cosh (1 / Real.sqrt 2) ≤ 2 := by
       have h1 : Real.exp (1 / Real.sqrt 2) ≤ Real.exp 1 := Real.exp_le_exp.mpr hinv_le1
-      have h2 : Real.exp (-(1 / Real.sqrt 2)) ≤ 1 := by
-        rw [← Real.exp_zero]; exact Real.exp_le_exp.mpr (neg_nonpos.mpr hinv_nn)
+      have h2 : Real.exp (-(1 / Real.sqrt 2)) ≤ 1 :=
+        (Real.exp_le_exp.mpr (neg_nonpos.mpr hinv_nn)).trans_eq Real.exp_zero
       rw [Real.cosh_eq]; linarith [hexp1_lt]
     have hc_pos : 0 < Real.cosh (1 / Real.sqrt 2) := Real.cosh_pos _
     rw [inv_pow, show (1 / 4 : ℝ) = ((4 : ℝ))⁻¹ by norm_num]
@@ -1398,7 +1401,7 @@ theorem tanh_ntkPopGram_n3_d2_pos (v : Fin 3 → ℝ) :
   have hvv : dotProduct v v = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
     simp [dotProduct, Fin.sum_univ_three]; ring
   rw [hvv]
-  have hcomb := quad3_alg_lower hs0 hs2_pos hs2_le hs1_ge (v 0) (v 1) (v 2)
+  have hcomb := quad3_alg_lower (v0 := v 0) (v1 := v 1) (v2 := v 2) hs0 hs2_pos hs2_le hs1_ge
   linarith [hcomb]
 
 /-- **M35 End-to-End Witness (`n = 3 > d = 2`, non-orthogonal `tanh`, Rademacher init)**:
@@ -1494,7 +1497,7 @@ theorem m35_random_init_ntk_witness :
       dsimp only [rBound, t]; rw [hlog120, one_mul]; norm_num
     have hDmax_eq : 8 * (1 : ℝ) * Real.sqrt 2 * Real.sqrt ((3 : ℕ) : ℝ) * rBound /
         ((1 / 144 : ℝ) * Real.sqrt N) = Dmax := by
-      dsimp only [Dmax]; rw [one_mul]; norm_num
+      dsimp only [Dmax]; rw [mul_one]; norm_num
     have h288 : (1 / 144 : ℝ) / 2 = 1 / 288 := by norm_num
     have h576 : (1 / 144 : ℝ) / 4 = 1 / 576 := by norm_num
     dsimp only at hres
@@ -1535,8 +1538,8 @@ theorem m35_random_init_ntk_witness :
       intro s hs
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
       exact ⟨hs.1, hs.2.1, fun k => ⟨(hs.2.2 k).1, (hs.2.2 k).2.1, (hs.2.2 k).2.2.2⟩⟩
-    have hcard_le := Finset.card_le_card hsub
-    have hprob := hres.1.trans (div_le_div_of_nonneg_right (by exact_mod_cast hcard_le) (by positivity))
+    have hcard_le : _ ≤ _ := Finset.card_le_card hsub
+    have hprob := hres.1.trans (div_le_div_of_nonneg_right (Nat.cast_le.mpr hcard_le) (by positivity))
     have h9 : (1 - (1 / 10 : ℝ)) = 9 / 10 := by norm_num
     rw [h9] at hprob
     exact ⟨hprob, hres.2.mono hsub⟩
