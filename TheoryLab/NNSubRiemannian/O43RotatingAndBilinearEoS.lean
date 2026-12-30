@@ -143,7 +143,6 @@ private lemma mat2_pow_complex_formula (M : Matrix (Fin 2) (Fin 2) ℝ)
             (Real.sin ((k : ℝ) * θ) / Real.sin θ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) := by
         rw [Matrix.sub_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.smul_mul,
           Matrix.one_mul, ← sq, hCH]
-        rw [show (1 : Matrix (Fin 2) (Fin 2) ℝ) * M = M from Matrix.one_mul M]
         have hsin_rec : 2 * Real.cos θ * Real.sin ((k : ℝ) * θ) - Real.sin (((k : ℝ) - 1) * θ) =
             Real.sin (((k + 1 : ℕ) : ℝ) * θ) := by
           have h1 : Real.sin (((k + 1 : ℕ) : ℝ) * θ) = Real.sin ((k : ℝ) * θ + θ) := by
@@ -173,7 +172,7 @@ private lemma mat2_pow_complex_formula (M : Matrix (Fin 2) (Fin 2) ℝ)
           r ^ (k + 1) • ((Real.sin (((k + 1 : ℕ) : ℝ) * θ) / Real.sin θ) • (r⁻¹ • M) -
             (Real.sin ((k : ℝ) * θ) / Real.sin θ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) := by
         rw [Matrix.smul_mul, hM_mul, smul_smul, ← pow_succ]
-      exact hmul
+      simpa only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right] using hmul
 
 private lemma mat2_pow_double_formula (M : Matrix (Fin 2) (Fin 2) ℝ)
     (ht : (Matrix.trace M) ^ 2 = 4 * Matrix.det M) :
@@ -289,7 +288,11 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
           have hv10 : (M ^ k).mulVec e1 0 = (M ^ k) 0 1 := by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, e1]
           have hv11 : (M ^ k).mulVec e1 1 = (M ^ k) 1 1 := by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, e1]
           rw [hv00, hv01, hv10, hv11]
-          nlinarith [sq_nonneg ((M ^ k) 0 0 * (M ^ k) 1 0 + (M ^ k) 0 1 * (M ^ k) 1 1)]
+          set a := (M ^ k) 0 0; set b := (M ^ k) 0 1
+          set c := (M ^ k) 1 0; set d := (M ^ k) 1 1
+          have hlag : (a ^ 2 + c ^ 2) * (b ^ 2 + d ^ 2) - (a * d - b * c) ^ 2 =
+              (a * b + c * d) ^ 2 := by ring
+          linarith [sq_nonneg (a * b + c * d)]
         linarith
       have hge1 : (1 : ℝ) ≤ 0 :=
         ge_of_tendsto hprod_t (Eventually.of_forall hhad)
@@ -343,8 +346,8 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
               positivity
             · ext i; fin_cases i
               · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h01]
-                rw [h01] at hdet0; linarith
-              · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h01]; ring
+                rw [h01, zero_mul, sub_zero] at hdet0; linarith
+              · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
           · push_neg at h10
             rw [h01, h10, mul_zero, sub_zero, mul_eq_zero] at hdet0
             rcases hdet0 with h00 | h11
@@ -475,8 +478,9 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
             exact this.congr fun k => by
               change (lam ^ 2)⁻¹ * (((k + 1 : ℕ) : ℝ) ^ 2 * (lam ^ 2) ^ (k + 1)) =
                 ((k + 1 : ℕ) : ℝ) ^ 2 * (lam ^ 2) ^ k
-              rw [pow_succ]; field_simp [hlam_pos.ne']
-              rw [mul_div_cancel_right₀ _ hlam_pos.ne']
+              have : (lam ^ 2)⁻¹ * (((k + 1 : ℕ) : ℝ) ^ 2 * (lam ^ 2) ^ (k + 1)) =
+                  ((k + 1 : ℕ) : ℝ) ^ 2 * ((lam ^ 2) ^ (k + 1) * (lam ^ 2)⁻¹) := by ring
+              rw [this, pow_succ, mul_inv_cancel_right₀ hlam_pos.ne']
           simpa using (hscaled.const_mul 2).mul_const (dotProduct (N.mulVec x₀) (N.mulVec x₀))
       have hshift : Tendsto (fun k : ℕ =>
           dotProduct ((M ^ (k + 1)).mulVec x₀) ((M ^ (k + 1)).mulVec x₀)) atTop (𝓝 0) :=
@@ -567,13 +571,15 @@ theorem mat2_pow_tendsto_zero_iff_jury (M : Matrix (Fin 2) (Fin 2) ℝ) :
           (tendsto_add_atTop_nat 1)
         have h2 := (tendsto_pow_atTop_nhds_zero_of_lt_one (sq_nonneg l2) hl2_sq).comp
           (tendsto_add_atTop_nat 1)
-        simpa using ((h1.add h2).const_mul (4 / (l1 - l2) ^ 2)).mul_const _
+        have h := ((h1.add h2).const_mul (4 / (l1 - l2) ^ 2)).mul_const (dotProduct (M.mulVec x₀) (M.mulVec x₀))
+        rwa [add_zero, mul_zero, zero_mul] at h
       have ht2 : Tendsto (fun k : ℕ =>
           (4 * Δ ^ 2 / (l1 - l2) ^ 2) * ((l1 ^ 2) ^ k + (l2 ^ 2) ^ k) *
             dotProduct x₀ x₀) atTop (𝓝 0) := by
         have h1 := tendsto_pow_atTop_nhds_zero_of_lt_one (sq_nonneg l1) hl1_sq
         have h2 := tendsto_pow_atTop_nhds_zero_of_lt_one (sq_nonneg l2) hl2_sq
-        simpa using ((h1.add h2).const_mul (4 * Δ ^ 2 / (l1 - l2) ^ 2)).mul_const _
+        have h := ((h1.add h2).const_mul (4 * Δ ^ 2 / (l1 - l2) ^ 2)).mul_const (dotProduct x₀ x₀)
+        rwa [add_zero, mul_zero, zero_mul] at h
       have hshift : Tendsto (fun k : ℕ =>
           dotProduct ((M ^ (k + 1)).mulVec x₀) ((M ^ (k + 1)).mulVec x₀)) atTop (𝓝 0) :=
         squeeze_zero (fun k => normSq2_nonneg _) hbound (by simpa using ht1.add ht2)
@@ -1120,7 +1126,7 @@ For ALL `d ≥ 1`, ALL `η > 0`, and ALL `(a₀, b₀)` with `0 < η S₀ < 4` a
 4. **Exact Edge of Stability**: `∃ S_∞ ∈ [0, 4/η), S_t → S_∞` and if `∀ t, r_t ≠ 0` then **`S_∞ ≤ 2/η`**!
 5. **Strict discrete self-balancing**: if `η S₀ < 2√2`, then `|C_{t+1}| ≤ |C_t|` (strict when `r_t ≠ 0 ∧ C_t ≠ 0`). -/
 theorem bilinear_z0_eos_self_stabilization {d : ℕ} {η : ℝ} (hη : 0 < η)
-    (a₀ b₀ : Fin d → ℝ) (hS0_pos : 0 < bilinearSharp a₀ b₀)
+    (a₀ b₀ : Fin d → ℝ) (_hS0_pos : 0 < bilinearSharp a₀ b₀)
     (hS0_lt : η * bilinearSharp a₀ b₀ < 4) :
     let traj := bilinearVecIter η 0 a₀ b₀
     let r := fun t => bilinearRes 0 (traj t).1 (traj t).2
@@ -1384,7 +1390,7 @@ theorem bilinear_z0_below_eos_contraction {d : ℕ} {η : ℝ} (hη : 0 < η)
 2. Along any trajectory staying in `η² r_t² ≤ c < 2`: `P_t ↓ P_∞ ≥ 0`, and if `P_∞ > 0` then
    `r_t → 0`, `L → 0`, `S_t → 2 √(P_∞ + z²)`, and if `∀ t, r_t ≠ 0` then **`S_∞ ≤ 2/η`**! -/
 theorem bilinear_nonzero_target_hyperbolic_eos {d : ℕ} {η z c : ℝ}
-    (hη : 0 < η) (hz : 0 ≤ z) (hc : c < 2)
+    (hη : 0 < η) (_hz : 0 ≤ z) (hc : c < 2)
     (a₀ b₀ : Fin d → ℝ)
     (hbnd : ∀ t, η ^ 2 * (bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
       (bilinearVecIter η z a₀ b₀ t).2) ^ 2 ≤ c) :
