@@ -287,6 +287,7 @@ private lemma integrable_and_integral_pi_prod {k : ℕ} (f : Fin k → ℝ → �
     · exact (hmp.integrable_comp_emb (MeasurableEquiv.piFinSuccAbove _ 0).measurableEmbedding).mpr hprod_int
     · exact (hmp.integral_comp (MeasurableEquiv.piFinSuccAbove _ 0).measurableEmbedding
           (fun p : ℝ × (Fin k → ℝ) => f 0 p.1 * ∏ i : Fin k, f i.succ (p.2 i))).trans (by
+            change ∫ p : ℝ × (Fin k → ℝ), f 0 p.1 * ∏ i : Fin k, f i.succ (p.2 i) ∂(volume.prod volume) = _
             rw [integral_prod_mul (f 0) (fun y : Fin k → ℝ => ∏ i : Fin k, f i.succ (y i)),
                 hrest.2, Fin.prod_univ_succ])
 
@@ -545,18 +546,25 @@ theorem condExp_dot_eq_zero_of_orth {k : ℕ} {α : Type*} [mα : MeasurableSpac
   rw [integral_zero]
   by_cases hu : u = 0
   · subst hu; simp [dotVec]
-  rcases hs with ⟨t, _, rfl⟩
+  rcases hs with ⟨t, ht, rfl⟩
   have hmp := householder_measurePreserving_stdGauss hu
-  have hpre : householderVec u ⁻¹' (G ⁻¹' t) = G ⁻¹' t := by
-    ext z; simp [hGinv hu z]
   have hemb := (MeasurableEquiv.ofInvolutive (householderVec u) (householderVec_invol hu)
     hmp.measurable).measurableEmbedding
-  have hflip := hmp.setIntegral_comp_preimage_emb hemb (fun z => dotVec u z) (G ⁻¹' t)
-  rw [hpre] at hflip
-  have hneg : ∫ z in G ⁻¹' t, dotVec u (householderVec u z) ∂(stdGaussMeasure k) =
-      -(∫ z in G ⁻¹' t, dotVec u z ∂(stdGaussMeasure k)) := by
-    simp_rw [householderVec_dot_self hu]; exact integral_neg _
-  linarith
+  have hflip := hmp.integral_comp hemb (Set.indicator (G ⁻¹' t) (fun z => dotVec u z))
+  have hind_eq : ∀ z, Set.indicator (G ⁻¹' t) (fun w => dotVec u w) (householderVec u z) =
+      -Set.indicator (G ⁻¹' t) (fun w => dotVec u w) z := fun z => by
+    by_cases hz : z ∈ G ⁻¹' t
+    · have hz' : householderVec u z ∈ G ⁻¹' t := by
+        change G (householderVec u z) ∈ t; rw [hGinv hu z]; exact hz
+      rw [Set.indicator_of_mem hz', Set.indicator_of_mem hz, householderVec_dot_self hu]
+    · have hz' : householderVec u z ∉ G ⁻¹' t := by
+        change G (householderVec u z) ∉ t; rw [hGinv hu z]; exact hz
+      rw [Set.indicator_of_notMem hz', Set.indicator_of_notMem hz, neg_zero]
+  have hneg : ∫ z, Set.indicator (G ⁻¹' t) (fun w => dotVec u w) (householderVec u z) ∂(stdGaussMeasure k) =
+      -(∫ z, Set.indicator (G ⁻¹' t) (fun w => dotVec u w) z ∂(stdGaussMeasure k)) := by
+    simp_rw [hind_eq]; exact integral_neg _
+  have h0 : ∫ z, Set.indicator (G ⁻¹' t) (fun w => dotVec u w) z ∂(stdGaussMeasure k) = 0 := by linarith
+  rw [← integral_indicator (hGm ht), h0]
 
 /-- Symmetric positive-definite matrix `S + δ • 1` (`S ⪰ 0, δ > 0`) is invertible with
 symmetric inverse commuting with `S`. -/
@@ -687,12 +695,16 @@ lemma sameBatchG_eq_dot {m n N : ℕ} (X : Matrix (Fin n) (Fin N) ℝ) (σ_w σ_
     Matrix.of_apply, smul_eq_mul, Finset.mul_sum]
   rw [mul_sub]
   congr 1
-  · rw [Finset.sum_comm]
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun k _ => by ring
-  · rw [Finset.sum_comm]
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  · have hrhs : (∑ x : Fin (m * n + m * N), ∑ a : Fin n,
+        if x = eIdx i a then ∑ k : Fin N, σ_w * (1 / (N : ℝ) * (X a k * X j k)) * z x else 0) =
+        ∑ a : Fin n, ∑ k : Fin N, σ_w * (1 / (N : ℝ) * (X a k * X j k)) * z (eIdx i a) := by
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun a _ => by simp
+    rw [hrhs, Finset.mul_sum, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  · rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun k _ => by ring
 
 lemma resid_eq_dot {m n N : ℕ} (X : Matrix (Fin n) (Fin N) ℝ) (σ_w σ_ε : ℝ)
@@ -704,7 +716,7 @@ lemma resid_eq_dot {m n N : ℕ} (X : Matrix (Fin n) (Fin N) ℝ) (σ_w σ_ε : 
     Finset.mem_univ, ↓reduceIte, Finset.sum_mul]
   congr 1
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun l _ => by ring
+  exact Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun _ _ => by ring
 
 lemma dotVec_gVec_gVec {m n N : ℕ} (hN : 0 < N) (X : Matrix (Fin n) (Fin N) ℝ)
     (σ_w σ_ε : ℝ) (hσw : σ_w ≠ 0) (i₁ i₂ : Fin m) (j₁ j₂ : Fin n) :
@@ -750,16 +762,18 @@ lemma dotVec_gVec_gVec {m n N : ℕ} (hN : 0 < N) (X : Matrix (Fin n) (Fin N) �
         (if t = eIdx i₁ a then σ_w * S a j₁ else 0) * (if t = eIdx i₂ b then σ_w * S b j₂ else 0) =
         if i₁ = i₂ then σ_w ^ 2 * (S a j₁ * S a j₂) else 0 := fun a => by
       rw [Finset.sum_comm]
-      refine (Finset.sum_congr rfl fun b _ => ?_).trans ?_
-      · simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      have hinner : ∀ b : Fin n, ∑ t : Fin (m * n + m * N),
+          (if t = eIdx i₁ a then σ_w * S a j₁ else 0) * (if t = eIdx i₂ b then σ_w * S b j₂ else 0) =
+          if i₁ = i₂ ∧ a = b then σ_w ^ 2 * (S a j₁ * S a j₂) else 0 := fun b => by
+        simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
         by_cases h : i₁ = i₂ ∧ a = b
         · rcases h with ⟨rfl, rfl⟩; simp; ring
         · have hne : eIdx (N := N) i₁ a ≠ eIdx i₂ b := fun he => h (eIdx_inj he)
-          simp only [hne, ↓reduceIte]
-          by_cases hi : i₁ = i₂
-          · subst hi; simp [show a ≠ b from fun hb => h ⟨rfl, hb⟩]
-          · simp [hi]
-      · by_cases hi : i₁ = i₂ <;> simp [hi]
+          simp [h, hne]
+      simp_rw [hinner]
+      by_cases hi : i₁ = i₂
+      · subst hi; simp
+      · simp [hi]
     simp_rw [hstep]
     by_cases hi : i₁ = i₂
     · simp only [hi, ↓reduceIte, one_mul, ← Finset.mul_sum, Matrix.mul_apply]
@@ -781,16 +795,19 @@ lemma dotVec_gVec_gVec {m n N : ℕ} (hN : 0 < N) (X : Matrix (Fin n) (Fin N) �
         (if t = xiIdx i₂ l then (σ_ε / (N : ℝ)) * X j₂ l else 0) =
         if i₁ = i₂ then (σ_ε / (N : ℝ)) ^ 2 * (X j₁ k * X j₂ k) else 0 := fun k => by
       rw [Finset.sum_comm]
-      refine (Finset.sum_congr rfl fun l _ => ?_).trans ?_
-      · simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      have hinner : ∀ l : Fin N, ∑ t : Fin (m * n + m * N),
+          (if t = xiIdx i₁ k then (σ_ε / (N : ℝ)) * X j₁ k else 0) *
+          (if t = xiIdx i₂ l then (σ_ε / (N : ℝ)) * X j₂ l else 0) =
+          if i₁ = i₂ ∧ k = l then (σ_ε / (N : ℝ)) ^ 2 * (X j₁ k * X j₂ k) else 0 := fun l => by
+        simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
         by_cases h : i₁ = i₂ ∧ k = l
         · rcases h with ⟨rfl, rfl⟩; simp; ring
         · have hne : xiIdx (n := n) i₁ k ≠ xiIdx i₂ l := fun he => h (xiIdx_inj he)
-          simp only [hne, ↓reduceIte]
-          by_cases hi : i₁ = i₂
-          · subst hi; simp [show k ≠ l from fun hl => h ⟨rfl, hl⟩]
-          · simp [hi]
-      · by_cases hi : i₁ = i₂ <;> simp [hi]
+          simp [h, hne]
+      simp_rw [hinner]
+      by_cases hi : i₁ = i₂
+      · subst hi; simp
+      · simp [hi]
     simp_rw [hstep]
     by_cases hi : i₁ = i₂
     · simp only [hi, ↓reduceIte, one_mul, ← Finset.mul_sum, S, sampleCov, Matrix.smul_apply,
@@ -896,20 +913,24 @@ theorem same_batch_gaussian_posterior_condExp {m n N : ℕ} (hN : 0 < N)
     have hm : Measurable (fun M : Fin m → Fin n → ℝ => ∑ l : Fin n, M i l * K l j) :=
       Finset.measurable_sum _ fun l _ =>
         ((measurable_pi_apply l).comp (measurable_pi_apply i)).mul measurable_const
-    exact (hm.comp (measurable_iff_comap_le.mpr le_rfl)).stronglyMeasurable
+    have hcomp : Measurable[matComap G] (fun z => ∑ l : Fin n, Gfun z i l * K l j) :=
+      hm.comp (measurable_iff_comap_le.mpr le_rfl)
+    simpa only [Matrix.mul_apply, Gfun] using hcomp.stronglyMeasurable
   have hint_E : Integrable (fun z => gaussE σ_w z i j) μ :=
     (integrable_stdGauss_coord (eIdx i j)).const_mul σ_w
   have hint_G : ∀ l, Integrable (fun z => G z i l) μ := fun l => by
     rw [show (fun z => G z i l) = fun z => dotVec (gVec X σ_w σ_ε i l) z from
       funext fun z => sameBatchG_eq_dot X σ_w σ_ε z i l]
     exact integrable_finset_sum _ fun t _ => (integrable_stdGauss_coord t).const_mul _
-  have hint_GK : Integrable (fun z => (G z * K) i j) μ :=
-    integrable_finset_sum _ fun l _ => (hint_G l).mul_const (K l j)
+  have hint_GK : Integrable (fun z => (G z * K) i j) μ := by
+    simp only [Matrix.mul_apply]
+    exact integrable_finset_sum _ fun l _ => (hint_G l).mul_const (K l j)
+  have hleG : matComap G ≤ (inferInstance : MeasurableSpace (Fin (m * n + m * N) → ℝ)) := hGm.comap_le
   have hadd := condExp_add hint_GK (hint_E.sub hint_GK) (matComap G)
   have hsum_eq : (fun z => (G z * K) i j) + ((fun z => gaussE σ_w z i j) - fun z => (G z * K) i j) =
       fun z => gaussE σ_w z i j := funext fun w => by simp [Pi.add_apply, Pi.sub_apply]
   have hce_GK : μ[fun z => (G z * K) i j | matComap G] = fun z => (G z * K) i j :=
-    condExp_of_stronglyMeasurable hGm.comap_le hGK_sm hint_GK
+    condExp_of_stronglyMeasurable hleG hGK_sm hint_GK
   filter_upwards [hadd, hR_zero] with z hz hrz
   have hsub_eq : ((fun w => gaussE σ_w w i j) - fun w => (G w * K) i j) =
       fun w => (gaussE σ_w w - G w * K) i j := rfl
@@ -1072,10 +1093,10 @@ theorem same_batch_expected_risk_tower {m n N : ℕ} (hN : 0 < N)
     (integrable_stdGauss_coord (eIdx i j)).const_mul σ_w
   have hint_GKi : ∀ i j, Integrable (fun z => (G z * K) i j) μ := fun i j => by
     simp only [Matrix.mul_apply]
-    refine integrable_finset_sum _ fun l _ => ?_
+    refine integrable_finset_sum _ fun l _ => Integrable.mul_const ?_ (K l j)
     rw [show (fun z => G z i l) = fun z => dotVec (gVec X σ_w σ_ε i l) z from
       funext fun z => sameBatchG_eq_dot X σ_w σ_ε z i l]
-    exact (integrable_finset_sum _ fun t _ => (integrable_stdGauss_coord t).const_mul _).mul_const _
+    exact integrable_finset_sum _ fun t _ => (integrable_stdGauss_coord t).const_mul _
   have hint_E_ij : ∀ i j, Integrable (fun z => gaussE σ_w z i j * (P (Gfun z) * Rmat) i j) μ :=
     fun i j => ((hint_Ei i j).norm.mul_const C).mono'
       ((hint_Ei i j).aestronglyMeasurable.mul (hPRm i j).aestronglyMeasurable)
@@ -1091,17 +1112,17 @@ theorem same_batch_expected_risk_tower {m n N : ℕ} (hN : 0 < N)
   have hcross_ij : ∀ i j, ∫ z, (gaussE σ_w z i j - (G z * K) i j) * (P (Gfun z) * Rmat) i j ∂μ = 0 := by
     intro i j
     set u := rVec X σ_w σ_ε K i j
-    have hreq : (fun z => gaussE σ_w z i j - (G z * K) i j) = fun z => dotVec u z :=
-      funext fun z => resid_eq_dot X σ_w σ_ε K z i j
+    have hreq : (fun z => (gaussE σ_w z i j - (G z * K) i j) * (P (Gfun z) * Rmat) i j) =
+        fun z => dotVec u z * (P (Gfun z) * Rmat) i j :=
+      funext fun z => by rw [show gaussE σ_w z i j - (G z * K) i j = dotVec u z from resid_eq_dot X σ_w σ_ε K z i j]
     rw [hreq]
     by_cases hu : u = 0
     · simp [hu, dotVec]
     have hmp := householder_measurePreserving_stdGauss hu
     have hGinv : ∀ z, Gfun (householderVec u z) = Gfun z := fun z => by
       funext i' j'
-      change sameBatchG X σ_w σ_ε _ i' j' = sameBatchG X σ_w σ_ε z i' j'
-      rw [sameBatchG_eq_dot, sameBatchG_eq_dot, dotVec_comm (gVec X σ_w σ_ε i' j'),
-        dotVec_comm (gVec X σ_w σ_ε i' j')]
+      change sameBatchG X σ_w σ_ε (householderVec u z) i' j' = sameBatchG X σ_w σ_ε z i' j'
+      rw [sameBatchG_eq_dot, sameBatchG_eq_dot]
       exact householderVec_dot_orth
         (by rw [dotVec_comm]; exact dotVec_rVec_gVec_eq_zero hN X hσw.ne' hσε.ne' i i' j j') z
     have hemb := (MeasurableEquiv.ofInvolutive (householderVec u) (householderVec_invol hu)
@@ -1124,10 +1145,11 @@ theorem same_batch_expected_risk_tower {m n N : ℕ} (hN : 0 < N)
     simp_rw [sub_mul] at hc
     rw [integral_sub (hint_E_ij i j) (hint_GK_ij i j)] at hc
     linarith
-  have hint_Esq_ij : ∀ i j, Integrable (fun z => gaussE σ_w z i j ^ 2) μ := fun i j => by
-    have : (fun z => gaussE σ_w z i j ^ 2) = fun z => σ_w ^ 2 * (z (eIdx i j) * z (eIdx i j)) :=
+  have hint_Esq_ij : ∀ i j, Integrable (fun z => gaussE (N := N) σ_w z i j ^ 2) μ := fun i j => by
+    have : (fun z : Fin (m * n + m * N) → ℝ => gaussE (N := N) σ_w z i j ^ 2) =
+        fun z => σ_w ^ 2 * (z (eIdx (N := N) i j) * z (eIdx (N := N) i j)) :=
       funext fun _ => by simp [gaussE]; ring
-    rw [this]; exact (integrable_stdGauss_coord_mul (eIdx i j) (eIdx i j)).const_mul _
+    rw [this]; exact (integrable_stdGauss_coord_mul (eIdx (N := N) i j) (eIdx (N := N) i j)).const_mul _
   have hint_Esq : Integrable (fun z => frobNorm (gaussE σ_w z) ^ 2) μ := by
     simp_rw [hfrob_sq]
     exact integrable_finset_sum _ fun i _ => integrable_finset_sum _ fun j _ => hint_Esq_ij i j
@@ -1141,26 +1163,27 @@ theorem same_batch_expected_risk_tower {m n N : ℕ} (hN : 0 < N)
       (ae_of_all _ fun z => by
         rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs]
         exact pow_le_pow_left₀ (abs_nonneg _) (hC_bd z i j) 2)
-  have hexp_pt : ∀ z, (1 / 2 : ℝ) * frobNorm (gaussE σ_w z - h • (P (Gfun z) * Rmat)) ^ 2 =
-      (1 / 2 : ℝ) * frobNorm (gaussE σ_w z) ^ 2 -
-        h * frobInner (gaussE σ_w z) (P (Gfun z) * Rmat) +
+  have hexp_pt : ∀ z, (1 / 2 : ℝ) * frobNorm (gaussE (N := N) σ_w z - h • (P (Gfun z) * Rmat)) ^ 2 =
+      (1 / 2 : ℝ) * frobNorm (gaussE (N := N) σ_w z) ^ 2 -
+        h * frobInner (gaussE (N := N) σ_w z) (P (Gfun z) * Rmat) +
         (h ^ 2 / 2) * frobNorm (P (Gfun z) * Rmat) ^ 2 := fun z => by
-    simp_rw [hfrob_sq, hfrob_in, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
-    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun _ _ => by ring
-  have hE_norm : ∫ z, frobNorm (gaussE σ_w z) ^ 2 ∂μ = (m * n : ℝ) * σ_w ^ 2 := by
+    simp_rw [hfrob_sq, hfrob_in, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+      Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+  have hE_norm : ∫ z, frobNorm (gaussE (N := N) σ_w z) ^ 2 ∂μ = (m * n : ℝ) * σ_w ^ 2 := by
     simp_rw [hfrob_sq]
     rw [integral_finset_sum _ fun i _ => integrable_finset_sum _ fun j _ => hint_Esq_ij i j]
     simp_rw [integral_finset_sum _ fun j _ => hint_Esq_ij _ j]
-    have hcell : ∀ i j, ∫ z, gaussE σ_w z i j ^ 2 ∂μ = σ_w ^ 2 := fun i j => by
-      have : (fun z => gaussE σ_w z i j ^ 2) = fun z => σ_w ^ 2 * (z (eIdx i j) * z (eIdx i j)) :=
+    have hcell : ∀ i j, ∫ z, gaussE (N := N) σ_w z i j ^ 2 ∂μ = σ_w ^ 2 := fun i j => by
+      have : (fun z : Fin (m * n + m * N) → ℝ => gaussE (N := N) σ_w z i j ^ 2) =
+          fun z => σ_w ^ 2 * (z (eIdx (N := N) i j) * z (eIdx (N := N) i j)) :=
         funext fun _ => by simp [gaussE]; ring
       rw [this, integral_const_mul, integral_stdGauss_coord_mul]; simp
     simp_rw [hcell, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     ring
-  simp_rw [hexp_pt]
+  have hrew_int := integral_congr_ae (μ := μ) (ae_of_all _ hexp_pt)
+  change ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE (N := N) σ_w z - h • (P (Gfun z) * Rmat)) ^ 2 ∂μ = _
+  rw [hrew_int]
   rw [integral_add ((hint_Esq.const_mul _).sub (hint_E_PR.const_mul _)) (hint_PRsq.const_mul _),
     integral_sub (hint_Esq.const_mul _) (hint_E_PR.const_mul _),
     integral_const_mul, integral_const_mul, integral_const_mul, hE_norm, hcross_sum]
@@ -1298,7 +1321,9 @@ theorem cauchy_quadForm_nonneg_and_eq_zero_iff {n : ℕ} (σ u : Fin n → ℝ) 
           (hcont_g.intervalIntegrable 0 T) (hcont_g.intervalIntegrable T S)]
         have hnnTS : 0 ≤ ∫ x in T..S, g x := intervalIntegral.integral_nonneg hS (fun _ _ => sq_nonneg _)
         linarith
-      exact le_antisymm (hzero ▸ ge_of_tendsto hlim (eventually_atTop.mpr ⟨T, hmono⟩)) (hI_nn T hT)
+      have hle : ∫ t in (0 : ℝ)..T, g t ≤ 0 :=
+        (ge_of_tendsto hlim (eventually_atTop.mpr ⟨T, hmono⟩)).trans_eq hzero
+      exact le_antisymm hle (hI_nn T hT)
     intro t ht
     by_contra hne
     have hgt : 0 < g t := sq_pos_of_ne_zero hne
@@ -1370,7 +1395,7 @@ theorem cauchy_quadForm_nonneg_and_eq_zero_iff {n : ℕ} (σ u : Fin n → ℝ) 
           tendsto_nhds_unique hlim0 (tendsto_const_nhds.congr' (eventually_atTop.mpr ⟨0, fun t ht => (heq0 t ht).symm⟩))
         have hrest : ∀ t ≥ (0 : ℝ), ∑ c ∈ A.erase c₀, w c * Real.exp (-(c * t)) = 0 := fun t ht => by
           have hs := Finset.add_sum_erase A (fun c => w c * Real.exp (-(c * t))) hc₀
-          rw [hwc₀, zero_mul, zero_add] at hs; linarith [hA t ht]
+          dsimp only at hs; rw [hwc₀, zero_mul, zero_add] at hs; linarith [hA t ht]
         intro c hc
         by_cases hcc : c = c₀
         · rw [hcc, hwc₀]
@@ -1516,7 +1541,7 @@ theorem cauchy_comonotone_nonneg {n : ℕ} (σ τ l : Fin n → ℝ)
                 rw [Finset.mul_sum, Finset.sum_mul]
                 exact Finset.sum_congr rfl fun _ _ => by ring
               rw [hd, ← Finset.sum_neg_distrib]
-              exact Finset.sum_congr rfl fun _ _ => (Finset.sum_neg_distrib).symm
+              exact Finset.sum_congr rfl fun _ _ => by rw [← Finset.sum_neg_distrib]
           _ = _ := by
               trans ∑ i : Fin n, ∑ k : Fin n with b < k, ∑ j : Fin n, ∑ m : Fin n with m ≤ a,
                   -(((σ i - σ j) ^ 2 / (σ i + σ j)) * (W k i * W m i) * (W k j * W m j))
@@ -2123,9 +2148,16 @@ theorem m39_same_batch_wide_1x2_witness :
   have hmono : twoEigOpt (1 / 2) 4 1 (1 / 2) < twoEigOpt (1 / 2) 4 1 (1 / 4) := by
     have h := htwo.2.1 2 4 (by norm_num) (by norm_num); norm_num at h; exact h
   have hhi : twoEigOpt (1 / 2) 4 1 (1 / 4) < 25 / 18 := by
-    have h := (htwo.1 4 (by norm_num)).2.1
-    norm_num at h
-    have h2 : shrink 4 (1 / 4) < 8 / 9 := by unfold shrink; norm_num
+    unfold twoEigOpt
+    have hlog4 : 0 < Real.log 4 := Real.log_pos (by norm_num)
+    have hrat : Real.log ((4 + (1 / 4 : ℝ)) / (1 + (1 / 4 : ℝ))) / Real.log 4 < 8 / 9 := by
+      rw [div_lt_iff₀ hlog4]
+      have hpow : ((17 / 5 : ℝ)) ^ (9 : ℕ) < (4 : ℝ) ^ (8 : ℕ) := by norm_num
+      have hlog := Real.log_lt_log (by positivity) hpow
+      rw [Real.log_pow, Real.log_pow] at hlog
+      norm_num at hlog ⊢
+      linarith
+    norm_num at hrat ⊢
     linarith
   have hlim : Tendsto (fun N : ℕ => twoEigOpt (1 / 2) 4 1 (1 / (N : ℝ))) atTop (nhds (3 / 2)) := by
     have h := htwo.2.2
@@ -2242,7 +2274,7 @@ theorem m39_same_batch_wide_1x2_witness :
         rw [htr0, hPR0, hPR1]
         have hnm_sq : nm ^ 2 = d := Real.sq_sqrt hd_pos.le
         have hnm_ne : nm ≠ 0 := (Real.sqrt_pos.mpr hd_pos).ne'
-        unfold witnessG1x2
+        unfold witnessG1x2; dsimp only
         rw [show (G z 0 0 * (4 : ℝ) ^ (-a)) ^ 2 + G z 0 1 ^ 2 = d from rfl]
         field_simp [hnm_ne, hd_pos.ne']
         nlinarith [hnm_sq]
@@ -2251,8 +2283,13 @@ theorem m39_same_batch_wide_1x2_witness :
         unfold witnessG1x2; exact div_nonneg (by positivity) hd_pos.le)]
     have hg_eq : ∫ z, frobNorm (witnessP1x2 a (fun i j => G z i j) * Rmat) ^ 2 ∂μ = g_exp a :=
       integral_congr_ae (by filter_upwards [hae_nz] with z hz; exact hg_pt z (Or.inl hz.1))
-    rw [htow, h1, show (∫ z, frobInner (G z * K) (witnessP1x2 a (fun i j => G z i j) * Rmat) ∂μ) = f_exp a from
-      integral_congr_ae (ae_of_all _ hf_pt), hg_eq]
+    dsimp only [R_exp]
+    rw [show (∫ z, (1 / 2 : ℝ) * frobNorm (gaussE 1 z - h • (witnessP1x2 a (fun i j => G z i j) * Rmat)) ^ 2 ∂μ) =
+        (1 / 2 : ℝ) * (((1 : ℕ) : ℝ) * ((2 : ℕ) : ℝ) * (1 : ℝ) ^ 2) -
+          h * ∫ z, frobInner (G z * K) (witnessP1x2 a (fun i j => G z i j) * Rmat) ∂μ +
+          (h ^ 2 / 2) * ∫ z, frobNorm (witnessP1x2 a (fun i j => G z i j) * Rmat) ^ 2 ∂μ from htow,
+      h1, show (∫ z, frobInner (G z * K) (witnessP1x2 a (fun i j => G z i j) * Rmat) ∂μ) = f_exp a from
+        integral_congr_ae (ae_of_all _ hf_pt), hg_eq]
   -- Dominated-convergence `HasDerivAt` for `f_exp` and `g_exp` + strict signs!
   have hGj_meas : ∀ j : Fin 2, Measurable (fun z => G z 0 j) := fun j => by
     rw [show (fun z => G z 0 j) = fun z => dotVec (gVec X 1 1 0 j) z from
@@ -2260,36 +2297,41 @@ theorem m39_same_batch_wide_1x2_witness :
     exact Finset.measurable_sum _ fun t _ => measurable_const.mul (measurable_pi_apply t)
   have hGj_int : ∀ j : Fin 2, Integrable (fun z => |G z 0 j|) μ := fun j => by
     rw [show (fun z => |G z 0 j|) = fun z => ‖dotVec (gVec X 1 1 0 j) z‖ from
-      funext fun z => by rw [Real.norm_eq_abs, sameBatchG_eq_dot]]
+      funext fun z => by dsimp only [G]; rw [Real.norm_eq_abs, sameBatchG_eq_dot]]
     exact (integrable_finset_sum _ fun t _ => (integrable_stdGauss_coord t).const_mul _).norm
   have hf_meas : ∀ a, Measurable (fun z => witnessF1x2 (G z 0 0) (G z 0 1) a) := fun a => by
-    unfold witnessF1x2
+    unfold witnessF1x2; dsimp only
     have ha₀ := (hGj_meas 0).mul measurable_const
     have ha₁ := hGj_meas 1
     have hnm := Real.continuous_sqrt.measurable.comp ((ha₀.pow_const 2).add (ha₁.pow_const 2))
     exact (((hGj_meas 0).mul measurable_const).mul (ha₀.div hnm)).add
       (((ha₁.mul measurable_const).mul (ha₁.div hnm)))
   have hg_meas : ∀ a, Measurable (fun z => witnessG1x2 (G z 0 0) (G z 0 1) a) := fun a => by
-    unfold witnessG1x2
+    unfold witnessG1x2; dsimp only
     have ha₀ := (hGj_meas 0).mul measurable_const
     have ha₁ := hGj_meas 1
     exact (((ha₀.pow_const 2).const_mul _).add (ha₁.pow_const 2)).div ((ha₀.pow_const 2).add (ha₁.pow_const 2))
   have hf_int : ∀ a, Integrable (fun z => witnessF1x2 (G z 0 0) (G z 0 1) a) μ := fun a => by
     refine ((hGj_int 0).add (hGj_int 1)).mono' (hf_meas a).aestronglyMeasurable (ae_of_all _ fun z => ?_)
-    rw [Real.norm_eq_abs]; unfold witnessF1x2
+    rw [Real.norm_eq_abs]; unfold witnessF1x2; dsimp only
     set a₀ := G z 0 0 * (4 : ℝ) ^ (-a)
     set nm := Real.sqrt (a₀ ^ 2 + G z 0 1 ^ 2)
     have hnm0 : 0 ≤ nm := Real.sqrt_nonneg _
+    have hnm_sq : nm ^ 2 = a₀ ^ 2 + G z 0 1 ^ 2 := Real.sq_sqrt (by positivity)
     have h0 : |a₀ / nm| ≤ 1 := by
       by_cases h : nm = 0
       · simp [h]
-      · rw [abs_div, abs_of_pos (lt_of_le_of_ne hnm0 (Ne.symm h)), div_le_one (lt_of_le_of_ne hnm0 (Ne.symm h))]
-        nlinarith [abs_nonneg a₀, sq_abs a₀, Real.sq_sqrt (show 0 ≤ a₀ ^ 2 + G z 0 1 ^ 2 by positivity), sq_nonneg (G z 0 1)]
+      · have hpos : 0 < nm := lt_of_le_of_ne hnm0 (Ne.symm h)
+        rw [abs_div, abs_of_pos hpos, div_le_one hpos]
+        have hsq : |a₀| ^ 2 ≤ nm ^ 2 := by rw [sq_abs, hnm_sq]; linarith [sq_nonneg (G z 0 1)]
+        nlinarith [abs_nonneg a₀, hpos, hsq]
     have h1 : |G z 0 1 / nm| ≤ 1 := by
       by_cases h : nm = 0
       · simp [h]
-      · rw [abs_div, abs_of_pos (lt_of_le_of_ne hnm0 (Ne.symm h)), div_le_one (lt_of_le_of_ne hnm0 (Ne.symm h))]
-        nlinarith [abs_nonneg (G z 0 1), sq_abs (G z 0 1), Real.sq_sqrt (show 0 ≤ a₀ ^ 2 + G z 0 1 ^ 2 by positivity), sq_nonneg a₀]
+      · have hpos : 0 < nm := lt_of_le_of_ne hnm0 (Ne.symm h)
+        rw [abs_div, abs_of_pos hpos, div_le_one hpos]
+        have hsq : |G z 0 1| ^ 2 ≤ nm ^ 2 := by rw [sq_abs, hnm_sq]; linarith [sq_nonneg a₀]
+        nlinarith [abs_nonneg (G z 0 1), hpos, hsq]
     have hc0 : (4 : ℝ) ^ (-(1 / 2 : ℝ)) / (9 / 2 : ℝ) ≤ 1 := by
       have : (4 : ℝ) ^ (-(1 / 2 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by norm_num)
       linarith
@@ -2302,7 +2344,7 @@ theorem m39_same_batch_wide_1x2_witness :
     exact (abs_add_le _ _).trans (add_le_add hle0 hle1)
   have hg_int : ∀ a, Integrable (fun z => witnessG1x2 (G z 0 0) (G z 0 1) a) μ := fun a =>
     (integrable_const (1 : ℝ)).mono' (hg_meas a).aestronglyMeasurable (ae_of_all _ fun z => by
-      rw [Real.norm_eq_abs]; unfold witnessG1x2
+      rw [Real.norm_eq_abs]; unfold witnessG1x2; dsimp only
       set a₀ := G z 0 0 * (4 : ℝ) ^ (-a)
       have hnn : 0 ≤ ((1 / 4 : ℝ) * a₀ ^ 2 + G z 0 1 ^ 2) / (a₀ ^ 2 + G z 0 1 ^ 2) := by positivity
       rw [abs_of_nonneg hnn]
@@ -2394,7 +2436,7 @@ theorem m39_same_batch_wide_1x2_witness :
     · intro a _; obtain ⟨dg, hd, hpos⟩ := hg_deriv a; rw [hd.deriv]; exact hpos.le
   have hf_pos : ∀ a, 0 < f_exp a := fun a => by
     have hpt_pos : ∀ z, G z 0 0 ≠ 0 ∧ G z 0 1 ≠ 0 → 0 < witnessF1x2 (G z 0 0) (G z 0 1) a := fun z hz => by
-      unfold witnessF1x2
+      unfold witnessF1x2; dsimp only
       set a₀ := G z 0 0 * (4 : ℝ) ^ (-a)
       have hnm : 0 < Real.sqrt (a₀ ^ 2 + G z 0 1 ^ 2) :=
         Real.sqrt_pos.mpr (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hz.2))
@@ -2402,11 +2444,11 @@ theorem m39_same_batch_wide_1x2_witness :
         have : G z 0 0 * ((4 : ℝ) ^ (-(1 / 2 : ℝ)) / (9 / 2 : ℝ)) * (a₀ / Real.sqrt (a₀ ^ 2 + G z 0 1 ^ 2)) =
             G z 0 0 ^ 2 * ((4 : ℝ) ^ (-a) * (4 : ℝ) ^ (-(1 / 2 : ℝ)) / (9 / 2 : ℝ) / Real.sqrt (a₀ ^ 2 + G z 0 1 ^ 2)) := by
           dsimp only [a₀]; ring
-        rw [this]; positivity
+        rw [this]; exact mul_pos (sq_pos_of_ne_zero hz.1) (by positivity)
       have ht1 : 0 < G z 0 1 * (1 / (3 / 2 : ℝ)) * (G z 0 1 / Real.sqrt (a₀ ^ 2 + G z 0 1 ^ 2)) := by
         have : G z 0 1 * (1 / (3 / 2 : ℝ)) * (G z 0 1 / Real.sqrt (a₀ ^ 2 + G z 0 1 ^ 2)) =
             G z 0 1 ^ 2 * ((1 / (3 / 2 : ℝ)) / Real.sqrt (a₀ ^ 2 + G z 0 1 ^ 2)) := by ring
-        rw [this]; positivity
+        rw [this]; exact mul_pos (sq_pos_of_ne_zero hz.2) (by positivity)
       linarith
     rw [integral_pos_iff_support_of_nonneg_ae
       (by filter_upwards [hae_nz] with z hz; exact (hpt_pos z hz).le) (hf_int a)]
@@ -2425,7 +2467,7 @@ theorem m39_same_batch_wide_1x2_witness :
       calc (1 / 4 : ℝ) = ∫ _ : Fin (1 * 2 + 1 * 2) → ℝ, (1 / 4 : ℝ) ∂μ := by simp
         _ ≤ g_exp a := integral_mono_ae (integrable_const _) (hg_int a) (by
             filter_upwards [hae_nz] with z hz
-            unfold witnessG1x2
+            unfold witnessG1x2; dsimp only
             set a₀ := G z 0 0 * (4 : ℝ) ^ (-a)
             rw [le_div_iff₀ (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hz.2))]
             nlinarith [sq_nonneg (G z 0 1)])
