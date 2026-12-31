@@ -146,12 +146,18 @@ private lemma frobInner_mul_orthDiag_eq_sum_local {m n : ℕ} {Q : Matrix (Fin n
         = A * Q * Matrix.diagonal d * (Qᵀ * Q) := by simp only [Matrix.mul_assoc]
       _ = A * Q * Matrix.diagonal d := by rw [hQ2, Matrix.mul_one]
   rw [hAQ]; unfold frobInner
-  have hL : (A * Q)ᵀ * (A * Q * Matrix.diagonal d) = ((A * Q)ᵀ * (A * Q)) * Matrix.diagonal d := by
-    rw [Matrix.mul_assoc]
+  have hL : (A * Q)ᵀ * (A * Q * Matrix.diagonal d) = ((A * Q)ᵀ * (A * Q)) * Matrix.diagonal d :=
+    (Matrix.mul_assoc (A * Q)ᵀ (A * Q) (Matrix.diagonal d)).symm
   rw [hL]
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_diagonal, Matrix.mul_apply, Matrix.transpose_apply]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  calc Matrix.trace (((A * Q)ᵀ * (A * Q)) * Matrix.diagonal d)
+      = ∑ j : Fin n, ((A * Q)ᵀ * (A * Q)) j j * d j := by
+          simp only [Matrix.trace, Matrix.diag, Matrix.mul_diagonal]
+    _ = ∑ j : Fin n, (∑ i : Fin m, (A * Q) i j ^ 2) * d j := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          congr 1; simp only [Matrix.mul_apply, Matrix.transpose_apply, sq]
+    _ = ∑ j : Fin n, ∑ i : Fin m, (A * Q) i j ^ 2 * d j := by
+          refine Finset.sum_congr rfl fun j _ => Finset.sum_mul _ _ _
+    _ = ∑ i : Fin m, ∑ j : Fin n, (A * Q) i j ^ 2 * d j := Finset.sum_comm
 
 private lemma frobNormSq_mul_orthDiag_eq_sum_local {m n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (A : Matrix (Fin m) (Fin n) ℝ) (d : Fin n → ℝ) :
@@ -1054,7 +1060,7 @@ theorem finiteNS_asym_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
             (R t * orthDiag Q (fun i => c i ^ ((1 + b - a) / 2))) *
               orthDiag Q (fun i => c i ^ (p / 2)) := by
           rw [Matrix.mul_assoc, orthDiag_rpow_mul_local hQ2 hc]
-          congr 2; congr 1; funext i; congr 1; dsimp only [p]; ring
+          congr 2; funext i; congr 1; dsimp only [p]; ring
         have hsq : ∀ i, w_min ≤ (c i ^ (p / 2)) ^ 2 := fun i => by
           rw [← Real.rpow_natCast (c i ^ (p / 2)) 2, ← Real.rpow_mul (hc i).le,
             show p / 2 * (2 : ℕ) = p by push_cast; ring]
@@ -1257,7 +1263,7 @@ theorem finiteNS_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
           (R t * orthDiag Q (fun i => c i ^ ((1 + b - a) / 2))) *
             orthDiag Q (fun i => c i ^ (p / 2)) := by
         rw [Matrix.mul_assoc, orthDiag_rpow_mul_local hQ2 hc]
-        congr 2; congr 1; funext i; congr 1; dsimp only [p]; ring
+        congr 2; funext i; congr 1; dsimp only [p]; ring
       have hbd := (frobNormSq_mul_orthDiag_bounds_local hQ1 hQ2
         (R t * orthDiag Q (fun i => c i ^ ((1 + b - a) / 2))) (fun i => c i ^ (p / 2))
         (fun i => by
