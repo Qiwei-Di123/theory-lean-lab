@@ -459,7 +459,7 @@ lemma eq_of_isSPD_sq_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℝ}
                 ext j
                 have hd : Matrix.diagonal hAh.eigenvalues *ᵥ (Pi.single i (1 : ℝ) : Fin m → ℝ) =
                     hAh.eigenvalues i • (Pi.single i (1 : ℝ) : Fin m → ℝ) := by
-                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]
+                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]; split_ifs with h <;> simp [h]
                 rw [hd, Matrix.mulVec_smul]
                 simp [Matrix.mulVec, Pi.single_apply, v]
       rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
@@ -487,7 +487,7 @@ lemma eq_of_isSPD_sq_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℝ}
                 ext l
                 have hd : Matrix.diagonal hBh.eigenvalues *ᵥ (Pi.single j (1 : ℝ) : Fin m → ℝ) =
                     hBh.eigenvalues j • (Pi.single j (1 : ℝ) : Fin m → ℝ) := by
-                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]
+                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]; split_ifs with h <;> simp [h]
                 rw [hd, Matrix.mulVec_smul]
                 simp [Matrix.mulVec, Pi.single_apply, v]
       rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
@@ -596,7 +596,7 @@ lemma spdSqrt_spec {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ} (hS : IsSPD S) :
                 ext j
                 have hd : Matrix.diagonal hSh.eigenvalues *ᵥ (Pi.single i (1 : ℝ) : Fin m → ℝ) =
                     hSh.eigenvalues i • (Pi.single i (1 : ℝ) : Fin m → ℝ) := by
-                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]
+                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]; split_ifs with h <;> simp [h]
                 rw [hd, Matrix.mulVec_smul]
                 simp [Matrix.mulVec, Pi.single_apply, v]
       rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
@@ -781,12 +781,11 @@ theorem exists_analytic_spdSqrt_branch {m : ℕ} {S₀ : Matrix (Fin m) (Fin m) 
       exact heq ▸ hsum Finset.univ
     refine analyticAt_pi_of (F := Fin m → ℝ) sqF fun i =>
       analyticAt_pi_of (F := ℝ) (fun X => sqF X i) fun j => ?_
+    have hproj : ∀ r c : Fin m, AnalyticAt ℝ (fun X : Fin m → Fin m → ℝ => X r c) X₀ := fun r c =>
+      ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) c).comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) r)).analyticAt X₀
     exact analyticAt_matMul (f := fun X : Fin m → Fin m → ℝ => Matrix.of X)
-      (g := fun X : Fin m → Fin m → ℝ => Matrix.of X)
-      (fun r c => ((ContinuousLinearMap.proj (R := ℝ) c).comp
-        (ContinuousLinearMap.proj (R := ℝ) r)).analyticAt X₀)
-      (fun r c => ((ContinuousLinearMap.proj (R := ℝ) c).comp
-        (ContinuousLinearMap.proj (R := ℝ) r)).analyticAt X₀) i j
+      (g := fun X : Fin m → Fin m → ℝ => Matrix.of X) hproj hproj i j
   -- Explicit Sylvester derivative `L(H) = X₀m * H + H * X₀m`
   let L_lm : (Fin m → Fin m → ℝ) →ₗ[ℝ] (Fin m → Fin m → ℝ) :=
     { toFun := fun H i j => (X₀m * Matrix.of H + Matrix.of H * X₀m) i j
@@ -844,7 +843,7 @@ theorem exists_analytic_spdSqrt_branch {m : ℕ} {S₀ : Matrix (Fin m) (Fin m) 
                   ext j
                   have hd : Matrix.diagonal hXh.eigenvalues *ᵥ (Pi.single i (1 : ℝ) : Fin m → ℝ) =
                       hXh.eigenvalues i • (Pi.single i (1 : ℝ) : Fin m → ℝ) := by
-                    ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]
+                    ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]; split_ifs with h <;> simp [h]
                   rw [hd, Matrix.mulVec_smul]
                   simp [Matrix.mulVec, Pi.single_apply, v]
         rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]

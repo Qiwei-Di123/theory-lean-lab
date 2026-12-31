@@ -121,19 +121,30 @@ private lemma isSPD_of_symm_psd_det_ne {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ
       simpa [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, q] using h
     have hval : dotProduct q (S.mulVec q) = hSh.eigenvalues i := by
       have hmul : S.mulVec q = hSh.eigenvalues i • q := by
-        rw [hS_spec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-        have h1 : Uᵀ.mulVec q = Pi.single i 1 := by
-          ext j
-          have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M j i) hU1
-          simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
-            Matrix.one_apply, Pi.single_apply, q] using h
-        rw [h1, Matrix.mulVec_diagonal]
-        ext j; simp [Matrix.mulVec, Pi.single_apply, q, mul_comm]
+        calc S.mulVec q = (U * Matrix.diagonal hSh.eigenvalues * Uᵀ).mulVec q :=
+                congrArg (fun M => M.mulVec q) hS_spec
+          _ = U.mulVec ((Matrix.diagonal hSh.eigenvalues).mulVec (Uᵀ.mulVec q)) := by
+                rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+          _ = U.mulVec ((Matrix.diagonal hSh.eigenvalues).mulVec (Pi.single i 1)) := by
+                have h1 : Uᵀ.mulVec q = Pi.single i 1 := by
+                  ext j
+                  have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M j i) hU1
+                  simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
+                    Matrix.one_apply, Pi.single_apply, q] using h
+                rw [h1]
+          _ = hSh.eigenvalues i • q := by
+                ext j
+                have hd : Matrix.diagonal hSh.eigenvalues *ᵥ (Pi.single i (1 : ℝ) : Fin m → ℝ) =
+                    hSh.eigenvalues i • (Pi.single i (1 : ℝ) : Fin m → ℝ) := by
+                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]; split_ifs with h <;> simp [h]
+                rw [hd, Matrix.mulVec_smul]
+                simp [Matrix.mulVec, Pi.single_apply, q]
       rw [hmul, dotProduct_smul, smul_eq_mul, hq_norm, mul_one]
     rw [← hval]; exact hpsd q
   have hlam_ne : ∀ i, hSh.eigenvalues i ≠ 0 := fun i hi0 => by
     apply hdet
-    rw [hS_spec, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal]
+    rw [show S.det = (U * Matrix.diagonal hSh.eigenvalues * Uᵀ).det from congrArg Matrix.det hS_spec,
+      Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal]
     rw [Finset.prod_eq_zero (Finset.mem_univ i) hi0]
     simp
   have hlam_pos : ∀ i, 0 < hSh.eigenvalues i := fun i => lt_of_le_of_ne (hlam_nn i) (hlam_ne i).symm
@@ -144,13 +155,19 @@ private lemma isSPD_of_symm_psd_det_ne {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ
       _ = U.mulVec w := (Matrix.mulVec_mulVec _ _ _).symm
       _ = 0 := by rw [hw0, Matrix.mulVec_zero]
   have hquad : dotProduct v (S.mulVec v) = ∑ i : Fin m, hSh.eigenvalues i * w i ^ 2 := by
-    rw [hS_spec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+    have hS_v : S.mulVec v = U.mulVec ((Matrix.diagonal hSh.eigenvalues).mulVec w) := by
+      calc S.mulVec v = (U * Matrix.diagonal hSh.eigenvalues * Uᵀ).mulVec v :=
+              congrArg (fun M => M.mulVec v) hS_spec
+        _ = U.mulVec ((Matrix.diagonal hSh.eigenvalues).mulVec w) := by
+              rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+    rw [hS_v]
     have h1 : dotProduct v (U.mulVec ((Matrix.diagonal hSh.eigenvalues).mulVec w)) =
         dotProduct w ((Matrix.diagonal hSh.eigenvalues).mulVec w) := by
       simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply, w]
       simp_rw [Finset.mul_sum, Finset.sum_mul]
       rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+      simp only [mul_assoc, mul_left_comm, mul_comm]
     rw [h1]; simp only [dotProduct, Matrix.mulVec_diagonal]
     refine Finset.sum_congr rfl fun i _ => by ring
   rw [hquad] at h0
@@ -317,14 +334,24 @@ private lemma sylvesterMat_det_ne_zero {m : ℕ} {X : Matrix (Fin m) (Fin m) ℝ
     have hq_ne : q ≠ 0 := fun h0' => by simp [h0'] at hq_norm
     have hval : dotProduct q (X.mulVec q) = hXh.eigenvalues i := by
       have hmul : X.mulVec q = hXh.eigenvalues i • q := by
-        rw [hX_spec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-        have h1 : Uᵀ.mulVec q = Pi.single i 1 := by
-          ext j
-          have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M j i) hU1
-          simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
-            Matrix.one_apply, Pi.single_apply, q] using h
-        rw [h1, Matrix.mulVec_diagonal]
-        ext j; simp [Matrix.mulVec, Pi.single_apply, q, mul_comm]
+        calc X.mulVec q = (U * Matrix.diagonal hXh.eigenvalues * Uᵀ).mulVec q :=
+                congrArg (fun M => M.mulVec q) hX_spec
+          _ = U.mulVec ((Matrix.diagonal hXh.eigenvalues).mulVec (Uᵀ.mulVec q)) := by
+                rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+          _ = U.mulVec ((Matrix.diagonal hXh.eigenvalues).mulVec (Pi.single i 1)) := by
+                have h1 : Uᵀ.mulVec q = Pi.single i 1 := by
+                  ext j
+                  have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M j i) hU1
+                  simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
+                    Matrix.one_apply, Pi.single_apply, q] using h
+                rw [h1]
+          _ = hXh.eigenvalues i • q := by
+                ext j
+                have hd : Matrix.diagonal hXh.eigenvalues *ᵥ (Pi.single i (1 : ℝ) : Fin m → ℝ) =
+                    hXh.eigenvalues i • (Pi.single i (1 : ℝ) : Fin m → ℝ) := by
+                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]; split_ifs with h <;> simp [h]
+                rw [hd, Matrix.mulVec_smul]
+                simp [Matrix.mulVec, Pi.single_apply, q]
       rw [hmul, dotProduct_smul, smul_eq_mul, hq_norm, mul_one]
     rw [← hval]; exact hX.2 q hq_ne
   let K : Matrix (Fin m) (Fin m) ℝ := Uᵀ * H * U
