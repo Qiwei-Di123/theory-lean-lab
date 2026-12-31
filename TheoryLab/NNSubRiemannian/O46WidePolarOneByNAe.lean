@@ -59,8 +59,8 @@ private noncomputable def uSqNorm {n : ℕ} (u : Fin n → ℝ) : ℝ := ∑ j :
 
 private noncomputable def uNorm {n : ℕ} (u : Fin n → ℝ) : ℝ := Real.sqrt (uSqNorm u)
 
-private lemma uNorm_eq_vecNorm2 {n : ℕ} (u : Fin n → ℝ) : uNorm u = vecNorm2 u := by
-  unfold uNorm uSqNorm vecNorm2 dotProduct
+private lemma uNorm_eq_vecNorm2 {n : ℕ} (u : Fin n → ℝ) : uNorm u = O45AsymmetricPolar.vecNorm2 u := by
+  unfold uNorm uSqNorm O45AsymmetricPolar.vecNorm2 dotProduct
   congr 1; refine Finset.sum_congr rfl fun j _ => sq (u j)
 
 private lemma uSqNorm_pos_of_ne_zero {n : ℕ} {u : Fin n → ℝ} (hu : u ≠ 0) : 0 < uSqNorm u := by
@@ -82,7 +82,7 @@ private noncomputable def polarStepU {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ)
   fun j => phi lam k c j (uNorm u) * u j
 
 private lemma polarStepU_conj {n : ℕ} (lam k : Fin n → ℝ) (η s : ℝ) (y : Fin n → ℝ) (j : Fin n) :
-    k j * ((1 - lam j) * y j - (η * s) * (k j * y j / vecNorm2 (fun l => k l * y l))) =
+    k j * ((1 - lam j) * y j - (η * s) * (k j * y j / O45AsymmetricPolar.vecNorm2 (fun l => k l * y l))) =
       polarStepU lam k (η * s) (fun l => k l * y l) j := by
   unfold polarStepU phi
   rw [uNorm_eq_vecNorm2]
@@ -127,6 +127,7 @@ private noncomputable def polarJacCLM {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ
 private lemma hasFDerivAt_polarStepU {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ)
     {u : Fin n → ℝ} (hu : u ≠ 0) :
     HasFDerivAt (polarStepU lam k c) (polarJacCLM lam k c u) u := by
+  unfold polarStepU polarJacCLM
   rw [hasFDerivAt_pi]
   intro i
   set r := uNorm u
@@ -194,11 +195,10 @@ private lemma toMatrix_polarJacCLM {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ) (
     LinearMap.toMatrix' (polarJacCLM lam k c u).toLinearMap = polarJacMat lam k c u := by
   ext i j
   rw [LinearMap.toMatrix'_apply]
-  change polarJacCLM lam k c u (Pi.single j 1) i = polarJacMat lam k c u i j
-  simp only [polarJacCLM, polarJacMat, ContinuousLinearMap.pi_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply, ContinuousLinearMap.proj_apply,
-    smul_eq_mul, Matrix.add_apply, Matrix.diagonal_apply, Matrix.of_apply, Pi.single_apply,
-    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  simp only [polarJacCLM, polarJacMat, ContinuousLinearMap.coe_coe, ContinuousLinearMap.pi_apply,
+    ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply,
+    ContinuousLinearMap.proj_apply, smul_eq_mul, Matrix.add_apply, Matrix.diagonal_apply,
+    Matrix.of_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   by_cases hij : i = j <;> simp [hij]
 
 /-! ### 2. Exact Rank-1 Jacobian Determinant & Multivariate Polynomial Zero-Set Nullity -/
@@ -219,12 +219,13 @@ private lemma det_polarJacMat_mul_pow {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ
   let B : Matrix (Fin 1) (Fin n) ℝ := Matrix.of fun _ j => u j
   have hfac : polarJacMat lam k c u = D * (1 + A * B) := by
     ext i j
-    rw [Matrix.mul_add, Matrix.mul_one]
-    simp only [polarJacMat, D, A, B, Matrix.add_apply, Matrix.diagonal_mul, Matrix.mul_apply,
-      Fin.sum_univ_one, Matrix.of_apply]
+    rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_apply]
+    change Matrix.diagonal (fun i => phi lam k c i r) i j + (c * k i * u i / r ^ 3) * u j =
+      D i j + (D * (A * B)) i j
     congr 1
+    simp only [D, A, B, Matrix.diagonal_mul, Matrix.mul_apply, Fin.sum_univ_one, Matrix.of_apply]
     have hpi : phi lam k c i r ≠ 0 := hphi_ne i
-    field_simp [hr_ne, hpi]
+    field_simp [hr_ne, hpi]; try ring
   have hdet_rk1 : (1 + A * B).det = 1 + ∑ j : Fin n, (c * k j * u j ^ 2) / (r ^ 3 * phi lam k c j r) := by
     rw [Matrix.det_one_add_mul_comm A B]
     simp only [Matrix.det_unique, Fin.default_eq_zero, Matrix.add_apply, Matrix.one_apply_eq,
@@ -268,7 +269,10 @@ private lemma polyEven_add_mul_polyOdd_eval {n : ℕ} (R2 : MvPolynomial (Fin n)
     (hr : r ^ 2 = MvPolynomial.eval u R2) :
     MvPolynomial.eval u (polyEven R2 q) + r * MvPolynomial.eval u (polyOdd R2 q) =
       q.eval₂ (MvPolynomial.eval u) r := by
-  unfold polyEven polyOdd Polynomial.sum Polynomial.eval₂
+  unfold polyEven polyOdd
+  change (MvPolynomial.eval u) (∑ m ∈ q.support, if m % 2 = 0 then q.coeff m * R2 ^ (m / 2) else 0) +
+      r * (MvPolynomial.eval u) (∑ m ∈ q.support, if m % 2 = 1 then q.coeff m * R2 ^ (m / 2) else 0) =
+      ∑ m ∈ q.support, (MvPolynomial.eval u) (q.coeff m) * r ^ m
   rw [map_sum, map_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun m _ => ?_
   by_cases he : m % 2 = 0
@@ -320,7 +324,10 @@ private lemma isOpen_regSet {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ) :
     have hmat_cont : ContinuousAt (polarJacMat lam k c) u :=
       continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j => hentry i j
     exact (continuous_id.matrix_det).continuousAt.comp hmat_cont
-  exact Filter.inter_mem (h2.mem_nhds ⟨hu0, hphi⟩) (hdet_cont.preimage_mem_nhds (isOpen_ne.mem_nhds hdet))
+  have hmem : {w : Fin n → ℝ | w ≠ 0 ∧ ∀ j, phi lam k c j (uNorm w) ≠ 0} ∩
+      {w : Fin n → ℝ | (polarJacMat lam k c w).det ≠ 0} ∈ 𝓝 u :=
+    Filter.inter_mem (h2.mem_nhds ⟨hu0, hphi⟩) (hdet_cont.preimage_mem_nhds (isOpen_ne.mem_nhds hdet))
+  exact Filter.mem_of_superset hmem fun w ⟨⟨hw0, hwp⟩, hwd⟩ => ⟨hw0, hwp, hwd⟩
 
 private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n → ℝ) {c : ℝ}
     (hlam1 : ∀ j, lam j < 1) (hk : ∀ j, 0 < k j) (hc : 0 < c) :
@@ -336,7 +343,7 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
       intro h0
       have h1 := congrArg (MvPolynomial.eval (fun _ => (1 : ℝ))) h0
       simp at h1
-    exact measure_mono_null hsub (mvPolynomial_zero_set_volume_zero _ hne)
+    exact measure_mono_null hsub (mvPolynomial_zero_set_volume_zero n _ hne)
   -- Null set 1: `⋃ j, {u | phi_j(‖u‖) = 0}`
   have hphi_null : ∀ j : Fin n,
       (volume : Measure (Fin n → ℝ)) {u | u ≠ 0 ∧ phi lam k c j (uNorm u) = 0} = 0 := fun j => by
@@ -346,7 +353,8 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
       intro h0
       have h1 := congrArg (MvPolynomial.eval 0) h0
       have hck : c * k j ≠ 0 := (mul_pos hc (hk j)).ne'
-      simp [qj, hR2_eval, uNorm, uSqNorm, hck] at h1
+      simp [qj, R2] at h1
+      exact hck (by nlinarith)
     have hsub : {u : Fin n → ℝ | u ≠ 0 ∧ phi lam k c j (uNorm u) = 0} ⊆
         {u | MvPolynomial.eval u qj = 0} := by
       intro u ⟨hu0, hpu⟩
@@ -355,8 +363,8 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
         unfold phi at hpu; field_simp [hr_ne] at hpu; linarith
       change MvPolynomial.eval u qj = 0
       simp only [qj, map_sub, map_mul, MvPolynomial.eval_C, hR2_eval]
-      nlinarith [heq]
-    exact measure_mono_null hsub (mvPolynomial_zero_set_volume_zero qj hqj_ne)
+      rw [show (1 - lam j) ^ 2 * uNorm u ^ 2 = (uNorm u * (1 - lam j)) ^ 2 by ring, heq, sub_self]
+    exact measure_mono_null hsub (mvPolynomial_zero_set_volume_zero n qj hqj_ne)
   -- Null set 2: `{u | det J(u) = 0 ∧ ∀ j, φ_j(‖u‖) ≠ 0}` ⊆ `{P_det(u) = 0}`
   let lin : Fin n → Polynomial (MvPolynomial (Fin n) ℝ) := fun j =>
     Polynomial.C (MvPolynomial.C (1 - lam j)) * Polynomial.X -
@@ -372,11 +380,12 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
         r ^ 2 * (∏ j : Fin n, (r * (1 - lam j) - c * k j)) +
         c * ∑ j : Fin n, (k j * u j ^ 2) *
           ∏ l ∈ Finset.univ.erase j, (r * (1 - lam l) - c * k l) := fun u r => by
-    have hlin_e : ∀ j : Fin n, (lin j).eval₂ (MvPolynomial.eval u) r = r * (1 - lam j) - c * k j :=
-      fun j => by simp [lin, mul_comm]
-    simp only [Hpoly, Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_pow,
-      Polynomial.eval₂_X, Polynomial.eval₂_C, Polynomial.eval₂_prod, Polynomial.eval₂_finset_sum,
-      map_mul, map_pow, MvPolynomial.eval_C, MvPolynomial.eval_X, hlin_e]
+    let φ := Polynomial.eval₂RingHom (MvPolynomial.eval u) r
+    have hlin_e : ∀ j : Fin n, φ (lin j) = r * (1 - lam j) - c * k j :=
+      fun j => by simp [φ, lin, mul_comm]
+    change φ Hpoly = _
+    simp only [Hpoly, map_add, map_mul, map_pow, map_prod, map_sum, hlin_e]
+    simp [φ, mul_comm]
   let Pdet : MvPolynomial (Fin n) ℝ := polyEven R2 Hpoly ^ 2 - R2 * polyOdd R2 Hpoly ^ 2
   have hPdet_eval : ∀ (u : Fin n → ℝ) (r : ℝ), r ^ 2 = uNorm u ^ 2 →
       MvPolynomial.eval u Pdet =
@@ -399,7 +408,8 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
     have ht_gt : ∀ j : Fin n, c * k j < t * (1 - lam j) := fun j => by
       have h1ml : 0 < 1 - lam j := by linarith [hlam1 j]
       have hle : (c * k j) / (1 - lam j) ≤ ∑ l : Fin n, (c * k l) / (1 - lam l) :=
-        Finset.single_le_sum (fun l _ => div_nonneg (mul_pos hc (hk l)).le (by linarith [hlam1 l]))
+        Finset.single_le_sum (f := fun l : Fin n => (c * k l) / (1 - lam l))
+          (fun l _ => div_nonneg (mul_pos hc (hk l)).le (by linarith [hlam1 l]))
           (Finset.mem_univ j)
       have hgt : (c * k j) / (1 - lam j) < t := by linarith
       exact (div_lt_iff₀ h1ml).mp hgt
@@ -410,11 +420,11 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
       · simp [u0]
       · intro l _ hl; simp [u0, hl]
       · intro h; exact (h (Finset.mem_univ _)).elim
-    have hHeval_axis : ∀ s : ℝ,
+    have hHeval_axis : ∀ s : ℝ, s ≠ 0 →
         Hpoly.eval₂ (MvPolynomial.eval u0) s =
           s ^ 2 * (s * (1 - lam j0) + c * k j0 * (t ^ 2 / s ^ 2 - 1)) *
             ∏ l ∈ Finset.univ.erase j0, (s * (1 - lam l) - c * k l) := by
-      intro s; rw [hH_eval]
+      intro s hs0; rw [hH_eval]
       have hsum : ∑ j : Fin n, (k j * u0 j ^ 2) *
           ∏ l ∈ Finset.univ.erase j, (s * (1 - lam l) - c * k l) =
           (k j0 * t ^ 2) * ∏ l ∈ Finset.univ.erase j0, (s * (1 - lam l) - c * k l) := by
@@ -423,11 +433,9 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
         · intro l _ hl; simp [u0, hl]
         · intro h; exact (h (Finset.mem_univ _)).elim
       rw [hsum, (Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j0)).symm]
-      by_cases hs0 : s = 0
-      · subst hs0; simp
-      · field_simp [hs0]; ring
+      field_simp [hs0]; ring
     have hH_pos : Hpoly.eval₂ (MvPolynomial.eval u0) t ≠ 0 := by
-      rw [hHeval_axis t]
+      rw [hHeval_axis t ht_pos.ne']
       have hprod : ∏ l ∈ Finset.univ.erase j0, (t * (1 - lam l) - c * k l) ≠ 0 :=
         Finset.prod_ne_zero_iff.mpr fun l _ => (sub_pos.mpr (ht_gt l)).ne'
       have hmid : t * (1 - lam j0) + c * k j0 * (t ^ 2 / t ^ 2 - 1) ≠ 0 := by
@@ -435,7 +443,7 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
         exact (mul_pos ht_pos (by linarith [hlam1 j0])).ne'
       exact mul_ne_zero (mul_ne_zero (pow_ne_zero 2 ht_pos.ne') hmid) hprod
     have hH_neg : Hpoly.eval₂ (MvPolynomial.eval u0) (-t) ≠ 0 := by
-      rw [hHeval_axis (-t)]
+      rw [hHeval_axis (-t) (neg_ne_zero.mpr ht_pos.ne')]
       have hprod : ∏ l ∈ Finset.univ.erase j0, (-t * (1 - lam l) - c * k l) ≠ 0 :=
         Finset.prod_ne_zero_iff.mpr fun l _ => by
           have h1 : 0 < t * (1 - lam l) := mul_pos ht_pos (by linarith [hlam1 l])
@@ -457,7 +465,7 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
       change MvPolynomial.eval u Pdet = 0
       rw [hPdet_eval u (uNorm u) rfl, hH_eval, ← det_polarJacMat_mul_pow lam k c hu0 hphi,
         hdet, mul_zero, zero_mul]
-    exact measure_mono_null hsub (mvPolynomial_zero_set_volume_zero Pdet hPdet_ne)
+    exact measure_mono_null hsub (mvPolynomial_zero_set_volume_zero n Pdet hPdet_ne)
   -- Union bound
   have hcov : (regSet lam k c)ᶜ ⊆
       ({0} : Set (Fin n → ℝ)) ∪
@@ -505,7 +513,7 @@ private lemma polarJacCLE_toCLM {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ)
 
 theorem quasiMeasurePreserving_polarStepU {n : ℕ} (hn : 0 < n) (lam k : Fin n → ℝ) {c : ℝ}
     (hlam1 : ∀ j, lam j < 1) (hk : ∀ j, 0 < k j) (hc : 0 < c) :
-    QuasiMeasurePreserving (polarStepU lam k c) (volume : Measure (Fin n → ℝ)) volume := by
+    Measure.QuasiMeasurePreserving (polarStepU lam k c) (volume : Measure (Fin n → ℝ)) volume := by
   let G := polarStepU lam k c
   let Ω := regSet lam k c
   refine ⟨measurable_polarStepU lam k c, ?_⟩
@@ -596,12 +604,12 @@ theorem wide_polar_1xn_ae_top_mode_convergence {n : ℕ} (hn : 0 < n)
     (hk : ∀ i, 0 < k i) (hη : 0 < η) (hs : 0 < s)
     (htop : ∀ i : Fin n, i ≠ ⟨0, hn⟩ → k i / (2 - lam i) < k ⟨0, hn⟩ / (2 - lam ⟨0, hn⟩)) :
     let step : (Fin n → ℝ) → (Fin n → ℝ) := fun y i =>
-      (1 - lam i) * y i - (η * s) * (k i * y i / vecNorm2 (fun j => k j * y j))
+      (1 - lam i) * y i - (η * s) * (k i * y i / O45AsymmetricPolar.vecNorm2 (fun j => k j * y j))
     let b : Fin n → ℝ := fun i => 2 - lam i
     let μ : Fin n → ℝ := fun i => k i / b i
     ∀ᵐ Y₀ ∂(volume : Measure (Fin n → ℝ)),
       let Y : ℕ → (Fin n → ℝ) := fun t => step^[t] Y₀
-      let α : ℕ → ℝ := fun t => (η * s) / vecNorm2 (fun j => k j * Y t j)
+      let α : ℕ → ℝ := fun t => (η * s) / O45AsymmetricPolar.vecNorm2 (fun j => k j * Y t j)
       (∀ t : ℕ, Y t ⟨0, hn⟩ ≠ 0) ∧
       Filter.Tendsto α Filter.atTop (nhds (1 / μ ⟨0, hn⟩)) ∧
       (∀ i : Fin n, i ≠ ⟨0, hn⟩ → Filter.Tendsto (fun t => Y t i) Filter.atTop (nhds 0)) ∧
@@ -612,13 +620,13 @@ theorem wide_polar_1xn_ae_top_mode_convergence {n : ℕ} (hn : 0 < n)
   let c := η * s
   have hc_pos : 0 < c := mul_pos hη hs
   let G := polarStepU lam k c
-  have hQMP : QuasiMeasurePreserving G (volume : Measure (Fin n → ℝ)) volume :=
+  have hQMP : Measure.QuasiMeasurePreserving G (volume : Measure (Fin n → ℝ)) volume :=
     quasiMeasurePreserving_polarStepU hn lam k hlam1 hk hc_pos
   have hQMP_iter : ∀ t : ℕ,
-      QuasiMeasurePreserving (G^[t]) (volume : Measure (Fin n → ℝ)) volume := by
+      Measure.QuasiMeasurePreserving (G^[t]) (volume : Measure (Fin n → ℝ)) volume := by
     intro t
     induction t with
-    | zero => exact QuasiMeasurePreserving.id volume
+    | zero => exact Measure.QuasiMeasurePreserving.id volume
     | succ t ih =>
         rw [Function.iterate_succ']
         exact hQMP.comp ih
@@ -626,7 +634,7 @@ theorem wide_polar_1xn_ae_top_mode_convergence {n : ℕ} (hn : 0 < n)
     { toFun := fun y i => k i * y i
       map_add' := fun x y => funext fun i => by simp [mul_add]
       map_smul' := fun r x => funext fun i => by simp; ring }
-  have hDk_qmp : QuasiMeasurePreserving Dk (volume : Measure (Fin n → ℝ)) volume := by
+  have hDk_qmp : Measure.QuasiMeasurePreserving Dk (volume : Measure (Fin n → ℝ)) volume := by
     refine ⟨(LinearMap.continuous_of_finiteDimensional Dk).measurable, ?_⟩
     refine Measure.AbsolutelyContinuous.mk fun N hN_meas hN_null => ?_
     rw [Measure.map_apply (LinearMap.continuous_of_finiteDimensional Dk).measurable hN_meas]
@@ -655,11 +663,15 @@ theorem wide_polar_1xn_ae_top_mode_convergence {n : ℕ} (hn : 0 < n)
   have hN0_null : (volume : Measure (Fin n → ℝ)) N0 = 0 := by
     have hne : (MvPolynomial.X ⟨0, hn⟩ : MvPolynomial (Fin n) ℝ) ≠ 0 := by
       intro h0; have h1 := congrArg (MvPolynomial.eval (fun _ => (1 : ℝ))) h0; simp at h1
-    simpa [N0] using mvPolynomial_zero_set_volume_zero (MvPolynomial.X ⟨0, hn⟩) hne
+    simpa [N0] using mvPolynomial_zero_set_volume_zero n (MvPolynomial.X ⟨0, hn⟩) hne
   have hbad_null : (volume : Measure (Fin n → ℝ)) (⋃ t : ℕ, (G^[t] ∘ Dk) ⁻¹' N0) = 0 :=
     measure_iUnion_null fun t => ((hQMP_iter t).comp hDk_qmp).preimage_null hN0_null
   have hae : ∀ᵐ Y₀ ∂(volume : Measure (Fin n → ℝ)),
-      Y₀ ∉ ⋃ t : ℕ, (G^[t] ∘ Dk) ⁻¹' N0 := ae_iff.mpr (by simpa using hbad_null)
+      Y₀ ∉ ⋃ t : ℕ, (G^[t] ∘ Dk) ⁻¹' N0 :=
+    ae_iff.mpr (by
+      have hset : {Y₀ : Fin n → ℝ | ¬Y₀ ∉ ⋃ t : ℕ, (G^[t] ∘ Dk) ⁻¹' N0} =
+          ⋃ t : ℕ, (G^[t] ∘ Dk) ⁻¹' N0 := by ext Y₀; simp
+      rw [hset]; exact hbad_null)
   filter_upwards [hae] with Y₀ hY₀
   have hne : ∀ t : ℕ, step^[t] Y₀ ⟨0, hn⟩ ≠ 0 := fun t ht0 => by
     apply hY₀
@@ -669,7 +681,7 @@ theorem wide_polar_1xn_ae_top_mode_convergence {n : ℕ} (hn : 0 < n)
     change k ⟨0, hn⟩ * step^[t] Y₀ ⟨0, hn⟩ = 0
     rw [ht0, mul_zero]
   have hconv := wide_polar_1xn_global_top_mode_convergence hn lam k (fun t => step^[t] Y₀)
-    hlam0 hlam1 hk hη hs htop hne (fun t i => by rw [Function.iterate_succ_apply'])
+    hlam0 hlam1 hk hη hs htop hne (fun t i => by dsimp only; rw [Function.iterate_succ_apply'])
   exact ⟨hne, hconv.1, hconv.2.1, hconv.2.2⟩
 
 /-- **Witness Bridge (`wide_polar_1xn_counterexample_on_null_sphere`)**:
@@ -707,7 +719,7 @@ theorem wide_polar_1xn_counterexample_on_null_sphere :
       simp only [q0, map_sub, map_mul, MvPolynomial.eval_C,
         show MvPolynomial.eval u R2 = uNorm u ^ 2 by rw [uNorm_sq]; simp [R2, uSqNorm], hu4]
       norm_num
-    exact measure_mono_null hsub (mvPolynomial_zero_set_volume_zero q0 hq0_ne)
+    exact measure_mono_null hsub (mvPolynomial_zero_set_volume_zero 2 q0 hq0_ne)
   exact ⟨hnorm, hphi0, hnull⟩
 
 end TheoryLab.NNSubRiemannian.O46WidePolarOneByNAe
