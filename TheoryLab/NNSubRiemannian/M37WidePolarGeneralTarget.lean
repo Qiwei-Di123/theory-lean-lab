@@ -556,13 +556,13 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
     have hdet_c : Continuous (fun G : Fin m → Fin m → ℝ => (Matrix.of G).det) :=
       continuous_id.matrix_det.comp (continuous_pi fun i => continuous_pi fun j =>
         (continuous_apply j).comp (continuous_apply i))
+    have hG_m : Measurable (fun z : Fin (m * n + m * n) → ℝ =>
+        fun i : Fin m => fun j : Fin m => (gaussX z * (gaussX z)ᵀ) i j) :=
+      measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun j => by
+        simp only [Matrix.mul_apply, Matrix.transpose_apply]
+        exact Finset.measurable_sum _ fun l _ => (measurable_gaussX_entry i l).mul (measurable_gaussX_entry j l)
     have hdet_m : Measurable (fun z : Fin (m * n + m * n) → ℝ => (gaussX z * (gaussX z)ᵀ).det) :=
-      hdet_c.measurable.comp (measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun j => by
-        have heq : (fun z : Fin (m * n + m * n) → ℝ => (gaussX z * (gaussX z)ᵀ) i j) =
-            fun z => ∑ l : Fin n, gaussX z i l * gaussX z j l := by
-          funext z; simp [Matrix.mul_apply, Matrix.transpose_apply]
-        rw [heq]
-        exact Finset.measurable_sum _ fun l _ => (measurable_gaussX_entry i l).mul (measurable_gaussX_entry j l))
+      hdet_c.measurable.comp hG_m
     have hm_set : MeasurableSet {z | (gaussX z * (gaussX z)ᵀ).det ≠ 0} :=
       (measurableSet_eq_fun hdet_m measurable_const).compl
     have hu := measure_add_measure_compl hm_set (μ := μ)
@@ -1161,6 +1161,18 @@ noncomputable def gIndepTall {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : F
   ∫ z, frobNorm (tallPolarOp Q c a (fun i j => gaussX z i j) * scaleMat Q c (1 / 2 - b)) ^ 2
     ∂(stdGaussMeasure (m * n + m * n))
 
+private lemma integral_pos_of_ae_pos {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    [IsProbabilityMeasure μ] {g : α → ℝ} (hg_m : Measurable g) (hg_int : Integrable g μ)
+    (hpos : ∀ᵐ x ∂μ, 0 < g x) : 0 < ∫ x, g x ∂μ := by
+  have hnn : 0 ≤ᵐ[μ] g := hpos.mono fun _ h => h.le
+  have hm_set : MeasurableSet {x | 0 < g x} := measurableSet_lt measurable_const hg_m
+  have hu := measure_add_measure_compl hm_set (μ := μ)
+  have hc0 : μ {x | 0 < g x}ᶜ = 0 := by rw [Set.compl_setOf]; exact ae_iff.mp hpos
+  rw [hc0, add_zero, measure_univ] at hu
+  have hsub : {x | 0 < g x} ⊆ Function.support g := fun _ hx => ne_of_gt hx
+  have h1 : μ (Function.support g) = 1 := le_antisymm prob_le_one (hu ▸ measure_mono hsub)
+  exact (integral_pos_iff_support_of_nonneg_ae hnn hg_int).mpr (by rw [h1]; exact ENNReal.zero_lt_one)
+
 set_option maxHeartbeats 800000 in
 /-- **M37 Tall/Square `FULL_TARGET` (`m37_tall_square_gaussian_full_target`)**:
 For **every** tall/square shape `1 ≤ n ≤ m`, **every** orthogonal `Q ∈ O(n)`, **every** positive
@@ -1529,48 +1541,18 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
       exact hoff ((mul_eq_zero.mp (by linarith :
         (Qᵀ * (A_bᵀ * A_b) * Q) i₀ j₀ * (c j₀ ^ (b - a) - c i₀ ^ (b - a)) = 0)).resolve_right
         (sub_ne_zero.mpr hpow_ne.symm))
-    have hdiff_pos : 0 < ∫ z, (frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
-        frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat)) ∂μ := by
-      have hdiff_nn : 0 ≤ᵐ[μ] fun z =>
-          frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
-          frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat) :=
-        hpt_le.mono fun _ h => sub_nonneg.mpr h
-      have hmeas_diff : Measurable (fun z =>
-          frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
-          frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat)) := by
-        have hm1 : ∀ x, Measurable (fun z =>
-            frobInner (gaussX z) (tallPolarOp Q c x (fun i j => gaussX z i j) * Rmat)) := fun x => by
-          unfold frobInner
-          simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]
-          exact Finset.measurable_sum _ fun j _ => Finset.measurable_sum _ fun i _ =>
-            (measurable_gaussX_entry i j).mul (Finset.measurable_sum _ fun l _ =>
-              ((tallPolarOp_measurable Q c x i l).comp measurable_gaussX_fun).mul measurable_const)
-        exact (hm1 b).sub (hm1 a)
-      have hsub : {z | 0 < frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
-          frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat)} ⊆
-          Function.support (fun z => frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
-            frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat)) :=
-        fun z hz => ne_of_gt hz
-      have hm_set := measurableSet_lt measurable_const hmeas_diff
-      have hu := measure_add_measure_compl hm_set (μ := μ)
-      have hc0 : μ {z | 0 < frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
-          frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat)}ᶜ = 0 := by
-        rw [Set.compl_setOf]; exact ae_iff.mp (hpt_lt.mono fun _ h => sub_pos.mpr h)
-      rw [hc0, add_zero, measure_univ] at hu
-      have h1 : μ (Function.support (fun z =>
-          frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
-          frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat))) = 1 :=
-        le_antisymm prob_le_one (hu ▸ measure_mono hsub)
-      have hpos_m : (0 : ENNReal) < μ (Function.support (fun z =>
-          frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
-          frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat))) := by
-        rw [h1]; exact ENNReal.zero_lt_one
-      exact (integral_pos_iff_support_of_nonneg_ae hdiff_nn (hint_b.sub hint_a)).mpr hpos_m
-    have hsub_eq := integral_sub hint_b hint_a
-    have hlt_sub : 0 < ∫ z, frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) ∂μ -
-        ∫ z, frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat) ∂μ := by
-      rwa [← hsub_eq]
-    exact sub_pos.mp hlt_sub
+    have hmeas_d : ∀ x : ℝ, Measurable (fun z : Fin (m * n + m * n) → ℝ =>
+        frobInner (gaussX z) (tallPolarOp (m := m) Q c x (fun i j => gaussX z i j) * Rmat)) := fun x => by
+      unfold frobInner
+      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]
+      exact Finset.measurable_sum _ fun j _ => Finset.measurable_sum _ fun i _ =>
+        (measurable_gaussX_entry i j).mul (Finset.measurable_sum _ fun l _ =>
+          ((tallPolarOp_measurable (m := m) Q c x i l).comp measurable_gaussX_fun).mul measurable_const)
+    have hdiff_pos : 0 < ∫ z, (frobInner (gaussX z) (tallPolarOp (m := m) Q c b (fun i j => gaussX z i j) * Rmat) -
+        frobInner (gaussX z) (tallPolarOp (m := m) Q c a (fun i j => gaussX z i j) * Rmat)) ∂μ :=
+      integral_pos_of_ae_pos ((hmeas_d b).sub (hmeas_d a)) (hint_b.sub hint_a) (hpt_lt.mono fun _ h => sub_pos.mpr h)
+    rw [integral_sub hint_b hint_a] at hdiff_pos
+    exact sub_pos.mp hdiff_pos
   refine ⟨fun B hB τ i j => noisyGrad_posterior_condExp hB i j, ?_, hg_const, hf_strict, ?_⟩
   · intro B hB τ h a
     have hr := gaussian_postStepRisk_eq_oneStepRisk (m := m) (n := n) (τ := τ) (h := h) hB
