@@ -86,7 +86,7 @@ lemma anisoRisk_eq_div_sub {p : ℕ} (s β : Fin p → ℝ) (γ σ v : ℝ)
     (hD : D42AnisoDD.silvD s γ v ≠ 0) :
     D42AnisoDD.anisoRisk s β γ σ v = (silvB0 s β v + σ ^ 2) / D42AnisoDD.silvD s γ v - σ ^ 2 := by
   unfold D42AnisoDD.anisoRisk D42AnisoDD.anisoBias D42AnisoDD.anisoVar silvB0
-  field_simp [hD]
+  field_simp [hD]; ring
 
 /-- Exact derivative `B₀'(v) = -2 B₃(v)`. -/
 lemma hasDerivAt_silvB0 {p : ℕ} {s : Fin p → ℝ} (hs : ∀ k, 0 < s k) (β : Fin p → ℝ)
@@ -101,7 +101,7 @@ lemma hasDerivAt_silvB0 {p : ℕ} {s : Fin p → ℝ} (hs : ∀ k, 0 < s k) (β 
       (((hasDerivAt_id v).const_mul (s k)).const_add 1).congr_deriv (by ring)
     have hd2 : HasDerivAt (fun x : ℝ => (1 + s k * x) ^ 2) (2 * (1 + s k * v) * s k) v := by
       refine (hl.pow 2).congr_deriv ?_
-      simp only [Nat.cast_ofNat, pow_one]
+      norm_num; ring
     refine ((hasDerivAt_const v (s k * β k ^ 2)).div hd2 (pow_ne_zero 2 hden.ne')).congr_deriv ?_
     field_simp [hden.ne']; ring
   refine hsum.congr_deriv ?_
@@ -161,7 +161,7 @@ theorem hasDerivAt_anisoRisk_v_weighted_sum {p : ℕ} (hp : 0 < p) {s : Fin p �
     exact Finset.sum_congr rfl fun k _ => by ring
   rw [hsum]
   dsimp only [C]
-  field_simp [hp_pos.ne', hD_pos.ne']; ring
+  field_simp [hp_pos.ne', hD_pos.ne']
 
 /-- Exact recovery of `D42`'s isotropic-prior derivative when `∀ k, β_k² = r² / p`. -/
 theorem anisoRisk_deriv_v_iso_bridge {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
@@ -333,6 +333,7 @@ theorem blt_ridge_v_sandwich {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h2k : 2 *
   have hmul : v * effS ≤ (n : ℝ) * (1 + sTail * v) := (div_le_iff₀ hdenTail_pos).mp hcomb
   have hv_hi : v ≤ 2 * (n : ℝ) / effS := by
     rw [le_div_iff₀ heffS_pos]
+    have hsT_mul : 2 * (n : ℝ) * sTail * v ≤ effS * v := mul_le_mul_of_nonneg_right hr1 hv.le
     linarith
   exact ⟨heffS_pos, hv_lo, hv_hi⟩
 
@@ -410,7 +411,7 @@ theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h
           mul_le_mul_of_nonneg_left hsumD_le (inv_nonneg.mpr hn_pos.le)
       _ ≤ (n : ℝ)⁻¹ * ((k : ℝ) + (4 * (n : ℝ) ^ 2 / effS ^ 2) * tailSqSum s k) :=
           mul_le_mul_of_nonneg_left
-            (add_le_add_left (mul_le_mul_of_nonneg_right hv_sq_le hQ_nn) _)
+            (add_le_add le_rfl (mul_le_mul_of_nonneg_right hv_sq_le hQ_nn))
             (inv_nonneg.mpr hn_pos.le)
       _ = varRate := by
           dsimp only [varRate]; field_simp [hn_pos.ne', heffS_pos.ne']
@@ -421,7 +422,8 @@ theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h
       rw [div_le_iff₀ hn_pos]; linarith
     have h2 : 4 * (n : ℝ) * tailSqSum s k / effS ^ 2 ≤ 1 / 4 := by
       rw [div_le_iff₀ (sq_pos_of_pos heffS_pos)]
-      dsimp only [effS]; linarith
+      change 4 * (n : ℝ) * tailSqSum s k ≤ (1 / 4) * (tailSum s k + (n : ℝ) * lam) ^ 2
+      linarith
     linarith
   have hD_ge_half : (1 / 2 : ℝ) ≤ D42AnisoDD.silvD s γ v := by linarith
   have hD_pos : 0 < D42AnisoDD.silvD s γ v := by linarith
@@ -431,8 +433,9 @@ theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h
     have heq : (D42AnisoDD.silvD s γ v)⁻¹ - 1 = (1 - D42AnisoDD.silvD s γ v) / D42AnisoDD.silvD s γ v := by
       field_simp [hD_pos.ne']
     rw [heq]
+    have hvarRate_nn : 0 ≤ varRate := by dsimp only [varRate]; positivity
     have hfrac : (1 - D42AnisoDD.silvD s γ v) / D42AnisoDD.silvD s γ v ≤ varRate / (1 / 2) :=
-      div_le_div₀ (by linarith) h1mD_le (by norm_num) hD_ge_half
+      div_le_div₀ hvarRate_nn h1mD_le (by norm_num) hD_ge_half
     calc σ ^ 2 * ((1 - D42AnisoDD.silvD s γ v) / D42AnisoDD.silvD s γ v)
         ≤ σ ^ 2 * (varRate / (1 / 2)) := mul_le_mul_of_nonneg_left hfrac (sq_nonneg σ)
       _ = 2 * σ ^ 2 * varRate := by ring
@@ -476,7 +479,7 @@ theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h
       refine Finset.sum_le_sum fun j _ => ?_
       by_cases hle : k ≤ j.val
       · rw [if_pos hle, if_pos hle]
-        have hd : 1 ≤ (1 + s j * v) ^ 2 := by nlinarith [hs j]
+        have hd : 1 ≤ (1 + s j * v) ^ 2 := one_le_pow₀ (by linarith [mul_pos (hs j) hv])
         exact div_le_self (mul_nonneg (hs j).le (sq_nonneg _)) hd
       · rw [if_neg hle, if_neg hle]
     dsimp only [biasRate]; linarith
@@ -627,7 +630,7 @@ theorem twoEig_aligned_ridgeless_strictly_optimal :
         rw [div_le_div_iff₀ h1w_pos (by norm_num)]; linarith [hw.2]
       have hw_pos_frac : 0 ≤ w / (1 + w) := div_nonneg hw_pos.le h1w_pos.le
       have hsq : (w / (1 + w)) ^ 2 ≤ 1 / 121 := by nlinarith
-      have htsq : (t / (1 + t)) ^ 2 = t ^ 2 / (1 + t) ^ 2 := by ring
+      have htsq : (t / (1 + t)) ^ 2 = t ^ 2 / (1 + t) ^ 2 := div_pow t (1 + t) 2
       linarith
     have hS3_le : silvS3 s w ≤ (6 / 5 : ℝ) * (10000 / (1 + t) ^ 3) := by
       rw [hS3_eq]
@@ -638,7 +641,7 @@ theorem twoEig_aligned_ridgeless_strictly_optimal :
       have hterm : 1 / (1 + w) ^ 3 ≤ (1 / 5 : ℝ) * (10000 / (1 + t) ^ 3) := by
         rw [show (1 / 5 : ℝ) * (10000 / (1 + t) ^ 3) = 2000 / (1 + t) ^ 3 by ring,
             div_le_div_iff₀ (pow_pos h1w_pos 3) (pow_pos h1t_pos 3)]
-        linarith [hrat]
+        nlinarith [hrat, pow_nonneg h1w_pos.le 3]
       linarith
     have hcubic : (6 / 5 : ℝ) * (t / (1 + t) ^ 2 + t / 400) <
         120 / 121 - t ^ 2 / (1 + t) ^ 2 := by
@@ -646,7 +649,7 @@ theorem twoEig_aligned_ridgeless_strictly_optimal :
           (3 / 1000 : ℝ) * t * (1 + t) ^ 2 := by
         have heq : (120 / 121 : ℝ) * (1 + t) ^ 2 - t ^ 2 - (6 / 5 : ℝ) * t -
             (3 / 1000 : ℝ) * t * (1 + t) ^ 2 =
-            120 / 121 + (478 / 605) * t - (173 / 12100) * t ^ 2 - (3 / 1000) * t ^ 3 := by ring
+            120 / 121 + (94437 / 121000) * t - (863 / 60500) * t ^ 2 - (3 / 1000) * t ^ 3 := by ring
         rw [heq]
         have ht2 : t ^ 2 ≤ 10 * t := by nlinarith
         have ht3 : t ^ 3 ≤ 100 * t := by nlinarith
@@ -664,8 +667,9 @@ theorem twoEig_aligned_ridgeless_strictly_optimal :
       have hfac1_pos : 0 < w * (silvB0 s β w + 1 / 4) := by rw [hfac1]; positivity
       calc w * (silvB0 s β w + 1 / 4) * silvS3 s w
           ≤ (t / (1 + t) ^ 2 + t / 400) * ((6 / 5 : ℝ) * silvB3 s β w) := by
-              rw [hfac1, ← hB3_eq]
-              exact mul_le_mul_of_nonneg_left hS3_le (by rw [← hfac1]; exact hfac1_pos.le)
+              rw [hfac1]
+              rw [← hB3_eq] at hS3_le
+              exact mul_le_mul_of_nonneg_left hS3_le (by positivity)
         _ = ((6 / 5 : ℝ) * (t / (1 + t) ^ 2 + t / 400)) * silvB3 s β w := by ring
         _ < (120 / 121 - t ^ 2 / (1 + t) ^ 2) * silvB3 s β w :=
               mul_lt_mul_of_pos_right hcubic hB3_pos
@@ -705,14 +709,14 @@ theorem twoEig_zero_noise_ridge_beats_ridgeless {a : ℝ} (ha : 8 / 3 < a) :
   have ha2_gt1 : 1 < a ^ 2 := by nlinarith
   have hd_pos : 0 < a ^ 2 + 1 := by linarith
   have hden_pos : 0 < 3 * (a ^ 2 + 1) ^ 2 - 4 := by nlinarith
-  have hlam_pos : 0 < lam := by dsimp only [lam]; positivity
+  have hlam_pos : 0 < lam := div_pos (mul_pos ha2_pos (sub_pos.mpr ha2_gt1)) (mul_pos (by norm_num) hd_pos)
   have hv_pos : 0 < v := inv_pos.mpr ha2_pos
   have hFv : D42AnisoDD.silvF s 2 v = lam := by
     unfold D42AnisoDD.silvF; simp [Fin.sum_univ_two, s, v, lam]
     field_simp [ha2_pos.ne', hd_pos.ne']; ring
   have hDv : D42AnisoDD.silvD s 2 v = (3 * (a ^ 2 + 1) ^ 2 - 4) / (4 * (a ^ 2 + 1) ^ 2) := by
     unfold D42AnisoDD.silvD; simp [Fin.sum_univ_two, s, v]
-    field_simp [ha2_pos.ne', hd_pos.ne']; ring
+    field_simp [ha2_pos.ne', hd_pos.ne']
   have hRv : D42AnisoDD.anisoRisk s β 2 0 v = 4 * a ^ 4 / (3 * (a ^ 2 + 1) ^ 2 - 4) := by
     unfold D42AnisoDD.anisoRisk D42AnisoDD.anisoBias D42AnisoDD.anisoVar
     rw [hDv]; simp [Fin.sum_univ_two, s, β, v]
@@ -742,8 +746,9 @@ def IsMatrixPSD {p : ℕ} (A : Matrix (Fin p) (Fin p) ℝ) : Prop :=
 def OpNormLe {p : ℕ} (A : Matrix (Fin p) (Fin p) ℝ) (C : ℝ) : Prop :=
   ∀ v : Fin p → ℝ, euclNorm (A.mulVec v) ≤ C * euclNorm v
 
-lemma euclNormSq_nonneg {p : ℕ} (v : Fin p → ℝ) : 0 ≤ euclNormSq v :=
-  Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
+lemma euclNormSq_nonneg {p : ℕ} (v : Fin p → ℝ) : 0 ≤ euclNormSq v := by
+  unfold euclNormSq dotProduct
+  exact Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
 
 lemma euclNorm_nonneg {p : ℕ} (v : Fin p → ℝ) : 0 ≤ euclNorm v :=
   Real.sqrt_nonneg _
@@ -754,6 +759,7 @@ lemma euclNorm_sq {p : ℕ} (v : Fin p → ℝ) : euclNorm v ^ 2 = euclNormSq v 
 lemma eq_zero_of_euclNorm_eq_zero {p : ℕ} {v : Fin p → ℝ} (h : euclNorm v = 0) : v = 0 := by
   have hsq : euclNormSq v = 0 := by rw [← euclNorm_sq v, h]; norm_num
   ext i
+  unfold euclNormSq dotProduct at hsq
   have hi : v i * v i = 0 :=
     (Finset.sum_eq_zero_iff_of_nonneg fun j _ => mul_self_nonneg (v j)).mp hsq i (Finset.mem_univ i)
   exact mul_self_eq_zero.mp hi
@@ -768,7 +774,7 @@ lemma abs_dotProduct_le_euclNorm_mul {p : ℕ} (u v : Fin p → ℝ) :
   nlinarith [sq_abs (dotProduct u v), abs_nonneg (dotProduct u v)]
 
 lemma ridge_coercive_norm_le {p : ℕ} {A : Matrix (Fin p) (Fin p) ℝ} (hA : IsMatrixPSD A)
-    {lam : ℝ} (hlam : 0 < lam) (v : Fin p → ℝ) :
+    {lam : ℝ} (_hlam : 0 < lam) (v : Fin p → ℝ) :
     lam * euclNorm v ≤ euclNorm ((A + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec v) := by
   set w := (A + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec v
   have hquad : lam * euclNormSq v ≤ dotProduct v w := by
@@ -853,7 +859,7 @@ theorem ridge_estimator_and_risk_stability {p : ℕ}
     have h3 : lam * euclNorm (βhat - β) ≤ ε * (lam⁻¹ * euclNorm w) := h1.trans h2
     calc euclNorm (βhat - β) = lam⁻¹ * (lam * euclNorm (βhat - β)) := by field_simp [hlam.ne']
       _ ≤ lam⁻¹ * (ε * (lam⁻¹ * euclNorm w)) := mul_le_mul_of_nonneg_left h3 (inv_nonneg.mpr hlam.le)
-      _ = (ε / lam ^ 2) * euclNorm w := by field_simp [hlam.ne']; ring
+      _ = (ε / lam ^ 2) * euclNorm w := by field_simp [hlam.ne']
   have hrisk_le : dotProduct (βhat - β) (A.mulVec (βhat - β)) ≤
       L_A * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2 := by
     have h1 : dotProduct (βhat - β) (A.mulVec (βhat - β)) ≤
@@ -900,6 +906,7 @@ theorem d47_multispike_blt_witness :
         (Finset.univ.filter fun j : Fin p => j.val < 2)ᶜ := by
       ext j; simp [not_lt]
     rw [hcompl, Finset.card_compl, Fintype.card_fin, card_filter_lt_fin (by omega : 2 ≤ p)]
+    rfl
   have hS : tailSum s 2 = 1 := by
     unfold tailSum
     calc ∑ j : Fin p, (if 2 ≤ j.val then s j else 0)
@@ -931,13 +938,16 @@ theorem d47_multispike_blt_witness :
     · simp [j0, s, β]
     · intro j _ hne
       have h0 : j.val ≠ 0 := fun h => hne (Fin.ext h)
-      simp [β, h0]
+      have hβ0 : β j = 0 := if_neg h0
+      simp [hβ0]
     · intro h; exact absurd (Finset.mem_univ j0) h
   have htailSig : tailSignal s β 2 = 0 := by
     unfold tailSignal
     refine Finset.sum_eq_zero fun j _ => ?_
     by_cases hj : 2 ≤ j.val
-    · rw [if_pos hj]; simp [β, (by omega : j.val ≠ 0)]
+    · rw [if_pos hj]
+      have hβ0 : β j = 0 := if_neg (by omega)
+      simp [hβ0]
     · rw [if_neg hj]
   obtain ⟨v₀, ⟨hv₀_pos, hFv₀, _, _, _, hR_le⟩, _⟩ :=
     blt_ridgeless_exists_and_risk_bound (p := p) (n := 16) (k := 2)
@@ -972,8 +982,9 @@ theorem d47_ridge_rescue_witness :
   have hcard_tail : (Finset.univ.filter fun j : Fin p => 1 ≤ j.val).card = 16 := by
     have hcompl : (Finset.univ.filter fun j : Fin p => 1 ≤ j.val) =
         (Finset.univ.filter fun j : Fin p => j.val < 1)ᶜ := by
-      ext j; simp [not_lt]
+      ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_compl, not_lt]
     rw [hcompl, Finset.card_compl, Fintype.card_fin, card_filter_lt_fin (by omega : 1 ≤ p)]
+    rfl
   have hS : tailSum s 1 = 1 := by
     unfold tailSum
     calc ∑ j : Fin p, (if 1 ≤ j.val then s j else 0)
@@ -1056,7 +1067,7 @@ theorem d47_phase_separation_and_resolvent_witness :
       unfold euclNorm euclNormSq
       have hsq : dotProduct ((A - Ahat).mulVec v) ((A - Ahat).mulVec v) ≤
           (1 / 10 : ℝ) ^ 2 * dotProduct v v := by
-        simp [A, Ahat, Matrix.sub_mulVec, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.diagonal]
+        simp [A, Ahat, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.diagonal]
         nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
       calc Real.sqrt (dotProduct ((A - Ahat).mulVec v) ((A - Ahat).mulVec v))
           ≤ Real.sqrt ((1 / 10 : ℝ) ^ 2 * dotProduct v v) := Real.sqrt_le_sqrt hsq
