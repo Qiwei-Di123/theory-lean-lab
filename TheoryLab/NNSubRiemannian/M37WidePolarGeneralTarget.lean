@@ -217,11 +217,11 @@ lemma wideProjOp_measurable {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fi
       have hupd : Continuous (fun G : Fin m → Fin m → ℝ =>
           (Matrix.of G).updateRow s (Pi.single r 1)) :=
         continuous_pi fun i => continuous_pi fun j => by
-          change Continuous fun G : Fin m → Fin m → ℝ =>
-            if i = s then Pi.single r (1 : ℝ) j else G i j
-          split_ifs
-          · exact continuous_const
-          · exact (continuous_apply j).comp (continuous_apply i)
+          by_cases his : i = s
+          · simp only [Matrix.updateRow_apply, his, ↓reduceIte]
+            exact continuous_const
+          · simp only [Matrix.updateRow_apply, his, ↓reduceIte, Matrix.of_apply]
+            exact (continuous_apply j).comp (continuous_apply i)
       simpa only [Matrix.adjugate_apply] using continuous_id.matrix_det.comp hupd
     exact hc_adj.measurable.comp hG_mat_m
   have hGinv_m : ∀ r s, Measurable (fun M : Fin m → Fin n → ℝ =>
@@ -254,10 +254,12 @@ lemma widePolarOp_transpose_mul_self {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ
   have hXinv_sym : (spdSqrt G)⁻¹ᵀ = (spdSqrt G)⁻¹ := (isSPD_inv hsp.1).1
   have hXinv_sq : (spdSqrt G)⁻¹ * (spdSqrt G)⁻¹ = G⁻¹ := by
     refine (Matrix.inv_eq_right_inv ?_).symm
-    calc G * ((spdSqrt G)⁻¹ * (spdSqrt G)⁻¹)
-        = (spdSqrt G * spdSqrt G) * ((spdSqrt G)⁻¹ * (spdSqrt G)⁻¹) := by rw [← hsp.2]
-      _ = spdSqrt G * (spdSqrt G * (spdSqrt G)⁻¹) * (spdSqrt G)⁻¹ := by simp only [Matrix.mul_assoc]
-      _ = spdSqrt G * (spdSqrt G)⁻¹ := by
+    have hmul : G = spdSqrt G * spdSqrt G := hsp.2.symm
+    generalize spdSqrt G = X at hdetX hmul ⊢
+    calc G * (X⁻¹ * X⁻¹)
+        = (X * X) * (X⁻¹ * X⁻¹) := by rw [hmul]
+      _ = X * (X * X⁻¹) * X⁻¹ := by simp only [Matrix.mul_assoc]
+      _ = X * X⁻¹ := by
             rw [Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdetX), Matrix.mul_one]
       _ = 1 := Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdetX)
   have hP_eq : widePolarOp Q c a M = (spdSqrt G)⁻¹ * A := by
@@ -286,8 +288,10 @@ lemma wideProjOp_props {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n �
   have hG_inv_l : G⁻¹ * G = 1 := Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdet)
   have hG_inv_sym : G⁻¹ᵀ = G⁻¹ := (isSPD_inv (isSPD_gram hdet)).1
   have hsym : Projᵀ = Proj := by
-    show (Aᵀ * G⁻¹ * A)ᵀ = Aᵀ * G⁻¹ * A
-    rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hG_inv_sym, Matrix.mul_assoc]
+    calc (Aᵀ * G⁻¹ * A)ᵀ
+        = Aᵀ * (Aᵀ * G⁻¹)ᵀ := Matrix.transpose_mul (Aᵀ * G⁻¹) A
+      _ = Aᵀ * (G⁻¹ᵀ * Aᵀᵀ) := by rw [Matrix.transpose_mul Aᵀ G⁻¹]
+      _ = Aᵀ * G⁻¹ * A := by rw [hG_inv_sym, Matrix.transpose_transpose, ← Matrix.mul_assoc]
   have hidem : Proj * Proj = Proj := by
     dsimp only [Proj, wideProjOp]
     calc Aᵀ * G⁻¹ * A * (Aᵀ * G⁻¹ * A)
@@ -322,7 +326,8 @@ lemma frobNorm_widePolarOp_R_sq_eq_trace {m n : ℕ}
     dsimp only [R]; rw [scaleMat_mul hQ2 hc]; unfold scaleMat
     congr 1; funext j; congr 1; ring
   have hPT : (P * R)ᵀ * (P * R) = R * (Pᵀ * P) * R := by
-    rw [Matrix.transpose_mul, scaleMat_transpose]; simp only [Matrix.mul_assoc]
+    have hRT : Rᵀ = R := by dsimp only [R]; exact scaleMat_transpose Q c (1 / 2 - b)
+    rw [Matrix.transpose_mul, hRT]; simp only [Matrix.mul_assoc]
   have hfn : frobNorm (P * R) ^ 2 = Matrix.trace ((P * R)ᵀ * (P * R)) := by
     unfold frobNorm frobInner
     exact Real.sq_sqrt (by
@@ -395,11 +400,6 @@ private lemma integrable_frobInner_gaussX_PR {m n : ℕ}
     funext z; unfold frobInner
     simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun l _ => by ring
   rw [heq]
   let Cbd : ℝ := ∑ l : Fin n, ∑ j' : Fin n, |R l j'|
   refine integrable_finset_sum _ fun i _ => integrable_finset_sum _ fun j _ => ?_
@@ -516,10 +516,16 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
         O46WidePolarMatrixAe.ofMat ((spdSqrt (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A_b) * (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A_b))ᵀ))⁻¹ * O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A_b)) else 0) = _
       simp only [O46WidePolarMatrixAe.toMat_ofMat]; rw [if_pos hdet_b, O46WidePolarMatrixAe.toMat_ofMat]
     have htr_eq : Matrix.trace (P_bᵀ * A_b) = Matrix.trace (spdSqrt (A_b * A_bᵀ)) := by
-      rw [hP_eq, Matrix.transpose_mul, (isSPD_inv hsp.1).1, Matrix.mul_assoc,
-        Matrix.trace_mul_comm A_bᵀ _, Matrix.mul_assoc,
-        show A_b * A_bᵀ = spdSqrt (A_b * A_bᵀ) * spdSqrt (A_b * A_bᵀ) from hsp.2.symm,
-        ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdetX), Matrix.one_mul]
+      have hsq_b : A_b * A_bᵀ = spdSqrt (A_b * A_bᵀ) * spdSqrt (A_b * A_bᵀ) := hsp.2.symm
+      have hsym_b : (spdSqrt (A_b * A_bᵀ))⁻¹ᵀ = (spdSqrt (A_b * A_bᵀ))⁻¹ := (isSPD_inv hsp.1).1
+      rw [hP_eq, Matrix.transpose_mul, hsym_b]
+      generalize spdSqrt (A_b * A_bᵀ) = X_b at hdetX hsq_b ⊢
+      calc Matrix.trace (A_bᵀ * X_b⁻¹ * A_b)
+          = Matrix.trace (X_b⁻¹ * (A_b * A_bᵀ)) := by
+              rw [Matrix.mul_assoc, Matrix.trace_mul_comm A_bᵀ _, Matrix.mul_assoc]
+        _ = Matrix.trace (X_b⁻¹ * (X_b * X_b)) := by rw [hsq_b]
+        _ = Matrix.trace X_b := by
+              rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdetX), Matrix.one_mul]
     have htr_pos : 0 < Matrix.trace (spdSqrt (A_b * A_bᵀ)) := by
       simp only [Matrix.trace, Matrix.diag]
       refine Finset.sum_pos (fun i _ => ?_) ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
@@ -563,8 +569,9 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
     intro a
     set ℓ := if a ≥ b then cMin ^ (a - b) else cMax ^ (a - b)
     set u := if a ≥ b then cMax ^ (a - b) else cMin ^ (a - b)
-    have hℓ_pos : 0 < ℓ := by dsimp only [ℓ]; split_ifs <;> exact Real.rpow_pos_of_pos (by positivity) _
-    have hu_pos : 0 < u := by dsimp only [u]; split_ifs <;> exact Real.rpow_pos_of_pos (by positivity) _
+    have hcMax_pos : 0 < cMax := lt_of_lt_of_le hcMin_pos (le_trans (hcMin_le ⟨0, hn_pos⟩) (hcMax_ge ⟨0, hn_pos⟩))
+    have hℓ_pos : 0 < ℓ := by dsimp only [ℓ]; split_ifs <;> [exact Real.rpow_pos_of_pos hcMin_pos _; exact Real.rpow_pos_of_pos hcMax_pos _]
+    have hu_pos : 0 < u := by dsimp only [u]; split_ifs <;> [exact Real.rpow_pos_of_pos hcMax_pos _; exact Real.rpow_pos_of_pos hcMin_pos _]
     have hratio : ∀ j : Fin n, ℓ ≤ c j ^ (1 / 2 - b) / c j ^ (1 / 2 - a) ∧
         c j ^ (1 / 2 - b) / c j ^ (1 / 2 - a) ≤ u := fun j => by
       have hdiv : c j ^ (1 / 2 - b) / c j ^ (1 / 2 - a) = c j ^ (a - b) := by
@@ -689,23 +696,26 @@ private lemma hasMatDerivAt_gramInv {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ)
       map_add' := fun a b => by funext i j; exact add_mul a b (G' i j)
       map_smul' := fun r a => by funext i j; exact mul_assoc r a (G' i j) }
   have hG : HasFDerivAt (fun a : ℝ => O46WidePolarMatrixAe.ofMat (A a * (A a)ᵀ)) LG a₀ := by
-    refine (hasFDerivAt_pi.mpr fun i => hasFDerivAt_pi.mpr fun j => ?_).congr_fderiv
-      (ContinuousLinearMap.ext fun t => funext fun i => funext fun j => rfl)
-    have hterm : ∀ l : Fin n, HasDerivAt (fun a => A a i l * A a j l)
-        ((-(A a₀ * L)) i l * A a₀ j l + A a₀ i l * (-(A a₀ * L)) j l) a₀ :=
-      fun l => (hA i l).mul (hA j l)
-    have hsum : HasFDerivAt (fun a => ∑ l : Fin n, A a i l * A a j l)
-        (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j).comp
-          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) i)).comp LG) a₀ := by
-      have h1 := (HasDerivAt.fun_sum (u := Finset.univ) fun l _ => hterm l).hasFDerivAt
-      have hval : ∑ l : Fin n, ((-(A a₀ * L)) i l * A a₀ j l + A a₀ i l * (-(A a₀ * L)) j l) = G' i j := by
-        simp only [G', Matrix.neg_apply, Matrix.add_apply, Matrix.transpose_apply, Matrix.mul_apply,
-          Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
-        congr 1 <;> refine Finset.sum_congr rfl fun l _ => by ring
-      refine h1.congr_fderiv (ContinuousLinearMap.ext fun t => ?_)
-      simp [LG, ContinuousLinearMap.smulRight_apply, smul_eq_mul, O46WidePolarMatrixAe.ofMat, hval]
-    exact hsum.congr_of_eventuallyEq (Eventually.of_forall fun a => by
-      simp [O46WidePolarMatrixAe.ofMat, Matrix.mul_apply, Matrix.transpose_apply])
+    let p_ij : Fin m → Fin m → (ℝ →L[ℝ] ℝ) := fun i j =>
+      ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j).comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) i)).comp LG
+    have hpi : HasFDerivAt (fun a : ℝ => fun i : Fin m => fun j : Fin m => (A a * (A a)ᵀ) i j)
+        (ContinuousLinearMap.pi fun i => ContinuousLinearMap.pi fun j => p_ij i j) a₀ :=
+      hasFDerivAt_pi.mpr fun i => hasFDerivAt_pi.mpr fun j => by
+        have hterm : ∀ l : Fin n, HasDerivAt (fun a => A a i l * A a j l)
+            ((-(A a₀ * L)) i l * A a₀ j l + A a₀ i l * (-(A a₀ * L)) j l) a₀ :=
+          fun l => (hA i l).mul (hA j l)
+        have h1 := (HasDerivAt.fun_sum (u := Finset.univ) fun l _ => hterm l).hasFDerivAt
+        have hval : ∑ l : Fin n, ((-(A a₀ * L)) i l * A a₀ j l + A a₀ i l * (-(A a₀ * L)) j l) = G' i j := by
+          simp only [G', Matrix.neg_apply, Matrix.add_apply, Matrix.transpose_apply, Matrix.mul_apply,
+            Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
+          congr 1 <;> refine Finset.sum_congr rfl fun l _ => by ring
+        have hsum : HasFDerivAt (fun a => ∑ l : Fin n, A a i l * A a j l) (p_ij i j) a₀ :=
+          h1.congr_fderiv (ContinuousLinearMap.ext fun t => by
+            simp [p_ij, LG, ContinuousLinearMap.smulRight_apply, smul_eq_mul, O46WidePolarMatrixAe.ofMat, hval])
+        exact hsum.congr_of_eventuallyEq (Eventually.of_forall fun a => by
+          simp [Matrix.mul_apply, Matrix.transpose_apply])
+    exact hpi.congr_fderiv (ContinuousLinearMap.ext fun t => funext fun i => funext fun j => rfl)
   have hdet_a : (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat (A a₀ * (A a₀)ᵀ))).det ≠ 0 := by
     rw [O46WidePolarMatrixAe.toMat_ofMat]; exact (gram_det_ne_zero_iff_scale M hQ1 hQ2 hc a₀).mpr hdet
   have hinv := hasFDerivAt_matInv_comp hG hdet_a
@@ -805,7 +815,7 @@ theorem gIndepWide_hasDerivAt_neg_and_strictAnti {m n : ℕ} (hm : 1 ≤ m) (hmn
     have hcost := wide_projector_curvature_cost_hasDerivAt Q c Proj (b := b) (a₀ := a)
       hQ1 hQ2 hc hprops.1 hprops.2.1 hProj_d
     have hB_sym : (Qᵀ * Proj a * Q)ᵀ = Qᵀ * Proj a * Q := by
-      rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hprops.1, Matrix.mul_assoc]
+      rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hprops.1, ← Matrix.mul_assoc]
     have hB_idem : (Qᵀ * Proj a * Q) * (Qᵀ * Proj a * Q) = Qᵀ * Proj a * Q := by
       calc Qᵀ * Proj a * Q * (Qᵀ * Proj a * Q)
           = Qᵀ * Proj a * (Q * Qᵀ) * Proj a * Q := by simp only [Matrix.mul_assoc]
@@ -852,7 +862,7 @@ theorem gIndepWide_hasDerivAt_neg_and_strictAnti {m n : ℕ} (hm : 1 ≤ m) (hmn
           rw [Real.norm_eq_abs, abs_of_nonneg hnn]; exact hp.2.2.2.2)
     have hlb : cMin ^ (1 - 2 * b) * (m : ℝ) ≤ ∫ z, gp z a ∂μ := by
       calc cMin ^ (1 - 2 * b) * (m : ℝ)
-          = ∫ _z, cMin ^ (1 - 2 * b) * (m : ℝ) ∂μ := by simp [measure_univ]
+          = ∫ _z, cMin ^ (1 - 2 * b) * (m : ℝ) ∂μ := by simp
         _ ≤ ∫ z, gp z a ∂μ := integral_mono_ae (integrable_const _) hgi
               (hfull.mono fun z hz => (hpt_all z hz a).2.2.2.1)
     exact lt_of_lt_of_le (mul_pos (Real.rpow_pos_of_pos hcMin_pos _) (by exact_mod_cast (by omega : 0 < m))) hlb
@@ -925,19 +935,17 @@ theorem gIndepWide_hasDerivAt_neg_and_strictAnti {m n : ℕ} (hm : 1 ≤ m) (hmn
       unfold gDerivWide; rw [← integral_neg]; congr 1; funext z; dsimp only [dgp, mVec, lVec]; ring
     linarith
   have hanti : StrictAnti (gIndepWide (m := m) Q c b) :=
-    strictAnti_of_deriv_neg
-      (continuous_iff_continuousAt.mpr fun a => (hg_deriv a).continuousAt)
-      (fun a => by rw [(hg_deriv a).deriv]; exact hg_deriv_neg a)
+    strictAnti_of_deriv_neg fun a => by rw [(hg_deriv a).deriv]; exact hg_deriv_neg a
   exact ⟨hg_pos, hg_deriv, hg_deriv_neg, hanti⟩
 
 /-! ### 4. Flagship General `1 ≤ m < n` Wide-Matrix `FULL_TARGET` Theorem -/
 
+set_option maxHeartbeats 800000 in
 /-- **M37 Wide-Matrix `FULL_TARGET` (`m37_wide_gaussian_full_target`)**:
 Complete, unconditional end-to-end theorem on genuine Mathlib `stdGaussMeasure` for **every**
 wide shape `1 ≤ m < n`, **every** orthogonal `Q ∈ O(n)`, **every** positive non-scalar spectrum
 `c : Fin n → ℝ`, and **every** `b < 1 / 2` (discharging every behavioral assumption in `M37-R`
 with the exact `IsRectPolar` polar factor `widePolarOp`). -/
-set_option maxHeartbeats 800000 in
 theorem m37_wide_gaussian_full_target {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
     (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (b : ℝ)
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j)
@@ -991,7 +999,7 @@ theorem m37_wide_gaussian_full_target {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
     intro B hB τ h a
     have hr := gaussian_postStepRisk_eq_oneStepRisk (m := m) (n := n) (τ := τ) (h := h) hB
       (widePolarOp Q c a) (widePolarOp_measurable Q c a) (widePolarOp_specLe Q c a) Rmat
-    simpa [μ, f, g, fIndepWide, gIndepWide, oneStepRisk] using hr
+    exact hr.trans (by dsimp only [oneStepRisk, f, g, fIndepWide, gIndepWide]; rfl)
   refine ⟨fun B hB τ i j => noisyGrad_posterior_condExp hB i j, hrisk,
     ⟨hf_all.2.1, hf_all.2.2⟩,
     ⟨hg_all.1, hg_all.2.2.2, fun a => ⟨hg_all.2.1 a, hg_all.2.2.1 a⟩⟩,
@@ -1033,9 +1041,9 @@ theorem m37_wide_gaussian_full_target {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
       have h2 : g b ≤ g a₁ := hg_all.2.2.2.antitone ha₁
       nlinarith [mul_pos hh hα_pos, sq_nonneg h]
     · intro hb0 hb1 aStar haStar hmin
-      exact (wide_risk_minimizer_strictly_gt_b (mn := (m * n : ℝ)) (τ := τ) hB hh hb0 hb1
+      exact (wide_risk_minimizer_strictly_gt_b (mn := (m * n : ℝ)) (B := B) (τ := τ) hh hb0 hb1
         (fun a _ => (hf_all.2.1 a).2) hf_all.2.2
-        (hg_all.2.2.2.antitone.antitoneOn _) (hg_all.2.1 b) (hg_all.2.2.1 b)).2 aStar haStar hmin
+        (fun a ha => hg_all.2.2.2.antitone ha.2) (hg_all.2.1 b) (hg_all.2.2.1 b)).2.2.2 aStar haStar hmin
   · intro B₁ B₂ τ h hB1 hB12 hτ hh S a₁ a₂ ha1 ha2 hmin1 hmin2
     have hcs := fixed_step_batch_comparative_statics hB1 hB12 hτ hh ha1 ha2 hmin1 hmin2
     refine ⟨hcs.1, hcs.2.1, ?_⟩
@@ -1134,6 +1142,7 @@ noncomputable def gIndepTall {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : F
   ∫ z, frobNorm (tallPolarOp Q c a (fun i j => gaussX z i j) * scaleMat Q c (1 / 2 - b)) ^ 2
     ∂(stdGaussMeasure (m * n + m * n))
 
+set_option maxHeartbeats 800000 in
 /-- **M37 Tall/Square `FULL_TARGET` (`m37_tall_square_gaussian_full_target`)**:
 For **every** tall/square shape `1 ≤ n ≤ m`, **every** orthogonal `Q ∈ O(n)`, **every** positive
 non-scalar spectrum `c : Fin n → ℝ`, and **every** `b : ℝ`:
@@ -1141,7 +1150,6 @@ non-scalar spectrum `c : Fin n → ℝ`, and **every** `b : ℝ`:
 2. `gIndepTall a = ∑ j, c j ^ (1 - 2 * b)` is strictly constant in `a`;
 3. `fIndepTall a < fIndepTall b` strictly for every `a ≠ b`;
 4. `a = b` is the **unique global minimizer** of `R_B(·, h)` on all of `ℝ` for every `B > 0, τ, h > 0`! -/
-set_option maxHeartbeats 800000 in
 theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n ≤ m)
     (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (b : ℝ)
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j)
@@ -1196,7 +1204,7 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
               simpa [Matrix.mul_assoc] using
                 Matrix.trace_mul_comm Q (Matrix.diagonal (fun j => c j ^ (1 - 2 * b)) * Qᵀ)
         _ = ∑ j : Fin n, c j ^ (1 - 2 * b) := by rw [hQ2, Matrix.mul_one]; simp [Matrix.trace, Matrix.diag]
-    rw [integral_congr_ae hpt]; simp [measure_univ]
+    rw [integral_congr_ae hpt]; simp
   have hf_strict : ∀ a : ℝ, a ≠ b → f a < f b := fun a hne_ab => by
     rcases hnonscalar with ⟨i₀, j₀, hne_c⟩
     -- Polynomial `(Mᵀ M)_{i₀, j₀}` is nonzero since `n ≤ m` (`M = E_{0, i₀} + E_{0, j₀}`)
@@ -1255,15 +1263,18 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
             Matrix.diagonal (fun j => c j ^ (1 / 2 - b)) *
               ((gaussX z * Q)ᵀ * (gaussX z * Q)) *
               Matrix.diagonal (fun j => c j ^ (1 / 2 - b)) := by
-          unfold scaleMat orthDiag
-          simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.diagonal_transpose, Matrix.mul_assoc]
-          calc Qᵀ * (Q * (Matrix.diagonal (fun j => c j ^ (1 / 2 - b)) * (Qᵀ * (gaussX z)ᵀ * (gaussX z * (Q * (Matrix.diagonal (fun j => c j ^ (1 / 2 - b)) * (Qᵀ * Q)))))))
-              = (Qᵀ * Q) * Matrix.diagonal (fun j => c j ^ (1 / 2 - b)) * (Qᵀ * (gaussX z)ᵀ * (gaussX z * Q)) * Matrix.diagonal (fun j => c j ^ (1 / 2 - b)) * (Qᵀ * Q) := by
+          set D := Matrix.diagonal (fun j => c j ^ (1 / 2 - b))
+          have hS : scaleMat Q c (1 / 2 - b) = Q * D * Qᵀ := rfl
+          have hST : (scaleMat Q c (1 / 2 - b))ᵀ = Q * D * Qᵀ := scaleMat_transpose Q c (1 / 2 - b)
+          rw [Matrix.transpose_mul, hST, hS]
+          calc Qᵀ * (Q * D * Qᵀ * (gaussX z)ᵀ * (gaussX z * (Q * D * Qᵀ))) * Q
+              = (Qᵀ * Q) * D * (Qᵀ * (gaussX z)ᵀ) * (gaussX z * Q) * D * (Qᵀ * Q) := by
                   simp only [Matrix.mul_assoc]
-            _ = Matrix.diagonal (fun j => c j ^ (1 / 2 - b)) * ((gaussX z * Q)ᵀ * (gaussX z * Q)) * Matrix.diagonal (fun j => c j ^ (1 / 2 - b)) := by
-                  rw [hQ2, Matrix.one_mul, Matrix.mul_one, Matrix.transpose_mul]
+            _ = D * ((gaussX z * Q)ᵀ * (gaussX z * Q)) * D := by
+                  rw [hQ2, Matrix.one_mul, Matrix.mul_one, ← Matrix.transpose_mul]
+                  simp only [Matrix.mul_assoc]
         rw [hM, Matrix.mul_diagonal, Matrix.diagonal_mul]; ring
-      rw [hQ_eq]
+      dsimp only [A_b]; rw [hQ_eq]
       exact mul_ne_zero (mul_ne_zero (Real.rpow_pos_of_pos (hc i₀) _).ne' (Real.rpow_pos_of_pos (hc j₀) _).ne') hne0
     have hint_a := integrable_frobInner_gaussX_PR
       (tallPolarOp Q c a) (tallPolarOp_measurable Q c a) (tallPolarOp_specLe Q c a) Rmat
@@ -1503,7 +1514,7 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
   · intro B hB τ h a
     have hr := gaussian_postStepRisk_eq_oneStepRisk (m := m) (n := n) (τ := τ) (h := h) hB
       (tallPolarOp Q c a) (tallPolarOp_measurable Q c a) (tallPolarOp_specLe Q c a) Rmat
-    simpa [μ, f, g, fIndepTall, gIndepTall, oneStepRisk] using hr
+    exact hr.trans (by dsimp only [oneStepRisk, f, g, fIndepTall, gIndepTall]; rfl)
   · intro B hB τ h hh a hne_ab
     have hα : 0 < batchSignalFactor B τ := (show 0 < batchSignalFactor B τ by unfold batchSignalFactor; positivity)
     have h1 := hf_strict a hne_ab
