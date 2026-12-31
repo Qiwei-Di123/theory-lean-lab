@@ -1,12 +1,12 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "d46b5f5",
-  "commit_date": "2026-12-31 14:20:24 +0000",
-  "generated_at": "2026-12-31 14:29 UTC",
+  "commit_sha": "9e6e271",
+  "commit_date": "2026-12-31 14:45:32 +0000",
+  "generated_at": "2026-12-31 14:51 UTC",
   "integrity_passed": true,
   "total_lean_files": 313,
-  "total_lines": 324462,
+  "total_lines": 324512,
   "total_theorems": 2216,
   "total_lemmas": 1595,
   "pillar_counts": {
@@ -18,6 +18,12 @@
     "M": 42
   },
   "recent_modules": [
+    {
+      "id": "M37",
+      "title": "M37 Full-Target Generalization (`M37WidePolarGeneralTarget.lean` | Reuses Immutable ID `M37`): — General `1 ≤ m < n` Wide-Matrix & `1 ≤ n ≤ m` Tall/Square-Matrix — `stdGaussMeasure",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/M37WidePolarGeneralTarget.lean"
+    },
     {
       "id": "O46",
       "title": "O46-R Final Closure (`O46WidePolarMatrixAe.lean` | Reuses Immutable ID `O46`): — Unconditional General `m × n` Lebesgue-a.e. Principal-Subspace Convergence — for Wide Asymmetric Po",
@@ -71,12 +77,6 @@
       "title": "O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (With/Without Replacement, Expected Smoothness, `PL` Phase Transitions & ",
       "theorems": 21,
       "file": "TheoryLab/NNSubRiemannian/O49NonQuadraticCriticalBatch.lean"
-    },
-    {
-      "id": "M38",
-      "title": "M38 (`M-5` | `M29 × M34 × A44`): — Two-Layer Causal Induction Heads: Sharp 1-Layer Impossibility, Exact `S_d` Full-Matrix — Symmetry Reduction, 3-Stage Circuit Emergence & Uncondit",
-      "theorems": 15,
-      "file": "TheoryLab/NNSubRiemannian/M38TwoLayerInductionHead.lean"
     }
   ],
   "packets": {
@@ -89,8 +89,8 @@
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 28.5,
-      "est_tokens": 7995
+      "size_kb": 25.1,
+      "est_tokens": 7086
     },
     "papers": {
       "filename": "packet_papers.md",

@@ -9343,3 +9343,17 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **完全锁死（`FULL_TARGET`）**：无 `m = 1` 或 `n = 2` 限制、无代理梯度、无未证稳定流形假设（全部由 `O(m)` 商映射 + 精确对角雅可比 + `local_cone_tonelli_null` + `O(m)` 有限 Cayley 覆盖 + 矩阵 Luzin `N⁻¹` 推出）。
 - **透明 `MINOR_DIFF` 说明**：(1) 对角基 `Q = I_n`；(2) `StrictAnti μ` 排除重根退化；(3) `nonprincipal_saddle_set_volume_zero` 使用 `maxHeartbeats 4000000` 及少量无害 `unusedSimpArgs` 提示。
 - **验证命令与公理**：CI `52980652257`（`d46b5f5`）`lake build` `8057/8057` 成功、`check_integrity.py` `312` 文件 `0 sorry / 0 custom axioms`、`card_topSet` / `nonprincipal_saddle_set_volume_zero` / `wide_polar_matrix_ae_principal_convergence` 依赖公理严格 `⊆ [propext, Classical.choice, Quot.sound]`。
+
+---
+
+## `M37` 一般维度升级交接检查点 (`M37WidePolarGeneralTarget.lean`, 313 个 Lean 文件 — 50 分钟截止，待下小时 1 次提交收官)
+- **当前状态**：`🟡 IN_PROGRESS / HANDOFF`（**尚未**标为 `🟢 VERIFIED`；`O46-R` 已在本会话前半段正式 `🟢 VERIFIED` 并上传）。代码已推送至 `auto-explore` commit `9e6e271`（`check_integrity.py`：`313` 文件，`0 sorry`，`0` 自定义公理；CI `52984350019` 仅耗时 `11s`）。
+- **已搭完的完整目标（未做任何弱化）**：
+  1. `m37_wide_gaussian_full_target`：对**任意**宽矩阵 `1 ≤ m < n`、**任意**正交 `Q ∈ O(n)`、**任意**正非标量谱 `c > 0`、`b < 1/2`，在 `stdGaussMeasure` 上无条件证明：(1) 精确贝叶斯后验；(2) `oneStepRisk` 与 `(B, τ)` 无关的 `(f, g)`；(3) `f > 0, f ≤ f(b), f'(b) = 0`；(4) `g > 0, g' < 0, StrictAnti g`；(5) 严格过冲 `a* > b`；(6) 无条件固定步长 batch 比较静态 `a₂ ≤ a₁`；(7) LR-opt batch-size no-go。
+  2. `m37_tall_square_gaussian_full_target`：对**任意**高/方阵 `1 ≤ n ≤ m`、`Q ∈ O(n)`、正非标量 `c > 0`、`b ∈ ℝ`，证明 `g` 严格为常数、对所有 `a ≠ b` 有 `f(a) < f(b)`、`a = b` 为全局唯一极小点。
+- **下小时触发精确 5 处一行修复清单（来自 CI `52984350019`）**：
+  1. `M37WidePolarGeneralTarget.lean:262`（`hXinv_sq`）：`rw [Matrix.mul_nonsing_inv ...]` 改为 `conv_lhs => arg 1; arg 2; rw [Matrix.mul_nonsing_inv X (isUnit_iff_ne_zero.mpr hdetX)]` 再 `rw [Matrix.mul_one]`。
+  2. `M37WidePolarGeneralTarget.lean:537–538`（`hfb_pos`）：给 `integrable_frobInner_gaussX_PR (m := m)` 显式传递 `(m := m)`。
+  3. `M37WidePolarGeneralTarget.lean:712–715`（`hasMatDerivAt_gramInv`）：`hval` 用 `change` 保持 `(A a₀ * L)` 不展开后 `← Finset.sum_add_distrib, ← Finset.sum_neg_distrib` + `ring`；`hsum` 补全 `simp only`（`comp_apply, proj_apply, smulRight_apply, one_apply`）并用 `rw [hval]` 收尾。
+  4. `M37WidePolarGeneralTarget.lean:1002` 与 `1517`（`hrisk`）：去掉多余 `; rfl`（已报 `No goals to be solved`）。
+  5. `M37WidePolarGeneralTarget.lean:1277`（`hae_off`）：把 `dsimp only [A_b]` 换成 `show (Qᵀ * ((gaussX z * scaleMat Q c (1 / 2 - b))ᵀ * (gaussX z * scaleMat Q c (1 / 2 - b))) * Q) i₀ j₀ ≠ 0; rw [hQ_eq]`（L`1208` 级联将随之消失）。
