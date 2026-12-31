@@ -788,7 +788,7 @@ theorem gaussian_postStepRisk_eq_oneStepRisk {m n : ℕ} {B τ h : ℝ} (hB : 0 
       integrable_gaussX_mul_PR P hPm hPbd Rmat hNm i j
   have h1_int := (integrable_frobNorm_gaussX_sq (m := m) (n := n)).const_mul (1 / 2 : ℝ)
   have h2_int := hint_X_PR.const_mul h
-  have h3_int := (integrable_frobNorm_PR_sq (τ := τ) P hPm hPbd Rmat).const_mul (h ^ 2 / 2)
+  have h3_int := (integrable_frobNorm_PR_sq (B := B) (τ := τ) P hPm hPbd Rmat).const_mul (h ^ 2 / 2)
   have hf_indep : ∫ z, frobInner (N z) (P (fun i j => N z i j) * Rmat) ∂μ = f_val :=
     integral_rotEquiv_gaussX hB (fun M => frobInner M (P (fun i j => M i j) * Rmat))
   have hg_indep : ∫ z, frobNorm (P (fun i j => N z i j) * Rmat) ^ 2 ∂μ = g_val :=
