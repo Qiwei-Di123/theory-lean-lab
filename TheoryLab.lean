@@ -305,3 +305,5 @@ import TheoryLab.NNSubRiemannian.A44PreNormAttnExactGradGD
 import TheoryLab.NNSubRiemannian.M38TwoLayerInductionHead
 import TheoryLab.NNSubRiemannian.O49NonQuadraticCriticalBatch
 import TheoryLab.NNSubRiemannian.D45AttnGrokDelayedPlateauStage1
+import TheoryLab.Support.FiniteDoob
+import TheoryLab.NNSubRiemannian.D46EpochOrderHolonomyObs

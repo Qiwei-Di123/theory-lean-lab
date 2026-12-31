@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5cf8a28`, committed `2026-12-31 02:00:09 +0000`)
-- **Generated**: `2026-12-31 02:04 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 303 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `303` Lean files (`305,640` lines), **`2165`** public `theorem` declarations, **`1421`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `32be1dc`, committed `2026-12-31 02:05:40 +0000`)
+- **Generated**: `2026-12-31 02:17 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 305 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `305` Lean files (`309,178` lines), **`2170`** public `theorem` declarations, **`1471`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=94
 
 ---
-## All 212 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 213 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -14509,7 +14509,7 @@ theorem o49_nonquad_critical_batch_witness :
 
 ```
 
-## === Pillar `D` (46 modules) ===
+## === Pillar `D` (47 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -18356,7 +18356,7 @@ theorem d44_anisotropic_wd_filtering_witness :
 ```
 
 ### `D45` — D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the Coupled `(N + 2)`-Parameter Softmax-Attention vs. Lookup-Memorizer Sys
-*File*: `TheoryLab/NNSubRiemannian/D45AttnGrokDelayedPlateauStage1.lean` (479 lines | 4 theorems, 3 lemmas, 2 defs)
+*File*: `TheoryLab/NNSubRiemannian/D45AttnGrokDelayedPlateauStage1.lean` (506 lines | 4 theorems, 3 lemmas, 2 defs)
 
 ```lean
 theorem attnGrokRed_inv_all {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
@@ -18400,6 +18400,74 @@ theorem d45_delayed_plateau_stage1_witness :
       ∀ k : ℕ, k ≤ 1000 →
         let full := (attnGrokFullStep 4 16 (1 / 4) (1 / 1000))^[t₁ + k] (0, 0, fun _ => 0)
         (1 / 8 : ℝ) < attnGrokTestLoss 16 full.1 full.2.1
+
+```
+
+### `D46` — D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable Held-Out Prediction Gap
+*File*: `TheoryLab/NNSubRiemannian/D46EpochOrderHolonomyObs.lean` (2872 lines | 3 theorems, 36 lemmas, 24 defs)
+
+```lean
+theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
+    {Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
+    (hspec : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+    (hN : 1 ≤ N)
+    {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
+    {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
+    {z₀ : EuclideanSpace ℝ (Fin p)} (hz₀ : Φ z₀ = 0)
+    {T : ℝ} (hT : 0 < T)
+    {z : ℝ → EuclideanSpace ℝ (Fin p)} (hz_init : z 0 = z₀)
+    (hz_ode : ∀ s ∈ Set.Icc (0 : ℝ) T, Φ (z s) = 0 ∧ HasDerivAt z (orderDrift Φ a ν (z s)) s) :
+    ∃ (C_T η₀ : ℝ), 0 < C_T ∧ 0 < η₀ ∧
+      ∀ η : ℝ, 0 < η → η ≤ η₀ →
+        let K := Nat.floor (T / η ^ 2)
+        (∀ (ω : Fin K → Equiv.Perm (Fin N)) (k : ℕ), epochTraj Φ a η z₀ ω k ∈ tube Φ r) ∧
+        ∑ ω : Fin K → Equiv.Perm (Fin N),
+          prodWeight ν ω *
+            ((Finset.range (K + 1)).sup' (by simp) fun k =>
+              ‖epochTraj Φ a η z₀ ω k - z ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C_T * η ^ 2
+
+theorem unprojected_epoch_sgd_observable_tracking {p q m N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
+    {Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
+    (hspec : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+    (hN : 1 ≤ N)
+    {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
+    {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
+    {z₀ : EuclideanSpace ℝ (Fin p)} (hz₀ : Φ z₀ = 0)
+    {T : ℝ} (hT : 0 < T)
+    {z : ℝ → EuclideanSpace ℝ (Fin p)} (hz_init : z 0 = z₀)
+    (hz_ode : ∀ s ∈ Set.Icc (0 : ℝ) T, Φ (z s) = 0 ∧ HasDerivAt z (orderDrift Φ a ν (z s)) s)
+    {Ψ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin m)} {L_Ψ : ℝ} (hLΨ : 0 ≤ L_Ψ)
+    (hΨ_lip : ∀ x ∈ tube Φ r, ∀ y ∈ tube Φ r, ‖Ψ x - Ψ y‖ ≤ L_Ψ * ‖x - y‖) :
+    ∃ (C_T η₀ : ℝ), 0 < C_T ∧ 0 < η₀ ∧
+      ∀ η : ℝ, 0 < η → η ≤ η₀ →
+        let K := Nat.floor (T / η ^ 2)
+        ∑ ω : Fin K → Equiv.Perm (Fin N),
+          prodWeight ν ω *
+            ((Finset.range (K + 1)).sup' (by simp) fun k =>
+              ‖Ψ (epochTraj Φ a η z₀ ω k) - Ψ (z ((k : ℝ) * η ^ 2))‖ ^ 2) ≤
+            C_T * L_Ψ ^ 2 * η ^ 2
+
+theorem rotation_epoch_order_obs_witness :
+    let ν_fwd : Equiv.Perm (Fin 3) → ℝ := fun π => if π = 1 then 1 else 0
+    let ν_rev : Equiv.Perm (Fin 3) → ℝ := fun π => if π = Equiv.swap 0 2 then 1 else 0
+    (∀ z, rotPhi z = 0 → vertCouplingPlus rotPhi z rotE1 rotE2 = 0 ∧
+        vertCouplingMinus rotPhi z rotE1 rotE2 = -rotEPhi) ∧
+    (∀ s : ℝ, rotPhi (rotSlow 1 s) = 0 ∧ rotPhi (rotSlow (-1) s) = 0 ∧
+        rotTestLoss (rotSlow 1 s) = 1 - Real.sin s ∧ rotTestLoss (rotSlow (-1) s) = 1 + Real.sin s) ∧
+    (rotTestLoss (rotSlow 1 (Real.pi / 2)) = 0 ∧ rotTestLoss (rotSlow (-1) (Real.pi / 2)) = 2) ∧
+    (∃ (C η₀ : ℝ), 0 < C ∧ 0 < η₀ ∧
+      ∀ η : ℝ, 0 < η → η ≤ η₀ →
+        let K := Nat.floor ((Real.pi / 2) / η ^ 2)
+        ((Finset.range (K + 1)).sup' (by simp) fun k =>
+            ‖epochTraj rotPhi rotTargets η rotInit (fun _ : Fin K => (1 : Equiv.Perm (Fin 3))) k -
+              rotSlow 1 ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C * η ^ 2 ∧
+        ((Finset.range (K + 1)).sup' (by simp) fun k =>
+            ‖epochTraj rotPhi rotTargets η rotInit (fun _ : Fin K => Equiv.swap (0 : Fin 3) 2) k -
+              rotSlow (-1) ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C * η ^ 2)
 
 ```
 
