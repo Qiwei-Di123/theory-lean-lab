@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dc8d3d6`, committed `2026-12-31 13:47:47 +0000`)
-- **Generated**: `2026-12-31 13:54 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 312 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `312` Lean files (`322,940` lines), **`2212`** public `theorem` declarations, **`1581`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d46b5f5`, committed `2026-12-31 14:20:24 +0000`)
+- **Generated**: `2026-12-31 14:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 313 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `313` Lean files (`324,462` lines), **`2216`** public `theorem` declarations, **`1595`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
@@ -42,7 +42,7 @@ theorem quasiMeasurePreserving_polarStepMat {m n : ℕ} (hmn : m ≤ n)
 ```
 
 ### `O46` — O46-R Final Closure (`O46WidePolarMatrixAeConv.lean` | Reuses Immutable ID `O46`): — Non-Principal Saddle Exclusion (`O(m)` Quotient + Cone-Tonelli + Finite Cayley Cover) — and Unc
-*File*: `TheoryLab/NNSubRiemannian/O46WidePolarMatrixAeConv.lean` (3073 lines | 2 theorems, 1 lemmas, 1 defs)
+*File*: `TheoryLab/NNSubRiemannian/O46WidePolarMatrixAeConv.lean` (3121 lines | 2 theorems, 1 lemmas, 1 defs)
 
 **Definitions**: `topSet`
 

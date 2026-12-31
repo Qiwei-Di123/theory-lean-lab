@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dc8d3d6`, committed `2026-12-31 13:47:47 +0000`)
-- **Generated**: `2026-12-31 13:54 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 312 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `312` Lean files (`322,940` lines), **`2212`** public `theorem` declarations, **`1581`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d46b5f5`, committed `2026-12-31 14:20:24 +0000`)
+- **Generated**: `2026-12-31 14:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 313 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `313` Lean files (`324,462` lines), **`2216`** public `theorem` declarations, **`1595`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -387,7 +387,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D45`** (4 thms): D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the …
 - **`D46`** (3 thms): D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable He…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (41 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (42 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -426,6 +426,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M36`** (15 thms): M36 (`M-2` | `M05 × M31`): — Coercive Regularized-MSE Energy Bounds, ReLU Kink-Crossing Trajectories & Post-Cr…
 - **`M37`** (13 thms): M37 (`M × A` | `M01 × A15 × A39 × O07` | Motivated by `P01`): — Data-Weighted Mahalanobis Modular Norm, Two-Si…
 - **`M37`** (11 thms): M37-R Closure (`M37WidePolarGaussianLaw.lean` | Reuses Immutable ID `M37`): — Genuine Mathlib Gaussian Random-…
+- **`M37`** (4 thms): M37 Full-Target Generalization (`M37WidePolarGeneralTarget.lean` | Reuses Immutable ID `M37`): — General `1 ≤ …
 - **`M37`** (10 thms): M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Pr…
 - **`M38`** (15 thms): M38 (`M-5` | `M29 × M34 × A44`): — Two-Layer Causal Induction Heads: Sharp 1-Layer Impossibility, Exact `S_d` …
 - **`M39`** (14 thms): M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Brea…

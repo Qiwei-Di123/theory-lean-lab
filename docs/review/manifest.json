@@ -1,21 +1,21 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "dc8d3d6",
-  "commit_date": "2026-12-31 13:47:47 +0000",
-  "generated_at": "2026-12-31 13:54 UTC",
+  "commit_sha": "d46b5f5",
+  "commit_date": "2026-12-31 14:20:24 +0000",
+  "generated_at": "2026-12-31 14:29 UTC",
   "integrity_passed": true,
-  "total_lean_files": 312,
-  "total_lines": 322940,
-  "total_theorems": 2212,
-  "total_lemmas": 1581,
+  "total_lean_files": 313,
+  "total_lines": 324462,
+  "total_theorems": 2216,
+  "total_lemmas": 1595,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 45,
     "O": 53,
     "D": 47,
-    "M": 41
+    "M": 42
   },
   "recent_modules": [
     {
@@ -83,8 +83,8 @@
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 204.1,
-      "est_tokens": 58215
+      "size_kb": 204.3,
+      "est_tokens": 58254
     },
     "recent": {
       "filename": "packet_recent.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 250.0,
-      "est_tokens": 67882
+      "size_kb": 252.1,
+      "est_tokens": 68445
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1279.8,
-      "est_tokens": 348774
+      "size_kb": 1281.8,
+      "est_tokens": 349337
     }
   }
 }

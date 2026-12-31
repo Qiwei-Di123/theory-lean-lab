@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dc8d3d6`, committed `2026-12-31 13:47:47 +0000`)
-- **Generated**: `2026-12-31 13:54 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 312 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `312` Lean files (`322,940` lines), **`2212`** public `theorem` declarations, **`1581`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d46b5f5`, committed `2026-12-31 14:20:24 +0000`)
+- **Generated**: `2026-12-31 14:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 313 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `313` Lean files (`324,462` lines), **`2216`** public `theorem` declarations, **`1595`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
-## All 219 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 220 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -14106,7 +14106,7 @@ theorem quasiMeasurePreserving_polarStepMat {m n : ℕ} (hmn : m ≤ n)
 ```
 
 ### `O46` — O46-R Final Closure (`O46WidePolarMatrixAeConv.lean` | Reuses Immutable ID `O46`): — Non-Principal Saddle Exclusion (`O(m)` Quotient + Cone-Tonelli + Finite Cayley Cover) — and Unc
-*File*: `TheoryLab/NNSubRiemannian/O46WidePolarMatrixAeConv.lean` (3073 lines | 2 theorems, 1 lemmas, 1 defs)
+*File*: `TheoryLab/NNSubRiemannian/O46WidePolarMatrixAeConv.lean` (3121 lines | 2 theorems, 1 lemmas, 1 defs)
 
 ```lean
 theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n)
@@ -18685,7 +18685,7 @@ theorem rotation_epoch_order_obs_witness :
 
 ```
 
-## === Pillar `M` (41 modules) ===
+## === Pillar `M` (42 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -22706,6 +22706,45 @@ theorem gaussian_wide_1x2_end_to_end_witness :
     let g_indep : ℝ → ℝ := fun a => ∫ z, frobNorm (P_a a (fun i j => gaussX z i j) * Rmat) ^ 2 ∂μ
     (∀ B > 0, ∀ j : Fin 2,
       μ[fun z => gaussX z 0 j | matComap (noisyGrad (m
+
+```
+
+### `M37` — M37 Full-Target Generalization (`M37WidePolarGeneralTarget.lean` | Reuses Immutable ID `M37`): — General `1 ≤ m < n` Wide-Matrix & `1 ≤ n ≤ m` Tall/Square-Matrix — `stdGaussMeasure
+*File*: `TheoryLab/NNSubRiemannian/M37WidePolarGeneralTarget.lean` (1474 lines | 4 theorems, 14 lemmas, 9 defs)
+
+```lean
+theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (b : ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j) :
+    0 < fIndepWide (m
+
+theorem gIndepWide_hasDerivAt_neg_and_strictAnti {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (b : ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j)
+    (hnonscalar : ∃ i₀ j₀ : Fin n, c i₀ ≠ c j₀) (hb : b < 1 / 2) :
+    (∀ a : ℝ, 0 < gIndepWide (m
+
+theorem m37_wide_gaussian_full_target {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (b : ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j)
+    (hnonscalar : ∃ i₀ j₀ : Fin n, c i₀ ≠ c j₀) (hb : b < 1 / 2) :
+    let μ := stdGaussMeasure (m * n + m * n)
+    let Rmat := scaleMat Q c (1 / 2 - b)
+    let f := fIndepWide (m := m) Q c b
+    let g := gIndepWide (m := m) Q c b
+    (∀ B > 0, ∀ τ : ℝ, ∀ i : Fin m, ∀ j : Fin n,
+      μ[fun z => gaussX z i j | matComap (noisyGrad (m
+
+theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n ≤ m)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (b : ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j)
+    (hnonscalar : ∃ i₀ j₀ : Fin n, c i₀ ≠ c j₀) :
+    let μ := stdGaussMeasure (m * n + m * n)
+    let Rmat := scaleMat Q c (1 / 2 - b)
+    let f := fIndepTall (m := m) Q c b
+    let g := gIndepTall (m := m) Q c b
+    (∀ B > 0, ∀ τ : ℝ, ∀ i : Fin m, ∀ j : Fin n,
+      μ[fun z => gaussX z i j | matComap (noisyGrad (m
 
 ```
 

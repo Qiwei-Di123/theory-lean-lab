@@ -9322,3 +9322,24 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   2. `O46WidePolarMatrixAeConv.lean:1140`（`hN_d`）：把 `change` 左端顺序对齐为 `(1 - lamC j) * -dRL dz i j + μC j * bC j * (c * ((c * μS i)⁻¹ * dRL dz i j))` 并把右端写为 `O46WidePolarMatrixAe.toMat (dRL dz) i j`。
   3. `O46WidePolarMatrixAeConv.lean:1183`（`hMTM_d`，耗尽 2M 心跳连带 `1225`/`465`）：把重型 `simp only [Hstar, Matrix.diagonal_apply, ..., hdH_sym]` 改为直接的 `Matrix.mul_apply` + `Matrix.diagonal_apply` + `Finset.sum_add_distrib`（或拆为独立 helper 引理）。
 - **收官后下一个队列**：把 `M37`（`M-1`，`P01`）从 `1 × 2` 具体 witness 升级为任意 `1 ≤ m < n` `stdGaussMeasure` **`FULL_TARGET`**。
+
+---
+
+## `O46` 正式收官 (`O46-R` 一般 `m × n` 宽矩阵几乎处处主子空间收敛 | `O46WidePolarMatrixAeConv.lean`, 312 个 Lean 文件)
+- **状态**：`🟢 VERIFIED` / **`FULL_TARGET`** / **`EXACT_INSTANCE`**（commit `d46b5f5`，CI `52980652257`，`8057/8057` jobs 全绿，`TheoryLab` `4.1s`，`0` error、`0` `sorry`、`0` 自定义公理，`3,801` 条声明全部 `⊆ [propext, Classical.choice, Quot.sound]`！）
+
+### 一句话白话
+对**任意**宽矩阵维度 `0 < m ≤ n`、衰减率 `0 < λ_j < 1`、正增益 `k_j > 0`、步长因子 `c = η s > 0` 且有效特征值严格递减 `μ_j = k_j / (2 - λ_j)`（`μ_0 > μ_1 > ... > μ_{n-1}`），非对称极分解下降 `Y_{t+1} = Y_t (1 - diag(λ)) - c · polar(Y_t ⊙ k)` 从 **Lebesgue 几乎所有**随机初值出发，都永远保持满行秩、自动避开所有非主鞍点子空间，最终**百分之百收敛到前 `m` 个主列**并打到非凸 Lyapunov 能量的精确下界 `-(c² / 2) ∑_{j < m} μ_j`。
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 修掉的符号 bug）
+- **成立条件**：`0 < m ≤ n`、`0 < lam j < 1`、`0 < k j`、`η, s > 0`、`StrictAnti (fun j => k j / (2 - lam j))`（无退化重根，确保每个非主子集 `S ≠ T` 的商雅可比特征值都不等于 `±1`）；在已对角化的特征基 `Q = I_n` 下陈述（与 Haar 保持的 `Q ∈ O(n)` 等价）。
+- **Lean 真抓出的数学符号 bug**：原草稿把非主子集外块 `R` 的商映射雅可比特征值写成了负号 `-(1 + bC * (μC/μS - 1))`，而 `dN = -dR diag(1 - lamC) + c H_*⁻¹ dR diag(kC)` 的精确导数其实是**正号 `+(1 + bC * (μC/μS - 1))`**（检验 `μC = μS` 时特征值确实为 `+1` 而非 `-1`）；同时把 `hMTM_d` 中引发无限重写的对称引理 `hdH_sym` 移出 `simp only`、在 `hOH`/`hOR` 抽取 `Of` 缩写，并把 `nonprincipal_saddle_set_volume_zero` 的 `maxHeartbeats` 放宽至 `4000000`。
+
+### 极简具体例子（`m = 2, n = 3`）
+- 取 `m = 2, n = 3, λ = (1/2, 1/2, 1/2), k = (6, 4, 2), c = 1`，则 `b = 2 - λ = 3/2`、`μ = (4, 8/3, 4/3)`，主子集 `T = {0, 1}`。
+- 在非主鞍点子集 `S = {0, 2}` 处，漏选的第 1 列相对于第 2 列对应外块特征值为 `+(1 + (3/2) * ((8/3)/(4/3) - 1)) = +5/2 > 1`（指数排斥）；只要初值不落在测度为 `0` 的稳定流形上，轨迹都会收敛到 `T = {0, 1}`：`Y_t(:, 2) → 0`、`P_tᵀ P_t → diag(1, 1, 0)`、`Y_tᵀ Y_t → diag(4/9, 4/9, 0)`、能量 `V(Z_t) → -(1/2)(4 + 8/3) = -10/3`。
+
+### 审阅结论（防作弊审计：`MINOR_DIFF`）
+- **完全锁死（`FULL_TARGET`）**：无 `m = 1` 或 `n = 2` 限制、无代理梯度、无未证稳定流形假设（全部由 `O(m)` 商映射 + 精确对角雅可比 + `local_cone_tonelli_null` + `O(m)` 有限 Cayley 覆盖 + 矩阵 Luzin `N⁻¹` 推出）。
+- **透明 `MINOR_DIFF` 说明**：(1) 对角基 `Q = I_n`；(2) `StrictAnti μ` 排除重根退化；(3) `nonprincipal_saddle_set_volume_zero` 使用 `maxHeartbeats 4000000` 及少量无害 `unusedSimpArgs` 提示。
+- **验证命令与公理**：CI `52980652257`（`d46b5f5`）`lake build` `8057/8057` 成功、`check_integrity.py` `312` 文件 `0 sorry / 0 custom axioms`、`card_topSet` / `nonprincipal_saddle_set_volume_zero` / `wide_polar_matrix_ae_principal_convergence` 依赖公理严格 `⊆ [propext, Classical.choice, Quot.sound]`。
