@@ -9246,3 +9246,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：`lake build` **`8053/8053` jobs 全部通过**（`M37WidePolarGaussianLaw` 仅 **`20s`** 编译，`TheoryLab` `4.5s`，**0 错误、0 `sorry`、0 警告**！）；`check_integrity.py` 通过（**`308` 个 Lean 文件、0 `sorry`、0 自定义公理**）；全库 **`3,765`** 条声明（较 `D43-R` 新增 **`+17`** 条，`77,191` 常量）公理审计 **`ALL KERNEL AXIOMS CLEAN!`**（**`17/17`** 条公开 `M37GaussianLaw` 定理逐字确认 `⊆ [propext, Classical.choice, Quot.sound]`）。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`M37-R` 从 `🟡 NEEDS_FIX` 正式升级为 **`🟢 VERIFIED` / `FULL_TARGET`**！）。
 
+---
+
+## `O46` 子里程碑闭环 (`O46-R` `1×n` 部分 | 第 `309` 个 Lean 文件，零警告！) — `1×n` 宽矩阵非对称极分解的 Lebesgue 几乎处处顶模态收敛
+- **状态**：`🟢 VERIFIED`（针对 `1×n` 为 **`FULL_TARGET` / `EXACT_INSTANCE`**，`Y₀ = (√15/2, 1)` 零测球见证 **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**，整体 **`MINOR_DIFF`**；`O46-R` 总条目因一般 `m ≥ 2` 矩阵主子空间选择尚待闭合，继续保持 **`🟡 PARTIAL`** | Commit `1b9d9af` | CI run `52952697735`, job `163945984910` | `309` 个 Lean 文件，全库 **`3,768`** 条验证声明）
+
+### 一句话白话
+彻底消除了 `O46` 中 `1×n` 宽向量收敛定理里那条“整条轨迹永远不能踩到 `Y_t 0 = 0`”的人工假设！对**任意维度 `n ≥ 1`**、**任意 `0 < λ_i < 1, k_i > 0, η, s > 0`**（只要顶模态乘子 `μ_0 = k_0/(2 - λ_0)` 严格最大），**Lebesgue 几乎所有**初值 `Y₀ ∈ ℝ^n` 都永远不会踩到零顶模态超平面（包括原点），且必定满足 `α_t → 1/μ_0`、所有非顶模态 `Y_t i → 0`，以及顶模态收敛到精确二周期震荡 `(-1)^t Y_t 0 → ± η s / (2 - λ_0)`；而此前那个 1 步灭绝反例 `Y₀ = (√15/2, 1)` 恰好躺在一条 Lebesgue 测度为 `0` 的临界球面上！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **核心数学链路（零代理、纯 Mathlib4）**：
+  1. **归一化坐标与精确秩 1 雅可比**：在 `u = k ⊙ y` 坐标下，单步映射 `G(u)_j = (1 - λ_j - c k_j / ‖u‖₂) u_j` 在 `{u ≠ 0}` 上 `C¹`，雅可比行列式在 `φ_j(r) ≠ 0` 处满足 `r^{n+2} det J(u) = r² ∏_j (r(1-λ_j) - c k_j) + c ∑_j k_j u_j² ∏_{l ≠ j} (r(1-λ_l) - c k_l)`；
+  2. **偶/奇拆分多项式零集零测**：按 `r² = ∑ u_l²` 拆成 `p_ev(u) + r p_od(u)`，得到单个多元多项式 `P_det = p_ev² - R₂ p_od²`；代入轴上点 `u = t e₀`（`t = 1 + ∑ c k_j/(1-λ_j)`）恰好使 `-c k₀` 与 `+c k₀` 抵消，证明 `P_det ≠ 0`，复用 `M37GaussianLaw.mvPolynomial_zero_set_volume_zero` 得出奇异集 `Ω_regᶜ` 测度为 `0`；
+  3. **Luzin `N⁻¹`（`quasiMeasurePreserving_polarStepU`）**：在开正则集 `Ω_reg` 上用反函数定理构造局部可微逆，结合 `addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero` 与第二可数性，证明 `G` 保持零测集的原像仍为零测，从而迭代杀掉全部 `⋃_t (G^[t] ∘ D_k)⁻¹({u₀ = 0})`！
+- **透明审阅注记（`MINOR_DIFF`）**：
+  - **(a)** 定理在对角化特征基（`Q = I_n`）下陈述并要求顶模态严格单重 `μ_0 > μ_i`（由正交变换保 Lebesgue 测度，与一般 SPD `K, Λ` 等价）；
+  - **(b)** `wide_polar_1xn_counterexample_on_null_sphere` 直接内联验证了 `uNorm u₀ = 4`、`φ₀ = 0` 与临界球零测，未在函数体内显式调用 `wide_polar_1xn_zero_hit_counterexample`；
+  - **(c)** 一般 **`m ≥ 2` 矩阵**的 Lebesgue 几乎处处主子空间收敛仍开放（`O46-R` 维持 `🟡 PARTIAL`）。
+
+### 极简具体例子（`wide_polar_1xn_counterexample_on_null_sphere`）
+- 取 `n = 2, λ = (1/2, 1/2), k = (2, 1), η = s = 1`（顶模态 `μ_0 = 4/3 > μ_1 = 2/3`）：
+  - **几乎所有初值**：例如随意扰动 `Y₀ = (√15/2, 1)`，都会避开 `⋃_t G^{-t}({y₀ = 0})` 并最终震荡收敛到 `(± 2/3, 0)`；
+  - **精确 1 步灭绝反例**：恰好取 `Y₀ = (√15/2, 1)` 时，`u₀ = k ⊙ Y₀ = (√15, 1)` 的范数恰好 `‖u₀‖₂ = 4`，触发 `φ₀(4) = 1 - 1/2 - 2/4 = 0`，1 步就跳进 `y₀ = 0` 的零测坏集！Lean 严格证明该临界圆周 `{u ≠ 0 : 1/4 ‖u‖₂² - 4 = 0}` 的二维 Lebesgue 测度严格为 `0`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：`lake build` 全部通过（`O46WidePolarOneByNAe` 仅 **`12s`** 编译，`TheoryLab` `4.4s`，**0 错误、0 `sorry`、0 警告**！）；`check_integrity.py` 通过（**`309` 个 Lean 文件、0 `sorry`、0 自定义公理**）；全库 **`3,768`** 条声明（较 `M37-R` 新增 **`+3`** 条，`77,258` 常量）公理审计 **`ALL KERNEL AXIOMS CLEAN!`**（**`3/3`** 条公开定理 `quasiMeasurePreserving_polarStepU`、`wide_polar_1xn_ae_top_mode_convergence`、`wide_polar_1xn_counterexample_on_null_sphere` 均 `⊆ [propext, Quot.sound, Classical.choice]`）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`1×n` 几乎处处收敛达到 **`FULL_TARGET`**，下一步推进一般 **`m ≥ 2` 矩阵**的 `O(m)` 商映射鞍点排除与几乎处处主子空间收敛！）。
