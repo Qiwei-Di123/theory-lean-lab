@@ -20,14 +20,172 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `94b46c9`, committed `2026-12-31 08:11:44 +0000`)
-- **Generated**: `2026-12-31 08:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 306 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `306` Lean files (`311,925` lines), **`2176`** public `theorem` declarations, **`1505`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=94
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c1d1077`, committed `2026-12-31 08:52:14 +0000`)
+- **Generated**: `2026-12-31 08:56 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 307 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `307` Lean files (`314,435` lines), **`2190`** public `theorem` declarations, **`1548`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=94
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M39` — M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Breaks the Gaussian Batch-Size No-Go — via Posterior Spectral Shrinkage
+*File*: `TheoryLab/NNSubRiemannian/M39SampleBatchPosteriorPolar.lean` (2510 lines | 14 theorems, 43 lemmas, 22 defs)
+
+**Definitions**: `matComap`, `sqNormVec`, `dotVec`, `stdGaussPdf1`, `stdGaussDensity`, `stdGaussMeasure`, `householderVec`, `householderLM`, `eIdx`, `xiIdx`, `gaussE`, `gaussXi`, `sampleCov`, `sameBatchG`, `gVec`, `rVec`, `shrink`, `tauEig`, ... (+4 more)
+
+```lean
+theorem condExp_dot_eq_zero_of_orth {k : ℕ} {α : Type*} [mα : MeasurableSpace α]
+    (u : Fin k → ℝ) (G : (Fin k → ℝ) → α)
+    (hGm : Measurable G)
+    (hGinv : u ≠ 0 → ∀ z, G (householderVec u z) = G z) :
+    (stdGaussMeasure k)[fun z => dotVec u z | MeasurableSpace.comap G mα] =ᵐ[stdGaussMeasure k] 0
+
+theorem same_batch_gaussian_posterior_condExp {m n N : ℕ} (hN : 0 < N)
+    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (i : Fin m) (j : Fin n) :
+    let μ := stdGaussMeasure (m * n + m * N)
+    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+    let K := (sampleCov X + δ • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹
+    let G := sameBatchG (m := m) X σ_w σ_ε
+    μ[fun z => gaussE σ_w z i j | matComap G] =ᵐ[μ] fun z => (G z * K) i j
+
+theorem same_batch_residual_covariance {m n N : ℕ} (hN : 0 < N)
+    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (i₁ i₂ : Fin m) (j₁ j₂ : Fin n) :
+    let μ := stdGaussMeasure (m * n + m * N)
+    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+    let K := (sampleCov X + δ • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹
+    let R := fun z => gaussE σ_w z - sameBatchG (m := m) X σ_w σ_ε z * K
+    ∫ z, R z i₁ j₁ * R z i₂ j₂ ∂μ =
+      (if i₁ = i₂ then 1 else 0) * ((σ_ε ^ 2 / (N : ℝ)) * K j₁ j₂)
+
+theorem same_batch_expected_risk_tower {m n N : ℕ} (hN : 0 < N)
+    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (P : (Fin m → Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
+    (hPm : ∀ i j, Measurable (fun M => P M i j))
+    (hPbd : ∀ M, SpecLe (P M) 1)
+    (Rmat : Matrix (Fin n) (Fin n) ℝ) (h : ℝ) :
+    let μ := stdGaussMeasure (m * n + m * N)
+    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+    let K := (sampleCov X + δ • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹
+    let G := sameBatchG (m := m) X σ_w σ_ε
+    ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE σ_w z - h • (P (fun i j => G z i j) * Rmat)) ^ 2 ∂μ =
+      (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) -
+        h * ∫ z, frobInner (G z * K) (P (fun i j => G z i j) * Rmat) ∂μ +
+        (h ^ 2 / 2) * ∫ z, frobNorm (P (fun i j => G z i j) * Rmat) ^ 2 ∂μ
+
+theorem cauchy_quadForm_nonneg_and_eq_zero_iff {n : ℕ} (σ u : Fin n → ℝ) (hσ : ∀ i, 0 ≤ σ i) :
+    0 ≤ ∑ i : Fin n, ∑ j : Fin n, (σ i * σ j / (σ i + σ j)) * u i * u j ∧
+    ((∑ i : Fin n, ∑ j : Fin n, (σ i * σ j / (σ i + σ j)) * u i * u j) = 0 →
+      ∀ c : ℝ, 0 < c → (∑ i : Fin n with σ i = c, u i) = 0)
+
+theorem cauchy_comonotone_nonneg {n : ℕ} (σ τ l : Fin n → ℝ)
+    (W : Matrix (Fin n) (Fin n) ℝ)
+    (hW1 : W * Wᵀ = 1) (hW2 : Wᵀ * W = 1)
+    (hσ : ∀ i, 0 ≤ σ i) (hτ : Monotone τ) (hl : Monotone l) :
+    let Tt := Wᵀ * Matrix.diagonal τ * W
+    let Lt := Wᵀ * Matrix.diagonal l * W
+    0 ≤ ∑ i : Fin n, ∑ j : Fin n, ((σ i - σ j) ^ 2 / (σ i + σ j)) * Tt i j * Lt j i
+
+theorem cauchy_anticomonotone_nonpos {n : ℕ} (σ τ l : Fin n → ℝ)
+    (W : Matrix (Fin n) (Fin n) ℝ)
+    (hW1 : W * Wᵀ = 1) (hW2 : Wᵀ * W = 1)
+    (hσ : ∀ i, 0 ≤ σ i) (hτ : Antitone τ) (hl : Monotone l) :
+    let Tt := Wᵀ * Matrix.diagonal τ * W
+    let Lt := Wᵀ * Matrix.diagonal l * W
+    ∑ i : Fin n, ∑ j : Fin n, ((σ i - σ j) ^ 2 / (σ i + σ j)) * Tt i j * Lt j i ≤ 0
+
+theorem two_eigenvalue_exact_global_max {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    {b s_H s_L δ : ℝ} (hsL : 0 < s_L) (hLH : s_L < s_H) (hδ : 0 < δ)
+    (hs : ∀ i, s i = s_L ∨ s i = s_H)
+    (G : Matrix (Fin m) (Fin n) ℝ) (a : ℝ)
+    (P_a P_star : Matrix (Fin m) (Fin n) ℝ) (S_a S_star : Matrix (Fin n) (Fin n) ℝ)
+    (hpol_a : IsRectPolar (G * orthDiag Q (fun i => s i ^ (-a))) P_a S_a)
+    (hpol_star : IsRectPolar (G * orthDiag Q (fun i => s i ^ (-(twoEigOpt b s_H s_L δ)))) P_star S_star) :
+    let B₀ := G * orthDiag Q (fun i => s i ^ (-b) / (s i + δ))
+    frobInner B₀ P_a ≤ frobInner B₀ P_star
+
+theorem two_eigenvalue_bounds_and_mono_N {b s_H s_L σ_w σ_ε : ℝ}
+    (hsL : 0 < s_L) (hLH : s_L < s_H) (hσw : 0 < σ_w) (hσε : 0 < σ_ε) :
+    let δ : ℕ → ℝ := fun N => σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+    (∀ N : ℕ, 0 < N →
+      b + shrink s_L (δ N) < twoEigOpt b s_H s_L (δ N) ∧
+      twoEigOpt b s_H s_L (δ N) < b + shrink s_H (δ N) ∧
+      b + shrink s_H (δ N) < b + 1) ∧
+    (∀ N₁ N₂ : ℕ, 0 < N₁ → N₁ < N₂ →
+      twoEigOpt b s_H s_L (δ N₁) < twoEigOpt b s_H s_L (δ N₂)) ∧
+    Tendsto (fun N : ℕ => twoEigOpt b s_H s_L (δ N)) atTop (nhds (b + 1))
+
+theorem exponent_localization_of_const_g {f : ℝ → ℝ} {c₀ g₀ h b pMin pMax aStar : ℝ}
+    (hh : 0 < h)
+    (hinc : StrictMonoOn f (Set.Iic (b + pMin)))
+    (hdec : StrictAntiOn f (Set.Ici (b + pMax)))
+    (hopt : ∀ a : ℝ, c₀ - h * f aStar + h ^ 2 / 2 * g₀ ≤ c₀ - h * f a + h ^ 2 / 2 * g₀) :
+    aStar ∈ Set.Icc (b + pMin) (b + pMax)
+
+theorem wide_same_batch_curvature_cost_hasDerivAt {n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    (Proj : ℝ → Matrix (Fin n) (Fin n) ℝ) {b a₀ : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hs : ∀ i, 0 < s i) (hb : 0 < b)
+    (hP_symm : (Proj a₀)ᵀ = Proj a₀) (hP_idem : Proj a₀ * Proj a₀ = Proj a₀)
+    (hP_deriv : HasMatDerivAt Proj
+      (-(Proj a₀ * orthDiag Q (fun i => Real.log (s i)) * (1 - Proj a₀) +
+        (1 - Proj a₀) * orthDiag Q (fun i => Real.log (s i)) * Proj a₀)) a₀) :
+    let M := orthDiag Q (fun i => s i ^ (-2 * b))
+    let g' := -∑ i : Fin n, ∑ j : Fin n,
+      (s i ^ (-2 * b) - s j ^ (-2 * b)) * (Real.log (s i) - Real.log (s j)) *
+        (Qᵀ * Proj a₀ * Q) i j ^ 2
+    HasDerivAt (fun a => (M * Proj a).trace) g' a₀ ∧
+    0 ≤ g' ∧
+    ((∃ i j, s i ≠ s j ∧ (Qᵀ * Proj a₀ * Q) i j ≠ 0) → 0 < g')
+
+theorem wide_strict_downward_correction_fixed_h {f g : ℝ → ℝ} {c₀ h aRef df dg aStar : ℝ}
+    (hh : 0 < h)
+    (hf_deriv : HasDerivAt f df aRef) (hg_deriv : HasDerivAt g dg aRef)
+    (hdf : df ≤ 0) (hdg : 0 < dg)
+    (hf_anti : AntitoneOn f (Set.Ici aRef))
+    (hg_mono : MonotoneOn g (Set.Ici aRef))
+    (hopt : ∀ a : ℝ, c₀ - h * f aStar + h ^ 2 / 2 * g aStar ≤ c₀ - h * f a + h ^ 2 / 2 * g a) :
+    aStar < aRef
+
+theorem wide_strict_downward_correction_lr_opt {f g : ℝ → ℝ} {c₀ aRef df dg aStar : ℝ}
+    (hf_pos : ∀ a, 0 < f a) (hg_pos : ∀ a, 0 < g a)
+    (hf_deriv : HasDerivAt f df aRef) (hg_deriv : HasDerivAt g dg aRef)
+    (hdf : df ≤ 0) (hdg : 0 < dg)
+    (hf_anti : AntitoneOn f (Set.Ici aRef))
+    (hg_mono : MonotoneOn g (Set.Ici aRef))
+    (hopt : ∀ a : ℝ, c₀ - (1 / 2 : ℝ) * (f aStar ^ 2 / g aStar) ≤
+      c₀ - (1 / 2 : ℝ) * (f a ^ 2 / g a)) :
+    aStar < aRef
+
+theorem m39_same_batch_wide_1x2_witness :
+    let X : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2 * Real.sqrt 2, Real.sqrt 2]
+    let μ := stdGaussMeasure (1 * 2 + 1 * 2)
+    let K := (sampleCov X + (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))⁻¹
+    let G := sameBatchG (m := 1) X 1 1
+    let Rmat : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 / 2 : ℝ), 1]
+    let R_exp : ℝ → ℝ → ℝ := fun h a =>
+      ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE 1 z - h • (witnessP1x2 a (fun i j => G z i j) * Rmat)) ^ 2 ∂μ
+    let f_exp : ℝ → ℝ := fun a => ∫ z, witnessF1x2 (G z 0 0) (G z 0 1) a ∂μ
+    let g_exp : ℝ → ℝ := fun a => ∫ z, witnessG1x2 (G z 0 0) (G z 0 1) a ∂μ
+    sampleCov X = Matrix.diagonal ![4, 1] ∧
+    (∀ j : Fin 2, μ[fun z => gaussE 1 z 0 j | matComap G] =ᵐ[μ] fun z => (G z * K) 0 j) ∧
+    (∫ z, (gaussE 1 z - G z * K) 0 0 * (gaussE 1 z - G z * K) 0 0 ∂μ = 1 / 9 ∧
+     ∫ z, (gaussE 1 z - G z * K) 0 1 * (gaussE 1 z - G z * K) 0 1 ∂μ = 1 / 3) ∧
+    (twoEigOpt (1 / 2) 4 1 (1 / 2) = 1 / 2 + Real.log 3 / Real.log 4 ∧
+     7 / 6 < twoEigOpt (1 / 2) 4 1 (1 / 2) ∧
+     twoEigOpt (1 / 2) 4 1 (1 / 2) < twoEigOpt (1 / 2) 4 1 (1 / 4) ∧
+     twoEigOpt (1 / 2) 4 1 (1 / 4) < 25 / 18 ∧
+     (25 / 18 : ℝ) < 3 / 2 ∧
+     Tendsto (fun N : ℕ => twoEigOpt (1 / 2) 4 1 (1 / (N : ℝ))) atTop (nhds (3 / 2))) ∧
+    (∀ h a, R_exp h a = 1 - h * f_exp a + h ^ 2 / 2 * g_exp a) ∧
+    (∀ h > 0, ∀ aStar, (∀ a, R_exp h aStar ≤ R_exp h a) → aStar < twoEigOpt (1 / 2) 4 1 (1 / 2)) ∧
+    (∀ aStar, (∀ a, 1 - (1 / 2 : ℝ) * (f_exp aStar ^ 2 / g_exp aStar) ≤
+        1 - (1 / 2 : ℝ) * (f_exp a ^ 2 / g_exp a)) → aStar < twoEigOpt (1 / 2) 4 1 (1 / 2))
+
+```
 
 ### `A45` — A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asymmetric Polar Training — With True End-to-End Backpropagated Gradients
 *File*: `TheoryLab/NNSubRiemannian/A45AttnTruePLAsymPolar.lean` (2281 lines | 6 theorems, 32 lemmas, 11 defs)
@@ -547,251 +705,5 @@ theorem m38_induction_head_witness :
     (let traj := fullIndGD 3 4 (fun _ => 1)
      Filter.Tendsto (fun t => fullIndPopCE 3 4 (traj t).1 (traj t).2.1 (traj t).2.2)
        Filter.atTop (nhds 0))
-
-```
-
-### `A44` — A44 (`A-3` | `A39 × A41 × A43`): — Exact Backpropagation PL, Multi-Step Joint `(B_t, W_t)` Pre-Norm Self-Attention GD — & Non-Uniform Learned-`B` Post-Norm Contraction
-*File*: `TheoryLab/NNSubRiemannian/A44PreNormAttnExactGradGD.lean` (4713 lines | 13 theorems, 45 lemmas, 14 defs)
-
-**Definitions**: `attnAvgDeriv`, `attnAdjG`, `layerGradW`, `layerGradB`, `layerPullback`, `deltaFromTop`, `deltaAt`, `exactGradW`, `exactGradB`, `colMaxProb`, `paramDistSq`, `paramDist`, `smoothConst0`, `jointGDState`
-
-```lean
-theorem rmsNormEpsDerivCLM_symm {d : ℕ} (ε : ℝ) (x u v : Euc d) :
-    inner ℝ u (rmsNormEpsDerivCLM ε x v) = inner ℝ (rmsNormEpsDerivCLM ε x u) v
-
-theorem rmsNormEpsDerivCLM_opNorm_le_div {d : ℕ} {ε c₀ : ℝ}
-    (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 ≤ c₀) {x : Euc d} (hx : c₀ ^ 2 * (d : ℝ) ≤ ‖x‖ ^ 2) :
-    ‖rmsNormEpsDerivCLM ε x‖ ≤ 1 / Real.sqrt (c₀ ^ 2 + ε)
-
-theorem rmsNormEpsDerivCLM_sub_le {d : ℕ} {ε c₀ : ℝ}
-    (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 ≤ c₀)
-    {x y : Euc d} (hx : c₀ ^ 2 * (d : ℝ) ≤ ‖x‖ ^ 2) (hy : c₀ ^ 2 * (d : ℝ) ≤ ‖y‖ ^ 2)
-    (v : Euc d) :
-    ‖rmsNormEpsDerivCLM ε x v - rmsNormEpsDerivCLM ε y v‖ ≤
-      (6 / (Real.sqrt (d : ℝ) * (c₀ ^ 2 + ε))) * ‖x - y‖ * ‖v‖
-
-theorem hasDerivAt_attnAvg_curve {T d : ℕ} (hT : 0 < T)
-    (Bf : ℝ → Matrix (Fin d) (Fin d) ℝ) (Zf : ℝ → Fin T → Euc d)
-    (ΔB : Matrix (Fin d) (Fin d) ℝ) (ΔZ : Fin T → Euc d) {t : ℝ}
-    (hB : ∀ p q : Fin d, HasDerivAt (fun τ => Bf τ p q) (ΔB p q) t)
-    (hZ : ∀ j : Fin T, HasDerivAt (fun τ => Zf τ j) (ΔZ j) t) (i : Fin T) :
-    HasDerivAt (fun τ => attnAvg (Bf τ) (Zf τ) i) (attnAvgDeriv (Bf t) (Zf t) ΔB ΔZ i) t
-
-theorem sum_inner_attnAvgDeriv_eq_adjoint {T d : ℕ}
-    (B W : Matrix (Fin d) (Fin d) ℝ) (Z δ ΔZ : Fin T → Euc d) (ΔB : Matrix (Fin d) (Fin d) ℝ) :
-    let p := attnProb B Z
-    let zbar := attnAvg B Z
-    let w : Fin T → Fin T → ℝ := fun i j => p i j * inner ℝ (matCLM Wᵀ (δ i)) (Z j - zbar i)
-    ∑ i : Fin T, inner ℝ (δ i) (matCLM W (attnAvgDeriv B Z ΔB ΔZ i)) =
-      frobInner (∑ i : Fin T, ∑ j : Fin T, w i j • outerVec (Z i) (Z j)) ΔB +
-        ∑ k : Fin T, inner ℝ (attnAdjG B W Z δ k) (ΔZ k)
-
-theorem hasDerivAt_preNormAttnLoss_line {T d L : ℕ} {ε : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (B W ΔB ΔW : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (X₀ YStar : Fin T → Euc d) (t : ℝ) :
-    let Bt : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => B ℓ + t • ΔB ℓ
-    let Wt : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => W ℓ + t • ΔW ℓ
-    HasDerivAt
-      (fun τ => preNormAttnLoss ε (fun ℓ => B ℓ + τ • ΔB ℓ) (fun ℓ => W ℓ + τ • ΔW ℓ) X₀ YStar)
-      (∑ ℓ : Fin L,
-        (frobInner (exactGradB ε Bt Wt X₀ YStar ℓ) (ΔB ℓ) +
-         frobInner (exactGradW ε Bt Wt X₀ YStar ℓ) (ΔW ℓ))) t
-
-theorem backprop_delta_bounds {T d L : ℕ} {ε R_W M_B C_col : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (hRW_nn : 0 ≤ R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hC : 0 ≤ C_col)
-    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
-    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W)
-    (hX_lo : ∀ k < L, ∀ i : Fin T, (1 - R_W) * Real.sqrt (d : ℝ) ≤
-      ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i‖)
-    (hcol : ∀ ℓ : Fin L, colMaxProb hT (B ℓ)
-      (rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B W X₀ ℓ.val)) ≤ C_col) :
-    let Lφ := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-    let Kg := Real.sqrt C_col + 2 * (d : ℝ) * M_B * (1 + Real.sqrt C_col)
-    let γ := Lφ * Kg * R_W
-    let r := fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i
-    ∀ ℓ ≤ L,
-      Real.sqrt (tokNormSq (deltaAt ε B W X₀ YStar ℓ)) ≤ Real.exp γ * Real.sqrt (tokNormSq r) ∧
-      Real.sqrt (tokNormSq (fun i => deltaAt ε B W X₀ YStar ℓ i - r i)) ≤
-        (Real.exp γ - 1) * Real.sqrt (tokNormSq r)
-
-theorem preNorm_attn_exact_grad_pl_lower {T d L : ℕ} {ε β R_W R_B : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hTd : T ≤ d)
-    (hε : 0 < ε) (hβ : 0 < β) (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hRB : 0 ≤ R_B)
-    (YStar : Fin T → Euc d)
-    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ - β • (1 : Matrix (Fin d) (Fin d) ℝ)) ≤ R_B)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W)
-    (hcol_small :
-      let Lφ2 := 2 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let δZ := Lφ2 * R_W * Real.sqrt (d : ℝ)
-      (T : ℝ) * (2 * (d : ℝ) * R_B + 4 * Real.sqrt (d : ℝ) * (β * Real.sqrt (d : ℝ)) * δZ) ≤ 1)
-    (hpert :
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let Lφ1 := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let M_B := β * Real.sqrt (d : ℝ) + R_B
-      let δZ := (1 + 4 * (d : ℝ) * (β * Real.sqrt (d : ℝ))) * (2 * Lφ1) * R_W * Real.sqrt (d : ℝ) +
-                2 * (d : ℝ) * Real.sqrt (d : ℝ) * R_B
-      let Kg2 := Real.sqrt 2 + 2 * (d : ℝ) * M_B * (1 + Real.sqrt 2)
-      let γbk := Lφ1 * Kg2 * R_W
-      Real.sqrt (T : ℝ) * δZ + Real.sqrt ((T : ℝ) * (d : ℝ)) * (Real.exp γbk - 1) ≤ s₀ * gap / 2) :
-    let X₀ := orthTokens hTd
-    let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-    let s := β * ((d : ℝ) / (1 + ε))
-    let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-    let μ₀ := (s₀ * gap) ^ 2 / 4
-    0 < μ₀ ∧
-    (2 * μ₀ / (L : ℝ)) * preNormAttnLoss ε B W X₀ YStar ≤
-      ∑ ℓ : Fin L, frobNorm (exactGradW ε B W X₀ YStar ℓ) ^ 2 ∧
-    (2 * μ₀ / (L : ℝ)) * preNormAttnLoss ε B W X₀ YStar ≤
-      ∑ ℓ : Fin L, (frobNorm (exactGradB ε B W X₀ YStar ℓ) ^ 2 +
-        frobNorm (exactGradW ε B W X₀ YStar ℓ) ^ 2)
-
-theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hRr : 0 ≤ R_r)
-    (X₀ YStar : Fin T → Euc d) (hX₀_lo : ∀ i : Fin T, Real.sqrt (d : ℝ) ≤ ‖X₀ i‖)
-    (B W B' W' : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W) (hW' : ∀ ℓ : Fin L, frobNorm (W' ℓ) ≤ R_W)
-    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B) (hB' : ∀ ℓ : Fin L, frobNorm (B' ℓ) ≤ M_B)
-    (hr_le : Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i)) ≤ R_r)
-    (hr'_le : Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ L i - YStar i)) ≤ R_r) :
-    paramDist (fun ℓ => exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ)
-      (fun ℓ => exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ≤
-    (smoothConst0 T d ε R_W M_B R_r / (L : ℝ)) *
-      paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ)
-
-theorem preNorm_attn_gd_descent_step {T d L : ℕ} {ε R_W M_B R_r η : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hRr : 0 ≤ R_r)
-    (hη_pos : 0 < η) (hη_le : η ≤ (L : ℝ) / smoothConst0 T d ε R_W M_B R_r)
-    (X₀ YStar : Fin T → Euc d) (hX₀_lo : ∀ i : Fin T, Real.sqrt (d : ℝ) ≤ ‖X₀ i‖)
-    (hRr_ball : Real.sqrt (T : ℝ) * (tokMax hT X₀ + R_W * Real.sqrt (d : ℝ)) +
-      Real.sqrt (tokNormSq YStar) ≤ R_r)
-    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W) (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B)
-    (hW' : ∀ ℓ : Fin L, frobNorm (W ℓ - η • exactGradW ε B W X₀ YStar ℓ) ≤ R_W)
-    (hB' : ∀ ℓ : Fin L, frobNorm (B ℓ - η • exactGradB ε B W X₀ YStar ℓ) ≤ M_B) :
-    let gB := exactGradB ε B W X₀ YStar
-    let gW := exactGradW ε B W X₀ YStar
-    preNormAttnLoss ε (fun ℓ => B ℓ - η • gB ℓ) (fun ℓ => W ℓ - η • gW ℓ) X₀ YStar ≤
-      preNormAttnLoss ε B W X₀ YStar - (η / 2) * paramDistSq gB gW
-
-theorem preNorm_attn_joint_gd_global_convergence {T d L : ℕ} {ε β R_W R_B c_η : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hTd : T ≤ d)
-    (hε : 0 < ε) (hβ : 0 < β) (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hRB_pos : 0 < R_B)
-    (YStar : Fin T → Euc d)
-    (B₀ W₀ : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hB₀ : ∀ ℓ : Fin L, frobNorm (B₀ ℓ - β • (1 : Matrix (Fin d) (Fin d) ℝ)) ≤ R_B / 2)
-    (hW₀ : ∀ ℓ : Fin L, frobNorm (W₀ ℓ) ≤ R_W / 2)
-    (hcol_small :
-      let Lφ2 := 2 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let δZ := Lφ2 * R_W * Real.sqrt (d : ℝ)
-      (T : ℝ) * (2 * (d : ℝ) * R_B + 4 * Real.sqrt (d : ℝ) * (β * Real.sqrt (d : ℝ)) * δZ) ≤ 1)
-    (hpert :
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let Lφ1 := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let M_B := β * Real.sqrt (d : ℝ) + R_B
-      let δZ := (1 + 4 * (d : ℝ) * (β * Real.sqrt (d : ℝ))) * (2 * Lφ1) * R_W * Real.sqrt (d : ℝ) +
-                2 * (d : ℝ) * Real.sqrt (d : ℝ) * R_B
-      let Kg2 := Real.sqrt 2 + 2 * (d : ℝ) * M_B * (1 + Real.sqrt 2)
-      let γbk := Lφ1 * Kg2 * R_W
-      Real.sqrt (T : ℝ) * δZ + Real.sqrt ((T : ℝ) * (d : ℝ)) * (Real.exp γbk - 1) ≤ s₀ * gap / 2)
-    (hη_pos : 0 < c_η)
-    (hη_beta :
-      let M_B := β * Real.sqrt (d : ℝ) + R_B
-      let X₀ := orthTokens hTd
-      let R_r := Real.sqrt (T : ℝ) * (tokMax hT X₀ + R_W * Real.sqrt (d : ℝ)) + Real.sqrt (tokNormSq YStar)
-      c_η ≤ 1 / smoothConst0 T d ε R_W M_B R_r)
-    (hη_mu :
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let μ₀ := (s₀ * gap) ^ 2 / 4
-      c_η ≤ 1 / (2 * μ₀))
-    (hr₀_W :
-      let X₀ := orthTokens hTd
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let μ₀ := (s₀ * gap) ^ 2 / 4
-      let q := 1 - c_η * μ₀
-      let Lφ1 := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let M_B := β * Real.sqrt (d : ℝ) + R_B
-      let Kg2 := Real.sqrt 2 + 2 * (d : ℝ) * M_B * (1 + Real.sqrt 2)
-      let C_W := Real.sqrt ((T : ℝ) * (d : ℝ)) * Real.exp (Lφ1 * Kg2 * R_W)
-      let r₀ := Real.sqrt (2 * preNormAttnLoss ε B₀ W₀ X₀ YStar)
-      c_η * C_W * r₀ / (1 - Real.sqrt q) ≤ R_W / 2)
-    (hr₀_B :
-      let X₀ := orthTokens hTd
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let μ₀ := (s₀ * gap) ^ 2 / 4
-      let q := 1 - c_η * μ₀
-      let Lφ1 := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let M_B := β * Real.sqrt (d : ℝ) + R_B
-      let Kg2 := Real.sqrt 2 + 2 * (d : ℝ) * M_B * (1 + Real.sqrt 2)
-      let C_B := 2 * (d : ℝ) * R_W * Real.sqrt ((T : ℝ) * (d : ℝ)) * Real.exp (Lφ1 * Kg2 * R_W)
-      let r₀ := Real.sqrt (2 * preNormAttnLoss ε B₀ W₀ X₀ YStar)
-      c_η * C_B * r₀ / (1 - Real.sqrt q) ≤ R_B / 2) :
-    let X₀ := orthTokens hTd
-    let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-    let s := β * ((d : ℝ) / (1 + ε))
-    let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-    let μ₀ := (s₀ * gap) ^ 2 / 4
-    let q := 1 - c_η * μ₀
-    let traj := jointGDState ε (c_η * (L : ℝ)) B₀ W₀ X₀ YStar
-    0 < μ₀ ∧ 0 < q ∧ q < 1 ∧
-    (∀ t : ℕ,
-      (∀ ℓ : Fin L, frobNorm ((traj t).2 ℓ) ≤ R_W) ∧
-      (∀ ℓ : Fin L, frobNorm ((traj t).1 ℓ - β • (1 : Matrix (Fin d) (Fin d) ℝ)) ≤ R_B) ∧
-      preNormAttnLoss ε (traj t).1 (traj t).2 X₀ YStar ≤ q ^ t * preNormAttnLoss ε B₀ W₀ X₀ YStar) ∧
-    Filter.Tendsto (fun t => preNormAttnLoss ε (traj t).1 (traj t).2 X₀ YStar) Filter.atTop (nhds 0)
-
-theorem postNorm_attn_learnedB_contraction {T : ℕ} (hT : 0 < T)
-    (B W : Matrix (Fin 2) (Fin 2) ℝ)
-    (hB : frobNorm B ≤ 1 / 500)
-    (hW : frobNorm (W - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) :
-    let layer := fun (X : Fin T → Euc 2) (i : Fin T) =>
-      rmsNormEps (1 / 4) (X i + matCLM W (tanhVec (attnAvg B X i)))
-    (∀ X : Fin T → Euc 2, (∀ i k, (4 / 5 : ℝ) ≤ X i k ∧ X i k ≤ 6 / 5) →
-      ∀ i k, (4 / 5 : ℝ) ≤ layer X i k ∧ layer X i k ≤ 6 / 5) ∧
-    (∀ X X' : Fin T → Euc 2,
-      (∀ i k, (4 / 5 : ℝ) ≤ X i k ∧ X i k ≤ 6 / 5) →
-      (∀ i k, (4 / 5 : ℝ) ≤ X' i k ∧ X' i k ≤ 6 / 5) →
-      tokMax hT (fun i => layer X' i - layer X i) ≤
-        (97 / 100 : ℝ) * tokMax hT (fun i => X' i - X i))
-
-theorem a44_exact_grad_gd_and_learnedB_post_witness :
-    (let B_nu : Matrix (Fin 2) (Fin 2) ℝ := (1 / 1000 : ℝ) • Matrix.of ![![1, 0], ![0, -1]]
-     let X_nu : Fin 2 → Euc 2 := ![WithLp.toLp 2 ![4 / 5, 6 / 5], WithLp.toLp 2 ![6 / 5, 4 / 5]]
-     frobNorm B_nu ≤ 1 / 500 ∧
-     attnProb B_nu X_nu 0 0 < attnProb B_nu X_nu 0 1 ∧
-     ∀ (T : ℕ) (hT : 0 < T) (X X' : Fin T → Euc 2),
-       (∀ i k, (4 / 5 : ℝ) ≤ X i k ∧ X i k ≤ 6 / 5) →
-       (∀ i k, (4 / 5 : ℝ) ≤ X' i k ∧ X' i k ≤ 6 / 5) →
-       tokMax hT (fun i =>
-         rmsNormEps (1 / 4) (X' i + matCLM ((20 : ℝ) • 1) (tanhVec (attnAvg B_nu X' i))) -
-         rmsNormEps (1 / 4) (X i + matCLM ((20 : ℝ) • 1) (tanhVec (attnAvg B_nu X i)))) ≤
-       (97 / 100 : ℝ) * tokMax hT (fun i => X' i - X i)) ∧
-    (∀ (L : ℕ) (hL : 0 < L),
-      let X₀ := orthTokens (le_refl 2)
-      let B₀ : Fin L → Matrix (Fin 2) (Fin 2) ℝ := fun _ => (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-      let W₀ : Fin L → Matrix (Fin 2) (Fin 2) ℝ := fun _ => 0
-      ∃ (c_η q r_max : ℝ), 0 < c_η ∧ 0 < q ∧ q < 1 ∧ 0 < r_max ∧
-        ∀ (YStar : Fin 2 → Euc 2),
-          Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) ≤ r_max →
-          let traj := jointGDState (1 / 4) (c_η * (L : ℝ)) B₀ W₀ X₀ YStar
-          (∀ t : ℕ, preNormAttnLoss (1 / 4) (traj t).1 (traj t).2 X₀ YStar ≤
-            q ^ t * preNormAttnLoss (1 / 4) B₀ W₀ X₀ YStar) ∧
-          Filter.Tendsto (fun t => preNormAttnLoss (1 / 4) (traj t).1 (traj t).2 X₀ YStar)
-            Filter.atTop (nhds 0))
 
 ```

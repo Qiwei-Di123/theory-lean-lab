@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "94b46c9",
-  "commit_date": "2026-12-31 08:11:44 +0000",
-  "generated_at": "2026-12-31 08:18 UTC",
+  "commit_sha": "c1d1077",
+  "commit_date": "2026-12-31 08:52:14 +0000",
+  "generated_at": "2026-12-31 08:56 UTC",
   "integrity_passed": true,
-  "total_lean_files": 306,
-  "total_lines": 311925,
-  "total_theorems": 2176,
-  "total_lemmas": 1505,
+  "total_lean_files": 307,
+  "total_lines": 314435,
+  "total_theorems": 2190,
+  "total_lemmas": 1548,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 45,
     "O": 50,
     "D": 47,
-    "M": 39
+    "M": 40
   },
   "recent_modules": [
+    {
+      "id": "M39",
+      "title": "M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Breaks the Gaussian Batch-Size No-Go — via Posterior Spectral Shrinkage",
+      "theorems": 14,
+      "file": "TheoryLab/NNSubRiemannian/M39SampleBatchPosteriorPolar.lean"
+    },
     {
       "id": "A45",
       "title": "A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asymmetric Polar Training — With True End-to-End Backpropagated Gradients",
@@ -71,32 +77,26 @@
       "title": "O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Nonconvex Coercive Even Lyapunov Potential, Asymptotic Sign Reversal, — Sharp Top-`m`",
       "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean"
-    },
-    {
-      "id": "O47",
-      "title": "O47 (`O-1` | `O02 × O05 × O15 × O41 × O44 × O45`): — Non-Aligned `(a, b)` Asymmetric Polar Dynamics, Hidden Lyapunov No-Limit-Cycle Theorem, — Pareto Frontier `(1/2, b)` vs. `(b, b",
-      "theorems": 11,
-      "file": "TheoryLab/NNSubRiemannian/O47AsymmetricPolarParetoAndCycles.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 191.5,
-      "est_tokens": 54680
+      "size_kb": 200.7,
+      "est_tokens": 57239
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 47.5,
-      "est_tokens": 13126
+      "size_kb": 42.0,
+      "est_tokens": 11682
     },
     "papers": {
       "filename": "packet_papers.md",
       "rel_path": "docs/review/packet_papers.md",
-      "size_kb": 92.0,
-      "est_tokens": 26117
+      "size_kb": 101.1,
+      "est_tokens": 28638
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 236.5,
-      "est_tokens": 64133
+      "size_kb": 245.3,
+      "est_tokens": 66576
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1258.8,
-      "est_tokens": 342962
+      "size_kb": 1267.7,
+      "est_tokens": 345406
     }
   }
 }
