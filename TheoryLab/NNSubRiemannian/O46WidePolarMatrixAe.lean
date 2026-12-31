@@ -706,7 +706,7 @@ private lemma analyticAt_polarMat_entry {m n : ℕ} {U₀ : Mat m n} (hU₀ : U�
           simp [Matrix.transpose_mul])
     filter_upwards [hopen, hg_u] with U hUo hUg
     have hdetU : (toMat U * (toMat U)ᵀ).det ≠ 0 := hUo
-    simp only [polarMat, hdetU, ↓reduceIte, hUg, toMat_ofMat]
+    simp only [polarMat, hUg, toMat_ofMat]; split_ifs with h <;> [rfl; exact absurd hdetU h]
   exact hprod_an.congr hev.symm
 
 lemma analyticAt_polarMat {m n : ℕ} {U₀ : Mat m n} (hU₀ : U₀ ∈ fullRankSet m n) :
@@ -731,15 +731,15 @@ lemma measurable_polarMat (m n : ℕ) : Measurable (polarMat (m := m) (n := n)) 
   · have hsplit : (fullRankSet m n).indicator (fun U => polarMat U i j) ⁻¹' s =
         (fullRankSet m n ∩ (fun U => polarMat U i j) ⁻¹' s) ∪ (fullRankSet m n)ᶜ := by
       ext U; by_cases hU : U ∈ fullRankSet m n
-      · simp [Set.indicator_of_mem hU, hU]
-      · simp [Set.indicator_of_notMem hU, h0, hU]
+      · simp [hU]
+      · simp [h0, hU]
     rw [hsplit]
     exact (hc_ij.isOpen_inter_preimage hopen hs).measurableSet.union hopen.measurableSet.compl
   · have hsplit : (fullRankSet m n).indicator (fun U => polarMat U i j) ⁻¹' s =
         fullRankSet m n ∩ (fun U => polarMat U i j) ⁻¹' s := by
       ext U; by_cases hU : U ∈ fullRankSet m n
-      · simp [Set.indicator_of_mem hU, hU]
-      · simp [Set.indicator_of_notMem hU, h0, hU]
+      · simp [hU]
+      · simp [h0, hU]
     rw [hsplit]
     exact (hc_ij.isOpen_inter_preimage hopen hs).measurableSet
 
@@ -879,19 +879,24 @@ private lemma hasFDerivAt_polarMat {m n : ℕ} {U : Mat m n} (hU : U ∈ fullRan
         (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j).comp
           (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) i)).comp gram') U := by
       intro i j
-      have hsum : HasFDerivAt (fun W : Mat m n => ∑ l : Fin n, W i l * W j l)
-          (∑ l : Fin n,
-            ((U j l) • ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) l).comp
-              (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin n → ℝ) i)) +
-             (U i l) • ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) l).comp
-              (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin n → ℝ) j)))) U := by
-        refine HasFDerivAt.sum fun l _ => ?_
+      have hterm : ∀ l : Fin n, HasFDerivAt (fun W : Mat m n => W i l * W j l)
+          ((U j l) • ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) l).comp
+            (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin n → ℝ) i)) +
+           (U i l) • ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) l).comp
+            (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin n → ℝ) j))) U := fun l => by
         have p1 := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) l).comp
           (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin n → ℝ) i)).hasFDerivAt (x := U)
         have p2 := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) l).comp
           (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin n → ℝ) j)).hasFDerivAt (x := U)
         refine (p1.mul p2).congr_fderiv ?_
         ext H; simp [mul_comm, add_comm]
+      have hsum : HasFDerivAt (fun W : Mat m n => ∑ l : Fin n, W i l * W j l)
+          (∑ l : Fin n,
+            ((U j l) • ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) l).comp
+              (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin n → ℝ) i)) +
+             (U i l) • ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) l).comp
+              (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin n → ℝ) j)))) U :=
+        HasFDerivAt.fun_sum fun l _ => hterm l
       refine hsum.congr_fderiv ?_
       ext H
       simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply,
@@ -915,32 +920,34 @@ private lemma hasFDerivAt_polarMat {m n : ℕ} {U : Mat m n} (hU : U ∈ fullRan
       { toFun := fun A => LinearMap.toContinuousLinearMap
           { toFun := fun B => ofMat (toMat A * toMat B)
             map_add' := fun B₁ B₂ => by
-              funext i j; simp only [Matrix.mul_add]; rfl
+              funext i j; exact congrArg (fun M : Matrix (Fin m) (Fin n) ℝ => M i j)
+                (Matrix.mul_add (toMat A) (toMat B₁) (toMat B₂))
             map_smul' := fun r B => by
-              funext i j; simp only [Matrix.mul_smul]; rfl }
+              funext i j; exact congrArg (fun M : Matrix (Fin m) (Fin n) ℝ => M i j)
+                (Matrix.mul_smul (toMat A) r (toMat B)) }
         map_add' := fun A₁ A₂ => by
-          ext B i j; simp only [Matrix.add_mul]; rfl
+          ext B i j; exact congrArg (fun M : Matrix (Fin m) (Fin n) ℝ => M i j)
+            (Matrix.add_mul (toMat A₁) (toMat A₂) (toMat B))
         map_smul' := fun r A => by
-          ext B i j; simp only [Matrix.smul_mul]; rfl }
+          ext B i j; exact congrArg (fun M : Matrix (Fin m) (Fin n) ℝ => M i j)
+            (Matrix.smul_mul r (toMat A) (toMat B)) }
   have hprod_d := ((mulRect.hasFDerivAt (x := ofMat (spdSqrt (toMat U * (toMat U)ᵀ))⁻¹)).comp U
     hXinv_d).clm_apply (hasFDerivAt_id U)
   have hev : polarMat (m := m) (n := n) =ᶠ[𝓝 U]
       fun W => mulRect (ofMat (toMat (ofMat (spdSqrt (toMat (gram W)))))⁻¹) W := by
     filter_upwards [(isOpen_fullRankSet m n).mem_nhds hU] with W hW
     have hdetW : (toMat W * (toMat W)ᵀ).det ≠ 0 := hW
-    simp only [polarMat, hdetW, ↓reduceIte, mulRect, gram, toMat_ofMat,
+    simp only [polarMat, mulRect, gram, toMat_ofMat,
       LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
+    split_ifs with h <;> [rfl; exact absurd hdetW h]
   refine (hprod_d.congr_of_eventuallyEq hev).congr_fderiv ?_
   ext H i j
-  change (-(spdSqrt (toMat U * (toMat U)ᵀ))⁻¹ *
-        toMat (sylvesterInvCLM (spdSqrt (toMat U * (toMat U)ᵀ)) (gram' H)) *
-        (spdSqrt (toMat U * (toMat U)ᵀ))⁻¹ * toMat U +
-      (spdSqrt (toMat U * (toMat U)ᵀ))⁻¹ * toMat H) i j =
-    ((spdSqrt (toMat U * (toMat U)ᵀ))⁻¹ * toMat H +
-      (-(spdSqrt (toMat U * (toMat U)ᵀ))⁻¹ *
-        toMat (sylvesterInvCLM (spdSqrt (toMat U * (toMat U)ᵀ)) (gram' H)) *
-        (spdSqrt (toMat U * (toMat U)ᵀ))⁻¹) * toMat U) i j
-  simp only [Matrix.add_apply, Matrix.neg_mul]; ring
+  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.flip_apply, ContinuousLinearMap.id_apply, Function.comp_apply,
+    id_eq, mulRect, matInvDerivCLM, gram, polarMatDerivCLM, gram',
+    LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+    toMat_ofMat, ofMat, Pi.add_apply, Matrix.add_apply, Matrix.neg_mul]
+  ring
 
 private noncomputable def polarStepJacCLM {m n : ℕ} (lam k : Fin n → ℝ) (c : ℝ) (U : Mat m n) :
     Mat m n →L[ℝ] Mat m n :=
@@ -1092,7 +1099,7 @@ private lemma analyticOnNhd_det_polarStepJac {m n : ℕ} (lam k : Fin n → ℝ)
             (fun t => (Hm * (toMat U)ᵀ + toMat U * Hmᵀ) t.1 t.2) (a, b)) *
           (toMat (g (gram U)))⁻¹)) * toMat U) p.1 p.2) U₀ :=
       analyticAt_matMul (fun r s => (hprod_an r s).neg) hU_an p.1 p.2
-    have hterm2 := analyticAt_matMul hXinv_an (fun _ _ => analyticAt_const) p.1 p.2
+    have hterm2 := analyticAt_matMul (f := fun U : Mat m n => (toMat (g (gram U)))⁻¹) (g := fun _ => Hm) hXinv_an (fun _ _ => analyticAt_const) p.1 p.2
     have hres := analyticAt_const.sub ((analyticAt_const.mul (hterm1.add hterm2)).mul analyticAt_const)
     exact hres.congr (Filter.Eventually.of_forall fun _ => by
       simp only [entryF, Matrix.add_apply])

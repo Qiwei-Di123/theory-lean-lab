@@ -2189,10 +2189,10 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
   let badBase : Set (Mat m n) :=
     (fullRankSet m n)ᶜ ∪ ⋃ S : {S // S ∈ nonTop}, ⋂ t : ℕ, G^[t] ⁻¹' W_of S
   have hbadBase_null : (volume : Measure (Mat m n)) badBase = 0 := by
-    refine measure_union_null (volume_fullRankSet_compl_eq_zero m n) ?_
+    refine measure_union_null (volume_fullRankSet_compl_eq_zero hmn) ?_
     exact measure_iUnion_null fun S => hW_null S
   have hqmp_G : QuasiMeasurePreserving G (volume : Measure (Mat m n)) volume :=
-    quasiMeasurePreserving_polarStepMat hmn lam k hlam0 hlam1 hk hc
+    quasiMeasurePreserving_polarStepMat hmn lam k c hlam1
   let badAll : Set (Mat m n) := ⋃ t : ℕ, G^[t] ⁻¹' badBase
   have hbadAll_null : (volume : Measure (Mat m n)) badAll = 0 :=
     measure_iUnion_null fun t => (hqmp_G.iterate t).preimage_null hbadBase_null
@@ -2377,7 +2377,7 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
     have hsym_star : ((toMat Pstar)ᵀ * toMat Pstar * Matrix.diagonal μ)ᵀ =
         (toMat Pstar)ᵀ * toMat Pstar * Matrix.diagonal μ := by
       ext j₁ j₂
-      have hS_sym : ∀ t : ℕ, (S_mat t)ᵀ = S_mat t := fun t => (isRectPolar_polarMat (hfull t)).symm
+      have hS_sym : ∀ t : ℕ, (S_mat t)ᵀ = S_mat t := fun t => (isRectPolar_polarMat (hfull t)).2.1.1
       have hU_lim_sub : ∀ i j, Filter.Tendsto (fun q => U (φ (ψ q)) i j)
           Filter.atTop (nhds (c * Pstar i j * μ j)) := fun i j => by
         have h1 := ((hE_ij i j).comp hsub_mono.tendsto_atTop)
