@@ -166,7 +166,8 @@ lemma pMin_pMax_bounds {n : ℕ} {s : Fin n → ℝ} {δ : ℝ}
   refine ⟨?_, ?_, ?_⟩
   · unfold pMinEig; dsimp only; rw [Finset.lt_inf'_iff]
     intro p hp; exact (pairShrinkSlope_pos_and_lt_one (hs p.1) (Finset.mem_filter.mp hp).2 hδ).1
-  · rcases hns with ⟨i, j, hij⟩
+  · have hns' := hns
+    rcases hns' with ⟨i, j, hij⟩
     exact (pMinEig_le hns hij).trans (le_pMaxEig hns hij)
   · unfold pMaxEig; dsimp only; rw [Finset.sup'_lt_iff]
     intro p hp; exact (pairShrinkSlope_pos_and_lt_one (hs p.1) (Finset.mem_filter.mp hp).2 hδ).2
@@ -445,7 +446,8 @@ theorem sameBatchG_ae_mvPoly_ne_zero {m n N : ℕ} {X : Matrix (Fin n) (Fin N) �
         fun t => sameBatchG X σ_w σ_ε z (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2 :=
       funext fun t => heval_G z _ _
     change MvPolynomial.eval z (MvPolynomial.eval₂ MvPolynomial.C _ p) = _
-    rw [hcomp, hC, hfun]; rfl
+    rw [hcomp, hC]
+    exact congrArg (fun g => MvPolynomial.eval₂ (RingHom.id ℝ) g p) hfun
   have hq_ne : q ≠ 0 := by
     intro hq0
     apply hp
@@ -475,14 +477,18 @@ private noncomputable def matPoly (m n : ℕ) : Matrix (Fin m) (Fin n) (MvPolyno
 private lemma map_eval_matPoly {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) :
     (matPoly m n).map (MvPolynomial.eval (fun t => M (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2)) = M := by
   ext i j
-  change M (finProdFinEquiv.symm (finProdFinEquiv (i, j))).1 (finProdFinEquiv.symm (finProdFinEquiv (i, j))).2 = M i j
-  rw [Equiv.symm_apply_apply]
+  simp only [matPoly, Matrix.map_apply, Matrix.of_apply, MvPolynomial.eval_X, Equiv.symm_apply_apply]
 
-private lemma ringHom_mapMatrix_eq_map {α β R S : Type*} [Semiring R] [Semiring S]
-    (φ : R →+* S) (A : Matrix α β R) : φ.mapMatrix A = A.map φ := rfl
+private lemma ringHom_mapMatrix_eq_map {α R S : Type*} [Fintype α] [DecidableEq α]
+    [Semiring R] [Semiring S] (φ : R →+* S) (A : Matrix α α R) : φ.mapMatrix A = A.map φ := rfl
 
-private lemma matrix_transpose_map {α β R S : Type*} (φ : R → S) (A : Matrix α β R) :
+private lemma matrix_transpose_map {m n : ℕ} {R S : Type*} (φ : R → S) (A : Matrix (Fin m) (Fin n) R) :
     Aᵀ.map φ = (A.map φ)ᵀ := rfl
+
+private lemma matrix_map_mul {m p n : ℕ} {R S : Type*} [Semiring R] [Semiring S]
+    (φ : R →+* S) (A : Matrix (Fin m) (Fin p) R) (B : Matrix (Fin p) (Fin n) R) :
+    (A * B).map φ = A.map φ * B.map φ := by
+  ext r c; simp [Matrix.mul_apply, Matrix.map_apply, map_sum, map_mul]
 
 /-- `sameBatchG` has full row rank `stdGaussMeasure`-a.e. for all `1 ≤ m ≤ n`. -/
 lemma sameBatchG_ae_wide_full_rank {m n N : ℕ} (hmn : m ≤ n)
@@ -591,15 +597,9 @@ lemma sameBatchG_ae_tall_gram_mix {m n N : ℕ} (hm : 1 ≤ m)
       MvPolynomial.eval (fun t => M (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2) P =
       (Qᵀ * (Mᵀ * M) * Q) i₀ j₀ := fun M => by
     let φ := MvPolynomial.eval (fun t => M (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2)
-    have hmap_mul : ∀ {α β γ : Type*} [Fintype β]
-        (A : Matrix α β (MvPolynomial (Fin (m * n)) ℝ))
-        (B : Matrix β γ (MvPolynomial (Fin (m * n)) ℝ)),
-        (A * B).map φ = A.map φ * B.map φ := fun A B => by
-      ext r c; simp [Matrix.mul_apply, Matrix.map_apply, map_sum, map_mul]
+    have hQmap : Qp.map φ = Q := by ext r c; simp [Qp, φ, Matrix.map_apply]
     have hmat : (Qpᵀ * ((matPoly m n)ᵀ * matPoly m n) * Qp).map φ = Qᵀ * (Mᵀ * M) * Q := by
-      rw [hmap_mul, hmap_mul, hmap_mul, matrix_transpose_map, matrix_transpose_map, map_eval_matPoly]
-      have hQmap : Qp.map φ = Q := by ext r c; simp [Qp, φ, Matrix.map_apply]
-      rw [hQmap]
+      simp only [matrix_map_mul φ, matrix_transpose_map φ, map_eval_matPoly, hQmap]
     exact congrFun (congrFun hmat i₀) j₀
   have hP_ne : P ≠ 0 := by
     intro h0
@@ -650,22 +650,17 @@ lemma sameBatchG_ae_wide_proj_mix {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
       MvPolynomial.eval (fun t => M (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2) P =
       (Qᵀ * ((M * Sinv)ᵀ * ((M * Sinv) * (M * Sinv)ᵀ).adjugate * (M * Sinv)) * Q) i₀ j₀ := fun M => by
     let φ := MvPolynomial.eval (fun t => M (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2)
-    have hmap_mul : ∀ {α β γ : Type*} [Fintype β]
-        (A : Matrix α β (MvPolynomial (Fin (m * n)) ℝ))
-        (B : Matrix β γ (MvPolynomial (Fin (m * n)) ℝ)),
-        (A * B).map φ = A.map φ * B.map φ := fun A B => by
-      ext r c; simp [Matrix.mul_apply, Matrix.map_apply, map_sum, map_mul]
     have hAmap : Ap.map φ = M * Sinv := by
-      dsimp only [Ap]; rw [hmap_mul, map_eval_matPoly]
+      dsimp only [Ap]; rw [matrix_map_mul φ, map_eval_matPoly]
       congr 1; ext r c; simp [φ, Matrix.map_apply]
     have hQmap : Qp.map φ = Q := by ext r c; simp [Qp, φ, Matrix.map_apply]
     have hadj : ((Ap * Apᵀ).adjugate).map φ = ((M * Sinv) * (M * Sinv)ᵀ).adjugate := by
       have h := RingHom.map_adjugate φ (Ap * Apᵀ)
-      rw [ringHom_mapMatrix_eq_map, ringHom_mapMatrix_eq_map, hmap_mul, matrix_transpose_map, hAmap] at h
+      rw [ringHom_mapMatrix_eq_map, ringHom_mapMatrix_eq_map, matrix_map_mul φ, matrix_transpose_map φ, hAmap] at h
       exact h
     have hmat : (Qpᵀ * (Apᵀ * (Ap * Apᵀ).adjugate * Ap) * Qp).map φ =
         Qᵀ * ((M * Sinv)ᵀ * ((M * Sinv) * (M * Sinv)ᵀ).adjugate * (M * Sinv)) * Q := by
-      rw [hmap_mul, hmap_mul, hmap_mul, hmap_mul, matrix_transpose_map, matrix_transpose_map, hAmap, hQmap, hadj]
+      simp only [matrix_map_mul φ, matrix_transpose_map φ, hAmap, hQmap, hadj]
     exact congrFun (congrFun hmat i₀) j₀
   have hP_ne : P ≠ 0 := by
     intro h0
@@ -780,7 +775,7 @@ lemma sameBatchG_ae_wide_proj_mix {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
       rw [hrw, hAQ, hadj_diag]
       simp only [Matrix.mul_apply, Matrix.mul_diagonal, Matrix.transpose_apply, Aq, Matrix.of_apply]
       rw [Finset.sum_eq_single ⟨0, hm⟩]
-      · simp [hne, hne.symm]
+      · simp [Matrix.diagonal_apply, hne, hne.symm]
       · intro r _ hne_r
         have hrv : r.val ≠ 0 := fun h => hne_r (Fin.ext h)
         have hp := hpick_ne_0 r hrv
@@ -942,17 +937,17 @@ private lemma extend_orthonormal_rows {m n : ℕ} (hmn : m ≤ n)
       rw [hr1, hr2, orthonormal_iff_ite.mp hv_orth]
       by_cases heq : r₁ = r₂
       · subst heq; simp
-      · have hne : (⟨r₁.val, h1⟩ : Fin m) ≠ ⟨r₂.val, h2⟩ := fun h => heq (Fin.ext (congrArg Fin.val h))
+      · have hne : (⟨r₁.val, h1⟩ : Fin m) ≠ ⟨r₂.val, h2⟩ := fun h => heq (Fin.ext (congrArg (Fin.val : Fin m → ℕ) h))
         simp [heq, hne]
     · have hr1 : rowVec r₁ = v ⟨r₁.val, h1⟩ := dif_pos h1
       have hr2 : rowVec r₂ = (bp ⟨r₂.val - m, by omega⟩ : EuclideanSpace ℝ (Fin n)) := dif_neg h2
       have hne : r₁ ≠ r₂ := fun h => h2 (h ▸ h1)
-      rw [hr1, hr2, if_neg hne, real_inner_comm]
+      rw [hr1, hr2, if_neg hne]
       exact (bp ⟨r₂.val - m, by omega⟩).property (v ⟨r₁.val, h1⟩) (Submodule.subset_span ⟨⟨r₁.val, h1⟩, rfl⟩)
     · have hr1 : rowVec r₁ = (bp ⟨r₁.val - m, by omega⟩ : EuclideanSpace ℝ (Fin n)) := dif_neg h1
       have hr2 : rowVec r₂ = v ⟨r₂.val, h2⟩ := dif_pos h2
       have hne : r₁ ≠ r₂ := fun h => h1 (h ▸ h2)
-      rw [hr1, hr2, if_neg hne]
+      rw [hr1, hr2, if_neg hne, real_inner_comm]
       exact (bp ⟨r₁.val - m, by omega⟩).property (v ⟨r₂.val, h2⟩) (Submodule.subset_span ⟨⟨r₂.val, h2⟩, rfl⟩)
     · have hr1 : rowVec r₁ = (bp ⟨r₁.val - m, by omega⟩ : EuclideanSpace ℝ (Fin n)) := dif_neg h1
       have hr2 : rowVec r₂ = (bp ⟨r₂.val - m, by omega⟩ : EuclideanSpace ℝ (Fin n)) := dif_neg h2
@@ -963,7 +958,7 @@ private lemma extend_orthonormal_rows {m n : ℕ} (hmn : m ≤ n)
       by_cases heq : r₁ = r₂
       · subst heq; simp
       · have hne : (⟨r₁.val - m, by omega⟩ : Fin (n - m)) ≠ ⟨r₂.val - m, by omega⟩ :=
-          fun h => heq (Fin.ext (by have := congrArg Fin.val h; omega))
+          fun h => heq (Fin.ext (by have hval : r₁.val - m = r₂.val - m := congrArg (Fin.val : Fin (n - m) → ℕ) h; omega))
         simp [heq, hne]
   have hW2 : Wᵀ * W = 1 := Matrix.mul_eq_one_comm.mp hW_orth
   have hEmW : Q₀ = Em * W := by
@@ -972,7 +967,7 @@ private lemma extend_orthonormal_rows {m n : ℕ} (hmn : m ≤ n)
     rw [Finset.sum_eq_single ⟨i.val, lt_of_lt_of_le i.isLt hmn⟩]
     · simp only [↓reduceIte, one_mul, W, Matrix.of_apply]
       have : rowVec ⟨i.val, lt_of_lt_of_le i.isLt hmn⟩ = v i := dif_pos i.isLt
-      rw [this]; rfl
+      rw [this]
     · intro k _ hne
       have hne_val : i.val ≠ k.val := fun heq => hne (Fin.ext heq.symm)
       simp [hne_val]
@@ -1114,7 +1109,7 @@ private lemma frobNorm_le_sum_abs {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
   have hsq : frobNorm A ^ 2 ≤ (∑ i : Fin m, ∑ j : Fin n, |A i j|) ^ 2 := by
     rw [frobNorm_sq_eq_sum]
-    have hstep : ∀ (ι : Type*) (s : Finset ι) (f : ι → ℝ), (∀ x ∈ s, 0 ≤ f x) →
+    have hstep : ∀ (ι : Type) (s : Finset ι) (f : ι → ℝ), (∀ x ∈ s, 0 ≤ f x) →
         ∑ x ∈ s, f x ^ 2 ≤ (∑ x ∈ s, f x) ^ 2 := by
       intro ι s f hf; induction s using Finset.cons_induction with
       | empty => simp
@@ -1145,9 +1140,7 @@ private lemma integrable_frobNorm_sameBatchG {m n N : ℕ} (X : Matrix (Fin n) (
       funext z; rw [frobInner_eq_sum]; exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => (sq _).symm
     rw [heq]
     refine Finset.measurable_sum _ fun i _ => Finset.measurable_sum _ fun j _ => ?_
-    have hg : (fun z => sameBatchG (m := m) X σ_w σ_ε z i j) = fun z => dotVec (gVec X σ_w σ_ε i j) z :=
-      funext fun z => sameBatchG_eq_dot X σ_w σ_ε z i j
-    rw [hg]
+    simp_rw [sameBatchG_eq_dot]
     exact (Finset.measurable_sum _ fun t _ => measurable_const.mul (measurable_pi_apply t)).pow_const 2
   have hdom : Integrable (fun z => ∑ i : Fin m, ∑ j : Fin n, ∑ t : Fin (m * n + m * N),
       |gVec X σ_w σ_ε i j t| * |z t|) μ :=
@@ -1182,8 +1175,8 @@ private lemma cauchy_anticomonotone_neg_of_cut {n : ℕ} (σ τ l : Fin n → �
   have hneg_T : Wᵀ * Matrix.diagonal (fun k => -τ k) * W = -Tt := by
     dsimp only [Tt]
     rw [show Matrix.diagonal (fun k => -τ k) = -Matrix.diagonal τ by
-      ext i j; simp only [Matrix.neg_apply, Matrix.diagonal_apply]; by_cases h : i = j <;> simp [h]]
-    simp [Matrix.mul_neg, Matrix.neg_mul]
+      ext i j; simp only [Matrix.neg_apply, Matrix.diagonal_apply]; by_cases h : i = j <;> simp [h],
+      Matrix.mul_neg, Matrix.neg_mul]
   rw [hneg_T] at hpos
   have heq : ∑ i : Fin n, ∑ j : Fin n, ((σ i - σ j) ^ 2 / (σ i + σ j)) * (-Tt) i j * Lt j i =
       -(∑ i : Fin n, ∑ j : Fin n, ((σ i - σ j) ^ 2 / (σ i + σ j)) * Tt i j * Lt j i) := by
@@ -1286,8 +1279,10 @@ private lemma tall_gram_det_ne_zero_iff_scale {m n : ℕ} (G : Matrix (Fin m) (F
   have hw_ne : (scaleMat Q s a).mulVec v ≠ 0 := fun hw0 =>
     hv_ne ((scaleMat_mulVec_eq_zero_iff hQ1 hQ2 hs a v).mp hw0)
   have hGw : (Gᵀ * G).mulVec ((scaleMat Q s a).mulVec v) = 0 := by
-    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    change Gᵀ.mulVec (A.mulVec v) = 0; rw [hAv, Matrix.mulVec_zero]
+    calc (Gᵀ * G).mulVec ((scaleMat Q s a).mulVec v)
+        = Gᵀ.mulVec (G.mulVec ((scaleMat Q s a).mulVec v)) := (Matrix.mulVec_mulVec _ _ _).symm
+      _ = Gᵀ.mulVec (A.mulVec v) := by rw [Matrix.mulVec_mulVec]
+      _ = 0 := by rw [hAv, Matrix.mulVec_zero]
   exact hdet (Matrix.exists_mulVec_eq_zero_iff.mp ⟨_, hw_ne, hGw⟩)
 
 /-- **Unified Tall/Square Pointwise Derivative (`1 ≤ n ≤ m`)**:
@@ -1340,7 +1335,7 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
         = Wᵀ * Matrix.diagonal σ * (W * Wᵀ) * Matrix.diagonal σ * W := by simp only [Matrix.mul_assoc]
       _ = Wᵀ * (Matrix.diagonal σ * Matrix.diagonal σ) * W := by rw [hW1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       _ = Wᵀ * Matrix.diagonal (fun i => σ i ^ 2) * W := by
-          rw [Matrix.diagonal_mul_diagonal]; congr 2; funext i; exact (sq (σ i)).symm
+          rw [Matrix.diagonal_mul_diagonal, show (fun i => σ i * σ i) = fun i => σ i ^ 2 from funext fun i => (sq (σ i)).symm]
   have hWGW : W * (scaleMat Q s (-a₀) * (Gᵀ * G) * scaleMat Q s (-a₀)) * Wᵀ =
       Matrix.diagonal (fun i => σ i ^ 2) := by
     have heq : scaleMat Q s (-a₀) * (Gᵀ * G) * scaleMat Q s (-a₀) = (A a₀)ᵀ * A a₀ := by
@@ -1356,11 +1351,11 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
       rw [hG₀_eq]
       have htr : Matrix.trace (Wᵀ * Matrix.diagonal (fun i => σ i ^ 2) * W) = ∑ i : Fin n, σ i ^ 2 := by
         rw [show Wᵀ * Matrix.diagonal (fun i => σ i ^ 2) * W = Wᵀ * (Matrix.diagonal (fun i => σ i ^ 2) * W) by
-          simp only [Matrix.mul_assoc], Matrix.trace_mul_comm, ← Matrix.mul_assoc, hW1, Matrix.one_mul]
+          simp only [Matrix.mul_assoc], Matrix.trace_mul_comm, Matrix.mul_assoc, hW1, Matrix.mul_one]
         simp [Matrix.trace, Matrix.diag]
       rw [htr]; exact Finset.sum_nonneg fun _ _ => sq_nonneg _)]
     rw [hG₀_eq, show Wᵀ * Matrix.diagonal (fun i => σ i ^ 2) * W = Wᵀ * (Matrix.diagonal (fun i => σ i ^ 2) * W) by
-      simp only [Matrix.mul_assoc], Matrix.trace_mul_comm, ← Matrix.mul_assoc, hW1, Matrix.one_mul]
+      simp only [Matrix.mul_assoc], Matrix.trace_mul_comm, Matrix.mul_assoc, hW1, Matrix.mul_one]
     simp [Matrix.trace, Matrix.diag]
   have hσ_le : ∀ i, σ i ≤ frobNorm (A a₀) := fun i => by
     have hsq : σ i ^ 2 ≤ frobNorm (A a₀) ^ 2 := by
@@ -1383,8 +1378,6 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
     have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun r _ => (hA_d r i).mul (hA_d r j)
     convert hsum using 1
     have hL_sym : Lᵀ = L := orthDiag_transpose Q _
-    simp only [G_d, Matrix.neg_apply, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
-      Finset.sum_add_distrib, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_neg_distrib]
     have ht1 : ∑ r : Fin m, (-(∑ l : Fin n, A a₀ r l * L l i)) * A a₀ r j =
         -∑ l : Fin n, L i l * ∑ r : Fin m, A a₀ r l * A a₀ r j := by
       simp_rw [neg_mul, Finset.sum_neg_distrib, Finset.sum_mul]
@@ -1397,10 +1390,14 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
       simp_rw [mul_neg, Finset.sum_neg_distrib, Finset.mul_sum]
       rw [Finset.sum_comm]; congr 1; refine Finset.sum_congr rfl fun l _ => ?_
       rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun r _ => by ring
-    have := Finset.sum_add_distrib (s := Finset.univ)
-      (f := fun r : Fin m => (-(∑ l : Fin n, A a₀ r l * L l i)) * A a₀ r j)
-      (g := fun r : Fin m => A a₀ r i * (-(∑ l : Fin n, A a₀ r l * L l j)))
-    rw [this, ht1, ht2]; ring
+    calc G_d i j
+        = -(∑ l : Fin n, L i l * ∑ r : Fin m, A a₀ r l * A a₀ r j) +
+          -(∑ l : Fin n, (∑ r : Fin m, A a₀ r i * A a₀ r l) * L l j) := by
+            simp only [G_d, Matrix.neg_apply, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply]; ring
+      _ = (∑ r : Fin m, (-(∑ l : Fin n, A a₀ r l * L l i)) * A a₀ r j) +
+          (∑ r : Fin m, A a₀ r i * (-(∑ l : Fin n, A a₀ r l * L l j))) := by rw [← ht1, ← ht2]
+      _ = ∑ r : Fin m, ((-(A a₀ * L)) r i * A a₀ r j + A a₀ r i * (-(A a₀ * L)) r j) := by
+            rw [← Finset.sum_add_distrib]; simp only [Matrix.neg_apply, Matrix.mul_apply]
   let Lt := W * L * Wᵀ
   let Tt := W * T * Wᵀ
   let Htilde' : Matrix (Fin n) (Fin n) ℝ :=
@@ -1418,12 +1415,15 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
       field_simp [(by linarith [hσ i, hσ j] : σ i + σ j ≠ 0)]; ring
     calc H a₀ * H_ans + H_ans * H a₀
         = (Wᵀ * Matrix.diagonal σ * W) * (Wᵀ * Htilde' * W) +
-          (Wᵀ * Htilde' * W) * (Wᵀ * Matrix.diagonal σ * W) := by rw [hH₀_eq]
+          (Wᵀ * Htilde' * W) * (Wᵀ * Matrix.diagonal σ * W) := by dsimp only [H, H_ans]; rw [hH₀_eq]
       _ = Wᵀ * (Matrix.diagonal σ * Htilde' + Htilde' * Matrix.diagonal σ) * W := by
-          simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
-          rw [← Matrix.mul_assoc W Wᵀ, hW1, Matrix.one_mul]
-          congr 1; simp only [Matrix.mul_assoc]
-          rw [← Matrix.mul_assoc W Wᵀ, hW1, Matrix.one_mul]
+          rw [Matrix.mul_add, Matrix.add_mul]; congr 1
+          · calc (Wᵀ * Matrix.diagonal σ * W) * (Wᵀ * Htilde' * W)
+                = Wᵀ * Matrix.diagonal σ * (W * Wᵀ) * Htilde' * W := by simp only [Matrix.mul_assoc]
+              _ = Wᵀ * (Matrix.diagonal σ * Htilde') * W := by rw [hW1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+          · calc (Wᵀ * Htilde' * W) * (Wᵀ * Matrix.diagonal σ * W)
+                = Wᵀ * Htilde' * (W * Wᵀ) * Matrix.diagonal σ * W := by simp only [Matrix.mul_assoc]
+              _ = Wᵀ * (Htilde' * Matrix.diagonal σ) * W := by rw [hW1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       _ = Wᵀ * (-(Lt * Matrix.diagonal (fun i => σ i ^ 2) + Matrix.diagonal (fun i => σ i ^ 2) * Lt)) * W := by
           rw [hmid]
       _ = -(Wᵀ * Lt * (W * Wᵀ) * Matrix.diagonal (fun i => σ i ^ 2) * W +
@@ -1457,10 +1457,14 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
         simp_rw [Finset.mul_sum, Finset.sum_mul]; rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
       rw [this]; exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
-    dsimp only [tallPolarOp]; unfold polarMat
-    simp only [O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_transpose, hS_eq]
-    change (if ((A a)ᵀ * A a).det ≠ 0 then _ else _)ᵀ = _
-    rw [if_pos (hdetA a), O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_mul, Matrix.transpose_transpose,
+    have h1 : polarMat (O46WidePolarMatrixAe.ofMat (A a)ᵀ) =
+        O46WidePolarMatrixAe.ofMat ((H a)⁻¹ * (A a)ᵀ) := by
+      unfold polarMat
+      simp only [O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_transpose]
+      rw [if_pos (hdetA a)]
+    dsimp only [tallPolarOp]
+    rw [show O46WidePolarMatrixAe.toMat (fun r c => G r c) = G from rfl, hS_eq, h1,
+      O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_mul, Matrix.transpose_transpose,
       (isSPD_inv (spdSqrt_spec hG_spd).1).1]
   have hP_d : HasMatDerivAt (fun a => A a * (H a)⁻¹)
       (-(A a₀ * L) * (H a₀)⁻¹ + A a₀ * (-(H a₀)⁻¹ * H_ans * (H a₀)⁻¹)) a₀ := fun i j => by
@@ -1473,7 +1477,7 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
   -- Lower bound `fp a₀ ≥ (∑ σ_i) * min_j τ_j`
   have hfp_lb : (∑ i : Fin n, σ i) * (Finset.inf' Finset.univ ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun j => tauEig (s j) δ b a₀)) ≤ fp a₀ := by
     have hf_val : fp a₀ = Matrix.trace (Tt * Matrix.diagonal σ) := by
-      dsimp only [fp]; rw [hP_eq a₀, hB₀]; unfold frobInner
+      dsimp only [fp]; rw [hP_eq a₀, show G * orthDiag Q (fun j => (s j + δ)⁻¹ * s j ^ (-b)) = B₀ from rfl, hB₀]; unfold frobInner
       calc Matrix.trace ((A a₀ * T)ᵀ * (A a₀ * (H a₀)⁻¹))
           = Matrix.trace (T * (((A a₀)ᵀ * A a₀) * (H a₀)⁻¹)) := by
               rw [Matrix.transpose_mul, orthDiag_transpose]; simp only [Matrix.mul_assoc]
@@ -1491,19 +1495,22 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
     rw [hf_val]; simp only [Matrix.trace, Matrix.diag, Matrix.mul_diagonal, Finset.sum_mul]
     refine Finset.sum_le_sum fun i _ => ?_
     have hdiag_lb : Finset.inf' Finset.univ ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun j => tauEig (s j) δ b a₀) ≤ Tt i i := by
-      have hT_eq : Tt = (W * Q) * Matrix.diagonal (fun j => tauEig (s j) δ b a₀) * (W * Q)ᵀ := by
-        dsimp only [Tt, T, orthDiag]; rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
-      have hWQ1 : (W * Q) * (W * Q)ᵀ = 1 := by
-        rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Q, hQ1, Matrix.one_mul, hW1]
+      set WQ := W * Q
+      have hT_eq : Tt = WQ * Matrix.diagonal (fun j => tauEig (s j) δ b a₀) * WQᵀ := by
+        dsimp only [Tt, T, orthDiag, WQ]; rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
+      have hWQ1 : WQ * WQᵀ = 1 := by
+        dsimp only [WQ]; rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Q, hQ1, Matrix.one_mul, hW1]
       rw [hT_eq]; simp only [Matrix.mul_apply, Matrix.mul_diagonal, Matrix.transpose_apply]
-      have hsum1 : ∑ k : Fin n, (W * Q) i k * (W * Q) i k = 1 := by
-        simpa [Matrix.mul_apply, Matrix.transpose_apply] using congrFun (congrFun hWQ1 i) i
-      calc _ = ∑ k : Fin n, (W * Q) i k * (W * Q) i k * Finset.inf' Finset.univ ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun j => tauEig (s j) δ b a₀) := by
+      have hsum1 : ∑ k : Fin n, WQ i k * WQ i k = 1 := by
+        have h := congrFun (congrFun hWQ1 i) i
+        rw [Matrix.mul_apply, Matrix.one_apply_eq] at h
+        simpa only [Matrix.transpose_apply] using h
+      calc _ = ∑ k : Fin n, WQ i k * WQ i k * Finset.inf' Finset.univ ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun j => tauEig (s j) δ b a₀) := by
               rw [← Finset.sum_mul, hsum1, one_mul]
-        _ ≤ ∑ k : Fin n, (W * Q) i k * tauEig (s k) δ b a₀ * (W * Q) i k :=
+        _ ≤ ∑ k : Fin n, WQ i k * tauEig (s k) δ b a₀ * WQ i k :=
               Finset.sum_le_sum fun k _ => by
                 have := Finset.inf'_le (f := fun j => tauEig (s j) δ b a₀) (Finset.mem_univ k)
-                nlinarith [mul_self_nonneg ((W * Q) i k)]
+                nlinarith [mul_self_nonneg (WQ i k)]
     rw [mul_comm (σ i)]; exact mul_le_mul_of_nonneg_right hdiag_lb (hσ i).le
   -- Compute exact `frobInner B₀ P'(a₀)`
   have hfp_deriv : HasDerivAt fp
@@ -1519,7 +1526,7 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
     refine hraw.congr_deriv ?_
     have hHinv_eq : (H a₀)⁻¹ = Wᵀ * Matrix.diagonal (fun i => (σ i)⁻¹) * W := by
       have hmul : H a₀ * (Wᵀ * Matrix.diagonal (fun i => (σ i)⁻¹) * W) = 1 := by
-        rw [hH₀_eq]
+        dsimp only [H]; rw [hH₀_eq]
         calc Wᵀ * Matrix.diagonal σ * W * (Wᵀ * Matrix.diagonal (fun i => (σ i)⁻¹) * W)
             = Wᵀ * (Matrix.diagonal σ * (W * Wᵀ) * Matrix.diagonal (fun i => (σ i)⁻¹)) * W := by
                 simp only [Matrix.mul_assoc]
@@ -1540,7 +1547,7 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
       rw [hP1, Matrix.trace_neg]; congr 1
       have hAA_Hinv : (A a₀)ᵀ * A a₀ * (H a₀)⁻¹ = H a₀ := by
         rw [← hH₀_spec.2, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdetH), Matrix.mul_one]
-      rw [hAA_Hinv, hG₀_eq, hH₀_eq, hHinv_eq,
+      rw [hAA_Hinv, hG₀_eq, show H a₀ = Wᵀ * Matrix.diagonal σ * W from hH₀_eq, hHinv_eq,
         show T = Wᵀ * Tt * W by calc T = (Wᵀ * W) * T * (Wᵀ * W) := by rw [hW2, Matrix.one_mul, Matrix.mul_one]
           _ = Wᵀ * Tt * W := by simp only [Tt, Matrix.mul_assoc],
         show L = Wᵀ * Lt * W by calc L = (Wᵀ * W) * L * (Wᵀ * W) := by rw [hW2, Matrix.one_mul, Matrix.mul_one]
@@ -1570,18 +1577,19 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
         (σ i * (σ i - σ j) / (σ i + σ j)) * Lt i j := fun i j => by
       simp only [Matrix.add_apply, Matrix.diagonal_mul, Matrix.mul_diagonal, Htilde', Matrix.of_apply]
       field_simp [(hσ i).ne', (hσ j).ne', (by linarith [hσ i, hσ j] : σ i + σ j ≠ 0)]; ring
-    have htr_sum : Matrix.trace (Tt * (Matrix.diagonal (fun i => σ i ^ 2) * Lt * Matrix.diagonal (fun i => (σ i)⁻¹) +
-        Matrix.diagonal σ * Htilde' * Matrix.diagonal (fun i => (σ i)⁻¹))) =
-        ∑ i : Fin n, ∑ j : Fin n, (σ i * (σ i - σ j) / (σ i + σ j)) * Tt j i * Lt i j := by
-      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, hM_ent]
-      refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
-    rw [htr_sum]
     have hTt_sym : ∀ i j, Tt j i = Tt i j := fun i j => by
       have hT : Ttᵀ = Tt := by dsimp only [Tt, T]; simp [Matrix.transpose_mul, orthDiag_transpose, Matrix.mul_assoc]
       simpa [Matrix.transpose_apply] using congrFun (congrFun hT i) j
     have hLt_sym : ∀ i j, Lt j i = Lt i j := fun i j => by
       have hT : Ltᵀ = Lt := by dsimp only [Lt, L]; simp [Matrix.transpose_mul, orthDiag_transpose, Matrix.mul_assoc]
       simpa [Matrix.transpose_apply] using congrFun (congrFun hT i) j
+    have htr_sum : Matrix.trace (Tt * (Matrix.diagonal (fun i => σ i ^ 2) * Lt * Matrix.diagonal (fun i => (σ i)⁻¹) +
+        Matrix.diagonal σ * Htilde' * Matrix.diagonal (fun i => (σ i)⁻¹))) =
+        ∑ i : Fin n, ∑ j : Fin n, (σ i * (σ i - σ j) / (σ i + σ j)) * Tt j i * Lt i j := by
+      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, hM_ent]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    rw [htr_sum]
     have hsym_sum : ∑ i : Fin n, ∑ j : Fin n, (σ i * (σ i - σ j) / (σ i + σ j)) * Tt j i * Lt i j =
         (1 / 2 : ℝ) * ∑ i : Fin n, ∑ j : Fin n, ((σ i - σ j) ^ 2 / (σ i + σ j)) * Tt i j * Lt j i := by
       have hswap : ∑ i : Fin n, ∑ j : Fin n, (σ i * (σ i - σ j) / (σ i + σ j)) * Tt j i * Lt i j =
@@ -1603,6 +1611,7 @@ private lemma tall_pointwise_deriv {m n : ℕ} (hn : 1 ≤ n) (Q : Matrix (Fin n
 
 /-- **Unified Wide Pointwise Derivative (`1 ≤ m < n`)**:
 Identical Cauchy formula with `σ_i = σ_top(i)` for `i < m` and `σ_i = 0` for `i ≥ m`! -/
+set_option maxHeartbeats 800000 in
 private lemma wide_pointwise_deriv {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
     (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ) (δ b a₀ : ℝ) (G : Matrix (Fin m) (Fin n) ℝ)
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hs : ∀ j, 0 < s j) (hδ : 0 < δ)
@@ -1645,10 +1654,14 @@ private lemma wide_pointwise_deriv {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
   have hdetH : (H a₀).det ≠ 0 := det_ne_zero_of_isSPD hH₀_spec.1
   let P : ℝ → Matrix (Fin m) (Fin n) ℝ := fun a => (H a)⁻¹ * A a
   have hP_eq : ∀ a : ℝ, widePolarOp Q s (a + 1 / 2) (fun r c => G r c) = P a := fun a => by
-    dsimp only [widePolarOp, P]; unfold polarMat
-    simp only [O46WidePolarMatrixAe.toMat_ofMat, hS_eq a]
-    change (if (A a * (A a)ᵀ).det ≠ 0 then _ else _) = _
-    rw [if_pos (hdetA a), O46WidePolarMatrixAe.toMat_ofMat]
+    have h1 : polarMat (O46WidePolarMatrixAe.ofMat (A a)) =
+        O46WidePolarMatrixAe.ofMat ((H a)⁻¹ * A a) := by
+      unfold polarMat
+      simp only [O46WidePolarMatrixAe.toMat_ofMat]
+      rw [if_pos (hdetA a)]
+    dsimp only [widePolarOp, P]
+    rw [show O46WidePolarMatrixAe.toMat (fun r c => G r c) = G from rfl, hS_eq a, h1,
+      O46WidePolarMatrixAe.toMat_ofMat]
   have hP_orth : P a₀ * (P a₀)ᵀ = 1 := by
     have := polarMat_mul_transpose (U := O46WidePolarMatrixAe.ofMat (A a₀)) (by simpa [fullRankSet] using hdetA a₀)
     have h1 : O46WidePolarMatrixAe.toMat (polarMat (O46WidePolarMatrixAe.ofMat (A a₀))) = P a₀ := by
@@ -1666,7 +1679,7 @@ private lemma wide_pointwise_deriv {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
   have hA₀_fac : A a₀ = Uᵀ * Matrix.diagonal σtop * Em * W := by
     calc A a₀ = H a₀ * P a₀ := by
             dsimp only [P]; rw [← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdetH), Matrix.one_mul]
-      _ = (Uᵀ * Matrix.diagonal σtop * U) * (Uᵀ * Em * W) := by rw [hH₀_eq, hP₀_fac]
+      _ = (Uᵀ * Matrix.diagonal σtop * U) * (Uᵀ * Em * W) := by dsimp only [H]; rw [hH₀_eq, hP₀_fac]
       _ = Uᵀ * Matrix.diagonal σtop * (U * Uᵀ) * Em * W := by simp only [Matrix.mul_assoc]
       _ = Uᵀ * Matrix.diagonal σtop * Em * W := by rw [hU1, Matrix.mul_one]
   let σ : Fin n → ℝ := fun k => if hk : k.val < m then σtop ⟨k.val, hk⟩ else 0
@@ -1707,10 +1720,11 @@ private lemma wide_pointwise_deriv {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
           Wᵀ * (Emᵀ * Matrix.diagonal (fun r => σtop r ^ 2) * Em) * W := by
         simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.diagonal_transpose, Matrix.mul_assoc]
         rw [← Matrix.mul_assoc U Uᵀ, hU1, Matrix.one_mul, ← Matrix.mul_assoc (Matrix.diagonal σtop),
-          Matrix.diagonal_mul_diagonal]
-        congr 3; funext r; exact (sq (σtop r)).symm
-      rw [hrw, show Wᵀ * _ * W = Wᵀ * (_ * W) by simp only [Matrix.mul_assoc],
-        Matrix.trace_mul_comm, ← Matrix.mul_assoc, hW1, Matrix.one_mul]
+          Matrix.diagonal_mul_diagonal,
+          show (fun r => σtop r * σtop r) = fun r => σtop r ^ 2 from funext fun r => (sq (σtop r)).symm]
+      set Mσ2 := Emᵀ * Matrix.diagonal (fun r => σtop r ^ 2) * Em
+      rw [hrw, show Wᵀ * Mσ2 * W = Wᵀ * (Mσ2 * W) by simp only [Matrix.mul_assoc],
+        Matrix.trace_mul_comm, Matrix.mul_assoc, hW1, Matrix.mul_one]
       simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.mul_diagonal, Matrix.transpose_apply,
         Em, Matrix.of_apply]
       refine Finset.sum_congr rfl fun k _ => ?_
@@ -1730,7 +1744,7 @@ private lemma wide_pointwise_deriv {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
   let Tt := W * T * Wᵀ
   have hfp_pos : 0 < fp a₀ := by
     have hval : fp a₀ = ∑ i : Fin m, σtop i * Tt ⟨i.val, lt_of_lt_of_le i.isLt hmn.le⟩ ⟨i.val, lt_of_lt_of_le i.isLt hmn.le⟩ := by
-      dsimp only [fp]; rw [hP_eq a₀, hB₀]; unfold frobInner
+      dsimp only [fp]; rw [hP_eq a₀, show G * orthDiag Q (fun j => (s j + δ)⁻¹ * s j ^ (-b)) = B₀ from rfl, hB₀]; unfold frobInner
       rw [hA₀_fac, hP₀_fac]
       have hrw : (Uᵀ * Matrix.diagonal σtop * Em * W * T)ᵀ * (Uᵀ * Em * W) =
           T * (Wᵀ * (Emᵀ * Matrix.diagonal σtop * Em) * W) := by
@@ -1758,20 +1772,23 @@ private lemma wide_pointwise_deriv {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
       exact hcomm
     rw [hval]
     have hT_pos : ∀ k : Fin n, 0 < Tt k k := fun k => by
-      have hT_eq : Tt = (W * Q) * Matrix.diagonal (fun j => tauEig (s j) δ b a₀) * (W * Q)ᵀ := by
-        dsimp only [Tt, T, orthDiag]; rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
-      have hWQ1 : (W * Q) * (W * Q)ᵀ = 1 := by
-        rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Q, hQ1, Matrix.one_mul, hW1]
-      have hsum1 : ∑ r : Fin n, (W * Q) k r ^ 2 = 1 := by
-        simpa [Matrix.mul_apply, Matrix.transpose_apply, sq] using congrFun (congrFun hWQ1 k) k
+      set WQ := W * Q
+      have hT_eq : Tt = WQ * Matrix.diagonal (fun j => tauEig (s j) δ b a₀) * WQᵀ := by
+        dsimp only [Tt, T, orthDiag, WQ]; rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
+      have hWQ1 : WQ * WQᵀ = 1 := by
+        dsimp only [WQ]; rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Q, hQ1, Matrix.one_mul, hW1]
+      have hsum1 : ∑ r : Fin n, WQ k r ^ 2 = 1 := by
+        have h := congrFun (congrFun hWQ1 k) k
+        rw [Matrix.mul_apply, Matrix.one_apply_eq] at h
+        simpa only [Matrix.transpose_apply, sq] using h
       have htau_pos : ∀ r : Fin n, 0 < tauEig (s r) δ b a₀ := fun r =>
         div_pos (Real.rpow_pos_of_pos (hs r) _) (by linarith [hs r])
-      have hex : ∃ r : Fin n, (W * Q) k r ≠ 0 := by
+      have hex : ∃ r : Fin n, WQ k r ≠ 0 := by
         by_contra h; push_neg at h; simp [h] at hsum1
       rcases hex with ⟨r₀, hr₀⟩
       rw [hT_eq]; simp only [Matrix.mul_apply, Matrix.mul_diagonal, Matrix.transpose_apply]
-      have : ∑ r : Fin n, (W * Q) k r * tauEig (s r) δ b a₀ * (W * Q) k r =
-          ∑ r : Fin n, tauEig (s r) δ b a₀ * (W * Q) k r ^ 2 := Finset.sum_congr rfl fun r _ => by ring
+      have : ∑ r : Fin n, WQ k r * tauEig (s r) δ b a₀ * WQ k r =
+          ∑ r : Fin n, tauEig (s r) δ b a₀ * WQ k r ^ 2 := Finset.sum_congr rfl fun r _ => by ring
       rw [this]
       exact Finset.sum_pos' (fun r _ => mul_nonneg (htau_pos r).le (sq_nonneg _))
         ⟨r₀, Finset.mem_univ _, mul_pos (htau_pos r₀) (sq_pos_of_ne_zero hr₀)⟩
@@ -1829,7 +1846,7 @@ private lemma wide_pointwise_deriv {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
       field_simp [(by linarith [hσtop i, hσtop j] : σtop i + σtop j ≠ 0)]; ring
     calc H a₀ * H_ans + H_ans * H a₀
         = Uᵀ * (Matrix.diagonal σtop * Htilde' + Htilde' * Matrix.diagonal σtop) * U := by
-            rw [hH₀_eq]; dsimp only [H_ans]
+            dsimp only [H, H_ans]; rw [hH₀_eq]
             simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
             rw [← Matrix.mul_assoc U Uᵀ, hU1, Matrix.one_mul]
             congr 1; simp only [Matrix.mul_assoc]
@@ -1878,7 +1895,7 @@ private lemma wide_pointwise_deriv {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
     refine hraw.congr_deriv ?_
     have hHinv_eq : (H a₀)⁻¹ = Uᵀ * Matrix.diagonal (fun i => (σtop i)⁻¹) * U := by
       have hmul : H a₀ * (Uᵀ * Matrix.diagonal (fun i => (σtop i)⁻¹) * U) = 1 := by
-        rw [hH₀_eq]
+        dsimp only [H]; rw [hH₀_eq]
         calc Uᵀ * Matrix.diagonal σtop * U * (Uᵀ * Matrix.diagonal (fun i => (σtop i)⁻¹) * U)
             = Uᵀ * (Matrix.diagonal σtop * (U * Uᵀ) * Matrix.diagonal (fun i => (σtop i)⁻¹)) * U := by
                 simp only [Matrix.mul_assoc]
@@ -1910,25 +1927,29 @@ private lemma wide_pointwise_deriv {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
               ← Matrix.mul_assoc U Uᵀ, hU1, Matrix.one_mul,
               ← Matrix.mul_assoc U Uᵀ, hU1, Matrix.one_mul,
               ← Matrix.mul_assoc (Matrix.diagonal σtop), hdm, Matrix.one_mul]
-          simp only [Matrix.mul_assoc]
-        rw [hrw, show T * Wᵀ * (Emᵀ * Htilde' * Em) * W = (T * Wᵀ) * ((Emᵀ * Htilde' * Em) * W) by
+        set EMH := Emᵀ * Htilde' * Em
+        rw [hrw, show T * Wᵀ * EMH * W = (T * Wᵀ) * (EMH * W) by
           simp only [Matrix.mul_assoc], Matrix.trace_mul_comm, ← Matrix.mul_assoc,
-          show (Emᵀ * Htilde' * Em) * W * (T * Wᵀ) = (Emᵀ * Htilde' * Em) * Tt by simp only [Tt, Matrix.mul_assoc],
+          show EMH * W * T * Wᵀ = EMH * Tt by simp only [Tt, Matrix.mul_assoc],
           Matrix.trace_mul_comm]
       · rw [Matrix.transpose_mul, orthDiag_transpose, hA₀_fac, hP₀_fac]
+        set EMσ := Emᵀ * Matrix.diagonal σtop * Em
         have hrw : T * (Uᵀ * Matrix.diagonal σtop * Em * W)ᵀ * (Uᵀ * Em * W * L) =
-            T * Wᵀ * (Emᵀ * Matrix.diagonal σtop * Em) * (W * L) := by
+            T * Wᵀ * EMσ * (W * L) := by
+          dsimp only [EMσ]
           simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.diagonal_transpose, Matrix.mul_assoc]
           rw [← Matrix.mul_assoc U Uᵀ, hU1, Matrix.one_mul]
-        rw [hrw, show T * Wᵀ * (Emᵀ * Matrix.diagonal σtop * Em) * (W * L) =
-            (T * Wᵀ) * ((Emᵀ * Matrix.diagonal σtop * Em) * (W * L)) by simp only [Matrix.mul_assoc],
-          Matrix.trace_mul_comm, ← Matrix.mul_assoc,
-          show (Emᵀ * Matrix.diagonal σtop * Em) * (W * L) * (T * Wᵀ) =
-            (Emᵀ * Matrix.diagonal σtop * Em) * Lt * Tt by
-              simp only [Lt, Tt, Matrix.mul_assoc]; congr 1
-              calc W * L * (T * Wᵀ) = (W * L * (Wᵀ * W)) * T * Wᵀ := by rw [hW2, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-                _ = W * L * Wᵀ * (W * T * Wᵀ) := by simp only [Matrix.mul_assoc],
-          Matrix.trace_mul_comm]
+        have hcyc : EMσ * (W * L) * T * Wᵀ = EMσ * Lt * Tt := by
+          have h1 : W * L * T * Wᵀ = Lt * Tt := by
+            calc W * L * T * Wᵀ
+                = W * L * (Wᵀ * W) * T * Wᵀ := by rw [hW2, Matrix.mul_one]
+              _ = Lt * Tt := by simp only [Lt, Tt, Matrix.mul_assoc]
+          calc EMσ * (W * L) * T * Wᵀ
+              = EMσ * (W * L * T * Wᵀ) := by simp only [Matrix.mul_assoc]
+            _ = EMσ * (Lt * Tt) := by rw [h1]
+            _ = EMσ * Lt * Tt := by simp only [Matrix.mul_assoc]
+        rw [hrw, show T * Wᵀ * EMσ * (W * L) = (T * Wᵀ) * (EMσ * (W * L)) by simp only [Matrix.mul_assoc],
+          Matrix.trace_mul_comm, ← Matrix.mul_assoc, hcyc, Matrix.trace_mul_comm]
         simp only [Matrix.mul_assoc]
     rw [htr_eq]
     have hcoeff : ∀ i j : Fin n,
@@ -2046,6 +2067,7 @@ and `X : Matrix (Fin n) (Fin N) ℝ` with SPD non-scalar sample covariance `S = 
 1. Exact tower-law risk identity under `stdGaussMeasure (m * n + m * N)` with constant `g₀ = ∑ s_j^{-2b}`;
 2. `f_N(a) > 0` for all `a : ℝ`, `StrictMonoOn f_N (Iic (b + p_-))`, `StrictAntiOn f_N (Ici (b + p_+))`;
 3. **Every** global minimizer `a*` (for any `h > 0`, or LR-optimized `R*`) lies in `[b + p_-, b + p_+]`! -/
+set_option maxHeartbeats 800000 in
 theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm : n ≤ m) (hN : 0 < N)
     (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
     (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
@@ -2100,19 +2122,16 @@ theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm :
       dsimp only [f, sameBatchFTall]
       refine integral_congr_ae (ae_of_all _ fun z => ?_)
       rw [hK_eq]; unfold frobInner
-      calc Matrix.trace ((sameBatchG X σ_w σ_ε z * orthDiag Q (fun j => (s j + δ)⁻¹))ᵀ *
-              (tallPolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat))
-          = Matrix.trace (Rmat * ((sameBatchG X σ_w σ_ε z * orthDiag Q (fun j => (s j + δ)⁻¹))ᵀ *
-              tallPolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c))) := by
-              rw [show _ * (tallPolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat) =
-                (_ * tallPolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c)) * Rmat by
-                  simp only [Matrix.mul_assoc],
-                Matrix.trace_mul_comm]
-        _ = Matrix.trace ((sameBatchG X σ_w σ_ε z * orthDiag Q (fun j => (s j + δ)⁻¹) * Rmat)ᵀ *
-              tallPolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c)) := by
-              rw [Matrix.transpose_mul, Matrix.transpose_mul, orthDiag_transpose]; simp only [Matrix.mul_assoc]
-        _ = _ := by
-              dsimp only [Rmat]; rw [Matrix.mul_assoc, orthDiag_mul hQ2]
+      set Gz := sameBatchG X σ_w σ_ε z
+      set Pz := tallPolarOp Q s (a + 1 / 2) (fun r c => Gz r c)
+      set Kmat := orthDiag Q (fun j => (s j + δ)⁻¹)
+      calc Matrix.trace ((Gz * Kmat)ᵀ * (Pz * Rmat))
+          = Matrix.trace (((Gz * Kmat)ᵀ * Pz) * Rmat) := by simp only [Matrix.mul_assoc]
+        _ = Matrix.trace (Rmat * ((Gz * Kmat)ᵀ * Pz)) := Matrix.trace_mul_comm _ _
+        _ = Matrix.trace ((Gz * Kmat * Rmat)ᵀ * Pz) := by
+              rw [Matrix.transpose_mul, show Rmatᵀ = Rmat from orthDiag_transpose Q _]; simp only [Matrix.mul_assoc]
+        _ = Matrix.trace ((Gz * orthDiag Q (fun j => (s j + δ)⁻¹ * s j ^ (-b)))ᵀ * Pz) := by
+              congr 3; rw [Matrix.mul_assoc, orthDiag_mul hQ2]
     have hg_eq : ∫ z, frobNorm (tallPolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat) ^ 2 ∂μ = g₀ := by
       have hpt : ∀ᵐ z ∂μ, frobNorm (tallPolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat) ^ 2 = g₀ := by
         filter_upwards [hfull] with z hz
@@ -2129,9 +2148,10 @@ theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm :
               dsimp only [Rmat]; rw [orthDiag_transpose, orthDiag_mul hQ2]
               congr 1; funext j; rw [← Real.rpow_add (hs j)]; congr 1; ring]
           dsimp only [orthDiag, g₀]
-          rw [show Q * Matrix.diagonal _ * Qᵀ = Q * (Matrix.diagonal _ * Qᵀ) by simp only [Matrix.mul_assoc],
-            Matrix.trace_mul_comm, ← Matrix.mul_assoc, hQ2, Matrix.one_mul]
-          simp [Matrix.trace, Matrix.diag]
+          set D := Matrix.diagonal (fun j : Fin n => s j ^ (-2 * b))
+          rw [show Q * D * Qᵀ = Q * (D * Qᵀ) by simp only [Matrix.mul_assoc],
+            Matrix.trace_mul_comm, Matrix.mul_assoc, hQ2, Matrix.mul_one]
+          simp [D, Matrix.trace, Matrix.diag]
         rw [htr, Real.sq_sqrt (Finset.sum_nonneg fun j _ => (Real.rpow_pos_of_pos (hs j) _).le)]
       rw [integral_congr_ae hpt, integral_const, smul_eq_mul, Measure.real, measure_univ, ENNReal.toReal_one, one_mul]
     rw [ht, hf_eq, hg_eq]
@@ -2233,7 +2253,7 @@ theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm :
         rw [frobNorm_conj_orth W _ hW1 hW2, frobNorm_orthDiag_eq Q _ hQ1 hQ2]
         refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun k _ => pow_le_pow_left₀
           (div_pos (Real.rpow_pos_of_pos (hs k) _) (by linarith [hs k])).le ?_ 2)
-        refine div_le_div₀ (by positivity) ?_ hδ (by linarith [hs k])
+        refine div_le_div₀ (le_trans (Real.rpow_pos_of_pos (hs k) _).le (le_max_left _ _)) ?_ hδ (by linarith [hs k])
         by_cases h1 : 1 ≤ s k
         · exact (Real.rpow_le_rpow_of_exponent_le h1 (by linarith)).trans (le_max_right _ _)
         · exact (Real.rpow_le_rpow_of_exponent_ge (hs k) (le_of_not_ge h1) (by linarith)).trans (le_max_left _ _)
@@ -2272,7 +2292,7 @@ theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm :
         obtain ⟨_, _, _, _, _, _, _, _, _, hder⟩ := tall_pointwise_deriv hn Q s δ b a₀ _ hQ1 hQ2 hs hδ hz
         have hs0 := (hasDerivAt_iff_tendsto_slope_zero.mp hder).comp hseq_t
         rw [show dfp z a₀ = _ from hder.deriv]
-        exact hs0.congr fun k => by simp [smul_eq_mul, one_div]
+        exact hs0.congr fun k => by simp [fp, smul_eq_mul, one_div, add_assoc]
       exact aestronglyMeasurable_of_tendsto_ae atTop
         (fun k => ((hfp_m _).sub (hfp_m _)).const_mul _ |>.aestronglyMeasurable) hseq
     have hdom_int : Integrable (fun z => C * frobNorm (sameBatchG X σ_w σ_ε z)) μ :=
@@ -2294,8 +2314,9 @@ theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm :
         (fun k : ℕ => ((hfp_m (a₀ + 1 / ((k : ℝ) + 1))).sub (hfp_m a₀)).const_mul ((k : ℝ) + 1) |>.aestronglyMeasurable)
         (hfull.mono fun z hz => by
           obtain ⟨_, _, _, _, _, _, _, _, _, hder⟩ := tall_pointwise_deriv hn Q s δ b a₀ _ hQ1 hQ2 hs hδ hz
+          rw [hder.deriv]
           exact ((hasDerivAt_iff_tendsto_slope_zero.mp hder).comp hseq_t).congr
-            fun k => by simp [smul_eq_mul, one_div])
+            fun k => by simp [fp, smul_eq_mul, one_div, add_assoc])
     refine ((integrable_frobNorm_sameBatchG (m := m) X σ_w σ_ε).const_mul ((n : ℝ) ^ 2 * cA * cT * cL)).mono'
       hmeas (hfull.mono fun z hz => ?_)
     obtain ⟨W, σ, hW1, hW2, hσ, _, _, hσ_le, _, hder⟩ := tall_pointwise_deriv hn Q s δ b a₀ _ hQ1 hQ2 hs hδ hz
@@ -2399,7 +2420,7 @@ theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm :
       linarith
     have hpos_int : 0 < ∫ z, -deriv (fp z) a₀ ∂μ :=
       (integral_pos_iff_support_of_nonneg_ae (hpos_ae.mono fun _ h => h.le) (hdfp_int a₀).neg).mpr
-        (by rw [← measure_univ (μ := μ)]; exact measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')))
+        (by rw [measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')), measure_univ]; exact one_pos)
     rw [integral_neg] at hpos_int; linarith
   have hderiv_pos : ∀ a₀, a₀ < b + pMin → 0 < deriv f a₀ := fun a₀ ha₀ => by
     rw [(hf_hasDeriv a₀).deriv]
@@ -2460,7 +2481,7 @@ theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm :
         (Real.log_lt_log (hs' p₀) hgap) i₀ j₀ hσ_ne (by simpa [Matrix.transpose_transpose] using hcut_ne)
       linarith
     exact (integral_pos_iff_support_of_nonneg_ae (hpos_ae.mono fun _ h => h.le) (hdfp_int a₀)).mpr
-      (by rw [← measure_univ (μ := μ)]; exact measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')))
+      (by rw [measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')), measure_univ]; exact one_pos)
   have hcont : Continuous f := Differentiable.continuous fun a => (hf_hasDeriv a).differentiableAt
   have hinc : StrictMonoOn f (Set.Iic (b + pMin)) :=
     strictMonoOn_of_deriv_pos (convex_Iic _) hcont.continuousOn fun x hx =>
@@ -2479,6 +2500,7 @@ and `X : Matrix (Fin n) (Fin N) ℝ` with SPD non-scalar sample covariance `S = 
 3. For `b = 0`: `g_N(a) = m` (constant), so every global minimizer satisfies `a* ∈ [p_-, p_+]`;
 4. For `b > 0`: `g_N'(a) > 0` for ALL `a : ℝ` (`StrictMono g_N`), so every global minimizer
    satisfies **`a* < b + p_+` strictly** for BOTH fixed `h > 0` and LR-optimized expected risk! -/
+set_option maxHeartbeats 800000 in
 theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n) (hN : 0 < N)
     (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
     (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
@@ -2551,18 +2573,16 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
       dsimp only [f, sameBatchFWide]
       refine integral_congr_ae (ae_of_all _ fun z => ?_)
       rw [hK_eq]; unfold frobInner
-      calc Matrix.trace ((sameBatchG X σ_w σ_ε z * orthDiag Q (fun j => (s j + δ)⁻¹))ᵀ *
-              (widePolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat))
-          = Matrix.trace (Rmat * ((sameBatchG X σ_w σ_ε z * orthDiag Q (fun j => (s j + δ)⁻¹))ᵀ *
-              widePolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c))) := by
-              rw [show _ * (widePolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat) =
-                (_ * widePolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c)) * Rmat by
-                  simp only [Matrix.mul_assoc],
-                Matrix.trace_mul_comm]
-        _ = Matrix.trace ((sameBatchG X σ_w σ_ε z * orthDiag Q (fun j => (s j + δ)⁻¹) * Rmat)ᵀ *
-              widePolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c)) := by
-              rw [Matrix.transpose_mul, Matrix.transpose_mul, orthDiag_transpose]; simp only [Matrix.mul_assoc]
-        _ = _ := by dsimp only [Rmat]; rw [Matrix.mul_assoc, orthDiag_mul hQ2]
+      set Gz := sameBatchG X σ_w σ_ε z
+      set Pz := widePolarOp Q s (a + 1 / 2) (fun r c => Gz r c)
+      set Kmat := orthDiag Q (fun j => (s j + δ)⁻¹)
+      calc Matrix.trace ((Gz * Kmat)ᵀ * (Pz * Rmat))
+          = Matrix.trace (((Gz * Kmat)ᵀ * Pz) * Rmat) := by simp only [Matrix.mul_assoc]
+        _ = Matrix.trace (Rmat * ((Gz * Kmat)ᵀ * Pz)) := Matrix.trace_mul_comm _ _
+        _ = Matrix.trace ((Gz * Kmat * Rmat)ᵀ * Pz) := by
+              rw [Matrix.transpose_mul, show Rmatᵀ = Rmat from orthDiag_transpose Q _]; simp only [Matrix.mul_assoc]
+        _ = Matrix.trace ((Gz * orthDiag Q (fun j => (s j + δ)⁻¹ * s j ^ (-b)))ᵀ * Pz) := by
+              congr 3; rw [Matrix.mul_assoc, orthDiag_mul hQ2]
     have hg_eq : ∫ z, frobNorm (widePolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat) ^ 2 ∂μ = g a := by
       dsimp only [g, sameBatchGWide]
       refine integral_congr_ae (hfull.mono fun z hz => ?_)
@@ -2580,10 +2600,11 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
         widePolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) i j := by
       funext z; exact frobInner_eq_sum _ _
     rw [heq]
-    refine Finset.measurable_sum _ fun i _ => Finset.measurable_sum _ fun j _ =>
-      Measurable.mul (Finset.measurable_sum _ fun l _ =>
-        (((measurable_pi_apply l).comp (measurable_pi_apply i)).comp hGm).mul measurable_const)
-        ((widePolarOp_measurable Q s (a + 1 / 2) i j).comp hGm)
+    refine Finset.measurable_sum _ fun i _ => Finset.measurable_sum _ fun j _ => ?_
+    refine Measurable.mul ?_ ((widePolarOp_measurable Q s (a + 1 / 2) i j).comp hGm)
+    simp only [Matrix.mul_apply]
+    exact Finset.measurable_sum _ fun l _ =>
+      (((measurable_pi_apply l).comp (measurable_pi_apply i)).comp hGm).mul measurable_const
   let Bmat := orthDiag Q (fun j => (s j + δ)⁻¹ * s j ^ (-b))
   have hfp_int : ∀ a : ℝ, Integrable (fun z => fp z a) μ := fun a => by
     refine ((integrable_frobNorm_sameBatchG (m := m) X σ_w σ_ε).const_mul (frobNorm Bmat * Real.sqrt (m : ℝ))).mono'
@@ -2615,7 +2636,7 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
     have hpos_ae : ∀ᵐ z ∂μ, 0 < fp z a := hfull.mono fun z hz =>
       (wide_pointwise_deriv hm hmn Q s δ b a _ hQ1 hQ2 hs hδ hz).choose_spec.choose_spec.2.2.2.2.2.2.2.1
     exact (integral_pos_iff_support_of_nonneg_ae (hpos_ae.mono fun _ h => h.le) (hfp_int a)).mpr
-      (by rw [← measure_univ (μ := μ)]; exact measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')))
+      (by rw [measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')), measure_univ]; exact one_pos)
   have hseq_t : Tendsto (fun k : ℕ => (1 : ℝ) / ((k : ℝ) + 1)) atTop (nhdsWithin 0 ({(0 : ℝ)}ᶜ)) :=
     tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ tendsto_one_div_add_atTop_nhds_zero_nat
       (Eventually.of_forall fun k => (by positivity : (0 : ℝ) < 1 / ((k : ℝ) + 1)).ne')
@@ -2644,7 +2665,7 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
         rw [frobNorm_conj_orth W _ hW1 hW2, frobNorm_orthDiag_eq Q _ hQ1 hQ2]
         refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun k _ => pow_le_pow_left₀
           (div_pos (Real.rpow_pos_of_pos (hs k) _) (by linarith [hs k])).le ?_ 2)
-        refine div_le_div₀ (by positivity) ?_ hδ (by linarith [hs k])
+        refine div_le_div₀ (le_trans (Real.rpow_pos_of_pos (hs k) _).le (le_max_left _ _)) ?_ hδ (by linarith [hs k])
         by_cases h1 : 1 ≤ s k
         · exact (Real.rpow_le_rpow_of_exponent_le h1 (by linarith)).trans (le_max_right _ _)
         · exact (Real.rpow_le_rpow_of_exponent_ge (hs k) (le_of_not_ge h1) (by linarith)).trans (le_max_left _ _)
@@ -2677,8 +2698,9 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
         (fun k : ℕ => ((hfp_m (a₀ + 1 / ((k : ℝ) + 1))).sub (hfp_m a₀)).const_mul ((k : ℝ) + 1) |>.aestronglyMeasurable)
         (hfull.mono fun z hz => by
           obtain ⟨_, _, _, _, _, _, _, _, _, _, hder⟩ := wide_pointwise_deriv hm hmn Q s δ b a₀ _ hQ1 hQ2 hs hδ hz
+          rw [hder.deriv]
           exact ((hasDerivAt_iff_tendsto_slope_zero.mp hder).comp hseq_t).congr
-            fun k => by simp [smul_eq_mul, one_div])
+            fun k => by simp [fp, smul_eq_mul, one_div, add_assoc])
     exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le zero_lt_one
       (Eventually.of_forall fun a => (hfp_m a).aestronglyMeasurable) (hfp_int a₀) hdfp_am hdom_bd
       ((integrable_frobNorm_sameBatchG (m := m) X σ_w σ_ε).const_mul C)
@@ -2697,8 +2719,9 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
         (fun k : ℕ => ((hfp_m (a₀ + 1 / ((k : ℝ) + 1))).sub (hfp_m a₀)).const_mul ((k : ℝ) + 1) |>.aestronglyMeasurable)
         (hfull.mono fun z hz => by
           obtain ⟨_, _, _, _, _, _, _, _, _, _, hder⟩ := wide_pointwise_deriv hm hmn Q s δ b a₀ _ hQ1 hQ2 hs hδ hz
+          rw [hder.deriv]
           exact ((hasDerivAt_iff_tendsto_slope_zero.mp hder).comp hseq_t).congr
-            fun k => by simp [smul_eq_mul, one_div])
+            fun k => by simp [fp, smul_eq_mul, one_div, add_assoc])
     refine ((integrable_frobNorm_sameBatchG (m := m) X σ_w σ_ε).const_mul ((n : ℝ) ^ 2 * cA * cT * cL)).mono'
       hmeas (hfull.mono fun z hz => ?_)
     obtain ⟨W, σ, hW1, hW2, hσ, _, _, _, hσ_le, _, hder⟩ := wide_pointwise_deriv hm hmn Q s δ b a₀ _ hQ1 hQ2 hs hδ hz
@@ -2788,7 +2811,7 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
       linarith
     have hpos_int : 0 < ∫ z, -deriv (fp z) a₀ ∂μ :=
       (integral_pos_iff_support_of_nonneg_ae (hpos_ae.mono fun _ h => h.le) (hdfp_int a₀).neg).mpr
-        (by rw [← measure_univ (μ := μ)]; exact measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')))
+        (by rw [measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')), measure_univ]; exact one_pos)
     rw [integral_neg] at hpos_int; linarith
   have hderiv_pos : ∀ a₀, a₀ < b + pMin → 0 < deriv f a₀ := fun a₀ ha₀ => by
     rw [(hf_hasDeriv a₀).deriv]
@@ -2832,7 +2855,7 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
         (Real.log_lt_log (hs' p₀) hgap) i₀ j₀ hσ_ne (by simpa [Matrix.transpose_transpose] using hcut_ne)
       linarith
     exact (integral_pos_iff_support_of_nonneg_ae (hpos_ae.mono fun _ h => h.le) (hdfp_int a₀)).mpr
-      (by rw [← measure_univ (μ := μ)]; exact measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')))
+      (by rw [measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')), measure_univ]; exact one_pos)
   have hf_cont : Continuous f := Differentiable.continuous fun a => (hf_hasDeriv a).differentiableAt
   have hinc : StrictMonoOn f (Set.Iic (b + pMin)) :=
     strictMonoOn_of_deriv_pos (convex_Iic _) hf_cont.continuousOn fun x hx =>
@@ -3057,7 +3080,7 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
           hQ1 hQ2 hs hb_pos (by simpa only [hProj_eq] using hpr.1) (by simpa only [hProj_eq] using hpr.2.1) hProj_d
         exact hcost.2.2 ⟨i₀, j₀, hlt.ne, by simpa only [hProj_eq] using hmz⟩
       exact (integral_pos_iff_support_of_nonneg_ae (hpos_ae.mono fun _ h => h.le) hdi).mpr
-        (by rw [← measure_univ (μ := μ)]; exact measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')))
+        (by rw [measure_congr (ae_eq_univ.mpr (hpos_ae.mono fun _ h => h.ne')), measure_univ]; exact one_pos)
     have hg_mono : StrictMono g :=
       strictMono_of_deriv_pos fun a => by rw [(hg_deriv a).deriv]; exact hg_deriv_pos a
     have hdf_ref : ∫ z, deriv (fp z) (b + pMax) ∂μ ≤ 0 := by
