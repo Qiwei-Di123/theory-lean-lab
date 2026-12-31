@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3010c0b`, committed `2026-12-31 10:35:10 +0000`)
-- **Generated**: `2026-12-31 10:41 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f312c7d`, committed `2026-12-31 10:50:50 +0000`)
+- **Generated**: `2026-12-31 10:54 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 309 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `309` Lean files (`317,431` lines), **`2206`** public `theorem` declarations, **`1554`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Scale**: `309` Lean files (`317,439` lines), **`2206`** public `theorem` declarations, **`1554`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=51 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=94
 
 ---
@@ -14096,12 +14096,12 @@ theorem wide_polar_1xn_zero_hit_counterexample :
 ```
 
 ### `O46` — O46-R Closure (`O46WidePolarOneByNAe.lean` | Reuses Immutable ID `O46`): — Unconditional Lebesgue-a.e. Top-Mode Convergence for `1 × n` Wide Asymmetric Polar Descent
-*File*: `TheoryLab/NNSubRiemannian/O46WidePolarOneByNAe.lean` (713 lines | 3 theorems, 0 lemmas, 0 defs)
+*File*: `TheoryLab/NNSubRiemannian/O46WidePolarOneByNAe.lean` (721 lines | 3 theorems, 0 lemmas, 0 defs)
 
 ```lean
 theorem quasiMeasurePreserving_polarStepU {n : ℕ} (hn : 0 < n) (lam k : Fin n → ℝ) {c : ℝ}
     (hlam1 : ∀ j, lam j < 1) (hk : ∀ j, 0 < k j) (hc : 0 < c) :
-    QuasiMeasurePreserving (polarStepU lam k c) (volume : Measure (Fin n → ℝ)) volume
+    Measure.QuasiMeasurePreserving (polarStepU lam k c) (volume : Measure (Fin n → ℝ)) volume
 
 theorem wide_polar_1xn_ae_top_mode_convergence {n : ℕ} (hn : 0 < n)
     (lam k : Fin n → ℝ) {η s : ℝ}
@@ -14109,12 +14109,12 @@ theorem wide_polar_1xn_ae_top_mode_convergence {n : ℕ} (hn : 0 < n)
     (hk : ∀ i, 0 < k i) (hη : 0 < η) (hs : 0 < s)
     (htop : ∀ i : Fin n, i ≠ ⟨0, hn⟩ → k i / (2 - lam i) < k ⟨0, hn⟩ / (2 - lam ⟨0, hn⟩)) :
     let step : (Fin n → ℝ) → (Fin n → ℝ) := fun y i =>
-      (1 - lam i) * y i - (η * s) * (k i * y i / vecNorm2 (fun j => k j * y j))
+      (1 - lam i) * y i - (η * s) * (k i * y i / O45AsymmetricPolar.vecNorm2 (fun j => k j * y j))
     let b : Fin n → ℝ := fun i => 2 - lam i
     let μ : Fin n → ℝ := fun i => k i / b i
     ∀ᵐ Y₀ ∂(volume : Measure (Fin n → ℝ)),
       let Y : ℕ → (Fin n → ℝ) := fun t => step^[t] Y₀
-      let α : ℕ → ℝ := fun t => (η * s) / vecNorm2 (fun j => k j * Y t j)
+      let α : ℕ → ℝ := fun t => (η * s) / O45AsymmetricPolar.vecNorm2 (fun j => k j * Y t j)
       (∀ t : ℕ, Y t ⟨0, hn⟩ ≠ 0) ∧
       Filter.Tendsto α Filter.atTop (nhds (1 / μ ⟨0, hn⟩)) ∧
       (∀ i : Fin n, i ≠ ⟨0, hn⟩ → Filter.Tendsto (fun t => Y t i) Filter.atTop (nhds 0)) ∧

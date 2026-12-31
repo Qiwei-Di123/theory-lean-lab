@@ -1,12 +1,12 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "3010c0b",
-  "commit_date": "2026-12-31 10:35:10 +0000",
-  "generated_at": "2026-12-31 10:41 UTC",
+  "commit_sha": "f312c7d",
+  "commit_date": "2026-12-31 10:50:50 +0000",
+  "generated_at": "2026-12-31 10:54 UTC",
   "integrity_passed": true,
   "total_lean_files": 309,
-  "total_lines": 317431,
+  "total_lines": 317439,
   "total_theorems": 2206,
   "total_lemmas": 1554,
   "pillar_counts": {
@@ -18,6 +18,12 @@
     "M": 41
   },
   "recent_modules": [
+    {
+      "id": "O46",
+      "title": "O46-R Closure (`O46WidePolarOneByNAe.lean` | Reuses Immutable ID `O46`): — Unconditional Lebesgue-a.e. Top-Mode Convergence for `1 × n` Wide Asymmetric Polar Descent",
+      "theorems": 3,
+      "file": "TheoryLab/NNSubRiemannian/O46WidePolarOneByNAe.lean"
+    },
     {
       "id": "M37",
       "title": "M37-R Closure (`M37WidePolarGaussianLaw.lean` | Reuses Immutable ID `M37`): — Genuine Mathlib Gaussian Random-Matrix Law, A.S. Full Rank & Eigenspace Mixing, — and Exact Identifica",
@@ -71,12 +77,6 @@
       "title": "D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean"
-    },
-    {
-      "id": "M37",
-      "title": "M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Preconditioning, — Wide-Matrix Projector Derivative & Batch-Size No-Go T",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean"
     }
   ],
   "packets": {
@@ -89,8 +89,8 @@
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 40.7,
-      "est_tokens": 11295
+      "size_kb": 31.7,
+      "est_tokens": 8825
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -108,7 +108,7 @@
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
       "size_kb": 300.8,
-      "est_tokens": 81587
+      "est_tokens": 81601
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -132,7 +132,7 @@
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
       "size_kb": 1276.1,
-      "est_tokens": 347722
+      "est_tokens": 347736
     }
   }
 }

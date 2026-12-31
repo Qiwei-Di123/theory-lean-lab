@@ -142,8 +142,8 @@ private lemma hasFDerivAt_polarStepU {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ)
       fun j _ => by
         have hp := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) j).hasFDerivAt (x := u)
         exact (hp.pow 2).congr_fderiv (by
-          ext v; simp [pow_one, mul_comm, mul_assoc])
-    exact h1
+          ext v; simp [pow_one, mul_comm])
+    exact h1.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w => by simp [Finset.sum_apply])
   have hnorm_d : HasFDerivAt (uNorm (n := n))
       (r⁻¹ • ∑ j : Fin n, u j • ContinuousLinearMap.proj (R := ℝ) j) u := by
     unfold uNorm
@@ -157,12 +157,11 @@ private lemma hasFDerivAt_polarStepU {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ)
     refine Finset.sum_congr rfl fun j _ => by field_simp [hr_pos.ne']
   have hinv_d : HasFDerivAt (fun w : Fin n → ℝ => (uNorm w)⁻¹)
       ((-(r ^ 3)⁻¹) • ∑ j : Fin n, u j • ContinuousLinearMap.proj (R := ℝ) j) u := by
-    have h1 := hnorm_d.inv hr_pos.ne'
+    have h1 := (hasDerivAt_inv hr_pos.ne').comp_hasFDerivAt u hnorm_d
     refine h1.congr_fderiv ?_
     ext v
-    simp only [ContinuousLinearMap.neg_apply, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.sum_apply, ContinuousLinearMap.proj_apply, smul_eq_mul,
-      Finset.mul_sum, Finset.sum_neg_distrib]
+    simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply,
+      ContinuousLinearMap.proj_apply, smul_eq_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => by field_simp [hr_pos.ne']
   have hphi_d : HasFDerivAt (fun w : Fin n → ℝ => phi lam k c i (uNorm w))
       ((c * k i / r ^ 3) • ∑ j : Fin n, u j • ContinuousLinearMap.proj (R := ℝ) j) u := by
@@ -173,17 +172,15 @@ private lemma hasFDerivAt_polarStepU {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ)
     have h1 := (hasFDerivAt_const (1 - lam i) u).sub (hinv_d.const_mul (c * k i))
     refine h1.congr_fderiv ?_
     ext v
-    simp only [ContinuousLinearMap.zero_apply, ContinuousLinearMap.sub_apply,
-      ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply,
-      ContinuousLinearMap.proj_apply, smul_eq_mul, zero_sub]
+    simp only [ContinuousLinearMap.neg_apply, ContinuousLinearMap.smul_apply,
+      ContinuousLinearMap.sum_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
     ring
   have hprod := hphi_d.mul
     ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i).hasFDerivAt (x := u))
   refine hprod.congr_fderiv ?_
   ext v
-  simp only [polarJacCLM, ContinuousLinearMap.pi_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply,
-    ContinuousLinearMap.proj_apply, smul_eq_mul]
+  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+    ContinuousLinearMap.sum_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
   ring
 
 private noncomputable def polarJacMat {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ)
