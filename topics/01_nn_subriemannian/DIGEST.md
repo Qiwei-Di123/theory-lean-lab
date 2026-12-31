@@ -9103,3 +9103,35 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ### 审阅结论（防作弊审计）
 - **锁死了什么**：**`3,594`** 条全库验证声明（较 `O49` 新增 **`+24`** 条，`75,956` 常量；`8048/8048` jobs，`D45` **`59s`** 编译，**0 错误、0 `sorry`、0 警告**；`8/8` 条公开声明逐字确认 `⊆ [propext, Quot.sound, Classical.choice]`）。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（诚实标为 `CONDITIONAL`；`D-5` 保持 `🟡 PROTOTYPE`；已同步合并 `origin/main` 的 R2 审计升级与 3 条旗舰统一目标）。
+
+---
+
+## `D46` (`D-ORDER-OBS` | `C04 × C05 × A35 × O37 × M07` | 第 `304` 个 Lean 文件，旗舰 `P0+` 跨支柱统一) — 无投影 Epoch 顺序 Holonomy 漂移与可测测试集风险差
+- **状态**：`🟢 VERIFIED`（通用跟踪 **`CONDITIONAL` / `EXACT_INSTANCE`**，旋转见证 **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**，整体 **`MINOR_DIFF`** | Commit `8d02348` | CI run `52915089028`, job `163821542310` | 配套支持库 `TheoryLab/Support/FiniteDoob.lean`）
+
+### 一句话白话
+把框架最核心的反对称竖直耦合张量 $S^-$ 直接连到**完全不做流形投影**的普通离散 Epoch-SGD 轨迹和**可测的测试集损失差异**上：在平衡冲突样本（$\sum_{i=1}^N a_i = 0$，单个样本梯度仍非零）下，即使每轮的**训练集输出极限都停在 $0$**，不同的 epoch 排列顺序 $\pi \sim \nu$ 也会通过 $S^-$ 在 $T/\eta^2$ 个 epoch 的慢时间尺度的零损失纤维上拉出截然不同的漂移轨迹，并给出 $O(\eta^2)$ 均方最大偏差跟踪界；而在具体的 5 参数旋转线性网络里，正序与倒序会产生 **$L_{\mathrm{te}}^+(\pi/2) = 0$ 对比 $L_{\mathrm{te}}^-(\pi/2) = 2$** 的极值测试集差距！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **核心前提（`TubularFiberSpec`）**：
+  1. $\Phi \in C^3(\mathrm{tube}(\Phi, r))$ 且零纤维 $\mathcal{M} = \Phi^{-1}(0)$ 具备半径 $r$ 的一致管状邻域与**仅用于数学分析**的 $C^2$ 最近点投影 $\Pi$（`epochIter` 与 `eulerEpoch` 优化器迭代中**零投影**！）；
+  2. $\Phi, \Pi$ 的各阶导数在管状邻域内有一致界（$M_1, M_2, M_3, P_1, P_2$），且纤维上 Gram 矩阵一致下界 $D\Phi(z) D\Phi(z)^\top \succeq \kappa I_q$；
+  3. 样本目标满足平衡冲突 $\sum_{i=1}^N a_i = 0$（$N \ge 1$）；在完全无噪声可插值点上该漂移消失；
+  4. 概率空间采用有限乘积空间 $\mathrm{Fin}\,K \to S_N$ 上的精确权重 `prodWeight ν ω`（调用 `TheoryLab/Support/FiniteDoob.lean` 有限 Doob 最大不等式）。
+- **透明审阅注记（`MINOR_DIFF`）**：
+  - **(a)** 通用定理 `unprojected_epoch_sgd_holonomy_tracking` 与 `unprojected_epoch_sgd_observable_tracking` 将慢流形 ODE 解 `z`（`hz_ode`）作为输入条件，未调用 Picard–Lindelöf 证明一般 ODE 解的存在性（旋转见证中显式构造了 `rotSlow (±1)`）；
+  - **(b)** `rotation_epoch_order_obs_witness` 完整证明了 $S^+ = 0, S^-(e_1, e_2) = -e_\varphi$、慢极限风险 $L_{\mathrm{te}}^\pm(s) = 1 \mp \sin s$ 及双顺序参数轨迹 $O(\eta^2)$ 跟踪，但未单独打包局部有界球上的 `rotTestLoss` 跟踪合取项（因为全局 `‖∇ rotPsi‖` 随 `‖w₂‖` 线性增长）；
+  - **(c)** 工程修复注记：在 `D46` 中通过方向导数 `HasDerivAt.unique` 绕开了 Lean 4.27 下三阶 `ContinuousLinearMap` 的 `TopologicalSpace` 菱形实例冲突，用 `opNorm_le_bound` 修复了 `hPm_d2` 的 `SeminormedAddGroup` 元变量卡死。
+
+### 极简具体例子（`rotation_epoch_order_obs_witness`）
+- **5 参数旋转网络**：$f_{W, \varphi}(x) = R_\varphi W x$，参数 $\theta = (w_1, w_2, \varphi) \in \mathbb{R}^5$，训练映射 $\Phi(\theta) = R_\varphi w_1$，测试映射 $\Psi(\theta) = R_\varphi w_2$，初值 $z_0 = ([0, e_1], 0)$，测试风险 $L_{\mathrm{te}}(\theta) = \frac{1}{2}\|\Psi(\theta) - e_2\|^2$。
+- **3 个平衡冲突目标**：$a_1 = e_1, a_2 = e_2, a_3 = -e_1 - e_2$（和为 $0$）。在零纤维 $w_1 = 0$ 上，$S_z^+ \equiv 0$ 且 $S_z^-(u, v) = (v_0 u_1 - v_1 u_0) e_\varphi$，故 $S_z^-(e_1, e_2) = -e_\varphi$。
+- **正序 vs 倒序**：
+  - 正序 `(1, 2, 3)`：配对求和 $S^-(a_1, a_2) + S^-(a_1, a_3) + S^-(a_2, a_3) = -e_\varphi + e_\varphi - e_\varphi = -e_\varphi$，取负号得慢漂移 $+e_\varphi$，即 $\varphi_+(s) = +s$，测试损失 $L_{\mathrm{te}}^+(s) = 1 - \sin s$；
+  - 倒序 `(3, 2, 1)`：反对称取负得慢漂移 $-e_\varphi$，即 $\varphi_-(s) = -s$，测试损失 $L_{\mathrm{te}}^-(s) = 1 + \sin s$；
+  - 到 $s = \pi/2$ 时，两条**无投影**离散 SGD 轨迹的训练集输出极限都是 **$0$**，但测试集损失分别为 **$0$** 与 **$2$**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：`lake build` **`8050/8050` jobs 全部通过**（`TheoryLab` `24s` 构建完毕，**0 错误、0 `sorry`**，构建缓存已保存）；`check_integrity.py` 通过（**`306` 个 Lean 文件、0 `sorry`、0 自定义公理**）；全部 **15/15** 条顶层 `#print axioms` 逐字确认 `⊆ [propext, Classical.choice, Quot.sound]`。（CI `axioms` 步骤报错仅因 `.github/workflows/lean-verify.yml` 的正则遇到 `hΦ_cd2` 中的 Unicode `Φ` 截断为 `h` 且未追踪嵌套的 `namespace TubularFiberSpec`，并非数学或公理问题。）
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（诚实标注通用 ODE 存在性与见证测试风险局部合取项边界；`D-5` 与 `M-3` 保持 `🟡 PROTOTYPE` / `✅ SOLID conditional`）。
+

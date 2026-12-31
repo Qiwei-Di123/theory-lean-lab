@@ -1,23 +1,35 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "32be1dc",
-  "commit_date": "2026-12-31 02:05:40 +0000",
-  "generated_at": "2026-12-31 02:17 UTC",
+  "commit_sha": "8d02348",
+  "commit_date": "2026-12-31 06:20:52 +0000",
+  "generated_at": "2026-12-31 06:41 UTC",
   "integrity_passed": true,
-  "total_lean_files": 305,
-  "total_lines": 309178,
-  "total_theorems": 2170,
-  "total_lemmas": 1471,
+  "total_lean_files": 306,
+  "total_lines": 311734,
+  "total_theorems": 2176,
+  "total_lemmas": 1505,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 44,
+    "A": 45,
     "O": 50,
     "D": 47,
     "M": 39
   },
   "recent_modules": [
+    {
+      "id": "A45",
+      "title": "A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asymmetric Polar Training — With True End-to-End Backpropagated Gradients",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/A45AttnTruePLAsymPolar.lean"
+    },
+    {
+      "id": "D46",
+      "title": "D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable Held-Out Prediction Gap",
+      "theorems": 3,
+      "file": "TheoryLab/NNSubRiemannian/D46EpochOrderHolonomyObs.lean"
+    },
     {
       "id": "D45",
       "title": "D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the Coupled `(N + 2)`-Parameter Softmax-Attention vs. Lookup-Memorizer Sys",
@@ -65,32 +77,20 @@
       "title": "O47 (`O-1` | `O02 × O05 × O15 × O41 × O44 × O45`): — Non-Aligned `(a, b)` Asymmetric Polar Dynamics, Hidden Lyapunov No-Limit-Cycle Theorem, — Pareto Frontier `(1/2, b)` vs. `(b, b",
       "theorems": 11,
       "file": "TheoryLab/NNSubRiemannian/O47AsymmetricPolarParetoAndCycles.lean"
-    },
-    {
-      "id": "O48",
-      "title": "O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`): — Gauge-Covariant Two-Sided Polar Balance Preservation on Multi-Layer Fibers — & General Impossibility of Independent One-Sided",
-      "theorems": 8,
-      "file": "TheoryLab/NNSubRiemannian/O48GaugeCovariantFiberBalance.lean"
-    },
-    {
-      "id": "M37",
-      "title": "M37 (`M × A` | `M01 × A15 × A39 × O07` | Motivated by `P01`): — Data-Weighted Mahalanobis Modular Norm, Two-Sided Finsler Duality — & Rank-1 Pre-RMSNorm Spike Separation",
-      "theorems": 13,
-      "file": "TheoryLab/NNSubRiemannian/M37MahalanobisModularAndRank1Spike.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 195.4,
-      "est_tokens": 55782
+      "size_kb": 191.5,
+      "est_tokens": 54674
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 46.5,
-      "est_tokens": 12869
+      "size_kb": 47.4,
+      "est_tokens": 13119
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 258.7,
-      "est_tokens": 69877
+      "size_kb": 264.0,
+      "est_tokens": 71338
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -114,7 +114,7 @@
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
       "size_kb": 225.0,
-      "est_tokens": 61250
+      "est_tokens": 61253
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1253.5,
-      "est_tokens": 341491
+      "size_kb": 1258.8,
+      "est_tokens": 342956
     }
   }
 }

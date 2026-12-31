@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `32be1dc`, committed `2026-12-31 02:05:40 +0000`)
-- **Generated**: `2026-12-31 02:17 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 305 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `305` Lean files (`309,178` lines), **`2170`** public `theorem` declarations, **`1471`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=94
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8d02348`, committed `2026-12-31 06:20:52 +0000`)
+- **Generated**: `2026-12-31 06:41 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 306 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `306` Lean files (`311,734` lines), **`2176`** public `theorem` declarations, **`1505`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=94
 
 ---
 ## All 47 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -3922,14 +3922,14 @@ theorem d45_delayed_plateau_stage1_witness :
 ```
 
 ### `D46` — D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable Held-Out Prediction Gap
-*File*: `TheoryLab/NNSubRiemannian/D46EpochOrderHolonomyObs.lean` (2872 lines | 3 theorems, 36 lemmas, 24 defs)
+*File*: `TheoryLab/NNSubRiemannian/D46EpochOrderHolonomyObs.lean` (3319 lines | 3 theorems, 38 lemmas, 24 defs)
 
 ```lean
 theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
     {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (hN : 1 ≤ N)
     {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
     {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
@@ -3948,9 +3948,9 @@ theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
 
 theorem unprojected_epoch_sgd_observable_tracking {p q m N : ℕ}
     {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (hN : 1 ≤ N)
     {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
     {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)

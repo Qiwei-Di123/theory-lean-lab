@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `32be1dc`, committed `2026-12-31 02:05:40 +0000`)
-- **Generated**: `2026-12-31 02:17 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 305 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `305` Lean files (`309,178` lines), **`2170`** public `theorem` declarations, **`1471`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=94
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8d02348`, committed `2026-12-31 06:20:52 +0000`)
+- **Generated**: `2026-12-31 06:41 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 306 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `306` Lean files (`311,734` lines), **`2176`** public `theorem` declarations, **`1505`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=94
 
 ---
-## All 213 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 214 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (44 modules) ===
+## === Pillar `A` (45 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -9208,6 +9208,95 @@ theorem a44_exact_grad_gd_and_learnedB_post_witness :
             q ^ t * preNormAttnLoss (1 / 4) B₀ W₀ X₀ YStar) ∧
           Filter.Tendsto (fun t => preNormAttnLoss (1 / 4) (traj t).1 (traj t).2 X₀ YStar)
             Filter.atTop (nhds 0))
+
+```
+
+### `A45` — A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asymmetric Polar Training — With True End-to-End Backpropagated Gradients
+*File*: `TheoryLab/NNSubRiemannian/A45AttnTruePLAsymPolar.lean` (2090 lines | 6 theorems, 32 lemmas, 11 defs)
+
+```lean
+theorem attnFeat_frob_lip {T d : ℕ} {ε : ℝ} (hT : 0 < T) (hd : 0 < d) (hε : 0 < ε)
+    (B : Matrix (Fin d) (Fin d) ℝ) (X X' : Fin T → Euc d) :
+    Real.sqrt (tokNormSq (fun i => attnFeat ε B X i - attnFeat ε B X' i)) ≤
+      featK d T ε (frobNorm B) * Real.sqrt (tokNormSq (fun i => X i - X' i))
+
+theorem hasDerivAt_preNormAttn_inner_W_line {T d L : ℕ} {ε : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
+    (B W ΔW : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (X₀ r : Fin T → Euc d) (s : ℝ) :
+    let Ws : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => W ℓ + s • ΔW ℓ
+    HasDerivAt
+      (fun τ => tokInner r (preNormAttnState ε (1 / (L : ℝ)) B (fun ℓ => W ℓ + τ • ΔW ℓ) X₀ L))
+      (∑ ℓ : Fin L,
+        frobInner (layerGradW (L
+
+theorem preNorm_attn_aggFrame_true_pl {T d L : ℕ} {ε M_B r l u σ : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hMB : 0 ≤ M_B)
+    (hr0 : 0 < r) (hr1 : r ≤ 1) (hl0 : 0 < l) (hlu : l ≤ u)
+    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
+    (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
+    (hframe : AggFrameCond ε B X₀ σ)
+    (hW : ∀ ℓ, SpecLe (W ℓ) (radiusStar d T ε M_B r l u σ)) :
+    (σ ^ 2 / (2 * (L : ℝ))) * preNormAttnLoss ε B W X₀ YStar ≤
+      ∑ ℓ : Fin L, frobNorm (exactGradW ε B W X₀ YStar ℓ) ^ 2
+
+theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hMB : 0 ≤ M_B)
+    (hr0 : 0 < r) (hr1 : r ≤ 1) (hl0 : 0 < l) (hlu : l ≤ u) (hh0 : 0 < h)
+    (B W W' : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
+    (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
+    (hframe : AggFrameCond ε B X₀ σ)
+    (hW : ∀ ℓ, SpecLe (W ℓ) (radiusStar d T ε M_B r l u σ))
+    (hW' : ∀ ℓ, SpecLe (W' ℓ) (radiusStar d T ε M_B r l u σ))
+    (hstep : AsymPolarStepSpec ε B X₀ YStar r l u h W W')
+    (he_gt : 4 * h * featM d T ^ 2 / progQ d T r l u σ <
+      Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i))) :
+    Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W' X₀ L i - YStar i)) ≤
+      Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i)) -
+        h * progQ d T r l u σ / 2
+
+theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hMB : 0 ≤ M_B)
+    (hr0 : 0 < r) (hr1 : r ≤ 1) (hl0 : 0 < l) (hlu : l ≤ u) (hh0 : 0 < h)
+    (B : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
+    (W : ℕ → Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
+    (hframe : AggFrameCond ε B X₀ σ)
+    (hW0 : ∀ ℓ, W 0 ℓ = 0)
+    (hstep : ∀ t, AsymPolarStepSpec ε B X₀ YStar r l u h (W t) (W (t + 1)))
+    (he0_pos : 0 < Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)))
+    (he0_le : Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) ≤
+      progQ d T r l u σ * radiusStar d T ε M_B r l u σ / 4)
+    (hh_lt : h < progQ d T r l u σ * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) /
+      (4 * featM d T ^ 2)) :
+    let e : ℕ → ℝ := fun t =>
+      Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B (W t) X₀ L i - YStar i))
+    let τ_bound := ⌈2 * e 0 / (h * progQ d T r l u σ)⌉₊
+    ∃ τ ≤ τ_bound,
+      e τ ≤ 4 * h * featM d T ^ 2 / progQ d T r l u σ ∧
+      (∀ t < τ, 4 * h * featM d T ^ 2 / progQ d T r l u σ < e t ∧
+        e (t + 1) ≤ e t - h * progQ d T r l u σ / 2) ∧
+      (∀ t ≤ τ, ∀ ℓ, SpecLe (W t ℓ) (radiusStar d T ε M_B r l u σ))
+
+theorem a45_t_gt_d_complementary_attn_witness :
+    let B : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun ℓ => if ℓ = 0 then 0 else 1
+    let X₀ : Fin 2 → Euc 1 := fun i =>
+      (EuclideanSpace.equiv (Fin 1) ℝ).symm (fun _ => if i = 0 then 1 else 2)
+    (1 < 2) ∧
+    (∀ ℓ : Fin 2, ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ ∑ i : Fin 2, v i • attnFeat 1 (B ℓ) X₀ i = 0) ∧
+    ∃ σ > 0, AggFrameCond 1 B X₀ σ ∧
+      ∃ (YStar : Fin 2 → Euc 1) (h : ℝ) (W : ℕ → Fin 2 → Matrix (Fin 1) (Fin 1) ℝ),
+        0 < h ∧
+        W 0 = 0 ∧
+        (∀ t, AsymPolarStepSpec 1 B X₀ YStar 1 (1 / 2) (1 / 2) h (W t) (W (t + 1))) ∧
+        (∀ t, (∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ)) →
+          (σ ^ 2 / 4) * preNormAttnLoss 1 B (W t) X₀ YStar ≤
+            ∑ ℓ : Fin 2, frobNorm (exactGradW 1 B (W t) X₀ YStar ℓ) ^ 2) ∧
+        ∃ τ ≤ ⌈2 * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) /
+            (h * progQ 1 2 1 (1 / 2) (1 / 2) σ)⌉₊,
+          Real.sqrt (tokNormSq (fun i => preNormAttnState 1 (1 / 2) B (W τ) X₀ 2 i - YStar i)) ≤
+            4 * h * featM 1 2 ^ 2 / progQ 1 2 1 (1 / 2) (1 / 2) σ ∧
+          (∀ t ≤ τ, ∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ))
 
 ```
 
@@ -18404,14 +18493,14 @@ theorem d45_delayed_plateau_stage1_witness :
 ```
 
 ### `D46` — D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable Held-Out Prediction Gap
-*File*: `TheoryLab/NNSubRiemannian/D46EpochOrderHolonomyObs.lean` (2872 lines | 3 theorems, 36 lemmas, 24 defs)
+*File*: `TheoryLab/NNSubRiemannian/D46EpochOrderHolonomyObs.lean` (3319 lines | 3 theorems, 38 lemmas, 24 defs)
 
 ```lean
 theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
     {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (hN : 1 ≤ N)
     {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
     {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
@@ -18430,9 +18519,9 @@ theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
 
 theorem unprojected_epoch_sgd_observable_tracking {p q m N : ℕ}
     {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (hN : 1 ≤ N)
     {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
     {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)

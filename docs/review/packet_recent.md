@@ -20,14 +20,175 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `32be1dc`, committed `2026-12-31 02:05:40 +0000`)
-- **Generated**: `2026-12-31 02:17 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 305 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `305` Lean files (`309,178` lines), **`2170`** public `theorem` declarations, **`1471`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=94
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8d02348`, committed `2026-12-31 06:20:52 +0000`)
+- **Generated**: `2026-12-31 06:41 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 306 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `306` Lean files (`311,734` lines), **`2176`** public `theorem` declarations, **`1505`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=94
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A45` — A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asymmetric Polar Training — With True End-to-End Backpropagated Gradients
+*File*: `TheoryLab/NNSubRiemannian/A45AttnTruePLAsymPolar.lean` (2090 lines | 6 theorems, 32 lemmas, 11 defs)
+
+**Definitions**: `tokInner`, `attnFeat`, `featM`, `featK`, `deltaFromTopR`, `deltaAtR`, `AggFrameCond`, `kantRho`, `progQ`, `radiusStar`, `AsymPolarStepSpec`
+
+```lean
+theorem attnFeat_frob_lip {T d : ℕ} {ε : ℝ} (hT : 0 < T) (hd : 0 < d) (hε : 0 < ε)
+    (B : Matrix (Fin d) (Fin d) ℝ) (X X' : Fin T → Euc d) :
+    Real.sqrt (tokNormSq (fun i => attnFeat ε B X i - attnFeat ε B X' i)) ≤
+      featK d T ε (frobNorm B) * Real.sqrt (tokNormSq (fun i => X i - X' i))
+
+theorem hasDerivAt_preNormAttn_inner_W_line {T d L : ℕ} {ε : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
+    (B W ΔW : Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (X₀ r : Fin T → Euc d) (s : ℝ) :
+    let Ws : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => W ℓ + s • ΔW ℓ
+    HasDerivAt
+      (fun τ => tokInner r (preNormAttnState ε (1 / (L : ℝ)) B (fun ℓ => W ℓ + τ • ΔW ℓ) X₀ L))
+      (∑ ℓ : Fin L,
+        frobInner (layerGradW (L
+
+theorem preNorm_attn_aggFrame_true_pl {T d L : ℕ} {ε M_B r l u σ : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hMB : 0 ≤ M_B)
+    (hr0 : 0 < r) (hr1 : r ≤ 1) (hl0 : 0 < l) (hlu : l ≤ u)
+    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
+    (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
+    (hframe : AggFrameCond ε B X₀ σ)
+    (hW : ∀ ℓ, SpecLe (W ℓ) (radiusStar d T ε M_B r l u σ)) :
+    (σ ^ 2 / (2 * (L : ℝ))) * preNormAttnLoss ε B W X₀ YStar ≤
+      ∑ ℓ : Fin L, frobNorm (exactGradW ε B W X₀ YStar ℓ) ^ 2
+
+theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hMB : 0 ≤ M_B)
+    (hr0 : 0 < r) (hr1 : r ≤ 1) (hl0 : 0 < l) (hlu : l ≤ u) (hh0 : 0 < h)
+    (B W W' : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
+    (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
+    (hframe : AggFrameCond ε B X₀ σ)
+    (hW : ∀ ℓ, SpecLe (W ℓ) (radiusStar d T ε M_B r l u σ))
+    (hW' : ∀ ℓ, SpecLe (W' ℓ) (radiusStar d T ε M_B r l u σ))
+    (hstep : AsymPolarStepSpec ε B X₀ YStar r l u h W W')
+    (he_gt : 4 * h * featM d T ^ 2 / progQ d T r l u σ <
+      Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i))) :
+    Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W' X₀ L i - YStar i)) ≤
+      Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i)) -
+        h * progQ d T r l u σ / 2
+
+theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hMB : 0 ≤ M_B)
+    (hr0 : 0 < r) (hr1 : r ≤ 1) (hl0 : 0 < l) (hlu : l ≤ u) (hh0 : 0 < h)
+    (B : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
+    (W : ℕ → Fin L → Matrix (Fin d) (Fin d) ℝ)
+    (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
+    (hframe : AggFrameCond ε B X₀ σ)
+    (hW0 : ∀ ℓ, W 0 ℓ = 0)
+    (hstep : ∀ t, AsymPolarStepSpec ε B X₀ YStar r l u h (W t) (W (t + 1)))
+    (he0_pos : 0 < Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)))
+    (he0_le : Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) ≤
+      progQ d T r l u σ * radiusStar d T ε M_B r l u σ / 4)
+    (hh_lt : h < progQ d T r l u σ * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) /
+      (4 * featM d T ^ 2)) :
+    let e : ℕ → ℝ := fun t =>
+      Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B (W t) X₀ L i - YStar i))
+    let τ_bound := ⌈2 * e 0 / (h * progQ d T r l u σ)⌉₊
+    ∃ τ ≤ τ_bound,
+      e τ ≤ 4 * h * featM d T ^ 2 / progQ d T r l u σ ∧
+      (∀ t < τ, 4 * h * featM d T ^ 2 / progQ d T r l u σ < e t ∧
+        e (t + 1) ≤ e t - h * progQ d T r l u σ / 2) ∧
+      (∀ t ≤ τ, ∀ ℓ, SpecLe (W t ℓ) (radiusStar d T ε M_B r l u σ))
+
+theorem a45_t_gt_d_complementary_attn_witness :
+    let B : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun ℓ => if ℓ = 0 then 0 else 1
+    let X₀ : Fin 2 → Euc 1 := fun i =>
+      (EuclideanSpace.equiv (Fin 1) ℝ).symm (fun _ => if i = 0 then 1 else 2)
+    (1 < 2) ∧
+    (∀ ℓ : Fin 2, ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ ∑ i : Fin 2, v i • attnFeat 1 (B ℓ) X₀ i = 0) ∧
+    ∃ σ > 0, AggFrameCond 1 B X₀ σ ∧
+      ∃ (YStar : Fin 2 → Euc 1) (h : ℝ) (W : ℕ → Fin 2 → Matrix (Fin 1) (Fin 1) ℝ),
+        0 < h ∧
+        W 0 = 0 ∧
+        (∀ t, AsymPolarStepSpec 1 B X₀ YStar 1 (1 / 2) (1 / 2) h (W t) (W (t + 1))) ∧
+        (∀ t, (∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ)) →
+          (σ ^ 2 / 4) * preNormAttnLoss 1 B (W t) X₀ YStar ≤
+            ∑ ℓ : Fin 2, frobNorm (exactGradW 1 B (W t) X₀ YStar ℓ) ^ 2) ∧
+        ∃ τ ≤ ⌈2 * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) /
+            (h * progQ 1 2 1 (1 / 2) (1 / 2) σ)⌉₊,
+          Real.sqrt (tokNormSq (fun i => preNormAttnState 1 (1 / 2) B (W τ) X₀ 2 i - YStar i)) ≤
+            4 * h * featM 1 2 ^ 2 / progQ 1 2 1 (1 / 2) (1 / 2) σ ∧
+          (∀ t ≤ τ, ∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ))
+
+```
+
+### `D46` — D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable Held-Out Prediction Gap
+*File*: `TheoryLab/NNSubRiemannian/D46EpochOrderHolonomyObs.lean` (3319 lines | 3 theorems, 38 lemmas, 24 defs)
+
+**Definitions**: `tube`, `compField`, `TubularFiberSpec`, `epochIter`, `eulerEpoch`, `epochTraj`, `orderDriftTerm`, `orderDrift`, `rotVec`, `rotVecJ`, `pair5`, `rotW1`, `rotW2`, `rotPhi`, `rotPsi`, `rotPiCLM`, `rotE1`, `rotE2`, ... (+6 more)
+
+```lean
+theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
+    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
+    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
+    (hN : 1 ≤ N)
+    {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
+    {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
+    {z₀ : EuclideanSpace ℝ (Fin p)} (hz₀ : Φ z₀ = 0)
+    {T : ℝ} (hT : 0 < T)
+    {z : ℝ → EuclideanSpace ℝ (Fin p)} (hz_init : z 0 = z₀)
+    (hz_ode : ∀ s ∈ Set.Icc (0 : ℝ) T, Φ (z s) = 0 ∧ HasDerivAt z (orderDrift Φ a ν (z s)) s) :
+    ∃ (C_T η₀ : ℝ), 0 < C_T ∧ 0 < η₀ ∧
+      ∀ η : ℝ, 0 < η → η ≤ η₀ →
+        let K := Nat.floor (T / η ^ 2)
+        (∀ (ω : Fin K → Equiv.Perm (Fin N)) (k : ℕ), epochTraj Φ a η z₀ ω k ∈ tube Φ r) ∧
+        ∑ ω : Fin K → Equiv.Perm (Fin N),
+          prodWeight ν ω *
+            ((Finset.range (K + 1)).sup' (by simp) fun k =>
+              ‖epochTraj Φ a η z₀ ω k - z ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C_T * η ^ 2
+
+theorem unprojected_epoch_sgd_observable_tracking {p q m N : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
+    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
+    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
+    (hN : 1 ≤ N)
+    {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
+    {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
+    {z₀ : EuclideanSpace ℝ (Fin p)} (hz₀ : Φ z₀ = 0)
+    {T : ℝ} (hT : 0 < T)
+    {z : ℝ → EuclideanSpace ℝ (Fin p)} (hz_init : z 0 = z₀)
+    (hz_ode : ∀ s ∈ Set.Icc (0 : ℝ) T, Φ (z s) = 0 ∧ HasDerivAt z (orderDrift Φ a ν (z s)) s)
+    {Ψ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin m)} {L_Ψ : ℝ} (hLΨ : 0 ≤ L_Ψ)
+    (hΨ_lip : ∀ x ∈ tube Φ r, ∀ y ∈ tube Φ r, ‖Ψ x - Ψ y‖ ≤ L_Ψ * ‖x - y‖) :
+    ∃ (C_T η₀ : ℝ), 0 < C_T ∧ 0 < η₀ ∧
+      ∀ η : ℝ, 0 < η → η ≤ η₀ →
+        let K := Nat.floor (T / η ^ 2)
+        ∑ ω : Fin K → Equiv.Perm (Fin N),
+          prodWeight ν ω *
+            ((Finset.range (K + 1)).sup' (by simp) fun k =>
+              ‖Ψ (epochTraj Φ a η z₀ ω k) - Ψ (z ((k : ℝ) * η ^ 2))‖ ^ 2) ≤
+            C_T * L_Ψ ^ 2 * η ^ 2
+
+theorem rotation_epoch_order_obs_witness :
+    let ν_fwd : Equiv.Perm (Fin 3) → ℝ := fun π => if π = 1 then 1 else 0
+    let ν_rev : Equiv.Perm (Fin 3) → ℝ := fun π => if π = Equiv.swap 0 2 then 1 else 0
+    (∀ z, rotPhi z = 0 → vertCouplingPlus rotPhi z rotE1 rotE2 = 0 ∧
+        vertCouplingMinus rotPhi z rotE1 rotE2 = -rotEPhi) ∧
+    (∀ s : ℝ, rotPhi (rotSlow 1 s) = 0 ∧ rotPhi (rotSlow (-1) s) = 0 ∧
+        rotTestLoss (rotSlow 1 s) = 1 - Real.sin s ∧ rotTestLoss (rotSlow (-1) s) = 1 + Real.sin s) ∧
+    (rotTestLoss (rotSlow 1 (Real.pi / 2)) = 0 ∧ rotTestLoss (rotSlow (-1) (Real.pi / 2)) = 2) ∧
+    (∃ (C η₀ : ℝ), 0 < C ∧ 0 < η₀ ∧
+      ∀ η : ℝ, 0 < η → η ≤ η₀ →
+        let K := Nat.floor ((Real.pi / 2) / η ^ 2)
+        ((Finset.range (K + 1)).sup' (by simp) fun k =>
+            ‖epochTraj rotPhi rotTargets η rotInit (fun _ : Fin K => (1 : Equiv.Perm (Fin 3))) k -
+              rotSlow 1 ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C * η ^ 2 ∧
+        ((Finset.range (K + 1)).sup' (by simp) fun k =>
+            ‖epochTraj rotPhi rotTargets η rotInit (fun _ : Fin K => Equiv.swap (0 : Fin 3) 2) k -
+              rotSlow (-1) ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C * η ^ 2)
+
+```
 
 ### `D45` — D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the Coupled `(N + 2)`-Parameter Softmax-Attention vs. Lookup-Memorizer Sys
 *File*: `TheoryLab/NNSubRiemannian/D45AttnGrokDelayedPlateauStage1.lean` (506 lines | 4 theorems, 3 lemmas, 2 defs)
@@ -632,177 +793,5 @@ theorem a44_exact_grad_gd_and_learnedB_post_witness :
             q ^ t * preNormAttnLoss (1 / 4) B₀ W₀ X₀ YStar) ∧
           Filter.Tendsto (fun t => preNormAttnLoss (1 / 4) (traj t).1 (traj t).2 X₀ YStar)
             Filter.atTop (nhds 0))
-
-```
-
-### `D43` — D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay
-*File*: `TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean` (964 lines | 4 theorems, 0 lemmas, 2 defs)
-
-**Definitions**: `SPDContraction`, `backVec`
-
-```lean
-theorem loewner_inv_of_loewner {n : ℕ} (X Y : SPDContraction n) {γ : ℝ} (hγ : 0 ≤ γ)
-    (hloew : ∀ u : Fin n → ℝ, dotProduct u (X.A.mulVec u) ≤ γ * dotProduct u (Y.A.mulVec u)) :
-    ∀ v : Fin n → ℝ, dotProduct v (Y.Ainv.mulVec v) ≤ γ * dotProduct v (X.Ainv.mulVec v)
-
-theorem moving_shaped_wd_upper_bound {m n T : ℕ} (hT : 1 ≤ T)
-    (M : ℕ → SPDContraction n)
-    (F O : ℕ → Matrix (Fin m) (Fin n) ℝ)
-    (γ : ℕ → ℝ) {Γ : ℝ} (hΓ : 1 ≤ Γ)
-    (hγ_ge : ∀ t, 1 ≤ γ t)
-    (hγ_prod : ∏ t ∈ Finset.range (T - 1), γ t ≤ Γ)
-    (hvar : ∀ t < T - 1, ∀ u : Fin n → ℝ,
-      dotProduct u ((M (t + 1)).A.mulVec u) ≤ γ t * dotProduct u ((M t).A.mulVec u))
-    (hO : ∀ t, SpecLe (O t) 1)
-    (hF0 : F 0 = 0)
-    (hFstep : ∀ t, F (t + 1) = F t * (1 - (M t).A) - O t * (M t).As) :
-    SpecLe (F T * (M (T - 1)).As) (Real.sqrt (2 * Γ * Real.log (1 + (T : ℝ) / Γ)))
-
-theorem moving_shaped_wd_lower_bound {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL : 1 ≤ L) :
-    let G := Nat.ceil Γ
-    let T := G * (2 ^ L - 1) + 1
-    let a : Fin L → ℝ := fun j => (2 : ℝ) ^ (-(j.val + 1 : ℤ))
-    let c_mode : Fin L → ℝ := fun j =>
-      ∑ k ∈ Finset.Ico (G * (2 ^ j.val - 1) + 1) (G * (2 ^ (j.val + 1) - 1) + 1),
-        (a j / Real.sqrt Γ) * (1 - a j) * (1 - a j / Γ) ^ (k - 1)
-    (∀ j : Fin L, (Real.exp (-4) / 4) * Real.sqrt Γ ≤ c_mode j) ∧
-    (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
-      ∑ j : Fin L, c_mode j ^ 2
-
-theorem moving_shaped_wd_lower_bound_matrix_realization {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL : 1 ≤ L) :
-    let G := Nat.ceil Γ
-    let T := G * (2 ^ L - 1) + 1
-    ∃ (M : ℕ → SPDContraction L) (F O : ℕ → Matrix (Fin 1) (Fin L) ℝ)
-      (γ : ℕ → ℝ) (v : Fin L → ℝ),
-      (∀ t, 1 ≤ γ t) ∧
-      (∏ t ∈ Finset.range (T - 1), γ t ≤ Γ) ∧
-      (∀ t < T - 1, ∀ u : Fin L → ℝ,
-        dotProduct u ((M (t + 1)).A.mulVec u) ≤ γ t * dotProduct u ((M t).A.mulVec u)) ∧
-      (∀ t, SpecLe (O t) 1) ∧
-      F 0 = 0 ∧
-      (∀ t, F (t + 1) = F t * (1 - (M t).A) - O t * (M t).As) ∧
-      dotProduct v v = 1 ∧
-      (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
-        dotProduct ((F T * (M (T - 1)).As).mulVec v) ((F T * (M (T - 1)).As).mulVec v)
-
-```
-
-### `M37` — M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Preconditioning, — Wide-Matrix Projector Derivative & Batch-Size No-Go T
-*File*: `TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean` (728 lines | 10 theorems, 0 lemmas, 3 defs)
-
-**Definitions**: `HasMatDerivAt`, `batchSignalFactor`, `oneStepRisk`
-
-```lean
-theorem rowspace_projector_hasDerivAt {m n : ℕ}
-    (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
-    (Ginv : ℝ → Matrix (Fin m) (Fin m) ℝ)
-    (Ginv' : Matrix (Fin m) (Fin m) ℝ)
-    (L : Matrix (Fin n) (Fin n) ℝ) {a₀ : ℝ}
-    (hL : Lᵀ = L)
-    (hA : HasMatDerivAt A (-(A a₀ * L)) a₀)
-    (hGinv : HasMatDerivAt Ginv Ginv' a₀)
-    (hinv_left : ∀ a, Ginv a * (A a * (A a)ᵀ) = 1)
-    (hinv_right0 : (A a₀ * (A a₀)ᵀ) * Ginv a₀ = 1) :
-    let Proj : ℝ → Matrix (Fin n) (Fin n) ℝ := fun a => (A a)ᵀ * Ginv a * A a
-    HasMatDerivAt Proj (-(Proj a₀ * L * (1 - Proj a₀) + (1 - Proj a₀) * L * Proj a₀)) a₀
-
-theorem wide_projector_curvature_cost_hasDerivAt {n : ℕ}
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
-    (Proj : ℝ → Matrix (Fin n) (Fin n) ℝ) {b a₀ : ℝ}
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i)
-    (hP_symm : (Proj a₀)ᵀ = Proj a₀) (hP_idem : Proj a₀ * Proj a₀ = Proj a₀)
-    (hP_deriv : HasMatDerivAt Proj
-      (-(Proj a₀ * orthDiag Q (fun i => Real.log (c i)) * (1 - Proj a₀) +
-        (1 - Proj a₀) * orthDiag Q (fun i => Real.log (c i)) * Proj a₀)) a₀) :
-    let M := orthDiag Q (fun i => c i ^ (1 - 2 * b))
-    let g' := -∑ i : Fin n, ∑ j : Fin n,
-      (c i ^ (1 - 2 * b) - c j ^ (1 - 2 * b)) *
-      (Real.log (c i) - Real.log (c j)) *
-      (Qᵀ * Proj a₀ * Q) i j ^ 2
-    HasDerivAt (fun a => Matrix.trace (M * Proj a)) g' a₀ ∧
-    (b < 1 / 2 → g' ≤ 0) ∧
-    (b < 1 / 2 → (∃ i j : Fin n, c i ≠ c j ∧ (Qᵀ * Proj a₀ * Q) i j ≠ 0) → g' < 0)
-
-theorem tall_square_risk_minimizer_eq_b {mn B τ h b g₀ : ℝ} {f g : ℝ → ℝ}
-    (hB : 0 < B) (hh : 0 < h)
-    (hg : ∀ a, g a = g₀)
-    (hf_max : ∀ a, a ≠ b → f a < f b) :
-    ∀ a, a ≠ b → oneStepRisk mn B τ h f g b < oneStepRisk mn B τ h f g a
-
-theorem wide_risk_minimizer_strictly_gt_b {mn B τ h b g' : ℝ} {f g : ℝ → ℝ}
-    (hh : 0 < h) (hb0 : 0 ≤ b) (hb1 : b < 1)
-    (hf_max : ∀ a ∈ Set.Icc (0 : ℝ) 1, f a ≤ f b)
-    (hf_deriv : HasDerivAt f 0 b)
-    (hg_anti : ∀ a ∈ Set.Icc (0 : ℝ) b, g b ≤ g a)
-    (hg_deriv : HasDerivAt g g' b) (hg'_neg : g' < 0) :
-    HasDerivAt (oneStepRisk mn B τ h f g) ((h ^ 2 / 2) * g') b ∧
-    (h ^ 2 / 2) * g' < 0 ∧
-    (∀ a ∈ Set.Icc (0 : ℝ) b, ∃ a' ∈ Set.Ioc b 1,
-      oneStepRisk mn B τ h f g a' < oneStepRisk mn B τ h f g a) ∧
-    (∀ aStar ∈ Set.Icc (0 : ℝ) 1,
-      (∀ a ∈ Set.Icc (0 : ℝ) 1, oneStepRisk mn B τ h f g aStar ≤ oneStepRisk mn B τ h f g a) →
-      b < aStar)
-
-theorem fixed_step_batch_comparative_statics {mn B₁ B₂ τ h : ℝ} {f g : ℝ → ℝ}
-    {S : Set ℝ} {a₁ a₂ : ℝ}
-    (hB1 : 0 < B₁) (hB12 : B₁ < B₂) (hτ : 0 < τ) (hh : 0 < h)
-    (ha1 : a₁ ∈ S) (ha2 : a₂ ∈ S)
-    (hmin1 : ∀ a ∈ S, oneStepRisk mn B₁ τ h f g a₁ ≤ oneStepRisk mn B₁ τ h f g a)
-    (hmin2 : ∀ a ∈ S, oneStepRisk mn B₂ τ h f g a₂ ≤ oneStepRisk mn B₂ τ h f g a) :
-    f a₁ ≤ f a₂ ∧
-    g a₁ ≤ g a₂ ∧
-    (StrictAntiOn f S → a₂ ≤ a₁)
-
-theorem lr_optimized_batch_size_nogo {mn B₁ B₂ τ : ℝ} {f g : ℝ → ℝ}
-    (hB1 : 0 < B₁) (hB2 : 0 < B₂) :
-    (∀ B : ℝ, 0 < B → ∀ a : ℝ, 0 < f a → 0 < g a →
-      let hStar := batchSignalFactor B τ * f a / g a
-      0 < hStar ∧
-      oneStepRisk mn B τ hStar f g a =
-        mn / 2 - (1 / (2 * (1 + τ ^ 2 / B))) * (f a ^ 2 / g a) ∧
-      ∀ h : ℝ, oneStepRisk mn B τ hStar f g a ≤ oneStepRisk mn B τ h f g a) ∧
-    (∀ (S : Set ℝ) (aStar : ℝ), (∀ a ∈ S, 0 < f a ∧ 0 < g a) → aStar ∈ S →
-      ((∀ a ∈ S,
-          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f aStar / g aStar) f g aStar ≤
-          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f a / g a) f g a) ↔
-       (∀ a ∈ S, f a ^ 2 / g a ≤ f aStar ^ 2 / g aStar)) ∧
-      ((∀ a ∈ S,
-          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f aStar / g aStar) f g aStar ≤
-          oneStepRisk mn B₁ τ (batchSignalFactor B₁ τ * f a / g a) f g a) ↔
-       (∀ a ∈ S,
-          oneStepRisk mn B₂ τ (batchSignalFactor B₂ τ * f aStar / g aStar) f g aStar ≤
-          oneStepRisk mn B₂ τ (batchSignalFactor B₂ τ * f a / g a) f g a)))
-
-theorem m37_wide_polar_risk_witness :
-    let c : Fin 2 → ℝ := ![4, 1]
-    let Proj₀ : Matrix (Fin 2) (Fin 2) ℝ := (1 / 5 : ℝ) • !![4, 2; 2, 1]
-    Proj₀ᵀ = Proj₀ ∧
-    Proj₀ * Proj₀ = Proj₀ ∧
-    (-∑ i : Fin 2, ∑ j : Fin 2,
-      (c i ^ (1 - 2 * (0 : ℝ)) - c j ^ (1 - 2 * (0 : ℝ))) *
-      (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = -(24 / 25 : ℝ) * Real.log 4 ∧
-    -(24 / 25 : ℝ) * Real.log 4 < 0
-
-theorem wide_projector_aligned_zero_deriv_counterexample :
-    let c : Fin 2 → ℝ := ![4, 1]
-    let Proj₀ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 : ℝ), 0]
-    Proj₀ᵀ = Proj₀ ∧
-    Proj₀ * Proj₀ = Proj₀ ∧
-    (-∑ i : Fin 2, ∑ j : Fin 2,
-      (c i ^ (1 - 2 * (0 : ℝ)) - c j ^ (1 - 2 * (0 : ℝ))) *
-      (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = 0
-
-theorem wide_projector_curvature_cost_deriv_uniform_bound {n : ℕ}
-    (B : Matrix (Fin n) (Fin n) ℝ) (m l : Fin n → ℝ) {osc_m osc_l : ℝ}
-    (hB_symm : Bᵀ = B) (hB_idem : B * B = B)
-    (hm : ∀ i j : Fin n, |m i - m j| ≤ osc_m) (hl : ∀ i j : Fin n, |l i - l j| ≤ osc_l) :
-    |∑ i : Fin n, ∑ j : Fin n, (m i - m j) * (l i - l j) * B i j ^ 2| ≤
-      Matrix.trace B * osc_m * osc_l
-
-theorem polar_alignment_kantorovich_zero_deriv_at_matched {f : ℝ → ℝ} {b κ : ℝ}
-    (hκ : 1 ≤ κ) (hfb : 0 ≤ f b)
-    (hsand : ∀ a : ℝ,
-      (2 * Real.sqrt (κ ^ (-|a - b|)) / (1 + κ ^ (-|a - b|))) * f b ≤ f a ∧ f a ≤ f b) :
-    HasDerivAt f 0 b
 
 ```
