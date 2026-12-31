@@ -1626,7 +1626,7 @@ theorem cauchy_comonotone_nonneg {n : ℕ} (σ τ l : Fin n → ℝ)
           wτ p * wl r * (((σ i - σ j) ^ 2 / (σ i + σ j)) * proj p i j * proj r j i)
       · exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
       · rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun _ _ => by simp_rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun _ _ => by dsimp only [wτ, wl]; simp_rw [Finset.mul_sum]
   rw [hexpand]
   exact Finset.sum_nonneg fun p _ => Finset.sum_nonneg fun r _ =>
     mul_nonneg (mul_nonneg (hwt_τ p) (hwt_l r)) (hproj_nn p r)
@@ -2294,13 +2294,16 @@ theorem m39_same_batch_wide_1x2_witness :
         unfold witnessG1x2; dsimp only; exact div_nonneg (by positivity) hd_pos.le)]
     have hg_eq : ∫ z, frobNorm (witnessP1x2 a (fun i j => G z i j) * Rmat) ^ 2 ∂μ = g_exp a :=
       integral_congr_ae (by filter_upwards [hae_nz] with z hz; exact hg_pt z (Or.inl hz.1))
+    have htow' : ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE 1 z - h • (witnessP1x2 a (fun i j => G z i j) * Rmat)) ^ 2 ∂μ =
+        1 - h * ∫ z, frobInner (G z * K) (witnessP1x2 a (fun i j => G z i j) * Rmat) ∂μ +
+          (h ^ 2 / 2) * ∫ z, frobNorm (witnessP1x2 a (fun i j => G z i j) * Rmat) ^ 2 ∂μ := by
+      have h' := htow
+      dsimp only at h'
+      norm_num at h'
+      simpa [μ, K, G] using h'
     dsimp only [R_exp]
-    rw [show (∫ z, (1 / 2 : ℝ) * frobNorm (gaussE 1 z - h • (witnessP1x2 a (fun i j => G z i j) * Rmat)) ^ 2 ∂μ) =
-        (1 / 2 : ℝ) * (((1 : ℕ) : ℝ) * ((2 : ℕ) : ℝ) * (1 : ℝ) ^ 2) -
-          h * ∫ z, frobInner (G z * K) (witnessP1x2 a (fun i j => G z i j) * Rmat) ∂μ +
-          (h ^ 2 / 2) * ∫ z, frobNorm (witnessP1x2 a (fun i j => G z i j) * Rmat) ^ 2 ∂μ from htow,
-      h1, show (∫ z, frobInner (G z * K) (witnessP1x2 a (fun i j => G z i j) * Rmat) ∂μ) = f_exp a from
-        integral_congr_ae (ae_of_all _ hf_pt), hg_eq]
+    rw [htow', show (∫ z, frobInner (G z * K) (witnessP1x2 a (fun i j => G z i j) * Rmat) ∂μ) = f_exp a from
+      integral_congr_ae (ae_of_all _ hf_pt), hg_eq]
   -- Dominated-convergence `HasDerivAt` for `f_exp` and `g_exp` + strict signs!
   have hGj_meas : ∀ j : Fin 2, Measurable (fun z => G z 0 j) := fun j => by
     rw [show (fun z => G z 0 j) = fun z => dotVec (gVec X 1 1 0 j) z from
@@ -2312,16 +2315,17 @@ theorem m39_same_batch_wide_1x2_witness :
     exact (integrable_finset_sum _ fun t _ => (integrable_stdGauss_coord t).const_mul _).norm
   have hf_meas : ∀ a, Measurable (fun z => witnessF1x2 (G z 0 0) (G z 0 1) a) := fun a => by
     unfold witnessF1x2; dsimp only
-    have ha₀ := (hGj_meas 0).mul measurable_const
-    have ha₁ := hGj_meas 1
-    have hnm := Real.continuous_sqrt.measurable.comp ((ha₀.pow_const 2).add (ha₁.pow_const 2))
-    exact (((hGj_meas 0).mul measurable_const).mul (ha₀.div hnm)).add
-      (((ha₁.mul measurable_const).mul (ha₁.div hnm)))
+    have ha₀ : Measurable (fun z => G z 0 0 * (4 : ℝ) ^ (-a)) := (hGj_meas 0).mul measurable_const
+    have ha₁ : Measurable (fun z => G z 0 1) := hGj_meas 1
+    have hnm : Measurable (fun z => Real.sqrt ((G z 0 0 * (4 : ℝ) ^ (-a)) ^ 2 + G z 0 1 ^ 2)) :=
+      Real.continuous_sqrt.measurable.comp ((ha₀.pow_const 2).add (ha₁.pow_const 2))
+    exact (((hGj_meas 0).mul_const ((4 : ℝ) ^ (-(1 / 2 : ℝ)) / (9 / 2 : ℝ))).mul (ha₀.div hnm)).add
+      ((ha₁.mul_const ((1 : ℝ) / (3 / 2 : ℝ))).mul (ha₁.div hnm))
   have hg_meas : ∀ a, Measurable (fun z => witnessG1x2 (G z 0 0) (G z 0 1) a) := fun a => by
     unfold witnessG1x2; dsimp only
-    have ha₀ := (hGj_meas 0).mul measurable_const
-    have ha₁ := hGj_meas 1
-    exact (((ha₀.pow_const 2).const_mul _).add (ha₁.pow_const 2)).div ((ha₀.pow_const 2).add (ha₁.pow_const 2))
+    have ha₀ : Measurable (fun z => G z 0 0 * (4 : ℝ) ^ (-a)) := (hGj_meas 0).mul measurable_const
+    have ha₁ : Measurable (fun z => G z 0 1) := hGj_meas 1
+    exact (((ha₀.pow_const 2).const_mul (1 / 4 : ℝ)).add (ha₁.pow_const 2)).div ((ha₀.pow_const 2).add (ha₁.pow_const 2))
   have hf_int : ∀ a, Integrable (fun z => witnessF1x2 (G z 0 0) (G z 0 1) a) μ := fun a => by
     refine ((hGj_int 0).add (hGj_int 1)).mono' (hf_meas a).aestronglyMeasurable (ae_of_all _ fun z => ?_)
     rw [Real.norm_eq_abs]; unfold witnessF1x2; dsimp only
@@ -2347,11 +2351,17 @@ theorem m39_same_batch_wide_1x2_witness :
       have : (4 : ℝ) ^ (-(1 / 2 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by norm_num)
       linarith
     have hle0 : |G z 0 0 * ((4 : ℝ) ^ (-(1 / 2 : ℝ)) / (9 / 2 : ℝ)) * (a₀ / nm)| ≤ |G z 0 0| := by
-      rw [abs_mul, abs_mul, abs_of_nonneg (by positivity)]
-      exact (mul_le_of_le_one_right (by positivity) h0).trans (mul_le_of_le_one_right (abs_nonneg _) hc0)
+      have hc0_nn : 0 ≤ (4 : ℝ) ^ (-(1 / 2 : ℝ)) / (9 / 2 : ℝ) := by positivity
+      rw [abs_mul, abs_mul, abs_of_nonneg hc0_nn]
+      have hs0 : |G z 0 0| * ((4 : ℝ) ^ (-(1 / 2 : ℝ)) / (9 / 2 : ℝ)) * |a₀ / nm| ≤
+          |G z 0 0| * ((4 : ℝ) ^ (-(1 / 2 : ℝ)) / (9 / 2 : ℝ)) :=
+        mul_le_of_le_one_right (mul_nonneg (abs_nonneg _) hc0_nn) h0
+      exact hs0.trans (mul_le_of_le_one_right (abs_nonneg _) hc0)
     have hle1 : |G z 0 1 * (1 / (3 / 2 : ℝ)) * (G z 0 1 / nm)| ≤ |G z 0 1| := by
-      rw [abs_mul, abs_mul, abs_of_nonneg (by positivity)]
-      exact (mul_le_of_le_one_right (by positivity) h1).trans (mul_le_of_le_one_right (abs_nonneg _) (by norm_num))
+      rw [abs_mul, abs_mul, abs_of_nonneg (show 0 ≤ (1 : ℝ) / (3 / 2 : ℝ) by norm_num)]
+      have hs1 : |G z 0 1| * (1 / (3 / 2 : ℝ)) * |G z 0 1 / nm| ≤ |G z 0 1| * (1 / (3 / 2 : ℝ)) :=
+        mul_le_of_le_one_right (mul_nonneg (abs_nonneg _) (by norm_num)) h1
+      exact hs1.trans (mul_le_of_le_one_right (abs_nonneg _) (by norm_num))
     exact (abs_add_le _ _).trans (add_le_add hle0 hle1)
   have hg_int : ∀ a, Integrable (fun z => witnessG1x2 (G z 0 0) (G z 0 1) a) μ := fun a =>
     (integrable_const (1 : ℝ)).mono' (hg_meas a).aestronglyMeasurable (ae_of_all _ fun z => by
@@ -2365,18 +2375,20 @@ theorem m39_same_batch_wide_1x2_witness :
   have hlog4 : 0 < Real.log 4 := Real.log_pos (by norm_num)
   have hf_deriv : ∀ a₀ : ℝ, ∃ df, HasDerivAt f_exp df a₀ ∧ (twoEigOpt (1 / 2) 4 1 (1 / 2) ≤ a₀ → df ≤ 0) := by
     intro a₀
-    let df_pt := fun z a => -(Real.log 4) * ((G z 0 0 * (4 : ℝ) ^ (-a)) ^ 2 * G z 0 1 ^ 2) /
+    let df_pt : (Fin (1 * 2 + 1 * 2) → ℝ) → ℝ → ℝ := fun z a =>
+      -(Real.log 4) * ((G z 0 0 * (4 : ℝ) ^ (-a)) ^ 2 * G z 0 1 ^ 2) /
       (((G z 0 0 * (4 : ℝ) ^ (-a)) ^ 2 + G z 0 1 ^ 2) * Real.sqrt ((G z 0 0 * (4 : ℝ) ^ (-a)) ^ 2 + G z 0 1 ^ 2)) *
       ((4 : ℝ) ^ (a - 1 / 2) / (9 / 2) - 1 / (3 / 2))
     let bound_c : ℝ := (4 : ℝ) ^ (a₀ + 1 / 2) / (9 / 2) + 1
-    let bound := fun z => Real.log 4 * |G z 0 1| * bound_c
     have hdf_m : Measurable (fun z => df_pt z a₀) := by
       dsimp only [df_pt]
-      have ha₀ := (hGj_meas 0).mul measurable_const
-      have ha₁ := hGj_meas 1
-      have hden := (ha₀.pow_const 2).add (ha₁.pow_const 2)
-      exact ((((ha₀.pow_const 2).mul (ha₁.pow_const 2)).const_mul _).div
-        (hden.mul (Real.continuous_sqrt.measurable.comp hden))).mul measurable_const
+      have ha₀ : Measurable (fun z => G z 0 0 * (4 : ℝ) ^ (-a₀)) := (hGj_meas 0).mul measurable_const
+      have ha₁ : Measurable (fun z => G z 0 1) := hGj_meas 1
+      have hden : Measurable (fun z => (G z 0 0 * (4 : ℝ) ^ (-a₀)) ^ 2 + G z 0 1 ^ 2) :=
+        (ha₀.pow_const 2).add (ha₁.pow_const 2)
+      exact ((((ha₀.pow_const 2).mul (ha₁.pow_const 2)).const_mul (-(Real.log 4))).div
+        (hden.mul (Real.continuous_sqrt.measurable.comp hden))).mul_const
+          ((4 : ℝ) ^ (a₀ - 1 / 2) / (9 / 2) - 1 / (3 / 2))
     have hdom := hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds a₀ zero_lt_one)
       (Filter.Eventually.of_forall fun a => (hf_meas a).aestronglyMeasurable)
       (hf_int a₀)
@@ -2401,13 +2413,14 @@ theorem m39_same_batch_wide_1x2_witness :
       exact (witness1x2_pointwise_derivs (a := a₀) hz.1 hz.2).2.2.2.1 ha)
   have hg_deriv : ∀ a₀ : ℝ, ∃ dg, HasDerivAt g_exp dg a₀ ∧ 0 < dg := by
     intro a₀
-    let dg_pt := fun z a => (3 / 2 : ℝ) * Real.log 4 * ((G z 0 0 * (4 : ℝ) ^ (-a)) ^ 2 * G z 0 1 ^ 2) /
+    let dg_pt : (Fin (1 * 2 + 1 * 2) → ℝ) → ℝ → ℝ := fun z a =>
+      (3 / 2 : ℝ) * Real.log 4 * ((G z 0 0 * (4 : ℝ) ^ (-a)) ^ 2 * G z 0 1 ^ 2) /
       ((G z 0 0 * (4 : ℝ) ^ (-a)) ^ 2 + G z 0 1 ^ 2) ^ 2
     have hdg_m : Measurable (fun z => dg_pt z a₀) := by
       dsimp only [dg_pt]
-      have ha₀ := (hGj_meas 0).mul measurable_const
-      have ha₁ := hGj_meas 1
-      exact (((ha₀.pow_const 2).mul (ha₁.pow_const 2)).const_mul _).div
+      have ha₀ : Measurable (fun z => G z 0 0 * (4 : ℝ) ^ (-a₀)) := (hGj_meas 0).mul measurable_const
+      have ha₁ : Measurable (fun z => G z 0 1) := hGj_meas 1
+      exact (((ha₀.pow_const 2).mul (ha₁.pow_const 2)).const_mul ((3 / 2 : ℝ) * Real.log 4)).div
         (((ha₀.pow_const 2).add (ha₁.pow_const 2)).pow_const 2)
     have hdom := hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds a₀ zero_lt_one)
       (Filter.Eventually.of_forall fun a => (hg_meas a).aestronglyMeasurable)
