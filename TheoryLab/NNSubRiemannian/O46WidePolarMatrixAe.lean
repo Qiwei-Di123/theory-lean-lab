@@ -93,7 +93,7 @@ private lemma analyticAt_entry {m n : ℕ} {U₀ : Mat m n} (r : Fin m) (c : Fin
   ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) c).comp
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin n → ℝ) r)).analyticAt U₀
 
-private lemma analyticAt_pi_mk {ι E F : Type*} [Fintype ι] [DecidableEq ι]
+lemma analyticAt_pi_mk {ι E F : Type*} [Fintype ι] [DecidableEq ι]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f : ι → E → F} {x : E} (hf : ∀ i, AnalyticAt ℝ (f i) x) :
     AnalyticAt ℝ (fun u i => f i u) x := by
@@ -190,7 +190,7 @@ lemma isSPD_of_symm_psd_det_ne {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ}
       ⟨i, Finset.mem_univ _, mul_pos (hlam_pos i) (sq_pos_of_ne_zero hi)⟩
   linarith
 
-private lemma isSPD_gram {m n : ℕ} {U : Matrix (Fin m) (Fin n) ℝ}
+lemma isSPD_gram {m n : ℕ} {U : Matrix (Fin m) (Fin n) ℝ}
     (hdet : (U * Uᵀ).det ≠ 0) : IsSPD (U * Uᵀ) := by
   refine isSPD_of_symm_psd_det_ne (by simp [Matrix.transpose_mul]) (fun v => ?_) hdet
   rw [← Matrix.mulVec_mulVec, dp_adj]
@@ -225,7 +225,7 @@ lemma isSPD_inv {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ} (hS : IsSPD S) :
       _ = dotProduct w (S.mulVec w) := by rw [hS.1]
   rw [hval]; exact hS.2 w hw_ne
 
-private lemma spdSqrt_conj_orth {m : ℕ} {O S : Matrix (Fin m) (Fin m) ℝ}
+lemma spdSqrt_conj_orth {m : ℕ} {O S : Matrix (Fin m) (Fin m) ℝ}
     (hO1 : O * Oᵀ = 1) (hO2 : Oᵀ * O = 1) (hS : IsSPD S) :
     spdSqrt (O * S * Oᵀ) = O * spdSqrt S * Oᵀ := by
   have hsp := spdSqrt_spec hS
@@ -399,7 +399,7 @@ private lemma sylvesterInvCLM_spec {m : ℕ} {X : Matrix (Fin m) (Fin m) ℝ} (h
       Matrix.one_mulVec]
   exact congrFun h1 (i, j)
 
-private lemma sylvesterInvCLM_eq_of_eq {m : ℕ} {X : Matrix (Fin m) (Fin m) ℝ} (hX : IsSPD X)
+lemma sylvesterInvCLM_eq_of_eq {m : ℕ} {X : Matrix (Fin m) (Fin m) ℝ} (hX : IsSPD X)
     {H D : Matrix (Fin m) (Fin m) ℝ} (heq : X * H + H * X = D) :
     toMat (sylvesterInvCLM X (ofMat D)) = H := by
   let vecDiff : Fin m × Fin m → ℝ := fun q => (toMat (sylvesterInvCLM X (ofMat D)) - H) q.1 q.2

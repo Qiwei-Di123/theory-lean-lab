@@ -487,7 +487,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
   let eS : Fin m ≃ {j : Fin n // j ∈ S} :=
     (Fintype.equivFinOfCardEq (by simpa [Fintype.card_coe] using hScard)).symm
   let eSc : Fin (n - m) ≃ {j : Fin n // j ∉ S} :=
-    (Fintype.equivFinOfCardEq (by simp [Fintype.card_coe, Finset.mem_compl, hScard])).symm
+    (Fintype.equivFinOfCardEq (by simp [Fintype.card_coe, hScard])).symm
   let idxS : Fin m → Fin n := fun p => (eS p).1
   let idxC : Fin (n - m) → Fin n := fun q => (eSc q).1
   let lamS : Fin m → ℝ := fun p => lam (idxS p)
@@ -577,31 +577,29 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         else if h2 : j < i then -w (eSkew.symm ⟨(j, i), h2⟩)
         else 0
       map_add' := fun w₁ w₂ => by
-        funext i j; by_cases h1 : i < j
-        · simp only [h1, ↓reduceDIte]; rfl
+        funext i j; dsimp only [Pi.add_apply]; by_cases h1 : i < j
+        · simp only [h1, ↓reduceDIte, Pi.add_apply]
         · by_cases h2 : j < i
-          · simp only [h1, h2, ↓reduceDIte]
-            change -(w₁ _ + w₂ _) = -w₁ _ + -w₂ _; ring
-          · simp only [h1, h2, ↓reduceDIte, add_zero]; rfl
+          · simp only [h1, h2, ↓reduceDIte, Pi.add_apply]; ring
+          · simp only [h1, h2, ↓reduceDIte, add_zero]
       map_smul' := fun r w => by
-        funext i j; by_cases h1 : i < j
-        · simp only [h1, ↓reduceDIte]; rfl
+        funext i j; dsimp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; by_cases h1 : i < j
+        · simp only [h1, ↓reduceDIte, Pi.smul_apply, smul_eq_mul]
         · by_cases h2 : j < i
-          · simp only [h1, h2, ↓reduceDIte]
-            change -(r * w _) = r * (-w _); ring
-          · simp only [h1, h2, ↓reduceDIte, RingHom.id_apply, smul_zero]; rfl }
+          · simp only [h1, h2, ↓reduceDIte, Pi.smul_apply, smul_eq_mul]; ring
+          · simp only [h1, h2, ↓reduceDIte, mul_zero] }
   let unpackH : XSp →ₗ[ℝ] Mat m m :=
     { toFun := fun x i j =>
         if h : i ≤ j then x (eX.symm (Sum.inl ⟨(i, j), h⟩))
         else x (eX.symm (Sum.inl ⟨(j, i), le_of_not_ge h⟩))
-      map_add' := fun x₁ x₂ => by funext i j; by_cases h1 : i ≤ j <;> (simp only [h1, ↓reduceDIte]; rfl)
-      map_smul' := fun r x => by funext i j; by_cases h1 : i ≤ j <;> (simp only [h1, ↓reduceDIte]; rfl) }
+      map_add' := fun x₁ x₂ => by funext i j; dsimp only [Pi.add_apply]; by_cases h1 : i ≤ j <;> simp only [h1, ↓reduceDIte, Pi.add_apply]
+      map_smul' := fun r x => by funext i j; dsimp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; by_cases h1 : i ≤ j <;> simp only [h1, ↓reduceDIte, Pi.smul_apply, smul_eq_mul] }
   let unpackR : (XSp × YSp) →ₗ[ℝ] Mat m (n - m) :=
     { toFun := fun z i j =>
         if h : μC j < μS i then z.1 (eX.symm (Sum.inr ⟨(i, j), h⟩))
         else z.2 (eY.symm ⟨(i, j), lt_of_le_of_ne (le_of_not_gt h) (hμ_ne i j)⟩)
-      map_add' := fun z₁ z₂ => by funext i j; by_cases h1 : μC j < μS i <;> (simp only [h1, ↓reduceDIte]; rfl)
-      map_smul' := fun r z => by funext i j; by_cases h1 : μC j < μS i <;> (simp only [h1, ↓reduceDIte]; rfl) }
+      map_add' := fun z₁ z₂ => by funext i j; dsimp only [Pi.add_apply, Prod.fst_add, Prod.snd_add]; by_cases h1 : μC j < μS i <;> simp only [h1, ↓reduceDIte, Pi.add_apply]
+      map_smul' := fun r z => by funext i j; dsimp only [Pi.smul_apply, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, RingHom.id_apply]; by_cases h1 : μC j < μS i <;> simp only [h1, ↓reduceDIte, Pi.smul_apply, smul_eq_mul] }
   let packXY : (Mat m m × Mat m (n - m)) →ₗ[ℝ] (XSp × YSp) :=
     { toFun := fun HR =>
         (fun a => match eX a with
@@ -610,11 +608,11 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
          fun b => HR.2 (eY b).1.1 (eY b).1.2)
       map_add' := fun ⟨x1, x2⟩ ⟨y1, y2⟩ => by
         ext a
-        · dsimp; cases he : eX a <;> simp only [he] <;> rfl
+        · dsimp; cases eX a <;> simp only [Pi.add_apply]
         · rfl
       map_smul' := fun r ⟨x1, x2⟩ => by
         ext a
-        · dsimp; cases he : eX a <;> simp only [he] <;> rfl
+        · dsimp; cases eX a <;> simp only [Pi.smul_apply, smul_eq_mul]
         · rfl }
   have hunpackH_sym : ∀ x, (O46WidePolarMatrixAe.toMat (unpackH x))ᵀ = O46WidePolarMatrixAe.toMat (unpackH x) := fun x => by
     ext i j; change unpackH x j i = unpackH x i j
@@ -700,7 +698,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
     · simp [StotF, Matrix.transpose_add, Matrix.transpose_mul, hunpackH_sym z.1]
     · have h1 : dotProduct v ((O46WidePolarMatrixAe.toMat (unpackH z.1) * O46WidePolarMatrixAe.toMat (unpackH z.1)).mulVec v) =
           dotProduct ((O46WidePolarMatrixAe.toMat (unpackH z.1)).mulVec v) ((O46WidePolarMatrixAe.toMat (unpackH z.1)).mulVec v) := by
-        conv_lhs => rw [← hunpackH_sym z.1]
+        conv_lhs => arg 2; arg 1; arg 1; rw [← hunpackH_sym z.1]
         rw [hMTM_quad]
       have h2 : dotProduct v ((O46WidePolarMatrixAe.toMat (unpackR z) * (O46WidePolarMatrixAe.toMat (unpackR z))ᵀ).mulVec v) =
           dotProduct ((O46WidePolarMatrixAe.toMat (unpackR z))ᵀ.mulVec v) ((O46WidePolarMatrixAe.toMat (unpackR z))ᵀ.mulVec v) := by
@@ -741,12 +739,11 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
     ext p q
     by_cases hpq : p = q
     · subst hpq
-      simp only [Matrix.add_apply, Matrix.neg_apply, Matrix.diagonal_apply_eq]
+      simp only [Matrix.add_apply, Matrix.neg_apply, Matrix.diagonal_apply_eq, Matrix.smul_apply, smul_eq_mul]
       have hk_eq : kS p = μS p * (2 - lamS p) := by
         dsimp only [kS, μS, lamS, μ]; field_simp [(hb_pos (idxS p)).ne']
       have hc_ne : c ≠ 0 := hc.ne'
       have hμ_ne' : μS p ≠ 0 := (hμ_pos (idxS p)).ne'
-      change -(c * μS p * (1 - lamS p)) + c * ((c * μS p)⁻¹ * (c * μS p) * kS p) = c * μS p
       rw [hk_eq]; field_simp [hc_ne, hμ_ne']; ring
     · simp [hpq]
   have hN_star : NF zstar = 0 := by simp [NF, hzstar_R]
@@ -814,22 +811,22 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
     refine ⟨hX_an, ?_, ?_⟩
     · refine analyticAt_pi_mk' fun i => analyticAt_pi_mk' fun j => ?_
       have ht1 := analyticAt_matMul
-        (f := fun z => -O46WidePolarMatrixAe.toMat (unpackH z.1))
-        (g := fun _ => Matrix.diagonal (fun p => 1 - lamS p))
+        (f := fun z : XSp × YSp => -O46WidePolarMatrixAe.toMat (unpackH z.1))
+        (g := fun _ : XSp × YSp => Matrix.diagonal (fun p => 1 - lamS p))
         (fun r s => (hH_e r s).neg) (fun _ _ => analyticAt_const) i j
       have ht2 := analyticAt_matMul
-        (f := fun z => (spdSqrt (StotF z))⁻¹ * O46WidePolarMatrixAe.toMat (unpackH z.1))
-        (g := fun _ => Matrix.diagonal kS)
+        (f := fun z : XSp × YSp => (spdSqrt (StotF z))⁻¹ * O46WidePolarMatrixAe.toMat (unpackH z.1))
+        (g := fun _ : XSp × YSp => Matrix.diagonal kS)
         (fun r s => analyticAt_matMul hXinv_e hH_e r s) (fun _ _ => analyticAt_const) i j
       exact ht1.add (analyticAt_const.mul ht2)
     · refine analyticAt_pi_mk' fun i => analyticAt_pi_mk' fun j => ?_
       have ht1 := analyticAt_matMul
-        (f := fun z => -O46WidePolarMatrixAe.toMat (unpackR z))
-        (g := fun _ => Matrix.diagonal (fun q => 1 - lamC q))
+        (f := fun z : XSp × YSp => -O46WidePolarMatrixAe.toMat (unpackR z))
+        (g := fun _ : XSp × YSp => Matrix.diagonal (fun q => 1 - lamC q))
         (fun r s => (hR_e r s).neg) (fun _ _ => analyticAt_const) i j
       have ht2 := analyticAt_matMul
-        (f := fun z => (spdSqrt (StotF z))⁻¹ * O46WidePolarMatrixAe.toMat (unpackR z))
-        (g := fun _ => Matrix.diagonal kC)
+        (f := fun z : XSp × YSp => (spdSqrt (StotF z))⁻¹ * O46WidePolarMatrixAe.toMat (unpackR z))
+        (g := fun _ : XSp × YSp => Matrix.diagonal kC)
         (fun r s => analyticAt_matMul hXinv_e hR_e r s) (fun _ _ => analyticAt_const) i j
       exact ht1.add (analyticAt_const.mul ht2)
   have hred_an_at : ∀ z₀ ∈ Ω_red, AnalyticAt ℝ redStepXY z₀ := fun z₀ ⟨hd1, hd2⟩ => by
@@ -870,28 +867,35 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
                 O46WidePolarMatrixAe.ofMat ((spdSqrt ((MF z)ᵀ * MF z))⁻¹ * (MF z)ᵀ * NF z))) z₀ :=
       (packXY.toContinuousLinearMap.analyticAt _).comp (hH'_an.prod hR'_an)
     have hopen_red : Ω_red ∈ 𝓝 z₀ := by
-      have hH_c : Continuous (fun z : XSp × YSp => unpackH z.1) :=
-        unpackH.toContinuousLinearMap.continuous.comp continuous_fst
-      have hR_c : Continuous (fun z : XSp × YSp => unpackR z) :=
-        unpackR.toContinuousLinearMap.continuous
-      have hSt_cont : Continuous (fun z : XSp × YSp => O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat (StotF z))) :=
-        continuous_pi fun i => continuous_pi fun j =>
-          (continuous_finset_sum _ fun l _ =>
-            (((continuous_apply l).comp (continuous_apply i)).comp hH_c).mul
-            (((continuous_apply j).comp (continuous_apply l)).comp hH_c)).add
-          (continuous_finset_sum _ fun q _ =>
-            (((continuous_apply q).comp (continuous_apply i)).comp hR_c).mul
-            (((continuous_apply q).comp (continuous_apply j)).comp hR_c))
+      have hHe0 : ∀ r s, Continuous (fun z : XSp × YSp => O46WidePolarMatrixAe.toMat (unpackH z.1) r s) :=
+        fun r s => (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) s).comp
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) r)).comp
+          (unpackH.toContinuousLinearMap.comp (ContinuousLinearMap.fst ℝ XSp YSp))).continuous
+      have hRe0 : ∀ r s, Continuous (fun z : XSp × YSp => O46WidePolarMatrixAe.toMat (unpackR z) r s) :=
+        fun r s => (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (n - m) => ℝ) s).comp
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin (n - m) → ℝ) r)).comp
+          unpackR.toContinuousLinearMap).continuous
+      have hSt_cont : Continuous (fun z : XSp × YSp => StotF z) :=
+        continuous_pi fun i => continuous_pi fun j => by
+          show Continuous fun z : XSp × YSp =>
+            (O46WidePolarMatrixAe.toMat (unpackH z.1) * O46WidePolarMatrixAe.toMat (unpackH z.1)) i j +
+            (O46WidePolarMatrixAe.toMat (unpackR z) * (O46WidePolarMatrixAe.toMat (unpackR z))ᵀ) i j
+          simp only [Matrix.mul_apply, Matrix.transpose_apply]
+          exact (continuous_finset_sum Finset.univ fun l _ => (hHe0 i l).mul (hHe0 l j)).add
+            (continuous_finset_sum Finset.univ fun q _ => (hRe0 i q).mul (hRe0 j q))
       have hd1_c : ContinuousAt (fun z => (StotF z).det) z₀ :=
         (continuous_id.matrix_det.comp hSt_cont).continuousAt
+      have hMTM_e : ∀ r s, ContinuousAt (fun z => ((MF z)ᵀ * MF z) r s) z₀ := fun r s =>
+        (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) s).comp
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) r)).continuous.continuousAt).comp
+          hMTM_an.continuousAt
       have hd2_c : ContinuousAt (fun z => ((MF z)ᵀ * MF z).det) z₀ :=
         continuous_id.matrix_det.continuousAt.comp
-          (continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j =>
-            ((continuous_apply j).comp (continuous_apply i)).continuousAt.comp hMTM_an.continuousAt)
+          (continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j => hMTM_e i j)
       exact Filter.inter_mem (hd1_c.preimage_mem_nhds (isOpen_ne.mem_nhds hd1))
         (hd2_c.preimage_mem_nhds (isOpen_ne.mem_nhds hd2))
     exact hpair_an.congr (Filter.mem_of_superset hopen_red fun z ⟨h1, h2⟩ => by
-      simp [redStepXY, h1, h2])
+      dsimp only [redStepXY]; rw [if_pos ⟨h1, h2⟩])
   -- Exact diagonal derivative `D : XSp × YSp →L[ℝ] XSp × YSp` at `zstar`
   let eigX : Fin p_dim → ℝ := fun a =>
     match eX a with
@@ -927,6 +931,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
                   (Hstar * O46WidePolarMatrixAe.toMat (dHL b) + O46WidePolarMatrixAe.toMat (dHL b) * Hstar)) i j
               rw [h, Matrix.mul_add, Matrix.add_mul]; simp only [Matrix.add_apply]; ring
             map_smul' := fun r a => by
+              dsimp only [RingHom.id_apply]
               have h : O46WidePolarMatrixAe.toMat (dHL (r • a)) = r • O46WidePolarMatrixAe.toMat (dHL a) := by
                 rw [map_smul]; rfl
               change O46WidePolarMatrixAe.ofMat (Hstar * O46WidePolarMatrixAe.toMat (dHL (r • a)) + O46WidePolarMatrixAe.toMat (dHL (r • a)) * Hstar) =
@@ -1309,23 +1314,28 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
       (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin (n - m) → ℝ) r)).comp
       unpackR.toContinuousLinearMap).continuous
   have hSt_cont_all : Continuous (fun w : XSp × YSp => StotF w) :=
-    continuous_pi fun i => continuous_pi fun j =>
-      (continuous_finset_sum _ fun l _ => (hHe_c i l).mul (hHe_c l j)).add
-      (continuous_finset_sum _ fun q _ => (hRe_c i q).mul (hRe_c j q))
+    continuous_pi fun i => continuous_pi fun j => by
+      show Continuous fun w : XSp × YSp =>
+        (O46WidePolarMatrixAe.toMat (unpackH w.1) * O46WidePolarMatrixAe.toMat (unpackH w.1)) i j +
+        (O46WidePolarMatrixAe.toMat (unpackR w) * (O46WidePolarMatrixAe.toMat (unpackR w))ᵀ) i j
+      simp only [Matrix.mul_apply, Matrix.transpose_apply]
+      exact (continuous_finset_sum Finset.univ fun l _ => (hHe_c i l).mul (hHe_c l j)).add
+        (continuous_finset_sum Finset.univ fun q _ => (hRe_c i q).mul (hRe_c j q))
   have hΩ_red_open : IsOpen Ω_red := by
     rw [isOpen_iff_mem_nhds]
     intro z ⟨hd1, hd2⟩
     obtain ⟨_, hM_an, _⟩ := hX_an_at z hd1
     have hMe_c : ∀ r s, ContinuousAt (fun w => MF w r s) z := fun r s =>
       (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) s).comp
-        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) r)).continuousAt).comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) r)).continuous.continuousAt).comp
         hM_an.continuousAt
     have hSt_c : ContinuousAt (fun w => (StotF w).det) z :=
       (continuous_id.matrix_det.comp hSt_cont_all).continuousAt
     have hMTM_c : ContinuousAt (fun w => ((MF w)ᵀ * MF w).det) z :=
       continuous_id.matrix_det.continuousAt.comp
-        (continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j =>
-          tendsto_finset_sum _ fun l _ => (hMe_c l i).mul (hMe_c l j))
+        (continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j => by
+          rw [ContinuousAt]; simp only [Matrix.mul_apply, Matrix.transpose_apply]
+          exact tendsto_finset_sum Finset.univ fun l _ => (hMe_c l i).mul (hMe_c l j))
     exact Filter.inter_mem (hSt_c.preimage_mem_nhds (isOpen_ne.mem_nhds hd1))
       (hMTM_c.preimage_mem_nhds (isOpen_ne.mem_nhds hd2))
   have hΩ_red_ev : ∀ᶠ z in 𝓝 zstar, z ∈ Ω_red := hΩ_red_open.mem_nhds hzstar_red
@@ -1395,7 +1405,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
               mul_le_mul_of_nonneg_right (hν_le b) (norm_nonneg _)
         _ = ‖Dy (z.2 - z'.2) b‖ := by
               change |eigY b| * ‖z.2 b - z'.2 b‖ = ‖eigY b * (z.2 b - z'.2 b)‖
-              rw [norm_mul, Real.norm_eq_abs]
+              rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
         _ ≤ ‖Dy (z.2 - z'.2)‖ := norm_le_pi_norm (Dy (z.2 - z'.2)) b
     have hr1 : ‖((redStepXY z).1 - (redStepXY z').1) - Dx (z.1 - z'.1)‖ ≤ ε * ‖z.2 - z'.2‖ := by
       calc _ ≤ ‖(redStepXY z - D z) - (redStepXY z' - D z')‖ := by
@@ -1469,8 +1479,10 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
       rw [hMTM_quad]; exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
     obtain ⟨g, hg_an, hg_ev⟩ := exists_analytic_spdSqrt_branch hATA_spd
     have hATA_cont : Continuous (fun W' : Mat m n => O46WidePolarMatrixAe.ofMat ((O46WidePolarMatrixAe.toMat (splitAB W').1)ᵀ * O46WidePolarMatrixAe.toMat (splitAB W').1)) :=
-      continuous_pi fun i => continuous_pi fun j =>
-        continuous_finset_sum _ fun l _ => (hA_e l i).mul (hA_e l j)
+      continuous_pi fun i => continuous_pi fun j => by
+        show Continuous fun W' : Mat m n => ((O46WidePolarMatrixAe.toMat (splitAB W').1)ᵀ * O46WidePolarMatrixAe.toMat (splitAB W').1) i j
+        simp only [Matrix.mul_apply, Matrix.transpose_apply]
+        exact continuous_finset_sum Finset.univ fun l _ => (hA_e l i).mul (hA_e l j)
     have hdetH_U : (spdSqrt ((O46WidePolarMatrixAe.toMat (splitAB U).1)ᵀ * O46WidePolarMatrixAe.toMat (splitAB U).1)).det ≠ 0 := by
       intro h0; have h := congrArg Matrix.det (spdSqrt_spec hATA_spd).2
       rw [Matrix.det_mul, h0, zero_mul, Matrix.det_mul, Matrix.det_transpose] at h
@@ -1486,7 +1498,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
           have hsym : (Matrix.of (O46WidePolarMatrixAe.ofMat ((O46WidePolarMatrixAe.toMat (splitAB W').1)ᵀ * O46WidePolarMatrixAe.toMat (splitAB W').1)))ᵀ =
               Matrix.of (O46WidePolarMatrixAe.ofMat ((O46WidePolarMatrixAe.toMat (splitAB W').1)ᵀ * O46WidePolarMatrixAe.toMat (splitAB W').1)) := by
             change ((O46WidePolarMatrixAe.toMat (splitAB W').1)ᵀ * O46WidePolarMatrixAe.toMat (splitAB W').1)ᵀ = _
-            simp [Matrix.transpose_mul]
+            rw [Matrix.transpose_mul, Matrix.transpose_transpose]; rfl
           exact hW' hsym
       have hH_c : ContinuousAt Gof U := hg_an.continuousAt.comp hATA_cont.continuousAt
       have hdet_g_U : (O46WidePolarMatrixAe.toMat (Gof U)).det ≠ 0 := by
@@ -1495,17 +1507,22 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         (hinv_cont_at (Gof U) hdet_g_U).comp hH_c
       have hHinv_e : ∀ r s, ContinuousAt (fun W' : Mat m n => (O46WidePolarMatrixAe.toMat (Gof W'))⁻¹ r s) U :=
         fun r s => (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) s).comp
-          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) r)).continuousAt).comp hHinv_c
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) r)).continuous.continuousAt).comp hHinv_c
       have hR_c : ContinuousAt (fun W' : Mat m n =>
           O46WidePolarMatrixAe.ofMat ((O46WidePolarMatrixAe.toMat (Gof W'))⁻¹ *
             (O46WidePolarMatrixAe.toMat (splitAB W').1)ᵀ * O46WidePolarMatrixAe.toMat (splitAB W').2)) U := by
         refine continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j => ?_
         have hM1 : ∀ s, ContinuousAt (fun W' : Mat m n =>
             ((O46WidePolarMatrixAe.toMat (Gof W'))⁻¹ * (O46WidePolarMatrixAe.toMat (splitAB W').1)ᵀ) i s) U :=
-          fun s => tendsto_finset_sum _ fun l _ => (hHinv_e i l).mul (hA_e s l).continuousAt
-        exact tendsto_finset_sum _ fun l _ => (hM1 l).mul (hB_e l j).continuousAt
+          fun s => by
+            rw [ContinuousAt]; simp only [Matrix.mul_apply, Matrix.transpose_apply]
+            exact tendsto_finset_sum Finset.univ fun l _ => (hHinv_e i l).mul (hA_e s l).continuousAt
+        rw [ContinuousAt]; show Filter.Tendsto (fun W' : Mat m n => ∑ l : Fin m,
+            ((O46WidePolarMatrixAe.toMat (Gof W'))⁻¹ * (O46WidePolarMatrixAe.toMat (splitAB W').1)ᵀ) i l *
+            O46WidePolarMatrixAe.toMat (splitAB W').2 l j) (𝓝 U) (𝓝 _)
+        exact tendsto_finset_sum Finset.univ fun l _ => (hM1 l).mul (hB_e l j).continuousAt
       exact (packXY.toContinuousLinearMap.continuous.continuousAt.comp (hH_c.prodMk hR_c)).congr
-        (hg_u.mono fun W' hW' => by dsimp only [quotMap, Function.comp_apply]; rw [hW', toMat_ofMat])
+        (hg_u.mono fun W' hW' => by dsimp only [quotMap, Function.comp_apply]; rw [hW', toMat_ofMat]; rfl)
     exact Filter.inter_mem (hdet_cont.continuousAt.preimage_mem_nhds (isOpen_ne.mem_nhds hdetA))
       (hq_cont.preimage_mem_nhds ((Metric.isOpen_ball.prod Metric.isOpen_ball).mem_nhds hqU))
   -- Show `M_S ⊆ W`
@@ -1524,12 +1541,15 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
       have hp0 : P i (idxC q) = 0 := by
         have hle := Finset.single_le_sum (fun r _ => sq_nonneg (P r (idxC q))) (Finset.mem_univ i)
         nlinarith [sq_nonneg (P i (idxC q))]
-      simp [B, splitAB, U, colEquiv, idxC, hp0]
+      simp only [B, splitAB, U, colEquiv, O46WidePolarMatrixAe.toMat, Matrix.of_apply,
+        LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk, AddHom.coe_mk,
+        Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inr, Matrix.zero_apply]
+      dsimp only [idxC] at hp0
+      simp [hp0]
     have hATA : Aᵀ * A = Hstar * Hstar := by
       ext p q
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, A, splitAB, U, colEquiv, idxS,
-        Hstar, Matrix.diagonal_apply, mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
-        Finset.mem_univ, ↓reduceIte]
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, A, splitAB, U, colEquiv,
+        Hstar, Matrix.diagonal_apply, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
       have hpq_P : ∑ r : Fin m, P r (idxS p) * P r (idxS q) = if p = q then 1 else 0 := by
         have h := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M (idxS p) (idxS q)) hPTP
         have hin : idxS p ∈ S := (eS p).2
@@ -1540,7 +1560,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun r _ => by ring
       change ∑ r : Fin m, (c * P r (idxS p) * μS p) * (c * P r (idxS q) * μS q) = _
       rw [hrew, hpq_P]
-      by_cases hpq : p = q <;> simp [hpq, sq]
+      by_cases hpq : p = q <;> simp [hpq]
     have hdetA : A.det ≠ 0 := by
       intro h0
       have h := congrArg Matrix.det hATA
@@ -1550,7 +1570,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
       exact mul_ne_zero hpos hpos h.symm
     have hq_eq : quotMap U = zstar := by
       have hH_eq : spdSqrt (Aᵀ * A) = Hstar := by rw [hATA]; exact hStot_star ▸ hX_star
-      simp [quotMap, A, B, hH_eq, hB0, zstar]
+      simp only [quotMap, A, B, hH_eq, hB0, zstar, Matrix.mul_zero]; rfl
     refine ⟨hdetA, ?_⟩
     rw [hq_eq]; exact ⟨Metric.mem_ball_self hr_pos, Metric.mem_ball_self hr_pos⟩
   -- Semi-conjugacy `quotMap (G U) = redStepXY (quotMap U)` on `W ∩ G⁻¹' W`
@@ -1561,12 +1581,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
     have hATA_spd : IsSPD (Aᵀ * A) := by
       refine isSPD_of_symm_psd_det_ne (by simp [Matrix.transpose_mul]) (fun v => ?_) (by
         rw [Matrix.det_mul, Matrix.det_transpose]; exact mul_ne_zero hdetA hdetA)
-      have h1 : dotProduct v ((Aᵀ * A).mulVec v) = dotProduct (A.mulVec v) (A.mulVec v) := by
-        rw [← Matrix.mulVec_mulVec]
-        simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply]
-        simp_rw [Finset.mul_sum, Finset.sum_mul]; rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-      rw [h1]; exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
+      rw [hMTM_quad]; exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
     let H := spdSqrt (Aᵀ * A)
     let R := H⁻¹ * Aᵀ * B
     have hspH := spdSqrt_spec hATA_spd
@@ -1579,7 +1594,8 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
       have hHinv_sym : H⁻¹ᵀ = H⁻¹ := (isSPD_inv hspH.1).1
       calc Oᵀ * O = H⁻¹ * (Aᵀ * A) * H⁻¹ := by
             simp only [O, Matrix.transpose_mul, hHinv_sym, Matrix.mul_assoc]
-        _ = (H⁻¹ * H) * (H * H⁻¹) := by rw [← hspH.2]; simp only [Matrix.mul_assoc]
+        _ = (H⁻¹ * H) * (H * H⁻¹) := by
+            rw [← hspH.2]; simp only [H, Matrix.mul_assoc]
         _ = 1 := by
             rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdetH),
                 Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdetH), Matrix.mul_one]
@@ -1588,15 +1604,16 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
       simp only [O, Matrix.mul_assoc, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdetH),
         Matrix.mul_one]
     have hB_eq : B = O * R := by
-      simp only [O, R, Matrix.mul_assoc]
+      have hHinv_sym : H⁻¹ᵀ = H⁻¹ := (isSPD_inv hspH.1).1
       calc B = 1 * B := (Matrix.one_mul _).symm
         _ = (O * Oᵀ) * B := by rw [hO1]
         _ = O * (H⁻¹ * Aᵀ * B) := by
-            simp only [O, Matrix.transpose_mul, (isSPD_inv hspH.1).1, Matrix.mul_assoc]
+            simp only [O, Matrix.transpose_mul, hHinv_sym, Matrix.mul_assoc]
     have hU_full : U ∈ fullRankSet m n := by
       have hgram : O46WidePolarMatrixAe.toMat U * (O46WidePolarMatrixAe.toMat U)ᵀ = A * Aᵀ + B * Bᵀ := by
         ext i j
-        simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.add_apply]
+        simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.add_apply,
+          O46WidePolarMatrixAe.toMat, Matrix.of_apply]
         rw [← Fintype.sum_equiv colEquiv (fun s => U i (colEquiv s) * U j (colEquiv s))
           (fun l => U i l * U j l) (fun _ => rfl), Fintype.sum_sum_type]
         rfl
@@ -1604,15 +1621,9 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         rw [hgram]
         refine ⟨by simp [Matrix.transpose_add, Matrix.transpose_mul], fun v hv => ?_⟩
         have h1 : dotProduct v ((A * Aᵀ).mulVec v) = dotProduct (Aᵀ.mulVec v) (Aᵀ.mulVec v) := by
-          rw [← Matrix.mulVec_mulVec]
-          simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply]
-          simp_rw [Finset.mul_sum, Finset.sum_mul]; rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+          simpa [Matrix.transpose_transpose] using hMTM_quad Aᵀ v
         have h2 : dotProduct v ((B * Bᵀ).mulVec v) = dotProduct (Bᵀ.mulVec v) (Bᵀ.mulVec v) := by
-          rw [← Matrix.mulVec_mulVec]
-          simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply]
-          simp_rw [Finset.mul_sum, Finset.sum_mul]; rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+          simpa [Matrix.transpose_transpose] using hMTM_quad Bᵀ v
         rw [Matrix.add_mulVec, dotProduct_add, h1, h2]
         have hATv : Aᵀ.mulVec v ≠ 0 := fun h0 => hv <| by
           calc v = (1 : Matrix _ _ ℝ).mulVec v := (Matrix.one_mulVec v).symm
@@ -1625,10 +1636,11 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
           by_contra h; push_neg at h; exact hATv (funext h)
         have hpos : 0 < dotProduct (Aᵀ.mulVec v) (Aᵀ.mulVec v) :=
           Finset.sum_pos' (fun _ _ => mul_self_nonneg _) ⟨i, Finset.mem_univ _, mul_self_pos.mpr hi⟩
-        linarith [Finset.sum_nonneg fun l (_ : l ∈ Finset.univ) => mul_self_nonneg (Bᵀ.mulVec v l)]
+        have hBnn : 0 ≤ dotProduct (Bᵀ.mulVec v) (Bᵀ.mulVec v) :=
+          Finset.sum_nonneg fun _ _ => mul_self_nonneg _
+        linarith
       intro h0; obtain ⟨v, hv_ne, hv0⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
       have hpos := hspdU.2 v hv_ne; rw [hv0, dotProduct_zero] at hpos; linarith
-    have hz_eq : quotMap U = packXY (O46WidePolarMatrixAe.ofMat H, O46WidePolarMatrixAe.ofMat R) := rfl
     have hz_H : O46WidePolarMatrixAe.toMat (unpackH (quotMap U).1) = H :=
       congrArg O46WidePolarMatrixAe.toMat (congrArg Prod.fst (hunpack_pack (O46WidePolarMatrixAe.ofMat H) (O46WidePolarMatrixAe.ofMat R) hspH.1.1))
     have hz_R : O46WidePolarMatrixAe.toMat (unpackR (quotMap U)) = R :=
@@ -1636,7 +1648,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
     have hgram_eq : O46WidePolarMatrixAe.toMat U * (O46WidePolarMatrixAe.toMat U)ᵀ = O * StotF (quotMap U) * Oᵀ := by
       rw [show StotF (quotMap U) = H * H + R * Rᵀ by simp [StotF, hz_H, hz_R]]
       ext i j
-      simp only [Matrix.mul_apply, Matrix.transpose_apply]
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, O46WidePolarMatrixAe.toMat, Matrix.of_apply]
       rw [← Fintype.sum_equiv colEquiv (fun s => U i (colEquiv s) * U j (colEquiv s))
         (fun l => U i l * U j l) (fun _ => rfl), Fintype.sum_sum_type]
       change (A * Aᵀ + B * Bᵀ) i j = (O * (H * H + R * Rᵀ) * Oᵀ) i j
@@ -1662,51 +1674,55 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         _ = O * (spdSqrt (StotF (quotMap U)) * (spdSqrt (StotF (quotMap U)))⁻¹) * Oᵀ := by
               rw [hO2, Matrix.mul_one]; simp only [Matrix.mul_assoc]
         _ = 1 := by rw [Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdetS), Matrix.mul_one, hO1]
+    have hcolS : ∀ r p, (Oᵀ * O46WidePolarMatrixAe.toMat U) r (idxS p) = (Oᵀ * A) r p := fun r p => by
+      simp only [Matrix.mul_apply]; rfl
+    have hcolC : ∀ r q, (Oᵀ * O46WidePolarMatrixAe.toMat U) r (idxC q) = (Oᵀ * B) r q := fun r q => by
+      simp only [Matrix.mul_apply]; rfl
     have hA'_eq : O46WidePolarMatrixAe.toMat (splitAB (G U)).1 = -O * MF (quotMap U) := by
       ext i p
-      simp only [splitAB, G, polarStepMat, polarMat, hU_full, ↓reduceIte, toMat_ofMat,
-        hXinv_conj, MF, hz_H, LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk,
-        AddHom.coe_mk, colEquiv, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl,
-        Matrix.neg_mul, Matrix.neg_apply, Matrix.mul_add, Matrix.mul_neg, Matrix.add_apply,
-        Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul, Matrix.mul_diagonal]
       have hPU : ((O * (spdSqrt (StotF (quotMap U)))⁻¹ * Oᵀ) * O46WidePolarMatrixAe.toMat U) i (idxS p) =
           (O * (spdSqrt (StotF (quotMap U)))⁻¹ * H) i p := by
-        calc _ = (O * (spdSqrt (StotF (quotMap U)))⁻¹ * (Oᵀ * A)) i p := by
-                  simp only [Matrix.mul_apply, Matrix.mul_assoc, A, splitAB, colEquiv, idxS,
-                    LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk, AddHom.coe_mk,
-                    Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl]
+        calc ((O * (spdSqrt (StotF (quotMap U)))⁻¹ * Oᵀ) * O46WidePolarMatrixAe.toMat U) i (idxS p)
+            = ((O * (spdSqrt (StotF (quotMap U)))⁻¹) * (Oᵀ * O46WidePolarMatrixAe.toMat U)) i (idxS p) := by
+                rw [Matrix.mul_assoc]
+          _ = ((O * (spdSqrt (StotF (quotMap U)))⁻¹) * (Oᵀ * A)) i p := by
+                simp only [Matrix.mul_apply, hcolS]
           _ = (O * (spdSqrt (StotF (quotMap U)))⁻¹ * H) i p := by
-                  rw [hA_eq, ← Matrix.mul_assoc Oᵀ O, hO2, Matrix.one_mul]
+                rw [hA_eq, ← Matrix.mul_assoc Oᵀ O, hO2, Matrix.one_mul]
       have hU_ip : U i (idxS p) = (O * H) i p := congrArg (fun M : Matrix _ _ ℝ => M i p) hA_eq
-      change (1 - lamS p) * U i (idxS p) -
-          c * (((O * (spdSqrt (StotF (quotMap U)))⁻¹ * Oᵀ) * O46WidePolarMatrixAe.toMat U) i (idxS p)) * kS p = _
-      rw [hPU, hU_ip]
-      have : (O * H) i p * (1 - lamS p) = (1 - lamS p) * (O * H) i p := by ring
-      have : (O * (-(H * Matrix.diagonal (fun p => 1 - lamS p)))) i p =
-          -((O * H) i p * (1 - lamS p)) := by
-        rw [Matrix.mul_neg, Matrix.neg_apply, ← Matrix.mul_assoc, Matrix.mul_diagonal]
-      simp only [Matrix.mul_neg, Matrix.neg_apply, ← Matrix.mul_assoc, Matrix.mul_diagonal]
+      have hG_ip : O46WidePolarMatrixAe.toMat (splitAB (G U)).1 i p =
+          (1 - lamS p) * U i (idxS p) -
+          c * (((O * (spdSqrt (StotF (quotMap U)))⁻¹ * Oᵀ) * O46WidePolarMatrixAe.toMat U) i (idxS p)) * kS p := by
+        simp only [O46WidePolarMatrixAe.toMat, Matrix.of_apply, splitAB, G, polarStepMat, polarMat,
+          hU_full, ↓reduceIte, toMat_ofMat, hXinv_conj]
+        rfl
+      rw [hG_ip, hPU, hU_ip]
+      simp only [MF, hz_H, Matrix.neg_mul, Matrix.mul_add, Matrix.mul_neg, Matrix.neg_apply,
+        Matrix.add_apply, Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul,
+        ← Matrix.mul_assoc, Matrix.mul_diagonal]
       ring
     have hB'_eq : O46WidePolarMatrixAe.toMat (splitAB (G U)).2 = -O * NF (quotMap U) := by
       ext i q
-      simp only [splitAB, G, polarStepMat, polarMat, hU_full, ↓reduceIte, toMat_ofMat,
-        hXinv_conj, NF, hz_R, LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk,
-        AddHom.coe_mk, colEquiv, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inr,
-        Matrix.neg_mul, Matrix.neg_apply, Matrix.mul_add, Matrix.mul_neg, Matrix.add_apply,
-        Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul, Matrix.mul_diagonal]
       have hPU : ((O * (spdSqrt (StotF (quotMap U)))⁻¹ * Oᵀ) * O46WidePolarMatrixAe.toMat U) i (idxC q) =
           (O * (spdSqrt (StotF (quotMap U)))⁻¹ * R) i q := by
-        calc _ = (O * (spdSqrt (StotF (quotMap U)))⁻¹ * (Oᵀ * B)) i q := by
-                  simp only [Matrix.mul_apply, Matrix.mul_assoc, B, splitAB, colEquiv, idxC,
-                    LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk, AddHom.coe_mk,
-                    Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inr]
+        calc ((O * (spdSqrt (StotF (quotMap U)))⁻¹ * Oᵀ) * O46WidePolarMatrixAe.toMat U) i (idxC q)
+            = ((O * (spdSqrt (StotF (quotMap U)))⁻¹) * (Oᵀ * O46WidePolarMatrixAe.toMat U)) i (idxC q) := by
+                rw [Matrix.mul_assoc]
+          _ = ((O * (spdSqrt (StotF (quotMap U)))⁻¹) * (Oᵀ * B)) i q := by
+                simp only [Matrix.mul_apply, hcolC]
           _ = (O * (spdSqrt (StotF (quotMap U)))⁻¹ * R) i q := by
-                  rw [hB_eq, ← Matrix.mul_assoc Oᵀ O, hO2, Matrix.one_mul]
+                rw [hB_eq, ← Matrix.mul_assoc Oᵀ O, hO2, Matrix.one_mul]
       have hU_iq : U i (idxC q) = (O * R) i q := congrArg (fun M : Matrix _ _ ℝ => M i q) hB_eq
-      change (1 - lamC q) * U i (idxC q) -
-          c * (((O * (spdSqrt (StotF (quotMap U)))⁻¹ * Oᵀ) * O46WidePolarMatrixAe.toMat U) i (idxC q)) * kC q = _
-      rw [hPU, hU_iq]
-      simp only [Matrix.mul_neg, Matrix.neg_apply, ← Matrix.mul_assoc, Matrix.mul_diagonal]
+      have hG_iq : O46WidePolarMatrixAe.toMat (splitAB (G U)).2 i q =
+          (1 - lamC q) * U i (idxC q) -
+          c * (((O * (spdSqrt (StotF (quotMap U)))⁻¹ * Oᵀ) * O46WidePolarMatrixAe.toMat U) i (idxC q)) * kC q := by
+        simp only [O46WidePolarMatrixAe.toMat, Matrix.of_apply, splitAB, G, polarStepMat, polarMat,
+          hU_full, ↓reduceIte, toMat_ofMat, hXinv_conj]
+        rfl
+      rw [hG_iq, hPU, hU_iq]
+      simp only [NF, hz_R, Matrix.neg_mul, Matrix.mul_add, Matrix.mul_neg, Matrix.neg_apply,
+        Matrix.add_apply, Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul,
+        ← Matrix.mul_assoc, Matrix.mul_diagonal]
       ring
     have hA'TA' : (O46WidePolarMatrixAe.toMat (splitAB (G U)).1)ᵀ * O46WidePolarMatrixAe.toMat (splitAB (G U)).1 =
         (MF (quotMap U))ᵀ * MF (quotMap U) := by
@@ -1737,9 +1753,13 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
       | succ t ih =>
           rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
           exact (hsemi _ (Set.mem_iInter.mp hU t) (by
-            simpa [Function.iterate_succ_apply'] using Set.mem_iInter.mp hU (t + 1))).symm
+            have h1 := Set.mem_iInter.mp hU (t + 1)
+            rw [Set.mem_preimage, Function.iterate_succ_apply'] at h1
+            exact h1)).symm
     rw [Set.mem_preimage, hiter t]
-    exact ⟨(Set.mem_iInter.mp hU t).2.1.le, (Set.mem_iInter.mp hU t).2.2.le⟩
+    exact ⟨Metric.ball_subset_closedBall (Set.mem_iInter.mp hU t).2.1,
+      Metric.ball_subset_closedBall (Set.mem_iInter.mp hU t).2.2⟩
+  refine ⟨W, hW_open, hMS_sub, ?_⟩
   refine measure_mono_null hsub_K ?_
   let OM : Set (Mat m m) := {O | O46WidePolarMatrixAe.toMat O * (O46WidePolarMatrixAe.toMat O)ᵀ = 1}
   have hOM_comp : IsCompact OM := isCompact_stiefel m m
@@ -1790,22 +1810,22 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
             (O46WidePolarMatrixAe.toMat Q₀ * (O46WidePolarMatrixAe.toMat (Ωf u))⁻¹) r s) wz := fun r s =>
           DifferentiableAt.sum fun l _ =>
             (differentiableAt_const _).mul
-              (((ContinuousLinearMap.proj (R := ℝ) s).comp
-                (ContinuousLinearMap.proj (R := ℝ) l)).differentiableAt.comp wz hinv_d)
+              (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) s).comp
+                (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) l)).differentiableAt.comp wz hinv_d)
         intro i j
         exact DifferentiableAt.sum fun l _ =>
           (hM1 i l).mul
-            (((ContinuousLinearMap.proj (R := ℝ) j).comp
-              (ContinuousLinearMap.proj (R := ℝ) l)).differentiableAt.comp wz h1add_d)
+            (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j).comp
+              (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) l)).differentiableAt.comp wz h1add_d)
       have hH_d : ∀ i j, DifferentiableAt ℝ (fun u : WSp × (XSp × YSp) => O46WidePolarMatrixAe.toMat (unpackH u.2.1) i j) wz :=
-        fun i j => (((ContinuousLinearMap.proj (R := ℝ) j).comp
-          (ContinuousLinearMap.proj (R := ℝ) i)).comp
+        fun i j => (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j).comp
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) i)).comp
           (unpackH.toContinuousLinearMap.comp
             ((ContinuousLinearMap.fst ℝ XSp YSp).comp
               (ContinuousLinearMap.snd ℝ WSp (XSp × YSp))))).differentiableAt
       have hR_d : ∀ i j, DifferentiableAt ℝ (fun u : WSp × (XSp × YSp) => O46WidePolarMatrixAe.toMat (unpackR u.2) i j) wz :=
-        fun i j => (((ContinuousLinearMap.proj (R := ℝ) j).comp
-          (ContinuousLinearMap.proj (R := ℝ) i)).comp
+        fun i j => (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (n - m) => ℝ) j).comp
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin (n - m) → ℝ) i)).comp
           (unpackR.toContinuousLinearMap.comp
             (ContinuousLinearMap.snd ℝ WSp (XSp × YSp)))).differentiableAt
       have hOH : DifferentiableAt ℝ (fun u => O46WidePolarMatrixAe.ofMat
@@ -2010,12 +2030,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
     have hATA_spd : IsSPD (Aᵀ * A) := by
       refine isSPD_of_symm_psd_det_ne (by simp [Matrix.transpose_mul]) (fun v => ?_) (by
         rw [Matrix.det_mul, Matrix.det_transpose]; exact mul_ne_zero hdetA hdetA)
-      have h1 : dotProduct v ((Aᵀ * A).mulVec v) = dotProduct (A.mulVec v) (A.mulVec v) := by
-        rw [← Matrix.mulVec_mulVec]
-        simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply]
-        simp_rw [Finset.mul_sum, Finset.sum_mul]; rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-      rw [h1]; exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
+      rw [hMTM_quad]; exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
     let H := spdSqrt (Aᵀ * A)
     let R := H⁻¹ * Aᵀ * B
     have hspH := spdSqrt_spec hATA_spd
@@ -2468,7 +2483,6 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
     have hsq : Real.sqrt (k j) ≠ 0 := (Real.sqrt_pos.mpr (hk j)).ne'
     field_simp [hsq]
     rw [Real.sq_sqrt (hk j).le]
-    ring
   have hlyap := wide_polar_lyapunov_descent_and_sign_reversal
     (1 : Matrix (Fin n) (Fin n) ℝ) lam k Z (fun t => O46WidePolarMatrixAe.toMat (P t)) S_mat
     (by simp) (by simp) hlam0 hlam1 hk hη hs hpol_Z hstep_Z
@@ -2493,7 +2507,8 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
     rw [hU_eq]
     calc Z t i j * Real.sqrt (k j) - c * P t i j * (k j / (2 - lam j))
         = (Z t i j * (2 - lam j) - c * P t i j * Real.sqrt (k j)) * (Real.sqrt (k j) / (2 - lam j)) := by
-            field_simp [hne]; rw [Real.sq_sqrt (hk j).le]; ring
+            field_simp [hne]
+            nlinarith [Real.mul_self_sqrt (hk j).le]
       _ = (Z t i j + Z (t + 1) i j) * (Real.sqrt (k j) / (2 - lam j)) := by
             rw [show Z t i j * (2 - lam j) - c * P t i j * Real.sqrt (k j) = Z t i j + Z (t + 1) i j by linarith]
   have hE_ij : ∀ i j, Filter.Tendsto (fun t => E t i j) Filter.atTop (nhds 0) := fun i j => by
@@ -2575,7 +2590,7 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
         simpa using (hp.const_mul c).mul_const (μ j)
       have hadd := h1.add h2
       rw [add_zero] at hadd
-      exact hadd.congr (fun q => by dsimp only [E, Pi.sub_apply]; ring)
+      exact hadd.congr (fun q => by dsimp only [E, Pi.sub_apply, Function.comp_apply]; ring)
     obtain ⟨q, hq⟩ := (hU_close.eventually (gt_mem_nhds hr)).exists
     exact hφ_bad (ψ q) ⟨Sstar, hSstar_mem, Pstar, hPstar_st, hPTP_star, hq⟩
   -- Trapping theorem: for every `ε > 0`, eventually `U_t ∈ B_ε(M_T)`!
@@ -2714,8 +2729,9 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
             rw [abs_mul]; exact mul_le_of_le_one_left (abs_nonneg _) hp1
           have ht2 : |(P t i j₁ - P' i j₁) * P' i j₂| ≤ |P t i j₁ - P' i j₁| := by
             rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hp2'
+          have heq4 : 2 * r / (c * μmin) + 2 * r / (c * μmin) = 4 * r / (c * μmin) := by ring
           linarith [abs_add_le (P t i j₁ * (P t i j₂ - P' i j₂)) ((P t i j₁ - P' i j₁) * P' i j₂),
-            hP_diff i j₁, hP_diff i j₂]
+            hP_diff i j₁, hP_diff i j₂, heq4]
       _ = (m : ℝ) * (4 * r / (c * μmin)) := by simp [Finset.sum_const, nsmul_eq_mul]
       _ < ε := by
           dsimp only [r]
@@ -2846,7 +2862,8 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
           have hsq : Real.sqrt (k j) ^ 2 = k j := Real.sq_sqrt (hk j).le
           have hk_ne : k j ≠ 0 := (hk j).ne'
           have hb_ne : 2 - lam j ≠ 0 := (hb_pos j).ne'
-          rw [mul_pow, div_pow, hsq]
+          rw [show (c * P t i j * (μ j / Real.sqrt (k j))) ^ 2 = c ^ 2 * P t i j ^ 2 * (μ j ^ 2 / k j) by
+            rw [mul_pow, mul_pow, div_pow, hsq]]
           dsimp only [μ]
           field_simp [hk_ne, hb_ne]; ring
         dsimp only [V]
@@ -2899,6 +2916,8 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
                 rw [abs_mul, abs_of_pos hc1_pos]
           _ ≤ c1 * (2 * Bz * |E t i j / Real.sqrt (k j)| + |E t i j / Real.sqrt (k j)| ^ 2) +
                 c * |E t i j| := add_le_add (mul_le_mul_of_nonneg_left h1 hc1_pos.le) h2
+          _ = c1 * (2 * Bz * |E t i j / Real.sqrt (k j)| + (E t i j / Real.sqrt (k j)) ^ 2) +
+                c * |E t i j| := by rw [sq_abs]
       simpa using tendsto_finset_sum Finset.univ fun j _ =>
         tendsto_finset_sum Finset.univ fun i _ => hsumm j i
     simpa using hV_diff.add hVhat_lim
