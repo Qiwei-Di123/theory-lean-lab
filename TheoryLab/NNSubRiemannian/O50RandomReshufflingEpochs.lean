@@ -183,7 +183,7 @@ lemma card_perm_eval_pair_eq {n : ℕ} (h2 : 2 ≤ n) {j₁ j₂ a b : Fin n}
           simp only [F, Finset.mem_filter, Finset.mem_univ, true_and] at hπ ⊢
           simp [hπ.1, hπ.2]
       · rw [hcb]
-        exact (hswap1 (hcb ▸ hp) hab.symm).trans (hswap2 (Ne.symm hda) hab)
+        exact (hswap1 (hcb ▸ hp) (Ne.symm hda)).trans (hswap2 (Ne.symm hda) hab)
     · exact (hswap2 hp hcb).trans (hswap1 hcb hab)
   have hsum : ∑ p ∈ P, (F p).card = Fintype.card (Equiv.Perm (Fin n)) := by
     have hdisj : Set.PairwiseDisjoint (P : Set (Fin n × Fin n)) F := by
@@ -202,7 +202,7 @@ lemma card_perm_eval_pair_eq {n : ℕ} (h2 : 2 ≤ n) {j₁ j₂ a b : Fin n}
   have hP_card : P.card = n * (n - 1) := by
     have hcompl : P.card + (Finset.univ.filter (fun p : Fin n × Fin n => p.1 = p.2)).card =
         n * n := by
-      have := Finset.filter_card_add_filter_neg_card_eq_card (s := (Finset.univ : Finset (Fin n × Fin n)))
+      have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n × Fin n)))
         (p := fun p => p.1 ≠ p.2)
       simp only [P, not_not, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at this ⊢
       exact this
@@ -564,8 +564,7 @@ lemma rrInner_sub_start {n : ℕ} (grad : Fin n → E → E) (η : ℝ)
         grad (π j) (rrInner grad η π x0 j.val) := by
   induction k with
   | zero =>
-    have hempty : Finset.univ.filter (fun j : Fin n => j.val < 0) = ∅ := by ext j; simp
-    simp [rrInner, hempty]
+    simp [rrInner]
   | succ k ih =>
     have hlt : k < n := Nat.lt_of_succ_le hk
     have hstep : rrInner grad η π x0 (k + 1) - x0 =
@@ -765,7 +764,7 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
         have hnat : S.card = k.val := by
           have hbij : (Finset.univ : Finset (Fin k.val)).card = S.card :=
             Finset.card_bij (fun (i : Fin k.val) _ => (⟨i.val, lt_trans i.isLt k.isLt⟩ : Fin n))
-              (fun i _ => by simp [S, i.isLt])
+              (fun i _ => by simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]; exact i.isLt)
               (fun _ _ _ _ h => Fin.ext (by simpa using congrArg Fin.val h))
               (fun j hj => by
                 simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
@@ -784,18 +783,19 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
               ≤ ∑ j ∈ S, L ^ 2 * ‖rrInner grad η π x0 j.val - x0‖ ^ 2 :=
                 Finset.sum_le_sum fun j _ => by
                   have hl := hlip (π j) x0 (rrInner grad η π x0 j.val)
-                  nlinarith [norm_nonneg (grad (π j) (rrInner grad η π x0 j.val) - grad (π j) x0),
-                    norm_nonneg (rrInner grad η π x0 j.val - x0)]
+                  have hsq := pow_le_pow_left₀ (norm_nonneg _) hl 2
+                  simpa [mul_pow] using hsq
             _ ≤ ∑ j : Fin n, L ^ 2 * ‖rrInner grad η π x0 j.val - x0‖ ^ 2 :=
                 Finset.sum_le_univ_sum_of_nonneg fun j => by positivity
             _ = L ^ 2 * D := by rw [← Finset.mul_sum]
         calc ‖∑ j ∈ S, (grad (π j) (rrInner grad η π x0 j.val) - grad (π j) x0)‖ ^ 2
-            ≤ (∑ j ∈ S, ‖grad (π j) (rrInner grad η π x0 j.val) - grad (π j) x0‖) ^ 2 := by
-              nlinarith [norm_nonneg (∑ j ∈ S, (grad (π j) (rrInner grad η π x0 j.val) - grad (π j) x0))]
+            ≤ (∑ j ∈ S, ‖grad (π j) (rrInner grad η π x0 j.val) - grad (π j) x0‖) ^ 2 :=
+              pow_le_pow_left₀ (norm_nonneg _) ht 2
           _ ≤ (k.val : ℝ) * ∑ j ∈ S, ‖grad (π j) (rrInner grad η π x0 j.val) - grad (π j) x0‖ ^ 2 := hc
           _ ≤ (k.val : ℝ) * (L ^ 2 * D) := mul_le_mul_of_nonneg_left hls (Nat.cast_nonneg _)
           _ = (k.val : ℝ) * L ^ 2 * D := by ring
-      nlinarith
+      have hmul_cs := mul_le_mul_of_nonneg_left hcs (by positivity : 0 ≤ 2 * η ^ 2)
+      linarith [hsq2, hmul_cs]
     have hsum_d := Finset.sum_le_sum fun k (_ : k ∈ Finset.univ) => hk_le k
     rw [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum_d
     have hsum_k : ∑ k : Fin n, (k.val : ℝ) ≤ (n : ℝ) ^ 2 / 2 := by
@@ -837,21 +837,10 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
     rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul,
       Fin.sum_univ_eq_sum_range (fun m => (m : ℝ) ^ 2),
       Fin.sum_univ_eq_sum_range (fun m => (m : ℝ) * ((n : ℝ) - (m : ℝ)) / ((n : ℝ) - 1))]
-    have ⟨_, hsv, hsg⟩ := rr_epoch_prefix_sums h2
+    obtain ⟨_, hsv, hsg⟩ := rr_epoch_prefix_sums h2
     have hvn : 0 ≤ empVar (fun i => grad i x0) := empVar_nonneg _
-    have hvar_nn : 0 ≤ ∑ m ∈ Finset.range n, (m : ℝ) * ((n : ℝ) - (m : ℝ)) / ((n : ℝ) - 1) :=
-      Finset.sum_nonneg fun m hm => by
-        have hm' : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast (Finset.mem_range.mp hm).le
-        have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by
-          have h2r : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast h2
-          linarith
-        exact div_nonneg (mul_nonneg (Nat.cast_nonneg m) (by linarith)) hn1.le
-    calc (∑ m ∈ Finset.range n, (m : ℝ) ^ 2) * ‖avgGrad grad x0‖ ^ 2 +
-            (∑ m ∈ Finset.range n, (m : ℝ) * ((n : ℝ) - (m : ℝ)) / ((n : ℝ) - 1)) *
-              empVar (fun i => grad i x0)
-        ≤ ((n : ℝ) ^ 3 / 3) * ‖avgGrad grad x0‖ ^ 2 + ((n : ℝ) ^ 2 / 3) * σSq :=
-          add_le_add (mul_le_mul_of_nonneg_right hsg (sq_nonneg _))
-            (mul_le_mul hsv hvar hvn (by positivity))
+    exact add_le_add (mul_le_mul_of_nonneg_right hsg (sq_nonneg _))
+      (mul_le_mul hsv hvar hvn (by positivity))
   have hcomb : permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - f x0) ≤
       -(η * (n : ℝ) / 2) * ‖avgGrad grad x0‖ ^ 2 +
         ((η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2)) *
@@ -882,14 +871,14 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
       ((η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2)) *
         (((n : ℝ) ^ 3 / 3) * ‖avgGrad grad x0‖ ^ 2 + ((n : ℝ) ^ 2 / 3) * σSq) :=
     mul_le_mul_of_nonneg_left hS0 (by positivity)
-  have hmid : (η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2) *
-        (((n : ℝ) ^ 3 / 3) * ‖avgGrad grad x0‖ ^ 2 + ((n : ℝ) ^ 2 / 3) * σSq) =
-      (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ)) * ‖avgGrad grad x0‖ ^ 2 +
-      (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq := by ring
   have hpl0 := hpl.2 x0
-  have hdrop : (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 ≤ 1 / 4 := by nlinarith
+  have hηLn_sq : (η * L * (n : ℝ)) ^ 2 ≤ 1 / 4 := by
+    have hp : 0 ≤ η * L * (n : ℝ) := by positivity
+    nlinarith
+  have hdrop : (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 ≤ 1 / 4 := by linarith
   have hgrad_term : (-(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ))) *
       ‖avgGrad grad x0‖ ^ 2 ≤ -(μ * η * (n : ℝ) / 2) * (f x0 - fStar) := by
+    have hηn_nn : 0 ≤ η * (n : ℝ) := by positivity
     have hc : -(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ)) ≤
         -(η * (n : ℝ) / 4) := by nlinarith
     calc (-(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ))) *
@@ -899,11 +888,28 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
       _ ≤ -(η * (n : ℝ) / 4) * (2 * μ * (f x0 - fStar)) := by
           nlinarith
       _ = -(μ * η * (n : ℝ) / 2) * (f x0 - fStar) := by ring
-  have hlin : -(η * (n : ℝ) / 2) * ‖avgGrad grad x0‖ ^ 2 +
-      (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ)) * ‖avgGrad grad x0‖ ^ 2 =
-      (-(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ))) *
-        ‖avgGrad grad x0‖ ^ 2 := by ring
-  linarith [heq_sub, hcomb, hS0_mul, hmid, hgrad_term, hlin]
+  exact calc permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - fStar)
+      = permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - f x0) + (f x0 - fStar) :=
+        heq_sub
+    _ ≤ (-(η * (n : ℝ) / 2) * ‖avgGrad grad x0‖ ^ 2 +
+          ((η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2)) *
+            permExpect (fun π : Equiv.Perm (Fin n) =>
+              ∑ k : Fin n, ‖∑ j ∈ Finset.univ.filter (fun j : Fin n => j.val < k.val),
+                grad (π j) x0‖ ^ 2)) + (f x0 - fStar) :=
+        add_le_add hcomb le_rfl
+    _ ≤ (-(η * (n : ℝ) / 2) * ‖avgGrad grad x0‖ ^ 2 +
+          ((η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2)) *
+            (((n : ℝ) ^ 3 / 3) * ‖avgGrad grad x0‖ ^ 2 + ((n : ℝ) ^ 2 / 3) * σSq)) +
+          (f x0 - fStar) :=
+        add_le_add (add_le_add le_rfl hS0_mul) le_rfl
+    _ = (-(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ))) *
+          ‖avgGrad grad x0‖ ^ 2 + (f x0 - fStar) +
+          (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq := by ring
+    _ ≤ -(μ * η * (n : ℝ) / 2) * (f x0 - fStar) + (f x0 - fStar) +
+          (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq :=
+        add_le_add (add_le_add hgrad_term le_rfl) le_rfl
+    _ = (1 - μ * η * (n : ℝ) / 2) * (f x0 - fStar) +
+          (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq := by ring
 
 /-- Exact recursive `K`-epoch Random-Reshuffling expectation over all `(n!)^K` trajectories. -/
 noncomputable def rrTrajExpect {n : ℕ} (grad : Fin n → E → E) (η : ℝ)
@@ -1075,8 +1081,11 @@ theorem rr_vs_wr_vs_cyclic_quadratic_witness {η : ℝ} (hη0 : 0 < η) (hη1 : 
         ((fun x i => x - η * grad i x) 0 (s 0)) (s 1))) =
         ∑ a : Fin 2, ∑ b : Fin 2, loss ((fun x i => x - η * grad i x)
           ((fun x i => x - η * grad i x) 0 a) b) := by
-      refine (Finset.sum_bij (fun (s : Fin 2 → Fin 2) _ => ⟨s 0, s 1⟩) ?_ ?_ ?_ ?_).trans
-        (Finset.sum_sigma _ _ _).symm
+      have hsig := Finset.sum_sigma (Finset.univ : Finset (Fin 2)) (fun _ => (Finset.univ : Finset (Fin 2)))
+        (fun p : Σ _ : Fin 2, Fin 2 => loss ((fun x i => x - η * grad i x)
+          ((fun x i => x - η * grad i x) 0 p.1) p.2))
+      refine (Finset.sum_bij (t := (Finset.univ : Finset (Fin 2)).sigma (fun _ => (Finset.univ : Finset (Fin 2))))
+        (fun (s : Fin 2 → Fin 2) _ => (⟨s 0, s 1⟩ : Σ _ : Fin 2, Fin 2)) ?_ ?_ ?_ ?_).trans hsig
       · intro s _; simp
       · intro s₁ _ s₂ _ h; simp only [Sigma.mk.inj_iff, heq_eq_eq] at h
         ext i; fin_cases i <;> [exact h.1; exact h.2]
@@ -1089,11 +1098,11 @@ theorem rr_vs_wr_vs_cyclic_quadratic_witness {η : ℝ} (hη0 : 0 < η) (hη1 : 
     simp [rrEpoch, rrInner, grad, xFix]
     field_simp [(by linarith : 2 - η ≠ 0)]; ring
   refine ⟨hrr, hwr, ?_, ?_, hfix, ?_⟩
-  · rw [hrr, hwr]; nlinarith [sq_pos_of_pos hη0, sq_pos_of_pos (1 - η)]
+  · rw [hrr, hwr]; nlinarith [sq_pos_of_pos hη0, sq_pos_of_pos (by linarith : 0 < 1 - η)]
   · rw [hrr, hwr]; field_simp [hη0.ne', hden_pos.ne']
   · rw [hrr]; dsimp only [loss, xFix]
     rw [div_pow, div_div, lt_div_iff₀ (by nlinarith : 0 < (2 - η) ^ 2 * 2)]
-    have hprod_lt : η * (2 - η) < 1 := by nlinarith [sq_pos_of_pos (1 - η)]
+    have hprod_lt : η * (2 - η) < 1 := by nlinarith [sq_pos_of_pos (by linarith : 0 < 1 - η)]
     have hprod_sq : (η * (2 - η)) ^ 2 < 1 := by nlinarith [mul_pos hη0 (by linarith : 0 < 2 - η)]
     have hmul := mul_lt_mul_of_pos_left hprod_sq (sq_pos_of_pos hη0)
     linarith
@@ -1146,7 +1155,7 @@ theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
         (Set.mem_univ x) (Set.mem_univ y)
     have hsub : grad i y - grad i x = 2 * (nonconvexPLGrad y - nonconvexPLGrad x) := by
       dsimp only [grad]; by_cases hi : i = 0 <;> simp [hi] <;> ring
-    rw [hsub, Real.norm_eq_abs, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    rw [hsub, Real.norm_eq_abs, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), Real.norm_eq_abs]
     rw [Real.norm_eq_abs, Real.norm_eq_abs] at hmvt
     linarith
   have hpl_f : IsMuPL (2 / 27) 0 f (avgGrad grad) := by
@@ -1160,7 +1169,8 @@ theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
     unfold empVar empMean
     have hm : (2 : ℝ)⁻¹ • ∑ i : Fin 2, grad i x = 2 * nonconvexPLGrad x := by
       rw [Fin.sum_univ_two]; simp [grad, smul_eq_mul]; ring
-    simp [hm, Fin.sum_univ_two, grad]; norm_num
+    simp only [Nat.cast_ofNat, hm, Fin.sum_univ_two]
+    simp [grad]; norm_num
   have hnc : ∃ x : ℝ, deriv (avgGrad grad) x < 0 := by
     refine ⟨Real.pi / 2, ?_⟩
     have heq : avgGrad grad = fun x => 2 * nonconvexPLGrad x := funext havg_eq
