@@ -1692,7 +1692,7 @@ lemma eulerEpoch_expansion {p q N : ℕ}
       rw [hsp]
       calc ‖(x' - x - (lead + η ^ 2 • pairS)) + η ^ 2 • pairS‖
           ≤ ‖x' - x - (lead + η ^ 2 • pairS)‖ + η ^ 2 * ‖pairS‖ := by
-            simpa [norm_smul, Real.norm_of_nonneg (sq_nonneg η)] using
+            simpa [norm_smul, abs_of_nonneg (sq_nonneg η)] using
               norm_add_le (x' - x - (lead + η ^ 2 • pairS)) (η ^ 2 • pairS)
         _ ≤ C_ep * η ^ 3 + η ^ 2 * ((N : ℝ) ^ 2 * B₁ * B₀) :=
             add_le_add hT2 (mul_le_mul_of_nonneg_left hpair_eq (sq_nonneg η))
@@ -1700,7 +1700,8 @@ lemma eulerEpoch_expansion {p q N : ℕ}
             add_le_add (mul_le_mul_of_nonneg_left hη3 hCep_nn) le_rfl
         _ = ((N : ℝ) ^ 2 * B₁ * B₀ + C_ep) * η ^ 2 := by ring
     have hcon := hmat_contract x ((N : ℝ) * η) hxr (by positivity)
-      (by simpa [mul_assoc] using hη_gram η hη0 hη1) (by simpa [mul_assoc] using hη_κ η hη0 hη1) (Φ x)
+      (by rw [mul_assoc, mul_comm η]; exact hη_gram η hη0 hη1)
+      (by rw [mul_assoc, mul_comm η]; exact hη_κ η hη0 hη1) (Φ x)
     have hsp : Φ x' = (Φ x - ((N : ℝ) * η) • fderiv ℝ Φ x ((fderiv ℝ Φ x).adjoint (Φ x))) +
         fderiv ℝ Φ x ((x' - x) - lead) + (Φ x' - Φ x - fderiv ℝ Φ x (x' - x)) := by
       dsimp only [lead]; rw [map_sub, map_smul, neg_mul, neg_smul]; abel
@@ -1726,7 +1727,7 @@ lemma eulerEpoch_expansion {p q N : ℕ}
     calc ‖_ + _ + _‖
         ≤ ‖Φ x - ((N : ℝ) * η) • fderiv ℝ Φ x ((fderiv ℝ Φ x).adjoint (Φ x))‖ +
             ‖fderiv ℝ Φ x ((x' - x) - lead)‖ + ‖Φ x' - Φ x - fderiv ℝ Φ x (x' - x)‖ :=
-          le_trans ht1 (add_le_add_right ht2 _)
+          le_trans ht1 (add_le_add ht2 le_rfl)
       _ ≤ (1 - (N : ℝ) * η * (κ / 4)) * ‖Φ x‖ +
             M₁ * ((N : ℝ) ^ 2 * B₁ * B₀ + C_ep) * η ^ 2 +
             M₂ * ((N : ℝ) * B₀) ^ 2 * η ^ 2 :=
@@ -1822,7 +1823,10 @@ lemma eulerEpoch_expansion {p q N : ℕ}
                   le_trans (ContinuousLinearMap.le_opNorm _ _) (mul_le_mul_of_nonneg_right (hspec.hPm_d1 z hzm) (norm_nonneg _))
               _ ≤ P₁ * (‖fderiv ℝ Φ x - fderiv ℝ Φ z‖ * ‖Φ x‖) := by
                   refine mul_le_mul_of_nonneg_left ?_ hspec.hP₁_pos.le
-                  simpa [norm_adjoint_eq] using ContinuousLinearMap.le_opNorm (fderiv ℝ Φ x - fderiv ℝ Φ z).adjoint (Φ x)
+                  calc ‖(fderiv ℝ Φ x - fderiv ℝ Φ z).adjoint (Φ x)‖
+                      ≤ ‖(fderiv ℝ Φ x - fderiv ℝ Φ z).adjoint‖ * ‖Φ x‖ :=
+                        ContinuousLinearMap.le_opNorm _ _
+                    _ = ‖fderiv ℝ Φ x - fderiv ℝ Φ z‖ * ‖Φ x‖ := by rw [norm_adjoint_eq]
               _ ≤ P₁ * ((M₂ * (K_n * η)) * (C_n * η)) :=
                   mul_le_mul_of_nonneg_left (mul_le_mul (le_trans hDΦ_lip
                     (mul_le_mul_of_nonneg_left hn_bd hspec.hM₂_pos.le)) hΦx (norm_nonneg _) (by positivity)) hspec.hP₁_pos.le
@@ -1841,7 +1845,7 @@ lemma eulerEpoch_expansion {p q N : ℕ}
               show fderiv ℝ Φ z v = 0 from hv, inner_zero_right]
         rw [hk, sub_zero, hspec.vertCoupling_eq_fderiv_proj hz,
           fderiv_horizField_apply (hspec.hΦ_cd2 hzm)]
-        rfl
+        rw [compField_eq_horizField hz]
       · simp
     have hpair_lip : ‖pairS x - pairS z‖ ≤ (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η := by
       dsimp only [pairS]
@@ -1855,18 +1859,18 @@ lemma eulerEpoch_expansion {p q N : ℕ}
                   B₂ * (K_n * η) := by
                 have hsub := hspec.norm_fderiv_compField_sub_le (a (π j)) hz_half hn_r2
                 have hcoef_le : M₃ * (‖a (π j)‖ + M₁ * r) + 3 * M₁ * M₂ ≤ B₂ :=
-                  add_le_add_right (mul_le_mul_of_nonneg_left (add_le_add_right (hA (π j)) _) hspec.hM₃_pos.le) _
+                  add_le_add (mul_le_mul_of_nonneg_left (add_le_add (hA (π j)) le_rfl) hspec.hM₃_pos.le) le_rfl
                 exact le_trans hsub (mul_le_mul hcoef_le hn_bd (norm_nonneg _) hB₂)
               have hF_bd : ‖compField Φ (a (π i)) x‖ ≤ B₀ :=
                 le_trans (hspec.norm_compField_le hxr _)
-                  (mul_le_mul_of_nonneg_left (add_le_add_right (hA (π i)) _) hspec.hM₁_pos.le)
+                  (mul_le_mul_of_nonneg_left (add_le_add (hA (π i)) le_rfl) hspec.hM₁_pos.le)
               have hDF_bd : ‖fderiv ℝ (compField Φ (a (π j))) z‖ ≤ B₁ :=
                 le_trans (hspec.norm_fderiv_compField_le hzm _)
-                  (add_le_add_right (mul_le_mul_of_nonneg_left (add_le_add_right (hA (π j)) _) hspec.hM₂_pos.le) _)
+                  (add_le_add (mul_le_mul_of_nonneg_left (add_le_add (hA (π j)) le_rfl) hspec.hM₂_pos.le) le_rfl)
               have hF_lip : ‖compField Φ (a (π i)) x - compField Φ (a (π i)) z‖ ≤ B₁ * (K_n * η) :=
                 le_trans (norm_sub_le_of_fderiv_bound_on_tube (fun _ hw => hcomp_diff _ _ hw)
                   (fun _ hw => le_trans (hspec.norm_fderiv_compField_le hw _)
-                    (add_le_add_right (mul_le_mul_of_nonneg_left (add_le_add_right (hA (π i)) _) hspec.hM₂_pos.le) _))
+                    (add_le_add (mul_le_mul_of_nonneg_left (add_le_add (hA (π i)) le_rfl) hspec.hM₂_pos.le) le_rfl))
                   hz_half hn_r2)
                   (mul_le_mul_of_nonneg_left hn_bd hB₁)
               have hsp : fderiv ℝ (compField Φ (a (π j))) x (compField Φ (a (π i)) x) -
@@ -1890,7 +1894,9 @@ lemma eulerEpoch_expansion {p q N : ℕ}
           fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x)) +
           fderiv ℝ Pmap z lead +
           η ^ 2 • fderiv ℝ Pmap z (pairS x - pairS z) := by
-      rw [← hpair_z_eq, map_sub, map_add, map_sub, map_smul, smul_sub]; abel
+      rw [← hpair_z_eq]
+      simp only [map_sub, map_add, map_smul, smul_sub]
+      abel
     rw [hsp]
     have hP1_T2 : ‖fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x))‖ ≤ P₁ * C_ep * η ^ 3 := by
       calc _ ≤ P₁ * ‖x' - x - (lead + η ^ 2 • pairS x)‖ :=
@@ -1929,8 +1935,8 @@ lemma eulerEpoch_expansion {p q N : ℕ}
         ≤ P₂ * C_Δ ^ 2 * η ^ 3 + P₂ * K_n * C_Δ * η ^ 3 + P₁ * C_ep * η ^ 3 +
           P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 +
           P₁ * (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η ^ 3 :=
-          add_le_add_right (add_le_add_right (add_le_add_right (add_le_add_right
-            (mul_le_mul_of_nonneg_left hη4 hP2C) _) _) _) _
+          add_le_add (add_le_add (add_le_add (add_le_add
+            (mul_le_mul_of_nonneg_left hη4 hP2C) le_rfl) le_rfl) le_rfl) le_rfl
       _ = C_R * η ^ 3 := by dsimp only [C_R]; ring
 
 set_option maxHeartbeats 1200000 in
@@ -2860,8 +2866,9 @@ private lemma rotPhiD2_hasFDerivAt (θ : EuclideanSpace ℝ (Fin 5)) :
     · ext u; simp [rotPhiD3_apply, rotVec, rotVecJ, rotW1, pair5, pr, EuclideanSpace.proj]; ring
 
 private lemma fderiv_rotPhiD2 (θ : EuclideanSpace ℝ (Fin 5)) :
-    fderiv ℝ rotPhiD2 θ = rotPhiD3 θ :=
-  (rotPhiD2_hasFDerivAt θ).fderiv
+    fderiv ℝ rotPhiD2 θ = rotPhiD3 θ := by
+  have h := (rotPhiD2_hasFDerivAt θ).fderiv
+  convert h
 
 set_option maxHeartbeats 1200000 in
 lemma rotPhi_tube_spec :
@@ -2990,7 +2997,7 @@ lemma rotPhi_tube_spec :
         nlinarith only [hsq, norm_nonneg (rotPiCLM v), norm_nonneg v]
       hPm_d2 := fun x _ => by
         have hfd : fderiv ℝ rotPiCLM = fun _ => rotPiCLM := funext fun _ => rotPiCLM.fderiv
-        rw [hfd, fderiv_const_apply]; simp
+        rw [hfd, fderiv_const_apply]; exact norm_zero.le
       hgram := fun z hz u => by
         rw [rotPhi_eq_zero_iff] at hz
         have hX : horizField rotPhi u z = WithLp.toLp 2
