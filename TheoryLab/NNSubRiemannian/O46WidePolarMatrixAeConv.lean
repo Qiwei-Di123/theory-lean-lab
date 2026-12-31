@@ -461,7 +461,7 @@ private lemma smul_pt_apply {ι : Type} (r : ℝ) (u : ι → ℝ) (i : ι) : (r
 private lemma add_mat_apply {a b : ℕ} (M N : Mat a b) (i : Fin a) (j : Fin b) : (M + N) i j = M i j + N i j := rfl
 private lemma smul_mat_apply {a b : ℕ} (r : ℝ) (M : Mat a b) (i : Fin a) (j : Fin b) : (r • M) i j = r * M i j := rfl
 
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 4000000 in
 /-- **Non-Principal Saddle Avoidance (`nonprincipal_saddle_set_volume_zero`)**:
 For every non-principal `m`-subset `S ⊆ Fin n` (`S.card = m`, `S ≠ topSet m n`), there exists
 an open neighborhood `W_S` of the entire two-cycle manifold `M_S = {c P diag(μ) : P Pᵀ = 1, Pᵀ P = diag(1_S)}`
@@ -1076,7 +1076,14 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         ring
       rw [hM_eq]
       refine ((hH_ij.neg.mul_const (1 - lamS j)).add ((hPH_d.const_mul c).mul_const (kS j))).congr_fderiv ?_
-      apply ContinuousLinearMap.ext; intro dz; simp
+      apply ContinuousLinearMap.ext; intro dz
+      simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+        ContinuousLinearMap.neg_apply, ContinuousLinearMap.comp_apply,
+        ContinuousLinearMap.proj_apply, ContinuousLinearMap.zero_apply, smul_eq_mul,
+        LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+        O46WidePolarMatrixAe.ofMat, O46WidePolarMatrixAe.toMat, Matrix.neg_apply,
+        Matrix.mul_diagonal, Matrix.of_apply]
+      ring
     have hN_d : HasFDerivAt (fun z => O46WidePolarMatrixAe.ofMat (NF z))
         (LinearMap.toContinuousLinearMap
           { toFun := fun dz => O46WidePolarMatrixAe.ofMat (fun i j =>
@@ -1959,21 +1966,23 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
           (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin (n - m) → ℝ) i)).comp
           (unpackR.toContinuousLinearMap.comp
             (ContinuousLinearMap.snd ℝ WSp (XSp × YSp)))).differentiableAt
+      let Of : (WSp × (XSp × YSp)) → Matrix (Fin m) (Fin m) ℝ := fun u =>
+        O46WidePolarMatrixAe.toMat Q₀ * (1 - O46WidePolarMatrixAe.toMat (unpackSkew u.1))⁻¹ * (1 + O46WidePolarMatrixAe.toMat (unpackSkew u.1))
       have hOH : DifferentiableAt ℝ (fun u => O46WidePolarMatrixAe.ofMat
-          ((O46WidePolarMatrixAe.toMat Q₀ * (1 - O46WidePolarMatrixAe.toMat (unpackSkew u.1))⁻¹ * (1 + O46WidePolarMatrixAe.toMat (unpackSkew u.1))) *
-            O46WidePolarMatrixAe.toMat (unpackH u.2.1))) wz :=
+          (Of u * O46WidePolarMatrixAe.toMat (unpackH u.2.1))) wz :=
         differentiableAt_pi.mpr fun i => differentiableAt_pi.mpr fun j => by
-          show DifferentiableAt ℝ (fun u => ∑ l : Fin m,
-            (O46WidePolarMatrixAe.toMat Q₀ * (1 - O46WidePolarMatrixAe.toMat (unpackSkew u.1))⁻¹ * (1 + O46WidePolarMatrixAe.toMat (unpackSkew u.1))) i l *
-            O46WidePolarMatrixAe.toMat (unpackH u.2.1) l j) wz
+          have heq : (fun u => O46WidePolarMatrixAe.ofMat (Of u * O46WidePolarMatrixAe.toMat (unpackH u.2.1)) i j) =
+              fun u => ∑ l : Fin m, Of u i l * O46WidePolarMatrixAe.toMat (unpackH u.2.1) l j := by
+            funext u; exact Matrix.mul_apply
+          rw [heq]
           exact DifferentiableAt.fun_sum fun l _ => (hO_d i l).mul (hH_d l j)
       have hOR : DifferentiableAt ℝ (fun u => O46WidePolarMatrixAe.ofMat
-          ((O46WidePolarMatrixAe.toMat Q₀ * (1 - O46WidePolarMatrixAe.toMat (unpackSkew u.1))⁻¹ * (1 + O46WidePolarMatrixAe.toMat (unpackSkew u.1))) *
-            O46WidePolarMatrixAe.toMat (unpackR u.2))) wz :=
+          (Of u * O46WidePolarMatrixAe.toMat (unpackR u.2))) wz :=
         differentiableAt_pi.mpr fun i => differentiableAt_pi.mpr fun j => by
-          show DifferentiableAt ℝ (fun u => ∑ l : Fin m,
-            (O46WidePolarMatrixAe.toMat Q₀ * (1 - O46WidePolarMatrixAe.toMat (unpackSkew u.1))⁻¹ * (1 + O46WidePolarMatrixAe.toMat (unpackSkew u.1))) i l *
-            O46WidePolarMatrixAe.toMat (unpackR u.2) l j) wz
+          have heq : (fun u => O46WidePolarMatrixAe.ofMat (Of u * O46WidePolarMatrixAe.toMat (unpackR u.2)) i j) =
+              fun u => ∑ l : Fin m, Of u i l * O46WidePolarMatrixAe.toMat (unpackR u.2) l j := by
+            funext u; exact Matrix.mul_apply
+          rw [heq]
           exact DifferentiableAt.fun_sum fun l _ => (hO_d i l).mul (hR_d l j)
       exact (splitAB.symm.differentiableAt.comp wz (hOH.prodMk hOR)).differentiableWithinAt
     -- Equiv `(WSp × (XSp × YSp)) ≃L[ℝ] (Fin (m * n) → ℝ)` matching dimensions!
