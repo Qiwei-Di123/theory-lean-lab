@@ -196,7 +196,7 @@ private lemma isSPD_gram {m n : ℕ} {U : Matrix (Fin m) (Fin n) ℝ}
   rw [← Matrix.mulVec_mulVec, dp_adj]
   exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
 
-private lemma isSPD_inv {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ} (hS : IsSPD S) :
+lemma isSPD_inv {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ} (hS : IsSPD S) :
     IsSPD S⁻¹ := by
   have hdet : S.det ≠ 0 := by
     intro h0

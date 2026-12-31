@@ -313,4 +313,4 @@ import TheoryLab.NNSubRiemannian.M37WidePolarGaussianLaw
 import TheoryLab.NNSubRiemannian.O46WidePolarOneByNAe
 import TheoryLab.Support.AnalyticNullity
 import TheoryLab.NNSubRiemannian.O46WidePolarMatrixAe
--- WIP (next round): import TheoryLab.NNSubRiemannian.O46WidePolarMatrixAeConv
+import TheoryLab.NNSubRiemannian.O46WidePolarMatrixAeConv
