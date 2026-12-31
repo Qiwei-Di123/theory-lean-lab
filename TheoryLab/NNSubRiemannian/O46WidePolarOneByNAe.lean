@@ -172,8 +172,9 @@ private lemma hasFDerivAt_polarStepU {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ)
     have h1 := (hasFDerivAt_const (1 - lam i) u).sub (hinv_d.const_mul (c * k i))
     refine h1.congr_fderiv ?_
     ext v
-    simp only [ContinuousLinearMap.neg_apply, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.sum_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
+    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.zero_apply,
+      ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply,
+      ContinuousLinearMap.proj_apply, smul_eq_mul]
     ring
   have hprod := hphi_d.mul
     ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i).hasFDerivAt (x := u))
