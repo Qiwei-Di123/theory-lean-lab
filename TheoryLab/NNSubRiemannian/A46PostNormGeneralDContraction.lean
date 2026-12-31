@@ -1328,7 +1328,7 @@ theorem postNorm_small_t_expansion_counterexample :
     rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, mul_pow, Real.sq_sqrt (by norm_num)]
     simp [x1, x0, Real.norm_eq_abs]; ring
   have hx0_eq : ‖x1 0 - x0 0‖ = Real.sqrt 2 * t := by
-    nlinarith [norm_nonneg (x1 0 - x0 0), Real.sqrt_nonneg 2, hx0_sq]
+    nlinarith [norm_nonneg (x1 0 - x0 0), mul_nonneg (Real.sqrt_nonneg 2) ht_pos.le, hx0_sq]
   have hx_norm : tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) = Real.sqrt 2 * t := by
     apply le_antisymm
     · rw [tokMax2_le_iff]; intro i; fin_cases i; exact hx0_eq.le
@@ -1343,44 +1343,48 @@ theorem postNorm_small_t_expansion_counterexample :
     have hnorm_eq : Real.sqrt (‖(WithLp.toLp 2 ![1 / 2 + s, 1 / 2 - s] : Euc 2) +
         matCLM W (tanhVec (WithLp.toLp 2 ![1 / 2 + s, 1 / 2 - s]))‖ ^ 2 + (2 : ℝ) * (1 / 4)) =
         Real.sqrt 2 * denom s := by
+      dsimp only [denom]
       rw [← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
       congr 1
       rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
-      simp only [matCLM_smul, matCLM_one, ContinuousLinearMap.smul_apply,
+      simp only [W, matCLM_smul, matCLM_one, ContinuousLinearMap.smul_apply,
         ContinuousLinearMap.id_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
         tanhVec, WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Real.norm_eq_abs, sq_abs, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2),
-        denom, z]
+        Real.norm_eq_abs, sq_abs, z]
+      rw [show (1 / 2 : ℝ) - s = 1 / 2 + -s by ring]
       ring
+    have hsr : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+    have hcoord0 : ((WithLp.toLp 2 ![1 / 2 + s, 1 / 2 - s] : Euc 2) +
+        matCLM W (tanhVec (WithLp.toLp 2 ![1 / 2 + s, 1 / 2 - s]))) 0 = z s := by
+      simp [W, matCLM_smul, matCLM_one, tanhVec, z]
+    have hcoord1 : ((WithLp.toLp 2 ![1 / 2 + s, 1 / 2 - s] : Euc 2) +
+        matCLM W (tanhVec (WithLp.toLp 2 ![1 / 2 + s, 1 / 2 - s]))) 1 = z (-s) := by
+      simp [W, matCLM_smul, matCLM_one, tanhVec, z]; ring_nf
     constructor
     · simp only [layer, postNormAttnLayer, rmsNormEps, havg, real_inner_self_eq_norm_sq,
-        PiLp.smul_apply, smul_eq_mul, hnorm_eq, g, z]
-      have hsr : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
-      simp only [matCLM_smul, matCLM_one, ContinuousLinearMap.smul_apply,
-        ContinuousLinearMap.id_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
-        tanhVec, WithLp.ofLp_toLp, Matrix.cons_val_zero]
+        PiLp.smul_apply, smul_eq_mul, Nat.cast_ofNat, hnorm_eq, hcoord0, g]
       field_simp [hsr]
     · simp only [layer, postNormAttnLayer, rmsNormEps, havg, real_inner_self_eq_norm_sq,
-        PiLp.smul_apply, smul_eq_mul, hnorm_eq, gneg, z]
-      have hsr : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
-      simp only [matCLM_smul, matCLM_one, ContinuousLinearMap.smul_apply,
-        ContinuousLinearMap.id_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
-        tanhVec, WithLp.ofLp_toLp, Matrix.cons_val_one, Matrix.head_cons]
-      have hs_eq : (1 / 2 : ℝ) - s = 1 / 2 + -s := by ring
-      rw [hs_eq]
+        PiLp.smul_apply, smul_eq_mul, Nat.cast_ofNat, hnorm_eq, hcoord1, gneg]
       field_simp [hsr]
   have h1_ev := hlayer_eval t
   have h0_ev := hlayer_eval 0
   have hgt_y : Real.sqrt 2 * ((3 / 2 : ℝ) * t) < ‖layer x1 0 - layer x0 0‖ := by
     have hx0_eq' : (fun _ : Fin 1 => WithLp.toLp 2 ![1 / 2 + (0 : ℝ), 1 / 2 - 0]) = x0 := by
-      ext i k; fin_cases k <;> simp [x0]
-    have h00 : layer x0 0 0 = g 0 := by simpa [hx0_eq'] using h0_ev.1
-    have h01 : layer x0 0 1 = g 0 := by simpa [hx0_eq', gneg, g, neg_zero] using h0_ev.2
+      funext i; ext k; fin_cases k <;> simp [x0]
+    have h00 : layer x0 0 0 = g 0 := by
+      rw [← hx0_eq']; exact h0_ev.1
+    have h01 : layer x0 0 1 = g 0 := by
+      rw [← hx0_eq']; simpa [gneg, g, neg_zero] using h0_ev.2
     have hsq : (Real.sqrt 2 * ((3 / 2 : ℝ) * t)) ^ 2 < ‖layer x1 0 - layer x0 0‖ ^ 2 := by
       rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, mul_pow, Real.sq_sqrt (by norm_num)]
       simp only [PiLp.sub_apply, Real.norm_eq_abs, sq_abs, h1_ev.1, h1_ev.2, h00, h01]
       nlinarith [hdiff_g, hdiff_gn]
-    nlinarith [norm_nonneg (layer x1 0 - layer x0 0), Real.sqrt_nonneg 2]
+    nlinarith [norm_nonneg (layer x1 0 - layer x0 0),
+      mul_nonneg (Real.sqrt_nonneg 2) (by linarith [ht_pos] : 0 ≤ (3 / 2 : ℝ) * t)]
+  dsimp only
+  change (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
+    tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i)
   rw [hx_norm]
   have := hgt_y.trans_le (le_tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i) 0)
   linarith
