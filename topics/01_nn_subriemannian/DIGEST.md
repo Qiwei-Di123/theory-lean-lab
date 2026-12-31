@@ -9079,3 +9079,27 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ### 审阅结论（防作弊审计）
 - **锁死了什么**：**`3,570`** 条全库验证声明（较 `M38` 新增 **`+47`** 条，`75,888` 常量；`8047/8047` jobs，`O49` 仅 **`18s`** 编译，**0 错误、0 `sorry`、0 警告**；全部公理 `⊆ [propext, Quot.sound, Classical.choice]`）。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实列出无重排 epoch、有放回导出范围与 1D/2D 实例边界；`O-4` 保持 `🟡 PROTOTYPE`）。
+
+---
+
+## `D45 Stage 1` (`D-5` | `D43` | 第 `303` 个 Lean 文件) — 耦合 Softmax-Attention 与记忆器的有限步 `λ > 0` 延迟泛化平台与 Phase-3 衰减尾
+- **状态**：`🟢 VERIFIED`（`CONDITIONAL` / `MINOR_DIFF` | Commit `32be1dc` | CI run `52883617441`, job `163718101847` | 第 `303` 个 Lean 文件，共 **`3,594`** 条验证声明）
+
+### 一句话白话
+在 `D43` 的“1 层标量匹配键 softmax-attention `(β, w)` vs `N` 个查表记忆器 `M_i`”耦合系统中（与 `origin/main` 全部 R2 审计升级合并后联合编译通过！），证明了打开极小 weight decay `λ > 0` 后从精确全零 `(0, 0, 0)` 出发的**有限步延迟泛化平台**（第 **303** 个 Lean 文件，抽出纯标量引理 `attnGrokRed_inv_step_scalar` 彻底消除 `isDefEq` 超时，**`59s` 零错误零警告编译**！）：
+1. **全局不变区域（`attnGrokRed_inv_step` / `attnGrokRed_inv_all`）**：当 `N ≥ 4, T ≥ 4N, 0 < η ≤ 1/4, 0 < λ, λN ≤ 1/16` 时，整条轨迹对所有 `t : ℕ` 保持 `0 ≤ β ≤ m/4`、`0 ≤ w ≤ m/2`、`0 ≤ m ≤ 1` 且残差 `e_t = 1 - w_t p_T(β_t) - m_t ≥ 0`。
+2. **Phase-1 快速记忆与 `Ω(1/(ηλ))` 延迟平台（`attnGrokRed_phase1_and_delayed_plateau`）**：通过 `D43.attnGrok_fullGD_symmetry_reduction` 抬升回完整 `(N + 2)` 参数轨迹——不晚于 `t₁ ≤ 6N/η + 1`（与 `λ` 无关！）记忆器便达 `m_{t₁} ≥ 3/4` 且 `trainLoss ≤ 1/32`；随后只要 `k η λ ≤ 1/4`，Bernoulli 衰减下界锁死 `m_{t₁ + k} ≥ 9/16` 与 `testLoss(t₁ + k) ≥ 81/512 > 1/8`（泛化被卡住 `Ω(1/(ηλ))` 步！）。
+3. **可复用通用平台与 Phase-3 衰减尾**：`attnGrokRed_bernoulli_delayed_plateau` 对任意 `T ≥ 2` 成立（直接服务 Stage 2 真实 Grokking 区间）；`attnGrokRed_phase3_exp_m_decay` 证明一旦残差落入 `e_s ≤ (Nλ/2) m_s`，记忆器按 `(1 - ηλ/2)^k` 指数退场。
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **三项透明审阅注记（`MINOR_DIFF` / `CONDITIONAL`）**：
+  - **(a)** 注意力分支为 `D43` 的标量匹配键 logit `β` 与 readout `w`（非矩阵化多层 Transformer），且端到端 Phase-1 定理限定在 `N ≥ 4, T ≥ 4N, 0 < η ≤ 1/4, λN ≤ 1/16`；
+  - **(b)** Phase-3 衰减尾 `attnGrokRed_phase3_exp_m_decay` 仍以 `e_s ≤ (Nλ/2) m_s` 为条件假设，尚未自主打通 Phase-1 → 平台唤醒 → Phase-3 Grokking 全程；
+  - **(c)** 抽出 `attnGrokRed_inv_step_scalar` 后彻底消除了 `set` 展开 `Real.exp` 引起的 `isDefEq` 200k 心跳超时。**`D-5` 诚实保持 `🟡 PROTOTYPE`**。
+
+### 极简具体例子（`d45_delayed_plateau_stage1_witness`）
+- **完整 `6` 参数耦合系统（`N = 4, T = 16, η = 1/4, λ = 1/1000`）**：从 `(0, 0, 0)` 出发，在 **`t₁ ≤ 97`** 步内训练损失降到 **`≤ 1/32`**（迅速背熟训练集），但随后的 **`k = 1000`** 步内测试损失全程被锁死在 **`> 1/8`**（延迟超过 **`10×`**！），与 `D43` 的 `λ = 0` 永久陷阱形成直接动态对比。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：**`3,594`** 条全库验证声明（较 `O49` 新增 **`+24`** 条，`75,956` 常量；`8048/8048` jobs，`D45` **`59s`** 编译，**0 错误、0 `sorry`、0 警告**；`8/8` 条公开声明逐字确认 `⊆ [propext, Quot.sound, Classical.choice]`）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（诚实标为 `CONDITIONAL`；`D-5` 保持 `🟡 PROTOTYPE`；已同步合并 `origin/main` 的 R2 审计升级与 3 条旗舰统一目标）。
