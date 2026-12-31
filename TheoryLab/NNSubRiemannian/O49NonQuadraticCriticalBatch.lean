@@ -5,7 +5,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Data.Real.Pi.Bounds
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Data.Finset.Powerset
@@ -160,7 +160,7 @@ lemma sampleCoeffWO_nonneg {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B �
     linarith
   exact div_nonneg hnum (mul_pos hB_pos hn_sub).le
 
-lemma sampleCoeffWO_le_WR {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤ n) :
+lemma sampleCoeffWO_le_WR {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (_hBn : B ≤ n) :
     sampleCoeffWO n B ≤ sampleCoeffWR B := by
   unfold sampleCoeffWO sampleCoeffWR
   have hB_pos : (0 : ℝ) < B := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hB1)
@@ -171,7 +171,7 @@ lemma sampleCoeffWO_le_WR {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B �
   have h1 : (1 : ℝ) ≤ B := by exact_mod_cast hB1
   nlinarith
 
-lemma sampleCoeffWO_lt_WR {n B : ℕ} (h2 : 2 ≤ n) (hB2 : 2 ≤ B) (hBn : B ≤ n) :
+lemma sampleCoeffWO_lt_WR {n B : ℕ} (h2 : 2 ≤ n) (hB2 : 2 ≤ B) (_hBn : B ≤ n) :
     sampleCoeffWO n B < sampleCoeffWR B := by
   unfold sampleCoeffWO sampleCoeffWR
   have hB_pos : (0 : ℝ) < B := by exact_mod_cast (by omega : 0 < B)
@@ -200,8 +200,10 @@ lemma sum_batch_vec_with_repl (n : ℕ) (v : Fin n → E) :
     rw [sum_batch_vec_with_repl n v B]
     have h1 : ∀ a : Fin n, n ^ B • v a = ((n ^ B : ℕ) : ℝ) • v a := fun a =>
       (Nat.cast_smul_eq_nsmul ℝ (n ^ B) (v a)).symm
-    simp_rw [h1, ← smul_sum, sum_const, card_univ, Fintype.card_fin]
-    rw [← Nat.cast_smul_eq_nsmul ℝ, smul_smul, ← add_smul]
+    rw [sum_add_distrib]
+    simp_rw [h1]
+    rw [← smul_sum, sum_const, card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul,
+      ← add_smul]
     cases B with
     | zero =>
       simp
@@ -235,8 +237,8 @@ lemma sum_batch_norm_sq_with_repl {n : ℕ} (v : Fin n → E) (hv0 : ∑ a : Fin
       intro idx' _
       rw [← mul_sum, ← sum_inner, hv0, inner_zero_left, mul_zero]
     rw [hcross, add_zero]
-    simp_rw [sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul,
-      ← mul_sum, sum_batch_norm_sq_with_repl v hv0 B, sum_const, card_univ, Fintype.card_fin,
+    simp_rw [sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul]
+    rw [← mul_sum, sum_batch_norm_sq_with_repl v hv0 B, sum_const, card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     cases B with
     | zero =>
@@ -862,6 +864,7 @@ lemma unifExpectWO_affine {n B : ℕ} (hBn : B ≤ n) (a b : ℝ) (φ : Finset (
   ring
 
 /-- Exact geometric tower unrolling for with-replacement trajectory expectations. -/
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
 theorem trajExpectWR_unroll_exact {n B : ℕ} (hn : 0 < n) (step : E → (Fin B → Fin n) → E)
     (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1)
     (hstep : ∀ x, unifExpectWR (fun idx => Δ (step x idx)) ≤ q * Δ x + d) :
@@ -896,6 +899,7 @@ theorem trajExpectWR_unroll {n B : ℕ} (hn : 0 < n) (step : E → (Fin B → Fi
     _ = q ^ t * Δ x + d / (1 - q) := by ring
 
 /-- Exact geometric tower unrolling for without-replacement trajectory expectations. -/
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
 theorem trajExpectWO_unroll_exact {n B : ℕ} (hBn : B ≤ n) (step : E → Finset (Fin n) → E)
     (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1)
     (hstep : ∀ x, unifExpectWO (B := B) (fun S => Δ (step x S)) ≤ q * Δ x + d) :
@@ -1355,6 +1359,7 @@ theorem nonquad_noninterp_target_phase_transition_wr {n B : ℕ} (hn : 0 < n) (h
       have hsimpl : d / (1 - (1 - μ * ηAdm)) = (L * σSq / (2 * μ * (B : ℝ))) * ηAdm := by
         dsimp only [d, sampleCoeffWR]
         field_simp [hμ.ne', hη_pos.ne', hB_pos.ne']
+        ring
       rw [hsimpl]
       calc (L * σSq / (2 * μ * (B : ℝ))) * ηAdm
           ≤ (L * σSq / (2 * μ * (B : ℝ))) * ηNoise :=
@@ -1392,7 +1397,7 @@ for any `μ`-PL finite sum of individually `L_i`-smooth functions (`L_i ≤ Lmax
 theorem nonquad_expected_smoothness_pl_conv_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
     {L Lmax μ FStar : ℝ} {Li : Fin n → ℝ} {fStarI : Fin n → ℝ}
     {F : E → ℝ} {f : Fin n → E → ℝ} {g : Fin n → E → E}
-    (hL : 0 < L) (hLmax : 0 < Lmax) (hμ : 0 < μ) (hμL : μ ≤ L) (hμLmax : μ ≤ Lmax)
+    (hL : 0 < L) (_hLmax : 0 < Lmax) (hμ : 0 < μ) (hμL : μ ≤ L) (hμLmax : μ ≤ Lmax)
     (hLi_nn : ∀ i, 0 ≤ Li i) (hLi_le : ∀ i, Li i ≤ Lmax)
     (hsI : ∀ i, IsLSmooth (Li i) (f i) (g i))
     (hlbI : ∀ i y, fStarI i ≤ f i y)
@@ -1554,7 +1559,7 @@ lemma isLSmooth_real_of_second_deriv_abs_le {L : ℝ} {f f' f'' : ℝ → ℝ}
     have h3 : HasDerivAt (fun s : ℝ => (L / 2) * (s - x) ^ 2) (L * (t - x)) t := by
       have hd := (((hasDerivAt_id t).sub_const x).pow 2).const_mul (L / 2)
       refine (hd.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)).congr_deriv ?_
-      simp only [Nat.cast_ofNat, pow_one, mul_one, id_eq]
+      simp only [Nat.cast_ofNat, mul_one, id_eq]
       ring
     exact (h1.sub h2).sub h3
   have hg_lip : ∀ t : ℝ, (x ≤ t → f' t - f' x ≤ L * (t - x)) ∧
@@ -1805,7 +1810,7 @@ theorem interp2D_dynamic_nsr_jump_and_proxy_failure :
   have hgn : ∀ x : EuclideanSpace ℝ (Fin 2), ‖gradF x‖ ^ 2 = (x 0) ^ 2 + 16 * (x 1) ^ 2 := by
     intro x
     rw [hmean x, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
       Real.norm_eq_abs, mul_pow, sq_abs]
     norm_num
   have hvar : ∀ x : EuclideanSpace ℝ (Fin 2),
