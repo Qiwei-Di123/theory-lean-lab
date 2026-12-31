@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9a9b105`, committed `2026-12-31 00:47:49 +0000`)
-- **Generated**: `2026-12-31 00:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 301 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `301` Lean files (`301,841` lines), **`2124`** public `theorem` declarations, **`1392`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=49 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fa44edc`, committed `2026-12-31 01:37:04 +0000`)
+- **Generated**: `2026-12-31 01:42 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 302 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `302` Lean files (`303,741` lines), **`2145`** public `theorem` declarations, **`1418`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
 
 ---
-## All 210 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 211 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -9196,7 +9196,7 @@ theorem a44_exact_grad_gd_and_learnedB_post_witness :
 
 ```
 
-## === Pillar `O` (49 modules) ===
+## === Pillar `O` (50 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -14202,6 +14202,202 @@ theorem o48_gauge_covariant_fiber_witness :
     (let Wt : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ => 1
      let R : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun τ => (Real.exp τ) • 1
      HasDerivAt (fun τ => (Wt τ * R τ) 0 0) 1 0 ∧ (1 : ℝ) ≠ 0)
+
+```
+
+### `O49` — O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (With/Without Replacement, Expected Smoothness, `PL` Phase Transitions & 
+*File*: `TheoryLab/NNSubRiemannian/O49NonQuadraticCriticalBatch.lean` (1900 lines | 21 theorems, 26 lemmas, 21 defs)
+
+```lean
+theorem finset_mb_mean_and_var_with_repl {n B : ℕ} (hn : 0 < n) (hB : 0 < B) (g : Fin n → E) :
+    unifExpectWRVec (batchAvgWR (B
+
+theorem finset_mb_mean_and_var_without_repl {n B : ℕ}
+    (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤ n) (g : Fin n → E) :
+    unifExpectWOVec (B
+
+theorem wo_onestep_optimal_step_and_improvement {n B : ℕ}
+    (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤ n) {L : ℝ} (hL : 0 < L)
+    (g : Fin n → E) (hμ : 0 < ‖empMean g‖ ^ 2) :
+    let gSq := ‖empMean g‖ ^ 2
+    let σSq := empVar g
+    let α := ((n : ℝ) - (B : ℝ)) / ((n : ℝ) - 1)
+    let ηWO := (1 / L) * ((B : ℝ) / ((B : ℝ) + α * σSq / gSq))
+    let ΔWO := (gSq / (2 * L)) * ((B : ℝ) / ((B : ℝ) + α * σSq / gSq))
+    let ΔWR := (gSq / (2 * L)) * ((B : ℝ) / ((B : ℝ) + σSq / gSq))
+    (∀ η : ℝ, batchDescent L gSq (α * σSq) η (B : ℝ) ≤ ΔWO ∧
+      (batchDescent L gSq (α * σSq) η (B : ℝ) = ΔWO ↔ η = ηWO)) ∧
+    ΔWR ≤ ΔWO ∧
+    (2 ≤ B → 0 < σSq → ΔWR < ΔWO) ∧
+    (B = n → ηWO = 1 / L ∧ ΔWO = gSq / (2 * L))
+
+theorem individual_smooth_implies_expected_smoothness {n : ℕ} (hn : 0 < n)
+    {Lmax FStar : ℝ} {Li : Fin n → ℝ} {fStarI : Fin n → ℝ}
+    {f : Fin n → E → ℝ} {g : Fin n → E → E}
+    (hLi_nn : ∀ i : Fin n, 0 ≤ Li i) (hLi_le : ∀ i : Fin n, Li i ≤ Lmax)
+    (hs : ∀ i : Fin n, IsLSmooth (Li i) (f i) (g i))
+    (hlb : ∀ i : Fin n, ∀ y : E, fStarI i ≤ f i y) (x : E) :
+    let F_x := (n : ℝ)⁻¹ * ∑ i : Fin n, f i x
+    let avgStar := (n : ℝ)⁻¹ * ∑ i : Fin n, fStarI i
+    empVar (fun i => g i x) ≤
+      2 * Lmax * (F_x - FStar) + 2 * Lmax * (FStar - avgStar) - ‖empMean (fun i => g i x)‖ ^ 2
+
+theorem trajectory_nsr_two_sided_sandwich {n : ℕ} {L μ fStar ρ ρLo σSq σLoSq : ℝ}
+    {F : E → ℝ} {gradF : E → E} {g : Fin n → E → E}
+    (hs : IsLSmooth L F gradF) (hpl : IsMuPL μ fStar F gradF) (hL : 0 < L) (hμ : 0 < μ)
+    (hvar_up : ∀ x : E, empVar (fun i => g i x) ≤ (ρ - 1) * ‖gradF x‖ ^ 2 + σSq)
+    (hvar_lo : ∀ x : E, (ρLo - 1) * ‖gradF x‖ ^ 2 + σLoSq ≤ empVar (fun i => g i x))
+    (hσ_nn : 0 ≤ σSq) (hσLo_nn : 0 ≤ σLoSq) (x : E) (hx : fStar < F x) :
+    (ρLo - 1) + σLoSq / (2 * L * (F x - fStar)) ≤ empVar (fun i => g i x) / ‖gradF x‖ ^ 2 ∧
+    empVar (fun i => g i x) / ‖gradF x‖ ^ 2 ≤ (ρ - 1) + σSq / (2 * μ * (F x - fStar))
+
+theorem trajExpectWR_unroll_exact {n B : ℕ} (hn : 0 < n) (step : E → (Fin B → Fin n) → E)
+    (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1)
+    (hstep : ∀ x, unifExpectWR (fun idx => Δ (step x idx)) ≤ q * Δ x + d) :
+    ∀ t x, trajExpectWR step Δ t x ≤ q ^ t * Δ x + d * ((1 - q ^ t) / (1 - q))
+  | 0, x => by simp [trajExpectWR]
+  | t + 1, x => by
+    have h1q : (1 - q) ≠ 0
+
+theorem trajExpectWR_unroll {n B : ℕ} (hn : 0 < n) (step : E → (Fin B → Fin n) → E)
+    (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) (hd : 0 ≤ d)
+    (hstep : ∀ x, unifExpectWR (fun idx => Δ (step x idx)) ≤ q * Δ x + d) (t : ℕ) (x : E) :
+    trajExpectWR step Δ t x ≤ q ^ t * Δ x + d / (1 - q)
+
+theorem trajExpectWO_unroll_exact {n B : ℕ} (hBn : B ≤ n) (step : E → Finset (Fin n) → E)
+    (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1)
+    (hstep : ∀ x, unifExpectWO (B
+
+theorem trajExpectWO_unroll {n B : ℕ} (hBn : B ≤ n) (step : E → Finset (Fin n) → E)
+    (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) (hd : 0 ≤ d)
+    (hstep : ∀ x, unifExpectWO (B
+
+theorem nonquad_onestep_descent_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
+    {L : ℝ} {F : E → ℝ} {g : Fin n → E → E}
+    (hs : IsLSmooth L F (fun x => empMean (fun i => g i x))) (η : ℝ) (x : E) :
+    let gradF_x := empMean (fun i => g i x)
+    unifExpectWR (fun idx : Fin B → Fin n => F (mbStepWR g η x idx)) ≤
+      F x - η * (1 - L * η / 2) * ‖gradF_x‖ ^ 2 +
+        (L * sampleCoeffWR B * η ^ 2 / 2) * empVar (fun i => g i x)
+
+theorem nonquad_onestep_descent_wo {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤ n)
+    {L : ℝ} {F : E → ℝ} {g : Fin n → E → E}
+    (hs : IsLSmooth L F (fun x => empMean (fun i => g i x))) (η : ℝ) (x : E) :
+    let gradF_x := empMean (fun i => g i x)
+    unifExpectWO (B
+
+theorem nonquad_interp_global_linear_conv_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
+    {L μ fStar ρ : ℝ} {F : E → ℝ} {g : Fin n → E → E}
+    (hL : 0 < L) (hμ : 0 < μ) (hμL : μ ≤ L) (hρ : 1 ≤ ρ)
+    (hs : IsLSmooth L F (fun x => empMean (fun i => g i x)))
+    (hpl : IsMuPL μ fStar F (fun x => empMean (fun i => g i x)))
+    (hsgc : ∀ x : E, empVar (fun i => g i x) ≤ (ρ - 1) * ‖empMean (fun i => g i x)‖ ^ 2)
+    (t : ℕ) (x₀ : E) :
+    let ηStar := 1 / (L * (1 + sampleCoeffWR B * (ρ - 1)))
+    let qStar := 1 - μ * ηStar
+    0 ≤ qStar ∧ qStar < 1 ∧
+    trajExpectWR (B := B) (mbStepWR (B := B) g ηStar) (fun x => F x - fStar) t x₀ ≤ qStar ^ t * (F x₀ - fStar)
+
+theorem nonquad_interp_global_linear_conv_wo {n B : ℕ}
+    (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤ n)
+    {L μ fStar ρ : ℝ} {F : E → ℝ} {g : Fin n → E → E}
+    (hL : 0 < L) (hμ : 0 < μ) (hμL : μ ≤ L) (hρ : 1 ≤ ρ)
+    (hs : IsLSmooth L F (fun x => empMean (fun i => g i x)))
+    (hpl : IsMuPL μ fStar F (fun x => empMean (fun i => g i x)))
+    (hsgc : ∀ x : E, empVar (fun i => g i x) ≤ (ρ - 1) * ‖empMean (fun i => g i x)‖ ^ 2)
+    (t : ℕ) (x₀ : E) :
+    let ηStar := 1 / (L * (1 + sampleCoeffWO n B * (ρ - 1)))
+    let qStar := 1 - μ * ηStar
+    0 ≤ qStar ∧ qStar < 1 ∧
+    trajExpectWO (B
+
+theorem nonquad_wo_eval_dichotomy {n : ℕ} (h2 : 2 ≤ n) (ρ : ℝ) :
+    (∀ B : ℕ, 1 ≤ B → B ≤ n →
+      evalFactorWO n B ρ = (B : ℝ) + (((n : ℝ) - (B : ℝ)) / ((n : ℝ) - 1)) * (ρ - 1)) ∧
+    (∀ B₁ B₂ : ℕ, 1 ≤ B₁ → 1 ≤ B₂ →
+      evalFactorWO n B₁ ρ - evalFactorWO n B₂ ρ =
+        ((B₁ : ℝ) - (B₂ : ℝ)) * (((n : ℝ) - ρ) / ((n : ℝ) - 1))) ∧
+    (ρ < (n : ℝ) → ∀ B : ℕ, 2 ≤ B → B ≤ n → evalFactorWO n 1 ρ < evalFactorWO n B ρ) ∧
+    (ρ = (n : ℝ) → ∀ B : ℕ, 1 ≤ B → B ≤ n → evalFactorWO n B ρ = (n : ℝ)) ∧
+    ((n : ℝ) < ρ → ∀ B : ℕ, 1 ≤ B → B < n → evalFactorWO n n ρ < evalFactorWO n B ρ)
+
+theorem nonquad_noninterp_target_phase_transition_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
+    {L μ fStar ρ σSq ε : ℝ} {F : E → ℝ} {g : Fin n → E → E}
+    (hL : 0 < L) (hμ : 0 < μ) (hμL : μ ≤ L) (hρ : 1 ≤ ρ) (hσ : 0 < σSq) (hε : 0 < ε)
+    (hs : IsLSmooth L F (fun x => empMean (fun i => g i x)))
+    (hpl : IsMuPL μ fStar F (fun x => empMean (fun i => g i x)))
+    (hvar : ∀ x : E, empVar (fun i => g i x) ≤ (ρ - 1) * ‖empMean (fun i => g i x)‖ ^ 2 + σSq) :
+    let Bcrit := σSq / (μ * ε) - (ρ - 1)
+    let ηCurv := 1 / (L * (1 + sampleCoeffWR B * (ρ - 1)))
+    let ηNoise := μ * ε * (B : ℝ) / (L * σSq)
+    let ηAdm := min ηCurv ηNoise
+    (ηCurv ≤ ηNoise ↔ Bcrit ≤ (B : ℝ)) ∧
+    (σSq / ρ ≤ μ * ε → Bcrit ≤ 1 ∧ ηAdm = ηCurv) ∧
+    (μ * ε < σSq / ρ → 1 < Bcrit) ∧
+    ((B : ℝ) ≤ Bcrit → ηAdm = ηNoise ∧
+      (B : ℝ) / (μ * ηAdm) = L * σSq / (μ ^ 2 * ε)) ∧
+    (Bcrit ≤ (B : ℝ) → ηAdm = ηCurv ∧
+      (B : ℝ) / (μ * ηAdm) = (L / μ) * ((B : ℝ) + (ρ - 1))) ∧
+    (∀ (t : ℕ) (x₀ : E), 0 < F x₀ - fStar →
+      Real.log (2 * (F x₀ - fStar) / ε) / (μ * ηAdm) ≤ (t : ℝ) →
+      trajExpectWR (B := B) (mbStepWR (B := B) g ηAdm) (fun x => F x - fStar) t x₀ ≤ ε)
+
+theorem nonquad_expected_smoothness_pl_conv_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
+    {L Lmax μ FStar : ℝ} {Li : Fin n → ℝ} {fStarI : Fin n → ℝ}
+    {F : E → ℝ} {f : Fin n → E → ℝ} {g : Fin n → E → E}
+    (hL : 0 < L) (_hLmax : 0 < Lmax) (hμ : 0 < μ) (hμL : μ ≤ L) (hμLmax : μ ≤ Lmax)
+    (hLi_nn : ∀ i, 0 ≤ Li i) (hLi_le : ∀ i, Li i ≤ Lmax)
+    (hsI : ∀ i, IsLSmooth (Li i) (f i) (g i))
+    (hlbI : ∀ i y, fStarI i ≤ f i y)
+    (hF_def : ∀ x, F x = (n : ℝ)⁻¹ * ∑ i : Fin n, f i x)
+    (hsF : IsLSmooth L F (fun x => empMean (fun i => g i x)))
+    (hpl : IsMuPL μ FStar F (fun x => empMean (fun i => g i x)))
+    (hσ_nn : 0 ≤ 2 * Lmax * (FStar - (n : ℝ)⁻¹ * ∑ i : Fin n, fStarI i))
+    (t : ℕ) (x₀ : E) :
+    let σInt := 2 * Lmax * (FStar - (n : ℝ)⁻¹ * ∑ i : Fin n, fStarI i)
+    let c := sampleCoeffWR B
+    let ηStar := (1 / L) * (1 / (1 + c * (Lmax / μ - 1)))
+    let qStar := 1 - μ * ηStar
+    0 ≤ qStar ∧ qStar < 1 ∧
+    trajExpectWR (B
+
+theorem nonconvexPLObj_strictly_nonconvex :
+    deriv (deriv nonconvexPLObj) (Real.pi / 2) = -1 ∧
+    deriv (deriv nonconvexPLObj) (Real.pi / 2) < 0
+
+theorem nonconvexPLObj_smooth_and_pl :
+    IsLSmooth 3 nonconvexPLObj nonconvexPLGrad ∧
+    IsMuPL (1 / 27 : ℝ) 0 nonconvexPLObj nonconvexPLGrad
+
+theorem nonconvex_pl_nsr_interp_vs_noisy :
+    let gInterp : Fin 2 → ℝ → ℝ := fun i x => if i = 0 then (1 / 2 : ℝ) * nonconvexPLGrad x else (3 / 2 : ℝ) * nonconvexPLGrad x
+    let gNoisy : Fin 2 → ℝ → ℝ := fun i x => if i = 0 then nonconvexPLGrad x - 1 else nonconvexPLGrad x + 1
+    (∀ x : ℝ, empMean (fun i => gInterp i x) = nonconvexPLGrad x) ∧
+    (∀ x : ℝ, empVar (fun i => gInterp i x) = (1 / 4 : ℝ) * (nonconvexPLGrad x) ^ 2) ∧
+    (∀ (t : ℕ) (x₀ : ℝ),
+      trajExpectWR (B
+
+theorem interp2D_dynamic_nsr_jump_and_proxy_failure :
+    let xFast : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
+    let xSlow : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+    let gradF : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+      fun x => empMean (fun i => interp2DG i x)
+    IsLSmooth 4 interp2DF gradF ∧
+    IsMuPL 1 0 interp2DF gradF ∧
+    (∀ x : EuclideanSpace ℝ (Fin 2), empVar (fun i => interp2DG i x) ≤ 4 * ‖gradF x‖ ^ 2) ∧
+    empVar (fun i => interp2DG i xFast) / ‖gradF xFast‖ ^ 2 = 1 / 4 ∧
+    empVar (fun i => interp2DG i xSlow) / ‖gradF xSlow‖ ^ 2 = 4 ∧
+    evalFactorWO 2 1 (5 / 4) < evalFactorWO 2 2 (5 / 4) ∧
+    evalFactorWO 2 2 5 < evalFactorWO 2 1 5 ∧
+    unifExpectWR (B
+
+theorem o49_nonquad_critical_batch_witness :
+    sampleCoeffWO 4 2 = 1 / 3 ∧
+    sampleCoeffWO 4 2 < sampleCoeffWR 2 ∧
+    ((1 : ℝ) / (1 * (1 / 100)) - (2 - 1) = 99) ∧
+    ((1 : ℝ) / (1 * (1 / 10000)) - (2 - 1) = 9999) ∧
+    (100 * ((1 : ℝ) / (1 * (1 / 100)) - (2 - 1)) < (1 : ℝ) / (1 * (1 / 10000)) - (2 - 1)) ∧
+    deriv (deriv nonconvexPLObj) (Real.pi / 2) < 0
 
 ```
 

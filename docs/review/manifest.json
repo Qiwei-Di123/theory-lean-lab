@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9a9b105",
-  "commit_date": "2026-12-31 00:47:49 +0000",
-  "generated_at": "2026-12-31 00:52 UTC",
+  "commit_sha": "fa44edc",
+  "commit_date": "2026-12-31 01:37:04 +0000",
+  "generated_at": "2026-12-31 01:42 UTC",
   "integrity_passed": true,
-  "total_lean_files": 301,
-  "total_lines": 301841,
-  "total_theorems": 2124,
-  "total_lemmas": 1392,
+  "total_lean_files": 302,
+  "total_lines": 303741,
+  "total_theorems": 2145,
+  "total_lemmas": 1418,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 44,
-    "O": 49,
+    "O": 50,
     "D": 45,
     "M": 39
   },
   "recent_modules": [
+    {
+      "id": "O49",
+      "title": "O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (With/Without Replacement, Expected Smoothness, `PL` Phase Transitions & ",
+      "theorems": 21,
+      "file": "TheoryLab/NNSubRiemannian/O49NonQuadraticCriticalBatch.lean"
+    },
     {
       "id": "M38",
       "title": "M38 (`M-5` | `M29 × M34 × A44`): — Two-Layer Causal Induction Heads: Sharp 1-Layer Impossibility, Exact `S_d` Full-Matrix — Symmetry Reduction, 3-Stage Circuit Emergence & Uncondit",
@@ -71,26 +77,20 @@
       "title": "O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br",
       "theorems": 17,
       "file": "TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean"
-    },
-    {
-      "id": "D43",
-      "title": "D43 (`D-5` | `D36 × M34`): — Coupled Softmax-Attention vs. Lookup-Memorizer Grokking Transition & — Universal `λ > 0` Stationary-Point Generalization Theorem",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/D43AttentionGrokking.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 192.2,
-      "est_tokens": 54774
+      "size_kb": 189.0,
+      "est_tokens": 53903
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 45.3,
-      "est_tokens": 12585
+      "size_kb": 46.3,
+      "est_tokens": 12815
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 283.3,
-      "est_tokens": 76779
+      "size_kb": 294.1,
+      "est_tokens": 79743
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1227.4,
-      "est_tokens": 334333
+      "size_kb": 1238.2,
+      "est_tokens": 337297
     }
   }
 }

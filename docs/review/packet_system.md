@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9a9b105`, committed `2026-12-31 00:47:49 +0000`)
-- **Generated**: `2026-12-31 00:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 301 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `301` Lean files (`301,841` lines), **`2124`** public `theorem` declarations, **`1392`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=49 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fa44edc`, committed `2026-12-31 01:37:04 +0000`)
+- **Generated**: `2026-12-31 01:42 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 302 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `302` Lean files (`303,741` lines), **`2145`** public `theorem` declarations, **`1418`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -136,7 +136,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID (norm duality) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O47, O48` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `SignSGD` `ℓ_∞` duality, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` non-aligned Pauli polar split (`anisotropy freeze`), `O45` (upgraded post-referee w/ weighted monotonicity & Kantorovich alignment) asymmetric polar `D_{a,b}(M) = polar(M H_a) H_b` (`det J_sym < 0 ↔ a ≠ b`, three-line phase diagram, `a = 1/2` whitening uniqueness, inverse shaped-WD ball), `O48` (`294` files) gauge-covariant two-sided polar balance preservation & `I_n` one-sided impossibility & `B04(ii)` drift, `O46WideTwoCycle` (`main`, convex even Lyapunov & `1×n` global top-mode two-cycle convergence), AND **`O47`** (`295` files, **`3,380` decls**, **`0` warnings**!) arbitrary-`m × n` non-commuting `R̃ = R C^b` reduction onto `a + b` (exact isotropic Muon on `a + b = 1`), hidden strict Lyapunov function `V_{a,b}(R) = ½ ‖R C^{(1+b-a)/2}‖_F²` proving **zero continuous-time periodic orbits** for all `(a, b) ∈ ℝ²`, global non-aligned linear conv (`1 - 1/(4 r_min κ^{|1-(a+b)| })`), compact `O(η²)` absorbing ball + exact period-2 cycles, exact `(1/2, b)` vs `(b, b)` Pareto frontier under `ηλ κ^{2b} < 2` (exact `√` conditioning gain & `O(r_min κ^{1/2-b} log κ)` crossover vs `κ^{1-2b}`× lineariz… |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω| ` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exa… |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; AND `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam**… |
-| **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a concrete RoPE network (`rope_holonomy_tracking_witness`); open: non-… |
+| **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37, O49` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a concrete RoPE network (`rope_holonomy_tracking_witness`), AND *… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40, O46` — `ε = 0` scale invariance, prescribed leakage bounds, `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage (`1/√ε` bound, `1/4 → 1/2` shift, `ηλ = 1` chaos cure, `ε_c = (a₀/λ)²`, double-`ε` scalar-`v` `AdamW` trap), `D43MovingShapedWD` (`main`, non-commuting moving shaped-WD `Θ(√(Γ log(1+T/Γ)))`), **`D44`** (`299` files, **`3,416` decls**, **`0` warnings**! spiked-covariance shaped-WD `(σ²/c̄)^b` suppression, `O41` cancellation `iff ηλ < ε²`, universal floor `s √(η/λ)`, & `t = 1` inflation vs `t = 30` SNR reversal!), AND **`O46`** (renumbered from `O45` on merge with `main`'s `P01`-motivated `O45`; `291` files, **`3,308` decls**!) exact separable `AdamW` implicit regularizer `Ψ_{λ,ε_a}(x) = ε_a(-(1/λ)log(1-λ|x|)-|x|)` (`C¹` incl. `0`), non-local **global stateful per-coordinate `(w_t, m_t, v_t)` raw-EMA `AdamW` `O(1/T)` convergence & automatic barrier trapping `|w_{t,i}| < R < 1/λ`** (no `β₁² < β₂`, no `λ > L_g`, no convexity), fully discharged on single-vector `RMSNorm_ε` MSE (`∀ d ≥ 1, ε_n, ε_a, λ > 0, y* ∈ ℝ^d`) via global `L_g = (7+5‖y*‖/√d)/ε_n`, compactness fixed-point existence, *… |
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD,… |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
@@ -281,7 +281,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A43`** (11 thms): A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditi…
 - **`A44`** (13 thms): A44 (`A-3` | `A39 × A41 × A43`): — Exact Backpropagation PL, Multi-Step Joint `(B_t, W_t)` Pre-Norm Self-Atten…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (49 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (50 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -331,6 +331,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O46`** (4 thms): O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Convex Even Lya…
 - **`O47`** (11 thms): O47 (`O-1` | `O02 × O05 × O15 × O41 × O44 × O45`): — Non-Aligned `(a, b)` Asymmetric Polar Dynamics, Hidden Ly…
 - **`O48`** (8 thms): O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`): — Gauge-Covariant Two-Sided Polar Balance Preservation on…
+- **`O49`** (21 thms): O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (Wi…
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (45 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -1590,6 +1591,204 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `O49` — O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (With/Without Replacement, Expected Smoothness, `PL` Phase Transitions & 
+*File*: `TheoryLab/NNSubRiemannian/O49NonQuadraticCriticalBatch.lean` (1900 lines | 21 theorems, 26 lemmas, 21 defs)
+
+**Definitions**: `empMean`, `empVar`, `batchAvgWR`, `batchAvgWO`, `unifExpectWR`, `unifExpectWRVec`, `unifExpectWO`, `unifExpectWOVec`, `sampleCoeffWR`, `sampleCoeffWO`, `IsLSmooth`, `IsMuPL`, `mbStepWR`, `mbStepWO`, `trajExpectWR`, `trajExpectWO`, `evalFactorWO`, `nonconvexPLObj`, ... (+3 more)
+
+```lean
+theorem finset_mb_mean_and_var_with_repl {n B : ℕ} (hn : 0 < n) (hB : 0 < B) (g : Fin n → E) :
+    unifExpectWRVec (batchAvgWR (B
+
+theorem finset_mb_mean_and_var_without_repl {n B : ℕ}
+    (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤ n) (g : Fin n → E) :
+    unifExpectWOVec (B
+
+theorem wo_onestep_optimal_step_and_improvement {n B : ℕ}
+    (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤ n) {L : ℝ} (hL : 0 < L)
+    (g : Fin n → E) (hμ : 0 < ‖empMean g‖ ^ 2) :
+    let gSq := ‖empMean g‖ ^ 2
+    let σSq := empVar g
+    let α := ((n : ℝ) - (B : ℝ)) / ((n : ℝ) - 1)
+    let ηWO := (1 / L) * ((B : ℝ) / ((B : ℝ) + α * σSq / gSq))
+    let ΔWO := (gSq / (2 * L)) * ((B : ℝ) / ((B : ℝ) + α * σSq / gSq))
+    let ΔWR := (gSq / (2 * L)) * ((B : ℝ) / ((B : ℝ) + σSq / gSq))
+    (∀ η : ℝ, batchDescent L gSq (α * σSq) η (B : ℝ) ≤ ΔWO ∧
+      (batchDescent L gSq (α * σSq) η (B : ℝ) = ΔWO ↔ η = ηWO)) ∧
+    ΔWR ≤ ΔWO ∧
+    (2 ≤ B → 0 < σSq → ΔWR < ΔWO) ∧
+    (B = n → ηWO = 1 / L ∧ ΔWO = gSq / (2 * L))
+
+theorem individual_smooth_implies_expected_smoothness {n : ℕ} (hn : 0 < n)
+    {Lmax FStar : ℝ} {Li : Fin n → ℝ} {fStarI : Fin n → ℝ}
+    {f : Fin n → E → ℝ} {g : Fin n → E → E}
+    (hLi_nn : ∀ i : Fin n, 0 ≤ Li i) (hLi_le : ∀ i : Fin n, Li i ≤ Lmax)
+    (hs : ∀ i : Fin n, IsLSmooth (Li i) (f i) (g i))
+    (hlb : ∀ i : Fin n, ∀ y : E, fStarI i ≤ f i y) (x : E) :
+    let F_x := (n : ℝ)⁻¹ * ∑ i : Fin n, f i x
+    let avgStar := (n : ℝ)⁻¹ * ∑ i : Fin n, fStarI i
+    empVar (fun i => g i x) ≤
+      2 * Lmax * (F_x - FStar) + 2 * Lmax * (FStar - avgStar) - ‖empMean (fun i => g i x)‖ ^ 2
+
+theorem trajectory_nsr_two_sided_sandwich {n : ℕ} {L μ fStar ρ ρLo σSq σLoSq : ℝ}
+    {F : E → ℝ} {gradF : E → E} {g : Fin n → E → E}
+    (hs : IsLSmooth L F gradF) (hpl : IsMuPL μ fStar F gradF) (hL : 0 < L) (hμ : 0 < μ)
+    (hvar_up : ∀ x : E, empVar (fun i => g i x) ≤ (ρ - 1) * ‖gradF x‖ ^ 2 + σSq)
+    (hvar_lo : ∀ x : E, (ρLo - 1) * ‖gradF x‖ ^ 2 + σLoSq ≤ empVar (fun i => g i x))
+    (hσ_nn : 0 ≤ σSq) (hσLo_nn : 0 ≤ σLoSq) (x : E) (hx : fStar < F x) :
+    (ρLo - 1) + σLoSq / (2 * L * (F x - fStar)) ≤ empVar (fun i => g i x) / ‖gradF x‖ ^ 2 ∧
+    empVar (fun i => g i x) / ‖gradF x‖ ^ 2 ≤ (ρ - 1) + σSq / (2 * μ * (F x - fStar))
+
+theorem trajExpectWR_unroll_exact {n B : ℕ} (hn : 0 < n) (step : E → (Fin B → Fin n) → E)
+    (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1)
+    (hstep : ∀ x, unifExpectWR (fun idx => Δ (step x idx)) ≤ q * Δ x + d) :
+    ∀ t x, trajExpectWR step Δ t x ≤ q ^ t * Δ x + d * ((1 - q ^ t) / (1 - q))
+  | 0, x => by simp [trajExpectWR]
+  | t + 1, x => by
+    have h1q : (1 - q) ≠ 0
+
+theorem trajExpectWR_unroll {n B : ℕ} (hn : 0 < n) (step : E → (Fin B → Fin n) → E)
+    (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) (hd : 0 ≤ d)
+    (hstep : ∀ x, unifExpectWR (fun idx => Δ (step x idx)) ≤ q * Δ x + d) (t : ℕ) (x : E) :
+    trajExpectWR step Δ t x ≤ q ^ t * Δ x + d / (1 - q)
+
+theorem trajExpectWO_unroll_exact {n B : ℕ} (hBn : B ≤ n) (step : E → Finset (Fin n) → E)
+    (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1)
+    (hstep : ∀ x, unifExpectWO (B
+
+theorem trajExpectWO_unroll {n B : ℕ} (hBn : B ≤ n) (step : E → Finset (Fin n) → E)
+    (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) (hd : 0 ≤ d)
+    (hstep : ∀ x, unifExpectWO (B
+
+theorem nonquad_onestep_descent_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
+    {L : ℝ} {F : E → ℝ} {g : Fin n → E → E}
+    (hs : IsLSmooth L F (fun x => empMean (fun i => g i x))) (η : ℝ) (x : E) :
+    let gradF_x := empMean (fun i => g i x)
+    unifExpectWR (fun idx : Fin B → Fin n => F (mbStepWR g η x idx)) ≤
+      F x - η * (1 - L * η / 2) * ‖gradF_x‖ ^ 2 +
+        (L * sampleCoeffWR B * η ^ 2 / 2) * empVar (fun i => g i x)
+
+theorem nonquad_onestep_descent_wo {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤ n)
+    {L : ℝ} {F : E → ℝ} {g : Fin n → E → E}
+    (hs : IsLSmooth L F (fun x => empMean (fun i => g i x))) (η : ℝ) (x : E) :
+    let gradF_x := empMean (fun i => g i x)
+    unifExpectWO (B
+
+theorem nonquad_interp_global_linear_conv_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
+    {L μ fStar ρ : ℝ} {F : E → ℝ} {g : Fin n → E → E}
+    (hL : 0 < L) (hμ : 0 < μ) (hμL : μ ≤ L) (hρ : 1 ≤ ρ)
+    (hs : IsLSmooth L F (fun x => empMean (fun i => g i x)))
+    (hpl : IsMuPL μ fStar F (fun x => empMean (fun i => g i x)))
+    (hsgc : ∀ x : E, empVar (fun i => g i x) ≤ (ρ - 1) * ‖empMean (fun i => g i x)‖ ^ 2)
+    (t : ℕ) (x₀ : E) :
+    let ηStar := 1 / (L * (1 + sampleCoeffWR B * (ρ - 1)))
+    let qStar := 1 - μ * ηStar
+    0 ≤ qStar ∧ qStar < 1 ∧
+    trajExpectWR (B := B) (mbStepWR (B := B) g ηStar) (fun x => F x - fStar) t x₀ ≤ qStar ^ t * (F x₀ - fStar)
+
+theorem nonquad_interp_global_linear_conv_wo {n B : ℕ}
+    (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤ n)
+    {L μ fStar ρ : ℝ} {F : E → ℝ} {g : Fin n → E → E}
+    (hL : 0 < L) (hμ : 0 < μ) (hμL : μ ≤ L) (hρ : 1 ≤ ρ)
+    (hs : IsLSmooth L F (fun x => empMean (fun i => g i x)))
+    (hpl : IsMuPL μ fStar F (fun x => empMean (fun i => g i x)))
+    (hsgc : ∀ x : E, empVar (fun i => g i x) ≤ (ρ - 1) * ‖empMean (fun i => g i x)‖ ^ 2)
+    (t : ℕ) (x₀ : E) :
+    let ηStar := 1 / (L * (1 + sampleCoeffWO n B * (ρ - 1)))
+    let qStar := 1 - μ * ηStar
+    0 ≤ qStar ∧ qStar < 1 ∧
+    trajExpectWO (B
+
+theorem nonquad_wo_eval_dichotomy {n : ℕ} (h2 : 2 ≤ n) (ρ : ℝ) :
+    (∀ B : ℕ, 1 ≤ B → B ≤ n →
+      evalFactorWO n B ρ = (B : ℝ) + (((n : ℝ) - (B : ℝ)) / ((n : ℝ) - 1)) * (ρ - 1)) ∧
+    (∀ B₁ B₂ : ℕ, 1 ≤ B₁ → 1 ≤ B₂ →
+      evalFactorWO n B₁ ρ - evalFactorWO n B₂ ρ =
+        ((B₁ : ℝ) - (B₂ : ℝ)) * (((n : ℝ) - ρ) / ((n : ℝ) - 1))) ∧
+    (ρ < (n : ℝ) → ∀ B : ℕ, 2 ≤ B → B ≤ n → evalFactorWO n 1 ρ < evalFactorWO n B ρ) ∧
+    (ρ = (n : ℝ) → ∀ B : ℕ, 1 ≤ B → B ≤ n → evalFactorWO n B ρ = (n : ℝ)) ∧
+    ((n : ℝ) < ρ → ∀ B : ℕ, 1 ≤ B → B < n → evalFactorWO n n ρ < evalFactorWO n B ρ)
+
+theorem nonquad_noninterp_target_phase_transition_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
+    {L μ fStar ρ σSq ε : ℝ} {F : E → ℝ} {g : Fin n → E → E}
+    (hL : 0 < L) (hμ : 0 < μ) (hμL : μ ≤ L) (hρ : 1 ≤ ρ) (hσ : 0 < σSq) (hε : 0 < ε)
+    (hs : IsLSmooth L F (fun x => empMean (fun i => g i x)))
+    (hpl : IsMuPL μ fStar F (fun x => empMean (fun i => g i x)))
+    (hvar : ∀ x : E, empVar (fun i => g i x) ≤ (ρ - 1) * ‖empMean (fun i => g i x)‖ ^ 2 + σSq) :
+    let Bcrit := σSq / (μ * ε) - (ρ - 1)
+    let ηCurv := 1 / (L * (1 + sampleCoeffWR B * (ρ - 1)))
+    let ηNoise := μ * ε * (B : ℝ) / (L * σSq)
+    let ηAdm := min ηCurv ηNoise
+    (ηCurv ≤ ηNoise ↔ Bcrit ≤ (B : ℝ)) ∧
+    (σSq / ρ ≤ μ * ε → Bcrit ≤ 1 ∧ ηAdm = ηCurv) ∧
+    (μ * ε < σSq / ρ → 1 < Bcrit) ∧
+    ((B : ℝ) ≤ Bcrit → ηAdm = ηNoise ∧
+      (B : ℝ) / (μ * ηAdm) = L * σSq / (μ ^ 2 * ε)) ∧
+    (Bcrit ≤ (B : ℝ) → ηAdm = ηCurv ∧
+      (B : ℝ) / (μ * ηAdm) = (L / μ) * ((B : ℝ) + (ρ - 1))) ∧
+    (∀ (t : ℕ) (x₀ : E), 0 < F x₀ - fStar →
+      Real.log (2 * (F x₀ - fStar) / ε) / (μ * ηAdm) ≤ (t : ℝ) →
+      trajExpectWR (B := B) (mbStepWR (B := B) g ηAdm) (fun x => F x - fStar) t x₀ ≤ ε)
+
+theorem nonquad_expected_smoothness_pl_conv_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
+    {L Lmax μ FStar : ℝ} {Li : Fin n → ℝ} {fStarI : Fin n → ℝ}
+    {F : E → ℝ} {f : Fin n → E → ℝ} {g : Fin n → E → E}
+    (hL : 0 < L) (_hLmax : 0 < Lmax) (hμ : 0 < μ) (hμL : μ ≤ L) (hμLmax : μ ≤ Lmax)
+    (hLi_nn : ∀ i, 0 ≤ Li i) (hLi_le : ∀ i, Li i ≤ Lmax)
+    (hsI : ∀ i, IsLSmooth (Li i) (f i) (g i))
+    (hlbI : ∀ i y, fStarI i ≤ f i y)
+    (hF_def : ∀ x, F x = (n : ℝ)⁻¹ * ∑ i : Fin n, f i x)
+    (hsF : IsLSmooth L F (fun x => empMean (fun i => g i x)))
+    (hpl : IsMuPL μ FStar F (fun x => empMean (fun i => g i x)))
+    (hσ_nn : 0 ≤ 2 * Lmax * (FStar - (n : ℝ)⁻¹ * ∑ i : Fin n, fStarI i))
+    (t : ℕ) (x₀ : E) :
+    let σInt := 2 * Lmax * (FStar - (n : ℝ)⁻¹ * ∑ i : Fin n, fStarI i)
+    let c := sampleCoeffWR B
+    let ηStar := (1 / L) * (1 / (1 + c * (Lmax / μ - 1)))
+    let qStar := 1 - μ * ηStar
+    0 ≤ qStar ∧ qStar < 1 ∧
+    trajExpectWR (B
+
+theorem nonconvexPLObj_strictly_nonconvex :
+    deriv (deriv nonconvexPLObj) (Real.pi / 2) = -1 ∧
+    deriv (deriv nonconvexPLObj) (Real.pi / 2) < 0
+
+theorem nonconvexPLObj_smooth_and_pl :
+    IsLSmooth 3 nonconvexPLObj nonconvexPLGrad ∧
+    IsMuPL (1 / 27 : ℝ) 0 nonconvexPLObj nonconvexPLGrad
+
+theorem nonconvex_pl_nsr_interp_vs_noisy :
+    let gInterp : Fin 2 → ℝ → ℝ := fun i x => if i = 0 then (1 / 2 : ℝ) * nonconvexPLGrad x else (3 / 2 : ℝ) * nonconvexPLGrad x
+    let gNoisy : Fin 2 → ℝ → ℝ := fun i x => if i = 0 then nonconvexPLGrad x - 1 else nonconvexPLGrad x + 1
+    (∀ x : ℝ, empMean (fun i => gInterp i x) = nonconvexPLGrad x) ∧
+    (∀ x : ℝ, empVar (fun i => gInterp i x) = (1 / 4 : ℝ) * (nonconvexPLGrad x) ^ 2) ∧
+    (∀ (t : ℕ) (x₀ : ℝ),
+      trajExpectWR (B
+
+theorem interp2D_dynamic_nsr_jump_and_proxy_failure :
+    let xFast : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
+    let xSlow : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+    let gradF : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+      fun x => empMean (fun i => interp2DG i x)
+    IsLSmooth 4 interp2DF gradF ∧
+    IsMuPL 1 0 interp2DF gradF ∧
+    (∀ x : EuclideanSpace ℝ (Fin 2), empVar (fun i => interp2DG i x) ≤ 4 * ‖gradF x‖ ^ 2) ∧
+    empVar (fun i => interp2DG i xFast) / ‖gradF xFast‖ ^ 2 = 1 / 4 ∧
+    empVar (fun i => interp2DG i xSlow) / ‖gradF xSlow‖ ^ 2 = 4 ∧
+    evalFactorWO 2 1 (5 / 4) < evalFactorWO 2 2 (5 / 4) ∧
+    evalFactorWO 2 2 5 < evalFactorWO 2 1 5 ∧
+    unifExpectWR (B
+
+theorem o49_nonquad_critical_batch_witness :
+    sampleCoeffWO 4 2 = 1 / 3 ∧
+    sampleCoeffWO 4 2 < sampleCoeffWR 2 ∧
+    ((1 : ℝ) / (1 * (1 / 100)) - (2 - 1) = 99) ∧
+    ((1 : ℝ) / (1 * (1 / 10000)) - (2 - 1) = 9999) ∧
+    (100 * ((1 : ℝ) / (1 * (1 / 100)) - (2 - 1)) < (1 : ℝ) / (1 * (1 / 10000)) - (2 - 1)) ∧
+    deriv (deriv nonconvexPLObj) (Real.pi / 2) < 0
+
+```
+
 ### `M38` — M38 (`M-5` | `M29 × M34 × A44`): — Two-Layer Causal Induction Heads: Sharp 1-Layer Impossibility, Exact `S_d` Full-Matrix — Symmetry Reduction, 3-Stage Circuit Emergence & Uncondit
 *File*: `TheoryLab/NNSubRiemannian/M38TwoLayerInductionHead.lean` (1902 lines | 15 theorems, 34 lemmas, 32 defs)
 
@@ -1699,251 +1898,5 @@ theorem m38_induction_head_witness :
     (let traj := fullIndGD 3 4 (fun _ => 1)
      Filter.Tendsto (fun t => fullIndPopCE 3 4 (traj t).1 (traj t).2.1 (traj t).2.2)
        Filter.atTop (nhds 0))
-
-```
-
-### `A44` — A44 (`A-3` | `A39 × A41 × A43`): — Exact Backpropagation PL, Multi-Step Joint `(B_t, W_t)` Pre-Norm Self-Attention GD — & Non-Uniform Learned-`B` Post-Norm Contraction
-*File*: `TheoryLab/NNSubRiemannian/A44PreNormAttnExactGradGD.lean` (4713 lines | 13 theorems, 45 lemmas, 14 defs)
-
-**Definitions**: `attnAvgDeriv`, `attnAdjG`, `layerGradW`, `layerGradB`, `layerPullback`, `deltaFromTop`, `deltaAt`, `exactGradW`, `exactGradB`, `colMaxProb`, `paramDistSq`, `paramDist`, `smoothConst0`, `jointGDState`
-
-```lean
-theorem rmsNormEpsDerivCLM_symm {d : ℕ} (ε : ℝ) (x u v : Euc d) :
-    inner ℝ u (rmsNormEpsDerivCLM ε x v) = inner ℝ (rmsNormEpsDerivCLM ε x u) v
-
-theorem rmsNormEpsDerivCLM_opNorm_le_div {d : ℕ} {ε c₀ : ℝ}
-    (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 ≤ c₀) {x : Euc d} (hx : c₀ ^ 2 * (d : ℝ) ≤ ‖x‖ ^ 2) :
-    ‖rmsNormEpsDerivCLM ε x‖ ≤ 1 / Real.sqrt (c₀ ^ 2 + ε)
-
-theorem rmsNormEpsDerivCLM_sub_le {d : ℕ} {ε c₀ : ℝ}
-    (hd : 0 < d) (hε : 0 < ε) (hc₀ : 0 ≤ c₀)
-    {x y : Euc d} (hx : c₀ ^ 2 * (d : ℝ) ≤ ‖x‖ ^ 2) (hy : c₀ ^ 2 * (d : ℝ) ≤ ‖y‖ ^ 2)
-    (v : Euc d) :
-    ‖rmsNormEpsDerivCLM ε x v - rmsNormEpsDerivCLM ε y v‖ ≤
-      (6 / (Real.sqrt (d : ℝ) * (c₀ ^ 2 + ε))) * ‖x - y‖ * ‖v‖
-
-theorem hasDerivAt_attnAvg_curve {T d : ℕ} (hT : 0 < T)
-    (Bf : ℝ → Matrix (Fin d) (Fin d) ℝ) (Zf : ℝ → Fin T → Euc d)
-    (ΔB : Matrix (Fin d) (Fin d) ℝ) (ΔZ : Fin T → Euc d) {t : ℝ}
-    (hB : ∀ p q : Fin d, HasDerivAt (fun τ => Bf τ p q) (ΔB p q) t)
-    (hZ : ∀ j : Fin T, HasDerivAt (fun τ => Zf τ j) (ΔZ j) t) (i : Fin T) :
-    HasDerivAt (fun τ => attnAvg (Bf τ) (Zf τ) i) (attnAvgDeriv (Bf t) (Zf t) ΔB ΔZ i) t
-
-theorem sum_inner_attnAvgDeriv_eq_adjoint {T d : ℕ}
-    (B W : Matrix (Fin d) (Fin d) ℝ) (Z δ ΔZ : Fin T → Euc d) (ΔB : Matrix (Fin d) (Fin d) ℝ) :
-    let p := attnProb B Z
-    let zbar := attnAvg B Z
-    let w : Fin T → Fin T → ℝ := fun i j => p i j * inner ℝ (matCLM Wᵀ (δ i)) (Z j - zbar i)
-    ∑ i : Fin T, inner ℝ (δ i) (matCLM W (attnAvgDeriv B Z ΔB ΔZ i)) =
-      frobInner (∑ i : Fin T, ∑ j : Fin T, w i j • outerVec (Z i) (Z j)) ΔB +
-        ∑ k : Fin T, inner ℝ (attnAdjG B W Z δ k) (ΔZ k)
-
-theorem hasDerivAt_preNormAttnLoss_line {T d L : ℕ} {ε : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (B W ΔB ΔW : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (X₀ YStar : Fin T → Euc d) (t : ℝ) :
-    let Bt : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => B ℓ + t • ΔB ℓ
-    let Wt : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => W ℓ + t • ΔW ℓ
-    HasDerivAt
-      (fun τ => preNormAttnLoss ε (fun ℓ => B ℓ + τ • ΔB ℓ) (fun ℓ => W ℓ + τ • ΔW ℓ) X₀ YStar)
-      (∑ ℓ : Fin L,
-        (frobInner (exactGradB ε Bt Wt X₀ YStar ℓ) (ΔB ℓ) +
-         frobInner (exactGradW ε Bt Wt X₀ YStar ℓ) (ΔW ℓ))) t
-
-theorem backprop_delta_bounds {T d L : ℕ} {ε R_W M_B C_col : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (hRW_nn : 0 ≤ R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hC : 0 ≤ C_col)
-    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
-    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W)
-    (hX_lo : ∀ k < L, ∀ i : Fin T, (1 - R_W) * Real.sqrt (d : ℝ) ≤
-      ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i‖)
-    (hcol : ∀ ℓ : Fin L, colMaxProb hT (B ℓ)
-      (rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B W X₀ ℓ.val)) ≤ C_col) :
-    let Lφ := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-    let Kg := Real.sqrt C_col + 2 * (d : ℝ) * M_B * (1 + Real.sqrt C_col)
-    let γ := Lφ * Kg * R_W
-    let r := fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i
-    ∀ ℓ ≤ L,
-      Real.sqrt (tokNormSq (deltaAt ε B W X₀ YStar ℓ)) ≤ Real.exp γ * Real.sqrt (tokNormSq r) ∧
-      Real.sqrt (tokNormSq (fun i => deltaAt ε B W X₀ YStar ℓ i - r i)) ≤
-        (Real.exp γ - 1) * Real.sqrt (tokNormSq r)
-
-theorem preNorm_attn_exact_grad_pl_lower {T d L : ℕ} {ε β R_W R_B : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hTd : T ≤ d)
-    (hε : 0 < ε) (hβ : 0 < β) (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hRB : 0 ≤ R_B)
-    (YStar : Fin T → Euc d)
-    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ - β • (1 : Matrix (Fin d) (Fin d) ℝ)) ≤ R_B)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W)
-    (hcol_small :
-      let Lφ2 := 2 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let δZ := Lφ2 * R_W * Real.sqrt (d : ℝ)
-      (T : ℝ) * (2 * (d : ℝ) * R_B + 4 * Real.sqrt (d : ℝ) * (β * Real.sqrt (d : ℝ)) * δZ) ≤ 1)
-    (hpert :
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let Lφ1 := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let M_B := β * Real.sqrt (d : ℝ) + R_B
-      let δZ := (1 + 4 * (d : ℝ) * (β * Real.sqrt (d : ℝ))) * (2 * Lφ1) * R_W * Real.sqrt (d : ℝ) +
-                2 * (d : ℝ) * Real.sqrt (d : ℝ) * R_B
-      let Kg2 := Real.sqrt 2 + 2 * (d : ℝ) * M_B * (1 + Real.sqrt 2)
-      let γbk := Lφ1 * Kg2 * R_W
-      Real.sqrt (T : ℝ) * δZ + Real.sqrt ((T : ℝ) * (d : ℝ)) * (Real.exp γbk - 1) ≤ s₀ * gap / 2) :
-    let X₀ := orthTokens hTd
-    let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-    let s := β * ((d : ℝ) / (1 + ε))
-    let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-    let μ₀ := (s₀ * gap) ^ 2 / 4
-    0 < μ₀ ∧
-    (2 * μ₀ / (L : ℝ)) * preNormAttnLoss ε B W X₀ YStar ≤
-      ∑ ℓ : Fin L, frobNorm (exactGradW ε B W X₀ YStar ℓ) ^ 2 ∧
-    (2 * μ₀ / (L : ℝ)) * preNormAttnLoss ε B W X₀ YStar ≤
-      ∑ ℓ : Fin L, (frobNorm (exactGradB ε B W X₀ YStar ℓ) ^ 2 +
-        frobNorm (exactGradW ε B W X₀ YStar ℓ) ^ 2)
-
-theorem exactGrad_lipschitz_on_ball {T d L : ℕ} {ε R_W M_B R_r : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hRr : 0 ≤ R_r)
-    (X₀ YStar : Fin T → Euc d) (hX₀_lo : ∀ i : Fin T, Real.sqrt (d : ℝ) ≤ ‖X₀ i‖)
-    (B W B' W' : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W) (hW' : ∀ ℓ : Fin L, frobNorm (W' ℓ) ≤ R_W)
-    (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B) (hB' : ∀ ℓ : Fin L, frobNorm (B' ℓ) ≤ M_B)
-    (hr_le : Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i)) ≤ R_r)
-    (hr'_le : Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ L i - YStar i)) ≤ R_r) :
-    paramDist (fun ℓ => exactGradB ε B' W' X₀ YStar ℓ - exactGradB ε B W X₀ YStar ℓ)
-      (fun ℓ => exactGradW ε B' W' X₀ YStar ℓ - exactGradW ε B W X₀ YStar ℓ) ≤
-    (smoothConst0 T d ε R_W M_B R_r / (L : ℝ)) *
-      paramDist (fun ℓ => B' ℓ - B ℓ) (fun ℓ => W' ℓ - W ℓ)
-
-theorem preNorm_attn_gd_descent_step {T d L : ℕ} {ε R_W M_B R_r η : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hMB : 0 ≤ M_B) (hRr : 0 ≤ R_r)
-    (hη_pos : 0 < η) (hη_le : η ≤ (L : ℝ) / smoothConst0 T d ε R_W M_B R_r)
-    (X₀ YStar : Fin T → Euc d) (hX₀_lo : ∀ i : Fin T, Real.sqrt (d : ℝ) ≤ ‖X₀ i‖)
-    (hRr_ball : Real.sqrt (T : ℝ) * (tokMax hT X₀ + R_W * Real.sqrt (d : ℝ)) +
-      Real.sqrt (tokNormSq YStar) ≤ R_r)
-    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hW : ∀ ℓ : Fin L, frobNorm (W ℓ) ≤ R_W) (hB : ∀ ℓ : Fin L, frobNorm (B ℓ) ≤ M_B)
-    (hW' : ∀ ℓ : Fin L, frobNorm (W ℓ - η • exactGradW ε B W X₀ YStar ℓ) ≤ R_W)
-    (hB' : ∀ ℓ : Fin L, frobNorm (B ℓ - η • exactGradB ε B W X₀ YStar ℓ) ≤ M_B) :
-    let gB := exactGradB ε B W X₀ YStar
-    let gW := exactGradW ε B W X₀ YStar
-    preNormAttnLoss ε (fun ℓ => B ℓ - η • gB ℓ) (fun ℓ => W ℓ - η • gW ℓ) X₀ YStar ≤
-      preNormAttnLoss ε B W X₀ YStar - (η / 2) * paramDistSq gB gW
-
-theorem preNorm_attn_joint_gd_global_convergence {T d L : ℕ} {ε β R_W R_B c_η : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hTd : T ≤ d)
-    (hε : 0 < ε) (hβ : 0 < β) (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1) (hRB_pos : 0 < R_B)
-    (YStar : Fin T → Euc d)
-    (B₀ W₀ : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hB₀ : ∀ ℓ : Fin L, frobNorm (B₀ ℓ - β • (1 : Matrix (Fin d) (Fin d) ℝ)) ≤ R_B / 2)
-    (hW₀ : ∀ ℓ : Fin L, frobNorm (W₀ ℓ) ≤ R_W / 2)
-    (hcol_small :
-      let Lφ2 := 2 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let δZ := Lφ2 * R_W * Real.sqrt (d : ℝ)
-      (T : ℝ) * (2 * (d : ℝ) * R_B + 4 * Real.sqrt (d : ℝ) * (β * Real.sqrt (d : ℝ)) * δZ) ≤ 1)
-    (hpert :
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let Lφ1 := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let M_B := β * Real.sqrt (d : ℝ) + R_B
-      let δZ := (1 + 4 * (d : ℝ) * (β * Real.sqrt (d : ℝ))) * (2 * Lφ1) * R_W * Real.sqrt (d : ℝ) +
-                2 * (d : ℝ) * Real.sqrt (d : ℝ) * R_B
-      let Kg2 := Real.sqrt 2 + 2 * (d : ℝ) * M_B * (1 + Real.sqrt 2)
-      let γbk := Lφ1 * Kg2 * R_W
-      Real.sqrt (T : ℝ) * δZ + Real.sqrt ((T : ℝ) * (d : ℝ)) * (Real.exp γbk - 1) ≤ s₀ * gap / 2)
-    (hη_pos : 0 < c_η)
-    (hη_beta :
-      let M_B := β * Real.sqrt (d : ℝ) + R_B
-      let X₀ := orthTokens hTd
-      let R_r := Real.sqrt (T : ℝ) * (tokMax hT X₀ + R_W * Real.sqrt (d : ℝ)) + Real.sqrt (tokNormSq YStar)
-      c_η ≤ 1 / smoothConst0 T d ε R_W M_B R_r)
-    (hη_mu :
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let μ₀ := (s₀ * gap) ^ 2 / 4
-      c_η ≤ 1 / (2 * μ₀))
-    (hr₀_W :
-      let X₀ := orthTokens hTd
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let μ₀ := (s₀ * gap) ^ 2 / 4
-      let q := 1 - c_η * μ₀
-      let Lφ1 := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let M_B := β * Real.sqrt (d : ℝ) + R_B
-      let Kg2 := Real.sqrt 2 + 2 * (d : ℝ) * M_B * (1 + Real.sqrt 2)
-      let C_W := Real.sqrt ((T : ℝ) * (d : ℝ)) * Real.exp (Lφ1 * Kg2 * R_W)
-      let r₀ := Real.sqrt (2 * preNormAttnLoss ε B₀ W₀ X₀ YStar)
-      c_η * C_W * r₀ / (1 - Real.sqrt q) ≤ R_W / 2)
-    (hr₀_B :
-      let X₀ := orthTokens hTd
-      let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-      let s := β * ((d : ℝ) / (1 + ε))
-      let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-      let μ₀ := (s₀ * gap) ^ 2 / 4
-      let q := 1 - c_η * μ₀
-      let Lφ1 := 1 / Real.sqrt ((1 - R_W) ^ 2 + ε)
-      let M_B := β * Real.sqrt (d : ℝ) + R_B
-      let Kg2 := Real.sqrt 2 + 2 * (d : ℝ) * M_B * (1 + Real.sqrt 2)
-      let C_B := 2 * (d : ℝ) * R_W * Real.sqrt ((T : ℝ) * (d : ℝ)) * Real.exp (Lφ1 * Kg2 * R_W)
-      let r₀ := Real.sqrt (2 * preNormAttnLoss ε B₀ W₀ X₀ YStar)
-      c_η * C_B * r₀ / (1 - Real.sqrt q) ≤ R_B / 2) :
-    let X₀ := orthTokens hTd
-    let s₀ := Real.sqrt ((d : ℝ) / (1 + ε))
-    let s := β * ((d : ℝ) / (1 + ε))
-    let gap := (Real.exp s - 1) / (Real.exp s + ((T : ℝ) - 1))
-    let μ₀ := (s₀ * gap) ^ 2 / 4
-    let q := 1 - c_η * μ₀
-    let traj := jointGDState ε (c_η * (L : ℝ)) B₀ W₀ X₀ YStar
-    0 < μ₀ ∧ 0 < q ∧ q < 1 ∧
-    (∀ t : ℕ,
-      (∀ ℓ : Fin L, frobNorm ((traj t).2 ℓ) ≤ R_W) ∧
-      (∀ ℓ : Fin L, frobNorm ((traj t).1 ℓ - β • (1 : Matrix (Fin d) (Fin d) ℝ)) ≤ R_B) ∧
-      preNormAttnLoss ε (traj t).1 (traj t).2 X₀ YStar ≤ q ^ t * preNormAttnLoss ε B₀ W₀ X₀ YStar) ∧
-    Filter.Tendsto (fun t => preNormAttnLoss ε (traj t).1 (traj t).2 X₀ YStar) Filter.atTop (nhds 0)
-
-theorem postNorm_attn_learnedB_contraction {T : ℕ} (hT : 0 < T)
-    (B W : Matrix (Fin 2) (Fin 2) ℝ)
-    (hB : frobNorm B ≤ 1 / 500)
-    (hW : frobNorm (W - (20 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ≤ 1 / 2) :
-    let layer := fun (X : Fin T → Euc 2) (i : Fin T) =>
-      rmsNormEps (1 / 4) (X i + matCLM W (tanhVec (attnAvg B X i)))
-    (∀ X : Fin T → Euc 2, (∀ i k, (4 / 5 : ℝ) ≤ X i k ∧ X i k ≤ 6 / 5) →
-      ∀ i k, (4 / 5 : ℝ) ≤ layer X i k ∧ layer X i k ≤ 6 / 5) ∧
-    (∀ X X' : Fin T → Euc 2,
-      (∀ i k, (4 / 5 : ℝ) ≤ X i k ∧ X i k ≤ 6 / 5) →
-      (∀ i k, (4 / 5 : ℝ) ≤ X' i k ∧ X' i k ≤ 6 / 5) →
-      tokMax hT (fun i => layer X' i - layer X i) ≤
-        (97 / 100 : ℝ) * tokMax hT (fun i => X' i - X i))
-
-theorem a44_exact_grad_gd_and_learnedB_post_witness :
-    (let B_nu : Matrix (Fin 2) (Fin 2) ℝ := (1 / 1000 : ℝ) • Matrix.of ![![1, 0], ![0, -1]]
-     let X_nu : Fin 2 → Euc 2 := ![WithLp.toLp 2 ![4 / 5, 6 / 5], WithLp.toLp 2 ![6 / 5, 4 / 5]]
-     frobNorm B_nu ≤ 1 / 500 ∧
-     attnProb B_nu X_nu 0 0 < attnProb B_nu X_nu 0 1 ∧
-     ∀ (T : ℕ) (hT : 0 < T) (X X' : Fin T → Euc 2),
-       (∀ i k, (4 / 5 : ℝ) ≤ X i k ∧ X i k ≤ 6 / 5) →
-       (∀ i k, (4 / 5 : ℝ) ≤ X' i k ∧ X' i k ≤ 6 / 5) →
-       tokMax hT (fun i =>
-         rmsNormEps (1 / 4) (X' i + matCLM ((20 : ℝ) • 1) (tanhVec (attnAvg B_nu X' i))) -
-         rmsNormEps (1 / 4) (X i + matCLM ((20 : ℝ) • 1) (tanhVec (attnAvg B_nu X i)))) ≤
-       (97 / 100 : ℝ) * tokMax hT (fun i => X' i - X i)) ∧
-    (∀ (L : ℕ) (hL : 0 < L),
-      let X₀ := orthTokens (le_refl 2)
-      let B₀ : Fin L → Matrix (Fin 2) (Fin 2) ℝ := fun _ => (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-      let W₀ : Fin L → Matrix (Fin 2) (Fin 2) ℝ := fun _ => 0
-      ∃ (c_η q r_max : ℝ), 0 < c_η ∧ 0 < q ∧ q < 1 ∧ 0 < r_max ∧
-        ∀ (YStar : Fin 2 → Euc 2),
-          Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) ≤ r_max →
-          let traj := jointGDState (1 / 4) (c_η * (L : ℝ)) B₀ W₀ X₀ YStar
-          (∀ t : ℕ, preNormAttnLoss (1 / 4) (traj t).1 (traj t).2 X₀ YStar ≤
-            q ^ t * preNormAttnLoss (1 / 4) B₀ W₀ X₀ YStar) ∧
-          Filter.Tendsto (fun t => preNormAttnLoss (1 / 4) (traj t).1 (traj t).2 X₀ YStar)
-            Filter.atTop (nhds 0))
 
 ```
