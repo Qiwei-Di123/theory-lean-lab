@@ -461,7 +461,7 @@ private lemma smul_pt_apply {ι : Type} (r : ℝ) (u : ι → ℝ) (i : ι) : (r
 private lemma add_mat_apply {a b : ℕ} (M N : Mat a b) (i : Fin a) (j : Fin b) : (M + N) i j = M i j + N i j := rfl
 private lemma smul_mat_apply {a b : ℕ} (r : ℝ) (M : Mat a b) (i : Fin a) (j : Fin b) : (r • M) i j = r * M i j := rfl
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 2000000 in
 /-- **Non-Principal Saddle Avoidance (`nonprincipal_saddle_set_volume_zero`)**:
 For every non-principal `m`-subset `S ⊆ Fin n` (`S.card = m`, `S ≠ topSet m n`), there exists
 an open neighborhood `W_S` of the entire two-cycle manifold `M_S = {c P diag(μ) : P Pᵀ = 1, Pᵀ P = diag(1_S)}`
@@ -930,6 +930,13 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
       map_smul' := fun r y => by funext b; change eigY b * (r * y b) = r * (eigY b * y b); ring }
   let D : (XSp × YSp) →L[ℝ] (XSp × YSp) := Dx.prodMap Dy
   have hD_fderiv : HasFDerivAt redStepXY D zstar := by
+    have hpi_fderiv : ∀ {a b : ℕ} {f : (XSp × YSp) → Mat a b} {L : (XSp × YSp) →L[ℝ] Mat a b},
+        (∀ i j, HasFDerivAt (fun z => f z i j)
+          (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin b => ℝ) j).comp
+            (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin a => Fin b → ℝ) i)).comp L) zstar) →
+        HasFDerivAt f L zstar := fun h =>
+      (hasFDerivAt_pi.mpr fun i => hasFDerivAt_pi.mpr fun j => h i j).congr_fderiv
+        (ContinuousLinearMap.ext fun _ => funext fun _ => funext fun _ => rfl)
     let dHL : (XSp × YSp) →L[ℝ] Mat m m :=
       unpackH.toContinuousLinearMap.comp (ContinuousLinearMap.fst ℝ XSp YSp)
     let dRL : (XSp × YSp) →L[ℝ] Mat m (n - m) := unpackR.toContinuousLinearMap
@@ -959,26 +966,25 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
       have h1 := (((matMulBilin m).hasFDerivAt (x := unpackH zstar.1)).comp zstar hH_d).clm_apply hH_d
       have hRR_d : HasFDerivAt (fun z : XSp × YSp => O46WidePolarMatrixAe.ofMat (O46WidePolarMatrixAe.toMat (unpackR z) * (O46WidePolarMatrixAe.toMat (unpackR z))ᵀ))
           (0 : (XSp × YSp) →L[ℝ] Mat m m) zstar := by
-        rw [show (0 : (XSp × YSp) →L[ℝ] Mat m m) = ContinuousLinearMap.pi fun _ => ContinuousLinearMap.pi fun _ => 0 from rfl]
-        rw [hasFDerivAt_pi]; intro i; rw [hasFDerivAt_pi]; intro j
+        refine hpi_fderiv fun i j => ?_
         have hsum : HasFDerivAt (fun z : XSp × YSp => ∑ l : Fin (n - m), unpackR z i l * unpackR z j l)
             (0 : (XSp × YSp) →L[ℝ] ℝ) zstar := by
           have : ∑ l : Fin (n - m), (0 : (XSp × YSp) →L[ℝ] ℝ) = 0 := by simp
           rw [← this]
           refine HasFDerivAt.sum fun l _ => ?_
-          have p1 := ((ContinuousLinearMap.proj (R := ℝ) l).comp
-            (ContinuousLinearMap.proj (R := ℝ) i)).hasFDerivAt.comp zstar hR_d
-          have p2 := ((ContinuousLinearMap.proj (R := ℝ) l).comp
-            (ContinuousLinearMap.proj (R := ℝ) j)).hasFDerivAt.comp zstar hR_d
+          have p1 := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (n - m) => ℝ) l).comp
+            (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin (n - m) → ℝ) i)).hasFDerivAt.comp zstar hR_d
+          have p2 := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (n - m) => ℝ) l).comp
+            (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin (n - m) → ℝ) j)).hasFDerivAt.comp zstar hR_d
           refine (p1.mul p2).congr_fderiv ?_
           have h01 : unpackR zstar i l = 0 := congrArg (fun M : Matrix _ _ ℝ => M i l) hzstar_R
           have h02 : unpackR zstar j l = 0 := congrArg (fun M : Matrix _ _ ℝ => M j l) hzstar_R
-          ext dz; simp [h01, h02]
-        exact hsum
+          apply ContinuousLinearMap.ext; intro dz; simp [h01, h02]
+        exact hsum.congr_fderiv (ContinuousLinearMap.ext fun _ => rfl)
       refine (h1.add hRR_d).congr_fderiv ?_
       apply ContinuousLinearMap.ext; intro dz; funext i j
-      change (Hstar * O46WidePolarMatrixAe.toMat (dHL dz) + O46WidePolarMatrixAe.toMat (dHL dz) * Hstar) i j =
-        (matMulBilin m (unpackH zstar.1) (dHL dz) + matMulBilin m (dHL dz) (unpackH zstar.1) + 0) i j
+      change (matMulBilin m (unpackH zstar.1) (dHL dz) + matMulBilin m (dHL dz) (unpackH zstar.1) + 0) i j =
+        (Hstar * O46WidePolarMatrixAe.toMat (dHL dz) + O46WidePolarMatrixAe.toMat (dHL dz) * Hstar) i j
       have hH_eq : unpackH zstar.1 = O46WidePolarMatrixAe.ofMat Hstar := funext fun r s =>
         congrArg (fun M : Matrix _ _ ℝ => M r s) hzstar_H
       rw [hH_eq]; simp [matMulBilin, O46WidePolarMatrixAe.toMat, O46WidePolarMatrixAe.ofMat]
@@ -1016,7 +1022,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
               change (-(O46WidePolarMatrixAe.toMat (dHL (r • a)) * Matrix.diagonal (fun p => 1 - lamS p))) i j =
                 r * (-(O46WidePolarMatrixAe.toMat (dHL a) * Matrix.diagonal (fun p => 1 - lamS p))) i j
               rw [h, Matrix.smul_mul]; simp only [Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]; ring }) zstar := by
-      rw [hasFDerivAt_pi]; intro i; rw [hasFDerivAt_pi]; intro j
+      refine hpi_fderiv fun i j => ?_
       have hH_ij := ((ContinuousLinearMap.proj (R := ℝ) j).comp
         (ContinuousLinearMap.proj (R := ℝ) i)).hasFDerivAt.comp zstar hH_d
       have hPH_d : HasFDerivAt (fun z => ((spdSqrt (StotF z))⁻¹ * O46WidePolarMatrixAe.toMat (unpackH z.1)) i j)
@@ -1030,7 +1036,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
             have p2 := ((ContinuousLinearMap.proj (R := ℝ) j).comp
               (ContinuousLinearMap.proj (R := ℝ) l)).hasFDerivAt.comp zstar hH_d
             exact p1.mul p2
-          · ext dz
+          · apply ContinuousLinearMap.ext; intro dz
             simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.add_apply,
               ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
               ContinuousLinearMap.proj_apply, smul_eq_mul, ContinuousLinearMap.zero_apply,
@@ -1058,7 +1064,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
           Matrix.smul_apply, smul_eq_mul, toMat_ofMat]; rfl
       rw [hM_eq]
       refine ((hH_ij.neg.mul_const (1 - lamS j)).add ((hPH_d.const_mul c).mul_const (kS j))).congr_fderiv ?_
-      ext dz; simp [Matrix.mul_diagonal]
+      apply ContinuousLinearMap.ext; intro dz; simp [Matrix.mul_diagonal]
     have hN_d : HasFDerivAt (fun z => O46WidePolarMatrixAe.ofMat (NF z))
         (LinearMap.toContinuousLinearMap
           { toFun := fun dz => O46WidePolarMatrixAe.ofMat (fun i j =>
@@ -1075,7 +1081,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
               change -(1 + bC j * (μC j / μS i - 1)) * dRL (r • a) i j =
                 r * (-(1 + bC j * (μC j / μS i - 1)) * dRL a i j)
               rw [h]; ring }) zstar := by
-      rw [hasFDerivAt_pi]; intro i; rw [hasFDerivAt_pi]; intro j
+      refine hpi_fderiv fun i j => ?_
       have hR_ij := ((ContinuousLinearMap.proj (R := ℝ) j).comp
         (ContinuousLinearMap.proj (R := ℝ) i)).hasFDerivAt.comp zstar hR_d
       have hPR_d : HasFDerivAt (fun z => ((spdSqrt (StotF z))⁻¹ * O46WidePolarMatrixAe.toMat (unpackR z)) i j)
@@ -1090,7 +1096,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
             have p2 := ((ContinuousLinearMap.proj (R := ℝ) j).comp
               (ContinuousLinearMap.proj (R := ℝ) l)).hasFDerivAt.comp zstar hR_d
             exact p1.mul p2
-          · ext dz
+          · apply ContinuousLinearMap.ext; intro dz
             simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.add_apply,
               ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
               ContinuousLinearMap.proj_apply, smul_eq_mul]
@@ -1107,7 +1113,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
           Matrix.smul_apply, smul_eq_mul]; rfl
       rw [hN_eq]
       refine ((hR_ij.neg.mul_const (1 - lamC j)).add ((hPR_d.const_mul c).mul_const (kC j))).congr_fderiv ?_
-      ext dz
+      apply ContinuousLinearMap.ext; intro dz
       simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
         ContinuousLinearMap.neg_apply, ContinuousLinearMap.comp_apply,
         ContinuousLinearMap.proj_apply, smul_eq_mul, LinearMap.coe_toContinuousLinearMap',
@@ -1145,14 +1151,14 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
                 r * (-(Hstar * O46WidePolarMatrixAe.toMat (dHL a) * Dlam + Dlam * O46WidePolarMatrixAe.toMat (dHL a) * Hstar)) i j
               rw [h]; simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.neg_apply, Matrix.add_apply,
                 Matrix.smul_apply, smul_eq_mul]; ring }) zstar := by
-      rw [hasFDerivAt_pi]; intro i; rw [hasFDerivAt_pi]; intro j
+      refine hpi_fderiv fun i j => ?_
       refine (HasFDerivAt.sum fun l _ => ?_).congr_fderiv ?_
       · have p1 := ((ContinuousLinearMap.proj (R := ℝ) i).comp
           (ContinuousLinearMap.proj (R := ℝ) l)).hasFDerivAt.comp zstar hM_d
         have p2 := ((ContinuousLinearMap.proj (R := ℝ) j).comp
           (ContinuousLinearMap.proj (R := ℝ) l)).hasFDerivAt.comp zstar hM_d
         exact p1.mul p2
-      · ext dz
+      · apply ContinuousLinearMap.ext; intro dz
         simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.add_apply,
           ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
           ContinuousLinearMap.proj_apply, smul_eq_mul, LinearMap.coe_toContinuousLinearMap',
@@ -1185,7 +1191,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         (fun z => by change ((MF z)ᵀ * MF z)ᵀ = (MF z)ᵀ * MF z; rw [Matrix.transpose_mul, Matrix.transpose_transpose])
         (hMTM_spd zstar hzstar_red.2)
       refine h1.congr_fderiv ?_
-      ext dz p q
+      apply ContinuousLinearMap.ext; intro dz; funext p q
       have hX2 : spdSqrt ((MF zstar)ᵀ * MF zstar) = Hstar := by
         rw [hM_star, Matrix.diagonal_transpose]; exact hStot_star ▸ hX_star
       rw [hX2]
@@ -1221,7 +1227,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
               change -(1 + bC j * (μC j / μS i - 1)) * dRL (r • a) i j =
                 r * (-(1 + bC j * (μC j / μS i - 1)) * dRL a i j)
               rw [h]; ring }) zstar := by
-      rw [hasFDerivAt_pi]; intro i; rw [hasFDerivAt_pi]; intro j
+      refine hpi_fderiv fun i j => ?_
       refine (HasFDerivAt.sum fun l _ => ?_).congr_fderiv ?_
       · have p1 : HasFDerivAt (fun z => ((spdSqrt ((MF z)ᵀ * MF z))⁻¹ * (MF z)ᵀ) i l)
             (fderiv ℝ (fun z => ((spdSqrt ((MF z)ᵀ * MF z))⁻¹ * (MF z)ᵀ) i l) zstar) zstar :=
@@ -1233,7 +1239,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         have p2 := ((ContinuousLinearMap.proj (R := ℝ) j).comp
           (ContinuousLinearMap.proj (R := ℝ) l)).hasFDerivAt.comp zstar hN_d
         exact p1.mul p2
-      · ext dz
+      · apply ContinuousLinearMap.ext; intro dz
         simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.add_apply,
           ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
           ContinuousLinearMap.proj_apply, smul_eq_mul, LinearMap.coe_toContinuousLinearMap',
@@ -1256,40 +1262,53 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
                          O46WidePolarMatrixAe.ofMat ((spdSqrt ((MF z)ᵀ * MF z))⁻¹ * (MF z)ᵀ * NF z)) := by
       have hopen : Ω_red ∈ 𝓝 zstar := by
         obtain ⟨_, hM_an, _⟩ := hX_an_at zstar hzstar_red.1
+        have hSt_e : ∀ i j, ContinuousAt (fun z => StotF z i j) zstar := fun i j =>
+          (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j).comp
+            (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) i)).continuous.continuousAt).comp
+            hStot_an.continuousAt
+        have hM_e : ∀ r s, ContinuousAt (fun z => MF z r s) zstar := fun r s =>
+          (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) s).comp
+            (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) r)).continuous.continuousAt).comp
+            hM_an.continuousAt
         have hSt_c : ContinuousAt (fun z => (StotF z).det) zstar :=
           continuous_id.matrix_det.continuousAt.comp
-            (continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j =>
-              ((continuous_apply j).comp (continuous_apply i)).continuousAt.comp hStot_an.continuousAt)
+            (continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j => hSt_e i j)
         have hMTM_c : ContinuousAt (fun z => ((MF z)ᵀ * MF z).det) zstar :=
           continuous_id.matrix_det.continuousAt.comp
-            (continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j =>
-              tendsto_finset_sum _ fun l _ =>
-                (((continuous_apply i).comp (continuous_apply l)).continuousAt.comp hM_an.continuousAt).mul
-                (((continuous_apply j).comp (continuous_apply l)).continuousAt.comp hM_an.continuousAt))
+            (continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j => by
+              rw [ContinuousAt]; simp only [Matrix.mul_apply, Matrix.transpose_apply]
+              exact tendsto_finset_sum Finset.univ fun l _ => (hM_e l i).mul (hM_e l j))
         exact Filter.inter_mem (hSt_c.preimage_mem_nhds (isOpen_ne.mem_nhds hzstar_red.1))
           (hMTM_c.preimage_mem_nhds (isOpen_ne.mem_nhds hzstar_red.2))
-      filter_upwards [hopen] with z ⟨h1, h2⟩
-      simp [redStepXY, h1, h2]
+      filter_upwards [hopen] with z hz
+      exact if_pos hz
     refine (hpack_d.congr_of_eventuallyEq hev_red).congr_fderiv ?_
-    ext dz a
-    · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prodMk_apply,
-        ContinuousLinearMap.prodMap_apply, D, Dx, Dy, packXY, eigX,
-        LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, O46WidePolarMatrixAe.ofMat, O46WidePolarMatrixAe.toMat,
-        Matrix.of_apply]
+    apply ContinuousLinearMap.ext; intro dz
+    refine Prod.ext (funext fun a => ?_) (funext fun a => ?_)
+    · simp only [ContinuousLinearMap.comp_apply, D, Dx, Dy, packXY, eigX,
+        LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+        O46WidePolarMatrixAe.ofMat, O46WidePolarMatrixAe.toMat, Matrix.of_apply]
+      change (match eX a with
+        | Sum.inl p => -((μS p.1.1 * (1 - lamS p.1.2) + μS p.1.2 * (1 - lamS p.1.1)) / (μS p.1.1 + μS p.1.2)) * unpackH dz.1 p.1.1 p.1.2
+        | Sum.inr r => -(1 + bC r.1.2 * (μC r.1.2 / μS r.1.1 - 1)) * unpackR dz r.1.1 r.1.2) =
+        (match eX a with
+        | Sum.inl p => -((μS p.1.1 * (1 - lamS p.1.2) + μS p.1.2 * (1 - lamS p.1.1)) / (μS p.1.1 + μS p.1.2))
+        | Sum.inr r => -(1 + bC r.1.2 * (μC r.1.2 / μS r.1.1 - 1))) * dz.1 a
       cases h : eX a with
       | inl p =>
-          simp only [dHL, ContinuousLinearMap.comp_apply, ContinuousLinearMap.fst_apply,
-            unpackH, LinearMap.coe_mk, AddHom.coe_mk, p.2, ↓reduceDIte]
+          simp only [unpackH, LinearMap.coe_mk, AddHom.coe_mk, p.2, ↓reduceDIte]
           have : eX.symm (Sum.inl p) = a := by rw [← h, Equiv.symm_apply_apply]
           rw [this]
       | inr r =>
-          simp only [dRL, unpackR, LinearMap.coe_mk, AddHom.coe_mk, r.2, ↓reduceDIte]
+          simp only [unpackR, LinearMap.coe_mk, AddHom.coe_mk, r.2, ↓reduceDIte]
           have : eX.symm (Sum.inr r) = a := by rw [← h, Equiv.symm_apply_apply]
           rw [this]
-    · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prodMk_apply,
-        ContinuousLinearMap.prodMap_apply, D, Dx, Dy, packXY, eigY,
-        LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, O46WidePolarMatrixAe.ofMat, O46WidePolarMatrixAe.toMat,
-        Matrix.of_apply, dRL, unpackR]
+    · simp only [ContinuousLinearMap.comp_apply, D, Dx, Dy, packXY, eigY,
+        LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+        O46WidePolarMatrixAe.ofMat, O46WidePolarMatrixAe.toMat, Matrix.of_apply]
+      change -(1 + bC (eY a).1.2 * (μC (eY a).1.2 / μS (eY a).1.1 - 1)) * unpackR dz (eY a).1.1 (eY a).1.2 =
+        -(1 + bC (eY a).1.2 * (μC (eY a).1.2 / μS (eY a).1.1 - 1)) * dz.2 a
+      simp only [unpackR, LinearMap.coe_mk, AddHom.coe_mk]
       have hn : ¬μC (eY a).1.2 < μS (eY a).1.1 := not_lt.mpr (eY a).2.le
       have hsub : (⟨(eY a).1, lt_of_le_of_ne (le_of_not_gt hn) (hμ_ne (eY a).1.1 (eY a).1.2)⟩ : ExpIdx) = eY a := Subtype.ext rfl
       simp only [hn, ↓reduceDIte, hsub, Equiv.symm_apply_apply]
