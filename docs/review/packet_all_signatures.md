@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dcfb04f`, committed `2026-12-31 09:25:22 +0000`)
-- **Generated**: `2026-12-31 09:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 307 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `307` Lean files (`315,155` lines), **`2192`** public `theorem` declarations, **`1548`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=94
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3010c0b`, committed `2026-12-31 10:35:10 +0000`)
+- **Generated**: `2026-12-31 10:41 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 309 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `309` Lean files (`317,431` lines), **`2206`** public `theorem` declarations, **`1554`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=51 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=94
 
 ---
-## All 215 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 217 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -9300,7 +9300,7 @@ theorem a45_t_gt_d_complementary_attn_witness :
 
 ```
 
-## === Pillar `O` (50 modules) ===
+## === Pillar `O` (51 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -14095,6 +14095,44 @@ theorem wide_polar_1xn_zero_hit_counterexample :
 
 ```
 
+### `O46` — O46-R Closure (`O46WidePolarOneByNAe.lean` | Reuses Immutable ID `O46`): — Unconditional Lebesgue-a.e. Top-Mode Convergence for `1 × n` Wide Asymmetric Polar Descent
+*File*: `TheoryLab/NNSubRiemannian/O46WidePolarOneByNAe.lean` (713 lines | 3 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem quasiMeasurePreserving_polarStepU {n : ℕ} (hn : 0 < n) (lam k : Fin n → ℝ) {c : ℝ}
+    (hlam1 : ∀ j, lam j < 1) (hk : ∀ j, 0 < k j) (hc : 0 < c) :
+    QuasiMeasurePreserving (polarStepU lam k c) (volume : Measure (Fin n → ℝ)) volume
+
+theorem wide_polar_1xn_ae_top_mode_convergence {n : ℕ} (hn : 0 < n)
+    (lam k : Fin n → ℝ) {η s : ℝ}
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1)
+    (hk : ∀ i, 0 < k i) (hη : 0 < η) (hs : 0 < s)
+    (htop : ∀ i : Fin n, i ≠ ⟨0, hn⟩ → k i / (2 - lam i) < k ⟨0, hn⟩ / (2 - lam ⟨0, hn⟩)) :
+    let step : (Fin n → ℝ) → (Fin n → ℝ) := fun y i =>
+      (1 - lam i) * y i - (η * s) * (k i * y i / vecNorm2 (fun j => k j * y j))
+    let b : Fin n → ℝ := fun i => 2 - lam i
+    let μ : Fin n → ℝ := fun i => k i / b i
+    ∀ᵐ Y₀ ∂(volume : Measure (Fin n → ℝ)),
+      let Y : ℕ → (Fin n → ℝ) := fun t => step^[t] Y₀
+      let α : ℕ → ℝ := fun t => (η * s) / vecNorm2 (fun j => k j * Y t j)
+      (∀ t : ℕ, Y t ⟨0, hn⟩ ≠ 0) ∧
+      Filter.Tendsto α Filter.atTop (nhds (1 / μ ⟨0, hn⟩)) ∧
+      (∀ i : Fin n, i ≠ ⟨0, hn⟩ → Filter.Tendsto (fun t => Y t i) Filter.atTop (nhds 0)) ∧
+      (∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
+        Filter.Tendsto (fun t => (-1 : ℝ) ^ t * Y t ⟨0, hn⟩) Filter.atTop
+          (nhds (σ * (η * s / b ⟨0, hn⟩))))
+
+theorem wide_polar_1xn_counterexample_on_null_sphere :
+    let lam : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    let k : Fin 2 → ℝ := ![2, 1]
+    let Y₀ : Fin 2 → ℝ := ![Real.sqrt 15 / 2, 1]
+    let u₀ : Fin 2 → ℝ := fun j => k j * Y₀ j
+    uNorm u₀ = 4 ∧
+    phi lam k 1 0 (uNorm u₀) = 0 ∧
+    (volume : Measure (Fin 2 → ℝ)) {u | u ≠ 0 ∧ phi lam k 1 0 (uNorm u) = 0} = 0
+
+```
+
 ### `O47` — O47 (`O-1` | `O02 × O05 × O15 × O41 × O44 × O45`): — Non-Aligned `(a, b)` Asymmetric Polar Dynamics, Hidden Lyapunov No-Limit-Cycle Theorem, — Pareto Frontier `(1/2, b)` vs. `(b, b
 *File*: `TheoryLab/NNSubRiemannian/O47AsymmetricPolarParetoAndCycles.lean` (1309 lines | 11 theorems, 0 lemmas, 2 defs)
 
@@ -18588,7 +18626,7 @@ theorem rotation_epoch_order_obs_witness :
 
 ```
 
-## === Pillar `M` (40 modules) ===
+## === Pillar `M` (41 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -22520,6 +22558,95 @@ theorem mahalanobis_spike_m37_witness :
       let W : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ => 1
       let ΔW : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ => (η / (L : ℝ)) • 1
       DataOpLe Sinv S (modProd (dims := fun _ => 2) (fun k => W k + ΔW k) L - modProd (dims := fun _ => 2) W L) (Real.exp η - 1))
+
+```
+
+### `M37` — M37-R Closure (`M37WidePolarGaussianLaw.lean` | Reuses Immutable ID `M37`): — Genuine Mathlib Gaussian Random-Matrix Law, A.S. Full Rank & Eigenspace Mixing, — and Exact Identifica
+*File*: `TheoryLab/NNSubRiemannian/M37WidePolarGaussianLaw.lean` (1563 lines | 11 theorems, 6 lemmas, 6 defs)
+
+```lean
+theorem orthEquiv_measurePreserving_stdGauss {k : ℕ} (T : (Fin k → ℝ) ≃ₗ[ℝ] (Fin k → ℝ))
+    (hnorm : ∀ z, sqNormVec (T z) = sqNormVec z) :
+    MeasurePreserving T (stdGaussMeasure k) (stdGaussMeasure k)
+
+theorem mvPolynomial_zero_set_volume_zero :
+    ∀ (k : ℕ) (p : MvPolynomial (Fin k) ℝ), p ≠ 0 →
+      (volume : Measure (Fin k → ℝ)) {z | MvPolynomial.eval z p = 0} = 0
+  | 0, p, hp => by
+      have hempty : {z : Fin 0 → ℝ | MvPolynomial.eval z p = 0} = ∅
+
+theorem stdGaussMeasure_mvPoly_zero_null {k : ℕ} (p : MvPolynomial (Fin k) ℝ) (hp : p ≠ 0) :
+    stdGaussMeasure k {z | MvPolynomial.eval z p = 0} = 0
+
+theorem noisyGrad_law_eq_gaussX {m n : ℕ} {B τ : ℝ} (hB : 0 < B) :
+    let μ := stdGaussMeasure (m * n + m * n)
+    let Nfun : (Fin (m * n + m * n) → ℝ) → (Fin m → Fin n → ℝ) := fun z i j => noisyGrad B τ z i j
+    let Xfun : (Fin (m * n + m * n) → ℝ) → (Fin m → Fin n → ℝ) := fun z i j => gaussX z i j
+    μ.map Nfun = μ.map Xfun
+
+theorem noisyGrad_cov_exact {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
+    (i₁ i₂ : Fin m) (j₁ j₂ : Fin n) :
+    let μ := stdGaussMeasure (m * n + m * n)
+    ∫ z, noisyGrad B τ z i₁ j₁ ∂μ = 0 ∧
+    ∫ z, noisyGrad B τ z i₁ j₁ * noisyGrad B τ z i₂ j₂ ∂μ =
+      if i₁ = i₂ ∧ j₁ = j₂ then 1 else 0
+
+theorem noisyGrad_posterior_condExp {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
+    (i : Fin m) (j : Fin n) :
+    let μ := stdGaussMeasure (m * n + m * n)
+    let N := noisyGrad (m := m) (n := n) B τ
+    μ[fun z => gaussX z i j | matComap N] =ᵐ[μ] fun z => batchSignalFactor B τ * N z i j
+
+theorem gaussian_postStepRisk_eq_oneStepRisk {m n : ℕ} {B τ h : ℝ} (hB : 0 < B)
+    (P : (Fin m → Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
+    (hPm : ∀ i j, Measurable (fun M => P M i j))
+    (hPbd : ∀ M, SpecLe (P M) 1)
+    (Rmat : Matrix (Fin n) (Fin n) ℝ) :
+    let μ := stdGaussMeasure (m * n + m * n)
+    let N := noisyGrad (m := m) (n := n) B τ
+    let f_val : ℝ := ∫ z, frobInner (gaussX z) (P (fun i j => gaussX z i j) * Rmat) ∂μ
+    let g_val : ℝ := ∫ z, frobNorm (P (fun i j => gaussX z i j) * Rmat) ^ 2 ∂μ
+    ∫ z, (1 / 2 : ℝ) * frobNorm (gaussX z - h • (P (fun i j => N z i j) * Rmat)) ^ 2 ∂μ =
+      oneStepRisk (m * n : ℝ) B τ h (fun _ => f_val) (fun _ => g_val) 0
+
+theorem noisyGrad_as_full_row_rank {m n : ℕ} (hmn : m ≤ n) {B τ a : ℝ} (hB : 0 < B)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j) :
+    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * n)),
+      let A := noisyGrad B τ z * orthDiag Q (fun j => c j ^ (1 / 2 - a))
+      IsUnit (A * Aᵀ).det
+
+theorem noisyGrad_as_full_col_rank {m n : ℕ} (hnm : n ≤ m) {B τ a : ℝ} (hB : 0 < B)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j) :
+    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * n)),
+      let A := noisyGrad B τ z * orthDiag Q (fun j => c j ^ (1 / 2 - a))
+      IsUnit (Aᵀ * A).det
+
+theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
+    {B τ a : ℝ} (hB : 0 < B)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j)
+    {i₀ j₀ : Fin n} (hne : i₀ ≠ j₀) :
+    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * n)),
+      let A := noisyGrad B τ z * orthDiag Q (fun j => c j ^ (1 / 2 - a))
+      let Proj := Aᵀ * (A * Aᵀ)⁻¹ * A
+      IsUnit (A * Aᵀ).det ∧ (Qᵀ * Proj * Q) i₀ j₀ ≠ 0
+
+theorem gaussian_wide_1x2_end_to_end_witness :
+    let μ := stdGaussMeasure (1 * 2 + 1 * 2)
+    let c : Fin 2 → ℝ := ![4, 1]
+    let Q : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let Rmat : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1]
+    let P_a : ℝ → (Fin 1 → Fin 2 → ℝ) → Matrix (Fin 1) (Fin 2) ℝ := fun a M =>
+      let a₀ := M 0 0 * (2 : ℝ) ^ (1 - 2 * a)
+      let a₁ := M 0 1
+      let nm := Real.sqrt (a₀ ^ 2 + a₁ ^ 2)
+      Matrix.of fun _ j => if j = 0 then a₀ / nm else a₁ / nm
+    let f_indep : ℝ → ℝ := fun a => ∫ z, frobInner (gaussX z) (P_a a (fun i j => gaussX z i j) * Rmat) ∂μ
+    let g_indep : ℝ → ℝ := fun a => ∫ z, frobNorm (P_a a (fun i j => gaussX z i j) * Rmat) ^ 2 ∂μ
+    (∀ B > 0, ∀ j : Fin 2,
+      μ[fun z => gaussX z 0 j | matComap (noisyGrad (m
 
 ```
 

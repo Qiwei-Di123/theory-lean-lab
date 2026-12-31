@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dcfb04f`, committed `2026-12-31 09:25:22 +0000`)
-- **Generated**: `2026-12-31 09:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 307 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `307` Lean files (`315,155` lines), **`2192`** public `theorem` declarations, **`1548`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=94
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3010c0b`, committed `2026-12-31 10:35:10 +0000`)
+- **Generated**: `2026-12-31 10:41 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 309 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `309` Lean files (`317,431` lines), **`2206`** public `theorem` declarations, **`1554`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=51 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=94
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -144,7 +144,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | 🟡 PROTOTYPE behavior (✅ SOLID recurrence library) | `D04, D08–D11, D13, D14` — conditional PL decay (assuming `L'(t) ≤ -2μ L(t)`), summable-step stagnation (under total normalized budget `< 1`), WSD noise floor & exact `O(1/n)` / linear cooldown variance recurrences; disc… |
 | **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39, D42` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, `D39` isotropic MP double descent, AND `… |
 | **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37, D36, D43AttnGrok, D45, D46` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a 3-parameter learned-rotation witness (`S⁺ ≡ 0`, pure… |
-| **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30, M33, M35, M37, M37Mahalanobis, M39` — dimensionally consistent modular bounds (`M01` isotropic-update scaling — note rank-1 `xxᵀ/n` gives `O(1)` feature change at unit Frobenius norm), `M30` linear `μP`, `M33`/`M35` finite-width random-init NTK concentration, **`M37`** (`PARTIAL`: deterministic wide-matrix projector derivative `< 0` when distinct eigenspaces mix + zero aligned counterexample + Kantorovich `f'(b) = 0` shortcut + abstract separable-risk batch no-go; Gaussian random-matrix expectation bridge reopened), **`M37Mahalanobis`** (`M37MahalanobisModularAndRank1Spike.lean`, data-weighted Mahalanobis modular norm, `O(d_in)` rank-1 Pre-RMSNorm spike deflation & `r/σ > μ/σ` isotropic-Muon slowdown), AND **`M39` (`M-SAMPLE-POLAR`, `307` files, `8052/8052` jobs, `55s`, `0` errors, `0` `sorry`)** genuine Mathlib Lebesgue-density `stdGaussMeasure` same-batch posterior `μ[E | σ(G)] =ᵐ G (S + δ_N I)⁻¹`, exact residual covariance & Householder tower law, Cauchy-kernel positivity & comonotone laws, exact two-eigenvalue `a_N* ↗ b + 1` breaking the batch-size no-go, wide `CONDITIONAL` downward cor… |
+| **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30, M33, M35, M37, M37Mahalanobis, M39` — dimensionally consistent modular bounds (`M01` isotropic-update scaling — note rank-1 `xxᵀ/n` gives `O(1)` feature change at unit Frobenius norm), `M30` linear `μP`, `M33`/`M35` finite-width random-init NTK concentration, **`M37` + `M37-R`** (**`🟢 VERIFIED`**, `308` files, `3,765` decls, `20s` build, `0` errors, `0` `sorry`, `0` warnings: deterministic wide-matrix projector derivative `< 0` when distinct eigenspaces mix + zero aligned counterexample + Kantorovich `f'(b) = 0` shortcut + genuine Mathlib `stdGaussMeasure` orthogonal invariance, `MvPolynomial` zero-set nullity, `B, τ`-independent `noisyGrad` law & exact Bayesian posterior, exact `oneStepRisk` identification, a.s. full row/col rank & a.s. eigenspace mixing for all `1 ≤ m < n`, and end-to-end `1 × 2` Gaussian witness w/ dominated-convergence `g'(0) < 0` & `lr_optimized_batch_size_nogo`), **`M37Mahalanobis`** (`M37MahalanobisModularAndRank1Spike.lean`, data-weighted Mahalanobis modular norm, `O(d_in)` rank-1 Pre-RMSNorm spike deflation & `r/σ > μ/σ` isotropic-Muon slowdown), AND **`M39` (`M-SAMPLE-POLAR`, `307` files, `8052/8052` jobs, `55s`, `0` errors, `0` `sorry`)** genuine Mathlib Lebesgue-density `stdGaussMeasure` same-batch posterior `μ[E | σ(G)] =ᵐ G (S + δ_N I)⁻¹`, exact residual covariance & Householder tower law, Cauchy-kernel positivity & comonotone laws, exact two-eigenvalue `a_N* ↗ b + 1` breaking the batch-size no-go, wide `CONDITIONAL` downward cor… |
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31, M36` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction, `M31` dynamic WD control, AND **`M36`** coercive energy bounds, exact cross-pattern imba… |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID conditional + 1 witness (🟡 PROTOTYPE architecture transfer) | `M03, M07, O37, D46` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking discharged on a 3-parameter learned-rotation witness, AND `… |
 | **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13, M32` — scaling laws from prescribed spectra PLUS `M32` (`272` files, `2,903` decls): first-principles `2^L × 2^L` hierarchical-tree Haar & discrete 1D periodic Sobolev/Matérn emergence (`γ =… |
@@ -283,7 +283,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A44`** (13 thms): A44 (`A-3` | `A39 × A41 × A43`): — Exact Backpropagation PL, Multi-Step Joint `(B_t, W_t)` Pre-Norm Self-Atten…
 - **`A45`** (6 thms): A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asy…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (50 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (51 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -331,6 +331,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O45`** (21 thms): O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniq…
 - **`O46`** (16 thms): O46 (`O-5` | `O40 × O42 × E04`): — Exact `AdamW` Implicit Regularizer, Global Nonlinear Stateful `(w_t, m_t, v…
 - **`O46`** (7 thms): O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Nonconvex Coerc…
+- **`O46`** (3 thms): O46-R Closure (`O46WidePolarOneByNAe.lean` | Reuses Immutable ID `O46`): — Unconditional Lebesgue-a.e. Top-Mod…
 - **`O47`** (11 thms): O47 (`O-1` | `O02 × O05 × O15 × O41 × O44 × O45`): — Non-Aligned `(a, b)` Asymmetric Polar Dynamics, Hidden Ly…
 - **`O48`** (8 thms): O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`): — Gauge-Covariant Two-Sided Polar Balance Preservation on…
 - **`O49`** (21 thms): O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (Wi…
@@ -384,7 +385,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D45`** (4 thms): D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the …
 - **`D46`** (3 thms): D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable He…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (40 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (41 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -422,6 +423,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M35`** (15 thms): M35 (`M-1` | `M33 × M34`): Random-Init `λ_min(K(0))` & Output Concentration, — Unconditional High-Probability …
 - **`M36`** (15 thms): M36 (`M-2` | `M05 × M31`): — Coercive Regularized-MSE Energy Bounds, ReLU Kink-Crossing Trajectories & Post-Cr…
 - **`M37`** (13 thms): M37 (`M × A` | `M01 × A15 × A39 × O07` | Motivated by `P01`): — Data-Weighted Mahalanobis Modular Norm, Two-Si…
+- **`M37`** (11 thms): M37-R Closure (`M37WidePolarGaussianLaw.lean` | Reuses Immutable ID `M37`): — Genuine Mathlib Gaussian Random-…
 - **`M37`** (10 thms): M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Pr…
 - **`M38`** (15 thms): M38 (`M-5` | `M29 × M34 × A44`): — Two-Layer Causal Induction Heads: Sharp 1-Layer Impossibility, Exact `S_d` …
 - **`M39`** (14 thms): M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Brea…

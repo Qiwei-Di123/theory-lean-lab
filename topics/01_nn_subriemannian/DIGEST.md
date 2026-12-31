@@ -9215,3 +9215,34 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ### 审阅结论（防作弊审计）
 - **锁死了什么**：`lake build` **`8052/8052` jobs 全部通过**（`D43` 仅 **`32s`** 编译，`TheoryLab` `4.4s`，**0 错误、0 `sorry`**，仅 2 条无害存在量词名称提示）；`check_integrity.py` 通过（**`307` 个 Lean 文件、0 `sorry`、0 自定义公理**）；全库 **`3,748`** 条声明（较 `A45` 新增 **`+59`** 条，`77,052` 常量）公理审计 **`ALL KERNEL AXIOMS CLEAN!`**（`6/6` 条公开 `D43` 定理逐字确认 `⊆ [propext, Classical.choice, Quot.sound]`）。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`D43-R` 从 `🟡 PARTIAL` 正式升级为 **`🟢 VERIFIED` / `FULL_TARGET`**！）。
+
+---
+
+## `M37` 升级闭环 (`M37-R` | `M01 × O05 × O07 × O45` | 第 `308` 个 Lean 文件，零警告收官！) — 真实高斯随机矩阵定律、几乎处处满秩与特征子空间混合及 `oneStepRisk` 精确识别
+- **状态**：`🟢 VERIFIED`（正交不变性 / 多元多项式零集零测 / `noisyGrad` 同分布与后验 / `oneStepRisk` 精确识别 / 全形状 a.s. 满秩与宽矩阵 a.s. 特征子空间混合均为 **`FULL_TARGET` / `EXACT_INSTANCE`**，`1×2` 高斯端到端见证 **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**，整体 **`MINOR_DIFF`** | Commit `3010c0b` | CI run `52949085174` | `308` 个 Lean 文件，`8053/8053` jobs，全库 **`3,765`** 条验证声明）
+
+### 一句话白话
+彻底关闭了 Referee R2 对 `M37` 重开的高斯随机矩阵期望桥义务：在 Mathlib 原生 Lebesgue 密度概率空间 `stdGaussMeasure` 上，不再把 `f(a), g(a)` 和“与批大小 `B` 无关”当成抽象假设，而是直接构造真实带噪梯度 `N = (X + τ Z / √B) / √(1 + τ²/B)`，证明它的精确分布严格等于标准高斯（`f, g` **真正与 `B, τ` 无关**！）、精确贝叶斯后验均值等于 `batchSignalFactor B τ * N`、期望一步风险精确等于 `M37.oneStepRisk`，并且对**任意宽矩阵 `1 ≤ m < n`** 证明行空间投影 `Π_a` **几乎处处满秩且几乎处处混叠任意一对不同特征方向 `i₀ ≠ j₀`**！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **核心前提与零代理构建**：
+  1. **通用测度论地基**：`orthEquiv_measurePreserving_stdGauss`（任意保欧氏范数线性等价保持 `stdGaussMeasure k`）+ `mvPolynomial_zero_set_volume_zero` / `stdGaussMeasure_mvPoly_zero_null`（任意非零实多元多项式零点集 Lebesgue 与高斯测度严格为 `0`）；
+  2. **高斯模型与后验**：`rotEquiv` 二维正交旋转证明 `μ.map noisyGrad = μ.map gaussX`，`Householder` 反射证明 `μ[X_{ij} | σ(N)] =ᵐ batchSignalFactor B τ * N_{ij}`，以及任意可测且 `SpecLe (P M) 1` 极分解映射和任意整形矩阵 `Rmat` 下的精确恒等式 `gaussian_postStepRisk_eq_oneStepRisk`；
+  3. **任意形状 a.s. 秩与混合**：用 `scaledMpoly` 的 `det` 与 `adjugate` 多项式直接证得 `m ≤ n` 几乎处处满行秩、`m ≥ n` 几乎处处满列秩，以及 `1 ≤ m < n` 时对所有 `i₀ ≠ j₀` 都有 `(Qᵀ Π_a Q)_{i₀ j₀} ≠ 0` 几乎处处成立；
+  4. **内核超时排查与工程化**：通过将大 `let` 块拆成小 `private lemma` 并用直接 `Measure.map_apply` 替代 `QuasiMeasurePreserving.ae`，彻底消除了 4 处内核 `whnf` 超时（单文件编译从 `186s` 暴降到 **`20s`**，**0 警告**！）。
+- **透明审阅注记（`MINOR_DIFF`）**：
+  - **(a)** `gaussian_wide_1x2_end_to_end_witness` 第 5 条合取把 `∀ a ∈ S, 0 < f_indep a ∧ 0 < g_indep a` 作为假设传入，未在见证内单独证正性；
+  - **(b)** 见证的 docstring 提及复用 `M37.wide_projector_curvature_cost_hasDerivAt`，实际编译证明为直接在 `1×2` 上内联求导并给出精确一致上界 `|dgp| ≤ (3/2) log 4`（公式完全一致，无任何缩水）；
+  - **(c)** 信号与噪声假设为各向同性 i.i.d. 高斯（`m ≥ 2` 矩阵平方根导数 `symSqrt_hasMatDerivAt_of_sq` 与随机 Wishart `X` 仍开放）。因此 **`M-1` 诚实保持 `🟡 PROTOTYPE`**。
+
+### 极简具体例子（`gaussian_wide_1x2_end_to_end_witness`）
+- **最小宽矩阵 `1×2` 高斯实例**：在 `stdGaussMeasure 4` 上取 `m = 1, n = 2, C = diag(4, 1), b = 0, τ = 1, Rmat = diag(2, 1)`，极分解映射 `P_a(M) = (a₀, a₁) / √(a₀² + a₁²)`（其中 `a₀ = M₀₀ · 2^{1-2a}, a₁ = M₀₁`）：
+  1. 对所有 `B > 0`，精确后验 `μ[X₀ⱼ | σ(N)] =ᵐ α(B, 1) N₀ⱼ`；
+  2. 对所有 `B > 0, h, a ∈ ℝ`，期望一步风险精确等于 `oneStepRisk 2 B 1 h f_indep g_indep a`，且 `f_indep, g_indep` 完全独立于 `B`；
+  3. 对所有 `B > 0, a ∈ ℝ`，几乎处处满行秩且 `(Π_a)_{0, 1} ≠ 0`；
+  4. 通过控制收敛积分求导严格证得 `g_indep'(0) < 0`（曲率惩罚项在 `a = 0` 处严格下降），并在任何 `S` 上证得优化步长后的批大小 No-Go 等价性！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：`lake build` **`8053/8053` jobs 全部通过**（`M37WidePolarGaussianLaw` 仅 **`20s`** 编译，`TheoryLab` `4.5s`，**0 错误、0 `sorry`、0 警告**！）；`check_integrity.py` 通过（**`308` 个 Lean 文件、0 `sorry`、0 自定义公理**）；全库 **`3,765`** 条声明（较 `D43-R` 新增 **`+17`** 条，`77,191` 常量）公理审计 **`ALL KERNEL AXIOMS CLEAN!`**（**`17/17`** 条公开 `M37GaussianLaw` 定理逐字确认 `⊆ [propext, Classical.choice, Quot.sound]`）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（`M37-R` 从 `🟡 NEEDS_FIX` 正式升级为 **`🟢 VERIFIED` / `FULL_TARGET`**！）。
+

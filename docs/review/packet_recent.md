@@ -20,14 +20,105 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dcfb04f`, committed `2026-12-31 09:25:22 +0000`)
-- **Generated**: `2026-12-31 09:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 307 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `307` Lean files (`315,155` lines), **`2192`** public `theorem` declarations, **`1548`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=40 (Macro Effective Theory) | Base=94
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3010c0b`, committed `2026-12-31 10:35:10 +0000`)
+- **Generated**: `2026-12-31 10:41 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 309 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `309` Lean files (`317,431` lines), **`2206`** public `theorem` declarations, **`1554`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=51 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=94
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M37` — M37-R Closure (`M37WidePolarGaussianLaw.lean` | Reuses Immutable ID `M37`): — Genuine Mathlib Gaussian Random-Matrix Law, A.S. Full Rank & Eigenspace Mixing, — and Exact Identifica
+*File*: `TheoryLab/NNSubRiemannian/M37WidePolarGaussianLaw.lean` (1563 lines | 11 theorems, 6 lemmas, 6 defs)
+
+**Definitions**: `gaussX`, `gaussZ`, `noisyGrad`, `rotVecMap`, `rotEquiv`, `orthRightEquiv`
+
+```lean
+theorem orthEquiv_measurePreserving_stdGauss {k : ℕ} (T : (Fin k → ℝ) ≃ₗ[ℝ] (Fin k → ℝ))
+    (hnorm : ∀ z, sqNormVec (T z) = sqNormVec z) :
+    MeasurePreserving T (stdGaussMeasure k) (stdGaussMeasure k)
+
+theorem mvPolynomial_zero_set_volume_zero :
+    ∀ (k : ℕ) (p : MvPolynomial (Fin k) ℝ), p ≠ 0 →
+      (volume : Measure (Fin k → ℝ)) {z | MvPolynomial.eval z p = 0} = 0
+  | 0, p, hp => by
+      have hempty : {z : Fin 0 → ℝ | MvPolynomial.eval z p = 0} = ∅
+
+theorem stdGaussMeasure_mvPoly_zero_null {k : ℕ} (p : MvPolynomial (Fin k) ℝ) (hp : p ≠ 0) :
+    stdGaussMeasure k {z | MvPolynomial.eval z p = 0} = 0
+
+theorem noisyGrad_law_eq_gaussX {m n : ℕ} {B τ : ℝ} (hB : 0 < B) :
+    let μ := stdGaussMeasure (m * n + m * n)
+    let Nfun : (Fin (m * n + m * n) → ℝ) → (Fin m → Fin n → ℝ) := fun z i j => noisyGrad B τ z i j
+    let Xfun : (Fin (m * n + m * n) → ℝ) → (Fin m → Fin n → ℝ) := fun z i j => gaussX z i j
+    μ.map Nfun = μ.map Xfun
+
+theorem noisyGrad_cov_exact {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
+    (i₁ i₂ : Fin m) (j₁ j₂ : Fin n) :
+    let μ := stdGaussMeasure (m * n + m * n)
+    ∫ z, noisyGrad B τ z i₁ j₁ ∂μ = 0 ∧
+    ∫ z, noisyGrad B τ z i₁ j₁ * noisyGrad B τ z i₂ j₂ ∂μ =
+      if i₁ = i₂ ∧ j₁ = j₂ then 1 else 0
+
+theorem noisyGrad_posterior_condExp {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
+    (i : Fin m) (j : Fin n) :
+    let μ := stdGaussMeasure (m * n + m * n)
+    let N := noisyGrad (m := m) (n := n) B τ
+    μ[fun z => gaussX z i j | matComap N] =ᵐ[μ] fun z => batchSignalFactor B τ * N z i j
+
+theorem gaussian_postStepRisk_eq_oneStepRisk {m n : ℕ} {B τ h : ℝ} (hB : 0 < B)
+    (P : (Fin m → Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
+    (hPm : ∀ i j, Measurable (fun M => P M i j))
+    (hPbd : ∀ M, SpecLe (P M) 1)
+    (Rmat : Matrix (Fin n) (Fin n) ℝ) :
+    let μ := stdGaussMeasure (m * n + m * n)
+    let N := noisyGrad (m := m) (n := n) B τ
+    let f_val : ℝ := ∫ z, frobInner (gaussX z) (P (fun i j => gaussX z i j) * Rmat) ∂μ
+    let g_val : ℝ := ∫ z, frobNorm (P (fun i j => gaussX z i j) * Rmat) ^ 2 ∂μ
+    ∫ z, (1 / 2 : ℝ) * frobNorm (gaussX z - h • (P (fun i j => N z i j) * Rmat)) ^ 2 ∂μ =
+      oneStepRisk (m * n : ℝ) B τ h (fun _ => f_val) (fun _ => g_val) 0
+
+theorem noisyGrad_as_full_row_rank {m n : ℕ} (hmn : m ≤ n) {B τ a : ℝ} (hB : 0 < B)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j) :
+    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * n)),
+      let A := noisyGrad B τ z * orthDiag Q (fun j => c j ^ (1 / 2 - a))
+      IsUnit (A * Aᵀ).det
+
+theorem noisyGrad_as_full_col_rank {m n : ℕ} (hnm : n ≤ m) {B τ a : ℝ} (hB : 0 < B)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j) :
+    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * n)),
+      let A := noisyGrad B τ z * orthDiag Q (fun j => c j ^ (1 / 2 - a))
+      IsUnit (Aᵀ * A).det
+
+theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
+    {B τ a : ℝ} (hB : 0 < B)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j)
+    {i₀ j₀ : Fin n} (hne : i₀ ≠ j₀) :
+    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * n)),
+      let A := noisyGrad B τ z * orthDiag Q (fun j => c j ^ (1 / 2 - a))
+      let Proj := Aᵀ * (A * Aᵀ)⁻¹ * A
+      IsUnit (A * Aᵀ).det ∧ (Qᵀ * Proj * Q) i₀ j₀ ≠ 0
+
+theorem gaussian_wide_1x2_end_to_end_witness :
+    let μ := stdGaussMeasure (1 * 2 + 1 * 2)
+    let c : Fin 2 → ℝ := ![4, 1]
+    let Q : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let Rmat : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1]
+    let P_a : ℝ → (Fin 1 → Fin 2 → ℝ) → Matrix (Fin 1) (Fin 2) ℝ := fun a M =>
+      let a₀ := M 0 0 * (2 : ℝ) ^ (1 - 2 * a)
+      let a₁ := M 0 1
+      let nm := Real.sqrt (a₀ ^ 2 + a₁ ^ 2)
+      Matrix.of fun _ j => if j = 0 then a₀ / nm else a₁ / nm
+    let f_indep : ℝ → ℝ := fun a => ∫ z, frobInner (gaussX z) (P_a a (fun i j => gaussX z i j) * Rmat) ∂μ
+    let g_indep : ℝ → ℝ := fun a => ∫ z, frobNorm (P_a a (fun i j => gaussX z i j) * Rmat) ^ 2 ∂μ
+    (∀ B > 0, ∀ j : Fin 2,
+      μ[fun z => gaussX z 0 j | matComap (noisyGrad (m
+
+```
 
 ### `M39` — M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Breaks the Gaussian Batch-Size No-Go — via Posterior Spectral Shrinkage
 *File*: `TheoryLab/NNSubRiemannian/M39SampleBatchPosteriorPolar.lean` (2514 lines | 14 theorems, 43 lemmas, 22 defs)
@@ -593,117 +684,5 @@ theorem o49_nonquad_critical_batch_witness :
     ((1 : ℝ) / (1 * (1 / 10000)) - (2 - 1) = 9999) ∧
     (100 * ((1 : ℝ) / (1 * (1 / 100)) - (2 - 1)) < (1 : ℝ) / (1 * (1 / 10000)) - (2 - 1)) ∧
     deriv (deriv nonconvexPLObj) (Real.pi / 2) < 0
-
-```
-
-### `M38` — M38 (`M-5` | `M29 × M34 × A44`): — Two-Layer Causal Induction Heads: Sharp 1-Layer Impossibility, Exact `S_d` Full-Matrix — Symmetry Reduction, 3-Stage Circuit Emergence & Uncondit
-*File*: `TheoryLab/NNSubRiemannian/M38TwoLayerInductionHead.lean` (1902 lines | 15 theorems, 34 lemmas, 32 defs)
-
-**Definitions**: `oneHot`, `vecDot`, `vecNormSq`, `matVec`, `matFrobInner`, `oneLayerAttn`, `projCenter`, `attn1Prob`, `sVal`, `sValDeriv`, `attn2Prob`, `outZ`, `outQ`, `outQOff`, `indLossAt`, `indPopCE`, `layer1Out`, `fullAttn2Prob`, ... (+14 more)
-
-```lean
-theorem oneLayerAttn_perm_inv {m d : ℕ} (Q K Wv Wo : Matrix (Fin d) (Fin d) ℝ)
-    (q : Fin d) (y : Fin m ↪ Fin d) (σ : Equiv.Perm (Fin m)) :
-    oneLayerAttn Q K Wv Wo q (σ.toEmbedding.trans y) = oneLayerAttn Q K Wv Wo q y
-
-theorem oneLayer_permEquiv_mse_lower {m d : ℕ} (hm : 0 < m)
-    (y : Fin m ↪ Fin d) (f : Fin d → ℝ) :
-    ((m : ℝ) - 1) / (m : ℝ) ≤
-      (1 / (m : ℝ)) * ∑ t : Fin m, vecNormSq (fun i => f i - oneHot (y t) i)
-
-theorem oneLayer_permEquiv_ce_lower {m d : ℕ} (hm : 0 < m)
-    (y : Fin m ↪ Fin d) (p : Fin d → ℝ)
-    (hp_pos : ∀ c : Fin d, 0 < p c) (hp_sum : ∑ c : Fin d, p c = 1) :
-    Real.log (m : ℝ) ≤ (1 / (m : ℝ)) * ∑ t : Fin m, (-Real.log (p (y t)))
-
-theorem oneLayer_permEquiv_top1_upper {m d : ℕ} (hm : 0 < m)
-    (y : Fin m ↪ Fin d) (pred : Fin d) :
-    (1 / (m : ℝ)) * (∑ t : Fin m, if pred = y t then (1 : ℝ) else 0) ≤ 1 / (m : ℝ)
-
-theorem matrix_eq_smul_projCenter_of_perm_inv_rowSum_zero {d : ℕ} (hd : 2 ≤ d)
-    (G : Matrix (Fin d) (Fin d) ℝ)
-    (hperm : ∀ (π : Equiv.Perm (Fin d)) (i j : Fin d), G (π i) (π j) = G i j)
-    (hrow : ∀ i : Fin d, ∑ j : Fin d, G i j = 0) :
-    G = (matFrobInner G (projCenter d) / ((d : ℝ) - 1)) • projCenter d
-
-theorem fullIndPopCE_eq_reduced {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) :
-    fullIndPopCE m d α (β • projCenter d) (w • projCenter d) = indPopCE m d α β w
-
-theorem fullGradW_eq_smul_projCenter {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    (α β w : ℝ) :
-    fullGradW m d α (β • projCenter d) (w • projCenter d) =
-      (gradW m d α β w / ((d : ℝ) - 1)) • projCenter d
-
-theorem fullGradB_eq_smul_projCenter {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    (α β w : ℝ) :
-    fullGradB m d α (β • projCenter d) (w • projCenter d) =
-      (gradBeta m d α β w / ((d : ℝ) - 1)) • projCenter d
-
-theorem hasDerivAt_fullIndPopCE_alpha_sym {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    (α β w : ℝ) :
-    HasDerivAt (fun α' => fullIndPopCE m d α' (β • projCenter d) (w • projCenter d))
-      (gradAlpha m d α β w) α
-
-theorem fullIndGD_stays_on_sym_manifold {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    (η : ℕ → ℝ) (t : ℕ) :
-    let s := indGD m d η t
-    fullIndGD m d η t = (s.1, s.2.1 • projCenter d, s.2.2 • projCenter d)
-
-theorem indDelta_lower_and_pos {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (w : ℝ) (u : Fin m) :
-    attn2Prob α β u u * ((d : ℝ) - (m : ℝ)) * outQOff m d α β w u ≤ indDelta m d α β w u ∧
-    0 < indDelta m d α β w u
-
-theorem indPopCE_grad_signs {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
-    {α β w : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hw : 0 ≤ w) :
-    gradW m d α β w < 0 ∧
-    gradBeta m d α β w ≤ 0 ∧ (0 < w → gradBeta m d α β w < 0) ∧
-    gradAlpha m d α β w ≤ 0 ∧ (0 < β → 0 < w → gradAlpha m d α β w < 0)
-
-theorem indGD_three_stage_emergence {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
-    {η : ℕ → ℝ} (hη : ∀ t, 0 < η t) :
-    let s1 := indGD m d η 1
-    let s2 := indGD m d η 2
-    let s3 := indGD m d η 3
-    s1.1 = 0 ∧ s1.2.1 = 0 ∧ s1.2.2 = η 0 * (1 / (m : ℝ) - 1 / (d : ℝ)) ∧ 0 < s1.2.2 ∧
-    s2.1 = 0 ∧ 0 < s2.2.1 ∧ s1.2.2 < s2.2.2 ∧
-    0 < s3.1 ∧ s2.2.1 < s3.2.1 ∧ s2.2.2 < s3.2.2
-
-theorem twoLayer_induction_global_convergence {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
-    {η : ℕ → ℝ} (hη : ∀ t, 0 < η t)
-    (hsum_div : Filter.Tendsto (fun t => ∑ s ∈ Finset.range t, η s) Filter.atTop Filter.atTop) :
-    let traj := fullIndGD m d η
-    let red := indGD m d η
-    (∀ t : ℕ, traj t = ((red t).1, (red t).2.1 • projCenter d, (red t).2.2 • projCenter d)) ∧
-    Filter.Tendsto (fun t => (red t).2.2) Filter.atTop Filter.atTop ∧
-    (∀ t : ℕ, 2 ≤ t → ∀ (x : Fin (m + 1) ↪ Fin d) (u : Fin m) (i : Fin d), i ≠ x u.succ →
-      fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u i <
-      fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u (x u.succ)) ∧
-    Filter.Tendsto (fun t => fullIndPopCE m d (traj t).1 (traj t).2.1 (traj t).2.2)
-      Filter.atTop (nhds 0)
-
-theorem m38_induction_head_witness :
-    (∀ (y : Fin 2 ↪ Fin 3) (f : Fin 3 → ℝ) (p : Fin 3 → ℝ) (pred : Fin 3),
-      (∀ c, 0 < p c) → ∑ c, p c = 1 →
-      (1 / 2 : ℝ) ≤ (1 / 2) * ∑ t : Fin 2, vecNormSq (fun i => f i - oneHot (y t) i) ∧
-      Real.log 2 ≤ (1 / 2) * ∑ t : Fin 2, (-Real.log (p (y t))) ∧
-      (1 / 2 : ℝ) * (∑ t : Fin 2, if pred = y t then (1 : ℝ) else 0) ≤ 1 / 2) ∧
-    (let traj := fullIndGD 2 3 (fun _ => 1)
-     let red := indGD 2 3 (fun _ => 1)
-     (red 1).2.2 = 1 / 6 ∧
-     0 < (red 3).1 ∧ 0 < (red 3).2.1 ∧ 0 < (red 3).2.2 ∧
-     (∀ t : ℕ, 2 ≤ t → ∀ (x : Fin 3 ↪ Fin 3) (u : Fin 2) (i : Fin 3), i ≠ x u.succ →
-       fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u i <
-       fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u (x u.succ)) ∧
-     Filter.Tendsto (fun t => fullIndPopCE 2 3 (traj t).1 (traj t).2.1 (traj t).2.2)
-       Filter.atTop (nhds 0)) ∧
-    (∀ (y : Fin 3 ↪ Fin 4) (f : Fin 4 → ℝ) (p : Fin 4 → ℝ) (pred : Fin 4),
-      (∀ c, 0 < p c) → ∑ c, p c = 1 →
-      (2 / 3 : ℝ) ≤ (1 / 3) * ∑ t : Fin 3, vecNormSq (fun i => f i - oneHot (y t) i) ∧
-      Real.log 3 ≤ (1 / 3) * ∑ t : Fin 3, (-Real.log (p (y t))) ∧
-      (1 / 3 : ℝ) * (∑ t : Fin 3, if pred = y t then (1 : ℝ) else 0) ≤ 1 / 3) ∧
-    (let traj := fullIndGD 3 4 (fun _ => 1)
-     Filter.Tendsto (fun t => fullIndPopCE 3 4 (traj t).1 (traj t).2.1 (traj t).2.2)
-       Filter.atTop (nhds 0))
 
 ```
