@@ -896,16 +896,14 @@ theorem soft_aux_escapes_dead_expert {r0 : ℝ} (hr0 : 0 < r0) :
       hexp_sig, hexp_1m]
     rw [show r * (1 / 2) = r / 2 by ring, show r * (-1 / 2) = -r / 2 by ring,
         add_comm (Real.exp (-r / 2))]
-    have hs1 : Real.exp (r / 2) * (Real.exp (r / 2) + Real.exp (-r / 2))⁻¹ =
-        A42MoESSM.selSigmoid r := by rwa [← div_eq_mul_inv]
-    have hs2 : Real.exp (-r / 2) * (Real.exp (r / 2) + Real.exp (-r / 2))⁻¹ =
-        1 - A42MoESSM.selSigmoid r := by rwa [← div_eq_mul_inv]
-    have hs1_sq : Real.exp (r / 2) ^ 2 * (Real.exp (r / 2) + Real.exp (-r / 2))⁻¹ ^ 2 =
-        A42MoESSM.selSigmoid r ^ 2 := by rw [← mul_pow, hs1]
-    have hs2_sq : Real.exp (-r / 2) ^ 2 * (Real.exp (r / 2) + Real.exp (-r / 2))⁻¹ ^ 2 =
-        (1 - A42MoESSM.selSigmoid r) ^ 2 := by rw [← mul_pow, hs2]
-    simp_rw [mul_assoc, hs1, hs2, hs1_sq, hs2_sq]
-    ring
+    have hq_pos : 0 < Real.exp (r / 2) + Real.exp (-r / 2) := by positivity
+    have hs1 : Real.exp (r / 2) = A42MoESSM.selSigmoid r * (Real.exp (r / 2) + Real.exp (-r / 2)) :=
+      (div_eq_iff hq_pos.ne').mp hexp_sig
+    have hs2 : Real.exp (-r / 2) = (1 - A42MoESSM.selSigmoid r) * (Real.exp (r / 2) + Real.exp (-r / 2)) :=
+      (div_eq_iff hq_pos.ne').mp hexp_1m
+    set q : ℝ := Real.exp (r / 2) + Real.exp (-r / 2)
+    rw [hs1, hs2]
+    field_simp [hq_pos.ne']; ring
   obtain ⟨hp0, hp1⟩ := A42MoESSM.selSigmoid_bounds r0
   have hp_gt : 1 / 2 < p := by
     dsimp only [p]; unfold A42MoESSM.selSigmoid
