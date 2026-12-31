@@ -900,7 +900,11 @@ theorem soft_aux_escapes_dead_expert {r0 : ℝ} (hr0 : 0 < r0) :
         A42MoESSM.selSigmoid r := by rwa [← div_eq_mul_inv]
     have hs2 : Real.exp (-r / 2) * (Real.exp (r / 2) + Real.exp (-r / 2))⁻¹ =
         1 - A42MoESSM.selSigmoid r := by rwa [← div_eq_mul_inv]
-    simp_rw [mul_assoc, hs1, hs2]
+    have hs1_sq : Real.exp (r / 2) ^ 2 * (Real.exp (r / 2) + Real.exp (-r / 2))⁻¹ ^ 2 =
+        A42MoESSM.selSigmoid r ^ 2 := by rw [← mul_pow, hs1]
+    have hs2_sq : Real.exp (-r / 2) ^ 2 * (Real.exp (r / 2) + Real.exp (-r / 2))⁻¹ ^ 2 =
+        (1 - A42MoESSM.selSigmoid r) ^ 2 := by rw [← mul_pow, hs2]
+    simp_rw [mul_assoc, hs1, hs2, hs1_sq, hs2_sq]
     ring
   obtain ⟨hp0, hp1⟩ := A42MoESSM.selSigmoid_bounds r0
   have hp_gt : 1 / 2 < p := by
