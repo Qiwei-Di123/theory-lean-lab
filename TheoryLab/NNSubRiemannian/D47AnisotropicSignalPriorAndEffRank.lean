@@ -341,11 +341,11 @@ theorem blt_ridge_v_sandwich {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h2k : 2 *
     linarith
   exact ⟨heffS_pos, hv_lo, hv_hi⟩
 
+set_option maxHeartbeats 400000 in
 /-- **D47 Theorem 2b (Non-Asymptotic BLT / Tsigler–Bartlett Risk Bound for All `λ ≥ 0`)**:
 Under `0 < n < p`, `4 * k ≤ n`, `2 n sTail ≤ S_k + n λ`, and `16 n Q_k ≤ (S_k + n λ)²`,
 proves `D_Σ ≥ 1/2` and the exact non-asymptotic bias, variance, and total-risk bounds with
 universal constants (`2, 4`). -/
-set_option maxHeartbeats 400000 in
 theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h4k : 4 * k ≤ n)
     {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) (β : Fin p → ℝ) {σ sTail lam v : ℝ}
     (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
@@ -585,7 +585,10 @@ theorem twoEig_aligned_ridgeless_strictly_optimal :
   intro s β
   have hs : ∀ k : Fin 2, 0 < s k := fun k => by fin_cases k <;> simp [s]
   have h10 := twoEig_ridgeless_exact (a := 10) (by norm_num) (1 / 2)
-  have hs_eq : ![(10 : ℝ) ^ 2, 1] = s := by ext k; fin_cases k <;> (simp [s]; norm_num)
+  have hs_eq : ![(10 : ℝ) ^ 2, 1] = s := by
+    ext k; fin_cases k
+    · simp [s]; norm_num
+    · simp [s]
   have hF0 : D42AnisoDD.silvF s 2 (1 / 10) = 0 := by
     have := h10.1; rw [hs_eq] at this; simpa only [one_div] using this
   have hR0 : D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) = 501 / 80 := by
