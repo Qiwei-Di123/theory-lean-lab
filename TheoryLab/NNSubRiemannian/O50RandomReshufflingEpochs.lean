@@ -639,7 +639,7 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
     have hdisp : rrEpoch grad η π x0 - x0 = -(η * (n : ℝ)) • g_eff := by
       have h := rrInner_sub_start grad η π x0 (le_refl n)
       have hfilt : Finset.univ.filter (fun j : Fin n => j.val < n) = Finset.univ := by
-        ext j; simp [j.isLt]
+        ext j; simp
       rw [hfilt] at h
       calc rrEpoch grad η π x0 - x0
           = -η • ∑ j : Fin n, grad (π j) (rrInner grad η π x0 j.val) := h
@@ -695,7 +695,10 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
         _ = (L ^ 2 / (n : ℝ)) * ∑ j : Fin n, ‖rrInner grad η π x0 j.val - x0‖ ^ 2 := by
             field_simp [hn_r.ne']
     have hcoeff_nn : 0 ≤ η * (n : ℝ) := by positivity
-    have hstep_drop : (L / 2) * (η * (n : ℝ)) ^ 2 - (η * (n : ℝ)) / 2 ≤ 0 := by nlinarith
+    have hstep_drop : (L / 2) * (η * (n : ℝ)) ^ 2 - (η * (n : ℝ)) / 2 ≤ 0 := by
+      have hm := mul_le_mul_of_nonneg_right hηLn hcoeff_nn
+      have hm' : (L / 2) * (η * (n : ℝ)) ^ 2 = (1 / 2 : ℝ) * ((η * L * (n : ℝ)) * (η * (n : ℝ))) := by ring
+      linarith
     have h1 : f (rrEpoch grad η π x0) - f x0 ≤
         (η * (n : ℝ)) * ((1 / 2) * ‖g_eff - avgGrad grad x0‖ ^ 2 -
           (1 / 2) * ‖avgGrad grad x0‖ ^ 2) := by
@@ -817,7 +820,7 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
             mul_le_mul_of_nonneg_left hsum_k (by positivity)
         _ = (η * L * (n : ℝ)) ^ 2 * D := by ring
         _ ≤ (1 / 2 : ℝ) ^ 2 * D :=
-            mul_le_mul_of_nonneg_right (by nlinarith) hD_nn
+            mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hηLn 2) hD_nn
         _ = (1 / 4 : ℝ) * D := by norm_num
     linarith
   -- Step 3: Take permExpect using exact Theorem 1 prefix variance & sum bounds
@@ -872,21 +875,21 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
         (((n : ℝ) ^ 3 / 3) * ‖avgGrad grad x0‖ ^ 2 + ((n : ℝ) ^ 2 / 3) * σSq) :=
     mul_le_mul_of_nonneg_left hS0 (by positivity)
   have hpl0 := hpl.2 x0
-  have hηLn_sq : (η * L * (n : ℝ)) ^ 2 ≤ 1 / 4 := by
-    have hp : 0 ≤ η * L * (n : ℝ) := by positivity
-    nlinarith
+  have hηLn_sq : (η * L * (n : ℝ)) ^ 2 ≤ 1 / 4 :=
+    (pow_le_pow_left₀ (by positivity) hηLn 2).trans (by norm_num)
   have hdrop : (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 ≤ 1 / 4 := by linarith
   have hgrad_term : (-(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ))) *
       ‖avgGrad grad x0‖ ^ 2 ≤ -(μ * η * (n : ℝ) / 2) * (f x0 - fStar) := by
     have hηn_nn : 0 ≤ η * (n : ℝ) := by positivity
+    have hdrop_mul := mul_le_mul_of_nonneg_right hdrop hηn_nn
     have hc : -(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ)) ≤
-        -(η * (n : ℝ) / 4) := by nlinarith
+        -(η * (n : ℝ) / 4) := by linarith
     calc (-(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ))) *
             ‖avgGrad grad x0‖ ^ 2
         ≤ -(η * (n : ℝ) / 4) * ‖avgGrad grad x0‖ ^ 2 :=
           mul_le_mul_of_nonneg_right hc (sq_nonneg _)
-      _ ≤ -(η * (n : ℝ) / 4) * (2 * μ * (f x0 - fStar)) := by
-          nlinarith
+      _ ≤ -(η * (n : ℝ) / 4) * (2 * μ * (f x0 - fStar)) :=
+          mul_le_mul_of_nonpos_left hpl0 (by linarith)
       _ = -(μ * η * (n : ℝ) / 2) * (f x0 - fStar) := by ring
   exact calc permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - fStar)
       = permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - f x0) + (f x0 - fStar) :=
@@ -1088,7 +1091,7 @@ theorem rr_vs_wr_vs_cyclic_quadratic_witness {η : ℝ} (hη0 : 0 < η) (hη1 : 
         (fun (s : Fin 2 → Fin 2) _ => (⟨s 0, s 1⟩ : Σ _ : Fin 2, Fin 2)) ?_ ?_ ?_ ?_).trans hsig
       · intro s _; simp
       · intro s₁ _ s₂ _ h; simp only [Sigma.mk.inj_iff, heq_eq_eq] at h
-        ext i; fin_cases i <;> [exact h.1; exact h.2]
+        funext i; fin_cases i <;> [exact h.1; exact h.2]
       · rintro ⟨a, b⟩ _; exact ⟨![a, b], Finset.mem_univ _, rfl⟩
       · intro s _; rfl
     rw [hsum_fn, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
@@ -1169,7 +1172,8 @@ theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
     unfold empVar empMean
     have hm : (2 : ℝ)⁻¹ • ∑ i : Fin 2, grad i x = 2 * nonconvexPLGrad x := by
       rw [Fin.sum_univ_two]; simp [grad, smul_eq_mul]; ring
-    simp only [Nat.cast_ofNat, hm, Fin.sum_univ_two]
+    simp only [Nat.cast_ofNat]
+    rw [hm, Fin.sum_univ_two]
     simp [grad]; norm_num
   have hnc : ∃ x : ℝ, deriv (avgGrad grad) x < 0 := by
     refine ⟨Real.pi / 2, ?_⟩
