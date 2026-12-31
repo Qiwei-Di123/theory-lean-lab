@@ -8988,3 +8988,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ### 审阅结论（防作弊审计）
 - **锁死了什么**：8 条独立可复用定理/引理 + 3 个核心定义（`8044/8044` jobs，`D44` 仅 **`35s`** 编译，**0 错误、0 警告**；且同步合入 `origin/main` 的 `O45` 升级、`M37WidePolar`、`D43MovingShapedWD`、`O46WideTwoCycle` 后全库 **`299` 个 Lean 文件、`3,416` 条验证声明** 全部零错误通过，全部公理 `⊆ [propext, Quot.sound, Classical.choice]`！）。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实写明 `t = 1` 膨胀反例与最坏对齐递归边界；至此 **`P01` 触发的全部 4 条猜想（`M37`, `O48`, `O47`, `D44`）100% 闭环验真，队列清空！**）。
+
+---
+
+## `A44` (`A-3` | `A39 × A41 × A43` | **第 `300` 个 Lean 文件里程碑！**) — Pre-Norm 多层自注意力精确反传 PL、联合 `(B_t, W_t)` 梯度下降全局线性收敛与非均匀 `B` Post-Norm 收缩
+- **状态**：`🟢 VERIFIED`（`MINOR_DIFF` | Commit `194ff84` | CI run `52867910088`, job `163665709641` | 第 `300` 个 Lean 文件，共 **`3,474`** 条验证声明）
+
+### 一句话白话
+彻底打通 `A43` 留下的**完整真梯度反传闭环**（第 **300** 个 Lean 文件！），把 Pre-Norm 多层自注意力从“单层估计”推进到**真正能跑无限步的联合 `(B_t, W_t)` 梯度下降**，同时补上 Post-Norm 的非均匀注意力收缩：
+1. **逐点精确反传 `HasDerivAt`（任意 `T, d, L ≥ 1, ε > 0`）**：显式写出 `RMSNorm_ε` 导数算子（自伴、`1/√(c₀²+ε)` 算子范数上界、`6/(√d (c₀²+ε))` Lipschitz）和整栈反传余切递推 `deltaAt ℓ`，用 `HasDerivAt` 锁死 `(exactGradB, exactGradW)` 就是 `preNormAttnLoss` 在任意方向 `(ΔB, ΔW)` 上的**真梯度**（零近似！）。
+2. **与深度 `L` 无关的真梯度 PL 下界与 `(β₀/L)` 光滑性**：残差权重 `α = 1/L` 下，反向余切严格满足 `‖δ_ℓ‖₂ ≤ e^{γ_bk} ‖r‖₂` 和 `‖δ_ℓ - r‖₂ ≤ (e^{γ_bk} - 1) ‖r‖₂`；从而得到 **`(2 μ₀ / L) L(B, W) ≤ ∑_ℓ ‖∇_{W_ℓ} L‖_F² ≤ ∑_ℓ (‖∇_{B_ℓ} L‖_F² + ‖∇_{W_ℓ} L‖_F²)`**（`μ₀ = (s₀ · gap)² / 4 > 0` **100% 不随 `L` 退化**！），且整栈梯度在球内满足显式 `(smoothConst0 / L)`-Lipschitz 光滑性。
+3. **无限步联合 `(B_t, W_t)` 梯度下降全局线性收敛**：取深度放大步长 **`η = c_η L`**（`0 < c_η ≤ min (1/β₀) (1/(2μ₀))`），只要初始残差 `r₀` 足够小，轨迹永远自动锁在参数球 `‖W_ℓ‖_F ≤ R_W, ‖B_ℓ - β I_d‖_F ≤ R_B` 内，且满足与 `L` 无关的线性收敛 **`L(B_t, W_t) ≤ (1 - c_η μ₀)^t L(B₀, W₀) → 0`**！
+4. **非均匀可学习 `B` 的 Post-Norm 收缩**：即便打破 `A43` 的均匀注意力（允许任意 `‖B‖_F ≤ 1/500`），只要 `‖W - 20 I₂‖_F ≤ 1/2`，`[4/5, 6/5]^{2T}` 依然不变且对所有 `T ≥ 1` 严格收缩 **`≤ 97/100 < 1`**！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **三项透明审阅注记（`MINOR_DIFF`）**：
+  - **(a)** `hasDerivAt_preNormAttnLoss_line`、`backprop_delta_bounds`、`exactGrad_lipschitz_on_ball` 和 `preNorm_attn_gd_descent_step` 对**所有** `T, d, L ≥ 1, ε > 0` 无缩水成立；
+  - **(b)** `preNorm_attn_exact_grad_pl_lower` 与 `preNorm_attn_joint_gd_global_convergence` 限定正交输入 token `X₀ = orthTokens hTd`（`T ≤ d`）、`(0, β I_d)` 附近满足 `hcol_small` / `hpert` 的扰动球，以及保证不逃出球边界的小初始残差 `hr₀_W` / `hr₀_B`（已非空验证对全部 `L ≥ 1` 可达！）；
+  - **(c)** `postNorm_attn_learnedB_contraction` 覆盖 `d = 2, ε = 1/4, α = 1`、`‖W - 20 I₂‖_F ≤ 1/2` 与小扰动 `‖B‖_F ≤ 1/500`（大 logit / 任意维度 Post-Norm 及大残差无约束 Pre-Norm 仍开放，因此 **`A-3` 诚实保持 `🟡 PROTOTYPE`**）。
+
+### 极简具体例子（`a44_exact_grad_gd_and_learnedB_post_witness`）
+- **Post-Norm 非均匀 `B` 例子**：`B_nu = (1/1000) diag(1, -1)`、`W = 20 I₂`、输入 `X_nu = [(4/5, 6/5), (6/5, 4/5)]` ⇒ `attnProb 0 0 < attnProb 0 1`（确实打破了均匀注意力！），且对一切 `T ≥ 1` 保持 `tokMax` 收缩 **`≤ 97/100`**；
+- **Pre-Norm 联合 `(B_t, W_t)` GD 例子**：`T = 2, d = 2, ε = 1/4, β = 1, B₀ = I₂, W₀ = 0, R_W = 1/10000, R_B = 1/1000` ⇒ 对**所有深度 `L ≥ 1`**，存在 `c_η > 0, q ∈ (0, 1), r_max > 0`，只要 `‖X₀ - YStar‖₂ ≤ r_max`，联合梯度下降以步长 `η = c_η L` 永远留在球内并满足 `L(t) ≤ q^t L(0) → 0`！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：**`3,474`** 条全库验证声明（较 `D44` 新增 **`+58`** 条，`75,587` 常量；`8045/8045` jobs，`A44` **`121s`** 编译——拆分 `exactGrad_X_lo` / `rnSeq_tokMax_lip` / `exactGrad_Z_diff_le` / `exactGrad_delta_bd` 后，`exactGrad_lipschitz_from_spec` 从 `>177s` 超时骤降至 **`399ms`**！**0 错误、0 `sorry`**，仅 5 个无害未使用参数提示，全部公理 `⊆ [propext, Quot.sound, Classical.choice]`）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实写明 `orthTokens`、小残差球约束与 `d = 2, ‖B‖_F ≤ 1/500` 边界；`A-3` 保持 `🟡 PROTOTYPE`；**达成 `300` 个 Lean 文件里程碑！**）。
+
