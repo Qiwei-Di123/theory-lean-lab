@@ -501,7 +501,9 @@ theorem finite_doob_l2_max {α E : Type*} [Fintype α] [DecidableEq α]
       rw [List.pairwise_cons] at hpw
       rcases hx with rfl | hmem
       · have hzero : ∀ i : Fin (a :: rest).length, ¬ (a :: rest)[i] ≤ x := by
-          intro i; linarith [hgt _ (List.getElem_mem _)]
+          intro i
+          have hmem' : (a :: rest)[i] ∈ a :: rest := List.getElem_mem _
+          linarith [hgt _ hmem']
         have hs0 : (∑ i : Fin (a :: rest).length,
             if (a :: rest)[i] ≤ x then
               (a :: rest)[i] - (if h0 : i.val = 0 then x else (a :: rest)[i.val - 1]'(by omega))
