@@ -1074,16 +1074,15 @@ lemma hasDerivAt_fullIndPopCE_B_line {m d : ℕ} (hm : 0 < m)
       dsimp only [dl]; unfold vecDot matVec
       simp [oneHot, mul_comm]
     simp_rw [hdl, Finset.mul_sum]
-    have hcBar_rew : (∑ y : Fin d, ∑ j : Fin m,
+    have hcBar_rew : (∑ j : Fin m, ∑ y : Fin d,
           fullAttn2Prob α (B + t • ΔB) x u j *
-            ((fullOutQ α (B + t • ΔB) W x u y - if y = x u.succ then 1 else 0) * W y (x j.succ))) = cBar := by
-      rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun j _ => by dsimp only [p, ck, q, Bt]; rw [Finset.mul_sum]
+            ((fullOutQ α (B + t • ΔB) W x u y - if y = x u.succ then 1 else 0) * W y (x j.succ))) = cBar :=
+      Finset.sum_congr rfl fun j _ => by dsimp only [p, ck, q, Bt]; rw [Finset.mul_sum]
     simp_rw [hcBar_rew]
     conv_rhs => rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [Finset.sum_mul]
-    exact Finset.sum_congr rfl fun k _ => by dsimp only [p, ck]; ring
+    exact Finset.sum_congr rfl fun k _ => by dsimp only [p, ck, q, Bt]; ring
   unfold fullIndPopCE
   have hs := (HasDerivAt.fun_sum (u := Finset.univ) fun x _ =>
     HasDerivAt.fun_sum (u := Finset.univ) fun u _ => hloss x u).const_mul
