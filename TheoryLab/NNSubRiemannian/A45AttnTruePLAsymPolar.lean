@@ -1531,6 +1531,151 @@ lemma exists_asymPolar_traj {T d L : ℕ} (ε : ℝ)
       (exactGradW ε B (W t) X₀ YStar ℓ * orthDiag (Q t ℓ) (d_a t ℓ)))),
     fun ℓ => rfl⟩⟩
 
+private lemma asymPolar_combine_step {e e' x h M q φdiff remSq : ℝ}
+    (hh0 : 0 < h) (hM0 : 0 < M) (hq0 : 0 < q) (he_pos : 0 < e) (he'_nn : 0 ≤ e')
+    (hq_le_M : q ≤ M) (hx : x ≤ 1 / 2)
+    (he_gt : 4 * h * M ^ 2 / q < e)
+    (hlin : φdiff ≤ -(7 * h * q * e))
+    (hrem_le : remSq ≤ (Real.exp x * h * M) ^ 2)
+    (hsq_exp : e' ^ 2 = e ^ 2 + 2 * φdiff + remSq) :
+    e' ≤ e - h * q / 2 := by
+  have hexp2 : Real.exp x ^ 2 ≤ 3 := exp_sq_le_three hx
+  have hrem_sq : remSq ≤ 3 * h ^ 2 * M ^ 2 := by
+    calc remSq ≤ (Real.exp x * h * M) ^ 2 := hrem_le
+      _ = Real.exp x ^ 2 * (h ^ 2 * M ^ 2) := by ring
+      _ ≤ 3 * (h ^ 2 * M ^ 2) := mul_le_mul_of_nonneg_right hexp2 (by positivity)
+      _ = 3 * h ^ 2 * M ^ 2 := by ring
+  have hM2_lt : h * M ^ 2 < q * e / 4 := by
+    have h1 := (div_lt_iff₀ hq0).mp he_gt
+    nlinarith
+  have hhq_lt : h * q < e / 4 := by
+    have h1 : h * q ≤ h * M := mul_le_mul_of_nonneg_left hq_le_M hh0.le
+    have h4 : q * (h * q) < q * (e / 4) := by
+      calc q * (h * q) ≤ q * (h * M) := mul_le_mul_of_nonneg_left h1 hq0.le
+        _ ≤ M * (h * M) := mul_le_mul_of_nonneg_right hq_le_M (mul_nonneg hh0.le hM0.le)
+        _ = h * M ^ 2 := by ring
+        _ < q * (e / 4) := by linarith
+    exact lt_of_mul_lt_mul_left h4 hq0.le
+  have hhq_le_e : h * q / 2 ≤ e := by linarith [mul_pos hh0 hq0]
+  have hhq_sq : (h * q) ^ 2 ≤ h * q * e / 4 := by
+    nlinarith [mul_pos hh0 hq0, hhq_lt]
+  have he'_sq : e' ^ 2 ≤ (e - h * q / 2) ^ 2 := by
+    have h3h : 3 * h ^ 2 * M ^ 2 ≤ (3 / 4) * h * q * e := by nlinarith [hh0, hM2_lt]
+    have hpos : 0 < h * q * e := mul_pos (mul_pos hh0 hq0) he_pos
+    nlinarith [hsq_exp, hlin, hrem_sq, h3h, hhq_sq, hpos]
+  nlinarith [he'_sq, he'_nn, hhq_le_e]
+
+private lemma asymPolar_step_out_diff {T d L : ℕ} {ε M_B Rs h : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hMB : 0 ≤ M_B)
+    (hRs0 : 0 < Rs) (hh0 : 0 < h)
+    (B W W' U : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ : Fin T → Euc d)
+    (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B) (hW : ∀ ℓ, SpecLe (W ℓ) Rs)
+    (hU_spec : ∀ ℓ, SpecLe (U ℓ) 1)
+    (hW'_eq : ∀ ℓ, W' ℓ = W ℓ + (-h) • U ℓ) :
+    Real.sqrt (tokNormSq (fun i =>
+      preNormAttnState ε (1 / (L : ℝ)) B W' X₀ L i -
+      preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i)) ≤
+    Real.exp (featK d T ε M_B * Rs) * h * featM d T := by
+  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+  let M := featM d T
+  let K := featK d T ε M_B
+  have hM0 : 0 < M := featM_pos hd hT
+  have hKRs_pos : 0 < K * Rs := mul_pos (featK_pos hd hT hε hMB) hRs0
+  have hind : ∀ k ≤ L,
+      Real.sqrt (tokNormSq (fun i =>
+        preNormAttnState ε (1 / (L : ℝ)) B W' X₀ k i -
+        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i)) ≤
+      ((1 + K * Rs / (L : ℝ)) ^ k - 1) * (h * M / (K * Rs)) := by
+    intro k hk
+    induction k with
+    | zero => simp [preNormAttnState, tokNormSq]
+    | succ k ih =>
+      have hk_lt : k < L := by omega
+      let idx : Fin L := ⟨k, hk_lt⟩
+      let Xk := preNormAttnState ε (1 / (L : ℝ)) B W X₀ k
+      let Xk' := preNormAttnState ε (1 / (L : ℝ)) B W' X₀ k
+      let dX := fun i => Xk' i - Xk i
+      let t1 := fun i => (1 / (L : ℝ)) • matCLM ((-h) • U idx) (attnFeat ε (B idx) Xk' i)
+      let t2 := fun i => (1 / (L : ℝ)) • matCLM (W idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)
+      have heq : (fun i => preNormAttnState ε (1 / (L : ℝ)) B W' X₀ (k + 1) i -
+          preNormAttnState ε (1 / (L : ℝ)) B W X₀ (k + 1) i) =
+          fun i => dX i + t1 i + t2 i := by
+        funext i
+        simp only [preNormAttnState, hk_lt, ↓reduceDIte, idx, attnOut, attnFeat, dX, t1, t2,
+          hW'_eq idx, matCLM_add, ContinuousLinearMap.add_apply, map_sub, smul_add,
+          smul_sub, Xk, Xk']
+        abel
+      have ht1 : Real.sqrt (tokNormSq t1) ≤ h * M / (L : ℝ) := by
+        rw [sqrt_tokNormSq_smul, abs_of_pos (by positivity : 0 < 1 / (L : ℝ))]
+        have hΔW : SpecLe ((-h) • U idx) h := by
+          have := specLe_smul (-h) (hU_spec idx)
+          simpa [abs_neg, abs_of_pos hh0] using this
+        have hsq : tokNormSq (fun i => matCLM ((-h) • U idx) (attnFeat ε (B idx) Xk' i)) ≤
+            h ^ 2 * tokNormSq (attnFeat ε (B idx) Xk') := by
+          unfold tokNormSq; rw [Finset.mul_sum]
+          refine Finset.sum_le_sum fun i _ => ?_
+          have h1 := norm_matCLM_le_of_specLe hΔW (attnFeat ε (B idx) Xk' i)
+          have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
+          rw [mul_pow] at h2
+          exact h2
+        have h1 : Real.sqrt (tokNormSq (fun i => matCLM ((-h) • U idx) (attnFeat ε (B idx) Xk' i))) ≤ h * M := by
+          calc _ ≤ Real.sqrt (h ^ 2 * tokNormSq (attnFeat ε (B idx) Xk')) := Real.sqrt_le_sqrt hsq
+            _ = h * Real.sqrt (tokNormSq (attnFeat ε (B idx) Xk')) := by
+                rw [Real.sqrt_mul (sq_nonneg h), Real.sqrt_sq hh0.le]
+            _ ≤ h * M := mul_le_mul_of_nonneg_left (attnFeat_frobNorm_le hT hd hε (B idx) Xk') hh0.le
+        calc (1 / (L : ℝ)) * _ ≤ (1 / (L : ℝ)) * (h * M) :=
+              mul_le_mul_of_nonneg_left h1 (by positivity)
+          _ = h * M / (L : ℝ) := by ring
+      have ht2 : Real.sqrt (tokNormSq t2) ≤ (K * Rs / (L : ℝ)) * Real.sqrt (tokNormSq dX) := by
+        rw [sqrt_tokNormSq_smul, abs_of_pos (by positivity : 0 < 1 / (L : ℝ))]
+        have hsq : tokNormSq (fun i => matCLM (W idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)) ≤
+            Rs ^ 2 * tokNormSq (fun i => attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i) := by
+          unfold tokNormSq; rw [Finset.mul_sum]
+          refine Finset.sum_le_sum fun i _ => ?_
+          have h1 := norm_matCLM_le_of_specLe (hW idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)
+          have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
+          rw [mul_pow] at h2
+          exact h2
+        have h1 : Real.sqrt (tokNormSq (fun i => matCLM (W idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i))) ≤
+            Rs * (K * Real.sqrt (tokNormSq dX)) := by
+          calc _ ≤ Rs * Real.sqrt (tokNormSq (fun i => attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)) := by
+                  calc _ ≤ Real.sqrt (Rs ^ 2 * _) := Real.sqrt_le_sqrt hsq
+                    _ = _ := by rw [Real.sqrt_mul (sq_nonneg Rs), Real.sqrt_sq hRs0.le]
+            _ ≤ Rs * (K * Real.sqrt (tokNormSq dX)) :=
+                  mul_le_mul_of_nonneg_left
+                    ((attnFeat_frob_lip hT hd hε (B idx) Xk' Xk).trans
+                      (mul_le_mul_of_nonneg_right (featK_mono hε (hB idx)) (Real.sqrt_nonneg _))) hRs0.le
+        calc (1 / (L : ℝ)) * _ ≤ (1 / (L : ℝ)) * (Rs * (K * Real.sqrt (tokNormSq dX))) :=
+              mul_le_mul_of_nonneg_left h1 (by positivity)
+          _ = (K * Rs / (L : ℝ)) * Real.sqrt (tokNormSq dX) := by ring
+      rw [heq]
+      have h3 := sqrt_tokNormSq_add_three_le dX t1 t2
+      have hih := ih (by omega)
+      calc Real.sqrt (tokNormSq (fun i => dX i + t1 i + t2 i))
+          ≤ (1 + K * Rs / (L : ℝ)) * Real.sqrt (tokNormSq dX) + h * M / (L : ℝ) := by linarith
+        _ ≤ (1 + K * Rs / (L : ℝ)) * (((1 + K * Rs / (L : ℝ)) ^ k - 1) * (h * M / (K * Rs))) +
+            h * M / (L : ℝ) :=
+              add_le_add (mul_le_mul_of_nonneg_left hih
+                (add_nonneg zero_le_one (div_nonneg hKRs_pos.le hL_pos.le))) le_rfl
+        _ = ((1 + K * Rs / (L : ℝ)) ^ (k + 1) - 1) * (h * M / (K * Rs)) := by
+            have hstep_alg : ∀ x a c : ℝ, x ≠ 0 → a ≠ 0 →
+                (1 + x / a) * (((1 + x / a) ^ k - 1) * (c / x)) + c / a =
+                  ((1 + x / a) ^ (k + 1) - 1) * (c / x) := fun x a c hx ha => by
+              rw [pow_succ]; field_simp [hx, ha]; ring
+            exact hstep_alg (K * Rs) (L : ℝ) (h * M) hKRs_pos.ne' hL_pos.ne'
+  refine (hind L le_rfl).trans ?_
+  have hpow : (1 + K * Rs / (L : ℝ)) ^ L - 1 ≤ Real.exp (K * Rs) * (K * Rs) := by
+    have h1 := pow_one_add_div_le_exp hKRs_pos.le hL
+    have h2 : Real.exp (K * Rs) - 1 ≤ Real.exp (K * Rs) * (K * Rs) := exp_sub_one_le_exp_mul
+    linarith
+  calc ((1 + K * Rs / (L : ℝ)) ^ L - 1) * (h * M / (K * Rs))
+      ≤ (Real.exp (K * Rs) * (K * Rs)) * (h * M / (K * Rs)) :=
+        mul_le_mul_of_nonneg_right hpow (div_nonneg (mul_nonneg hh0.le hM0.le) hKRs_pos.le)
+    _ = Real.exp (K * Rs) * h * M := by
+        have hc : ∀ a b c : ℝ, c ≠ 0 → (a * c) * (b / c) = a * b := fun a b c hc => by
+          field_simp [hc]
+        rw [hc (Real.exp (K * Rs)) (h * M) (K * Rs) hKRs_pos.ne', ← mul_assoc]
+
 /-- **A45 Theorem 2a (`asymPolar_one_step_progress`)**:
 Whenever `max_ℓ ‖W_ℓ‖_op ≤ R_*`, `max_ℓ ‖W'_ℓ‖_op ≤ R_*`, and `e > 4 h M² / q`,
 a single asymmetric polar update decreases the residual norm by at least `h q / 2`! -/
@@ -1763,107 +1908,12 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
     linarith
   -- 3. Output step size bound `‖X_L(W') - X_L(W)‖_F ≤ exp(K R_*) h M`!
   have hout_diff : Real.sqrt (tokNormSq (fun i => res' i - res i)) ≤ Real.exp (K * Rs) * h * M := by
-    have hind : ∀ k ≤ L,
-        Real.sqrt (tokNormSq (fun i =>
-          preNormAttnState ε (1 / (L : ℝ)) B W' X₀ k i -
-          preNormAttnState ε (1 / (L : ℝ)) B W X₀ k i)) ≤
-        ((1 + K * Rs / (L : ℝ)) ^ k - 1) * (h * M / (K * Rs)) := by
-      intro k hk
-      induction k with
-      | zero => simp [preNormAttnState, tokNormSq]
-      | succ k ih =>
-        have hk_lt : k < L := by omega
-        let idx : Fin L := ⟨k, hk_lt⟩
-        let Xk := preNormAttnState ε (1 / (L : ℝ)) B W X₀ k
-        let Xk' := preNormAttnState ε (1 / (L : ℝ)) B W' X₀ k
-        let dX := fun i => Xk' i - Xk i
-        let t1 := fun i => (1 / (L : ℝ)) • matCLM (ΔW idx) (attnFeat ε (B idx) Xk' i)
-        let t2 := fun i => (1 / (L : ℝ)) • matCLM (W idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)
-        have heq : (fun i => preNormAttnState ε (1 / (L : ℝ)) B W' X₀ (k + 1) i -
-            preNormAttnState ε (1 / (L : ℝ)) B W X₀ (k + 1) i) =
-            fun i => dX i + t1 i + t2 i := by
-          funext i
-          simp only [preNormAttnState, hk_lt, ↓reduceDIte, idx, attnOut, attnFeat, dX, t1, t2,
-            hW'_eq idx, one_smul, matCLM_add, ContinuousLinearMap.add_apply, map_sub, smul_add,
-            smul_sub, Xk, Xk']
-          abel
-        have ht1 : Real.sqrt (tokNormSq t1) ≤ h * M / (L : ℝ) := by
-          rw [sqrt_tokNormSq_smul, abs_of_pos (by positivity : 0 < 1 / (L : ℝ))]
-          have hΔW : SpecLe (ΔW idx) h := by
-            have := specLe_smul (-h) (hU_spec idx)
-            simpa [ΔW, abs_neg, abs_of_pos hh0] using this
-          have hsq : tokNormSq (fun i => matCLM (ΔW idx) (attnFeat ε (B idx) Xk' i)) ≤
-              h ^ 2 * tokNormSq (attnFeat ε (B idx) Xk') := by
-            unfold tokNormSq; rw [Finset.mul_sum]
-            refine Finset.sum_le_sum fun i _ => ?_
-            have h1 := norm_matCLM_le_of_specLe hΔW (attnFeat ε (B idx) Xk' i)
-            have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-            rw [mul_pow] at h2
-            exact h2
-          have h1 : Real.sqrt (tokNormSq (fun i => matCLM (ΔW idx) (attnFeat ε (B idx) Xk' i))) ≤ h * M := by
-            calc _ ≤ Real.sqrt (h ^ 2 * tokNormSq (attnFeat ε (B idx) Xk')) := Real.sqrt_le_sqrt hsq
-              _ = h * Real.sqrt (tokNormSq (attnFeat ε (B idx) Xk')) := by
-                  rw [Real.sqrt_mul (sq_nonneg h), Real.sqrt_sq hh0.le]
-              _ ≤ h * M := mul_le_mul_of_nonneg_left (attnFeat_frobNorm_le hT hd hε (B idx) Xk') hh0.le
-          calc (1 / (L : ℝ)) * _ ≤ (1 / (L : ℝ)) * (h * M) :=
-                mul_le_mul_of_nonneg_left h1 (by positivity)
-            _ = h * M / (L : ℝ) := by ring
-        have ht2 : Real.sqrt (tokNormSq t2) ≤ (K * Rs / (L : ℝ)) * Real.sqrt (tokNormSq dX) := by
-          rw [sqrt_tokNormSq_smul, abs_of_pos (by positivity : 0 < 1 / (L : ℝ))]
-          have hsq : tokNormSq (fun i => matCLM (W idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)) ≤
-              Rs ^ 2 * tokNormSq (fun i => attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i) := by
-            unfold tokNormSq; rw [Finset.mul_sum]
-            refine Finset.sum_le_sum fun i _ => ?_
-            have h1 := norm_matCLM_le_of_specLe (hW idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)
-            have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-            rw [mul_pow] at h2
-            exact h2
-          have h1 : Real.sqrt (tokNormSq (fun i => matCLM (W idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i))) ≤
-              Rs * (K * Real.sqrt (tokNormSq dX)) := by
-            calc _ ≤ Rs * Real.sqrt (tokNormSq (fun i => attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)) := by
-                    calc _ ≤ Real.sqrt (Rs ^ 2 * _) := Real.sqrt_le_sqrt hsq
-                      _ = _ := by rw [Real.sqrt_mul (sq_nonneg Rs), Real.sqrt_sq hRs0.le]
-              _ ≤ Rs * (K * Real.sqrt (tokNormSq dX)) :=
-                    mul_le_mul_of_nonneg_left
-                      ((attnFeat_frob_lip hT hd hε (B idx) Xk' Xk).trans
-                        (mul_le_mul_of_nonneg_right (featK_mono hε (hB idx)) (Real.sqrt_nonneg _))) hRs0.le
-          calc (1 / (L : ℝ)) * _ ≤ (1 / (L : ℝ)) * (Rs * (K * Real.sqrt (tokNormSq dX))) :=
-                mul_le_mul_of_nonneg_left h1 (by positivity)
-            _ = (K * Rs / (L : ℝ)) * Real.sqrt (tokNormSq dX) := by ring
-        rw [heq]
-        have h3 := sqrt_tokNormSq_add_three_le dX t1 t2
-        have hih := ih (by omega)
-        have hKRs : 0 < K * Rs := mul_pos (featK_pos hd hT hε hMB) hRs0
-        calc Real.sqrt (tokNormSq (fun i => dX i + t1 i + t2 i))
-            ≤ (1 + K * Rs / (L : ℝ)) * Real.sqrt (tokNormSq dX) + h * M / (L : ℝ) := by linarith
-          _ ≤ (1 + K * Rs / (L : ℝ)) * (((1 + K * Rs / (L : ℝ)) ^ k - 1) * (h * M / (K * Rs))) +
-              h * M / (L : ℝ) :=
-                add_le_add (mul_le_mul_of_nonneg_left hih
-                  (add_nonneg zero_le_one (div_nonneg hKRs.le hL_pos.le))) le_rfl
-          _ = ((1 + K * Rs / (L : ℝ)) ^ (k + 1) - 1) * (h * M / (K * Rs)) := by
-              have hstep_alg : ∀ x a c : ℝ, x ≠ 0 → a ≠ 0 →
-                  (1 + x / a) * (((1 + x / a) ^ k - 1) * (c / x)) + c / a =
-                    ((1 + x / a) ^ (k + 1) - 1) * (c / x) := fun x a c hx ha => by
-                rw [pow_succ]; field_simp [hx, ha]; ring
-              exact hstep_alg (K * Rs) (L : ℝ) (h * M) hKRs.ne' hL_pos.ne'
-    have hKRs_pos : 0 < K * Rs := mul_pos (featK_pos hd hT hε hMB) hRs0
-    have hL_bd := hind L le_rfl
     have hres_eq : (fun i => res' i - res i) = fun i =>
         preNormAttnState ε (1 / (L : ℝ)) B W' X₀ L i - preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i := by
       funext i; simp [res', res]
     rw [hres_eq]
-    refine hL_bd.trans ?_
-    have hpow : (1 + K * Rs / (L : ℝ)) ^ L - 1 ≤ Real.exp (K * Rs) * (K * Rs) := by
-      have h1 := pow_one_add_div_le_exp hKRs_pos.le hL
-      have h2 : Real.exp (K * Rs) - 1 ≤ Real.exp (K * Rs) * (K * Rs) := exp_sub_one_le_exp_mul
-      linarith
-    calc ((1 + K * Rs / (L : ℝ)) ^ L - 1) * (h * M / (K * Rs))
-        ≤ (Real.exp (K * Rs) * (K * Rs)) * (h * M / (K * Rs)) :=
-          mul_le_mul_of_nonneg_right hpow (div_nonneg (mul_nonneg hh0.le hM0.le) hKRs_pos.le)
-      _ = Real.exp (K * Rs) * h * M := by
-          have hc : ∀ a b c : ℝ, c ≠ 0 → (a * c) * (b / c) = a * b := fun a b c hc => by
-            field_simp [hc]
-          rw [hc (Real.exp (K * Rs)) (h * M) (K * Rs) hKRs_pos.ne', ← mul_assoc]
+    exact asymPolar_step_out_diff hT hd hL hε hMB hRs0 hh0 B W W' U X₀ hB hW hU_spec
+      (fun ℓ => by simp [ΔW, hW'_eq ℓ])
   -- 4. Combine `e'² = e² + 2 (φ 1 - φ 0) + ‖res' - res‖² ≤ (e - h q / 2)²`!
   have hsq_exp : e' ^ 2 = e ^ 2 + 2 * (φ 1 - φ 0) + tokNormSq (fun i => res' i - res i) := by
     have h1 : φ 1 - φ 0 = tokInner res (fun i => res' i - res i) := by
@@ -1881,37 +1931,10 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
     refine Finset.sum_congr rfl fun i _ => ?_
     have : res' i = res i + (res' i - res i) := by abel
     conv_lhs => rw [this, norm_add_sq_real]
-  have hrem_sq : tokNormSq (fun i => res' i - res i) ≤ 3 * h ^ 2 * M ^ 2 := by
+  have hrem_le : tokNormSq (fun i => res' i - res i) ≤ (Real.exp (K * Rs) * h * M) ^ 2 := by
     have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hout_diff 2
-    rw [Real.sq_sqrt (tokNormSq_nonneg _)] at hsq
-    have hexp2 : Real.exp (K * Rs) ^ 2 ≤ 3 := exp_sq_le_three hKR
-    calc tokNormSq (fun i => res' i - res i)
-        ≤ Real.exp (K * Rs) ^ 2 * (h ^ 2 * M ^ 2) := by
-            have : (Real.exp (K * Rs) * h * M) ^ 2 = Real.exp (K * Rs) ^ 2 * (h ^ 2 * M ^ 2) := by ring
-            linarith
-      _ ≤ 3 * (h ^ 2 * M ^ 2) := mul_le_mul_of_nonneg_right hexp2 (by positivity)
-      _ = 3 * h ^ 2 * M ^ 2 := by ring
-  have hM2_lt : h * M ^ 2 < q * e / 4 := by
-    have h := (div_lt_iff₀ hq0).mp he_gt
-    nlinarith
-  have hhq_le_e : h * q / 2 ≤ e := by
-    have h1 : h * q ≤ h * M := mul_le_mul_of_nonneg_left (by linarith) hh0.le
-    have h2 : M * q ≤ M ^ 2 := mul_le_mul_of_nonneg_left (by linarith) hM0.le
-    have h3 : q * e ≤ M * e := mul_le_mul_of_nonneg_right (by linarith) he_pos.le
-    have h4 : h * q ^ 2 < q * e / 4 := by
-      calc h * q ^ 2 = q * (h * q) := by ring
-        _ ≤ q * (h * M) := mul_le_mul_of_nonneg_left h1 hq0.le
-        _ ≤ q * (h * M ^ 2 / q) := by
-            have : h * M ≤ h * M ^ 2 / q := by
-              rw [le_div_iff₀ hq0]; nlinarith [hM0, hh0, hq_le_M]
-            exact mul_le_mul_of_nonneg_left this hq0.le
-        _ = h * M ^ 2 := by field_simp
-        _ < q * e / 4 := hM2_lt
-    nlinarith
-  have he'_sq : e' ^ 2 ≤ (e - h * q / 2) ^ 2 := by
-    have h3h : 3 * h ^ 2 * M ^ 2 ≤ (3 / 4) * h * q * e := by nlinarith [hh0, hM2_lt]
-    nlinarith [hsq_exp, hlin, hrem_sq, h3h, mul_pos (mul_pos hh0 hq0) he_pos]
-  nlinarith [Real.sqrt_nonneg (tokNormSq res'), hhq_le_e]
+    rwa [Real.sq_sqrt (tokNormSq_nonneg _)] at hsq
+  exact asymPolar_combine_step hh0 hM0 hq0 he_pos (Real.sqrt_nonneg _) hq_le_M hKR he_gt hlin hrem_le hsq_exp
 
 /-- **A45 Theorem 2b (`preNorm_attn_aggFrame_asymPolar_hitting`)**:
 Full end-to-end finite-step theorem from `W 0 = 0` under ANY admissible time-varying commuting
@@ -2194,7 +2217,7 @@ theorem a45_t_gt_d_complementary_attn_witness :
   have hB_bd : ∀ ℓ : Fin 2, frobNorm (B ℓ) ≤ 1 := fun ℓ => by
     have hsq : frobNorm (B ℓ) ^ 2 ≤ 1 := by
       rw [M31.frobNorm_sq_eq_sum]
-      fin_cases ℓ <;> simp [B, Fin.sum_univ_one]
+      fin_cases ℓ <;> simp [B]
     nlinarith [frobNorm_nonneg (B ℓ)]
   let q := progQ 1 2 1 (1 / 2) (1 / 2) σ
   let Rs := radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ
