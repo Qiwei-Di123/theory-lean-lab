@@ -41,13 +41,39 @@ Exported individually named mathematical primitives:
 
 namespace TheoryLab.NNSubRiemannian.A45AttnTruePL
 
+open scoped BigOperators Matrix
 open TheoryLab.NNSubRiemannian
+open TheoryLab.NNSubRiemannian.A39PrePostNorm
 open TheoryLab.NNSubRiemannian.A41TrainedPrePost
 open TheoryLab.NNSubRiemannian.A43AttnPrePost
 open TheoryLab.NNSubRiemannian.A44AttnExactGD
 open TheoryLab.NNSubRiemannian.O45AsymmetricPolar
 
 /-! ### 1. Spectral-Norm, `matCLM`, and `outerVec` Duality Bridges -/
+
+private lemma exp_sub_one_le_two_mul {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 2) :
+    Real.exp x - 1 ≤ 2 * x := by
+  have h1 : 1 - x ≤ Real.exp (-x) := by linarith [Real.add_one_le_exp (-x)]
+  have h2 : (1 - x) * Real.exp x ≤ 1 := by
+    have hm := mul_le_mul_of_nonneg_right h1 (Real.exp_pos x).le
+    rwa [← Real.exp_add, neg_add_cancel, Real.exp_zero] at hm
+  nlinarith
+
+private lemma pow_one_add_div_le_exp {x : ℝ} (hx0 : 0 ≤ x) {L : ℕ} (hL : 0 < L) :
+    (1 + x / (L : ℝ)) ^ L ≤ Real.exp x := by
+  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+  calc (1 + x / (L : ℝ)) ^ L
+      ≤ (Real.exp (x / (L : ℝ))) ^ L :=
+        pow_le_pow_left₀ (by positivity) (by linarith [Real.add_one_le_exp (x / (L : ℝ))]) L
+    _ = Real.exp ((L : ℝ) * (x / (L : ℝ))) := (Real.exp_nat_mul _ _).symm
+    _ = Real.exp x := by congr 1; field_simp [hL_pos.ne']
+
+private lemma exp_sub_one_le_exp_mul {x : ℝ} :
+    Real.exp x - 1 ≤ Real.exp x * x := by
+  have h := Real.add_one_le_exp (-x)
+  have hmul := mul_le_mul_of_nonneg_left h (Real.exp_pos x).le
+  rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at hmul
+  linarith
 
 private lemma frobInner_add_left' {d : ℕ} (A B C : Matrix (Fin d) (Fin d) ℝ) :
     frobInner (A + B) C = frobInner A C + frobInner B C := by
@@ -62,7 +88,7 @@ lemma inner_euc_eq_dot {d : ℕ} (u v : Euc d) :
 /-- `matCLM W u` agrees coordinatewise with `W.mulVec (fun i => u i)`. -/
 lemma matCLM_apply_eq_mulVec {d : ℕ} (W : Matrix (Fin d) (Fin d) ℝ) (u : Euc d) (i : Fin d) :
     matCLM W u i = W.mulVec (fun j => u j) i := by
-  simp [matCLM, Matrix.mulVec, dotProduct]
+  simp [matCLM_apply, Matrix.mulVec, dotProduct]
 
 /-- Spectral-norm bound implies `EuclideanSpace` operator bound `‖matCLM W u‖ ≤ c * ‖u‖`. -/
 lemma norm_matCLM_le_of_specLe {d : ℕ} {W : Matrix (Fin d) (Fin d) ℝ} {c : ℝ}
@@ -103,11 +129,13 @@ lemma specLe_outerVec_le {d : ℕ} (u v : Euc d) :
   have hm : ∀ i : Fin d, (outerVec u v).mulVec x i = (inner ℝ v xe) * u i := by
     intro i
     simp [outerVec, Matrix.mulVec, dotProduct, inner_euc_eq_dot, xe, Finset.mul_sum, mul_assoc,
-      mul_comm, mul_left_comm]
+      mul_left_comm]
   have hdotL : dotProduct ((outerVec u v).mulVec x) ((outerVec u v).mulVec x) =
       (inner ℝ v xe) ^ 2 * ‖u‖ ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, inner_euc_eq_dot]
-    simp only [dotProduct, hm]
+    rw [← real_inner_self_eq_norm_sq u, inner_euc_eq_dot]
+    change ∑ i : Fin d, ((outerVec u v).mulVec x i) * ((outerVec u v).mulVec x i) =
+      (inner ℝ v xe) ^ 2 * ∑ i : Fin d, u i * u i
+    simp_rw [hm]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => by ring
   have hdotR : dotProduct x x = ‖xe‖ ^ 2 := by
@@ -128,8 +156,13 @@ lemma specLe_sum_outerVec {T d : ℕ} (a b : Fin T → Euc d) :
   have hvec : (∑ i : Fin T, outerVec (a i) (b i)).mulVec x =
       fun j => (∑ i : Fin T, inner ℝ (b i) xe • a i) j := by
     funext j
-    simp [Matrix.sum_mulVec, outerVec, Matrix.mulVec, dotProduct, inner_euc_eq_dot, xe,
-      Finset.mul_sum, Finset.sum_apply, mul_assoc, mul_comm, mul_left_comm]
+    simp only [Matrix.mulVec, dotProduct, Matrix.sum_apply, outerVec, Matrix.of_apply,
+      Finset.sum_apply, PiLp.smul_apply, smul_eq_mul, inner_euc_eq_dot, Finset.sum_mul,
+      Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => ?_
+    change a i j * b i k * x k = b i k * x k * a i j
+    ring
   have hdotL : dotProduct ((∑ i : Fin T, outerVec (a i) (b i)).mulVec x)
         ((∑ i : Fin T, outerVec (a i) (b i)).mulVec x) =
       ‖∑ i : Fin T, inner ℝ (b i) xe • a i‖ ^ 2 := by
@@ -151,7 +184,7 @@ lemma specLe_sum_outerVec {T d : ℕ} (a b : Fin T → Euc d) :
     simpa [tokNormSq] using Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i => ‖a i‖) (fun i => ‖b i‖)
   have hsum_eq : ∑ i : Fin T, ‖a i‖ * ‖b i‖ * ‖xe‖ = (∑ i : Fin T, ‖a i‖ * ‖b i‖) * ‖xe‖ := by
     rw [Finset.sum_mul]
-  rw [hdotL, hdotR, mul_pow, mul_pow, Real.sq_sqrt (tokNormSq_nonneg a),
+  rw [hdotL, hdotR, mul_pow, Real.sq_sqrt (tokNormSq_nonneg a),
       Real.sq_sqrt (tokNormSq_nonneg b)]
   have hsq1 : ‖∑ i : Fin T, inner ℝ (b i) xe • a i‖ ^ 2 ≤
       ((∑ i : Fin T, ‖a i‖ * ‖b i‖) * ‖xe‖) ^ 2 := by
@@ -174,8 +207,7 @@ lemma abs_frobInner_sum_outerVec_le {T d : ℕ} (a b : Fin T → Euc d)
     refine Finset.sum_congr rfl fun i _ => ?_
     unfold frobInner
     simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, outerVec, inner_euc_eq_dot,
-      matCLM_apply_eq_mulVec, Matrix.mulVec, dotProduct, Finset.mul_sum, mul_comm, mul_left_comm,
-      mul_assoc]
+      matCLM_apply_eq_mulVec, Matrix.mulVec, dotProduct, Finset.mul_sum, mul_comm, mul_left_comm]
     exact Finset.sum_comm
   rw [heq]
   calc |∑ i : Fin T, inner ℝ (a i) (matCLM U (b i))|
@@ -201,7 +233,7 @@ noncomputable def tokInner {T d : ℕ} (X Y : Fin T → Euc d) : ℝ :=
 
 lemma tokInner_self_eq_tokNormSq {T d : ℕ} (X : Fin T → Euc d) :
     tokInner X X = tokNormSq X := by
-  simp [tokInner, tokNormSq, real_inner_self_eq_norm_sq]
+  simp [tokInner, tokNormSq]
 
 lemma tokInner_add_right {T d : ℕ} (X Y Z : Fin T → Euc d) :
     tokInner X (fun i => Y i + Z i) = tokInner X Y + tokInner X Z := by
@@ -215,7 +247,7 @@ lemma tokInner_sub_right {T d : ℕ} (X Y Z : Fin T → Euc d) :
 lemma frobNorm_sum_outerVec_sq_eq {T d : ℕ} (r z : Fin T → Euc d) :
     frobNorm (∑ i : Fin T, outerVec (r i) (z i)) ^ 2 =
       ∑ c : Fin d, ‖∑ i : Fin T, r i c • z i‖ ^ 2 := by
-  rw [frobNorm_sq_eq_sum]
+  rw [M31.frobNorm_sq_eq_sum]
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [← real_inner_self_eq_norm_sq, inner_euc_eq_dot]
   simp only [dotProduct]
@@ -290,7 +322,7 @@ lemma featK_pos {d T : ℕ} {ε M_B : ℝ} (hd : 0 < d) (hT : 0 < T) (hε : 0 < 
     0 < featK d T ε M_B :=
   mul_pos (Real.sqrt_pos.mpr (div_pos (Nat.cast_pos.mpr hT) hε)) (by positivity)
 
-lemma featK_mono {d T : ℕ} {ε M₁ M₂ : ℝ} (hε : 0 < ε) (h : M₁ ≤ M₂) :
+lemma featK_mono {d T : ℕ} {ε M₁ M₂ : ℝ} (_hε : 0 < ε) (h : M₁ ≤ M₂) :
     featK d T ε M₁ ≤ featK d T ε M₂ := by
   unfold featK
   exact mul_le_mul_of_nonneg_left (by nlinarith [Nat.cast_nonneg (α := ℝ) d]) (Real.sqrt_nonneg _)
@@ -378,7 +410,7 @@ theorem attnFeat_frob_lip {T d : ℕ} {ε : ℝ} (hT : 0 < T) (hd : 0 < d) (hε 
           2 * Real.sqrt (d : ℝ) * frobNorm B * Real.sqrt (tokNormSq ΔZ) := fun j => by
       have heq : attnLogits B Z' i j - attnLogits B Z i j =
           -(inner ℝ (ΔZ i) (matCLM B (Z' j)) + inner ℝ (Z i) (matCLM B (ΔZ j))) := by
-        simp [attnLogits, ΔZ, inner_sub_left, inner_sub_right, map_sub]; ring
+        simp [attnLogits, ΔZ, inner_sub_left, inner_sub_right, map_sub]
       rw [heq, abs_neg]
       have hBop := matCLM_opNorm_le_frobNorm B
       have h1 : |inner ℝ (ΔZ i) (matCLM B (Z' j))| ≤
@@ -408,9 +440,9 @@ theorem attnFeat_frob_lip {T d : ℕ} {ε : ℝ} (hT : 0 < T) (hd : 0 < d) (hε 
       linarith [abs_add_le (inner ℝ (ΔZ i) (matCLM B (Z' j))) (inner ℝ (Z i) (matCLM B (ΔZ j)))]
     have hl1 : ∑ j : Fin T, |attnProb B Z' i j - attnProb B Z i j| ≤
         4 * Real.sqrt (d : ℝ) * frobNorm B * Real.sqrt (tokNormSq ΔZ) := by
-      have hsm := smProb_l1_sub_le hT (attnLogits B Z i) (attnLogits B Z' i)
-        (by positivity : 0 ≤ 2 * Real.sqrt (d : ℝ) * frobNorm B * Real.sqrt (tokNormSq ΔZ))
-        hlogit
+      have hM_nn : 0 ≤ 2 * Real.sqrt (d : ℝ) * frobNorm B * Real.sqrt (tokNormSq ΔZ) :=
+        mul_nonneg (mul_nonneg (by positivity) (frobNorm_nonneg B)) (Real.sqrt_nonneg _)
+      have hsm := smProb_l1_sub_le hT (attnLogits B Z i) (attnLogits B Z' i) hM_nn hlogit
       linarith
     have ht2 : ‖∑ j : Fin T, (attnProb B Z i j - attnProb B Z' i j) • Z' j‖ ≤
         4 * (d : ℝ) * frobNorm B * Real.sqrt (tokNormSq ΔZ) := by
@@ -429,7 +461,9 @@ theorem attnFeat_frob_lip {T d : ℕ} {ε : ℝ} (hT : 0 < T) (hd : 0 < d) (hε 
         _ = 4 * (d : ℝ) * frobNorm B * Real.sqrt (tokNormSq ΔZ) := by
             have hdsq : Real.sqrt (d : ℝ) * Real.sqrt (d : ℝ) = (d : ℝ) :=
               Real.mul_self_sqrt (Nat.cast_nonneg d)
-            nlinarith
+            calc (4 * Real.sqrt (d : ℝ) * frobNorm B * Real.sqrt (tokNormSq ΔZ)) * Real.sqrt (d : ℝ)
+                = 4 * (Real.sqrt (d : ℝ) * Real.sqrt (d : ℝ)) * frobNorm B * Real.sqrt (tokNormSq ΔZ) := by ring
+              _ = 4 * (d : ℝ) * frobNorm B * Real.sqrt (tokNormSq ΔZ) := by rw [hdsq]
     rw [hdecomp]
     linarith [norm_add_le (∑ j : Fin T, attnProb B Z i j • ΔZ j)
       (∑ j : Fin T, (attnProb B Z i j - attnProb B Z' i j) • Z' j)]
@@ -446,12 +480,16 @@ theorem attnFeat_frob_lip {T d : ℕ} {ε : ℝ} (hT : 0 < T) (hd : 0 < d) (hε 
         ≤ Real.sqrt ((T : ℝ) * ((1 + 4 * (d : ℝ) * frobNorm B) * Real.sqrt (tokNormSq ΔZ)) ^ 2) :=
           Real.sqrt_le_sqrt hsq
       _ = Real.sqrt (T : ℝ) * ((1 + 4 * (d : ℝ) * frobNorm B) * Real.sqrt (tokNormSq ΔZ)) := by
-          rw [Real.sqrt_mul (Nat.cast_nonneg T), Real.sqrt_sq (by positivity)]
+          have hfac_nn : 0 ≤ 1 + 4 * (d : ℝ) * frobNorm B :=
+            add_nonneg zero_le_one (mul_nonneg (by positivity) (frobNorm_nonneg B))
+          rw [Real.sqrt_mul (Nat.cast_nonneg T), Real.sqrt_sq (mul_nonneg hfac_nn (Real.sqrt_nonneg _))]
   calc Real.sqrt (tokNormSq (fun i => attnFeat ε B X i - attnFeat ε B X' i))
       ≤ Real.sqrt (T : ℝ) * ((1 + 4 * (d : ℝ) * frobNorm B) *
-          ((1 / Real.sqrt ε) * Real.sqrt (tokNormSq (fun i => X i - X' i)))) :=
-        hsum_bd.trans (mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hΔZ_le (by positivity)) (Real.sqrt_nonneg _))
+          ((1 / Real.sqrt ε) * Real.sqrt (tokNormSq (fun i => X i - X' i)))) := by
+        have hfac_nn : 0 ≤ 1 + 4 * (d : ℝ) * frobNorm B :=
+          add_nonneg zero_le_one (mul_nonneg (by positivity) (frobNorm_nonneg B))
+        exact hsum_bd.trans (mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left hΔZ_le hfac_nn) (Real.sqrt_nonneg _))
     _ = (Real.sqrt (T : ℝ) / Real.sqrt ε) * (1 + 4 * (d : ℝ) * frobNorm B) *
           Real.sqrt (tokNormSq (fun i => X i - X' i)) := by ring
     _ = featK d T ε (frobNorm B) * Real.sqrt (tokNormSq (fun i => X i - X' i)) := by
@@ -742,24 +780,47 @@ theorem hasDerivAt_preNormAttn_inner_W_line {T d L : ℕ} {ε : ℝ}
           (rmsNormEpsDerivCLM ε (Xf k s j) (recDX k j)) s := fun j => by
         have hcomp := (hasFDerivAt_rmsNormEps hd hε (Xf k s j)).comp_hasDerivAt s (hih j)
         simpa [rnSeq] using hcomp
-      have hBf_d : HasDerivAt (fun _ : ℝ => B idx) 0 s := hasDerivAt_const s (B idx)
-      have hWf_d : HasDerivAt (fun τ => Wf τ idx) (ΔW idx) s := by
-        simpa [Wf] using ((hasDerivAt_id s).smul_const (ΔW idx)).const_add (W idx)
+      have hBf_d : ∀ p q : Fin d, HasDerivAt (fun _ : ℝ => B idx p q)
+          ((0 : Matrix (Fin d) (Fin d) ℝ) p q) s := fun p q => hasDerivAt_const s (B idx p q)
+      have hWf_d : ∀ p q : Fin d, HasDerivAt (fun τ => Wf τ idx p q) (ΔW idx p q) s := fun p q => by
+        simpa [Wf] using ((hasDerivAt_id s).mul_const (ΔW idx p q)).const_add (W idx p q)
       intro i
       have havg_d := hasDerivAt_attnAvg_curve hT (fun _ => B idx) (fun τ => rnSeq ε (Xf k τ))
-        0 (fun j => rmsNormEpsDerivCLM ε (Xf k s j) (recDX k j)) s hBf_d hZf_d i
+        0 (fun j => rmsNormEpsDerivCLM ε (Xf k s j) (recDX k j)) (t := s) hBf_d hZf_d i
       have hmat_d : HasDerivAt (fun τ => matCLM (Wf τ idx) (attnAvg (B idx) (rnSeq ε (Xf k τ)) i))
           (matCLM (ΔW idx) (attnAvg (B idx) (rnSeq ε (Xf k s)) i) +
            matCLM (Ws idx) (attnAvgDeriv (B idx) (rnSeq ε (Xf k s)) 0
              (fun j => rmsNormEpsDerivCLM ε (Xf k s j) (recDX k j)) i)) s := by
-        let clmBilin : Matrix (Fin d) (Fin d) ℝ →L[ℝ] (Euc d →L[ℝ] Euc d) :=
-          LinearMap.toContinuousLinearMap
-            { toFun := fun M => matCLM M
-              map_add' := fun M N => by ext u j; simp [matCLM, Matrix.add_mulVec]
-              map_smul' := fun c M => by ext u j; simp [matCLM, Matrix.smul_mulVec] }
-        have hcomp := clmBilin.hasFDerivAt.comp_hasDerivAt s hWf_d
-        have hbil := hcomp.clm_apply havg_d
-        simpa [clmBilin, Wf, Ws, add_comm] using hbil
+        have hcoord : ∀ p : Fin d, HasDerivAt
+            (fun τ => matCLM (Wf τ idx) (attnAvg (B idx) (rnSeq ε (Xf k τ)) i) p)
+            ((matCLM (ΔW idx) (attnAvg (B idx) (rnSeq ε (Xf k s)) i) +
+              matCLM (Ws idx) (attnAvgDeriv (B idx) (rnSeq ε (Xf k s)) 0
+                (fun j => rmsNormEpsDerivCLM ε (Xf k s j) (recDX k j)) i)) p) s := fun p => by
+          have hac : ∀ q : Fin d, HasDerivAt (fun τ => attnAvg (B idx) (rnSeq ε (Xf k τ)) i q)
+              (attnAvgDeriv (B idx) (rnSeq ε (Xf k s)) 0
+                (fun j => rmsNormEpsDerivCLM ε (Xf k s j) (recDX k j)) i q) s := fun q => by
+            have hp := (innerSL ℝ (stdBasis q)).hasFDerivAt.comp_hasDerivAt s havg_d
+            simpa only [Function.comp_def, innerSL_apply_apply, inner_stdBasis] using hp
+          have hs := HasDerivAt.fun_sum (u := Finset.univ) fun q _ => (hWf_d p q).mul (hac q)
+          refine (hs.congr_of_eventuallyEq (Filter.Eventually.of_forall fun τ => by
+            simp [matCLM_apply])).congr_deriv ?_
+          simp only [PiLp.add_apply, matCLM_apply, ← Finset.sum_add_distrib, Wf, Ws]
+        have hvec_eq : ∀ v : Euc d, ∑ p : Fin d, v p • stdBasis p = v := fun v => by
+          ext q; rw [← inner_stdBasis q, inner_sum]; simp_rw [inner_smul_right, inner_stdBasis]
+          simp [stdBasis, EuclideanSpace.single_apply]
+        have hsum : (fun τ => matCLM (Wf τ idx) (attnAvg (B idx) (rnSeq ε (Xf k τ)) i)) =
+            fun τ => ∑ p : Fin d,
+              (matCLM (Wf τ idx) (attnAvg (B idx) (rnSeq ε (Xf k τ)) i) p) • stdBasis p :=
+          funext fun τ => (hvec_eq _).symm
+        have hd_eq : ∑ p : Fin d,
+            ((matCLM (ΔW idx) (attnAvg (B idx) (rnSeq ε (Xf k s)) i) +
+              matCLM (Ws idx) (attnAvgDeriv (B idx) (rnSeq ε (Xf k s)) 0
+                (fun j => rmsNormEpsDerivCLM ε (Xf k s j) (recDX k j)) i)) p) • stdBasis p =
+            matCLM (ΔW idx) (attnAvg (B idx) (rnSeq ε (Xf k s)) i) +
+              matCLM (Ws idx) (attnAvgDeriv (B idx) (rnSeq ε (Xf k s)) 0
+                (fun j => rmsNormEpsDerivCLM ε (Xf k s j) (recDX k j)) i) := hvec_eq _
+        rw [hsum, ← hd_eq]
+        exact HasDerivAt.fun_sum (u := Finset.univ) fun p _ => (hcoord p).smul_const (stdBasis p)
       have hstep : HasDerivAt
           (fun τ => Xf k τ i + (1 / (L : ℝ)) • matCLM (Wf τ idx) (attnAvg (B idx) (rnSeq ε (Xf k τ)) i))
           (recDX k i + (1 / (L : ℝ)) •
@@ -775,11 +836,12 @@ theorem hasDerivAt_preNormAttn_inner_W_line {T d L : ℕ} {ε : ℝ}
   have hinner_d : HasDerivAt (fun τ => tokInner r (Xf L τ)) (tokInner r (recDX L)) s :=
     HasDerivAt.fun_sum fun i _ =>
       (hasDerivAt_const s (r i)).inner ℝ (hXf_d L le_rfl i) |>.congr_deriv (by simp)
+  let term : Fin L → ℝ := fun ℓ =>
+    frobInner (layerGradW (L := L) ε (B ℓ) (Ws ℓ)
+      (Xf ℓ.val s) (deltaAtR ε B Ws X₀ r (ℓ.val + 1))) (ΔW ℓ)
   have htel : ∀ k ≤ L,
       tokInner (deltaAtR ε B Ws X₀ r k) (recDX k) =
-        ∑ ℓ ∈ Finset.range k,
-          frobInner (layerGradW (L := L) ε (B ⟨ℓ, by omega⟩) (Ws ⟨ℓ, by omega⟩)
-            (Xf ℓ s) (deltaAtR ε B Ws X₀ r (ℓ + 1))) (ΔW ⟨ℓ, by omega⟩) := by
+        ∑ ℓ : Fin L, if ℓ.val < k then term ℓ else 0 := by
     intro k hk
     induction k with
     | zero =>
@@ -792,26 +854,25 @@ theorem hasDerivAt_preNormAttn_inner_W_line {T d L : ℕ} {ε : ℝ}
       let dZk : Fin T → Euc d := fun j => rmsNormEpsDerivCLM ε (Xf k s j) (recDX k j)
       have hδk := deltaAtR_step ε B Ws X₀ r hk_lt
       have hWterm : (1 / (L : ℝ)) * ∑ i : Fin T, inner ℝ (δp i) (matCLM (ΔW idx) (attnAvg (B idx) Zk i)) =
-          frobInner (layerGradW (L := L) ε (B idx) (Ws idx) (Xf k s) δp) (ΔW idx) := by
+          term idx := by
+        dsimp only [term]
+        simp_rw [inner_matCLM_eq_frobInner]
         unfold layerGradW
         rw [frobInner_smul_left', frobInner_sum_left']
-        congr 1
-        refine Finset.sum_congr rfl fun i _ => ?_
-        unfold frobInner
-        simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, outerVec, inner_euc_eq_dot,
-          matCLM_apply_eq_mulVec, Matrix.mulVec, dotProduct, Finset.mul_sum, mul_comm,
-          mul_left_comm, mul_assoc]
-        exact Finset.sum_comm
       have hZterm : ∑ i : Fin T, inner ℝ (δp i) (matCLM (Ws idx) (attnAvgDeriv (B idx) Zk 0 dZk i)) =
           ∑ j : Fin T, inner ℝ (attnAdjG (B idx) (Ws idx) Zk δp j) (dZk j) := by
-        have hadj := sum_inner_attnAvgDeriv_eq_adjoint (B idx) (Ws idx) Zk δp 0 dZk
-        simpa [frobInner] using hadj
+        have hadj := sum_inner_attnAvgDeriv_eq_adjoint (B idx) (Ws idx) Zk δp dZk 0
+        have hf0 : frobInner (∑ i : Fin T, ∑ j : Fin T,
+            (attnProb (B idx) Zk i j * inner ℝ (matCLM (Ws idx)ᵀ (δp i)) (Zk j - attnAvg (B idx) Zk i)) •
+              outerVec (Zk i) (Zk j)) (0 : Matrix (Fin d) (Fin d) ℝ) = 0 := by
+          simp [frobInner]
+        rw [hf0, zero_add] at hadj
+        exact hadj
       have hrn_term : ∑ j : Fin T, inner ℝ (attnAdjG (B idx) (Ws idx) Zk δp j) (dZk j) =
           ∑ j : Fin T, inner ℝ (rmsNormEpsDerivCLM ε (Xf k s j) (attnAdjG (B idx) (Ws idx) Zk δp j)) (recDX k j) :=
         Finset.sum_congr rfl fun j _ => rmsNormEpsDerivCLM_symm ε (Xf k s j) _ _
       have hstep : tokInner δp (recDX (k + 1)) =
-          tokInner (deltaAtR ε B Ws X₀ r k) (recDX k) +
-          frobInner (layerGradW (L := L) ε (B idx) (Ws idx) (Xf k s) δp) (ΔW idx) := by
+          tokInner (deltaAtR ε B Ws X₀ r k) (recDX k) + term idx := by
         unfold tokInner
         have hrec_eq : ∀ i, recDX (k + 1) i = recDX k i + (1 / (L : ℝ)) •
             (matCLM (ΔW idx) (attnAvg (B idx) Zk i) +
@@ -824,17 +885,35 @@ theorem hasDerivAt_preNormAttn_inner_W_line {T d L : ℕ} {ε : ℝ}
             (∑ i : Fin T, inner ℝ (δp i) (recDX k i)) +
             (1 / (L : ℝ)) * ∑ i : Fin T, inner ℝ
               (rmsNormEpsDerivCLM ε (Xf k s i) (attnAdjG (B idx) (Ws idx) Zk δp i)) (recDX k i) := by
-          simp_rw [hδk, layerPullback, inner_add_left, inner_smul_left, Finset.sum_add_distrib,
-            ← Finset.mul_sum]
-          rfl
+          have hd_step : ∀ i : Fin T, deltaAtR ε B Ws X₀ r k i = δp i + (1 / (L : ℝ)) •
+              rmsNormEpsDerivCLM ε (Xf k s i) (attnAdjG (B idx) (Ws idx) Zk δp i) := fun i =>
+            congrFun hδk i
+          simp_rw [hd_step, inner_add_left, inner_smul_left, conj_trivial,
+            Finset.sum_add_distrib, ← Finset.mul_sum]
         linarith [hWterm, hδ_eq]
-      rw [hstep, ih (by omega), Finset.sum_range_succ]
-  have hsum_eq : tokInner r (recDX L) =
-      ∑ ℓ : Fin L, frobInner (layerGradW (L := L) ε (B ℓ) (Ws ℓ)
-        (Xf ℓ.val s) (deltaAtR ε B Ws X₀ r (ℓ.val + 1))) (ΔW ℓ) := by
+      rw [hstep, ih (by omega)]
+      have hsplit : (∑ ℓ : Fin L, if ℓ.val < k + 1 then term ℓ else 0) =
+          (∑ ℓ : Fin L, if ℓ.val < k then term ℓ else 0) + term idx := by
+        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ idx),
+          ← Finset.add_sum_erase Finset.univ (fun ℓ : Fin L => if ℓ.val < k then term ℓ else 0)
+            (Finset.mem_univ idx)]
+        have hrest : ∑ x ∈ Finset.univ.erase idx, (if x.val < k + 1 then term x else 0) =
+            ∑ x ∈ Finset.univ.erase idx, (if x.val < k then term x else 0) :=
+          Finset.sum_congr rfl fun x hx => by
+            by_cases hlt : x.val < k
+            · simp [hlt, Nat.lt_succ_of_lt hlt]
+            · have hgt : ¬ x.val < k + 1 := by
+                intro hc
+                have hxne : x ≠ idx := (Finset.mem_erase.mp hx).1
+                exact hxne (Fin.ext (by omega))
+              simp [hlt, hgt]
+        simp [idx, hrest]; ring
+      exact hsplit.symm
+  have hsum_eq : tokInner r (recDX L) = ∑ ℓ : Fin L, term ℓ := by
     have h := htel L le_rfl
     rw [deltaAtR_top] at h
-    rw [h, ← Fin.sum_univ_eq_sum_range]
+    rw [h]
+    exact Finset.sum_congr rfl fun ℓ _ => by simp [ℓ.isLt]
   rw [← hsum_eq]
   exact hinner_d
 
@@ -912,7 +991,7 @@ lemma preNormAttn_delta_bounds_specLe {T d L : ℕ} {ε R M_B : ℝ}
       let pb : Fin T → Euc d := fun k =>
         (1 / (L : ℝ)) • rmsNormEpsDerivCLM ε (Xk k) (attnAdjG (B idx) (W idx) (rnSeq ε Xk) δs k)
       have hstep_eq : deltaFromTopR ε B W X₀ r (s + 1) = fun k => δs k + pb k := by
-        funext k; simp [deltaFromTopR, hs_lt, idx, layerPullback, δs, Xk, pb]
+        funext k; simp [deltaFromTopR, hs_lt, layerPullback, δs, Xk, pb]
       have hpb_bd : Real.sqrt (tokNormSq pb) ≤ (K * R / (L : ℝ)) * Real.sqrt (tokNormSq δs) := by
         have h1 : Real.sqrt (tokNormSq pb) =
             (1 / (L : ℝ)) * Real.sqrt (tokNormSq (fun k =>
@@ -942,7 +1021,7 @@ lemma preNormAttn_delta_bounds_specLe {T d L : ℕ} {ε R M_B : ℝ}
           ((1 + K * R / (L : ℝ)) ^ (s + 1) - 1) * Real.sqrt (tokNormSq r) := by
         have hdiff_eq : (fun i => deltaFromTopR ε B W X₀ r (s + 1) i - r i) =
             fun i => (δs i - r i) + pb i := by
-          funext i; rw [hstep_eq]; abel
+          funext i; rw [congrFun hstep_eq i]; abel
         rw [hdiff_eq]
         have htri := sqrt_tokNormSq_add_le (fun i => δs i - r i) pb
         have hpb2 : Real.sqrt (tokNormSq pb) ≤
@@ -1038,11 +1117,8 @@ lemma gradW_perturbation_duality_bound {T d L : ℕ} {ε R M_B : ℝ}
       3 * K * M * R * Real.sqrt (tokNormSq r) := by
   intro M K
   have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
-  have hexp_le : Real.exp (K * R) - 1 ≤ 2 * (K * R) := by
-    have h := Real.exp_bound (show |K * R| ≤ 1 by rw [abs_of_nonneg (mul_nonneg (featK_pos hd hT hε hMB).le hR)]; linarith) (n := 2) (by norm_num)
-    simp [Finset.sum_range_succ, Nat.factorial] at h
-    have h1 := (abs_le.mp h).2
-    nlinarith [mul_nonneg (featK_pos hd hT hε hMB).le hR]
+  have hexp_le : Real.exp (K * R) - 1 ≤ 2 * (K * R) :=
+    exp_sub_one_le_two_mul (mul_nonneg (featK_pos hd hT hε hMB).le hR) hKR
   have hpt : ∀ ℓ : Fin L,
       |frobInner (layerGradW (L := L) ε (B ℓ) (W ℓ)
           (preNormAttnState ε (1 / (L : ℝ)) B W X₀ ℓ.val)
@@ -1060,7 +1136,9 @@ lemma gradW_perturbation_duality_bound {T d L : ℕ} {ε R M_B : ℝ}
       unfold layerGradW
       rw [← smul_sub, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
       congr 1; refine Finset.sum_congr rfl fun i _ => ?_
-      ext a b; simp [outerVec, attnFeat]; ring
+      ext a b
+      simp only [Matrix.sub_apply, Matrix.add_apply, outerVec, Matrix.of_apply, PiLp.sub_apply]
+      ring
     rw [hdiff_eq, frobInner_smul_left', abs_mul, abs_of_pos (by positivity : 0 < 1 / (L : ℝ))]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     rw [frobInner_add_left']
@@ -1084,8 +1162,9 @@ lemma gradW_perturbation_duality_bound {T d L : ℕ} {ε R M_B : ℝ}
       have hdrift1 : Real.sqrt (tokNormSq (fun i => Xℓ i - X₀ i)) ≤ R * M :=
         hdrift.trans (mul_le_mul_of_nonneg_right (mul_le_of_le_one_left hR hdiv_le) (featM_pos hd hT).le)
       have hZlip := attnFeat_frob_lip hT hd hε (B ℓ) Xℓ X₀
-      have hZdiff : Real.sqrt (tokNormSq (fun i => Zℓ i - Z0 i)) ≤ K * R * M :=
-        hZlip.trans (mul_le_mul (featK_mono hε (hB ℓ)) hdrift1 (Real.sqrt_nonneg _) (featK_pos hd hT hε hMB).le)
+      have hZdiff : Real.sqrt (tokNormSq (fun i => Zℓ i - Z0 i)) ≤ K * R * M := by
+        have h := hZlip.trans (mul_le_mul (featK_mono hε (hB ℓ)) hdrift1 (Real.sqrt_nonneg _) (featK_pos hd hT hε hMB).le)
+        linarith
       calc _ ≤ Real.sqrt (tokNormSq r) * (K * R * M) :=
             h1.trans (mul_le_mul_of_nonneg_left hZdiff (Real.sqrt_nonneg _))
         _ = K * M * R * Real.sqrt (tokNormSq r) := by ring
@@ -1145,7 +1224,7 @@ lemma kantRho_pos_and_le_one {r l u : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) (hl0 : 
       rw [mul_pow, Real.sq_sqrt (mul_pos hl0 (lt_of_lt_of_le hl0 hlu)).le]
       nlinarith [sq_nonneg (l - u)]
     nlinarith [Real.sqrt_nonneg (l * u)]
-  exact ⟨mul_pos hr0 hpos, by nlinarith⟩
+  exact ⟨mul_pos hr0 hpos, by dsimp only [kantRho]; nlinarith⟩
 
 lemma key_KR_bounds {d T : ℕ} {ε M_B r l u σ : ℝ}
     (hd : 0 < d) (hT : 0 < T) (hε : 0 < ε) (hMB : 0 ≤ M_B)
@@ -1167,7 +1246,7 @@ lemma key_KR_bounds {d T : ℕ} {ε M_B r l u σ : ℝ}
   have hq0 : 0 < q := div_pos (mul_pos hρ0 (sq_pos_of_pos hσ0)) (by positivity)
   have hRs0 : 0 < Rs := div_pos hq0 (by positivity)
   have hKM_Rs : K * M * Rs = q / 16 := by
-    dsimp only [Rs]; field_simp
+    dsimp only [Rs, radiusStar]; field_simp [hK.ne', hM.ne']
   have hq_le_sig : q ≤ σ ^ 2 / (16 * M) := by
     dsimp only [q]
     exact div_le_div_of_nonneg_right (mul_le_of_le_one_left (sq_nonneg σ) hρ1) (by positivity)
@@ -1226,7 +1305,8 @@ theorem preNorm_attn_aggFrame_true_pl {T d L : ℕ} {ε M_B r l u σ : ℝ}
       have hGeq : G ℓ = layerGradW (L := L) ε (B ℓ) (W ℓ)
           (preNormAttnState ε (1 / (L : ℝ)) B W X₀ ℓ.val)
           (deltaAtR ε B W X₀ res (ℓ.val + 1)) := by
-        simp [G, exactGradW, deltaAtR_eq_deltaAt, res]
+        dsimp only [G]
+        rw [exactGradW, ← deltaAtR_eq_deltaAt ε B W X₀ YStar (ℓ.val + 1)]
       rw [hGeq]
       let Xℓ := preNormAttnState ε (1 / (L : ℝ)) B W X₀ ℓ.val
       let δp := deltaAtR ε B W X₀ res (ℓ.val + 1)
@@ -1238,7 +1318,9 @@ theorem preNorm_attn_aggFrame_true_pl {T d L : ℕ} {ε M_B r l u σ : ℝ}
         unfold layerGradW G0
         rw [← smul_sub, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
         congr 1; refine Finset.sum_congr rfl fun i _ => ?_
-        ext a b; simp [outerVec, attnFeat]; ring
+        ext a b
+        simp only [Matrix.sub_apply, Matrix.add_apply, outerVec, Matrix.of_apply, PiLp.sub_apply]
+        ring
       have hsum_outer_frob : ∀ (a b : Fin T → Euc d),
           frobNorm (∑ i : Fin T, outerVec (a i) (b i)) ≤
             Real.sqrt (tokNormSq a) * Real.sqrt (tokNormSq b) := fun a b => by
@@ -1255,11 +1337,8 @@ theorem preNorm_attn_aggFrame_true_pl {T d L : ℕ} {ε M_B r l u σ : ℝ}
                 rw [mul_pow, Real.sq_sqrt (tokNormSq_nonneg a), Real.sq_sqrt (tokNormSq_nonneg b)]
                 simpa [tokNormSq] using hcs
               nlinarith [mul_nonneg (Real.sqrt_nonneg (tokNormSq a)) (Real.sqrt_nonneg (tokNormSq b))]
-      have hexp_le : Real.exp (K * Rs) - 1 ≤ 2 * (K * Rs) := by
-        have h := Real.exp_bound (show |K * Rs| ≤ 1 by
-          rw [abs_of_nonneg (mul_nonneg (featK_pos hd hT hε hMB).le hRs0.le)]; linarith) (n := 2) (by norm_num)
-        simp [Finset.sum_range_succ, Nat.factorial] at h
-        nlinarith [(abs_le.mp h).2, mul_nonneg (featK_pos hd hT hε hMB).le hRs0.le]
+      have hexp_le : Real.exp (K * Rs) - 1 ≤ 2 * (K * Rs) :=
+        exp_sub_one_le_two_mul (mul_nonneg (featK_pos hd hT hε hMB).le hRs0.le) hKR
       rw [hdiff_eq, frobNorm_smul, abs_of_pos (by positivity : 0 < 1 / (L : ℝ))]
       have htri := frobNorm_add_le (∑ i : Fin T, outerVec (δp i - res i) (Zℓ i))
         (∑ i : Fin T, outerVec (res i) (Zℓ i - Z0 i))
@@ -1280,8 +1359,10 @@ theorem preNorm_attn_aggFrame_true_pl {T d L : ℕ} {ε M_B r l u σ : ℝ}
         have hdrift := preNormAttn_state_drift_specLe hT hd hL hε hRs0.le B W hW X₀ ℓ.val (by omega)
         have hdiv_le : ((ℓ.val : ℝ) / (L : ℝ)) ≤ 1 := (div_le_one hL_pos).mpr (by exact_mod_cast ℓ.isLt.le)
         have hdrift1 := hdrift.trans (mul_le_mul_of_nonneg_right (mul_le_of_le_one_left hRs0.le hdiv_le) (featM_pos hd hT).le)
-        have hZdiff := (attnFeat_frob_lip hT hd hε (B ℓ) Xℓ X₀).trans
-          (mul_le_mul (featK_mono hε (hB ℓ)) hdrift1 (Real.sqrt_nonneg _) (featK_pos hd hT hε hMB).le)
+        have hZdiff : Real.sqrt (tokNormSq (fun i => Zℓ i - Z0 i)) ≤ K * Rs * M := by
+          have := (attnFeat_frob_lip hT hd hε (B ℓ) Xℓ X₀).trans
+            (mul_le_mul (featK_mono hε (hB ℓ)) hdrift1 (Real.sqrt_nonneg _) (featK_pos hd hT hε hMB).le)
+          linarith
         calc _ ≤ Real.sqrt (tokNormSq res) * (K * Rs * M) :=
               h1.trans (mul_le_mul_of_nonneg_left hZdiff (Real.sqrt_nonneg _))
           _ = K * M * Rs * Real.sqrt (tokNormSq res) := by ring
@@ -1307,8 +1388,11 @@ theorem preNorm_attn_aggFrame_true_pl {T d L : ℕ} {ε M_B r l u σ : ℝ}
       _ = σ / 2 := by ring
   have hΔ_le : ∑ ℓ : Fin L, frobNorm (G ℓ - G0 ℓ) ^ 2 ≤ (σ ^ 2 / (4 * (L : ℝ))) * tokNormSq res := by
     refine hΔ_sq.trans (mul_le_mul_of_nonneg_right ?_ (tokNormSq_nonneg res))
+    have h3_nn : 0 ≤ 3 * K * M * Rs :=
+      mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (featK_pos hd hT hε hMB).le)
+        (featM_pos hd hT).le) hRs0.le
     have hsq : (3 * K * M * Rs) ^ 2 ≤ (σ / 2) ^ 2 :=
-      pow_le_pow_left₀ (by positivity) h3_le 2
+      pow_le_pow_left₀ h3_nn h3_le 2
     have hdiv := div_le_div_of_nonneg_right hsq hL_pos.le
     calc 9 * K ^ 2 * M ^ 2 * Rs ^ 2 / (L : ℝ)
         = (3 * K * M * Rs) ^ 2 / (L : ℝ) := by ring
@@ -1327,7 +1411,9 @@ theorem preNorm_attn_aggFrame_true_pl {T d L : ℕ} {ε M_B r l u σ : ℝ}
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
     exact Finset.sum_le_sum fun ℓ _ => hpara ℓ
   rw [hloss_eq]
-  linarith [hG0_lo, hΔ_le, hsum_para]
+  have hring : (1 / 2 : ℝ) * (σ ^ 2 / (L : ℝ)) - σ ^ 2 / (4 * (L : ℝ)) =
+      (σ ^ 2 / (2 * (L : ℝ))) * (1 / 2 : ℝ) := by ring
+  nlinarith [hG0_lo, hΔ_le, hsum_para, tokNormSq_nonneg res]
 
 /-! ### 5. Finite-Step Asymmetric Polar Optimizer Confinement & Hitting Time -/
 
@@ -1384,7 +1470,7 @@ lemma exists_asymPolar_traj {T d L : ℕ} (ε : ℝ)
     (hdb : ∀ t ℓ i, r ≤ d_b t ℓ i ∧ d_b t ℓ i ≤ 1)
     (hratio : ∀ t ℓ i, l ≤ d_b t ℓ i / d_a t ℓ i ∧ d_b t ℓ i / d_a t ℓ i ≤ u) :
     ∃ W : ℕ → Fin L → Matrix (Fin d) (Fin d) ℝ,
-      W 0 = W₀ ∧ ∀ t, AsymPolarStepSpec ε B X₀ YStar r l u h (W t) (W (t + 1)) := by
+      W 0 = W₀ ∧ ∀ t, Nonempty (AsymPolarStepSpec ε B X₀ YStar r l u h (W t) (W (t + 1))) := by
   let stepFn : ℕ → (Fin L → Matrix (Fin d) (Fin d) ℝ) → (Fin L → Matrix (Fin d) (Fin d) ℝ) :=
     fun t Wt ℓ =>
       let P := Classical.choose (exists_rect_polar_decomp
@@ -1398,9 +1484,10 @@ lemma exists_asymPolar_traj {T d L : ℕ} (ε : ℝ)
   let S : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ =>
     Classical.choose (Classical.choose_spec (exists_rect_polar_decomp
       (exactGradW ε B (W t) X₀ YStar ℓ * orthDiag (Q t ℓ) (d_a t ℓ))))
-  refine ⟨Q t, d_a t, d_b t, P, S, hQ1 t, hQ2 t, hda t, hdb t, hratio t, fun ℓ => ?_, fun ℓ => rfl⟩
-  exact Classical.choose_spec (Classical.choose_spec (exists_rect_polar_decomp
-    (exactGradW ε B (W t) X₀ YStar ℓ * orthDiag (Q t ℓ) (d_a t ℓ))))
+  exact ⟨⟨Q t, d_a t, d_b t, P, S, hQ1 t, hQ2 t, hda t, hdb t, hratio t,
+    fun ℓ => Classical.choose_spec (Classical.choose_spec (exists_rect_polar_decomp
+      (exactGradW ε B (W t) X₀ YStar ℓ * orthDiag (Q t ℓ) (d_a t ℓ)))),
+    fun ℓ => rfl⟩⟩
 
 /-- **A45 Theorem 2a (`asymPolar_one_step_progress`)**:
 Whenever `max_ℓ ‖W_ℓ‖_op ≤ R_*`, `max_ℓ ‖W'_ℓ‖_op ≤ R_*`, and `e > 4 h M² / q`,
@@ -1444,7 +1531,7 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
         rw [abs_of_pos (lt_of_lt_of_le hr0 hb1)]; exact hb2
     simpa [U] using specLe_mul' (hstep.hpol ℓ).spec_le_one hR1
   have hW'_eq : ∀ ℓ, W' ℓ = W ℓ + (1 : ℝ) • ΔW ℓ := fun ℓ => by
-    simp [ΔW, U, hstep.hupd ℓ, sub_eq_add_neg, neg_smul]
+    simp [ΔW, U, hstep.hupd ℓ, sub_eq_add_neg]
   -- 1. Lower bound `∑_ℓ ⟨G_ℓ(W), U_ℓ⟩_F ≥ 8 q e` using O45 Kantorovich + O07 von Neumann duality!
   have halign : 8 * q * e ≤ ∑ ℓ : Fin L, frobInner (exactGradW ε B W X₀ YStar ℓ) (U ℓ) := by
     let V : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ =>
@@ -1456,8 +1543,9 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
         dsimp only [e]; nlinarith [Real.sqrt_nonneg (tokNormSq res)]
       have hsm := specLe_smul (1 / (M * e)) (specLe_mono ho hprod)
       have hcanc : |1 / (M * e)| * (M * e) = 1 := by
-        rw [abs_of_pos (by positivity)]; field_simp
-      simpa [V, hcanc] using hsm
+        rw [abs_of_pos (by positivity)]; field_simp [hM0.ne', he_pos.ne']
+      rw [hcanc] at hsm
+      exact hsm
     have htr_lo : ∀ ℓ : Fin L,
         ∃ P_R S_R, IsRectPolar (exactGradW ε B W X₀ YStar ℓ * orthDiag (hstep.Q ℓ) (hstep.d_b ℓ)) P_R S_R ∧
           r * frobInner (exactGradW ε B W X₀ YStar ℓ) (V ℓ) ≤ Matrix.trace S_R := fun ℓ => by
@@ -1482,7 +1570,7 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
         rw [orthDiag_mul (hstep.hQ2 ℓ)]
         have : (fun i => (hstep.d_b ℓ i)⁻¹ * hstep.d_b ℓ i) = fun _ => 1 := by
           funext i; exact inv_mul_cancel₀ (lt_of_lt_of_le hr0 (hstep.hdb ℓ i).1).ne'
-        rw [this, Matrix.diagonal_one, Matrix.mul_one, hstep.hQ1 ℓ]
+        rw [this, orthDiag, Matrix.diagonal_one, Matrix.mul_one, hstep.hQ1 ℓ]
       have hshift : frobInner (exactGradW ε B W X₀ YStar ℓ * Rmat) (r • (V ℓ * Rinv)) =
           r * frobInner (exactGradW ε B W X₀ YStar ℓ) (V ℓ) := by
         rw [frobInner_comm', frobInner_smul_left', frobInner_comm',
@@ -1492,8 +1580,9 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
     have hkant_sum : (2 * Real.sqrt (l * u) / (l + u)) * r *
         ∑ ℓ : Fin L, frobInner (exactGradW ε B W X₀ YStar ℓ) (V ℓ) ≤
         ∑ ℓ : Fin L, frobInner (exactGradW ε B W X₀ YStar ℓ) (U ℓ) := by
-      rw [mul_assoc, Finset.mul_sum]
+      rw [Finset.mul_sum]
       refine Finset.sum_le_sum fun ℓ _ => ?_
+      rw [mul_assoc]
       obtain ⟨P_R, S_R, hpolR, htr⟩ := htr_lo ℓ
       have hka := (asymmetric_polar_kantorovich_alignment
         (exactGradW ε B W X₀ YStar ℓ) (hstep.P ℓ) P_R (hstep.Q ℓ) (hstep.S ℓ) S_R
@@ -1512,14 +1601,8 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
               frobNorm ((1 / (L : ℝ)) • ∑ i : Fin T, outerVec (res i) (attnFeat ε (B ℓ) X₀ i)) ^ 2 := fun ℓ => by
         dsimp only [V]
         rw [frobInner_comm', frobInner_smul_left', frobInner_comm', frobInner_smul_left']
-        rw [show frobInner (∑ i : Fin T, outerVec (res i) (attnFeat ε (B ℓ) X₀ i))
-              (∑ i : Fin T, outerVec (res i) (attnFeat ε (B ℓ) X₀ i)) =
-              frobNorm (∑ i : Fin T, outerVec (res i) (attnFeat ε (B ℓ) X₀ i)) ^ 2 by
-              rw [frobNorm_sq_eq_sum]; unfold frobInner
-              simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply, sq]
-              exact Finset.sum_comm]
-        rw [frobNorm_smul, abs_of_pos (by positivity : 0 < 1 / (L : ℝ)), mul_pow]
-        field_simp
+        rw [← frobNorm_sq, frobNorm_smul, abs_of_pos (by positivity : 0 < 1 / (L : ℝ)), mul_pow]
+        field_simp [hL_pos.ne', hM0.ne', he_pos.ne']
       simp_rw [hsq_eq, ← Finset.mul_sum]
       have hlo := aggFrame_init_grad_lower hL hframe res
       calc (σ ^ 2 / M) * e
@@ -1531,9 +1614,9 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
         |frobInner (exactGradW ε B W X₀ YStar ℓ -
           (1 / (L : ℝ)) • ∑ i : Fin T, outerVec (res i) (attnFeat ε (B ℓ) X₀ i)) (V ℓ)| ≤
         3 * K * M * Rs * e := by
-      have h := gradW_perturbation_duality_bound hT hd hL hε hRs0.le hMB hKR B W hB hW X₀ res V hV_spec
-      refine (le_of_eq (Finset.sum_congr rfl fun ℓ _ => ?_)).trans h
-      simp [exactGradW, deltaAtR_eq_deltaAt, res]
+      have hbd := gradW_perturbation_duality_bound hT hd hL hε hRs0.le hMB hKR B W hB hW X₀ res V hV_spec
+      refine (le_of_eq (Finset.sum_congr rfl fun ℓ _ => ?_)).trans hbd
+      rw [exactGradW, ← deltaAtR_eq_deltaAt ε B W X₀ YStar (ℓ.val + 1)]
     have hGV_lo : (σ ^ 2 / (2 * M)) * e ≤ ∑ ℓ : Fin L, frobInner (exactGradW ε B W X₀ YStar ℓ) (V ℓ) := by
       have hdiff_sum : (∑ ℓ : Fin L,
           frobInner ((1 / (L : ℝ)) • ∑ i : Fin T, outerVec (res i) (attnFeat ε (B ℓ) X₀ i)) (V ℓ)) -
@@ -1548,6 +1631,7 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
           _ ≤ 3 * K * M * Rs * e := hpert_V
       have h3e : 3 * K * M * Rs * e ≤ (1 / 2) * (σ ^ 2 / M) * e :=
         mul_le_mul_of_nonneg_right h3_sig he_pos.le
+      have hhalf : (σ ^ 2 / M) * e - (1 / 2) * (σ ^ 2 / M) * e = (σ ^ 2 / (2 * M)) * e := by ring
       linarith
     have hρ_eq : (2 * Real.sqrt (l * u) / (l + u)) * r = ρ := by
       dsimp only [ρ, kantRho]; ring
@@ -1582,7 +1666,7 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
     let Ws : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => W ℓ + s • ΔW ℓ
     have hWs_spec : ∀ ℓ, SpecLe (Ws ℓ) Rs := fun ℓ => by
       have hconv : Ws ℓ = (1 - s) • W ℓ + s • W' ℓ := by
-        dsimp only [Ws]; rw [hW'_eq ℓ]; simp [smul_add, add_smul, sub_smul]; abel
+        dsimp only [Ws]; rw [hW'_eq ℓ]; simp [smul_add, sub_smul]; abel
       rw [hconv]
       have h1 := specLe_smul (1 - s) (hW ℓ)
       have h2 := specLe_smul s (hW' ℓ)
@@ -1605,7 +1689,8 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
                 Finset.sum_le_sum fun ℓ _ => by rw [← frobInner_sub_left']; exact le_abs_self _
           _ ≤ 3 * K * M * Rs * e := by
               refine (le_of_eq (Finset.sum_congr rfl fun ℓ _ => ?_)).trans hp0
-              simp [exactGradW, deltaAtR_eq_deltaAt, res, G0s]
+              dsimp only [G0s]
+              rw [exactGradW, ← deltaAtR_eq_deltaAt ε B W X₀ YStar (ℓ.val + 1)]
       have hb2 : (∑ ℓ : Fin L, frobInner (G0s ℓ) (U ℓ)) -
           (∑ ℓ : Fin L, frobInner (layerGradW (L := L) ε (B ℓ) (Ws ℓ)
             (preNormAttnState ε (1 / (L : ℝ)) B Ws X₀ ℓ.val)
@@ -1656,8 +1741,9 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
             preNormAttnState ε (1 / (L : ℝ)) B W X₀ (k + 1) i) =
             fun i => dX i + t1 i + t2 i := by
           funext i
-          simp only [preNormAttnState, hk_lt, idx, attnOut, attnFeat, dX, t1, t2, hW'_eq idx,
-            one_smul, map_add, map_sub, smul_add, smul_sub, Xk, Xk']
+          simp only [preNormAttnState, hk_lt, ↓reduceDIte, idx, attnOut, attnFeat, dX, t1, t2,
+            hW'_eq idx, one_smul, matCLM_add, ContinuousLinearMap.add_apply, map_sub, smul_add,
+            smul_sub, Xk, Xk']
           abel
         have ht1 : Real.sqrt (tokNormSq t1) ≤ h * M / (L : ℝ) := by
           rw [sqrt_tokNormSq_smul, abs_of_pos (by positivity : 0 < 1 / (L : ℝ))]
@@ -1667,9 +1753,11 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
           have hsq : tokNormSq (fun i => matCLM (ΔW idx) (attnFeat ε (B idx) Xk' i)) ≤
               h ^ 2 * tokNormSq (attnFeat ε (B idx) Xk') := by
             unfold tokNormSq; rw [Finset.mul_sum]
-            exact Finset.sum_le_sum fun i _ => by
-              have := pow_le_pow_left₀ (norm_nonneg _) (norm_matCLM_le_of_specLe hΔW _) 2
-              rwa [mul_pow] at this
+            refine Finset.sum_le_sum fun i _ => ?_
+            have h1 := norm_matCLM_le_of_specLe hΔW (attnFeat ε (B idx) Xk' i)
+            have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
+            rw [mul_pow] at h2
+            exact h2
           have h1 : Real.sqrt (tokNormSq (fun i => matCLM (ΔW idx) (attnFeat ε (B idx) Xk' i))) ≤ h * M := by
             calc _ ≤ Real.sqrt (h ^ 2 * tokNormSq (attnFeat ε (B idx) Xk')) := Real.sqrt_le_sqrt hsq
               _ = h * Real.sqrt (tokNormSq (attnFeat ε (B idx) Xk')) := by
@@ -1683,9 +1771,11 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
           have hsq : tokNormSq (fun i => matCLM (W idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)) ≤
               Rs ^ 2 * tokNormSq (fun i => attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i) := by
             unfold tokNormSq; rw [Finset.mul_sum]
-            exact Finset.sum_le_sum fun i _ => by
-              have := pow_le_pow_left₀ (norm_nonneg _) (norm_matCLM_le_of_specLe (hW idx) _) 2
-              rwa [mul_pow] at this
+            refine Finset.sum_le_sum fun i _ => ?_
+            have h1 := norm_matCLM_le_of_specLe (hW idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)
+            have h2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
+            rw [mul_pow] at h2
+            exact h2
           have h1 : Real.sqrt (tokNormSq (fun i => matCLM (W idx) (attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i))) ≤
               Rs * (K * Real.sqrt (tokNormSq dX)) := by
             calc _ ≤ Rs * Real.sqrt (tokNormSq (fun i => attnFeat ε (B idx) Xk' i - attnFeat ε (B idx) Xk i)) := by
@@ -1707,7 +1797,7 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
           _ ≤ (1 + K * Rs / (L : ℝ)) * (((1 + K * Rs / (L : ℝ)) ^ k - 1) * (h * M / (K * Rs))) +
               h * M / (L : ℝ) := add_le_add (mul_le_mul_of_nonneg_left hih (by positivity)) le_rfl
           _ = ((1 + K * Rs / (L : ℝ)) ^ (k + 1) - 1) * (h * M / (K * Rs)) := by
-              rw [pow_succ]; field_simp; ring
+              rw [pow_succ]; field_simp [hKRs.ne', hL_pos.ne']; ring
     have hKRs_pos : 0 < K * Rs := mul_pos (featK_pos hd hT hε hMB) hRs0
     have hL_bd := hind L le_rfl
     have hres_eq : (fun i => res' i - res i) = fun i =>
@@ -1716,17 +1806,8 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
     rw [hres_eq]
     refine hL_bd.trans ?_
     have hpow : (1 + K * Rs / (L : ℝ)) ^ L - 1 ≤ Real.exp (K * Rs) * (K * Rs) := by
-      have h1 : (1 + K * Rs / (L : ℝ)) ^ L ≤ Real.exp (K * Rs) := by
-        calc (1 + K * Rs / (L : ℝ)) ^ L
-            ≤ (Real.exp (K * Rs / (L : ℝ))) ^ L :=
-              pow_le_pow_left₀ (by positivity) (by linarith [Real.add_one_le_exp (K * Rs / (L : ℝ))]) L
-          _ = Real.exp (K * Rs) := by rw [← Real.exp_nat_mul]; congr 1; field_simp
-      -- `exp(x) - 1 ≤ x * exp(x)` for all `x ≥ 0`!
-      have h2 : Real.exp (K * Rs) - 1 ≤ Real.exp (K * Rs) * (K * Rs) := by
-        have := Real.add_one_le_exp (-(K * Rs))
-        have hmul := mul_le_mul_of_nonneg_left this (Real.exp_pos (K * Rs)).le
-        rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at hmul
-        linarith
+      have h1 := pow_one_add_div_le_exp hKRs_pos.le hL
+      have h2 : Real.exp (K * Rs) - 1 ≤ Real.exp (K * Rs) * (K * Rs) := exp_sub_one_le_exp_mul
       linarith
     calc ((1 + K * Rs / (L : ℝ)) ^ L - 1) * (h * M / (K * Rs))
         ≤ (Real.exp (K * Rs) * (K * Rs)) * (h * M / (K * Rs)) :=
@@ -1799,7 +1880,7 @@ theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h
     (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
     (hframe : AggFrameCond ε B X₀ σ)
     (hW0 : ∀ ℓ, W 0 ℓ = 0)
-    (hstep : ∀ t, AsymPolarStepSpec ε B X₀ YStar r l u h (W t) (W (t + 1)))
+    (hstep : ∀ t, Nonempty (AsymPolarStepSpec ε B X₀ YStar r l u h (W t) (W (t + 1))))
     (he0_pos : 0 < Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)))
     (he0_le : Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) ≤
       progQ d T r l u σ * radiusStar d T ε M_B r l u σ / 4)
@@ -1827,10 +1908,12 @@ theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h
       induction k with
       | zero => rfl
       | succ k ih =>
-        funext i; simp [preNormAttnState, show k < L by omega, ih (by omega), hW0, attnOut, matCLM]
+        funext i
+        have ihk : preNormAttnState ε (1 / (L : ℝ)) B (W 0) X₀ k = X₀ := ih (by omega)
+        simp [preNormAttnState, show k < L by omega, ihk, hW0, attnOut, matCLM_zero]
     simp [e, hst L le_rfl]
-  have hball : ∀ t, (t : ℝ) * h ≤ Rs → ∀ ℓ, SpecLe (W t ℓ) Rs := fun t ht ℓ => by
-    have hstep_bd : ∀ k, ∀ ℓ, SpecLe (W k ℓ) ((k : ℝ) * h) := by
+  have hball : ∀ t : ℕ, (t : ℝ) * h ≤ Rs → ∀ ℓ, SpecLe (W t ℓ) Rs := fun t ht ℓ => by
+    have hstep_bd : ∀ k : ℕ, ∀ ℓ, SpecLe (W k ℓ) ((k : ℝ) * h) := by
       intro k
       induction k with
       | zero =>
@@ -1838,8 +1921,9 @@ theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h
         refine ⟨by norm_num, fun v => by simp⟩
       | succ k ih =>
         intro ℓ'
-        have := asymPolar_step_specLe hr0 hh0.le (hstep k) ih ℓ'
-        simpa [Nat.cast_succ, add_mul, one_mul] using this
+        obtain ⟨hs⟩ := hstep k
+        have h1 := asymPolar_step_specLe hr0 hh0.le hs ih ℓ'
+        simpa [Nat.cast_succ, add_mul, one_mul] using h1
     exact specLe_mono (hstep_bd t ℓ) ht
   have hτh_le : (τ_bound : ℝ) * h ≤ Rs := by
     have hceil : (τ_bound : ℝ) < 2 * e 0 / (h * q) + 1 :=
@@ -1850,13 +1934,20 @@ theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h
         have hqM2 : q ^ 2 ≤ M ^ 2 := by
           have : q ≤ M := by linarith
           nlinarith
-        nlinarith [he0_eq, he0_le, hq0, hRs0, hqM2]
-      linarith [he0_eq, hh_lt, h1]
+        have hqe0 : q * e 0 ≤ q ^ 2 * Rs / 4 := by
+          have := mul_le_mul_of_nonneg_left (show e 0 ≤ q * Rs / 4 by rw [he0_eq]; exact he0_le) hq0.le
+          linarith
+        nlinarith [hq0, hRs0, hqM2, hqe0]
+      rw [← he0_eq] at hh_lt
+      linarith
     have hterm1 : (2 * e 0 / (h * q)) * h ≤ Rs / 2 := by
-      have : (2 * e 0 / (h * q)) * h = 2 * e 0 / q := by field_simp
+      have : (2 * e 0 / (h * q)) * h = 2 * e 0 / q := by field_simp [hh0.ne', hq0.ne']
       rw [this, div_le_div_iff₀ hq0 (by norm_num)]
-      linarith [he0_eq, he0_le]
-    nlinarith
+      rw [← he0_eq] at he0_le
+      linarith
+    have hmul_lt := mul_le_mul_of_nonneg_right hceil.le hh0.le
+    rw [add_mul, one_mul] at hmul_lt
+    linarith
   have hhit : ∃ t ≤ τ_bound, e t ≤ 4 * h * M ^ 2 / q := by
     by_contra hno; push_neg at hno
     have hdec : ∀ k ≤ τ_bound, e k ≤ e 0 - (k : ℝ) * (h * q / 2) := by
@@ -1866,20 +1957,23 @@ theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h
       | succ k ih =>
         have hk_le : k ≤ τ_bound := by omega
         have hWk := hball k (by
-          have : (k : ℝ) ≤ (τ_bound : ℝ) := by exact_mod_cast hk_le
-          nlinarith)
+          exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hk_le) hh0.le).trans hτh_le)
         have hWk1 := hball (k + 1) (by
-          have : ((k + 1 : ℕ) : ℝ) ≤ (τ_bound : ℝ) := by exact_mod_cast hk
-          nlinarith)
+          exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) hh0.le).trans hτh_le)
+        obtain ⟨hs⟩ := hstep k
+        have hgt_k : 4 * h * featM d T ^ 2 / progQ d T r l u σ <
+            Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B (W k) X₀ L i - YStar i)) :=
+          hno k hk_le
         have hp := asymPolar_one_step_progress hT hd hL hε hMB hr0 hr1 hl0 hlu hh0
-          B (W k) (W (k + 1)) X₀ YStar hB hframe hWk hWk1 (hstep k) (hno k hk_le)
+          B (W k) (W (k + 1)) X₀ YStar hB hframe hWk hWk1 hs hgt_k
+        have hp' : e (k + 1) ≤ e k - h * q / 2 := hp
         have hih := ih hk_le
         push_cast; linarith
     have hend := hdec τ_bound le_rfl
     have hceil_ge : 2 * e 0 / (h * q) ≤ (τ_bound : ℝ) := Nat.le_ceil _
     have hdrop : e 0 ≤ (τ_bound : ℝ) * (h * q / 2) := by
       have hmul := mul_le_mul_of_nonneg_right hceil_ge (by positivity : 0 ≤ h * q / 2)
-      have : (2 * e 0 / (h * q)) * (h * q / 2) = e 0 := by field_simp
+      have : (2 * e 0 / (h * q)) * (h * q / 2) = e 0 := by field_simp [hh0.ne', hq0.ne']
       linarith
     have hpos_end := hno τ_bound le_rfl
     linarith [div_pos (by positivity : 0 < 4 * h * M ^ 2) hq0]
@@ -1891,17 +1985,12 @@ theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h
     have hgt : 4 * h * M ^ 2 / q < e t := by
       by_contra hle; push_neg at hle
       exact Nat.find_min hhit ht ⟨ht_le, hle⟩
-    have hWt := hball t (by
-      have : (t : ℝ) ≤ (τ_bound : ℝ) := by exact_mod_cast ht_le
-      nlinarith)
-    have hWt1 := hball (t + 1) (by
-      have : ((t + 1 : ℕ) : ℝ) ≤ (τ_bound : ℝ) := by exact_mod_cast (show t + 1 ≤ τ_bound by omega)
-      nlinarith)
+    have hWt := hball t ((mul_le_mul_of_nonneg_right (by exact_mod_cast ht_le) hh0.le).trans hτh_le)
+    have hWt1 := hball (t + 1) ((mul_le_mul_of_nonneg_right (by exact_mod_cast (show t + 1 ≤ τ_bound by omega)) hh0.le).trans hτh_le)
+    obtain ⟨hs⟩ := hstep t
     exact ⟨hgt, asymPolar_one_step_progress hT hd hL hε hMB hr0 hr1 hl0 hlu hh0
-      B (W t) (W (t + 1)) X₀ YStar hB hframe hWt hWt1 (hstep t) hgt⟩
-  · exact hball t (by
-      have : (t : ℝ) ≤ (τ_bound : ℝ) := by exact_mod_cast (le_trans ht hτ_spec.1)
-      nlinarith) ℓ
+      B (W t) (W (t + 1)) X₀ YStar hB hframe hWt hWt1 hs hgt⟩
+  · exact hball t ((mul_le_mul_of_nonneg_right (by exact_mod_cast (le_trans ht hτ_spec.1)) hh0.le).trans hτh_le) ℓ
 
 /-! ### 6. Concrete `T > d` Witness (`d = 1, T = 2, L = 2`, Alternating Uniform & Non-Uniform Attn) -/
 
@@ -1925,7 +2014,7 @@ theorem a45_t_gt_d_complementary_attn_witness :
       ∃ (YStar : Fin 2 → Euc 1) (h : ℝ) (W : ℕ → Fin 2 → Matrix (Fin 1) (Fin 1) ℝ),
         0 < h ∧
         W 0 = 0 ∧
-        (∀ t, AsymPolarStepSpec 1 B X₀ YStar 1 (1 / 2) (1 / 2) h (W t) (W (t + 1))) ∧
+        (∀ t, Nonempty (AsymPolarStepSpec 1 B X₀ YStar 1 (1 / 2) (1 / 2) h (W t) (W (t + 1)))) ∧
         (∀ t, (∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ)) →
           (σ ^ 2 / 4) * preNormAttnLoss 1 B (W t) X₀ YStar ≤
             ∑ ℓ : Fin 2, frobNorm (exactGradW 1 B (W t) X₀ YStar ℓ) ^ 2) ∧
@@ -1943,9 +2032,9 @@ theorem a45_t_gt_d_complementary_attn_witness :
   let z0 : ℝ := 1 / Real.sqrt 2
   let z1 : ℝ := 2 / Real.sqrt 5
   have hz0_eq : rnSeq 1 X₀ 0 0 = z0 := by
-    simp [rnSeq, rmsNormEps, X₀, z0, EuclideanSpace.inner_eq_star_dotProduct, dotProduct]; norm_num
+    simp [rnSeq, rmsNormEps, X₀, z0, EuclideanSpace.norm_sq_eq]; norm_num
   have hz1_eq : rnSeq 1 X₀ 1 0 = z1 := by
-    simp [rnSeq, rmsNormEps, X₀, z1, EuclideanSpace.inner_eq_star_dotProduct, dotProduct]; norm_num
+    simp [rnSeq, rmsNormEps, X₀, z1, EuclideanSpace.norm_sq_eq]; norm_num
   have hz_lt : z0 < z1 := by
     dsimp only [z0, z1]
     rw [div_lt_div_iff₀ (Real.sqrt_pos.mpr (by norm_num)) (Real.sqrt_pos.mpr (by norm_num))]
@@ -1960,7 +2049,7 @@ theorem a45_t_gt_d_complementary_attn_witness :
     by_cases ha : a = 0
     · refine ⟨fun i => if i = 0 then 1 else 0, ?_, ?_⟩
       · intro h0; have := congrFun h0 0; norm_num at this
-      · ext c; fin_cases c; simp [a, ha, Fin.sum_univ_two]
+      · ext c; fin_cases c; simp [a, ha]
     · refine ⟨fun i => if i = 0 then b else -a, ?_, ?_⟩
       · intro h0; have := congrFun h0 1; norm_num at this; exact ha this
       · ext c; fin_cases c; simp [a, b, Fin.sum_univ_two]; ring
@@ -1984,14 +2073,16 @@ theorem a45_t_gt_d_complementary_attn_witness :
       have hs := attnProb_sum_one hT (B 1) (rnSeq 1 X₀) 0
       simp only [Fin.sum_univ_two] at hs
       simp only [w0, attnFeat, attnAvg, Fin.sum_univ_two, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
-        hz0_eq, hz1_eq, p01]
-      linarith
+        hz0_eq, hz1_eq]
+      dsimp only [p01] at hs ⊢
+      nlinarith
     have hw1_eq : w1 = z0 + p11 * (z1 - z0) := by
       have hs := attnProb_sum_one hT (B 1) (rnSeq 1 X₀) 1
       simp only [Fin.sum_univ_two] at hs
       simp only [w1, attnFeat, attnAvg, Fin.sum_univ_two, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
-        hz0_eq, hz1_eq, p11]
-      linarith
+        hz0_eq, hz1_eq]
+      dsimp only [p11] at hs ⊢
+      nlinarith
     have hp_lt : p01 < p11 := by
       let s00 := attnLogits (B 1) (rnSeq 1 X₀) 0 0
       let s01 := attnLogits (B 1) (rnSeq 1 X₀) 0 1
@@ -1999,17 +2090,20 @@ theorem a45_t_gt_d_complementary_attn_witness :
       let s11 := attnLogits (B 1) (rnSeq 1 X₀) 1 1
       have hgap : s01 - s00 < s11 - s10 := by
         simp only [s00, s01, s10, s11, attnLogits, B, Fin.isValue, one_ne_zero, ↓reduceIte,
-          matCLM, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_one,
-          Matrix.mulVec, Matrix.one_apply_eq, one_mul, hz0_eq, hz1_eq]
-        nlinarith
+          matCLM_apply, inner_euc_eq_dot, dotProduct, Fin.sum_univ_one,
+          Matrix.one_apply_eq, one_mul, hz0_eq, hz1_eq]
+        nlinarith [hz_lt]
       have hd0 : 0 < Real.exp s00 + Real.exp s01 := by positivity
       have hd1 : 0 < Real.exp s10 + Real.exp s11 := by positivity
       have hexp := Real.exp_lt_exp.mpr hgap
       rw [Real.exp_sub, Real.exp_sub] at hexp
       have hmul : Real.exp s01 * Real.exp s10 < Real.exp s11 * Real.exp s00 := by
         rw [div_lt_div_iff₀ (Real.exp_pos _) (Real.exp_pos _)] at hexp; exact hexp
-      change Real.exp s01 / (Real.exp s00 + Real.exp s01) < Real.exp s11 / (Real.exp s10 + Real.exp s11)
-      rw [div_lt_div_iff₀ hd0 hd1]; linarith
+      have hp01_eq : p01 = Real.exp s01 / (Real.exp s00 + Real.exp s01) := by
+        dsimp only [p01, attnProb, smProb]; rw [Fin.sum_univ_two]
+      have hp11_eq : p11 = Real.exp s11 / (Real.exp s10 + Real.exp s11) := by
+        dsimp only [p11, attnProb, smProb]; rw [Fin.sum_univ_two]
+      rw [hp01_eq, hp11_eq, div_lt_div_iff₀ hd0 hd1]; linarith
     rw [hw0_eq, hw1_eq]; nlinarith
   have hdet_pos : 0 < (u0 * w1 - u1 * w0) ^ 2 := by
     have : u0 * w1 - u1 * w0 = u0 * (w1 - w0) := by rw [hu_eq]; ring
@@ -2031,6 +2125,7 @@ theorem a45_t_gt_d_complementary_attn_witness :
         Real.norm_eq_abs, sq_abs, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, a, b, c, u0, u1, w0, w1]
       ring
     have hsum_v : ∑ i : Fin 2, v i ^ 2 = v 0 ^ 2 + v 1 ^ 2 := Fin.sum_univ_two _
+    simp only [Nat.cast_ofNat]
     rw [hquad_eq, hsum_v]
     have hdet_eq : a * c - b ^ 2 = detG := by dsimp only [a, b, c, detG]; ring
     have htr_eq : a + c = trG := by dsimp only [a, c, trG]; ring
@@ -2044,7 +2139,7 @@ theorem a45_t_gt_d_complementary_attn_witness :
   -- 3. Instantiate `preNorm_attn_aggFrame_true_pl`, `exists_asymPolar_traj`, and `hitting`!
   have hB_bd : ∀ ℓ : Fin 2, frobNorm (B ℓ) ≤ 1 := fun ℓ => by
     have hsq : frobNorm (B ℓ) ^ 2 ≤ 1 := by
-      rw [frobNorm_sq_eq_sum]
+      rw [M31.frobNorm_sq_eq_sum]
       fin_cases ℓ <;> simp [B, Fin.sum_univ_one]
     nlinarith [frobNorm_nonneg (B ℓ)]
   let q := progQ 1 2 1 (1 / 2) (1 / 2) σ
@@ -2058,14 +2153,16 @@ theorem a45_t_gt_d_complementary_attn_witness :
     if i = 0 then X₀ 0 - (EuclideanSpace.equiv (Fin 1) ℝ).symm (fun _ => δ0) else X₀ i
   have he0_eq : Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) = δ0 := by
     have hsq : tokNormSq (fun i => X₀ i - YStar i) = δ0 ^ 2 := by
-      simp [tokNormSq, YStar, Fin.sum_univ_two, EuclideanSpace.norm_sq_eq, Fin.sum_univ_one,
+      simp [tokNormSq, YStar, Fin.sum_univ_two, EuclideanSpace.norm_sq_eq,
         Real.norm_eq_abs, sq_abs]
     rw [hsq, Real.sqrt_sq (by positivity)]
   let h : ℝ := q * δ0 / (8 * featM 1 2 ^ 2)
   have hM0 : 0 < featM 1 2 := featM_pos hd hT
   have hh0 : 0 < h := by positivity
   have hh_lt : h < q * δ0 / (4 * featM 1 2 ^ 2) := by
-    dsimp only [h]; nlinarith [div_pos (mul_pos hq0 (show 0 < δ0 by positivity)) (by positivity : 0 < 8 * featM 1 2 ^ 2)]
+    have hpos8 : 0 < q * δ0 / (8 * featM 1 2 ^ 2) := by positivity
+    have htwo : q * δ0 / (4 * featM 1 2 ^ 2) = 2 * (q * δ0 / (8 * featM 1 2 ^ 2)) := by ring
+    dsimp only [h]; linarith
   obtain ⟨W, hW0, hstep⟩ := exists_asymPolar_traj (T := 2) (d := 1) (L := 2) 1 B X₀ YStar
     1 (1 / 2) (1 / 2) h (fun _ => 0)
     (fun _ _ => 1) (fun _ _ _ => 2) (fun _ _ _ => 1)
