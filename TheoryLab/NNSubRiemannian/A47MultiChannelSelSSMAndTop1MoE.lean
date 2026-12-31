@@ -855,21 +855,26 @@ theorem top1Moe_active_routing_exp_conv {r0 β : ℝ} (hact : |r0| < β) (η w0 
   rw [mul_pow, mul_pow, ← pow_mul, mul_comm t 2]
   ring
 
+/-- Bias-augmented task-switching tokens `(1, s, c)` (`Fin 4 → Fin 3 → ℝ`) matching the
+bias-equipped router `r₀ + β c`. (Without a constant bias coordinate, `s ∈ {±1}` makes `L_aux ≡ 1`!) -/
+def switchXAug (i : Fin 4) : Fin 3 → ℝ :=
+  ![1, A42MoESSM.switchX i 0, A42MoESSM.switchX i 1]
+
 /-- **A47 Theorem 3c (Switch Auxiliary Load Loss Breaks Dead-Expert Collapse)**:
-For the soft router `R(r₀) = ![![r₀ / 2, 0], ![-r₀ / 2, 0]]` on `A42.switchX`,
+For the bias-equipped soft router `R(r₀) = ![![r₀ / 2, 0, 0], ![-r₀ / 2, 0, 0]]` on `switchXAug`,
 `L_aux(r₀) = 2 (σ(r₀)² + (1 - σ(r₀))²) > 1` strictly for every `r₀ > 0`, and its derivative
 `∂L_aux / ∂r₀ = 4 (2 σ(r₀) - 1) σ(r₀) (1 - σ(r₀)) > 0` pushes `r₀` strictly down toward `0`! -/
 theorem soft_aux_escapes_dead_expert {r0 : ℝ} (hr0 : 0 < r0) :
-    let R : ℝ → Fin 2 → Fin 2 → ℝ := fun r => ![![r / 2, 0], ![-r / 2, 0]]
+    let R : ℝ → Fin 2 → Fin 3 → ℝ := fun r => ![![r / 2, 0, 0], ![-r / 2, 0, 0]]
     let p := A42MoESSM.selSigmoid r0
-    A42MoESSM.mtMoeBatchAuxLoss (R r0) A42MoESSM.switchX = 2 * (p ^ 2 + (1 - p) ^ 2) ∧
-    1 < A42MoESSM.mtMoeBatchAuxLoss (R r0) A42MoESSM.switchX ∧
-    HasDerivAt (fun r => A42MoESSM.mtMoeBatchAuxLoss (R r) A42MoESSM.switchX)
+    A42MoESSM.mtMoeBatchAuxLoss (R r0) switchXAug = 2 * (p ^ 2 + (1 - p) ^ 2) ∧
+    1 < A42MoESSM.mtMoeBatchAuxLoss (R r0) switchXAug ∧
+    HasDerivAt (fun r => A42MoESSM.mtMoeBatchAuxLoss (R r) switchXAug)
       (4 * (2 * p - 1) * p * (1 - p)) r0 ∧
     0 < 4 * (2 * p - 1) * p * (1 - p) := by
   intro R p
   have haux_fn : ∀ r : ℝ,
-      A42MoESSM.mtMoeBatchAuxLoss (R r) A42MoESSM.switchX =
+      A42MoESSM.mtMoeBatchAuxLoss (R r) switchXAug =
         2 * (A42MoESSM.selSigmoid r ^ 2 + (1 - A42MoESSM.selSigmoid r) ^ 2) := by
     intro r
     have hexp_sig : Real.exp (r / 2) / (Real.exp (r / 2) + Real.exp (-r / 2)) =
@@ -892,25 +897,16 @@ theorem soft_aux_escapes_dead_expert {r0 : ℝ} (hr0 : 0 < r0) :
     have hneg_r : -(r / 2) = -r / 2 := by ring
     unfold A42MoESSM.mtMoeBatchAuxLoss TheoryLab.NNSubRiemannian.moeAuxLoss
       A42MoESSM.mtMoeAvgLoad A42MoESSM.mtMoeProb TheoryLab.NNSubRiemannian.moeRouter
-    simp [Fin.sum_univ_four, Fin.sum_univ_two, R, A42MoESSM.switchX, dotProduct, hneg_r,
-      hexp_sig, hexp_1m]
-    rw [show r * (1 / 2) = r / 2 by ring, show r * (-1 / 2) = -r / 2 by ring,
-        add_comm (Real.exp (-r / 2))]
-    have hq_pos : 0 < Real.exp (r / 2) + Real.exp (-r / 2) := by positivity
-    have hs1 : Real.exp (r / 2) = A42MoESSM.selSigmoid r * (Real.exp (r / 2) + Real.exp (-r / 2)) :=
-      (div_eq_iff hq_pos.ne').mp hexp_sig
-    have hs2 : Real.exp (-r / 2) = (1 - A42MoESSM.selSigmoid r) * (Real.exp (r / 2) + Real.exp (-r / 2)) :=
-      (div_eq_iff hq_pos.ne').mp hexp_1m
-    set q : ℝ := Real.exp (r / 2) + Real.exp (-r / 2)
-    rw [hs1, hs2]
-    field_simp [hq_pos.ne']; ring
+    simp [Fin.sum_univ_four, Fin.sum_univ_three, Fin.sum_univ_two, R, switchXAug, dotProduct,
+      hneg_r, hexp_sig, hexp_1m]
+    ring
   obtain ⟨hp0, hp1⟩ := A42MoESSM.selSigmoid_bounds r0
   have hp_gt : 1 / 2 < p := by
     dsimp only [p]; unfold A42MoESSM.selSigmoid
     have hexp_lt : Real.exp (-r0) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
     rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num]
     exact inv_strictAnti₀ (by positivity) (by linarith)
-  have hd : HasDerivAt (fun r => A42MoESSM.mtMoeBatchAuxLoss (R r) A42MoESSM.switchX)
+  have hd : HasDerivAt (fun r => A42MoESSM.mtMoeBatchAuxLoss (R r) switchXAug)
       (4 * (2 * p - 1) * p * (1 - p)) r0 := by
     rw [funext haux_fn]
     have hsig := A42MoESSM.hasDerivAt_selSigmoid r0
@@ -947,7 +943,7 @@ theorem a47_multichannel_selssm_and_top1_moe_witness :
     (∀ t : ℕ,
       let p := (fun (u0, u1) => (u0 - (u0 - 1) / 2, u1 - (u1 + 1) / 2))^[t] (0, 0)
       top1MoeTaskLoss 0 1 p.1 p.2 = (1 / 2 : ℝ) ^ (2 * t + 1)) ∧
-    1 < A42MoESSM.mtMoeBatchAuxLoss ![![(1 : ℝ) / 2, 0], ![-1 / 2, 0]] A42MoESSM.switchX := by
+    1 < A42MoESSM.mtMoeBatchAuxLoss ![![(1 : ℝ) / 2, 0, 0], ![-1 / 2, 0, 0]] switchXAug := by
   refine ⟨multiSel_per_channel_breaks_balance_2x2.1, ?_, ?_, ?_, ?_, ?_⟩
   · intro t ht
     have htr : (t : ℝ) ≤ 10000 := by exact_mod_cast ht
