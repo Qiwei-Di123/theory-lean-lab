@@ -20,17 +20,17 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `189a503`, committed `2026-12-30 13:08:38 -0800`)
-- **Generated**: `2026-12-30 21:17 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `146e2ce`, committed `2026-12-30 13:17:11 -0800`)
+- **Generated**: `2026-12-31 01:54 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 293 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `293` Lean files (`288,069` lines), **`2031`** public `theorem` declarations, **`1265`** public `lemma` declarations, **`1`** audited real paper(s) (`4` promoted paper-motivated Lean modules)
+- **Scale**: `293` Lean files (`289,489` lines), **`2047`** public `theorem` declarations, **`1265`** public `lemma` declarations, **`1`** audited real paper(s) (`4` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=46 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
 
 ### `D43` — D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay
-*File*: `TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean` (668 lines | 3 theorems, 0 lemmas, 2 defs)
+*File*: `TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean` (964 lines | 4 theorems, 0 lemmas, 2 defs)
 
 **Definitions**: `SPDContraction`, `backVec`
 
@@ -63,10 +63,26 @@ theorem moving_shaped_wd_lower_bound {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL :
     (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
       ∑ j : Fin L, c_mode j ^ 2
 
+theorem moving_shaped_wd_lower_bound_matrix_realization {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL : 1 ≤ L) :
+    let G := Nat.ceil Γ
+    let T := G * (2 ^ L - 1) + 1
+    ∃ (M : ℕ → SPDContraction L) (F O : ℕ → Matrix (Fin 1) (Fin L) ℝ)
+      (γ : ℕ → ℝ) (v : Fin L → ℝ),
+      (∀ t, 1 ≤ γ t) ∧
+      (∏ t ∈ Finset.range (T - 1), γ t ≤ Γ) ∧
+      (∀ t < T - 1, ∀ u : Fin L → ℝ,
+        dotProduct u ((M (t + 1)).A.mulVec u) ≤ γ t * dotProduct u ((M t).A.mulVec u)) ∧
+      (∀ t, SpecLe (O t) 1) ∧
+      F 0 = 0 ∧
+      (∀ t, F (t + 1) = F t * (1 - (M t).A) - O t * (M t).As) ∧
+      dotProduct v v = 1 ∧
+      (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
+        dotProduct ((F T * (M (T - 1)).As).mulVec v) ((F T * (M (T - 1)).As).mulVec v)
+
 ```
 
 ### `M37` — M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Preconditioning, — Wide-Matrix Projector Derivative & Batch-Size No-Go T
-*File*: `TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean` (594 lines | 7 theorems, 0 lemmas, 3 defs)
+*File*: `TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean` (728 lines | 10 theorems, 0 lemmas, 3 defs)
 
 **Definitions**: `HasMatDerivAt`, `batchSignalFactor`, `oneStepRisk`
 
@@ -161,10 +177,32 @@ theorem m37_wide_polar_risk_witness :
       (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = -(24 / 25 : ℝ) * Real.log 4 ∧
     -(24 / 25 : ℝ) * Real.log 4 < 0
 
+theorem wide_projector_aligned_zero_deriv_counterexample :
+    let c : Fin 2 → ℝ := ![4, 1]
+    let Proj₀ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 : ℝ), 0]
+    Proj₀ᵀ = Proj₀ ∧
+    Proj₀ * Proj₀ = Proj₀ ∧
+    (-∑ i : Fin 2, ∑ j : Fin 2,
+      (c i ^ (1 - 2 * (0 : ℝ)) - c j ^ (1 - 2 * (0 : ℝ))) *
+      (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = 0
+
+theorem wide_projector_curvature_cost_deriv_uniform_bound {n : ℕ}
+    (B : Matrix (Fin n) (Fin n) ℝ) (m l : Fin n → ℝ) {osc_m osc_l : ℝ}
+    (hB_symm : Bᵀ = B) (hB_idem : B * B = B)
+    (hm : ∀ i j : Fin n, |m i - m j| ≤ osc_m) (hl : ∀ i j : Fin n, |l i - l j| ≤ osc_l) :
+    |∑ i : Fin n, ∑ j : Fin n, (m i - m j) * (l i - l j) * B i j ^ 2| ≤
+      Matrix.trace B * osc_m * osc_l
+
+theorem polar_alignment_kantorovich_zero_deriv_at_matched {f : ℝ → ℝ} {b κ : ℝ}
+    (hκ : 1 ≤ κ) (hfb : 0 ≤ f b)
+    (hsand : ∀ a : ℝ,
+      (2 * Real.sqrt (κ ^ (-|a - b|)) / (1 + κ ^ (-|a - b|))) * f b ≤ f a ∧ f a ≤ f b) :
+    HasDerivAt f 0 b
+
 ```
 
-### `O46` — O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Convex Even Lyapunov Potential, Asymptotic Sign Reversal, — Top-`m` Two-Cycle Global 
-*File*: `TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean` (1337 lines | 4 theorems, 0 lemmas, 0 defs)
+### `O46` — O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Nonconvex Coercive Even Lyapunov Potential, Asymptotic Sign Reversal, — Sharp Top-`m`
+*File*: `TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean` (1695 lines | 7 theorems, 0 lemmas, 0 defs)
 
 ```lean
 theorem wide_polar_lyapunov_descent_and_sign_reversal {m n : ℕ}
@@ -237,10 +275,49 @@ theorem wide_polar_1xn_global_top_mode_convergence {n : ℕ} (hn : 0 < n)
       Filter.Tendsto (fun t => (-1 : ℝ) ^ t * Y t ⟨0, hn⟩) Filter.atTop
         (nhds (σ * (η * s / b ⟨0, hn⟩))))
 
+theorem wide_polar_lyapunov_nonconvex_1d {b k c : ℝ} (hb : 0 < b) (hk : 0 < k) (hc : 0 < c) :
+    let V : ℝ → ℝ := fun z => (b / 2) * z ^ 2 - c * Real.sqrt k * |z|
+    let z := c * Real.sqrt k / (2 * b)
+    V z = V (-z) ∧
+    (1 / 2 : ℝ) * V z + (1 / 2 : ℝ) * V (-z) < V ((1 / 2 : ℝ) * z + (1 / 2 : ℝ) * (-z))
+
+theorem wide_polar_sharp_top_m_floor_and_classification {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (lam k : Fin n → ℝ)
+    (Z P : Matrix (Fin m) (Fin n) ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
+    {η s : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1) (hk : ∀ i, 0 < k i)
+    (hη : 0 < η) (hs : 0 < s)
+    (hpol : IsRectPolar (Z * orthDiag Q (fun i => Real.sqrt (k i))) P S) :
+    let Λ := orthDiag Q lam
+    let Λs := orthDiag Q (fun i => Real.sqrt (lam i))
+    let Ks := orthDiag Q (fun i => Real.sqrt (k i))
+    let μ : Fin n → ℝ := fun i => k i / (2 - lam i)
+    let M := orthDiag Q μ
+    let V := frobInner Z Z - (1 / 2) * frobInner (Z * Λs) (Z * Λs) - (η * s) * Matrix.trace S
+    (∀ (T : Finset (Fin n)) (τ : ℝ), T.card = m → 0 ≤ τ →
+      (∀ i ∈ T, τ ≤ μ i) → (∀ i ∉ T, μ i ≤ τ) →
+      -((η * s) ^ 2 / 2) * ∑ i ∈ T, μ i ≤ V) ∧
+    (Z * (1 - Λ) - (η * s) • (P * Ks) = -Z →
+      S = (η * s) • (Pᵀ * P * M) ∧ (Pᵀ * P) * M = M * (Pᵀ * P))
+
+theorem wide_polar_1xn_zero_hit_counterexample :
+    let lam : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    let k : Fin 2 → ℝ := ![2, 1]
+    let Y₀ : Fin 2 → ℝ := ![Real.sqrt 15 / 2, 1]
+    let step : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun y i =>
+      (1 - lam i) * y i - (k i * y i / vecNorm2 (fun j => k j * y j))
+    let Y : ℕ → Fin 2 → ℝ := Nat.rec Y₀ (fun _ prev => step prev)
+    Y 0 0 ≠ 0 ∧
+    vecNorm2 (fun j => k j * Y 0 j) = 4 ∧
+    Y 1 0 = 0 ∧
+    Y 1 1 = 1 / 4 ∧
+    (∀ t ≥ 1, Y t 0 = 0)
+
 ```
 
 ### `O45` — O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br
-*File*: `TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean` (1632 lines | 17 theorems, 6 lemmas, 3 defs)
+*File*: `TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean` (2044 lines | 21 theorems, 6 lemmas, 3 defs)
 
 **Definitions**: `orthDiag`, `asymPolar2`, `vecNorm2`
 
@@ -429,6 +506,60 @@ theorem one_sided_right_precond_breaks_balance_2x2 {r₁ r₂ η : ℝ}
     imbalance W₁' W₂' = Matrix.diagonal ![-(r₁ ^ 2 - r₂ ^ 2) * η ^ 2, (r₁ ^ 2 - r₂ ^ 2) * η ^ 2] ∧
     (r₁ ≠ r₂ → η ≠ 0 → imbalance W₁' W₂' ≠ 0)
 
+theorem asymmetric_polar_kantorovich_sharp_witness {m n : ℕ} (hm : 0 < m)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (d_a d_b : Fin n → ℝ)
+    {i_lo i_hi : Fin n} (hne : i_lo ≠ i_hi)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i) :
+    let H := orthDiag Q d_a
+    let Hinv := orthDiag Q (fun i => (d_a i)⁻¹)
+    let R := orthDiag Q d_b
+    let ℓ := d_b i_lo / d_a i_lo
+    let u := d_b i_hi / d_a i_hi
+    let c_lo := Real.sqrt (u / (ℓ + u))
+    let c_hi := Real.sqrt (ℓ / (ℓ + u))
+    let z : Fin n → ℝ := fun k => c_lo * Q k i_lo + c_hi * Q k i_hi
+    let w : Fin m → ℝ := fun i => if i = ⟨0, hm⟩ then 1 else 0
+    let M : Matrix (Fin m) (Fin n) ℝ := Matrix.of (fun i j => w i * z j) * Hinv
+    let P : Matrix (Fin m) (Fin n) ℝ := Matrix.of (fun i j => w i * z j)
+    let S : Matrix (Fin n) (Fin n) ℝ := Matrix.of (fun i j => z i * z j)
+    let Tz : Fin n → ℝ := fun k => (c_lo * ℓ) * Q k i_lo + (c_hi * u) * Q k i_hi
+    let ρ := Real.sqrt (ℓ * u)
+    let P_R : Matrix (Fin m) (Fin n) ℝ := Matrix.of (fun i j => w i * (Tz j / ρ))
+    let S_R : Matrix (Fin n) (Fin n) ℝ := Matrix.of (fun i j => Tz i * Tz j / ρ)
+    IsRectPolar (M * H) P S ∧
+    IsRectPolar (M * R) P_R S_R ∧
+    Matrix.trace S_R = ρ ∧
+    frobInner M (P * R) = (2 * Real.sqrt (ℓ * u) / (ℓ + u)) * Matrix.trace S_R
+
+theorem shaped_wd_frob_ball_not_invariant_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 : ℝ), 1 / 4]
+    let As : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 : ℝ), 1 / 2]
+    let X₀ : Matrix (Fin 1) (Fin 2) ℝ := !![0, Real.sqrt 2]
+    let O₀ : Matrix (Fin 1) (Fin 2) ℝ := !![-1, 0]
+    let X₁ := X₀ * (1 - A) - O₀ * As
+    As * As = A ∧
+    SpecLe O₀ 1 ∧
+    frobInner X₀ X₀ = 2 ∧
+    frobInner X₁ X₁ = 17 / 8 ∧
+    (2 : ℝ) < frobInner X₁ X₁
+
+theorem shaped_wd_martingale_variance_recursion {η lam r s v : ℝ} (E : ℕ → ℝ)
+    (hη : 0 < η) (hlam : 0 < lam) (hr : 0 < r)
+    (hd2 : η * lam * r ^ 2 < 2)
+    (hstep : ∀ t, E (t + 1) = (1 - η * lam * r ^ 2) ^ 2 * E t + (η * s * r) ^ 2 * v) :
+    let d := η * lam * r ^ 2
+    let E_star := η * s ^ 2 * v / (lam * (2 - d))
+    (∀ t, E t - E_star = ((1 - d) ^ 2) ^ t * (E 0 - E_star)) ∧
+    Filter.Tendsto E Filter.atTop (nhds E_star)
+
+theorem two_sided_right_precond_balance_necessary_iff {n : ℕ}
+    (R₁ R₂ : Matrix (Fin n) (Fin n) ℝ) :
+    (∀ U : Matrix (Fin n) (Fin n) ℝ, U * Uᵀ = 1 → Uᵀ * U = 1 →
+      U * (R₁ * R₁) * Uᵀ = R₂ * R₂) ↔
+    ∃ c : ℝ, R₁ * R₁ = c • (1 : Matrix (Fin n) (Fin n) ℝ) ∧
+      R₂ * R₂ = c • (1 : Matrix (Fin n) (Fin n) ℝ)
+
 theorem o45_asymmetric_polar_and_shaped_wd_witness :
     let d1 := asymPolar2 (1 / 16) (1 / 2) 64 3
     let d2 := asymPolar2 (1 / 16) (1 / 2) 96 8
@@ -444,11 +575,15 @@ theorem o45_asymmetric_polar_and_shaped_wd_witness :
 ```
 
 ### `A43` — A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditioning & PL Theory
-*File*: `TheoryLab/NNSubRiemannian/A43MultiTokenAttnPrePostNorm.lean` (1330 lines | 11 theorems, 11 lemmas, 12 defs)
+*File*: `TheoryLab/NNSubRiemannian/A43MultiTokenAttnPrePostNorm.lean` (1424 lines | 13 theorems, 11 lemmas, 12 defs)
 
 **Definitions**: `smProb`, `tokMax`, `tokNormSq`, `tokL1`, `attnLogits`, `attnProb`, `attnAvg`, `attnOut`, `rnSeq`, `orthTokens`, `preNormAttnState`, `preNormAttnLoss`
 
 ```lean
+theorem smProb_l1_sub_le_sharp {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ} (hM : 0 ≤ M)
+    (hdiff : ∀ j : Fin T, |s' j - s j| ≤ M) :
+    ∑ j : Fin T, |smProb s' j - smProb s j| ≤ M
+
 theorem smProb_l1_sub_le {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ} (hM : 0 ≤ M)
     (hdiff : ∀ j : Fin T, |s' j - s j| ≤ M) :
     ∑ j : Fin T, |smProb s' j - smProb s j| ≤ 2 * M
@@ -536,7 +671,7 @@ theorem preNorm_attn_ball_conditioning {T d L : ℕ} {ε R_W M_B : ℝ}
       tokMax hT (fun i => flow m X' i - flow m (X ℓ) i) ≤
         Real.exp γ₂ * tokMax hT (fun i => X' i - X ℓ i))
 
-theorem preNorm_attn_orth_pl_lower {T d L : ℕ} {ε β R_W : ℝ}
+theorem preNorm_attn_orth_proxy_grad_lower {T d L : ℕ} {ε β R_W : ℝ}
     (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hTd : T ≤ d)
     (hε : 0 < ε) (hβ : 0 < β) (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1)
     (YStar : Fin T → Euc d)
@@ -585,10 +720,21 @@ theorem a43_multitoken_attn_pre_post_witness :
           outerVec (preNormAttnState (1 / 4) (1 / (L : ℝ)) B W X₀ L i - YStar i)
             (attnAvg (B ℓ) (rnSeq (1 / 4) (preNormAttnState (1 / 4) (1 / (L : ℝ)) B W X₀ ℓ.val)) i)) ^ 2)
 
+theorem proxy_grad_ne_true_grad_1d_counterexample {ε w y : ℝ} (hε : 0 < ε) :
+    let φ : ℝ → ℝ := fun x => x / Real.sqrt (x ^ 2 + ε)
+    let X₁ : ℝ → ℝ := fun u => 1 + (u / 2) * φ 1
+    let X₂ : ℝ → ℝ := fun u => X₁ u + (w / 2) * φ (X₁ u)
+    let L : ℝ → ℝ := fun u => (1 / 2) * (X₂ u - y) ^ 2
+    let G₀ : ℝ := (1 / 2) * (X₂ 0 - y) * φ 1
+    let φ'1 : ℝ := ε / ((1 + ε) * Real.sqrt (1 + ε))
+    HasDerivAt L ((1 + (w / 2) * φ'1) * G₀) 0 ∧
+    0 < φ'1 ∧
+    (w ≠ 0 → X₂ 0 ≠ y → (1 + (w / 2) * φ'1) * G₀ ≠ G₀)
+
 ```
 
 ### `M36` — M36 (`M-2` | `M05 × M31`): — Coercive Regularized-MSE Energy Bounds, ReLU Kink-Crossing Trajectories & Post-Crossing NFA Decay
-*File*: `TheoryLab/NNSubRiemannian/M36ReLUKinkAndCoerciveNFA.lean` (1656 lines | 12 theorems, 11 lemmas, 8 defs)
+*File*: `TheoryLab/NNSubRiemannian/M36ReLUKinkAndCoerciveNFA.lean` (1782 lines | 15 theorems, 11 lemmas, 8 defs)
 
 **Definitions**: `relu`, `nlHorizWG`, `regMSE`, `kinkR`, `kinkX`, `kinkY`, `kinkA`, `kinkW`
 
@@ -847,5 +993,31 @@ theorem relu_kink_offdiag_imbalance_generation_witness :
       (∀ j k, HasDerivAt (fun s => W s j k)
         (-1 * W 0 j k + nlHorizW relu (a 0) (W 0) X u₀ j k) 0) →
       HasDerivAt (fun s => nlImbalance (a s) (W s) 0 1) 4 0
+
+theorem bias_free_relu_no_strict_sign_of_zero_in_conv {d N : ℕ}
+    (X : Matrix (Fin d) (Fin N) ℝ) (p : Fin N → ℝ)
+    (hp_nn : ∀ α, 0 ≤ p α) (hp_sum : ∑ α : Fin N, p α = 1)
+    (hzero : ∀ k : Fin d, ∑ α : Fin N, p α * X k α = 0)
+    (w : Fin d → ℝ) :
+    ¬ (∀ α : Fin N, 0 < ∑ k : Fin d, w k * X k α) ∧
+    ¬ (∀ α : Fin N, ∑ k : Fin d, w k * X k α < 0)
+
+theorem relu_mixed_gate_stationary_nfa_counterexample {lam : ℝ} (_hlam : 0 < lam) :
+    let X : Matrix (Fin 1) (Fin 2) ℝ := !![1, -1]
+    let a : Fin 1 → ℝ := ![1]
+    let W : Matrix (Fin 1) (Fin 1) ℝ := !![1]
+    let y : Fin 2 → ℝ := ![1 + lam, 0]
+    let u : Fin 2 → ℝ := fun α => y α - nlEval relu a W X α
+    (-lam * a 0 + ∑ α : Fin 2, u α * relu (nlPreAct W X 0 α) = 0) ∧
+    (-lam * W 0 0 + nlHorizW relu a W X u 0 0 = 0) ∧
+    nlImbalance a W = 0 ∧
+    (featGram W * featGram W - nlAGOP relu a W X) 0 0 = 1 / 2 ∧
+    frobNorm (featGram W * featGram W - nlAGOP relu a W X) = 1 / 2
+
+theorem relu_kink_right_active_velocity_pos {tstar : ℝ}
+    (hr_pos : 0 < kinkR tstar) (hr_lt2 : kinkR tstar < 2) :
+    let r := kinkR tstar
+    let z01_dot_right := -(0 : ℝ) + r * ((5 - r * r) + 2 * (5 - r * 0))
+    z01_dot_right = r * (15 - r ^ 2) ∧ 0 < z01_dot_right
 
 ```

@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `189a503`, committed `2026-12-30 13:08:38 -0800`)
-- **Generated**: `2026-12-30 21:17 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `main` @ `146e2ce`, committed `2026-12-30 13:17:11 -0800`)
+- **Generated**: `2026-12-31 01:54 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 293 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `293` Lean files (`288,069` lines), **`2031`** public `theorem` declarations, **`1265`** public `lemma` declarations, **`1`** audited real paper(s) (`4` promoted paper-motivated Lean modules)
+- **Scale**: `293` Lean files (`289,489` lines), **`2047`** public `theorem` declarations, **`1265`** public `lemma` declarations, **`1`** audited real paper(s) (`4` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=43 (Architecture) | `O`=46 (Optimizers) | `D`=43 (Dynamics & Generalization) | `M`=37 (Macro Effective Theory) | Base=93
 
 ---
@@ -4098,9 +4098,13 @@ theorem a42_mtmoe_and_selssm_witness :
 ```
 
 ### `A43` — A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditioning & PL Theory
-*File*: `TheoryLab/NNSubRiemannian/A43MultiTokenAttnPrePostNorm.lean` (1330 lines | 11 theorems, 11 lemmas, 12 defs)
+*File*: `TheoryLab/NNSubRiemannian/A43MultiTokenAttnPrePostNorm.lean` (1424 lines | 13 theorems, 11 lemmas, 12 defs)
 
 ```lean
+theorem smProb_l1_sub_le_sharp {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ} (hM : 0 ≤ M)
+    (hdiff : ∀ j : Fin T, |s' j - s j| ≤ M) :
+    ∑ j : Fin T, |smProb s' j - smProb s j| ≤ M
+
 theorem smProb_l1_sub_le {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ} (hM : 0 ≤ M)
     (hdiff : ∀ j : Fin T, |s' j - s j| ≤ M) :
     ∑ j : Fin T, |smProb s' j - smProb s j| ≤ 2 * M
@@ -4188,7 +4192,7 @@ theorem preNorm_attn_ball_conditioning {T d L : ℕ} {ε R_W M_B : ℝ}
       tokMax hT (fun i => flow m X' i - flow m (X ℓ) i) ≤
         Real.exp γ₂ * tokMax hT (fun i => X' i - X ℓ i))
 
-theorem preNorm_attn_orth_pl_lower {T d L : ℕ} {ε β R_W : ℝ}
+theorem preNorm_attn_orth_proxy_grad_lower {T d L : ℕ} {ε β R_W : ℝ}
     (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hTd : T ≤ d)
     (hε : 0 < ε) (hβ : 0 < β) (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1)
     (YStar : Fin T → Euc d)
@@ -4236,5 +4240,16 @@ theorem a43_multitoken_attn_pre_post_witness :
         ∑ ℓ : Fin L, frobNorm ((1 / (L : ℝ)) • ∑ i : Fin 2,
           outerVec (preNormAttnState (1 / 4) (1 / (L : ℝ)) B W X₀ L i - YStar i)
             (attnAvg (B ℓ) (rnSeq (1 / 4) (preNormAttnState (1 / 4) (1 / (L : ℝ)) B W X₀ ℓ.val)) i)) ^ 2)
+
+theorem proxy_grad_ne_true_grad_1d_counterexample {ε w y : ℝ} (hε : 0 < ε) :
+    let φ : ℝ → ℝ := fun x => x / Real.sqrt (x ^ 2 + ε)
+    let X₁ : ℝ → ℝ := fun u => 1 + (u / 2) * φ 1
+    let X₂ : ℝ → ℝ := fun u => X₁ u + (w / 2) * φ (X₁ u)
+    let L : ℝ → ℝ := fun u => (1 / 2) * (X₂ u - y) ^ 2
+    let G₀ : ℝ := (1 / 2) * (X₂ 0 - y) * φ 1
+    let φ'1 : ℝ := ε / ((1 + ε) * Real.sqrt (1 + ε))
+    HasDerivAt L ((1 + (w / 2) * φ'1) * G₀) 0 ∧
+    0 < φ'1 ∧
+    (w ≠ 0 → X₂ 0 ≠ y → (1 + (w / 2) * φ'1) * G₀ ≠ G₀)
 
 ```

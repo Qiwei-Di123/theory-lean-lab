@@ -5,46 +5,49 @@ import TheoryLab.NNSubRiemannian.O45AsymmetricPolarAndShapedWD
 
 /-!
 # O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`):
-# Wide Asymmetric Polar Descent: Convex Even Lyapunov Potential, Asymptotic Sign Reversal,
-# Top-`m` Two-Cycle Global Minimization & Global Top-Mode Convergence
+# Wide Asymmetric Polar Descent: Nonconvex Coercive Even Lyapunov Potential, Asymptotic Sign Reversal,
+# Sharp Top-`m` Energy Floor, Stationary Classification & Conditional `1 × n` Convergence
 
-Closes replacement conjecture **`O46-R`** from the adversarial external referee audit of `P01`
-(`arXiv:2612.47176v1`, *Toner*):
+Partial formalization of **`O46-R`** from the adversarial external referee audits of `P01`
+(`arXiv:2612.47176v1`, *Toner*). *Honest scope (Post-R2 Audit)*: `V(Z) = ½‖Z B^{1/2}‖_F² - ηs‖Z K^{1/2}‖_*`
+is **even and coercive, NOT convex** (the convex even function driving descent is
+`g(Z) = ½‖Z Λ^{1/2}‖_F² + ηs‖Z K^{1/2}‖_*`; 1D nonconvexity is explicitly proved in
+`wide_polar_lyapunov_nonconvex_1d`). Universal sign reversal (`Z_t + Z_{t+1} → 0`), sharp top-`m`
+wide energy floor (`V(Z) ≥ -(c²/2) ∑_{i ∈ T} μ_i`), stationary commuting classification, conditional
+`1×n` top-mode convergence (`∀ t, Y_t 0 ≠ 0`), and the 1-step top-mode extinction counterexample
+(`Y₀ = (√15/2, 1) ↦ Y₁ = (0, 1/4)`) are verified; general `m ≥ 2` Lebesgue-a.e. principal-subspace
+selection remains reopened in `CONJECTURES.md`.
 
 Consider the deterministic zero-target wide asymmetric polar iteration with shaped weight decay
 `W_{t+1} = W_t (I - Λ) - η s polar(W_t C H) R`, conjugated via `Y_t = W_t R⁻¹` and
 `Z_t = Y_t K^{1/2}` (`K = R C H ≻ 0`, `0 ≺ Λ ≺ I`, `B = 2I - Λ`, `μ_i = k_i / b_i`) to:
 `Z_{t+1} = Z_t (I - Λ) - η s P_t K^{1/2}` (`IsRectPolar (Z_t K^{1/2}) P_t S_t`).
 
-1. **Exact Convex Even Lyapunov Potential & Universal Sign Reversal**
-   (`wide_polar_lyapunov_descent_and_sign_reversal`):
+1. **Nonconvex Coercive Even Lyapunov Potential & Universal Sign Reversal**
+   (`wide_polar_lyapunov_nonconvex_1d`, `wide_polar_lyapunov_descent_and_sign_reversal`):
    For ALL dimensions `m, n`, ALL initializations `Z_0`, and ANY valid polar selection
-   `IsRectPolar (Z_t K^{1/2}) P_t S_t`, the potential
+   `IsRectPolar (Z_t K^{1/2}) P_t S_t`, the nonconvex even potential
    `V(t) = ‖Z_t‖_F² - ½ ‖Z_t Λ^{1/2}‖_F² - η s tr(S_t)` satisfies:
    - Exact one-step decrease: `V(t + 1) - V(t) ≤ -½ ‖(Z_t + Z_{t+1}) Λ^{1/2}‖_F² ≤ 0`;
-   - Exact universal lower bound: `-½ (η s)² ∑_i (k_i / b_i) ≤ V(t)`;
-   - Summable sign-reversal energy AND **`Z_t + Z_{t+1} → 0`** for EVERY trajectory!
+   - Exact universal lower bound and summable sign-reversal energy;
+   - **`Z_t + Z_{t+1} → 0`** for EVERY trajectory!
 
-2. **Exact Two-Cycle Classification & Unique Top-`m` Global Minimization**
-   (`wide_polar_two_cycle_classification_and_top_m_minimum`):
-   - `Z_{t+1} = -Z_t ↔ Z_t B = η s P_t K^{1/2}`;
-   - Every `m`-element eigenspace `S ⊆ Fin n` (`P_S P_Sᵀ = I_m`, `P_Sᵀ P_S = Q diag(1_S) Qᵀ`)
-     generates an exact two-cycle `Z_S = η s P_S K^{1/2} B⁻¹` with exact energy
-     `V(Z_S) = -½ (η s)² ∑_{i ∈ S} (k_i / b_i)`, uniquely minimized by the top-`m` eigenspace!
+2. **Sharp Top-`m` Wide Energy Floor, Complete Stationary Classification & Cycle Construction**
+   (`wide_polar_sharp_top_m_floor_and_classification`, `wide_polar_two_cycle_classification_and_top_m_minimum`):
+   - Exact completion of the square + Ky Fan dominance proves the **sharp wide lower bound**
+     `-(c²/2) ∑_{i ∈ T} μ_i ≤ V(Z)` for any top-`m` index set `T` (`T.card = m ≤ n`);
+   - At any stationary two-cycle `Z B = c P K^{1/2}`, `S = Pᵀ Z K^{1/2} = c Pᵀ P M` symmetry
+     forces `Pᵀ P` to commute with `M = K B⁻¹`!
+   - Every `m`-element eigenspace `S ⊆ Fin n` (`P_Sᵀ P_S = Q diag(1_S) Qᵀ`) generates an exact
+     two-cycle `Z_S = c P_S K^{1/2} B⁻¹` with energy `-(c²/2) ∑_{i ∈ S} μ_i`.
 
-3. **Exact Saddle Instability vs. Local Contraction**
-   (`wide_polar_1xn_saddle_and_local_contraction`):
-   For `μ_0 > μ_i` (`i ≠ 0`), near any non-principal two-cycle `j ≠ 0` the top-mode multiplier is
-   strictly expanding `1 + b_0 (μ_0 / μ_j - 1) > 1`, whereas near the principal two-cycle `j = 0`
-   every off-mode `i ≠ 0` is strictly contracting `|1 + b_i (μ_i / μ_0 - 1)| < 1`!
-
-4. **Exact Global Top-Mode Two-Cycle Convergence on Wide `1 × n` Vectors**
-   (`wide_polar_1xn_global_top_mode_convergence`):
-   For `m = 1`, `n ≥ 2`, simple spectrum `μ_i = k_i / b_i` with unique top mode `μ_0 > μ_i` (`i ≠ 0`),
-   and EVERY trajectory `Y_t ∈ ℝ^n` avoiding the codimension-1 zero-hit locus (`∀ t, Y_t 0 ≠ 0`):
-   - `η s / ‖Y_t K‖₂ → 1 / μ_0`;
-   - `∀ i ≠ 0, Y_t i → 0`;
-   - `∃ σ ∈ {+1, -1}, (-1)^t Y_t 0 → σ (η s / b_0)`!
+3. **Scalar Multiplier Inequalities & Conditional `1 × n` Convergence + 1-Step Extinction Counterexample**
+   (`wide_polar_1xn_saddle_and_local_contraction`, `wide_polar_1xn_global_top_mode_convergence`,
+   `wide_polar_1xn_zero_hit_counterexample`):
+   - Conditional convergence to the top-mode two-cycle holds for EVERY `1 × n` trajectory avoiding
+     `Y_t 0 = 0`;
+   - Explicit counterexample `Y₀ = (√15/2, 1) ↦ Y₁ = (0, 1/4)` proves `Y₀(0) ≠ 0` alone is NOT
+     sufficient to avoid nonprincipal two-cycles!
 -/
 
 open scoped BigOperators Matrix
@@ -53,7 +56,7 @@ open TheoryLab.NNSubRiemannian.O45AsymmetricPolar
 
 namespace TheoryLab.NNSubRiemannian.O46WideTwoCycle
 
-/-! ### 1. Convex Even Lyapunov Potential & Universal Asymptotic Sign Reversal -/
+/-! ### 1. Nonconvex Coercive Even Lyapunov Potential & Universal Asymptotic Sign Reversal -/
 
 private lemma orthDiag_mul_comm {n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
     (hQ2 : Qᵀ * Q = 1) (d₁ d₂ : Fin n → ℝ) :
@@ -1333,5 +1336,360 @@ theorem wide_polar_1xn_global_top_mode_convergence {n : ℕ} (hn : 0 < n)
     rw [Filter.EventuallyEq, Filter.eventually_atTop]
     exact ⟨N₂, fun t ht => (hsign_const t ht).symm⟩
   exact ⟨hα_lim_c, hoff_zero, htop_conv⟩
+
+/-! ### 4. Post-R2 Upgrades: Nonconvexity of `V`, Sharp Top-`m` Energy Floor, Commuting Classification & 1-Step Zero-Hit Counterexample -/
+
+/-- **O46 Lemma 4a (`wide_polar_lyapunov_nonconvex_1d`)**:
+The even coercive Lyapunov potential `V(z) = (b / 2) z² - c √k |z|` (`b, k, c > 0`) is
+**strictly nonconvex**: at `z = c √k / (2 b) > 0`, `(1/2) V(z) + (1/2) V(-z) < 0 = V(0) = V((1/2)z + (1/2)(-z))`!
+(The convex even function driving descent in Theorem 1 is instead `g(Z) = ½‖Z Λ^{1/2}‖_F² + c‖Z K^{1/2}‖_*`.) -/
+theorem wide_polar_lyapunov_nonconvex_1d {b k c : ℝ} (hb : 0 < b) (hk : 0 < k) (hc : 0 < c) :
+    let V : ℝ → ℝ := fun z => (b / 2) * z ^ 2 - c * Real.sqrt k * |z|
+    let z := c * Real.sqrt k / (2 * b)
+    V z = V (-z) ∧
+    (1 / 2 : ℝ) * V z + (1 / 2 : ℝ) * V (-z) < V ((1 / 2 : ℝ) * z + (1 / 2 : ℝ) * (-z)) := by
+  intro V z
+  have hz_pos : 0 < z := by dsimp only [z]; positivity
+  have heven : V z = V (-z) := by dsimp only [V]; simp [abs_neg]
+  have hVz : V z = -(3 / 8 : ℝ) * c ^ 2 * k / b := by
+    dsimp only [V]
+    rw [abs_of_pos hz_pos]
+    dsimp only [z]
+    have hsq : Real.sqrt k ^ 2 = k := Real.sq_sqrt hk.le
+    calc b / 2 * (c * Real.sqrt k / (2 * b)) ^ 2 - c * Real.sqrt k * (c * Real.sqrt k / (2 * b))
+        = (c ^ 2 * Real.sqrt k ^ 2) / (8 * b) - (c ^ 2 * Real.sqrt k ^ 2) / (2 * b) := by
+            field_simp [hb.ne']; ring
+      _ = -(3 / 8 : ℝ) * c ^ 2 * k / b := by rw [hsq]; ring
+  have hmid : (1 / 2 : ℝ) * z + (1 / 2 : ℝ) * (-z) = 0 := by ring
+  have hV0 : V 0 = 0 := by simp [V]
+  refine ⟨heven, ?_⟩
+  rw [hmid, hV0, ← heven, hVz]
+  have hpos : 0 < (3 / 8 : ℝ) * c ^ 2 * k / b := by positivity
+  have hneg : -(3 / 8 : ℝ) * c ^ 2 * k / b = -((3 / 8 : ℝ) * c ^ 2 * k / b) := by ring
+  linarith
+
+set_option maxHeartbeats 800000 in
+/-- **O46 Theorem 4b (`wide_polar_sharp_top_m_floor_and_classification`)**:
+**Sharp Wide Top-`m` Energy Floor & Complete Stationary Two-Cycle Commutation Law (All `m ≤ n`)**:
+For ANY `Z, P : Matrix (Fin m) (Fin n) ℝ`, `S : Matrix (Fin n) (Fin n) ℝ` with
+`IsRectPolar (Z * K^{1/2}) P S`, `0 < lam_i < 1`, `k_i > 0`, `μ_i = k_i / (2 - lam_i)`:
+1. **Exact sharp top-`m` lower bound**: for ANY `m`-element index set `T : Finset (Fin n)` and
+   threshold `τ ≥ 0` separating `T` from `Tᶜ` (`∀ i ∈ T, τ ≤ μ i` and `∀ i ∉ T, μ i ≤ τ`),
+   `-((η * s) ^ 2 / 2) * ∑ i ∈ T, μ i ≤ V(Z)` (tightening the naive all-`n` sum in Theorem 1 to
+   exact top-`m` attainment!);
+2. **Stationary commuting classification**: if `Z` is a stationary two-cycle
+   (`Z * (1 - Λ) - (η * s) • (P * K^{1/2}) = -Z`), then `S = (η * s) • (Pᵀ * P * M)` and
+   **`Pᵀ * P` MUST commute with `M = orthDiag Q μ`**: `(Pᵀ * P) * M = M * (Pᵀ * P)`! -/
+theorem wide_polar_sharp_top_m_floor_and_classification {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (lam k : Fin n → ℝ)
+    (Z P : Matrix (Fin m) (Fin n) ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
+    {η s : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1) (hk : ∀ i, 0 < k i)
+    (hη : 0 < η) (hs : 0 < s)
+    (hpol : IsRectPolar (Z * orthDiag Q (fun i => Real.sqrt (k i))) P S) :
+    let Λ := orthDiag Q lam
+    let Λs := orthDiag Q (fun i => Real.sqrt (lam i))
+    let Ks := orthDiag Q (fun i => Real.sqrt (k i))
+    let μ : Fin n → ℝ := fun i => k i / (2 - lam i)
+    let M := orthDiag Q μ
+    let V := frobInner Z Z - (1 / 2) * frobInner (Z * Λs) (Z * Λs) - (η * s) * Matrix.trace S
+    (∀ (T : Finset (Fin n)) (τ : ℝ), T.card = m → 0 ≤ τ →
+      (∀ i ∈ T, τ ≤ μ i) → (∀ i ∉ T, μ i ≤ τ) →
+      -((η * s) ^ 2 / 2) * ∑ i ∈ T, μ i ≤ V) ∧
+    (Z * (1 - Λ) - (η * s) • (P * Ks) = -Z →
+      S = (η * s) • (Pᵀ * P * M) ∧ (Pᵀ * P) * M = M * (Pᵀ * P)) := by
+  intro Λ Λs Ks μ M V
+  let B := orthDiag Q (fun i => 2 - lam i)
+  let Bs := orthDiag Q (fun i => Real.sqrt (2 - lam i))
+  let Bsinv := orthDiag Q (fun i => (Real.sqrt (2 - lam i))⁻¹)
+  let Binv := orthDiag Q (fun i => (2 - lam i)⁻¹)
+  have hB_eq : B = (2 : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) - Λ := by
+    dsimp only [B, Λ, orthDiag]
+    have h2 : Matrix.diagonal (fun i : Fin n => 2 - lam i) =
+        (2 : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) - Matrix.diagonal lam := by
+      ext i j; by_cases hij : i = j <;> simp [hij]
+    rw [h2, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hQ1]
+  have hΛs_sq : Λs * Λs = Λ := by
+    dsimp only [Λs, Λ]; rw [orthDiag_mul' hQ2]
+    congr 1; funext i; exact Real.mul_self_sqrt (hlam0 i).le
+  have hBs_sq : Bs * Bs = B := by
+    dsimp only [Bs, B]; rw [orthDiag_mul' hQ2]
+    congr 1; funext i; exact Real.mul_self_sqrt (by linarith [hlam1 i])
+  have hBs_inv : Bs * Bsinv = 1 := by
+    dsimp only [Bs, Bsinv]; rw [orthDiag_mul' hQ2]
+    have h1 : (fun i => Real.sqrt (2 - lam i) * (Real.sqrt (2 - lam i))⁻¹) = fun _ => (1 : ℝ) := by
+      funext i; exact mul_inv_cancel₀ (Real.sqrt_pos.mpr (by linarith [hlam1 i])).ne'
+    rw [h1, orthDiag, Matrix.diagonal_one, Matrix.mul_one, hQ1]
+  have hBBinv : B * Binv = 1 := by
+    dsimp only [B, Binv]; rw [orthDiag_mul' hQ2]
+    have h1 : (fun i => (2 - lam i) * (2 - lam i)⁻¹) = fun _ => (1 : ℝ) := by
+      funext i; exact mul_inv_cancel₀ (by linarith [hlam1 i])
+    rw [h1, orthDiag, Matrix.diagonal_one, Matrix.mul_one, hQ1]
+  have hKB_eq : Ks * Bsinv = orthDiag Q (fun i => Real.sqrt (k i) / Real.sqrt (2 - lam i)) := by
+    dsimp only [Ks, Bsinv]; rw [orthDiag_mul' hQ2]; simp only [div_eq_mul_inv]
+  constructor
+  · -- Part 1: Sharp wide top-`m` floor via completion of square + Ky Fan partial-sum dominance
+    intro T τ hTcard hτ hge hle
+    have hvn := rect_polar_vonNeumann_duality hpol
+    have hquad_B : frobInner Z Z - (1 / 2) * frobInner (Z * Λs) (Z * Λs) =
+        (1 / 2) * frobInner (Z * Bs) (Z * Bs) := by
+      have h1 : frobInner (Z * Bs) (Z * Bs) = frobInner Z (Z * B) := by
+        rw [frobInner_mul_right_symm _ _ Bs (orthDiag_transpose' Q _), Matrix.mul_assoc, hBs_sq]
+      have h2 : frobInner (Z * Λs) (Z * Λs) = frobInner Z (Z * Λ) := by
+        rw [frobInner_mul_right_symm _ _ Λs (orthDiag_transpose' Q _), Matrix.mul_assoc, hΛs_sq]
+      rw [h1, h2, hB_eq, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one]
+      unfold frobInner
+      simp only [Matrix.mul_sub, Matrix.mul_smul, Matrix.trace_sub, Matrix.trace_smul, smul_eq_mul]
+      ring
+    set D := Z * Bs - (η * s) • (P * Ks * Bsinv)
+    have hD_nn : 0 ≤ frobInner D D := frobInner_self_nonneg D
+    have hD_exp : frobInner D D =
+        frobInner (Z * Bs) (Z * Bs) - 2 * (η * s) * Matrix.trace S +
+        (η * s) ^ 2 * frobInner (P * Ks * Bsinv) (P * Ks * Bsinv) := by
+      dsimp only [D]
+      have hcross : frobInner (Z * Bs) ((η * s) • (P * Ks * Bsinv)) = (η * s) * Matrix.trace S := by
+        rw [← hvn.1]
+        have hsc : frobInner (Z * Bs) ((η * s) • (P * Ks * Bsinv)) =
+            (η * s) * frobInner (Z * Bs) (P * Ks * Bsinv) := by
+          unfold frobInner; simp [Matrix.mul_smul, Matrix.trace_smul]
+        rw [hsc]; congr 1
+        have hcomm : Bsinv * Bs = 1 := by
+          dsimp only [Bsinv, Bs]; rw [orthDiag_mul_comm hQ2]; exact hBs_inv
+        calc frobInner (Z * Bs) (P * Ks * Bsinv)
+            = frobInner Z ((P * Ks * Bsinv) * Bs) :=
+                frobInner_mul_right_symm _ _ Bs (orthDiag_transpose' Q _)
+          _ = frobInner Z ((P * Ks) * (Bsinv * Bs)) := by rw [Matrix.mul_assoc]
+          _ = frobInner Z (P * Ks) := by rw [hcomm, Matrix.mul_one]
+          _ = frobInner (Z * Ks) P :=
+                (frobInner_mul_right_symm _ _ Ks (orthDiag_transpose' Q _)).symm
+      have hsq_term : frobInner ((η * s) • (P * Ks * Bsinv)) ((η * s) • (P * Ks * Bsinv)) =
+          (η * s) ^ 2 * frobInner (P * Ks * Bsinv) (P * Ks * Bsinv) := by
+        unfold frobInner
+        simp only [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul,
+          smul_eq_mul]; ring
+      have hsub_exp : frobInner (Z * Bs - (η * s) • (P * Ks * Bsinv))
+            (Z * Bs - (η * s) • (P * Ks * Bsinv)) =
+          frobInner (Z * Bs) (Z * Bs) - 2 * frobInner (Z * Bs) ((η * s) • (P * Ks * Bsinv)) +
+          frobInner ((η * s) • (P * Ks * Bsinv)) ((η * s) • (P * Ks * Bsinv)) := by
+        unfold frobInner
+        simp only [Matrix.transpose_sub, Matrix.sub_mul, Matrix.mul_sub, Matrix.trace_sub]
+        have hsym := frobInner_symm (Z * Bs) ((η * s) • (P * Ks * Bsinv))
+        unfold frobInner at hsym
+        linarith
+      rw [hsub_exp, hcross, hsq_term]; ring
+    -- Express `frobInner (P * Ks * Bsinv) (P * Ks * Bsinv) = ∑ i, μ i * p i` where `p i = ‖P (Q e_i)‖₂²`
+    let p : Fin n → ℝ := fun i => dotProduct (P.mulVec (fun j => Q j i)) (P.mulVec (fun j => Q j i))
+    have htr_p : frobInner (P * Ks * Bsinv) (P * Ks * Bsinv) = ∑ i : Fin n, μ i * p i := by
+      rw [Matrix.mul_assoc, hKB_eq]
+      set W := orthDiag Q (fun i => Real.sqrt (k i) / Real.sqrt (2 - lam i))
+      have hW_sym : Wᵀ = W := orthDiag_transpose' Q _
+      have hW2 : W * W = M := by
+        dsimp only [W, M, μ]; rw [orthDiag_mul' hQ2]
+        congr 1; funext i
+        rw [div_mul_div_comm, Real.mul_self_sqrt (hk i).le,
+          Real.mul_self_sqrt (by linarith [hlam1 i])]
+      unfold frobInner
+      calc Matrix.trace ((P * W)ᵀ * (P * W))
+          = Matrix.trace (W * (Pᵀ * P * W)) := by
+              simp only [Matrix.transpose_mul, hW_sym, Matrix.mul_assoc]
+        _ = Matrix.trace ((Pᵀ * P * W) * W) := Matrix.trace_mul_comm W _
+        _ = Matrix.trace ((Pᵀ * P) * (W * W)) := by rw [Matrix.mul_assoc]
+        _ = Matrix.trace ((W * W) * (Pᵀ * P)) := Matrix.trace_mul_comm _ _
+        _ = Matrix.trace (M * (Pᵀ * P)) := by rw [hW2]
+        _ = Matrix.trace (Matrix.diagonal μ * (Qᵀ * (Pᵀ * P) * Q)) := by
+              dsimp only [M, orthDiag]
+              have hrot := Matrix.trace_mul_comm Q (Matrix.diagonal μ * (Qᵀ * (Pᵀ * P)))
+              simpa [Matrix.mul_assoc] using hrot
+        _ = ∑ i : Fin n, μ i * (Qᵀ * (Pᵀ * P) * Q) i i := by
+              simp [Matrix.trace, Matrix.diag, Matrix.diagonal_mul]
+        _ = ∑ i : Fin n, μ i * p i := by
+              refine Finset.sum_congr rfl fun i _ => ?_
+              congr 1
+              have hcol : ∀ (X : Matrix (Fin n) (Fin n) ℝ),
+                  (Qᵀ * X * Q) i i = dotProduct (fun j => Q j i) (X.mulVec (fun j => Q j i)) := fun X => by
+                simp only [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, Matrix.mulVec]
+                simp_rw [Finset.sum_mul, Finset.mul_sum]
+                rw [Finset.sum_comm]
+                refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+              rw [hcol (Pᵀ * P), ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose,
+                Matrix.transpose_transpose]
+    have hp_bounds : ∀ i : Fin n, 0 ≤ p i ∧ p i ≤ 1 := fun i => by
+      refine ⟨Finset.sum_nonneg fun _ _ => mul_self_nonneg _, ?_⟩
+      have hsp := hpol.spec_le_one.2 (fun j => Q j i)
+      have hq1 : dotProduct (fun j => Q j i) (fun j => Q j i) = 1 := by
+        have h := congrArg (fun X : Matrix (Fin n) (Fin n) ℝ => X i i) hQ2
+        simpa [Matrix.mul_apply, Matrix.transpose_apply, dotProduct] using h
+      simpa [p, hq1] using hsp
+    have hp_sum_le_m : ∑ i : Fin n, p i ≤ (m : ℝ) := by
+      have hsum_eq : ∑ i : Fin n, p i = Matrix.trace (P * Pᵀ) := by
+        have h1 : ∑ i : Fin n, p i = Matrix.trace (Qᵀ * (Pᵀ * P) * Q) := by
+          simp only [Matrix.trace, Matrix.diag]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          have hcol : ∀ (X : Matrix (Fin n) (Fin n) ℝ),
+              (Qᵀ * X * Q) i i = dotProduct (fun j => Q j i) (X.mulVec (fun j => Q j i)) := fun X => by
+            simp only [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, Matrix.mulVec]
+            simp_rw [Finset.sum_mul, Finset.mul_sum]
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+          rw [hcol (Pᵀ * P), ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose,
+            Matrix.transpose_transpose]
+        rw [h1]
+        calc Matrix.trace (Qᵀ * (Pᵀ * P) * Q)
+            = Matrix.trace (Q * (Qᵀ * (Pᵀ * P))) := Matrix.trace_mul_comm _ Q
+          _ = Matrix.trace ((Q * Qᵀ) * (Pᵀ * P)) := by rw [Matrix.mul_assoc]
+          _ = Matrix.trace (Pᵀ * P) := by rw [hQ1, Matrix.one_mul]
+          _ = Matrix.trace (P * Pᵀ) := Matrix.trace_mul_comm Pᵀ P
+      rw [hsum_eq]
+      have hPT := specLe_transpose hpol.spec_le_one
+      simp only [Matrix.trace, Matrix.diag]
+      have hrow : ∀ r : Fin m, (P * Pᵀ) r r ≤ 1 := fun r => by
+        let er : Fin m → ℝ := fun a => if a = r then 1 else 0
+        have her1 : dotProduct er er = 1 := by
+          simp only [dotProduct, er]
+          rw [Finset.sum_eq_single r]
+          · simp
+          · intro b _ hb; simp [hb]
+          · intro h; exact (h (Finset.mem_univ _)).elim
+        have hsp := hPT.2 er
+        rw [her1, one_pow, mul_one] at hsp
+        have hdiag_eq : dotProduct (Pᵀ.mulVec er) (Pᵀ.mulVec er) = (P * Pᵀ) r r := by
+          simp only [dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, er]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          have hs : ∑ a : Fin m, P a j * (if a = r then (1 : ℝ) else 0) = P r j := by
+            rw [Finset.sum_eq_single r]
+            · simp
+            · intro a _ ha; simp [ha]
+            · intro h; exact (h (Finset.mem_univ _)).elim
+          rw [hs]
+        linarith
+      calc ∑ r : Fin m, (P * Pᵀ) r r ≤ ∑ _r : Fin m, (1 : ℝ) := Finset.sum_le_sum fun r _ => hrow r
+        _ = (m : ℝ) := by simp
+    -- 5-line Ky Fan partial-sum dominance: `∑ μ_i p_i ≤ ∑_{i ∈ T} μ_i`
+    have hkyfan : ∑ i : Fin n, μ i * p i ≤ ∑ i ∈ T, μ i := by
+      have hsplit : ∑ i : Fin n, μ i * p i - ∑ i ∈ T, μ i =
+          (∑ i ∈ T, (μ i - τ) * (p i - 1)) +
+          (∑ i ∈ Finset.univ \ T, (μ i - τ) * p i) +
+          τ * ((∑ i : Fin n, p i) - (m : ℝ)) := by
+        have hpart : ∀ f : Fin n → ℝ, ∑ i : Fin n, f i = (∑ i ∈ T, f i) + ∑ i ∈ Finset.univ \ T, f i :=
+          fun f => (Finset.sum_sdiff (Finset.subset_univ T)).symm.trans (add_comm _ _)
+        rw [hpart (fun i => μ i * p i), hpart p]
+        have hm_eq : (m : ℝ) = ∑ _i ∈ T, (1 : ℝ) := by simp [hTcard]
+        rw [hm_eq, mul_sub, mul_add, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+        have h1 : (∑ i ∈ T, (μ i - τ) * (p i - 1)) + (∑ i ∈ T, τ * p i) - (∑ i ∈ T, τ * 1) =
+            (∑ i ∈ T, μ i * p i) - ∑ i ∈ T, μ i := by
+          rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+          refine Finset.sum_congr rfl fun i _ => by ring
+        have h2 : (∑ i ∈ Finset.univ \ T, (μ i - τ) * p i) + (∑ i ∈ Finset.univ \ T, τ * p i) =
+            ∑ i ∈ Finset.univ \ T, μ i * p i := by
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun i _ => by ring
+        linarith
+      have hterm1 : ∑ i ∈ T, (μ i - τ) * (p i - 1) ≤ 0 :=
+        Finset.sum_nonpos fun i hi => mul_nonpos_of_nonneg_of_nonpos (by linarith [hge i hi])
+          (by linarith [(hp_bounds i).2])
+      have hterm2 : ∑ i ∈ Finset.univ \ T, (μ i - τ) * p i ≤ 0 :=
+        Finset.sum_nonpos fun i hi => mul_nonpos_of_nonpos_of_nonneg
+          (by linarith [hle i (Finset.mem_sdiff.mp hi).2]) (hp_bounds i).1
+      have hterm3 : τ * ((∑ i : Fin n, p i) - (m : ℝ)) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos hτ (by linarith)
+      linarith
+    dsimp only [V]
+    nlinarith [sq_nonneg (η * s)]
+  · -- Part 2: Complete stationary two-cycle commutation law `S = c (Pᵀ P M)` & `(Pᵀ P) M = M (Pᵀ P)`
+    intro hcyc
+    have hZB : Z * B = (η * s) • (P * Ks) := by
+      rw [hB_eq]
+      ext i j
+      have hij := congrArg (fun X : Matrix (Fin m) (Fin n) ℝ => X i j) hcyc
+      simp only [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, Matrix.sub_apply,
+        Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul] at hij ⊢
+      linarith
+    have hZ_eq : Z = (η * s) • (P * Ks * Binv) := by
+      calc Z = Z * 1 := (Matrix.mul_one _).symm
+        _ = Z * (B * Binv) := by rw [hBBinv]
+        _ = (Z * B) * Binv := (Matrix.mul_assoc _ _ _).symm
+        _ = (η * s) • (P * Ks * Binv) := by rw [hZB, Matrix.smul_mul]
+    have hKsBinvKs : Ks * Binv * Ks = M := by
+      dsimp only [Ks, Binv, M, μ]; rw [orthDiag_mul' hQ2, orthDiag_mul' hQ2]
+      congr 1; funext i
+      have h1 : Real.sqrt (k i) * (2 - lam i)⁻¹ * Real.sqrt (k i) =
+          (Real.sqrt (k i) * Real.sqrt (k i)) * (2 - lam i)⁻¹ := by ring
+      rw [h1, Real.mul_self_sqrt (hk i).le, div_eq_mul_inv]
+    have hS_eq : S = (η * s) • (Pᵀ * P * M) := by
+      calc S = Pᵀ * P * S := hpol.orth_on_S.symm
+        _ = Pᵀ * (P * S) := Matrix.mul_assoc _ _ _
+        _ = Pᵀ * (Z * Ks) := by rw [← hpol.eq_mul]
+        _ = Pᵀ * (((η * s) • (P * Ks * Binv)) * Ks) := by rw [hZ_eq]
+        _ = (η * s) • (Pᵀ * P * (Ks * Binv * Ks)) := by
+              rw [Matrix.smul_mul, Matrix.mul_smul]; simp only [Matrix.mul_assoc]
+        _ = (η * s) • (Pᵀ * P * M) := by rw [hKsBinvKs]
+    have hcomm : (Pᵀ * P) * M = M * (Pᵀ * P) := by
+      have hST := hpol.psd.1
+      rw [hS_eq, Matrix.transpose_smul, Matrix.transpose_mul, Matrix.transpose_mul,
+        Matrix.transpose_transpose, orthDiag_transpose' Q _] at hST
+      have hne : η * s ≠ 0 := (mul_pos hη hs).ne'
+      have hmul : M * (Pᵀ * P) = (Pᵀ * P) * M := by
+        have h := congrArg (fun X : Matrix (Fin n) (Fin n) ℝ => (η * s)⁻¹ • X) hST
+        simp only [smul_smul, inv_mul_cancel₀ hne, one_smul, Matrix.mul_assoc] at h
+        simpa [M, Matrix.mul_assoc] using h
+      exact hmul.symm
+    exact ⟨hS_eq, hcomm⟩
+
+/-- **O46 Theorem 4c (`wide_polar_1xn_zero_hit_counterexample`)**:
+**Explicit 1-Step Top-Mode Extinction Counterexample**:
+Proves that `Y₀(0) ≠ 0` is **NOT** sufficient to guarantee convergence to the top-mode two-cycle
+(justifying the trajectory-wide hypothesis `∀ t, Y t 0 ≠ 0` in Theorem 4)!
+At `n = 2`, `lam = ![1/2, 1/2]`, `k = ![2, 1]`, `η = s = 1`, `Y₀ = ![√15 / 2, 1]`:
+- `Y₀ 0 = √15 / 2 ≠ 0`, `‖k · Y₀‖₂ = 4`;
+- After ONE step: **`Y₁ 0 = 0`** and `Y₁ 1 = 1/4 ≠ 0`;
+- By induction, **`∀ t ≥ 1, Y t 0 = 0`** — the top mode is permanently extinguished in Step 1! -/
+theorem wide_polar_1xn_zero_hit_counterexample :
+    let lam : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    let k : Fin 2 → ℝ := ![2, 1]
+    let Y₀ : Fin 2 → ℝ := ![Real.sqrt 15 / 2, 1]
+    let step : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun y i =>
+      (1 - lam i) * y i - (k i * y i / vecNorm2 (fun j => k j * y j))
+    let Y : ℕ → Fin 2 → ℝ := Nat.rec Y₀ (fun _ prev => step prev)
+    Y 0 0 ≠ 0 ∧
+    vecNorm2 (fun j => k j * Y 0 j) = 4 ∧
+    Y 1 0 = 0 ∧
+    Y 1 1 = 1 / 4 ∧
+    (∀ t ≥ 1, Y t 0 = 0) := by
+  intro lam k Y₀ step Y
+  have hrt15_pos : 0 < Real.sqrt 15 := Real.sqrt_pos.mpr (by norm_num)
+  have hrt15_sq : Real.sqrt 15 * Real.sqrt 15 = 15 := Real.mul_self_sqrt (by norm_num)
+  have hY0 : Y 0 = Y₀ := rfl
+  have hY0_ne : Y 0 0 ≠ 0 := by
+    change Real.sqrt 15 / 2 ≠ 0; positivity
+  have hnorm0 : vecNorm2 (fun j => k j * Y 0 j) = 4 := by
+    unfold vecNorm2
+    rw [hY0]
+    have hdot : dotProduct (fun j => k j * Y₀ j) (fun j => k j * Y₀ j) = 16 := by
+      simp only [dotProduct, Fin.sum_univ_two, k, Y₀, Matrix.cons_val_zero, Matrix.cons_val_one]
+      nlinarith [hrt15_sq]
+    rw [hdot, show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hY10 : Y 1 0 = 0 := by
+    change step Y₀ 0 = 0
+    dsimp only [step]
+    rw [show vecNorm2 (fun j => k j * Y₀ j) = 4 from hnorm0]
+    simp only [lam, k, Y₀, Matrix.cons_val_zero]
+    ring
+  have hY11 : Y 1 1 = 1 / 4 := by
+    change step Y₀ 1 = 1 / 4
+    dsimp only [step]
+    rw [show vecNorm2 (fun j => k j * Y₀ j) = 4 from hnorm0]
+    simp only [lam, k, Y₀, Matrix.cons_val_one, Matrix.cons_val_zero]
+    ring
+  have hall : ∀ t ≥ 1, Y t 0 = 0 := by
+    intro t ht
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' ht
+    induction m with
+    | zero => simpa using hY10
+    | succ m ih =>
+        change step (Y (m + 1)) 0 = 0
+        dsimp only [step]
+        rw [ih (by omega)]; ring
+  exact ⟨hY0_ne, hnorm0, hY10, hY11, hall⟩
 
 end TheoryLab.NNSubRiemannian.O46WideTwoCycle
