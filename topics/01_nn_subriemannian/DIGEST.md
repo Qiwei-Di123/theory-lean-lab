@@ -9449,4 +9449,4 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：通用定理（`rr_prefix_variance_and_decomp`、`rr_epoch_prefix_sums`、`rr_one_epoch_descent_pl`、`rr_multi_epoch_global_conv_pl`、`rr_tuned_rate_pl`）= **`FULL_TARGET` / `EXACT_INSTANCE`**；具体实例（`rr_vs_wr_vs_cyclic_quadratic_witness`、`nonconvex_pl_rr_epoch_witness`）= **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-4`** 同步补充 `O50` **`🟢 VERIFIED`**（划掉"有状态随机重排 epoch"缺口），并**维持 `🟡 PROTOTYPE`**（自适应/重要性采样及高维多层神经网络 `SGC`/`PL` 验证仍开放）。
-  - 下一轮候选（零 `sorry` 草稿已暂存 `scratch/`，不污染 `TheoryLab/`）：`M39SameBatchGeneralTarget.lean`（升级 `M39` 至任意 `(m, n)` 无条件 `stdGaussMeasure` `FULL_TARGET`）。
+  - 下一轮接力草稿（已完整保存至 `docs/drafts/M39SameBatchGeneralTarget.lean`，`3,032` 行、`0 sorry`，不放入 `TheoryLab/` 以保持 `auto-explore` 维持 `O50` `8061/8061` 全绿）：`M39-R`（`M-1`，把 `M39` 的条件局部化与宽矩阵严格下移升级为任意 `1 ≤ n ≤ m` 与 `1 ≤ m < n` 下的无条件 `stdGaussMeasure` `FULL_TARGET`）；首次 CI（`53034860795`）已定位全部机械修复清单（详见 `CONJECTURES.md`），主要是补 `open M37GaussianLaw` / `spdSqrt` 命名空间、`RingHom.mapMatrix_apply`、`Matrix.transpose_map` 与几处 `isDefEq` 超时拆解。
