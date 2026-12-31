@@ -162,14 +162,37 @@ jobs:
           set -o pipefail
           python3 - <<'PY'
           import pathlib, re, subprocess
-          decl_re = re.compile(r"^(?:theorem|lemma)\s+([A-Za-z0-9_']+)", re.MULTILINE)
+          decl_re = re.compile(r"^(?:theorem|lemma)\s+([^\s:({\[\],;]+?)(?=\.\{|\s|:|\(|\{|\[|$)")
+          ns_re = re.compile(r"^namespace\s+([^\s]+)")
+          sec_re = re.compile(r"^(?:noncomputable\s+)?section(?:\s+([^\s]+))?$")
+          end_re = re.compile(r"^end(?:\s+([^\s]+))?$")
+          def extract_decls(txt):
+              stack = []
+              out = []
+              for line in txt.splitlines():
+                  s = line.rstrip()
+                  m = ns_re.match(s)
+                  if m:
+                      stack.append(("ns", m.group(1)))
+                      continue
+                  m = sec_re.match(s)
+                  if m:
+                      stack.append(("sec", m.group(1)))
+                      continue
+                  m = end_re.match(s)
+                  if m:
+                      t = m.group(1)
+                      if stack and (t is None or stack[-1][1] == t):
+                          stack.pop()
+                      continue
+                  m = decl_re.match(s)
+                  if m:
+                      ns = ".".join(name for kind, name in stack if kind == "ns")
+                      out.append(f"{ns}.{m.group(1)}" if ns else m.group(1))
+              return out
           all_names = []
           for path in sorted(pathlib.Path("TheoryLab").rglob("*.lean")):
-              txt = path.read_text(encoding="utf-8")
-              ns_m = re.search(r"^namespace\s+([A-Za-z0-9_.]+)", txt, re.MULTILINE)
-              ns = ns_m.group(1) + "." if ns_m else ""
-              for name in decl_re.findall(txt):
-                  all_names.append(f"{ns}{name}")
+              all_names.extend(extract_decls(path.read_text(encoding="utf-8")))
           pathlib.Path("/tmp/axiom_targets.txt").write_text("\n".join(all_names) + "\n", encoding="utf-8")
           # Also print axioms verbatim for newly added/changed TheoryLab files in HEAD
           changed = []
@@ -212,11 +235,8 @@ jobs:
               "  IO.println \"ALL KERNEL AXIOMS CLEAN!\"",
           ]
           for p in sorted(changed):
-              txt = p.read_text(encoding="utf-8")
-              ns_m = re.search(r"^namespace\s+([A-Za-z0-9_.]+)", txt, re.MULTILINE)
-              ns = ns_m.group(1) + "." if ns_m else ""
-              for name in decl_re.findall(txt):
-                  lines.append(f"#print axioms {ns}{name}")
+              for fqn in extract_decls(p.read_text(encoding="utf-8")):
+                  lines.append(f"#print axioms {fqn}")
           pathlib.Path("/tmp/check_axioms.lean").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
           lake env lean /tmp/check_axioms.lean 2>&1 | tee /tmp/axioms.log
