@@ -1,12 +1,12 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "904b8d3",
-  "commit_date": "2026-12-31 19:47:41 +0000",
-  "generated_at": "2026-12-31 19:52 UTC",
+  "commit_sha": "229f000",
+  "commit_date": "2026-12-31 20:03:56 +0000",
+  "generated_at": "2026-12-31 20:09 UTC",
   "integrity_passed": true,
   "total_lean_files": 316,
-  "total_lines": 330691,
+  "total_lines": 330700,
   "total_theorems": 2231,
   "total_lemmas": 1642,
   "pillar_counts": {
@@ -18,6 +18,12 @@
     "M": 42
   },
   "recent_modules": [
+    {
+      "id": "O50",
+      "title": "O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean"
+    },
     {
       "id": "A46",
       "title": "A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa",
@@ -71,26 +77,20 @@
       "title": "A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asymmetric Polar Training — With True End-to-End Backpropagated Gradients",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/A45AttnTruePLAsymPolar.lean"
-    },
-    {
-      "id": "D46",
-      "title": "D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable Held-Out Prediction Gap",
-      "theorems": 3,
-      "file": "TheoryLab/NNSubRiemannian/D46EpochOrderHolonomyObs.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 203.0,
-      "est_tokens": 57895
+      "size_kb": 205.0,
+      "est_tokens": 58490
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 19.7,
-      "est_tokens": 5534
+      "size_kb": 22.6,
+      "est_tokens": 6342
     },
     "papers": {
       "filename": "packet_papers.md",

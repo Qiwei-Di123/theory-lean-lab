@@ -9410,14 +9410,23 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 ---
 
-## `A46` 交接检查点 (`A-3` 任意维度大 logit Post-Norm 收缩、`ε = 0` 全局锥坍缩与小 `t` 反例 | `A46PostNormGeneralDContraction.lean`, 316 个 Lean 文件含未导入草稿 `O50`)
-- **状态**：`🟡 IN_PROGRESS / HANDOFF`（**尚未**标为 `🟢 VERIFIED`；已触及 50 分钟会话上限，干净停机交接）。最新 Lean 代码已推送至 `auto-explore` commit `904b8d3`（`check_integrity.py`：**`316` 个 Lean 文件，0 `sorry`，0 自定义公理**；CI `53028012493` 在 `1,490` 行中**仅剩最后 1 行 `1388` `isDefEq` 心跳超时**！）。
-- **已 100% 通过编译的核心定理（5/6 条，无任何弱化）**：
-  1. `tanh_cone_ratio_bound` / `sinh_div_self_strictMonoOn` / `tanh_div_self_strictAntiOn` / `tanh_sech2_div_tanh_eq`：通用 `sech²(t)/tanh(t) = 2/sinh(2t)` 及 Hilbert 锥比例严格收缩 `c ↦ tanh(s_lo)/tanh(s_lo/c) < c`；
-  2. `postNorm_global_cone_collapse_of_W_eq_alpha_id`：**`ε = 0, W_ℓ = α I_d`** 下对任意 `d, T ≥ 1`、任意 `α > 0`、**完全无界**的 `B_ℓ` 及任意正初值 `X₀ > 0`，所有 token 所有坐标收敛到 `1`；
-  3. `postNorm_cone_invariance_general_d` & `postNorm_attn_learnedB_contraction_general_d` & `postNorm_depth_L_token_collapse_and_sensitivity`：把 `A44` 硬编码 `d = 2, ε = 1/4, α = 20, 97/100` 提升至**任意 `d, T ≥ 1, L : ℕ, α ≥ 20, 0 < ε ≤ 1/4`**、非均匀 `‖matCLM B_ℓ‖ ≤ 1/(500 d)` 与行 `ℓ₁`/算子扰动 `≤ α/100`；在维度无关的 `tokMax2` 范数下取得一致收缩因子 `≤ 9/10 < 1`、`≤ (9/10)^L` 灵敏度消失与 `≤ 2 (9/10)^L` token 秩坍缩；
-  4. `a46_postNorm_general_d_witness`（`d = 4, T = 3` 非均匀 `B` / 非标量 `W` / 全 `L` 坍缩 / `ε = 0` 收敛，待 `postNorm_small_t_expansion_counterexample` 收尾后自动通过）。
-- **下小时触发精确 1 行收官清单（来自 CI `53028012493`）**：
-  1. `A46PostNormGeneralDContraction.lean:1388`（`postNorm_small_t_expansion_counterexample`）：把 `nlinarith [norm_nonneg (layer x1 0 - layer x0 0), ...]` 替换为 `exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) hsq`（消除默认 200k `isDefEq` 超时；`hsq` 已编译通过！）；
-  2. 可选顺手删掉 3 处无害 `unusedSimpArgs` 提示（L1352 `WithLp.ofLp_toLp`、L1485 `mul_comm`、L1488 `WithLp.ofLp_toLp`），推送 CI 全绿后执行 Role 3 审计、`A46` 标 `🟢 VERIFIED`；
-  3. **已提前起草 `O50RandomReshufflingEpochs.lean`（`O-4`，未加入 `TheoryLab.lean`，已通过 `check_integrity.py` 0 `sorry`/0 自定义公理）**：`S_n` 精确前缀方差 `k(n-k)/(n-1) σ²`、Mishchenko–Khaled–Richtárik 非凸 `μ`-PL `Õ(1/(K² n))` 率与 `n=2` 二次型 `RR (½η⁴)` vs `WR (η²(1-η+½η²))` vs 固定循环偏置分离，供 `A46` 收官后下一轮直接接入 `TheoryLab.lean` 验证！
+## `A46` 任意维度大增益 Post-Norm 注意力收缩、`ε = 0` 全局锥坍缩与小 `t` 反例 (`A46PostNormGeneralDContraction.lean`, `🟢 VERIFIED`, 315 个已导入 Lean 文件 / 8,060 个 Lake 任务)
+- **验证凭证**：commit `229f000` · CI run `53030137712` / job `164204258316` · `lake build` **`8060/8060` 成功**（`A46PostNormGeneralDContraction` **`21s`**，**0 errors, 0 `sorry`, 0 warnings**；`TheoryLab` **`3.3s`**）· `check_integrity.py` 通过（`316` 文件含未导入草稿 `O50`，`0 sorry`，`0` 自定义公理）· **27/27** 条 `A46PostNormGeneralD` 公开声明逐一核验严格 `⊆ [propext, Classical.choice, Quot.sound]`（注：CI `audit axioms` 步退出码 1 仅因未导入草稿 `O50RandomReshufflingEpochs.lean` 暂放在目录中，下一轮接入 `TheoryLab.lean` 即可全绿）。
+- **一句话白话**：把此前 `A44` 写死在 `d = 2, ε = 1/4, α = 20` 的 Post-Norm 自注意力坍缩定理，彻底推广到**任意维度 `d ≥ 1`、任意序列长度 `T ≥ 1`、任意深度 `L : ℕ`、任意大残差/MLP 增益 `α ≥ 20` 和任意 `ε ∈ (0, 1/4]`**：在正 Hilbert 锥里，只要增益够大且注意力权重与权重扰动受控，每层都会把不同 token 和不同输入的欧氏最大距离 `tokMax2` 统一压缩到 **`≤ 9/10`**（深度 `L` 后按 `(9/10)^L` 指数级抹平！）；而在无平滑 `ε = 0`、`W_ℓ = α I_d` 时，甚至**不管 `B_ℓ` 多大（完全无界）**、不管 `α > 0` 多小，所有 token 的所有坐标都会全局收敛到 `1`。同时给出了小激活 `t = 1/2` 处严格**膨胀 `> 3/2`** 的反例，证明正锥下界不可或缺。
+- **成立前提（与被 Lean 逼出的隐藏假设 / 防作弊核查）**：
+  - **严格区分 `ε = 0` 与 `ε > 0` 里的 `B_ℓ` 条件（诚实披露）**：
+    - `ε = 0` 全局坍缩定理（`postNorm_global_cone_collapse_of_W_eq_alpha_id`）：**`B_ℓ` 完全无界**、任意 `α > 0`、任意正初值 `X₀ > 0`，但要求 **`W_ℓ = α I_d` 精确标量单位阵**（不允许扰动 `ΔW`）。
+    - `ε ∈ (0, 1/4]` 收缩与深度定理（`postNorm_attn_learnedB_contraction_general_d`、`postNorm_depth_L_token_collapse_and_sensitivity`）：允许非标量 `W_ℓ`（行 `ℓ₁` 与算子范数偏差 `‖ΔW_ℓ‖ ≤ α / 100`），且 **`α ≥ 20` 指的是大残差/MLP 增益（预归一化坐标 `z_{ik} ≥ 14`），不是无界注意力 logit 矩阵 `B_ℓ`**——这里明确要求 `‖matCLM B_ℓ‖ ≤ 1 / (500 d)`（因 `‖X_i‖ ≤ √d`，注意力 logit 实际为 `O(1)` 量级）。
+  - **维度无关技巧**：采用 `tokMax2 = max_i ‖X_i‖₂`（消除了 `√d` 损失），配合精确 `tanh` 对数导数 `sech²(t)/tanh(t) = 2/sinh(2t)`（`tanh_sech2_div_tanh_eq`）和正锥压缩率 `cTanh`。
+  - **小 `t` 反例边界**：`postNorm_small_t_expansion_counterexample` 在 Lean 里严格锁死的是 `t = 1/2`（`d = 2, T = 1, α = 1000, ε = 1/4`）沿 `(1, -1)` 方向严格膨胀 **`> 3/2 > 1`**；文档里提到的闭式阈值 `½ arsinh 2 ≈ 0.7218` 和精确极限 `2 / sinh 1 ≈ 1.7018` 仅作直觉说明，未单独在 Lean 中求值 `arsinh 2`。
+  - **模型边界**：网络为 `RMSNorm_ε(X_i + W tanh(P_B(X) X_i))` 堆叠，并非带完整 FFN + 多头 + 偏置的 GPT 块。
+- **极简具体例子（`a46_postNorm_general_d_witness`，`d = 4, T = 3`）**：
+  - 取 `B = diag(1, -1, 1/2, -1/2) / 2000`、`W = 40 I₄ + (1/4) diag(1, -1, 1/2, -1/2)`、`ε = 1/10`，初值 3 个 token 在正锥 `InPosCone (6/5) (99/100)` 内（`X₀ = (1,1,1,1), X₁ = (1.04, 0.95, 1, 1), X₂ = (0.95, 1.04, 1, 1)`）：
+    1. 注意力确为非均匀：`attnProb B X₀ 0 0 < attnProb B X₀ 0 1`；
+    2. 对**所有深度 `L : ℕ`**，任意两 token 间距 `‖X_i^{(L)} - X_j^{(L)}‖₂ ≤ 2 · (9/10)^L · tokMax2(X₀ - X₀^{(0)})` 指数坍缩；
+    3. 换成 `ε = 0, W = I₄` 并从极度偏斜正初值 `(1, 10, 2, 5)` 起跑，所有 token 所有坐标收敛到 `1`；
+    4. `d = 2, T = 1, α = 1000, ε = 1/4` 在 `x = (1/2, 1/2)` 沿 `(1, -1)` 轻微扰动时，输出间距反而膨胀至输入间距的 **`> 3/2` 倍**。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：通用定理（含全局坍缩、正锥不变、一致收缩、深度 `L` 坍缩、小 `t` 反例）= **`FULL_TARGET` / `EXACT_INSTANCE`**（就所声明的 `tanh` + `RMSNorm_ε` 正锥与增益/矩阵球域而言无缺项）；`a46_postNorm_general_d_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-3`** 同步记录 `A46` **`🟢 VERIFIED`**，并**诚实维持 `🟡 PROTOTYPE`**（大残差无约束 Pre-Norm 联合 `(B_t, W_t)` 非对称极分解及 `ε > 0` 无界 `B`/大扰动 `W` Post-Norm 仍开放）。
+  - 下一轮立即将已审阅清理好的 `O50RandomReshufflingEpochs.lean`（`O-4`）接入 `TheoryLab.lean` 编译验真！

@@ -21,10 +21,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `904b8d3`, committed `2026-12-31 19:47:41 +0000`)
-- **Generated**: `2026-12-31 19:52 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `229f000`, committed `2026-12-31 20:03:56 +0000`)
+- **Generated**: `2026-12-31 20:09 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 316 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `316` Lean files (`330,691` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Scale**: `316` Lean files (`330,700` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
@@ -131,7 +131,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | :--- | :---: | :--- | :---: | :--- |
 | **`A-1`** | `A` | Softmax, Cross-Entropy & QK-Norm Attention Geometry | ✅ SOLID primitive (🟡 PROTOTYPE trained behavior) | `A01, A04, A08, A11, A43` — Fisher-Rao, sharp `1/2` CE smoothness, sharp constant-`1` softmax `ℓ₁` Lipschitz (`A43`), QK-Norm bounds, label smoothing vs. margin growth, FlashAttention monoid, Gemma-2 soft-capping; traine… |
 | **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID algebra (🟡 PROTOTYPE behavioral) | `A05, A09, A12, A13` — `SO(2)^F` invariance, QK-Norm position-uniform (non-`T`-uniform) floor, arithmetic-frequency Dirichlet decay, conformal breaking for bilinear forms *between* rotations `qᵀ R_mᵀ M R_n k` (standard p… |
-| **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36, A39, A41, A43, A44, A45` — deterministic envelopes, `A36` linear ResNet GD, `A39`/`A41` `tanh` + `RMSNorm_ε` finite-step GD, `A43` multi-token self-attention perturbation bounds, `A44` (… |
+| **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36, A39, A41, A43, A44, A45, A46` — deterministic envelopes, `A36` linear ResNet GD, `A39`/`A41` `tanh` + `RMSNorm_ε` finite-step GD, `A43` multi-token self-attention perturbation bounds, `A… |
 | **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), & `A38` antipodal `… |
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40, A42` — structural equivalences, LTI SSM identities, `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE, `A40` coupled task+aux MoE joint training, AND `A42` (`285` files, **`3,181` decls**, **`0` warnings**!) general `(N, E, d)` multi-token input-dependent MoE gradients & Switch bounds, `y = s·c` separation (linear `≥ 1/2` vs auto-balanced `L_aux ≡ 1`, zero-WD exp conv & expert-WD emergent hard routing `p_0(+1) ≥ 1 - (e^{2β₀} + η lamW t/4)⁻¹ → 1`), and copy-with-distractors SSM separation (all stable LTI `|a| ≤ 1` collapse `≥ T/(T+1)`, unstable `|a|>1` blowup `2|a|^T` vs BIBO-stable `|h_T| ≤ 1` gated selective-SSM zero-saddle `O(t^{-1/2})` GD convergence for all `η > 0`); open: full multi-parameter `(R, W)` Top-k sparse MoE & jointly trained multi-channel `(W_A, W_B, W_C)` selective-SSM projections. |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O46, O47, O48, A45` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` Pauli split,… |
@@ -1928,8 +1928,96 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `O50` — O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg
+*File*: `TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean` (1148 lines | 6 theorems, 11 lemmas, 5 defs)
+
+**Definitions**: `permExpect`, `rrInner`, `rrEpoch`, `avgGrad`, `rrTrajExpect`
+
+```lean
+theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) (g : Fin n → E) :
+    let S : Finset (Fin n) := Finset.univ.filter (fun j : Fin n => j.val < k)
+    let μ := empMean g
+    permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, (g (π j) - μ)‖ ^ 2) =
+      ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g ∧
+    permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, g (π j)‖ ^ 2) =
+      (k : ℝ) ^ 2 * ‖μ‖ ^ 2 +
+        ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g
+
+theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
+    {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
+    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ)))
+    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
+    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
+    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
+    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
+    (x0 : E) (hvar : empVar (fun i => grad i x0) ≤ σSq) :
+    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
+    permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - fStar) ≤
+      (1 - μ * η * (n : ℝ) / 2) * (f x0 - fStar) +
+        (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq
+
+theorem rr_multi_epoch_global_conv_pl {n : ℕ} (h2 : 2 ≤ n)
+    {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
+    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ))) (hμ_le_L : μ ≤ L)
+    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
+    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
+    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
+    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
+    (hvar : ∀ x, empVar (fun i => grad i x) ≤ σSq)
+    (K : ℕ) (x0 : E) :
+    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
+    let r := 1 - μ * η * (n : ℝ) / 2
+    let floor := (8 / 9 : ℝ) * η ^ 2 * L ^ 2 * (n : ℝ) * σSq / μ
+    rrTrajExpect grad η (fun x => f x - fStar) K x0 ≤
+      r ^ K * (f x0 - fStar) + (1 - r ^ K) * floor
+
+theorem rr_tuned_rate_pl {n K : ℕ} (h2 : 2 ≤ n) (hK : 1 ≤ K)
+    {L μ fStar σSq : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq) (hμ_le_L : μ ≤ L)
+    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
+    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
+    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
+    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
+    (hvar : ∀ x, empVar (fun i => grad i x) ≤ σSq) (x0 : E)
+    (hgap_nn : 0 ≤ (∑ i : Fin n, fi i x0) / (n : ℝ) - fStar) :
+    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
+    let η := min (1 / (2 * L * (n : ℝ))) (2 * Real.log ((K : ℝ) ^ 2 * (n : ℝ)) / (μ * (n : ℝ) * (K : ℝ)))
+    rrTrajExpect grad η (fun x => f x - fStar) K x0 ≤
+      (Real.exp (-μ * (K : ℝ) / (4 * L)) + 1 / ((K : ℝ) ^ 2 * (n : ℝ))) * (f x0 - fStar) +
+      (32 / 9 : ℝ) * L ^ 2 * σSq * (Real.log ((K : ℝ) ^ 2 * (n : ℝ))) ^ 2 /
+        (μ ^ 3 * (K : ℝ) ^ 2 * (n : ℝ))
+
+theorem rr_vs_wr_vs_cyclic_quadratic_witness {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) :
+    let grad : Fin 2 → ℝ → ℝ := fun i x => if i = 0 then x - 1 else x + 1
+    let loss : ℝ → ℝ := fun x => x ^ 2 / 2
+    let rrVal := permExpect (fun π : Equiv.Perm (Fin 2) => loss (rrEpoch grad η π 0))
+    let wrVal := (∑ s : Fin 2 → Fin 2, loss ((fun x i => x - η * grad i x)
+      ((fun x i => x - η * grad i x) 0 (s 0)) (s 1))) / 4
+    let xFix := -η / (2 - η)
+    rrVal = η ^ 4 / 2 ∧
+    wrVal = η ^ 2 * (1 - η + η ^ 2 / 2) ∧
+    rrVal < wrVal ∧
+    rrVal / wrVal = η ^ 2 / (2 - 2 * η + η ^ 2) ∧
+    rrEpoch grad η (Equiv.refl (Fin 2)) xFix = xFix ∧
+    rrVal < loss xFix
+
+theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
+    let fi : Fin 2 → ℝ → ℝ := fun i x =>
+      2 * nonconvexPLObj x + (if i = 0 then x else -x)
+    let grad : Fin 2 → ℝ → ℝ := fun i x =>
+      2 * nonconvexPLGrad x + (if i = 0 then 1 else -1)
+    let f : ℝ → ℝ := fun x => (∑ i : Fin 2, fi i x) / 2
+    let η := min (1 / (2 * 6 * (2 : ℝ))) (2 * Real.log ((K : ℝ) ^ 2 * 2) / ((2 / 27) * 2 * (K : ℝ)))
+    (∃ x : ℝ, deriv (avgGrad grad) x < 0) ∧
+    (∀ x : ℝ, empVar (fun i => grad i x) = 1) ∧
+    rrTrajExpect grad η f K x0 ≤
+      (Real.exp (-(2 / 27 : ℝ) * (K : ℝ) / (4 * 6)) + 1 / ((K : ℝ) ^ 2 * 2)) * f x0 +
+      (32 / 9 : ℝ) * 6 ^ 2 * 1 * (Real.log ((K : ℝ) ^ 2 * 2)) ^ 2 /
+        ((2 / 27 : ℝ) ^ 3 * (K : ℝ) ^ 2 * 2)
+
+```
+
 ### `A46` — A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa
-*File*: `TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean` (1502 lines | 6 theorems, 21 lemmas, 6 defs)
+*File*: `TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean` (1501 lines | 6 theorems, 21 lemmas, 6 defs)
 
 **Definitions**: `InPosCone`, `tokMax2`, `postNormAttnLayer`, `postNormAttnStack`, `cTanh`, `stepCone`
 
@@ -2015,57 +2103,5 @@ theorem a46_postNorm_general_d_witness :
         ((1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
       (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
         tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i))
-
-```
-
-### `D45` — D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + 2)`-Parameter — Softmax-Attention vs. Lookup-Memorizer System
-*File*: `TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean` (3492 lines | 3 theorems, 15 lemmas, 9 defs)
-
-**Definitions**: `grokCe`, `grokPtgt`, `grokBtgt`, `grokD`, `grokEst`, `grokEhi`, `InP1Inv`, `InP2Inv`, `InP3Inv`
-
-```lean
-theorem phase1_exit {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
-    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam)
-    (hlam : lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2 ≤ 1 / 100) :
-    ∃ t₁ : ℕ, (t₁ : ℝ) ≤ 6 * (N : ℝ) / η + 1 ∧
-      let s₁ := (attnGrokRedStep N N η lam)^[t₁] (0, 0, 0)
-      (3 / 4 : ℝ) ≤ s₁.2.2 ∧ s₁.2.2 ≤ 13 / 16 ∧
-      (1 / 8 : ℝ) ≤ s₁.1 ∧ s₁.1 ≤ 5 / 8 ∧
-      0 ≤ s₁.2.1 ∧ s₁.2.1 ≤ 1 ∧
-      s₁.1 ≤ s₁.2.1 ^ 2 ∧ s₁.2.1 ^ 2 ≤ 3 * s₁.1 + 1 ∧
-      (1 / 8 : ℝ) ≤ 1 - s₁.2.1 * attnProb N s₁.1 - s₁.2.2 ∧
-      grokCe N * grokEst N lam s₁.1 (attnProb N s₁.1) s₁.2.1 ≤
-        1 - s₁.2.1 * attnProb N s₁.1 - s₁.2.2 ∧
-      redTrainLoss N s₁ ≤ 1 / 32
-
-theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
-    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam)
-    (hlam : lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 4 ≤ 1 / 100000) :
-    ∃ t₁ t₂ t₃ t₄ : ℕ,
-      t₁ ≤ t₂ ∧ t₂ ≤ t₃ ∧ t₃ ≤ t₄ ∧
-      (t₁ : ℝ) ≤ 6 * (N : ℝ) / η + 1 ∧
-      ((t₂ - t₁ : ℕ) : ℝ) ≤ 320 * (7 + Real.log (N : ℝ)) / (η * lam) + 2 ∧
-      ((t₃ - t₂ : ℕ) : ℝ) ≤
-        4 * Real.log (N : ℝ) / η *
-          Real.log (1 / (lam * Real.log (N : ℝ) * (2 + Real.log (N : ℝ)))) + 1 ∧
-      ((t₄ - t₃ : ℕ) : ℝ) ≤ 6 / (η * lam) + 1 ∧
-      let f₁ := (attnGrokFullStep N N η lam)^[t₁] (0, 0, fun _ => 0)
-      let f₄ := (attnGrokFullStep N N η lam)^[t₄] (0, 0, fun _ => 0)
-      redTrainLoss N ((attnGrokRedStep N N η lam)^[t₁] (0, 0, 0)) ≤ 1 / 32 ∧
-      (3 / 4 : ℝ) ≤ f₁.2.2 ⟨0, by omega⟩ ∧
-      (∀ k : ℕ, (k : ℝ) * η * lam ≤ 1 / 4 →
-        let fk := (attnGrokFullStep N N η lam)^[t₁ + k] (0, 0, fun _ => 0)
-        (1 / 8 : ℝ) < attnGrokTestLoss N fk.1 fk.2.1) ∧
-      attnGrokTestLoss N f₄.1 f₄.2.1 ≤ 1 / 50
-
-theorem d45_full_grokking_witness :
-    ∃ t₁ t₄ : ℕ, t₁ ≤ 1572865 ∧ t₁ ≤ t₄ ∧
-      redTrainLoss 65536
-        ((attnGrokRedStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₁] (0, 0, 0)) ≤ 1 / 32 ∧
-      (∀ k : ℕ, k ≤ 200000000000000 →
-        let fk := (attnGrokFullStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₁ + k] (0, 0, fun _ => 0)
-        (1 / 8 : ℝ) < attnGrokTestLoss 65536 fk.1 fk.2.1) ∧
-      let f₄ := (attnGrokFullStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₄] (0, 0, fun _ => 0)
-      attnGrokTestLoss 65536 f₄.1 f₄.2.1 ≤ 1 / 50
 
 ```

@@ -20,17 +20,105 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `904b8d3`, committed `2026-12-31 19:47:41 +0000`)
-- **Generated**: `2026-12-31 19:52 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `229f000`, committed `2026-12-31 20:03:56 +0000`)
+- **Generated**: `2026-12-31 20:09 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 316 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `316` Lean files (`330,691` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Scale**: `316` Lean files (`330,700` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
 
+### `O50` — O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg
+*File*: `TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean` (1148 lines | 6 theorems, 11 lemmas, 5 defs)
+
+**Definitions**: `permExpect`, `rrInner`, `rrEpoch`, `avgGrad`, `rrTrajExpect`
+
+```lean
+theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) (g : Fin n → E) :
+    let S : Finset (Fin n) := Finset.univ.filter (fun j : Fin n => j.val < k)
+    let μ := empMean g
+    permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, (g (π j) - μ)‖ ^ 2) =
+      ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g ∧
+    permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, g (π j)‖ ^ 2) =
+      (k : ℝ) ^ 2 * ‖μ‖ ^ 2 +
+        ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g
+
+theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
+    {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
+    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ)))
+    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
+    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
+    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
+    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
+    (x0 : E) (hvar : empVar (fun i => grad i x0) ≤ σSq) :
+    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
+    permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - fStar) ≤
+      (1 - μ * η * (n : ℝ) / 2) * (f x0 - fStar) +
+        (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq
+
+theorem rr_multi_epoch_global_conv_pl {n : ℕ} (h2 : 2 ≤ n)
+    {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
+    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ))) (hμ_le_L : μ ≤ L)
+    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
+    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
+    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
+    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
+    (hvar : ∀ x, empVar (fun i => grad i x) ≤ σSq)
+    (K : ℕ) (x0 : E) :
+    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
+    let r := 1 - μ * η * (n : ℝ) / 2
+    let floor := (8 / 9 : ℝ) * η ^ 2 * L ^ 2 * (n : ℝ) * σSq / μ
+    rrTrajExpect grad η (fun x => f x - fStar) K x0 ≤
+      r ^ K * (f x0 - fStar) + (1 - r ^ K) * floor
+
+theorem rr_tuned_rate_pl {n K : ℕ} (h2 : 2 ≤ n) (hK : 1 ≤ K)
+    {L μ fStar σSq : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq) (hμ_le_L : μ ≤ L)
+    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
+    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
+    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
+    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
+    (hvar : ∀ x, empVar (fun i => grad i x) ≤ σSq) (x0 : E)
+    (hgap_nn : 0 ≤ (∑ i : Fin n, fi i x0) / (n : ℝ) - fStar) :
+    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
+    let η := min (1 / (2 * L * (n : ℝ))) (2 * Real.log ((K : ℝ) ^ 2 * (n : ℝ)) / (μ * (n : ℝ) * (K : ℝ)))
+    rrTrajExpect grad η (fun x => f x - fStar) K x0 ≤
+      (Real.exp (-μ * (K : ℝ) / (4 * L)) + 1 / ((K : ℝ) ^ 2 * (n : ℝ))) * (f x0 - fStar) +
+      (32 / 9 : ℝ) * L ^ 2 * σSq * (Real.log ((K : ℝ) ^ 2 * (n : ℝ))) ^ 2 /
+        (μ ^ 3 * (K : ℝ) ^ 2 * (n : ℝ))
+
+theorem rr_vs_wr_vs_cyclic_quadratic_witness {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) :
+    let grad : Fin 2 → ℝ → ℝ := fun i x => if i = 0 then x - 1 else x + 1
+    let loss : ℝ → ℝ := fun x => x ^ 2 / 2
+    let rrVal := permExpect (fun π : Equiv.Perm (Fin 2) => loss (rrEpoch grad η π 0))
+    let wrVal := (∑ s : Fin 2 → Fin 2, loss ((fun x i => x - η * grad i x)
+      ((fun x i => x - η * grad i x) 0 (s 0)) (s 1))) / 4
+    let xFix := -η / (2 - η)
+    rrVal = η ^ 4 / 2 ∧
+    wrVal = η ^ 2 * (1 - η + η ^ 2 / 2) ∧
+    rrVal < wrVal ∧
+    rrVal / wrVal = η ^ 2 / (2 - 2 * η + η ^ 2) ∧
+    rrEpoch grad η (Equiv.refl (Fin 2)) xFix = xFix ∧
+    rrVal < loss xFix
+
+theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
+    let fi : Fin 2 → ℝ → ℝ := fun i x =>
+      2 * nonconvexPLObj x + (if i = 0 then x else -x)
+    let grad : Fin 2 → ℝ → ℝ := fun i x =>
+      2 * nonconvexPLGrad x + (if i = 0 then 1 else -1)
+    let f : ℝ → ℝ := fun x => (∑ i : Fin 2, fi i x) / 2
+    let η := min (1 / (2 * 6 * (2 : ℝ))) (2 * Real.log ((K : ℝ) ^ 2 * 2) / ((2 / 27) * 2 * (K : ℝ)))
+    (∃ x : ℝ, deriv (avgGrad grad) x < 0) ∧
+    (∀ x : ℝ, empVar (fun i => grad i x) = 1) ∧
+    rrTrajExpect grad η f K x0 ≤
+      (Real.exp (-(2 / 27 : ℝ) * (K : ℝ) / (4 * 6)) + 1 / ((K : ℝ) ^ 2 * 2)) * f x0 +
+      (32 / 9 : ℝ) * 6 ^ 2 * 1 * (Real.log ((K : ℝ) ^ 2 * 2)) ^ 2 /
+        ((2 / 27 : ℝ) ^ 3 * (K : ℝ) ^ 2 * 2)
+
+```
+
 ### `A46` — A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa
-*File*: `TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean` (1502 lines | 6 theorems, 21 lemmas, 6 defs)
+*File*: `TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean` (1501 lines | 6 theorems, 21 lemmas, 6 defs)
 
 **Definitions**: `InPosCone`, `tokMax2`, `postNormAttnLayer`, `postNormAttnStack`, `cTanh`, `stepCone`
 
@@ -272,43 +360,5 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
       Filter.Tendsto (fun t => (O46WidePolarMatrixAe.toMat (Y t))ᵀ * O46WidePolarMatrixAe.toMat (Y t)) Filter.atTop
         (nhds (Matrix.diagonal (fun j : Fin n => if j.val < m then (c / (2 - lam j)) ^ 2 else 0))) ∧
       Filter.Tendsto V Filter.atTop (nhds (-(c ^ 2 / 2) * ∑ j ∈ T, μ j))
-
-```
-
-### `O46` — O46-R Closure (`O46WidePolarOneByNAe.lean` | Reuses Immutable ID `O46`): — Unconditional Lebesgue-a.e. Top-Mode Convergence for `1 × n` Wide Asymmetric Polar Descent
-*File*: `TheoryLab/NNSubRiemannian/O46WidePolarOneByNAe.lean` (722 lines | 3 theorems, 0 lemmas, 0 defs)
-
-```lean
-theorem quasiMeasurePreserving_polarStepU {n : ℕ} (hn : 0 < n) (lam k : Fin n → ℝ) {c : ℝ}
-    (hlam1 : ∀ j, lam j < 1) (hk : ∀ j, 0 < k j) (hc : 0 < c) :
-    Measure.QuasiMeasurePreserving (polarStepU lam k c) (volume : Measure (Fin n → ℝ)) volume
-
-theorem wide_polar_1xn_ae_top_mode_convergence {n : ℕ} (hn : 0 < n)
-    (lam k : Fin n → ℝ) {η s : ℝ}
-    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1)
-    (hk : ∀ i, 0 < k i) (hη : 0 < η) (hs : 0 < s)
-    (htop : ∀ i : Fin n, i ≠ ⟨0, hn⟩ → k i / (2 - lam i) < k ⟨0, hn⟩ / (2 - lam ⟨0, hn⟩)) :
-    let step : (Fin n → ℝ) → (Fin n → ℝ) := fun y i =>
-      (1 - lam i) * y i - (η * s) * (k i * y i / O45AsymmetricPolar.vecNorm2 (fun j => k j * y j))
-    let b : Fin n → ℝ := fun i => 2 - lam i
-    let μ : Fin n → ℝ := fun i => k i / b i
-    ∀ᵐ Y₀ ∂(volume : Measure (Fin n → ℝ)),
-      let Y : ℕ → (Fin n → ℝ) := fun t => step^[t] Y₀
-      let α : ℕ → ℝ := fun t => (η * s) / O45AsymmetricPolar.vecNorm2 (fun j => k j * Y t j)
-      (∀ t : ℕ, Y t ⟨0, hn⟩ ≠ 0) ∧
-      Filter.Tendsto α Filter.atTop (nhds (1 / μ ⟨0, hn⟩)) ∧
-      (∀ i : Fin n, i ≠ ⟨0, hn⟩ → Filter.Tendsto (fun t => Y t i) Filter.atTop (nhds 0)) ∧
-      (∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
-        Filter.Tendsto (fun t => (-1 : ℝ) ^ t * Y t ⟨0, hn⟩) Filter.atTop
-          (nhds (σ * (η * s / b ⟨0, hn⟩))))
-
-theorem wide_polar_1xn_counterexample_on_null_sphere :
-    let lam : Fin 2 → ℝ := ![1 / 2, 1 / 2]
-    let k : Fin 2 → ℝ := ![2, 1]
-    let Y₀ : Fin 2 → ℝ := ![Real.sqrt 15 / 2, 1]
-    let u₀ : Fin 2 → ℝ := fun j => k j * Y₀ j
-    uNorm u₀ = 4 ∧
-    phi lam k 1 0 (uNorm u₀) = 0 ∧
-    (volume : Measure (Fin 2 → ℝ)) {u | u ≠ 0 ∧ phi lam k 1 0 (uNorm u) = 0} = 0
 
 ```
