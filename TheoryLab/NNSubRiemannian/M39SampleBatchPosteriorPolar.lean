@@ -203,7 +203,7 @@ lemma integral_stdGaussPdf1_mul_self : ∫ t : ℝ, t * stdGaussPdf1 t = 0 := by
   have hodd : ∫ t : ℝ, (-t) * stdGaussPdf1 (-t) = ∫ t : ℝ, t * stdGaussPdf1 t :=
     integral_neg_eq_self (fun t => t * stdGaussPdf1 t) volume
   have hneg : (fun t : ℝ => (-t) * stdGaussPdf1 (-t)) = fun t => -(t * stdGaussPdf1 t) := by
-    funext t; unfold stdGaussPdf1; simp [neg_sq]
+    funext t; unfold stdGaussPdf1; simp
   rw [hneg, integral_neg] at hodd
   linarith
 
@@ -1194,7 +1194,7 @@ theorem same_batch_expected_risk_tower {m n N : ℕ} (hN : 0 < N)
   have h3_int : Integrable (fun x => (h ^ 2 / 2) * frobNorm (P (Gfun x) * Rmat) ^ 2) μ := hint_PRsq.const_mul _
   have hsp1 := integral_add (h1_int.sub h2_int) h3_int
   have hsp2 := integral_sub h1_int h2_int
-  simp only [Pi.add_apply, Pi.sub_apply] at hsp1 hsp2
+  simp only [Pi.sub_apply] at hsp1 hsp2
   rw [hsp1, hsp2, integral_const_mul, integral_const_mul, integral_const_mul, hE_norm, hcross_sum]
 
 /-! ### 2. Spectral Shrinkage & Universal Cauchy-Kernel Positivity -/
@@ -2389,14 +2389,15 @@ theorem m39_same_batch_wide_1x2_witness :
       exact ((((ha₀.pow_const 2).mul (ha₁.pow_const 2)).const_mul (-(Real.log 4))).div
         (hden.mul (Real.continuous_sqrt.measurable.comp hden))).mul_const
           ((4 : ℝ) ^ (a₀ - 1 / 2) / (9 / 2) - 1 / (3 / 2))
-    have hdom := hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds a₀ zero_lt_one)
+    have hdom := hasDerivAt_integral_of_dominated_loc_of_deriv_le zero_lt_one
       (Filter.Eventually.of_forall fun a => (hf_meas a).aestronglyMeasurable)
       (hf_int a₀)
       hdf_m.aestronglyMeasurable
       (by filter_upwards [hae_nz] with z hz a ha
           have ⟨_, _, _, _, _, hbd⟩ := witness1x2_pointwise_derivs (a := a) hz.1 hz.2
           have hle_a : a ≤ a₀ + 1 := by
-            rw [Metric.mem_ball, Real.dist_eq] at ha; linarith [(abs_lt.mp ha).2]
+            have hdist : |a - a₀| < 1 := by simpa [Metric.mem_ball, Real.dist_eq] using ha
+            linarith [(abs_lt.mp hdist).2]
           have hgap_bd : |(4 : ℝ) ^ (a - 1 / 2) / (9 / 2) - 1 / (3 / 2)| ≤ bound_c := by
             have hp : (4 : ℝ) ^ (a - 1 / 2) ≤ (4 : ℝ) ^ (a₀ + 1 / 2) :=
               Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
@@ -2422,7 +2423,7 @@ theorem m39_same_batch_wide_1x2_witness :
       have ha₁ : Measurable (fun z => G z 0 1) := hGj_meas 1
       exact (((ha₀.pow_const 2).mul (ha₁.pow_const 2)).const_mul ((3 / 2 : ℝ) * Real.log 4)).div
         (((ha₀.pow_const 2).add (ha₁.pow_const 2)).pow_const 2)
-    have hdom := hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds a₀ zero_lt_one)
+    have hdom := hasDerivAt_integral_of_dominated_loc_of_deriv_le zero_lt_one
       (Filter.Eventually.of_forall fun a => (hg_meas a).aestronglyMeasurable)
       (hg_int a₀)
       hdg_m.aestronglyMeasurable
@@ -2482,7 +2483,8 @@ theorem m39_same_batch_wide_1x2_witness :
       (measurableSet_eq_fun (hGj_meas 0) measurable_const).compl.inter
         (measurableSet_eq_fun (hGj_meas 1) measurable_const).compl
     have hu := measure_add_measure_compl hm (μ := μ)
-    rw [compl_mem_ae_iff.mp hae_nz, add_zero, measure_univ] at hu
+    have hc : μ {z | G z 0 0 ≠ 0 ∧ G z 0 1 ≠ 0}ᶜ = 0 := compl_mem_ae_iff.mp hae_nz
+    rw [hc, add_zero, measure_univ] at hu
     have h1 : μ (Function.support (fun z => witnessF1x2 (G z 0 0) (G z 0 1) a)) = 1 :=
       le_antisymm prob_le_one (hu ▸ measure_mono hsub)
     rw [h1]; exact zero_lt_one
