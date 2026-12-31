@@ -1,13 +1,13 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "e761bad",
-  "commit_date": "2026-12-31 09:07:48 +0000",
-  "generated_at": "2026-12-31 09:14 UTC",
+  "commit_sha": "dcfb04f",
+  "commit_date": "2026-12-31 09:25:22 +0000",
+  "generated_at": "2026-12-31 09:30 UTC",
   "integrity_passed": true,
   "total_lean_files": 307,
-  "total_lines": 314439,
-  "total_theorems": 2190,
+  "total_lines": 315155,
+  "total_theorems": 2192,
   "total_lemmas": 1548,
   "pillar_counts": {
     "C": 6,
@@ -63,7 +63,7 @@
     {
       "id": "D43",
       "title": "D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay",
-      "theorems": 4,
+      "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean"
     },
     {
@@ -83,8 +83,8 @@
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 201.6,
-      "est_tokens": 57504
+      "size_kb": 203.2,
+      "est_tokens": 57946
     },
     "recent": {
       "filename": "packet_recent.md",
@@ -95,8 +95,8 @@
     "papers": {
       "filename": "packet_papers.md",
       "rel_path": "docs/review/packet_papers.md",
-      "size_kb": 101.1,
-      "est_tokens": 28638
+      "size_kb": 102.8,
+      "est_tokens": 29079
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 225.0,
-      "est_tokens": 61253
+      "size_kb": 226.6,
+      "est_tokens": 61695
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1267.7,
-      "est_tokens": 345406
+      "size_kb": 1269.3,
+      "est_tokens": 345848
     }
   }
 }
