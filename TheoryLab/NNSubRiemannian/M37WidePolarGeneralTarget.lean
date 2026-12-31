@@ -258,10 +258,11 @@ lemma widePolarOp_transpose_mul_self {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ
     generalize spdSqrt G = X at hdetX hmul ⊢
     calc G * (X⁻¹ * X⁻¹)
         = (X * X) * (X⁻¹ * X⁻¹) := by rw [hmul]
-      _ = X * (X * X⁻¹) * X⁻¹ := by simp only [Matrix.mul_assoc]
-      _ = X * X⁻¹ := by
-            rw [Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdetX), Matrix.mul_one]
-      _ = 1 := Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdetX)
+      _ = X * (X * (X⁻¹ * X⁻¹)) := by rw [Matrix.mul_assoc]
+      _ = X * ((X * X⁻¹) * X⁻¹) := by rw [← Matrix.mul_assoc X X⁻¹ X⁻¹]
+      _ = X * (1 * X⁻¹) := by rw [Matrix.mul_nonsing_inv X (isUnit_iff_ne_zero.mpr hdetX)]
+      _ = X * X⁻¹ := by rw [Matrix.one_mul]
+      _ = 1 := Matrix.mul_nonsing_inv X (isUnit_iff_ne_zero.mpr hdetX)
   have hP_eq : widePolarOp Q c a M = (spdSqrt G)⁻¹ * A := by
     unfold widePolarOp polarMat
     change O46WidePolarMatrixAe.toMat (if (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A) * (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A))ᵀ).det ≠ 0 then
@@ -534,8 +535,9 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
       simpa [dotProduct, Matrix.mulVec, Pi.single_apply] using h
     exact ⟨hshift, htr_eq.symm ▸ htr_pos⟩
   have hfb_pos : 0 < fIndepWide (m := m) Q c b b := by
-    have hint := integrable_frobInner_gaussX_PR
-      (widePolarOp Q c b) (widePolarOp_measurable Q c b) (widePolarOp_specLe Q c b) (scaleMat Q c (1 / 2 - b))
+    have hint := integrable_frobInner_gaussX_PR (m := m) (n := n)
+      (widePolarOp (m := m) Q c b) (widePolarOp_measurable (m := m) Q c b)
+      (widePolarOp_specLe (m := m) Q c b) (scaleMat Q c (1 / 2 - b))
     have hnn : 0 ≤ᵐ[μ] fun z => frobInner (gaussX z)
         (widePolarOp Q c b (fun i j => gaussX z i j) * scaleMat Q c (1 / 2 - b)) := by
       filter_upwards [hfull] with z hz
@@ -707,12 +709,20 @@ private lemma hasMatDerivAt_gramInv {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ)
           fun l => (hA i l).mul (hA j l)
         have h1 := (HasDerivAt.fun_sum (u := Finset.univ) fun l _ => hterm l).hasFDerivAt
         have hval : ∑ l : Fin n, ((-(A a₀ * L)) i l * A a₀ j l + A a₀ i l * (-(A a₀ * L)) j l) = G' i j := by
-          simp only [G', Matrix.neg_apply, Matrix.add_apply, Matrix.transpose_apply, Matrix.mul_apply,
-            Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
-          congr 1 <;> refine Finset.sum_congr rfl fun l _ => by ring
+          simp only [G', Matrix.neg_apply, Matrix.add_apply, Matrix.transpose_apply,
+            show ∀ r s, (A a₀ * L * (A a₀)ᵀ) r s = ∑ l : Fin n, (A a₀ * L) r l * A a₀ s l from
+              fun r s => by simp [Matrix.mul_apply, Matrix.transpose_apply],
+            Finset.sum_add_distrib]
+          rw [neg_add]
+          congr 1
+          · rw [← Finset.sum_neg_distrib]
+            exact Finset.sum_congr rfl fun l _ => by ring
+          · rw [← Finset.sum_neg_distrib]
+            exact Finset.sum_congr rfl fun l _ => by ring
         have hsum : HasFDerivAt (fun a => ∑ l : Fin n, A a i l * A a j l) (p_ij i j) a₀ :=
           h1.congr_fderiv (ContinuousLinearMap.ext fun t => by
-            simp [p_ij, LG, ContinuousLinearMap.smulRight_apply, smul_eq_mul, O46WidePolarMatrixAe.ofMat, hval])
+            simp [p_ij, LG, ContinuousLinearMap.smulRight_apply, smul_eq_mul, O46WidePolarMatrixAe.ofMat]
+            exact Or.inl (by simpa only [Matrix.neg_apply, neg_mul, mul_neg] using hval))
         exact hsum.congr_of_eventuallyEq (Eventually.of_forall fun a => by
           simp [Matrix.mul_apply, Matrix.transpose_apply])
     exact hpi.congr_fderiv (ContinuousLinearMap.ext fun t => funext fun i => funext fun j => rfl)
@@ -999,7 +1009,7 @@ theorem m37_wide_gaussian_full_target {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
     intro B hB τ h a
     have hr := gaussian_postStepRisk_eq_oneStepRisk (m := m) (n := n) (τ := τ) (h := h) hB
       (widePolarOp Q c a) (widePolarOp_measurable Q c a) (widePolarOp_specLe Q c a) Rmat
-    exact hr.trans (by dsimp only [oneStepRisk, f, g, fIndepWide, gIndepWide]; rfl)
+    exact hr.trans (by dsimp only [oneStepRisk, f, g, fIndepWide, gIndepWide])
   refine ⟨fun B hB τ i j => noisyGrad_posterior_condExp hB i j, hrisk,
     ⟨hf_all.2.1, hf_all.2.2⟩,
     ⟨hg_all.1, hg_all.2.2.2, fun a => ⟨hg_all.2.1 a, hg_all.2.2.1 a⟩⟩,
@@ -1274,7 +1284,7 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
                   rw [hQ2, Matrix.one_mul, Matrix.mul_one, ← Matrix.transpose_mul]
                   simp only [Matrix.mul_assoc]
         rw [hM, Matrix.mul_diagonal, Matrix.diagonal_mul]; ring
-      dsimp only [A_b]; rw [hQ_eq]
+      dsimp only; rw [hQ_eq]
       exact mul_ne_zero (mul_ne_zero (Real.rpow_pos_of_pos (hc i₀) _).ne' (Real.rpow_pos_of_pos (hc j₀) _).ne') hne0
     have hint_a := integrable_frobInner_gaussX_PR
       (tallPolarOp Q c a) (tallPolarOp_measurable Q c a) (tallPolarOp_specLe Q c a) Rmat
@@ -1514,7 +1524,7 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
   · intro B hB τ h a
     have hr := gaussian_postStepRisk_eq_oneStepRisk (m := m) (n := n) (τ := τ) (h := h) hB
       (tallPolarOp Q c a) (tallPolarOp_measurable Q c a) (tallPolarOp_specLe Q c a) Rmat
-    exact hr.trans (by dsimp only [oneStepRisk, f, g, fIndepTall, gIndepTall]; rfl)
+    exact hr.trans (by dsimp only [oneStepRisk, f, g, fIndepTall, gIndepTall])
   · intro B hB τ h hh a hne_ab
     have hα : 0 < batchSignalFactor B τ := (show 0 < batchSignalFactor B τ by unfold batchSignalFactor; positivity)
     have h1 := hf_strict a hne_ab
