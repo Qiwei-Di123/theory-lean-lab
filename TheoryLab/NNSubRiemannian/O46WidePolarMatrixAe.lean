@@ -1104,7 +1104,7 @@ private lemma analyticOnNhd_det_polarStepJac {m n : ℕ} (lam k : Fin n → ℝ)
       (analyticAt_const (v := (1 - lam p.2) * (if p = q then (1 : ℝ) else 0))).sub
         (((analyticAt_const (v := c)).mul (hterm1.add hterm2)).mul (analyticAt_const (v := k p.2)))
     exact hres.congr (Filter.Eventually.of_forall fun _ => by
-      simp only [entryF, Matrix.add_apply])
+      simp only [entryF, Pi.sub_apply, Pi.mul_apply, Pi.add_apply, Matrix.add_apply, Hm])
   -- Assemble determinant via `finProdFinEquiv`
   let efn := finProdFinEquiv (m := m) (n := n)
   have hdet_entry : AnalyticAt ℝ (fun U : Mat m n =>
