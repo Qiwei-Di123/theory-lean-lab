@@ -1659,7 +1659,7 @@ private lemma est_lower_step_scalar
         one_div_le_one_div_of_le (by positivity) (by nlinarith only [hL])
       linarith only [hld, h1, h2,
         show 2 * (1 / (50 * (1 + Real.log (N : ℝ)))) = 1 / (25 * (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]]
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring]
     -- Exact cancellation bound on `Est' - Est`!
     have hEst_p2 : Est' - Est ≤
         lam * x * (η * x * e) / D' + η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by
@@ -1770,9 +1770,9 @@ private lemma est_lower_step_scalar
       have hbud_nn : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
       linarith only [he_id, h1, hce_q, h3, hce_Est, hbud_nn, he0,
         show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]],
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring,
         show η * lam * NE / (25 * (1 + Real.log (N : ℝ))) = (1 / 25 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]]
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring]
     · push_neg at he_big
       have he_le_lam : e ≤ 2 * lam * NE / D := by
         dsimp only [Est, grokEst] at he_big; linarith only [he_big, show 2 * (lam * NE / D) = 2 * lam * NE / D by ring]
@@ -1840,11 +1840,11 @@ private lemma est_lower_step_scalar
       have hbud_nn : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
       linarith only [he_id, hce_nn, hce_q, hce_Est, hbud_nn,
         show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]],
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring,
         show η * lam * NE / (20 * (1 + Real.log (N : ℝ))) = (1 / 20 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]],
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring,
         show η * lam * NE / (25 * (1 + Real.log (N : ℝ))) = (1 / 25 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]]
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring]
   · -- === PHASE 3 BRANCH (`p ≥ grokPtgt N`, so `D ≥ 1/(4 L)` and `D' ≥ 1/(8 L)`) ===
     have hb_gt4 : (4 : ℝ) < b :=
       lt_of_lt_of_le hpb.2.2.2.2.2.1 ((hpb.2.2.2.2.2.2.2.2.2 b).mp (hp_eq ▸ hp_ge))
@@ -2239,11 +2239,11 @@ private lemma est_lower_step_scalar
           (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) +
           (1 / 4 : ℝ) * η ^ 2 * lam ^ 2 * (w * b) by ring,
         show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]],
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring,
         show η * lam * NE / (200 * (1 + Real.log (N : ℝ))) = (1 / 200 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]],
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring,
         show η * lam * NE / (8 * (1 + Real.log (N : ℝ))) = (1 / 8 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]]
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring]
     · push_neg at he_big
       have he_le_lam : e ≤ 2 * lam * NE / D := by
         dsimp only [Est, grokEst] at he_big; linarith only [he_big, show 2 * (lam * NE / D) = 2 * lam * NE / D by ring]
@@ -2395,13 +2395,13 @@ private lemma est_lower_step_scalar
           (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) +
           (1 / 4 : ℝ) * η ^ 2 * lam ^ 2 * (w * b) by ring,
         show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]],
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring,
         show η * lam * NE / (200 * (1 + Real.log (N : ℝ))) = (1 / 200 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]],
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring,
         show η * lam * NE / (20 * (1 + Real.log (N : ℝ))) = (1 / 20 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]],
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring,
         show η * lam * NE / (8 * (1 + Real.log (N : ℝ))) = (1 / 8 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
-          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]]
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; try ring]
 
 /-! ### 4. Clean Phase 2 Escape, Phase 3 Lock & Collapse, Full `(N+2)`-Param Theorem & Witness -/
 
