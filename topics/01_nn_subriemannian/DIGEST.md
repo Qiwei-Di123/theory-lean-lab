@@ -9299,3 +9299,26 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ### 审阅结论（防作弊审计）
 - **本轮验证结果**：`O46WidePolarMatrixAe.lean`（1,472 行）在真实 Lean `4.27.0-rc1` + Mathlib4 CI `52963157560` 及 `52966376938` 中均达成 **0 错误、0 警告**；`check_integrity.py` 通过（`312` 个 Lean 文件，0 `sorry`，0 自定义公理）；`TheoryLab.lean` 已暂注释未完工的 `O46WidePolarMatrixAeConv` 以发布绿色检查点并跑通 `#print axioms`。
 - **下一步（下一小时触发无缝续接）**：按 `CONJECTURES.md` 交接清单暴露 `isSPD_inv`、把两处 `set_option maxHeartbeats 800000 in` 移到 docstring 上方，并修完 `O46WidePolarMatrixAeConv.lean` 余下 ~30 行 tactic，即可将整个 **`O46-R`** 从 `🟡 PARTIAL` 升级为 **`🟢 VERIFIED` / `FULL_TARGET`**！
+
+---
+
+## `O46` 续接检查点 (`O46-R` 一般 `m × n` 宽矩阵几乎处处主子空间收敛 | `O46WidePolarMatrixAeConv.lean`, 312 个 Lean 文件)
+- **状态**：`🟡 PARTIAL`（推进至 **最后 3 行局部 tactic 收尾**，0 `sorry`、0 自定义公理 | 本轮 7 次迭代 `6884771` → `dc8d3d6` / CI `52975922127`；已触及 50 分钟会话上限，干净停机交接）
+
+### 一句话白话
+把 `O46WidePolarMatrixAeConv.lean`（**3,074 行**，一般 `0 < m ≤ n` 宽矩阵非对称极分解下降的 `O(m)` 商映射鞍点排除 + 有限 Cayley 覆盖 + `cone-Tonelli` 零测 + 几乎处处主子空间收敛）从最初 `89` 处级联报错、再到 `0042456` 的 `44` 处报错，一路打通到仅剩 **3 行局部 tactic**（`hPH_d` 第 `1063` 行、`hN_d` 第 `1140` 行、`hMTM_d` 第 `1183` 行 `simp` 超时）——所有 `unpack`/`pack`、`measurePreserving_colSplit`、`hStot_d`/`hX_d`、`hM_eq`/`hN_eq`、`hH'_d`、`hsemi`、`hdiff_chart` 与 `eDim`/`eCh`/`hmp_eCh` 已全部推进完成，定理陈述未做任何削弱。
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 预审计结论）
+- **预审定理陈述（`wide_polar_matrix_ae_principal_convergence`）**：对任意 `0 < m ≤ n`、`0 < lam j < 1`、`0 < k j`、`η, s > 0` 且 `StrictAnti (fun j => k j / (2 - lam j))`，对 **Lebesgue 几乎所有**初值 `Y₀ : Fin m → Fin n → ℝ`，同时保证：(1) 全程满足精确极分解迭代 `Y_{t+1} = Y_t (1 - diag(λ)) - η s · polar(Y_t ⊙ k)`；(2) 全程满行秩 `det(U_t U_tᵀ) ≠ 0`；(3) 所有非主列 `j ≥ m` 趋于 `0`；(4) 极投影 `P_tᵀ P_t → diag(1_T)`；(5) Gram 矩阵 `Y_tᵀ Y_t → diag(1_T · (c / (2 - λ_j))²)`；(6) 非凸 Lyapunov 能量收敛到精确下界 `-(c² / 2) ∑_{j ∈ T} μ_j`。
+- **透明预审计（`MINOR_DIFF`）**：在已对角化的特征基 `Q = I_n` 下陈述（与 Haar 保持的 `Q ∈ O(n)` 等价），且假定有效特征值严格递减 `μ₀ > μ₁ > ... > μ_{n-1}`（从而每个非主子集 `S ≠ T` 的商映射雅可比都没有退化特征值 `1`）。
+
+### 极简具体例子（`m = 2, n = 3` 非主鞍点排斥直觉）
+- 取 `m = 2, n = 3, λ = (1/2, 1/2, 1/2), k = (6, 4, 2), c = 1`，则 `μ = (4, 8/3, 4/3)`，主子集 `T = {0, 1}`。
+- 对非主鞍点子集 `S = {0, 2}`（选了第 0、2 列而漏掉第 1 列），商空间扩张方向 `(p=1, q=0)` 对应 `μC 0 / μS 1 = (8/3) / (4/3) = 2 > 1`，因此只要初值不落在测度为 `0` 的稳定流形上，轨迹都会被指数级推离 `M_S`，最终落回主子空间 `T = {0, 1}` 且能量达到 `-(1/2)(4 + 8/3) = -10/3`。
+
+### 审阅结论与下一小时触发精确 3 行收官清单
+- **本轮真实检查**：`check_integrity.py` 通过（**`312` 个 Lean 文件，0 `sorry`，0 自定义公理**）；最新 CI `52975922127`（`dc8d3d6`）只剩 3 行错误（未做任何弱化，也未用 docs 提交触发多余 CI）：
+  1. `O46WidePolarMatrixAeConv.lean:1063`（`hPH_d`，连带 `1025`）：在 `simp only` 补充 `Function.comp_apply, ContinuousLinearMap.coe_comp', O46WidePolarMatrixAe.ofMat`，去掉 `1048` 处未用的 `Matrix.neg_mul`。
+  2. `O46WidePolarMatrixAeConv.lean:1140`（`hN_d`）：把 `change` 左端顺序对齐为 `(1 - lamC j) * -dRL dz i j + μC j * bC j * (c * ((c * μS i)⁻¹ * dRL dz i j))` 并把右端写为 `O46WidePolarMatrixAe.toMat (dRL dz) i j`。
+  3. `O46WidePolarMatrixAeConv.lean:1183`（`hMTM_d`，耗尽 2M 心跳连带 `1225`/`465`）：把重型 `simp only [Hstar, Matrix.diagonal_apply, ..., hdH_sym]` 改为直接的 `Matrix.mul_apply` + `Matrix.diagonal_apply` + `Finset.sum_add_distrib`（或拆为独立 helper 引理）。
+- **收官后下一个队列**：把 `M37`（`M-1`，`P01`）从 `1 × 2` 具体 witness 升级为任意 `1 ≤ m < n` `stdGaussMeasure` **`FULL_TARGET`**。
