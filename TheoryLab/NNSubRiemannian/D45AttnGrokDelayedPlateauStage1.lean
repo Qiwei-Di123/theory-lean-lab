@@ -165,14 +165,17 @@ lemma attnGrokRed_inv_step {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
     linarith
   have hdp_bound : w' * (attnProb T β' - p) ≤ (η / (4 * (N : ℝ))) * e := by
     by_cases hle : β ≤ β'
-    · have hmv := attnProb_sub_le_of_le hT_ge2 hle (by linarith)
+    · have hmv := attnProb_sub_le_of_le hT_ge2 hle (by linarith only [hβ'm', hm'1])
       have hβdiff : β' - β ≤ η * w * p * (1 - p) * e := by
-        dsimp only [β']; nlinarith [mul_pos hη0 hlam0]
+        have hneg : 0 ≤ η * lam * β := by positivity
+        change (1 - η * lam) * β + η * w * p * (1 - p) * e - β ≤ η * w * p * (1 - p) * e
+        linarith only [hneg]
       have hβdiff' : β' - β ≤ (η / (4 * (N : ℝ))) * e := by
         have h0 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hwp_le_4N hη0.le) he0
         have hrew : η * (1 / (4 * (N : ℝ))) * e = (η / (4 * (N : ℝ))) * e := by ring
-        linarith
-      have hw'_half : w' ≤ 1 / 2 := by linarith
+        have hrew2 : η * (w * p * (1 - p)) * e = η * w * p * (1 - p) * e := by ring
+        linarith only [hβdiff, h0, hrew, hrew2]
+      have hw'_half : w' ≤ 1 / 2 := by linarith only [hw'm', hm'1]
       have h2T_le1 : 2 / (T : ℝ) ≤ 1 := by
         rw [div_le_one hT_pos]; linarith
       have hpdiff_le : attnProb T β' - p ≤ (η / (4 * (N : ℝ))) * e := by
