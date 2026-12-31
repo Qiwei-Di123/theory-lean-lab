@@ -315,3 +315,4 @@ import TheoryLab.Support.AnalyticNullity
 import TheoryLab.NNSubRiemannian.O46WidePolarMatrixAe
 import TheoryLab.NNSubRiemannian.O46WidePolarMatrixAeConv
 import TheoryLab.NNSubRiemannian.M37WidePolarGeneralTarget
+import TheoryLab.NNSubRiemannian.D45AttnGrokFullGrokking
