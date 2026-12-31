@@ -30,7 +30,6 @@ strictly simple multiplier spectrum `StrictAnti (fun i => k i / (2 - lam i))`:
 
 open scoped BigOperators Matrix
 open MeasureTheory Filter Topology
-open TheoryLab.NNSubRiemannian
 open TheoryLab.NNSubRiemannian.O45AsymmetricPolar
 open TheoryLab.NNSubRiemannian.O46WideTwoCycle
 open TheoryLab.NNSubRiemannian.M37GaussianLaw
@@ -91,7 +90,7 @@ private lemma orth_mul_eq_of_left_inv {m : ℕ} {O : Matrix (Fin m) (Fin m) ℝ}
 private lemma det_orth_ne_zero {m : ℕ} {O : Matrix (Fin m) (Fin m) ℝ} (hO1 : O * Oᵀ = 1) :
     O.det ≠ 0 := by
   intro h0; have h := congrArg Matrix.det hO1
-  rw [Matrix.det_mul, h0, zero_mul] at h; exact one_ne_zero h.symm
+  rw [Matrix.det_mul, h0, zero_mul] at h; exact one_ne_zero (by simpa [Matrix.det_one] using h.symm)
 
 private lemma cayley_param_skew {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
     (hA1 : A * Aᵀ = 1) (hdet : (1 + A).det ≠ 0) :
@@ -110,6 +109,7 @@ private lemma cayley_param_skew {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
       _ = (A + 1)⁻¹ * A := by rw [Matrix.mul_assoc, Matrix.mul_assoc, hinv_r, Matrix.mul_one]
   have hskew : Ωᵀ = -Ω := by
     have hT_inv : ((A + 1)⁻¹)ᵀ = A * (A + 1)⁻¹ := by
+      rw [← Matrix.transpose_nonsing_inv]
       refine Matrix.inv_eq_right_inv ?_
       have h1 : (A + 1)ᵀ = Aᵀ + 1 := by simp [Matrix.transpose_add]
       rw [h1]
@@ -132,7 +132,7 @@ private lemma cayley_param_skew {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
               = (A + 1)⁻¹ * (A - 1) * ((A + 1) * (A + 1)⁻¹) := by rw [hinv_r, Matrix.mul_one]
             _ = (A + 1)⁻¹ * ((A + 1) * (A - 1)) * (A + 1)⁻¹ := by
                   simp only [Matrix.mul_assoc]; congr 2
-                  simp [Matrix.sub_mul, Matrix.mul_sub, Matrix.add_mul, Matrix.mul_add]
+                  simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one]; abel
             _ = (A - 1) * (A + 1)⁻¹ := by rw [← Matrix.mul_assoc, hinv_l, Matrix.one_mul]
   have h1sub : 1 - Ω = (2 : ℝ) • (A + 1)⁻¹ := by
     dsimp only [Ω]
@@ -153,14 +153,14 @@ private lemma cayley_param_skew {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
     rw [h1sub, Matrix.det_smul]
     have hinv_det : (A + 1)⁻¹.det ≠ 0 := by
       intro h0; have h := congrArg Matrix.det hinv_r
-      rw [Matrix.det_mul, h0, mul_zero] at h; exact one_ne_zero h.symm
+      rw [Matrix.det_mul, h0, mul_zero] at h; exact one_ne_zero (by simpa [Matrix.det_one] using h.symm)
     exact mul_ne_zero (pow_ne_zero _ (by norm_num)) hinv_det
   have hinv_1sub : (1 - Ω)⁻¹ = (1 / 2 : ℝ) • (A + 1) := by
     refine Matrix.inv_eq_right_inv ?_
     rw [h1sub, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
       show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_smul, hinv_l]
   have hcay : (1 - Ω)⁻¹ * (1 + Ω) = A := by
-    rw [hinv_1sub, h1add, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+    rw [hinv_1sub, h1add, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
       show (1 / 2 : ℝ) * 2 = 1 by norm_num, one_smul]
     calc (A + 1) * (A * (A + 1)⁻¹)
         = (A * (A + 1)) * (A + 1)⁻¹ := by
@@ -198,8 +198,13 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
             | Sum.inl p => ab.1 i p
             | Sum.inr q => ab.2 i q
           left_inv := fun U => by
-            funext i j; cases h : colEquiv.symm j <;>
-              simp [← h]
+            funext i j; cases h : colEquiv.symm j with
+            | inl p =>
+                have hj : colEquiv (Sum.inl p) = j := by rw [← h, Equiv.apply_symm_apply]
+                simp [hj]
+            | inr q =>
+                have hj : colEquiv (Sum.inr q) = j := by rw [← h, Equiv.apply_symm_apply]
+                simp [hj]
           right_inv := fun ab => by
             ext i p <;> simp
           map_add' := fun _ _ => rfl
@@ -209,18 +214,6 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
   intro colEquiv splitAB
   have hm : Measurable splitAB := splitAB.continuous.measurable
   refine ⟨hm, ?_⟩
-  let eL_n := matVecCLE m n
-  let eL_m := matVecCLE m m
-  let eL_c := matVecCLE m (n - m)
-  let eqv_prod : (Mat m m × Mat m (n - m)) ≃ᵐ (Fin (m * m + m * (n - m)) → ℝ) :=
-    (eL_m.toHomeomorph.toMeasurableEquiv.prodCongr eL_c.toHomeomorph.toMeasurableEquiv).trans
-      ((MeasurableEquiv.sumArrowEquivProdArrow _ _ ℝ).symm.trans
-        (MeasurableEquiv.piCongrLeft (fun _ => ℝ) finSumFinEquiv))
-  let hsz : m * m + m * (n - m) = m * n := by
-    have : m + (n - m) = n := Nat.add_sub_cancel' (by
-      have := hScard ▸ Finset.card_le_univ S; simpa using this)
-    calc m * m + m * (n - m) = m * (m + (n - m)) := (Nat.mul_add _ _ _).symm
-      _ = m * n := by rw [this]
   -- Direct `Measure.pi_eq` on `Mat m m × Mat m (n - m)` via `Measure.prod_eq`
   have hpi : ∀ (A : Fin m → Fin m → Set ℝ) (B : Fin m → Fin (n - m) → Set ℝ),
       (∀ i p, MeasurableSet (A i p)) → (∀ i q, MeasurableSet (B i q)) →
@@ -240,7 +233,7 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
         (Set.univ.pi fun i => Set.univ.pi fun q => B i q)) =
         Set.univ.pi fun i => Set.univ.pi fun j => C i j := by
       ext U; simp only [Set.mem_preimage, Set.mem_prod, Set.mem_univ_pi, splitAB,
-        LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk, AddHom.coe_mk, C]
+        LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk, C]
       constructor
       · rintro ⟨h1, h2⟩ i j; cases h : colEquiv.symm j with
         | inl p =>
@@ -275,115 +268,166 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
       (volume.map splitAB) ((Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ
         (Set.univ.pi fun i => Set.univ.pi fun q => B i q)) =
       (μA.prod μB) ((Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ
-        (Set.univ.pi fun i => Set.univ.pi fun q => B i q)) := fun A B hAm hBm => by
+        (Set.univ.pi fun i => Set.univ.pi fun q => B i q)) := fun A hAm B hBm => by
     rw [Measure.prod_prod]; exact hpi A B hAm hBm
   -- Reduce general measurable `s, t` to `pi` boxes using `Measure.pi_eq` twice
-  have hgen_t : ∀ (A : Fin m → Fin m → Set ℝ), (∀ i p, MeasurableSet (A i p)) →
-      (volume.map splitAB) ((Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ t) =
-      μA (Set.univ.pi fun i => Set.univ.pi fun p => A i p) * μB t := by
-    intro A hAm
-    have hSA : MeasurableSet (Set.univ.pi fun i => Set.univ.pi fun p => A i p) :=
-      MeasurableSet.univ_pi fun i => MeasurableSet.univ_pi fun p => hAm i p
-    let cA := μA (Set.univ.pi fun i => Set.univ.pi fun p => A i p)
-    by_cases hA0 : cA = 0
-    · -- Null `A` implies `A ×ˢ univ` has measure 0
-      have hnull : (volume.map splitAB) ((Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ Set.univ) = 0 := by
-        have := hpi A (fun _ _ => Set.univ) hAm (fun _ _ => MeasurableSet.univ)
-        simpa [Set.univ_pi_univ, hA0] using this
-      have hle := measure_mono (μ := volume.map splitAB)
-        (Set.prod_mono_right (Set.subset_univ t) : (Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ t ⊆ _)
-      rw [hnull, nonpos_iff_eq_zero] at hle
-      rw [hle, hA0, zero_mul]
-    · -- Use `Measure.pi_eq` on `Fin m → Fin (n - m) → ℝ`? Better: use `eL_m`, `eL_c`!
-      have hcard_eq : (volume.map splitAB) ((Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ t) =
-          cA * μB t := by
-        let ν : Measure (Mat m (n - m)) := (Measure.restrict (volume.map splitAB)
-          ((Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ Set.univ)).map Prod.snd
-        have hν_eq : ν = cA • μB := by
-          have hfin_box : ∀ (B : Fin m → Fin (n - m) → Set ℝ), (∀ i q, MeasurableSet (B i q)) →
-              ν (Set.univ.pi fun i => Set.univ.pi fun q => B i q) =
-              (cA • μB) (Set.univ.pi fun i => Set.univ.pi fun q => B i q) := by
-            intro B hBm
-            have hSB : MeasurableSet (Set.univ.pi fun i => Set.univ.pi fun q => B i q) :=
-              MeasurableSet.univ_pi fun i => MeasurableSet.univ_pi fun q => hBm i q
-            simp only [ν, Measure.map_apply measurable_snd hSB,
-              Measure.restrict_apply (measurable_snd hSB), Measure.smul_apply, smul_eq_mul]
-            have hinter : Prod.snd ⁻¹' (Set.univ.pi fun i => Set.univ.pi fun q => B i q) ∩
-                ((Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ Set.univ) =
-                (Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ
-                  (Set.univ.pi fun i => Set.univ.pi fun q => B i q) := by
-              ext ⟨a, b⟩; simp [and_comm]
-            rw [hinter]; exact hpi A B hAm hBm
-          -- Transfer uniqueness from `Fin (m * (n - m)) → ℝ` via `matVecCLE`
-          let ec := matVecCLE m (n - m)
+  -- Upgrade `A` from boxes to arbitrary measurable `s` (exhaust `t` by bounded sets so `μB t_k < ⊤`)
+  have hfin_s : ∀ t' : Set (Mat m (n - m)), MeasurableSet t' → μB t' ≠ ⊤ →
+      (volume.map splitAB) (s ×ˢ t') = μA s * μB t' := by
+    intro t' ht' ht'_top
+    have hbox_gen : ∀ (A : Fin m → Fin m → Set ℝ), (∀ i p, MeasurableSet (A i p)) →
+        (volume.map splitAB) ((Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ t') =
+        μA (Set.univ.pi fun i => Set.univ.pi fun p => A i p) * μB t' := by
+      intro A hAm
+      let Ak : ℕ → Fin m → Fin m → Set ℝ := fun k i p => A i p ∩ Set.Icc (-(k : ℝ)) k
+      let Bk : ℕ → Set (Mat m m) := fun k => Set.univ.pi fun i => Set.univ.pi fun p => Ak k i p
+      have hBk_mono : Monotone Bk := fun k₁ k₂ hk M hM i _ p _ =>
+        ⟨(hM i (Set.mem_univ _) p (Set.mem_univ _)).1,
+          by
+            have hk' : (k₁ : ℝ) ≤ (k₂ : ℝ) := Nat.cast_le.mpr hk
+            have hm' := (hM i (Set.mem_univ _) p (Set.mem_univ _)).2
+            exact ⟨by linarith [hm'.1], by linarith [hm'.2]⟩⟩
+      have hBk_union : (⋃ k : ℕ, Bk k) = Set.univ.pi fun i => Set.univ.pi fun p => A i p := by
+        ext M; constructor
+        · rintro ⟨_, ⟨k, rfl⟩, hM⟩ i _ p _; exact (hM i (Set.mem_univ _) p (Set.mem_univ _)).1
+        · intro hM
+          obtain ⟨k, hk⟩ := exists_nat_ge (∑ i : Fin m, ∑ p : Fin m, |M i p|)
+          refine Set.mem_iUnion.mpr ⟨k, fun i _ p _ => ⟨hM i (Set.mem_univ _) p (Set.mem_univ _),
+            abs_le.mp (le_trans (le_trans
+              (Finset.single_le_sum (fun p' _ => abs_nonneg (M i p')) (Finset.mem_univ p))
+              (Finset.single_le_sum (fun i' _ => Finset.sum_nonneg fun p' _ => abs_nonneg (M i' p'))
+                (Finset.mem_univ i))) hk)⟩⟩
+      have hBk_fin : ∀ k : ℕ, μA (Bk k) ≠ ⊤ := fun k => by
+        refine ne_top_of_le_ne_top ?_ (measure_mono (fun M hM i _ p _ => (hM i (Set.mem_univ _) p (Set.mem_univ _)).2))
+        change (Measure.pi fun _ : Fin m => Measure.pi fun _ : Fin m => (volume : Measure ℝ)) _ ≠ ⊤
+        rw [Measure.pi_pi]; simp_rw [Measure.pi_pi, Real.volume_Icc]
+        exact ENNReal.prod_ne_top fun _ _ => ENNReal.prod_ne_top fun _ _ => ENNReal.ofReal_ne_top
+      rw [show (Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ t' = ⋃ k : ℕ, Bk k ×ˢ t' by
+          rw [← Set.iUnion_prod_const, hBk_union],
+        Monotone.measure_iUnion (fun k₁ k₂ hk => Set.prod_mono_left (hBk_mono hk)),
+        ← hBk_union, Monotone.measure_iUnion hBk_mono, ENNReal.iSup_mul]
+      refine iSup_congr fun k => ?_
+      have hsub_t' := hpi (Ak k) (fun _ _ => Set.univ) (fun i p => (hAm i p).inter measurableSet_Icc)
+        (fun _ _ => MeasurableSet.univ)
+      let νk : Measure (Mat m (n - m)) := (Measure.restrict (volume.map splitAB) (Bk k ×ˢ Set.univ)).map Prod.snd
+      have hνk_eq : νk = (μA (Bk k)) • μB := by
+        by_cases hk0 : μA (Bk k) = 0
+        · have hB_univ : (Set.univ.pi fun _ : Fin m => Set.univ.pi fun _ : Fin (n - m) => (Set.univ : Set ℝ)) = Set.univ := by ext; simp
+          rw [hB_univ] at hsub_t'
+          have h0 : (volume.map splitAB) (Bk k ×ˢ Set.univ) = 0 :=
+            hsub_t'.trans (by rw [show volume (Bk k) = 0 from hk0, zero_mul])
+          ext u hu
+          rw [Measure.map_apply measurable_snd hu, Measure.restrict_apply (measurable_snd hu),
+            Measure.smul_apply, smul_eq_mul, hk0, zero_mul]
+          exact le_antisymm (by rw [← h0]; exact measure_mono Set.inter_subset_right) (zero_le _)
+        · let ec := matVecCLE m (n - m)
           have hmec : Measurable ec := ec.continuous.measurable
           have hmp_c := measurePreserving_matVecCLE m (n - m)
-          have heq_map : ν.map ec = (cA • μB).map ec := by
-            refine Measure.pi_eq fun r hr => ?_
-            let e := finProdFinEquiv (m := m) (n := n - m)
-            let B : Fin m → Fin (n - m) → Set ℝ := fun i q => r (e (i, q))
-            have hpreB : ec ⁻¹' Set.univ.pi r = Set.univ.pi fun i => Set.univ.pi fun q => B i q := by
-              ext M; simp only [Set.mem_preimage, Set.mem_univ_pi, ec, matVecCLE, B,
-                LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk, AddHom.coe_mk]
-              exact ⟨fun h i q => by simpa [e] using h (e (i, q)),
-                fun h l => by simpa [e] using h (e.symm l).1 (e.symm l).2⟩
-            rw [Measure.map_apply hmec (MeasurableSet.univ_pi hr), hpreB,
-              hfin_box B (fun i q => hr _), Measure.map_smul, Measure.smul_apply, smul_eq_mul,
-              hmp_c.map_eq, Measure.pi_pi]
-            have hμB_eq : μB (Set.univ.pi fun i => Set.univ.pi fun q => B i q) =
-                ∏ l : Fin (m * (n - m)), volume (r l) := by
-              rw [← hpreB, ← Measure.map_apply hmec (MeasurableSet.univ_pi hr),
-                hmp_c.map_eq, Measure.pi_pi]
-            rw [hμB_eq]
-          have : ν = (ν.map ec).map ec.symm := by
-            rw [Measure.map_map ec.symm.continuous.measurable hmec]; simp
-          rw [this, heq_map, Measure.map_map ec.symm.continuous.measurable hmec]; simp
-        have hval := congrArg (fun μ => μ t) hν_eq
-        simp only [ν, Measure.map_apply measurable_snd ht,
-          Measure.restrict_apply (measurable_snd ht), Measure.smul_apply, smul_eq_mul] at hval
-        have hinter : Prod.snd ⁻¹' t ∩ ((Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ Set.univ) =
-            (Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ t := by ext ⟨a, b⟩; simp [and_comm]
-        rwa [hinter] at hval
-      exact hcard_eq
-  -- Now upgrade `A` from boxes to arbitrary measurable `s` by the exact same `map` trick!
-  let ν₂ : Measure (Mat m m) := (Measure.restrict (volume.map splitAB) (Set.univ ×ˢ t)).map Prod.fst
-  have hν₂_eq : ν₂ = (μB t) • μA := by
-    let ea := matVecCLE m m
-    have hmea : Measurable ea := ea.continuous.measurable
-    have hmp_a := measurePreserving_matVecCLE m m
-    have heq_map : ν₂.map ea = ((μB t) • μA).map ea := by
-      refine Measure.pi_eq fun r hr => ?_
-      let e := finProdFinEquiv (m := m) (n := m)
-      let A : Fin m → Fin m → Set ℝ := fun i p => r (e (i, p))
-      have hpreA : ea ⁻¹' Set.univ.pi r = Set.univ.pi fun i => Set.univ.pi fun p => A i p := by
-        ext M; simp only [Set.mem_preimage, Set.mem_univ_pi, ea, matVecCLE, A,
-          LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk, AddHom.coe_mk]
-        exact ⟨fun h i p => by simpa [e] using h (e (i, p)),
-          fun h l => by simpa [e] using h (e.symm l).1 (e.symm l).2⟩
-      have hSA : MeasurableSet (Set.univ.pi fun i => Set.univ.pi fun p => A i p) :=
-        MeasurableSet.univ_pi fun i => MeasurableSet.univ_pi fun p => hr _
-      rw [Measure.map_apply hmea (MeasurableSet.univ_pi hr), hpreA]
-      simp only [ν₂, Measure.map_apply measurable_fst hSA,
-        Measure.restrict_apply (measurable_fst hSA)]
-      have hinter : Prod.fst ⁻¹' (Set.univ.pi fun i => Set.univ.pi fun p => A i p) ∩
-          (Set.univ ×ˢ t) = (Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ t := by
-        ext ⟨a, b⟩; simp
-      rw [hinter, hgen_t A (fun i p => hr _), Measure.map_smul, Measure.smul_apply, smul_eq_mul,
-        hmp_a.map_eq, Measure.pi_pi]
-      have hμA_eq : μA (Set.univ.pi fun i => Set.univ.pi fun p => A i p) =
-          ∏ l : Fin (m * m), volume (r l) := by
-        rw [← hpreA, ← Measure.map_apply hmea (MeasurableSet.univ_pi hr),
-          hmp_a.map_eq, Measure.pi_pi]
-      rw [hμA_eq, mul_comm]
-    have : ν₂ = (ν₂.map ea).map ea.symm := by
-      rw [Measure.map_map ea.symm.continuous.measurable hmea]; simp
-    rw [this, heq_map, Measure.map_map ea.symm.continuous.measurable hmea]; simp
-  have hval := congrArg (fun μ => μ s) hν₂_eq
-  simp only [ν₂, Measure.map_apply measurable_fst hs,
-    Measure.restrict_apply (measurable_fst hs), Measure.smul_apply, smul_eq_mul] at hval
-  have hinter : Prod.fst ⁻¹' s ∩ (Set.univ ×ˢ t) = s ×ˢ t := by ext ⟨a, b⟩; simp
-  rw [hinter, mul_comm] at hval
-  exact hval
+          have hsc : ((μA (Bk k))⁻¹ • (νk.map ec)) = Measure.pi (fun _ : Fin (m * (n - m)) => (volume : Measure ℝ)) := by
+            refine Measure.pi_eq fun r' hr' => ?_
+            let e' := finProdFinEquiv (m := m) (n := n - m)
+            let B' : Fin m → Fin (n - m) → Set ℝ := fun i q => r' (e' (i, q))
+            have hpreB' : ec ⁻¹' Set.univ.pi r' = Set.univ.pi fun i => Set.univ.pi fun q => B' i q := by
+              ext M; simp only [Set.mem_preimage, Set.mem_univ_pi, ec, matVecCLE, B',
+                LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk]
+              exact ⟨fun h i q => by simpa [e'] using h (e' (i, q)),
+                fun h l => by simpa [e'] using h (e'.symm l).1 (e'.symm l).2⟩
+            have hSB' : MeasurableSet (Set.univ.pi fun i => Set.univ.pi fun q => B' i q) :=
+              MeasurableSet.univ_pi fun i => MeasurableSet.univ_pi fun q => hr' _
+            rw [Measure.smul_apply, smul_eq_mul, Measure.map_apply hmec (MeasurableSet.univ_pi hr'),
+              hpreB', Measure.map_apply measurable_snd hSB', Measure.restrict_apply (measurable_snd hSB')]
+            have hi' : Prod.snd ⁻¹' (Set.univ.pi fun i => Set.univ.pi fun q => B' i q) ∩ (Bk k ×ˢ Set.univ) =
+                Bk k ×ˢ (Set.univ.pi fun i => Set.univ.pi fun q => B' i q) := by ext ⟨a, b⟩; simp [and_comm]
+            rw [hi', hpi (Ak k) B' (fun i p => (hAm i p).inter measurableSet_Icc) (fun i q => hr' _),
+              ← mul_assoc, ENNReal.inv_mul_cancel hk0 (hBk_fin k), one_mul, ← hpreB',
+              ← Measure.map_apply hmec (MeasurableSet.univ_pi hr'), hmp_c.map_eq, Measure.pi_pi]
+          have hm' : νk.map ec = ((μA (Bk k)) • μB).map ec := by
+            rw [Measure.map_smul, hmp_c.map_eq]
+            calc νk.map ec = (μA (Bk k)) • ((μA (Bk k))⁻¹ • (νk.map ec)) := by
+                  rw [smul_smul, ENNReal.mul_inv_cancel hk0 (hBk_fin k), one_smul]
+              _ = _ := by rw [hsc]
+          rw [show νk = (νk.map ec).map ec.symm by rw [Measure.map_map ec.symm.continuous.measurable hmec]; simp,
+            hm', Measure.map_map ec.symm.continuous.measurable hmec]; simp
+      have hv := congrArg (fun μ => μ t') hνk_eq
+      simp only [νk, Measure.map_apply measurable_snd ht',
+        Measure.restrict_apply (measurable_snd ht'), Measure.smul_apply, smul_eq_mul] at hv
+      rwa [show Prod.snd ⁻¹' t' ∩ (Bk k ×ˢ Set.univ) = Bk k ×ˢ t' by ext ⟨a, b⟩; simp [and_comm]] at hv
+    by_cases ht0 : μB t' = 0
+    · have hS_univ : (Set.univ.pi fun _ : Fin m => Set.univ.pi fun _ : Fin m => (Set.univ : Set ℝ)) = Set.univ := by
+        ext M; simp
+      have hnull : (volume.map splitAB) (Set.univ ×ˢ t') = 0 := by
+        have := hbox_gen (fun _ _ => Set.univ) (fun _ _ => MeasurableSet.univ)
+        rwa [hS_univ, ht0, mul_zero] at this
+      have hle := measure_mono (μ := volume.map splitAB) (Set.prod_mono_left (Set.subset_univ s) : s ×ˢ t' ⊆ _)
+      rw [hnull, nonpos_iff_eq_zero] at hle
+      rw [hle, ht0, mul_zero]
+    · let ν₂ : Measure (Mat m m) := (Measure.restrict (volume.map splitAB) (Set.univ ×ˢ t')).map Prod.fst
+      let ea := matVecCLE m m
+      have hmea : Measurable ea := ea.continuous.measurable
+      have hmp_a := measurePreserving_matVecCLE m m
+      have hscaled : ((μB t')⁻¹ • (ν₂.map ea)) = Measure.pi (fun _ : Fin (m * m) => (volume : Measure ℝ)) := by
+        refine Measure.pi_eq fun r hr => ?_
+        let e := finProdFinEquiv (m := m) (n := m)
+        let A : Fin m → Fin m → Set ℝ := fun i p => r (e (i, p))
+        have hpreA : ea ⁻¹' Set.univ.pi r = Set.univ.pi fun i => Set.univ.pi fun p => A i p := by
+          ext M; simp only [Set.mem_preimage, Set.mem_univ_pi, ea, matVecCLE, A,
+            LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk]
+          exact ⟨fun h i p => by simpa [e] using h (e (i, p)),
+            fun h l => by simpa [e] using h (e.symm l).1 (e.symm l).2⟩
+        have hSA : MeasurableSet (Set.univ.pi fun i => Set.univ.pi fun p => A i p) :=
+          MeasurableSet.univ_pi fun i => MeasurableSet.univ_pi fun p => hr _
+        have hμA_eq : μA (Set.univ.pi fun i => Set.univ.pi fun p => A i p) =
+            ∏ l : Fin (m * m), volume (r l) := by
+          rw [← hpreA, ← Measure.map_apply hmea (MeasurableSet.univ_pi hr),
+            hmp_a.map_eq, Measure.pi_pi]
+        rw [Measure.smul_apply, smul_eq_mul, Measure.map_apply hmea (MeasurableSet.univ_pi hr), hpreA]
+        simp only [ν₂, Measure.map_apply measurable_fst hSA,
+          Measure.restrict_apply (measurable_fst hSA)]
+        have hinter : Prod.fst ⁻¹' (Set.univ.pi fun i => Set.univ.pi fun p => A i p) ∩
+            (Set.univ ×ˢ t') = (Set.univ.pi fun i => Set.univ.pi fun p => A i p) ×ˢ t' := by
+          ext ⟨a, b⟩; simp
+        rw [hinter]
+        rw [hbox_gen A (fun i p => hr _), mul_comm (μA _), ← mul_assoc, ENNReal.inv_mul_cancel ht0 ht'_top, one_mul, hμA_eq]
+      have heq_map : ν₂.map ea = ((μB t') • μA).map ea := by
+        rw [Measure.map_smul, hmp_a.map_eq]
+        calc ν₂.map ea = (μB t') • ((μB t')⁻¹ • (ν₂.map ea)) := by
+              rw [smul_smul, ENNReal.mul_inv_cancel ht0 ht'_top, one_smul]
+          _ = _ := by rw [hscaled]
+      have hν₂_eq : ν₂ = (μB t') • μA := by
+        rw [show ν₂ = (ν₂.map ea).map ea.symm by rw [Measure.map_map ea.symm.continuous.measurable hmea]; simp,
+          heq_map, Measure.map_map ea.symm.continuous.measurable hmea]; simp
+      have hval := congrArg (fun μ => μ s) hν₂_eq
+      simp only [ν₂, Measure.map_apply measurable_fst hs,
+        Measure.restrict_apply (measurable_fst hs), Measure.smul_apply, smul_eq_mul] at hval
+      rwa [show Prod.fst ⁻¹' s ∩ (Set.univ ×ˢ t') = s ×ˢ t' by ext ⟨a, b⟩; simp, mul_comm] at hval
+  -- Exhaust arbitrary measurable `t` by bounded sets `t_k = t ∩ [-k, k]^{m(n-m)}`
+  let tk : ℕ → Set (Mat m (n - m)) := fun k =>
+    t ∩ Set.univ.pi fun _ => Set.univ.pi fun _ => Set.Icc (-(k : ℝ)) k
+  have htk_mono : Monotone tk := fun k₁ k₂ hk M ⟨hMt, hMb⟩ =>
+    ⟨hMt, fun i _ q _ => by
+      have hk' : (k₁ : ℝ) ≤ (k₂ : ℝ) := Nat.cast_le.mpr hk
+      have hb := hMb i (Set.mem_univ _) q (Set.mem_univ _)
+      exact ⟨by linarith [hb.1], by linarith [hb.2]⟩⟩
+  have htk_union : (⋃ k : ℕ, tk k) = t := by
+    ext N; constructor
+    · rintro ⟨_, ⟨k, rfl⟩, hNt, _⟩; exact hNt
+    · intro hNt
+      obtain ⟨k, hk⟩ := exists_nat_ge (∑ i : Fin m, ∑ q : Fin (n - m), |N i q|)
+      refine Set.mem_iUnion.mpr ⟨k, hNt, fun i _ q _ => abs_le.mp (le_trans (le_trans
+        (Finset.single_le_sum (fun q' _ => abs_nonneg (N i q')) (Finset.mem_univ q))
+        (Finset.single_le_sum (fun i' _ => Finset.sum_nonneg fun q' _ => abs_nonneg (N i' q'))
+          (Finset.mem_univ i))) hk)⟩
+  have htk_fin : ∀ k : ℕ, μB (tk k) ≠ ⊤ := fun k => by
+    refine ne_top_of_le_ne_top ?_ (measure_mono (fun _ h => h.2))
+    change (Measure.pi fun _ : Fin m => Measure.pi fun _ : Fin (n - m) => (volume : Measure ℝ)) _ ≠ ⊤
+    rw [Measure.pi_pi]; simp_rw [Measure.pi_pi, Real.volume_Icc]
+    exact ENNReal.prod_ne_top fun _ _ => ENNReal.prod_ne_top fun _ _ => ENNReal.ofReal_ne_top
+  rw [show s ×ˢ t = ⋃ k : ℕ, s ×ˢ tk k by rw [← Set.prod_iUnion, htk_union],
+    Monotone.measure_iUnion (fun k₁ k₂ hk => Set.prod_mono_right (htk_mono hk)),
+    ← htk_union, Monotone.measure_iUnion htk_mono, ENNReal.mul_iSup]
+  exact iSup_congr fun k => hfin_s (tk k)
+    (ht.inter (MeasurableSet.univ_pi fun _ => MeasurableSet.univ_pi fun _ => measurableSet_Icc))
+    (htk_fin k)
 
 /-- **Non-Principal Saddle Avoidance (`nonprincipal_saddle_set_volume_zero`)**:
 For every non-principal `m`-subset `S ⊆ Fin n` (`S.card = m`, `S ≠ topSet m n`), there exists
@@ -414,7 +458,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
   let eS : Fin m ≃ {j : Fin n // j ∈ S} :=
     (Fintype.equivFinOfCardEq (by simpa [Fintype.card_coe] using hScard)).symm
   let eSc : Fin (n - m) ≃ {j : Fin n // j ∉ S} :=
-    (Fintype.equivFinOfCardEq (by simpa [Fintype.card_coe, Finset.mem_compl] using hSc_card)).symm
+    (Fintype.equivFinOfCardEq (by simpa [Fintype.card_coe, Finset.mem_compl, hScard] using hSc_card)).symm
   let idxS : Fin m → Fin n := fun p => (eS p).1
   let idxC : Fin (n - m) → Fin n := fun q => (eSc q).1
   let lamS : Fin m → ℝ := fun p => lam (idxS p)
@@ -426,7 +470,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
   let μC : Fin (n - m) → ℝ := fun q => μ (idxC q)
   have hμ_ne : ∀ (p : Fin m) (q : Fin (n - m)), μS p ≠ μC q := fun p q h => by
     have hidx : idxS p = idxC q := hμ.injective h
-    exact (eSc q).2 (hidx ▸ (eS p).2)
+    exact (eSc q).2 (by rw [← hidx]; exact (eS p).2)
   have hex_exp : ∃ r : Fin m × Fin (n - m), μS r.1 < μC r.2 := by
     have hne_diff : (topSet m n \ S).Nonempty := by
       by_contra hempty
@@ -441,7 +485,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
     have hlt_val : jt < ji := by
       rw [Finset.mem_sdiff, topSet, Finset.mem_filter] at hjt hji
       have h1 : jt.val < m := hjt.1.2
-      have h2 : ¬ji.val < m := fun h => hji.2 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+      have h2 : ¬ji.val < m := fun h => hji.2 ⟨Finset.mem_univ _, h⟩
       exact Fin.mk_lt_mk.mpr (by omega)
     have hμ_lt : μ ji < μ jt := hμ hlt_val
     let p := eS.symm ⟨ji, (Finset.mem_sdiff.mp hji).1⟩
@@ -1183,8 +1227,8 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
             (((continuous_apply j).comp (continuous_apply l)).continuousAt.comp hM_an.continuousAt))
     exact Filter.inter_mem (hSt_c.preimage_mem_nhds (isOpen_ne.mem_nhds hzstar_red.1))
       (hMTM_c.preimage_mem_nhds (isOpen_ne.mem_nhds hzstar_red.2))
-  obtain ⟨r₀, hr₀_pos, hr₀_sub⟩ := Metric.mem_nhds_iff.mp
-    (Filter.inter_mem (Filter.inter_mem hfderiv_ev hdiff_ev) hΩ_red_ev)
+  have h_nhds := Filter.inter_mem (Filter.inter_mem hfderiv_ev hdiff_ev) hΩ_red_ev
+  rcases Metric.mem_nhds_iff.mp h_nhds with ⟨r₀, hr₀_pos, hr₀_sub⟩
   let r : ℝ := r₀ / 2
   have hr_pos : 0 < r := by linarith
   let V : Set (XSp × YSp) := Metric.closedBall zstar.1 r ×ˢ Metric.closedBall zstar.2 r
@@ -1978,11 +2022,15 @@ private lemma diagScale_preimage_null {m n : ℕ} (k : Fin n → ℝ) (hk : ∀ 
         have hne : k j ≠ 0 := (hk j).ne'
         have := congrArg (· * k j) hl
         field_simp [hne] at this ⊢
+        change Y i j * k j = v (finProdFinEquiv (i, j))
         linarith
       rwa [hEq]
   rw [hpre]
+  have hmp_eL : MeasurePreserving (eL.toHomeomorph.toMeasurableEquiv)
+      (volume : Measure (Mat m n)) (volume : Measure (Fin (m * n) → ℝ)) :=
+    measurePreserving_matVecCLE m n
   have hN_vec : (volume : Measure (Fin (m * n) → ℝ)) (eL.symm ⁻¹' N) = 0 :=
-    (measurePreserving_matVecCLE m n).symm.quasiMeasurePreserving.preimage_null hN
+    hmp_eL.symm.quasiMeasurePreserving.preimage_null hN
   have hImg : (volume : Measure (Fin (m * n) → ℝ)) (L_inv '' (eL.symm ⁻¹' N)) = 0 := by
     rw [Measure.addHaar_image_linearMap volume L_inv _, hN_vec, mul_zero]
   exact (measurePreserving_matVecCLE m n).quasiMeasurePreserving.preimage_null hImg
@@ -2068,7 +2116,7 @@ private lemma tendsto_entry_zero_of_frobInner {m n : ℕ} (A : ℕ → Matrix (F
         (Finset.mem_univ j))
   have habs : Filter.Tendsto (fun t => |A t i j|) Filter.atTop (nhds 0) := by
     have := (Real.continuous_sqrt.tendsto 0).comp hsq
-    simpa [Real.sqrt_sq_eq_abs, Real.sqrt_zero] using this
+    simpa [Function.comp_def, Real.sqrt_sq_eq_abs, Real.sqrt_zero] using this
   exact tendsto_zero_iff_norm_tendsto_zero.mpr (by simpa [Real.norm_eq_abs] using habs)
 
 private lemma stiefel_sep_lower_bound {m n : ℕ} (hm : 0 < m) {μ : Fin n → ℝ} {c μmin : ℝ}
@@ -2468,8 +2516,9 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
                         calc _ ≤ ‖-(U (T₀ + (k + 1)) - (fun i j => c * P₂ i j * μ j))‖ +
                                 ‖(U (T₀ + k) + U (T₀ + (k + 1))) -
                                   (U (T₀ + k) - (fun i j => c * P₁ i j * μ j))‖ := norm_add_le _ _
-                          _ ≤ _ := by rw [norm_neg]; linarith [norm_sub_le (U (T₀ + k) + U (T₀ + (k + 1)))
-                                (U (T₀ + k) - (fun i j => c * P₁ i j * μ j))]
+                          _ ≤ _ := by
+                            rw [norm_neg]
+                            linarith [norm_sub_le (U (T₀ + k) + U (T₀ + (k + 1))) (U (T₀ + k) - (fun i j => c * P₁ i j * μ j))]
                 _ < δ + (δ + δ) := by linarith
                 _ = 3 * δ := by ring
             linarith
