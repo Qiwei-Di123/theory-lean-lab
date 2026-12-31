@@ -75,6 +75,16 @@ lemma attnProb_sub_le_of_le {T : ℕ} (hT : 2 ≤ T) {β β' : ℝ}
     rw [heq']
     exact mul_le_mul_of_nonneg_right hprod hdiff_pos.le
 
+/-- Monotonicity of `attnProb T` for `T ≥ 2`. -/
+lemma attnProb_mono {T : ℕ} (hT : 2 ≤ T) {β β' : ℝ} (hle : β ≤ β') :
+    attnProb T β ≤ attnProb T β' := by
+  have hexp : Real.exp β ≤ Real.exp β' := Real.exp_le_exp.mpr hle
+  have hden1 := attnProb_den_pos hT β
+  have hden2 := attnProb_den_pos hT β'
+  have hT' : (2 : ℝ) ≤ T := by exact_mod_cast hT
+  rw [attnProb, attnProb, div_le_div_iff₀ hden1 hden2]
+  nlinarith
+
 /-- Exact 1-step preservation of `InPhase1Inv` for `N ≥ 4, T ≥ 4 N, 0 < η ≤ 1/4, 0 < λ, λ N ≤ 1/16`. -/
 lemma attnGrokRed_inv_step {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
     {η lam : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam) (hlamN : lam * (N : ℝ) ≤ 1 / 16)
@@ -122,18 +132,24 @@ lemma attnGrokRed_inv_step {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
       _ = 1 / (4 * (N : ℝ)) := by ring
   have hβ'm' : β' ≤ m' / 4 := by
     have h1 : η * w * p * (1 - p) * e ≤ (η / (4 * (N : ℝ))) * e := by
-      have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hwp_le_4N hη0.le) he0
+      have h0 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hwp_le_4N hη0.le) he0
+      have hrew : η * (1 / (4 * (N : ℝ))) * e = (η / (4 * (N : ℝ))) * e := by ring
       linarith
     have h2 : (1 - η * lam) * β ≤ (1 - η * lam) * (m / 4) :=
       mul_le_mul_of_nonneg_left hβm h1_ηlam.le
+    have hrew : ((1 - η * lam) * m + η / (N : ℝ) * e) / 4 =
+        (1 - η * lam) * (m / 4) + (η / (4 * (N : ℝ))) * e := by ring
     dsimp only [β', m']
     linarith
   have hw'm' : w' ≤ m' / 2 := by
     have h1 : η * p * e ≤ (η / (2 * (N : ℝ))) * e := by
-      have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hp_le hη0.le) he0
+      have h0 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hp_le hη0.le) he0
+      have hrew : η * (1 / (2 * (N : ℝ))) * e = (η / (2 * (N : ℝ))) * e := by ring
       linarith
     have h2 : (1 - η * lam) * w ≤ (1 - η * lam) * (m / 2) :=
       mul_le_mul_of_nonneg_left hwm h1_ηlam.le
+    have hrew : ((1 - η * lam) * m + η / (N : ℝ) * e) / 2 =
+        (1 - η * lam) * (m / 2) + (η / (2 * (N : ℝ))) * e := by ring
     dsimp only [w', m']
     linarith
   have hm'1 : m' ≤ 1 := by
@@ -141,21 +157,20 @@ lemma attnGrokRed_inv_step {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
       rw [div_le_one hN_pos]; linarith
     have he_le : e ≤ 1 - m := by
       dsimp only [e]; nlinarith [mul_nonneg hw0 hp_pos.le]
-    have h1 : (1 - η * lam) * m ≤ m := by nlinarith
+    have h1 : (1 - η * lam) * m ≤ m := by nlinarith [mul_pos hη0 hlam0]
     have h2 : (η / (N : ℝ)) * e ≤ 1 - m := by
       calc (η / (N : ℝ)) * e ≤ 1 * (1 - m) := mul_le_mul hηN_le1 he_le he0 (by norm_num)
         _ = 1 - m := one_mul _
     dsimp only [m']
     linarith
-  have hp'_le : attnProb T β' ≤ 1 / (2 * (N : ℝ)) :=
-    le_trans (attnProb_le_two_div_T hT_ge2 (by linarith)) h2T_le
   have hdp_bound : w' * (attnProb T β' - p) ≤ (η / (4 * (N : ℝ))) * e := by
     by_cases hle : β ≤ β'
     · have hmv := attnProb_sub_le_of_le hT_ge2 hle (by linarith)
       have hβdiff : β' - β ≤ η * w * p * (1 - p) * e := by
-        dsimp only [β']; nlinarith
+        dsimp only [β']; nlinarith [mul_pos hη0 hlam0]
       have hβdiff' : β' - β ≤ (η / (4 * (N : ℝ))) * e := by
-        have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hwp_le_4N hη0.le) he0
+        have h0 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hwp_le_4N hη0.le) he0
+        have hrew : η * (1 / (4 * (N : ℝ))) * e = (η / (4 * (N : ℝ))) * e := by ring
         linarith
       have hw'_half : w' ≤ 1 / 2 := by linarith
       have h2T_le1 : 2 / (T : ℝ) ≤ 1 := by
@@ -165,32 +180,15 @@ lemma attnGrokRed_inv_step {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
           _ ≤ 1 * ((η / (4 * (N : ℝ))) * e) :=
               mul_le_mul h2T_le1 hβdiff' (sub_nonneg.mpr hle) (by norm_num)
           _ = (η / (4 * (N : ℝ))) * e := one_mul _
+      have hpdiff_nn : 0 ≤ attnProb T β' - p := sub_nonneg.mpr (attnProb_mono hT_ge2 hle)
       calc w' * (attnProb T β' - p)
-          ≤ (1 / 2) * ((η / (4 * (N : ℝ))) * e) := by
-            have := mul_le_mul hw'_half hpdiff_le (by
-              have : 0 ≤ attnProb T β' - p := by
-                have := attnProb_pos hT_ge2 β'
-                -- monotonicity: β ≤ β' ⇒ exp β ≤ exp β' ⇒ attnProb β ≤ attnProb β'
-                have hexp : Real.exp β ≤ Real.exp β' := Real.exp_le_exp.mpr hle
-                have hden1 := attnProb_den_pos hT_ge2 β
-                have hden2 := attnProb_den_pos hT_ge2 β'
-                have hT' : (2 : ℝ) ≤ T := by exact_mod_cast hT_ge2
-                have hmono : attnProb T β ≤ attnProb T β' := by
-                  rw [attnProb, attnProb, div_le_div_iff₀ hden1 hden2]; nlinarith
-                linarith
-              exact this) (by positivity)
-            exact this
+          ≤ (1 / 2) * ((η / (4 * (N : ℝ))) * e) :=
+            mul_le_mul hw'_half hpdiff_le hpdiff_nn (by positivity)
         _ ≤ (η / (4 * (N : ℝ))) * e := by
             have : 0 ≤ (η / (4 * (N : ℝ))) * e := by positivity
             linarith
-    · have hlt : β' < β := lt_of_not_ge hle
-      have hexp : Real.exp β' ≤ Real.exp β := Real.exp_le_exp.mpr hlt.le
-      have hden1 := attnProb_den_pos hT_ge2 β
-      have hden2 := attnProb_den_pos hT_ge2 β'
-      have hT' : (2 : ℝ) ≤ T := by exact_mod_cast hT_ge2
-      have hmono : attnProb T β' ≤ p := by
-        rw [attnProb, attnProb, div_le_div_iff₀ hden2 hden1]; nlinarith
-      have : w' * (attnProb T β' - p) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hw'0 (by linarith)
+    · have hmono : attnProb T β' ≤ p := attnProb_mono hT_ge2 (le_of_not_ge hle)
+      have hneg : w' * (attnProb T β' - p) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hw'0 (by linarith)
       have hpos : 0 ≤ (η / (4 * (N : ℝ))) * e := by positivity
       linarith
   have he'0 : 0 ≤ 1 - w' * attnProb T β' - m' := by
@@ -325,11 +323,12 @@ theorem attnGrokRed_phase1_and_delayed_plateau {N T : ℕ} (hN : 4 ≤ N) (hTN :
       | succ t ih =>
         intro ht
         have hih := ih (by omega)
-        have hlt : ((attnGrokRedStep N T η lam)^[t] (0, 0, 0)).2.2 < 3 / 4 := hnone t (by omega)
-        have ⟨hβ0, hβm, hw0, hwm, hm0, _, _⟩ := hinv t
         set st := (attnGrokRedStep N T η lam)^[t] (0, 0, 0)
+        have hlt : st.2.2 < 3 / 4 := hnone t (by omega)
+        have ⟨_, hβm, _, hwm, _, _, _⟩ := hinv t
+        have hβ_hi : st.1 ≤ 1 / 4 := by linarith
         have hp_le : attnProb T st.1 ≤ 1 / (2 * (N : ℝ)) := by
-          have := attnProb_le_two_div_T hT_ge2 (by linarith)
+          have := attnProb_le_two_div_T hT_ge2 hβ_hi
           have h2T : 2 / (T : ℝ) ≤ 1 / (2 * (N : ℝ)) := by
             rw [div_le_div_iff₀ hT_pos (by positivity)]; linarith
           linarith
@@ -338,7 +337,9 @@ theorem attnGrokRed_phase1_and_delayed_plateau {N T : ℕ} (hN : 4 ≤ N) (hTN :
           have hp_8 : attnProb T st.1 ≤ 1 / 8 := by
             calc attnProb T st.1 ≤ 1 / (2 * (N : ℝ)) := hp_le
               _ ≤ 1 / 8 := one_div_le_one_div_of_le (by norm_num) (by linarith)
-          nlinarith [attnProb_pos hT_ge2 st.1]
+          calc st.2.1 * attnProb T st.1 ≤ (1 / 2) * (1 / 8) :=
+                mul_le_mul hw_half hp_8 (attnProb_pos hT_ge2 st.1).le (by norm_num)
+            _ = 1 / 16 := by norm_num
         have he_ge : (3 / 16 : ℝ) ≤ 1 - st.2.1 * attnProb T st.1 - st.2.2 := by linarith
         have hwd_le : lam * st.2.2 ≤ 3 / (64 * (N : ℝ)) := by
           calc lam * st.2.2 ≤ lam * (3 / 4) := mul_le_mul_of_nonneg_left hlt.le hlam0.le
@@ -358,7 +359,7 @@ theorem attnGrokRed_phase1_and_delayed_plateau {N T : ℕ} (hN : 4 ≤ N) (hTN :
             have := mul_le_mul_of_nonneg_left hwd_le hη0.le; linarith
           have h3 : η / (N : ℝ) * (3 / 16) - η * (3 / (64 * (N : ℝ))) = 9 * η / (64 * (N : ℝ)) := by ring
           have h4 : η / (8 * (N : ℝ)) ≤ 9 * η / (64 * (N : ℝ)) := by
-            rw [div_le_div_iff₀ (by positivity) (by positivity)]; linarith
+            rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
           linarith
         push_cast
         linarith
@@ -382,8 +383,11 @@ theorem attnGrokRed_phase1_and_delayed_plateau {N T : ℕ} (hN : 4 ≤ N) (hTN :
         _ ≤ 1 / (2 * (N : ℝ)) := by rw [div_le_div_iff₀ hT_pos (by positivity)]; linarith
         _ ≤ 1 / 8 := one_div_le_one_div_of_le (by norm_num) (by linarith)
     nlinarith [attnProb_pos hT_ge2 s₁.1]
-  · have ⟨_, _, _, _, _, _, he0⟩ := hinv t₁
+  · have ⟨_, _, hw0, _, _, _, he0⟩ := hinv t₁
     unfold redTrainLoss
+    have hwp_nn : 0 ≤ ((attnGrokRedStep N T η lam)^[t₁] (0, 0, 0)).2.1 *
+        attnProb T ((attnGrokRedStep N T η lam)^[t₁] (0, 0, 0)).1 :=
+      mul_nonneg hw0 (attnProb_pos hT_ge2 _).le
     nlinarith
   · intro k hk
     have hplat := attnGrokRed_bernoulli_delayed_plateau (by omega : 0 < N) hη0 hlam0 hηlam hm₁ k
@@ -452,8 +456,8 @@ theorem d45_delayed_plateau_stage1_witness :
     attnGrokRed_phase1_and_delayed_plateau (N := 4) (T := 16) (η := 1 / 4) (lam := 1 / 1000)
       (by omega) (by omega) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   refine ⟨t₁, ?_, htr, fun k hk => ?_⟩
-  · have : (t₁ : ℝ) ≤ 97 := by norm_num at ht₁; linarith
-    exact_mod_cast this
+  · have htr' : (t₁ : ℝ) ≤ ((97 : ℕ) : ℝ) := by norm_num at ht₁ ⊢; linarith
+    exact_mod_cast htr'
   · have hk' : (k : ℝ) * (1 / 4) * (1 / 1000) ≤ 1 / 4 := by
       have : (k : ℝ) ≤ 1000 := by exact_mod_cast hk
       linarith
