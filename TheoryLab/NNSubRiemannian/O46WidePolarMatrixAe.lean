@@ -112,7 +112,7 @@ private lemma analyticAt_pi_mk {ι E F : Type*} [Fintype ι] [DecidableEq ι]
   | empty => simpa using (analyticAt_const : AnalyticAt ℝ (fun _ : E => (0 : ι → F)) x)
   | insert a s ha ih => simpa [Finset.sum_insert ha] using (hterm a).add ih
 
-private lemma isSPD_of_symm_psd_det_ne {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ}
+lemma isSPD_of_symm_psd_det_ne {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ}
     (hsym : Sᵀ = S) (hpsd : ∀ v : Fin m → ℝ, 0 ≤ dotProduct v (S.mulVec v))
     (hdet : S.det ≠ 0) : IsSPD S := by
   refine ⟨hsym, fun v hv => ?_⟩
@@ -375,7 +375,7 @@ private lemma sylvesterMat_det_ne_zero {m : ℕ} {X : Matrix (Fin m) (Fin m) ℝ
       _ = 0 := by rw [hK0, Matrix.mul_zero, Matrix.zero_mul]
   exact hv_ne (funext fun p => congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M p.1 p.2) hH0)
 
-private noncomputable def sylvesterInvCLM {m : ℕ} (X : Matrix (Fin m) (Fin m) ℝ) :
+noncomputable def sylvesterInvCLM {m : ℕ} (X : Matrix (Fin m) (Fin m) ℝ) :
     Mat m m →L[ℝ] Mat m m :=
   LinearMap.toContinuousLinearMap
     { toFun := fun D i j => (sylvesterMat X)⁻¹.mulVec (fun q => D q.1 q.2) (i, j)
@@ -423,7 +423,7 @@ private lemma sylvesterInvCLM_eq_of_eq {m : ℕ} {X : Matrix (Fin m) (Fin m) ℝ
   exact sub_eq_zero.mp (congrFun hzero (i, j))
 
 /-- Exact Fréchet derivative of `spdSqrt` on symmetric matrices near any SPD `S₀`. -/
-private lemma hasFDerivAt_spdSqrt_comp {m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma hasFDerivAt_spdSqrt_comp {m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → Mat m m} {f' : E →L[ℝ] Mat m m} {u : E}
     (hf : HasFDerivAt f f' u)
     (hsym : ∀ v, (toMat (f v))ᵀ = toMat (f v))
@@ -753,7 +753,7 @@ lemma measurable_polarStepMat {m n : ℕ} (lam k : Fin n → ℝ) (c : ℝ) :
     (measurable_pi_apply j).comp ((measurable_pi_apply i).comp hp)
   exact (measurable_const.mul h1).sub ((measurable_const.mul h2).mul measurable_const)
 
-private noncomputable def matInvDerivCLM {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) :
+noncomputable def matInvDerivCLM {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) :
     Mat m m →L[ℝ] Mat m m :=
   LinearMap.toContinuousLinearMap
     { toFun := fun H => ofMat (-A * toMat H * A)
@@ -768,7 +768,7 @@ private noncomputable def matInvDerivCLM {m : ℕ} (A : Matrix (Fin m) (Fin m) �
         change (-A * toMat (r • H) * A) i j = (r • (-A * toMat H * A)) i j
         rw [hH, Matrix.mul_smul, Matrix.smul_mul] }
 
-private lemma hasFDerivAt_matInv_comp {m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma hasFDerivAt_matInv_comp {m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {f : E → Mat m m} {f' : E →L[ℝ] Mat m m} {u : E}
     (hf : HasFDerivAt f f' u) (hdet : (toMat (f u)).det ≠ 0) :
     HasFDerivAt (fun v => ofMat (toMat (f v))⁻¹)

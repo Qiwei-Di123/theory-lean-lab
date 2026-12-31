@@ -68,7 +68,7 @@ private lemma isCompact_stiefel (m n : ℕ) :
         exact continuous_finset_sum _ fun l _ =>
           ((continuous_apply l).comp (continuous_apply i)).mul
             ((continuous_apply l).comp (continuous_apply j))
-    exact isClosed_singleton.preimage hcont |>.congr (fun _ => rfl)
+    exact isClosed_singleton.preimage hcont
   have hsub : {P : Mat m n | O46WidePolarMatrixAe.toMat P * (O46WidePolarMatrixAe.toMat P)ᵀ = 1} ⊆ Metric.closedBall (0 : Mat m n) 1 := by
     intro P hP
     rw [Metric.mem_closedBall, dist_zero_right]
@@ -341,8 +341,8 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
                   rwa [e'.symm_apply_apply] at h1,
                 fun h l => by
                   have h1 := h (e'.symm l).1 (e'.symm l).2
-                  dsimp only [B'] at h1
-                  rwa [Prod.mk.eta, e'.apply_symm_apply] at h1⟩
+                  change M (e'.symm l).1 (e'.symm l).2 ∈ r' (e' (e'.symm l)) at h1
+                  rwa [e'.apply_symm_apply] at h1⟩
             have hSB' : MeasurableSet (Set.univ.pi fun i => Set.univ.pi fun q => B' i q) :=
               MeasurableSet.univ_pi fun i => MeasurableSet.univ_pi fun q => hr' _
             rw [Measure.smul_apply, smul_eq_mul, Measure.map_apply hmec (MeasurableSet.univ_pi hr'),
@@ -351,18 +351,20 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
                 Bk k ×ˢ (Set.univ.pi fun i => Set.univ.pi fun q => B' i q) := by ext ⟨a, b⟩; simp [and_comm]
             rw [hi', hpi (Ak k) B' (fun i p => (hAm i p).inter measurableSet_Icc) (fun i q => hr' _)]
             change (μA (Bk k))⁻¹ * (μA (Bk k) * μB (Set.univ.pi fun i => Set.univ.pi fun q => B' i q)) = _
-            rw [← mul_assoc, ENNReal.inv_mul_cancel hk0 (hBk_fin k), one_mul, ← hpreB',
-              ← Measure.map_apply hmec (MeasurableSet.univ_pi hr'), (show μB.map ec = _ from hmp_c.map_eq), Measure.pi_pi]
+            rw [← mul_assoc, ENNReal.inv_mul_cancel hk0 (hBk_fin k), one_mul]
+            change μB (Set.univ.pi fun i => Set.univ.pi fun q => B' i q) = _
+            rw [← hpreB', ← Measure.map_apply hmec (MeasurableSet.univ_pi hr'),
+              (show μB.map ec = _ from hmp_c.map_eq), Measure.pi_pi]
           have hm' : νk.map ec = ((μA (Bk k)) • μB).map ec := by
             rw [Measure.map_smul, (show μB.map ec = _ from hmp_c.map_eq)]
             calc νk.map ec = (μA (Bk k)) • ((μA (Bk k))⁻¹ • (νk.map ec)) := by
                   rw [smul_smul, ENNReal.mul_inv_cancel hk0 (hBk_fin k), one_smul]
               _ = _ := by rw [hsc]
           rw [show νk = (νk.map ec).map ec.symm by
-              rw [Measure.map_map ec.symm.continuous.measurable hmec]
-              change νk.map id = νk; simp,
-            hm', Measure.map_map ec.symm.continuous.measurable hmec]
-          change ((μA (Bk k)) • μB).map id = (μA (Bk k)) • μB; simp
+              rw [Measure.map_map ec.symm.continuous.measurable hmec,
+                show (⇑ec.symm ∘ ⇑ec) = id from funext ec.symm_apply_apply, Measure.map_id],
+            hm', Measure.map_map ec.symm.continuous.measurable hmec,
+            show (⇑ec.symm ∘ ⇑ec) = id from funext ec.symm_apply_apply, Measure.map_id]
       have hv := congrArg (fun μ => μ t') hνk_eq
       simp only [νk, Measure.map_apply measurable_snd ht',
         Measure.restrict_apply (measurable_snd ht'), Measure.smul_apply, smul_eq_mul] at hv
@@ -393,14 +395,14 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
               rwa [e.symm_apply_apply] at h1,
             fun h l => by
               have h1 := h (e.symm l).1 (e.symm l).2
-              dsimp only [A] at h1
-              rwa [Prod.mk.eta, e.apply_symm_apply] at h1⟩
+              change M (e.symm l).1 (e.symm l).2 ∈ r (e (e.symm l)) at h1
+              rwa [e.apply_symm_apply] at h1⟩
         have hSA : MeasurableSet (Set.univ.pi fun i => Set.univ.pi fun p => A i p) :=
           MeasurableSet.univ_pi fun i => MeasurableSet.univ_pi fun p => hr _
         have hμA_eq : μA (Set.univ.pi fun i => Set.univ.pi fun p => A i p) =
             ∏ l : Fin (m * m), volume (r l) := by
-          rw [← hpreA, ← Measure.map_apply hmea (MeasurableSet.univ_pi hr),
-            (show μA.map ea = _ from hmp_a.map_eq), Measure.pi_pi]
+          rw [← hpreA, ← Measure.map_apply hmea (MeasurableSet.univ_pi hr)]
+          rw [(show μA.map ea = _ from hmp_a.map_eq), Measure.pi_pi]
         rw [Measure.smul_apply, smul_eq_mul, Measure.map_apply hmea (MeasurableSet.univ_pi hr), hpreA]
         simp only [ν₂, Measure.map_apply measurable_fst hSA,
           Measure.restrict_apply (measurable_fst hSA)]
@@ -416,10 +418,10 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
           _ = _ := by rw [hscaled]
       have hν₂_eq : ν₂ = (μB t') • μA := by
         rw [show ν₂ = (ν₂.map ea).map ea.symm by
-            rw [Measure.map_map ea.symm.continuous.measurable hmea]
-            change ν₂.map id = ν₂; simp,
-          heq_map, Measure.map_map ea.symm.continuous.measurable hmea]
-        change ((μB t') • μA).map id = (μB t') • μA; simp
+            rw [Measure.map_map ea.symm.continuous.measurable hmea,
+              show (⇑ea.symm ∘ ⇑ea) = id from funext ea.symm_apply_apply, Measure.map_id],
+          heq_map, Measure.map_map ea.symm.continuous.measurable hmea,
+          show (⇑ea.symm ∘ ⇑ea) = id from funext ea.symm_apply_apply, Measure.map_id]
       have hval := congrArg (fun μ => μ s) hν₂_eq
       simp only [ν₂, Measure.map_apply measurable_fst hs,
         Measure.restrict_apply (measurable_fst hs), Measure.smul_apply, smul_eq_mul] at hval
@@ -458,6 +460,7 @@ For every non-principal `m`-subset `S ⊆ Fin n` (`S.card = m`, `S ≠ topSet m 
 an open neighborhood `W_S` of the entire two-cycle manifold `M_S = {c P diag(μ) : P Pᵀ = 1, Pᵀ P = diag(1_S)}`
 such that the set of initial matrices `U` whose orbit remains inside `W_S` for all `t : ℕ`
 has exact Lebesgue measure **`0`**! -/
+set_option maxHeartbeats 800000 in
 theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n)
     (lam k : Fin n → ℝ) {c : ℝ}
     (hlam0 : ∀ j, 0 < lam j) (hlam1 : ∀ j, lam j < 1)
@@ -538,7 +541,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
           | inr q =>
               have hj : colEquiv (Sum.inr q) = j := by rw [← h, Equiv.apply_symm_apply]
               simp [h, hj]
-        right_inv := fun ab => by cases ab; ext i p <;> simp [colEquiv]
+        right_inv := fun ab => by rcases ab with ⟨A, B⟩; ext i p <;> simp [colEquiv]
         map_add' := fun _ _ => rfl
         map_smul' := fun _ _ => rfl }
   have hmp_split : MeasurePreserving splitAB (volume : Measure (Mat m n))
@@ -569,38 +572,42 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         else 0
       map_add' := fun w₁ w₂ => by
         funext i j; by_cases h1 : i < j
-        · simp [h1]
-        · by_cases h2 : j < i <;> simp [h1, h2] <;> ring
+        · simp [h1, Pi.add_apply]
+        · by_cases h2 : j < i
+          · simp [h1, h2, Pi.add_apply]; ring
+          · simp [h1, h2, Pi.add_apply]
       map_smul' := fun r w => by
         funext i j; by_cases h1 : i < j
-        · simp [h1]
-        · by_cases h2 : j < i <;> simp [h1, h2] }
+        · simp [h1, Pi.smul_apply]
+        · by_cases h2 : j < i
+          · simp [h1, h2, Pi.smul_apply]
+          · simp [h1, h2, Pi.smul_apply] }
   let unpackH : XSp →ₗ[ℝ] Mat m m :=
     { toFun := fun x i j =>
         if h : i ≤ j then x (eX.symm (Sum.inl ⟨(i, j), h⟩))
         else x (eX.symm (Sum.inl ⟨(j, i), le_of_not_ge h⟩))
-      map_add' := fun x₁ x₂ => by funext i j; by_cases h1 : i ≤ j <;> simp [h1]
-      map_smul' := fun r x => by funext i j; by_cases h1 : i ≤ j <;> simp [h1] }
+      map_add' := fun x₁ x₂ => by funext i j; by_cases h1 : i ≤ j <;> simp [h1, Pi.add_apply]
+      map_smul' := fun r x => by funext i j; by_cases h1 : i ≤ j <;> simp [h1, Pi.smul_apply] }
   let unpackR : (XSp × YSp) →ₗ[ℝ] Mat m (n - m) :=
     { toFun := fun z i j =>
         if h : μC j < μS i then z.1 (eX.symm (Sum.inr ⟨(i, j), h⟩))
         else z.2 (eY.symm ⟨(i, j), lt_of_le_of_ne (le_of_not_gt h) (hμ_ne i j)⟩)
-      map_add' := fun z₁ z₂ => by funext i j; by_cases h1 : μC j < μS i <;> simp [h1]
-      map_smul' := fun r z => by funext i j; by_cases h1 : μC j < μS i <;> simp [h1] }
+      map_add' := fun z₁ z₂ => by funext i j; by_cases h1 : μC j < μS i <;> simp [h1, Pi.add_apply]
+      map_smul' := fun r z => by funext i j; by_cases h1 : μC j < μS i <;> simp [h1, Pi.smul_apply] }
   let packXY : (Mat m m × Mat m (n - m)) →ₗ[ℝ] (XSp × YSp) :=
     { toFun := fun HR =>
         (fun a => match eX a with
           | Sum.inl p => HR.1 p.1.1 p.1.2
           | Sum.inr r => HR.2 r.1.1 r.1.2,
          fun b => HR.2 (eY b).1.1 (eY b).1.2)
-      map_add' := fun x y => by
+      map_add' := fun ⟨x1, x2⟩ ⟨y1, y2⟩ => by
         ext a
-        · dsimp; cases eX a <;> simp
-        · simp
-      map_smul' := fun r x => by
+        · dsimp; cases eX a <;> rfl
+        · rfl
+      map_smul' := fun r ⟨x1, x2⟩ => by
         ext a
-        · dsimp; cases eX a <;> simp
-        · simp }
+        · dsimp; cases eX a <;> rfl
+        · rfl }
   have hunpackH_sym : ∀ x, (O46WidePolarMatrixAe.toMat (unpackH x))ᵀ = O46WidePolarMatrixAe.toMat (unpackH x) := fun x => by
     ext i j; change unpackH x j i = unpackH x i j
     dsimp only [unpackH, LinearMap.coe_mk, AddHom.coe_mk]
@@ -703,7 +710,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
     rw [hStot_star]
     have hsp := spdSqrt_spec (by
       rw [show Hstar * Hstar = Matrix.diagonal (fun p => (c * μS p) ^ 2) by
-        rw [Matrix.diagonal_mul_diagonal]; congr 1; funext p; ring]
+        dsimp only [Hstar]; rw [Matrix.diagonal_mul_diagonal]; congr 1; funext p; ring]
       exact ⟨Matrix.diagonal_transpose _, fun v hv => by
         simp only [dotProduct, Matrix.mulVec_diagonal]
         obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := by by_contra h; push_neg at h; exact hv (funext h)
@@ -774,8 +781,8 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         (hz (by simp [StotF, Matrix.transpose_add, Matrix.transpose_mul, hunpackH_sym z.1])).symm
     have hX_an := hcomp.congr hev_X.symm
     have hXe : ∀ r s, AnalyticAt ℝ (fun z => spdSqrt (StotF z) r s) z₀ := fun r s =>
-      (((ContinuousLinearMap.proj (R := ℝ) s).comp
-        (ContinuousLinearMap.proj (R := ℝ) r)).analyticAt _).comp hX_an
+      (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) s).comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) r)).analyticAt _).comp hX_an
     have hdetX : (spdSqrt (StotF z₀)).det ≠ 0 := by
       intro h0; have h := congrArg Matrix.det (spdSqrt_spec hS0).2
       rw [Matrix.det_mul, h0, zero_mul] at h; exact hdet0 h.symm
@@ -800,11 +807,11 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
   have hred_an_at : ∀ z₀ ∈ Ω_red, AnalyticAt ℝ redStepXY z₀ := fun z₀ ⟨hd1, hd2⟩ => by
     obtain ⟨_, hM_an, hN_an⟩ := hX_an_at z₀ hd1
     have hMe : ∀ r s, AnalyticAt ℝ (fun z => MF z r s) z₀ := fun r s =>
-      (((ContinuousLinearMap.proj (R := ℝ) s).comp
-        (ContinuousLinearMap.proj (R := ℝ) r)).analyticAt _).comp hM_an
+      (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) s).comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) r)).analyticAt _).comp hM_an
     have hNe : ∀ r s, AnalyticAt ℝ (fun z => NF z r s) z₀ := fun r s =>
-      (((ContinuousLinearMap.proj (R := ℝ) s).comp
-        (ContinuousLinearMap.proj (R := ℝ) r)).analyticAt _).comp hN_an
+      (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (n - m) => ℝ) s).comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin (n - m) → ℝ) r)).analyticAt _).comp hN_an
     have hMTM_an : AnalyticAt ℝ (fun z => O46WidePolarMatrixAe.ofMat ((MF z)ᵀ * MF z)) z₀ :=
       analyticAt_pi_mk' fun i => analyticAt_pi_mk' fun j =>
         analyticAt_matMul (fun r s => hMe s r) hMe i j
@@ -863,12 +870,12 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
     -(1 + bC (eY b).1.2 * (μC (eY b).1.2 / μS (eY b).1.1 - 1))
   let Dx : XSp →L[ℝ] XSp := LinearMap.toContinuousLinearMap
     { toFun := fun x a => eigX a * x a
-      map_add' := fun x₁ x₂ => by funext a; simp [mul_add]
-      map_smul' := fun r x => by funext a; simp; ring }
+      map_add' := fun x₁ x₂ => by funext a; simp only [Pi.add_apply]; ring
+      map_smul' := fun r x => by funext a; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring }
   let Dy : YSp →L[ℝ] YSp := LinearMap.toContinuousLinearMap
     { toFun := fun y b => eigY b * y b
-      map_add' := fun y₁ y₂ => by funext b; simp [mul_add]
-      map_smul' := fun r y => by funext b; simp; ring }
+      map_add' := fun y₁ y₂ => by funext b; simp only [Pi.add_apply]; ring
+      map_smul' := fun r y => by funext b; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring }
   let D : (XSp × YSp) →L[ℝ] (XSp × YSp) := Dx.prodMap Dy
   have hD_fderiv : HasFDerivAt redStepXY D zstar := by
     let dHL : (XSp × YSp) →L[ℝ] Mat m m :=
@@ -880,19 +887,24 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         (LinearMap.toContinuousLinearMap
           { toFun := fun dz => O46WidePolarMatrixAe.ofMat (Hstar * O46WidePolarMatrixAe.toMat (dHL dz) + O46WidePolarMatrixAe.toMat (dHL dz) * Hstar)
             map_add' := fun a b => by
-              funext i j; simp only [map_add]
-              change (Hstar * (O46WidePolarMatrixAe.toMat (dHL a) + O46WidePolarMatrixAe.toMat (dHL b)) +
-                (O46WidePolarMatrixAe.toMat (dHL a) + O46WidePolarMatrixAe.toMat (dHL b)) * Hstar) i j = _
-              simp only [Matrix.mul_add, Matrix.add_mul, Matrix.add_apply]; ring
+              funext i j
+              have h : O46WidePolarMatrixAe.toMat (dHL (a + b)) = O46WidePolarMatrixAe.toMat (dHL a) + O46WidePolarMatrixAe.toMat (dHL b) := by
+                rw [map_add]; rfl
+              change (Hstar * O46WidePolarMatrixAe.toMat (dHL (a + b)) + O46WidePolarMatrixAe.toMat (dHL (a + b)) * Hstar) i j =
+                (Hstar * O46WidePolarMatrixAe.toMat (dHL a) + O46WidePolarMatrixAe.toMat (dHL a) * Hstar +
+                  (Hstar * O46WidePolarMatrixAe.toMat (dHL b) + O46WidePolarMatrixAe.toMat (dHL b) * Hstar)) i j
+              rw [h, Matrix.mul_add, Matrix.add_mul]; simp only [Matrix.add_apply]; ring
             map_smul' := fun r a => by
-              funext i j; simp only [map_smul]
-              change (Hstar * (r • O46WidePolarMatrixAe.toMat (dHL a)) + (r • O46WidePolarMatrixAe.toMat (dHL a)) * Hstar) i j = _
-              simp only [Matrix.mul_smul, Matrix.smul_mul, smul_add, Matrix.smul_apply,
-                Matrix.add_apply, smul_eq_mul]; rfl }) zstar := by
+              funext i j
+              have h : O46WidePolarMatrixAe.toMat (dHL (r • a)) = r • O46WidePolarMatrixAe.toMat (dHL a) := by
+                rw [map_smul]; rfl
+              change (Hstar * O46WidePolarMatrixAe.toMat (dHL (r • a)) + O46WidePolarMatrixAe.toMat (dHL (r • a)) * Hstar) i j =
+                (r • (Hstar * O46WidePolarMatrixAe.toMat (dHL a) + O46WidePolarMatrixAe.toMat (dHL a) * Hstar)) i j
+              rw [h, Matrix.mul_smul, Matrix.smul_mul, ← smul_add] }) zstar := by
       have h1 := (((matMulBilin m).hasFDerivAt (x := unpackH zstar.1)).comp zstar hH_d).clm_apply hH_d
       have hRR_d : HasFDerivAt (fun z : XSp × YSp => O46WidePolarMatrixAe.ofMat (O46WidePolarMatrixAe.toMat (unpackR z) * (O46WidePolarMatrixAe.toMat (unpackR z))ᵀ))
           (0 : (XSp × YSp) →L[ℝ] Mat m m) zstar := by
-        rw [hasFDerivAt_pi]; intro i; rw [hasFDerivAt_pi]; intro j
+        refine hasFDerivAt_pi.mpr fun i => hasFDerivAt_pi.mpr fun j => ?_
         have hsum : HasFDerivAt (fun z : XSp × YSp => ∑ l : Fin (n - m), unpackR z i l * unpackR z j l)
             (0 : (XSp × YSp) →L[ℝ] ℝ) zstar := by
           have : ∑ l : Fin (n - m), (0 : (XSp × YSp) →L[ℝ] ℝ) = 0 := by simp
@@ -2231,6 +2243,7 @@ step/scale `0 < η`, `0 < s` (`c = η * s`), and strictly simple multiplier spec
 4. Converges in polar subspace projector `P_tᵀ * P_t → diag(1_T)` (`T = {j | j.val < m}`);
 5. Converges in Gram matrix `Y_tᵀ * Y_t → diag(if j.val < m then (c / (2 - lam j))² else 0)`;
 6. Converges in nonconvex Lyapunov energy to the exact sharp floor `-(c² / 2) * ∑_{j ∈ T} μ_j`. -/
+set_option maxHeartbeats 800000 in
 theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n)
     (lam k : Fin n → ℝ) {η s : ℝ}
     (hlam0 : ∀ j, 0 < lam j) (hlam1 : ∀ j, lam j < 1)
@@ -2403,7 +2416,7 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
     have hZU : Z t * orthDiag (1 : Matrix (Fin n) (Fin n) ℝ) (fun j => Real.sqrt (k j)) =
         O46WidePolarMatrixAe.toMat (U t) := by
       ext i j
-      simp only [orthDiag, Matrix.one_mul, Matrix.mul_one, Matrix.mul_diagonal, Z, Matrix.of_apply,
+      simp only [orthDiag, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one, Matrix.mul_diagonal, Z, Matrix.of_apply,
         O46WidePolarMatrixAe.toMat]
       exact div_mul_cancel₀ _ (Real.sqrt_pos.mpr (hk j)).ne'
     rw [hZU]
@@ -2419,7 +2432,7 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
     rw [hU_succ]
     have hsq : Real.sqrt (k j) ≠ 0 := (Real.sqrt_pos.mpr (hk j)).ne'
     have hmul : k j = Real.sqrt (k j) * Real.sqrt (k j) := (Real.mul_self_sqrt (hk j).le).symm
-    field_simp [hsq]; nlinarith [hmul]
+    rw [hmul]; field_simp [hsq]; ring
   have hlyap := wide_polar_lyapunov_descent_and_sign_reversal
     (1 : Matrix (Fin n) (Fin n) ℝ) lam k Z (fun t => O46WidePolarMatrixAe.toMat (P t)) S_mat
     (by simp) (by simp) hlam0 hlam1 hk hη hs hpol_Z hstep_Z
@@ -2432,7 +2445,7 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
   have hE_eq : ∀ t i j, E t i j = (Z t i j + Z (t + 1) i j) * (Real.sqrt (k j) / (2 - lam j)) := by
     intro t i j
     have hstep_ij := congrArg (fun M : Matrix (Fin m) (Fin n) ℝ => M i j) (hstep_Z t)
-    simp only [orthDiag, Matrix.one_mul, Matrix.mul_one, Matrix.sub_apply, Matrix.mul_sub,
+    simp only [orthDiag, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one, Matrix.sub_apply, Matrix.mul_sub,
       Matrix.mul_diagonal, Matrix.smul_apply, smul_eq_mul, O46WidePolarMatrixAe.toMat] at hstep_ij
     have hZB : Z t i j * (2 - lam j) = (Z t i j + Z (t + 1) i j) + c * P t i j * Real.sqrt (k j) := by
       linarith
@@ -2442,10 +2455,10 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
     have hne : 2 - lam j ≠ 0 := (hb_pos j).ne'
     dsimp only [E, μ]
     rw [hU_eq]
-    have hsq : Real.sqrt (k j) * Real.sqrt (k j) = k j := Real.mul_self_sqrt (hk j).le
+    have hsq : k j = Real.sqrt (k j) * Real.sqrt (k j) := (Real.mul_self_sqrt (hk j).le).symm
     calc Z t i j * Real.sqrt (k j) - c * P t i j * (k j / (2 - lam j))
         = (Z t i j * (2 - lam j) - c * P t i j * Real.sqrt (k j)) * (Real.sqrt (k j) / (2 - lam j)) := by
-            field_simp [hne]; nlinarith [hsq]
+            rw [hsq]; field_simp [hne]; ring
       _ = (Z t i j + Z (t + 1) i j) * (Real.sqrt (k j) / (2 - lam j)) := by
             rw [show Z t i j * (2 - lam j) - c * P t i j * Real.sqrt (k j) = Z t i j + Z (t + 1) i j by linarith]
   have hE_ij : ∀ i j, Filter.Tendsto (fun t => E t i j) Filter.atTop (nhds 0) := fun i j => by
@@ -2485,7 +2498,7 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
     have hsym_star : ((O46WidePolarMatrixAe.toMat Pstar)ᵀ * O46WidePolarMatrixAe.toMat Pstar * Matrix.diagonal μ)ᵀ =
         (O46WidePolarMatrixAe.toMat Pstar)ᵀ * O46WidePolarMatrixAe.toMat Pstar * Matrix.diagonal μ := by
       ext j₁ j₂
-      have hS_sym : ∀ t : ℕ, (S_mat t)ᵀ = S_mat t := fun t => (isRectPolar_polarMat (hfull t)).2.1.1
+      have hS_sym : ∀ t : ℕ, (S_mat t)ᵀ = S_mat t := fun t => (isRectPolar_polarMat (hfull t)).2.1
       have hU_lim_sub : ∀ i j, Filter.Tendsto (fun q => U (φ (ψ q)) i j)
           Filter.atTop (nhds (c * Pstar i j * μ j)) := fun i j => by
         have h1 := ((hE_ij i j).comp hsub_mono.tendsto_atTop)
@@ -2503,9 +2516,9 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
             (hU_lim_sub i b)
         have heq_lim : ∑ i : Fin m, Pstar i a * (c * Pstar i b * μ b) =
             c * ((O46WidePolarMatrixAe.toMat Pstar)ᵀ * O46WidePolarMatrixAe.toMat Pstar * Matrix.diagonal μ) a b := by
-          simp only [Matrix.mul_diagonal, Matrix.mul_apply, Matrix.transpose_apply, O46WidePolarMatrixAe.toMat,
-            Finset.mul_sum]
-          exact Finset.sum_congr rfl fun i _ => by ring
+          rw [Matrix.mul_diagonal, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          simp only [Matrix.transpose_apply, O46WidePolarMatrixAe.toMat, Matrix.of_apply]; ring
         rw [heq_lim] at ht
         simpa [S_mat, Matrix.mul_apply, Matrix.transpose_apply, O46WidePolarMatrixAe.toMat] using ht
       have h1 := hS_lim j₂ j₁
@@ -2525,7 +2538,7 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
         have hp : Filter.Tendsto (fun q => P (φ (ψ q)) i j - Pstar i j) Filter.atTop (nhds 0) := by
           simpa using (((continuous_apply j).comp (continuous_apply i)).tendsto Pstar |>.comp hψ_lim).sub_const (Pstar i j)
         simpa using (hp.const_mul c).mul_const (μ j)
-      simpa [E, sub_mul, mul_sub, sub_eq_add_neg, add_assoc] using h1.add h2
+      exact (h1.add h2).congr (Filter.Eventually.of_forall fun q => by dsimp only [E]; ring)
     obtain ⟨q, hq⟩ := (hU_close.eventually (gt_mem_nhds hr)).exists
     exact hφ_bad (ψ q) ⟨Sstar, hSstar_mem, Pstar, hPstar_st, hPTP_star, hq⟩
   -- Trapping theorem: for every `ε > 0`, eventually `U_t ∈ B_ε(M_T)`!
@@ -2538,8 +2551,9 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
     let δ : ℝ := min δ₀ ε
     have hδ_pos' : 0 < δ := lt_min hδ₀_pos hε
     have hδ_sep' : 3 * δ ≤ c * μmin / Real.sqrt (m : ℝ) := by
-      have : δ ≤ δ_sep := le_trans (min_le_left _ _) hδ₀_le_sep
-      dsimp only [δ_sep] at this; linarith
+      have : δ ≤ c * μmin / (3 * Real.sqrt (m : ℝ)) := le_trans (min_le_left _ _) hδ₀_le_sep
+      have hsqp : 0 < Real.sqrt (m : ℝ) := Real.sqrt_pos.mpr (Nat.cast_pos.mpr hm)
+      field_simp [hsqp.ne'] at this ⊢; linarith
     obtain ⟨T₀, hT₀⟩ := Filter.eventually_atTop.mp
       (Filter.Eventually.and (hnear_all δ hδ_pos') (hUU_norm.eventually (gt_mem_nhds hδ_pos')))
     obtain ⟨S₀, hS₀_mem, P₀, hP₀1, hP₀2, hU₀_d⟩ := (hT₀ T₀ le_rfl).1
@@ -2660,9 +2674,9 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
               P t i j₁ * (P t i j₂ - P' i j₂) + (P t i j₁ - P' i j₁) * P' i j₂ := by ring
           rw [hsp]
           have ht1 : |P t i j₁ * (P t i j₂ - P' i j₂)| ≤ |P t i j₂ - P' i j₂| := by
-            rw [abs_mul]; nlinarith [abs_nonneg (P t i j₂ - P' i j₂)]
+            rw [abs_mul]; exact mul_le_of_le_one_left (abs_nonneg _) hp1
           have ht2 : |(P t i j₁ - P' i j₁) * P' i j₂| ≤ |P t i j₁ - P' i j₁| := by
-            rw [abs_mul]; nlinarith [abs_nonneg (P t i j₁ - P' i j₁)]
+            rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hp2
           linarith [abs_add_le (P t i j₁ * (P t i j₂ - P' i j₂)) ((P t i j₁ - P' i j₁) * P' i j₂),
             hP_diff i j₁, hP_diff i j₂]
       _ = (m : ℝ) * (4 * r / (c * μmin)) := by simp [Finset.sum_const, nsmul_eq_mul]
@@ -2688,7 +2702,7 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
           simp only [Matrix.diagonal_apply_eq, T, topSet, Finset.mem_filter, Finset.mem_univ, true_and, a]
           split_ifs <;> ring
         · simp [Matrix.diagonal_apply_ne _ h12]
-      rwa [heq_t] at ht
+      simpa [Function.comp_def, heq_t] using ht
     have herr : Filter.Tendsto (fun t =>
         ((O46WidePolarMatrixAe.toMat (Y t))ᵀ * O46WidePolarMatrixAe.toMat (Y t)) j₁ j₂ - a j₁ * a j₂ * ((O46WidePolarMatrixAe.toMat (P t))ᵀ * O46WidePolarMatrixAe.toMat (P t)) j₁ j₂)
         Filter.atTop (nhds 0) := by
@@ -2718,9 +2732,12 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
         have ha2 : 0 < a j₂ := div_pos hc (hb_pos j₂)
         rw [Real.norm_eq_abs]
         have ht1 : |a j₁ * P t i j₁ * (E t i j₂ / k j₂)| ≤ a j₁ * |E t i j₂ / k j₂| := by
-          rw [abs_mul, abs_mul, abs_of_pos ha1]; nlinarith [abs_nonneg (E t i j₂ / k j₂)]
+          rw [abs_mul, abs_mul, abs_of_pos ha1]
+          exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right ha1.le hp1) (abs_nonneg _)
         have ht2 : |(E t i j₁ / k j₁) * (a j₂ * P t i j₂)| ≤ a j₂ * |E t i j₁ / k j₁| := by
-          rw [abs_mul, abs_mul, abs_of_pos ha2]; nlinarith [abs_nonneg (E t i j₁ / k j₁)]
+          rw [abs_mul, abs_mul, abs_of_pos ha2]
+          have : a j₂ * |P t i j₂| ≤ a j₂ := mul_le_of_le_one_right ha2.le hp2
+          nlinarith [abs_nonneg (E t i j₁ / k j₁)]
         have ht3 : |(E t i j₁ / k j₁) * (E t i j₂ / k j₂)| = |E t i j₁ / k j₁| * |E t i j₂ / k j₂| :=
           abs_mul _ _
         linarith [abs_add_le (a j₁ * P t i j₁ * (E t i j₂ / k j₂) +
