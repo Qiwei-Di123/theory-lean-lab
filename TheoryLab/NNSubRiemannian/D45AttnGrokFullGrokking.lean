@@ -73,14 +73,35 @@ noncomputable def grokEst (N : ℕ) (lam b p w : ℝ) : ℝ :=
 noncomputable def grokEhi (N : ℕ) (lam : ℝ) : ℝ :=
   6 * lam * Real.log (N : ℝ) * (2 + Real.log (N : ℝ))
 
+/-- Self-contained bounds `11 < log 65536 < 12` using only `Real.exp_one_*_d9`. -/
+private lemma log_65536_bounds : (11 : ℝ) < Real.log (65536 : ℝ) ∧ Real.log (65536 : ℝ) < 12 := by
+  constructor
+  · rw [Real.lt_log_iff_exp_lt (by norm_num)]
+    calc Real.exp 11 = Real.exp 1 ^ 11 := by rw [← Real.exp_nat_mul]; norm_num
+      _ ≤ (272 / 100 : ℝ) ^ 11 := pow_le_pow_left₀ (Real.exp_pos 1).le (by linarith [Real.exp_one_lt_d9]) 11
+      _ < 65536 := by norm_num
+  · rw [Real.log_lt_iff_lt_exp (by norm_num)]
+    calc (65536 : ℝ) < (271 / 100 : ℝ) ^ 12 := by norm_num
+      _ ≤ Real.exp 1 ^ 12 := pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) 12
+      _ = Real.exp 12 := by rw [← Real.exp_nat_mul]; norm_num
+
+/-- Self-contained bound `log 4 < 3 / 2` using only `Real.exp_one_gt_d9`. -/
+private lemma log_4_lt_three_halves : Real.log (4 : ℝ) < 3 / 2 := by
+  have h1 : (16 : ℝ) < Real.exp 3 := by
+    calc (16 : ℝ) < (271 / 100 : ℝ) ^ 3 := by norm_num
+      _ ≤ Real.exp 1 ^ 3 := pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) 3
+      _ = Real.exp 3 := by rw [← Real.exp_nat_mul]; norm_num
+  have h2 : Real.log (16 : ℝ) < 3 := (Real.log_lt_iff_lt_exp (by norm_num)).mpr h1
+  have h3 : Real.log (16 : ℝ) = 2 * Real.log 4 := by
+    have : (16 : ℝ) = (4 : ℝ) ^ (2 : ℕ) := by norm_num
+    rw [this, Real.log_pow]; norm_num
+  linarith
+
 /-- Lower bound `log N > 11` for all `N ≥ 65536`. -/
 lemma log_gt_11 {N : ℕ} (hN : 65536 ≤ N) : (11 : ℝ) < Real.log (N : ℝ) := by
   have h1 : (65536 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
   have h2 := Real.log_le_log (by norm_num) h1
-  have hlog16 : Real.log (65536 : ℝ) = 16 * Real.log 2 := by
-    have : (65536 : ℝ) = (2 : ℝ) ^ (16 : ℕ) := by norm_num
-    rw [this, Real.log_pow]; norm_num
-  linarith [Real.log_two_gt_d9]
+  linarith [log_65536_bounds.1]
 
 /-- Elementary universal polylog bound `(log N + 5)^4 ≤ 3 N` for all `N ≥ 65536`. -/
 lemma log_add_5_pow4_le {N : ℕ} (hN : 65536 ≤ N) :
@@ -105,12 +126,8 @@ lemma log_add_5_pow4_le {N : ℕ} (hN : 65536 ≤ N) :
     rw [Real.log_sqrt (Real.sqrt_nonneg _), Real.log_sqrt (by positivity),
         Real.log_div hN_pos.ne' (by norm_num)]
     ring
-  have hlog16 : Real.log (65536 : ℝ) = 16 * Real.log 2 := by
-    have : (65536 : ℝ) = (2 : ℝ) ^ (16 : ℕ) := by norm_num
-    rw [this, Real.log_pow]; norm_num
   have hlog_ub : Real.log (N : ℝ) + 5 ≤ 17 * r := by
-    have := Real.log_two_lt_d9
-    linarith
+    linarith [log_65536_bounds.2]
   have hlog_nn : 0 ≤ Real.log (N : ℝ) + 5 := by linarith [log_gt_11 hN]
   have hp4 : (Real.log (N : ℝ) + 5) ^ 4 ≤ (17 * r) ^ 4 :=
     pow_le_pow_left₀ hlog_nn hlog_ub 4
@@ -158,17 +175,14 @@ lemma grok_params_bounds {N : ℕ} (hN : 65536 ≤ N) :
   have hlogL_ub : Real.log L ≤ L / 4 + 1 / 2 := by
     have hsub := Real.log_le_sub_one_of_pos (show 0 < L / 4 by positivity)
     rw [Real.log_div hL_pos.ne' (by norm_num)] at hsub
-    have hlog4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
-      have : (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) := by norm_num
-      rw [this, Real.log_pow]; norm_num
-    linarith [Real.log_two_lt_d9]
+    linarith [log_4_lt_three_halves]
   have hb_gt_halfL : L / 2 < grokBtgt N := by
     unfold grokBtgt
     have hlb : (N : ℝ) / (4 * L) ≤ ((N : ℝ) - 1) * grokPtgt N / (1 - grokPtgt N) := by
       have h1 : (N : ℝ) / 2 ≤ (N : ℝ) - 1 := by linarith
       have h2 : 1 / (2 * L) ≤ grokPtgt N := by
         unfold grokPtgt; rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [Real.sq_sqrt hL_pos.le]
+        nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
       have h3 : (1 : ℝ) ≤ 1 / (1 - grokPtgt N) := by
         rw [one_le_div h1p_pos]; linarith
       calc (N : ℝ) / (4 * L) = ((N : ℝ) / 2) * (1 / (2 * L)) * 1 := by ring
@@ -178,10 +192,7 @@ lemma grok_params_bounds {N : ℕ} (hN : 65536 ≤ N) :
         _ = ((N : ℝ) - 1) * grokPtgt N / (1 - grokPtgt N) := by ring
     have hlog_lb := Real.log_le_log (by positivity) hlb
     rw [Real.log_div hN_pos.ne' (by positivity), Real.log_mul (by norm_num) hL_pos.ne'] at hlog_lb
-    have hlog4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
-      have : (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) := by norm_num
-      rw [this, Real.log_pow]; norm_num
-    linarith [Real.log_two_lt_d9]
+    linarith [log_4_lt_three_halves]
   have hb_gt4 : (4 : ℝ) < grokBtgt N := by linarith
   have hb_ltL : grokBtgt N < L := by
     unfold grokBtgt
@@ -197,7 +208,10 @@ lemma grok_params_bounds {N : ℕ} (hN : 65536 ≤ N) :
     have hrew : grokPtgt N * (Real.exp b + ((N : ℝ) - 1)) ≤ Real.exp b ↔
         ((N : ℝ) - 1) * grokPtgt N / (1 - grokPtgt N) ≤ Real.exp b := by
       rw [div_le_iff₀ h1p_pos]; constructor <;> intro h <;> linarith
-    rw [hrew, grokBtgt, ← Real.exp_le_exp, Real.exp_log harg_pos]
+    rw [hrew, grokBtgt]
+    constructor
+    · intro h; exact (Real.log_le_iff_le_exp harg_pos).mpr h
+    · intro h; exact (Real.log_le_iff_le_exp harg_pos).mp h
   exact ⟨hL, hce_lo, hce_hi, hp_pos, hp_lt6, hb_gt4, hb_gt_halfL, hb_ltL, hpeq, hiff⟩
 
 /-- Sharp elementary bound `exp(5/8) ≤ (32/27)^4` (hence `exp(5/8) * exp(1/32768) ≤ 2`). -/
@@ -241,7 +255,11 @@ lemma x_mul_b_le_one_add_log {N : ℕ} (hN : 2 ≤ N) {b w : ℝ}
   have hL_nn : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ N))
   by_cases hble : b ≤ Real.log (N : ℝ)
   · have h1p : 0 ≤ w * p * (1 - p) := mul_nonneg (mul_nonneg hw hp_pos.le) (by linarith)
-    nlinarith
+    have hx1 : w * p * (1 - p) ≤ 1 := by
+      have : w * p * (1 - p) ≤ 1 * 1 := mul_le_mul hwp (by linarith) (by linarith) zero_le_one
+      linarith
+    have := mul_le_mul hx1 hble hb zero_le_one
+    linarith
   · push_neg at hble
     set u := b - Real.log (N : ℝ)
     have hu_pos : 0 < u := by linarith
@@ -283,7 +301,7 @@ lemma attnProb_sub_abs_le {T : ℕ} (hT : 2 ≤ T) (b b' : ℝ) :
           attnProb T ξ * (1 - attnProb T ξ) * (b' - b) := by
         linarith [(eq_div_iff (sub_pos.mpr hlt).ne').mp hsl]
       have hq : attnProb T ξ * (1 - attnProb T ξ) ≤ 1 / 4 := by
-        nlinarith [attnProb_pos hT ξ, attnProb_lt_one hT ξ]
+        linarith [sq_nonneg (attnProb T ξ - 1 / 2)]
       have hq0 : 0 ≤ attnProb T ξ * (1 - attnProb T ξ) := by
         nlinarith [attnProb_pos hT ξ, attnProb_lt_one hT ξ]
       rw [hsub, abs_mul, abs_of_nonneg hq0]
@@ -296,7 +314,7 @@ lemma attnProb_sub_abs_le {T : ℕ} (hT : 2 ≤ T) (b b' : ℝ) :
           attnProb T ξ * (1 - attnProb T ξ) * (b - b') := by
         linarith [(eq_div_iff (sub_pos.mpr hgt).ne').mp hsl]
       have hq : attnProb T ξ * (1 - attnProb T ξ) ≤ 1 / 4 := by
-        nlinarith [attnProb_pos hT ξ, attnProb_lt_one hT ξ]
+        linarith [sq_nonneg (attnProb T ξ - 1 / 2)]
       have hq0 : 0 ≤ attnProb T ξ * (1 - attnProb T ξ) := by
         nlinarith [attnProb_pos hT ξ, attnProb_lt_one hT ξ]
       rw [abs_sub_comm (attnProb T b'), abs_sub_comm b', hsub, abs_mul, abs_of_nonneg hq0]
@@ -386,6 +404,7 @@ lemma attnProb_taylor2_bounds {T : ℕ} (hT : 2 ≤ T) (b b' : ℝ) :
       have hξ_le := le_trans (attnProb_mono hT hξ.2.le) hhi
       have hfac : attnProb T ξ * (1 - attnProb T ξ) - p * (1 - p) =
           (attnProb T ξ - p) * (1 - attnProb T ξ - p) := by ring
+      change 0 ≤ g b'
       rw [hgb', hfac]
       exact mul_nonneg (mul_nonneg (by linarith) (by linarith)) (sub_nonneg.mpr hle)
 
@@ -592,9 +611,12 @@ private lemma phase1_step_scalar
     have h3 : (5 / 8 : ℝ) * η * lam * (1 - η * lam) * w ^ 2 ≤
         ((1 / 4 : ℝ) - (5 / 4 : ℝ) * η * lam) * η * w * p * e := by
       have hl : (5 / 8 : ℝ) * η * lam * (1 - η * lam) * w ^ 2 ≤ (5 / 8 : ℝ) * η * lam * w := by
-        have : w ^ 2 ≤ w := by nlinarith
-        have : 0 ≤ (5 / 8 : ℝ) * η * lam := by positivity
-        nlinarith
+        have hw2w : w ^ 2 ≤ w := by nlinarith only [hw0, hw1]
+        have h1sub : 1 - η * lam ≤ 1 := by nlinarith only [hη0, hlam0]
+        have h1p : (1 - η * lam) * w ^ 2 ≤ w :=
+          (mul_le_mul_of_nonneg_left hw2w h1ηlam_pos.le).trans (by nlinarith only [h1sub, hw0])
+        have hc_nn : 0 ≤ (5 / 8 : ℝ) * η * lam := by positivity
+        simpa [mul_assoc] using mul_le_mul_of_nonneg_left h1p hc_nn
       have hr : (1 / 40 : ℝ) * η * w / Nℝ ≤
           ((1 / 4 : ℝ) - (5 / 4 : ℝ) * η * lam) * η * w * p * e := by
         have hc : (1 / 5 : ℝ) ≤ (1 / 4 : ℝ) - (5 / 4 : ℝ) * η * lam := by linarith
@@ -603,14 +625,26 @@ private lemma phase1_step_scalar
             _ ≤ p * e := mul_le_mul hp_lo he_lo (by norm_num) hp_pos.le
         have hmul := mul_le_mul_of_nonneg_left (mul_le_mul hc hpe (by positivity) (by linarith))
           (mul_nonneg hη0.le hw0)
-        linarith [show η * w * (1 / 5 * (1 / (8 * Nℝ))) = (1 / 40 : ℝ) * η * w / Nℝ by ring,
-                  show η * w * ((1 / 4 - 5 / 4 * η * lam) * (p * e)) =
-                    ((1 / 4 : ℝ) - (5 / 4 : ℝ) * η * lam) * η * w * p * e by ring]
+        linarith only [hmul,
+          show η * w * (1 / 5 * (1 / (8 * Nℝ))) = (1 / 40 : ℝ) * η * w / Nℝ by ring,
+          show η * w * ((1 / 4 - 5 / 4 * η * lam) * (p * e)) =
+            ((1 / 4 : ℝ) - (5 / 4 : ℝ) * η * lam) * η * w * p * e by ring]
       have hmid : (5 / 8 : ℝ) * η * lam * w ≤ (1 / 40 : ℝ) * η * w / Nℝ := by
-        rw [le_div_iff₀ hN_pos]; have : 0 ≤ η * w := mul_nonneg hη0.le hw0; nlinarith
-      linarith
+        rw [le_div_iff₀ hN_pos]
+        have hmul := mul_le_mul_of_nonneg_right hlamN (mul_nonneg hη0.le hw0)
+        linarith only [hmul]
+      linarith only [hl, hr, hmid]
     have hsq : 0 ≤ (5 / 8 : ℝ) * (η * p * e) ^ 2 := by positivity
-    nlinarith
+    have hrem : (1 - η * lam) * b + η * w * p * (1 - p) * e ≤
+        (5 / 8 : ℝ) * ((1 - η * lam) * w + η * p * e) ^ 2 := by
+      have hid : (5 / 8 : ℝ) * ((1 - η * lam) * w + η * p * e) ^ 2 -
+          ((1 - η * lam) * b + η * w * p * e) =
+          (1 - η * lam) * ((5 / 8 : ℝ) * w ^ 2 - b) +
+          (((1 / 4 : ℝ) - (5 / 4 : ℝ) * η * lam) * η * w * p * e -
+            (5 / 8 : ℝ) * η * lam * (1 - η * lam) * w ^ 2) +
+          (5 / 8 : ℝ) * (η * p * e) ^ 2 := by ring
+      linarith only [hid, h1, h3, hsq]
+    linarith only [h2, hrem]
   have hcub' : w' - (5 / 24 : ℝ) * w' ^ 3 ≤ (Nℝ / (Nℝ - 1) + 1 / 25) * m' := by
     set A : ℝ := Nℝ / (Nℝ - 1) + 1 / 25
     have hdw : w' - w = η * (p * e - lam * w) := by rw [hw']; ring
@@ -752,7 +786,9 @@ lemma phase1_step {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
   have hp'_le : attnProb N s'.1 ≤ 2 / (N : ℝ) := by
     have hb'_le : s'.1 ≤ 5 / 8 + 1 / 32768 := by
       dsimp only [s', attnGrokRedStep]
-      have h1 : (1 - η * lam) * b ≤ b := by have : 0 ≤ η * lam * b := by positivity; linarith
+      have h1 : (1 - η * lam) * b ≤ b := by
+        have hnn : 0 ≤ η * lam * b := by positivity
+        linarith
       have hp0 := attnProb_pos hN2 b
       have hp1 := attnProb_lt_one hN2 b
       have he1 : 1 - w * attnProb N b - m ≤ 1 := by linarith [mul_nonneg hw0 hp0.le]
@@ -832,7 +868,9 @@ theorem phase1_exit {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
           rw [attnProb, div_le_div_iff₀ (attnProb_den_pos hN2 st.1) hN_pos]
           have := le_trans (Real.exp_le_exp.mpr hb58) exp_five_eighths_bounds.2; nlinarith
         have he_lo : (3 / 16 : ℝ) ≤ 1 - st.2.1 * attnProb N st.1 - st.2.2 := by
-          have hwp : st.2.1 * attnProb N st.1 ≤ 2 / (N : ℝ) := by nlinarith
+          have hwp : st.2.1 * attnProb N st.1 ≤ 2 / (N : ℝ) := by
+            have := mul_le_mul hw1 hp_hi (attnProb_pos hN2 st.1).le zero_le_one
+            linarith
           have h2N : 2 / (N : ℝ) ≤ 1 / 16 := by rw [div_le_div_iff₀ hN_pos (by norm_num)]; linarith
           linarith
         have hwd_le : lam * st.2.2 ≤ 3 / (400 * (N : ℝ)) := by
@@ -882,7 +920,8 @@ theorem phase1_exit {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
         by_contra hge; push_neg at hge
         exact Nat.find_min hex (by omega) ⟨by omega, hge⟩
       have hstep := phase1_step hN hη0 hη1 hlam0 hlamN (hall_lt k (by omega)) hk_lt
-      rw [← Function.iterate_succ_apply'] at hstep; exact hstep
+      rw [← Function.iterate_succ_apply' (attnGrokRedStep N N η lam) k (0, 0, 0)] at hstep
+      exact hstep
   set s₁ := (attnGrokRedStep N N η lam)^[t₁] (0, 0, 0)
   have hb_ge : (1 / 8 : ℝ) ≤ s₁.1 := by
     have hbm2 := hinv_t₁.1.2.2.2.2.2.2.2.2
@@ -894,9 +933,13 @@ theorem phase1_exit {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
     rw [attnProb, div_le_div_iff₀ (attnProb_den_pos hN2 s₁.1) hN_pos]
     have := le_trans (Real.exp_le_exp.mpr hinv_t₁.2.1) exp_five_eighths_bounds.2; nlinarith
   have he_lo : (1 / 8 : ℝ) ≤ 1 - s₁.2.1 * attnProb N s₁.1 - s₁.2.2 := by
-    have hwp : s₁.2.1 * attnProb N s₁.1 ≤ 2 / (N : ℝ) := by nlinarith [hinv_t₁.1.2.1, hinv_t₁.1.2.2.1]
+    have hw1 : s₁.2.1 ≤ 1 := hinv_t₁.1.2.2.1
+    have hwp : s₁.2.1 * attnProb N s₁.1 ≤ 2 / (N : ℝ) := by
+      have := mul_le_mul hw1 hp_hi (attnProb_pos hN2 s₁.1).le zero_le_one
+      linarith
     have h2N : 2 / (N : ℝ) ≤ 1 / 16 := by rw [div_le_div_iff₀ hN_pos (by norm_num)]; linarith
-    linarith [hinv_t₁.2.2]
+    have hm1_hi : s₁.2.2 ≤ 13 / 16 := hinv_t₁.2.2
+    linarith
   have hEst_le : grokCe N * grokEst N lam s₁.1 (attnProb N s₁.1) s₁.2.1 ≤
       1 - s₁.2.1 * attnProb N s₁.1 - s₁.2.2 := by
     have hp0 := attnProb_pos hN2 s₁.1
@@ -960,7 +1003,7 @@ lemma beta_drift_lower_bound {N : ℕ} (hN : 65536 ≤ N) {lam b p w : ℝ}
     calc Real.sqrt b ≤ Real.sqrt (w ^ 2) := Real.sqrt_le_sqrt hbw2
       _ = w := Real.sqrt_sq hw_nn
   have hsb_pos : 0 < Real.sqrt b := Real.sqrt_pos.mpr hb_pos
-  have hx_pos : 0 < x := by dsimp only [x]; positivity
+  have hx_pos : 0 < x := mul_pos (mul_pos (lt_of_lt_of_le hsb_pos hw_lo) hp_pos) (by linarith)
   have hx_le1 : x ≤ 1 := by dsimp only [x]; nlinarith
   have hD_pos : 0 < D := by dsimp only [D, grokD]; positivity
   have hlamN : lam * (N : ℝ) ≤ 1 / 100 := by nlinarith
@@ -968,8 +1011,9 @@ lemma beta_drift_lower_bound {N : ℕ} (hN : 65536 ≤ N) {lam b p w : ℝ}
     have hden := attnProb_den_pos hN2 b
     have heq : p / (1 - p) = Real.exp b / ((N : ℝ) - 1) := by
       rw [hp_eq, attnProb]; field_simp [hden.ne', (by linarith : 1 - attnProb N b ≠ 0)]; ring
-    have h1 := div_le_div_of_nonneg_left (Real.exp_pos b).le (by linarith : 0 < (N : ℝ) - 1) (by linarith)
-    have h2 : Real.exp b / (N : ℝ) ≤ p / (1 - p) := by linarith
+    have h1 : Real.exp b / (N : ℝ) ≤ Real.exp b / ((N : ℝ) - 1) :=
+      div_le_div_of_nonneg_left (Real.exp_pos b).le (by linarith : 0 < (N : ℝ) - 1) (by linarith)
+    have h2 : Real.exp b / (N : ℝ) ≤ p / (1 - p) := heq ▸ h1
     rw [le_div_iff₀ (by linarith : 0 < 1 - p)] at h2
     linarith [show Real.exp b / (N : ℝ) * (1 - p) = (1 - p) * Real.exp b / (N : ℝ) by ring]
   have hlam_sum : lam + 1 / (N : ℝ) ≤ (101 / 100 : ℝ) / (N : ℝ) := by
@@ -987,29 +1031,33 @@ lemma beta_drift_lower_bound {N : ℕ} (hN : 65536 ≤ N) {lam b p w : ℝ}
         _ ≤ x * (1 / 4) := mul_le_mul_of_nonneg_left
             (by rw [div_le_div_iff₀ (by linarith) (by norm_num)]; nlinarith) hx_pos.le
         _ = (1 / 4 : ℝ) * x := by ring
+    have h1p_pos : 0 < 1 - p := by linarith
     have hx_exp_lb : Real.sqrt b * (1 - p) ^ 2 * Real.exp b / (N : ℝ) ≤ x := by
       dsimp only [x]
       calc Real.sqrt b * (1 - p) ^ 2 * Real.exp b / (N : ℝ)
           = Real.sqrt b * ((1 - p) * Real.exp b / (N : ℝ)) * (1 - p) := by ring
         _ ≤ w * p * (1 - p) := mul_le_mul_of_nonneg_right
-            (mul_le_mul hw_lo hp_exp_lb (by positivity) hw_nn) (by linarith)
+            (mul_le_mul hw_lo hp_exp_lb (by positivity) hw_nn) h1p_pos.le
     have hlin1 : b * (lam + 1 / (N : ℝ)) ≤
         (101 / 100 : ℝ) * (Real.sqrt b / ((1 - p) ^ 2 * Real.exp b)) * x := by
       calc b * (lam + 1 / (N : ℝ))
           ≤ b * ((101 / 100 : ℝ) / (N : ℝ)) := mul_le_mul_of_nonneg_left hlam_sum hb_pos.le
         _ = (101 / 100 : ℝ) * (Real.sqrt b / ((1 - p) ^ 2 * Real.exp b)) *
             (Real.sqrt b * (1 - p) ^ 2 * Real.exp b / (N : ℝ)) := by
-            have hsq := Real.mul_self_sqrt hb_pos.le
-            field_simp [(by linarith : 1 - p ≠ 0), (Real.exp_pos b).ne', hN_pos.ne']; nlinarith
+            have hsq : Real.sqrt b * Real.sqrt b = b := Real.mul_self_sqrt hb_pos.le
+            field_simp [h1p_pos.ne', (Real.exp_pos b).ne', hN_pos.ne']
+            rw [mul_assoc (101 / 100 : ℝ), ← mul_assoc (Real.sqrt b), hsq]; ring
         _ ≤ (101 / 100 : ℝ) * (Real.sqrt b / ((1 - p) ^ 2 * Real.exp b)) * x :=
             mul_le_mul_of_nonneg_left hx_exp_lb (by positivity)
     have hlin2 : b * p ^ 2 ≤ (p * Real.sqrt b / (1 - p)) * x := by
       calc b * p ^ 2 = (p * Real.sqrt b / (1 - p)) * (Real.sqrt b * p * (1 - p)) := by
-            have hsq := Real.mul_self_sqrt hb_pos.le
-            field_simp [(by linarith : 1 - p ≠ 0)]; nlinarith
+            have hsq : Real.sqrt b * Real.sqrt b = b := Real.mul_self_sqrt hb_pos.le
+            field_simp [h1p_pos.ne']
+            calc b * p ^ 2 = (Real.sqrt b * Real.sqrt b) * p ^ 2 := by rw [hsq]
+              _ = p * Real.sqrt b * (Real.sqrt b * p) := by ring
         _ ≤ (p * Real.sqrt b / (1 - p)) * x := mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hw_lo hp_pos.le) (by linarith))
-            (by positivity)
+            (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hw_lo hp_pos.le) h1p_pos.le)
+            (div_nonneg (mul_nonneg hp_pos.le hsb_pos.le) h1p_pos.le)
     have ht_sum : (101 / 100 : ℝ) * (Real.sqrt b / ((1 - p) ^ 2 * Real.exp b)) +
         p * Real.sqrt b / (1 - p) ≤ 63 / 100 := by
       by_cases hb3 : b ≤ 3
@@ -1160,8 +1208,18 @@ lemma w_drift_pos_at_sqrt_btgt {N : ℕ} (hN : 65536 ≤ N) {lam b p w : ℝ}
   have hw2_ub : w ^ 2 ≤ (1 + 1 / (1000 * (N : ℝ))) * grokBtgt N := by
     have hsq := pow_le_pow_left₀ hw_pos.le hw_hi 2
     rw [div_pow, Real.sq_sqrt (by linarith)] at hsq
+    have hden_pos : 0 < 1 - (1 / 4 : ℝ) * lam := by
+      have : lam ≤ 1 / 1000 := by nlinarith [hlam_1000, hN_ge]
+      linarith
     have hfrac : 1 / (1 - (1 / 4 : ℝ) * lam) ^ 2 ≤ 1 + 1 / (1000 * (N : ℝ)) := by
-      rw [div_le_iff₀ (by positivity)]; nlinarith
+      rw [div_le_iff₀ (sq_pos_of_pos hden_pos)]
+      have hlam_sq : 0 ≤ lam ^ 2 * (1 + 1 / (1000 * (N : ℝ))) := by positivity
+      have hlin : lam / 2 + lam / (2000 * (N : ℝ)) ≤ 1 / (1000 * (N : ℝ)) := by
+        have h1 : lam / (2000 * (N : ℝ)) ≤ lam / 2 := by
+          have : 1 ≤ 1000 * (N : ℝ) := by linarith
+          exact div_le_div_of_nonneg_left hlam0.le (by norm_num) (by linarith)
+        linarith
+      nlinarith
     calc w ^ 2 ≤ grokBtgt N * (1 / (1 - (1 / 4 : ℝ) * lam) ^ 2) := by
           linarith [show grokBtgt N / (1 - 1 / 4 * lam) ^ 2 = grokBtgt N * (1 / (1 - 1 / 4 * lam) ^ 2) by ring]
       _ ≤ (1 + 1 / (1000 * (N : ℝ))) * grokBtgt N := by nlinarith
@@ -1172,30 +1230,38 @@ lemma w_drift_pos_at_sqrt_btgt {N : ℕ} (hN : 65536 ≤ N) {lam b p w : ℝ}
     have h1 : 1 / (4 * (1 + Real.log (N : ℝ))) ≤ grokPtgt N / 2 := by
       rw [show grokPtgt N / 2 = 1 / (4 * Real.sqrt (Real.log (N : ℝ))) by unfold grokPtgt; ring]
       apply one_div_le_one_div_of_le (by positivity)
-      have : Real.sqrt (Real.log (N : ℝ)) ≤ Real.log (N : ℝ) := by nlinarith [Real.sq_sqrt hL_pos.le]
+      have : Real.sqrt (Real.log (N : ℝ)) ≤ Real.log (N : ℝ) := by
+        nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
       linarith
     linarith
   have hgap_b : (p / 4) * grokBtgt N ≤ grokCe N * b - (1 - p) * w ^ 2 := by
-    have h1 : (1 - p) * w ^ 2 ≤ (1 - p) * grokBtgt N + 1 / (1000 * (N : ℝ)) * grokBtgt N := by nlinarith
+    have h1p_nn : 0 ≤ 1 - p := by linarith
+    have h1 : (1 - p) * w ^ 2 ≤ (1 - p) * grokBtgt N + 1 / (1000 * (N : ℝ)) * grokBtgt N := by
+      have hm := mul_le_mul_of_nonneg_left hw2_ub h1p_nn
+      have hp_drop : (1 - p) * (1 / (1000 * (N : ℝ)) * grokBtgt N) ≤ 1 / (1000 * (N : ℝ)) * grokBtgt N := by
+        nlinarith [show 0 ≤ 1 / (1000 * (N : ℝ)) * grokBtgt N by positivity]
+      linarith
     have h2 : grokCe N * grokBtgt N ≤ grokCe N * b :=
       mul_le_mul_of_nonneg_left hb_ge (by linarith [hpb.2.1])
     have h3 : 1 / (1000 * (N : ℝ)) ≤ p / 4 := by
-      have : 1 / (2 * Real.log (N : ℝ)) ≤ grokPtgt N := by
+      have hpt_lb : 1 / (2 * Real.log (N : ℝ)) ≤ grokPtgt N := by
         unfold grokPtgt; rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [Real.sq_sqrt hL_pos.le]
-      have : 1 / (1000 * (N : ℝ)) ≤ 1 / (8 * Real.log (N : ℝ)) :=
+        nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
+      have hN_lb : 1 / (1000 * (N : ℝ)) ≤ 1 / (8 * Real.log (N : ℝ)) :=
         one_div_le_one_div_of_le (by positivity) (by nlinarith [log_sq_le_N hN])
       linarith
-    nlinarith
+    nlinarith [hce_sub, h1, h2, h3, hbt_gt4]
   -- Keep the full `√(grokBtgt N)` factor!
   have hpos_term : (1 / 8 : ℝ) * p ^ 3 * grokBtgt N * Real.sqrt (grokBtgt N) ≤
       w * p ^ 2 * (1 - p) * (grokCe N * b - (1 - p) * w ^ 2) := by
+    have hbt_nn : 0 ≤ grokBtgt N := by linarith
+    have h1p_nn : 0 ≤ 1 - p := by linarith
     calc (1 / 8 : ℝ) * p ^ 3 * grokBtgt N * Real.sqrt (grokBtgt N)
         = Real.sqrt (grokBtgt N) * p ^ 2 * (1 / 2) * ((p / 4) * grokBtgt N) := by ring
       _ ≤ w * p ^ 2 * (1 - p) * (grokCe N * b - (1 - p) * w ^ 2) := by
-          apply mul_le_mul _ hgap_b (by positivity) (by positivity)
+          apply mul_le_mul _ hgap_b (by positivity) (mul_nonneg (mul_nonneg hw_pos.le (sq_nonneg p)) h1p_nn)
           exact mul_le_mul (mul_le_mul_of_nonneg_right hw_lo (sq_nonneg p)) (by linarith)
-            (by norm_num) (by positivity)
+            (by norm_num) (mul_nonneg hw_pos.le (sq_nonneg p))
   have hneg1 : p * (1 - grokCe N) ≤ (7 / 64 : ℝ) * p ^ 3 * grokBtgt N * Real.sqrt (grokBtgt N) := by
     rw [show 1 - grokCe N = 1 / (4 * (1 + Real.log (N : ℝ))) by unfold grokCe; ring]
     have hp2L : (1 / 4 : ℝ) ≤ p ^ 2 * Real.log (N : ℝ) := by
@@ -1273,6 +1339,7 @@ lemma w_drift_pos_at_sqrt_btgt {N : ℕ} (hN : 65536 ≤ N) {lam b p w : ℝ}
   exact mul_lt_mul_of_pos_left hmain hlam0
 
 /-- Key 1-step preservation of `grokCe N * grokEst ≤ e` (unified for Phase 2 and Phase 3!). -/
+set_option maxHeartbeats 800000 in
 private lemma est_lower_step_scalar
     {N : ℕ} (hN : 65536 ≤ N) {η lam b w m p p' e b' w' m' : ℝ}
     (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam)
@@ -1306,11 +1373,14 @@ private lemma est_lower_step_scalar
     rw [le_div_iff₀ (by positivity)]; nlinarith
   have hlamN : lam * (N : ℝ) ≤ 1 / (100 * (1 + Real.log (N : ℝ))) := by
     rw [le_div_iff₀ (by positivity)]; nlinarith
-  have h1ηlam_pos : 0 < 1 - η * lam := by nlinarith
+  have hlam1 : lam ≤ 1 / 100 := by
+    have : 1 ≤ (N : ℝ) := by linarith
+    nlinarith [hlamN, this]
+  have h1ηlam_pos : 0 < 1 - η * lam := by nlinarith [hlam1, hη1, hlam0, hη0]
   have hp_pos : 0 < p := hp_eq ▸ attnProb_pos hN2 b
   have hp'_pos : 0 < p' := hp'_eq ▸ attnProb_pos hN2 b'
   have hsb_le_L : Real.sqrt (Real.log (N : ℝ)) ≤ Real.log (N : ℝ) := by
-    nlinarith [Real.sq_sqrt hL_pos.le]
+    nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
   set x := w * p * (1 - p)
   set x' := w' * p' * (1 - p')
   set D := grokD N lam p w
@@ -1529,7 +1599,7 @@ private lemma est_lower_step_scalar
         one_div_le_one_div_of_le (by positivity) (by nlinarith [log_sq_le_N hN])
       have h5 : 1 / (2 * Real.log (N : ℝ)) ≤ grokPtgt N := by
         unfold grokPtgt; rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [Real.sq_sqrt hL_pos.le]
+        nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
       linarith
     have hD'_lo : 1 / (8 * Real.log (N : ℝ)) ≤ D' := by
       have hp'2 := pow_le_pow_left₀ (by positivity) hp'_lo 2
@@ -1884,7 +1954,7 @@ lemma phase2_step_and_escape {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
   have hp_pos : 0 < p := attnProb_pos hN2 b
   have hp_lt6 : p < 1 / 6 := lt_trans hp_lt hpb.2.2.2.2.1
   have hwp : w * p ≤ 1 := by linarith
-  have hx_nn : 0 ≤ x := by dsimp only [x]; positivity
+  have hx_nn : 0 ≤ x := mul_nonneg (mul_nonneg hw_nn hp_pos.le) (by linarith)
   have hx_le1 : x ≤ 1 := by dsimp only [x]; nlinarith
   have hw_lo : (1 / 4 : ℝ) ≤ w := by nlinarith
   have hw_hi : w ≤ 2 * Real.sqrt (Real.log (N : ℝ)) := by
@@ -1903,7 +1973,7 @@ lemma phase2_step_and_escape {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
       have hce_mul := mul_le_mul_of_nonneg_left hce_e hx_nn
       unfold grokEst at hce_mul
       have hrew : x * (grokCe N * (lam * (1 + x * b) / D)) - lam * b =
-          lam * (grokCe N * x * (1 + x * b) - b * D) / D := by field_simp [hD_pos.ne']; ring
+          lam * (grokCe N * x * (1 + x * b) - b * D) / D := by field_simp [hD_pos.ne']
       linarith
     calc (η * lam / 320) * min b 1
         = η * lam * ((1 / 320 : ℝ) * min b 1) := by ring
@@ -1913,12 +1983,15 @@ lemma phase2_step_and_escape {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
       _ ≤ η * (x * e - lam * b) := mul_le_mul_of_nonneg_left h2 hη0.le
       _ = s'.1 - b := h1.symm
   have hbb' : b ≤ s'.1 := by
-    have : 0 < min b 1 := lt_min (by linarith) (by norm_num)
-    nlinarith
+    have hmin_pos : 0 < min b 1 := lt_min (by linarith) (by norm_num)
+    have hstep_pos : 0 < (η * lam / 320) * min b 1 := by positivity
+    linarith
   have hb'_lo : (1 / 8 : ℝ) ≤ s'.1 := le_trans hb_lo hbb'
   have hb'_ub : s'.1 ≤ 2 * b := by
     dsimp only [s', attnGrokRedStep]
-    have h1 : (1 - η * lam) * b ≤ b := by nlinarith
+    have h1 : (1 - η * lam) * b ≤ b := by
+      have hnn : 0 ≤ η * lam * b := mul_nonneg (mul_nonneg hη0.le hlam0.le) (by linarith)
+      linarith
     suffices η * x * e ≤ b by linarith
     by_cases hb3 : b ≤ 3
     · have hex3 : Real.exp b ≤ 27 := by
@@ -2061,10 +2134,13 @@ lemma phase3_step {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
     linarith
   have hw_pos : 0 < w := by linarith
   have hw_hi : w ≤ 2 * Real.sqrt (Real.log (N : ℝ)) := by
-    have : w * grokPtgt N ≤ 1 := by nlinarith
-    unfold grokPtgt at this
-    exact (div_le_one (by positivity)).mp (by linarith)
-  have hx_nn : 0 ≤ x := by dsimp only [x]; positivity
+    have h1 : w * grokPtgt N ≤ 1 := by
+      have hm := mul_le_mul_of_nonneg_left hp_lo hw_pos.le
+      linarith
+    unfold grokPtgt at h1
+    rw [mul_one_div, div_le_one (by positivity)] at h1
+    exact h1
+  have hx_nn : 0 ≤ x := mul_nonneg (mul_nonneg hw_pos.le hp_pos.le) (by linarith)
   have hx_le1 : x ≤ 1 := by dsimp only [x]; nlinarith
   have hD_pos : 0 < D := by dsimp only [D, grokD]; positivity
   -- 1. `w' ≥ √b_tgt`!
@@ -2075,9 +2151,16 @@ lemma phase3_step {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
       have : lam * w < p * e := lt_of_lt_of_le hdw (mul_le_mul_of_nonneg_left hce_e hp_pos.le)
       nlinarith
     · push_neg at hstrip
+      have hlam_pos : 0 < 1 - (1 / 4 : ℝ) * lam := by
+        have : lam ≤ 1 / 100 := by
+          have : 1 ≤ (N : ℝ) := by linarith
+          nlinarith [hlamN, this]
+        linarith
       have h1 : Real.sqrt (grokBtgt N) ≤ (1 - (1 / 4 : ℝ) * lam) * w := by
-        have := (div_lt_iff₀ (by linarith : 0 < 1 - (1 / 4 : ℝ) * lam)).mp hstrip; linarith
-      nlinarith
+        have := (div_lt_iff₀ hlam_pos).mp hstrip; linarith
+      have h2 : (1 - (1 / 4 : ℝ) * lam) * w ≤ (1 - η * lam) * w := by nlinarith
+      have h3 : 0 ≤ η * p * e := mul_nonneg (mul_nonneg hη0.le hp_pos.le) he0
+      linarith
   -- 2. `b' ≥ b_tgt`!
   have hb'_ge : grokBtgt N ≤ s'.1 := by
     dsimp only [s', attnGrokRedStep]
@@ -2139,7 +2222,7 @@ lemma phase3_step {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
             have : (1 / 2 : ℝ) ≤ 1 - p := by linarith
             have : 1 / (2 * Real.log (N : ℝ)) ≤ grokPtgt N := by
               unfold grokPtgt; rw [div_le_div_iff₀ (by positivity) (by positivity)]
-              nlinarith [Real.sq_sqrt hL_pos.le]
+              nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
             nlinarith
           have : 2 * Real.log (N : ℝ) / (N : ℝ) < (1 / 20 : ℝ) * (1 / (4 * Real.log (N : ℝ))) := by
             rw [show (1 / 20 : ℝ) * (1 / (4 * Real.log (N : ℝ))) = 1 / (80 * Real.log (N : ℝ)) by ring,
@@ -2249,7 +2332,7 @@ lemma phase3_step {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
               linarith
             have : (w - s'.2.1) * (attnProb N s'.1 - p) ≤ (1 / 4 : ℝ) * η ^ 2 * lam * (w * x) * e := by nlinarith
             have hwx : w * x ≤ 2 * Real.sqrt (Real.log (N : ℝ)) := by nlinarith
-            have : Real.sqrt (Real.log (N : ℝ)) ≤ Real.log (N : ℝ) := by nlinarith [Real.sq_sqrt hL_pos.le]
+            have : Real.sqrt (Real.log (N : ℝ)) ≤ Real.log (N : ℝ) := by nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
             nlinarith
           · push_neg at hbb
             have hb_d : b - s'.1 ≤ η * lam * b := by dsimp only [s', attnGrokRedStep]; nlinarith
@@ -2259,7 +2342,7 @@ lemma phase3_step {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
             have : (s'.2.1 - w) * (p - attnProb N s'.1) ≤ |s'.2.1 - w| * (p - attnProb N s'.1) :=
               mul_le_mul_of_nonneg_right (le_abs_self _) (by linarith [attnProb_mono hN2 hbb.le])
             have hdw_hi : |s'.2.1 - w| ≤ 1 := by
-              have : lam * w ≤ 1 / 2 := by nlinarith [Real.sq_sqrt hL_pos.le]
+              have : lam * w ≤ 1 / 2 := by nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
               nlinarith
             nlinarith
         have hRp_neg : -(w * (attnProb N s'.1 - p - p * (1 - p) * (s'.1 - b))) ≤
@@ -2272,7 +2355,7 @@ lemma phase3_step {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
             have h2 := mul_le_mul_of_nonneg_left hRp.1 hw_pos.le
             have hsq : (s'.1 - b) ^ 2 ≤ (η * lam * b) ^ 2 := by nlinarith
             have hlam_wb : w * (lam * b) ≤ 1 / 2 := by
-              have : Real.sqrt (Real.log (N : ℝ)) ≤ Real.log (N : ℝ) := by nlinarith [Real.sq_sqrt hL_pos.le]
+              have : Real.sqrt (Real.log (N : ℝ)) ≤ Real.log (N : ℝ) := by nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
               nlinarith [log_add_5_pow4_le hN]
             nlinarith
         linarith
@@ -2288,6 +2371,7 @@ lemma phase3_step {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
 /-- **Autonomous End-to-End 3-Phase Grokking Theorem** on the full `(N + 2)`-parameter
 coupled softmax-attention vs. lookup-memorizer system `attnGrokFullStep N N η lam`,
 starting from **exact zero** `(0, 0, fun _ => 0)` with zero proxy or ODE hypotheses! -/
+set_option maxHeartbeats 800000 in
 theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
     (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam)
     (hlam : lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 4 ≤ 1 / 100000) :
@@ -2366,7 +2450,8 @@ theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N
           have hst := (hall j (by omega)).2 (by omega)
           have hmin : (1 / 8 : ℝ) ≤ min ((attnGrokRedStep N N η lam)^[j] s₁).1 1 :=
             le_min (hall j (by omega)).1.1 (by norm_num)
-          push_cast; nlinarith
+          have hmul := mul_le_mul_of_nonneg_left hmin (show 0 ≤ η * lam / 320 by positivity)
+          push_cast; linarith
       have hc := hlin_a K2a le_rfl
       have hceil : 2240 / (η * lam) ≤ (K2a : ℝ) := Nat.le_ceil _
       have : (7 / 8 : ℝ) ≤ (K2a : ℝ) * (η * lam / 2560) := by
@@ -2382,8 +2467,10 @@ theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N
         intro hj
         have hih := ih (by omega)
         have hst := (hall (K2a + j) (by omega)).2 (by omega)
+        have hnn : (0 : ℝ) ≤ (j : ℝ) * (η * lam / 320) := by positivity
         have hmin : (1 : ℝ) ≤ min ((attnGrokRedStep N N η lam)^[K2a + j] s₁).1 1 :=
           le_min (by linarith) le_rfl
+        have hmul := mul_le_mul_of_nonneg_left hmin (show 0 ≤ η * lam / 320 by positivity)
         rw [show K2a + (j + 1) = (K2a + j) + 1 by omega]
         push_cast; linarith
     have hc := hlin_b K2b le_rfl
@@ -2414,14 +2501,15 @@ theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N
         exact (phase2_step_and_escape hN hη0 hη1 hlam0 hlam (ih (by omega)) hlt_p).1
     cases hk2 : k₂ with
     | zero =>
-      rw [hk2, Function.iterate_zero_apply] at hk₂_spec
+      have hk0 : Nat.find hex2 = 0 := hk2
+      rw [hk0, Function.iterate_zero_apply] at hk₂_spec
       have hp₁_hi : attnProb N s₁.1 ≤ 2 / (N : ℝ) := by
         rw [attnProb, div_le_div_iff₀ (attnProb_den_pos hN2 s₁.1) hN_pos]
         have := le_trans (Real.exp_le_exp.mpr hb₁_hi) exp_five_eighths_bounds.2; nlinarith
       have hgt : 2 / (N : ℝ) < grokPtgt N := by
         have : 1 / (2 * Real.log (N : ℝ)) ≤ grokPtgt N := by
           unfold grokPtgt; rw [div_le_div_iff₀ (by positivity) (by positivity)]
-          nlinarith [Real.sq_sqrt hL_pos.le]
+          nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
         have : 2 / (N : ℝ) < 1 / (2 * Real.log (N : ℝ)) := by
           rw [div_lt_div_iff₀ hN_pos (by positivity)]; nlinarith [log_sq_le_N hN]
         linarith
@@ -2430,7 +2518,7 @@ theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N
       have hj_lt : attnProb N ((attnGrokRedStep N N η lam)^[j] s₁).1 < grokPtgt N := by
         by_contra hge; push_neg at hge; exact Nat.find_min hex2 (by omega) ⟨by omega, hge⟩
       have hstep := phase2_step_and_escape hN hη0 hη1 hlam0 hlam (hall_lt j (by omega)) hj_lt
-      rw [← Function.iterate_succ_apply'] at hstep
+      rw [← Function.iterate_succ_apply' (attnGrokRedStep N N η lam) j s₁] at hstep
       exact ⟨hstep.1, hstep.2.2⟩
   set t₂ := t₁ + k₂
   set s₂ := (attnGrokRedStep N N η lam)^[t₂] (0, 0, 0)
@@ -2476,7 +2564,11 @@ theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N
       exact (hall_lt j hj).2.2.2.2.1
     · push_neg at hj
       have hrew : (attnGrokRedStep N N η lam)^[j] s₁ = (attnGrokRedStep N N η lam)^[j - k₂] s₂ := by
-        rw [hs₂_eq, ← Function.iterate_add_apply, Nat.sub_add_cancel hj]
+        calc (attnGrokRedStep N N η lam)^[j] s₁
+            = (attnGrokRedStep N N η lam)^[(j - k₂) + k₂] s₁ := by rw [Nat.sub_add_cancel hj]
+          _ = (attnGrokRedStep N N η lam)^[j - k₂] ((attnGrokRedStep N N η lam)^[k₂] s₁) :=
+              Function.iterate_add_apply _ _ _ _
+          _ = (attnGrokRedStep N N η lam)^[j - k₂] s₂ := by rw [hs₂_eq]
       rw [hrew]
       exact (hall_p3 (j - k₂)).2.2.2.2.2.1
   -- === Phase 3a: Residual collapses below `grokEhi N lam = 6 λ L (2 + L)` ===
@@ -2496,16 +2588,26 @@ theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N
     | succ j ih =>
       rw [Function.iterate_succ_apply']
       set sj := (attnGrokRedStep N N η lam)^[j] s₂
+      set ej : ℝ := 1 - sj.2.1 * attnProb N sj.1 - sj.2.2
+      set r : ℝ := 1 - η / (4 * Real.log (N : ℝ))
+      set e2 : ℝ := 1 - s₂.2.1 * attnProb N s₂.1 - s₂.2.2
       have hst := (phase3_step hN hη0 hη1 hlam0 hlam (hall_p3 j)).2
-      have hfac_nn : 0 ≤ 1 - η / (4 * Real.log (N : ℝ)) := by
+      have hfac_nn : 0 ≤ r := by
         have : η / (4 * Real.log (N : ℝ)) ≤ 1 := by rw [div_le_one (by linarith)]; linarith
-        linarith
-      have hrew : (1 - η / (4 * Real.log (N : ℝ))) * (1 - sj.2.1 * attnProb N sj.1 - sj.2.2) +
-          (5 / 4 : ℝ) * η * lam * (2 + Real.log (N : ℝ)) - 5 * A =
-          (1 - η / (4 * Real.log (N : ℝ))) * (1 - sj.2.1 * attnProb N sj.1 - sj.2.2 - 5 * A) := by
-        dsimp only [A]; field_simp [hL_pos.ne']; ring
-      have hmul := mul_le_mul_of_nonneg_left ih hfac_nn
-      linarith [pow_succ' (1 - η / (4 * Real.log (N : ℝ))) j]
+        dsimp only [r]; linarith
+      have hrew : r * ej + (5 / 4 : ℝ) * η * lam * (2 + Real.log (N : ℝ)) - 5 * A =
+          r * (ej - 5 * A) := by
+        dsimp only [r, A]; field_simp [hL_pos.ne']; ring
+      have hmul : r * (ej - 5 * A) ≤ r * (r ^ j * (e2 - 5 * A)) :=
+        mul_le_mul_of_nonneg_left ih hfac_nn
+      change 1 - (attnGrokRedStep N N η lam sj).2.1 * attnProb N (attnGrokRedStep N N η lam sj).1 -
+          (attnGrokRedStep N N η lam sj).2.2 - 5 * A ≤ r ^ (j + 1) * (e2 - 5 * A)
+      have hpow : r * (r ^ j * (e2 - 5 * A)) = r ^ (j + 1) * (e2 - 5 * A) := by
+        rw [pow_succ', mul_assoc]
+      have hst' : 1 - (attnGrokRedStep N N η lam sj).2.1 * attnProb N (attnGrokRedStep N N η lam sj).1 -
+          (attnGrokRedStep N N η lam sj).2.2 ≤
+          r * ej + (5 / 4 : ℝ) * η * lam * (2 + Real.log (N : ℝ)) := hst
+      linarith [hst', hrew, hmul, hpow]
   have he_le_Ehi : ∀ j : ℕ,
       let sj := (attnGrokRedStep N N η lam)^[K3a + j] s₂
       1 - sj.2.1 * attnProb N sj.1 - sj.2.2 ≤ grokEhi N lam := by
@@ -2626,9 +2728,9 @@ theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N
       rw [hs₄_eq, show (attnGrokRedStep N N η lam)^[k₄] s₃ =
         (attnGrokRedStep N N η lam)^[K3a + k₄] s₂ by dsimp only [s₃]; rw [← Function.iterate_add_apply, add_comm]]
       exact (hall_p3 (K3a + k₄)).2.2.2.2.2.1
-    have hEhi_small : grokEhi N lam ≤ 1 / 40 := by
+    have hEhi_small : grokEhi N lam ≤ 1 / 1000 := by
       have : grokEhi N lam ≤ (N : ℝ) * lam / 16 := hEhi_le_Nlam16
-      nlinarith
+      linarith [hlamN]
     have hm₄_nn : 0 ≤ s₄.2.2 := by
       rw [hs₄_eq, show (attnGrokRedStep N N η lam)^[k₄] s₃ =
         (attnGrokRedStep N N η lam)^[K3a + k₄] s₂ by dsimp only [s₃]; rw [← Function.iterate_add_apply, add_comm]]
@@ -2637,7 +2739,7 @@ theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N
     unfold attnGrokTestLoss
     rw [hdiff_eq]
     rw [hs₄_eq] at hm₄_le8
-    nlinarith
+    nlinarith [he₄_le, he₄_nn, hEhi_small, hm₄_nn, hm₄_le8]
 
 /-- **Concrete Autonomous Full-`65,538`-Parameter Grokking Witness**:
 `N = 65536, T = 65536, η = 1/4, lam = 1 / 200000000000000`, starting from exact zero `(0, 0, fun _ => 0)`:
@@ -2654,13 +2756,8 @@ theorem d45_full_grokking_witness :
         (1 / 8 : ℝ) < attnGrokTestLoss 65536 fk.1 fk.2.1) ∧
       let f₄ := (attnGrokFullStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₄] (0, 0, fun _ => 0)
       attnGrokTestLoss 65536 f₄.1 f₄.2.1 ≤ 1 / 50 := by
-  have hlog : Real.log (65536 : ℝ) < 12 := by
-    have hlog16 : Real.log (65536 : ℝ) = 16 * Real.log 2 := by
-      have : (65536 : ℝ) = (2 : ℝ) ^ (16 : ℕ) := by norm_num
-      rw [this, Real.log_pow]; norm_num
-    linarith [Real.log_two_lt_d9]
   have hlam : (1 / 200000000000000 : ℝ) * (65536 : ℝ) * (1 + Real.log (65536 : ℝ)) ^ 4 ≤ 1 / 100000 := by
-    have hpos := log_gt_11 (le_rfl : 65536 ≤ 65536)
+    have ⟨hpos, hlog⟩ := log_65536_bounds
     have hpow : (1 + Real.log (65536 : ℝ)) ^ 4 ≤ (13 : ℝ) ^ 4 :=
       pow_le_pow_left₀ (by linarith) (by linarith) 4
     nlinarith
