@@ -302,3 +302,4 @@ import TheoryLab.NNSubRiemannian.D43MovingShapedWDAmplification
 import TheoryLab.NNSubRiemannian.O46WideAsymmetricPolarTwoCycle
 import TheoryLab.NNSubRiemannian.D44AnisotropicWDFiltering
 import TheoryLab.NNSubRiemannian.A44PreNormAttnExactGradGD
+import TheoryLab.NNSubRiemannian.M38TwoLayerInductionHead
