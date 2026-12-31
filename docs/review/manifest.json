@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "e96578a",
-  "commit_date": "2026-12-31 15:43:35 +0000",
-  "generated_at": "2026-12-31 15:50 UTC",
+  "commit_sha": "a4492e2",
+  "commit_date": "2026-12-31 16:47:21 +0000",
+  "generated_at": "2026-12-31 16:54 UTC",
   "integrity_passed": true,
-  "total_lean_files": 313,
-  "total_lines": 324559,
-  "total_theorems": 2216,
-  "total_lemmas": 1595,
+  "total_lean_files": 314,
+  "total_lines": 327378,
+  "total_theorems": 2219,
+  "total_lemmas": 1610,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 45,
     "O": 53,
-    "D": 47,
+    "D": 48,
     "M": 42
   },
   "recent_modules": [
+    {
+      "id": "D45",
+      "title": "D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + 2)`-Parameter — Softmax-Attention vs. Lookup-Memorizer System",
+      "theorems": 3,
+      "file": "TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean"
+    },
     {
       "id": "M37",
       "title": "M37 Full-Target Generalization (`M37WidePolarGeneralTarget.lean` | Reuses Immutable ID `M37`): — General `1 ≤ m < n` Wide-Matrix & `1 ≤ n ≤ m` Tall/Square-Matrix — `stdGaussMeasure",
@@ -71,26 +77,20 @@
       "title": "D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the Coupled `(N + 2)`-Parameter Softmax-Attention vs. Lookup-Memorizer Sys",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D45AttnGrokDelayedPlateauStage1.lean"
-    },
-    {
-      "id": "O49",
-      "title": "O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (With/Without Replacement, Expected Smoothness, `PL` Phase Transitions & ",
-      "theorems": 21,
-      "file": "TheoryLab/NNSubRiemannian/O49NonQuadraticCriticalBatch.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 204.0,
-      "est_tokens": 58151
+      "size_kb": 202.8,
+      "est_tokens": 57825
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 25.1,
-      "est_tokens": 7086
+      "size_kb": 19.1,
+      "est_tokens": 5362
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 226.6,
-      "est_tokens": 61695
+      "size_kb": 229.5,
+      "est_tokens": 62457
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1281.8,
-      "est_tokens": 349337
+      "size_kb": 1284.7,
+      "est_tokens": 350099
     }
   }
 }

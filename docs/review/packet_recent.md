@@ -20,14 +20,66 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e96578a`, committed `2026-12-31 15:43:35 +0000`)
-- **Generated**: `2026-12-31 15:50 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 313 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `313` Lean files (`324,559` lines), **`2216`** public `theorem` declarations, **`1595`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a4492e2`, committed `2026-12-31 16:47:21 +0000`)
+- **Generated**: `2026-12-31 16:54 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 314 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `314` Lean files (`327,378` lines), **`2219`** public `theorem` declarations, **`1610`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D45` — D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + 2)`-Parameter — Softmax-Attention vs. Lookup-Memorizer System
+*File*: `TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean` (2819 lines | 3 theorems, 15 lemmas, 9 defs)
+
+**Definitions**: `grokCe`, `grokPtgt`, `grokBtgt`, `grokD`, `grokEst`, `grokEhi`, `InP1Inv`, `InP2Inv`, `InP3Inv`
+
+```lean
+theorem phase1_exit {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam)
+    (hlam : lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2 ≤ 1 / 100) :
+    ∃ t₁ : ℕ, (t₁ : ℝ) ≤ 6 * (N : ℝ) / η + 1 ∧
+      let s₁ := (attnGrokRedStep N N η lam)^[t₁] (0, 0, 0)
+      (3 / 4 : ℝ) ≤ s₁.2.2 ∧ s₁.2.2 ≤ 13 / 16 ∧
+      (1 / 8 : ℝ) ≤ s₁.1 ∧ s₁.1 ≤ 5 / 8 ∧
+      0 ≤ s₁.2.1 ∧ s₁.2.1 ≤ 1 ∧
+      s₁.1 ≤ s₁.2.1 ^ 2 ∧ s₁.2.1 ^ 2 ≤ 3 * s₁.1 + 1 ∧
+      (1 / 8 : ℝ) ≤ 1 - s₁.2.1 * attnProb N s₁.1 - s₁.2.2 ∧
+      grokCe N * grokEst N lam s₁.1 (attnProb N s₁.1) s₁.2.1 ≤
+        1 - s₁.2.1 * attnProb N s₁.1 - s₁.2.2 ∧
+      redTrainLoss N s₁ ≤ 1 / 32
+
+theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam)
+    (hlam : lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 4 ≤ 1 / 100000) :
+    ∃ t₁ t₂ t₃ t₄ : ℕ,
+      t₁ ≤ t₂ ∧ t₂ ≤ t₃ ∧ t₃ ≤ t₄ ∧
+      (t₁ : ℝ) ≤ 6 * (N : ℝ) / η + 1 ∧
+      ((t₂ - t₁ : ℕ) : ℝ) ≤ 320 * (7 + Real.log (N : ℝ)) / (η * lam) + 2 ∧
+      ((t₃ - t₂ : ℕ) : ℝ) ≤
+        4 * Real.log (N : ℝ) / η *
+          Real.log (1 / (lam * Real.log (N : ℝ) * (2 + Real.log (N : ℝ)))) + 1 ∧
+      ((t₄ - t₃ : ℕ) : ℝ) ≤ 6 / (η * lam) + 1 ∧
+      let f₁ := (attnGrokFullStep N N η lam)^[t₁] (0, 0, fun _ => 0)
+      let f₄ := (attnGrokFullStep N N η lam)^[t₄] (0, 0, fun _ => 0)
+      redTrainLoss N ((attnGrokRedStep N N η lam)^[t₁] (0, 0, 0)) ≤ 1 / 32 ∧
+      (3 / 4 : ℝ) ≤ f₁.2.2 ⟨0, by omega⟩ ∧
+      (∀ k : ℕ, (k : ℝ) * η * lam ≤ 1 / 4 →
+        let fk := (attnGrokFullStep N N η lam)^[t₁ + k] (0, 0, fun _ => 0)
+        (1 / 8 : ℝ) < attnGrokTestLoss N fk.1 fk.2.1) ∧
+      attnGrokTestLoss N f₄.1 f₄.2.1 ≤ 1 / 50
+
+theorem d45_full_grokking_witness :
+    ∃ t₁ t₄ : ℕ, t₁ ≤ 1572865 ∧ t₁ ≤ t₄ ∧
+      redTrainLoss 65536
+        ((attnGrokRedStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₁] (0, 0, 0)) ≤ 1 / 32 ∧
+      (∀ k : ℕ, k ≤ 200000000000000 →
+        let fk := (attnGrokFullStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₁ + k] (0, 0, fun _ => 0)
+        (1 / 8 : ℝ) < attnGrokTestLoss 65536 fk.1 fk.2.1) ∧
+      let f₄ := (attnGrokFullStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₄] (0, 0, fun _ => 0)
+      attnGrokTestLoss 65536 f₄.1 f₄.2.1 ≤ 1 / 50
+
+```
 
 ### `M37` — M37 Full-Target Generalization (`M37WidePolarGeneralTarget.lean` | Reuses Immutable ID `M37`): — General `1 ≤ m < n` Wide-Matrix & `1 ≤ n ≤ m` Tall/Square-Matrix — `stdGaussMeasure
 *File*: `TheoryLab/NNSubRiemannian/M37WidePolarGeneralTarget.lean` (1571 lines | 4 theorems, 14 lemmas, 9 defs)
@@ -259,163 +311,5 @@ theorem gaussian_wide_1x2_end_to_end_witness :
     let g_indep : ℝ → ℝ := fun a => ∫ z, frobNorm (P_a a (fun i j => gaussX z i j) * Rmat) ^ 2 ∂μ
     (∀ B > 0, ∀ j : Fin 2,
       μ[fun z => gaussX z 0 j | matComap (noisyGrad (m
-
-```
-
-### `M39` — M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Breaks the Gaussian Batch-Size No-Go — via Posterior Spectral Shrinkage
-*File*: `TheoryLab/NNSubRiemannian/M39SampleBatchPosteriorPolar.lean` (2514 lines | 14 theorems, 43 lemmas, 22 defs)
-
-**Definitions**: `matComap`, `sqNormVec`, `dotVec`, `stdGaussPdf1`, `stdGaussDensity`, `stdGaussMeasure`, `householderVec`, `householderLM`, `eIdx`, `xiIdx`, `gaussE`, `gaussXi`, `sampleCov`, `sameBatchG`, `gVec`, `rVec`, `shrink`, `tauEig`, ... (+4 more)
-
-```lean
-theorem condExp_dot_eq_zero_of_orth {k : ℕ} {α : Type*} [mα : MeasurableSpace α]
-    (u : Fin k → ℝ) (G : (Fin k → ℝ) → α)
-    (hGm : Measurable G)
-    (hGinv : u ≠ 0 → ∀ z, G (householderVec u z) = G z) :
-    (stdGaussMeasure k)[fun z => dotVec u z | MeasurableSpace.comap G mα] =ᵐ[stdGaussMeasure k] 0
-
-theorem same_batch_gaussian_posterior_condExp {m n N : ℕ} (hN : 0 < N)
-    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
-    (i : Fin m) (j : Fin n) :
-    let μ := stdGaussMeasure (m * n + m * N)
-    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
-    let K := (sampleCov X + δ • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹
-    let G := sameBatchG (m := m) X σ_w σ_ε
-    μ[fun z => gaussE σ_w z i j | matComap G] =ᵐ[μ] fun z => (G z * K) i j
-
-theorem same_batch_residual_covariance {m n N : ℕ} (hN : 0 < N)
-    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
-    (i₁ i₂ : Fin m) (j₁ j₂ : Fin n) :
-    let μ := stdGaussMeasure (m * n + m * N)
-    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
-    let K := (sampleCov X + δ • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹
-    let R := fun z => gaussE σ_w z - sameBatchG (m := m) X σ_w σ_ε z * K
-    ∫ z, R z i₁ j₁ * R z i₂ j₂ ∂μ =
-      (if i₁ = i₂ then 1 else 0) * ((σ_ε ^ 2 / (N : ℝ)) * K j₁ j₂)
-
-theorem same_batch_expected_risk_tower {m n N : ℕ} (hN : 0 < N)
-    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
-    (P : (Fin m → Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
-    (hPm : ∀ i j, Measurable (fun M => P M i j))
-    (hPbd : ∀ M, SpecLe (P M) 1)
-    (Rmat : Matrix (Fin n) (Fin n) ℝ) (h : ℝ) :
-    let μ := stdGaussMeasure (m * n + m * N)
-    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
-    let K := (sampleCov X + δ • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹
-    let G := sameBatchG (m := m) X σ_w σ_ε
-    ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE σ_w z - h • (P (fun i j => G z i j) * Rmat)) ^ 2 ∂μ =
-      (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) -
-        h * ∫ z, frobInner (G z * K) (P (fun i j => G z i j) * Rmat) ∂μ +
-        (h ^ 2 / 2) * ∫ z, frobNorm (P (fun i j => G z i j) * Rmat) ^ 2 ∂μ
-
-theorem cauchy_quadForm_nonneg_and_eq_zero_iff {n : ℕ} (σ u : Fin n → ℝ) (hσ : ∀ i, 0 ≤ σ i) :
-    0 ≤ ∑ i : Fin n, ∑ j : Fin n, (σ i * σ j / (σ i + σ j)) * u i * u j ∧
-    ((∑ i : Fin n, ∑ j : Fin n, (σ i * σ j / (σ i + σ j)) * u i * u j) = 0 →
-      ∀ c : ℝ, 0 < c → (∑ i : Fin n with σ i = c, u i) = 0)
-
-theorem cauchy_comonotone_nonneg {n : ℕ} (σ τ l : Fin n → ℝ)
-    (W : Matrix (Fin n) (Fin n) ℝ)
-    (hW1 : W * Wᵀ = 1) (hW2 : Wᵀ * W = 1)
-    (hσ : ∀ i, 0 ≤ σ i) (hτ : Monotone τ) (hl : Monotone l) :
-    let Tt := Wᵀ * Matrix.diagonal τ * W
-    let Lt := Wᵀ * Matrix.diagonal l * W
-    0 ≤ ∑ i : Fin n, ∑ j : Fin n, ((σ i - σ j) ^ 2 / (σ i + σ j)) * Tt i j * Lt j i
-
-theorem cauchy_anticomonotone_nonpos {n : ℕ} (σ τ l : Fin n → ℝ)
-    (W : Matrix (Fin n) (Fin n) ℝ)
-    (hW1 : W * Wᵀ = 1) (hW2 : Wᵀ * W = 1)
-    (hσ : ∀ i, 0 ≤ σ i) (hτ : Antitone τ) (hl : Monotone l) :
-    let Tt := Wᵀ * Matrix.diagonal τ * W
-    let Lt := Wᵀ * Matrix.diagonal l * W
-    ∑ i : Fin n, ∑ j : Fin n, ((σ i - σ j) ^ 2 / (σ i + σ j)) * Tt i j * Lt j i ≤ 0
-
-theorem two_eigenvalue_exact_global_max {m n : ℕ}
-    (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
-    {b s_H s_L δ : ℝ} (hsL : 0 < s_L) (hLH : s_L < s_H) (hδ : 0 < δ)
-    (hs : ∀ i, s i = s_L ∨ s i = s_H)
-    (G : Matrix (Fin m) (Fin n) ℝ) (a : ℝ)
-    (P_a P_star : Matrix (Fin m) (Fin n) ℝ) (S_a S_star : Matrix (Fin n) (Fin n) ℝ)
-    (hpol_a : IsRectPolar (G * orthDiag Q (fun i => s i ^ (-a))) P_a S_a)
-    (hpol_star : IsRectPolar (G * orthDiag Q (fun i => s i ^ (-(twoEigOpt b s_H s_L δ)))) P_star S_star) :
-    let B₀ := G * orthDiag Q (fun i => s i ^ (-b) / (s i + δ))
-    frobInner B₀ P_a ≤ frobInner B₀ P_star
-
-theorem two_eigenvalue_bounds_and_mono_N {b s_H s_L σ_w σ_ε : ℝ}
-    (hsL : 0 < s_L) (hLH : s_L < s_H) (hσw : 0 < σ_w) (hσε : 0 < σ_ε) :
-    let δ : ℕ → ℝ := fun N => σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
-    (∀ N : ℕ, 0 < N →
-      b + shrink s_L (δ N) < twoEigOpt b s_H s_L (δ N) ∧
-      twoEigOpt b s_H s_L (δ N) < b + shrink s_H (δ N) ∧
-      b + shrink s_H (δ N) < b + 1) ∧
-    (∀ N₁ N₂ : ℕ, 0 < N₁ → N₁ < N₂ →
-      twoEigOpt b s_H s_L (δ N₁) < twoEigOpt b s_H s_L (δ N₂)) ∧
-    Tendsto (fun N : ℕ => twoEigOpt b s_H s_L (δ N)) atTop (nhds (b + 1))
-
-theorem exponent_localization_of_const_g {f : ℝ → ℝ} {c₀ g₀ h b pMin pMax aStar : ℝ}
-    (hh : 0 < h)
-    (hinc : StrictMonoOn f (Set.Iic (b + pMin)))
-    (hdec : StrictAntiOn f (Set.Ici (b + pMax)))
-    (hopt : ∀ a : ℝ, c₀ - h * f aStar + h ^ 2 / 2 * g₀ ≤ c₀ - h * f a + h ^ 2 / 2 * g₀) :
-    aStar ∈ Set.Icc (b + pMin) (b + pMax)
-
-theorem wide_same_batch_curvature_cost_hasDerivAt {n : ℕ}
-    (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
-    (Proj : ℝ → Matrix (Fin n) (Fin n) ℝ) {b a₀ : ℝ}
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hs : ∀ i, 0 < s i) (hb : 0 < b)
-    (hP_symm : (Proj a₀)ᵀ = Proj a₀) (hP_idem : Proj a₀ * Proj a₀ = Proj a₀)
-    (hP_deriv : HasMatDerivAt Proj
-      (-(Proj a₀ * orthDiag Q (fun i => Real.log (s i)) * (1 - Proj a₀) +
-        (1 - Proj a₀) * orthDiag Q (fun i => Real.log (s i)) * Proj a₀)) a₀) :
-    let M := orthDiag Q (fun i => s i ^ (-2 * b))
-    let g' := -∑ i : Fin n, ∑ j : Fin n,
-      (s i ^ (-2 * b) - s j ^ (-2 * b)) * (Real.log (s i) - Real.log (s j)) *
-        (Qᵀ * Proj a₀ * Q) i j ^ 2
-    HasDerivAt (fun a => (M * Proj a).trace) g' a₀ ∧
-    0 ≤ g' ∧
-    ((∃ i j, s i ≠ s j ∧ (Qᵀ * Proj a₀ * Q) i j ≠ 0) → 0 < g')
-
-theorem wide_strict_downward_correction_fixed_h {f g : ℝ → ℝ} {c₀ h aRef df dg aStar : ℝ}
-    (hh : 0 < h)
-    (hf_deriv : HasDerivAt f df aRef) (hg_deriv : HasDerivAt g dg aRef)
-    (hdf : df ≤ 0) (hdg : 0 < dg)
-    (hf_anti : AntitoneOn f (Set.Ici aRef))
-    (hg_mono : MonotoneOn g (Set.Ici aRef))
-    (hopt : ∀ a : ℝ, c₀ - h * f aStar + h ^ 2 / 2 * g aStar ≤ c₀ - h * f a + h ^ 2 / 2 * g a) :
-    aStar < aRef
-
-theorem wide_strict_downward_correction_lr_opt {f g : ℝ → ℝ} {c₀ aRef df dg aStar : ℝ}
-    (hf_pos : ∀ a, 0 < f a) (hg_pos : ∀ a, 0 < g a)
-    (hf_deriv : HasDerivAt f df aRef) (hg_deriv : HasDerivAt g dg aRef)
-    (hdf : df ≤ 0) (hdg : 0 < dg)
-    (hf_anti : AntitoneOn f (Set.Ici aRef))
-    (hg_mono : MonotoneOn g (Set.Ici aRef))
-    (hopt : ∀ a : ℝ, c₀ - (1 / 2 : ℝ) * (f aStar ^ 2 / g aStar) ≤
-      c₀ - (1 / 2 : ℝ) * (f a ^ 2 / g a)) :
-    aStar < aRef
-
-theorem m39_same_batch_wide_1x2_witness :
-    let X : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2 * Real.sqrt 2, Real.sqrt 2]
-    let μ := stdGaussMeasure (1 * 2 + 1 * 2)
-    let K := (sampleCov X + (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))⁻¹
-    let G := sameBatchG (m := 1) X 1 1
-    let Rmat : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 / 2 : ℝ), 1]
-    let R_exp : ℝ → ℝ → ℝ := fun h a =>
-      ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE 1 z - h • (witnessP1x2 a (fun i j => G z i j) * Rmat)) ^ 2 ∂μ
-    let f_exp : ℝ → ℝ := fun a => ∫ z, witnessF1x2 (G z 0 0) (G z 0 1) a ∂μ
-    let g_exp : ℝ → ℝ := fun a => ∫ z, witnessG1x2 (G z 0 0) (G z 0 1) a ∂μ
-    sampleCov X = Matrix.diagonal ![4, 1] ∧
-    (∀ j : Fin 2, μ[fun z => gaussE 1 z 0 j | matComap G] =ᵐ[μ] fun z => (G z * K) 0 j) ∧
-    (∫ z, (gaussE 1 z - G z * K) 0 0 * (gaussE 1 z - G z * K) 0 0 ∂μ = 1 / 9 ∧
-     ∫ z, (gaussE 1 z - G z * K) 0 1 * (gaussE 1 z - G z * K) 0 1 ∂μ = 1 / 3) ∧
-    (twoEigOpt (1 / 2) 4 1 (1 / 2) = 1 / 2 + Real.log 3 / Real.log 4 ∧
-     7 / 6 < twoEigOpt (1 / 2) 4 1 (1 / 2) ∧
-     twoEigOpt (1 / 2) 4 1 (1 / 2) < twoEigOpt (1 / 2) 4 1 (1 / 4) ∧
-     twoEigOpt (1 / 2) 4 1 (1 / 4) < 25 / 18 ∧
-     (25 / 18 : ℝ) < 3 / 2 ∧
-     Tendsto (fun N : ℕ => twoEigOpt (1 / 2) 4 1 (1 / (N : ℝ))) atTop (nhds (3 / 2))) ∧
-    (∀ h a, R_exp h a = 1 - h * f_exp a + h ^ 2 / 2 * g_exp a) ∧
-    (∀ h > 0, ∀ aStar, (∀ a, R_exp h aStar ≤ R_exp h a) → aStar < twoEigOpt (1 / 2) 4 1 (1 / 2)) ∧
-    (∀ aStar, (∀ a, 1 - (1 / 2 : ℝ) * (f_exp aStar ^ 2 / g_exp aStar) ≤
-        1 - (1 / 2 : ℝ) * (f_exp a ^ 2 / g_exp a)) → aStar < twoEigOpt (1 / 2) 4 1 (1 / 2))
 
 ```

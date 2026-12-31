@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e96578a`, committed `2026-12-31 15:43:35 +0000`)
-- **Generated**: `2026-12-31 15:50 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 313 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `313` Lean files (`324,559` lines), **`2216`** public `theorem` declarations, **`1595`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a4492e2`, committed `2026-12-31 16:47:21 +0000`)
+- **Generated**: `2026-12-31 16:54 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 314 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `314` Lean files (`327,378` lines), **`2219`** public `theorem` declarations, **`1610`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
-## All 220 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 221 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -14695,7 +14695,7 @@ theorem o49_nonquad_critical_batch_witness :
 
 ```
 
-## === Pillar `D` (47 modules) ===
+## === Pillar `D` (48 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -18614,6 +18614,56 @@ theorem d45_delayed_plateau_stage1_witness :
       ∀ k : ℕ, k ≤ 1000 →
         let full := (attnGrokFullStep 4 16 (1 / 4) (1 / 1000))^[t₁ + k] (0, 0, fun _ => 0)
         (1 / 8 : ℝ) < attnGrokTestLoss 16 full.1 full.2.1
+
+```
+
+### `D45` — D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + 2)`-Parameter — Softmax-Attention vs. Lookup-Memorizer System
+*File*: `TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean` (2819 lines | 3 theorems, 15 lemmas, 9 defs)
+
+```lean
+theorem phase1_exit {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam)
+    (hlam : lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2 ≤ 1 / 100) :
+    ∃ t₁ : ℕ, (t₁ : ℝ) ≤ 6 * (N : ℝ) / η + 1 ∧
+      let s₁ := (attnGrokRedStep N N η lam)^[t₁] (0, 0, 0)
+      (3 / 4 : ℝ) ≤ s₁.2.2 ∧ s₁.2.2 ≤ 13 / 16 ∧
+      (1 / 8 : ℝ) ≤ s₁.1 ∧ s₁.1 ≤ 5 / 8 ∧
+      0 ≤ s₁.2.1 ∧ s₁.2.1 ≤ 1 ∧
+      s₁.1 ≤ s₁.2.1 ^ 2 ∧ s₁.2.1 ^ 2 ≤ 3 * s₁.1 + 1 ∧
+      (1 / 8 : ℝ) ≤ 1 - s₁.2.1 * attnProb N s₁.1 - s₁.2.2 ∧
+      grokCe N * grokEst N lam s₁.1 (attnProb N s₁.1) s₁.2.1 ≤
+        1 - s₁.2.1 * attnProb N s₁.1 - s₁.2.2 ∧
+      redTrainLoss N s₁ ≤ 1 / 32
+
+theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam)
+    (hlam : lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 4 ≤ 1 / 100000) :
+    ∃ t₁ t₂ t₃ t₄ : ℕ,
+      t₁ ≤ t₂ ∧ t₂ ≤ t₃ ∧ t₃ ≤ t₄ ∧
+      (t₁ : ℝ) ≤ 6 * (N : ℝ) / η + 1 ∧
+      ((t₂ - t₁ : ℕ) : ℝ) ≤ 320 * (7 + Real.log (N : ℝ)) / (η * lam) + 2 ∧
+      ((t₃ - t₂ : ℕ) : ℝ) ≤
+        4 * Real.log (N : ℝ) / η *
+          Real.log (1 / (lam * Real.log (N : ℝ) * (2 + Real.log (N : ℝ)))) + 1 ∧
+      ((t₄ - t₃ : ℕ) : ℝ) ≤ 6 / (η * lam) + 1 ∧
+      let f₁ := (attnGrokFullStep N N η lam)^[t₁] (0, 0, fun _ => 0)
+      let f₄ := (attnGrokFullStep N N η lam)^[t₄] (0, 0, fun _ => 0)
+      redTrainLoss N ((attnGrokRedStep N N η lam)^[t₁] (0, 0, 0)) ≤ 1 / 32 ∧
+      (3 / 4 : ℝ) ≤ f₁.2.2 ⟨0, by omega⟩ ∧
+      (∀ k : ℕ, (k : ℝ) * η * lam ≤ 1 / 4 →
+        let fk := (attnGrokFullStep N N η lam)^[t₁ + k] (0, 0, fun _ => 0)
+        (1 / 8 : ℝ) < attnGrokTestLoss N fk.1 fk.2.1) ∧
+      attnGrokTestLoss N f₄.1 f₄.2.1 ≤ 1 / 50
+
+theorem d45_full_grokking_witness :
+    ∃ t₁ t₄ : ℕ, t₁ ≤ 1572865 ∧ t₁ ≤ t₄ ∧
+      redTrainLoss 65536
+        ((attnGrokRedStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₁] (0, 0, 0)) ≤ 1 / 32 ∧
+      (∀ k : ℕ, k ≤ 200000000000000 →
+        let fk := (attnGrokFullStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₁ + k] (0, 0, fun _ => 0)
+        (1 / 8 : ℝ) < attnGrokTestLoss 65536 fk.1 fk.2.1) ∧
+      let f₄ := (attnGrokFullStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₄] (0, 0, fun _ => 0)
+      attnGrokTestLoss 65536 f₄.1 f₄.2.1 ≤ 1 / 50
 
 ```
 

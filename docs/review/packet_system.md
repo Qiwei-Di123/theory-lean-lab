@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e96578a`, committed `2026-12-31 15:43:35 +0000`)
-- **Generated**: `2026-12-31 15:50 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 313 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `313` Lean files (`324,559` lines), **`2216`** public `theorem` declarations, **`1595`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a4492e2`, committed `2026-12-31 16:47:21 +0000`)
+- **Generated**: `2026-12-31 16:54 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 314 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `314` Lean files (`327,378` lines), **`2219`** public `theorem` declarations, **`1610`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -338,7 +338,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O48`** (8 thms): O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`): — Gauge-Covariant Two-Sided Polar Balance Preservation on…
 - **`O49`** (21 thms): O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (Wi…
 
-#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (47 core modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (48 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -385,6 +385,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D43`** (6 thms): D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Un…
 - **`D44`** (7 thms): D44 (`D × O` | `O15 × E07 × O41 × O45 × M31`): — Anisotropic Shaped Weight Decay as Implicit Spectral Filterin…
 - **`D45`** (4 thms): D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the …
+- **`D45`** (3 thms): D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + …
 - **`D46`** (3 thms): D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable He…
 
 #### Macro Layer (`M`) — Macroscopic Effective Theory (42 core modules)
@@ -1925,6 +1926,58 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `D45` — D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + 2)`-Parameter — Softmax-Attention vs. Lookup-Memorizer System
+*File*: `TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean` (2819 lines | 3 theorems, 15 lemmas, 9 defs)
+
+**Definitions**: `grokCe`, `grokPtgt`, `grokBtgt`, `grokD`, `grokEst`, `grokEhi`, `InP1Inv`, `InP2Inv`, `InP3Inv`
+
+```lean
+theorem phase1_exit {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam)
+    (hlam : lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2 ≤ 1 / 100) :
+    ∃ t₁ : ℕ, (t₁ : ℝ) ≤ 6 * (N : ℝ) / η + 1 ∧
+      let s₁ := (attnGrokRedStep N N η lam)^[t₁] (0, 0, 0)
+      (3 / 4 : ℝ) ≤ s₁.2.2 ∧ s₁.2.2 ≤ 13 / 16 ∧
+      (1 / 8 : ℝ) ≤ s₁.1 ∧ s₁.1 ≤ 5 / 8 ∧
+      0 ≤ s₁.2.1 ∧ s₁.2.1 ≤ 1 ∧
+      s₁.1 ≤ s₁.2.1 ^ 2 ∧ s₁.2.1 ^ 2 ≤ 3 * s₁.1 + 1 ∧
+      (1 / 8 : ℝ) ≤ 1 - s₁.2.1 * attnProb N s₁.1 - s₁.2.2 ∧
+      grokCe N * grokEst N lam s₁.1 (attnProb N s₁.1) s₁.2.1 ≤
+        1 - s₁.2.1 * attnProb N s₁.1 - s₁.2.2 ∧
+      redTrainLoss N s₁ ≤ 1 / 32
+
+theorem attnGrokFull_autonomous_three_phase_grokking {N : ℕ} (hN : 65536 ≤ N) {η lam : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam)
+    (hlam : lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 4 ≤ 1 / 100000) :
+    ∃ t₁ t₂ t₃ t₄ : ℕ,
+      t₁ ≤ t₂ ∧ t₂ ≤ t₃ ∧ t₃ ≤ t₄ ∧
+      (t₁ : ℝ) ≤ 6 * (N : ℝ) / η + 1 ∧
+      ((t₂ - t₁ : ℕ) : ℝ) ≤ 320 * (7 + Real.log (N : ℝ)) / (η * lam) + 2 ∧
+      ((t₃ - t₂ : ℕ) : ℝ) ≤
+        4 * Real.log (N : ℝ) / η *
+          Real.log (1 / (lam * Real.log (N : ℝ) * (2 + Real.log (N : ℝ)))) + 1 ∧
+      ((t₄ - t₃ : ℕ) : ℝ) ≤ 6 / (η * lam) + 1 ∧
+      let f₁ := (attnGrokFullStep N N η lam)^[t₁] (0, 0, fun _ => 0)
+      let f₄ := (attnGrokFullStep N N η lam)^[t₄] (0, 0, fun _ => 0)
+      redTrainLoss N ((attnGrokRedStep N N η lam)^[t₁] (0, 0, 0)) ≤ 1 / 32 ∧
+      (3 / 4 : ℝ) ≤ f₁.2.2 ⟨0, by omega⟩ ∧
+      (∀ k : ℕ, (k : ℝ) * η * lam ≤ 1 / 4 →
+        let fk := (attnGrokFullStep N N η lam)^[t₁ + k] (0, 0, fun _ => 0)
+        (1 / 8 : ℝ) < attnGrokTestLoss N fk.1 fk.2.1) ∧
+      attnGrokTestLoss N f₄.1 f₄.2.1 ≤ 1 / 50
+
+theorem d45_full_grokking_witness :
+    ∃ t₁ t₄ : ℕ, t₁ ≤ 1572865 ∧ t₁ ≤ t₄ ∧
+      redTrainLoss 65536
+        ((attnGrokRedStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₁] (0, 0, 0)) ≤ 1 / 32 ∧
+      (∀ k : ℕ, k ≤ 200000000000000 →
+        let fk := (attnGrokFullStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₁ + k] (0, 0, fun _ => 0)
+        (1 / 8 : ℝ) < attnGrokTestLoss 65536 fk.1 fk.2.1) ∧
+      let f₄ := (attnGrokFullStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₄] (0, 0, fun _ => 0)
+      attnGrokTestLoss 65536 f₄.1 f₄.2.1 ≤ 1 / 50
+
+```
+
 ### `A45` — A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asymmetric Polar Training — With True End-to-End Backpropagated Gradients
 *File*: `TheoryLab/NNSubRiemannian/A45AttnTruePLAsymPolar.lean` (2281 lines | 6 theorems, 32 lemmas, 11 defs)
 
@@ -2013,75 +2066,5 @@ theorem a45_t_gt_d_complementary_attn_witness :
           Real.sqrt (tokNormSq (fun i => preNormAttnState 1 (1 / 2) B (W τ) X₀ 2 i - YStar i)) ≤
             4 * h * featM 1 2 ^ 2 / progQ 1 2 1 (1 / 2) (1 / 2) σ ∧
           (∀ t ≤ τ, ∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ))
-
-```
-
-### `D46` — D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable Held-Out Prediction Gap
-*File*: `TheoryLab/NNSubRiemannian/D46EpochOrderHolonomyObs.lean` (3319 lines | 3 theorems, 38 lemmas, 24 defs)
-
-**Definitions**: `tube`, `compField`, `TubularFiberSpec`, `epochIter`, `eulerEpoch`, `epochTraj`, `orderDriftTerm`, `orderDrift`, `rotVec`, `rotVecJ`, `pair5`, `rotW1`, `rotW2`, `rotPhi`, `rotPsi`, `rotPiCLM`, `rotE1`, `rotE2`, ... (+6 more)
-
-```lean
-theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
-    {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
-    {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
-    (hN : 1 ≤ N)
-    {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
-    {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
-    {z₀ : EuclideanSpace ℝ (Fin p)} (hz₀ : Φ z₀ = 0)
-    {T : ℝ} (hT : 0 < T)
-    {z : ℝ → EuclideanSpace ℝ (Fin p)} (hz_init : z 0 = z₀)
-    (hz_ode : ∀ s ∈ Set.Icc (0 : ℝ) T, Φ (z s) = 0 ∧ HasDerivAt z (orderDrift Φ a ν (z s)) s) :
-    ∃ (C_T η₀ : ℝ), 0 < C_T ∧ 0 < η₀ ∧
-      ∀ η : ℝ, 0 < η → η ≤ η₀ →
-        let K := Nat.floor (T / η ^ 2)
-        (∀ (ω : Fin K → Equiv.Perm (Fin N)) (k : ℕ), epochTraj Φ a η z₀ ω k ∈ tube Φ r) ∧
-        ∑ ω : Fin K → Equiv.Perm (Fin N),
-          prodWeight ν ω *
-            ((Finset.range (K + 1)).sup' (by simp) fun k =>
-              ‖epochTraj Φ a η z₀ ω k - z ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C_T * η ^ 2
-
-theorem unprojected_epoch_sgd_observable_tracking {p q m N : ℕ}
-    {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
-    {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
-    (hN : 1 ≤ N)
-    {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
-    {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
-    {z₀ : EuclideanSpace ℝ (Fin p)} (hz₀ : Φ z₀ = 0)
-    {T : ℝ} (hT : 0 < T)
-    {z : ℝ → EuclideanSpace ℝ (Fin p)} (hz_init : z 0 = z₀)
-    (hz_ode : ∀ s ∈ Set.Icc (0 : ℝ) T, Φ (z s) = 0 ∧ HasDerivAt z (orderDrift Φ a ν (z s)) s)
-    {Ψ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin m)} {L_Ψ : ℝ} (hLΨ : 0 ≤ L_Ψ)
-    (hΨ_lip : ∀ x ∈ tube Φ r, ∀ y ∈ tube Φ r, ‖Ψ x - Ψ y‖ ≤ L_Ψ * ‖x - y‖) :
-    ∃ (C_T η₀ : ℝ), 0 < C_T ∧ 0 < η₀ ∧
-      ∀ η : ℝ, 0 < η → η ≤ η₀ →
-        let K := Nat.floor (T / η ^ 2)
-        ∑ ω : Fin K → Equiv.Perm (Fin N),
-          prodWeight ν ω *
-            ((Finset.range (K + 1)).sup' (by simp) fun k =>
-              ‖Ψ (epochTraj Φ a η z₀ ω k) - Ψ (z ((k : ℝ) * η ^ 2))‖ ^ 2) ≤
-            C_T * L_Ψ ^ 2 * η ^ 2
-
-theorem rotation_epoch_order_obs_witness :
-    let ν_fwd : Equiv.Perm (Fin 3) → ℝ := fun π => if π = 1 then 1 else 0
-    let ν_rev : Equiv.Perm (Fin 3) → ℝ := fun π => if π = Equiv.swap 0 2 then 1 else 0
-    (∀ z, rotPhi z = 0 → vertCouplingPlus rotPhi z rotE1 rotE2 = 0 ∧
-        vertCouplingMinus rotPhi z rotE1 rotE2 = -rotEPhi) ∧
-    (∀ s : ℝ, rotPhi (rotSlow 1 s) = 0 ∧ rotPhi (rotSlow (-1) s) = 0 ∧
-        rotTestLoss (rotSlow 1 s) = 1 - Real.sin s ∧ rotTestLoss (rotSlow (-1) s) = 1 + Real.sin s) ∧
-    (rotTestLoss (rotSlow 1 (Real.pi / 2)) = 0 ∧ rotTestLoss (rotSlow (-1) (Real.pi / 2)) = 2) ∧
-    (∃ (C η₀ : ℝ), 0 < C ∧ 0 < η₀ ∧
-      ∀ η : ℝ, 0 < η → η ≤ η₀ →
-        let K := Nat.floor ((Real.pi / 2) / η ^ 2)
-        ((Finset.range (K + 1)).sup' (by simp) fun k =>
-            ‖epochTraj rotPhi rotTargets η rotInit (fun _ : Fin K => (1 : Equiv.Perm (Fin 3))) k -
-              rotSlow 1 ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C * η ^ 2 ∧
-        ((Finset.range (K + 1)).sup' (by simp) fun k =>
-            ‖epochTraj rotPhi rotTargets η rotInit (fun _ : Fin K => Equiv.swap (0 : Fin 3) 2) k -
-              rotSlow (-1) ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C * η ^ 2)
 
 ```

@@ -9385,3 +9385,20 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 在 `D45AttnGrokDelayedPlateauStage1.lean` 的耦合 `(N + 2)` 参数系统 `attnGrokFullStep` 上，Python 已对 `N = 64, 100, 128, 256`、`T = N`、`λ = 10⁻⁴..10⁻⁵` 验证了**四次项精确对消准稳态下界**：
     `e_t ≥ λ (1 + w p (1 - p) β) / (λ + 1/N + p² + w² p² (1 - p)²)`（全程 `min_r = 1.0000`；放宽为 `c_e = 0.90` 后在 `β ∈ [0, 4.4], w ∈ [0, 3.4], p ≤ 0.3` 上 1 步边界裕度恒为 `+0.0918 > 0`），直接把 `w² p² (1 - p)² β` 在 `Δβ` 中精确消掉，得到 `N w p (1 - p) > (1 + N λ + N p²) β`！
   - Phase 1 不变量 `m ≤ w ≤ (3/2) m`、`β ≤ m / 2`、`β ≥ (3/8) m² - 2 m / N` 在 `N = 64..256` 全部成立，退出时 `w ≥ 0.83, β ≥ 0.34, m ≥ 0.75`，随后 `β` 以 `Θ(η λ)` 指数逃逸至 `p ≥ 1/4`，再接入 `D45 Stage 1` 的 `attnGrokRed_phase3_exp_m_decay` 即可闭环**完全自主、零假设**的 Phase 1 (`O(N/η)`) → Phase 2 (`Ω(1/(ηλ))` 延迟平台) → Phase 3 (`O(log T/(ηλ))` 顿悟、`testLoss ≤ 1/50`) 端到端定理！
+
+---
+
+## `D45 Stage 2` 自主三阶段 Grokking 闭环交接检查点 (`D45AttnGrokFullGrokking.lean`, 314 个 Lean 文件 — 50 分钟截止，待下小时 1 次提交收官)
+- **当前状态**：`🟡 IN_PROGRESS / HANDOFF`（**尚未**标为 `🟢 VERIFIED`；`CONJECTURES.md` 与 `FRAMEWORK.md` 均未提前晋升）。代码已推送至 `auto-explore` commit `a4492e2`（`check_integrity.py`：`314` 个 Lean 文件，**`0 sorry`，`0` 自定义公理**；CI `53002485626` 已通过除以下 6 处琐碎 tactic 行外的全部模块，包括 **`phase1_exit`、`attnProb_taylor2_p_bound`、`attnGrokFull_autonomous_three_phase_grokking`、`d45_full_grokking_witness`**！）。
+- **已搭建的完整目标（零弱化、零代理梯度、零 ODE/IFT 外置假设）**：
+  1. `attnGrokFull_autonomous_three_phase_grokking`：在完整 `(N + 2)` 参数 `D43AttnGrok.attnGrokFullStep N N η lam` 上，从精确零 `(0, 0, fun _ => 0)` 出发，对**所有** `N ≥ 65536`、`0 < η ≤ 1 / 4`、`0 < lam`、`lam * N * (1 + log N)⁴ ≤ 1 / 100000`，同时证出：(1) Phase 1 快速记忆（`t₁ ≤ 6 N / η + 1`，`trainLoss ≤ 1 / 32`，`M_0 ≥ 3 / 4`）；(2) Phase 2 `Ω(1 / (η λ))` 延迟平台（所有 `k η lam ≤ 1 / 4` 均有 `testLoss > 1 / 8`，复用 `D45 Stage 1`）与精确四次项对消准稳态下界 `grokCe N * grokEst ≤ e`（`grokCe N = 1 - 1 / (4 (1 + log N))`，`attnProb_taylor2_p_bound` 乘性 `p` 余项用 `w * p ≤ 1` 全局消去 `w`）；(3) Phase 3 永久锁定 `b ≥ b_tgt ∧ w ≥ √b_tgt`、残差坍缩 `e ≤ grokEhi N lam = 6 λ log N (2 + log N)`，并复用 `D45 Stage 1` 指数衰减达成 **`testLoss ≤ 1 / 50`**！
+  2. `d45_full_grokking_witness`：`N = 65536, T = 65536, η = 1/4, lam = 1 / 200000000000000` 全 `65,538` 参数自主顿悟实例（`t₁ ≤ 1,572,865` 记忆 → `k ≤ 2 × 10¹⁴` 平台、`> 1.27 × 10⁸×` 延迟 → `testLoss ≤ 1 / 50`）。
+- **下小时触发精确 6 处收官清单（来自 CI `53002485626`，`a4492e2`）**：
+  1. `phase1_step_scalar` (`646, 657, 708, 714`)：把未受限的 `linarith` 改为 `linarith only [...]`（避免 `SimplexAlgorithm` 超时与展开）。
+  2. `beta_drift_lower_bound` (`1116, 1138`)：`1116` 目标为 `√b * (-(p * exp b * 2) + p² * exp b + exp b)⁻¹ = √b * (exp b)⁻¹ * (1 - p * 2 + p²)⁻¹`，用 `mul_inv` + `ring` 显式改写；`1138` 改用 `linarith only [...]` / `nlinarith only [...]`。
+  3. `w_drift_pos_at_sqrt_btgt` (`1327, 1369`)：`1369` 改用 `linarith [mul_lt_mul_of_pos_left hmain hlam0]`（结合律 `lam * w * D = lam * (w * D)`）；补全 `1327` 的显式 `linarith only`。
+  4. `est_lower_step_scalar` (`1484`)：仅剩 1 处 `SimplexAlgorithm` 超时，改为显式 `linarith only [...]`。
+  5. `phase2_step_and_escape` (`2050, 2051, 2053, 2076, 2079, 2087`)：补齐 `hx_tiny`（`w ≤ 4, p ≤ 1/2000`）、`hm'_le1` 的 `div_le_one` 显式参数（避开 `?m.3409`）与 `hb'_w2` 的 `linarith only`。
+  6. `phase3_step` (`2214, 2218, 2221, 2226, 2278, 2285, 2296, 2308, 2327`)：**直接删除未使用的冗余 `hwp'_le1`（`2287–2303`，`e' ≥ 0` 已蕴含 `w' p' ≤ 1`）**；`2226` 用 `rw [mul_assoc]; exact mul_lt_mul_of_pos_left _ hlam0`；`2285` 显式写出 `hm'_le1`；`2296, 2308` 把 `dsimp only [s', attnGrokRedStep, x, e, p]` 后的 `linarith` 改为 `ring_nf` + `linarith only`；`2327` 用 `add_nonneg zero_le_one (mul_nonneg ...)` 证明 `grokEst ≥ 0`。
+- **修复并推过 CI 后**：执行 Role 3 双轴防作弊审计（`FULL_TARGET` / `EXACT_INSTANCE` 对标量匹配键模型，并明确披露 `N ≥ 65536, T = N, lam * N * (1 + log N)⁴ ≤ 1/100000`，`D-5` 整体保持 `🟡 PROTOTYPE`），更新 `CONJECTURES.md` / `DIGEST.md` / `FRAMEWORK.md` 并刷新 `docs/review/`。
+
