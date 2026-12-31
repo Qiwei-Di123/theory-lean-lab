@@ -20,14 +20,104 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5752dc9`, committed `2026-12-31 17:57:33 +0000`)
-- **Generated**: `2026-12-31 18:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 314 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `314` Lean files (`328,051` lines), **`2219`** public `theorem` declarations, **`1610`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `904b8d3`, committed `2026-12-31 19:47:41 +0000`)
+- **Generated**: `2026-12-31 19:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 316 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `316` Lean files (`330,691` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A46` — A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa
+*File*: `TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean` (1502 lines | 6 theorems, 21 lemmas, 6 defs)
+
+**Definitions**: `InPosCone`, `tokMax2`, `postNormAttnLayer`, `postNormAttnStack`, `cTanh`, `stepCone`
+
+```lean
+theorem postNorm_global_cone_collapse_of_W_eq_alpha_id {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {α : ℝ} (hα : 0 < α) (B : ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (X₀ : Fin T → Euc d) (hX₀ : ∀ i k, 0 < X₀ i k) :
+    ∀ (i : Fin T) (k : Fin d),
+      Tendsto (fun ℓ => postNormAttnStack 0 B (fun _ => α • 1) ℓ X₀ i k) atTop (𝓝 1)
+
+theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : Matrix (Fin d) (Fin d) ℝ)
+    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    {X : Fin T → Euc d} (hX : InPosCone (6 / 5) (99 / 100) X) :
+    (∀ i k, (14 : ℝ) ≤ (X i + matCLM W (tanhVec (attnAvg B X i))) k) ∧
+    InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)
+
+theorem postNorm_attn_learnedB_contraction_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : Matrix (Fin d) (Fin d) ℝ)
+    (hB : ‖matCLM B‖ ≤ 1 / (500 * (d : ℝ)))
+    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    (hW_op : ‖matCLM (W - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100) :
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
+      InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)) ∧
+    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
+      tokMax2 hT (fun i => postNormAttnLayer ε B W X' i - postNormAttnLayer ε B W X i) ≤
+        (9 / 10 : ℝ) * tokMax2 hT (fun i => X' i - X i))
+
+theorem postNorm_depth_L_token_collapse_and_sensitivity {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (hB : ∀ ℓ, ‖matCLM (B ℓ)‖ ≤ 1 / (500 * (d : ℝ)))
+    (hW_row : ∀ ℓ (k : Fin d),
+      ∑ r : Fin d, |(W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    (hW_op : ∀ ℓ, ‖matCLM (W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100)
+    (L : ℕ) :
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
+      InPosCone (6 / 5) (99 / 100) (postNormAttnStack ε B W L X)) ∧
+    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
+      tokMax2 hT (fun i => postNormAttnStack ε B W L X' i - postNormAttnStack ε B W L X i) ≤
+        (9 / 10 : ℝ) ^ L * tokMax2 hT (fun i => X' i - X i)) ∧
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → ∀ i j : Fin T,
+      ‖postNormAttnStack ε B W L X i - postNormAttnStack ε B W L X j‖ ≤
+        2 * (9 / 10 : ℝ) ^ L * tokMax2 hT (fun r => X r - X ⟨0, hT⟩))
+
+theorem postNorm_small_t_expansion_counterexample :
+    ∃ (δ : ℝ), 0 < δ ∧
+      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
+      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
+      let W : Matrix (Fin 2) (Fin 2) ℝ := (1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ) W
+      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
+        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i)
+
+theorem a46_postNorm_general_d_witness :
+    let B : Matrix (Fin 4) (Fin 4) ℝ :=
+      Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 2000)
+    let W : Matrix (Fin 4) (Fin 4) ℝ :=
+      (40 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) +
+        Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 4)
+    let X₀ : Fin 3 → Euc 4 := fun i =>
+      match i with
+      | 0 => WithLp.toLp 2 ![1, 1, 1, 1]
+      | 1 => WithLp.toLp 2 ![104 / 100, 95 / 100, 1, 1]
+      | 2 => WithLp.toLp 2 ![95 / 100, 104 / 100, 1, 1]
+    (InPosCone (6 / 5) (99 / 100) X₀ ∧
+      attnProb B X₀ 0 0 < attnProb B X₀ 0 1) ∧
+    (∀ (L : ℕ) (i j : Fin 3),
+      ‖postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ i -
+        postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ j‖ ≤
+      2 * (9 / 10 : ℝ) ^ L *
+        tokMax2 (by norm_num : 0 < 3) (fun r => X₀ r - X₀ 0)) ∧
+    (∀ (i : Fin 3) (k : Fin 4),
+      Tendsto (fun ℓ =>
+        postNormAttnStack 0 (fun _ => B) (fun _ => (1 : ℝ) • 1) ℓ
+          (fun _ => WithLp.toLp 2 ![1, 10, 2, 5]) i k) atTop (𝓝 1)) ∧
+    (∃ δ : ℝ, 0 < δ ∧
+      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
+      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
+      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ)
+        ((1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
+        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i))
+
+```
 
 ### `D45` — D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + 2)`-Parameter — Softmax-Attention vs. Lookup-Memorizer System
 *File*: `TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean` (3492 lines | 3 theorems, 15 lemmas, 9 defs)
@@ -220,96 +310,5 @@ theorem wide_polar_1xn_counterexample_on_null_sphere :
     uNorm u₀ = 4 ∧
     phi lam k 1 0 (uNorm u₀) = 0 ∧
     (volume : Measure (Fin 2 → ℝ)) {u | u ≠ 0 ∧ phi lam k 1 0 (uNorm u) = 0} = 0
-
-```
-
-### `M37` — M37-R Closure (`M37WidePolarGaussianLaw.lean` | Reuses Immutable ID `M37`): — Genuine Mathlib Gaussian Random-Matrix Law, A.S. Full Rank & Eigenspace Mixing, — and Exact Identifica
-*File*: `TheoryLab/NNSubRiemannian/M37WidePolarGaussianLaw.lean` (1563 lines | 11 theorems, 6 lemmas, 6 defs)
-
-**Definitions**: `gaussX`, `gaussZ`, `noisyGrad`, `rotVecMap`, `rotEquiv`, `orthRightEquiv`
-
-```lean
-theorem orthEquiv_measurePreserving_stdGauss {k : ℕ} (T : (Fin k → ℝ) ≃ₗ[ℝ] (Fin k → ℝ))
-    (hnorm : ∀ z, sqNormVec (T z) = sqNormVec z) :
-    MeasurePreserving T (stdGaussMeasure k) (stdGaussMeasure k)
-
-theorem mvPolynomial_zero_set_volume_zero :
-    ∀ (k : ℕ) (p : MvPolynomial (Fin k) ℝ), p ≠ 0 →
-      (volume : Measure (Fin k → ℝ)) {z | MvPolynomial.eval z p = 0} = 0
-  | 0, p, hp => by
-      have hempty : {z : Fin 0 → ℝ | MvPolynomial.eval z p = 0} = ∅
-
-theorem stdGaussMeasure_mvPoly_zero_null {k : ℕ} (p : MvPolynomial (Fin k) ℝ) (hp : p ≠ 0) :
-    stdGaussMeasure k {z | MvPolynomial.eval z p = 0} = 0
-
-theorem noisyGrad_law_eq_gaussX {m n : ℕ} {B τ : ℝ} (hB : 0 < B) :
-    let μ := stdGaussMeasure (m * n + m * n)
-    let Nfun : (Fin (m * n + m * n) → ℝ) → (Fin m → Fin n → ℝ) := fun z i j => noisyGrad B τ z i j
-    let Xfun : (Fin (m * n + m * n) → ℝ) → (Fin m → Fin n → ℝ) := fun z i j => gaussX z i j
-    μ.map Nfun = μ.map Xfun
-
-theorem noisyGrad_cov_exact {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
-    (i₁ i₂ : Fin m) (j₁ j₂ : Fin n) :
-    let μ := stdGaussMeasure (m * n + m * n)
-    ∫ z, noisyGrad B τ z i₁ j₁ ∂μ = 0 ∧
-    ∫ z, noisyGrad B τ z i₁ j₁ * noisyGrad B τ z i₂ j₂ ∂μ =
-      if i₁ = i₂ ∧ j₁ = j₂ then 1 else 0
-
-theorem noisyGrad_posterior_condExp {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
-    (i : Fin m) (j : Fin n) :
-    let μ := stdGaussMeasure (m * n + m * n)
-    let N := noisyGrad (m := m) (n := n) B τ
-    μ[fun z => gaussX z i j | matComap N] =ᵐ[μ] fun z => batchSignalFactor B τ * N z i j
-
-theorem gaussian_postStepRisk_eq_oneStepRisk {m n : ℕ} {B τ h : ℝ} (hB : 0 < B)
-    (P : (Fin m → Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
-    (hPm : ∀ i j, Measurable (fun M => P M i j))
-    (hPbd : ∀ M, SpecLe (P M) 1)
-    (Rmat : Matrix (Fin n) (Fin n) ℝ) :
-    let μ := stdGaussMeasure (m * n + m * n)
-    let N := noisyGrad (m := m) (n := n) B τ
-    let f_val : ℝ := ∫ z, frobInner (gaussX z) (P (fun i j => gaussX z i j) * Rmat) ∂μ
-    let g_val : ℝ := ∫ z, frobNorm (P (fun i j => gaussX z i j) * Rmat) ^ 2 ∂μ
-    ∫ z, (1 / 2 : ℝ) * frobNorm (gaussX z - h • (P (fun i j => N z i j) * Rmat)) ^ 2 ∂μ =
-      oneStepRisk (m * n : ℝ) B τ h (fun _ => f_val) (fun _ => g_val) 0
-
-theorem noisyGrad_as_full_row_rank {m n : ℕ} (hmn : m ≤ n) {B τ a : ℝ} (hB : 0 < B)
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j) :
-    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * n)),
-      let A := noisyGrad B τ z * orthDiag Q (fun j => c j ^ (1 / 2 - a))
-      IsUnit (A * Aᵀ).det
-
-theorem noisyGrad_as_full_col_rank {m n : ℕ} (hnm : n ≤ m) {B τ a : ℝ} (hB : 0 < B)
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j) :
-    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * n)),
-      let A := noisyGrad B τ z * orthDiag Q (fun j => c j ^ (1 / 2 - a))
-      IsUnit (Aᵀ * A).det
-
-theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
-    {B τ a : ℝ} (hB : 0 < B)
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
-    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j)
-    {i₀ j₀ : Fin n} (hne : i₀ ≠ j₀) :
-    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * n)),
-      let A := noisyGrad B τ z * orthDiag Q (fun j => c j ^ (1 / 2 - a))
-      let Proj := Aᵀ * (A * Aᵀ)⁻¹ * A
-      IsUnit (A * Aᵀ).det ∧ (Qᵀ * Proj * Q) i₀ j₀ ≠ 0
-
-theorem gaussian_wide_1x2_end_to_end_witness :
-    let μ := stdGaussMeasure (1 * 2 + 1 * 2)
-    let c : Fin 2 → ℝ := ![4, 1]
-    let Q : Matrix (Fin 2) (Fin 2) ℝ := 1
-    let Rmat : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1]
-    let P_a : ℝ → (Fin 1 → Fin 2 → ℝ) → Matrix (Fin 1) (Fin 2) ℝ := fun a M =>
-      let a₀ := M 0 0 * (2 : ℝ) ^ (1 - 2 * a)
-      let a₁ := M 0 1
-      let nm := Real.sqrt (a₀ ^ 2 + a₁ ^ 2)
-      Matrix.of fun _ j => if j = 0 then a₀ / nm else a₁ / nm
-    let f_indep : ℝ → ℝ := fun a => ∫ z, frobInner (gaussX z) (P_a a (fun i j => gaussX z i j) * Rmat) ∂μ
-    let g_indep : ℝ → ℝ := fun a => ∫ z, frobNorm (P_a a (fun i j => gaussX z i j) * Rmat) ^ 2 ∂μ
-    (∀ B > 0, ∀ j : Fin 2,
-      μ[fun z => gaussX z 0 j | matComap (noisyGrad (m
 
 ```

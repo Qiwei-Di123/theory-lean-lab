@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5752dc9`, committed `2026-12-31 17:57:33 +0000`)
-- **Generated**: `2026-12-31 18:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 314 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `314` Lean files (`328,051` lines), **`2219`** public `theorem` declarations, **`1610`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `904b8d3`, committed `2026-12-31 19:47:41 +0000`)
+- **Generated**: `2026-12-31 19:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 316 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `316` Lean files (`330,691` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -236,7 +236,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (45 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (46 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -282,8 +282,9 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A43`** (13 thms): A43 (`A-3` | `A39 × A41`): — Multi-Token Self-Attention Transformer Pre-Norm vs. Post-Norm `RMSNorm_ε` Conditi…
 - **`A44`** (13 thms): A44 (`A-3` | `A39 × A41 × A43`): — Exact Backpropagation PL, Multi-Step Joint `(B_t, W_t)` Pre-Norm Self-Atten…
 - **`A45`** (6 thms): A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asy…
+- **`A46`** (6 thms): A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction,…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (53 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (54 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -337,6 +338,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O47`** (11 thms): O47 (`O-1` | `O02 × O05 × O15 × O41 × O44 × O45`): — Non-Aligned `(a, b)` Asymmetric Polar Dynamics, Hidden Ly…
 - **`O48`** (8 thms): O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`): — Gauge-Covariant Two-Sided Polar Balance Preservation on…
 - **`O49`** (21 thms): O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (Wi…
+- **`O50`** (6 thms): O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance,…
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (48 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -1926,6 +1928,96 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `A46` — A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa
+*File*: `TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean` (1502 lines | 6 theorems, 21 lemmas, 6 defs)
+
+**Definitions**: `InPosCone`, `tokMax2`, `postNormAttnLayer`, `postNormAttnStack`, `cTanh`, `stepCone`
+
+```lean
+theorem postNorm_global_cone_collapse_of_W_eq_alpha_id {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {α : ℝ} (hα : 0 < α) (B : ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (X₀ : Fin T → Euc d) (hX₀ : ∀ i k, 0 < X₀ i k) :
+    ∀ (i : Fin T) (k : Fin d),
+      Tendsto (fun ℓ => postNormAttnStack 0 B (fun _ => α • 1) ℓ X₀ i k) atTop (𝓝 1)
+
+theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : Matrix (Fin d) (Fin d) ℝ)
+    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    {X : Fin T → Euc d} (hX : InPosCone (6 / 5) (99 / 100) X) :
+    (∀ i k, (14 : ℝ) ≤ (X i + matCLM W (tanhVec (attnAvg B X i))) k) ∧
+    InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)
+
+theorem postNorm_attn_learnedB_contraction_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : Matrix (Fin d) (Fin d) ℝ)
+    (hB : ‖matCLM B‖ ≤ 1 / (500 * (d : ℝ)))
+    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    (hW_op : ‖matCLM (W - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100) :
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
+      InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)) ∧
+    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
+      tokMax2 hT (fun i => postNormAttnLayer ε B W X' i - postNormAttnLayer ε B W X i) ≤
+        (9 / 10 : ℝ) * tokMax2 hT (fun i => X' i - X i))
+
+theorem postNorm_depth_L_token_collapse_and_sensitivity {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (hB : ∀ ℓ, ‖matCLM (B ℓ)‖ ≤ 1 / (500 * (d : ℝ)))
+    (hW_row : ∀ ℓ (k : Fin d),
+      ∑ r : Fin d, |(W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    (hW_op : ∀ ℓ, ‖matCLM (W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100)
+    (L : ℕ) :
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
+      InPosCone (6 / 5) (99 / 100) (postNormAttnStack ε B W L X)) ∧
+    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
+      tokMax2 hT (fun i => postNormAttnStack ε B W L X' i - postNormAttnStack ε B W L X i) ≤
+        (9 / 10 : ℝ) ^ L * tokMax2 hT (fun i => X' i - X i)) ∧
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → ∀ i j : Fin T,
+      ‖postNormAttnStack ε B W L X i - postNormAttnStack ε B W L X j‖ ≤
+        2 * (9 / 10 : ℝ) ^ L * tokMax2 hT (fun r => X r - X ⟨0, hT⟩))
+
+theorem postNorm_small_t_expansion_counterexample :
+    ∃ (δ : ℝ), 0 < δ ∧
+      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
+      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
+      let W : Matrix (Fin 2) (Fin 2) ℝ := (1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ) W
+      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
+        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i)
+
+theorem a46_postNorm_general_d_witness :
+    let B : Matrix (Fin 4) (Fin 4) ℝ :=
+      Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 2000)
+    let W : Matrix (Fin 4) (Fin 4) ℝ :=
+      (40 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) +
+        Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 4)
+    let X₀ : Fin 3 → Euc 4 := fun i =>
+      match i with
+      | 0 => WithLp.toLp 2 ![1, 1, 1, 1]
+      | 1 => WithLp.toLp 2 ![104 / 100, 95 / 100, 1, 1]
+      | 2 => WithLp.toLp 2 ![95 / 100, 104 / 100, 1, 1]
+    (InPosCone (6 / 5) (99 / 100) X₀ ∧
+      attnProb B X₀ 0 0 < attnProb B X₀ 0 1) ∧
+    (∀ (L : ℕ) (i j : Fin 3),
+      ‖postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ i -
+        postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ j‖ ≤
+      2 * (9 / 10 : ℝ) ^ L *
+        tokMax2 (by norm_num : 0 < 3) (fun r => X₀ r - X₀ 0)) ∧
+    (∀ (i : Fin 3) (k : Fin 4),
+      Tendsto (fun ℓ =>
+        postNormAttnStack 0 (fun _ => B) (fun _ => (1 : ℝ) • 1) ℓ
+          (fun _ => WithLp.toLp 2 ![1, 10, 2, 5]) i k) atTop (𝓝 1)) ∧
+    (∃ δ : ℝ, 0 < δ ∧
+      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
+      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
+      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ)
+        ((1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
+        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i))
+
+```
+
 ### `D45` — D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + 2)`-Parameter — Softmax-Attention vs. Lookup-Memorizer System
 *File*: `TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean` (3492 lines | 3 theorems, 15 lemmas, 9 defs)
 
@@ -1975,96 +2067,5 @@ theorem d45_full_grokking_witness :
         (1 / 8 : ℝ) < attnGrokTestLoss 65536 fk.1 fk.2.1) ∧
       let f₄ := (attnGrokFullStep 65536 65536 (1 / 4) (1 / 200000000000000))^[t₄] (0, 0, fun _ => 0)
       attnGrokTestLoss 65536 f₄.1 f₄.2.1 ≤ 1 / 50
-
-```
-
-### `A45` — A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asymmetric Polar Training — With True End-to-End Backpropagated Gradients
-*File*: `TheoryLab/NNSubRiemannian/A45AttnTruePLAsymPolar.lean` (2281 lines | 6 theorems, 32 lemmas, 11 defs)
-
-**Definitions**: `tokInner`, `attnFeat`, `featM`, `featK`, `deltaFromTopR`, `deltaAtR`, `AggFrameCond`, `kantRho`, `progQ`, `radiusStar`, `AsymPolarStepSpec`
-
-```lean
-theorem attnFeat_frob_lip {T d : ℕ} {ε : ℝ} (hT : 0 < T) (hd : 0 < d) (hε : 0 < ε)
-    (B : Matrix (Fin d) (Fin d) ℝ) (X X' : Fin T → Euc d) :
-    Real.sqrt (tokNormSq (fun i => attnFeat ε B X i - attnFeat ε B X' i)) ≤
-      featK d T ε (frobNorm B) * Real.sqrt (tokNormSq (fun i => X i - X' i))
-
-theorem hasDerivAt_preNormAttn_inner_W_line {T d L : ℕ} {ε : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
-    (B W ΔW : Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (X₀ r : Fin T → Euc d) (s : ℝ) :
-    let Ws : Fin L → Matrix (Fin d) (Fin d) ℝ := fun ℓ => W ℓ + s • ΔW ℓ
-    HasDerivAt
-      (fun τ => tokInner r (preNormAttnState ε (1 / (L : ℝ)) B (fun ℓ => W ℓ + τ • ΔW ℓ) X₀ L))
-      (∑ ℓ : Fin L,
-        frobInner (layerGradW (L
-
-theorem preNorm_attn_aggFrame_true_pl {T d L : ℕ} {ε M_B r l u σ : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hMB : 0 ≤ M_B)
-    (hr0 : 0 < r) (hr1 : r ≤ 1) (hl0 : 0 < l) (hlu : l ≤ u)
-    (B W : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
-    (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
-    (hframe : AggFrameCond ε B X₀ σ)
-    (hW : ∀ ℓ, SpecLe (W ℓ) (radiusStar d T ε M_B r l u σ)) :
-    (σ ^ 2 / (2 * (L : ℝ))) * preNormAttnLoss ε B W X₀ YStar ≤
-      ∑ ℓ : Fin L, frobNorm (exactGradW ε B W X₀ YStar ℓ) ^ 2
-
-theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hMB : 0 ≤ M_B)
-    (hr0 : 0 < r) (hr1 : r ≤ 1) (hl0 : 0 < l) (hlu : l ≤ u) (hh0 : 0 < h)
-    (B W W' : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
-    (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
-    (hframe : AggFrameCond ε B X₀ σ)
-    (hW : ∀ ℓ, SpecLe (W ℓ) (radiusStar d T ε M_B r l u σ))
-    (hW' : ∀ ℓ, SpecLe (W' ℓ) (radiusStar d T ε M_B r l u σ))
-    (hstep : AsymPolarStepSpec ε B X₀ YStar r l u h W W')
-    (he_gt : 4 * h * featM d T ^ 2 / progQ d T r l u σ <
-      Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i))) :
-    Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W' X₀ L i - YStar i)) ≤
-      Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B W X₀ L i - YStar i)) -
-        h * progQ d T r l u σ / 2
-
-theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h : ℝ}
-    (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε) (hMB : 0 ≤ M_B)
-    (hr0 : 0 < r) (hr1 : r ≤ 1) (hl0 : 0 < l) (hlu : l ≤ u) (hh0 : 0 < h)
-    (B : Fin L → Matrix (Fin d) (Fin d) ℝ) (X₀ YStar : Fin T → Euc d)
-    (W : ℕ → Fin L → Matrix (Fin d) (Fin d) ℝ)
-    (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
-    (hframe : AggFrameCond ε B X₀ σ)
-    (hW0 : ∀ ℓ, W 0 ℓ = 0)
-    (hstep : ∀ t, Nonempty (AsymPolarStepSpec ε B X₀ YStar r l u h (W t) (W (t + 1))))
-    (he0_pos : 0 < Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)))
-    (he0_le : Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) ≤
-      progQ d T r l u σ * radiusStar d T ε M_B r l u σ / 4)
-    (hh_lt : h < progQ d T r l u σ * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) /
-      (4 * featM d T ^ 2)) :
-    let e : ℕ → ℝ := fun t =>
-      Real.sqrt (tokNormSq (fun i => preNormAttnState ε (1 / (L : ℝ)) B (W t) X₀ L i - YStar i))
-    let τ_bound := ⌈2 * e 0 / (h * progQ d T r l u σ)⌉₊
-    ∃ τ ≤ τ_bound,
-      e τ ≤ 4 * h * featM d T ^ 2 / progQ d T r l u σ ∧
-      (∀ t < τ, 4 * h * featM d T ^ 2 / progQ d T r l u σ < e t ∧
-        e (t + 1) ≤ e t - h * progQ d T r l u σ / 2) ∧
-      (∀ t ≤ τ, ∀ ℓ, SpecLe (W t ℓ) (radiusStar d T ε M_B r l u σ))
-
-theorem a45_t_gt_d_complementary_attn_witness :
-    let B : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun ℓ => if ℓ = 0 then 0 else 1
-    let X₀ : Fin 2 → Euc 1 := fun i =>
-      (EuclideanSpace.equiv (Fin 1) ℝ).symm (fun _ => if i = 0 then 1 else 2)
-    (1 < 2) ∧
-    (∀ ℓ : Fin 2, ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ ∑ i : Fin 2, v i • attnFeat 1 (B ℓ) X₀ i = 0) ∧
-    ∃ σ > 0, AggFrameCond 1 B X₀ σ ∧
-      ∃ (YStar : Fin 2 → Euc 1) (h : ℝ) (W : ℕ → Fin 2 → Matrix (Fin 1) (Fin 1) ℝ),
-        0 < h ∧
-        W 0 = 0 ∧
-        (∀ t, Nonempty (AsymPolarStepSpec 1 B X₀ YStar 1 (1 / 2) (1 / 2) h (W t) (W (t + 1)))) ∧
-        (∀ t, (∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ)) →
-          (σ ^ 2 / 4) * preNormAttnLoss 1 B (W t) X₀ YStar ≤
-            ∑ ℓ : Fin 2, frobNorm (exactGradW 1 B (W t) X₀ YStar ℓ) ^ 2) ∧
-        ∃ τ ≤ ⌈2 * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) /
-            (h * progQ 1 2 1 (1 / 2) (1 / 2) σ)⌉₊,
-          Real.sqrt (tokNormSq (fun i => preNormAttnState 1 (1 / 2) B (W τ) X₀ 2 i - YStar i)) ≤
-            4 * h * featM 1 2 ^ 2 / progQ 1 2 1 (1 / 2) (1 / 2) σ ∧
-          (∀ t ≤ τ, ∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ))
 
 ```

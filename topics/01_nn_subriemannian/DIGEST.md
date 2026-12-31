@@ -9407,3 +9407,17 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `FRAMEWORK.md` 前沿矩阵 **`D-5`** 同步引用 `D45 Stage 2` **`🟢 VERIFIED`**，但**维持 `🟡 PROTOTYPE`**（矩阵值多层 Transformer Grokking 仍开放，禁止虚标 `✅ SOLID`）。
 
 
+
+---
+
+## `A46` 交接检查点 (`A-3` 任意维度大 logit Post-Norm 收缩、`ε = 0` 全局锥坍缩与小 `t` 反例 | `A46PostNormGeneralDContraction.lean`, 316 个 Lean 文件含未导入草稿 `O50`)
+- **状态**：`🟡 IN_PROGRESS / HANDOFF`（**尚未**标为 `🟢 VERIFIED`；已触及 50 分钟会话上限，干净停机交接）。最新 Lean 代码已推送至 `auto-explore` commit `904b8d3`（`check_integrity.py`：**`316` 个 Lean 文件，0 `sorry`，0 自定义公理**；CI `53028012493` 在 `1,490` 行中**仅剩最后 1 行 `1388` `isDefEq` 心跳超时**！）。
+- **已 100% 通过编译的核心定理（5/6 条，无任何弱化）**：
+  1. `tanh_cone_ratio_bound` / `sinh_div_self_strictMonoOn` / `tanh_div_self_strictAntiOn` / `tanh_sech2_div_tanh_eq`：通用 `sech²(t)/tanh(t) = 2/sinh(2t)` 及 Hilbert 锥比例严格收缩 `c ↦ tanh(s_lo)/tanh(s_lo/c) < c`；
+  2. `postNorm_global_cone_collapse_of_W_eq_alpha_id`：**`ε = 0, W_ℓ = α I_d`** 下对任意 `d, T ≥ 1`、任意 `α > 0`、**完全无界**的 `B_ℓ` 及任意正初值 `X₀ > 0`，所有 token 所有坐标收敛到 `1`；
+  3. `postNorm_cone_invariance_general_d` & `postNorm_attn_learnedB_contraction_general_d` & `postNorm_depth_L_token_collapse_and_sensitivity`：把 `A44` 硬编码 `d = 2, ε = 1/4, α = 20, 97/100` 提升至**任意 `d, T ≥ 1, L : ℕ, α ≥ 20, 0 < ε ≤ 1/4`**、非均匀 `‖matCLM B_ℓ‖ ≤ 1/(500 d)` 与行 `ℓ₁`/算子扰动 `≤ α/100`；在维度无关的 `tokMax2` 范数下取得一致收缩因子 `≤ 9/10 < 1`、`≤ (9/10)^L` 灵敏度消失与 `≤ 2 (9/10)^L` token 秩坍缩；
+  4. `a46_postNorm_general_d_witness`（`d = 4, T = 3` 非均匀 `B` / 非标量 `W` / 全 `L` 坍缩 / `ε = 0` 收敛，待 `postNorm_small_t_expansion_counterexample` 收尾后自动通过）。
+- **下小时触发精确 1 行收官清单（来自 CI `53028012493`）**：
+  1. `A46PostNormGeneralDContraction.lean:1388`（`postNorm_small_t_expansion_counterexample`）：把 `nlinarith [norm_nonneg (layer x1 0 - layer x0 0), ...]` 替换为 `exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) hsq`（消除默认 200k `isDefEq` 超时；`hsq` 已编译通过！）；
+  2. 可选顺手删掉 3 处无害 `unusedSimpArgs` 提示（L1352 `WithLp.ofLp_toLp`、L1485 `mul_comm`、L1488 `WithLp.ofLp_toLp`），推送 CI 全绿后执行 Role 3 审计、`A46` 标 `🟢 VERIFIED`；
+  3. **已提前起草 `O50RandomReshufflingEpochs.lean`（`O-4`，未加入 `TheoryLab.lean`，已通过 `check_integrity.py` 0 `sorry`/0 自定义公理）**：`S_n` 精确前缀方差 `k(n-k)/(n-1) σ²`、Mishchenko–Khaled–Richtárik 非凸 `μ`-PL `Õ(1/(K² n))` 率与 `n=2` 二次型 `RR (½η⁴)` vs `WR (η²(1-η+½η²))` vs 固定循环偏置分离，供 `A46` 收官后下一轮直接接入 `TheoryLab.lean` 验证！

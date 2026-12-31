@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5752dc9`, committed `2026-12-31 17:57:33 +0000`)
-- **Generated**: `2026-12-31 18:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 314 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `314` Lean files (`328,051` lines), **`2219`** public `theorem` declarations, **`1610`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `904b8d3`, committed `2026-12-31 19:47:41 +0000`)
+- **Generated**: `2026-12-31 19:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 316 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `316` Lean files (`330,691` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
-## All 221 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 223 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (45 modules) ===
+## === Pillar `A` (46 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -9300,7 +9300,95 @@ theorem a45_t_gt_d_complementary_attn_witness :
 
 ```
 
-## === Pillar `O` (53 modules) ===
+### `A46` — A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa
+*File*: `TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean` (1502 lines | 6 theorems, 21 lemmas, 6 defs)
+
+```lean
+theorem postNorm_global_cone_collapse_of_W_eq_alpha_id {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {α : ℝ} (hα : 0 < α) (B : ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (X₀ : Fin T → Euc d) (hX₀ : ∀ i k, 0 < X₀ i k) :
+    ∀ (i : Fin T) (k : Fin d),
+      Tendsto (fun ℓ => postNormAttnStack 0 B (fun _ => α • 1) ℓ X₀ i k) atTop (𝓝 1)
+
+theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : Matrix (Fin d) (Fin d) ℝ)
+    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    {X : Fin T → Euc d} (hX : InPosCone (6 / 5) (99 / 100) X) :
+    (∀ i k, (14 : ℝ) ≤ (X i + matCLM W (tanhVec (attnAvg B X i))) k) ∧
+    InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)
+
+theorem postNorm_attn_learnedB_contraction_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : Matrix (Fin d) (Fin d) ℝ)
+    (hB : ‖matCLM B‖ ≤ 1 / (500 * (d : ℝ)))
+    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    (hW_op : ‖matCLM (W - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100) :
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
+      InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)) ∧
+    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
+      tokMax2 hT (fun i => postNormAttnLayer ε B W X' i - postNormAttnLayer ε B W X i) ≤
+        (9 / 10 : ℝ) * tokMax2 hT (fun i => X' i - X i))
+
+theorem postNorm_depth_L_token_collapse_and_sensitivity {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (hB : ∀ ℓ, ‖matCLM (B ℓ)‖ ≤ 1 / (500 * (d : ℝ)))
+    (hW_row : ∀ ℓ (k : Fin d),
+      ∑ r : Fin d, |(W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    (hW_op : ∀ ℓ, ‖matCLM (W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100)
+    (L : ℕ) :
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
+      InPosCone (6 / 5) (99 / 100) (postNormAttnStack ε B W L X)) ∧
+    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
+      tokMax2 hT (fun i => postNormAttnStack ε B W L X' i - postNormAttnStack ε B W L X i) ≤
+        (9 / 10 : ℝ) ^ L * tokMax2 hT (fun i => X' i - X i)) ∧
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → ∀ i j : Fin T,
+      ‖postNormAttnStack ε B W L X i - postNormAttnStack ε B W L X j‖ ≤
+        2 * (9 / 10 : ℝ) ^ L * tokMax2 hT (fun r => X r - X ⟨0, hT⟩))
+
+theorem postNorm_small_t_expansion_counterexample :
+    ∃ (δ : ℝ), 0 < δ ∧
+      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
+      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
+      let W : Matrix (Fin 2) (Fin 2) ℝ := (1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ) W
+      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
+        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i)
+
+theorem a46_postNorm_general_d_witness :
+    let B : Matrix (Fin 4) (Fin 4) ℝ :=
+      Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 2000)
+    let W : Matrix (Fin 4) (Fin 4) ℝ :=
+      (40 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) +
+        Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 4)
+    let X₀ : Fin 3 → Euc 4 := fun i =>
+      match i with
+      | 0 => WithLp.toLp 2 ![1, 1, 1, 1]
+      | 1 => WithLp.toLp 2 ![104 / 100, 95 / 100, 1, 1]
+      | 2 => WithLp.toLp 2 ![95 / 100, 104 / 100, 1, 1]
+    (InPosCone (6 / 5) (99 / 100) X₀ ∧
+      attnProb B X₀ 0 0 < attnProb B X₀ 0 1) ∧
+    (∀ (L : ℕ) (i j : Fin 3),
+      ‖postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ i -
+        postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ j‖ ≤
+      2 * (9 / 10 : ℝ) ^ L *
+        tokMax2 (by norm_num : 0 < 3) (fun r => X₀ r - X₀ 0)) ∧
+    (∀ (i : Fin 3) (k : Fin 4),
+      Tendsto (fun ℓ =>
+        postNormAttnStack 0 (fun _ => B) (fun _ => (1 : ℝ) • 1) ℓ
+          (fun _ => WithLp.toLp 2 ![1, 10, 2, 5]) i k) atTop (𝓝 1)) ∧
+    (∃ δ : ℝ, 0 < δ ∧
+      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
+      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
+      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ)
+        ((1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
+        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i))
+
+```
+
+## === Pillar `O` (54 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -14692,6 +14780,92 @@ theorem o49_nonquad_critical_batch_witness :
     ((1 : ℝ) / (1 * (1 / 10000)) - (2 - 1) = 9999) ∧
     (100 * ((1 : ℝ) / (1 * (1 / 100)) - (2 - 1)) < (1 : ℝ) / (1 * (1 / 10000)) - (2 - 1)) ∧
     deriv (deriv nonconvexPLObj) (Real.pi / 2) < 0
+
+```
+
+### `O50` — O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg
+*File*: `TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean` (1138 lines | 6 theorems, 11 lemmas, 5 defs)
+
+```lean
+theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) (g : Fin n → E) :
+    let S : Finset (Fin n) := Finset.univ.filter (fun j : Fin n => j.val < k)
+    let μ := empMean g
+    permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, (g (π j) - μ)‖ ^ 2) =
+      ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g ∧
+    permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, g (π j)‖ ^ 2) =
+      (k : ℝ) ^ 2 * ‖μ‖ ^ 2 +
+        ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g
+
+theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
+    {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
+    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ)))
+    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
+    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
+    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
+    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
+    (x0 : E) (hvar : empVar (fun i => grad i x0) ≤ σSq) :
+    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
+    permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - fStar) ≤
+      (1 - μ * η * (n : ℝ) / 2) * (f x0 - fStar) +
+        (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq
+
+theorem rr_multi_epoch_global_conv_pl {n : ℕ} (h2 : 2 ≤ n)
+    {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
+    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ))) (hμ_le_L : μ ≤ L)
+    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
+    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
+    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
+    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
+    (hvar : ∀ x, empVar (fun i => grad i x) ≤ σSq)
+    (K : ℕ) (x0 : E) :
+    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
+    let r := 1 - μ * η * (n : ℝ) / 2
+    let floor := (8 / 9 : ℝ) * η ^ 2 * L ^ 2 * (n : ℝ) * σSq / μ
+    rrTrajExpect grad η (fun x => f x - fStar) K x0 ≤
+      r ^ K * (f x0 - fStar) + (1 - r ^ K) * floor
+
+theorem rr_tuned_rate_pl {n K : ℕ} (h2 : 2 ≤ n) (hK : 1 ≤ K)
+    {L μ fStar σSq : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq) (hμ_le_L : μ ≤ L)
+    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
+    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
+    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
+    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
+    (hvar : ∀ x, empVar (fun i => grad i x) ≤ σSq) (x0 : E)
+    (hgap_nn : 0 ≤ (∑ i : Fin n, fi i x0) / (n : ℝ) - fStar) :
+    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
+    let η := min (1 / (2 * L * (n : ℝ))) (2 * Real.log ((K : ℝ) ^ 2 * (n : ℝ)) / (μ * (n : ℝ) * (K : ℝ)))
+    rrTrajExpect grad η (fun x => f x - fStar) K x0 ≤
+      (Real.exp (-μ * (K : ℝ) / (4 * L)) + 1 / ((K : ℝ) ^ 2 * (n : ℝ))) * (f x0 - fStar) +
+      (32 / 9 : ℝ) * L ^ 2 * σSq * (Real.log ((K : ℝ) ^ 2 * (n : ℝ))) ^ 2 /
+        (μ ^ 3 * (K : ℝ) ^ 2 * (n : ℝ))
+
+theorem rr_vs_wr_vs_cyclic_quadratic_witness {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) :
+    let grad : Fin 2 → ℝ → ℝ := fun i x => if i = 0 then x - 1 else x + 1
+    let loss : ℝ → ℝ := fun x => x ^ 2 / 2
+    let rrVal := permExpect (fun π : Equiv.Perm (Fin 2) => loss (rrEpoch grad η π 0))
+    let wrVal := (∑ s : Fin 2 → Fin 2, loss ((fun x i => x - η * grad i x)
+      ((fun x i => x - η * grad i x) 0 (s 0)) (s 1))) / 4
+    let xFix := -η / (2 - η)
+    rrVal = η ^ 4 / 2 ∧
+    wrVal = η ^ 2 * (1 - η + η ^ 2 / 2) ∧
+    rrVal < wrVal ∧
+    rrVal / wrVal = η ^ 2 / (2 - 2 * η + η ^ 2) ∧
+    rrEpoch grad η (Equiv.refl (Fin 2)) xFix = xFix ∧
+    rrVal < loss xFix
+
+theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
+    let fi : Fin 2 → ℝ → ℝ := fun i x =>
+      2 * nonconvexPLObj x + (if i = 0 then x else -x)
+    let grad : Fin 2 → ℝ → ℝ := fun i x =>
+      2 * nonconvexPLGrad x + (if i = 0 then 1 else -1)
+    let f : ℝ → ℝ := fun x => (∑ i : Fin 2, fi i x) / 2
+    let η := min (1 / (2 * 6 * (2 : ℝ))) (2 * Real.log ((K : ℝ) ^ 2 * 2) / ((2 / 27) * 2 * (K : ℝ)))
+    (∃ x : ℝ, deriv (avgGrad grad) x < 0) ∧
+    (∀ x : ℝ, empVar (fun i => grad i x) = 1) ∧
+    rrTrajExpect grad η f K x0 ≤
+      (Real.exp (-(2 / 27 : ℝ) * (K : ℝ) / (4 * 6)) + 1 / ((K : ℝ) ^ 2 * 2)) * f x0 +
+      (32 / 9 : ℝ) * 6 ^ 2 * 1 * (Real.log ((K : ℝ) ^ 2 * 2)) ^ 2 /
+        ((2 / 27 : ℝ) ^ 3 * (K : ℝ) ^ 2 * 2)
 
 ```
 

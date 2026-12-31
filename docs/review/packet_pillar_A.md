@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5752dc9`, committed `2026-12-31 17:57:33 +0000`)
-- **Generated**: `2026-12-31 18:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 314 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `314` Lean files (`328,051` lines), **`2219`** public `theorem` declarations, **`1610`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `904b8d3`, committed `2026-12-31 19:47:41 +0000`)
+- **Generated**: `2026-12-31 19:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 316 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `316` Lean files (`330,691` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
-## All 45 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 46 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -4584,5 +4584,93 @@ theorem a45_t_gt_d_complementary_attn_witness :
           Real.sqrt (tokNormSq (fun i => preNormAttnState 1 (1 / 2) B (W τ) X₀ 2 i - YStar i)) ≤
             4 * h * featM 1 2 ^ 2 / progQ 1 2 1 (1 / 2) (1 / 2) σ ∧
           (∀ t ≤ τ, ∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ))
+
+```
+
+### `A46` — A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa
+*File*: `TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean` (1502 lines | 6 theorems, 21 lemmas, 6 defs)
+
+```lean
+theorem postNorm_global_cone_collapse_of_W_eq_alpha_id {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {α : ℝ} (hα : 0 < α) (B : ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (X₀ : Fin T → Euc d) (hX₀ : ∀ i k, 0 < X₀ i k) :
+    ∀ (i : Fin T) (k : Fin d),
+      Tendsto (fun ℓ => postNormAttnStack 0 B (fun _ => α • 1) ℓ X₀ i k) atTop (𝓝 1)
+
+theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : Matrix (Fin d) (Fin d) ℝ)
+    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    {X : Fin T → Euc d} (hX : InPosCone (6 / 5) (99 / 100) X) :
+    (∀ i k, (14 : ℝ) ≤ (X i + matCLM W (tanhVec (attnAvg B X i))) k) ∧
+    InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)
+
+theorem postNorm_attn_learnedB_contraction_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : Matrix (Fin d) (Fin d) ℝ)
+    (hB : ‖matCLM B‖ ≤ 1 / (500 * (d : ℝ)))
+    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    (hW_op : ‖matCLM (W - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100) :
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
+      InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)) ∧
+    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
+      tokMax2 hT (fun i => postNormAttnLayer ε B W X' i - postNormAttnLayer ε B W X i) ≤
+        (9 / 10 : ℝ) * tokMax2 hT (fun i => X' i - X i))
+
+theorem postNorm_depth_L_token_collapse_and_sensitivity {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
+    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
+    (B W : ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (hB : ∀ ℓ, ‖matCLM (B ℓ)‖ ≤ 1 / (500 * (d : ℝ)))
+    (hW_row : ∀ ℓ (k : Fin d),
+      ∑ r : Fin d, |(W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
+    (hW_op : ∀ ℓ, ‖matCLM (W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100)
+    (L : ℕ) :
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
+      InPosCone (6 / 5) (99 / 100) (postNormAttnStack ε B W L X)) ∧
+    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
+      tokMax2 hT (fun i => postNormAttnStack ε B W L X' i - postNormAttnStack ε B W L X i) ≤
+        (9 / 10 : ℝ) ^ L * tokMax2 hT (fun i => X' i - X i)) ∧
+    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → ∀ i j : Fin T,
+      ‖postNormAttnStack ε B W L X i - postNormAttnStack ε B W L X j‖ ≤
+        2 * (9 / 10 : ℝ) ^ L * tokMax2 hT (fun r => X r - X ⟨0, hT⟩))
+
+theorem postNorm_small_t_expansion_counterexample :
+    ∃ (δ : ℝ), 0 < δ ∧
+      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
+      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
+      let W : Matrix (Fin 2) (Fin 2) ℝ := (1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ) W
+      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
+        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i)
+
+theorem a46_postNorm_general_d_witness :
+    let B : Matrix (Fin 4) (Fin 4) ℝ :=
+      Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 2000)
+    let W : Matrix (Fin 4) (Fin 4) ℝ :=
+      (40 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) +
+        Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 4)
+    let X₀ : Fin 3 → Euc 4 := fun i =>
+      match i with
+      | 0 => WithLp.toLp 2 ![1, 1, 1, 1]
+      | 1 => WithLp.toLp 2 ![104 / 100, 95 / 100, 1, 1]
+      | 2 => WithLp.toLp 2 ![95 / 100, 104 / 100, 1, 1]
+    (InPosCone (6 / 5) (99 / 100) X₀ ∧
+      attnProb B X₀ 0 0 < attnProb B X₀ 0 1) ∧
+    (∀ (L : ℕ) (i j : Fin 3),
+      ‖postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ i -
+        postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ j‖ ≤
+      2 * (9 / 10 : ℝ) ^ L *
+        tokMax2 (by norm_num : 0 < 3) (fun r => X₀ r - X₀ 0)) ∧
+    (∀ (i : Fin 3) (k : Fin 4),
+      Tendsto (fun ℓ =>
+        postNormAttnStack 0 (fun _ => B) (fun _ => (1 : ℝ) • 1) ℓ
+          (fun _ => WithLp.toLp 2 ![1, 10, 2, 5]) i k) atTop (𝓝 1)) ∧
+    (∃ δ : ℝ, 0 < δ ∧
+      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
+      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
+      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ)
+        ((1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
+        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i))
 
 ```
