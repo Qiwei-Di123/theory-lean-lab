@@ -630,15 +630,20 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
         (gram_det_ne_zero_iff_scale (gaussX z) hQ1 hQ2 hc b).mpr hz
       have hpol_a := isRectPolar_polarMat (U := O46WidePolarMatrixAe.ofMat (gaussX z * scaleMat Q c (1 / 2 - a))) (by simpa [fullRankSet] using hdet_a)
       have hpol_b := isRectPolar_polarMat (U := O46WidePolarMatrixAe.ofMat (gaussX z * scaleMat Q c (1 / 2 - b))) (by simpa [fullRankSet] using hdet_b)
+      have hpol_a' : IsRectPolar (gaussX z * orthDiag Q (fun j => c j ^ (1 / 2 - a)))
+          (widePolarOp Q c a (fun i j => gaussX z i j)) _ := hpol_a
+      have hpol_b' : IsRectPolar (gaussX z * orthDiag Q (fun j => c j ^ (1 / 2 - b)))
+          (widePolarOp Q c b (fun i j => gaussX z i j)) _ := hpol_b
       have hka := asymmetric_polar_kantorovich_alignment (gaussX z)
         (widePolarOp Q c a (fun i j => gaussX z i j))
         (widePolarOp Q c b (fun i j => gaussX z i j))
         Q _ _ (fun j => c j ^ (1 / 2 - a)) (fun j => c j ^ (1 / 2 - b))
         hQ1 hQ2 (fun j => Real.rpow_pos_of_pos (hc j) _) (fun j => Real.rpow_pos_of_pos (hc j) _)
-        hℓ_pos hratio
-        (by simpa [widePolarOp, scaleMat, O46WidePolarMatrixAe.toMat_ofMat] using hpol_a)
-        (by simpa [widePolarOp, scaleMat, O46WidePolarMatrixAe.toMat_ofMat] using hpol_b)
-      rw [hkant_eq, ← (htr_pos_eq z hz).1] at hka
+        hℓ_pos hratio hpol_a' hpol_b'
+      have htr := (htr_pos_eq z hz).1
+      dsimp only at htr
+      rw [hkant_eq] at hka
+      rw [htr]
       exact hka
     constructor
     · have := integral_mono_ae (hint_b.const_mul _) hint_a (hpt.mono fun _ h => h.1)
