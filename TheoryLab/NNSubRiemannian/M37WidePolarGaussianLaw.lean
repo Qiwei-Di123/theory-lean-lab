@@ -75,7 +75,7 @@ theorem orthEquiv_measurePreserving_stdGauss {k : ℕ} (T : (Fin k → ℝ) ≃�
     rw [Matrix.mul_apply, Matrix.one_apply]
     have h := hdot (Pi.single i 1) (Pi.single j 1)
     have hmul : ∀ l : Fin k, T (Pi.single l 1) = fun r => LinearMap.toMatrix' T.toLinearMap r l := by
-      intro l; funext r; simp [LinearMap.toMatrix'_apply]
+      intro l; funext r; simp only [LinearMap.toMatrix'_apply]; congr 1; funext j'; simp [Pi.single_apply]
     rw [hmul i, hmul j] at h
     unfold dotVec at h
     simpa [Matrix.transpose_apply, Pi.single_apply, ite_mul, one_mul, zero_mul,
@@ -169,7 +169,10 @@ theorem mvPolynomial_zero_set_volume_zero :
           MeasurableEquiv.piFinSuccAbove_apply, q]
         have hcons : Fin.cons (z 0) (fun j : Fin k => z ((0 : Fin (k + 1)).succAbove j)) = z := by
           funext i; refine Fin.cases ?_ ?_ i <;> simp
-        rw [← mvPoly_eval_finSuccEquiv p (z 0) (fun j => z ((0 : Fin (k + 1)).succAbove j)), hcons]
+        have hev := mvPoly_eval_finSuccEquiv p (z 0) (fun j => z ((0 : Fin (k + 1)).succAbove j))
+        rw [hcons] at hev
+        change Polynomial.eval (z 0) ((MvPolynomial.finSuccEquiv ℝ k p).map (MvPolynomial.eval (fun j => z ((0 : Fin (k + 1)).succAbove j)))) = 0 ↔ MvPolynomial.eval z p = 0
+        rw [← hev]
       have hSm : MeasurableSet S_prod := by
         have hm : Measurable (fun w : ℝ × (Fin k → ℝ) => MvPolynomial.eval (e.symm w) p) :=
           (measurable_mvPoly_eval p).comp e.symm.measurable
@@ -181,7 +184,9 @@ theorem mvPolynomial_zero_set_volume_zero :
           rw [hsymm, mvPoly_eval_finSuccEquiv]
         rw [heq] at hm
         exact measurableSet_eq_fun hm measurable_const
-      rw [← hpre, hmp.measure_preimage hSm.nullMeasurableSet]
+      rw [← hpre]
+      change (Measure.pi fun _ : Fin (k + 1) => (volume : Measure ℝ)) (e ⁻¹' S_prod) = 0
+      rw [hmp.measure_preimage hSm.nullMeasurableSet]
       change (volume.prod volume) S_prod = 0
       rw [Measure.prod_apply_symm hSm]
       have hgood : ∀ y : Fin k → ℝ, MvPolynomial.eval y q.leadingCoeff ≠ 0 →
@@ -258,9 +263,11 @@ noncomputable def rotEquiv {m n : ℕ} (B τ : ℝ) (hB : 0 < B) :
   { toFun := rotVecMap c s
     invFun := rotVecMap c (-s)
     map_add' := fun x y => by
-      funext t; dsimp only [rotVecMap]; split_ifs <;> simp only [Pi.add_apply] <;> ring
+      funext t; by_cases ht : t.val < m * n <;>
+        simp only [rotVecMap, ht, dite_true, dite_false, Pi.add_apply] <;> ring
     map_smul' := fun r x => by
-      funext t; dsimp only [rotVecMap]; split_ifs <;> simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply] <;> ring
+      funext t; by_cases ht : t.val < m * n <;>
+        simp only [rotVecMap, ht, dite_true, dite_false, Pi.smul_apply, smul_eq_mul, RingHom.id_apply] <;> ring
     left_inv := fun z => by
       funext t; dsimp only [rotVecMap]
       by_cases ht : t.val < m * n
@@ -323,7 +330,7 @@ lemma gaussX_rotEquiv {m n : ℕ} {B τ : ℝ} (hB : 0 < B) (z : Fin (m * n + m 
     (finProdFinEquiv (i, j)).isLt
   have hxi : (⟨m * n + (eIdx (m := m) (n := n) (N := n) i j).val, by omega⟩ : Fin (m * n + m * n)) =
       xiIdx (n := n) i j :=
-    Fin.ext (by simp [eIdx, xiIdx, Fin.val_castAdd, Fin.val_natAdd])
+    Fin.ext (by simp [eIdx, xiIdx, Fin.val_castAdd]; omega)
   simp only [rotVecMap, hlt, dite_true, hxi]; ring
 
 /-- **M37-R Theorem 1a (`noisyGrad_law_eq_gaussX`)**:
@@ -331,17 +338,21 @@ The exact probability law of `N = (X + τ Z / √B) / √(1 + τ² / B)` equals 
 **completely independent of `B > 0` and `τ ∈ ℝ`**! -/
 theorem noisyGrad_law_eq_gaussX {m n : ℕ} {B τ : ℝ} (hB : 0 < B) :
     let μ := stdGaussMeasure (m * n + m * n)
-    μ.map (noisyGrad (m := m) (n := n) B τ) = μ.map (gaussX (m := m) (n := n)) := by
-  intro μ
+    let Nfun : (Fin (m * n + m * n) → ℝ) → (Fin m → Fin n → ℝ) := fun z i j => noisyGrad B τ z i j
+    let Xfun : (Fin (m * n + m * n) → ℝ) → (Fin m → Fin n → ℝ) := fun z i j => gaussX z i j
+    μ.map Nfun = μ.map Xfun := by
+  intro μ Nfun Xfun
   have hmp := rotEquiv_measurePreserving (m := m) (n := n) (τ := τ) hB
-  have hX_meas : Measurable (gaussX (m := m) (n := n)) :=
+  have hX_meas : Measurable Xfun :=
     measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun j => by
-      simpa [gaussX, gaussE] using measurable_pi_apply (eIdx (m := m) (n := n) (N := n) i j)
-  calc μ.map (noisyGrad B τ)
-      = μ.map (gaussX ∘ rotEquiv B τ hB) := by
-          congr 1; funext z; exact (gaussX_rotEquiv hB z).symm
-    _ = (μ.map (rotEquiv B τ hB)).map gaussX := (Measure.map_map hX_meas hmp.measurable).symm
-    _ = μ.map gaussX := by rw [hmp.map_eq]
+      change Measurable fun z : Fin (m * n + m * n) → ℝ => 1 * z (eIdx (N := n) i j)
+      exact measurable_const.mul (measurable_pi_apply (eIdx (m := m) (n := n) (N := n) i j))
+  calc μ.map Nfun
+      = μ.map (Xfun ∘ rotEquiv B τ hB) := by
+          congr 1; funext z i j; change noisyGrad B τ z i j = gaussX (rotEquiv B τ hB z) i j
+          rw [gaussX_rotEquiv hB]
+    _ = (μ.map (rotEquiv B τ hB)).map Xfun := (Measure.map_map hX_meas hmp.measurable).symm
+    _ = μ.map Xfun := by rw [hmp.map_eq]
 
 /-- Exact mean `0` and identity covariance `δ_{i₁ i₂} δ_{j₁ j₂}` of `noisyGrad`. -/
 theorem noisyGrad_cov_exact {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
@@ -388,13 +399,13 @@ theorem noisyGrad_cov_exact {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
     · have hne : eIdx (N := n) i₁ j₁ ≠ eIdx (N := n) i₂ j₂ := fun he => h12 (eIdx_inj he)
       simp [h12, hne]
 
-private def nVec {m n : ℕ} (B τ : ℝ) (i : Fin m) (j : Fin n) : Fin (m * n + m * n) → ℝ :=
+private noncomputable def nVec {m n : ℕ} (B τ : ℝ) (i : Fin m) (j : Fin n) : Fin (m * n + m * n) → ℝ :=
   fun t =>
     batchSignalFactor B τ *
       ((if t = eIdx (N := n) i j then 1 else 0) +
        (τ / Real.sqrt B) * (if t = xiIdx (n := n) i j then 1 else 0))
 
-private def resVec {m n : ℕ} (B τ : ℝ) (i : Fin m) (j : Fin n) : Fin (m * n + m * n) → ℝ :=
+private noncomputable def resVec {m n : ℕ} (B τ : ℝ) (i : Fin m) (j : Fin n) : Fin (m * n + m * n) → ℝ :=
   fun t => (if t = eIdx (N := n) i j then 1 else 0) - batchSignalFactor B τ * nVec B τ i j t
 
 private lemma noisyGrad_eq_dot {m n : ℕ} (B τ : ℝ) (z : Fin (m * n + m * n) → ℝ)
@@ -403,14 +414,14 @@ private lemma noisyGrad_eq_dot {m n : ℕ} (B τ : ℝ) (z : Fin (m * n + m * n)
   unfold dotVec nVec noisyGrad gaussX gaussZ gaussE gaussXi
   simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply, smul_eq_mul, one_mul,
     mul_add, add_mul, ite_mul, zero_mul, Finset.sum_add_distrib, Finset.mul_sum]
-  simp
+  simp; ring
 
 private lemma res_eq_dot {m n : ℕ} (B τ : ℝ) (z : Fin (m * n + m * n) → ℝ)
     (i : Fin m) (j : Fin n) :
     gaussX z i j - batchSignalFactor B τ * noisyGrad B τ z i j = dotVec (resVec B τ i j) z := by
   rw [noisyGrad_eq_dot]
   unfold dotVec resVec gaussX gaussE
-  simp only [Matrix.of_apply, sub_mul, ite_mul, one_mul, zero_mul, Finset.sum_sub_distrib,
+  simp only [Matrix.of_apply, sub_mul, one_mul, zero_mul, Finset.sum_sub_distrib,
     Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, mul_assoc, Finset.mul_sum]
 
 private lemma dotVec_resVec_nVec_eq_zero {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
@@ -483,7 +494,7 @@ theorem noisyGrad_posterior_condExp {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
     rw [hfun]
     exact condExp_dot_eq_zero_of_orth (resVec B τ i j) Nfun hNm fun _ z => by
       funext i' j'
-      change N (householderVec (resVec B τ i j) z) i' j' = N z i' j'
+      change noisyGrad B τ (householderVec (resVec B τ i j) z) i' j' = noisyGrad B τ z i' j'
       rw [noisyGrad_eq_dot, noisyGrad_eq_dot]
       exact householderVec_dot_orth (by rw [dotVec_comm]; exact dotVec_resVec_nVec_eq_zero hB i i' j j') z
   have hN_sm : StronglyMeasurable[matComap N] (fun z => batchSignalFactor B τ * N z i j) := by
@@ -493,17 +504,23 @@ theorem noisyGrad_posterior_condExp {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
   have hint_X : Integrable (fun z => gaussX z i j) μ := by
     simpa [gaussX, gaussE] using (integrable_stdGauss_coord (eIdx (m := m) (n := n) (N := n) i j))
   have hint_N : Integrable (fun z => batchSignalFactor B τ * N z i j) μ := by
-    rw [show (fun z => N z i j) = fun z => dotVec (nVec B τ i j) z from
-      funext fun z => noisyGrad_eq_dot B τ z i j]
-    exact (integrable_finset_sum _ fun t _ => (integrable_stdGauss_coord t).const_mul _).const_mul _
+    have h1 : Integrable (fun z => N z i j) μ := by
+      change Integrable (fun z => noisyGrad B τ z i j) μ
+      rw [show (fun z => noisyGrad B τ z i j) = fun z => dotVec (nVec B τ i j) z from
+        funext fun z => noisyGrad_eq_dot B τ z i j]
+      exact integrable_finset_sum _ fun t _ => (integrable_stdGauss_coord t).const_mul _
+    exact h1.const_mul _
   have hadd := condExp_add hint_N (hint_X.sub hint_N) (matComap N)
   have hsum_eq : (fun z => batchSignalFactor B τ * N z i j) +
       ((fun z => gaussX z i j) - fun z => batchSignalFactor B τ * N z i j) =
       fun z => gaussX z i j := funext fun _ => by simp [Pi.add_apply, Pi.sub_apply]
-  have hce_N := condExp_of_stronglyMeasurable hNm.comap_le hN_sm hint_N
+  have hce_N : μ[fun z => batchSignalFactor B τ * N z i j | matComap N] =
+      fun z => batchSignalFactor B τ * N z i j :=
+    condExp_of_stronglyMeasurable hNm.comap_le hN_sm hint_N
   filter_upwards [hadd, hR_zero] with z hz hrz
-  rw [hsum_eq, hce_N] at hz
+  rw [hsum_eq] at hz
   simp only [Pi.add_apply] at hz
+  rw [hce_N] at hz
   have hsub : ((fun w => gaussX w i j) - fun w => batchSignalFactor B τ * N w i j) =
       fun w => gaussX w i j - batchSignalFactor B τ * N w i j := rfl
   rw [hsub] at hz
@@ -572,8 +589,10 @@ theorem gaussian_postStepRisk_eq_oneStepRisk {m n : ℕ} {B τ h : ℝ} (hB : 0 
         (integrable_stdGauss_coord_mul (eIdx (m := m) (n := n) (N := n) i j) (eIdx i j))
   have hint_XPR_ij : ∀ (i : Fin m) (j : Fin n),
       Integrable (fun z => gaussX z i j * (P (Nfun z) * Rmat) i j) μ := fun i j => by
-    have hm : Measurable (fun z => gaussX z i j * (P (Nfun z) * Rmat) i j) :=
-      (by simpa [gaussX, gaussE] using measurable_pi_apply (eIdx (m := m) (n := n) (N := n) i j)).mul (hPRm i j)
+    have hXij : Measurable (fun z : Fin (m * n + m * n) → ℝ => gaussX z i j) := by
+      change Measurable fun z : Fin (m * n + m * n) → ℝ => 1 * z (eIdx (N := n) i j)
+      exact measurable_const.mul (measurable_pi_apply (eIdx (m := m) (n := n) (N := n) i j))
+    have hm : Measurable (fun z => gaussX z i j * (P (Nfun z) * Rmat) i j) := hXij.mul (hPRm i j)
     exact ((integrable_stdGauss_coord (eIdx (m := m) (n := n) (N := n) i j)).norm.const_mul Cbd).mono'
       hm.aestronglyMeasurable (ae_of_all _ fun z => by
         simp only [gaussX, gaussE, Matrix.of_apply, one_mul, norm_mul, Real.norm_eq_abs, mul_comm Cbd]
@@ -581,9 +600,12 @@ theorem gaussian_postStepRisk_eq_oneStepRisk {m n : ℕ} {B τ h : ℝ} (hB : 0 
   have hint_NPR_ij : ∀ (i : Fin m) (j : Fin n),
       Integrable (fun z => N z i j * (P (Nfun z) * Rmat) i j) μ := fun i j => by
     have hNi : Integrable (fun z => ‖N z i j‖) μ := by
-      rw [show (fun z => N z i j) = fun z => dotVec (nVec B τ i j) z from
-        funext fun z => noisyGrad_eq_dot B τ z i j]
-      exact (integrable_finset_sum _ fun t _ => (integrable_stdGauss_coord t).const_mul _).norm
+      have h1 : Integrable (fun z => N z i j) μ := by
+        change Integrable (fun z => noisyGrad B τ z i j) μ
+        rw [show (fun z => noisyGrad B τ z i j) = fun z => dotVec (nVec B τ i j) z from
+          funext fun z => noisyGrad_eq_dot B τ z i j]
+        exact integrable_finset_sum _ fun t _ => (integrable_stdGauss_coord t).const_mul _
+      exact h1.norm
     have hm : Measurable (fun z => N z i j * (P (Nfun z) * Rmat) i j) :=
       ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hNm)).mul (hPRm i j)
     exact (hNi.const_mul Cbd).mono' hm.aestronglyMeasurable (ae_of_all _ fun z => by
@@ -639,13 +661,13 @@ theorem gaussian_postStepRisk_eq_oneStepRisk {m n : ℕ} {B τ h : ℝ} (hB : 0 
       set u := resVec B τ i j
       by_cases hu : u = 0
       · have h0 : ∀ z, gaussX z i j - batchSignalFactor B τ * N z i j = 0 := fun z => by
-          rw [res_eq_dot, hu]; simp [dotVec]
+          rw [res_eq_dot, show resVec B τ i j = u from rfl, hu]; simp [dotVec]
         simp [h0]
       · have hmp := householder_measurePreserving_stdGauss hu
         have hemb := (MeasurableEquiv.ofInvolutive (householderVec u) (householderVec_invol hu)
           hmp.measurable).measurableEmbedding
         have hNinv : ∀ z, Nfun (householderVec u z) = Nfun z := fun z => by
-          funext i' j'; change N (householderVec u z) i' j' = N z i' j'
+          funext i' j'; change noisyGrad B τ (householderVec u z) i' j' = noisyGrad B τ z i' j'
           rw [noisyGrad_eq_dot, noisyGrad_eq_dot]
           exact householderVec_dot_orth (by rw [dotVec_comm]; exact dotVec_resVec_nVec_eq_zero hB i i' j j') z
         have hflip := hmp.integral_comp hemb
@@ -691,23 +713,23 @@ theorem gaussian_postStepRisk_eq_oneStepRisk {m n : ℕ} {B τ h : ℝ} (hB : 0 
     dsimp only [f_val]
     have hrew : (fun z => frobInner (gaussX (rotEquiv B τ hB z)) (P (Xfun (rotEquiv B τ hB z)) * Rmat)) =
         fun z => frobInner (N z) (P (Nfun z) * Rmat) := funext fun z => by
-      simp only [Xfun, Nfun, gaussX_rotEquiv hB]
+      simp only [Xfun, Nfun, N, gaussX_rotEquiv hB]
     rwa [hrew] at h
   have hg_indep : ∫ z, frobNorm (P (Nfun z) * Rmat) ^ 2 ∂μ = g_val := by
     have h := hmp.integral_comp hemb (fun z => frobNorm (P (Xfun z) * Rmat) ^ 2)
     dsimp only [g_val]
     have hrew : (fun z => frobNorm (P (Xfun (rotEquiv B τ hB z)) * Rmat) ^ 2) =
         fun z => frobNorm (P (Nfun z) * Rmat) ^ 2 := funext fun z => by
-      simp only [Xfun, Nfun, gaussX_rotEquiv hB]
+      simp only [Xfun, Nfun, N, gaussX_rotEquiv hB]
     rwa [hrew] at h
   have h1_int := hint_Xsq.const_mul (1 / 2 : ℝ)
   have h2_int := hint_X_PR.const_mul h
   have h3_int := hint_PRsq.const_mul (h ^ 2 / 2)
-  rw [show (fun z => (1 / 2 : ℝ) * frobNorm (gaussX z - h • (P (Nfun z) * Rmat)) ^ 2) =
-      fun z => ((1 / 2 : ℝ) * frobNorm (gaussX z) ^ 2 -
-        h * frobInner (gaussX z) (P (Nfun z) * Rmat)) +
-        (h ^ 2 / 2) * frobNorm (P (Nfun z) * Rmat) ^ 2 from funext hexp_pt]
-  rw [integral_add (h1_int.sub h2_int) h3_int, integral_sub h1_int h2_int,
+  have hrew_fn : (fun z => (1 / 2 : ℝ) * frobNorm (gaussX z - h • (P (Nfun z) * Rmat)) ^ 2) =
+      (((fun z => (1 / 2 : ℝ) * frobNorm (gaussX z) ^ 2) -
+        (fun z => h * frobInner (gaussX z) (P (Nfun z) * Rmat))) +
+        (fun z => (h ^ 2 / 2) * frobNorm (P (Nfun z) * Rmat) ^ 2)) := funext hexp_pt
+  rw [hrew_fn, integral_add (h1_int.sub h2_int) h3_int, integral_sub h1_int h2_int,
     integral_const_mul, integral_const_mul, integral_const_mul,
     hX_norm, hcross_eq, hf_indep, hg_indep]
   unfold oneStepRisk; ring
@@ -723,12 +745,14 @@ private def splitFin {m n : ℕ} (t : Fin (m * n + m * n)) (h : t.val < m * n) :
 
 private lemma splitFin_eIdx {m n : ℕ} (i : Fin m) (j : Fin n) :
     splitFin (eIdx (m := m) (n := n) (N := n) i j) (eIdx_lt i j) = (i, j) := by
-  simp [splitFin, eIdx, Fin.castAdd]
+  change finProdFinEquiv.symm (finProdFinEquiv (i, j)) = (i, j)
+  exact finProdFinEquiv.symm_apply_apply (i, j)
 
 private lemma eIdx_splitFin {m n : ℕ} (t : Fin (m * n + m * n)) (h : t.val < m * n) :
     eIdx (m := m) (n := n) (N := n) (splitFin t h).1 (splitFin t h).2 = t := by
   apply Fin.ext
-  simp [splitFin, eIdx, Fin.val_castAdd]
+  change (finProdFinEquiv (finProdFinEquiv.symm ⟨t.val, h⟩)).val = t.val
+  rw [finProdFinEquiv.apply_symm_apply]
 
 private def embedMat {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : Fin (m * n + m * n) → ℝ := fun t =>
   if h : t.val < m * n then
@@ -783,13 +807,11 @@ noncomputable def orthRightEquiv {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
   toFun := orthRightFun Q
   invFun := orthRightFun Qᵀ
   map_add' x y := by
-    funext t; dsimp only [orthRightFun]; split_ifs
-    · simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
-    · rfl
+    funext t; by_cases h : t.val < m * n <;>
+      simp only [orthRightFun, h, dite_true, dite_false, Pi.add_apply, add_mul, Finset.sum_add_distrib]
   map_smul' r x := by
-    funext t; dsimp only [orthRightFun]; split_ifs
-    · simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, mul_assoc, Finset.mul_sum]
-    · rfl
+    funext t; by_cases h : t.val < m * n <;>
+      simp only [orthRightFun, h, dite_true, dite_false, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, mul_assoc, Finset.mul_sum]
   left_inv z := by rw [orthRightFun_comp, hQ1, orthRightFun_one]
   right_inv z := by rw [orthRightFun_comp, hQ2, orthRightFun_one]
 
@@ -814,7 +836,7 @@ lemma orthRightEquiv_measurePreserving {m n : ℕ} (Q : Matrix (Fin n) (Fin n) �
     Finset.sum_congr rfl fun t _ => by
       have hnot : ¬ (Fin.natAdd (m * n) t).val < m * n := by simp [Fin.natAdd]
       change orthRightFun Q z (Fin.natAdd (m * n) t) ^ 2 = z (Fin.natAdd (m * n) t) ^ 2
-      simp [orthRightFun, hnot]
+      simp [orthRightFun, Fin.natAdd]
   rw [hright]; congr 1
   have hsum_mat : ∀ w : Fin (m * n + m * n) → ℝ,
       ∑ t : Fin (m * n), w (Fin.castAdd (m * n) t) ^ 2 =
@@ -835,7 +857,7 @@ lemma orthRightEquiv_measurePreserving {m n : ℕ} (Q : Matrix (Fin n) (Fin n) �
       = Matrix.trace (Qᵀ * ((gaussX z)ᵀ * gaussX z) * Q) := by
           simp only [Matrix.transpose_mul, Matrix.mul_assoc]
     _ = Matrix.trace (((gaussX z)ᵀ * gaussX z) * (Q * Qᵀ)) := by
-          rw [Matrix.trace_mul_cycle, Matrix.mul_assoc]
+          rw [Matrix.trace_mul_cycle, ← Matrix.mul_assoc, Matrix.trace_mul_comm]
     _ = Matrix.trace ((gaussX z)ᵀ * gaussX z) := by rw [hQ1, Matrix.mul_one]
 
 /-- **M37-R Theorem 3a (`noisyGrad_as_full_row_rank`)**:
@@ -854,15 +876,13 @@ theorem noisyGrad_as_full_row_rank {m n : ℕ} (hmn : m ≤ n) {B τ a : ℝ} (h
   let Mpoly : Matrix (Fin m) (Fin n) (MvPolynomial (Fin (m * n + m * n)) ℝ) :=
     Matrix.of fun i j => MvPolynomial.X (eIdx (N := n) i j) * MvPolynomial.C (d j)
   let p : MvPolynomial (Fin (m * n + m * n)) ℝ := (Mpoly * Mpolyᵀ).det
+  have hM_map : ∀ z, (MvPolynomial.eval z).mapMatrix Mpoly = gaussX z * Matrix.diagonal d := fun z => by
+    ext i j; simp [Mpoly, Matrix.mul_diagonal, gaussX, gaussE]
   have hp_eval : ∀ z : Fin (m * n + m * n) → ℝ,
       MvPolynomial.eval z p =
         ((gaussX z * Matrix.diagonal d) * (gaussX z * Matrix.diagonal d)ᵀ).det := fun z => by
-    dsimp only [p]
-    rw [RingHom.map_det]
-    congr 1; ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.mul_apply, Matrix.transpose_apply,
-      Mpoly, Matrix.of_apply, map_sum, map_mul, MvPolynomial.eval_X, MvPolynomial.eval_C,
-      Matrix.mul_diagonal, gaussX, gaussE, one_mul]
+    dsimp only [p]; rw [RingHom.map_det]; congr 1; rw [← hM_map z]
+    ext i j; simp [Matrix.mul_apply]
   have hp_ne : p ≠ 0 := by
     intro h0
     let X₀ : Matrix (Fin m) (Fin n) ℝ := Matrix.of fun r l => if r.val = l.val then 1 else 0
@@ -933,15 +953,13 @@ theorem noisyGrad_as_full_col_rank {m n : ℕ} (hnm : n ≤ m) {B τ a : ℝ} (h
   let Mpoly : Matrix (Fin m) (Fin n) (MvPolynomial (Fin (m * n + m * n)) ℝ) :=
     Matrix.of fun i j => MvPolynomial.X (eIdx (N := n) i j) * MvPolynomial.C (d j)
   let p : MvPolynomial (Fin (m * n + m * n)) ℝ := (Mpolyᵀ * Mpoly).det
+  have hM_map : ∀ z, (MvPolynomial.eval z).mapMatrix Mpoly = gaussX z * Matrix.diagonal d := fun z => by
+    ext i j; simp [Mpoly, Matrix.mul_diagonal, gaussX, gaussE]
   have hp_eval : ∀ z : Fin (m * n + m * n) → ℝ,
       MvPolynomial.eval z p =
         ((gaussX z * Matrix.diagonal d)ᵀ * (gaussX z * Matrix.diagonal d)).det := fun z => by
-    dsimp only [p]
-    rw [RingHom.map_det]
-    congr 1; ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.mul_apply, Matrix.transpose_apply,
-      Mpoly, Matrix.of_apply, map_sum, map_mul, MvPolynomial.eval_X, MvPolynomial.eval_C,
-      Matrix.mul_diagonal, gaussX, gaussE, one_mul]
+    dsimp only [p]; rw [RingHom.map_det]; congr 1; rw [← hM_map z]
+    ext i j; simp [Matrix.mul_apply]
   have hp_ne : p ≠ 0 := by
     intro h0
     let X₀ : Matrix (Fin m) (Fin n) ℝ := Matrix.of fun r l => if r.val = l.val then 1 else 0
@@ -965,7 +983,8 @@ theorem noisyGrad_as_full_col_rank {m n : ℕ} (hnm : n ≤ m) {B τ a : ℝ} (h
         refine Finset.sum_eq_zero fun r _ => ?_
         by_cases h1 : r.val = i.val
         · have h2 : r.val ≠ j.val := fun h => hij (Fin.ext (h1.symm.trans h))
-          simp [h1, h2]
+          have hne_ij : i.val ≠ j.val := fun h => hij (Fin.ext h)
+          simp [h1, h2, hne_ij]
         · simp [h1]
     rw [hdiag, Matrix.det_diagonal] at hzero
     exact (Finset.prod_ne_zero_iff.mpr fun j _ => pow_ne_zero 2 (hd_pos j).ne') hzero
@@ -1022,12 +1041,11 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
       let M := gaussX z * Matrix.diagonal d
       ∑ r : Fin m, ∑ s : Fin m, M r i₀ * (M * Mᵀ).adjugate r s * M s j₀ := fun z => by
     dsimp only [p_mix]
+    have hM_map : (MvPolynomial.eval z).mapMatrix Mpoly = gaussX z * Matrix.diagonal d := by
+      ext r s; simp [Mpoly, Matrix.mul_diagonal, gaussX, gaussE]
     have hG_map : (MvPolynomial.eval z).mapMatrix Gpoly =
         (gaussX z * Matrix.diagonal d) * (gaussX z * Matrix.diagonal d)ᵀ := by
-      ext r s
-      simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Gpoly, Matrix.mul_apply,
-        Matrix.transpose_apply, Mpoly, Matrix.of_apply, map_sum, map_mul, MvPolynomial.eval_X,
-        MvPolynomial.eval_C, Matrix.mul_diagonal, gaussX, gaussE, one_mul]
+      rw [← hM_map]; ext r s; simp [Gpoly, Matrix.mul_apply]
     simp only [map_sum, map_mul]
     refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => ?_
     have hMr : MvPolynomial.eval z (Mpoly r i₀) = (gaussX z * Matrix.diagonal d) r i₀ := by
@@ -1053,11 +1071,11 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
     obtain ⟨T_sub, hT_sub, hT_card⟩ := Finset.exists_subset_card_eq hcard
     let equivT : Fin (m - 1) ≃ T_sub := (Fintype.equivFinOfCardEq (by simp [hT_card])).symm
     let X₀ : Matrix (Fin m) (Fin n) ℝ := Matrix.of fun r l =>
-      if r.val = 0 then (if l = i₀ ∨ l = j₀ then 1 else 0)
+      if hr : r.val = 0 then (if l = i₀ ∨ l = j₀ then 1 else 0)
       else if l = (equivT ⟨r.val - 1, by omega⟩).val then 1 else 0
     let z₀ : Fin (m * n + m * n) → ℝ := embedMat X₀
     let gdiag : Fin m → ℝ := fun r =>
-      if r.val = 0 then d i₀ ^ 2 + d j₀ ^ 2
+      if hr : r.val = 0 then d i₀ ^ 2 + d j₀ ^ 2
       else d (equivT ⟨r.val - 1, by omega⟩).val ^ 2
     have hG_diag : (X₀ * Matrix.diagonal d) * (X₀ * Matrix.diagonal d)ᵀ =
         Matrix.diagonal gdiag := by
@@ -1069,7 +1087,7 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
         rw [Matrix.diagonal_apply_eq]
         dsimp only [gdiag]
         by_cases hr0 : r.val = 0
-        · simp only [hr0, ite_true]
+        · simp only [hr0, dite_true]
           have hsum2 : ∑ l : Fin n,
               (if l = i₀ ∨ l = j₀ then (1 : ℝ) else 0) * d l *
                 ((if l = i₀ ∨ l = j₀ then (1 : ℝ) else 0) * d l) =
@@ -1082,7 +1100,7 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
               simp only [Finset.mem_insert, Finset.mem_singleton] at hl
               simp [hl]
           rw [hsum2, Finset.sum_pair hne]
-        · simp only [hr0, ite_false]
+        · simp only [hr0, dite_false]
           rw [Finset.sum_eq_single (equivT ⟨r.val - 1, by omega⟩).val]
           · simp [sq]
           · intro l _ hlne; simp [hlne]
@@ -1091,7 +1109,7 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
         refine Finset.sum_eq_zero fun l _ => ?_
         by_cases hr0 : r.val = 0
         · have hs0 : s.val ≠ 0 := fun h => hrs (Fin.ext (hr0.trans h.symm))
-          simp only [hr0, ite_true, hs0, ite_false]
+          simp only [hr0, dite_true, hs0, dite_false]
           by_cases hls : l = (equivT ⟨s.val - 1, by omega⟩).val
           · have hmem : l ∈ S_rest := hls ▸ hT_sub (equivT ⟨s.val - 1, by omega⟩).property
             have hni : l ≠ i₀ := (Finset.mem_erase.mp (Finset.mem_erase.mp hmem).2).1
@@ -1099,14 +1117,14 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
             simp [hni, hnj]
           · simp [hls]
         · by_cases hs0 : s.val = 0
-          · simp only [hr0, ite_false, hs0, ite_true]
+          · simp only [hr0, dite_false, hs0, dite_true]
             by_cases hlr : l = (equivT ⟨r.val - 1, by omega⟩).val
             · have hmem : l ∈ S_rest := hlr ▸ hT_sub (equivT ⟨r.val - 1, by omega⟩).property
               have hni : l ≠ i₀ := (Finset.mem_erase.mp (Finset.mem_erase.mp hmem).2).1
               have hnj : l ≠ j₀ := (Finset.mem_erase.mp hmem).1
               simp [hni, hnj]
             · simp [hlr]
-          · simp only [hr0, hs0, ite_false]
+          · simp only [hr0, dite_false, hs0]
             have hne_val : (equivT ⟨r.val - 1, by omega⟩).val ≠ (equivT ⟨s.val - 1, by omega⟩).val := by
               intro heq
               have := equivT.injective (Subtype.ext heq)
@@ -1115,11 +1133,11 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
               exact hrs (Fin.ext (by omega))
             by_cases hlr : l = (equivT ⟨r.val - 1, by omega⟩).val
             · have hls : l ≠ (equivT ⟨s.val - 1, by omega⟩).val := hlr ▸ hne_val
-              simp [hlr, hls]
-            · simp [hlr]
+              rw [if_pos hlr, if_neg hls]; ring
+            · rw [if_neg hlr]; ring
     have hgdiag_pos : ∀ r : Fin m, 0 < gdiag r := fun r => by
       dsimp only [gdiag]; split_ifs
-      · positivity
+      · have h1 := sq_pos_of_pos (hd_pos i₀); have h2 := sq_pos_of_pos (hd_pos j₀); linarith
       · exact sq_pos_of_pos (hd_pos _)
     have hzero := congrArg (MvPolynomial.eval z₀) h0
     rw [map_zero, hp_mix_eval] at hzero
@@ -1129,20 +1147,20 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
     have hi₀_only : ∀ r : Fin m, (X₀ * Matrix.diagonal d) r i₀ = if r = r0 then d i₀ else 0 := fun r => by
       rw [Matrix.mul_diagonal]; dsimp only [X₀, Matrix.of_apply]
       by_cases hr0 : r.val = 0
-      · have hreq : r = r0 := Fin.ext hr0; simp [hreq, hr0]
+      · have hreq : r = r0 := Fin.ext hr0; rw [dif_pos hr0, if_pos hreq]; simp
       · have hne0 : r ≠ r0 := fun h => hr0 (congrArg Fin.val h)
         have hmem : (equivT ⟨r.val - 1, by omega⟩).val ∈ S_rest := hT_sub (equivT _).property
         have hni : i₀ ≠ (equivT ⟨r.val - 1, by omega⟩).val :=
           (Finset.mem_erase.mp (Finset.mem_erase.mp hmem).2).1.symm
-        simp [hr0, hne0, hni]
+        rw [dif_neg hr0, if_neg hni, if_neg hne0, zero_mul]
     have hj₀_only : ∀ s : Fin m, (X₀ * Matrix.diagonal d) s j₀ = if s = r0 then d j₀ else 0 := fun s => by
       rw [Matrix.mul_diagonal]; dsimp only [X₀, Matrix.of_apply]
       by_cases hs0 : s.val = 0
-      · have hseq : s = r0 := Fin.ext hs0; simp [hseq, hs0]
+      · have hseq : s = r0 := Fin.ext hs0; rw [dif_pos hs0, if_pos hseq]; simp
       · have hne0 : s ≠ r0 := fun h => hs0 (congrArg Fin.val h)
         have hmem : (equivT ⟨s.val - 1, by omega⟩).val ∈ S_rest := hT_sub (equivT _).property
         have hnj : j₀ ≠ (equivT ⟨s.val - 1, by omega⟩).val := (Finset.mem_erase.mp hmem).1.symm
-        simp [hs0, hne0, hnj]
+        rw [dif_neg hs0, if_neg hnj, if_neg hne0, zero_mul]
     simp_rw [hi₀_only, hj₀_only] at hzero
     rw [Finset.sum_eq_single r0] at hzero
     · rw [Finset.sum_eq_single r0] at hzero
@@ -1153,7 +1171,7 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
           simp only [Matrix.diagonal_mul, Matrix.smul_apply, Matrix.one_apply_eq,
             smul_eq_mul, mul_one, Matrix.det_diagonal] at hmul
           have hdet_pos : 0 < ∏ r : Fin m, gdiag r := Finset.prod_pos fun r _ => hgdiag_pos r
-          nlinarith [hgdiag_pos r0]
+          nlinarith only [hmul, hdet_pos, hgdiag_pos r0]
         nlinarith [hd_pos i₀, hd_pos j₀, hadj_pos]
       · intro s _ hsne; simp [hsne]
       · intro h; exact (h (Finset.mem_univ _)).elim
@@ -1271,12 +1289,12 @@ theorem gaussian_wide_1x2_end_to_end_witness :
     refine ⟨by norm_num, fun v => ?_⟩
     rw [one_pow, one_mul]
     simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_one, Fin.sum_univ_two, P_a, Matrix.of_apply,
-      show (0 : Fin 2) = 0 from rfl, ite_true, show (1 : Fin 2) ≠ 0 by decide, ite_false]
+      ite_true, show (1 : Fin 2) ≠ 0 by decide, ite_false]
     set a₀ := M 0 0 * (2 : ℝ) ^ (1 - 2 * a)
     set a₁ := M 0 1
     set nm := Real.sqrt (a₀ ^ 2 + a₁ ^ 2)
     by_cases h0 : nm = 0
-    · simp only [h0, div_zero, zero_mul, add_zero]; positivity
+    · simp only [h0, div_zero, zero_mul, add_zero]; nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
     · have hnm_sq : nm ^ 2 = a₀ ^ 2 + a₁ ^ 2 := Real.sq_sqrt (by positivity)
       have hcs : (a₀ * v 0 + a₁ * v 1) ^ 2 ≤ (a₀ ^ 2 + a₁ ^ 2) * (v 0 ^ 2 + v 1 ^ 2) := by
         nlinarith [sq_nonneg (a₀ * v 1 - a₁ * v 0)]
@@ -1326,7 +1344,7 @@ theorem gaussian_wide_1x2_end_to_end_witness :
             Real.sqrt ((gaussX z 0 0 * (2 : ℝ) ^ (1 - 2 * a)) ^ 2 + gaussX z 0 1 ^ 2) * 2) ^ 2 +
           (gaussX z 0 1 /
             Real.sqrt ((gaussX z 0 0 * (2 : ℝ) ^ (1 - 2 * a)) ^ 2 + gaussX z 0 1 ^ 2) * 1) ^ 2 := by
-        simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two, P_a, Rmat, sq]
+        simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two, P_a, Rmat]; ring
       rw [htr, Real.sq_sqrt (by positivity)]
       set a₀ := gaussX z 0 0 * (2 : ℝ) ^ (1 - 2 * a)
       set a₁ := gaussX z 0 1
@@ -1361,7 +1379,7 @@ theorem gaussian_wide_1x2_end_to_end_witness :
             ((2 : ℝ) ^ (1 - 2 * a) * (-Real.log 4)) a := by
           rw [heq]
           exact ((Real.hasDerivAt_exp _).comp a hlin).congr_deriv (by
-            rw [mul_comm, ← Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2) (1 - 2 * a), hlog4]; ring)
+            rw [mul_comm (1 - 2 * a) (Real.log 2), ← Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2) (1 - 2 * a), hlog4]; ring)
         exact (h1.const_mul (gaussX z 0 0)).congr_deriv (by dsimp only [a₀]; ring)
       have hnum_d : HasDerivAt (fun x => 4 * (gaussX z 0 0 * (2 : ℝ) ^ (1 - 2 * x)) ^ 2 + a₁ ^ 2)
           (-8 * a₀ ^ 2 * Real.log 4) a :=
@@ -1386,12 +1404,15 @@ theorem gaussian_wide_1x2_end_to_end_witness :
         have hamgm : 4 * (a₀ ^ 2 * a₁ ^ 2) ≤ (a₀ ^ 2 + a₁ ^ 2) ^ 2 := by nlinarith [sq_nonneg (a₀ ^ 2 - a₁ ^ 2)]
         nlinarith
       exact ⟨hd, hneg, hbd⟩
+    have hX00m : Measurable (fun z : Fin (1 * 2 + 1 * 2) → ℝ => gaussX z 0 0) := by
+      change Measurable fun z : Fin (1 * 2 + 1 * 2) → ℝ => 1 * z (eIdx (N := 2) 0 0)
+      exact measurable_const.mul (measurable_pi_apply (eIdx (m := 1) (n := 2) (N := 2) 0 0))
+    have hX01m : Measurable (fun z : Fin (1 * 2 + 1 * 2) → ℝ => gaussX z 0 1) := by
+      change Measurable fun z : Fin (1 * 2 + 1 * 2) → ℝ => 1 * z (eIdx (N := 2) 0 1)
+      exact measurable_const.mul (measurable_pi_apply (eIdx (m := 1) (n := 2) (N := 2) 0 1))
     have hgm : ∀ a, Measurable (fun z => gp z a) := fun a => by
-      have h0 : Measurable (fun z => gaussX z 0 0 * (2 : ℝ) ^ (1 - 2 * a)) :=
-        (by simpa [gaussX, gaussE] using measurable_pi_apply (eIdx (m := 1) (n := 2) (N := 2) 0 0)).mul measurable_const
-      have h1 : Measurable (fun z => gaussX z 0 1) := by
-        simpa [gaussX, gaussE] using measurable_pi_apply (eIdx (m := 1) (n := 2) (N := 2) 0 1)
-      exact (((h0.pow_const 2).const_mul 4).add (h1.pow_const 2)).div ((h0.pow_const 2).add (h1.pow_const 2))
+      have h0 := hX00m.mul (measurable_const (a := (2 : ℝ) ^ (1 - 2 * a)))
+      exact (((h0.pow_const 2).const_mul 4).add (hX01m.pow_const 2)).div ((h0.pow_const 2).add (hX01m.pow_const 2))
     have hgi : Integrable (fun z => gp z 0) μ :=
       (integrable_const (4 : ℝ)).mono' (hgm 0).aestronglyMeasurable (ae_of_all _ fun z => by
         dsimp only [gp]
@@ -1403,12 +1424,9 @@ theorem gaussian_wide_1x2_end_to_end_witness :
         · simp [h0]
         · exact (div_le_iff₀ (lt_of_le_of_ne (by positivity) (Ne.symm h0))).mpr (by nlinarith [sq_nonneg a₁]))
     have hdgm : Measurable (fun z => dgp z 0) := by
-      have h0 : Measurable (fun z => gaussX z 0 0 * (2 : ℝ) ^ (1 - 2 * (0 : ℝ))) :=
-        (by simpa [gaussX, gaussE] using measurable_pi_apply (eIdx (m := 1) (n := 2) (N := 2) 0 0)).mul measurable_const
-      have h1 : Measurable (fun z => gaussX z 0 1) := by
-        simpa [gaussX, gaussE] using measurable_pi_apply (eIdx (m := 1) (n := 2) (N := 2) 0 1)
-      exact (((h0.pow_const 2).mul (h1.pow_const 2)).const_mul (-6 * Real.log 4)).div
-        (((h0.pow_const 2).add (h1.pow_const 2)).pow_const 2)
+      have h0 := hX00m.mul (measurable_const (a := (2 : ℝ) ^ (1 - 2 * (0 : ℝ))))
+      exact (((h0.pow_const 2).mul (hX01m.pow_const 2)).const_mul (-6 * Real.log 4)).div
+        (((h0.pow_const 2).add (hX01m.pow_const 2)).pow_const 2)
     have hdom := hasDerivAt_integral_of_dominated_loc_of_deriv_le zero_lt_one
       (Eventually.of_forall fun a => (hgm a).aestronglyMeasurable)
       hgi hdgm.aestronglyMeasurable
@@ -1419,9 +1437,11 @@ theorem gaussian_wide_1x2_end_to_end_witness :
           exact (hpt_deriv z hz a).1)
     have hneg_int : ∫ z, dgp z 0 ∂μ < 0 := by
       have hpos : 0 < ∫ z, -dgp z 0 ∂μ := by
-        rw [integral_pos_iff_support_of_nonneg_ae
-          (by filter_upwards [hX_nz] with z hz; linarith [(hpt_deriv z hz 0).2.1])
-          hdom.1.neg]
+        have hnn : 0 ≤ᵐ[μ] fun z => -dgp z 0 := by
+          filter_upwards [hX_nz] with z hz
+          change 0 ≤ -dgp z 0; linarith [(hpt_deriv z hz 0).2.1]
+        have hnegi : Integrable (fun z => -dgp z 0) μ := hdom.1.neg
+        rw [integral_pos_iff_support_of_nonneg_ae hnn hnegi]
         have hsub : {z | gaussX z 0 0 ≠ 0 ∧ gaussX z 0 1 ≠ 0} ⊆ Function.support (fun z => -dgp z 0) :=
           fun z hz => by change -dgp z 0 ≠ 0; linarith [(hpt_deriv z hz 0).2.1]
         have hm : MeasurableSet {z | gaussX z 0 0 ≠ 0 ∧ gaussX z 0 1 ≠ 0} :=
