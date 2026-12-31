@@ -42,7 +42,7 @@ Exported individually named mathematical primitives:
 namespace TheoryLab.NNSubRiemannian.A45AttnTruePL
 
 open TheoryLab.NNSubRiemannian
-open TheoryLab.NNSubRiemannian.A41TanhAttnGD
+open TheoryLab.NNSubRiemannian.A41TrainedPrePost
 open TheoryLab.NNSubRiemannian.A43AttnPrePost
 open TheoryLab.NNSubRiemannian.A44AttnExactGD
 open TheoryLab.NNSubRiemannian.O45AsymmetricPolar
