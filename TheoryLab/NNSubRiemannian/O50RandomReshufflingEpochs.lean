@@ -48,7 +48,6 @@ sequences of permutations `π₁, ..., π_K ∈ Equiv.Perm (Fin n)`:
 -/
 
 open scoped BigOperators
-open Real
 open TheoryLab.NNSubRiemannian.O49NonQuadCritBatch
 
 namespace TheoryLab.NNSubRiemannian.O50RandomReshuffling
@@ -209,11 +208,15 @@ lemma card_perm_eval_pair_eq {n : ℕ} (h2 : 2 ≤ n) {j₁ j₂ a b : Fin n}
       simp only [P, not_not, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at this ⊢
       exact this
     have hdiag : (Finset.univ.filter (fun p : Fin n × Fin n => p.1 = p.2)).card = n := by
-      refine (Finset.card_bij (fun (i : Fin n) _ => (i, i)) ?_ ?_ ?_).symm.trans (by simp)
-      · intro i _; simp
-      · intro i₁ _ i₂ _ h; exact (Prod.mk.inj h).1
-      · rintro ⟨i, j⟩ h; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h
-        exact ⟨i, Finset.mem_univ i, Prod.ext rfl h⟩
+      have hbij : (Finset.univ : Finset (Fin n)).card =
+          (Finset.univ.filter (fun p : Fin n × Fin n => p.1 = p.2)).card :=
+        Finset.card_bij (fun (i : Fin n) _ => (i, i))
+          (fun i _ => by simp)
+          (fun _ _ _ _ h => (Prod.mk.inj h).1)
+          (fun ⟨i, j⟩ h => by
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h
+            exact ⟨i, Finset.mem_univ i, Prod.ext rfl h⟩)
+      simpa [Fintype.card_fin] using hbij.symm
     have hn_mul : n * (n - 1) + n = n * n := by
       cases n with
       | zero => omega
@@ -242,14 +245,16 @@ lemma permExpect_prefix_norm_sq_centered {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ 
     ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar v := by
   let S : Finset (Fin n) := Finset.univ.filter (fun j : Fin n => j.val < k)
   have hScard : S.card = k := by
-    refine (Finset.card_bij (fun (i : Fin k) _ => ⟨i.val, lt_of_lt_of_le i.isLt hk⟩)
-      ?_ ?_ ?_).symm.trans (by simp)
-    · intro i _; simp [S, i.isLt]
-    · intro i₁ _ i₂ _ h; exact Fin.ext (congrArg Fin.val h)
-    · intro j hj; simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-      exact ⟨⟨j.val, hj⟩, Finset.mem_univ _, Fin.ext rfl⟩
+    have hbij : (Finset.univ : Finset (Fin k)).card = S.card :=
+      Finset.card_bij (fun (i : Fin k) _ => (⟨i.val, lt_of_lt_of_le i.isLt hk⟩ : Fin n))
+        (fun i _ => by simp [S, i.isLt])
+        (fun _ _ _ _ h => Fin.ext (congrArg Fin.val h))
+        (fun j hj => by
+          simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
+          exact ⟨⟨j.val, hj⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+    simpa [Fintype.card_fin] using hbij.symm
   have hvar_eq : empVar v = (∑ a : Fin n, ‖v a‖ ^ 2) / (n : ℝ) := by
-    unfold empVar empMean; rw [hv0, zero_div]; simp
+    unfold empVar empMean; rw [hv0, smul_zero]; simp [div_eq_inv_mul]
   have hcross_sum : ∑ a : Fin n, ∑ b ∈ Finset.univ.filter (fun b : Fin n => b ≠ a),
       inner ℝ (v a) (v b) = -∑ a : Fin n, ‖v a‖ ^ 2 := by
     have htot : ∑ a : Fin n, ∑ b : Fin n, inner ℝ (v a) (v b) = 0 := by
@@ -437,18 +442,20 @@ theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) 
   have hv0 : ∑ a : Fin n, v a = 0 := sum_sub_empMean_eq_zero hn_pos g
   have hvar_v : empVar v = empVar g := by
     unfold empVar empMean
-    have hμv : (∑ a : Fin n, v a) / (n : ℝ) = 0 := by rw [hv0, zero_div]
+    have hμv : (n : ℝ)⁻¹ • ∑ a : Fin n, v a = 0 := by rw [hv0, smul_zero]
     simp_rw [hμv, sub_zero]
   have hcent : permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, v (π j)‖ ^ 2) =
       ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g := by
     rw [← hvar_v]; exact permExpect_prefix_norm_sq_centered h2 hk v hv0
   have hScard : S.card = k := by
-    refine (Finset.card_bij (fun (i : Fin k) _ => ⟨i.val, lt_of_lt_of_le i.isLt hk⟩)
-      ?_ ?_ ?_).symm.trans (by simp)
-    · intro i _; simp [S, i.isLt]
-    · intro i₁ _ i₂ _ h; exact Fin.ext (congrArg Fin.val h)
-    · intro j hj; simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-      exact ⟨⟨j.val, hj⟩, Finset.mem_univ _, Fin.ext rfl⟩
+    have hbij : (Finset.univ : Finset (Fin k)).card = S.card :=
+      Finset.card_bij (fun (i : Fin k) _ => (⟨i.val, lt_of_lt_of_le i.isLt hk⟩ : Fin n))
+        (fun i _ => by simp [S, i.isLt])
+        (fun _ _ _ _ h => Fin.ext (congrArg Fin.val h))
+        (fun j hj => by
+          simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
+          exact ⟨⟨j.val, hj⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+    simpa [Fintype.card_fin] using hbij.symm
   have hcross : permExpect (fun π : Equiv.Perm (Fin n) =>
       inner ℝ μ (∑ j ∈ S, v (π j))) = 0 := by
     have heq : (fun π : Equiv.Perm (Fin n) => inner ℝ μ (∑ j ∈ S, v (π j))) =
@@ -523,6 +530,7 @@ lemma rr_epoch_prefix_sums {n : ℕ} (h2 : 2 ≤ n) :
         ((n : ℝ) * (∑ k ∈ Finset.range n, (k : ℝ)) -
           (∑ k ∈ Finset.range n, (k : ℝ) ^ 2)) / ((n : ℝ) - 1) := by
       rw [← Finset.sum_div, Finset.mul_sum, ← Finset.sum_sub_distrib]
+      congr 1
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [hsplit, hsum1 n, hsum2 n]
     field_simp [hn1_ne]; ring
@@ -585,8 +593,6 @@ lemma isLSmooth_avg {n : ℕ} (hn : 0 < n) {L : ℝ} {fi : Fin n → E → ℝ} 
   have hμ : inner ℝ (avgGrad grad x) (y - x) =
       inner ℝ (∑ i : Fin n, grad i x) (y - x) / (n : ℝ) := by
     unfold avgGrad empMean
-    rw [show (∑ i : Fin n, grad i x) / (n : ℝ) = (n : ℝ)⁻¹ • ∑ i : Fin n, grad i x by
-      exact (inv_smul_eq_div _ _).symm]
     rw [inner_smul_left]; simp [div_eq_inv_mul]
   rw [hμ]
   rw [add_div, add_div] at hdiv
@@ -653,8 +659,6 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
       rw [real_inner_comm] at this; linarith
     have havg_pi : avgGrad grad x0 = ((n : ℝ)⁻¹) • ∑ j : Fin n, grad (π j) x0 := by
       unfold avgGrad empMean
-      rw [show (∑ i : Fin n, grad i x0) / (n : ℝ) = (n : ℝ)⁻¹ • ∑ i : Fin n, grad i x0 by
-        exact (inv_smul_eq_div _ _).symm]
       congr 1
       exact (Equiv.sum_comp π (fun i => grad i x0)).symm
     have hdiff_sq : ‖g_eff - avgGrad grad x0‖ ^ 2 ≤
@@ -748,12 +752,14 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
             η * ‖∑ j ∈ S, grad (π j) x0‖), norm_nonneg (rrInner grad η π x0 k.val - x0)]
       have hScard : (S.card : ℝ) = (k.val : ℝ) := by
         have hnat : S.card = k.val := by
-          refine (Finset.card_bij (fun (i : Fin k.val) _ =>
-              ⟨i.val, lt_trans i.isLt k.isLt⟩) ?_ ?_ ?_).symm.trans (by simp)
-          · intro i _; simp [S, i.isLt]
-          · intro i₁ _ i₂ _ h; exact Fin.ext (congrArg Fin.val h)
-          · intro j hj; simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-            exact ⟨⟨j.val, hj⟩, Finset.mem_univ _, Fin.ext rfl⟩
+          have hbij : (Finset.univ : Finset (Fin k.val)).card = S.card :=
+            Finset.card_bij (fun (i : Fin k.val) _ => (⟨i.val, lt_trans i.isLt k.isLt⟩ : Fin n))
+              (fun i _ => by simp [S, i.isLt])
+              (fun _ _ _ _ h => Fin.ext (congrArg Fin.val h))
+              (fun j hj => by
+                simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
+                exact ⟨⟨j.val, hj⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+          simpa [Fintype.card_fin] using hbij.symm
         exact_mod_cast hnat
       have hcs : ‖∑ j ∈ S, (grad (π j) (rrInner grad η π x0 j.val) - grad (π j) x0)‖ ^ 2 ≤
           (k.val : ℝ) * L ^ 2 * D := by
@@ -963,7 +969,7 @@ theorem rr_tuned_rate_pl {n K : ℕ} (h2 : 2 ≤ n) (hK : 1 ≤ K)
     fi grad hsm hlip hpl hvar K x0
   have hr_pow_le : r ^ K ≤ Real.exp (-(μ * η * (n : ℝ) * (K : ℝ) / 2)) := by
     calc r ^ K ≤ (Real.exp (-(μ * η * (n : ℝ) / 2))) ^ K :=
-          pow_le_pow_left₀ hr_nn (by linarith [Real.add_one_le_exp (-(μ * η * (n : ℝ) / 2))]) K
+          pow_le_pow_left₀ hr_nn (by dsimp only [r]; linarith [Real.add_one_le_exp (-(μ * η * (n : ℝ) / 2))]) K
       _ = Real.exp (-(μ * η * (n : ℝ) * (K : ℝ) / 2)) := by rw [← Real.exp_nat_mul]; congr 1; ring
   have hexp_le : Real.exp (-(μ * η * (n : ℝ) * (K : ℝ) / 2)) ≤
       Real.exp (-μ * (K : ℝ) / (4 * L)) + 1 / ((K : ℝ) ^ 2 * (n : ℝ)) := by
@@ -1101,35 +1107,41 @@ theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
   have hsm_i : ∀ i : Fin 2, IsLSmooth 6 (fi i) (grad i) := fun i x y => by
     have h0 := h3sm x y
     dsimp only [fi, grad]
-    have hi0 : inner ℝ (nonconvexPLGrad x) (y - x) = nonconvexPLGrad x * (y - x) := by simp [mul_comm]
-    rw [hi0] at h0
-    by_cases hi : i = 0 <;> simp [hi, Real.norm_eq_abs, sq_abs, mul_comm] at h0 ⊢ <;> nlinarith
+    have hi0 : inner ℝ (nonconvexPLGrad x) (y - x) = (y - x) * nonconvexPLGrad x := rfl
+    have hi1 : inner ℝ (2 * nonconvexPLGrad x + (if i = 0 then (1 : ℝ) else -1)) (y - x) =
+        (y - x) * (2 * nonconvexPLGrad x + (if i = 0 then 1 else -1)) := rfl
+    rw [hi0] at h0; rw [hi1]
+    by_cases hi : i = 0
+    · simp only [hi, ↓reduceIte]; linarith
+    · simp only [hi, ↓reduceIte]; linarith
   have hlip_i : ∀ i : Fin 2, ∀ x y : ℝ, ‖grad i y - grad i x‖ ≤ 6 * ‖y - x‖ := fun i x y => by
     have hd : ∀ t : ℝ, HasDerivAt nonconvexPLGrad (1 + 2 * Real.cos (2 * t)) t :=
       hasDerivAt_nonconvexPLGrad
-    have hmvt := (convex_univ (𝕜 := ℝ) (E := ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f := nonconvexPLGrad) (f' := fun t => 1 + 2 * Real.cos (2 * t))
-      (fun t _ => (hd t).hasDerivWithinAt)
-      (fun t _ => by
-        rw [Real.norm_eq_abs]
-        have hc := Real.abs_cos_le_one (2 * t)
-        rw [abs_le] at hc ⊢; constructor <;> linarith)
-      (Set.mem_univ x) (Set.mem_univ y)
+    have hmvt : ‖nonconvexPLGrad y - nonconvexPLGrad x‖ ≤ 3 * ‖y - x‖ :=
+      (convex_univ (𝕜 := ℝ) (E := ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le
+        (f := nonconvexPLGrad) (f' := fun t => 1 + 2 * Real.cos (2 * t))
+        (fun t _ => (hd t).hasDerivWithinAt)
+        (fun t _ => by
+          rw [Real.norm_eq_abs]
+          have hc := Real.abs_cos_le_one (2 * t)
+          rw [abs_le] at hc ⊢; constructor <;> linarith)
+        (Set.mem_univ x) (Set.mem_univ y)
     have hsub : grad i y - grad i x = 2 * (nonconvexPLGrad y - nonconvexPLGrad x) := by
       dsimp only [grad]; by_cases hi : i = 0 <;> simp [hi] <;> ring
     rw [hsub, Real.norm_eq_abs, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     rw [Real.norm_eq_abs, Real.norm_eq_abs] at hmvt
     linarith
-  have hpl_f : IsMuPL (2 / 27) 0 f (avgGrad grad) := fun x => by
+  have hpl_f : IsMuPL (2 / 27) 0 f (avgGrad grad) := by
+    refine ⟨fun x => by rw [hf_eq x]; dsimp only [nonconvexPLObj]; positivity, fun x => ?_⟩
     rw [hf_eq x, havg_eq x]
-    have h := hpl_base x
+    have h := hpl_base.2 x
     simp only [sub_zero, Real.norm_eq_abs, sq_abs] at h ⊢
     linarith
   have hvar_eq : ∀ x : ℝ, empVar (fun i => grad i x) = 1 := fun x => by
     unfold empVar empMean
-    have hm : (∑ i : Fin 2, grad i x) / (2 : ℝ) = 2 * nonconvexPLGrad x := by
+    have hm : (2 : ℝ)⁻¹ • ∑ i : Fin 2, grad i x = 2 * nonconvexPLGrad x := by
       rw [Fin.sum_univ_two]; simp [grad]; ring
-    simp only [Nat.cast_ofNat, hm, Fin.sum_univ_two, grad]; norm_num
+    simp [hm, Fin.sum_univ_two, grad]; norm_num
   have hnc : ∃ x : ℝ, deriv (avgGrad grad) x < 0 := by
     refine ⟨Real.pi / 2, ?_⟩
     have heq : avgGrad grad = fun x => 2 * nonconvexPLGrad x := funext havg_eq
