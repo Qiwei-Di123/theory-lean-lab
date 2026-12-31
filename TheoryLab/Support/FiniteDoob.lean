@@ -429,14 +429,14 @@ theorem finite_doob_l2_max {α E : Type*} [Fintype α] [DecidableEq α]
       intro p hp hgt hpw x hx
       rw [List.pairwise_cons] at hpw
       rcases hx with rfl | hmem
-      · have hzero : ∀ i : Fin (a :: rest).length, ¬ (a :: rest)[i] ≤ p := by
+      · have hzero : ∀ i : Fin (a :: rest).length, ¬ (a :: rest)[i] ≤ x := by
           intro i
           have hmem' : (a :: rest)[i] ∈ a :: rest := List.getElem_mem _
           linarith [hgt _ hmem']
         have hs0 : (∑ i : Fin (a :: rest).length,
-            if (a :: rest)[i] ≤ p then
+            if (a :: rest)[i] ≤ x then
               (a :: rest)[i] * ((a :: rest)[i] -
-                if h0 : i.val = 0 then p else (a :: rest)[i.val - 1]'(by omega))
+                if h0 : i.val = 0 then x else (a :: rest)[i.val - 1]'(by omega))
             else 0) = 0 := Finset.sum_eq_zero fun i _ => if_neg (hzero i)
         rw [hs0]; simp
       · have ha_gt : p < a := hgt a (by simp)
@@ -466,10 +466,10 @@ theorem finite_doob_l2_max {α E : Type*} [Fintype α] [DecidableEq α]
                     rest[j] * (rest[j] - if h0 : j.val = 0 then a else rest[j.val - 1]'(by omega))
                   else 0) := by
           let f : Fin (rest.length + 1) → ℝ := fun i =>
-            if (a :: rest)[i.val]'(by simpa using i.isLt) ≤ x then
-              (a :: rest)[i.val]'(by simpa using i.isLt) *
-                ((a :: rest)[i.val]'(by simpa using i.isLt) -
-                  if h0 : i.val = 0 then p else (a :: rest)[i.val - 1]'(by simp at i; omega))
+            if (a :: rest)[i.val]'(by simp) ≤ x then
+              (a :: rest)[i.val]'(by simp) *
+                ((a :: rest)[i.val]'(by simp) -
+                  if h0 : i.val = 0 then p else (a :: rest)[i.val - 1]'(by have := i.isLt; simp; omega))
             else 0
           change ∑ i : Fin (rest.length + 1), f i = _
           rw [Fin.sum_univ_succ]
@@ -500,11 +500,11 @@ theorem finite_doob_l2_max {α E : Type*} [Fintype α] [DecidableEq α]
       intro p hp hgt hpw x hx
       rw [List.pairwise_cons] at hpw
       rcases hx with rfl | hmem
-      · have hzero : ∀ i : Fin (a :: rest).length, ¬ (a :: rest)[i] ≤ p := by
+      · have hzero : ∀ i : Fin (a :: rest).length, ¬ (a :: rest)[i] ≤ x := by
           intro i; linarith [hgt _ (List.getElem_mem _)]
         have hs0 : (∑ i : Fin (a :: rest).length,
-            if (a :: rest)[i] ≤ p then
-              (a :: rest)[i] - (if h0 : i.val = 0 then p else (a :: rest)[i.val - 1]'(by omega))
+            if (a :: rest)[i] ≤ x then
+              (a :: rest)[i] - (if h0 : i.val = 0 then x else (a :: rest)[i.val - 1]'(by omega))
             else 0) = 0 := Finset.sum_eq_zero fun i _ => if_neg (hzero i)
         rw [hs0]; ring
       · have ha_le_x : a ≤ x := by
@@ -513,9 +513,9 @@ theorem finite_doob_l2_max {α E : Type*} [Fintype α] [DecidableEq α]
           · exact (hpw.1 x hrest).le
         have ha_gt : p < a := hgt a (by simp)
         let f : Fin (rest.length + 1) → ℝ := fun i =>
-          if (a :: rest)[i.val]'(by simpa using i.isLt) ≤ x then
-            (a :: rest)[i.val]'(by simpa using i.isLt) -
-              (if h0 : i.val = 0 then p else (a :: rest)[i.val - 1]'(by simp at i; omega))
+          if (a :: rest)[i.val]'(by simp) ≤ x then
+            (a :: rest)[i.val]'(by simp) -
+              (if h0 : i.val = 0 then p else (a :: rest)[i.val - 1]'(by have := i.isLt; simp; omega))
           else 0
         change ∑ i : Fin (rest.length + 1), f i = x - p
         rw [Fin.sum_univ_succ]
