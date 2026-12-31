@@ -126,7 +126,7 @@ private lemma matFrobInner_mul_right_diag {d : ℕ} (R dC Wb : Matrix (Fin d) (F
       matFrobInner (R * Wbᵀ * Matrix.diagonal dv) dC := by
   unfold matFrobInner
   simp_rw [Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply]
-  simp only [mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.sum_ite_eq,
+  simp only [mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]
   calc ∑ i : Fin d, ∑ j : Fin d, R i j * ∑ k : Fin d, dC i k * dv k * Wb k j
       = ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d, R i j * (dC i k * dv k * Wb k j) :=
@@ -194,10 +194,8 @@ theorem hasDerivAt_multiSelLoss_line_C (T : ℕ) {d : ℕ} (α : Fin d → ℝ)
   unfold multiSelGradC matFrobInner
   simp_rw [Matrix.add_apply, Matrix.sum_apply, add_mul, Finset.sum_mul, Finset.sum_add_distrib]
   congr 1
-  exact (Finset.sum_congr rfl fun _ _ =>
-    (Finset.sum_comm : ∑ j : Fin d, ∑ t : Fin T,
-      (Wc * distDiag t.val α * Wb * Wbᵀ * distDiag t.val α) _ j * dC _ j = _)).trans
-    Finset.sum_comm
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
 
 /-- **A47 Theorem 1b (Exact Backprop Matrix Gradient in `W_B`)**. -/
 theorem hasDerivAt_multiSelLoss_line_B (T : ℕ) {d : ℕ} (α : Fin d → ℝ)
@@ -229,10 +227,8 @@ theorem hasDerivAt_multiSelLoss_line_B (T : ℕ) {d : ℕ} (α : Fin d → ℝ)
   unfold multiSelGradB matFrobInner
   simp_rw [Matrix.add_apply, Matrix.sum_apply, add_mul, Finset.sum_mul, Finset.sum_add_distrib]
   congr 1
-  exact (Finset.sum_congr rfl fun _ _ =>
-    (Finset.sum_comm : ∑ j : Fin d, ∑ t : Fin T,
-      (distDiag t.val α * Wcᵀ * (Wc * distDiag t.val α * Wb)) _ j * dB _ j = _)).trans
-    Finset.sum_comm
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
 
 private lemma scalar_diag_balance_cancel {d : ℕ} (c : ℝ)
     (Wc Wb R : Matrix (Fin d) (Fin d) ℝ) :
@@ -676,11 +672,17 @@ theorem jointSel_wiener_shrinkage_plateau {T : ℕ} (hT : 4 ≤ T) {η w₀ : �
           · have hgU_nn : 0 ≤ gU := by rw [hgU_eq]; nlinarith
             have hfac_le1 : 1 - η * gU ≤ 1 := by nlinarith
             rw [mul_pow]
-            nlinarith [sq_nonneg sm.2.1, sq_nonneg (1 - η * gU)]
+            have hsq1 : (1 - η * gU) ^ 2 ≤ 1 := by nlinarith
+            calc sm.2.1 ^ 2 * (1 - η * gU) ^ 2 ≤ sm.2.1 ^ 2 * 1 :=
+                  mul_le_mul_of_nonneg_left hsq1 (sq_nonneg _)
+              _ ≤ 8 * B := by linarith
           · have hgU_lo : -B ≤ gU := by rw [hgU_eq]; nlinarith
             have hfac_hi : 1 - η * gU ≤ 21 / 20 := by nlinarith [hB_le]
             rw [mul_pow]
-            nlinarith [sq_nonneg (1 - η * gU), sq_nonneg sm.2.1]
+            have hsq2 : (1 - η * gU) ^ 2 ≤ (21 / 20 : ℝ) ^ 2 := by nlinarith
+            calc sm.2.1 ^ 2 * (1 - η * gU) ^ 2 ≤ (6 * B) * (21 / 20 : ℝ) ^ 2 :=
+                  mul_le_mul hsmall.le hsq2 (sq_nonneg _) (by positivity)
+              _ ≤ 8 * B := by linarith
         have hα'_hi : sm.1 - η * jointSelGradAlpha T sm.1 sm.2.1 sm.2.2 ≤
             η * ((m + 1 : ℕ) : ℝ) * M := by
           have habs : -jointSelGradAlpha T sm.1 sm.2.1 sm.2.2 ≤ M := by
@@ -693,7 +695,7 @@ theorem jointSel_wiener_shrinkage_plateau {T : ℕ} (hT : 4 ≤ T) {η w₀ : �
   obtain ⟨hp0, hp1⟩ := A42MoESSM.selSigmoid_bounds s.1
   have hg_abs : |jointSelGradAlpha T s.1 s.2.1 s.2.2| ≤ M :=
     abs_jointSelGradAlpha_bound hT (by norm_num) (by norm_num) hp_hi
-      (by rw [← hbc]; exact sq_nonneg _) (by rw [← hbc, ← sq]; exact hb_hi)
+      (by rw [← hbc]; exact mul_self_nonneg _) (by rw [← hbc, ← sq]; exact hb_hi)
   have hloss_lo : 1 / 3 ≤ jointSelLoss T s.1 s.2.1 s.2.2 := by
     unfold jointSelLoss
     have hprod : s.2.1 * s.2.2 * A42MoESSM.selSigmoid s.1 ^ (T + 1) ≤ 8 / 100 := by
@@ -890,8 +892,18 @@ theorem soft_aux_escapes_dead_expert {r0 : ℝ} (hr0 : 0 < r0) :
     have hneg_r : -(r / 2) = -r / 2 := by ring
     unfold A42MoESSM.mtMoeBatchAuxLoss TheoryLab.NNSubRiemannian.moeAuxLoss
       A42MoESSM.mtMoeAvgLoad A42MoESSM.mtMoeProb TheoryLab.NNSubRiemannian.moeRouter
+    have hexp_sig' : Real.exp (r * (1 / 2)) * (Real.exp (r * (-1 / 2)) + Real.exp (r * (1 / 2)))⁻¹ =
+        A42MoESSM.selSigmoid r := by
+      rw [show r * (1 / 2) = r / 2 by ring, show r * (-1 / 2) = -r / 2 by ring,
+          add_comm, ← div_eq_mul_inv]
+      exact hexp_sig
+    have hexp_1m' : Real.exp (r * (-1 / 2)) * (Real.exp (r * (-1 / 2)) + Real.exp (r * (1 / 2)))⁻¹ =
+        1 - A42MoESSM.selSigmoid r := by
+      rw [show r * (1 / 2) = r / 2 by ring, show r * (-1 / 2) = -r / 2 by ring,
+          add_comm (Real.exp (-r / 2)), ← div_eq_mul_inv]
+      exact hexp_1m
     simp [Fin.sum_univ_four, Fin.sum_univ_two, R, A42MoESSM.switchX, dotProduct, hneg_r,
-      hexp_sig, hexp_1m]
+      hexp_sig, hexp_1m, hexp_sig', hexp_1m']
     ring
   obtain ⟨hp0, hp1⟩ := A42MoESSM.selSigmoid_bounds r0
   have hp_gt : 1 / 2 < p := by
@@ -922,10 +934,11 @@ theorem soft_aux_escapes_dead_expert {r0 : ℝ} (hr0 : 0 < r0) :
 3. Top-1 MoE dead-expert `(1, 1/2)` (`L ≥ 1/2`, all task grads `0`) vs active `(0, 1)`
    (`L_t = (1/2)^{2t} L_0` at `η = 1`) vs Switch aux escape (`∂L_aux/∂r₀ > 0` at `r₀ = 1`). -/
 theorem a47_multichannel_selssm_and_top1_moe_witness :
-    (let Wb : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
-      let Ec := multiSelGradC 1 ![0, -Real.log 3] 1 Wb
-      let Eb := multiSelGradB 1 ![0, -Real.log 3] 1 Wb
-      ((1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ * Ec + Ecᵀ * 1 - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 = -73 / 256) ∧
+    (let Wc : Matrix (Fin 2) (Fin 2) ℝ := 1
+      let Wb : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
+      let Ec : Matrix (Fin 2) (Fin 2) ℝ := multiSelGradC 1 ![0, -Real.log 3] Wc Wb
+      let Eb : Matrix (Fin 2) (Fin 2) ℝ := multiSelGradB 1 ![0, -Real.log 3] Wc Wb
+      (Wcᵀ * Ec + Ecᵀ * Wc - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 = -73 / 256) ∧
     (∀ t : ℕ, t ≤ 10000 →
       let s := (jointSelStep 20 (1 / 2))^[t] (0, (1 / 2 : ℝ) ^ 11, (1 / 2 : ℝ) ^ 11)
       1 / 3 ≤ jointSelLoss 20 s.1 s.2.1 s.2.2) ∧
