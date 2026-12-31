@@ -414,7 +414,7 @@ private lemma noisyGrad_eq_dot {m n : ℕ} (B τ : ℝ) (z : Fin (m * n + m * n)
     noisyGrad B τ z i j = dotVec (nVec B τ i j) z := by
   unfold dotVec nVec noisyGrad gaussX gaussZ gaussE gaussXi
   simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply, smul_eq_mul, one_mul,
-    mul_add, add_mul, ite_mul, zero_mul, Finset.sum_add_distrib, Finset.mul_sum]
+    mul_add, add_mul, Finset.sum_add_distrib]
   simp; ring
 
 private lemma res_eq_dot {m n : ℕ} (B τ : ℝ) (z : Fin (m * n + m * n) → ℝ)
@@ -529,6 +529,7 @@ theorem noisyGrad_posterior_condExp {m n : ℕ} {B τ : ℝ} (hB : 0 < B)
 
 /-! ### 3. Exact Expected Post-Step Risk = `M37.oneStepRisk` -/
 
+set_option maxHeartbeats 1200000 in
 /-- **M37-R Theorem 2 (`gaussian_postStepRisk_eq_oneStepRisk`)**:
 Identifies the exact Gaussian expected post-step risk with `M37.oneStepRisk (m * n) B τ h f g a`,
 where `f` and `g` are defined on the **`B, τ`-independent** standard Gaussian law `gaussX`! -/
@@ -865,6 +866,7 @@ lemma orthRightEquiv_measurePreserving {m n : ℕ} (Q : Matrix (Fin n) (Fin n) �
           rw [Matrix.mul_assoc]
     _ = Matrix.trace ((gaussX z)ᵀ * gaussX z) := by rw [hQ1, Matrix.one_mul]
 
+set_option maxHeartbeats 1200000 in
 /-- **M37-R Theorem 3a (`noisyGrad_as_full_row_rank`)**:
 For ANY `m ≤ n`, `B > 0`, `τ ∈ ℝ`, orthogonal `Q`, positive eigenvalues `c > 0`, and `a ∈ ℝ`,
 the scaled matrix `A(a, z) = noisyGrad B τ z * Q diag(c^{1/2-a}) Qᵀ` has **full row rank `m`
@@ -944,6 +946,7 @@ theorem noisyGrad_as_full_row_rank {m n : ℕ} (hmn : m ≤ n) {B τ a : ℝ} (h
   rw [hmat_eq, ← hU_eq]
   exact isUnit_iff_ne_zero.mpr hz
 
+set_option maxHeartbeats 1200000 in
 /-- **M37-R Theorem 3b (`noisyGrad_as_full_col_rank`)**:
 For ANY `m ≥ n`, `B > 0`, `τ ∈ ℝ`, orthogonal `Q`, positive eigenvalues `c > 0`, and `a ∈ ℝ`,
 the scaled matrix `A(a, z) = noisyGrad B τ z * orthDiag Q (c^{1/2-a})` has **full column rank `n`
@@ -993,7 +996,7 @@ theorem noisyGrad_as_full_col_rank {m n : ℕ} (hnm : n ≤ m) {B τ a : ℝ} (h
         by_cases h1 : r.val = i.val
         · have h2 : r.val ≠ j.val := fun h => hij (Fin.ext (h1.symm.trans h))
           have hne_ij : i.val ≠ j.val := fun h => hij (Fin.ext h)
-          simp [h1, h2, hne_ij]
+          simp [h1, hne_ij]
         · simp [h1]
     rw [hdiag, Matrix.det_diagonal] at hzero
     exact (Finset.prod_ne_zero_iff.mpr fun j _ => pow_ne_zero 2 (hd_pos j).ne') hzero
@@ -1024,6 +1027,7 @@ theorem noisyGrad_as_full_col_rank {m n : ℕ} (hnm : n ≤ m) {B τ a : ℝ} (h
   rw [hdet_eq, ← hU_eq]
   exact isUnit_iff_ne_zero.mpr hz
 
+set_option maxHeartbeats 1200000 in
 /-- **M37-R Theorem 3c (`wide_noisyGrad_as_eigenspace_mixing`)**:
 For **EVERY** wide shape `1 ≤ m < n`, **EVERY** `B > 0`, `τ ∈ ℝ`, `a ∈ ℝ`, orthogonal `Q`,
 positive eigenvalues `c > 0`, and **EVERY** distinct pair `i₀ ≠ j₀`:
@@ -1188,7 +1192,7 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
       · intro h; exact (h (Finset.mem_univ _)).elim
     · intro r _ hrne; simp [hrne]
     · intro h; exact (h (Finset.mem_univ _)).elim
-  have hae_det := noisyGrad_as_full_row_rank (a := a) hmn.le hB Q c hQ1 hQ2 hc
+  have hae_det := noisyGrad_as_full_row_rank (a := a) (τ := τ) hmn.le hB Q c hQ1 hQ2 hc
   have hcomp_mp : MeasurePreserving (orthRightEquiv (m := m) Q hQ1 hQ2 ∘ rotEquiv B τ hB) μ μ :=
     (orthRightEquiv_measurePreserving (m := m) Q hQ1 hQ2).comp
       (rotEquiv_measurePreserving (m := m) (n := n) (τ := τ) hB)
@@ -1240,6 +1244,7 @@ theorem wide_noisyGrad_as_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m 
 
 /-! ### 5. End-to-End `1 × 2` Wide-Matrix Gaussian Law Witness (`M37-R` Complete!) -/
 
+set_option maxHeartbeats 1200000 in
 /-- **M37-R Witness (`gaussian_wide_1x2_end_to_end_witness`)**:
 Full end-to-end instantiation on `stdGaussMeasure 4` (`m = 1, n = 2, C = diag(4, 1), b = 0, τ = 1`):
 1. Exact posterior `μ[X_{0j} | σ(N)] =ᵐ α(B, 1) N_{0j}` for every `B > 0`;
