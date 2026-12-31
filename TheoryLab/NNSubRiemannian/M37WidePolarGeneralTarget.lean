@@ -613,10 +613,10 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
       rw [hsq]
       field_simp [hu_pos.ne', (by positivity : 0 < 1 + κ ^ (-|a - b|)).ne']
       ring
-    have hint_a := integrable_frobInner_gaussX_PR
-      (widePolarOp Q c a) (widePolarOp_measurable Q c a) (widePolarOp_specLe Q c a) (scaleMat Q c (1 / 2 - b))
-    have hint_b := integrable_frobInner_gaussX_PR
-      (widePolarOp Q c b) (widePolarOp_measurable Q c b) (widePolarOp_specLe Q c b) (scaleMat Q c (1 / 2 - b))
+    have hint_a := integrable_frobInner_gaussX_PR (m := m) (n := n)
+      (widePolarOp (m := m) Q c a) (widePolarOp_measurable (m := m) Q c a) (widePolarOp_specLe (m := m) Q c a) (scaleMat Q c (1 / 2 - b))
+    have hint_b := integrable_frobInner_gaussX_PR (m := m) (n := n)
+      (widePolarOp (m := m) Q c b) (widePolarOp_measurable (m := m) Q c b) (widePolarOp_specLe (m := m) Q c b) (scaleMat Q c (1 / 2 - b))
     have hpt : ∀ᵐ z ∂μ,
         (2 * Real.sqrt (κ ^ (-|a - b|)) / (1 + κ ^ (-|a - b|))) *
             frobInner (gaussX z) (widePolarOp Q c b (fun i j => gaussX z i j) * scaleMat Q c (1 / 2 - b)) ≤
@@ -1171,7 +1171,7 @@ private lemma integral_pos_of_ae_pos {α : Type*} [MeasurableSpace α] {μ : Mea
   rw [hc0, add_zero, measure_univ] at hu
   have hsub : {x | 0 < g x} ⊆ Function.support g := fun _ hx => ne_of_gt hx
   have h1 : μ (Function.support g) = 1 := le_antisymm prob_le_one (hu ▸ measure_mono hsub)
-  exact (integral_pos_iff_support_of_nonneg_ae hnn hg_int).mpr (by rw [h1]; exact ENNReal.zero_lt_one)
+  exact (integral_pos_iff_support_of_nonneg_ae hnn hg_int).mpr (by rw [h1]; exact zero_lt_one)
 
 set_option maxHeartbeats 800000 in
 /-- **M37 Tall/Square `FULL_TARGET` (`m37_tall_square_gaussian_full_target`)**:
