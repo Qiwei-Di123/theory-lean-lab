@@ -309,3 +309,4 @@ import TheoryLab.Support.FiniteDoob
 import TheoryLab.NNSubRiemannian.D46EpochOrderHolonomyObs
 import TheoryLab.NNSubRiemannian.A45AttnTruePLAsymPolar
 import TheoryLab.NNSubRiemannian.M39SampleBatchPosteriorPolar
+import TheoryLab.NNSubRiemannian.M37WidePolarGaussianLaw
