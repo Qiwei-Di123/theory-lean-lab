@@ -2,6 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Data.Fintype.Perm
+import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.O49NonQuadraticCriticalBatch
 
@@ -64,7 +65,7 @@ lemma permExpect_const {n : ℕ} (c : ℝ) :
     permExpect (n := n) (fun _ => c) = c := by
   unfold permExpect
   have hcard : (Fintype.card (Equiv.Perm (Fin n)) : ℝ) = (Nat.factorial n : ℝ) := by
-    exact_mod_cast Fintype.card_perm (α := Fin n)
+    rw [Fintype.card_perm, Fintype.card_fin]
   have hfac : (Nat.factorial n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard, mul_div_cancel_left₀ _ hfac]
 
@@ -101,12 +102,13 @@ lemma card_perm_eval_eq {n : ℕ} (hn : 1 ≤ n) (j a : Fin n) :
       refine ⟨Equiv.swap a b * π, ?_, ?_⟩
       · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hπ ⊢
         simp [Equiv.Perm.mul_apply, hπ]
-      · ext x; simp [Equiv.Perm.mul_apply]
+      · ext x; simp
   have hsum : ∑ b : Fin n, (Finset.univ.filter (fun π : Equiv.Perm (Fin n) => π j = b)).card =
       Fintype.card (Equiv.Perm (Fin n)) := by
     have hdisj : Set.PairwiseDisjoint (Finset.univ : Finset (Fin n))
         (fun b => Finset.univ.filter (fun π : Equiv.Perm (Fin n) => π j = b)) := by
       intro b₁ _ b₂ _ hne
+      change Disjoint _ _
       rw [Finset.disjoint_left]
       intro π h1 h2
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
@@ -124,9 +126,8 @@ lemma card_perm_eval_eq {n : ℕ} (hn : 1 ≤ n) (j a : Fin n) :
     have h2 : Fintype.card (Equiv.Perm (Fin n)) = Nat.factorial n := by
       rw [Fintype.card_perm, Fintype.card_fin]
     linarith
-  have hfac : Nat.factorial n = n * Nat.factorial (n - 1) := by
-    conv_lhs => rw [show n = (n - 1) + 1 by omega, Nat.factorial_succ]
-    ring
+  have hfac : Nat.factorial n = n * Nat.factorial (n - 1) :=
+    (Nat.mul_factorial_pred (by omega)).symm
   rw [hfac] at hsum_eq
   exact Nat.eq_of_mul_eq_mul_left (by omega) hsum_eq
 
@@ -149,7 +150,7 @@ lemma card_perm_eval_pair_eq {n : ℕ} (h2 : 2 ≤ n) {j₁ j₂ a b : Fin n}
       simp [Equiv.Perm.mul_apply, hπ.2, Equiv.swap_apply_of_ne_of_ne hxz.symm hyz.symm]
     · intro π₁ _ π₂ _ h; exact mul_left_cancel h
     · intro π hπ
-      refine ⟨Equiv.swap x y * π, ?_, by ext u; simp [Equiv.Perm.mul_apply]⟩
+      refine ⟨Equiv.swap x y * π, ?_, by ext u; simp⟩
       simp only [F, Finset.mem_filter, Finset.mem_univ, true_and] at hπ ⊢
       refine ⟨by simp [Equiv.Perm.mul_apply, hπ.1], ?_⟩
       simp [Equiv.Perm.mul_apply, hπ.2, Equiv.swap_apply_of_ne_of_ne hxz.symm hyz.symm]
@@ -162,7 +163,7 @@ lemma card_perm_eval_pair_eq {n : ℕ} (h2 : 2 ≤ n) {j₁ j₂ a b : Fin n}
       simp [Equiv.Perm.mul_apply, hπ.1, Equiv.swap_apply_of_ne_of_ne hxy hxz]
     · intro π₁ _ π₂ _ h; exact mul_left_cancel h
     · intro π hπ
-      refine ⟨Equiv.swap y z * π, ?_, by ext u; simp [Equiv.Perm.mul_apply]⟩
+      refine ⟨Equiv.swap y z * π, ?_, by ext u; simp⟩
       simp only [F, Finset.mem_filter, Finset.mem_univ, true_and] at hπ ⊢
       refine ⟨?_, by simp [Equiv.Perm.mul_apply, hπ.2]⟩
       simp [Equiv.Perm.mul_apply, hπ.1, Equiv.swap_apply_of_ne_of_ne hxy hxz]
@@ -170,26 +171,24 @@ lemma card_perm_eval_pair_eq {n : ℕ} (h2 : 2 ≤ n) {j₁ j₂ a b : Fin n}
     rintro ⟨c, d⟩ hp
     simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hp
     by_cases hcb : c = b
-    · subst hcb
-      by_cases hda : d = a
-      · subst hda
-        -- (b, a) -> (a, b) via swapping a, b
+    · by_cases hda : d = a
+      · rw [hcb, hda]
         refine Finset.card_bij (fun π _ => Equiv.swap a b * π) ?_ ?_ ?_
         · intro π hπ
           simp only [F, Finset.mem_filter, Finset.mem_univ, true_and] at hπ ⊢
-          simp [Equiv.Perm.mul_apply, hπ.1, hπ.2]
+          simp [hπ.1, hπ.2]
         · intro π₁ _ π₂ _ h; exact mul_left_cancel h
         · intro π hπ
-          refine ⟨Equiv.swap a b * π, ?_, by ext u; simp [Equiv.Perm.mul_apply]⟩
+          refine ⟨Equiv.swap a b * π, ?_, by ext u; simp⟩
           simp only [F, Finset.mem_filter, Finset.mem_univ, true_and] at hπ ⊢
-          simp [Equiv.Perm.mul_apply, hπ.1, hπ.2]
-      · -- (b, d) -> (a, d) -> (a, b) since d ≠ a and d ≠ b
-        exact (hswap1 hp hab.symm).trans (hswap2 hab (Ne.symm hda))
-    · -- (c, d) -> (c, b) -> (a, b) since c ≠ b and a ≠ b
-      exact (hswap2 hp hcb).trans (hswap1 hcb hab)
+          simp [hπ.1, hπ.2]
+      · rw [hcb]
+        exact (hswap1 (hcb ▸ hp) hab.symm).trans (hswap2 (Ne.symm hda) hab)
+    · exact (hswap2 hp hcb).trans (hswap1 hcb hab)
   have hsum : ∑ p ∈ P, (F p).card = Fintype.card (Equiv.Perm (Fin n)) := by
     have hdisj : Set.PairwiseDisjoint (P : Set (Fin n × Fin n)) F := by
       intro p₁ _ p₂ _ hne
+      change Disjoint _ _
       rw [Finset.disjoint_left]
       intro π h1 h2
       simp only [F, Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
@@ -223,10 +222,10 @@ lemma card_perm_eval_pair_eq {n : ℕ} (h2 : 2 ≤ n) {j₁ j₂ a b : Fin n}
       | succ m => simp; ring
     omega
   have hfac : Nat.factorial n = n * (n - 1) * Nat.factorial (n - 2) := by
-    have h1 : Nat.factorial n = n * Nat.factorial (n - 1) := by
-      conv_lhs => rw [show n = (n - 1) + 1 by omega, Nat.factorial_succ]; ring
-    have h2' : Nat.factorial (n - 1) = (n - 1) * Nat.factorial (n - 2) := by
-      conv_lhs => rw [show n - 1 = (n - 2) + 1 by omega, Nat.factorial_succ]; ring
+    have h1 : Nat.factorial n = n * Nat.factorial (n - 1) :=
+      (Nat.mul_factorial_pred (by omega)).symm
+    have h2' : Nat.factorial (n - 1) = (n - 1) * Nat.factorial (n - 2) :=
+      (Nat.mul_factorial_pred (by omega)).symm
     rw [h1, h2']; ring
   have hsum_eq : n * (n - 1) * (F (a, b)).card = n * (n - 1) * Nat.factorial (n - 2) := by
     have hs1 : ∑ p ∈ P, (F p).card = P.card * (F (a, b)).card := by
@@ -248,7 +247,7 @@ lemma permExpect_prefix_norm_sq_centered {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ 
     have hbij : (Finset.univ : Finset (Fin k)).card = S.card :=
       Finset.card_bij (fun (i : Fin k) _ => (⟨i.val, lt_of_lt_of_le i.isLt hk⟩ : Fin n))
         (fun i _ => by simp [S, i.isLt])
-        (fun _ _ _ _ h => Fin.ext (congrArg Fin.val h))
+        (fun _ _ _ _ h => Fin.ext (by simpa using congrArg Fin.val h))
         (fun j hj => by
           simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
           exact ⟨⟨j.val, hj⟩, Finset.mem_univ _, Fin.ext rfl⟩)
@@ -303,6 +302,7 @@ lemma permExpect_prefix_norm_sq_centered {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ 
                   ext π; simp
                 rw [hcov]
               · intro a₁ _ a₂ _ hne
+                change Disjoint _ _
                 rw [Finset.disjoint_left]; intro π h1 h2
                 simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
                 exact hne (h1.symm.trans h2)
@@ -315,8 +315,7 @@ lemma permExpect_prefix_norm_sq_centered {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ 
                 rw [Finset.sum_const, nsmul_eq_mul, card_perm_eval_eq (by omega) j a]
       rw [hgrp', ← Finset.mul_sum]
       have hfac : (Nat.factorial n : ℝ) = (n : ℝ) * (Nat.factorial (n - 1) : ℝ) := by
-        exact_mod_cast (show Nat.factorial n = n * Nat.factorial (n - 1) by
-          conv_lhs => rw [show n = (n - 1) + 1 by omega, Nat.factorial_succ]; ring)
+        exact_mod_cast (Nat.mul_factorial_pred (show n ≠ 0 by omega)).symm
       have hn_ne : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
       have hf_ne : (Nat.factorial (n - 1) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
       rw [hfac]; field_simp [hn_ne, hf_ne]
@@ -345,6 +344,7 @@ lemma permExpect_prefix_norm_sq_centered {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ 
                   exact ⟨(π j₁, π j₂), fun h => hj (π.injective h), rfl, rfl⟩
                 rw [hcov]
               · intro p₁ _ p₂ _ hne
+                change Disjoint _ _
                 rw [Finset.disjoint_left]; intro π h1 h2
                 simp only [F, Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
                 exact hne (Prod.ext (h1.1.symm.trans h2.1) (h1.2.symm.trans h2.2))
@@ -362,7 +362,10 @@ lemma permExpect_prefix_norm_sq_centered {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ 
               inner ℝ (v a) (v b)) =
             ∑ p ∈ (Finset.univ : Finset (Fin n)).sigma
               (fun a => Finset.univ.filter (fun b : Fin n => b ≠ a)),
-              inner ℝ (v p.1) (v p.2) from (Finset.sum_sigma _ _ _).symm]
+              inner ℝ (v p.1) (v p.2) from
+          (Finset.sum_sigma (Finset.univ : Finset (Fin n))
+            (fun a => Finset.univ.filter (fun b : Fin n => b ≠ a))
+            (fun p => inner ℝ (v p.1) (v p.2))).symm]
         refine Finset.sum_bij (fun p _ => ⟨p.1, p.2⟩) ?_ ?_ ?_ ?_
         · rintro ⟨a, b⟩ hp
           simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hp
@@ -378,10 +381,10 @@ lemma permExpect_prefix_norm_sq_centered {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ 
       have hfac : (Nat.factorial n : ℝ) =
           (n : ℝ) * ((n : ℝ) - 1) * (Nat.factorial (n - 2) : ℝ) := by
         have hnat : Nat.factorial n = n * (n - 1) * Nat.factorial (n - 2) := by
-          have h1 : Nat.factorial n = n * Nat.factorial (n - 1) := by
-            conv_lhs => rw [show n = (n - 1) + 1 by omega, Nat.factorial_succ]; ring
-          have h2' : Nat.factorial (n - 1) = (n - 1) * Nat.factorial (n - 2) := by
-            conv_lhs => rw [show n - 1 = (n - 2) + 1 by omega, Nat.factorial_succ]; ring
+          have h1 : Nat.factorial n = n * Nat.factorial (n - 1) :=
+            (Nat.mul_factorial_pred (by omega)).symm
+          have h2' : Nat.factorial (n - 1) = (n - 1) * Nat.factorial (n - 2) :=
+            (Nat.mul_factorial_pred (by omega)).symm
           rw [h1, h2']; ring
         rw [hnat, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ n)]; simp
       have hn_ne : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
@@ -443,7 +446,7 @@ theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) 
   have hvar_v : empVar v = empVar g := by
     unfold empVar empMean
     have hμv : (n : ℝ)⁻¹ • ∑ a : Fin n, v a = 0 := by rw [hv0, smul_zero]
-    simp_rw [hμv, sub_zero]
+    simp_rw [hμv, sub_zero]; rfl
   have hcent : permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, v (π j)‖ ^ 2) =
       ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g := by
     rw [← hvar_v]; exact permExpect_prefix_norm_sq_centered h2 hk v hv0
@@ -451,7 +454,7 @@ theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) 
     have hbij : (Finset.univ : Finset (Fin k)).card = S.card :=
       Finset.card_bij (fun (i : Fin k) _ => (⟨i.val, lt_of_lt_of_le i.isLt hk⟩ : Fin n))
         (fun i _ => by simp [S, i.isLt])
-        (fun _ _ _ _ h => Fin.ext (congrArg Fin.val h))
+        (fun _ _ _ _ h => Fin.ext (by simpa using congrArg Fin.val h))
         (fun j hj => by
           simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
           exact ⟨⟨j.val, hj⟩, Finset.mem_univ _, Fin.ext rfl⟩)
@@ -476,6 +479,7 @@ theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) 
                   ext π; simp
                 rw [hcov]
               · intro a₁ _ a₂ _ hne
+                change Disjoint _ _
                 rw [Finset.disjoint_left]; intro π h1 h2
                 simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
                 exact hne (h1.symm.trans h2)
@@ -631,7 +635,7 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
   have hdet : ∀ π : Equiv.Perm (Fin n),
       f (rrEpoch grad η π x0) - f x0 ≤
       -(η * (n : ℝ) / 2) * ‖avgGrad grad x0‖ ^ 2 +
-      (η * L ^ 2 / 2) * ∑ k ∈ Finset.univ, ‖rrInner grad η π x0 k.val - x0‖ ^ 2 := fun π => by
+      (η * L ^ 2 / 2) * ∑ k : Fin n, ‖rrInner grad η π x0 k.val - x0‖ ^ 2 := fun π => by
     let g_eff : E := ((n : ℝ)⁻¹) • ∑ j : Fin n, grad (π j) (rrInner grad η π x0 j.val)
     have hdisp : rrEpoch grad η π x0 - x0 = -(η * (n : ℝ)) • g_eff := by
       have h := rrInner_sub_start grad η π x0 (le_refl n)
@@ -649,7 +653,7 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
         abs_of_nonneg (by positivity : 0 ≤ η * (n : ℝ)), mul_pow]
     have hinner_eq : inner ℝ (avgGrad grad x0) (rrEpoch grad η π x0 - x0) =
         -(η * (n : ℝ)) * inner ℝ (avgGrad grad x0) g_eff := by
-      rw [hdisp, inner_smul_right]; ring
+      rw [hdisp, inner_smul_right]
     -- Parallelogram: -⟨a, b⟩ = ½‖a - b‖² - ½‖a‖² - ½‖b‖²
     have hpara : -inner ℝ (avgGrad grad x0) g_eff =
         (1 / 2 : ℝ) * ‖g_eff - avgGrad grad x0‖ ^ 2 -
@@ -699,7 +703,10 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
       have hsub_le : f (rrEpoch grad η π x0) - f x0 ≤
           (η * (n : ℝ)) * (-inner ℝ (avgGrad grad x0) g_eff) +
             (L / 2) * (η * (n : ℝ)) ^ 2 * ‖g_eff‖ ^ 2 := by
-        linarith [hs, hinner_eq, hnorm_disp]
+        rw [hinner_eq, hnorm_disp] at hs
+        have hmul : (L / 2) * ((η * (n : ℝ)) ^ 2 * ‖g_eff‖ ^ 2) =
+            (L / 2) * (η * (n : ℝ)) ^ 2 * ‖g_eff‖ ^ 2 := by ring
+        linarith
       have h2' : (η * (n : ℝ)) * (-inner ℝ (avgGrad grad x0) g_eff) +
           (L / 2) * (η * (n : ℝ)) ^ 2 * ‖g_eff‖ ^ 2 =
           (η * (n : ℝ)) * ((1 / 2) * ‖g_eff - avgGrad grad x0‖ ^ 2 -
@@ -714,6 +721,10 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
           ∑ j : Fin n, ‖rrInner grad η π x0 j.val - x0‖ ^ 2) =
         (η * L ^ 2 / 2) * ∑ j : Fin n, ‖rrInner grad η π x0 j.val - x0‖ ^ 2 := by
       field_simp [hn_r.ne']
+    have h1_exp : (η * (n : ℝ)) * ((1 / 2 : ℝ) * ‖g_eff - avgGrad grad x0‖ ^ 2 -
+          (1 / 2 : ℝ) * ‖avgGrad grad x0‖ ^ 2) =
+        (η * (n : ℝ) / 2) * ‖g_eff - avgGrad grad x0‖ ^ 2 -
+          (η * (n : ℝ) / 2) * ‖avgGrad grad x0‖ ^ 2 := by ring
     linarith
   -- Step 2: Deterministic per-permutation drift bound on D(π) = ∑_k ‖x_k - x_0‖²
   have hdrift : ∀ π : Equiv.Perm (Fin n),
@@ -755,7 +766,7 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
           have hbij : (Finset.univ : Finset (Fin k.val)).card = S.card :=
             Finset.card_bij (fun (i : Fin k.val) _ => (⟨i.val, lt_trans i.isLt k.isLt⟩ : Fin n))
               (fun i _ => by simp [S, i.isLt])
-              (fun _ _ _ _ h => Fin.ext (congrArg Fin.val h))
+              (fun _ _ _ _ h => Fin.ext (by simpa using congrArg Fin.val h))
               (fun j hj => by
                 simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
                 exact ⟨⟨j.val, hj⟩, Finset.mem_univ _, Fin.ext rfl⟩)
@@ -832,7 +843,8 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
       Finset.sum_nonneg fun m hm => by
         have hm' : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast (Finset.mem_range.mp hm).le
         have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by
-          have : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast h2; linarith
+          have h2r : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast h2
+          linarith
         exact div_nonneg (mul_nonneg (Nat.cast_nonneg m) (by linarith)) hn1.le
     calc (∑ m ∈ Finset.range n, (m : ℝ) ^ 2) * ‖avgGrad grad x0‖ ^ 2 +
             (∑ m ∈ Finset.range n, (m : ℝ) * ((n : ℝ) - (m : ℝ)) / ((n : ℝ) - 1)) *
@@ -846,20 +858,30 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
           permExpect (fun π : Equiv.Perm (Fin n) =>
             ∑ k : Fin n, ‖∑ j ∈ Finset.univ.filter (fun j : Fin n => j.val < k.val),
               grad (π j) x0‖ ^ 2) := by
-    have hmono := permExpect_mono fun π : Equiv.Perm (Fin n) => by
+    have hpt : ∀ π : Equiv.Perm (Fin n),
+        f (rrEpoch grad η π x0) - f x0 ≤
+          -(η * (n : ℝ) / 2) * ‖avgGrad grad x0‖ ^ 2 +
+            ((η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2)) *
+              ∑ k : Fin n, ‖∑ j ∈ Finset.univ.filter (fun j : Fin n => j.val < k.val),
+                grad (π j) x0‖ ^ 2 := fun π => by
       have hd := hdet π
       have hr := mul_le_mul_of_nonneg_left (hdrift π) (by positivity : 0 ≤ η * L ^ 2 / 2)
       linarith
+    have hmono := permExpect_mono hpt
     rw [permExpect_add, permExpect_const, permExpect_const_mul] at hmono
     exact hmono
   have heq_sub : permExpect (fun π => f (rrEpoch grad η π x0) - fStar) =
       permExpect (fun π => f (rrEpoch grad η π x0) - f x0) + (f x0 - fStar) := by
-    have : (fun π => f (rrEpoch grad η π x0) - fStar) =
+    have hfun : (fun π => f (rrEpoch grad η π x0) - fStar) =
         fun π => (f (rrEpoch grad η π x0) - f x0) + (f x0 - fStar) := by ext π; ring
-    rw [this, permExpect_add, permExpect_const]
-  rw [heq_sub]
-  have hS0_mul := mul_le_mul_of_nonneg_left hS0
-    (by positivity : 0 ≤ (η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2))
+    rw [hfun, permExpect_add, permExpect_const]
+  have hS0_mul : ((η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2)) *
+        permExpect (fun π : Equiv.Perm (Fin n) =>
+          ∑ k : Fin n, ‖∑ j ∈ Finset.univ.filter (fun j : Fin n => j.val < k.val),
+            grad (π j) x0‖ ^ 2) ≤
+      ((η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2)) *
+        (((n : ℝ) ^ 3 / 3) * ‖avgGrad grad x0‖ ^ 2 + ((n : ℝ) ^ 2 / 3) * σSq) :=
+    mul_le_mul_of_nonneg_left hS0 (by positivity)
   have hmid : (η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2) *
         (((n : ℝ) ^ 3 / 3) * ‖avgGrad grad x0‖ ^ 2 + ((n : ℝ) ^ 2 / 3) * σSq) =
       (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ)) * ‖avgGrad grad x0‖ ^ 2 +
@@ -881,7 +903,7 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
       (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ)) * ‖avgGrad grad x0‖ ^ 2 =
       (-(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ))) *
         ‖avgGrad grad x0‖ ^ 2 := by ring
-  linarith
+  linarith [heq_sub, hcomb, hS0_mul, hmid, hgrad_term, hlin]
 
 /-- Exact recursive `K`-epoch Random-Reshuffling expectation over all `(n!)^K` trajectories. -/
 noncomputable def rrTrajExpect {n : ℕ} (grad : Fin n → E → E) (η : ℝ)
@@ -927,7 +949,7 @@ theorem rr_multi_epoch_global_conv_pl {n : ℕ} (h2 : 2 ≤ n)
         ≤ r ^ K * permExpect (fun π => f (rrEpoch grad η π x0) - fStar) + (1 - r ^ K) * floor := h1
       _ ≤ r ^ K * (r * (f x0 - fStar) + (1 - r) * floor) + (1 - r ^ K) * floor := by
           rw [← hadd_eq]
-          exact add_le_add_right (mul_le_mul_of_nonneg_left hstep (pow_nonneg hr_nn K)) _
+          exact add_le_add (mul_le_mul_of_nonneg_left hstep (pow_nonneg hr_nn K)) le_rfl
       _ = r ^ (K + 1) * (f x0 - fStar) + (1 - r ^ (K + 1)) * floor := by
           rw [pow_succ]; ring
 
@@ -1027,16 +1049,12 @@ theorem rr_vs_wr_vs_cyclic_quadratic_witness {η : ℝ} (hη0 : 0 < η) (hη1 : 
   intro grad loss rrVal wrVal xFix
   have heq_perm : ∀ π : Equiv.Perm (Fin 2), π = Equiv.refl (Fin 2) ∨ π = Equiv.swap 0 1 := by
     intro π
-    by_cases h0 : π 0 = 0
-    · left; ext i; fin_cases i
-      · exact h0
-      · have h1 : π 1 ≠ 0 := fun h => by have := π.injective (h.trans h0.symm); cases this
-        fin_cases h' : π 1 <;> simp_all
-    · right; ext i; fin_cases i
-      · fin_cases h' : π 0 <;> simp_all
-      · have h01 : π 0 = 1 := by fin_cases h' : π 0 <;> simp_all
-        have h1 : π 1 ≠ 1 := fun h => by have := π.injective (h.trans h01.symm); cases this
-        fin_cases h' : π 1 <;> simp_all
+    have hfin2 : ∀ x : Fin 2, x = 0 ∨ x = 1 := by decide
+    rcases hfin2 (π 0) with h0 | h0 <;> rcases hfin2 (π 1) with h1 | h1
+    · exfalso; have h01 : (0 : Fin 2) = 1 := π.injective (h0.trans h1.symm); cases h01
+    · left; apply Equiv.ext; intro i; fin_cases i <;> simp [h0, h1]
+    · right; apply Equiv.ext; intro i; fin_cases i <;> simp [h0, h1]
+    · exfalso; have h01 : (0 : Fin 2) = 1 := π.injective (h0.trans h1.symm); cases h01
   have huniv_perm : (Finset.univ : Finset (Equiv.Perm (Fin 2))) =
       {Equiv.refl (Fin 2), Equiv.swap 0 1} := by
     ext π; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
@@ -1136,11 +1154,12 @@ theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
     rw [hf_eq x, havg_eq x]
     have h := hpl_base.2 x
     simp only [sub_zero, Real.norm_eq_abs, sq_abs] at h ⊢
+    rw [show (2 * nonconvexPLGrad x) ^ 2 = 4 * nonconvexPLGrad x ^ 2 by ring]
     linarith
   have hvar_eq : ∀ x : ℝ, empVar (fun i => grad i x) = 1 := fun x => by
     unfold empVar empMean
     have hm : (2 : ℝ)⁻¹ • ∑ i : Fin 2, grad i x = 2 * nonconvexPLGrad x := by
-      rw [Fin.sum_univ_two]; simp [grad]; ring
+      rw [Fin.sum_univ_two]; simp [grad, smul_eq_mul]; ring
     simp [hm, Fin.sum_univ_two, grad]; norm_num
   have hnc : ∃ x : ℝ, deriv (avgGrad grad) x < 0 := by
     refine ⟨Real.pi / 2, ?_⟩
