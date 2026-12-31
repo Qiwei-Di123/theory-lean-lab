@@ -317,3 +317,4 @@ import TheoryLab.NNSubRiemannian.O46WidePolarMatrixAeConv
 import TheoryLab.NNSubRiemannian.M37WidePolarGeneralTarget
 import TheoryLab.NNSubRiemannian.D45AttnGrokFullGrokking
 import TheoryLab.NNSubRiemannian.A46PostNormGeneralDContraction
+import TheoryLab.NNSubRiemannian.O50RandomReshufflingEpochs

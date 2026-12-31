@@ -17,8 +17,7 @@ single-step sampling to full **stateful `n`-step epoch trajectories** over all `
 sequences of permutations `π₁, ..., π_K ∈ Equiv.Perm (Fin n)`:
 
 1. **Exact Permutation-Prefix Variance & Epoch Sum Identities
-   (`rr_prefix_mean_and_var_exact`, `rr_prefix_second_moment_decomp`,
-   `rr_epoch_prefix_var_sum`)**:
+   (`rr_prefix_variance_and_decomp`, `rr_epoch_prefix_sums`)**:
    - On ANY real inner product space `E`, for ANY `n ≥ 2`, `g : Fin n → E`, and `0 ≤ k ≤ n`:
      `𝔼_{π ~ S_n}[‖∑_{j < k} (g_{π(j)} - μ)‖²] = (k(n - k)/(n - 1)) · empVar g`
      (exact `0` epoch cancellation at `k = n`!), proved directly via symmetric `Equiv.swap`
@@ -26,7 +25,7 @@ sequences of permutations `π₁, ..., π_K ∈ Equiv.Perm (Fin n)`:
    - Exact uncentered prefix decomposition `k² ‖μ‖² + (k(n - k)/(n - 1)) · empVar g`;
    - Exact closed-form epoch sum `∑_{k=0}^{n-1} k(n - k)/(n - 1) = n(n + 1)/6 ≤ n²/3`.
 2. **Mishchenko–Khaled–Richtárik (2020) One-Epoch & Multi-Epoch Non-Convex `μ`-PL Theory
-   (`rr_epoch_drift_bound`, `rr_one_epoch_descent_pl`, `rr_multi_epoch_global_conv_pl`,
+   (`rr_one_epoch_descent_pl`, `rr_multi_epoch_global_conv_pl`,
    `rr_tuned_rate_pl`)**:
    - For ANY finite sum `f = (1/n) ∑ f_i` with individual `L`-smoothness (`O49.IsLSmooth`),
      global `μ`-PL (`O49.IsMuPL`, **no convexity assumed!**), and gradient variance `≤ σ²`:
@@ -420,11 +419,10 @@ lemma permExpect_prefix_norm_sq_centered {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ 
   field_simp [hn_ne, hn1_ne]
   ring
 
-/-- **O50 Theorem 1 (Exact Random-Reshuffling Prefix Mean, Variance & Decomposition)**:
+/-- **O50 Theorem 1 (Exact Random-Reshuffling Prefix Variance & Decomposition)**:
 For ANY `n ≥ 2`, ANY `0 ≤ k ≤ n`, and ANY `g : Fin n → E`:
-1. `𝔼_π[∑_{j < k} g_{π(j)}] = k · empMean g`;
-2. `𝔼_π[‖∑_{j < k} (g_{π(j)} - empMean g)‖²] = (k(n - k)/(n - 1)) · empVar g` (vanishing at `k = n`!);
-3. `𝔼_π[‖∑_{j < k} g_{π(j)}‖²] = k² ‖empMean g‖² + (k(n - k)/(n - 1)) · empVar g`. -/
+1. `𝔼_π[‖∑_{j < k} (g_{π(j)} - empMean g)‖²] = (k(n - k)/(n - 1)) · empVar g` (vanishing at `k = n`!);
+2. `𝔼_π[‖∑_{j < k} g_{π(j)}‖²] = k² ‖empMean g‖² + (k(n - k)/(n - 1)) · empVar g`. -/
 theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) (g : Fin n → E) :
     let S : Finset (Fin n) := Finset.univ.filter (fun j : Fin n => j.val < k)
     let μ := empMean g
@@ -694,14 +692,19 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
     have h1 : f (rrEpoch grad η π x0) - f x0 ≤
         (η * (n : ℝ)) * ((1 / 2) * ‖g_eff - avgGrad grad x0‖ ^ 2 -
           (1 / 2) * ‖avgGrad grad x0‖ ^ 2) := by
-      have hsub_le := by linarith [hs, hinner_eq, hnorm_disp]
+      have hsub_le : f (rrEpoch grad η π x0) - f x0 ≤
+          (η * (n : ℝ)) * (-inner ℝ (avgGrad grad x0) g_eff) +
+            (L / 2) * (η * (n : ℝ)) ^ 2 * ‖g_eff‖ ^ 2 := by
+        linarith [hs, hinner_eq, hnorm_disp]
       have h2' : (η * (n : ℝ)) * (-inner ℝ (avgGrad grad x0) g_eff) +
           (L / 2) * (η * (n : ℝ)) ^ 2 * ‖g_eff‖ ^ 2 =
           (η * (n : ℝ)) * ((1 / 2) * ‖g_eff - avgGrad grad x0‖ ^ 2 -
             (1 / 2) * ‖avgGrad grad x0‖ ^ 2) +
           ((L / 2) * (η * (n : ℝ)) ^ 2 - (η * (n : ℝ)) / 2) * ‖g_eff‖ ^ 2 := by
         rw [hpara]; ring
-      nlinarith [sq_nonneg ‖g_eff‖]
+      have hnp : ((L / 2) * (η * (n : ℝ)) ^ 2 - (η * (n : ℝ)) / 2) * ‖g_eff‖ ^ 2 ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg hstep_drop (sq_nonneg ‖g_eff‖)
+      linarith
     have hmul_d := mul_le_mul_of_nonneg_left hdiff_sq (by positivity : 0 ≤ η * (n : ℝ) / 2)
     have hsimp : (η * (n : ℝ) / 2) * ((L ^ 2 / (n : ℝ)) *
           ∑ j : Fin n, ‖rrInner grad η π x0 j.val - x0‖ ^ 2) =
@@ -831,25 +834,48 @@ theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
         ≤ ((n : ℝ) ^ 3 / 3) * ‖avgGrad grad x0‖ ^ 2 + ((n : ℝ) ^ 2 / 3) * σSq :=
           add_le_add (mul_le_mul_of_nonneg_right hsg (sq_nonneg _))
             (mul_le_mul hsv hvar hvn (by positivity))
-  have hcomb := permExpect_mono fun π => by
-    have := hdet π
-    have := mul_le_mul_of_nonneg_left (hdrift π) (by positivity : 0 ≤ η * L ^ 2 / 2)
-    linarith
+  have hcomb : permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - f x0) ≤
+      -(η * (n : ℝ) / 2) * ‖avgGrad grad x0‖ ^ 2 +
+        ((η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2)) *
+          permExpect (fun π : Equiv.Perm (Fin n) =>
+            ∑ k : Fin n, ‖∑ j ∈ Finset.univ.filter (fun j : Fin n => j.val < k.val),
+              grad (π j) x0‖ ^ 2) := by
+    have hmono := permExpect_mono fun π : Equiv.Perm (Fin n) => by
+      have hd := hdet π
+      have hr := mul_le_mul_of_nonneg_left (hdrift π) (by positivity : 0 ≤ η * L ^ 2 / 2)
+      linarith
+    rw [permExpect_add, permExpect_const, permExpect_const_mul] at hmono
+    exact hmono
   have heq_sub : permExpect (fun π => f (rrEpoch grad η π x0) - fStar) =
       permExpect (fun π => f (rrEpoch grad η π x0) - f x0) + (f x0 - fStar) := by
     have : (fun π => f (rrEpoch grad η π x0) - fStar) =
         fun π => (f (rrEpoch grad η π x0) - f x0) + (f x0 - fStar) := by ext π; ring
     rw [this, permExpect_add, permExpect_const]
   rw [heq_sub]
-  rw [permExpect_add, permExpect_const, permExpect_const_mul] at hcomb
-  have hmid : (η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2 *
-        (((n : ℝ) ^ 3 / 3) * ‖avgGrad grad x0‖ ^ 2 + ((n : ℝ) ^ 2 / 3) * σSq)) =
+  have hS0_mul := mul_le_mul_of_nonneg_left hS0
+    (by positivity : 0 ≤ (η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2))
+  have hmid : (η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2) *
+        (((n : ℝ) ^ 3 / 3) * ‖avgGrad grad x0‖ ^ 2 + ((n : ℝ) ^ 2 / 3) * σSq) =
       (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ)) * ‖avgGrad grad x0‖ ^ 2 +
       (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq := by ring
-  have hpl0 := hpl x0
+  have hpl0 := hpl.2 x0
   have hdrop : (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 ≤ 1 / 4 := by nlinarith
-  nlinarith [sq_nonneg ‖avgGrad grad x0‖, mul_le_mul_of_nonneg_left hS0
-    (by positivity : 0 ≤ (η * L ^ 2 / 2) * ((8 / 3 : ℝ) * η ^ 2))]
+  have hgrad_term : (-(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ))) *
+      ‖avgGrad grad x0‖ ^ 2 ≤ -(μ * η * (n : ℝ) / 2) * (f x0 - fStar) := by
+    have hc : -(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ)) ≤
+        -(η * (n : ℝ) / 4) := by nlinarith
+    calc (-(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ))) *
+            ‖avgGrad grad x0‖ ^ 2
+        ≤ -(η * (n : ℝ) / 4) * ‖avgGrad grad x0‖ ^ 2 :=
+          mul_le_mul_of_nonneg_right hc (sq_nonneg _)
+      _ ≤ -(η * (n : ℝ) / 4) * (2 * μ * (f x0 - fStar)) := by
+          nlinarith
+      _ = -(μ * η * (n : ℝ) / 2) * (f x0 - fStar) := by ring
+  have hlin : -(η * (n : ℝ) / 2) * ‖avgGrad grad x0‖ ^ 2 +
+      (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ)) * ‖avgGrad grad x0‖ ^ 2 =
+      (-(η * (n : ℝ) / 2) + (4 / 9 : ℝ) * (η * L * (n : ℝ)) ^ 2 * (η * (n : ℝ))) *
+        ‖avgGrad grad x0‖ ^ 2 := by ring
+  linarith
 
 /-- Exact recursive `K`-epoch Random-Reshuffling expectation over all `(n!)^K` trajectories. -/
 noncomputable def rrTrajExpect {n : ℕ} (grad : Fin n → E → E) (η : ℝ)
@@ -859,8 +885,8 @@ noncomputable def rrTrajExpect {n : ℕ} (grad : Fin n → E → E) (η : ℝ)
 
 /-- **O50 Theorem 3 (Exact Multi-Epoch `K`-Pass Non-Convex `μ`-PL Convergence)**:
 Over ALL `(n!)^K` sequences of random reshuffles, with uniform variance `empVar ≤ σSq`,
-`0 < η ≤ 1 / (2 L n)`, and `μ η n ≤ 2`:
-`𝔼[f(x_K) - fStar] ≤ (1 - μ η n / 2)^K (f(x₀) - fStar) + (8 / 9) η² L² n σSq / μ`. -/
+`0 < η ≤ 1 / (2 L n)`, and `μ ≤ L` (implied by `hsm`, `hpl`):
+`𝔼[f(x_K) - fStar] ≤ (1 - μ η n / 2)^K (f(x₀) - fStar) + (1 - r^K) * (8 / 9) η² L² n σSq / μ`. -/
 theorem rr_multi_epoch_global_conv_pl {n : ℕ} (h2 : 2 ≤ n)
     {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
     (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ))) (hμ_le_L : μ ≤ L)
@@ -899,8 +925,7 @@ theorem rr_multi_epoch_global_conv_pl {n : ℕ} (h2 : 2 ≤ n)
       _ = r ^ (K + 1) * (f x0 - fStar) + (1 - r ^ (K + 1)) * floor := by
           rw [pow_succ]; ring
 
-/-- Sharp geometric unrolling giving the exact `(1 - r^K) * floor` coefficient
-and the tuned **`Õ(e^{-μ K / (4 L)} Δ₀ + L² σ² (log(K² n))² / (μ³ K² n))`** rate! -/
+/-- Tuned schedule giving **`Õ(e^{-μ K / (4 L)} Δ₀ + L² σ² (log(K² n))² / (μ³ K² n))`**! -/
 theorem rr_tuned_rate_pl {n K : ℕ} (h2 : 2 ≤ n) (hK : 1 ≤ K)
     {L μ fStar σSq : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq) (hμ_le_L : μ ≤ L)
     (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
@@ -926,7 +951,6 @@ theorem rr_tuned_rate_pl {n K : ℕ} (h2 : 2 ≤ n) (hK : 1 ≤ K)
   have hη_pos : 0 < η := lt_min (by positivity) (by positivity)
   have hη_le : η ≤ 1 / (2 * L * (n : ℝ)) := min_le_left _ _
   have hη_log : η ≤ 2 * Real.log ((K : ℝ) ^ 2 * (n : ℝ)) / (μ * (n : ℝ) * (K : ℝ)) := min_le_right _ _
-  -- Tight induction: E[Δ_K] ≤ r^K * Δ_0 + (1 - r^K) * floor ≤ r^K * Δ_0 + floor!
   let r := 1 - μ * η * (n : ℝ) / 2
   let floor := (8 / 9 : ℝ) * η ^ 2 * L ^ 2 * (n : ℝ) * σSq / μ
   have hr_nn : 0 ≤ r := by
@@ -935,25 +959,8 @@ theorem rr_tuned_rate_pl {n K : ℕ} (h2 : 2 ≤ n) (hK : 1 ≤ K)
       field_simp [(by positivity : 2 * L * (n : ℝ) ≠ 0)] at this; linarith
     dsimp only [r]; nlinarith
   have hfloor_nn : 0 ≤ floor := by dsimp only [floor]; positivity
-  have htight : ∀ (m : ℕ) (x : E),
-      rrTrajExpect grad η (fun y => f y - fStar) m x ≤
-        r ^ m * (f x - fStar) + (1 - r ^ m) * floor := by
-    intro m; induction m with
-    | zero => intro x; simp [rrTrajExpect]
-    | succ m ih =>
-      intro x; simp only [rrTrajExpect]
-      have h1 := permExpect_mono fun π => ih (rrEpoch grad η π x)
-      rw [permExpect_add, permExpect_const, permExpect_const_mul] at h1
-      have hstep := rr_one_epoch_descent_pl h2 hL hμ hσ hη_pos hη_le fi grad hsm hlip hpl x (hvar x)
-      have hadd_eq : (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq = (1 - r) * floor := by
-        dsimp only [r, floor]; field_simp [hμ.ne']; ring
-      calc permExpect (fun π => rrTrajExpect grad η (fun y => f y - fStar) m (rrEpoch grad η π x))
-          ≤ r ^ m * permExpect (fun π => f (rrEpoch grad η π x) - fStar) + (1 - r ^ m) * floor := h1
-        _ ≤ r ^ m * (r * (f x - fStar) + (1 - r) * floor) + (1 - r ^ m) * floor := by
-            rw [← hadd_eq]
-            exact add_le_add_right (mul_le_mul_of_nonneg_left hstep (pow_nonneg hr_nn m)) _
-        _ = r ^ (m + 1) * (f x - fStar) + (1 - r ^ (m + 1)) * floor := by rw [pow_succ]; ring
-  have hmain := htight K x0
+  have hmain := rr_multi_epoch_global_conv_pl h2 hL hμ hσ hη_pos hη_le hμ_le_L
+    fi grad hsm hlip hpl hvar K x0
   have hr_pow_le : r ^ K ≤ Real.exp (-(μ * η * (n : ℝ) * (K : ℝ) / 2)) := by
     calc r ^ K ≤ (Real.exp (-(μ * η * (n : ℝ) / 2))) ^ K :=
           pow_le_pow_left₀ hr_nn (by linarith [Real.add_one_le_exp (-(μ * η * (n : ℝ) / 2))]) K
@@ -1062,7 +1069,10 @@ theorem rr_vs_wr_vs_cyclic_quadratic_witness {η : ℝ} (hη0 : 0 < η) (hη1 : 
   · rw [hrr, hwr]; field_simp [hη0.ne', hden_pos.ne']
   · rw [hrr]; dsimp only [loss, xFix]
     rw [div_pow, div_div, lt_div_iff₀ (by nlinarith : 0 < (2 - η) ^ 2 * 2)]
-    nlinarith [sq_pos_of_pos hη0]
+    have hprod_lt : η * (2 - η) < 1 := by nlinarith [sq_pos_of_pos (1 - η)]
+    have hprod_sq : (η * (2 - η)) ^ 2 < 1 := by nlinarith [mul_pos hη0 (by linarith : 0 < 2 - η)]
+    have hmul := mul_lt_mul_of_pos_left hprod_sq (sq_pos_of_pos hη0)
+    linarith
 
 /-- **O50 Theorem 5 (Genuine Strictly Non-Convex `μ`-PL Finite-Sum RR Witness)**:
 With `n = 2`, `f₀(x) = 2 * O49.nonconvexPLObj x + x`, `f₁(x) = 2 * O49.nonconvexPLObj x - x`,
