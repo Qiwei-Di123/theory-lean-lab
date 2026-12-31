@@ -86,7 +86,11 @@ lemma anisoRisk_eq_div_sub {p : ℕ} (s β : Fin p → ℝ) (γ σ v : ℝ)
     (hD : D42AnisoDD.silvD s γ v ≠ 0) :
     D42AnisoDD.anisoRisk s β γ σ v = (silvB0 s β v + σ ^ 2) / D42AnisoDD.silvD s γ v - σ ^ 2 := by
   unfold D42AnisoDD.anisoRisk D42AnisoDD.anisoBias D42AnisoDD.anisoVar silvB0
-  field_simp [hD]; ring
+  field_simp [hD]
+  have hsum : ∑ x : Fin p, s x * β x ^ 2 / (1 + s x * v) ^ 2 =
+      ∑ x : Fin p, s x * β x ^ 2 / (1 + v * s x) ^ 2 :=
+    Finset.sum_congr rfl fun x _ => by ring
+  rw [hsum]; ring
 
 /-- Exact derivative `B₀'(v) = -2 B₃(v)`. -/
 lemma hasDerivAt_silvB0 {p : ℕ} {s : Fin p → ℝ} (hs : ∀ k, 0 < s k) (β : Fin p → ℝ)
@@ -101,7 +105,7 @@ lemma hasDerivAt_silvB0 {p : ℕ} {s : Fin p → ℝ} (hs : ∀ k, 0 < s k) (β 
       (((hasDerivAt_id v).const_mul (s k)).const_add 1).congr_deriv (by ring)
     have hd2 : HasDerivAt (fun x : ℝ => (1 + s k * x) ^ 2) (2 * (1 + s k * v) * s k) v := by
       refine (hl.pow 2).congr_deriv ?_
-      norm_num; ring
+      norm_num
     refine ((hasDerivAt_const v (s k * β k ^ 2)).div hd2 (pow_ne_zero 2 hden.ne')).congr_deriv ?_
     field_simp [hden.ne']; ring
   refine hsum.congr_deriv ?_
@@ -341,6 +345,7 @@ theorem blt_ridge_v_sandwich {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h2k : 2 *
 Under `0 < n < p`, `4 * k ≤ n`, `2 n sTail ≤ S_k + n λ`, and `16 n Q_k ≤ (S_k + n λ)²`,
 proves `D_Σ ≥ 1/2` and the exact non-asymptotic bias, variance, and total-risk bounds with
 universal constants (`2, 4`). -/
+set_option maxHeartbeats 400000 in
 theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h4k : 4 * k ≤ n)
     {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) (β : Fin p → ℝ) {σ sTail lam v : ℝ}
     (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
@@ -397,13 +402,14 @@ theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h
         have hd : 1 ≤ 1 + s j * v := by nlinarith [hs j]
         have hfrac : s j * v / (1 + s j * v) ≤ s j * v := div_le_self (by nlinarith [hs j]) hd
         have hpos : 0 ≤ s j * v / (1 + s j * v) := div_nonneg (by nlinarith [hs j]) (by linarith)
-        calc (s j * v / (1 + s j * v)) ^ 2 ≤ (s j * v) ^ 2 := by nlinarith
+        calc (s j * v / (1 + s j * v)) ^ 2 ≤ (s j * v) ^ 2 := pow_le_pow_left₀ hpos hfrac 2
           _ = v ^ 2 * s j ^ 2 := by ring
       · rw [if_neg hle, if_neg hle, mul_zero]
     linarith
   have hv_sq_le : v ^ 2 ≤ 4 * (n : ℝ) ^ 2 / effS ^ 2 := by
     calc v ^ 2 ≤ (2 * (n : ℝ) / effS) ^ 2 := pow_le_pow_left₀ hv.le hv_hi 2
-      _ = 4 * (n : ℝ) ^ 2 / effS ^ 2 := by ring
+      _ = (2 * (n : ℝ)) ^ 2 / effS ^ 2 := div_pow _ _ 2
+      _ = 4 * (n : ℝ) ^ 2 / effS ^ 2 := by rw [mul_pow]; norm_num
   have h1mD_le : 1 - D42AnisoDD.silvD s γ v ≤ varRate := by
     rw [h1mD_eq]
     calc (n : ℝ)⁻¹ * ∑ j : Fin p, (s j * v / (1 + s j * v)) ^ 2
@@ -577,9 +583,9 @@ theorem twoEig_aligned_ridgeless_strictly_optimal :
     ∀ lam v : ℝ, 0 < lam → 0 < v → D42AnisoDD.silvF s 2 v = lam →
       D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) < D42AnisoDD.anisoRisk s β 2 (1 / 2) v := by
   intro s β
-  have hs : ∀ k : Fin 2, 0 < s k := fun k => by fin_cases k <;> simp [s] <;> norm_num
+  have hs : ∀ k : Fin 2, 0 < s k := fun k => by fin_cases k <;> simp [s]
   have h10 := twoEig_ridgeless_exact (a := 10) (by norm_num) (1 / 2)
-  have hs_eq : ![(10 : ℝ) ^ 2, 1] = s := by ext k; fin_cases k <;> simp [s] <;> norm_num
+  have hs_eq : ![(10 : ℝ) ^ 2, 1] = s := by ext k; fin_cases k <;> (simp [s]; norm_num)
   have hF0 : D42AnisoDD.silvF s 2 (1 / 10) = 0 := by
     have := h10.1; rw [hs_eq] at this; simpa only [one_div] using this
   have hR0 : D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) = 501 / 80 := by
@@ -716,11 +722,11 @@ theorem twoEig_zero_noise_ridge_beats_ridgeless {a : ℝ} (ha : 8 / 3 < a) :
     field_simp [ha2_pos.ne', hd_pos.ne']; ring
   have hDv : D42AnisoDD.silvD s 2 v = (3 * (a ^ 2 + 1) ^ 2 - 4) / (4 * (a ^ 2 + 1) ^ 2) := by
     unfold D42AnisoDD.silvD; simp [Fin.sum_univ_two, s, v]
-    field_simp [ha2_pos.ne', hd_pos.ne']
+    field_simp [ha2_pos.ne', hd_pos.ne']; ring
   have hRv : D42AnisoDD.anisoRisk s β 2 0 v = 4 * a ^ 4 / (3 * (a ^ 2 + 1) ^ 2 - 4) := by
     unfold D42AnisoDD.anisoRisk D42AnisoDD.anisoBias D42AnisoDD.anisoVar
     rw [hDv]; simp [Fin.sum_univ_two, s, β, v]
-    field_simp [ha2_pos.ne', hd_pos.ne', hden_pos.ne']; ring
+    field_simp [ha2_pos.ne', hd_pos.ne', hden_pos.ne']
   have hRv_lt : 4 * a ^ 4 / (3 * (a ^ 2 + 1) ^ 2 - 4) < 4 / 3 := by
     rw [div_lt_div_iff₀ hden_pos (by norm_num)]; nlinarith
   have hR0_eq := (twoEig_ridgeless_exact ha_pos 0).2.2.2
@@ -961,7 +967,7 @@ theorem d47_multispike_blt_witness :
     unfold D39DoubleDescent.ridgelessRisk
     have hgt : (1 : ℝ) < ((2 + 256 : ℕ) : ℝ) / 16 := by push_cast; norm_num
     rw [if_neg (not_lt.mpr hgt.le)]
-    push_cast; norm_num
+    norm_num
   exact ⟨v₀, hv₀_pos, hFv₀, hR_num, hiso, by norm_num⟩
 
 /-- **D47 Witness 2 (Ridge Rescue When `r_k(Σ) < 2 n` Fails at `λ = 0`)**:
