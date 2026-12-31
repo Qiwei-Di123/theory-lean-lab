@@ -1379,7 +1379,9 @@ theorem postNorm_small_t_expansion_counterexample :
     have hsq : (Real.sqrt 2 * ((3 / 2 : ℝ) * t)) ^ 2 < ‖layer x1 0 - layer x0 0‖ ^ 2 := by
       rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, mul_pow, Real.sq_sqrt (by norm_num)]
       simp only [PiLp.sub_apply, Real.norm_eq_abs, sq_abs, h1_ev.1, h1_ev.2, h00, h01]
-      nlinarith [hdiff_g, hdiff_gn]
+      have h1 : ((3 / 2 : ℝ) * t) ^ 2 < (g t - g 0) ^ 2 := by nlinarith [hdiff_g, ht_pos]
+      have h2 : ((3 / 2 : ℝ) * t) ^ 2 < (gneg t - g 0) ^ 2 := by nlinarith [hdiff_gn, ht_pos]
+      linarith
     nlinarith [norm_nonneg (layer x1 0 - layer x0 0),
       mul_nonneg (Real.sqrt_nonneg 2) (by linarith [ht_pos] : 0 ≤ (3 / 2 : ℝ) * t)]
   dsimp only
