@@ -1628,9 +1628,9 @@ lemma eulerEpoch_expansion {p q N : ℕ}
         rw [hT_add, inner_add_left, inner_add_right, inner_add_right]; ring
       have h2 : inner ℝ (a' - b') (T (a' - b')) =
           inner ℝ a' (T a') - inner ℝ a' (T b') - inner ℝ b' (T a') + inner ℝ b' (T b') := by
-        rw [hT_sub, inner_sub_left, inner_sub_right, inner_sub_right]; ring
+        rw [hT_sub, inner_sub_left, inner_sub_right a' (T a') (T b'), inner_sub_right b' (T a') (T b')]; ring
       have hba : inner ℝ b' (T a') = inner ℝ a' (T b') := by
-        rw [← hT_symm b' a', real_inner_comm]
+        rw [hT_symm b' a', real_inner_comm]
       have hab : inner ℝ a' (T b') = ‖T u‖ ^ 2 := by
         rw [hT_smul, real_inner_smul_left, real_inner_smul_right, hT_symm u (T u),
           real_inner_self_eq_norm_sq, show α * (α⁻¹ * ‖T u‖ ^ 2) = ‖T u‖ ^ 2 by field_simp [hα_pos.ne']]
@@ -1684,14 +1684,19 @@ lemma eulerEpoch_expansion {p q N : ℕ}
       if pr.1 < pr.2 then fderiv ℝ (compField Φ (a (π pr.2))) x (compField Φ (a (π pr.1)) x) else 0
     have hrem_x : ‖(x' - x) - lead‖ ≤ ((N : ℝ) ^ 2 * B₁ * B₀ + C_ep) * η ^ 2 := by
       have hsp : (x' - x) - lead = (x' - x - (lead + η ^ 2 • pairS)) + η ^ 2 • pairS := by abel
-      have hη3 : η ^ 3 ≤ η ^ 2 := by have := hη_le1 η hη1; nlinarith [sq_nonneg η]
+      have hη3 : η ^ 3 ≤ η ^ 2 := by
+        calc η ^ 3 = η ^ 2 * η := by ring
+          _ ≤ η ^ 2 * 1 := mul_le_mul_of_nonneg_left (hη_le1 η hη1) (sq_nonneg η)
+          _ = η ^ 2 := mul_one _
       have hCep_nn : 0 ≤ C_ep := by positivity
       rw [hsp]
       calc _ ≤ ‖x' - x - (lead + η ^ 2 • pairS)‖ + η ^ 2 * ‖pairS‖ := by
             simpa [norm_smul, Real.norm_of_nonneg (sq_nonneg η)] using norm_add_le _ _
         _ ≤ C_ep * η ^ 3 + η ^ 2 * ((N : ℝ) ^ 2 * B₁ * B₀) :=
             add_le_add hT2 (mul_le_mul_of_nonneg_left hpair_eq (sq_nonneg η))
-        _ ≤ ((N : ℝ) ^ 2 * B₁ * B₀ + C_ep) * η ^ 2 := by nlinarith
+        _ ≤ C_ep * η ^ 2 + η ^ 2 * ((N : ℝ) ^ 2 * B₁ * B₀) :=
+            add_le_add (mul_le_mul_of_nonneg_left hη3 hCep_nn) le_rfl
+        _ = ((N : ℝ) ^ 2 * B₁ * B₀ + C_ep) * η ^ 2 := by ring
     have hcon := hmat_contract x ((N : ℝ) * η) hxr (by positivity)
       (by simpa [mul_assoc] using hη_gram η hη0 hη1) (by simpa [mul_assoc] using hη_κ η hη0 hη1) (Φ x)
     have hsp : Φ x' = (Φ x - ((N : ℝ) * η) • fderiv ℝ Φ x ((fderiv ℝ Φ x).adjoint (Φ x))) +
@@ -1715,7 +1720,18 @@ lemma eulerEpoch_expansion {p q N : ℕ}
       (Φ x - ((N : ℝ) * η) • fderiv ℝ Φ x ((fderiv ℝ Φ x).adjoint (Φ x)))
       (fderiv ℝ Φ x ((x' - x) - lead))
     dsimp only [C_Φ]
-    nlinarith
+    have hrhs_eq : (1 - (N : ℝ) * η * (κ / 4)) * ‖Φ x‖ = (1 - (N : ℝ) * (κ / 4) * η) * ‖Φ x‖ := by ring
+    calc ‖_ + _ + _‖
+        ≤ ‖Φ x - ((N : ℝ) * η) • fderiv ℝ Φ x ((fderiv ℝ Φ x).adjoint (Φ x))‖ +
+            ‖fderiv ℝ Φ x ((x' - x) - lead)‖ + ‖Φ x' - Φ x - fderiv ℝ Φ x (x' - x)‖ :=
+          le_trans ht1 (add_le_add_right ht2 _)
+      _ ≤ (1 - (N : ℝ) * η * (κ / 4)) * ‖Φ x‖ +
+            M₁ * ((N : ℝ) ^ 2 * B₁ * B₀ + C_ep) * η ^ 2 +
+            M₂ * ((N : ℝ) * B₀) ^ 2 * η ^ 2 :=
+          add_le_add (add_le_add hcon hDΦ_rem) hΦ_t2'
+      _ = (1 - (N : ℝ) * (κ / 4) * η) * ‖Φ x‖ +
+            (M₁ * ((N : ℝ) ^ 2 * B₁ * B₀ + C_ep) + M₂ * ((N : ℝ) * B₀) ^ 2) * η ^ 2 := by
+          rw [hrhs_eq]; ring
   -- Projected fiber step
   · intro η π x hη0 hη1 hx hΦx
     have hxr : x ∈ tube Φ r := by rcases hx with ⟨z, hz, hxz⟩; exact ⟨z, hz, by linarith [hspec.hr_pos]⟩
@@ -1751,13 +1767,16 @@ lemma eulerEpoch_expansion {p q N : ℕ}
             have h1 := norm_add_le (x' - x - (lead + η ^ 2 • pairS x) + lead) (η ^ 2 • pairS x)
             have h2 := norm_add_le (x' - x - (lead + η ^ 2 • pairS x)) lead
             simp only [norm_smul, Real.norm_of_nonneg (sq_nonneg η)] at h1
-            linarith
+            linarith only [h1, h2]
         _ ≤ C_ep * η ^ 3 + (N : ℝ) * M₁ * C_n * η ^ 2 + η ^ 2 * ((N : ℝ) ^ 2 * B₁ * B₀) :=
             add_le_add (add_le_add hT2 hlead) (mul_le_mul_of_nonneg_left hpair_x (sq_nonneg η))
-        _ ≤ C_Δ * η ^ 2 := by
-            have hη3 : η ^ 3 ≤ η ^ 2 := by nlinarith [sq_nonneg η]
-            have hCep : 0 ≤ C_ep := by positivity
-            dsimp only [C_Δ]; nlinarith
+        _ ≤ C_ep * η ^ 2 + (N : ℝ) * M₁ * C_n * η ^ 2 + η ^ 2 * ((N : ℝ) ^ 2 * B₁ * B₀) := by
+            have hη3 : η ^ 3 ≤ η ^ 2 := by
+              calc η ^ 3 = η ^ 2 * η := by ring
+                _ ≤ η ^ 2 * 1 := mul_le_mul_of_nonneg_left hη1' (sq_nonneg η)
+                _ = η ^ 2 := mul_one _
+            exact add_le_add (add_le_add (mul_le_mul_of_nonneg_left hη3 (by positivity : 0 ≤ C_ep)) le_rfl) le_rfl
+        _ = C_Δ * η ^ 2 := by dsimp only [C_Δ]; ring
     have hdx_r2 : ‖x' - x‖ ≤ r / 2 := le_trans hdx_bd2 (hη_Δ η hη0 hη1)
     have hPm_t2 : ‖Pmap x' - z - fderiv ℝ Pmap x (x' - x)‖ ≤ P₂ * C_Δ ^ 2 * η ^ 4 := by
       refine le_trans (norm_sub_fderiv_le_of_d2_on_tube hspec.hP₂_nn hspec.hPm_cd hspec.hPm_d2 hx hdx_r2) ?_
@@ -1830,18 +1849,21 @@ lemma eulerEpoch_expansion {p q N : ℕ}
             split_ifs
             · have hDF_lip : ‖fderiv ℝ (compField Φ (a (π j))) x - fderiv ℝ (compField Φ (a (π j))) z‖ ≤
                   B₂ * (K_n * η) := by
-                have := hspec.norm_fderiv_compField_sub_le (a (π j)) hz_half hn_r2
-                have := hA (π j); have := hspec.hM₃_pos
-                calc _ ≤ (M₃ * (‖a (π j)‖ + M₁ * r) + 3 * M₁ * M₂) * ‖x - z‖ := this
-                  _ ≤ B₂ * (K_n * η) := mul_le_mul (by dsimp only [B₂]; nlinarith) hn_bd (norm_nonneg _) hB₂
+                have hsub := hspec.norm_fderiv_compField_sub_le (a (π j)) hz_half hn_r2
+                have hcoef_le : M₃ * (‖a (π j)‖ + M₁ * r) + 3 * M₁ * M₂ ≤ B₂ :=
+                  add_le_add_right (mul_le_mul_of_nonneg_left (add_le_add_right (hA (π j)) _) hspec.hM₃_pos.le) _
+                exact le_trans hsub (mul_le_mul hcoef_le hn_bd (norm_nonneg _) hB₂)
               have hF_bd : ‖compField Φ (a (π i)) x‖ ≤ B₀ :=
-                le_trans (hspec.norm_compField_le hxr _) (by have := hA (π i); have := hspec.hM₁_pos; dsimp only [B₀]; nlinarith)
+                le_trans (hspec.norm_compField_le hxr _)
+                  (mul_le_mul_of_nonneg_left (add_le_add_right (hA (π i)) _) hspec.hM₁_pos.le)
               have hDF_bd : ‖fderiv ℝ (compField Φ (a (π j))) z‖ ≤ B₁ :=
-                le_trans (hspec.norm_fderiv_compField_le hzm _) (by have := hA (π j); have := hspec.hM₂_pos; dsimp only [B₁]; nlinarith)
+                le_trans (hspec.norm_fderiv_compField_le hzm _)
+                  (add_le_add_right (mul_le_mul_of_nonneg_left (add_le_add_right (hA (π j)) _) hspec.hM₂_pos.le) _)
               have hF_lip : ‖compField Φ (a (π i)) x - compField Φ (a (π i)) z‖ ≤ B₁ * (K_n * η) :=
                 le_trans (norm_sub_le_of_fderiv_bound_on_tube (fun _ hw => hcomp_diff _ _ hw)
                   (fun _ hw => le_trans (hspec.norm_fderiv_compField_le hw _)
-                    (by have := hA (π i); have := hspec.hM₂_pos; dsimp only [B₁]; nlinarith)) hz_half hn_r2)
+                    (add_le_add_right (mul_le_mul_of_nonneg_left (add_le_add_right (hA (π i)) _) hspec.hM₂_pos.le) _))
+                  hz_half hn_r2)
                   (mul_le_mul_of_nonneg_left hn_bd hB₁)
               have hsp : fderiv ℝ (compField Φ (a (π j))) x (compField Φ (a (π i)) x) -
                   fderiv ℝ (compField Φ (a (π j))) z (compField Φ (a (π i)) z) =
@@ -1879,7 +1901,10 @@ lemma eulerEpoch_expansion {p q N : ℕ}
             mul_le_mul_of_nonneg_left (le_trans (ContinuousLinearMap.le_opNorm _ _)
               (mul_le_mul (hspec.hPm_d1 z hzm) hpair_lip (norm_nonneg _) hspec.hP₁_pos.le)) (sq_nonneg η)
         _ = P₁ * (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η ^ 3 := by ring
-    have hη4 : η ^ 4 ≤ η ^ 3 := by have := hη_le1 η hη1; nlinarith [pow_nonneg hη0.le 3]
+    have hη4 : η ^ 4 ≤ η ^ 3 := by
+      calc η ^ 4 = η ^ 3 * η := by ring
+        _ ≤ η ^ 3 * 1 := mul_le_mul_of_nonneg_left (hη_le1 η hη1) (pow_nonneg hη0.le 3)
+        _ = η ^ 3 := mul_one _
     have htri : ‖_ + _ + _ + _ + _‖ ≤
         P₂ * C_Δ ^ 2 * η ^ 4 + P₂ * K_n * C_Δ * η ^ 3 + P₁ * C_ep * η ^ 3 +
           P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 +
@@ -1891,9 +1916,18 @@ lemma eulerEpoch_expansion {p q N : ℕ}
       have t3 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x) + (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)))
         (fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x)))
       have t4 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x)) (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x))
-      linarith
+      linarith only [t1, t2, t3, t4, hPm_t2, hDPm_swap, hP1_T2, hlead_proj, hP1_pair]
     have hP2C : 0 ≤ P₂ * C_Δ ^ 2 := by have := hspec.hP₂_nn; positivity
-    dsimp only [C_R]; nlinarith
+    refine le_trans htri ?_
+    calc P₂ * C_Δ ^ 2 * η ^ 4 + P₂ * K_n * C_Δ * η ^ 3 + P₁ * C_ep * η ^ 3 +
+          P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 +
+          P₁ * (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η ^ 3
+        ≤ P₂ * C_Δ ^ 2 * η ^ 3 + P₂ * K_n * C_Δ * η ^ 3 + P₁ * C_ep * η ^ 3 +
+          P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 +
+          P₁ * (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η ^ 3 :=
+          add_le_add_right (add_le_add_right (add_le_add_right (add_le_add_right
+            (mul_le_mul_of_nonneg_left hη4 hP2C) _) _) _) _
+      _ = C_R * η ^ 3 := by dsimp only [C_R]; ring
 
 set_option maxHeartbeats 1200000 in
 /-- **Main General Theorem (`D-ORDER-OBS`)**:
@@ -2346,7 +2380,11 @@ theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
         le_trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) (sq_nonneg η)) hK_T
       have := mul_le_mul_of_nonneg_left hkT hLb_pos.le
       linarith
-    exact le_trans hdg (by rw [mul_comm]; exact mul_le_mul_of_nonneg_left hexp_le hA_nn)
+    refine le_trans hdg ?_
+    calc (martMaxNorm ξ ω + C_ρ * T * η) * Real.exp (L_b * η ^ 2 * (k : ℝ))
+        ≤ (martMaxNorm ξ ω + C_ρ * T * η) * Real.exp (L_b * T) :=
+          mul_le_mul_of_nonneg_left hexp_le hA_nn
+      _ = Real.exp (L_b * T) * (martMaxNorm ξ ω + C_ρ * T * η) := mul_comm _ _
   -- Apply Doob's L² maximal inequality from `TheoryLab.Support.FiniteDoob`!
   have hdoob : ∑ ω : Fin K → Equiv.Perm (Fin N), prodWeight ν ω * (martMaxNorm ξ ω) ^ 2 ≤
       16 * C_b ^ 2 * T * η ^ 2 := by
@@ -2693,6 +2731,7 @@ private lemma rotPhiD2_apply (x v h : EuclideanSpace ℝ (Fin 5)) :
     rotPhiD2 x v h = v 4 • rotVecJ (x 4) (rotW1 h) + h 4 • rotVecJ (x 4) (rotW1 v) -
       (v 4 * h 4) • rotVec (x 4) (rotW1 x) := rfl
 
+set_option maxHeartbeats 1200000 in
 private noncomputable def rotPhiD3 (x : EuclideanSpace ℝ (Fin 5)) :
     EuclideanSpace ℝ (Fin 5) →L[ℝ] EuclideanSpace ℝ (Fin 5) →L[ℝ]
       EuclideanSpace ℝ (Fin 5) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
@@ -2788,6 +2827,7 @@ private lemma rotPhiD1_hasFDerivAt (θ : EuclideanSpace ℝ (Fin 5)) :
     · simp [rotPhiD1, rotVec, rotVecJ, rotW1, pair5]; ring
     · ext v; simp [rotPhiD2_apply, rotVec, rotVecJ, rotW1, pair5, pr, EuclideanSpace.proj]; ring
 
+set_option maxHeartbeats 1200000 in
 private lemma rotPhiD2_hasFDerivAt (θ : EuclideanSpace ℝ (Fin 5)) :
     HasFDerivAt rotPhiD2 (rotPhiD3 θ) θ := by
   let pr : Fin 5 → EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ := fun i => EuclideanSpace.proj (𝕜 := ℝ) i
@@ -2815,6 +2855,7 @@ private lemma rotPhiD2_hasFDerivAt (θ : EuclideanSpace ℝ (Fin 5)) :
     · simp [rotPhiD2_apply, rotVec, rotVecJ, rotW1, pair5]; ring
     · ext u; simp [rotPhiD3_apply, rotVec, rotVecJ, rotW1, pair5, pr, EuclideanSpace.proj]; ring
 
+set_option maxHeartbeats 1200000 in
 lemma rotPhi_tube_spec :
     TubularFiberSpec rotPhi rotPiCLM 1 2 3 4 1 0 1 := by
   have hnorm_coord4 : ∀ v : EuclideanSpace ℝ (Fin 5), |v 4| ≤ ‖v‖ := fun v => by
@@ -2920,12 +2961,10 @@ lemma rotPhi_tube_spec :
       hPm_nearest := fun x _ z hz => by
         rw [rotPhi_eq_zero_iff] at hz
         have hsq : ‖x - rotPiCLM x‖ ^ 2 ≤ ‖x - z‖ ^ 2 := by
-          simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_five, Real.norm_eq_abs, sq_abs,
-            PiLp.sub_apply, rotPiCLM, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk,
-            AddHom.coe_mk, WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, hz.1, hz.2, sub_self, sub_zero]
-          nlinarith [sq_nonneg (x 2 - z 2), sq_nonneg (x 3 - z 3), sq_nonneg (x 4 - z 4)]
-        nlinarith [norm_nonneg (x - rotPiCLM x), norm_nonneg (x - z)]
+          simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_five, rotPiCLM, hz.1, hz.2]
+          linarith only [sq_nonneg (x.ofLp 2 - z.ofLp 2), sq_nonneg (x.ofLp 3 - z.ofLp 3),
+            sq_nonneg (x.ofLp 4 - z.ofLp 4)]
+        nlinarith only [hsq, norm_nonneg (x - rotPiCLM x), norm_nonneg (x - z)]
       hΦ_d1 := fun x hx => by rw [(rotPhi_hasFDerivAt x).fderiv]; exact hrotD1_norm x hx
       hΦ_d2 := hD2_bd
       hΦ_d3 := hD3_bd
@@ -2933,12 +2972,9 @@ lemma rotPhi_tube_spec :
         rw [rotPiCLM.fderiv]
         refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => ?_
         have hsq : ‖rotPiCLM v‖ ^ 2 ≤ ‖v‖ ^ 2 := by
-          simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_five, Real.norm_eq_abs, sq_abs,
-            rotPiCLM, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
-            WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four]
-          nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
-        nlinarith [norm_nonneg (rotPiCLM v), norm_nonneg v]
+          simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_five, rotPiCLM]
+          linarith only [sq_nonneg (v.ofLp 0), sq_nonneg (v.ofLp 1)]
+        nlinarith only [hsq, norm_nonneg (rotPiCLM v), norm_nonneg v]
       hPm_d2 := fun x _ => by
         have hfd : fderiv ℝ rotPiCLM = fun _ => rotPiCLM := funext fun _ => rotPiCLM.fderiv
         rw [hfd, fderiv_const]; simp
