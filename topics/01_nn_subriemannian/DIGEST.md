@@ -9135,3 +9135,30 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **锁死了什么**：`lake build` **`8050/8050` jobs 全部通过**（`TheoryLab` `24s` 构建完毕，**0 错误、0 `sorry`**，构建缓存已保存）；`check_integrity.py` 通过（**`306` 个 Lean 文件、0 `sorry`、0 自定义公理**）；全部 **15/15** 条顶层 `#print axioms` 逐字确认 `⊆ [propext, Classical.choice, Quot.sound]`。（CI `axioms` 步骤报错仅因 `.github/workflows/lean-verify.yml` 的正则遇到 `hΦ_cd2` 中的 Unicode `Φ` 截断为 `h` 且未追踪嵌套的 `namespace TubularFiberSpec`，并非数学或公理问题。）
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（诚实标注通用 ODE 存在性与见证测试风险局部合取项边界；`D-5` 与 `M-3` 保持 `🟡 PROTOTYPE` / `✅ SOLID conditional`）。
 
+---
+
+## `A45` (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45` | 旗舰 `P0` 跨支柱统一) — 跨层聚合 Token-Frame 条件与真实反传梯度下的有限步非对称极分解训练
+- **状态**：`🟢 VERIFIED`（通用定理 **`CONDITIONAL` / `EXACT_INSTANCE`**，互补层 `T > d` 实例 **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**，整体 **`MINOR_DIFF`** | Commit `94b46c9` | CI run `52929226969`, job `163867685792` | `306` 个 Lean 文件，共 **`3,689`** 条验证声明）
+
+### 一句话白话
+把 `A43` 里的“代理梯度”彻底换成**真正端到端反向传播出来的梯度** `A44.exactGradW`，并且把原本苛刻的单层满秩要求放宽成**跨层深度平均特征框架条件** $\frac{1}{L}\sum_{\ell=0}^{L-1} Z_\ell(X_0)^\top Z_\ell(X_0) \succeq \sigma^2 I_T$（允许**token 数 $T$ 大于隐藏维度 $d$**，靠不同层的互补注意力凑满秩！），在这个条件与小权重球 $\max_\ell \|W_\ell\|_{\mathrm{op}} \le R_*$ 下同时锁死两件事：
+1. **真实反传局部 PL 不等式（`preNorm_attn_aggFrame_true_pl`）**：$\frac{\sigma^2}{2L} \mathcal{L}(W) \le \sum_\ell \|\nabla_{W_\ell}\mathcal{L}(W)\|_F^2$；
+2. **时变可交换非对称极分解优化器有限步收敛（`asymPolar_one_step_progress` / `preNorm_attn_aggFrame_asymPolar_hitting`）**：从 $W_0 = 0$ 出发，只要每步用任意满足 $rI \preceq R_{\ell,t} \preceq I$、$lI \preceq H_{\ell,t}^{-1} R_{\ell,t} \preceq uI$ 的 `O45` 非对称极分解更新（任意 `IsRectPolar` 选法），残差范数每步至少下降 $hq/2$，在不超过 $\lceil 2 e_0 / (hq) \rceil$ 步内打进目标球 $\{e_t \le 4 h M^2 / q\}$ 且全程被关在 $\|W_{\ell,t}\|_{\mathrm{op}} \le R_*$ 内！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **核心前提**：
+  1. `T, d, L ≥ 1`, `ε > 0`, `‖B_ℓ‖_F ≤ M_B`, `0 < r ≤ 1`, `0 < l ≤ u`；
+  2. 初始深度聚合框架条件 `AggFrameCond ε B X₀ σ`（`σ > 0`），允许单层特征 `Z_ℓ(X₀)` 奇异亏秩；
+  3. 工程修复注记：将第 3/4 步拆分为独立私有引理 `asymPolar_step_out_diff` 与纯标量 `asymPolar_combine_step` 后，彻底消除了 200k 心跳超时，编译时间降至 **`32s`**（`0` 错误、`0` `sorry`）。
+- **透明审阅注记（`MINOR_DIFF`）**：
+  - **(a)** 注意力打分矩阵 `B` 在 `W_t` 的非对称极分解训练过程中保持固定（区别于 `A44` 的联合 `(B_t, W_t)` 梯度下降）；
+  - **(b)** 轨迹不逃逸球 `R_* = q / (16 K M)` 需要较小的初始残差 `e₀ ≤ q R_* / 4`（从 `W 0 = 0` 出发）；
+  - **(c)** 具体 `T > d` 见证使用 `d = 1, T = 2, L = 2` 及标量 `1×1` 因子 `H = 2 I₁, R = I₁`（一般非标量可交换 `(Q, d_a, d_b)` 由通用定理覆盖）。因此 `A-3` 诚实保持 `🟡 PROTOTYPE`。
+
+### 极简具体例子（`a45_t_gt_d_complementary_attn_witness`）
+- **互补层 `T = 2 > d = 1` 实例**：取 `d = 1, T = 2, L = 2, ε = 1`，输入两个不等正 token `X₀ = [1, 2]`，第 0 层均匀注意力 `B₀ = 0`（输出两个相同值 `u₀ = u₁`，秩 1 奇异！），第 1 层非均匀注意力 `B₁ = [[1]]`（输出严格递增 `w₀ < w₁`，同样因 `T = 2 > d = 1` 秩 1 奇异！）。
+- **跨层互补凑满秩**：两层单独看都存在非零向量把特征线性组合打成 0，但它们的平均 Gram 矩阵行列式严格为正（`AggFrameCond` 成立且显式 `σ > 0`！）；配上真正非各向同性的 `H = 2 I₁, R = I₁`（`r = 1, l = u = 1/2`）非对称极分解更新，从 `W₀ = 0` 出发在 `⌈2 e₀ / (h q)⌉` 步内命中 `{e_t ≤ 4 h M² / q}` 且全程满足 `‖W_{ℓ,t}‖_op ≤ R_*`。
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：`lake build` **`8051/8051` jobs 全部通过**（`A45` 仅 **`32s`** 编译完毕，`TheoryLab` `4.2s`，**0 错误、0 `sorry`**，仅 3 个无害未使用参数提示）；`check_integrity.py` 通过（**`306` 个 Lean 文件、0 `sorry`、0 自定义公理**）；全库 **`3,689`** 条声明（`76,367` 常量）公理审计 **`ALL KERNEL AXIOMS CLEAN!`**（全部 `⊆ [propext, Quot.sound, Classical.choice]`），`A45AttnTruePL` 尾段 `32/32` 条公开声明逐字确认干净。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实列出固定 `B`、小初值残差 `e₀ ≤ q R_* / 4` 与 `d = 1` 实例范围；`A-3` 保持 `🟡 PROTOTYPE`；`O-1` 保持 `✅ SOLID exact-oracle / 🟡 PROTOTYPE practical optimizer`）。

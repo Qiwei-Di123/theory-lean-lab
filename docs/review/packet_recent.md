@@ -20,17 +20,17 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8d02348`, committed `2026-12-31 06:20:52 +0000`)
-- **Generated**: `2026-12-31 06:41 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `94b46c9`, committed `2026-12-31 08:11:44 +0000`)
+- **Generated**: `2026-12-31 08:18 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 306 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `306` Lean files (`311,734` lines), **`2176`** public `theorem` declarations, **`1505`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Scale**: `306` Lean files (`311,925` lines), **`2176`** public `theorem` declarations, **`1505`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=50 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=94
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
 
 ### `A45` — A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asymmetric Polar Training — With True End-to-End Backpropagated Gradients
-*File*: `TheoryLab/NNSubRiemannian/A45AttnTruePLAsymPolar.lean` (2090 lines | 6 theorems, 32 lemmas, 11 defs)
+*File*: `TheoryLab/NNSubRiemannian/A45AttnTruePLAsymPolar.lean` (2281 lines | 6 theorems, 32 lemmas, 11 defs)
 
 **Definitions**: `tokInner`, `attnFeat`, `featM`, `featK`, `deltaFromTopR`, `deltaAtR`, `AggFrameCond`, `kantRho`, `progQ`, `radiusStar`, `AsymPolarStepSpec`
 
@@ -83,7 +83,7 @@ theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h
     (hB : ∀ ℓ, frobNorm (B ℓ) ≤ M_B)
     (hframe : AggFrameCond ε B X₀ σ)
     (hW0 : ∀ ℓ, W 0 ℓ = 0)
-    (hstep : ∀ t, AsymPolarStepSpec ε B X₀ YStar r l u h (W t) (W (t + 1)))
+    (hstep : ∀ t, Nonempty (AsymPolarStepSpec ε B X₀ YStar r l u h (W t) (W (t + 1))))
     (he0_pos : 0 < Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)))
     (he0_le : Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) ≤
       progQ d T r l u σ * radiusStar d T ε M_B r l u σ / 4)
@@ -108,7 +108,7 @@ theorem a45_t_gt_d_complementary_attn_witness :
       ∃ (YStar : Fin 2 → Euc 1) (h : ℝ) (W : ℕ → Fin 2 → Matrix (Fin 1) (Fin 1) ℝ),
         0 < h ∧
         W 0 = 0 ∧
-        (∀ t, AsymPolarStepSpec 1 B X₀ YStar 1 (1 / 2) (1 / 2) h (W t) (W (t + 1))) ∧
+        (∀ t, Nonempty (AsymPolarStepSpec 1 B X₀ YStar 1 (1 / 2) (1 / 2) h (W t) (W (t + 1)))) ∧
         (∀ t, (∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ)) →
           (σ ^ 2 / 4) * preNormAttnLoss 1 B (W t) X₀ YStar ≤
             ∑ ℓ : Fin 2, frobNorm (exactGradW 1 B (W t) X₀ YStar ℓ) ^ 2) ∧
