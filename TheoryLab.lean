@@ -322,4 +322,3 @@ import TheoryLab.NNSubRiemannian.M39SameBatchGeneralTarget
 import TheoryLab.NNSubRiemannian.D47AnisotropicSignalPriorAndEffRank
 import TheoryLab.NNSubRiemannian.A47MultiChannelSelSSMAndTop1MoE
 import TheoryLab.NNSubRiemannian.O51FiniteNSAndAsymPolarCycles
-import TheoryLab.NNSubRiemannian.M40MultiLagFactoredInductionHead
