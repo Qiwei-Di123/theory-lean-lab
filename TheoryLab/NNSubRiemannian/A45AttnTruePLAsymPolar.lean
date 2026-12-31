@@ -294,7 +294,8 @@ lemma specLe_orthDiag {n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ} {d_vec : Fin n 
       have hadj : dotProduct (Q.mulVec v) (Q.mulVec v) = dotProduct v (Qᵀ.mulVec (Q.mulVec v)) := by
         simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
         rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+        exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+          Finset.sum_congr rfl fun k _ => by ring
       rw [hadj, Matrix.mulVec_mulVec, hQ2, Matrix.one_mulVec]
     linarith
   have hQTle : SpecLe Qᵀ 1 := specLe_transpose hQle
@@ -705,7 +706,7 @@ lemma attnPullback_frob_le {T d : ℕ} {ε R : ℝ} (hT : 0 < T) (hd : 0 < d) (h
       (1 / ε) * tokNormSq (attnAdjG B W Z δ) := by
     unfold tokNormSq; rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun k _ => ?_
-    have hop := rmsNormEpsDerivCLM_opNorm_le_div hd hε (c₀ := 0) le_rfl (by simp)
+    have hop := rmsNormEpsDerivCLM_opNorm_le_div hd hε (c₀ := 0) le_rfl (x := X k) (by simp)
     have hnk : ‖rmsNormEpsDerivCLM ε (X k) (attnAdjG B W Z δ k)‖ ≤
         (1 / Real.sqrt ε) * ‖attnAdjG B W Z δ k‖ := by
       have := (rmsNormEpsDerivCLM ε (X k)).le_opNorm (attnAdjG B W Z δ k)
@@ -1169,7 +1170,7 @@ lemma gradW_perturbation_duality_bound {T d L : ℕ} {ε R M_B : ℝ}
       congr 1; refine Finset.sum_congr rfl fun i _ => ?_
       ext a b
       simp only [Matrix.sub_apply, Matrix.add_apply, outerVec, Matrix.of_apply, PiLp.sub_apply,
-        attnFeat]
+        Zℓ, Z0, attnFeat]
       ring
     rw [hdiff_eq, frobInner_smul_left', abs_mul, abs_of_pos (by positivity : 0 < 1 / (L : ℝ))]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
@@ -1278,7 +1279,8 @@ lemma key_KR_bounds {d T : ℕ} {ε M_B r l u σ : ℝ}
   have hq0 : 0 < q := div_pos (mul_pos hρ0 (sq_pos_of_pos hσ0)) (by positivity)
   have hRs0 : 0 < Rs := div_pos hq0 (by positivity)
   have hKM_Rs : K * M * Rs = q / 16 := by
-    dsimp only [Rs, radiusStar, K, M, q]; field_simp [hK.ne', hM.ne']
+    change K * M * (q / (16 * K * M)) = q / 16
+    field_simp [hK.ne', hM.ne']
   have hq_le_sig : q ≤ σ ^ 2 / (16 * M) := by
     dsimp only [q]
     exact div_le_div_of_nonneg_right (mul_le_of_le_one_left (sq_nonneg σ) hρ1) (by positivity)
@@ -1352,7 +1354,7 @@ theorem preNorm_attn_aggFrame_true_pl {T d L : ℕ} {ε M_B r l u σ : ℝ}
         congr 1; refine Finset.sum_congr rfl fun i _ => ?_
         ext a b
         simp only [Matrix.sub_apply, Matrix.add_apply, outerVec, Matrix.of_apply, PiLp.sub_apply,
-          attnFeat]
+          Zℓ, Z0, attnFeat]
         ring
       have hsum_outer_frob : ∀ (a b : Fin T → Euc d),
           frobNorm (∑ i : Fin T, outerVec (a i) (b i)) ≤
@@ -1832,7 +1834,11 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
                 add_le_add (mul_le_mul_of_nonneg_left hih
                   (add_nonneg zero_le_one (div_nonneg hKRs.le hL_pos.le))) le_rfl
           _ = ((1 + K * Rs / (L : ℝ)) ^ (k + 1) - 1) * (h * M / (K * Rs)) := by
-              rw [pow_succ]; field_simp [hKRs.ne', hL_pos.ne']; ring
+              have hstep_alg : ∀ x a c : ℝ, x ≠ 0 → a ≠ 0 →
+                  (1 + x / a) * (((1 + x / a) ^ k - 1) * (c / x)) + c / a =
+                    ((1 + x / a) ^ (k + 1) - 1) * (c / x) := fun x a c hx ha => by
+                rw [pow_succ]; field_simp [hx, ha]; ring
+              exact hstep_alg (K * Rs) (L : ℝ) (h * M) hKRs.ne' hL_pos.ne'
     have hKRs_pos : 0 < K * Rs := mul_pos (featK_pos hd hT hε hMB) hRs0
     have hL_bd := hind L le_rfl
     have hres_eq : (fun i => res' i - res i) = fun i =>
@@ -1854,8 +1860,9 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
       dsimp only [φ, res', res]
       rw [← tokInner_sub_right]
       congr 1; funext i
-      have : (fun ℓ => W ℓ + (1 : ℝ) • ΔW ℓ) = W' := funext fun ℓ => (hW'_eq ℓ).symm
-      rw [this]; simp
+      have h1W : (fun ℓ => W ℓ + (1 : ℝ) • ΔW ℓ) = W' := funext fun ℓ => (hW'_eq ℓ).symm
+      have h0W : (fun ℓ => W ℓ + (0 : ℝ) • ΔW ℓ) = W := funext fun ℓ => by simp
+      rw [h1W, h0W]; abel
     rw [h1]
     dsimp only [e', e]
     rw [Real.sq_sqrt (tokNormSq_nonneg _), Real.sq_sqrt (tokNormSq_nonneg _)]
@@ -1946,7 +1953,7 @@ theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h
         funext i
         have ihk : preNormAttnState ε (1 / (L : ℝ)) B (W 0) X₀ k = X₀ := ih (by omega)
         rw [preNormAttnState.eq_2, dif_pos (show k < L by omega)]
-        rw [← one_div, ihk]
+        rw [ihk]
         simp [hW0, attnOut, matCLM_zero]
     simp [e, hst L le_rfl]
   have hball : ∀ t : ℕ, (t : ℝ) * h ≤ Rs → ∀ ℓ, SpecLe (W t ℓ) Rs := fun t ht ℓ => by
@@ -2214,13 +2221,29 @@ theorem a45_t_gt_d_complementary_attn_witness :
     have hp := preNorm_attn_aggFrame_true_pl hT hd hL hε (by norm_num : (0 : ℝ) ≤ 1)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       B (W t) X₀ YStar hB_bd hframe hWt
-    norm_num at hp; exact hp
+    have h4 : (2 : ℝ) * ((2 : ℕ) : ℝ) = 4 := by norm_num
+    rw [h4] at hp
+    exact hp
   obtain ⟨τ, hτ_le, hτ_hit, _, hτ_ball⟩ :=
     preNorm_attn_aggFrame_asymPolar_hitting hT hd hL hε (by norm_num : (0 : ℝ) ≤ 1)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) hh0
       B X₀ YStar W hB_bd hframe (fun ℓ => by simp [hW0_fun]) hstep
       (by rw [he0_eq]; positivity) (by rw [he0_eq]) (by rw [he0_eq]; exact hh_lt)
+  have hst0 : preNormAttnState 1 (1 / ((2 : ℕ) : ℝ)) B (W 0) X₀ 2 = X₀ := by
+    have h1 : preNormAttnState 1 (1 / ((2 : ℕ) : ℝ)) B (W 0) X₀ 1 = X₀ := by
+      rw [preNormAttnState.eq_2, dif_pos (by omega)]
+      funext i; simp [preNormAttnState, hW0_fun, attnOut, matCLM_zero]
+    rw [preNormAttnState.eq_2, dif_pos (by omega), h1]
+    funext i; simp [hW0_fun, attnOut, matCLM_zero]
+  have hτ_le' : τ ≤ ⌈2 * Real.sqrt (tokNormSq (fun i => X₀ i - YStar i)) /
+      (h * progQ 1 2 1 (1 / 2) (1 / 2) σ)⌉₊ := by
+    dsimp only at hτ_le
+    rwa [hst0] at hτ_le
+  have hτ_hit' : Real.sqrt (tokNormSq (fun i => preNormAttnState 1 (1 / 2) B (W τ) X₀ 2 i - YStar i)) ≤
+      4 * h * featM 1 2 ^ 2 / progQ 1 2 1 (1 / 2) (1 / 2) σ := by
+    rw [show (1 / (2 : ℝ)) = 1 / ((2 : ℕ) : ℝ) by norm_num]
+    exact hτ_hit
   exact ⟨by norm_num, hsing, σ, hσ_pos, hframe, YStar, h, W, hh0, hW0_fun, hstep, hpl,
-    τ, hτ_le, hτ_hit, hτ_ball⟩
+    τ, hτ_le', hτ_hit', hτ_ball⟩
 
 end TheoryLab.NNSubRiemannian.A45AttnTruePL
