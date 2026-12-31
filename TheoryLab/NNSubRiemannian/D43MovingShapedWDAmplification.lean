@@ -993,7 +993,7 @@ private lemma sum_dyadic_weights_lt_one (L : ℕ) :
       have h2L : (2 : ℝ) ^ L ≠ 0 := by positivity
       field_simp [h2L]; ring
 
-private def mkDiagSPD {n : ℕ} (d : Fin n → ℝ) (hd0 : ∀ j, 0 < d j) (hd1 : ∀ j, d j ≤ 1) :
+private noncomputable def mkDiagSPD {n : ℕ} (d : Fin n → ℝ) (hd0 : ∀ j, 0 < d j) (hd1 : ∀ j, d j ≤ 1) :
     SPDContraction n where
   A := Matrix.diagonal d
   As := Matrix.diagonal (fun j => Real.sqrt (d j))
@@ -1261,7 +1261,7 @@ private lemma mk_padded_trace_norm_realization
           by_cases hi : i.val < L
           · have hnot : ¬ (t < T - 1 ∧ inBlock ⟨i.val, hi⟩ (T - 1 - t)) := fun h => by
               have hjeq := hdisj ⟨i.val, hi⟩ j₀ _ h.2 hj₀.2
-              exact hine (Fin.ext (show i.val = i₀.val from congrArg Fin.val hjeq))
+              exact hine (Fin.ext (congrArg (fun x : Fin L => x.val) hjeq))
             simp [hi, hnot]
           · simp [hi]
         · intro h; exact (h (Finset.mem_univ _)).elim
