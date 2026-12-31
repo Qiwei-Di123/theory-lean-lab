@@ -542,14 +542,17 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
         (widePolarOp Q c b (fun i j => gaussX z i j) * scaleMat Q c (1 / 2 - b)) := by
       filter_upwards [hfull] with z hz
       have h := htr_pos_eq z hz
-      linarith [h.1, h.2]
+      dsimp only at h
+      rw [h.1]; exact h.2.le
     unfold fIndepWide
     rw [integral_pos_iff_support_of_nonneg_ae hnn hint]
     have hsub : {z | (gaussX z * (gaussX z)ᵀ).det ≠ 0} ⊆
         Function.support (fun z => frobInner (gaussX z)
           (widePolarOp Q c b (fun i j => gaussX z i j) * scaleMat Q c (1 / 2 - b))) := by
       intro z hz; change frobInner _ _ ≠ 0
-      have h := htr_pos_eq z hz; linarith [h.1, h.2]
+      have h := htr_pos_eq z hz
+      dsimp only at h
+      rw [h.1]; exact h.2.ne'
     have hdet_m : Measurable (fun z : Fin (m * n + m * n) → ℝ => (gaussX z * (gaussX z)ᵀ).det) :=
       continuous_id.matrix_det.measurable.comp (measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun j => by
         simp only [Matrix.mul_apply, Matrix.transpose_apply]
@@ -1019,13 +1022,13 @@ theorem m37_wide_gaussian_full_target {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
     · intro a₁ ha₁
       have hα_pos : 0 < batchSignalFactor B τ := (show 0 < batchSignalFactor B τ by unfold batchSignalFactor; positivity)
       have hRd : HasDerivAt (fun a => oneStepRisk (m * n : ℝ) B τ h f g a)
-          ((h ^ 2 / 2) * gDerivWide Q c b b) b := by
+          ((h ^ 2 / 2) * gDerivWide (m := m) Q c b b) b := by
         have h1 : HasDerivAt (fun a => (m * n : ℝ) / 2 - h * batchSignalFactor B τ * f a) 0 b := by
           simpa using ((hf_all.2.2.const_mul (h * batchSignalFactor B τ)).const_sub ((m * n : ℝ) / 2))
-        have h2 : HasDerivAt (fun a => h ^ 2 / 2 * g a) (h ^ 2 / 2 * gDerivWide Q c b b) b :=
+        have h2 : HasDerivAt (fun a => h ^ 2 / 2 * g a) (h ^ 2 / 2 * gDerivWide (m := m) Q c b b) b :=
           (hg_all.2.1 b).const_mul (h ^ 2 / 2)
         simpa [oneStepRisk] using h1.add h2
-      have hRd_neg : (h ^ 2 / 2) * gDerivWide Q c b b < 0 :=
+      have hRd_neg : (h ^ 2 / 2) * gDerivWide (m := m) Q c b b < 0 :=
         mul_neg_of_pos_of_neg (by positivity) (hg_all.2.2.1 b)
       have hlt_right : ∃ a₂ > b, oneStepRisk (m * n : ℝ) B τ h f g a₂ < oneStepRisk (m * n : ℝ) B τ h f g b := by
         have hslope := hasDerivAt_iff_tendsto_slope_zero.mp hRd
@@ -1286,10 +1289,10 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
         rw [hM, Matrix.mul_diagonal, Matrix.diagonal_mul]; ring
       dsimp only; rw [hQ_eq]
       exact mul_ne_zero (mul_ne_zero (Real.rpow_pos_of_pos (hc i₀) _).ne' (Real.rpow_pos_of_pos (hc j₀) _).ne') hne0
-    have hint_a := integrable_frobInner_gaussX_PR
-      (tallPolarOp Q c a) (tallPolarOp_measurable Q c a) (tallPolarOp_specLe Q c a) Rmat
-    have hint_b := integrable_frobInner_gaussX_PR
-      (tallPolarOp Q c b) (tallPolarOp_measurable Q c b) (tallPolarOp_specLe Q c b) Rmat
+    have hint_a := integrable_frobInner_gaussX_PR (m := m) (n := n)
+      (tallPolarOp (m := m) Q c a) (tallPolarOp_measurable (m := m) Q c a) (tallPolarOp_specLe (m := m) Q c a) Rmat
+    have hint_b := integrable_frobInner_gaussX_PR (m := m) (n := n)
+      (tallPolarOp (m := m) Q c b) (tallPolarOp_measurable (m := m) Q c b) (tallPolarOp_specLe (m := m) Q c b) Rmat
     have hpt_le : ∀ᵐ z ∂μ,
         frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat) ≤
           frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) := by
