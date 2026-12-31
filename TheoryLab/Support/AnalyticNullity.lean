@@ -180,7 +180,7 @@ private lemma analyticOnNhd_zero_set_volume_zero_box :
           have hmem : Fin.cons x y ∈ B ∧ f (Fin.cons x y) = 0 := by
             simpa [S_prod, e, Fin.consEquiv] using hy
           exact hxI (by simpa using hmem.1 0 (Set.mem_univ _))
-        rw [hemp, measure_empty]
+        rw [hemp, measure_empty]; rfl
 
 /-- **Analytic Zero-Set Nullity**:
 Any real-analytic function `f : (Fin k → ℝ) → ℝ` on an open set `Ω ⊆ Fin k → ℝ` that does not
@@ -456,8 +456,12 @@ lemma eq_of_isSPD_sq_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℝ}
                     Matrix.one_apply, Pi.single_apply, v] using h
                 rw [h1]
           _ = hAh.eigenvalues i • v := by
-                rw [Matrix.mulVec_diagonal]
-                ext j; simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
+                ext j
+                have hd : Matrix.diagonal hAh.eigenvalues *ᵥ Pi.single i 1 =
+                    hAh.eigenvalues i • Pi.single i 1 := by
+                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]
+                rw [hd, Matrix.mulVec_smul]
+                simp [Matrix.mulVec, Pi.single_apply, v]
       rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
     rw [← hval]; exact hA.2 v hv_ne
   have hlamB_pos : ∀ j, 0 < hBh.eigenvalues j := fun j => by
@@ -480,8 +484,12 @@ lemma eq_of_isSPD_sq_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℝ}
                     Matrix.one_apply, Pi.single_apply, v] using h
                 rw [h1]
           _ = hBh.eigenvalues j • v := by
-                rw [Matrix.mulVec_diagonal]
-                ext l; simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
+                ext l
+                have hd : Matrix.diagonal hBh.eigenvalues *ᵥ Pi.single j 1 =
+                    hBh.eigenvalues j • Pi.single j 1 := by
+                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]
+                rw [hd, Matrix.mulVec_smul]
+                simp [Matrix.mulVec, Pi.single_apply, v]
       rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
     rw [← hval]; exact hB.2 v hv_ne
   let C : Matrix (Fin m) (Fin m) ℝ := UAᵀ * UB
@@ -532,7 +540,7 @@ lemma eq_of_isSPD_sq_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℝ}
           (hAh.eigenvalues i + hBh.eigenvalues j) = 0 := by linarith
       have heq : hAh.eigenvalues i = hBh.eigenvalues j :=
         sub_eq_zero.mp ((mul_eq_zero.mp hfac).resolve_right (by linarith [hlamA_pos i, hlamB_pos j]))
-      rw [heq]
+      rw [heq]; ring
   calc A = UA * Matrix.diagonal hAh.eigenvalues * UAᵀ := hUA_spec
     _ = UA * Matrix.diagonal hAh.eigenvalues * (UAᵀ * (UB * UBᵀ)) := by
           rw [hUB2, Matrix.mul_one]
@@ -585,8 +593,12 @@ lemma spdSqrt_spec {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ} (hS : IsSPD S) :
                     Matrix.one_apply, Pi.single_apply, v] using h
                 rw [h1]
           _ = hSh.eigenvalues i • v := by
-                rw [Matrix.mulVec_diagonal]
-                ext j; simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
+                ext j
+                have hd : Matrix.diagonal hSh.eigenvalues *ᵥ Pi.single i 1 =
+                    hSh.eigenvalues i • Pi.single i 1 := by
+                  ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]
+                rw [hd, Matrix.mulVec_smul]
+                simp [Matrix.mulVec, Pi.single_apply, v]
       rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
     rw [← hval]; exact hS.2 v hv_ne
   have heq : spdSqrt S = U * Matrix.diagonal (fun i => Real.sqrt (hSh.eigenvalues i)) * Uᵀ := by
@@ -756,17 +768,19 @@ theorem exists_analytic_spdSqrt_branch {m : ℕ} {S₀ : Matrix (Fin m) (Fin m) 
         intro s; induction s using Finset.induction_on with
         | empty => simpa using (analyticAt_const (𝕜 := ℝ) (v := (0 : Fin m → F)))
         | @insert a s ha ih =>
-          have hstep : AnalyticAt ℝ (fun X =>
-              (LinearMap.single ℝ (fun _ : Fin m => F) a).toContinuousLinearMap (φ X a)) X₀ :=
-            ((LinearMap.single ℝ (fun _ : Fin m => F) a).toContinuousLinearMap.analyticAt
-              (φ X₀ a)).comp (hφ a)
-          simpa [Finset.sum_insert ha] using hstep.add ih
+          let La : F →L[ℝ] (Fin m → F) :=
+            (LinearMap.single ℝ (fun _ : Fin m => F) a).toContinuousLinearMap
+          have hLa : AnalyticAt ℝ (fun y : F => La y) (φ X₀ a) := La.analyticAt (φ X₀ a)
+          have hstep : AnalyticAt ℝ (fun X => La (φ X a)) X₀ :=
+            AnalyticAt.comp (g := fun y : F => La y) (f := fun X => φ X a) (x := X₀) hLa (hφ a)
+          simpa [Finset.sum_insert ha, La] using hstep.add ih
       have heq : (fun X => ∑ i : Fin m,
           (LinearMap.single ℝ (fun _ : Fin m => F) i).toContinuousLinearMap (φ X i)) = φ := by
         funext X j
         simp [Finset.sum_apply, LinearMap.single_apply, Pi.single_apply]
       exact heq ▸ hsum Finset.univ
-    refine analyticAt_pi_of sqF fun i => analyticAt_pi_of (fun X => sqF X i) fun j => ?_
+    refine analyticAt_pi_of (F := Fin m → ℝ) sqF fun i =>
+      analyticAt_pi_of (F := ℝ) (fun X => sqF X i) fun j => ?_
     exact analyticAt_matMul (f := fun X : Fin m → Fin m → ℝ => Matrix.of X)
       (g := fun X : Fin m → Fin m → ℝ => Matrix.of X)
       (fun r c => ((ContinuousLinearMap.proj (R := ℝ) c).comp
@@ -827,8 +841,12 @@ theorem exists_analytic_spdSqrt_branch {m : ℕ} {S₀ : Matrix (Fin m) (Fin m) 
                       Matrix.one_apply, Pi.single_apply, v] using h
                   rw [h1]
             _ = hXh.eigenvalues i • v := by
-                  rw [Matrix.mulVec_diagonal]
-                  ext j; simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
+                  ext j
+                  have hd : Matrix.diagonal hXh.eigenvalues *ᵥ Pi.single i 1 =
+                      hXh.eigenvalues i • Pi.single i 1 := by
+                    ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]
+                  rw [hd, Matrix.mulVec_smul]
+                  simp [Matrix.mulVec, Pi.single_apply, v]
         rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
       rw [← hval]; exact hX₀.2 v hv_ne
     let K : Matrix (Fin m) (Fin m) ℝ := Uᵀ * Dm * U
