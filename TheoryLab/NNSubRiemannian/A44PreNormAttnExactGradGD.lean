@@ -3526,6 +3526,31 @@ private lemma exactGrad_X_lo {T d L : ℕ} {ε R_W sqd : ℝ}
   rw [sub_sub_cancel, norm_sub_rev] at htri
   rw [hsqd] at hdi ⊢; linarith only [htri, hdi, hX₀_lo i]
 
+private lemma rnSeq_tokMax_lip {T d : ℕ} {ε R_W sqd Lφ1 LφZ : ℝ}
+    (hT : 0 < T) (hd : 0 < d) (hε : 0 < ε) (hRW_lt : R_W < 1)
+    (hsqd : sqd = Real.sqrt (d : ℝ))
+    (hLφ1 : Lφ1 = 1 / Real.sqrt ((1 - R_W) ^ 2 + ε))
+    (hLφZ : LφZ = 2 * Lφ1)
+    (hsqd_nn : 0 ≤ sqd) (hLφZ_nn : 0 ≤ LφZ)
+    (X X' : Fin T → Euc d)
+    (hX_lo : ∀ i : Fin T, (1 - R_W) * sqd ≤ ‖X i‖)
+    (hX'_lo : ∀ i : Fin T, (1 - R_W) * sqd ≤ ‖X' i‖) :
+    tokMax hT (fun j => rnSeq ε X' j - rnSeq ε X j) ≤
+      LφZ * tokMax hT (fun j => X' j - X j) := by
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hc0_pos : 0 < (1 - R_W) ^ 2 := by nlinarith only [hRW_lt]
+  rw [tokMax_le_iff]; intro j
+  have h1 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖X j‖ ^ 2 := by
+    have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX_lo j) 2
+    rwa [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this
+  have h2 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖X' j‖ ^ 2 := by
+    have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX'_lo j) 2
+    rwa [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this
+  have hlip := norm_rmsNormEps_sub_le_two hd hε hc0_pos h1 h2
+  rw [show 2 / Real.sqrt ((1 - R_W) ^ 2 + ε) = LφZ by rw [hLφZ, hLφ1]; ring] at hlip
+  dsimp only [rnSeq]
+  exact hlip.trans (mul_le_mul_of_nonneg_left (norm_le_tokMax hT (fun i => X' i - X i) j) hLφZ_nn)
+
 private lemma exactGrad_Z_diff_le {T d L : ℕ} {ε R_W sqd Lφ1 LφZ : ℝ}
     (hT : 0 < T) (hd : 0 < d) (hε : 0 < ε) (hRW_lt : R_W < 1)
     (hsqd : sqd = Real.sqrt (d : ℝ))
@@ -3539,20 +3564,11 @@ private lemma exactGrad_Z_diff_le {T d L : ℕ} {ε R_W sqd Lφ1 LφZ : ℝ}
       tokMax hT (fun j => rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k) j -
         rnSeq ε (preNormAttnState ε (1 / (L : ℝ)) B W X₀ k) j) ≤
       LφZ * tokMax hT (fun j => preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j -
-        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j) := by
-  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
-  have hc0_pos : 0 < (1 - R_W) ^ 2 := by nlinarith only [hRW_lt]
-  intro k hk
-  rw [tokMax_le_iff]; intro j
-  have h1 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j‖ ^ 2 := by
-    have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX_lo k hk j) 2
-    rwa [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this
-  have h2 : (1 - R_W) ^ 2 * (d : ℝ) ≤ ‖preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k j‖ ^ 2 := by
-    have := pow_le_pow_left₀ (mul_nonneg (by linarith only [hRW_lt]) hsqd_nn) (hX'_lo k hk j) 2
-    rwa [mul_pow, hsqd, Real.sq_sqrt hd_pos.le] at this
-  have hlip := norm_rmsNormEps_sub_le_two hd hε hc0_pos h1 h2
-  rw [show 2 / Real.sqrt ((1 - R_W) ^ 2 + ε) = LφZ by rw [hLφZ, hLφ1]; ring] at hlip
-  exact hlip.trans (mul_le_mul_of_nonneg_left (norm_le_tokMax hT _ j) hLφZ_nn)
+        preNormAttnState ε (1 / (L : ℝ)) B W X₀ k j) :=
+  fun k hk => rnSeq_tokMax_lip hT hd hε hRW_lt hsqd hLφ1 hLφZ hsqd_nn hLφZ_nn
+    (preNormAttnState ε (1 / (L : ℝ)) B W X₀ k)
+    (preNormAttnState ε (1 / (L : ℝ)) B' W' X₀ k)
+    (hX_lo k hk) (hX'_lo k hk)
 
 private lemma exactGrad_delta_bd {T d L : ℕ} {ε R_W M_B R_r sqd sqT Lφ1 Kg γ_bk R_δ : ℝ}
     (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hε : 0 < ε)
