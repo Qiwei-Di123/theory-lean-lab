@@ -1915,29 +1915,21 @@ lemma eulerEpoch_expansion {p q N : ℕ}
       calc η ^ 4 = η ^ 3 * η := by ring
         _ ≤ η ^ 3 * 1 := mul_le_mul_of_nonneg_left (hη_le1 η hη1) (pow_nonneg hη0.le 3)
         _ = η ^ 3 := mul_one _
-    have htri : ‖_ + _ + _ + _ + _‖ ≤
-        P₂ * C_Δ ^ 2 * η ^ 4 + P₂ * K_n * C_Δ * η ^ 3 + P₁ * C_ep * η ^ 3 +
-          P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 +
-          P₁ * (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η ^ 3 := by
-      have t1 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x) + (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)) +
-        fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x)) + fderiv ℝ Pmap z lead) (η ^ 2 • fderiv ℝ Pmap z (pairS x - pairS z))
-      have t2 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x) + (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)) +
-        fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x))) (fderiv ℝ Pmap z lead)
-      have t3 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x) + (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)))
-        (fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x)))
-      have t4 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x)) (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x))
-      linarith only [t1, t2, t3, t4, hPm_t2, hDPm_swap, hP1_T2, hlead_proj, hP1_pair]
     have hP2C : 0 ≤ P₂ * C_Δ ^ 2 := by have := hspec.hP₂_nn; positivity
-    refine le_trans htri ?_
-    calc P₂ * C_Δ ^ 2 * η ^ 4 + P₂ * K_n * C_Δ * η ^ 3 + P₁ * C_ep * η ^ 3 +
-          P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 +
-          P₁ * (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η ^ 3
-        ≤ P₂ * C_Δ ^ 2 * η ^ 3 + P₂ * K_n * C_Δ * η ^ 3 + P₁ * C_ep * η ^ 3 +
-          P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 +
-          P₁ * (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η ^ 3 :=
-          add_le_add (add_le_add (add_le_add (add_le_add
-            (mul_le_mul_of_nonneg_left hη4 hP2C) le_rfl) le_rfl) le_rfl) le_rfl
-      _ = C_R * η ^ 3 := by dsimp only [C_R]; ring
+    have t1 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x) + (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)) +
+      fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x)) + fderiv ℝ Pmap z lead) (η ^ 2 • fderiv ℝ Pmap z (pairS x - pairS z))
+    have t2 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x) + (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)) +
+      fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x))) (fderiv ℝ Pmap z lead)
+    have t3 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x) + (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)))
+      (fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x)))
+    have t4 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x)) (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x))
+    have hP2_eta : P₂ * C_Δ ^ 2 * η ^ 4 ≤ P₂ * C_Δ ^ 2 * η ^ 3 :=
+      mul_le_mul_of_nonneg_left hη4 hP2C
+    have hCR_eq : P₂ * C_Δ ^ 2 * η ^ 3 + P₂ * K_n * C_Δ * η ^ 3 + P₁ * C_ep * η ^ 3 +
+        P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 +
+        P₁ * (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η ^ 3 = C_R * η ^ 3 := by
+      dsimp only [C_R]; ring
+    linarith only [t1, t2, t3, t4, hPm_t2, hDPm_swap, hP1_T2, hlead_proj, hP1_pair, hP2_eta, hCR_eq]
 
 set_option maxHeartbeats 1200000 in
 /-- **Main General Theorem (`D-ORDER-OBS`)**:
@@ -2900,23 +2892,26 @@ lemma rotPhi_tube_spec :
     intro θ hθ u v h
     have hw1 := hrotW1_tube θ hθ
     have h3 : fderiv ℝ (fderiv ℝ (fderiv ℝ rotPhi)) θ u v h = rotPhiD3 θ u v h := by
-      have hcd_d2 := ((rotPhi_contDiff.contDiffAt (x := θ)).fderiv_right (m := 2) (by norm_num)).fderiv_right
-        (m := 1) (by norm_num)
-      have hd2_h : HasFDerivAt (fderiv ℝ (fderiv ℝ rotPhi))
-          (fderiv ℝ (fderiv ℝ (fderiv ℝ rotPhi)) θ) θ := by
-        convert (hcd_d2.differentiableAt (by norm_num)).hasFDerivAt
-      have hconst_v : HasFDerivAt (fun _ : EuclideanSpace ℝ (Fin 5) => v)
-          (0 : EuclideanSpace ℝ (Fin 5) →L[ℝ] EuclideanSpace ℝ (Fin 5)) θ := hasFDerivAt_const v θ
-      have hconst_h : HasFDerivAt (fun _ : EuclideanSpace ℝ (Fin 5) => h)
-          (0 : EuclideanSpace ℝ (Fin 5) →L[ℝ] EuclideanSpace ℝ (Fin 5)) θ := hasFDerivAt_const h θ
       have hline : HasDerivAt (fun s : ℝ => θ + s • u) u 0 := by
         simpa only [one_smul] using ((hasDerivAt_id (0 : ℝ)).smul_const u).const_add θ
       have hc1 : HasDerivAt (fun s : ℝ => rotPhiD2 (θ + s • u) v h)
           (fderiv ℝ (fderiv ℝ (fderiv ℝ rotPhi)) θ u v h) 0 := by
+        set w := θ + (0 : ℝ) • u
+        have hw : w = θ := by simp [w]
+        have hcd_d2 := ((rotPhi_contDiff.contDiffAt (x := w)).fderiv_right (m := 2) (by norm_num)).fderiv_right
+          (m := 1) (by norm_num)
+        have hd2_h : HasFDerivAt (fderiv ℝ (fderiv ℝ rotPhi))
+            (fderiv ℝ (fderiv ℝ (fderiv ℝ rotPhi)) w) w := by
+          convert (hcd_d2.differentiableAt (by norm_num)).hasFDerivAt
+        have hconst_v : HasFDerivAt (fun _ : EuclideanSpace ℝ (Fin 5) => v)
+            (0 : EuclideanSpace ℝ (Fin 5) →L[ℝ] EuclideanSpace ℝ (Fin 5)) w := hasFDerivAt_const v w
+        have hconst_h : HasFDerivAt (fun _ : EuclideanSpace ℝ (Fin 5) => h)
+            (0 : EuclideanSpace ℝ (Fin 5) →L[ℝ] EuclideanSpace ℝ (Fin 5)) w := hasFDerivAt_const h w
         have hc := ((hd2_h.clm_apply hconst_v).clm_apply hconst_h).comp_hasDerivAt 0 hline
         have hc' : HasDerivAt (fun s : ℝ => fderiv ℝ (fderiv ℝ rotPhi) (θ + s • u) v h)
             (fderiv ℝ (fderiv ℝ (fderiv ℝ rotPhi)) θ u v h) 0 := by
           refine hc.congr_deriv ?_
+          rw [hw]
           simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.comp_apply,
             ContinuousLinearMap.flip_apply, ContinuousLinearMap.zero_apply, map_zero, zero_add]
         simpa only [hfd2_eq] using hc'
@@ -3021,7 +3016,6 @@ lemma rotPhi_tube_spec :
         rw [ContinuousLinearMap.zero_apply, zero_mul]
         refine ContinuousLinearMap.opNorm_le_bound _ le_rfl fun w => ?_
         rw [ContinuousLinearMap.zero_apply, zero_mul, norm_zero]
-        exact le_rfl
       hgram := fun z hz u => by
         rw [rotPhi_eq_zero_iff] at hz
         have hX : horizField rotPhi u z = WithLp.toLp 2
