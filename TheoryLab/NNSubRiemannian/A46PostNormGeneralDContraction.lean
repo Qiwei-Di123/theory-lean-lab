@@ -233,15 +233,15 @@ lemma tanh_div_self_strictAntiOn :
       (hasDerivAt_tanh' x).div (hasDerivAt_id x) hx.ne'
     rw [hd.deriv]
     apply div_neg_of_neg_of_pos _ (sq_pos_of_pos hx)
+    have hx0 : 0 < x := hx
     have hsh : 0 < Real.sinh (2 * x) := Real.sinh_pos_iff.mpr (by linarith)
-    have ht_pos : 0 < Real.tanh x := tanh_pos_of_pos hx
-    have heq := tanh_sech2_div_tanh_eq hx.ne'
+    have ht_pos : 0 < Real.tanh x := tanh_pos_of_pos hx0
+    have heq := tanh_sech2_div_tanh_eq hx0.ne'
     have hratio : (Real.cosh x ^ 2)⁻¹ / Real.tanh x < 1 / x := by
-      rw [heq, div_lt_div_iff₀ hsh hx]
-      linarith [haux x hx]
+      rw [heq, div_lt_div_iff₀ hsh hx0]
+      linarith [haux x hx0]
     have hmul : (Real.cosh x ^ 2)⁻¹ * x < Real.tanh x := by
-      have h := mul_lt_mul_of_pos_right hratio (mul_pos ht_pos hx)
-      field_simp [ht_pos.ne', hx.ne'] at h
+      have h1 := (div_lt_div_iff₀ ht_pos hx0).mp hratio
       linarith
     linarith
 
@@ -266,9 +266,10 @@ lemma tanh_ratio_antitone {c u v : ℝ} (hc : 1 ≤ c) (hu : 0 < u) (huv : u ≤
         rw [interior_Ioi] at ht
         rw [(hφ_d t ht).deriv]
         apply div_nonpos_of_nonpos_of_nonneg _ (sq_nonneg _)
-        have hct : 0 < c * t := by positivity
+        have ht_pos : 0 < t := ht
+        have hct : 0 < c * t := mul_pos (by linarith) ht_pos
         have htc : 0 < Real.tanh (c * t) := tanh_pos_of_pos hct
-        have ht0 : 0 < Real.tanh t := tanh_pos_of_pos ht
+        have ht0 : 0 < Real.tanh t := tanh_pos_of_pos ht_pos
         have hs1 : 0 < Real.sinh (2 * t) := Real.sinh_pos_iff.mpr (by linarith)
         have hs2 : 0 < Real.sinh (2 * (c * t)) := Real.sinh_pos_iff.mpr (by linarith)
         have hmon : Real.sinh (2 * t) / (2 * t) ≤ Real.sinh (2 * (c * t)) / (2 * (c * t)) :=
@@ -282,9 +283,11 @@ lemma tanh_ratio_antitone {c u v : ℝ} (hc : 1 ≤ c) (hu : 0 < u) (huv : u ≤
         have hrat : c * (2 / Real.sinh (2 * (c * t))) ≤ 2 / Real.sinh (2 * t) := by
           rw [mul_div_assoc', div_le_div_iff₀ hs2 hs1]
           linarith
-        rw [← tanh_sech2_div_tanh_eq hct.ne', ← tanh_sech2_div_tanh_eq ht.ne'] at hrat
-        have hmul := mul_le_mul_of_nonneg_right hrat (mul_nonneg htc.le ht0.le)
-        field_simp [htc.ne', ht0.ne'] at hmul
+        rw [← tanh_sech2_div_tanh_eq hct.ne', ← tanh_sech2_div_tanh_eq ht_pos.ne'] at hrat
+        have h1 : c * (Real.cosh (c * t) ^ 2)⁻¹ / Real.tanh (c * t) ≤
+            (Real.cosh t ^ 2)⁻¹ / Real.tanh t := by
+          rwa [← mul_div_assoc] at hrat
+        have h2 := (div_le_div_iff₀ htc ht0).mp h1
         linarith)
   exact hanti hu (hu.trans_le huv) huv
 
@@ -404,8 +407,8 @@ lemma rmsNormZero_preserves_cone_and_norm {d : ℕ} (hd : 0 < d) {c : ℝ} {z : 
   rw [real_inner_self_eq_norm_sq, mul_zero, add_zero, norm_smul, Real.norm_eq_abs,
     abs_of_nonneg (by positivity), mul_pow, div_pow, Real.sq_sqrt hd_pos.le,
     Real.sq_sqrt hzn_pos.le]
-  field_simp [hzn_pos.ne']
-  exact div_self (Real.sqrt_pos.mpr hzn_pos).ne'
+  have hnz : ‖z‖ ≠ 0 := fun h => by rw [h] at hzn_pos; norm_num at hzn_pos
+  field_simp [hnz]
 
 lemma attnAvg_coord {T d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ) (X : Fin T → Euc d)
     (i : Fin T) (k : Fin d) :
@@ -503,7 +506,7 @@ lemma postNorm_step_cone_W_eq_alpha_id {T d : ℕ} (hT : 0 < T) (hd : 0 < d) {α
       have hd1 : 0 < 1 + α * (v2 / x2) := by positivity
       have hd2 : 0 < 1 + α * (Real.tanh (1 / c) / c) := by positivity
       rw [div_le_div_iff₀ hd1 hd2]
-      nlinarith
+      nlinarith [mul_nonneg (sub_nonneg.mpr hct_le) (mul_nonneg hα.le (sub_nonneg.mpr ht_le))]
     have h1 : x1 + α * v1 ≤ ((c + α * (v2 / x2) * cTanh 1 c) / (1 + α * (v2 / x2))) * (x2 + α * v2) := by
       have hd1 : 0 < 1 + α * (v2 / x2) := by positivity
       have heq : (1 + α * (v2 / x2)) * x2 = x2 + α * v2 := by field_simp [hx2_pos.ne']
@@ -576,14 +579,14 @@ theorem postNorm_global_cone_collapse_of_W_eq_alpha_id {T d : ℕ} (hT : 0 < T) 
           (hy_rat i) k₁ k₂
         have hct : cTanh (a0 * c₀) c₀ ≤ c₀ := by
           rcases eq_or_lt_of_le hc₀_ge1 with h | hlt
-          · rw [← h]; simp [cTanh]
+          · rw [← h]; simp [cTanh, div_self (tanh_pos_of_pos (mul_pos hpos_min (by linarith : 0 < c₀))).ne']
           · exact ((cTanh_ge_one_and_lt (mul_pos hpos_min (by linarith)) hc₀_ge1).2 hlt).le
         exact h1.trans (mul_le_mul_of_nonneg_right hct
           (tanh_pos_of_pos (hpos_min.trans_le (hy_lo i k₂))).le)
       nlinarith [hX₀_rat i k₁ k₂]
     have hnorm_all := fun i => rmsNormZero_preserves_cone_and_norm hd (hz_pos i) (hz_rat i)
     exact ⟨fun i k => (hnorm_all i).1 k, fun i k₁ k₂ => (hnorm_all i).2.1 k₁ k₂,
-      fun i => by rw [(hnorm_all i).2.2]; simp⟩
+      fun i => by unfold postNormAttnStack postNormAttnLayer; rw [(hnorm_all i).2.2]; simp⟩
   -- Recursive cone sequence cseq n
   let cseq : ℕ → ℝ := fun n => (stepCone α 1)^[n] c₀
   have hcseq_ge1 : ∀ n, 1 ≤ cseq n := fun n => by
@@ -650,6 +653,7 @@ theorem postNorm_global_cone_collapse_of_W_eq_alpha_id {T d : ℕ} (hT : 0 < T) 
 
 /-! ### 4. General-`d`, Large-`α` Non-Uniform Learned-`(B, W)` Post-Norm Contraction -/
 
+set_option maxHeartbeats 800000 in
 lemma norm_attnAvg_sub_le_tokMax2 {T d : ℕ} (hT : 0 < T) (hd : 0 < d) {c_B : ℝ}
     (hc_B : 0 ≤ c_B) (B : Matrix (Fin d) (Fin d) ℝ)
     (hB : ‖matCLM B‖ ≤ c_B / (d : ℝ))
@@ -763,7 +767,7 @@ lemma norm_tanhVec_sub_le_of_lower {d : ℕ} {a : ℝ} (ha : 0 ≤ a)
   have hsq : ‖tanhVec u' - tanhVec u‖ ^ 2 ≤ ((Real.cosh a ^ 2)⁻¹ * ‖u' - u‖) ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, mul_pow, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
     refine Finset.sum_le_sum fun k _ => ?_
-    simp only [PiLp.sub_apply, tanhVec, WithLp.ofLp_toLp, Real.norm_eq_abs]
+    simp only [PiLp.sub_apply, tanhVec, Real.norm_eq_abs]
     have hc := hcoord k
     nlinarith [abs_nonneg (Real.tanh (u' k) - Real.tanh (u k)),
       abs_nonneg (u' k - u k),
@@ -799,7 +803,8 @@ theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
   have hct_hi : cTanh (99 / 100) (6 / 5) ≤ 77 / 67 := by
     unfold cTanh
     rw [show (99 / 100 : ℝ) / (6 / 5) = 33 / 40 by norm_num]
-    exact div_le_div₀ (by norm_num) htb.2.1 (by norm_num) htb.1
+    rw [div_le_div_iff₀ (tanh_pos_of_pos (by norm_num)) (by norm_num)]
+    nlinarith [htb.1, htb.2.1]
   have hv_lo : ∀ i k, (67 / 100 : ℝ) ≤ Real.tanh (attnAvg B X i k) := fun i k =>
     htb.1.trans (hmono_t (hy_lo i k))
   have hv_rat : ∀ i k₁ k₂,
@@ -835,7 +840,9 @@ theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
     rw [hW_eq, matCLM_add, matCLM_smul, matCLM_one]
     simp only [PiLp.add_apply, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec, WithLp.ofLp_toLp]
-    have := (abs_le.mp (hΔW_k i k)).1
+    have h1 := (abs_le.mp (hΔW_k i k)).1
+    have h2 : α * (1 - 77 / 6700) * Real.tanh (attnAvg B X i k) =
+        α * Real.tanh (attnAvg B X i k) - (α / 100) * (77 / 67) * Real.tanh (attnAvg B X i k) := by ring
     linarith
   have hz_coord_hi : ∀ i k,
       (X i + matCLM W (tanhVec (attnAvg B X i))) k ≤
@@ -843,7 +850,9 @@ theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
     rw [hW_eq, matCLM_add, matCLM_smul, matCLM_one]
     simp only [PiLp.add_apply, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec, WithLp.ofLp_toLp]
-    have := (abs_le.mp (hΔW_k i k)).2
+    have h1 := (abs_le.mp (hΔW_k i k)).2
+    have h2 : α * (1 + 77 / 6700) * Real.tanh (attnAvg B X i k) =
+        α * Real.tanh (attnAvg B X i k) + (α / 100) * (77 / 67) * Real.tanh (attnAvg B X i k) := by ring
     linarith
   have hz14 : ∀ i k, (14 : ℝ) ≤ (X i + matCLM W (tanhVec (attnAvg B X i))) k := fun i k => by
     have h1 := hz_coord_lo i k
@@ -912,9 +921,9 @@ theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
     rw [heq]
     constructor
     · rw [le_div_iff₀ hzn_pos]
-      nlinarith
+      nlinarith [hsq14, mul_le_mul_of_nonneg_left hε1 hd_pos.le]
     · rw [div_le_iff₀ hzn_pos]
-      nlinarith
+      nlinarith [mul_nonneg hd_pos.le hε0]
 
 /-- **A46 Theorem 3 (Arbitrary-`d`, Arbitrary-`T`, Arbitrary-`α ≥ 20` Non-Uniform Learned-`B`
 Post-Norm Self-Attention Contraction)**:
@@ -937,7 +946,8 @@ theorem postNorm_attn_learnedB_contraction_general_d {T d : ℕ} (hT : 0 < T) (h
       tokMax2 hT (fun i => postNormAttnLayer ε B W X' i - postNormAttnLayer ε B W X i) ≤
         (9 / 10 : ℝ) * tokMax2 hT (fun i => X' i - X i)) := by
   have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
-  have hinv := fun X hX => postNorm_cone_invariance_general_d hT hd hε0.le hε1 hα B W hW_row hX
+  have hinv : ∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → _ :=
+    fun X hX => postNorm_cone_invariance_general_d hT hd hε0.le hε1 hα B W hW_row hX
   refine ⟨fun X hX => (hinv X hX).2, fun X X' hX hX' => ?_⟩
   rw [tokMax2_le_iff]
   intro i
@@ -1110,12 +1120,12 @@ theorem postNorm_depth_L_token_collapse_and_sensitivity {T d : ℕ} (hT : 0 < T)
         2 * (9 / 10 : ℝ) ^ L * tokMax2 hT (fun r => X r - X ⟨0, hT⟩)) := by
   have hstep := fun ℓ => postNorm_attn_learnedB_contraction_general_d hT hd hε0 hε1 hα
     (B ℓ) (W ℓ) (hB ℓ) (hW_row ℓ) (hW_op ℓ)
-  have hinv_L : ∀ ℓ X, InPosCone (6 / 5) (99 / 100) X →
+  have hinv_L : ∀ (ℓ : ℕ) (X : Fin T → Euc d), InPosCone (6 / 5) (99 / 100) X →
       InPosCone (6 / 5) (99 / 100) (postNormAttnStack ε B W ℓ X) := by
     intro ℓ; induction ℓ with
     | zero => intro X hX; exact hX
     | succ ℓ ih => intro X hX; exact (hstep ℓ).1 _ (ih X hX)
-  have hcont_L : ∀ ℓ X X', InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
+  have hcont_L : ∀ (ℓ : ℕ) (X X' : Fin T → Euc d), InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
       tokMax2 hT (fun i => postNormAttnStack ε B W ℓ X' i - postNormAttnStack ε B W ℓ X i) ≤
         (9 / 10 : ℝ) ^ ℓ * tokMax2 hT (fun i => X' i - X i) := by
     intro ℓ; induction ℓ with
@@ -1261,7 +1271,7 @@ theorem postNorm_small_t_expansion_counterexample :
   let gneg : ℝ → ℝ := fun t => z (-t) / denom t
   have hgneg_d0 : HasDerivAt gneg (-((1 + 1000 * (Real.cosh (1 / 2) ^ 2)⁻¹) / denom 0)) 0 := by
     have hzneg_d0 : HasDerivAt (fun t => z (-t)) (-(1 + 1000 * (Real.cosh (1 / 2) ^ 2)⁻¹)) 0 := by
-      have := (hz_d 0).comp 0 (hasDerivAt_neg (0 : ℝ))
+      have := (hz_d (-(0 : ℝ))).comp 0 (hasDerivAt_neg (0 : ℝ))
       simpa using this
     have h := hzneg_d0.div hden_d0 hden0_pos.ne'
     convert h using 1; field_simp [hden0_pos.ne']; ring
@@ -1279,7 +1289,7 @@ theorem postNorm_small_t_expansion_counterexample :
     refine (hpos.filter_mono (nhdsWithin_mono 0 fun t (ht : 0 < t) => ht.ne')).mono fun t ht => ?_
     simpa [slope_def_field] using ht
   obtain ⟨δ, hδ_pos, hδ_gt⟩ := Metric.mem_nhdsWithin_iff.mp (hev1.and hev2)
-  have hpair := hδ_gt ⟨by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (by linarith)]; linarith, by linarith⟩
+  have hpair := hδ_gt (show δ / 2 ∈ Metric.ball (0 : ℝ) δ ∩ Set.Ioi 0 from ⟨by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (by linarith)]; linarith, by linarith⟩)
   refine ⟨δ / 2, by linarith, ?_⟩
   set t := δ / 2
   have ht_pos : 0 < t := by linarith
@@ -1403,7 +1413,7 @@ theorem a46_postNorm_general_d_witness :
       rw [EuclideanSpace.norm_sq_eq, mul_pow, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
       refine Finset.sum_le_sum fun k _ => ?_
       simp only [matCLM_apply, B, Matrix.diagonal_apply, Fin.sum_univ_four, Real.norm_eq_abs, sq_abs]
-      fin_cases k <;> norm_num [Fin.ext_iff] <;> nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2), sq_nonneg (v 3)]
+      fin_cases k <;> norm_num [Fin.ext_iff, Fin.reduceFinMk] <;> first | nlinarith [sq_nonneg (v 0)] | nlinarith [sq_nonneg (v 1)] | nlinarith [sq_nonneg (v 2)] | nlinarith [sq_nonneg (v 3)]
     nlinarith [norm_nonneg (matCLM B v), norm_nonneg v]
   have hW_row : ∀ k : Fin 4,
       ∑ r : Fin 4, |(W - (40 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) k r| ≤ 40 / 100 := fun k => by
@@ -1423,7 +1433,7 @@ theorem a46_postNorm_general_d_witness :
       rw [EuclideanSpace.norm_sq_eq, mul_pow, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
       refine Finset.sum_le_sum fun k _ => ?_
       simp only [matCLM_apply, Matrix.diagonal_apply, Fin.sum_univ_four, Real.norm_eq_abs, sq_abs]
-      fin_cases k <;> norm_num [Fin.ext_iff] <;> nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2), sq_nonneg (v 3)]
+      fin_cases k <;> norm_num [Fin.ext_iff, Fin.reduceFinMk] <;> first | nlinarith [sq_nonneg (v 0)] | nlinarith [sq_nonneg (v 1)] | nlinarith [sq_nonneg (v 2)] | nlinarith [sq_nonneg (v 3)]
     nlinarith [norm_nonneg (matCLM (Matrix.diagonal
       (fun j : Fin 4 => ![1, -1, 1 / 2, -1 / 2] j / 4)) v), norm_nonneg v]
   have hattn_lt : attnProb B X₀ 0 0 < attnProb B X₀ 0 1 := by
@@ -1433,7 +1443,7 @@ theorem a46_postNorm_general_d_witness :
     refine div_lt_div_of_pos_right (Real.exp_lt_exp.mpr ?_) hden
     simp only [attnLogits, PiLp.inner_apply, RCLike.inner_apply, RCLike.conj_to_real,
       matCLM_apply, B, Matrix.diagonal_apply, Fin.sum_univ_four, X₀]
-    norm_num [Fin.ext_iff]
+    norm_num [Fin.ext_iff, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_succ]
   refine ⟨⟨hX₀, hattn_lt⟩, ?_, ?_, postNorm_small_t_expansion_counterexample⟩
   · intro L i j
     exact (postNorm_depth_L_token_collapse_and_sensitivity
