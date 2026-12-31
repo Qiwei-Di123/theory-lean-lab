@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `194ff84`, committed `2026-12-31 00:08:57 +0000`)
-- **Generated**: `2026-12-31 00:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 300 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `300` Lean files (`299,939` lines), **`2109`** public `theorem` declarations, **`1358`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=49 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9a9b105`, committed `2026-12-31 00:47:49 +0000`)
+- **Generated**: `2026-12-31 00:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 301 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `301` Lean files (`301,841` lines), **`2124`** public `theorem` declarations, **`1392`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=49 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
 
 ---
-## All 209 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 210 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -18035,7 +18035,7 @@ theorem d44_anisotropic_wd_filtering_witness :
 
 ```
 
-## === Pillar `M` (38 modules) ===
+## === Pillar `M` (39 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -22037,5 +22037,115 @@ theorem m37_wide_polar_risk_witness :
       (c i ^ (1 - 2 * (0 : ℝ)) - c j ^ (1 - 2 * (0 : ℝ))) *
       (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = -(24 / 25 : ℝ) * Real.log 4 ∧
     -(24 / 25 : ℝ) * Real.log 4 < 0
+
+```
+
+### `M38` — M38 (`M-5` | `M29 × M34 × A44`): — Two-Layer Causal Induction Heads: Sharp 1-Layer Impossibility, Exact `S_d` Full-Matrix — Symmetry Reduction, 3-Stage Circuit Emergence & Uncondit
+*File*: `TheoryLab/NNSubRiemannian/M38TwoLayerInductionHead.lean` (1902 lines | 15 theorems, 34 lemmas, 32 defs)
+
+```lean
+theorem oneLayerAttn_perm_inv {m d : ℕ} (Q K Wv Wo : Matrix (Fin d) (Fin d) ℝ)
+    (q : Fin d) (y : Fin m ↪ Fin d) (σ : Equiv.Perm (Fin m)) :
+    oneLayerAttn Q K Wv Wo q (σ.toEmbedding.trans y) = oneLayerAttn Q K Wv Wo q y
+
+theorem oneLayer_permEquiv_mse_lower {m d : ℕ} (hm : 0 < m)
+    (y : Fin m ↪ Fin d) (f : Fin d → ℝ) :
+    ((m : ℝ) - 1) / (m : ℝ) ≤
+      (1 / (m : ℝ)) * ∑ t : Fin m, vecNormSq (fun i => f i - oneHot (y t) i)
+
+theorem oneLayer_permEquiv_ce_lower {m d : ℕ} (hm : 0 < m)
+    (y : Fin m ↪ Fin d) (p : Fin d → ℝ)
+    (hp_pos : ∀ c : Fin d, 0 < p c) (hp_sum : ∑ c : Fin d, p c = 1) :
+    Real.log (m : ℝ) ≤ (1 / (m : ℝ)) * ∑ t : Fin m, (-Real.log (p (y t)))
+
+theorem oneLayer_permEquiv_top1_upper {m d : ℕ} (hm : 0 < m)
+    (y : Fin m ↪ Fin d) (pred : Fin d) :
+    (1 / (m : ℝ)) * (∑ t : Fin m, if pred = y t then (1 : ℝ) else 0) ≤ 1 / (m : ℝ)
+
+theorem matrix_eq_smul_projCenter_of_perm_inv_rowSum_zero {d : ℕ} (hd : 2 ≤ d)
+    (G : Matrix (Fin d) (Fin d) ℝ)
+    (hperm : ∀ (π : Equiv.Perm (Fin d)) (i j : Fin d), G (π i) (π j) = G i j)
+    (hrow : ∀ i : Fin d, ∑ j : Fin d, G i j = 0) :
+    G = (matFrobInner G (projCenter d) / ((d : ℝ) - 1)) • projCenter d
+
+theorem fullIndPopCE_eq_reduced {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) :
+    fullIndPopCE m d α (β • projCenter d) (w • projCenter d) = indPopCE m d α β w
+
+theorem fullGradW_eq_smul_projCenter {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (α β w : ℝ) :
+    fullGradW m d α (β • projCenter d) (w • projCenter d) =
+      (gradW m d α β w / ((d : ℝ) - 1)) • projCenter d
+
+theorem fullGradB_eq_smul_projCenter {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (α β w : ℝ) :
+    fullGradB m d α (β • projCenter d) (w • projCenter d) =
+      (gradBeta m d α β w / ((d : ℝ) - 1)) • projCenter d
+
+theorem hasDerivAt_fullIndPopCE_alpha_sym {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (α β w : ℝ) :
+    HasDerivAt (fun α' => fullIndPopCE m d α' (β • projCenter d) (w • projCenter d))
+      (gradAlpha m d α β w) α
+
+theorem fullIndGD_stays_on_sym_manifold {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (η : ℕ → ℝ) (t : ℕ) :
+    let s := indGD m d η t
+    fullIndGD m d η t = (s.1, s.2.1 • projCenter d, s.2.2 • projCenter d)
+
+theorem indDelta_lower_and_pos {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (w : ℝ) (u : Fin m) :
+    attn2Prob α β u u * ((d : ℝ) - (m : ℝ)) * outQOff m d α β w u ≤ indDelta m d α β w u ∧
+    0 < indDelta m d α β w u
+
+theorem indPopCE_grad_signs {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {α β w : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hw : 0 ≤ w) :
+    gradW m d α β w < 0 ∧
+    gradBeta m d α β w ≤ 0 ∧ (0 < w → gradBeta m d α β w < 0) ∧
+    gradAlpha m d α β w ≤ 0 ∧ (0 < β → 0 < w → gradAlpha m d α β w < 0)
+
+theorem indGD_three_stage_emergence {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {η : ℕ → ℝ} (hη : ∀ t, 0 < η t) :
+    let s1 := indGD m d η 1
+    let s2 := indGD m d η 2
+    let s3 := indGD m d η 3
+    s1.1 = 0 ∧ s1.2.1 = 0 ∧ s1.2.2 = η 0 * (1 / (m : ℝ) - 1 / (d : ℝ)) ∧ 0 < s1.2.2 ∧
+    s2.1 = 0 ∧ 0 < s2.2.1 ∧ s1.2.2 < s2.2.2 ∧
+    0 < s3.1 ∧ s2.2.1 < s3.2.1 ∧ s2.2.2 < s3.2.2
+
+theorem twoLayer_induction_global_convergence {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {η : ℕ → ℝ} (hη : ∀ t, 0 < η t)
+    (hsum_div : Filter.Tendsto (fun t => ∑ s ∈ Finset.range t, η s) Filter.atTop Filter.atTop) :
+    let traj := fullIndGD m d η
+    let red := indGD m d η
+    (∀ t : ℕ, traj t = ((red t).1, (red t).2.1 • projCenter d, (red t).2.2 • projCenter d)) ∧
+    Filter.Tendsto (fun t => (red t).2.2) Filter.atTop Filter.atTop ∧
+    (∀ t : ℕ, 2 ≤ t → ∀ (x : Fin (m + 1) ↪ Fin d) (u : Fin m) (i : Fin d), i ≠ x u.succ →
+      fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u i <
+      fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u (x u.succ)) ∧
+    Filter.Tendsto (fun t => fullIndPopCE m d (traj t).1 (traj t).2.1 (traj t).2.2)
+      Filter.atTop (nhds 0)
+
+theorem m38_induction_head_witness :
+    (∀ (y : Fin 2 ↪ Fin 3) (f : Fin 3 → ℝ) (p : Fin 3 → ℝ) (pred : Fin 3),
+      (∀ c, 0 < p c) → ∑ c, p c = 1 →
+      (1 / 2 : ℝ) ≤ (1 / 2) * ∑ t : Fin 2, vecNormSq (fun i => f i - oneHot (y t) i) ∧
+      Real.log 2 ≤ (1 / 2) * ∑ t : Fin 2, (-Real.log (p (y t))) ∧
+      (1 / 2 : ℝ) * (∑ t : Fin 2, if pred = y t then (1 : ℝ) else 0) ≤ 1 / 2) ∧
+    (let traj := fullIndGD 2 3 (fun _ => 1)
+     let red := indGD 2 3 (fun _ => 1)
+     (red 1).2.2 = 1 / 6 ∧
+     0 < (red 3).1 ∧ 0 < (red 3).2.1 ∧ 0 < (red 3).2.2 ∧
+     (∀ t : ℕ, 2 ≤ t → ∀ (x : Fin 3 ↪ Fin 3) (u : Fin 2) (i : Fin 3), i ≠ x u.succ →
+       fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u i <
+       fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u (x u.succ)) ∧
+     Filter.Tendsto (fun t => fullIndPopCE 2 3 (traj t).1 (traj t).2.1 (traj t).2.2)
+       Filter.atTop (nhds 0)) ∧
+    (∀ (y : Fin 3 ↪ Fin 4) (f : Fin 4 → ℝ) (p : Fin 4 → ℝ) (pred : Fin 4),
+      (∀ c, 0 < p c) → ∑ c, p c = 1 →
+      (2 / 3 : ℝ) ≤ (1 / 3) * ∑ t : Fin 3, vecNormSq (fun i => f i - oneHot (y t) i) ∧
+      Real.log 3 ≤ (1 / 3) * ∑ t : Fin 3, (-Real.log (p (y t))) ∧
+      (1 / 3 : ℝ) * (∑ t : Fin 3, if pred = y t then (1 : ℝ) else 0) ≤ 1 / 3) ∧
+    (let traj := fullIndGD 3 4 (fun _ => 1)
+     Filter.Tendsto (fun t => fullIndPopCE 3 4 (traj t).1 (traj t).2.1 (traj t).2.2)
+       Filter.atTop (nhds 0))
 
 ```

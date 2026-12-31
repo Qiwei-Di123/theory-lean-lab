@@ -20,14 +20,126 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `194ff84`, committed `2026-12-31 00:08:57 +0000`)
-- **Generated**: `2026-12-31 00:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 300 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `300` Lean files (`299,939` lines), **`2109`** public `theorem` declarations, **`1358`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=49 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=38 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9a9b105`, committed `2026-12-31 00:47:49 +0000`)
+- **Generated**: `2026-12-31 00:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 301 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `301` Lean files (`301,841` lines), **`2124`** public `theorem` declarations, **`1392`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=49 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M38` — M38 (`M-5` | `M29 × M34 × A44`): — Two-Layer Causal Induction Heads: Sharp 1-Layer Impossibility, Exact `S_d` Full-Matrix — Symmetry Reduction, 3-Stage Circuit Emergence & Uncondit
+*File*: `TheoryLab/NNSubRiemannian/M38TwoLayerInductionHead.lean` (1902 lines | 15 theorems, 34 lemmas, 32 defs)
+
+**Definitions**: `oneHot`, `vecDot`, `vecNormSq`, `matVec`, `matFrobInner`, `oneLayerAttn`, `projCenter`, `attn1Prob`, `sVal`, `sValDeriv`, `attn2Prob`, `outZ`, `outQ`, `outQOff`, `indLossAt`, `indPopCE`, `layer1Out`, `fullAttn2Prob`, ... (+14 more)
+
+```lean
+theorem oneLayerAttn_perm_inv {m d : ℕ} (Q K Wv Wo : Matrix (Fin d) (Fin d) ℝ)
+    (q : Fin d) (y : Fin m ↪ Fin d) (σ : Equiv.Perm (Fin m)) :
+    oneLayerAttn Q K Wv Wo q (σ.toEmbedding.trans y) = oneLayerAttn Q K Wv Wo q y
+
+theorem oneLayer_permEquiv_mse_lower {m d : ℕ} (hm : 0 < m)
+    (y : Fin m ↪ Fin d) (f : Fin d → ℝ) :
+    ((m : ℝ) - 1) / (m : ℝ) ≤
+      (1 / (m : ℝ)) * ∑ t : Fin m, vecNormSq (fun i => f i - oneHot (y t) i)
+
+theorem oneLayer_permEquiv_ce_lower {m d : ℕ} (hm : 0 < m)
+    (y : Fin m ↪ Fin d) (p : Fin d → ℝ)
+    (hp_pos : ∀ c : Fin d, 0 < p c) (hp_sum : ∑ c : Fin d, p c = 1) :
+    Real.log (m : ℝ) ≤ (1 / (m : ℝ)) * ∑ t : Fin m, (-Real.log (p (y t)))
+
+theorem oneLayer_permEquiv_top1_upper {m d : ℕ} (hm : 0 < m)
+    (y : Fin m ↪ Fin d) (pred : Fin d) :
+    (1 / (m : ℝ)) * (∑ t : Fin m, if pred = y t then (1 : ℝ) else 0) ≤ 1 / (m : ℝ)
+
+theorem matrix_eq_smul_projCenter_of_perm_inv_rowSum_zero {d : ℕ} (hd : 2 ≤ d)
+    (G : Matrix (Fin d) (Fin d) ℝ)
+    (hperm : ∀ (π : Equiv.Perm (Fin d)) (i j : Fin d), G (π i) (π j) = G i j)
+    (hrow : ∀ i : Fin d, ∑ j : Fin d, G i j = 0) :
+    G = (matFrobInner G (projCenter d) / ((d : ℝ) - 1)) • projCenter d
+
+theorem fullIndPopCE_eq_reduced {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) :
+    fullIndPopCE m d α (β • projCenter d) (w • projCenter d) = indPopCE m d α β w
+
+theorem fullGradW_eq_smul_projCenter {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (α β w : ℝ) :
+    fullGradW m d α (β • projCenter d) (w • projCenter d) =
+      (gradW m d α β w / ((d : ℝ) - 1)) • projCenter d
+
+theorem fullGradB_eq_smul_projCenter {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (α β w : ℝ) :
+    fullGradB m d α (β • projCenter d) (w • projCenter d) =
+      (gradBeta m d α β w / ((d : ℝ) - 1)) • projCenter d
+
+theorem hasDerivAt_fullIndPopCE_alpha_sym {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (α β w : ℝ) :
+    HasDerivAt (fun α' => fullIndPopCE m d α' (β • projCenter d) (w • projCenter d))
+      (gradAlpha m d α β w) α
+
+theorem fullIndGD_stays_on_sym_manifold {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (η : ℕ → ℝ) (t : ℕ) :
+    let s := indGD m d η t
+    fullIndGD m d η t = (s.1, s.2.1 • projCenter d, s.2.2 • projCenter d)
+
+theorem indDelta_lower_and_pos {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (w : ℝ) (u : Fin m) :
+    attn2Prob α β u u * ((d : ℝ) - (m : ℝ)) * outQOff m d α β w u ≤ indDelta m d α β w u ∧
+    0 < indDelta m d α β w u
+
+theorem indPopCE_grad_signs {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {α β w : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hw : 0 ≤ w) :
+    gradW m d α β w < 0 ∧
+    gradBeta m d α β w ≤ 0 ∧ (0 < w → gradBeta m d α β w < 0) ∧
+    gradAlpha m d α β w ≤ 0 ∧ (0 < β → 0 < w → gradAlpha m d α β w < 0)
+
+theorem indGD_three_stage_emergence {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {η : ℕ → ℝ} (hη : ∀ t, 0 < η t) :
+    let s1 := indGD m d η 1
+    let s2 := indGD m d η 2
+    let s3 := indGD m d η 3
+    s1.1 = 0 ∧ s1.2.1 = 0 ∧ s1.2.2 = η 0 * (1 / (m : ℝ) - 1 / (d : ℝ)) ∧ 0 < s1.2.2 ∧
+    s2.1 = 0 ∧ 0 < s2.2.1 ∧ s1.2.2 < s2.2.2 ∧
+    0 < s3.1 ∧ s2.2.1 < s3.2.1 ∧ s2.2.2 < s3.2.2
+
+theorem twoLayer_induction_global_convergence {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {η : ℕ → ℝ} (hη : ∀ t, 0 < η t)
+    (hsum_div : Filter.Tendsto (fun t => ∑ s ∈ Finset.range t, η s) Filter.atTop Filter.atTop) :
+    let traj := fullIndGD m d η
+    let red := indGD m d η
+    (∀ t : ℕ, traj t = ((red t).1, (red t).2.1 • projCenter d, (red t).2.2 • projCenter d)) ∧
+    Filter.Tendsto (fun t => (red t).2.2) Filter.atTop Filter.atTop ∧
+    (∀ t : ℕ, 2 ≤ t → ∀ (x : Fin (m + 1) ↪ Fin d) (u : Fin m) (i : Fin d), i ≠ x u.succ →
+      fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u i <
+      fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u (x u.succ)) ∧
+    Filter.Tendsto (fun t => fullIndPopCE m d (traj t).1 (traj t).2.1 (traj t).2.2)
+      Filter.atTop (nhds 0)
+
+theorem m38_induction_head_witness :
+    (∀ (y : Fin 2 ↪ Fin 3) (f : Fin 3 → ℝ) (p : Fin 3 → ℝ) (pred : Fin 3),
+      (∀ c, 0 < p c) → ∑ c, p c = 1 →
+      (1 / 2 : ℝ) ≤ (1 / 2) * ∑ t : Fin 2, vecNormSq (fun i => f i - oneHot (y t) i) ∧
+      Real.log 2 ≤ (1 / 2) * ∑ t : Fin 2, (-Real.log (p (y t))) ∧
+      (1 / 2 : ℝ) * (∑ t : Fin 2, if pred = y t then (1 : ℝ) else 0) ≤ 1 / 2) ∧
+    (let traj := fullIndGD 2 3 (fun _ => 1)
+     let red := indGD 2 3 (fun _ => 1)
+     (red 1).2.2 = 1 / 6 ∧
+     0 < (red 3).1 ∧ 0 < (red 3).2.1 ∧ 0 < (red 3).2.2 ∧
+     (∀ t : ℕ, 2 ≤ t → ∀ (x : Fin 3 ↪ Fin 3) (u : Fin 2) (i : Fin 3), i ≠ x u.succ →
+       fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u i <
+       fullOutLogits (traj t).1 (traj t).2.1 (traj t).2.2 x u (x u.succ)) ∧
+     Filter.Tendsto (fun t => fullIndPopCE 2 3 (traj t).1 (traj t).2.1 (traj t).2.2)
+       Filter.atTop (nhds 0)) ∧
+    (∀ (y : Fin 3 ↪ Fin 4) (f : Fin 4 → ℝ) (p : Fin 4 → ℝ) (pred : Fin 4),
+      (∀ c, 0 < p c) → ∑ c, p c = 1 →
+      (2 / 3 : ℝ) ≤ (1 / 3) * ∑ t : Fin 3, vecNormSq (fun i => f i - oneHot (y t) i) ∧
+      Real.log 3 ≤ (1 / 3) * ∑ t : Fin 3, (-Real.log (p (y t))) ∧
+      (1 / 3 : ℝ) * (∑ t : Fin 3, if pred = y t then (1 : ℝ) else 0) ≤ 1 / 3) ∧
+    (let traj := fullIndGD 3 4 (fun _ => 1)
+     Filter.Tendsto (fun t => fullIndPopCE 3 4 (traj t).1 (traj t).2.1 (traj t).2.2)
+       Filter.atTop (nhds 0))
+
+```
 
 ### `A44` — A44 (`A-3` | `A39 × A41 × A43`): — Exact Backpropagation PL, Multi-Step Joint `(B_t, W_t)` Pre-Norm Self-Attention GD — & Non-Uniform Learned-`B` Post-Norm Contraction
 *File*: `TheoryLab/NNSubRiemannian/A44PreNormAttnExactGradGD.lean` (4713 lines | 13 theorems, 45 lemmas, 14 defs)
@@ -649,149 +761,5 @@ theorem o47_asymmetric_pareto_and_cycle_witness :
       (16 : ℝ) ^ (1 / 2 - (1 / 8 : ℝ)) < (16 : ℝ) ^ (1 - 2 * (1 / 8 : ℝ)) ∧
       (16 : ℝ) ^ (1 - 2 * (1 / 8 : ℝ)) = 8 ∧
       (16 : ℝ) ^ (2 * (1 / 8 : ℝ)) / (16 : ℝ) ^ (4 * (1 / 8 : ℝ) - 1) = 8)
-
-```
-
-### `O48` — O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`): — Gauge-Covariant Two-Sided Polar Balance Preservation on Multi-Layer Fibers — & General Impossibility of Independent One-Sided
-*File*: `TheoryLab/NNSubRiemannian/O48GaugeCovariantFiberBalance.lean` (724 lines | 8 theorems, 1 lemmas, 5 defs)
-
-**Definitions**: `metricBalance`, `covW1`, `covW2`, `covCostate`, `planeSwap`
-
-```lean
-theorem metricBalance_eq_imbalance_tilde {d_in r d_out : Type*}
-    [Fintype d_in] [Fintype d_out] [Fintype r]
-    (G G_inv : Matrix r r ℝ)
-    (R_in_inv : Matrix d_in d_in ℝ) (R_out : Matrix d_out d_out ℝ)
-    (W₁ : Matrix r d_in ℝ) (W₂ : Matrix d_out r ℝ)
-    (hRin_sym : R_in_invᵀ = R_in_inv) (hRout_sym : R_outᵀ = R_out) :
-    metricBalance G G_inv R_in_inv R_out W₁ W₂ =
-      imbalance (covW1 G_inv R_in_inv W₁) (covW2 G R_out W₂)
-
-theorem cov_endToEnd_and_gradient_pullback {d_in r d_out : Type*}
-    [Fintype d_in] [Fintype d_out] [Fintype r] [DecidableEq d_in] [DecidableEq d_out] [DecidableEq r]
-    (G G_inv : Matrix r r ℝ)
-    (R_in R_in_inv : Matrix d_in d_in ℝ)
-    (R_out R_out_inv : Matrix d_out d_out ℝ)
-    (W₁ ΔW₁ : Matrix r d_in ℝ) (W₂ ΔW₂ : Matrix d_out r ℝ)
-    (U : Matrix d_out d_in ℝ)
-    (hG_LR : G * G_inv = 1)
-    (hRin_LR : R_in * R_in_inv = 1) (hRin_RL : R_in_inv * R_in = 1)
-    (hRout_LR : R_out * R_out_inv = 1) (hRout_RL : R_out_inv * R_out = 1)
-    (hRin_sym : R_inᵀ = R_in) (hRout_sym : R_outᵀ = R_out)
-    (hRout_inv_sym : R_out_invᵀ = R_out_inv) :
-    let Wt1 := covW1 G_inv R_in_inv W₁
-    let Wt2 := covW2 G R_out W₂
-    let dWt1 := covW1 G_inv R_in_inv ΔW₁
-    let dWt2 := covW2 G R_out ΔW₂
-    let Ut := covCostate R_in R_out_inv U
-    Wt2 * Wt1 = R_out * (W₂ * W₁) * R_in_inv ∧
-    frobInner U (W₂ * ΔW₁ + ΔW₂ * W₁) = frobInner Ut (Wt2 * dWt1 + dWt2 * Wt1) ∧
-    horizStep1 Wt2 Ut = Gᵀ * horizStep1 W₂ U * R_in ∧
-    horizStep2 Wt1 Ut = R_out_inv * horizStep2 W₁ U * G_invᵀ
-
-theorem gauge_covariant_two_sided_polar_preserves_balance {r : Type*} [Fintype r] [DecidableEq r]
-    {G G_inv R_in R_in_inv R_out R_out_inv W₁ W₂ Q₁ Q₂ U P₁ S₁ P₂ S₂ : Matrix r r ℝ}
-    {r₀ η lam : ℝ} (hr₀ : 0 < r₀)
-    (hG_LR : G * G_inv = 1) (hG_RL : G_inv * G = 1)
-    (hRin_LR : R_in * R_in_inv = 1) (hRin_RL : R_in_inv * R_in = 1)
-    (hRout_LR : R_out * R_out_inv = 1) (hRout_RL : R_out_inv * R_out = 1)
-    (hRin_sym : R_inᵀ = R_in) (hRout_sym : R_outᵀ = R_out)
-    (hQ₁ : Q₁ * Q₁ᵀ = 1) (hQ₁' : Q₁ᵀ * Q₁ = 1)
-    (hQ₂ : Q₂ * Q₂ᵀ = 1) (hQ₂' : Q₂ᵀ * Q₂ = 1)
-    (hbal₁ : covW1 G_inv R_in_inv W₁ = r₀ • Q₁)
-    (hbal₂ : covW2 G R_out W₂ = r₀ • Q₂)
-    (hU : IsUnit U)
-    (hpol₁ : IsPolarDecomp (Gᵀ * horizStep1 W₂ U * R_in) P₁ S₁)
-    (hpol₂ : IsPolarDecomp (R_out_inv * horizStep2 W₁ U * G_invᵀ) P₂ S₂) :
-    let W₁' := (1 - η * lam) • W₁ + η • (G * P₁ * R_in)
-    let W₂' := (1 - η * lam) • W₂ + η • (R_out_inv * P₂ * G_inv)
-    metricBalance G G_inv R_in_inv R_out W₁ W₂ = 0 ∧
-    metricBalance G G_inv R_in_inv R_out W₁' W₂' = 0
-
-theorem gauge_covariant_horizFlow_preserves_metricBalance
-    {d_in r d_out : Type*} [Fintype d_in] [Fintype d_out] [Fintype r]
-    [DecidableEq d_in] [DecidableEq d_out] [DecidableEq r]
-    (G G_inv : Matrix r r ℝ)
-    (R_in R_in_inv : Matrix d_in d_in ℝ)
-    (R_out R_out_inv : Matrix d_out d_out ℝ)
-    (hG_LR : G * G_inv = 1) (hG_RL : G_inv * G = 1)
-    (hRin_LR : R_in * R_in_inv = 1) (hRin_RL : R_in_inv * R_in = 1)
-    (hRout_LR : R_out * R_out_inv = 1) (hRout_RL : R_out_inv * R_out = 1)
-    (hRin_sym : R_inᵀ = R_in) (hRout_sym : R_outᵀ = R_out)
-    (W₁ : ℝ → Matrix r d_in ℝ) (W₂ : ℝ → Matrix d_out r ℝ)
-    (U : ℝ → Matrix d_out d_in ℝ)
-    (hW₁ : ∀ t i j, HasDerivAt (fun τ => W₁ τ i j)
-      ((G * Gᵀ * horizStep1 (W₂ t) (U t) * (R_in * R_in)) i j) t)
-    (hW₂ : ∀ t i j, HasDerivAt (fun τ => W₂ τ i j)
-      (((R_out_inv * R_out_inv) * horizStep2 (W₁ t) (U t) * (G_invᵀ * G_inv)) i j) t)
-    (t₁ t₂ : ℝ) :
-    metricBalance G G_inv R_in_inv R_out (W₁ t₁) (W₂ t₁) =
-      metricBalance G G_inv R_in_inv R_out (W₁ t₂) (W₂ t₂)
-
-theorem independent_right_precond_imbalance_exact {n : Type*} [Fintype n] [DecidableEq n]
-    {U R₁ R₂ : Matrix n n ℝ} {η lam : ℝ}
-    (hU1 : U * Uᵀ = 1) (hU2 : Uᵀ * U = 1)
-    (hR₁ : IsSPD R₁) (hR₂ : IsSPD R₂) :
-    let W₁ : Matrix n n ℝ := 1
-    let W₂ : Matrix n n ℝ := 1
-    let W₁' := (1 - η * lam) • W₁ + η • (U * R₁)
-    let W₂' := (1 - η * lam) • W₂ + η • (U * R₂)
-    IsPolarDecomp (horizStep1 W₂ U * R₁) U R₁ ∧
-    IsPolarDecomp (horizStep2 W₁ U * R₂) U R₂ ∧
-    imbalance W₁ W₂ = 0 ∧
-    imbalance W₁' W₂' =
-      (η * (1 - η * lam)) • ((U * (R₁ - R₂)) + ((R₁ - R₂) * Uᵀ)) +
-        η ^ 2 • (U * (R₁ * R₁) * Uᵀ - R₂ * R₂) ∧
-    (R₁ = R₂ → imbalance W₁' W₂' = η ^ 2 • (U * (R₁ * R₁) * Uᵀ - R₁ * R₁)) ∧
-    (R₁ = R₂ → η ≠ 0 → (imbalance W₁' W₂' = 0 ↔ U * (R₁ * R₁) = (R₁ * R₁) * U))
-
-theorem independent_diag_right_precond_iff_scalar {n : ℕ}
-    {r₁ r₂ : Fin n → ℝ} {η lam : ℝ}
-    (hr₁ : ∀ i, 0 < r₁ i) (hr₂ : ∀ i, 0 < r₂ i)
-    (hη : 0 < η) (hηlam : η * lam < 1) :
-    let R₁ := Matrix.diagonal r₁
-    let R₂ := Matrix.diagonal r₂
-    (∀ U : Matrix (Fin n) (Fin n) ℝ, U * Uᵀ = 1 → Uᵀ * U = 1 →
-      imbalance ((1 - η * lam) • (1 : Matrix (Fin n) (Fin n) ℝ) + η • (U * R₁))
-        ((1 - η * lam) • (1 : Matrix (Fin n) (Fin n) ℝ) + η • (U * R₂)) = 0) ↔
-    (r₁ = r₂ ∧ ∀ i j : Fin n, r₁ i = r₁ j)
-
-theorem nonstationary_gauge_connection_drift {m n : Type*}
-    [Fintype m] [Fintype n] [DecidableEq n]
-    (Wt : ℝ → Matrix m n ℝ) (Wt' : Matrix m n ℝ)
-    (R R_inv : ℝ → Matrix n n ℝ) (R' : Matrix n n ℝ) (t : ℝ)
-    (hWt : ∀ i k, HasDerivAt (fun τ => Wt τ i k) (Wt' i k) t)
-    (hR : ∀ k j, HasDerivAt (fun τ => R τ k j) (R' k j) t)
-    (hR_RL : R_inv t * R t = 1) :
-    let W : ℝ → Matrix m n ℝ := fun τ => Wt τ * R τ
-    let drift := W t * (R_inv t * R')
-    (∀ i j, HasDerivAt (fun τ => W τ i j) ((Wt' * R t + drift) i j) t) ∧
-    (∀ W_left : Matrix n m ℝ, W_left * W t = 1 → R' ≠ 0 → drift ≠ 0)
-
-theorem o48_gauge_covariant_fiber_witness :
-    (let G : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 0, 1]
-     let G_inv : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, -1 / 2; 0, 1]
-     let R_in : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![3, 1]
-     let R_in_inv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 3, 1]
-     let R_out : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
-     let R_out_inv : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 1 / 2]
-     let W₁ := G * R_in
-     let W₂ := R_out_inv * G_inv
-     let U : Matrix (Fin 2) (Fin 2) ℝ := !![1, 2; 0, 1]
-     ∃ P₁ S₁ P₂ S₂ : Matrix (Fin 2) (Fin 2) ℝ,
-       IsPolarDecomp (Gᵀ * horizStep1 W₂ U * R_in) P₁ S₁ ∧
-       IsPolarDecomp (R_out_inv * horizStep2 W₁ U * G_invᵀ) P₂ S₂ ∧
-       metricBalance G G_inv R_in_inv R_out W₁ W₂ = 0 ∧
-       metricBalance G G_inv R_in_inv R_out
-         ((1 - (1 / 2 : ℝ) * (1 / 4)) • W₁ + (1 / 2 : ℝ) • (G * P₁ * R_in))
-         ((1 - (1 / 2 : ℝ) * (1 / 4)) • W₂ + (1 / 2 : ℝ) • (R_out_inv * P₂ * G_inv)) = 0) ∧
-    (¬ ∀ U : Matrix (Fin 2) (Fin 2) ℝ, U * Uᵀ = 1 → Uᵀ * U = 1 →
-      imbalance ((1 - (1 / 2 : ℝ) * (1 / 2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
-          (1 / 2 : ℝ) • (U * Matrix.diagonal ![2, 1]))
-        ((1 - (1 / 2 : ℝ) * (1 / 2)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
-          (1 / 2 : ℝ) • (U * Matrix.diagonal ![2, 1])) = 0) ∧
-    (let Wt : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ => 1
-     let R : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun τ => (Real.exp τ) • 1
-     HasDerivAt (fun τ => (Wt τ * R τ) 0 0) 1 0 ∧ (1 : ℝ) ≠ 0)
 
 ```
