@@ -1133,8 +1133,8 @@ private lemma mk_padded_trace_norm_realization
       have : ∀ k : Fin K, (if h : (Fin.natAdd L k).val < L then a ⟨(Fin.natAdd L k).val, h⟩ / Γ_eff else c_early) =
           c_early := fun k => by
         have hnot : ¬ (Fin.natAdd L k).val < L := by simp [Fin.natAdd]
-        simp [hnot]
-      simp [this]
+        simp
+      simp
     rw [h1, h2]; dsimp only [c_early]; field_simp [hK_ne]; ring
   have hsum_dF : ∑ i : Fin n, dFinal i = τ * (n : ℝ) := by
     change ∑ i : Fin (L + K), dFinal i = τ * (n : ℝ)
@@ -1148,8 +1148,8 @@ private lemma mk_padded_trace_norm_realization
       have : ∀ k : Fin K, (if h : (Fin.natAdd L k).val < L then a ⟨(Fin.natAdd L k).val, h⟩ else c_final) =
           c_final := fun k => by
         have hnot : ¬ (Fin.natAdd L k).val < L := by simp [Fin.natAdd]
-        simp [hnot]
-      simp [this]
+        simp
+      simp
     rw [h1, h2]; dsimp only [c_final]; field_simp [hK_ne]; ring
   let M_early : SPDContraction n := mkDiagSPD dEarly hdE_pos hdE_le1
   let M_final : SPDContraction n := mkDiagSPD dFinal hdF_pos hdF_le1
@@ -1232,7 +1232,7 @@ private lemma mk_padded_trace_norm_realization
       refine Finset.sum_le_sum fun i _ => ?_
       have hi_le : dFinal i ≤ Γ_eff * dEarly i := by
         dsimp only [dFinal, dEarly]; split_ifs with h
-        · field_simp [hΓ_eff_pos.ne']
+        · field_simp [hΓ_eff_pos.ne']; exact le_rfl
         · nlinarith [hcf_le_ce, hce_pos, hΓ_eff_lo]
       have hsq : u i * (dFinal i * u i) = dFinal i * (u i) ^ 2 := by ring
       have hsq2 : Γ_eff * (u i * (dEarly i * u i)) = (Γ_eff * dEarly i) * (u i) ^ 2 := by ring
@@ -1261,7 +1261,7 @@ private lemma mk_padded_trace_norm_realization
           by_cases hi : i.val < L
           · have hnot : ¬ (t < T - 1 ∧ inBlock ⟨i.val, hi⟩ (T - 1 - t)) := fun h => by
               have hjeq := hdisj ⟨i.val, hi⟩ j₀ _ h.2 hj₀.2
-              exact hine (Fin.ext (congrArg Fin.val hjeq))
+              exact hine (Fin.ext (show i.val = i₀.val from congrArg Fin.val hjeq))
             simp [hi, hnot]
           · simp [hi]
         · intro h; exact (h (Finset.mem_univ _)).elim
@@ -1361,7 +1361,7 @@ private lemma mk_padded_trace_norm_realization
     have h2 : ∑ k : Fin K, v (Fin.natAdd L k) * v (Fin.natAdd L k) = 0 :=
       Finset.sum_eq_zero fun k _ => by
         dsimp only [v]; have : ¬ (Fin.natAdd L k).val < L := by simp [Fin.natAdd]
-        simp [this]
+        simp
     rw [h1, h2, add_zero, Real.sq_sqrt hc_pos.le, div_self hc_pos.ne']
   have hnorm_eq : dotProduct ((F T * (M (T - 1)).As).mulVec v) ((F T * (M (T - 1)).As).mulVec v) =
       ∑ j : Fin L, c_mode j ^ 2 := by
@@ -1377,7 +1377,7 @@ private lemma mk_padded_trace_norm_realization
       have h2 : ∑ k : Fin K, (F T * (M (T - 1)).As) 0 (Fin.natAdd L k) * v (Fin.natAdd L k) = 0 :=
         Finset.sum_eq_zero fun k _ => by
           dsimp only [v]; have : ¬ (Fin.natAdd L k).val < L := by simp [Fin.natAdd]
-          simp [this]
+          simp
       rw [h1, h2, add_zero, ← Real.sq_sqrt hc_pos.le, sq, mul_div_cancel_right₀ _ hnormC_pos.ne']
     rw [hinner, Real.mul_self_sqrt hc_pos.le]
   exact ⟨M, R, F, O, γ, v, hR_sym, hR_pd, hMA_eq, htr_eq, hγ_ge, hγ_prod, hvar, hO, hF0, hFstep,
@@ -1495,7 +1495,7 @@ theorem moving_shaped_wd_lower_bound_all_T_trace_normalized
         have he_nn : 0 ≤ Real.exp (-4) := (Real.exp_pos _).le
         have hcoef_le : (Real.exp (-4) / 8) ^ 2 ≤ Real.exp (-4) / 64 := by nlinarith
         have hlog_nn : 0 ≤ Γ * Real.log (1 + (T : ℝ) / Γ) :=
-          mul_nonneg hΓ_pos.le (Real.log_nonneg (by positivity))
+          mul_nonneg hΓ_pos.le (Real.log_nonneg (by linarith [div_nonneg (Nat.cast_nonneg T) hΓ_pos.le]))
         calc (Real.exp (-4) / 8) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ))
             ≤ (Real.exp (-4) / 64) * (Γ * Real.log (1 + (T : ℝ) / Γ)) :=
               mul_le_mul_of_nonneg_right hcoef_le hlog_nn
@@ -1526,7 +1526,8 @@ theorem moving_shaped_wd_lower_bound_all_T_trace_normalized
       have hmod := Nat.mod_lt (T - 1) hG_pos
       have hm : G * ((T - 1) / G + 1) ≤ G * (2 ^ (L + 1) - 1) :=
         Nat.mul_le_mul_left G (by omega)
-      nlinarith
+      have hmul_succ : G * ((T - 1) / G + 1) = G * ((T - 1) / G) + G := Nat.mul_succ G _
+      omega
     let a : Fin L → ℝ := fun j => (2 : ℝ) ^ (-(j.val + 1 : ℤ))
     let inBlock : Fin L → ℕ → Prop := fun j k =>
       G * (2 ^ j.val - 1) + 1 ≤ k ∧ k < G * (2 ^ (j.val + 1) - 1) + 1
@@ -1548,7 +1549,9 @@ theorem moving_shaped_wd_lower_bound_all_T_trace_normalized
         rw [inv_le_iff_one_le_mul₀ (by positivity)]; linarith
       linarith
     have ha_sum_lt : ∑ j : Fin L, a j < 1 := by
-      rw [ha_sum_eq]; have : (0 : ℝ) < ((2 : ℝ) ^ L)⁻¹ := by positivity; linarith
+      rw [ha_sum_eq]
+      have hinv_pos : (0 : ℝ) < ((2 : ℝ) ^ L)⁻¹ := by positivity
+      linarith only [hinv_pos]
     have hdisj : ∀ j₁ j₂ : Fin L, ∀ k : ℕ, inBlock j₁ k → inBlock j₂ k → j₁ = j₂ := by
       intro j₁ j₂ k h1 h2
       by_contra hne
@@ -1583,8 +1586,8 @@ theorem moving_shaped_wd_lower_bound_all_T_trace_normalized
       have hj0 : (⟨0, hL⟩ : Fin L) ∈ Finset.univ := Finset.mem_univ _
       have h0 : (Real.exp (-4) / 4) * Real.sqrt Γ ≤ c_mode ⟨0, hL⟩ := hlb.1 ⟨0, hL⟩
       have hsq0 : 0 < c_mode ⟨0, hL⟩ ^ 2 := by
-        have : 0 < (Real.exp (-4) / 4) * Real.sqrt Γ := by positivity
-        nlinarith
+        have hpos0 : 0 < (Real.exp (-4) / 4) * Real.sqrt Γ := by positivity
+        nlinarith only [h0, hpos0]
       exact lt_of_lt_of_le hsq0 (Finset.single_le_sum (f := fun j : Fin L => c_mode j ^ 2)
         (fun _ _ => sq_nonneg _) hj0)
     have hlog_le : Real.log (1 + (T : ℝ) / Γ) ≤ 3 * (L : ℝ) := by
@@ -1597,14 +1600,17 @@ theorem moving_shaped_wd_lower_bound_all_T_trace_normalized
           have hsub : ((2 ^ (L + 1) - 1 : ℕ) : ℝ) = 2 * (2 : ℝ) ^ L - 1 := by
             rw [Nat.cast_sub h1]; push_cast; ring
           rw [Nat.cast_mul, hsub] at hnat
-          -- Since `T < G(2^{L+1}-1) + 1`, `T ≤ G(2^{L+1}-1) ≤ 2Γ(2·2^L - 1) = 4Γ·2^L - 2Γ`
-          have h2L_ge2 : (2 : ℝ) ≤ 2 * (2 : ℝ) ^ L := by linarith
-          nlinarith [hG_le]
+          have h2m1_nn : (0 : ℝ) ≤ 2 * (2 : ℝ) ^ L - 1 := by linarith only [h2L]
+          have hmul : (G : ℝ) * (2 * (2 : ℝ) ^ L - 1) ≤ (2 * Γ) * (2 * (2 : ℝ) ^ L - 1) :=
+            mul_le_mul_of_nonneg_right hG_le h2m1_nn
+          have heq : (2 * Γ) * (2 * (2 : ℝ) ^ L - 1) = 4 * (2 : ℝ) ^ L * Γ - 2 * Γ := by ring
+          linarith only [hnat, hmul, heq]
         rw [show (1 : ℝ) + (T : ℝ) / Γ ≤ 4 * (2 : ℝ) ^ L ↔ (T : ℝ) ≤ (4 * (2 : ℝ) ^ L - 1) * Γ by
           rw [add_comm, ← le_sub_iff_add_le, div_le_iff₀ hΓ_pos]]
-        linarith
+        have hrhs : (4 * (2 : ℝ) ^ L - 1) * Γ = 4 * (2 : ℝ) ^ L * Γ - Γ := by ring
+        linarith only [hT_tight, hrhs, hΓ_pos]
       have hexp_ge : 4 * (2 : ℝ) ^ L ≤ Real.exp (3 * (L : ℝ)) := by
-        have h2le : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+        have h2le : (2 : ℝ) ≤ Real.exp 1 := by linarith only [Real.add_one_le_exp (1 : ℝ)]
         have h4le : (4 : ℝ) ≤ Real.exp 2 := by
           have hsq := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) h2le 2
           rw [← Real.exp_nat_mul] at hsq; norm_num at hsq; exact hsq
@@ -1612,25 +1618,30 @@ theorem moving_shaped_wd_lower_bound_all_T_trace_normalized
           have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) h2le L
           rw [← Real.exp_nat_mul] at hp; simpa using hp
         have hL1 : (1 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
+        have hexp_mono : Real.exp (2 + (L : ℝ)) ≤ Real.exp (3 * (L : ℝ)) :=
+          Real.exp_le_exp.mpr (by linarith only [hL1])
         calc 4 * (2 : ℝ) ^ L ≤ Real.exp 2 * Real.exp (L : ℝ) :=
               mul_le_mul h4le h2L_le (by positivity) (Real.exp_pos _).le
           _ = Real.exp (2 + (L : ℝ)) := (Real.exp_add _ _).symm
-          _ ≤ Real.exp (3 * (L : ℝ)) := Real.exp_le_exp.mpr (by linarith)
+          _ ≤ Real.exp (3 * (L : ℝ)) := hexp_mono
+      have harg_pos : 0 < 1 + (T : ℝ) / Γ := by
+        linarith only [div_nonneg (Nat.cast_nonneg T) hΓ_pos.le]
       calc Real.log (1 + (T : ℝ) / Γ) ≤ Real.log (Real.exp (3 * (L : ℝ))) :=
-            Real.log_le_log (by positivity) (harg.trans hexp_ge)
+            Real.log_le_log harg_pos (harg.trans hexp_ge)
         _ = 3 * (L : ℝ) := Real.log_exp _
     have hsum_sq : (L : ℝ) * ((Real.exp (-4) / 4) * Real.sqrt Γ) ^ 2 ≤ ∑ j : Fin L, c_mode j ^ 2 := by
       have h := Finset.sum_le_sum (s := Finset.univ) fun j _ =>
         pow_le_pow_left₀ (by positivity) (hlb.1 j) 2
-      simpa [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using h
+      simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using h
     have hbound : (Real.exp (-4) / 8) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
         ∑ j : Fin L, c_mode j ^ 2 := by
       have hconst : (Real.exp (-4) / 8) ^ 2 ≤ (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 := by
         have hrt3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
         rw [div_pow, div_pow, mul_pow, hrt3]; norm_num
         exact div_le_div_of_nonneg_left (sq_nonneg _) (by norm_num) (by norm_num)
-      have h1 := mul_le_mul_of_nonneg_right hconst
-        (mul_nonneg hΓ_pos.le (Real.log_nonneg (by positivity)))
+      have hlog_nn : 0 ≤ Real.log (1 + (T : ℝ) / Γ) :=
+        Real.log_nonneg (by linarith only [div_nonneg (Nat.cast_nonneg T) hΓ_pos.le])
+      have h1 := mul_le_mul_of_nonneg_right hconst (mul_nonneg hΓ_pos.le hlog_nn)
       have h2 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlog_le hΓ_pos.le)
         (sq_nonneg (Real.exp (-4) / (4 * Real.sqrt 3)))
       have halg : (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * (3 * (L : ℝ))) =
@@ -1638,7 +1649,7 @@ theorem moving_shaped_wd_lower_bound_all_T_trace_normalized
         have hrt3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
         have hrtΓ : Real.sqrt Γ ^ 2 = Γ := Real.sq_sqrt hΓ_pos.le
         rw [div_pow, mul_pow, mul_pow, div_pow, hrt3, hrtΓ]; ring
-      linarith
+      linarith only [h1, h2, halg, hsum_sq]
     obtain ⟨M, R, F, O, γ, v, hRs, hRp, hMA, htr, hγg, hγp, hvar, hO, hF0, hFs, hv, hnorm⟩ :=
       mk_padded_trace_norm_realization hT hΓ le_rfl hτ0 hτ1 a ha_pos ha_le ha_sum_pos ha_sum_lt
         inBlock hdisj c_mode hc_eq hsum_pos
