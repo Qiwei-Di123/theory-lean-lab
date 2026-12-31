@@ -20,17 +20,17 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9e6e271`, committed `2026-12-31 14:45:32 +0000`)
-- **Generated**: `2026-12-31 14:51 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e96578a`, committed `2026-12-31 15:43:35 +0000`)
+- **Generated**: `2026-12-31 15:50 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 313 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `313` Lean files (`324,512` lines), **`2216`** public `theorem` declarations, **`1595`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Scale**: `313` Lean files (`324,559` lines), **`2216`** public `theorem` declarations, **`1595`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
 
 ### `M37` — M37 Full-Target Generalization (`M37WidePolarGeneralTarget.lean` | Reuses Immutable ID `M37`): — General `1 ≤ m < n` Wide-Matrix & `1 ≤ n ≤ m` Tall/Square-Matrix — `stdGaussMeasure
-*File*: `TheoryLab/NNSubRiemannian/M37WidePolarGeneralTarget.lean` (1524 lines | 4 theorems, 14 lemmas, 9 defs)
+*File*: `TheoryLab/NNSubRiemannian/M37WidePolarGeneralTarget.lean` (1571 lines | 4 theorems, 14 lemmas, 9 defs)
 
 **Definitions**: `scaleMat`, `widePolarOp`, `wideProjOp`, `fIndepWide`, `gIndepWide`, `gDerivWide`, `tallPolarOp`, `fIndepTall`, `gIndepTall`
 

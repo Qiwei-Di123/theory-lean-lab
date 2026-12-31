@@ -1,12 +1,12 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9e6e271",
-  "commit_date": "2026-12-31 14:45:32 +0000",
-  "generated_at": "2026-12-31 14:51 UTC",
+  "commit_sha": "e96578a",
+  "commit_date": "2026-12-31 15:43:35 +0000",
+  "generated_at": "2026-12-31 15:50 UTC",
   "integrity_passed": true,
   "total_lean_files": 313,
-  "total_lines": 324512,
+  "total_lines": 324559,
   "total_theorems": 2216,
   "total_lemmas": 1595,
   "pillar_counts": {
@@ -83,8 +83,8 @@
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 204.3,
-      "est_tokens": 58254
+      "size_kb": 204.0,
+      "est_tokens": 58151
     },
     "recent": {
       "filename": "packet_recent.md",
@@ -95,8 +95,8 @@
     "papers": {
       "filename": "packet_papers.md",
       "rel_path": "docs/review/packet_papers.md",
-      "size_kb": 102.8,
-      "est_tokens": 29079
+      "size_kb": 102.2,
+      "est_tokens": 28918
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",

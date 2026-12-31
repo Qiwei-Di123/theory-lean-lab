@@ -9357,3 +9357,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   3. `M37WidePolarGeneralTarget.lean:712–715`（`hasMatDerivAt_gramInv`）：`hval` 用 `change` 保持 `(A a₀ * L)` 不展开后 `← Finset.sum_add_distrib, ← Finset.sum_neg_distrib` + `ring`；`hsum` 补全 `simp only`（`comp_apply, proj_apply, smulRight_apply, one_apply`）并用 `rw [hval]` 收尾。
   4. `M37WidePolarGeneralTarget.lean:1002` 与 `1517`（`hrisk`）：去掉多余 `; rfl`（已报 `No goals to be solved`）。
   5. `M37WidePolarGeneralTarget.lean:1277`（`hae_off`）：把 `dsimp only [A_b]` 换成 `show (Qᵀ * ((gaussX z * scaleMat Q c (1 / 2 - b))ᵀ * (gaussX z * scaleMat Q c (1 / 2 - b))) * Q) i₀ j₀ ≠ 0; rw [hQ_eq]`（L`1208` 级联将随之消失）。
+
+---
+
+## `M37` 一般维度正式收官 (`M37-R` 任意 `1 ≤ m < n` 宽矩阵与 `1 ≤ n ≤ m` 高/方阵 `stdGaussMeasure` `FULL_TARGET` | `M37WidePolarGeneralTarget.lean`, 313 个 Lean 文件)
+- **状态**：`🟢 VERIFIED` / **`FULL_TARGET`** / **`EXACT_INSTANCE`**（commit `e96578a`，CI `52992979698` / job `164079997260`，`8058/8058` jobs 全绿，`M37WidePolarGeneralTarget` 编译 **`15s`**，`TheoryLab` **`4.2s`**，`0` error、`0` `sorry`、`0` 自定义公理，`3,819` 条声明全部 `⊆ [propext, Classical.choice, Quot.sound]`，`18/18` 条公开定理逐一核验干净！）
+- **里程碑意义**：至此，`P01-R2` 审计重开的**全部三项 `FULL_TARGET` 补强任务（`D43-R`、`O46-R`、`M37-R`）已全部 100% 正式收官！**
+
+### 一句话白话
+在真实的高斯随机梯度矩阵 + 独立噪声模型 `stdGaussMeasure` 下，用**真正的**非对称极分解算子 `polar(N · C^{1/2-a}) · C^{1/2-b}`（不含任何抽象代理假设），**宽矩阵（`1 ≤ m < n`）与高/方阵（`1 ≤ n ≤ m`）出现截然相反的几何命运**：
+- 只要矩阵是**宽的**（`m < n`）且输入协方差非标量、`b < 1/2`，二阶曲率代价 `g(a)` 必定严格递减（`g'(a) < 0`），而一阶对齐 `f(a)` 在匹配点 `a = b` 处导数恰好为 `0`（Kantorovich 零导数捷径），因此**固定步长下最优指数必定严格过冲 `a* > b`**，增大 batch `B` 才会把 `a*` 往 `b` 拉回，但**一旦允许最优调整学习率 `h*`，batch 大小 `B` 对最优 `a*` 完全无影响（No-Go 定理）**；
+- 只要矩阵是**高或方的**（`n ≤ m`），`P_aᵀ P_a = I_n` 把 `g(a)` 死死锁成常数 `∑ c_j^{1-2b}`，而 SPD von Neumann 等号条件加上特征空间几乎处处非对易直接逼出 `f(a) < f(b)`（对所有 `a ≠ b`），于是 **`a = b` 成为整个实数轴 `ℝ` 上唯一的全局最优解**！
+
+### 成立前提（与被 Lean 显式写死的条件）
+- **宽矩阵定理 `m37_wide_gaussian_full_target`**：任意 `1 ≤ m < n`、任意正交 `Q ∈ O(n)`、任意正非标量谱 `c : Fin n → ℝ`（`∃ i₀ j₀, c i₀ ≠ c j₀`）、任意 `b < 1 / 2`（注：`b = 1 / 2` 时 `R_b = I_n`，`g` 退化为常数 `m`；`b > 1 / 2` 时 `g'` 变号）。
+- **高/方阵定理 `m37_tall_square_gaussian_full_target`**：任意 `1 ≤ n ≤ m`、任意 `Q ∈ O(n)`、任意正非标量 `c > 0`、任意 `b : ℝ`。
+- **模型边界（诚实披露）**：信号矩阵 `X` 与噪声矩阵 `Z` 为独立各向同性标准高斯（输入协方差 `C` 通过右侧白化/塑形因子进入）；同批次 Wishart `X` 随机积分与 `M39` 一般 `m ≥ 2` 的同批次导数仍是后续独立课题，因此 `M-1` 总体状态保持 `🟡 PROTOTYPE`。
+
+### 极简具体例子（`1 × 2` 宽矩阵 vs `2 × 2` 方阵）
+- 取 `Q = I₂, c = (4, 1), b = 0`，则 `R_0 = diag(2, 1)`：
+  - **`1 × 2` 宽矩阵（`m = 1, n = 2`）**：行空间投影 `Π_a(x)` 是秩 1 矩阵，把 `R_0² = diag(4, 1)` 的两个不同特征值混在一起（高斯下几乎处处 `(Π_a)_{0,1} ≠ 0`），于是 `g'(a) = -2 (4 - 1)(log 4 - log 1)(Π_a)_{0,1}² < 0`；在 `a = 0` 处 `f'(0) = 0`，所以只要往右跨一小步 `a > 0`，一阶对齐损失为 `O(a²)`，二阶曲率收益却是 `-Θ(a)`，故**必然过冲 `a* > 0`**！
+  - **`2 × 2` 方阵（`m = 2, n = 2`）**：几乎所有 `x` 都满秩，`P_a` 是正交矩阵，`g(a) = tr(R_0²) = 4 + 1 = 5` 恒定不变；若 `a ≠ 0` 却想让 `f(a) = f(0)`，von Neumann 等号条件会逼出 `P_a = P_0`，进而逼出 `(A_0ᵀ A_0)` 与 `diag(4^{-a}, 1)` 对易，即 `(A_0ᵀ A_0)_{0,1} = 0`，但高斯分布下该非对角项几乎处处非零，矛盾！故 `a = 0` 唯一最优！
+
+### 审阅结论（防作弊审计：`MINOR_DIFF`）
+- **完全锁死（`FULL_TARGET` / `EXACT_INSTANCE`）**：18/18 条公开定理全部依赖标准公理 `[propext, Classical.choice, Quot.sound]`，无 `m = 1` / `n = 2` 限制、无代理极分解、无未证 `f, g` 单调或导数假设；修复了全部隐式 `m`、`hG_m` 可测性、`integral_pos_of_ae_pos` 及 `toMat` 对齐细节（仅保留 `wideProjOp_props` 1 条无害 `unusedVariables` 警告 `hQ2`）。
+- **下一小时触发高价值目标（`D45 Stage 2` 自主 Grokking 闭环蓝图已在 Python 验证完毕）**：
+  - 在 `D45AttnGrokDelayedPlateauStage1.lean` 的耦合 `(N + 2)` 参数系统 `attnGrokFullStep` 上，Python 已对 `N = 64, 100, 128, 256`、`T = N`、`λ = 10⁻⁴..10⁻⁵` 验证了**四次项精确对消准稳态下界**：
+    `e_t ≥ λ (1 + w p (1 - p) β) / (λ + 1/N + p² + w² p² (1 - p)²)`（全程 `min_r = 1.0000`；放宽为 `c_e = 0.90` 后在 `β ∈ [0, 4.4], w ∈ [0, 3.4], p ≤ 0.3` 上 1 步边界裕度恒为 `+0.0918 > 0`），直接把 `w² p² (1 - p)² β` 在 `Δβ` 中精确消掉，得到 `N w p (1 - p) > (1 + N λ + N p²) β`！
+  - Phase 1 不变量 `m ≤ w ≤ (3/2) m`、`β ≤ m / 2`、`β ≥ (3/8) m² - 2 m / N` 在 `N = 64..256` 全部成立，退出时 `w ≥ 0.83, β ≥ 0.34, m ≥ 0.75`，随后 `β` 以 `Θ(η λ)` 指数逃逸至 `p ≥ 1/4`，再接入 `D45 Stage 1` 的 `attnGrokRed_phase3_exp_m_decay` 即可闭环**完全自主、零假设**的 Phase 1 (`O(N/η)`) → Phase 2 (`Ω(1/(ηλ))` 延迟平台) → Phase 3 (`O(log T/(ηλ))` 顿悟、`testLoss ≤ 1/50`) 端到端定理！
