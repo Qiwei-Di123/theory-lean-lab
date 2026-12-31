@@ -9511,3 +9511,23 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：主要梯度/停滞/饥饿/Top-1 定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**（其中 `frozen_vs_joint_gate_starvation` 与 `multiSel_per_channel_breaks_balance_2x2` 兼具 **`COUNTEREXAMPLE`** 角色）；`multiSel_shared_gate_balance_deriv_zero` = **`IDENTITY` / `EXACT_INSTANCE`**；综合 witness = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步补充 `A47` **`🟢 VERIFIED`**，并诚实**维持 `🟡 PROTOTYPE`**（联合 straight-through Top-k 轨迹及从 `w₀ = 1` 出发的 Phase-0 收缩仍开放）。
+
+---
+
+## `O51` 有限步 Frobenius 归一化 `NS_k` 非对称非交换全局收敛、`β/λ` 谱包络与非对称极分解离散周期障碍 (`O51FiniteNSAndAsymPolarCycles.lean`, `🟢 VERIFIED`, 320 个 Lean 文件 / 8,065 个 Lake 任务)
+- **验证凭证**：commit `6120fee` · CI run `53055395254` / job `164287406478` · `lake build` **`8065/8065` 成功**（`O51FiniteNSAndAsymPolarCycles` **`34s`**，**0 errors, 0 `sorry`, 0 warnings**；`TheoryLab` **`4.1s`**）· `check_integrity.py` 通过（`320` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 3961 declarations (visited 78393 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**23/23** 条 `O51FiniteNS` 公理检查全部干净）。
+- **一句话白话**：直接补齐 **`O-1`** 两大长期缺口：
+  1. **用真实有限步 `NS_k` 替换理想极分解**：对**任意**矩阵尺寸 `m × n`、**任意**迭代步数 `k : ℕ`、**任意**秩（零 `σ_min` 下界、零交换性 `[R₀, C] = 0`！），Frobenius 归一化 `NS_k`（含 Keller Jordan 现实版 Muon 五次多项式，尽管 `φ_J(1) = 0.701 ≠ 1`！）仍满足 `(α, β)` 方向对齐与谱范数封顶，在非对称 `O47` 几何下全局指数收敛（速率只缩放 `(α/β)²`，**零损失底**），固定步长进入 `O(η²)` 吸收球，带权重衰减满足 **`β / λ`** 谱范数包络（Jordan 版为 `121 / (100 λ)`，三次/最平五次为 `1 / λ`）；
+  2. **封锁非对称极分解高阶离散周期**：对任意维度 `n`、任意对称矩阵 `Aᵀ = A` 与任意 `η > 0`，`1 × n` 归一化梯度迭代**绝对不存在 3-周期与最小 4-周期**；对对角 `C = diag(c₀, c₁)` 的 `2 × 2` 矩阵，留在 `{det > 0}` 内的任意 `k`-周期都退化为 **2-周期**（同时给出开集 2-周期陷阱）；并且用正交严格强制旋转矩阵 `R(-π/6)` 证出**对称性 `Aᵀ = A` 不可删**！
+- **成立前提（与被 Lean 抓出的锐利边界 / 防作弊核查）**：
+  - **锐利修正（`nsJordan_exceeds_six_fifths`）**：`O04` 之前分析的 `[17/25, 6/5]` 子区间**不能**上界覆盖整个 `[0, 1]`，因为 `nsJordan (11/20) ≈ 1.20237 > 6/5 = 1.2`！本文件把不变带扩到 **`[1/2, 121/100] → [17/25, 121/100]`**，用分段导数夹逼证明**全部 `s ∈ [0, 1]` 与全部 `k : ℕ`** 都有 `(17/25) s ≤ nsJordan^[k] s ≤ 121/100`（零 `s_lo` 截断！）。
+  - **历史编号说明**：回滚前的旧 `O51LQRRiccatiKalmanAndPontryagin.lean` 已归档在 `TheoryLab/Support/LQRRiccatiKalmanAndPontryagin.lean`（未改动 `renumber_map.json`）；本文件沿用紧邻 `O50` 的 `O51` 槽位。
+  - **透明边界披露（`MINOR_DIFF`）**：(a) `finiteNS_asym_global_exp_conv` 使用确定性几何衰减步长与无动量/无噪声的精确 Frobenius 归一化 `frobNormNS`（未涵盖动量与随机批 `NS_k`）；(b) `asymPolar_mat2_det_pos_no_period_ge_3` 假设对角 `C = diag(c₀, c₁)` 且整条周期留在 `{det R_t > 0}` 内（变号 `det` 跃迁、`1 × n` 的 `k ≥ 5` 周期及一般 `n ≥ 3` 矩阵周期仍开放）。
+- **极简具体例子**：
+  1. **Jordan `NS_5` 峰值越界与谱包络**：`nsJordan (11/20) > 6/5`，但全 `[0, 1]` 上被 `[17/25 · s, 121/100]` 牢牢锁死；在 `R₀ = ![![8/15, -2/15], ![8/15, 8/15]]`、`λ = 1/2, η = 1` 下，一步 WD + Jordan `NS_5` 严格满足 `SpecLe ≤ 121/50 + (1/2)(1 - 121/50)`；
+  2. **纯有理数非交换各向异性 `2 × 2` 2-周期陷阱**：`C = diag(4, 1)`、`(a, b) = (1/2, 0)`（故 `C^{1/2} = diag(2, 1)`）、`η = 1`、`R₀ = ![![8/15, -2/15], ![8/15, 8/15]]` 满足 `[R₀, C] ≠ 0`、`R₀ᵀ ≠ R₀`、`det R₀ = 16/45 > 0`、`rPlus(G₀) < 3/2`，精确产生 **`P₁ = -P₀`、`R₂ = R₀`、`R₁ ≠ R₀`**；
+  3. **非对称严格强制 3-周期反例**：`A = R(-π/6) = ![![√3/2, 1/2], ![-1/2, √3/2]]` 满足正交 `Aᵀ A = I₂` 且严格强制 `vᵀ A v = (√3/2) ‖v‖₂² > 0`（仅违背 `Aᵀ = A`），却对任意 `η > 0` 存在精确等边三角形 3-周期！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：全部通用 `NS_k` / 收敛 / 吸收球 / 谱包络 / 周期障碍定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`nsJordan_exceeds_six_fifths`、`nonsym_coercive_period3_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；综合 witness = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`O-1`** 同步补充 `O51` **`🟢 VERIFIED`**，并诚实维持 **`✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer)`**（动量/随机批有限 `NS_k`、变号 `det` `2 × 2`、`1 × n` `k ≥ 5` 及一般 `n ≥ 3` 矩阵周期仍开放）。
+

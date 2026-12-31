@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `59b6c70`, committed `2026-12-31 22:47:46 +0000`)
-- **Generated**: `2026-12-31 22:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 319 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `319` Lean files (`335,970` lines), **`2263`** public `theorem` declarations, **`1667`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=54 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6120fee`, committed `2026-12-31 23:27:26 +0000`)
+- **Generated**: `2026-12-31 23:33 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 320 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `320` Lean files (`337,929` lines), **`2284`** public `theorem` declarations, **`1669`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -134,7 +134,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36, A39, A41, A43, A44, A45, A46` — deterministic envelopes, `A36` linear ResNet GD, `A39`/`A41` `tanh` + `RMSNorm_ε` finite-step GD, `A43` multi-token self-attention perturbation bounds, `A… |
 | **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), & `A38` antipodal `… |
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40, A42` — structural equivalences, LTI SSM identities, `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE, `A40` coupled task+aux MoE joint training, AND `A42` (`285` files, **`3,181` decls**, **`0` warnings**!) general `(N, E, d)` multi-token input-dependent MoE gradients & Switch bounds, `y = s·c` separation (linear `≥ 1/2` vs auto-balanced `L_aux ≡ 1`, zero-WD exp conv & expert-WD emergent hard routing `p_0(+1) ≥ 1 - (e^{2β₀} + η lamW t/4)⁻¹ → 1`), and copy-with-distractors SSM separation (all stable LTI `|a| ≤ 1` collapse `≥ T/(T+1)`, unstable `|a|>1` blowup `2|a|^T` vs BIBO-stable `|h_T| ≤ 1` gated selective-SSM zero-saddle `O(t^{-1/2})` GD convergence for all `η > 0`); AND **`A47` (`319` files, `3,938` decls, `8064/8064` jobs, `27s` build, CI `53050829317`, `0` errors, `0` `sorry`, `14/14` axioms clean)**: matrix-valued multi-channel selective-SSM (`multiSelGradC`/`B`, shared-gate `C01` balance conservation vs. `d = 2` per-channel `-73/256` breaking), joint `(α, b, c)` Wiener-shrinkage `Ω((8/5)^{2T}/(η T))` exponential gate-starvation plateau (`L_t ≥ 1/3` for `t ≤ 10,000` at `T = 20` vs. `A42` frozen `≥ 1/9`), and Top-1 MoE open dead-expert zero-gradient trap (`|β| < r₀`, `L ≥ 1/2`) vs. active `(2, 2)` exp conv (`(1 - η/2)^{2t}`) & bias-augmented `switchXAug` Switch aux escape; open: coupled straight-through Top-k `(R, W)` trajectories & Phase-0 shrinkage from `w₀ = 1`. |
-| **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O46, O47, O48, A45` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` Pauli split,… |
+| **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O46, O47, O48, A45, O51` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` Pauli sp… |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω| ` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exa… |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; AND `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam**… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37, O49, O50` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a 3-parameter learned-rotation witness; **`O49`** (`302` fil… |
@@ -285,7 +285,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A46`** (6 thms): A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction,…
 - **`A47`** (14 thms): A47 (`A-5` | `C01 × A07 × A42`): — Coupled Multi-Channel Matrix Selective-SSM `(α, W_B, W_C)` & Sparse Top-1 M…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (54 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (55 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -340,6 +340,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O48`** (8 thms): O48 (`C × O` | `C01 × C05 × E07 × O26 × O37 × O45`): — Gauge-Covariant Two-Sided Polar Balance Preservation on…
 - **`O49`** (21 thms): O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (Wi…
 - **`O50`** (6 thms): O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance,…
+- **`O51`** (21 thms): O51 (`O-1` | `O04 × O07 × E08 × O44 × O45 × O47`): — Finite-Iteration Newton–Schulz Non-Commuting Asymmetric M…
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (49 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -2021,6 +2022,230 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `O51` — O51 (`O-1` | `O04 × O07 × E08 × O44 × O45 × O47`): — Finite-Iteration Newton–Schulz Non-Commuting Asymmetric Muon Convergence, — Universal Period-3 / Minimal Period-4 Cycle Impossi
+*File*: `TheoryLab/NNSubRiemannian/O51FiniteNSAndAsymPolarCycles.lean` (1959 lines | 21 theorems, 2 lemmas, 1 defs)
+
+**Definitions**: `frobNormNS`
+
+```lean
+theorem nsCubic_ratio_and_band {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) (k : ℕ) :
+    s ≤ nsCubic^[k] s ∧ nsCubic^[k] s ≤ 1
+
+theorem nsFlat5_ratio_and_band {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) (k : ℕ) :
+    s ≤ nsFlat5^[k] s ∧ nsFlat5^[k] s ≤ 1
+
+theorem nsJordan_exceeds_six_fifths : (6 : ℝ) / 5 < nsJordan (11 / 20)
+
+theorem nsJordan_maps_half_121 {s : ℝ} (hlo : 1 / 2 ≤ s) (hhi : s ≤ 121 / 100) :
+    17 / 25 ≤ nsJordan s ∧ nsJordan s ≤ 121 / 100
+
+theorem nsJordan_ratio_and_band {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) (k : ℕ) :
+    (17 / 25 : ℝ) * s ≤ nsJordan^[k] s ∧ nsJordan^[k] s ≤ 121 / 100
+
+theorem frobNormNS_cert_of_band {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
+    (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (hband : ∀ s : ℝ, 0 ≤ s → s ≤ 1 →
+      α * s ≤ (nsScalar a b c)^[k] s ∧ (nsScalar a b c)^[k] s ≤ β)
+    (G : Matrix (Fin m) (Fin n) ℝ) :
+    α * frobNorm G ≤ frobInner G (frobNormNS a b c k G) ∧
+    frobNormSq (frobNormNS a b c k G) ≤ β ^ 2 * (min m n : ℝ) ∧
+    SpecLe (frobNormNS a b c k G) β
+
+theorem frobNormNS_jordan_cert {m n : ℕ} (k : ℕ) (G : Matrix (Fin m) (Fin n) ℝ) :
+    (17 / 25 : ℝ) * frobNorm G ≤ frobInner G (frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) k G) ∧
+    frobNormSq (frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) k G) ≤
+      (121 / 100 : ℝ) ^ 2 * (min m n : ℝ) ∧
+    SpecLe (frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) k G) (121 / 100)
+
+theorem frobNormNS_cubic_cert {m n : ℕ} (k : ℕ) (G : Matrix (Fin m) (Fin n) ℝ) :
+    frobNorm G ≤ frobInner G (frobNormNS (3 / 2) (-1 / 2) 0 k G) ∧
+    frobNormSq (frobNormNS (3 / 2) (-1 / 2) 0 k G) ≤ (min m n : ℝ) ∧
+    SpecLe (frobNormNS (3 / 2) (-1 / 2) 0 k G) 1
+
+theorem frobNormNS_flat5_cert {m n : ℕ} (k : ℕ) (G : Matrix (Fin m) (Fin n) ℝ) :
+    frobNorm G ≤ frobInner G (frobNormNS (15 / 8) (-5 / 4) (3 / 8) k G) ∧
+    frobNormSq (frobNormNS (15 / 8) (-5 / 4) (3 / 8) k G) ≤ (min m n : ℝ) ∧
+    SpecLe (frobNormNS (15 / 8) (-5 / 4) (3 / 8) k G) 1
+
+theorem finiteNS_asym_lyapunov_one_step {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    (R X : Matrix (Fin m) (Fin n) ℝ) {a b η : ℝ}
+    (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i) :
+    asymLyap Q c a b (R - η • (X * orthDiag Q (fun i => c i ^ (-b)))) - asymLyap Q c a b R =
+      -η * frobInner (R * orthDiag Q (fun i => c i ^ (1 - a))) X +
+      (η ^ 2 / 2) * frobInner X (X * orthDiag Q (fun i => c i ^ (1 - (a + b))))
+
+theorem finiteNS_asym_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    {a b c_lo c_hi α β : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hc_lo : 0 < c_lo) (hlo : ∀ i, c_lo ≤ c i) (hhi : ∀ i, c i ≤ c_hi)
+    (hα_pos : 0 < α) (hβ_pos : 0 < β) (hα_le_β : α ≤ β)
+    (R X : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (hinner : ∀ t, α * frobNorm (R t * orthDiag Q (fun i => c i ^ (1 - a))) ≤
+      frobInner (R t * orthDiag Q (fun i => c i ^ (1 - a))) (X t))
+    (hfn : ∀ t, frobNormSq (X t) ≤ β ^ 2 * (min m n : ℝ))
+    (hstep : ∀ t,
+      let κ := c_hi / c_lo
+      let rMin : ℝ := (min m n : ℝ)
+      let α_eff : ℝ := (α / β) ^ 2 / (rMin * κ ^ |1 - (a + b)|)
+      let q : ℝ := Real.sqrt (1 - α_eff / 4)
+      let w_min : ℝ := min (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
+      let w_max : ℝ := max (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
+      let η := (α * Real.sqrt (2 * w_min * asymLyap Q c a b (R 0)) /
+        (2 * β ^ 2 * w_max * rMin)) * q ^ t
+      R (t + 1) = R t - η • (X t * orthDiag Q (fun i => c i ^ (-b)))) :
+    let κ := c_hi / c_lo
+    let rMin : ℝ := (min m n : ℝ)
+    let α_eff : ℝ := (α / β) ^ 2 / (rMin * κ ^ |1 - (a + b)|)
+    ∀ t : ℕ,
+      asymLyap Q c a b (R t) ≤ (1 - α_eff / 4) ^ t * asymLyap Q c a b (R 0) ∧
+      trueLoss Q c (R t) ≤ κ ^ |a - b| * (1 - α_eff / 4) ^ t * trueLoss Q c (R 0)
+
+theorem finiteNS_asym_jordan_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (k : ℕ)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    {a b c_lo c_hi : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hc_lo : 0 < c_lo) (hlo : ∀ i, c_lo ≤ c i) (hhi : ∀ i, c i ≤ c_hi)
+    (R : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (hstep : ∀ t,
+      let κ := c_hi / c_lo
+      let rMin : ℝ := (min m n : ℝ)
+      let α_eff : ℝ := ((17 / 25 : ℝ) / (121 / 100)) ^ 2 / (rMin * κ ^ |1 - (a + b)|)
+      let q : ℝ := Real.sqrt (1 - α_eff / 4)
+      let w_min : ℝ := min (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
+      let w_max : ℝ := max (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
+      let η := ((17 / 25 : ℝ) * Real.sqrt (2 * w_min * asymLyap Q c a b (R 0)) /
+        (2 * (121 / 100) ^ 2 * w_max * rMin)) * q ^ t
+      let X := frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) k
+        (R t * orthDiag Q (fun i => c i ^ (1 - a)))
+      R (t + 1) = R t - η • (X * orthDiag Q (fun i => c i ^ (-b)))) :
+    let κ := c_hi / c_lo
+    let rMin : ℝ := (min m n : ℝ)
+    let α_eff : ℝ := ((17 / 25 : ℝ) / (121 / 100)) ^ 2 / (rMin * κ ^ |1 - (a + b)|)
+    ∀ t : ℕ,
+      asymLyap Q c a b (R t) ≤ (1 - α_eff / 4) ^ t * asymLyap Q c a b (R 0) ∧
+      trueLoss Q c (R t) ≤ κ ^ |a - b| * (1 - α_eff / 4) ^ t * trueLoss Q c (R 0)
+
+theorem finiteNS_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
+    {a b c_lo c_hi α β η : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hc_lo : 0 < c_lo) (hlo : ∀ i, c_lo ≤ c i) (hhi : ∀ i, c i ≤ c_hi)
+    (hα_pos : 0 < α) (hβ_pos : 0 < β) (hη : 0 < η)
+    (R X : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    (hinner : ∀ t, α * frobNorm (R t * orthDiag Q (fun i => c i ^ (1 - a))) ≤
+      frobInner (R t * orthDiag Q (fun i => c i ^ (1 - a))) (X t))
+    (hfn : ∀ t, frobNormSq (X t) ≤ β ^ 2 * (min m n : ℝ))
+    (hstep : ∀ t, R (t + 1) = R t - η • (X t * orthDiag Q (fun i => c i ^ (-b)))) :
+    let rMin : ℝ := (min m n : ℝ)
+    let w_min : ℝ := min (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
+    let w_max : ℝ := max (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
+    let B_abs : ℝ := (η ^ 2 * β ^ 2 * rMin / 2) *
+      (β ^ 2 * rMin * w_max ^ 2 / (α ^ 2 * w_min) + w_max)
+    (∃ T : ℕ, asymLyap Q c a b (R T) ≤ B_abs) ∧
+    (∀ t : ℕ, asymLyap Q c a b (R t) ≤ B_abs → asymLyap Q c a b (R (t + 1)) ≤ B_abs)
+
+theorem finiteNS_wd_spec_envelope {m n : ℕ}
+    (W X : ℕ → Matrix (Fin m) (Fin n) ℝ)
+    {η lam s₀ β : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
+    (_hβ : 0 ≤ β) (hW0 : SpecLe (W 0) s₀) (hX : ∀ t, SpecLe (X t) β)
+    (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t - η • X t) (t : ℕ) :
+    SpecLe (W t) (β / lam + (1 - η * lam) ^ t * (s₀ - β / lam))
+
+theorem asymPolar_no_period3_cycle {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) (hA_sym : Aᵀ = A)
+    {η : ℝ} (hη : 0 < η)
+    (x u : Fin 3 → (Fin n → ℝ)) (r : Fin 3 → ℝ)
+    (hr : ∀ t, 0 < r t)
+    (hu_unit : ∀ t, dotProduct (u t) (u t) = 1)
+    (hAx : ∀ t, A.mulVec (x t) = r t • u t)
+    (hstep : ∀ t : Fin 3, x (t + 1) = x t - η • u t) : False
+
+theorem asymPolar_no_minimal_period4_cycle {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) (hA_sym : Aᵀ = A)
+    {η : ℝ} (hη : 0 < η)
+    (x u : Fin 4 → (Fin n → ℝ)) (r : Fin 4 → ℝ)
+    (hr : ∀ t, 0 < r t)
+    (hu_unit : ∀ t, dotProduct (u t) (u t) = 1)
+    (hAx : ∀ t, A.mulVec (x t) = r t • u t)
+    (hstep : ∀ t : Fin 4, x (t + 1) = x t - η • u t) :
+    x 2 = x 0 ∧ x 3 = x 1 ∧ u 1 = -u 0
+
+theorem asymPolar_metric_no_period3_or_min4 {n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a b η : ℝ) (hη : 0 < η) :
+    let A := orthDiag Q (fun i => c i ^ (1 - (a + b)))
+    (∀ (x u : Fin 3 → (Fin n → ℝ)) (r : Fin 3 → ℝ),
+      (∀ t, 0 < r t) → (∀ t, dotProduct (u t) (u t) = 1) →
+      (∀ t, A.mulVec (x t) = r t • u t) →
+      (∀ t, x (t + 1) = x t - η • u t) → False) ∧
+    (∀ (x u : Fin 4 → (Fin n → ℝ)) (r : Fin 4 → ℝ),
+      (∀ t, 0 < r t) → (∀ t, dotProduct (u t) (u t) = 1) →
+      (∀ t, A.mulVec (x t) = r t • u t) →
+      (∀ t, x (t + 1) = x t - η • u t) →
+      x 2 = x 0 ∧ x 3 = x 1 ∧ u 1 = -u 0)
+
+theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} [NeZero k]
+    {c₀ c₁ a b η : ℝ} (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) (hη : 0 < η)
+    (R : Fin k → Matrix (Fin 2) (Fin 2) ℝ)
+    (hdet : ∀ t, 0 < R t 0 0 * R t 1 1 - R t 0 1 * R t 1 0)
+    (hstep : ∀ t : Fin k,
+      let G := R t * Matrix.diagonal ![c₀ ^ (1 - (a + b)), c₁ ^ (1 - (a + b))]
+      R (t + 1) = R t - η • ((rPlus G)⁻¹ • rotPart G)) :
+    ∀ t : Fin k, R (t + 2) = R t
+
+theorem asymPolar_mat2_det_pos_open_period2_trap
+    {c₀ c₁ a b η : ℝ} (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) (hη : 0 < η)
+    (R₀ : Matrix (Fin 2) (Fin 2) ℝ)
+    (hdet0 : 0 < R₀ 0 0 * R₀ 1 1 - R₀ 0 1 * R₀ 1 0)
+    (hsmall : rPlus (R₀ * Matrix.diagonal ![c₀ ^ (1 - (a + b)), c₁ ^ (1 - (a + b))]) <
+      η * (c₀ ^ (1 - (a + b)) + c₁ ^ (1 - (a + b))) / 2) :
+    let G₀ := R₀ * Matrix.diagonal ![c₀ ^ (1 - (a + b)), c₁ ^ (1 - (a + b))]
+    let P₀ := (rPlus G₀)⁻¹ • rotPart G₀
+    let R₁ := R₀ - η • P₀
+    let G₁ := R₁ * Matrix.diagonal ![c₀ ^ (1 - (a + b)), c₁ ^ (1 - (a + b))]
+    let P₁ := (rPlus G₁)⁻¹ • rotPart G₁
+    P₁ = -P₀ ∧ R₁ - η • P₁ = R₀ ∧ R₁ ≠ R₀
+
+theorem nonsym_coercive_period3_counterexample {η : ℝ} (hη : 0 < η) :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := ![![Real.sqrt 3 / 2, 1 / 2], ![-1 / 2, Real.sqrt 3 / 2]]
+    let x : Fin 3 → (Fin 2 → ℝ) := ![
+      ![η / Real.sqrt 3, 0],
+      ![-η / (2 * Real.sqrt 3), η / 2],
+      ![-η / (2 * Real.sqrt 3), -η / 2]]
+    let u : Fin 3 → (Fin 2 → ℝ) := ![
+      ![Real.sqrt 3 / 2, -1 / 2],
+      ![0, 1],
+      ![-Real.sqrt 3 / 2, -1 / 2]]
+    let r : Fin 3 → ℝ := fun _ => η / Real.sqrt 3
+    Aᵀ ≠ A ∧ Aᵀ * A = 1 ∧
+    (∀ v : Fin 2 → ℝ, dotProduct v (A.mulVec v) = (Real.sqrt 3 / 2) * dotProduct v v) ∧
+    (∀ t, 0 < r t) ∧ (∀ t, dotProduct (u t) (u t) = 1) ∧
+    (∀ t, A.mulVec (x t) = r t • u t) ∧
+    (∀ t : Fin 3, x (t + 1) = x t - η • u t)
+
+theorem o51_finite_ns_and_asym_cycles_witness :
+    ((6 : ℝ) / 5 < nsJordan (11 / 20)) ∧
+    (∀ s : ℝ, 0 ≤ s → s ≤ 1 → (17 / 25 : ℝ) * s ≤ nsJordan^[5] s ∧ nsJordan^[5] s ≤ 121 / 100) ∧
+    (let C : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 1]
+     let R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 15, -2 / 15], ![8 / 15, 8 / 15]]
+     let G₀ := R₀ * Matrix.diagonal ![(4 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0)), (1 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0))]
+     let P₀ := (rPlus G₀)⁻¹ • rotPart G₀
+     let R₁ := R₀ - (1 : ℝ) • P₀
+     let G₁ := R₁ * Matrix.diagonal ![(4 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0)), (1 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0))]
+     let P₁ := (rPlus G₁)⁻¹ • rotPart G₁
+     R₀ * C ≠ C * R₀ ∧ R₀ᵀ ≠ R₀ ∧
+     R₀ 0 0 * R₀ 1 1 - R₀ 0 1 * R₀ 1 0 = 16 / 45 ∧
+     P₁ = -P₀ ∧ R₁ - (1 : ℝ) • P₁ = R₀ ∧ R₁ ≠ R₀) ∧
+    (let R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 15, -2 / 15], ![8 / 15, 8 / 15]]
+     SpecLe ((1 - (1 : ℝ) * (1 / 2)) • R₀ -
+       (1 : ℝ) • frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) 5 R₀)
+       (121 / 50 + (1 / 2) * (1 - 121 / 50))) ∧
+    (∃ (A : Matrix (Fin 2) (Fin 2) ℝ) (x u : Fin 3 → (Fin 2 → ℝ)) (r : Fin 3 → ℝ),
+      Aᵀ ≠ A ∧ Aᵀ * A = 1 ∧
+      (∀ t, 0 < r t) ∧ (∀ t, dotProduct (u t) (u t) = 1) ∧
+      (∀ t, A.mulVec (x t) = r t • u t) ∧
+      (∀ t : Fin 3, x (t + 1) = x t - (1 : ℝ) • u t))
+
+```
+
 ### `A47` — A47 (`A-5` | `C01 × A07 × A42`): — Coupled Multi-Channel Matrix Selective-SSM `(α, W_B, W_C)` & Sparse Top-1 MoE `(R, W)`
 *File*: `TheoryLab/NNSubRiemannian/A47MultiChannelSelSSMAndTop1MoE.lean` (970 lines | 14 theorems, 0 lemmas, 15 defs)
 
@@ -2126,150 +2351,5 @@ theorem a47_multichannel_selssm_and_top1_moe_witness :
       let p := (fun (u0, u1) => (u0 - (u0 - 1) / 2, u1 - (u1 + 1) / 2))^[t] (0, 0)
       top1MoeTaskLoss 0 1 p.1 p.2 = (1 / 2 : ℝ) ^ (2 * t + 1)) ∧
     1 < A42MoESSM.mtMoeBatchAuxLoss ![![(1 : ℝ) / 2, 0, 0], ![-1 / 2, 0, 0]] switchXAug
-
-```
-
-### `D47` — D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separation, — Non-Asymptotic Effective-Rank Benign Overfitting & PSD Resolve
-*File*: `TheoryLab/NNSubRiemannian/D47AnisotropicSignalPriorAndEffRank.lean` (1101 lines | 14 theorems, 8 lemmas, 11 defs)
-
-**Definitions**: `silvS3`, `silvB0`, `silvB3`, `tailSum`, `tailSqSum`, `headInvSignal`, `tailSignal`, `euclNormSq`, `euclNorm`, `IsMatrixPSD`, `OpNormLe`
-
-```lean
-theorem hasDerivAt_anisoRisk_v {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    (β : Fin p → ℝ) {γ σ v : ℝ} (hγ : 0 < γ) (hv : 0 < v) (hF : 0 ≤ D42AnisoDD.silvF s γ v) :
-    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
-      ((2 / D42AnisoDD.silvD s γ v) *
-        ((γ / (p : ℝ)) * v * (D42AnisoDD.anisoRisk s β γ σ v + σ ^ 2) * silvS3 s v -
-          silvB3 s β v)) v
-
-theorem hasDerivAt_anisoRisk_v_weighted_sum {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ}
-    (hs : ∀ k, 0 < s k) (β : Fin p → ℝ) {γ σ v : ℝ} (hγ : 0 < γ) (hv : 0 < v)
-    (hF : 0 ≤ D42AnisoDD.silvF s γ v) :
-    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
-      ((2 / ((p : ℝ) * D42AnisoDD.silvD s γ v)) *
-        ∑ k : Fin p, (s k ^ 2 / (1 + s k * v) ^ 3) *
-          (γ * v * (D42AnisoDD.anisoRisk s β γ σ v + σ ^ 2) - (p : ℝ) * β k ^ 2)) v
-
-theorem anisoRisk_deriv_v_iso_bridge {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    (β : Fin p → ℝ) {γ σ r lam v : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam) (hv : 0 < v)
-    (hFv : D42AnisoDD.silvF s γ v = lam) (hβ : ∀ k, β k ^ 2 = r ^ 2 / (p : ℝ)) :
-    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
-      ((2 * γ / ((p : ℝ) * D42AnisoDD.silvD s γ v ^ 2)) *
-        (σ ^ 2 - r ^ 2 * lam / γ) * v * silvS3 s v) v
-
-theorem blt_ridge_v_sandwich {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h2k : 2 * k ≤ n)
-    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) {sTail lam v : ℝ}
-    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
-    (hlam : 0 ≤ lam) (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k + (n : ℝ) * lam)
-    (hv : 0 < v) (hFv : D42AnisoDD.silvF s ((p : ℝ) / (n : ℝ)) v = lam) :
-    let effS := tailSum s k + (n : ℝ) * lam
-    0 < effS ∧
-    (n : ℝ) / (2 * effS) ≤ v ∧
-    v ≤ 2 * (n : ℝ) / effS
-
-theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h4k : 4 * k ≤ n)
-    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) (β : Fin p → ℝ) {σ sTail lam v : ℝ}
-    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
-    (hlam : 0 ≤ lam) (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k + (n : ℝ) * lam)
-    (hr2 : 16 * (n : ℝ) * tailSqSum s k ≤ (tailSum s k + (n : ℝ) * lam) ^ 2)
-    (hv : 0 < v) (hFv : D42AnisoDD.silvF s ((p : ℝ) / (n : ℝ)) v = lam) :
-    let γ := (p : ℝ) / (n : ℝ)
-    let effS := tailSum s k + (n : ℝ) * lam
-    let varRate := (k : ℝ) / (n : ℝ) + 4 * (n : ℝ) * tailSqSum s k / effS ^ 2
-    let biasRate := (4 / (n : ℝ) ^ 2) * effS ^ 2 * headInvSignal s β k + tailSignal s β k
-    (1 / 2 : ℝ) ≤ D42AnisoDD.silvD s γ v ∧
-    D42AnisoDD.anisoVar s γ σ v ≤ 2 * σ ^ 2 * varRate ∧
-    D42AnisoDD.anisoBias s β γ v ≤ 2 * biasRate ∧
-    D42AnisoDD.anisoRisk s β γ σ v ≤ 2 * biasRate + 2 * σ ^ 2 * varRate
-
-theorem blt_ridgeless_exists_and_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h4k : 4 * k ≤ n)
-    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) (β : Fin p → ℝ) {σ sTail : ℝ}
-    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
-    (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k)
-    (hr2 : 16 * (n : ℝ) * tailSqSum s k ≤ tailSum s k ^ 2) :
-    let γ := (p : ℝ) / (n : ℝ)
-    let S := tailSum s k
-    let varRate := (k : ℝ) / (n : ℝ) + 4 * (n : ℝ) * tailSqSum s k / S ^ 2
-    let biasRate := (4 / (n : ℝ) ^ 2) * S ^ 2 * headInvSignal s β k + tailSignal s β k
-    ∃! v₀ : ℝ, 0 < v₀ ∧ D42AnisoDD.silvF s γ v₀ = 0 ∧
-      (1 / 2 : ℝ) ≤ D42AnisoDD.silvD s γ v₀ ∧
-      D42AnisoDD.anisoVar s γ σ v₀ ≤ 2 * σ ^ 2 * varRate ∧
-      D42AnisoDD.anisoBias s β γ v₀ ≤ 2 * biasRate ∧
-      D42AnisoDD.anisoRisk s β γ σ v₀ ≤ 2 * biasRate + 2 * σ ^ 2 * varRate
-
-theorem twoEig_ridgeless_exact {a : ℝ} (ha : 0 < a) (σ : ℝ) :
-    let s : Fin 2 → ℝ := ![a ^ 2, 1]
-    D42AnisoDD.silvF s 2 a⁻¹ = 0 ∧
-    D42AnisoDD.silvD s 2 a⁻¹ = 2 * a / (1 + a) ^ 2 ∧
-    D42AnisoDD.anisoRisk s ![1, 0] 2 σ a⁻¹ = a / 2 + σ ^ 2 * (a ^ 2 + 1) / (2 * a) ∧
-    D42AnisoDD.anisoRisk s ![0, 1] 2 σ a⁻¹ = a / 2 + σ ^ 2 * (a ^ 2 + 1) / (2 * a)
-
-theorem twoEig_aligned_ridgeless_strictly_optimal :
-    let s : Fin 2 → ℝ := ![100, 1]
-    let β : Fin 2 → ℝ := ![1, 0]
-    D42AnisoDD.silvF s 2 (1 / 10) = 0 ∧
-    D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) = 501 / 80 ∧
-    ∀ lam v : ℝ, 0 < lam → 0 < v → D42AnisoDD.silvF s 2 v = lam →
-      D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) < D42AnisoDD.anisoRisk s β 2 (1 / 2) v
-
-theorem twoEig_zero_noise_ridge_beats_ridgeless {a : ℝ} (ha : 8 / 3 < a) :
-    let s : Fin 2 → ℝ := ![a ^ 2, 1]
-    let β : Fin 2 → ℝ := ![0, 1]
-    let v : ℝ := (a ^ 2)⁻¹
-    let lam : ℝ := a ^ 2 * (a ^ 2 - 1) / (2 * (a ^ 2 + 1))
-    0 < lam ∧ 0 < v ∧
-    D42AnisoDD.silvF s 2 v = lam ∧
-    D42AnisoDD.anisoRisk s β 2 0 v = 4 * a ^ 4 / (3 * (a ^ 2 + 1) ^ 2 - 4) ∧
-    D42AnisoDD.anisoRisk s β 2 0 v < 4 / 3 ∧
-    4 / 3 < D42AnisoDD.anisoRisk s β 2 0 a⁻¹
-
-theorem ridge_linear_system_exists_unique {p : ℕ} {A : Matrix (Fin p) (Fin p) ℝ}
-    (hA : IsMatrixPSD A) {lam : ℝ} (hlam : 0 < lam) (w : Fin p → ℝ) :
-    ∃! β : Fin p → ℝ,
-      (A + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
-      euclNorm β ≤ lam⁻¹ * euclNorm w
-
-theorem ridge_estimator_and_risk_stability {p : ℕ}
-    {A Ahat : Matrix (Fin p) (Fin p) ℝ}
-    (hA : IsMatrixPSD A) (hAhat : IsMatrixPSD Ahat)
-    {ε L_A lam : ℝ} (hε : 0 ≤ ε) (hLA : 0 ≤ L_A) (hlam : 0 < lam)
-    (hdiff : OpNormLe (A - Ahat) ε) (hboundA : OpNormLe A L_A) (w : Fin p → ℝ) :
-    ∃ β βhat : Fin p → ℝ,
-      (A + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
-      (Ahat + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βhat = w ∧
-      euclNorm (βhat - β) ≤ (ε / lam ^ 2) * euclNorm w ∧
-      0 ≤ dotProduct (βhat - β) (A.mulVec (βhat - β)) ∧
-      dotProduct (βhat - β) (A.mulVec (βhat - β)) ≤
-        L_A * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2
-
-theorem d47_multispike_blt_witness :
-    let p : ℕ := 2 + 256
-    let γ : ℝ := (p : ℝ) / 16
-    let s : Fin p → ℝ := fun j => if j.val = 0 then 4 else if j.val = 1 then 1 else (256 : ℝ)⁻¹
-    let β : Fin p → ℝ := fun j => if j.val = 0 then 1 else 0
-    ∃ v₀ : ℝ, 0 < v₀ ∧ D42AnisoDD.silvF s γ v₀ = 0 ∧
-      D42AnisoDD.anisoRisk s β γ 1 v₀ ≤ 97 / 128 ∧
-      (121 / 129 : ℝ) ≤ D39DoubleDescent.ridgelessRisk γ 1 1 ∧
-      (97 / 128 : ℝ) < 121 / 129
-
-theorem d47_ridge_rescue_witness :
-    let p : ℕ := 1 + 16
-    let γ : ℝ := (p : ℝ) / 16
-    let s : Fin p → ℝ := fun j => if j.val = 0 then 1 else (16 : ℝ)⁻¹
-    tailSum s 1 < 2 * (16 : ℝ) * (16 : ℝ)⁻¹ ∧
-    ∃ v : ℝ, 0 < v ∧ D42AnisoDD.silvF s γ v = 1 ∧ D42AnisoDD.anisoVar s γ 1 v ≤ 1 / 6
-
-theorem d47_phase_separation_and_resolvent_witness :
-    (∃ v : ℝ, 0 < v ∧ D42AnisoDD.silvF ![100, 1] 2 v = 1 / 2 ∧
-      D42AnisoDD.anisoRisk ![100, 1] ![1, 0] 2 (1 / 2) (1 / 10) <
-        D42AnisoDD.anisoRisk ![100, 1] ![1, 0] 2 (1 / 2) v) ∧
-    (D42AnisoDD.silvF ![16, 1] 2 (1 / 16) = 120 / 17 ∧
-      D42AnisoDD.anisoRisk ![16, 1] ![0, 1] 2 0 (1 / 16) = 1024 / 863 ∧
-      D42AnisoDD.anisoRisk ![16, 1] ![0, 1] 2 0 (1 / 4) = 2 ∧
-      (1024 / 863 : ℝ) < 2) ∧
-    (∃ β βhat : Fin 2 → ℝ,
-      (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
-      (Matrix.diagonal ![41 / 10, 9 / 10] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
-      euclNorm (βhat - β) ≤ 1 / 10)
 
 ```

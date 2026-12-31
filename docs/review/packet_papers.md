@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `59b6c70`, committed `2026-12-31 22:47:46 +0000`)
-- **Generated**: `2026-12-31 22:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 319 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `319` Lean files (`335,970` lines), **`2263`** public `theorem` declarations, **`1667`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=54 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6120fee`, committed `2026-12-31 23:27:26 +0000`)
+- **Generated**: `2026-12-31 23:33 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 320 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `320` Lean files (`337,929` lines), **`2284`** public `theorem` declarations, **`1669`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
 
 ---
 ## Real-Paper Synthesis Atlas & General Theorem Pool (`PAPERS_ATLAS.md`)

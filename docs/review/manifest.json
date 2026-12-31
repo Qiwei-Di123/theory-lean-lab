@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "59b6c70",
-  "commit_date": "2026-12-31 22:47:46 +0000",
-  "generated_at": "2026-12-31 22:53 UTC",
+  "commit_sha": "6120fee",
+  "commit_date": "2026-12-31 23:27:26 +0000",
+  "generated_at": "2026-12-31 23:33 UTC",
   "integrity_passed": true,
-  "total_lean_files": 319,
-  "total_lines": 335970,
-  "total_theorems": 2263,
-  "total_lemmas": 1667,
+  "total_lean_files": 320,
+  "total_lines": 337929,
+  "total_theorems": 2284,
+  "total_lemmas": 1669,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 47,
-    "O": 54,
+    "O": 55,
     "D": 49,
     "M": 43
   },
   "recent_modules": [
+    {
+      "id": "O51",
+      "title": "O51 (`O-1` | `O04 × O07 × E08 × O44 × O45 × O47`): — Finite-Iteration Newton–Schulz Non-Commuting Asymmetric Muon Convergence, — Universal Period-3 / Minimal Period-4 Cycle Impossi",
+      "theorems": 21,
+      "file": "TheoryLab/NNSubRiemannian/O51FiniteNSAndAsymPolarCycles.lean"
+    },
     {
       "id": "A47",
       "title": "A47 (`A-5` | `C01 × A07 × A42`): — Coupled Multi-Channel Matrix Selective-SSM `(α, W_B, W_C)` & Sparse Top-1 MoE `(R, W)`",
@@ -71,26 +77,20 @@
       "title": "O46-R Final Closure (`O46WidePolarMatrixAeConv.lean` | Reuses Immutable ID `O46`): — Non-Principal Saddle Exclusion (`O(m)` Quotient + Cone-Tonelli + Finite Cayley Cover) — and Unc",
       "theorems": 2,
       "file": "TheoryLab/NNSubRiemannian/O46WidePolarMatrixAeConv.lean"
-    },
-    {
-      "id": "O46",
-      "title": "O46-R Closure (`O46WidePolarOneByNAe.lean` | Reuses Immutable ID `O46`): — Unconditional Lebesgue-a.e. Top-Mode Convergence for `1 × n` Wide Asymmetric Polar Descent",
-      "theorems": 3,
-      "file": "TheoryLab/NNSubRiemannian/O46WidePolarOneByNAe.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 212.9,
-      "est_tokens": 60680
+      "size_kb": 217.1,
+      "est_tokens": 61805
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 35.4,
-      "est_tokens": 9871
+      "size_kb": 44.5,
+      "est_tokens": 12409
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 309.4,
-      "est_tokens": 84006
+      "size_kb": 321.5,
+      "est_tokens": 87331
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1313.2,
-      "est_tokens": 358016
+      "size_kb": 1325.3,
+      "est_tokens": 361341
     }
   }
 }
