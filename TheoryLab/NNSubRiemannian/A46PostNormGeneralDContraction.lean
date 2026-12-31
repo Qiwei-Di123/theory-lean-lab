@@ -569,13 +569,13 @@ theorem postNorm_global_cone_collapse_of_W_eq_alpha_id {T d : ℕ} (hT : 0 < T) 
       have hv : 0 < Real.tanh (attnAvg (B 0) X₀ i k) :=
         tanh_pos_of_pos (hpos_min.trans_le (hy_lo i k))
       simp only [PiLp.add_apply, matCLM_smul, matCLM_one, ContinuousLinearMap.smul_apply,
-        ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec, WithLp.ofLp_toLp]
+        ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec]
       linarith [hX₀ i k, mul_pos hα hv]
     have hz_rat : ∀ i k₁ k₂,
         (X₀ i + matCLM (α • 1) (tanhVec (attnAvg (B 0) X₀ i))) k₁ ≤
           c₀ * (X₀ i + matCLM (α • 1) (tanhVec (attnAvg (B 0) X₀ i))) k₂ := fun i k₁ k₂ => by
       simp only [PiLp.add_apply, matCLM_smul, matCLM_one, ContinuousLinearMap.smul_apply,
-        ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec, WithLp.ofLp_toLp]
+        ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec]
       have hv_rat : Real.tanh (attnAvg (B 0) X₀ i k₁) ≤
           c₀ * Real.tanh (attnAvg (B 0) X₀ i k₂) := by
         have h1 := tanh_cone_ratio_bound hc₀_ge1 (mul_pos hpos_min (by linarith : 0 < c₀))
@@ -1323,7 +1323,7 @@ theorem postNorm_small_t_expansion_counterexample :
   let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
   let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + t, 1 / 2 - t]
   let W : Matrix (Fin 2) (Fin 2) ℝ := (1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-  let layer := postNormAttnLayer (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ) W
+  let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ) W
   have hx0_sq : ‖x1 0 - x0 0‖ ^ 2 = (Real.sqrt 2 * t) ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, mul_pow, Real.sq_sqrt (by norm_num)]
     simp [x1, x0, Real.norm_eq_abs]; ring
@@ -1417,7 +1417,7 @@ theorem a46_postNorm_general_d_witness :
     (∃ δ : ℝ, 0 < δ ∧
       let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
       let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
-      let layer := postNormAttnLayer (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ)
+      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ)
         ((1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
       (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
         tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i)) := by
