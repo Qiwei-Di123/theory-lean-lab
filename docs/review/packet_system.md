@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6d35871`, committed `2026-12-31 22:19:48 +0000`)
-- **Generated**: `2026-12-31 22:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 318 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `318` Lean files (`335,000` lines), **`2249`** public `theorem` declarations, **`1667`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `59b6c70`, committed `2026-12-31 22:47:46 +0000`)
+- **Generated**: `2026-12-31 22:53 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 319 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `319` Lean files (`335,970` lines), **`2263`** public `theorem` declarations, **`1667`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=54 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -133,7 +133,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID algebra (🟡 PROTOTYPE behavioral) | `A05, A09, A12, A13` — `SO(2)^F` invariance, QK-Norm position-uniform (non-`T`-uniform) floor, arithmetic-frequency Dirichlet decay, conformal breaking for bilinear forms *between* rotations `qᵀ R_mᵀ M R_n k` (standard p… |
 | **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36, A39, A41, A43, A44, A45, A46` — deterministic envelopes, `A36` linear ResNet GD, `A39`/`A41` `tanh` + `RMSNorm_ε` finite-step GD, `A43` multi-token self-attention perturbation bounds, `A… |
 | **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), & `A38` antipodal `… |
-| **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40, A42` — structural equivalences, LTI SSM identities, `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE, `A40` coupled task+aux MoE joint training, AND `A42` (`285` files, **`3,181` decls**, **`0` warnings**!) general `(N, E, d)` multi-token input-dependent MoE gradients & Switch bounds, `y = s·c` separation (linear `≥ 1/2` vs auto-balanced `L_aux ≡ 1`, zero-WD exp conv & expert-WD emergent hard routing `p_0(+1) ≥ 1 - (e^{2β₀} + η lamW t/4)⁻¹ → 1`), and copy-with-distractors SSM separation (all stable LTI `|a| ≤ 1` collapse `≥ T/(T+1)`, unstable `|a|>1` blowup `2|a|^T` vs BIBO-stable `|h_T| ≤ 1` gated selective-SSM zero-saddle `O(t^{-1/2})` GD convergence for all `η > 0`); open: full multi-parameter `(R, W)` Top-k sparse MoE & jointly trained multi-channel `(W_A, W_B, W_C)` selective-SSM projections. |
+| **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40, A42` — structural equivalences, LTI SSM identities, `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE, `A40` coupled task+aux MoE joint training, AND `A42` (`285` files, **`3,181` decls**, **`0` warnings**!) general `(N, E, d)` multi-token input-dependent MoE gradients & Switch bounds, `y = s·c` separation (linear `≥ 1/2` vs auto-balanced `L_aux ≡ 1`, zero-WD exp conv & expert-WD emergent hard routing `p_0(+1) ≥ 1 - (e^{2β₀} + η lamW t/4)⁻¹ → 1`), and copy-with-distractors SSM separation (all stable LTI `|a| ≤ 1` collapse `≥ T/(T+1)`, unstable `|a|>1` blowup `2|a|^T` vs BIBO-stable `|h_T| ≤ 1` gated selective-SSM zero-saddle `O(t^{-1/2})` GD convergence for all `η > 0`); AND **`A47` (`319` files, `3,938` decls, `8064/8064` jobs, `27s` build, CI `53050829317`, `0` errors, `0` `sorry`, `14/14` axioms clean)**: matrix-valued multi-channel selective-SSM (`multiSelGradC`/`B`, shared-gate `C01` balance conservation vs. `d = 2` per-channel `-73/256` breaking), joint `(α, b, c)` Wiener-shrinkage `Ω((8/5)^{2T}/(η T))` exponential gate-starvation plateau (`L_t ≥ 1/3` for `t ≤ 10,000` at `T = 20` vs. `A42` frozen `≥ 1/9`), and Top-1 MoE open dead-expert zero-gradient trap (`|β| < r₀`, `L ≥ 1/2`) vs. active `(2, 2)` exp conv (`(1 - η/2)^{2t}`) & bias-augmented `switchXAug` Switch aux escape; open: coupled straight-through Top-k `(R, W)` trajectories & Phase-0 shrinkage from `w₀ = 1`. |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O46, O47, O48, A45` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` Pauli split,… |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω| ` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exa… |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; AND `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam**… |
@@ -236,7 +236,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (46 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (47 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -283,6 +283,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A44`** (13 thms): A44 (`A-3` | `A39 × A41 × A43`): — Exact Backpropagation PL, Multi-Step Joint `(B_t, W_t)` Pre-Norm Self-Atten…
 - **`A45`** (6 thms): A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asy…
 - **`A46`** (6 thms): A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction,…
+- **`A47`** (14 thms): A47 (`A-5` | `C01 × A07 × A42`): — Coupled Multi-Channel Matrix Selective-SSM `(α, W_B, W_C)` & Sparse Top-1 M…
 
 #### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (54 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -2020,6 +2021,114 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `A47` — A47 (`A-5` | `C01 × A07 × A42`): — Coupled Multi-Channel Matrix Selective-SSM `(α, W_B, W_C)` & Sparse Top-1 MoE `(R, W)`
+*File*: `TheoryLab/NNSubRiemannian/A47MultiChannelSelSSMAndTop1MoE.lean` (970 lines | 14 theorems, 0 lemmas, 15 defs)
+
+**Definitions**: `matFrobSq`, `matFrobInner`, `sigDiag`, `distDiag`, `multiSelLoss`, `multiSelGradC`, `multiSelGradB`, `selDistVar`, `jointSelLoss`, `jointSelGradU`, `jointSelGradAlpha`, `jointSelStep`, `top1MoePred`, `top1MoeTaskLoss`, `switchXAug`
+
+```lean
+theorem hasDerivAt_multiSelLoss_line_C (T : ℕ) {d : ℕ} (α : Fin d → ℝ)
+    (Wc Wb dC : Matrix (Fin d) (Fin d) ℝ) :
+    HasDerivAt (fun s : ℝ => multiSelLoss T α (Wc + s • dC) Wb)
+      (matFrobInner (multiSelGradC T α Wc Wb) dC) 0
+
+theorem hasDerivAt_multiSelLoss_line_B (T : ℕ) {d : ℕ} (α : Fin d → ℝ)
+    (Wc Wb dB : Matrix (Fin d) (Fin d) ℝ) :
+    HasDerivAt (fun s : ℝ => multiSelLoss T α Wc (Wb + s • dB))
+      (matFrobInner (multiSelGradB T α Wc Wb) dB) 0
+
+theorem multiSel_shared_gate_balance_deriv_zero (T : ℕ) {d : ℕ} (α₀ : ℝ)
+    (Wc Wb : Matrix (Fin d) (Fin d) ℝ) :
+    let α : Fin d → ℝ := fun _ => α₀
+    let Ec := multiSelGradC T α Wc Wb
+    let Eb := multiSelGradB T α Wc Wb
+    Wcᵀ * Ec + Ecᵀ * Wc = Eb * Wbᵀ + Wb * Ebᵀ
+
+theorem multiSel_per_channel_breaks_balance_2x2 :
+    let α : Fin 2 → ℝ := ![0, -Real.log 3]
+    let Wc : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let Wb : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
+    let Ec := multiSelGradC 1 α Wc Wb
+    let Eb := multiSelGradB 1 α Wc Wb
+    (Wcᵀ * Ec + Ecᵀ * Wc - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 = -73 / 256 ∧
+    (Wcᵀ * Ec + Ecᵀ * Wc - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 ≠ 0
+
+theorem jointSelLoss_eq_multiSelLoss_d1 (T : ℕ) (α b c : ℝ) :
+    jointSelLoss T α b c = multiSelLoss T (fun _ : Fin 1 => α) (fun _ _ => c) (fun _ _ => b)
+
+theorem hasDerivAt_jointSelLoss_bc_and_balance (T : ℕ) (α b c : ℝ) :
+    HasDerivAt (fun x => jointSelLoss T α x c) (c * jointSelGradU T α (b * c)) b ∧
+    HasDerivAt (fun y => jointSelLoss T α b y) (b * jointSelGradU T α (b * c)) c ∧
+    b * (c * jointSelGradU T α (b * c)) - c * (b * jointSelGradU T α (b * c)) = 0
+
+theorem hasDerivAt_jointSelLoss_alpha (T : ℕ) (_hT : 1 ≤ T) (α b c : ℝ) :
+    HasDerivAt (fun z => jointSelLoss T z b c) (jointSelGradAlpha T α b c) α
+
+theorem jointSel_zero_readout_trap (T : ℕ) (η α₀ : ℝ) (t : ℕ) :
+    (jointSelStep T η)^[t] (α₀, 0, 0) = (α₀, 0, 0) ∧
+    jointSelLoss T α₀ 0 0 = 1 / 2
+
+theorem jointSel_wiener_shrinkage_plateau {T : ℕ} (hT : 4 ≤ T) {η w₀ : ℝ}
+    (hη0 : 0 < η) (hη_hi : η ≤ 1 / 2) (hw0 : 0 ≤ w₀)
+    (hw0_hi : w₀ ^ 2 ≤ 8 * (5 / 8 : ℝ) ^ (T + 1)) (t : ℕ)
+    (ht : η * (t : ℝ) * (200 * ((T : ℝ) + 1) * (5 / 8 : ℝ) ^ (2 * T + 2)) ≤ 1 / 2) :
+    let s := (jointSelStep T η)^[t] (0, w₀, w₀)
+    let M : ℝ := 200 * ((T : ℝ) + 1) * (5 / 8 : ℝ) ^ (2 * T + 2)
+    s.2.1 = s.2.2 ∧
+    0 ≤ s.2.1 ∧ s.2.1 ^ 2 ≤ 8 * (5 / 8 : ℝ) ^ (T + 1) ∧
+    s.1 ≤ η * (t : ℝ) * M ∧
+    |jointSelGradAlpha T s.1 s.2.1 s.2.2| ≤ M ∧
+    1 / 3 ≤ jointSelLoss T s.1 s.2.1 s.2.2
+
+theorem frozen_vs_joint_gate_starvation {T : ℕ} (hT : 4 ≤ T) :
+    let p : ℝ := 1 / 2
+    let uStar : ℝ := p ^ (T + 1) / (p ^ (2 * T + 2) + selDistVar T p)
+    (1 / 9 : ℝ) ≤ |A42MoESSM.selCopyGrad T 0| ∧
+    0 < uStar ∧ uStar ≤ 4 * p ^ (T + 1) ∧
+    |jointSelGradAlpha T 0 (Real.sqrt uStar) (Real.sqrt uStar)| ≤
+      200 * ((T : ℝ) + 1) * (1 / 4 : ℝ) ^ (T + 1)
+
+theorem top1Moe_dead_expert_zero_grad_trap {r0 β : ℝ} (hcol : |β| < r0) (w0 w1 : ℝ) :
+    top1MoeTaskLoss r0 β w0 w1 = (1 / 2 : ℝ) * (w0 ^ 2 + 1) ∧
+    (1 / 2 : ℝ) ≤ top1MoeTaskLoss r0 β w0 w1 ∧
+    HasDerivAt (fun x => top1MoeTaskLoss r0 β w0 x) 0 w1 ∧
+    HasDerivAt (fun x => top1MoeTaskLoss x β w0 w1) 0 r0 ∧
+    HasDerivAt (fun x => top1MoeTaskLoss r0 x w0 w1) 0 β
+
+theorem top1Moe_active_routing_exp_conv {r0 β : ℝ} (hact : |r0| < β) (η w0 w1 : ℝ) (t : ℕ) :
+    let step : ℝ × ℝ → ℝ × ℝ := fun (u0, u1) => (u0 - η * ((u0 - 1) / 2), u1 - η * ((u1 + 1) / 2))
+    let p := step^[t] (w0, w1)
+    top1MoeTaskLoss r0 β w0 w1 = (1 / 4 : ℝ) * ((w0 - 1) ^ 2 + (w1 + 1) ^ 2) ∧
+    top1MoeTaskLoss r0 β p.1 p.2 = (1 - η / 2) ^ (2 * t) * top1MoeTaskLoss r0 β w0 w1
+
+theorem soft_aux_escapes_dead_expert {r0 : ℝ} (hr0 : 0 < r0) :
+    let R : ℝ → Fin 2 → Fin 3 → ℝ := fun r => ![![r / 2, 0, 0], ![-r / 2, 0, 0]]
+    let p := A42MoESSM.selSigmoid r0
+    A42MoESSM.mtMoeBatchAuxLoss (R r0) switchXAug = 2 * (p ^ 2 + (1 - p) ^ 2) ∧
+    1 < A42MoESSM.mtMoeBatchAuxLoss (R r0) switchXAug ∧
+    HasDerivAt (fun r => A42MoESSM.mtMoeBatchAuxLoss (R r) switchXAug)
+      (4 * (2 * p - 1) * p * (1 - p)) r0 ∧
+    0 < 4 * (2 * p - 1) * p * (1 - p)
+
+theorem a47_multichannel_selssm_and_top1_moe_witness :
+    (let Wc : Matrix (Fin 2) (Fin 2) ℝ := 1
+      let Wb : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
+      let Ec : Matrix (Fin 2) (Fin 2) ℝ := multiSelGradC 1 ![0, -Real.log 3] Wc Wb
+      let Eb : Matrix (Fin 2) (Fin 2) ℝ := multiSelGradB 1 ![0, -Real.log 3] Wc Wb
+      (Wcᵀ * Ec + Ecᵀ * Wc - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 = -73 / 256) ∧
+    (∀ t : ℕ, t ≤ 10000 →
+      let s := (jointSelStep 20 (1 / 2))^[t] (0, (1 / 2 : ℝ) ^ 11, (1 / 2 : ℝ) ^ 11)
+      1 / 3 ≤ jointSelLoss 20 s.1 s.2.1 s.2.2) ∧
+    (1 / 9 : ℝ) ≤ |A42MoESSM.selCopyGrad 20 0| ∧
+    (∀ w0 w1 : ℝ, 1 / 2 ≤ top1MoeTaskLoss 1 (1 / 2) w0 w1 ∧
+      HasDerivAt (fun x => top1MoeTaskLoss 1 (1 / 2) w0 x) 0 w1) ∧
+    (∀ t : ℕ,
+      let p := (fun (u0, u1) => (u0 - (u0 - 1) / 2, u1 - (u1 + 1) / 2))^[t] (0, 0)
+      top1MoeTaskLoss 0 1 p.1 p.2 = (1 / 2 : ℝ) ^ (2 * t + 1)) ∧
+    1 < A42MoESSM.mtMoeBatchAuxLoss ![![(1 : ℝ) / 2, 0, 0], ![-1 / 2, 0, 0]] switchXAug
+
+```
+
 ### `D47` — D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separation, — Non-Asymptotic Effective-Rank Benign Overfitting & PSD Resolve
 *File*: `TheoryLab/NNSubRiemannian/D47AnisotropicSignalPriorAndEffRank.lean` (1101 lines | 14 theorems, 8 lemmas, 11 defs)
 
@@ -2162,93 +2271,5 @@ theorem d47_phase_separation_and_resolvent_witness :
       (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
       (Matrix.diagonal ![41 / 10, 9 / 10] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
       euclNorm (βhat - β) ≤ 1 / 10)
-
-```
-
-### `O50` — O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg
-*File*: `TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean` (1193 lines | 6 theorems, 11 lemmas, 5 defs)
-
-**Definitions**: `permExpect`, `rrInner`, `rrEpoch`, `avgGrad`, `rrTrajExpect`
-
-```lean
-theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) (g : Fin n → E) :
-    let S : Finset (Fin n) := Finset.univ.filter (fun j : Fin n => j.val < k)
-    let μ := empMean g
-    permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, (g (π j) - μ)‖ ^ 2) =
-      ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g ∧
-    permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, g (π j)‖ ^ 2) =
-      (k : ℝ) ^ 2 * ‖μ‖ ^ 2 +
-        ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g
-
-theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
-    {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
-    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ)))
-    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
-    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
-    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
-    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
-    (x0 : E) (hvar : empVar (fun i => grad i x0) ≤ σSq) :
-    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
-    permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - fStar) ≤
-      (1 - μ * η * (n : ℝ) / 2) * (f x0 - fStar) +
-        (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq
-
-theorem rr_multi_epoch_global_conv_pl {n : ℕ} (h2 : 2 ≤ n)
-    {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
-    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ))) (hμ_le_L : μ ≤ L)
-    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
-    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
-    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
-    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
-    (hvar : ∀ x, empVar (fun i => grad i x) ≤ σSq)
-    (K : ℕ) (x0 : E) :
-    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
-    let r := 1 - μ * η * (n : ℝ) / 2
-    let floor := (8 / 9 : ℝ) * η ^ 2 * L ^ 2 * (n : ℝ) * σSq / μ
-    rrTrajExpect grad η (fun x => f x - fStar) K x0 ≤
-      r ^ K * (f x0 - fStar) + (1 - r ^ K) * floor
-
-theorem rr_tuned_rate_pl {n K : ℕ} (h2 : 2 ≤ n) (hK : 1 ≤ K)
-    {L μ fStar σSq : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq) (hμ_le_L : μ ≤ L)
-    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
-    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
-    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
-    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
-    (hvar : ∀ x, empVar (fun i => grad i x) ≤ σSq) (x0 : E)
-    (hgap_nn : 0 ≤ (∑ i : Fin n, fi i x0) / (n : ℝ) - fStar) :
-    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
-    let η := min (1 / (2 * L * (n : ℝ))) (2 * Real.log ((K : ℝ) ^ 2 * (n : ℝ)) / (μ * (n : ℝ) * (K : ℝ)))
-    rrTrajExpect grad η (fun x => f x - fStar) K x0 ≤
-      (Real.exp (-μ * (K : ℝ) / (4 * L)) + 1 / ((K : ℝ) ^ 2 * (n : ℝ))) * (f x0 - fStar) +
-      (32 / 9 : ℝ) * L ^ 2 * σSq * (Real.log ((K : ℝ) ^ 2 * (n : ℝ))) ^ 2 /
-        (μ ^ 3 * (K : ℝ) ^ 2 * (n : ℝ))
-
-theorem rr_vs_wr_vs_cyclic_quadratic_witness {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) :
-    let grad : Fin 2 → ℝ → ℝ := fun i x => if i = 0 then x - 1 else x + 1
-    let loss : ℝ → ℝ := fun x => x ^ 2 / 2
-    let rrVal := permExpect (fun π : Equiv.Perm (Fin 2) => loss (rrEpoch grad η π 0))
-    let wrVal := (∑ s : Fin 2 → Fin 2, loss ((fun x i => x - η * grad i x)
-      ((fun x i => x - η * grad i x) 0 (s 0)) (s 1))) / 4
-    let xFix := -η / (2 - η)
-    rrVal = η ^ 4 / 2 ∧
-    wrVal = η ^ 2 * (1 - η + η ^ 2 / 2) ∧
-    rrVal < wrVal ∧
-    rrVal / wrVal = η ^ 2 / (2 - 2 * η + η ^ 2) ∧
-    rrEpoch grad η (Equiv.refl (Fin 2)) xFix = xFix ∧
-    rrVal < loss xFix
-
-theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
-    let fi : Fin 2 → ℝ → ℝ := fun i x =>
-      2 * nonconvexPLObj x + (if i = 0 then x else -x)
-    let grad : Fin 2 → ℝ → ℝ := fun i x =>
-      2 * nonconvexPLGrad x + (if i = 0 then 1 else -1)
-    let f : ℝ → ℝ := fun x => (∑ i : Fin 2, fi i x) / 2
-    let η := min (1 / (2 * 6 * (2 : ℝ))) (2 * Real.log ((K : ℝ) ^ 2 * 2) / ((2 / 27) * 2 * (K : ℝ)))
-    (∃ x : ℝ, deriv (avgGrad grad) x < 0) ∧
-    (∀ x : ℝ, empVar (fun i => grad i x) = 1) ∧
-    rrTrajExpect grad η f K x0 ≤
-      (Real.exp (-(2 / 27 : ℝ) * (K : ℝ) / (4 * 6)) + 1 / ((K : ℝ) ^ 2 * 2)) * f x0 +
-      (32 / 9 : ℝ) * 6 ^ 2 * 1 * (Real.log ((K : ℝ) ^ 2 * 2)) ^ 2 /
-        ((2 / 27 : ℝ) ^ 3 * (K : ℝ) ^ 2 * 2)
 
 ```

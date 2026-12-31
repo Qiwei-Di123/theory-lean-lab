@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6d35871`, committed `2026-12-31 22:19:48 +0000`)
-- **Generated**: `2026-12-31 22:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 318 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `318` Lean files (`335,000` lines), **`2249`** public `theorem` declarations, **`1667`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `59b6c70`, committed `2026-12-31 22:47:46 +0000`)
+- **Generated**: `2026-12-31 22:53 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 319 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `319` Lean files (`335,970` lines), **`2263`** public `theorem` declarations, **`1667`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=54 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
 
 ---
-## All 46 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 47 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -4672,5 +4672,111 @@ theorem a46_postNorm_general_d_witness :
         ((1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
       (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
         tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i))
+
+```
+
+### `A47` — A47 (`A-5` | `C01 × A07 × A42`): — Coupled Multi-Channel Matrix Selective-SSM `(α, W_B, W_C)` & Sparse Top-1 MoE `(R, W)`
+*File*: `TheoryLab/NNSubRiemannian/A47MultiChannelSelSSMAndTop1MoE.lean` (970 lines | 14 theorems, 0 lemmas, 15 defs)
+
+```lean
+theorem hasDerivAt_multiSelLoss_line_C (T : ℕ) {d : ℕ} (α : Fin d → ℝ)
+    (Wc Wb dC : Matrix (Fin d) (Fin d) ℝ) :
+    HasDerivAt (fun s : ℝ => multiSelLoss T α (Wc + s • dC) Wb)
+      (matFrobInner (multiSelGradC T α Wc Wb) dC) 0
+
+theorem hasDerivAt_multiSelLoss_line_B (T : ℕ) {d : ℕ} (α : Fin d → ℝ)
+    (Wc Wb dB : Matrix (Fin d) (Fin d) ℝ) :
+    HasDerivAt (fun s : ℝ => multiSelLoss T α Wc (Wb + s • dB))
+      (matFrobInner (multiSelGradB T α Wc Wb) dB) 0
+
+theorem multiSel_shared_gate_balance_deriv_zero (T : ℕ) {d : ℕ} (α₀ : ℝ)
+    (Wc Wb : Matrix (Fin d) (Fin d) ℝ) :
+    let α : Fin d → ℝ := fun _ => α₀
+    let Ec := multiSelGradC T α Wc Wb
+    let Eb := multiSelGradB T α Wc Wb
+    Wcᵀ * Ec + Ecᵀ * Wc = Eb * Wbᵀ + Wb * Ebᵀ
+
+theorem multiSel_per_channel_breaks_balance_2x2 :
+    let α : Fin 2 → ℝ := ![0, -Real.log 3]
+    let Wc : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let Wb : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
+    let Ec := multiSelGradC 1 α Wc Wb
+    let Eb := multiSelGradB 1 α Wc Wb
+    (Wcᵀ * Ec + Ecᵀ * Wc - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 = -73 / 256 ∧
+    (Wcᵀ * Ec + Ecᵀ * Wc - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 ≠ 0
+
+theorem jointSelLoss_eq_multiSelLoss_d1 (T : ℕ) (α b c : ℝ) :
+    jointSelLoss T α b c = multiSelLoss T (fun _ : Fin 1 => α) (fun _ _ => c) (fun _ _ => b)
+
+theorem hasDerivAt_jointSelLoss_bc_and_balance (T : ℕ) (α b c : ℝ) :
+    HasDerivAt (fun x => jointSelLoss T α x c) (c * jointSelGradU T α (b * c)) b ∧
+    HasDerivAt (fun y => jointSelLoss T α b y) (b * jointSelGradU T α (b * c)) c ∧
+    b * (c * jointSelGradU T α (b * c)) - c * (b * jointSelGradU T α (b * c)) = 0
+
+theorem hasDerivAt_jointSelLoss_alpha (T : ℕ) (_hT : 1 ≤ T) (α b c : ℝ) :
+    HasDerivAt (fun z => jointSelLoss T z b c) (jointSelGradAlpha T α b c) α
+
+theorem jointSel_zero_readout_trap (T : ℕ) (η α₀ : ℝ) (t : ℕ) :
+    (jointSelStep T η)^[t] (α₀, 0, 0) = (α₀, 0, 0) ∧
+    jointSelLoss T α₀ 0 0 = 1 / 2
+
+theorem jointSel_wiener_shrinkage_plateau {T : ℕ} (hT : 4 ≤ T) {η w₀ : ℝ}
+    (hη0 : 0 < η) (hη_hi : η ≤ 1 / 2) (hw0 : 0 ≤ w₀)
+    (hw0_hi : w₀ ^ 2 ≤ 8 * (5 / 8 : ℝ) ^ (T + 1)) (t : ℕ)
+    (ht : η * (t : ℝ) * (200 * ((T : ℝ) + 1) * (5 / 8 : ℝ) ^ (2 * T + 2)) ≤ 1 / 2) :
+    let s := (jointSelStep T η)^[t] (0, w₀, w₀)
+    let M : ℝ := 200 * ((T : ℝ) + 1) * (5 / 8 : ℝ) ^ (2 * T + 2)
+    s.2.1 = s.2.2 ∧
+    0 ≤ s.2.1 ∧ s.2.1 ^ 2 ≤ 8 * (5 / 8 : ℝ) ^ (T + 1) ∧
+    s.1 ≤ η * (t : ℝ) * M ∧
+    |jointSelGradAlpha T s.1 s.2.1 s.2.2| ≤ M ∧
+    1 / 3 ≤ jointSelLoss T s.1 s.2.1 s.2.2
+
+theorem frozen_vs_joint_gate_starvation {T : ℕ} (hT : 4 ≤ T) :
+    let p : ℝ := 1 / 2
+    let uStar : ℝ := p ^ (T + 1) / (p ^ (2 * T + 2) + selDistVar T p)
+    (1 / 9 : ℝ) ≤ |A42MoESSM.selCopyGrad T 0| ∧
+    0 < uStar ∧ uStar ≤ 4 * p ^ (T + 1) ∧
+    |jointSelGradAlpha T 0 (Real.sqrt uStar) (Real.sqrt uStar)| ≤
+      200 * ((T : ℝ) + 1) * (1 / 4 : ℝ) ^ (T + 1)
+
+theorem top1Moe_dead_expert_zero_grad_trap {r0 β : ℝ} (hcol : |β| < r0) (w0 w1 : ℝ) :
+    top1MoeTaskLoss r0 β w0 w1 = (1 / 2 : ℝ) * (w0 ^ 2 + 1) ∧
+    (1 / 2 : ℝ) ≤ top1MoeTaskLoss r0 β w0 w1 ∧
+    HasDerivAt (fun x => top1MoeTaskLoss r0 β w0 x) 0 w1 ∧
+    HasDerivAt (fun x => top1MoeTaskLoss x β w0 w1) 0 r0 ∧
+    HasDerivAt (fun x => top1MoeTaskLoss r0 x w0 w1) 0 β
+
+theorem top1Moe_active_routing_exp_conv {r0 β : ℝ} (hact : |r0| < β) (η w0 w1 : ℝ) (t : ℕ) :
+    let step : ℝ × ℝ → ℝ × ℝ := fun (u0, u1) => (u0 - η * ((u0 - 1) / 2), u1 - η * ((u1 + 1) / 2))
+    let p := step^[t] (w0, w1)
+    top1MoeTaskLoss r0 β w0 w1 = (1 / 4 : ℝ) * ((w0 - 1) ^ 2 + (w1 + 1) ^ 2) ∧
+    top1MoeTaskLoss r0 β p.1 p.2 = (1 - η / 2) ^ (2 * t) * top1MoeTaskLoss r0 β w0 w1
+
+theorem soft_aux_escapes_dead_expert {r0 : ℝ} (hr0 : 0 < r0) :
+    let R : ℝ → Fin 2 → Fin 3 → ℝ := fun r => ![![r / 2, 0, 0], ![-r / 2, 0, 0]]
+    let p := A42MoESSM.selSigmoid r0
+    A42MoESSM.mtMoeBatchAuxLoss (R r0) switchXAug = 2 * (p ^ 2 + (1 - p) ^ 2) ∧
+    1 < A42MoESSM.mtMoeBatchAuxLoss (R r0) switchXAug ∧
+    HasDerivAt (fun r => A42MoESSM.mtMoeBatchAuxLoss (R r) switchXAug)
+      (4 * (2 * p - 1) * p * (1 - p)) r0 ∧
+    0 < 4 * (2 * p - 1) * p * (1 - p)
+
+theorem a47_multichannel_selssm_and_top1_moe_witness :
+    (let Wc : Matrix (Fin 2) (Fin 2) ℝ := 1
+      let Wb : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
+      let Ec : Matrix (Fin 2) (Fin 2) ℝ := multiSelGradC 1 ![0, -Real.log 3] Wc Wb
+      let Eb : Matrix (Fin 2) (Fin 2) ℝ := multiSelGradB 1 ![0, -Real.log 3] Wc Wb
+      (Wcᵀ * Ec + Ecᵀ * Wc - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 = -73 / 256) ∧
+    (∀ t : ℕ, t ≤ 10000 →
+      let s := (jointSelStep 20 (1 / 2))^[t] (0, (1 / 2 : ℝ) ^ 11, (1 / 2 : ℝ) ^ 11)
+      1 / 3 ≤ jointSelLoss 20 s.1 s.2.1 s.2.2) ∧
+    (1 / 9 : ℝ) ≤ |A42MoESSM.selCopyGrad 20 0| ∧
+    (∀ w0 w1 : ℝ, 1 / 2 ≤ top1MoeTaskLoss 1 (1 / 2) w0 w1 ∧
+      HasDerivAt (fun x => top1MoeTaskLoss 1 (1 / 2) w0 x) 0 w1) ∧
+    (∀ t : ℕ,
+      let p := (fun (u0, u1) => (u0 - (u0 - 1) / 2, u1 - (u1 + 1) / 2))^[t] (0, 0)
+      top1MoeTaskLoss 0 1 p.1 p.2 = (1 / 2 : ℝ) ^ (2 * t + 1)) ∧
+    1 < A42MoESSM.mtMoeBatchAuxLoss ![![(1 : ℝ) / 2, 0, 0], ![-1 / 2, 0, 0]] switchXAug
 
 ```

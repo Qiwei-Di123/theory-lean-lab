@@ -9492,3 +9492,22 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`hasDerivAt_anisoRisk_v`、`twoEig_ridgeless_exact`、`ridge_*` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`twoEig_aligned_ridgeless_strictly_optimal`、`twoEig_zero_noise_ridge_beats_ridgeless` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`blt_ridge_*` = **`FULL_TARGET` / `CONDITIONAL_TRANSFER`**（缺随机 Wishart 集中度）。
   - `FRAMEWORK.md` 前沿矩阵 **`D-4`** 同步补充 `D47` **`🟢 VERIFIED`**，并诚实**维持 `🟡 PROTOTYPE`**（随机矩阵谱收敛 `n⁻¹ X Xᵀ → Σ` 仍开放）。
+
+---
+
+## `A47` 多通道矩阵选择性 SSM（`C01` 平衡二分与维纳收缩门控饥饿）及稀疏 Top-1 MoE 死专家陷阱 (`A47MultiChannelSelSSMAndTop1MoE.lean`, `🟢 VERIFIED`, 319 个 Lean 文件 / 8,064 个 Lake 任务)
+- **验证凭证**：commit `59b6c70` · CI run `53050829317` · `lake build` **`8064/8064` 成功**（`A47MultiChannelSelSSMAndTop1MoE` **`27s`**，**0 errors, 0 `sorry`**，仅 1 条无害 `hneg_r` 未使用参数提示；`TheoryLab` **`3.1s`**）· `check_integrity.py` 通过（`319` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 3938 declarations (visited 78339 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**14/14** 条 `A47SelSSMTop1MoE` 公理检查严格 `⊆ [propext, Classical.choice, Quot.sound]`）。
+- **一句话白话**：把 `A42` 中“冻结 `W_B = W_C = 1` 的标量选择性 SSM”和“软路由 MoE”同时推进到真实多参数矩阵情形，并抓出两个极关键的反直觉现象：
+  1. **多通道选择性 SSM 的 `C01` 平衡二分**：共享门控 `α_k = α₀` 时，即使 `α₀(t)` 随时间运动，矩阵不平衡度 **`W_Cᵀ W_C - W_B W_Bᵀ` 导数恒为 `0`**；一旦改为**逐通道门控** `α_k` 不相等，平衡立刻被打破！
+  2. **维纳收缩门控饥饿（直接揭示 `A42` 的隐藏前提！）**：`A42` 之所以能得到无关视界 `T` 的 `O(t^{-1/2})` 多项式收敛，是因为把读出 `u = b c` 钉死在 `1`；一旦 **`(α, b, c)` 联合训练**，读出为压制干扰项噪声会自动收缩到 `u* ≤ 4 (1/2)^{T+1}`，把门控梯度 `|∂L/∂α|` 饿死到 **`O(T 4^{-T})`**，形成长达 **`Ω((8/5)^{2T} / (η T))`** 的平台期（`L_t ≥ 1/3`）！
+  3. **稀疏 Top-1 MoE 死专家陷阱与 Switch 逃逸**：开区域 `|β| < r₀` 内专家 1 和路由器梯度**全为 `0`**，永久卡在 `L ≥ 1/2`；而活性域 `|r₀| < β` 内 `L_t = (1 - η/2)^{2t} L_0 → 0`；带偏置的软负载均衡损失 `L_aux` 给出严格正梯度把 `r₀` 拉回 `0`！
+- **成立前提（与被 Lean 逼出的真实 Bug / 防作弊核查）**：
+  - **Lean 现场抓出并修复的真实 Bug**：初稿直接把偏置路由器 `R(r₀) = ![![r₀/2, 0], ![-r₀/2, 0]]` 喂给无偏置的 `A42.switchX`（`s ∈ {±1}`），Lean 在 `haux_fn` 处拒绝闭合——因为一半样本 `s = +1` 得 `σ(r₀)`、一半 `s = -1` 得 `1 - σ(r₀)`，平均负载恒为 `1/2`，导致 **`L_aux ≡ 1` 根本无法拉回死专家！** 补上常数偏置坐标 `switchXAug = ![1, s, c]` 后才真正满足 `L_aux = 2(σ(r₀)² + (1 - σ(r₀))²) > 1` 且 `∂L_aux / ∂r₀ > 0`！
+  - **透明边界披露（`MINOR_DIFF`）**：(a) `multiSel_shared_gate_balance_deriv_zero` 证的是瞬时切向量平衡恒等式（未积分到 ODE 曲线）；(b) `jointSel_wiener_shrinkage_plateau` 假设小初值 `w₀² ≤ 8 (5/8)^{T+1}`（未形式化从 `w₀ = 1` 收缩进入陷阱的 Phase-0），并使用 `maxHeartbeats 400000`/`800000`；(c) `top1Moe_*` 与 `soft_aux_escapes_dead_expert` 分别分析硬 Top-1 任务损失和带偏置软 Switch 辅助损失（尚未耦合为 straight-through 联合轨迹）。
+- **极简具体例子**：
+  1. **`d = 2, T = 1` 逐通道破平衡**：`W_C = I₂`、`W_B = [[1, 1], [0, 1]]`、`α = ![0, -log 3]`（即 `p = ![1/2, 1/4]`），`(W_Cᵀ E_C + E_Cᵀ W_C - (E_B W_Bᵀ + W_B E_Bᵀ))₀₁ = -73/256 ≠ 0`（共享门控 `![0, 0]` 时为 `0`）。
+  2. **`T = 20, η = 1/2` 门控饥饿对照**：初值 `w₀ = (1/2)^{11}` 在所有 **`t ≤ 10,000`** 步内被锁死在 **`L_t ≥ 1/3`**；在 `α = 0` 处，`A42` 冻结版梯度 `≥ 1/9 ≈ 0.111`，而联合最优读出版 `≤ 200 × 21 × (1/4)^{21} < 10^{-8}`（小了超过一千万倍！）。
+  3. **Top-1 MoE（`y = s · c`）**：`(r₀, β) = (1, 1/2)` 时 `∂L/∂w₁ = 0` 且 `L ≥ 1/2`；`(r₀, β) = (0, 1), η = 1` 时 `L_t = (1/2)^{2t+1} → 0`；`(r₀, β) = (1, 0)` 在 `switchXAug` 上 `L_aux > 1` 且 `∂L_aux / ∂r₀ > 0`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：主要梯度/停滞/饥饿/Top-1 定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**（其中 `frozen_vs_joint_gate_starvation` 与 `multiSel_per_channel_breaks_balance_2x2` 兼具 **`COUNTEREXAMPLE`** 角色）；`multiSel_shared_gate_balance_deriv_zero` = **`IDENTITY` / `EXACT_INSTANCE`**；综合 witness = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步补充 `A47` **`🟢 VERIFIED`**，并诚实**维持 `🟡 PROTOTYPE`**（联合 straight-through Top-k 轨迹及从 `w₀ = 1` 出发的 Phase-0 收缩仍开放）。
