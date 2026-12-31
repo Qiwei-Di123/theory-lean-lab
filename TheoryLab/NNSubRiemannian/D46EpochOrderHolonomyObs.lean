@@ -134,8 +134,7 @@ lemma norm_sub_le_of_d3_bound_on_tube
     have hd2_diff : DifferentiableAt ℝ (fderiv ℝ (fderiv ℝ Φ)) w :=
       (((hcd3 w hp).fderiv_right (m := 2) (by norm_num)).fderiv_right
         (m := 1) (by norm_num)).differentiableAt (by norm_num)
-    have hd2_h : HasFDerivAt (fderiv ℝ (fderiv ℝ Φ))
-        (fderiv ℝ (fderiv ℝ (fderiv ℝ Φ)) w) w := hd2_diff.hasFDerivAt
+    have hd2_h := hd2_diff.hasFDerivAt
     have hconst_v : HasFDerivAt (fun _ : EuclideanSpace ℝ (Fin p) => v)
         (0 : EuclideanSpace ℝ (Fin p) →L[ℝ] EuclideanSpace ℝ (Fin p)) w := hasFDerivAt_const v w
     have hconst_h : HasFDerivAt (fun _ : EuclideanSpace ℝ (Fin p) => h)
@@ -1120,7 +1119,7 @@ lemma sum_pair_vertCoupling_eq_orderDriftTerm {p q N : ℕ}
         Finset.sum_sub_distrib _ _
     _ = orderDriftTerm Φ a π z := by rw [hplus_pair]; rfl
 
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 1200000 in
 /-- Exact 1-epoch Taylor expansion + normal contraction + projected fiber step bundled cleanly. -/
 lemma eulerEpoch_expansion {p q N : ℕ}
     {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
@@ -1216,8 +1215,7 @@ lemma eulerEpoch_expansion {p q N : ℕ}
     have h2 : K_n * η ≤ (K_n + 1) * (r / (2 * (K_n + 1))) :=
       mul_le_mul (by linarith) h1 hη0.le hKn1.le
     have h3 : (K_n + 1) * (r / (2 * (K_n + 1))) = r / 2 := by
-      rw [show (2 : ℝ) * (K_n + 1) = (K_n + 1) * 2 by ring, ← div_div,
-        ← mul_div_assoc, mul_div_cancel_left₀ _ hKn1.ne']
+      field_simp [hKn1.ne']
     linarith
   have hη_Δ : ∀ η, 0 < η → η ≤ η_ep → C_Δ * η ^ 2 ≤ r / 2 := by
     intro η hη0 hη1
@@ -1232,8 +1230,7 @@ lemma eulerEpoch_expansion {p q N : ℕ}
     have h2 : C_Δ * η ≤ (C_Δ + 1) * (r / (2 * (C_Δ + 1))) :=
       mul_le_mul (by linarith) h1 hη0.le hCΔ1.le
     have h3 : (C_Δ + 1) * (r / (2 * (C_Δ + 1))) = r / 2 := by
-      rw [show (2 : ℝ) * (C_Δ + 1) = (C_Δ + 1) * 2 by ring, ← div_div,
-        ← mul_div_assoc, mul_div_cancel_left₀ _ hCΔ1.ne']
+      field_simp [hCΔ1.ne']
     calc C_Δ * η ^ 2 ≤ C_Δ * η := mul_le_mul_of_nonneg_left hsq hCΔ_nn
       _ ≤ r / 2 := by linarith
   have hη_le1 : ∀ η, η ≤ η_ep → η ≤ 1 := fun η hη1 =>
@@ -1350,7 +1347,8 @@ lemma eulerEpoch_expansion {p q N : ℕ}
         (fderiv ℝ Φ x).adjoint (a (π i)) - (fderiv ℝ Φ x).adjoint (Φ x) :=
       fun i => map_sub _ _ _
     simp_rw [h1, Finset.sum_sub_distrib, ← map_sum, Equiv.sum_comp π a, hsum0, map_zero,
-      Finset.sum_const, Finset.card_univ, Fintype.card_fin, zero_sub, nsmul_eq_smul_cast ℝ, neg_smul]
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, zero_sub, ← Nat.cast_smul_eq_nsmul ℝ]
+    simp [neg_smul]
   have htaylor2 : ∀ (η : ℝ) (π : Equiv.Perm (Fin N)) (x : EuclideanSpace ℝ (Fin p)),
       0 < η → η ≤ η_ep → x ∈ tube Φ (r / 2) →
       ‖eulerEpoch Φ a η π x - x -
@@ -1403,9 +1401,12 @@ lemma eulerEpoch_expansion {p q N : ℕ}
                 _ = ‖xj - x‖ := one_mul _
             have hlip := hspec.norm_fderiv_compField_sub_le (a (π ⟨j, hj⟩)) hx (le_trans hdt hxj_r2)
             have hlip' : ‖fderiv ℝ Fj (x + t • (xj - x)) - fderiv ℝ Fj x‖ ≤ B₂ * ‖xj - x‖ := by
-              have := hA (π ⟨j, hj⟩); have := hspec.hM₃_pos
+              have hAa : ‖a (π ⟨j, hj⟩)‖ ≤ A := hA (π ⟨j, hj⟩)
+              have hcoef_le : M₃ * (‖a (π ⟨j, hj⟩)‖ + M₁ * r) + 3 * M₁ * M₂ ≤ B₂ := by
+                have := mul_le_mul_of_nonneg_left (add_le_add_right hAa (M₁ * r)) hspec.hM₃_pos.le
+                dsimp only [B₂]; linarith
               calc _ ≤ (M₃ * (‖a (π ⟨j, hj⟩)‖ + M₁ * r) + 3 * M₁ * M₂) * ‖(x + t • (xj - x)) - x‖ := hlip
-                _ ≤ B₂ * ‖xj - x‖ := mul_le_mul (by dsimp only [B₂]; nlinarith) hdt (norm_nonneg _) hB₂
+                _ ≤ B₂ * ‖xj - x‖ := mul_le_mul hcoef_le hdt (norm_nonneg _) hB₂
             calc ‖(fderiv ℝ Fj (x + t • (xj - x)) - fderiv ℝ Fj x) (xj - x)‖
                 ≤ ‖fderiv ℝ Fj (x + t • (xj - x)) - fderiv ℝ Fj x‖ * ‖xj - x‖ := ContinuousLinearMap.le_opNorm _ _
               _ ≤ (B₂ * ‖xj - x‖) * ‖xj - x‖ := mul_le_mul_of_nonneg_right hlip' (norm_nonneg _)
@@ -1419,7 +1420,9 @@ lemma eulerEpoch_expansion {p q N : ℕ}
         have hDF_lin := hiter_lin η π x hη0 hη1 hx j hj.le
         have hDF_bd : ‖fderiv ℝ Fj x‖ ≤ B₁ := by
           refine le_trans (hspec.norm_fderiv_compField_le hxr _) ?_
-          have := hA (π ⟨j, hj⟩); have := hspec.hM₂_pos; dsimp only [B₁]; nlinarith
+          have hAa : ‖a (π ⟨j, hj⟩)‖ ≤ A := hA (π ⟨j, hj⟩)
+          have := mul_le_mul_of_nonneg_left (add_le_add_right hAa (M₁ * r)) hspec.hM₂_pos.le
+          dsimp only [B₁]; linarith
         have hpair_split :
             (∑ pr : Fin N × Fin N, if pr.1 < pr.2 ∧ pr.2.val < j + 1 then
                 fderiv ℝ (compField Φ (a (π pr.2))) x (compField Φ (a (π pr.1)) x) else 0) =
@@ -1508,7 +1511,12 @@ lemma eulerEpoch_expansion {p q N : ℕ}
           le_trans (norm_add_le _ _) (add_le_add (le_trans (norm_add_le _ _) (add_le_add hih hterm2)) hterm3)
         have hcoef : (j : ℝ) ^ 3 + (j : ℝ) ^ 2 ≤ ((j + 1 : ℕ) : ℝ) ^ 3 := by push_cast; nlinarith
         have hpos_coef : 0 ≤ (B₁ ^ 2 * B₀ + B₂ * B₀ ^ 2) * η ^ 3 := by positivity
-        nlinarith
+        calc _ ≤ ((j : ℝ) ^ 3 * (B₁ ^ 2 * B₀ + B₂ * B₀ ^ 2) * η ^ 3) +
+              ((j : ℝ) ^ 2 * B₂ * B₀ ^ 2 * η ^ 3) + ((j : ℝ) ^ 2 * B₁ ^ 2 * B₀ * η ^ 3) := htri
+          _ = ((j : ℝ) ^ 3 + (j : ℝ) ^ 2) * ((B₁ ^ 2 * B₀ + B₂ * B₀ ^ 2) * η ^ 3) := by ring
+          _ ≤ ((j + 1 : ℕ) : ℝ) ^ 3 * ((B₁ ^ 2 * B₀ + B₂ * B₀ ^ 2) * η ^ 3) :=
+              mul_le_mul_of_nonneg_right hcoef hpos_coef
+          _ = ((j + 1 : ℕ) : ℝ) ^ 3 * (B₁ ^ 2 * B₀ + B₂ * B₀ ^ 2) * η ^ 3 := by ring
     have hN' := hstep_err N le_rfl
     have h1 : (∑ i : Fin N, if i.val < N then compField Φ (a (π i)) x else 0) =
         -(N : ℝ) • (fderiv ℝ Φ x).adjoint (Φ x) := by
@@ -1812,7 +1820,7 @@ lemma eulerEpoch_expansion {p q N : ℕ}
     have hP2C : 0 ≤ P₂ * C_Δ ^ 2 := by have := hspec.hP₂_nn; positivity
     dsimp only [C_R]; nlinarith
 
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 1200000 in
 /-- **Main General Theorem (`D-ORDER-OBS`)**:
 Unprojected Euler epoch-SGD on a `C³` regular zero-fiber manifold `M = Φ⁻¹(0)` with balanced
 conflicting targets `∑ i, a i = 0` tracks the slow-time holonomy ODE
@@ -2247,7 +2255,8 @@ theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
           _ ≤ C_ρ * T * η + (L_b * η ^ 2) * ∑ j ∈ Finset.range k, u j := by
               have hkT : (k : ℝ) * η ^ 2 ≤ T :=
                 le_trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) (sq_nonneg η)) hK_T
-              nlinarith
+              have hmul := mul_le_mul_of_nonneg_right hkT (mul_nonneg hCρ_pos.le hη0.le)
+              linarith
       linarith [norm_add_le (martSum ξ k ω) (∑ j ∈ Finset.range k, rem j)]
     intro k hk
     have hdg := discrete_gronwall (u := u) (A := martMaxNorm ξ ω + C_ρ * T * η) (B := L_b * η ^ 2)
@@ -2555,7 +2564,7 @@ lemma rotPhi_contDiff : ContDiff ℝ 3 rotPhi := by
   rw [heq]
   exact (EuclideanSpace.equiv (Fin 2) ℝ).symm.contDiff.comp hpi
 
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 1200000 in
 lemma rotPhi_tube_spec :
     TubularFiberSpec rotPhi rotPiCLM 1 2 3 4 1 0 1 := by
   have hnorm_coord4 : ∀ v : EuclideanSpace ℝ (Fin 5), |v 4| ≤ ‖v‖ := fun v => by
@@ -2942,11 +2951,13 @@ lemma rotPhi_vertCoupling_on_fiber {z : EuclideanSpace ℝ (Fin 5)} (hz : rotPhi
       intro k hk
       have hc : (fun t : ℝ => (horizField rotPhi u' (z + t • horizField rotPhi v' z)) k) = fun _ => 0 := by
         funext t; rcases hk with rfl | rfl <;> (rw [hXu u']; rfl)
-      have hd := (EuclideanSpace.proj k).hasFDerivAt.comp_hasDerivAt 0
-        (hdiff'.comp_hasDerivAt 0 hline)
+      have hd' : HasDerivAt (fun t : ℝ => (horizField rotPhi u' (z + t • horizField rotPhi v' z)) k)
+          ((fderiv ℝ (horizField rotPhi u') z (horizField rotPhi v' z)) k) 0 :=
+        (EuclideanSpace.proj k).hasFDerivAt.comp_hasDerivAt 0
+          (hdiff'.comp_hasDerivAt 0 hline)
       have h0 : HasDerivAt (fun _ : ℝ => (0 : ℝ)) 0 0 := hasDerivAt_const 0 0
-      rw [hc] at hd
-      simpa [EuclideanSpace.proj] using hd.unique h0
+      rw [hc] at hd'
+      exact hd'.unique h0
     ext i; fin_cases i
     · simp [rotPiCLM, rotEPhi]
     · simp [rotPiCLM, rotEPhi]
