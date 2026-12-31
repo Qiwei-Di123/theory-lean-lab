@@ -20,14 +20,159 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `adea083`, committed `2026-12-31 21:43:35 +0000`)
-- **Generated**: `2026-12-31 21:50 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 317 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `317` Lean files (`333,899` lines), **`2235`** public `theorem` declarations, **`1659`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6d35871`, committed `2026-12-31 22:19:48 +0000`)
+- **Generated**: `2026-12-31 22:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 318 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `318` Lean files (`335,000` lines), **`2249`** public `theorem` declarations, **`1667`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D47` — D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separation, — Non-Asymptotic Effective-Rank Benign Overfitting & PSD Resolve
+*File*: `TheoryLab/NNSubRiemannian/D47AnisotropicSignalPriorAndEffRank.lean` (1101 lines | 14 theorems, 8 lemmas, 11 defs)
+
+**Definitions**: `silvS3`, `silvB0`, `silvB3`, `tailSum`, `tailSqSum`, `headInvSignal`, `tailSignal`, `euclNormSq`, `euclNorm`, `IsMatrixPSD`, `OpNormLe`
+
+```lean
+theorem hasDerivAt_anisoRisk_v {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    (β : Fin p → ℝ) {γ σ v : ℝ} (hγ : 0 < γ) (hv : 0 < v) (hF : 0 ≤ D42AnisoDD.silvF s γ v) :
+    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
+      ((2 / D42AnisoDD.silvD s γ v) *
+        ((γ / (p : ℝ)) * v * (D42AnisoDD.anisoRisk s β γ σ v + σ ^ 2) * silvS3 s v -
+          silvB3 s β v)) v
+
+theorem hasDerivAt_anisoRisk_v_weighted_sum {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ}
+    (hs : ∀ k, 0 < s k) (β : Fin p → ℝ) {γ σ v : ℝ} (hγ : 0 < γ) (hv : 0 < v)
+    (hF : 0 ≤ D42AnisoDD.silvF s γ v) :
+    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
+      ((2 / ((p : ℝ) * D42AnisoDD.silvD s γ v)) *
+        ∑ k : Fin p, (s k ^ 2 / (1 + s k * v) ^ 3) *
+          (γ * v * (D42AnisoDD.anisoRisk s β γ σ v + σ ^ 2) - (p : ℝ) * β k ^ 2)) v
+
+theorem anisoRisk_deriv_v_iso_bridge {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    (β : Fin p → ℝ) {γ σ r lam v : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam) (hv : 0 < v)
+    (hFv : D42AnisoDD.silvF s γ v = lam) (hβ : ∀ k, β k ^ 2 = r ^ 2 / (p : ℝ)) :
+    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
+      ((2 * γ / ((p : ℝ) * D42AnisoDD.silvD s γ v ^ 2)) *
+        (σ ^ 2 - r ^ 2 * lam / γ) * v * silvS3 s v) v
+
+theorem blt_ridge_v_sandwich {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h2k : 2 * k ≤ n)
+    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) {sTail lam v : ℝ}
+    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
+    (hlam : 0 ≤ lam) (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k + (n : ℝ) * lam)
+    (hv : 0 < v) (hFv : D42AnisoDD.silvF s ((p : ℝ) / (n : ℝ)) v = lam) :
+    let effS := tailSum s k + (n : ℝ) * lam
+    0 < effS ∧
+    (n : ℝ) / (2 * effS) ≤ v ∧
+    v ≤ 2 * (n : ℝ) / effS
+
+theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h4k : 4 * k ≤ n)
+    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) (β : Fin p → ℝ) {σ sTail lam v : ℝ}
+    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
+    (hlam : 0 ≤ lam) (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k + (n : ℝ) * lam)
+    (hr2 : 16 * (n : ℝ) * tailSqSum s k ≤ (tailSum s k + (n : ℝ) * lam) ^ 2)
+    (hv : 0 < v) (hFv : D42AnisoDD.silvF s ((p : ℝ) / (n : ℝ)) v = lam) :
+    let γ := (p : ℝ) / (n : ℝ)
+    let effS := tailSum s k + (n : ℝ) * lam
+    let varRate := (k : ℝ) / (n : ℝ) + 4 * (n : ℝ) * tailSqSum s k / effS ^ 2
+    let biasRate := (4 / (n : ℝ) ^ 2) * effS ^ 2 * headInvSignal s β k + tailSignal s β k
+    (1 / 2 : ℝ) ≤ D42AnisoDD.silvD s γ v ∧
+    D42AnisoDD.anisoVar s γ σ v ≤ 2 * σ ^ 2 * varRate ∧
+    D42AnisoDD.anisoBias s β γ v ≤ 2 * biasRate ∧
+    D42AnisoDD.anisoRisk s β γ σ v ≤ 2 * biasRate + 2 * σ ^ 2 * varRate
+
+theorem blt_ridgeless_exists_and_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h4k : 4 * k ≤ n)
+    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) (β : Fin p → ℝ) {σ sTail : ℝ}
+    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
+    (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k)
+    (hr2 : 16 * (n : ℝ) * tailSqSum s k ≤ tailSum s k ^ 2) :
+    let γ := (p : ℝ) / (n : ℝ)
+    let S := tailSum s k
+    let varRate := (k : ℝ) / (n : ℝ) + 4 * (n : ℝ) * tailSqSum s k / S ^ 2
+    let biasRate := (4 / (n : ℝ) ^ 2) * S ^ 2 * headInvSignal s β k + tailSignal s β k
+    ∃! v₀ : ℝ, 0 < v₀ ∧ D42AnisoDD.silvF s γ v₀ = 0 ∧
+      (1 / 2 : ℝ) ≤ D42AnisoDD.silvD s γ v₀ ∧
+      D42AnisoDD.anisoVar s γ σ v₀ ≤ 2 * σ ^ 2 * varRate ∧
+      D42AnisoDD.anisoBias s β γ v₀ ≤ 2 * biasRate ∧
+      D42AnisoDD.anisoRisk s β γ σ v₀ ≤ 2 * biasRate + 2 * σ ^ 2 * varRate
+
+theorem twoEig_ridgeless_exact {a : ℝ} (ha : 0 < a) (σ : ℝ) :
+    let s : Fin 2 → ℝ := ![a ^ 2, 1]
+    D42AnisoDD.silvF s 2 a⁻¹ = 0 ∧
+    D42AnisoDD.silvD s 2 a⁻¹ = 2 * a / (1 + a) ^ 2 ∧
+    D42AnisoDD.anisoRisk s ![1, 0] 2 σ a⁻¹ = a / 2 + σ ^ 2 * (a ^ 2 + 1) / (2 * a) ∧
+    D42AnisoDD.anisoRisk s ![0, 1] 2 σ a⁻¹ = a / 2 + σ ^ 2 * (a ^ 2 + 1) / (2 * a)
+
+theorem twoEig_aligned_ridgeless_strictly_optimal :
+    let s : Fin 2 → ℝ := ![100, 1]
+    let β : Fin 2 → ℝ := ![1, 0]
+    D42AnisoDD.silvF s 2 (1 / 10) = 0 ∧
+    D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) = 501 / 80 ∧
+    ∀ lam v : ℝ, 0 < lam → 0 < v → D42AnisoDD.silvF s 2 v = lam →
+      D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) < D42AnisoDD.anisoRisk s β 2 (1 / 2) v
+
+theorem twoEig_zero_noise_ridge_beats_ridgeless {a : ℝ} (ha : 8 / 3 < a) :
+    let s : Fin 2 → ℝ := ![a ^ 2, 1]
+    let β : Fin 2 → ℝ := ![0, 1]
+    let v : ℝ := (a ^ 2)⁻¹
+    let lam : ℝ := a ^ 2 * (a ^ 2 - 1) / (2 * (a ^ 2 + 1))
+    0 < lam ∧ 0 < v ∧
+    D42AnisoDD.silvF s 2 v = lam ∧
+    D42AnisoDD.anisoRisk s β 2 0 v = 4 * a ^ 4 / (3 * (a ^ 2 + 1) ^ 2 - 4) ∧
+    D42AnisoDD.anisoRisk s β 2 0 v < 4 / 3 ∧
+    4 / 3 < D42AnisoDD.anisoRisk s β 2 0 a⁻¹
+
+theorem ridge_linear_system_exists_unique {p : ℕ} {A : Matrix (Fin p) (Fin p) ℝ}
+    (hA : IsMatrixPSD A) {lam : ℝ} (hlam : 0 < lam) (w : Fin p → ℝ) :
+    ∃! β : Fin p → ℝ,
+      (A + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
+      euclNorm β ≤ lam⁻¹ * euclNorm w
+
+theorem ridge_estimator_and_risk_stability {p : ℕ}
+    {A Ahat : Matrix (Fin p) (Fin p) ℝ}
+    (hA : IsMatrixPSD A) (hAhat : IsMatrixPSD Ahat)
+    {ε L_A lam : ℝ} (hε : 0 ≤ ε) (hLA : 0 ≤ L_A) (hlam : 0 < lam)
+    (hdiff : OpNormLe (A - Ahat) ε) (hboundA : OpNormLe A L_A) (w : Fin p → ℝ) :
+    ∃ β βhat : Fin p → ℝ,
+      (A + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
+      (Ahat + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βhat = w ∧
+      euclNorm (βhat - β) ≤ (ε / lam ^ 2) * euclNorm w ∧
+      0 ≤ dotProduct (βhat - β) (A.mulVec (βhat - β)) ∧
+      dotProduct (βhat - β) (A.mulVec (βhat - β)) ≤
+        L_A * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2
+
+theorem d47_multispike_blt_witness :
+    let p : ℕ := 2 + 256
+    let γ : ℝ := (p : ℝ) / 16
+    let s : Fin p → ℝ := fun j => if j.val = 0 then 4 else if j.val = 1 then 1 else (256 : ℝ)⁻¹
+    let β : Fin p → ℝ := fun j => if j.val = 0 then 1 else 0
+    ∃ v₀ : ℝ, 0 < v₀ ∧ D42AnisoDD.silvF s γ v₀ = 0 ∧
+      D42AnisoDD.anisoRisk s β γ 1 v₀ ≤ 97 / 128 ∧
+      (121 / 129 : ℝ) ≤ D39DoubleDescent.ridgelessRisk γ 1 1 ∧
+      (97 / 128 : ℝ) < 121 / 129
+
+theorem d47_ridge_rescue_witness :
+    let p : ℕ := 1 + 16
+    let γ : ℝ := (p : ℝ) / 16
+    let s : Fin p → ℝ := fun j => if j.val = 0 then 1 else (16 : ℝ)⁻¹
+    tailSum s 1 < 2 * (16 : ℝ) * (16 : ℝ)⁻¹ ∧
+    ∃ v : ℝ, 0 < v ∧ D42AnisoDD.silvF s γ v = 1 ∧ D42AnisoDD.anisoVar s γ 1 v ≤ 1 / 6
+
+theorem d47_phase_separation_and_resolvent_witness :
+    (∃ v : ℝ, 0 < v ∧ D42AnisoDD.silvF ![100, 1] 2 v = 1 / 2 ∧
+      D42AnisoDD.anisoRisk ![100, 1] ![1, 0] 2 (1 / 2) (1 / 10) <
+        D42AnisoDD.anisoRisk ![100, 1] ![1, 0] 2 (1 / 2) v) ∧
+    (D42AnisoDD.silvF ![16, 1] 2 (1 / 16) = 120 / 17 ∧
+      D42AnisoDD.anisoRisk ![16, 1] ![0, 1] 2 0 (1 / 16) = 1024 / 863 ∧
+      D42AnisoDD.anisoRisk ![16, 1] ![0, 1] 2 0 (1 / 4) = 2 ∧
+      (1024 / 863 : ℝ) < 2) ∧
+    (∃ β βhat : Fin 2 → ℝ,
+      (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
+      (Matrix.diagonal ![41 / 10, 9 / 10] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
+      euclNorm (βhat - β) ≤ 1 / 10)
+
+```
 
 ### `M39` — M39-R (`M-1` | `M39 × M37-R × O46` | Motivated by `P01`): — Unconditional General `(m, n)` Same-Batch Covariance Posterior Polar `FULL_TARGET`
 *File*: `TheoryLab/NNSubRiemannian/M39SameBatchGeneralTarget.lean` (3154 lines | 4 theorems, 17 lemmas, 6 defs)
@@ -387,17 +532,5 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
     let g := gIndepTall (m := m) Q c b
     (∀ B > 0, ∀ τ : ℝ, ∀ i : Fin m, ∀ j : Fin n,
       μ[fun z => gaussX z i j | matComap (noisyGrad (m
-
-```
-
-### `O46` — O46-R Final Closure (`O46WidePolarMatrixAe.lean` | Reuses Immutable ID `O46`): — Unconditional General `m × n` Lebesgue-a.e. Principal-Subspace Convergence — for Wide Asymmetric Po
-*File*: `TheoryLab/NNSubRiemannian/O46WidePolarMatrixAe.lean` (1473 lines | 1 theorems, 19 lemmas, 11 defs)
-
-**Definitions**: `Mat`, `toMat`, `ofMat`, `sylvesterMat`, `sylvesterInvCLM`, `polarMat`, `polarStepMat`, `fullRankSet`, `matInvDerivCLM`, `matVecCLE`, `regSetMat`
-
-```lean
-theorem quasiMeasurePreserving_polarStepMat {m n : ℕ} (hmn : m ≤ n)
-    (lam k : Fin n → ℝ) (c : ℝ) (hlam1 : ∀ j, lam j < 1) :
-    Measure.QuasiMeasurePreserving (polarStepMat (m
 
 ```

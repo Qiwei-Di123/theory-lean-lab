@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `adea083`, committed `2026-12-31 21:43:35 +0000`)
-- **Generated**: `2026-12-31 21:50 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 317 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `317` Lean files (`333,899` lines), **`2235`** public `theorem` declarations, **`1659`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6d35871`, committed `2026-12-31 22:19:48 +0000`)
+- **Generated**: `2026-12-31 22:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 318 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `318` Lean files (`335,000` lines), **`2249`** public `theorem` declarations, **`1667`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -142,7 +142,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD,… |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | 🟡 PROTOTYPE behavior (✅ SOLID recurrence library) | `D04, D08–D11, D13, D14` — conditional PL decay (assuming `L'(t) ≤ -2μ L(t)`), summable-step stagnation (under total normalized budget `< 1`), WSD noise floor & exact `O(1/n)` / linear cooldown variance recurrences; disc… |
-| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39, D42` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, `D39` isotropic MP double descent, AND `… |
+| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39, D42` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, `D39` isotropic MP double descent, `D42`… |
 | **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37, D36, D43AttnGrok, D45, D46` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a 3-parameter learned-rotation witness (`S⁺ ≡ 0`, pure… |
 | **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30, M33, M35, M37, M37Mahalanobis, M37WidePolarGeneral, M39, M39-R` — dimensionally consistent modular bounds (`M01` isotropic-update scaling — note rank-1 `xxᵀ/n` gives `O(1)` feature change at unit Frobeniu… |
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31, M36` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction, `M31` dynamic WD control, AND **`M36`** coercive energy bounds, exact cross-pattern imba… |
@@ -340,7 +340,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O49`** (21 thms): O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (Wi…
 - **`O50`** (6 thms): O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance,…
 
-#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (48 core modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (49 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -389,6 +389,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D45`** (4 thms): D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the …
 - **`D45`** (3 thms): D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + …
 - **`D46`** (3 thms): D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable He…
+- **`D47`** (14 thms): D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separa…
 
 #### Macro Layer (`M`) — Macroscopic Effective Theory (43 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -2019,6 +2020,151 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `D47` — D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separation, — Non-Asymptotic Effective-Rank Benign Overfitting & PSD Resolve
+*File*: `TheoryLab/NNSubRiemannian/D47AnisotropicSignalPriorAndEffRank.lean` (1101 lines | 14 theorems, 8 lemmas, 11 defs)
+
+**Definitions**: `silvS3`, `silvB0`, `silvB3`, `tailSum`, `tailSqSum`, `headInvSignal`, `tailSignal`, `euclNormSq`, `euclNorm`, `IsMatrixPSD`, `OpNormLe`
+
+```lean
+theorem hasDerivAt_anisoRisk_v {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    (β : Fin p → ℝ) {γ σ v : ℝ} (hγ : 0 < γ) (hv : 0 < v) (hF : 0 ≤ D42AnisoDD.silvF s γ v) :
+    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
+      ((2 / D42AnisoDD.silvD s γ v) *
+        ((γ / (p : ℝ)) * v * (D42AnisoDD.anisoRisk s β γ σ v + σ ^ 2) * silvS3 s v -
+          silvB3 s β v)) v
+
+theorem hasDerivAt_anisoRisk_v_weighted_sum {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ}
+    (hs : ∀ k, 0 < s k) (β : Fin p → ℝ) {γ σ v : ℝ} (hγ : 0 < γ) (hv : 0 < v)
+    (hF : 0 ≤ D42AnisoDD.silvF s γ v) :
+    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
+      ((2 / ((p : ℝ) * D42AnisoDD.silvD s γ v)) *
+        ∑ k : Fin p, (s k ^ 2 / (1 + s k * v) ^ 3) *
+          (γ * v * (D42AnisoDD.anisoRisk s β γ σ v + σ ^ 2) - (p : ℝ) * β k ^ 2)) v
+
+theorem anisoRisk_deriv_v_iso_bridge {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
+    (β : Fin p → ℝ) {γ σ r lam v : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam) (hv : 0 < v)
+    (hFv : D42AnisoDD.silvF s γ v = lam) (hβ : ∀ k, β k ^ 2 = r ^ 2 / (p : ℝ)) :
+    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
+      ((2 * γ / ((p : ℝ) * D42AnisoDD.silvD s γ v ^ 2)) *
+        (σ ^ 2 - r ^ 2 * lam / γ) * v * silvS3 s v) v
+
+theorem blt_ridge_v_sandwich {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h2k : 2 * k ≤ n)
+    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) {sTail lam v : ℝ}
+    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
+    (hlam : 0 ≤ lam) (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k + (n : ℝ) * lam)
+    (hv : 0 < v) (hFv : D42AnisoDD.silvF s ((p : ℝ) / (n : ℝ)) v = lam) :
+    let effS := tailSum s k + (n : ℝ) * lam
+    0 < effS ∧
+    (n : ℝ) / (2 * effS) ≤ v ∧
+    v ≤ 2 * (n : ℝ) / effS
+
+theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h4k : 4 * k ≤ n)
+    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) (β : Fin p → ℝ) {σ sTail lam v : ℝ}
+    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
+    (hlam : 0 ≤ lam) (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k + (n : ℝ) * lam)
+    (hr2 : 16 * (n : ℝ) * tailSqSum s k ≤ (tailSum s k + (n : ℝ) * lam) ^ 2)
+    (hv : 0 < v) (hFv : D42AnisoDD.silvF s ((p : ℝ) / (n : ℝ)) v = lam) :
+    let γ := (p : ℝ) / (n : ℝ)
+    let effS := tailSum s k + (n : ℝ) * lam
+    let varRate := (k : ℝ) / (n : ℝ) + 4 * (n : ℝ) * tailSqSum s k / effS ^ 2
+    let biasRate := (4 / (n : ℝ) ^ 2) * effS ^ 2 * headInvSignal s β k + tailSignal s β k
+    (1 / 2 : ℝ) ≤ D42AnisoDD.silvD s γ v ∧
+    D42AnisoDD.anisoVar s γ σ v ≤ 2 * σ ^ 2 * varRate ∧
+    D42AnisoDD.anisoBias s β γ v ≤ 2 * biasRate ∧
+    D42AnisoDD.anisoRisk s β γ σ v ≤ 2 * biasRate + 2 * σ ^ 2 * varRate
+
+theorem blt_ridgeless_exists_and_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h4k : 4 * k ≤ n)
+    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) (β : Fin p → ℝ) {σ sTail : ℝ}
+    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
+    (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k)
+    (hr2 : 16 * (n : ℝ) * tailSqSum s k ≤ tailSum s k ^ 2) :
+    let γ := (p : ℝ) / (n : ℝ)
+    let S := tailSum s k
+    let varRate := (k : ℝ) / (n : ℝ) + 4 * (n : ℝ) * tailSqSum s k / S ^ 2
+    let biasRate := (4 / (n : ℝ) ^ 2) * S ^ 2 * headInvSignal s β k + tailSignal s β k
+    ∃! v₀ : ℝ, 0 < v₀ ∧ D42AnisoDD.silvF s γ v₀ = 0 ∧
+      (1 / 2 : ℝ) ≤ D42AnisoDD.silvD s γ v₀ ∧
+      D42AnisoDD.anisoVar s γ σ v₀ ≤ 2 * σ ^ 2 * varRate ∧
+      D42AnisoDD.anisoBias s β γ v₀ ≤ 2 * biasRate ∧
+      D42AnisoDD.anisoRisk s β γ σ v₀ ≤ 2 * biasRate + 2 * σ ^ 2 * varRate
+
+theorem twoEig_ridgeless_exact {a : ℝ} (ha : 0 < a) (σ : ℝ) :
+    let s : Fin 2 → ℝ := ![a ^ 2, 1]
+    D42AnisoDD.silvF s 2 a⁻¹ = 0 ∧
+    D42AnisoDD.silvD s 2 a⁻¹ = 2 * a / (1 + a) ^ 2 ∧
+    D42AnisoDD.anisoRisk s ![1, 0] 2 σ a⁻¹ = a / 2 + σ ^ 2 * (a ^ 2 + 1) / (2 * a) ∧
+    D42AnisoDD.anisoRisk s ![0, 1] 2 σ a⁻¹ = a / 2 + σ ^ 2 * (a ^ 2 + 1) / (2 * a)
+
+theorem twoEig_aligned_ridgeless_strictly_optimal :
+    let s : Fin 2 → ℝ := ![100, 1]
+    let β : Fin 2 → ℝ := ![1, 0]
+    D42AnisoDD.silvF s 2 (1 / 10) = 0 ∧
+    D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) = 501 / 80 ∧
+    ∀ lam v : ℝ, 0 < lam → 0 < v → D42AnisoDD.silvF s 2 v = lam →
+      D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) < D42AnisoDD.anisoRisk s β 2 (1 / 2) v
+
+theorem twoEig_zero_noise_ridge_beats_ridgeless {a : ℝ} (ha : 8 / 3 < a) :
+    let s : Fin 2 → ℝ := ![a ^ 2, 1]
+    let β : Fin 2 → ℝ := ![0, 1]
+    let v : ℝ := (a ^ 2)⁻¹
+    let lam : ℝ := a ^ 2 * (a ^ 2 - 1) / (2 * (a ^ 2 + 1))
+    0 < lam ∧ 0 < v ∧
+    D42AnisoDD.silvF s 2 v = lam ∧
+    D42AnisoDD.anisoRisk s β 2 0 v = 4 * a ^ 4 / (3 * (a ^ 2 + 1) ^ 2 - 4) ∧
+    D42AnisoDD.anisoRisk s β 2 0 v < 4 / 3 ∧
+    4 / 3 < D42AnisoDD.anisoRisk s β 2 0 a⁻¹
+
+theorem ridge_linear_system_exists_unique {p : ℕ} {A : Matrix (Fin p) (Fin p) ℝ}
+    (hA : IsMatrixPSD A) {lam : ℝ} (hlam : 0 < lam) (w : Fin p → ℝ) :
+    ∃! β : Fin p → ℝ,
+      (A + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
+      euclNorm β ≤ lam⁻¹ * euclNorm w
+
+theorem ridge_estimator_and_risk_stability {p : ℕ}
+    {A Ahat : Matrix (Fin p) (Fin p) ℝ}
+    (hA : IsMatrixPSD A) (hAhat : IsMatrixPSD Ahat)
+    {ε L_A lam : ℝ} (hε : 0 ≤ ε) (hLA : 0 ≤ L_A) (hlam : 0 < lam)
+    (hdiff : OpNormLe (A - Ahat) ε) (hboundA : OpNormLe A L_A) (w : Fin p → ℝ) :
+    ∃ β βhat : Fin p → ℝ,
+      (A + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
+      (Ahat + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βhat = w ∧
+      euclNorm (βhat - β) ≤ (ε / lam ^ 2) * euclNorm w ∧
+      0 ≤ dotProduct (βhat - β) (A.mulVec (βhat - β)) ∧
+      dotProduct (βhat - β) (A.mulVec (βhat - β)) ≤
+        L_A * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2
+
+theorem d47_multispike_blt_witness :
+    let p : ℕ := 2 + 256
+    let γ : ℝ := (p : ℝ) / 16
+    let s : Fin p → ℝ := fun j => if j.val = 0 then 4 else if j.val = 1 then 1 else (256 : ℝ)⁻¹
+    let β : Fin p → ℝ := fun j => if j.val = 0 then 1 else 0
+    ∃ v₀ : ℝ, 0 < v₀ ∧ D42AnisoDD.silvF s γ v₀ = 0 ∧
+      D42AnisoDD.anisoRisk s β γ 1 v₀ ≤ 97 / 128 ∧
+      (121 / 129 : ℝ) ≤ D39DoubleDescent.ridgelessRisk γ 1 1 ∧
+      (97 / 128 : ℝ) < 121 / 129
+
+theorem d47_ridge_rescue_witness :
+    let p : ℕ := 1 + 16
+    let γ : ℝ := (p : ℝ) / 16
+    let s : Fin p → ℝ := fun j => if j.val = 0 then 1 else (16 : ℝ)⁻¹
+    tailSum s 1 < 2 * (16 : ℝ) * (16 : ℝ)⁻¹ ∧
+    ∃ v : ℝ, 0 < v ∧ D42AnisoDD.silvF s γ v = 1 ∧ D42AnisoDD.anisoVar s γ 1 v ≤ 1 / 6
+
+theorem d47_phase_separation_and_resolvent_witness :
+    (∃ v : ℝ, 0 < v ∧ D42AnisoDD.silvF ![100, 1] 2 v = 1 / 2 ∧
+      D42AnisoDD.anisoRisk ![100, 1] ![1, 0] 2 (1 / 2) (1 / 10) <
+        D42AnisoDD.anisoRisk ![100, 1] ![1, 0] 2 (1 / 2) v) ∧
+    (D42AnisoDD.silvF ![16, 1] 2 (1 / 16) = 120 / 17 ∧
+      D42AnisoDD.anisoRisk ![16, 1] ![0, 1] 2 0 (1 / 16) = 1024 / 863 ∧
+      D42AnisoDD.anisoRisk ![16, 1] ![0, 1] 2 0 (1 / 4) = 2 ∧
+      (1024 / 863 : ℝ) < 2) ∧
+    (∃ β βhat : Fin 2 → ℝ,
+      (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
+      (Matrix.diagonal ![41 / 10, 9 / 10] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
+      euclNorm (βhat - β) ≤ 1 / 10)
+
+```
+
 ### `O50` — O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg
 *File*: `TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean` (1193 lines | 6 theorems, 11 lemmas, 5 defs)
 
@@ -2104,95 +2250,5 @@ theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
       (Real.exp (-(2 / 27 : ℝ) * (K : ℝ) / (4 * 6)) + 1 / ((K : ℝ) ^ 2 * 2)) * f x0 +
       (32 / 9 : ℝ) * 6 ^ 2 * 1 * (Real.log ((K : ℝ) ^ 2 * 2)) ^ 2 /
         ((2 / 27 : ℝ) ^ 3 * (K : ℝ) ^ 2 * 2)
-
-```
-
-### `A46` — A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa
-*File*: `TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean` (1501 lines | 6 theorems, 21 lemmas, 6 defs)
-
-**Definitions**: `InPosCone`, `tokMax2`, `postNormAttnLayer`, `postNormAttnStack`, `cTanh`, `stepCone`
-
-```lean
-theorem postNorm_global_cone_collapse_of_W_eq_alpha_id {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
-    {α : ℝ} (hα : 0 < α) (B : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (X₀ : Fin T → Euc d) (hX₀ : ∀ i k, 0 < X₀ i k) :
-    ∀ (i : Fin T) (k : Fin d),
-      Tendsto (fun ℓ => postNormAttnStack 0 B (fun _ => α • 1) ℓ X₀ i k) atTop (𝓝 1)
-
-theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
-    {ε α : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
-    (B W : Matrix (Fin d) (Fin d) ℝ)
-    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
-    {X : Fin T → Euc d} (hX : InPosCone (6 / 5) (99 / 100) X) :
-    (∀ i k, (14 : ℝ) ≤ (X i + matCLM W (tanhVec (attnAvg B X i))) k) ∧
-    InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)
-
-theorem postNorm_attn_learnedB_contraction_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
-    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
-    (B W : Matrix (Fin d) (Fin d) ℝ)
-    (hB : ‖matCLM B‖ ≤ 1 / (500 * (d : ℝ)))
-    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
-    (hW_op : ‖matCLM (W - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100) :
-    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
-      InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)) ∧
-    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
-      tokMax2 hT (fun i => postNormAttnLayer ε B W X' i - postNormAttnLayer ε B W X i) ≤
-        (9 / 10 : ℝ) * tokMax2 hT (fun i => X' i - X i))
-
-theorem postNorm_depth_L_token_collapse_and_sensitivity {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
-    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
-    (B W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (hB : ∀ ℓ, ‖matCLM (B ℓ)‖ ≤ 1 / (500 * (d : ℝ)))
-    (hW_row : ∀ ℓ (k : Fin d),
-      ∑ r : Fin d, |(W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
-    (hW_op : ∀ ℓ, ‖matCLM (W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100)
-    (L : ℕ) :
-    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
-      InPosCone (6 / 5) (99 / 100) (postNormAttnStack ε B W L X)) ∧
-    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
-      tokMax2 hT (fun i => postNormAttnStack ε B W L X' i - postNormAttnStack ε B W L X i) ≤
-        (9 / 10 : ℝ) ^ L * tokMax2 hT (fun i => X' i - X i)) ∧
-    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → ∀ i j : Fin T,
-      ‖postNormAttnStack ε B W L X i - postNormAttnStack ε B W L X j‖ ≤
-        2 * (9 / 10 : ℝ) ^ L * tokMax2 hT (fun r => X r - X ⟨0, hT⟩))
-
-theorem postNorm_small_t_expansion_counterexample :
-    ∃ (δ : ℝ), 0 < δ ∧
-      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
-      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
-      let W : Matrix (Fin 2) (Fin 2) ℝ := (1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ) W
-      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
-        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i)
-
-theorem a46_postNorm_general_d_witness :
-    let B : Matrix (Fin 4) (Fin 4) ℝ :=
-      Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 2000)
-    let W : Matrix (Fin 4) (Fin 4) ℝ :=
-      (40 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) +
-        Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 4)
-    let X₀ : Fin 3 → Euc 4 := fun i =>
-      match i with
-      | 0 => WithLp.toLp 2 ![1, 1, 1, 1]
-      | 1 => WithLp.toLp 2 ![104 / 100, 95 / 100, 1, 1]
-      | 2 => WithLp.toLp 2 ![95 / 100, 104 / 100, 1, 1]
-    (InPosCone (6 / 5) (99 / 100) X₀ ∧
-      attnProb B X₀ 0 0 < attnProb B X₀ 0 1) ∧
-    (∀ (L : ℕ) (i j : Fin 3),
-      ‖postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ i -
-        postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ j‖ ≤
-      2 * (9 / 10 : ℝ) ^ L *
-        tokMax2 (by norm_num : 0 < 3) (fun r => X₀ r - X₀ 0)) ∧
-    (∀ (i : Fin 3) (k : Fin 4),
-      Tendsto (fun ℓ =>
-        postNormAttnStack 0 (fun _ => B) (fun _ => (1 : ℝ) • 1) ℓ
-          (fun _ => WithLp.toLp 2 ![1, 10, 2, 5]) i k) atTop (𝓝 1)) ∧
-    (∃ δ : ℝ, 0 < δ ∧
-      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
-      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
-      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ)
-        ((1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
-      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
-        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i))
 
 ```

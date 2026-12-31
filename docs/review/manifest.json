@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "adea083",
-  "commit_date": "2026-12-31 21:43:35 +0000",
-  "generated_at": "2026-12-31 21:50 UTC",
+  "commit_sha": "6d35871",
+  "commit_date": "2026-12-31 22:19:48 +0000",
+  "generated_at": "2026-12-31 22:24 UTC",
   "integrity_passed": true,
-  "total_lean_files": 317,
-  "total_lines": 333899,
-  "total_theorems": 2235,
-  "total_lemmas": 1659,
+  "total_lean_files": 318,
+  "total_lines": 335000,
+  "total_theorems": 2249,
+  "total_lemmas": 1667,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 46,
     "O": 54,
-    "D": 48,
+    "D": 49,
     "M": 43
   },
   "recent_modules": [
+    {
+      "id": "D47",
+      "title": "D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separation, — Non-Asymptotic Effective-Rank Benign Overfitting & PSD Resolve",
+      "theorems": 14,
+      "file": "TheoryLab/NNSubRiemannian/D47AnisotropicSignalPriorAndEffRank.lean"
+    },
     {
       "id": "M39",
       "title": "M39-R (`M-1` | `M39 × M37-R × O46` | Motivated by `P01`): — Unconditional General `(m, n)` Same-Batch Covariance Posterior Polar `FULL_TARGET`",
@@ -71,26 +77,20 @@
       "title": "M37-R Closure (`M37WidePolarGaussianLaw.lean` | Reuses Immutable ID `M37`): — Genuine Mathlib Gaussian Random-Matrix Law, A.S. Full Rank & Eigenspace Mixing, — and Exact Identifica",
       "theorems": 11,
       "file": "TheoryLab/NNSubRiemannian/M37WidePolarGaussianLaw.lean"
-    },
-    {
-      "id": "M39",
-      "title": "M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Breaks the Gaussian Batch-Size No-Go — via Posterior Spectral Shrinkage",
-      "theorems": 14,
-      "file": "TheoryLab/NNSubRiemannian/M39SampleBatchPosteriorPolar.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 208.5,
-      "est_tokens": 59431
+      "size_kb": 211.4,
+      "est_tokens": 60214
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 24.3,
-      "est_tokens": 6776
+      "size_kb": 31.7,
+      "est_tokens": 8831
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 229.5,
-      "est_tokens": 62457
+      "size_kb": 237.5,
+      "est_tokens": 64660
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1299.6,
-      "est_tokens": 354243
+      "size_kb": 1307.6,
+      "est_tokens": 356446
     }
   }
 }

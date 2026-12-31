@@ -9471,3 +9471,24 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：主定理 `m39_tall_square_gaussian_full_target`、`m39_wide_gaussian_full_target` 及全部 `sameBatchG_ae_*` / `cauchy_comonotone_pos_of_cut` / `pMin_pMax_bounds` = **`FULL_TARGET` / `EXACT_INSTANCE`**（就固定 `X`、`stdGaussMeasure` 的单步同批极分解模型而言已完全闭环，无任何行为假设残留）。
   - `FRAMEWORK.md` 前沿矩阵 **`M-1`** 同步补充 `M39-R` **`🟢 VERIFIED`**，并**诚实维持 `🟡 PROTOTYPE`**（随机 Wishart `X` 分布积分、多步耦合极分解动力学及多层非线性神经网络迁移仍开放）。
 
+
+---
+
+## `D47` 一般各向异性信号先验双下降、非渐近有效秩良性过拟合与最优岭相分离 (`D47AnisotropicSignalPriorAndEffRank.lean`, `🟢 VERIFIED`, 318 个 Lean 文件 / 8,063 个 Lake 任务)
+- **验证凭证**：commit `6d35871` · CI run `53047507840` · `lake build` **`8063/8063` 成功**（`D47AnisotropicSignalPriorAndEffRank` **`29s`**，**0 errors, 0 `sorry`, 0 warnings**；`TheoryLab` **`4.0s`**）· `check_integrity.py` 通过（`318` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 3924 declarations (visited 78289 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**22/22** 条 `D47AnisoPriorBLT` 定理/引理严格 `⊆ [propext, Classical.choice, Quot.sound]`）。
+- **一句话白话**：把 `D42` 原本只适用于“各向同性信号先验 `β_k² = r² / p` + 单峰 `1/n²` 尾巴”的高维双下降理论一次推到一般情形，并同时用两枚无近似反例击碎了两条流行直觉：
+  1. **任意信号方向 `β` 的精确导数公式**与**非渐近有效秩 `r_k / R_k` 良性过拟合定理**（`BLT 2020 + Tsigler–Bartlett 2023`，统一覆盖 `λ = 0` 和岭救援 `λ > 0`），外加无矩阵求逆依赖的**样本协方差扰动稳定性** `‖βhat - β‖₂ ≤ (ε / λ²) ‖w‖₂`；
+  2. **两条锐利相分离**：有噪声时（`σ = 1/2 > 0`）信号对齐大特征值会让**无正则插值 `λ = 0` 严格击败全体 `λ > 0`**（推翻 `λ* = γ σ² / r²` 的普适性）；零噪声时（`σ = 0`）信号对齐小特征值会让**正岭 `λ > 0` 严格击败无正则插值 `λ = 0`**（推翻“无噪声就不需要正则”的直觉）！
+- **成立前提（与被 Lean 逼出的隐藏假设 / 防作弊核查）**：
+  - `blt_ridge_effRank_risk_bound` 要求 `0 < n < p`、`4 k ≤ n`、`∀ j ≥ k, s_j ≤ sTail`（无需排序！）、`2 n sTail ≤ S_k + n λ`、`16 n Q_k ≤ (S_k + n λ)²`，从而保证两项方差率各自 `≤ 1/4`、总和 `≤ 1/2`、`D_Σ ≥ 1/2`（显式常数 `2, 4, 16`，零渐近极限）。
+  - `ridge_estimator_and_risk_stability` 对任意实半正定矩阵 `A, Ahat`（甚至不要求对称）和任意 `λ > 0` 成立，直接通过 `LinearMap.injective_iff_surjective` 与相减消去求解，无需任何 `Matrix.inv` 假设。
+  - **透明边界披露（`MINOR_DIFF`）**：(a) 有效秩定理作用于 Silverstein 风险公式 `anisoBias`/`anisoVar` 上，尚未把随机样本矩阵 `X` 的 Wishart 谱收敛 `ℙ(‖n⁻¹ X Xᵀ - Σ‖_op ≤ ε)` 形式化进来；(b) `blt_ridge_effRank_risk_bound` 使用 `set_option maxHeartbeats 400000`；(c) `twoEig_aligned_ridgeless_strictly_optimal` 针对具体参数 `s = ![100, 1], β = ![1, 0], σ = 1/2` 锁死了对全体 `λ > 0` 的全局严格最优性（尚未对所有 `(a, σ)` 阈值域参数化）。
+- **极简具体例子**：
+  1. **多尖峰 `k = 2` 良性过拟合（`n = 16, p = 258`）**：`s = (4, 1, 1/256, ..., 1/256)`、`β = (1, 0, ...)`、`σ = 1`、`λ = 0`，直接给出 **`R_Σ ≤ 97/128 ≈ 0.758`**，严格低于同宽高比 `γ = 258/16` 下 `D39` 各向同性无正则下界 **`121/129 ≈ 0.938`**；
+  2. **岭救援（`k = 1, n = 16, p = 17, λ = 1`）**：`s = (1, 1/16, ..., 1/16)` 本身 `tailSum = 1 < 2 = 2 n sTail` 不满足 `λ = 0` 条件，但加 `λ = 1` 后有效尾和升至 `17 ≥ 2`，方差立刻压到 **`V_Σ ≤ 1/6`**；
+  3. **有噪 `λ* = 0` 反例（`p = 2, γ = 2, s = (100, 1), β = (1, 0), σ = 1/2`）**：精确根 `v₀ = 1/10`、`R(0+) = 501/80 = 6.2625`，严格低于**每一个** `λ > 0`（含各向同性最优 `λ_iso = 1/2`）；
+  4. **零噪 `λ > 0` 反例（`p = 2, γ = 2, s = (16, 1), β = (0, 1), σ = 0`）**：`R(0+) = 2`，而正岭 `λ = 120/17` 处精确风险 **`1024/863 ≈ 1.187 < 2`**；
+  5. **`2 × 2` 协方差扰动**：`A = diag(4, 1)`、`Ahat = diag(4.1, 0.9)`、`λ = 1`、`w = (1, 0)`，精确给出 `‖βhat - β‖₂ ≤ 1/10`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`hasDerivAt_anisoRisk_v`、`twoEig_ridgeless_exact`、`ridge_*` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`twoEig_aligned_ridgeless_strictly_optimal`、`twoEig_zero_noise_ridge_beats_ridgeless` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`blt_ridge_*` = **`FULL_TARGET` / `CONDITIONAL_TRANSFER`**（缺随机 Wishart 集中度）。
+  - `FRAMEWORK.md` 前沿矩阵 **`D-4`** 同步补充 `D47` **`🟢 VERIFIED`**，并诚实**维持 `🟡 PROTOTYPE`**（随机矩阵谱收敛 `n⁻¹ X Xᵀ → Σ` 仍开放）。
