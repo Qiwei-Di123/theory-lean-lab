@@ -1239,14 +1239,14 @@ theorem postNorm_small_t_expansion_counterexample :
         simpa using this
       have h2 : HasDerivAt (fun t => (z (-t)) ^ 2)
           (-(2 * z 0 * (1 + 1000 * (Real.cosh (1 / 2) ^ 2)⁻¹))) 0 := by
-        convert hneg.pow 2 using 1; ring
+        convert hneg.pow 2 using 1; simp [neg_zero]; ring
       have h3 := ((h1.add h2).div_const 2).add_const (1 / 4)
       convert h3 using 1; ring
     have hsr := hinner.sqrt (by positivity)
     convert hsr using 1; ring
   have hg_d0 : HasDerivAt g ((1 + 1000 * (Real.cosh (1 / 2) ^ 2)⁻¹) / denom 0) 0 := by
     have h := (hz_d 0).div hden_d0 hden0_pos.ne'
-    convert h using 1; field_simp [hden0_pos.ne']; ring
+    convert h using 1; simp [add_zero]; rw [div_eq_div_iff hden0_pos.ne' (pow_ne_zero 2 hden0_pos.ne')]; ring
   -- Show exact derivative ratio > 3 / 2 using e - 1/e < 8/3
   have hderiv_gt : (3 / 2 : ℝ) < (1 + 1000 * (Real.cosh (1 / 2) ^ 2)⁻¹) / denom 0 := by
     have ht_lo : (45 / 100 : ℝ) ≤ Real.tanh (1 / 2) := by
@@ -1349,7 +1349,7 @@ theorem postNorm_small_t_expansion_counterexample :
       rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
       simp only [W, matCLM_smul, matCLM_one, ContinuousLinearMap.smul_apply,
         ContinuousLinearMap.id_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
-        tanhVec, WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one,
+        tanhVec, Matrix.cons_val_zero, Matrix.cons_val_one,
         Real.norm_eq_abs, sq_abs, z]
       rw [show (1 / 2 : ℝ) - s = 1 / 2 + -s by ring]
       ring
@@ -1385,8 +1385,7 @@ theorem postNorm_small_t_expansion_counterexample :
       have h1 : ((3 / 2 : ℝ) * t) ^ 2 < (g t - g 0) ^ 2 := by nlinarith [hdiff_g, ht_pos]
       have h2 : ((3 / 2 : ℝ) * t) ^ 2 < (gneg t - g 0) ^ 2 := by nlinarith [hdiff_gn, ht_pos]
       linarith
-    nlinarith [norm_nonneg (layer x1 0 - layer x0 0),
-      mul_nonneg (Real.sqrt_nonneg 2) (by linarith [ht_pos] : 0 ≤ (3 / 2 : ℝ) * t)]
+    exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) hsq
   dsimp only
   change (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
     tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i)
@@ -1482,10 +1481,10 @@ theorem a46_postNorm_general_d_witness :
     refine div_lt_div_of_pos_right (Real.exp_lt_exp.mpr ?_) hden
     have hev : ∀ j : Fin 3, attnLogits B X₀ 0 j =
         ∑ k : Fin 4, (![1, -1, 1 / 2, -1 / 2] k / 2000) * X₀ j k * X₀ 0 k := fun j => by
-      simp [attnLogits, PiLp.inner_apply, matCLM_apply, B, Matrix.diagonal_apply, mul_comm, mul_assoc]
+      simp [attnLogits, PiLp.inner_apply, matCLM_apply, B, Matrix.diagonal_apply, mul_assoc]
     rw [hev 0, hev 1, Fin.sum_univ_four, Fin.sum_univ_four]
     simp only [X₀, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, WithLp.ofLp_toLp]
+      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
     norm_num
   refine ⟨⟨hX₀, hattn_lt⟩, ?_, ?_, postNorm_small_t_expansion_counterexample⟩
   · intro L i j
