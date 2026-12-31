@@ -9429,4 +9429,24 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：通用定理（含全局坍缩、正锥不变、一致收缩、深度 `L` 坍缩、小 `t` 反例）= **`FULL_TARGET` / `EXACT_INSTANCE`**（就所声明的 `tanh` + `RMSNorm_ε` 正锥与增益/矩阵球域而言无缺项）；`a46_postNorm_general_d_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`A-3`** 同步记录 `A46` **`🟢 VERIFIED`**，并**诚实维持 `🟡 PROTOTYPE`**（大残差无约束 Pre-Norm 联合 `(B_t, W_t)` 非对称极分解及 `ε > 0` 无界 `B`/大扰动 `W` Post-Norm 仍开放）。
-  - 下一轮立即将已审阅清理好的 `O50RandomReshufflingEpochs.lean`（`O-4`）接入 `TheoryLab.lean` 编译验真！
+
+---
+
+## `O50` 有状态随机重排（RR）Epoch：精确排列前缀方差、非凸 `μ`-PL `Õ(1/(K² n))` 收敛与 `RR` vs `WR-SGD` vs 固定循环分离 (`O50RandomReshufflingEpochs.lean`, `🟢 VERIFIED`, 316 个 Lean 文件 / 8,061 个 Lake 任务)
+- **验证凭证**：commit `06d5bad` · CI run `53033994004` / job `164217055688` · `lake build` **`8061/8061` 成功**（`O50RandomReshufflingEpochs` **`21s`**，`TheoryLab` **`3.8s`**，**0 errors, 0 `sorry`**，2 条无害 `unusedVariables` 提示 `hμ`/`hσ`）· `check_integrity.py` 通过（`316` 文件，`0 sorry`，`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 3881 declarations, visited 78075 constants, Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，**17/17** 条 `O50RandomReshuffling` 定理/引理严格 `⊆ [propext, Classical.choice, Quot.sound]`）。
+- **一句话白话**：直接补齐 `O49` 留下的**有状态随机重排（Random Reshuffling, RR）epoch** 缺口——在**任意实内积空间 `E`、任意样本数 `n ≥ 2`、任意轮数 `K ≥ 1`** 上，对所有 `(n!)^K` 条排列轨迹精确算出无放回前缀和方差 `(k(n-k)/(n-1)) · empVar`（在 epoch 末尾 `k = n` 时噪声**精确抵消为 `0`**！），进而证明无需凸性、只需单个 `L`-光滑 + 全局 `μ`-PL 就能拿到经典的 Mishchenko–Khaled–Richtárik（2020）**`Õ(e^{-μK/(4L)} Δ₀ + L² σ² (log(K² n))² / (μ³ K² n))`** 加速收敛率（方差项比独立同分布 SGD 的 `1/(K n)` 快整整一个 **`K`** 倍！），并用 `n = 2` 精确算例拉开 RR、有放回 WR-SGD 和固定顺序循环三者的本质差距。
+- **成立前提（与被 Lean 逼出的隐藏假设 / 防作弊核查）**：
+  - 通用定理假设：个体 `L`-光滑（`IsLSmooth L`）与 `L`-Lipschitz 梯度、平均目标全局 `μ`-PL（`IsMuPL μ fStar`）、一致经验梯度方差上界 `∀ x, empVar ≤ σSq`，以及多轮定理里显式传入 `hμ_le_L : μ ≤ L`（通常由 `L`-光滑 + `μ`-PL 推出，此处直接列为假设）。
+  - 步长窗口：`0 < η ≤ 1 / (2 L n)`（单轮定理里 `hμ`、`hσ` 甚至未被使用，说明单轮不等式对任意 `μ, σSq : ℝ` 都成立）。
+  - 文档微瑕披露：`rr_vs_wr_vs_cyclic_quadratic_witness` 注释里把平均损失最小值写成 `f_* = 1`，实际 `f(x) = ½ x² + ½` 的最小值为 `f_* = 1/2`；但 Lean 定理本身直接针对去偏损失 `loss x = x² / 2 = f(x) - f_*`，数学结论分毫不差。
+  - 历史编号说明：2026-12-28 回滚将旧 `O50FarkasMinimaxSubmodularAndAdversarial.lean` 归入 `TheoryLab/Support/FarkasMinimaxSubmodularAndAdversarial.lean`，当前 `O50RandomReshufflingEpochs.lean` 沿用提交 `743558d` 占据的紧邻 `O49` 的 `O50` 槽位。
+- **极简具体例子（`rr_vs_wr_vs_cyclic_quadratic_witness` 与 `nonconvex_pl_rr_epoch_witness`，`n = 2`）**：
+  - **二次对照**：`f₀(x) = ½(x - 1)²`、`f₁(x) = ½(x + 1)²`（`L = μ = σ² = 1`），从 `x₀ = 0` 出发，对**所有 `η ∈ (0, 1)`**：
+    1. 随机重排 1 轮（等概率 `(0, 1)` 或 `(1, 0)`）：**`𝔼_RR[loss(x₂)] = η⁴ / 2`**；
+    2. 有放回 WR-SGD 2 步（等概率 4 种组合）：**`𝔼_WR[loss(x₂)] = η²(1 - η + η²/2)`**，两者之比精确为 `η² / (2 - 2η + η²) < 1`（`η` 越小优势 `Θ(1/η²)` 越大！）；
+    3. **不洗牌的固定循环 `(0, 1)`**：卡死在偏置不动点 `x_* = -η / (2 - η)`，永久损失 `½(η/(2 - η))² > η⁴ / 2`！
+  - **严格非凸 `μ`-PL 实例**：`f₀(x) = 2 O49.nonconvexPLObj x + x`、`f₁(x) = 2 O49.nonconvexPLObj x - x`，平均 `f(x) = x² + 2 sin² x` 在 `π/2` 处二阶导 **`f''(π/2) = -2 < 0`**（真非凸！），梯度方差恒为 `1`，对所有 `K ≥ 1` 无条件兑现 `Õ(1/(K² · 2))` 收敛上界。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：通用定理（`rr_prefix_variance_and_decomp`、`rr_epoch_prefix_sums`、`rr_one_epoch_descent_pl`、`rr_multi_epoch_global_conv_pl`、`rr_tuned_rate_pl`）= **`FULL_TARGET` / `EXACT_INSTANCE`**；具体实例（`rr_vs_wr_vs_cyclic_quadratic_witness`、`nonconvex_pl_rr_epoch_witness`）= **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`O-4`** 同步补充 `O50` **`🟢 VERIFIED`**（划掉"有状态随机重排 epoch"缺口），并**维持 `🟡 PROTOTYPE`**（自适应/重要性采样及高维多层神经网络 `SGC`/`PL` 验证仍开放）。
+  - 下一轮候选（零 `sorry` 草稿已暂存 `scratch/`，不污染 `TheoryLab/`）：`M39SameBatchGeneralTarget.lean`（升级 `M39` 至任意 `(m, n)` 无条件 `stdGaussMeasure` `FULL_TARGET`）。

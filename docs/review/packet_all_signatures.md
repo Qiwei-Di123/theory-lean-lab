@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `229f000`, committed `2026-12-31 20:03:56 +0000`)
-- **Generated**: `2026-12-31 20:09 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `06d5bad`, committed `2026-12-31 20:32:45 +0000`)
+- **Generated**: `2026-12-31 20:38 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 316 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `316` Lean files (`330,700` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Scale**: `316` Lean files (`330,745` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
@@ -14784,7 +14784,7 @@ theorem o49_nonquad_critical_batch_witness :
 ```
 
 ### `O50` — O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg
-*File*: `TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean` (1148 lines | 6 theorems, 11 lemmas, 5 defs)
+*File*: `TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean` (1193 lines | 6 theorems, 11 lemmas, 5 defs)
 
 ```lean
 theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) (g : Fin n → E) :
