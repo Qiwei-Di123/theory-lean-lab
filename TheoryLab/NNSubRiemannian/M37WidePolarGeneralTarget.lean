@@ -641,7 +641,6 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
         hQ1 hQ2 (fun j => Real.rpow_pos_of_pos (hc j) _) (fun j => Real.rpow_pos_of_pos (hc j) _)
         hℓ_pos hratio hpol_a' hpol_b'
       have htr := (htr_pos_eq z hz).1
-      dsimp only at htr
       rw [hkant_eq] at hka
       rw [htr]
       exact hka
