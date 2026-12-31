@@ -200,10 +200,9 @@ lemma sum_batch_vec_with_repl (n : ℕ) (v : Fin n → E) :
     rw [sum_batch_vec_with_repl n v B]
     have h1 : ∀ a : Fin n, n ^ B • v a = ((n ^ B : ℕ) : ℝ) • v a := fun a =>
       (Nat.cast_smul_eq_nsmul ℝ (n ^ B) (v a)).symm
-    rw [sum_add_distrib]
-    simp_rw [h1]
-    rw [← smul_sum, sum_const, card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul,
-      ← add_smul]
+    have h2 : ∑ a : Fin n, n ^ B • v a = ((n ^ B : ℕ) : ℝ) • ∑ a : Fin n, v a := by
+      rw [smul_sum]; exact sum_congr rfl fun a _ => h1 a
+    rw [h2, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, ← add_smul]
     cases B with
     | zero =>
       simp
@@ -238,8 +237,7 @@ lemma sum_batch_norm_sq_with_repl {n : ℕ} (v : Fin n → E) (hv0 : ∑ a : Fin
       rw [← mul_sum, ← sum_inner, hv0, inner_zero_left, mul_zero]
     rw [hcross, add_zero]
     simp_rw [sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul]
-    rw [← mul_sum, sum_batch_norm_sq_with_repl v hv0 B, sum_const, card_univ, Fintype.card_fin,
-      nsmul_eq_mul]
+    rw [← mul_sum, sum_batch_norm_sq_with_repl v hv0 B]
     cases B with
     | zero =>
       simp
@@ -863,8 +861,8 @@ lemma unifExpectWO_affine {n B : ℕ} (hBn : B ≤ n) (a b : ℝ) (φ : Finset (
   rw [hc]
   ring
 
-/-- Exact geometric tower unrolling for with-replacement trajectory expectations. -/
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
+/-- Exact geometric tower unrolling for with-replacement trajectory expectations. -/
 theorem trajExpectWR_unroll_exact {n B : ℕ} (hn : 0 < n) (step : E → (Fin B → Fin n) → E)
     (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1)
     (hstep : ∀ x, unifExpectWR (fun idx => Δ (step x idx)) ≤ q * Δ x + d) :
@@ -885,6 +883,7 @@ theorem trajExpectWR_unroll_exact {n B : ℕ} (hn : 0 < n) (step : E → (Fin B 
           field_simp [h1q]
           ring
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
 /-- Steady-floor corollary `trajExpectWR step Δ t x ≤ q^t * Δ x + d / (1 - q)`. -/
 theorem trajExpectWR_unroll {n B : ℕ} (hn : 0 < n) (step : E → (Fin B → Fin n) → E)
     (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) (hd : 0 ≤ d)
@@ -898,8 +897,8 @@ theorem trajExpectWR_unroll {n B : ℕ} (hn : 0 < n) (step : E → (Fin B → Fi
     _ ≤ q ^ t * Δ x + d * (1 / (1 - q)) := by gcongr
     _ = q ^ t * Δ x + d / (1 - q) := by ring
 
-/-- Exact geometric tower unrolling for without-replacement trajectory expectations. -/
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
+/-- Exact geometric tower unrolling for without-replacement trajectory expectations. -/
 theorem trajExpectWO_unroll_exact {n B : ℕ} (hBn : B ≤ n) (step : E → Finset (Fin n) → E)
     (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1)
     (hstep : ∀ x, unifExpectWO (B := B) (fun S => Δ (step x S)) ≤ q * Δ x + d) :
@@ -920,6 +919,7 @@ theorem trajExpectWO_unroll_exact {n B : ℕ} (hBn : B ≤ n) (step : E → Fins
           field_simp [h1q]
           ring
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
 /-- Steady-floor corollary for without-replacement trajectory expectations. -/
 theorem trajExpectWO_unroll {n B : ℕ} (hBn : B ≤ n) (step : E → Finset (Fin n) → E)
     (Δ : E → ℝ) {q d : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) (hd : 0 ≤ d)
