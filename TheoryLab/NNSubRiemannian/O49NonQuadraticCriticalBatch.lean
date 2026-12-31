@@ -191,10 +191,11 @@ lemma sum_batch_vec_with_repl (n : ℕ) (v : Fin n → E) :
     rw [← (Fin.consEquiv (fun _ : Fin (B + 1) => Fin n)).sum_comp
       (fun idx : Fin (B + 1) → Fin n => ∑ k : Fin (B + 1), v (idx k)), Fintype.sum_prod_type]
     have hsplit : ∀ (a : Fin n) (idx' : Fin B → Fin n),
-        ∑ k : Fin (B + 1), v (Fin.cons a idx' k) = v a + ∑ k : Fin B, v (idx' k) := by
+        ∑ k : Fin (B + 1), v ((Fin.consEquiv (fun _ : Fin (B + 1) => Fin n) (a, idx')) k) =
+          v a + ∑ k : Fin B, v (idx' k) := by
       intro a idx'
       rw [Fin.sum_univ_succ]
-      simp only [Fin.cons_zero, Fin.cons_succ]
+      simp only [Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
     simp_rw [hsplit, sum_add_distrib, sum_const, card_univ, Fintype.card_fun, Fintype.card_fin]
     rw [sum_batch_vec_with_repl n v B]
     have h1 : ∀ a : Fin n, n ^ B • v a = ((n ^ B : ℕ) : ℝ) • v a := fun a =>
@@ -219,12 +220,12 @@ lemma sum_batch_norm_sq_with_repl {n : ℕ} (v : Fin n → E) (hv0 : ∑ a : Fin
     rw [← (Fin.consEquiv (fun _ : Fin (B + 1) => Fin n)).sum_comp
       (fun idx : Fin (B + 1) → Fin n => ‖∑ k : Fin (B + 1), v (idx k)‖ ^ 2), Fintype.sum_prod_type]
     have hsplit : ∀ (a : Fin n) (idx' : Fin B → Fin n),
-        ‖∑ k : Fin (B + 1), v (Fin.cons a idx' k)‖ ^ 2 =
+        ‖∑ k : Fin (B + 1), v ((Fin.consEquiv (fun _ : Fin (B + 1) => Fin n) (a, idx')) k)‖ ^ 2 =
           ‖v a‖ ^ 2 + 2 * inner ℝ (v a) (∑ k : Fin B, v (idx' k)) +
             ‖∑ k : Fin B, v (idx' k)‖ ^ 2 := by
       intro a idx'
       rw [Fin.sum_univ_succ]
-      simp only [Fin.cons_zero, Fin.cons_succ]
+      simp only [Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
       exact norm_add_sq_real (v a) _
     simp_rw [hsplit, sum_add_distrib]
     have hcross : ∑ a : Fin n, ∑ idx' : Fin B → Fin n,
@@ -968,8 +969,8 @@ theorem nonquad_onestep_descent_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
   have hrhs : unifExpectWR (fun idx : Fin B → Fin n =>
       F x - η * inner ℝ gradF_x (batchAvgWR (fun i => g i x) idx) +
         (L * η ^ 2 / 2) * ‖batchAvgWR (fun i => g i x) idx‖ ^ 2) =
-      F x - η * unifExpectWR (fun idx => inner ℝ gradF_x (batchAvgWR (fun i => g i x) idx)) +
-        (L * η ^ 2 / 2) * unifExpectWR (fun idx => ‖batchAvgWR (fun i => g i x) idx‖ ^ 2) := by
+      F x - η * unifExpectWR (fun idx : Fin B → Fin n => inner ℝ gradF_x (batchAvgWR (fun i => g i x) idx)) +
+        (L * η ^ 2 / 2) * unifExpectWR (fun idx : Fin B → Fin n => ‖batchAvgWR (fun i => g i x) idx‖ ^ 2) := by
     unfold unifExpectWR
     have hc : ((n : ℝ) ^ B)⁻¹ * ∑ _idx : Fin B → Fin n, F x = F x := unifExpectWR_const hn (F x)
     simp_rw [sum_add_distrib, sum_sub_distrib, ← mul_sum, mul_add, mul_sub]
@@ -1013,7 +1014,7 @@ theorem nonquad_onestep_descent_wo {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (h
       exact h1
     rw [hsum_avg, real_inner_smul_right, real_inner_self_eq_norm_sq]
     field_simp [hch_ne]
-  have havg := unifExpectWO_mono (fun S _ => hpt S)
+  have havg := unifExpectWO_mono (B := B) (fun S _ => hpt S)
   have hrhs : unifExpectWO (B := B) (fun S =>
       F x - η * inner ℝ gradF_x (batchAvgWO B (fun i => g i x) S) +
         (L * η ^ 2 / 2) * ‖batchAvgWO B (fun i => g i x) S‖ ^ 2) =
@@ -1320,8 +1321,9 @@ theorem nonquad_noninterp_target_phase_transition_wr {n B : ℕ} (hn : 0 < n) (h
     have hη_le_noise : ηAdm ≤ ηNoise := min_le_right _ _
     have hη_le_L : ηAdm ≤ 1 / L := by
       have hden_ge : L ≤ L * (1 + sampleCoeffWR B * (ρ - 1)) := by
-        have : 0 ≤ sampleCoeffWR B := inv_nonneg.mpr hB_pos.le
-        nlinarith
+        have hc0 : 0 ≤ sampleCoeffWR B := inv_nonneg.mpr hB_pos.le
+        have hρ0 : 0 ≤ ρ - 1 := sub_nonneg.mpr hρ
+        nlinarith [mul_nonneg hc0 hρ0]
       exact le_trans hη_le_curv (one_div_le_one_div_of_le hL hden_ge)
     have hq0 : 0 ≤ 1 - μ * ηAdm := by
       have : μ * ηAdm ≤ 1 := by
@@ -1341,11 +1343,14 @@ theorem nonquad_noninterp_target_phase_transition_wr {n B : ℕ} (hn : 0 < n) (h
         simpa [sub_eq_add_neg] using haff
       rw [hsub]
       have hd' := nonquad_onestep_descent_wr hn hB hs ηAdm x
-      have hp := pl_onestep_from_sgc hL hμ hρ (inv_nonneg.mpr hB_pos.le) hη_pos.le hη_le_curv
+      have hc0 : 0 ≤ sampleCoeffWR B := inv_nonneg.mpr hB_pos.le
+      have hp := pl_onestep_from_sgc hL hμ hρ hc0 hη_pos.le hη_le_curv
         (sub_nonneg.mpr (hpl.1 x)) (hpl.2 x) (hvar x)
+      dsimp only [d]
       linarith
-    have hunr := trajExpectWR_unroll hn (mbStepWR g ηAdm) (fun x => F x - fStar)
-      hq0 hq1 (by positivity) hstep t x₀
+    have hd_nn : 0 ≤ d := by dsimp only [d, sampleCoeffWR]; positivity
+    have hunr := trajExpectWR_unroll hn (mbStepWR (B := B) g ηAdm) (fun x => F x - fStar)
+      hq0 hq1 hd_nn hstep t x₀
     have hfloor : d / (1 - (1 - μ * ηAdm)) ≤ ε / 2 := by
       have hsimpl : d / (1 - (1 - μ * ηAdm)) = (L * σSq / (2 * μ * (B : ℝ))) * ηAdm := by
         dsimp only [d, sampleCoeffWR]
