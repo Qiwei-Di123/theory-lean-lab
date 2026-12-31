@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1b9d9af`, committed `2026-12-31 11:01:37 +0000`)
-- **Generated**: `2026-12-31 11:06 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 309 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `309` Lean files (`317,440` lines), **`2206`** public `theorem` declarations, **`1554`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=51 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=94
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `726bd62`, committed `2026-12-31 12:40:34 +0000`)
+- **Generated**: `2026-12-31 12:45 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 312 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `312` Lean files (`322,731` lines), **`2212`** public `theorem` declarations, **`1576`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=95
 
 ---
-## All 51 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 53 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -4819,6 +4819,65 @@ theorem wide_polar_1xn_zero_hit_counterexample :
     Y 1 0 = 0 ∧
     Y 1 1 = 1 / 4 ∧
     (∀ t ≥ 1, Y t 0 = 0)
+
+```
+
+### `O46` — O46-R Final Closure (`O46WidePolarMatrixAe.lean` | Reuses Immutable ID `O46`): — Unconditional General `m × n` Lebesgue-a.e. Principal-Subspace Convergence — for Wide Asymmetric Po
+*File*: `TheoryLab/NNSubRiemannian/O46WidePolarMatrixAe.lean` (1473 lines | 1 theorems, 14 lemmas, 11 defs)
+
+```lean
+theorem quasiMeasurePreserving_polarStepMat {m n : ℕ} (hmn : m ≤ n)
+    (lam k : Fin n → ℝ) (c : ℝ) (hlam1 : ∀ j, lam j < 1) :
+    Measure.QuasiMeasurePreserving (polarStepMat (m
+
+```
+
+### `O46` — O46-R Final Closure (`O46WidePolarMatrixAeConv.lean` | Reuses Immutable ID `O46`): — Non-Principal Saddle Exclusion (`O(m)` Quotient + Cone-Tonelli + Finite Cayley Cover) — and Unc
+*File*: `TheoryLab/NNSubRiemannian/O46WidePolarMatrixAeConv.lean` (2864 lines | 2 theorems, 1 lemmas, 1 defs)
+
+```lean
+theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n)
+    (lam k : Fin n → ℝ) {c : ℝ}
+    (hlam0 : ∀ j, 0 < lam j) (hlam1 : ∀ j, lam j < 1)
+    (hk : ∀ j, 0 < k j) (hc : 0 < c)
+    (hμ : StrictAnti (fun j => k j / (2 - lam j)))
+    (S : Finset (Fin n)) (hScard : S.card = m) (hSne : S ≠ topSet m n) :
+    let G := polarStepMat (m := m) (n := n) lam k c
+    let μ : Fin n → ℝ := fun j => k j / (2 - lam j)
+    ∃ W : Set (Mat m n),
+      IsOpen W ∧
+      (∀ P : Mat m n, O46WidePolarMatrixAe.toMat P * (O46WidePolarMatrixAe.toMat P)ᵀ = 1 →
+        (O46WidePolarMatrixAe.toMat P)ᵀ * O46WidePolarMatrixAe.toMat P = Matrix.diagonal (fun j => if j ∈ S then (1 : ℝ) else 0) →
+        (fun i j => c * P i j * μ j) ∈ W) ∧
+      (volume : Measure (Mat m n)) (⋂ t : ℕ, G^[t] ⁻¹' W) = 0
+
+theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n)
+    (lam k : Fin n → ℝ) {η s : ℝ}
+    (hlam0 : ∀ j, 0 < lam j) (hlam1 : ∀ j, lam j < 1)
+    (hk : ∀ j, 0 < k j) (hη : 0 < η) (hs : 0 < s)
+    (hμ : StrictAnti (fun j => k j / (2 - lam j))) :
+    let c : ℝ := η * s
+    let μ : Fin n → ℝ := fun j => k j / (2 - lam j)
+    let G := polarStepMat (m := m) (n := n) lam k c
+    let T := topSet m n
+    ∀ᵐ Y₀ : Mat m n ∂(volume : Measure (Mat m n)),
+      let U : ℕ → Mat m n := fun t => G^[t] (fun i j => Y₀ i j * k j)
+      let Y : ℕ → Mat m n := fun t i j => U t i j / k j
+      let P : ℕ → Mat m n := fun t => polarMat (U t)
+      let Z : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t =>
+        Matrix.of fun i j => U t i j / Real.sqrt (k j)
+      let Λs : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (fun j => Real.sqrt (lam j))
+      let V : ℕ → ℝ := fun t =>
+        frobInner (Z t) (Z t) - (1 / 2) * frobInner (Z t * Λs) (Z t * Λs) -
+        c * Matrix.trace ((O46WidePolarMatrixAe.toMat (U t))ᵀ * (spdSqrt (O46WidePolarMatrixAe.toMat (U t) * (O46WidePolarMatrixAe.toMat (U t))ᵀ))⁻¹ * O46WidePolarMatrixAe.toMat (U t))
+      (∀ t i j, Y (t + 1) i j = (1 - lam j) * Y t i j - c * P t i j) ∧
+      (∀ t : ℕ, (O46WidePolarMatrixAe.toMat (U t) * (O46WidePolarMatrixAe.toMat (U t))ᵀ).det ≠ 0) ∧
+      (∀ j : Fin n, m ≤ j.val → ∀ i : Fin m, Filter.Tendsto (fun t => Y t i j) Filter.atTop (nhds 0)) ∧
+      Filter.Tendsto (fun t => (O46WidePolarMatrixAe.toMat (P t))ᵀ * O46WidePolarMatrixAe.toMat (P t)) Filter.atTop
+        (nhds (Matrix.diagonal (fun j : Fin n => if j ∈ T then (1 : ℝ) else 0))) ∧
+      Filter.Tendsto (fun t => (O46WidePolarMatrixAe.toMat (Y t))ᵀ * O46WidePolarMatrixAe.toMat (Y t)) Filter.atTop
+        (nhds (Matrix.diagonal (fun j : Fin n => if j.val < m then (c / (2 - lam j)) ^ 2 else 0))) ∧
+      Filter.Tendsto V Filter.atTop (nhds (-(c ^ 2 / 2) * ∑ j ∈ T, μ j))
 
 ```
 

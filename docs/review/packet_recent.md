@@ -20,14 +20,77 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1b9d9af`, committed `2026-12-31 11:01:37 +0000`)
-- **Generated**: `2026-12-31 11:06 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 309 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `309` Lean files (`317,440` lines), **`2206`** public `theorem` declarations, **`1554`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=51 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=94
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `726bd62`, committed `2026-12-31 12:40:34 +0000`)
+- **Generated**: `2026-12-31 12:45 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 312 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `312` Lean files (`322,731` lines), **`2212`** public `theorem` declarations, **`1576`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=47 (Dynamics & Generalization) | `M`=41 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O46` — O46-R Final Closure (`O46WidePolarMatrixAe.lean` | Reuses Immutable ID `O46`): — Unconditional General `m × n` Lebesgue-a.e. Principal-Subspace Convergence — for Wide Asymmetric Po
+*File*: `TheoryLab/NNSubRiemannian/O46WidePolarMatrixAe.lean` (1473 lines | 1 theorems, 14 lemmas, 11 defs)
+
+**Definitions**: `Mat`, `toMat`, `ofMat`, `sylvesterMat`, `sylvesterInvCLM`, `polarMat`, `polarStepMat`, `fullRankSet`, `matInvDerivCLM`, `matVecCLE`, `regSetMat`
+
+```lean
+theorem quasiMeasurePreserving_polarStepMat {m n : ℕ} (hmn : m ≤ n)
+    (lam k : Fin n → ℝ) (c : ℝ) (hlam1 : ∀ j, lam j < 1) :
+    Measure.QuasiMeasurePreserving (polarStepMat (m
+
+```
+
+### `O46` — O46-R Final Closure (`O46WidePolarMatrixAeConv.lean` | Reuses Immutable ID `O46`): — Non-Principal Saddle Exclusion (`O(m)` Quotient + Cone-Tonelli + Finite Cayley Cover) — and Unc
+*File*: `TheoryLab/NNSubRiemannian/O46WidePolarMatrixAeConv.lean` (2864 lines | 2 theorems, 1 lemmas, 1 defs)
+
+**Definitions**: `topSet`
+
+```lean
+theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n)
+    (lam k : Fin n → ℝ) {c : ℝ}
+    (hlam0 : ∀ j, 0 < lam j) (hlam1 : ∀ j, lam j < 1)
+    (hk : ∀ j, 0 < k j) (hc : 0 < c)
+    (hμ : StrictAnti (fun j => k j / (2 - lam j)))
+    (S : Finset (Fin n)) (hScard : S.card = m) (hSne : S ≠ topSet m n) :
+    let G := polarStepMat (m := m) (n := n) lam k c
+    let μ : Fin n → ℝ := fun j => k j / (2 - lam j)
+    ∃ W : Set (Mat m n),
+      IsOpen W ∧
+      (∀ P : Mat m n, O46WidePolarMatrixAe.toMat P * (O46WidePolarMatrixAe.toMat P)ᵀ = 1 →
+        (O46WidePolarMatrixAe.toMat P)ᵀ * O46WidePolarMatrixAe.toMat P = Matrix.diagonal (fun j => if j ∈ S then (1 : ℝ) else 0) →
+        (fun i j => c * P i j * μ j) ∈ W) ∧
+      (volume : Measure (Mat m n)) (⋂ t : ℕ, G^[t] ⁻¹' W) = 0
+
+theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n)
+    (lam k : Fin n → ℝ) {η s : ℝ}
+    (hlam0 : ∀ j, 0 < lam j) (hlam1 : ∀ j, lam j < 1)
+    (hk : ∀ j, 0 < k j) (hη : 0 < η) (hs : 0 < s)
+    (hμ : StrictAnti (fun j => k j / (2 - lam j))) :
+    let c : ℝ := η * s
+    let μ : Fin n → ℝ := fun j => k j / (2 - lam j)
+    let G := polarStepMat (m := m) (n := n) lam k c
+    let T := topSet m n
+    ∀ᵐ Y₀ : Mat m n ∂(volume : Measure (Mat m n)),
+      let U : ℕ → Mat m n := fun t => G^[t] (fun i j => Y₀ i j * k j)
+      let Y : ℕ → Mat m n := fun t i j => U t i j / k j
+      let P : ℕ → Mat m n := fun t => polarMat (U t)
+      let Z : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t =>
+        Matrix.of fun i j => U t i j / Real.sqrt (k j)
+      let Λs : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (fun j => Real.sqrt (lam j))
+      let V : ℕ → ℝ := fun t =>
+        frobInner (Z t) (Z t) - (1 / 2) * frobInner (Z t * Λs) (Z t * Λs) -
+        c * Matrix.trace ((O46WidePolarMatrixAe.toMat (U t))ᵀ * (spdSqrt (O46WidePolarMatrixAe.toMat (U t) * (O46WidePolarMatrixAe.toMat (U t))ᵀ))⁻¹ * O46WidePolarMatrixAe.toMat (U t))
+      (∀ t i j, Y (t + 1) i j = (1 - lam j) * Y t i j - c * P t i j) ∧
+      (∀ t : ℕ, (O46WidePolarMatrixAe.toMat (U t) * (O46WidePolarMatrixAe.toMat (U t))ᵀ).det ≠ 0) ∧
+      (∀ j : Fin n, m ≤ j.val → ∀ i : Fin m, Filter.Tendsto (fun t => Y t i j) Filter.atTop (nhds 0)) ∧
+      Filter.Tendsto (fun t => (O46WidePolarMatrixAe.toMat (P t))ᵀ * O46WidePolarMatrixAe.toMat (P t)) Filter.atTop
+        (nhds (Matrix.diagonal (fun j : Fin n => if j ∈ T then (1 : ℝ) else 0))) ∧
+      Filter.Tendsto (fun t => (O46WidePolarMatrixAe.toMat (Y t))ᵀ * O46WidePolarMatrixAe.toMat (Y t)) Filter.atTop
+        (nhds (Matrix.diagonal (fun j : Fin n => if j.val < m then (c / (2 - lam j)) ^ 2 else 0))) ∧
+      Filter.Tendsto V Filter.atTop (nhds (-(c ^ 2 / 2) * ∑ j ∈ T, μ j))
+
+```
 
 ### `O46` — O46-R Closure (`O46WidePolarOneByNAe.lean` | Reuses Immutable ID `O46`): — Unconditional Lebesgue-a.e. Top-Mode Convergence for `1 × n` Wide Asymmetric Polar Descent
 *File*: `TheoryLab/NNSubRiemannian/O46WidePolarOneByNAe.lean` (722 lines | 3 theorems, 0 lemmas, 0 defs)
@@ -404,125 +467,5 @@ theorem a45_t_gt_d_complementary_attn_witness :
           Real.sqrt (tokNormSq (fun i => preNormAttnState 1 (1 / 2) B (W τ) X₀ 2 i - YStar i)) ≤
             4 * h * featM 1 2 ^ 2 / progQ 1 2 1 (1 / 2) (1 / 2) σ ∧
           (∀ t ≤ τ, ∀ ℓ, SpecLe (W t ℓ) (radiusStar 1 2 1 1 1 (1 / 2) (1 / 2) σ))
-
-```
-
-### `D46` — D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable Held-Out Prediction Gap
-*File*: `TheoryLab/NNSubRiemannian/D46EpochOrderHolonomyObs.lean` (3319 lines | 3 theorems, 38 lemmas, 24 defs)
-
-**Definitions**: `tube`, `compField`, `TubularFiberSpec`, `epochIter`, `eulerEpoch`, `epochTraj`, `orderDriftTerm`, `orderDrift`, `rotVec`, `rotVecJ`, `pair5`, `rotW1`, `rotW2`, `rotPhi`, `rotPsi`, `rotPiCLM`, `rotE1`, `rotE2`, ... (+6 more)
-
-```lean
-theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
-    {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
-    {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
-    (hN : 1 ≤ N)
-    {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
-    {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
-    {z₀ : EuclideanSpace ℝ (Fin p)} (hz₀ : Φ z₀ = 0)
-    {T : ℝ} (hT : 0 < T)
-    {z : ℝ → EuclideanSpace ℝ (Fin p)} (hz_init : z 0 = z₀)
-    (hz_ode : ∀ s ∈ Set.Icc (0 : ℝ) T, Φ (z s) = 0 ∧ HasDerivAt z (orderDrift Φ a ν (z s)) s) :
-    ∃ (C_T η₀ : ℝ), 0 < C_T ∧ 0 < η₀ ∧
-      ∀ η : ℝ, 0 < η → η ≤ η₀ →
-        let K := Nat.floor (T / η ^ 2)
-        (∀ (ω : Fin K → Equiv.Perm (Fin N)) (k : ℕ), epochTraj Φ a η z₀ ω k ∈ tube Φ r) ∧
-        ∑ ω : Fin K → Equiv.Perm (Fin N),
-          prodWeight ν ω *
-            ((Finset.range (K + 1)).sup' (by simp) fun k =>
-              ‖epochTraj Φ a η z₀ ω k - z ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C_T * η ^ 2
-
-theorem unprojected_epoch_sgd_observable_tracking {p q m N : ℕ}
-    {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
-    {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
-    (hN : 1 ≤ N)
-    {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
-    {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
-    {z₀ : EuclideanSpace ℝ (Fin p)} (hz₀ : Φ z₀ = 0)
-    {T : ℝ} (hT : 0 < T)
-    {z : ℝ → EuclideanSpace ℝ (Fin p)} (hz_init : z 0 = z₀)
-    (hz_ode : ∀ s ∈ Set.Icc (0 : ℝ) T, Φ (z s) = 0 ∧ HasDerivAt z (orderDrift Φ a ν (z s)) s)
-    {Ψ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin m)} {L_Ψ : ℝ} (hLΨ : 0 ≤ L_Ψ)
-    (hΨ_lip : ∀ x ∈ tube Φ r, ∀ y ∈ tube Φ r, ‖Ψ x - Ψ y‖ ≤ L_Ψ * ‖x - y‖) :
-    ∃ (C_T η₀ : ℝ), 0 < C_T ∧ 0 < η₀ ∧
-      ∀ η : ℝ, 0 < η → η ≤ η₀ →
-        let K := Nat.floor (T / η ^ 2)
-        ∑ ω : Fin K → Equiv.Perm (Fin N),
-          prodWeight ν ω *
-            ((Finset.range (K + 1)).sup' (by simp) fun k =>
-              ‖Ψ (epochTraj Φ a η z₀ ω k) - Ψ (z ((k : ℝ) * η ^ 2))‖ ^ 2) ≤
-            C_T * L_Ψ ^ 2 * η ^ 2
-
-theorem rotation_epoch_order_obs_witness :
-    let ν_fwd : Equiv.Perm (Fin 3) → ℝ := fun π => if π = 1 then 1 else 0
-    let ν_rev : Equiv.Perm (Fin 3) → ℝ := fun π => if π = Equiv.swap 0 2 then 1 else 0
-    (∀ z, rotPhi z = 0 → vertCouplingPlus rotPhi z rotE1 rotE2 = 0 ∧
-        vertCouplingMinus rotPhi z rotE1 rotE2 = -rotEPhi) ∧
-    (∀ s : ℝ, rotPhi (rotSlow 1 s) = 0 ∧ rotPhi (rotSlow (-1) s) = 0 ∧
-        rotTestLoss (rotSlow 1 s) = 1 - Real.sin s ∧ rotTestLoss (rotSlow (-1) s) = 1 + Real.sin s) ∧
-    (rotTestLoss (rotSlow 1 (Real.pi / 2)) = 0 ∧ rotTestLoss (rotSlow (-1) (Real.pi / 2)) = 2) ∧
-    (∃ (C η₀ : ℝ), 0 < C ∧ 0 < η₀ ∧
-      ∀ η : ℝ, 0 < η → η ≤ η₀ →
-        let K := Nat.floor ((Real.pi / 2) / η ^ 2)
-        ((Finset.range (K + 1)).sup' (by simp) fun k =>
-            ‖epochTraj rotPhi rotTargets η rotInit (fun _ : Fin K => (1 : Equiv.Perm (Fin 3))) k -
-              rotSlow 1 ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C * η ^ 2 ∧
-        ((Finset.range (K + 1)).sup' (by simp) fun k =>
-            ‖epochTraj rotPhi rotTargets η rotInit (fun _ : Fin K => Equiv.swap (0 : Fin 3) 2) k -
-              rotSlow (-1) ((k : ℝ) * η ^ 2)‖ ^ 2) ≤ C * η ^ 2)
-
-```
-
-### `D45` — D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the Coupled `(N + 2)`-Parameter Softmax-Attention vs. Lookup-Memorizer Sys
-*File*: `TheoryLab/NNSubRiemannian/D45AttnGrokDelayedPlateauStage1.lean` (506 lines | 4 theorems, 3 lemmas, 2 defs)
-
-**Definitions**: `redTrainLoss`, `InPhase1Inv`
-
-```lean
-theorem attnGrokRed_inv_all {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
-    {η lam : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam) (hlamN : lam * (N : ℝ) ≤ 1 / 16) :
-    ∀ t : ℕ, InPhase1Inv T ((attnGrokRedStep N T η lam)^[t] (0, 0, 0))
-  | 0 => ⟨le_rfl, by norm_num, le_rfl, by norm_num, le_rfl, by norm_num, by norm_num⟩
-  | t + 1 => by
-    rw [Function.iterate_succ_apply']
-    exact attnGrokRed_inv_step hN hTN hη0 hη1 hlam0 hlamN
-      (attnGrokRed_inv_all hN hTN hη0 hη1 hlam0 hlamN t)
-/-- **Universal Bernoulli Delayed-Generalization Plateau Lower Bound**:
-From ANY step `t₁` with `m_{t₁} ≥ 3/4` and `e_s ≥ 0` on `[t₁, t₁ + k)` (works for ANY `T ≥ 2`!),
-for ALL `k` with `k η λ ≤ 1/4`, `m_{t₁ + k} ≥ 9/16` and `testLoss(t₁ + k) ≥ 81/512 > 1/8`. -/
-
-theorem attnGrokRed_phase1_and_delayed_plateau {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
-    {η lam : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam) (hlamN : lam * (N : ℝ) ≤ 1 / 16) :
-    ∃ t₁ : ℕ, (t₁ : ℝ) ≤ 6 * (N : ℝ) / η + 1 ∧
-      let s₁ := (attnGrokRedStep N T η lam)^[t₁] (0, 0, 0)
-      (3 / 4 : ℝ) ≤ s₁.2.2 ∧
-      s₁.2.1 * attnProb T s₁.1 ≤ 1 / 16 ∧
-      redTrainLoss T s₁ ≤ 1 / 32 ∧
-      (∀ k : ℕ, (k : ℝ) * η * lam ≤ 1 / 4 →
-        let sk := (attnGrokRedStep N T η lam)^[t₁ + k] (0, 0, 0)
-        let full := (attnGrokFullStep N T η lam)^[t₁ + k] (0, 0, fun _ => 0)
-        full = (sk.1, sk.2.1, fun _ => sk.2.2) ∧
-        (9 / 16 : ℝ) ≤ sk.2.2 ∧
-        (1 / 8 : ℝ) < attnGrokTestLoss T full.1 full.2.1)
-
-theorem attnGrokRed_phase3_exp_m_decay {N T : ℕ} (hN : 0 < N)
-    {η lam : ℝ} (hη0 : 0 < η) (hlam0 : 0 < lam) (hηlam : η * lam ≤ 2)
-    {s₀ : ℝ × ℝ × ℝ} (k : ℕ)
-    (he_small : ∀ j < k,
-      let s := (attnGrokRedStep N T η lam)^[j] s₀
-      1 - s.2.1 * attnProb T s.1 - s.2.2 ≤ ((N : ℝ) * lam / 2) * s.2.2) :
-    let sk := (attnGrokRedStep N T η lam)^[k] s₀
-    sk.2.2 ≤ (1 - η * lam / 2) ^ k * s₀.2.2
-
-theorem d45_delayed_plateau_stage1_witness :
-    ∃ t₁ : ℕ, t₁ ≤ 97 ∧
-      redTrainLoss 16 ((attnGrokRedStep 4 16 (1 / 4) (1 / 1000))^[t₁] (0, 0, 0)) ≤ 1 / 32 ∧
-      ∀ k : ℕ, k ≤ 1000 →
-        let full := (attnGrokFullStep 4 16 (1 / 4) (1 / 1000))^[t₁ + k] (0, 0, fun _ => 0)
-        (1 / 8 : ℝ) < attnGrokTestLoss 16 full.1 full.2.1
 
 ```
