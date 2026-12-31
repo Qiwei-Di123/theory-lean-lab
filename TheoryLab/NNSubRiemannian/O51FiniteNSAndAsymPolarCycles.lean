@@ -145,9 +145,11 @@ private lemma frobInner_mul_orthDiag_eq_sum_local {m n : ℕ} {Q : Matrix (Fin n
     calc A * (Q * Matrix.diagonal d * Qᵀ) * Q
         = A * Q * Matrix.diagonal d * (Qᵀ * Q) := by simp only [Matrix.mul_assoc]
       _ = A * Q * Matrix.diagonal d := by rw [hQ2, Matrix.mul_one]
-  rw [hAQ, frobInner_eq_sum (A * Q) (A * Q * Matrix.diagonal d)]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  simp only [Matrix.mul_diagonal, sq, mul_assoc]
+  rw [hAQ]; unfold frobInner
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
+    Matrix.mul_diagonal]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 private lemma frobNormSq_mul_orthDiag_eq_sum_local {m n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (A : Matrix (Fin m) (Fin n) ℝ) (d : Fin n → ℝ) :
@@ -693,32 +695,34 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
   by_cases hG0 : frobNorm G = 0
   · have hf0 : frobNormNS a b c k G = 0 := by simp [frobNormNS, hG0]
     rw [hf0, hG0]
-    refine ⟨by simp [frobInner, Matrix.trace], ?_, ⟨hβ, fun v => by simp [dotProduct]⟩⟩
-    rw [frobNormSq_eq_sum]; simp; positivity
+    refine ⟨by simp [frobInner, Matrix.trace, Matrix.diag], ?_, ⟨hβ, fun v => by simp [dotProduct]⟩⟩
+    rw [frobNormSq_eq_sum]; simp only [Matrix.zero_apply, ne_eq, OfNat.ofNat_ne_zero,
+      not_false_eq_true, zero_pow, Finset.sum_const_zero]
+    exact mul_nonneg (sq_nonneg β) (Nat.cast_nonneg n)
   · have hpos : 0 < frobNorm G := lt_of_le_of_ne (frobNorm_nonneg G) (Ne.symm hG0)
     rcases exists_rank_svd G with ⟨Q, V, σ, ind, hV1, hV2, hQtQ, hσ_nn, hind01, hind_σ, hG_eq⟩
     let s : Fin n → ℝ := fun i => (frobNorm G)⁻¹ * σ i
     let φ : Fin n → ℝ := fun i => (nsScalar a b c)^[k] (s i)
     have hnormG_sq : frobNormSq G = ∑ i : Fin n, σ i ^ 2 := by
       have : frobInner G G = Matrix.trace ((Q * Matrix.diagonal σ * Vᵀ)ᵀ *
-          (Q * Matrix.diagonal σ * Vᵀ)) := by conv_lhs => rw [hG_eq]; rfl
+          (Q * Matrix.diagonal σ * Vᵀ)) := congrArg (fun M => frobInner M M) hG_eq
       unfold frobNormSq; rw [this]
       calc Matrix.trace ((Q * Matrix.diagonal σ * Vᵀ)ᵀ * (Q * Matrix.diagonal σ * Vᵀ))
-          = Matrix.trace (V * Matrix.diagonal σ * (Qᵀ * Q) * Matrix.diagonal σ * Vᵀ) := by
+          = Matrix.trace (V * (Matrix.diagonal σ * (Qᵀ * Q) * Matrix.diagonal σ) * Vᵀ) := by
               simp only [Matrix.transpose_mul, Matrix.transpose_transpose,
                 Matrix.diagonal_transpose, Matrix.mul_assoc]
-        _ = Matrix.trace (V * Matrix.diagonal σ * Matrix.diagonal ind * Matrix.diagonal σ * Vᵀ) := by
-              rw [hQtQ]
-        _ = Matrix.trace (Matrix.diagonal (fun i => σ i ^ 2) * (Vᵀ * V)) := by
-              rw [Matrix.mul_assoc V, Matrix.mul_assoc V, Matrix.diagonal_mul_diagonal,
-                Matrix.diagonal_mul_diagonal]
+        _ = Matrix.trace (V * Matrix.diagonal (fun i => σ i ^ 2) * Vᵀ) := by
+              rw [hQtQ, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
               have hd : (fun i => σ i * ind i * σ i) = (fun i => σ i ^ 2) := funext fun i => by
                 calc σ i * ind i * σ i = (ind i * σ i) * σ i := by ring
                   _ = σ i ^ 2 := by rw [hind_σ i, sq]
-              rw [hd, Matrix.trace_mul_comm]
-              congr 1; simp only [Matrix.mul_assoc]
+              rw [hd]
+        _ = Matrix.trace (Vᵀ * (V * Matrix.diagonal (fun i => σ i ^ 2))) :=
+              Matrix.trace_mul_comm _ _
+        _ = Matrix.trace ((Vᵀ * V) * Matrix.diagonal (fun i => σ i ^ 2)) := by
+              rw [Matrix.mul_assoc]
         _ = ∑ i : Fin n, σ i ^ 2 := by
-              rw [hV2, Matrix.mul_one, Matrix.trace_diagonal]
+              rw [hV2, Matrix.one_mul, Matrix.trace_diagonal]
     have hs_mem : ∀ i, 0 ≤ s i ∧ s i ≤ 1 := fun i => by
       refine ⟨mul_nonneg (inv_pos.mpr hpos).le (hσ_nn i), ?_⟩
       have hσ_le : σ i ≤ frobNorm G := by
@@ -734,7 +738,8 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
       rw [frobNormNS, if_neg hG0]
       have hsc : (frobNorm G)⁻¹ • G = Q * Matrix.diagonal s * Vᵀ := by
         calc (frobNorm G)⁻¹ • G
-            = (frobNorm G)⁻¹ • (Q * Matrix.diagonal σ * Vᵀ) := by conv_lhs => rw [hG_eq]
+            = (frobNorm G)⁻¹ • (Q * Matrix.diagonal σ * Vᵀ) :=
+                congrArg ((frobNorm G)⁻¹ • ·) hG_eq
           _ = Q * ((frobNorm G)⁻¹ • Matrix.diagonal σ) * Vᵀ := by
               rw [← Matrix.smul_mul, ← Matrix.mul_smul]
           _ = Q * Matrix.diagonal s * Vᵀ := by
@@ -756,26 +761,34 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
           = Matrix.trace (V * (Matrix.diagonal σ * (Qᵀ * Q) * Matrix.diagonal φ) * Vᵀ) := by
               simp only [Matrix.transpose_mul, Matrix.transpose_transpose,
                 Matrix.diagonal_transpose, Matrix.mul_assoc]
-        _ = Matrix.trace (Matrix.diagonal (fun i => σ i * φ i) * (Vᵀ * V)) := by
+        _ = Matrix.trace (V * Matrix.diagonal (fun i => σ i * φ i) * Vᵀ) := by
               rw [hQtQ, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
               have hd : (fun i => σ i * ind i * φ i) = (fun i => σ i * φ i) := funext fun i => by
                 calc σ i * ind i * φ i = (ind i * σ i) * φ i := by ring
                   _ = σ i * φ i := by rw [hind_σ i]
-              rw [hd, Matrix.trace_mul_comm]; congr 1; simp only [Matrix.mul_assoc]
-        _ = ∑ i : Fin n, σ i * φ i := by rw [hV2, Matrix.mul_one, Matrix.trace_diagonal]
+              rw [hd]
+        _ = Matrix.trace (Vᵀ * (V * Matrix.diagonal (fun i => σ i * φ i))) :=
+              Matrix.trace_mul_comm _ _
+        _ = Matrix.trace ((Vᵀ * V) * Matrix.diagonal (fun i => σ i * φ i)) := by
+              rw [Matrix.mul_assoc]
+        _ = ∑ i : Fin n, σ i * φ i := by rw [hV2, Matrix.one_mul, Matrix.trace_diagonal]
     have hfsq : frobNormSq (frobNormNS a b c k G) = ∑ i : Fin n, φ i ^ 2 := by
       rw [hX_eq]; unfold frobNormSq frobInner
       calc Matrix.trace ((Q * Matrix.diagonal φ * Vᵀ)ᵀ * (Q * Matrix.diagonal φ * Vᵀ))
           = Matrix.trace (V * (Matrix.diagonal φ * (Qᵀ * Q) * Matrix.diagonal φ) * Vᵀ) := by
               simp only [Matrix.transpose_mul, Matrix.transpose_transpose,
                 Matrix.diagonal_transpose, Matrix.mul_assoc]
-        _ = Matrix.trace (Matrix.diagonal (fun i => φ i ^ 2) * (Vᵀ * V)) := by
+        _ = Matrix.trace (V * Matrix.diagonal (fun i => φ i ^ 2) * Vᵀ) := by
               rw [hQtQ, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
               have hd : (fun i => φ i * ind i * φ i) = (fun i => φ i ^ 2) := funext fun i => by
                 calc φ i * ind i * φ i = (ind i * φ i) * φ i := by ring
                   _ = φ i ^ 2 := by rw [hind_φ i, sq]
-              rw [hd, Matrix.trace_mul_comm]; congr 1; simp only [Matrix.mul_assoc]
-        _ = ∑ i : Fin n, φ i ^ 2 := by rw [hV2, Matrix.mul_one, Matrix.trace_diagonal]
+              rw [hd]
+        _ = Matrix.trace (Vᵀ * (V * Matrix.diagonal (fun i => φ i ^ 2))) :=
+              Matrix.trace_mul_comm _ _
+        _ = Matrix.trace ((Vᵀ * V) * Matrix.diagonal (fun i => φ i ^ 2)) := by
+              rw [Matrix.mul_assoc]
+        _ = ∑ i : Fin n, φ i ^ 2 := by rw [hV2, Matrix.one_mul, Matrix.trace_diagonal]
     refine ⟨?_, ?_, ⟨hβ, fun v => ?_⟩⟩
     · rw [hinner]
       have hge : ∑ i : Fin n, α * (frobNorm G)⁻¹ * σ i ^ 2 ≤ ∑ i : Fin n, σ i * φ i :=
@@ -934,10 +947,13 @@ theorem finiteNS_asym_lyapunov_one_step {m n : ℕ}
     rw [Matrix.mul_assoc X, orthDiag_rpow_mul_local hQ2 hc]
     have hmul := frobInner_mul_right_orthDiag_local Q (fun i => c i ^ (-b + (1 + b - a) / 2))
       (R * orthDiag Q (fun i => c i ^ ((1 + b - a) / 2))) X
-    rw [hmul, Matrix.mul_assoc R, orthDiag_rpow_mul_local hQ2 hc]
     have hf : (fun i => c i ^ ((1 + b - a) / 2 + (-b + (1 + b - a) / 2))) =
         (fun i => c i ^ (1 - a)) := funext fun i => by congr 1; ring
-    rw [hf]
+    have heq1 : R * orthDiag Q (fun i => c i ^ ((1 + b - a) / 2)) *
+        orthDiag Q (fun i => c i ^ (-b + (1 + b - a) / 2)) =
+        R * orthDiag Q (fun i => c i ^ (1 - a)) := by
+      rw [Matrix.mul_assoc, orthDiag_rpow_mul_local hQ2 hc, hf]
+    exact hmul.trans (congrArg (fun M => frobInner M X) heq1)
   have hquad : frobNormSq B = frobInner X (X * orthDiag Q (fun i => c i ^ (1 - (a + b)))) := by
     dsimp only [B, W, Wb]
     rw [Matrix.mul_assoc X, orthDiag_rpow_mul_local hQ2 hc]
@@ -1106,7 +1122,7 @@ theorem finiteNS_asym_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
         have hlin_ge : (α_eff / 2) * (1 - α_eff / 4) ^ t * V 0 ≤
             α_eff * q ^ t * Real.sqrt (V 0) * Real.sqrt (V t) := by
           have hmul := mul_le_mul_of_nonneg_left hrt_ge
-            (mul_nonneg (mul_nonneg hα_eff_pos.le (pow_nonneg hq_nn t)) (Real.sqrt_nonneg _))
+            (mul_nonneg (mul_nonneg hα_eff_pos.le (pow_nonneg hq_nn t)) (Real.sqrt_nonneg (V 0)))
           have hsimp : α_eff * q ^ t * Real.sqrt (V 0) * ((1 / 2 : ℝ) * q ^ t * Real.sqrt (V 0)) =
               (α_eff / 2) * (1 - α_eff / 4) ^ t * V 0 := by
             calc α_eff * q ^ t * Real.sqrt (V 0) * ((1 / 2 : ℝ) * q ^ t * Real.sqrt (V 0))
@@ -1268,17 +1284,24 @@ theorem finiteNS_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     dsimp only [B_abs, V_thr, Δ]
     field_simp [hα_pos.ne', hw_min_pos.ne']; ring
   have hdrop_above : ∀ t, V_thr < V t → V (t + 1) < V t - Δ := fun t ht => by
+    have h2wV_nn : 0 ≤ 2 * w_min * V t :=
+      mul_nonneg (mul_nonneg (by norm_num) hw_min_pos.le)
+        (mul_nonneg (by norm_num) (frobNormSq_nonneg_local _))
     have hsq : (2 * Δ) ^ 2 < (η * α * Real.sqrt (2 * w_min * V t)) ^ 2 := by
-      rw [mul_pow, mul_pow, Real.sq_sqrt (mul_nonneg (by positivity) (mul_nonneg (by norm_num) (frobNormSq_nonneg_local _)))]
       have hlhs : (2 * Δ) ^ 2 = η ^ 4 * β ^ 4 * w_max ^ 2 * rMin ^ 2 := by
         dsimp only [Δ]; ring
+      have hpos : 0 < 2 * α ^ 2 * w_min := by positivity
+      have hlt : η ^ 2 * β ^ 4 * w_max ^ 2 * rMin ^ 2 < (2 * α ^ 2 * w_min) * V t := by
+        dsimp only [V_thr] at ht; rwa [div_lt_iff₀ hpos] at ht
       have hmul : η ^ 4 * β ^ 4 * w_max ^ 2 * rMin ^ 2 <
           (η * α) ^ 2 * (2 * w_min * V t) := by
-        have hpos : 0 < 2 * α ^ 2 * w_min := by positivity
-        have hlt : η ^ 2 * β ^ 4 * w_max ^ 2 * rMin ^ 2 < (2 * α ^ 2 * w_min) * V t := by
-          dsimp only [V_thr] at ht; rwa [div_lt_iff₀ hpos] at ht
-        nlinarith [sq_nonneg η]
-      rw [hlhs, ← mul_pow]
+        have hstep := mul_lt_mul_of_pos_left hlt (sq_pos_of_pos hη)
+        have hL : η ^ 2 * (η ^ 2 * β ^ 4 * w_max ^ 2 * rMin ^ 2) =
+            η ^ 4 * β ^ 4 * w_max ^ 2 * rMin ^ 2 := by ring
+        have hR : η ^ 2 * ((2 * α ^ 2 * w_min) * V t) =
+            (η * α) ^ 2 * (2 * w_min * V t) := by ring
+        linarith
+      rw [hlhs, mul_pow, Real.sq_sqrt h2wV_nn]
       exact hmul
     have hlin_gt : 2 * Δ < η * α * Real.sqrt (2 * w_min * V t) := by
       nlinarith [hΔ_pos, show 0 ≤ η * α * Real.sqrt (2 * w_min * V t) by positivity]
@@ -1576,7 +1599,7 @@ private lemma mat2_eq_of_uvpq {M N : Matrix (Fin 2) (Fin 2) ℝ}
     M = N := by
   simp only [u2, v2, p2, q2] at hu hv hp hq
   ext i j
-  fin_cases i <;> fin_cases j <;> change M _ _ = N _ _ <;> linarith
+  fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue] <;> linarith
 
 /-- **O51 Theorem 4d (`asymPolar_mat2_det_pos_no_period_ge_3`)**:
 For ANY `2 × 2` diagonal SPD `C = diag(c₀, c₁)`, ANY `(a, b) ∈ ℝ²`, ANY `η > 0`, and ANY
@@ -1661,9 +1684,12 @@ theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} [NeZero k]
       constructor
       · dsimp only [eu]; rw [(hz_step t).1, hrt1]; field_simp [show s - r t ≠ 0 by linarith]; ring
       · dsimp only [ev]; rw [(hz_step t).2, hrt1]; field_simp [show s - r t ≠ 0 by linarith]; ring
+    have h112 : (1 : Fin k) + 1 = 2 := by
+      show ((1 : ℕ) : Fin k) + ((1 : ℕ) : Fin k) = ((2 : ℕ) : Fin k)
+      rw [← Nat.cast_add]
     have hG2_eq : u2 (G (t + 2)) = u2 (G t) ∧ v2 (G (t + 2)) = v2 (G t) := by
       have hz2 := hz_step (t + 1)
-      have hidx : t + 1 + 1 = t + 2 := by rw [add_assoc]; norm_num
+      have hidx : t + 1 + 1 = t + 2 := by rw [add_assoc, h112]
       rw [hidx] at hz2
       have heu_r : r t * eu t = u2 (G t) := mul_div_cancel₀ _ (hr_pos t).ne'
       have hev_r : r t * ev t = v2 (G t) := mul_div_cancel₀ _ (hr_pos t).ne'
@@ -1671,10 +1697,10 @@ theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} [NeZero k]
       · rw [hz2.1, hrt1, he1.1]; linarith
       · rw [hz2.2, hrt1, he1.2]; linarith
     have hp2 : p2 (R (t + 2)) = p2 (R t) := by
-      have hidx : t + 2 = t + 1 + 1 := by rw [add_assoc]; norm_num
+      have hidx : t + 2 = t + 1 + 1 := by rw [← h112, ← add_assoc]
       rw [hidx, hp_const (t + 1), hp_const t]
     have hq2 : q2 (R (t + 2)) = q2 (R t) := by
-      have hidx : t + 2 = t + 1 + 1 := by rw [add_assoc]; norm_num
+      have hidx : t + 2 = t + 1 + 1 := by rw [← h112, ← add_assoc]
       rw [hidx, hq_const (t + 1), hq_const t]
     have hG0 := mat2_diag_uv w₀ w₁ (R t)
     have hG2 := mat2_diag_uv w₀ w₁ (R (t + 2))
@@ -1689,17 +1715,18 @@ theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} [NeZero k]
     rw [hidx, h] at h2
     exact h2.trans h1.symm
   rcases hex_lt with ⟨t₀, ht₀⟩
-  have hall_off : ∀ j : ℕ, R ((t₀ + (j : Fin k)) + 2) = R (t₀ + (j : Fin k)) := fun j => by
+  have hall_off : ∀ j : ℕ, R ((t₀ + Nat.cast j) + 2) = R (t₀ + Nat.cast j) := fun j => by
     induction j with
     | zero => simpa using hfix2 t₀ ht₀
     | succ j ih =>
-      have hstep' := hdet_step2 (t₀ + (j : Fin k)) ih
-      have hidx : t₀ + ((j + 1 : ℕ) : Fin k) = t₀ + (j : Fin k) + 1 := by
-        push_cast; ac_rfl
+      have hstep' := hdet_step2 (t₀ + Nat.cast j) ih
+      have hidx : t₀ + (Nat.cast (j + 1) : Fin k) = t₀ + Nat.cast j + 1 := by
+        rw [Nat.cast_add, Nat.cast_one, add_assoc]
       rw [hidx]; exact hstep'
   intro t
   have hres := hall_off (t - t₀).val
-  have heq : t₀ + ((t - t₀).val : Fin k) = t := by simp
+  have heq : t₀ + (Nat.cast (t - t₀).val : Fin k) = t := by
+    rw [Fin.natCast_val, Fin.cast_id, add_sub_cancel]
   rwa [heq] at hres
 
 /-- **O51 Theorem 4e (`asymPolar_mat2_det_pos_open_period2_trap`)**: Explicit open-set condition
