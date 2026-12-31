@@ -155,7 +155,7 @@ private lemma isSPD_of_symm_psd_det_ne {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ
                     hSh.eigenvalues i • (Pi.single i (1 : ℝ) : Fin m → ℝ) := by
                   ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]; split_ifs with h <;> simp [h]
                 rw [hd, Matrix.mulVec_smul]
-                simp [Matrix.mulVec, q]
+                simp [q]
       rw [hmul, dotProduct_smul, smul_eq_mul, hq_norm, mul_one]
     rw [← hval]; exact hpsd q
   have hlam_ne : ∀ i, hSh.eigenvalues i ≠ 0 := fun i hi0 => by
@@ -348,7 +348,7 @@ private lemma sylvesterMat_det_ne_zero {m : ℕ} {X : Matrix (Fin m) (Fin m) ℝ
                     hXh.eigenvalues i • (Pi.single i (1 : ℝ) : Fin m → ℝ) := by
                   ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply]; split_ifs with h <;> simp [h]
                 rw [hd, Matrix.mulVec_smul]
-                simp [Matrix.mulVec, q]
+                simp [q]
       rw [hmul, dotProduct_smul, smul_eq_mul, hq_norm, mul_one]
     rw [← hval]; exact hX.2 q hq_ne
   let K : Matrix (Fin m) (Fin m) ℝ := Uᵀ * H * U
@@ -706,7 +706,7 @@ private lemma analyticAt_polarMat_entry {m n : ℕ} {U₀ : Mat m n} (hU₀ : U�
           simp [Matrix.transpose_mul])
     filter_upwards [hopen, hg_u] with U hUo hUg
     have hdetU : (toMat U * (toMat U)ᵀ).det ≠ 0 := hUo
-    simp only [polarMat, hUg, toMat_ofMat]; split_ifs with h <;> [rfl; exact absurd hdetU h]
+    simp only [polarMat, hUg, toMat_ofMat]; split_ifs; rfl
   exact hprod_an.congr hev.symm
 
 lemma analyticAt_polarMat {m n : ℕ} {U₀ : Mat m n} (hU₀ : U₀ ∈ fullRankSet m n) :
@@ -889,7 +889,7 @@ private lemma hasFDerivAt_polarMat {m n : ℕ} {U : Mat m n} (hU : U ∈ fullRan
         have p2 := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) l).comp
           (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin n → ℝ) j)).hasFDerivAt (x := U)
         refine (p1.mul p2).congr_fderiv ?_
-        ext H; simp [mul_comm, add_comm]
+        ext H; simp [add_comm]
       have hsum : HasFDerivAt (fun W : Mat m n => ∑ l : Fin n, W i l * W j l)
           (∑ l : Fin n,
             ((U j l) • ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) l).comp
@@ -939,7 +939,7 @@ private lemma hasFDerivAt_polarMat {m n : ℕ} {U : Mat m n} (hU : U ∈ fullRan
     have hdetW : (toMat W * (toMat W)ᵀ).det ≠ 0 := hW
     simp only [polarMat, mulRect, gram, toMat_ofMat,
       LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
-    split_ifs with h <;> [rfl; exact absurd hdetW h]
+    split_ifs; rfl
   refine (hprod_d.congr_of_eventuallyEq hev).congr_fderiv ?_
   ext H i j
   simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.comp_apply,
@@ -1100,7 +1100,9 @@ private lemma analyticOnNhd_det_polarStepJac {m n : ℕ} (lam k : Fin n → ℝ)
           (toMat (g (gram U)))⁻¹)) * toMat U) p.1 p.2) U₀ :=
       analyticAt_matMul (fun r s => (hprod_an r s).neg) hU_an p.1 p.2
     have hterm2 := analyticAt_matMul (f := fun U : Mat m n => (toMat (g (gram U)))⁻¹) (g := fun _ => Hm) hXinv_an (fun _ _ => analyticAt_const) p.1 p.2
-    have hres := analyticAt_const.sub ((analyticAt_const.mul (hterm1.add hterm2)).mul analyticAt_const)
+    have hres :=
+      (analyticAt_const (v := (1 - lam p.2) * (if p = q then (1 : ℝ) else 0))).sub
+        (((analyticAt_const (v := c)).mul (hterm1.add hterm2)).mul (analyticAt_const (v := k p.2)))
     exact hres.congr (Filter.Eventually.of_forall fun _ => by
       simp only [entryF, Matrix.add_apply])
   -- Assemble determinant via `finProdFinEquiv`
