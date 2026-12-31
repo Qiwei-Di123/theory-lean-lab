@@ -60,6 +60,8 @@ open TheoryLab.NNSubRiemannian.O45AsymmetricPolar
 open TheoryLab.NNSubRiemannian.O46WidePolarMatrixAe
 open TheoryLab.NNSubRiemannian.M37WidePolarRisk
 open TheoryLab.NNSubRiemannian.M37GaussianLaw
+open TheoryLab.NNSubRiemannian.M39SampleBatchPolar
+open TheoryLab.Support.AnalyticNullity
 
 namespace TheoryLab.NNSubRiemannian.M37WidePolarGeneral
 
@@ -152,17 +154,17 @@ lemma gram_det_ne_zero_iff_scale {m n : ℕ} (U : Matrix (Fin m) (Fin n) ℝ)
 /-- Canonical wide-matrix polar factor `polar(M * C^{1/2 - a})` (zero on volume-zero singular set). -/
 noncomputable def widePolarOp {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a : ℝ)
     (M : Fin m → Fin n → ℝ) : Matrix (Fin m) (Fin n) ℝ :=
-  toMat (polarMat (ofMat (toMat M * scaleMat Q c (1 / 2 - a))))
+  O46WidePolarMatrixAe.toMat (polarMat (O46WidePolarMatrixAe.ofMat (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a))))
 
 /-- Canonical row-space orthogonal projector `Aᵀ (A Aᵀ)⁻¹ A` for `A = M * C^{1/2 - a}`. -/
 noncomputable def wideProjOp {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a : ℝ)
     (M : Fin m → Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  let A := toMat M * scaleMat Q c (1 / 2 - a)
+  let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a)
   Aᵀ * (A * Aᵀ)⁻¹ * A
 
 lemma widePolarOp_measurable {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a : ℝ) :
     ∀ i j, Measurable (fun M : Fin m → Fin n → ℝ => widePolarOp Q c a M i j) := by
-  have hmul_m : Measurable (fun M : Fin m → Fin n → ℝ => ofMat (toMat M * scaleMat Q c (1 / 2 - a))) := by
+  have hmul_m : Measurable (fun M : Fin m → Fin n → ℝ => O46WidePolarMatrixAe.ofMat (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a))) := by
     refine measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun j => ?_
     change Measurable fun M : Fin m → Fin n → ℝ =>
       ∑ l : Fin n, M i l * scaleMat Q c (1 / 2 - a) l j
@@ -176,10 +178,10 @@ lemma widePolarOp_specLe {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n
     (M : Fin m → Fin n → ℝ) :
     SpecLe (widePolarOp Q c a M) 1 := by
   unfold widePolarOp
-  set U : Mat m n := ofMat (toMat M * scaleMat Q c (1 / 2 - a))
+  set U : Mat m n := O46WidePolarMatrixAe.ofMat (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a))
   by_cases hU : U ∈ fullRankSet m n
   · exact (isRectPolar_polarMat hU).spec_le_one
-  · have hp0 : toMat (polarMat U) = 0 := by
+  · have hp0 : O46WidePolarMatrixAe.toMat (polarMat U) = 0 := by
       unfold polarMat; dsimp only
       rw [if_neg hU]; rfl
     rw [hp0]
@@ -187,24 +189,24 @@ lemma widePolarOp_specLe {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n
 
 lemma wideProjOp_measurable {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a : ℝ) :
     ∀ i j, Measurable (fun M : Fin m → Fin n → ℝ => wideProjOp Q c a M i j) := by
-  have hA_m : ∀ r s, Measurable (fun M : Fin m → Fin n → ℝ => (toMat M * scaleMat Q c (1 / 2 - a)) r s) :=
+  have hA_m : ∀ r s, Measurable (fun M : Fin m → Fin n → ℝ => (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a)) r s) :=
     fun r s => by
-      simp only [Matrix.mul_apply, toMat, Matrix.of_apply]
+      simp only [Matrix.mul_apply, O46WidePolarMatrixAe.toMat, Matrix.of_apply]
       exact Finset.measurable_sum _ fun l _ =>
         ((measurable_pi_apply l).comp (measurable_pi_apply r)).mul measurable_const
   have hG_m : ∀ r s, Measurable (fun M : Fin m → Fin n → ℝ =>
-      let A := toMat M * scaleMat Q c (1 / 2 - a)
+      let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a)
       (A * Aᵀ) r s) := fun r s => by
     simp only [Matrix.mul_apply, Matrix.transpose_apply]
     exact Finset.measurable_sum _ fun l _ => (hA_m r l).mul (hA_m s l)
   have hG_mat_m : Measurable (fun M : Fin m → Fin n → ℝ =>
-      let A := toMat M * scaleMat Q c (1 / 2 - a)
+      let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a)
       A * Aᵀ) := measurable_pi_lambda _ fun r => measurable_pi_lambda _ fun s => hG_m r s
   have hdet_m : Measurable (fun M : Fin m → Fin n → ℝ =>
-      let A := toMat M * scaleMat Q c (1 / 2 - a)
+      let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a)
       (A * Aᵀ).det) := continuous_id.matrix_det.measurable.comp hG_mat_m
   have hadj_m : ∀ r s, Measurable (fun M : Fin m → Fin n → ℝ =>
-      let A := toMat M * scaleMat Q c (1 / 2 - a)
+      let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a)
       (A * Aᵀ).adjugate r s) := fun r s => by
     have hc : Continuous (fun G : Matrix (Fin m) (Fin m) ℝ => G.adjugate r s) := by
       simp only [Matrix.adjugate_apply]
@@ -216,12 +218,12 @@ lemma wideProjOp_measurable {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fi
           · exact (continuous_apply j).comp (continuous_apply i))
     exact hc.measurable.comp hG_mat_m
   have hGinv_m : ∀ r s, Measurable (fun M : Fin m → Fin n → ℝ =>
-      let A := toMat M * scaleMat Q c (1 / 2 - a)
+      let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a)
       (A * Aᵀ)⁻¹ r s) := fun r s => by
     have heq : (fun M : Fin m → Fin n → ℝ =>
-        (toMat M * scaleMat Q c (1 / 2 - a) * (toMat M * scaleMat Q c (1 / 2 - a))ᵀ)⁻¹ r s) =
-      fun M => (toMat M * scaleMat Q c (1 / 2 - a) * (toMat M * scaleMat Q c (1 / 2 - a))ᵀ).det⁻¹ *
-        (toMat M * scaleMat Q c (1 / 2 - a) * (toMat M * scaleMat Q c (1 / 2 - a))ᵀ).adjugate r s := by
+        (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a) * (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a))ᵀ)⁻¹ r s) =
+      fun M => (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a) * (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a))ᵀ).det⁻¹ *
+        (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a) * (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a))ᵀ).adjugate r s := by
       funext M
       rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv']
     rw [heq]
@@ -233,9 +235,9 @@ lemma wideProjOp_measurable {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fi
 
 lemma widePolarOp_transpose_mul_self {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a : ℝ)
     (M : Fin m → Fin n → ℝ)
-    (hdet : let A := toMat M * scaleMat Q c (1 / 2 - a); (A * Aᵀ).det ≠ 0) :
+    (hdet : let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a); (A * Aᵀ).det ≠ 0) :
     (widePolarOp Q c a M)ᵀ * widePolarOp Q c a M = wideProjOp Q c a M := by
-  set A := toMat M * scaleMat Q c (1 / 2 - a)
+  set A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a)
   set G := A * Aᵀ
   have hG_spd : IsSPD G := isSPD_gram hdet
   have hsp := spdSqrt_spec hG_spd
@@ -253,10 +255,10 @@ lemma widePolarOp_transpose_mul_self {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ
       _ = 1 := Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdetX)
   have hP_eq : widePolarOp Q c a M = (spdSqrt G)⁻¹ * A := by
     unfold widePolarOp polarMat
-    change toMat (if (toMat (ofMat A) * (toMat (ofMat A))ᵀ).det ≠ 0 then
-      ofMat ((spdSqrt (toMat (ofMat A) * (toMat (ofMat A))ᵀ))⁻¹ * toMat (ofMat A)) else 0) = _
-    simp only [toMat_ofMat]
-    rw [if_pos hdet, toMat_ofMat]
+    change O46WidePolarMatrixAe.toMat (if (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A) * (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A))ᵀ).det ≠ 0 then
+      O46WidePolarMatrixAe.ofMat ((spdSqrt (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A) * (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A))ᵀ))⁻¹ * O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A)) else 0) = _
+    simp only [O46WidePolarMatrixAe.toMat_ofMat]
+    rw [if_pos hdet, O46WidePolarMatrixAe.toMat_ofMat]
   rw [hP_eq, Matrix.transpose_mul, hXinv_sym]
   unfold wideProjOp
   dsimp only [A, G] at *
@@ -267,12 +269,12 @@ lemma widePolarOp_transpose_mul_self {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ
 lemma wideProjOp_props {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a : ℝ)
     (M : Fin m → Fin n → ℝ)
     (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
-    (hdet : let A := toMat M * scaleMat Q c (1 / 2 - a); (A * Aᵀ).det ≠ 0) :
+    (hdet : let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a); (A * Aᵀ).det ≠ 0) :
     let Proj := wideProjOp Q c a M
     Projᵀ = Proj ∧ Proj * Proj = Proj ∧ Matrix.trace Proj = (m : ℝ) ∧
     Matrix.trace (Qᵀ * Proj * Q) = (m : ℝ) := by
   intro Proj
-  set A := toMat M * scaleMat Q c (1 / 2 - a)
+  set A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a)
   set G := A * Aᵀ
   have hG_inv_l : G⁻¹ * G = 1 := Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdet)
   have hG_inv_sym : G⁻¹ᵀ = G⁻¹ := (isSPD_inv (isSPD_gram hdet)).1
@@ -303,7 +305,7 @@ lemma frobNorm_widePolarOp_R_sq_eq_trace {m n : ℕ}
     (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (b a : ℝ)
     (M : Fin m → Fin n → ℝ)
     (hQ2 : Qᵀ * Q = 1) (hc : ∀ j, 0 < c j)
-    (hdet : let A := toMat M * scaleMat Q c (1 / 2 - a); (A * Aᵀ).det ≠ 0) :
+    (hdet : let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a); (A * Aᵀ).det ≠ 0) :
     frobNorm (widePolarOp Q c a M * scaleMat Q c (1 / 2 - b)) ^ 2 =
       Matrix.trace (orthDiag Q (fun j => c j ^ (1 - 2 * b)) * wideProjOp Q c a M) := by
   set P := widePolarOp Q c a M
@@ -370,7 +372,7 @@ private lemma specLe_one_mul_entry_le {m n : ℕ} {P : Matrix (Fin m) (Fin n) �
     _ ≤ ∑ l : Fin n, |R l j| := Finset.sum_le_sum fun l _ => by
           rw [abs_mul]; exact mul_le_of_le_one_left (abs_nonneg _) (hPe l)
     _ ≤ ∑ l : Fin n, ∑ j' : Fin n, |R l j'| :=
-          Finset.sum_le_sum fun l _ => Finset.single_le_sum (fun _ _ => abs_nonneg _) (Finset.mem_univ j)
+          Finset.sum_le_sum fun l _ => Finset.single_le_sum (f := fun j' => |R l j'|) (fun _ _ => abs_nonneg _) (Finset.mem_univ j)
 
 private lemma integrable_frobInner_gaussX_PR {m n : ℕ}
     (P : (Fin m → Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
@@ -384,10 +386,9 @@ private lemma integrable_frobInner_gaussX_PR {m n : ℕ}
         gaussX z i j * (P (fun r s => gaussX z r s) * R) i j := by
     funext z; unfold frobInner
     simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]
+    simp_rw [Finset.sum_mul]
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ => by ring
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
   rw [heq]
   let Cbd : ℝ := ∑ l : Fin n, ∑ j' : Fin n, |R l j'|
   refine integrable_finset_sum _ fun i _ => integrable_finset_sum _ fun j _ => ?_
@@ -425,7 +426,8 @@ private lemma integrable_frobNorm_PR_sq_gaussX {m n : ℕ}
         rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
         have h1 := specLe_one_mul_entry_le (hPbd _) R i j
         have hC_nn : 0 ≤ Cbd := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
-        nlinarith [abs_nonneg ((P (fun r s => gaussX z r s) * R) i j), sq_abs ((P (fun r s => gaussX z r s) * R) i j)])
+        have hsq := mul_le_mul h1 h1 (abs_nonneg _) hC_nn
+        simpa [sq, sq_abs] using hsq)
 
 private lemma ae_gaussX_full_row_rank {m n : ℕ} (hmn : m ≤ n) :
     ∀ᵐ z ∂(stdGaussMeasure (m * n + m * n)),
@@ -450,7 +452,7 @@ private lemma ae_gaussX_eigenspace_mixing {m n : ℕ} (hm : 1 ≤ m) (hmn : m < 
   filter_upwards [h1] with z hz
   have hN : noisyGrad (m := m) (n := n) 1 0 z = gaussX z := by
     funext i j; simp [noisyGrad, batchSignalFactor]
-  simpa [wideProjOp, scaleMat, toMat, hN] using hz.2
+  simpa [wideProjOp, scaleMat, O46WidePolarMatrixAe.toMat, hN] using hz.2
 
 /-- Exact Kantorovich alignment sandwich, strict positivity, and `HasDerivAt fIndepWide 0 b`
 for **every** `1 ≤ m ≤ n`, orthogonal `Q`, positive `c`, and `b : ℝ`. -/
@@ -497,9 +499,9 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
       rw [Matrix.det_mul, h0, zero_mul] at h; exact hdet_b h.symm
     have hP_eq : P_b = (spdSqrt (A_b * A_bᵀ))⁻¹ * A_b := by
       dsimp only [P_b]; unfold widePolarOp polarMat
-      change toMat (if (toMat (ofMat A_b) * (toMat (ofMat A_b))ᵀ).det ≠ 0 then
-        ofMat ((spdSqrt (toMat (ofMat A_b) * (toMat (ofMat A_b))ᵀ))⁻¹ * toMat (ofMat A_b)) else 0) = _
-      simp only [toMat_ofMat]; rw [if_pos hdet_b, toMat_ofMat]
+      change O46WidePolarMatrixAe.toMat (if (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A_b) * (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A_b))ᵀ).det ≠ 0 then
+        O46WidePolarMatrixAe.ofMat ((spdSqrt (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A_b) * (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A_b))ᵀ))⁻¹ * O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat A_b)) else 0) = _
+      simp only [O46WidePolarMatrixAe.toMat_ofMat]; rw [if_pos hdet_b, O46WidePolarMatrixAe.toMat_ofMat]
     have htr_eq : Matrix.trace (P_bᵀ * A_b) = Matrix.trace (spdSqrt (A_b * A_bᵀ)) := by
       rw [hP_eq, Matrix.transpose_mul, (isSPD_inv hsp.1).1, Matrix.mul_assoc,
         Matrix.trace_mul_comm A_bᵀ _, Matrix.mul_assoc,
@@ -595,16 +597,16 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
         (gram_det_ne_zero_iff_scale (gaussX z) hQ1 hQ2 hc a).mpr hz
       have hdet_b : (gaussX z * scaleMat Q c (1 / 2 - b) * (gaussX z * scaleMat Q c (1 / 2 - b))ᵀ).det ≠ 0 :=
         (gram_det_ne_zero_iff_scale (gaussX z) hQ1 hQ2 hc b).mpr hz
-      have hpol_a := isRectPolar_polarMat (U := ofMat (gaussX z * scaleMat Q c (1 / 2 - a))) (by simpa [fullRankSet] using hdet_a)
-      have hpol_b := isRectPolar_polarMat (U := ofMat (gaussX z * scaleMat Q c (1 / 2 - b))) (by simpa [fullRankSet] using hdet_b)
+      have hpol_a := isRectPolar_polarMat (U := O46WidePolarMatrixAe.ofMat (gaussX z * scaleMat Q c (1 / 2 - a))) (by simpa [fullRankSet] using hdet_a)
+      have hpol_b := isRectPolar_polarMat (U := O46WidePolarMatrixAe.ofMat (gaussX z * scaleMat Q c (1 / 2 - b))) (by simpa [fullRankSet] using hdet_b)
       have hka := asymmetric_polar_kantorovich_alignment (gaussX z)
         (widePolarOp Q c a (fun i j => gaussX z i j))
         (widePolarOp Q c b (fun i j => gaussX z i j))
         Q _ _ (fun j => c j ^ (1 / 2 - a)) (fun j => c j ^ (1 / 2 - b))
         hQ1 hQ2 (fun j => Real.rpow_pos_of_pos (hc j) _) (fun j => Real.rpow_pos_of_pos (hc j) _)
         hℓ_pos hratio
-        (by simpa [widePolarOp, scaleMat, toMat_ofMat] using hpol_a)
-        (by simpa [widePolarOp, scaleMat, toMat_ofMat] using hpol_b)
+        (by simpa [widePolarOp, scaleMat, O46WidePolarMatrixAe.toMat_ofMat] using hpol_a)
+        (by simpa [widePolarOp, scaleMat, O46WidePolarMatrixAe.toMat_ofMat] using hpol_b)
       rw [hkant_eq, ← (htr_pos_eq z hz).1] at hka
       exact hka
     constructor
@@ -635,7 +637,7 @@ private lemma hasMatDerivAt_scaleMat {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) 
       ((Real.hasDerivAt_exp _).comp a₀ (h1.mul_const (Real.log (c j)))).congr_deriv (by
         rw [mul_comm (1 / 2 - a₀), ← Real.rpow_def_of_pos (hc j)]; ring)
     exact h3.congr_of_eventuallyEq (Eventually.of_forall fun a => by
-      rw [Real.rpow_def_of_pos (hc j), mul_comm])
+      dsimp only; rw [Real.rpow_def_of_pos (hc j), mul_comm])
   have hmul : scaleMat Q c (1 / 2 - a₀) * orthDiag Q (fun j => Real.log (c j)) =
       orthDiag Q (fun j => c j ^ (1 / 2 - a₀) * Real.log (c j)) := orthDiag_mul hQ2 _ _
   rw [hmul]
@@ -649,7 +651,6 @@ private lemma hasMatDerivAt_scaleMat {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) 
   convert hsum using 1
   simp [orthDiag, Matrix.neg_apply, Matrix.mul_apply, Matrix.diagonal, Matrix.transpose_apply,
     ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun k _ => by ring
 
 private lemma hasMatDerivAt_gramInv {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
@@ -669,13 +670,12 @@ private lemma hasMatDerivAt_gramInv {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ)
       (hasMatDerivAt_scaleMat Q c hQ2 hc a₀ l j).const_mul (M i l)
     convert hsum using 1
     simp [A, L, Matrix.neg_apply, Matrix.mul_apply, Matrix.mul_assoc, ← Finset.sum_neg_distrib, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun l _ => by ring
   let G' : Matrix (Fin m) (Fin m) ℝ := -(A a₀ * L * (A a₀)ᵀ + ((A a₀ * L * (A a₀)ᵀ)ᵀ))
   let LG : ℝ →L[ℝ] Mat m m := LinearMap.toContinuousLinearMap
-    { toFun := fun t : ℝ => t • ofMat G'
-      map_add' := fun _ _ => add_smul _ _ _
-      map_smul' := fun _ _ => by simp [mul_smul] }
-  have hG : HasFDerivAt (fun a : ℝ => ofMat (A a * (A a)ᵀ)) LG a₀ := by
+    { toFun := fun (t : ℝ) => (t • O46WidePolarMatrixAe.ofMat G' : Mat m m)
+      map_add' := fun a b => by funext i j; exact add_mul a b (G' i j)
+      map_smul' := fun r a => by funext i j; exact mul_assoc r a (G' i j) }
+  have hG : HasFDerivAt (fun a : ℝ => O46WidePolarMatrixAe.ofMat (A a * (A a)ᵀ)) LG a₀ := by
     refine (hasFDerivAt_pi.mpr fun i => hasFDerivAt_pi.mpr fun j => ?_).congr_fderiv
       (ContinuousLinearMap.ext fun t => funext fun i => funext fun j => rfl)
     have hterm : ∀ l : Fin n, HasDerivAt (fun a => A a i l * A a j l)
@@ -687,16 +687,16 @@ private lemma hasMatDerivAt_gramInv {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ)
         Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
       congr 1 <;> refine Finset.sum_congr rfl fun l _ => by ring
     refine (hsum.congr_of_eventuallyEq (Eventually.of_forall fun a => by
-      simp [ofMat, Matrix.mul_apply, Matrix.transpose_apply])).congr_fderiv
+      simp [O46WidePolarMatrixAe.ofMat, Matrix.mul_apply, Matrix.transpose_apply])).congr_fderiv
       (ContinuousLinearMap.ext fun t => ?_)
-    simp [LG, ContinuousLinearMap.smulRight_apply, smul_eq_mul, ofMat, hval]
-  have hdet_a : (toMat (ofMat (A a₀ * (A a₀)ᵀ))).det ≠ 0 := by
-    rw [toMat_ofMat]; exact (gram_det_ne_zero_iff_scale M hQ1 hQ2 hc a₀).mpr hdet
+    simp [LG, ContinuousLinearMap.smulRight_apply, smul_eq_mul, O46WidePolarMatrixAe.ofMat, hval]
+  have hdet_a : (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat (A a₀ * (A a₀)ᵀ))).det ≠ 0 := by
+    rw [O46WidePolarMatrixAe.toMat_ofMat]; exact (gram_det_ne_zero_iff_scale M hQ1 hQ2 hc a₀).mpr hdet
   have hinv := hasFDerivAt_matInv_comp hG hdet_a
-  refine ⟨toMat (((matInvDerivCLM (toMat (ofMat (A a₀ * (A a₀)ᵀ)))⁻¹).comp LG) 1), fun i j => ?_⟩
+  refine ⟨O46WidePolarMatrixAe.toMat (((matInvDerivCLM (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat (A a₀ * (A a₀)ᵀ)))⁻¹).comp LG) 1), fun i j => ?_⟩
   have hcomp := (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j).comp
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) i)).hasFDerivAt.comp a₀ hinv).hasDerivAt
-  simpa [toMat_ofMat, toMat, ofMat] using hcomp
+  simpa [O46WidePolarMatrixAe.toMat_ofMat, O46WidePolarMatrixAe.toMat, O46WidePolarMatrixAe.ofMat] using hcomp
 
 /-- Exact global differentiability, strict negativity `g'(a) < 0` for all `a : ℝ`, and `StrictAnti`
 of `gIndepWide` for **every** `1 ≤ m < n`, orthogonal `Q`, non-scalar `c > 0`, and `b < 1 / 2`. -/
@@ -979,7 +979,7 @@ theorem m37_wide_gaussian_full_target {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
   · intro B hB τ h hh
     constructor
     · intro a₁ ha₁
-      have hα_pos : 0 < batchSignalFactor B τ := batchSignalFactor_pos hB
+      have hα_pos : 0 < batchSignalFactor B τ := (show 0 < batchSignalFactor B τ by unfold batchSignalFactor; positivity)
       have hRd : HasDerivAt (fun a => oneStepRisk (m * n : ℝ) B τ h f g a)
           ((h ^ 2 / 2) * gDerivWide Q c b b) b := by
         have h1 : HasDerivAt (fun a => (m * n : ℝ) / 2 - h * batchSignalFactor B τ * f a) 0 b := by
@@ -1031,12 +1031,12 @@ theorem m37_wide_gaussian_full_target {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
 on the full-column-rank event `{(Aᵀ A).det ≠ 0}`. -/
 noncomputable def tallPolarOp {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a : ℝ)
     (M : Fin m → Fin n → ℝ) : Matrix (Fin m) (Fin n) ℝ :=
-  (toMat (polarMat (ofMat (toMat M * scaleMat Q c (1 / 2 - a))ᵀ)))ᵀ
+  (O46WidePolarMatrixAe.toMat (polarMat (O46WidePolarMatrixAe.ofMat (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a))ᵀ)))ᵀ
 
 lemma tallPolarOp_measurable {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a : ℝ) :
     ∀ i j, Measurable (fun M : Fin m → Fin n → ℝ => tallPolarOp Q c a M i j) := by
   have hmul_m : Measurable (fun M : Fin m → Fin n → ℝ =>
-      ofMat (toMat M * scaleMat Q c (1 / 2 - a))ᵀ) := by
+      O46WidePolarMatrixAe.ofMat (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a))ᵀ) := by
     refine measurable_pi_lambda _ fun j => measurable_pi_lambda _ fun i => ?_
     change Measurable fun M : Fin m → Fin n → ℝ =>
       ∑ l : Fin n, M i l * scaleMat Q c (1 / 2 - a) l j
@@ -1050,25 +1050,25 @@ lemma tallPolarOp_specLe {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n
     (M : Fin m → Fin n → ℝ) :
     SpecLe (tallPolarOp Q c a M) 1 := by
   unfold tallPolarOp
-  set U : Mat n m := ofMat (toMat M * scaleMat Q c (1 / 2 - a))ᵀ
+  set U : Mat n m := O46WidePolarMatrixAe.ofMat (O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a))ᵀ
   by_cases hU : U ∈ fullRankSet n m
   · exact specLe_transpose (isRectPolar_polarMat hU).spec_le_one
-  · have hp0 : (toMat (polarMat U))ᵀ = 0 := by
+  · have hp0 : (O46WidePolarMatrixAe.toMat (polarMat U))ᵀ = 0 := by
       unfold polarMat; dsimp only; rw [if_neg hU]; rfl
     rw [hp0]
     exact ⟨by norm_num, fun v => by simp [dotProduct, Matrix.zero_mulVec]; exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _⟩
 
 lemma tallPolarOp_isRectPolar {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a : ℝ)
     (M : Fin m → Fin n → ℝ)
-    (hdet : let A := toMat M * scaleMat Q c (1 / 2 - a); (Aᵀ * A).det ≠ 0) :
-    let A := toMat M * scaleMat Q c (1 / 2 - a)
+    (hdet : let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a); (Aᵀ * A).det ≠ 0) :
+    let A := O46WidePolarMatrixAe.toMat M * scaleMat Q c (1 / 2 - a)
     let P := tallPolarOp Q c a M
     Pᵀ * P = 1 ∧ IsRectPolar A P (Pᵀ * A) := by
   intro A P
-  have hU : ofMat Aᵀ ∈ fullRankSet n m := by
-    show (toMat (ofMat Aᵀ) * (toMat (ofMat Aᵀ))ᵀ).det ≠ 0
-    simpa [toMat_ofMat, Matrix.transpose_transpose] using hdet
-  have hPPT : toMat (polarMat (ofMat Aᵀ)) * (toMat (polarMat (ofMat Aᵀ)))ᵀ = 1 :=
+  have hU : O46WidePolarMatrixAe.ofMat Aᵀ ∈ fullRankSet n m := by
+    show (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat Aᵀ) * (O46WidePolarMatrixAe.toMat (O46WidePolarMatrixAe.ofMat Aᵀ))ᵀ).det ≠ 0
+    simpa [O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_transpose] using hdet
+  have hPPT : O46WidePolarMatrixAe.toMat (polarMat (O46WidePolarMatrixAe.ofMat Aᵀ)) * (O46WidePolarMatrixAe.toMat (polarMat (O46WidePolarMatrixAe.ofMat Aᵀ)))ᵀ = 1 :=
     polarMat_mul_transpose hU
   have hPTP : Pᵀ * P = 1 := by
     simpa [P, tallPolarOp, Matrix.transpose_transpose] using hPPT
@@ -1079,8 +1079,8 @@ lemma tallPolarOp_isRectPolar {m n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (c : 
     rw [Matrix.det_mul, h0, zero_mul] at h; exact hdet h.symm
   have hP_eq : P = A * (spdSqrt (Aᵀ * A))⁻¹ := by
     dsimp only [P, tallPolarOp]; unfold polarMat
-    simp only [toMat_ofMat, Matrix.transpose_transpose]
-    rw [if_pos hdet, toMat_ofMat, Matrix.transpose_mul, Matrix.transpose_transpose,
+    simp only [O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_transpose]
+    rw [if_pos hdet, O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_mul, Matrix.transpose_transpose,
       (isSPD_inv hsq.1).1]
   have hSA : Pᵀ * A = spdSqrt (Aᵀ * A) := by
     rw [hP_eq, Matrix.transpose_mul, (isSPD_inv hsq.1).1, Matrix.mul_assoc,
@@ -1274,8 +1274,8 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
           rw [Matrix.det_mul, h0, zero_mul] at h; exact hz_b h.symm
         have hPb_eq : P_b = A_b * (spdSqrt (A_bᵀ * A_b))⁻¹ := by
           dsimp only [P_b, tallPolarOp]; unfold polarMat
-          simp only [toMat_ofMat, Matrix.transpose_transpose]
-          rw [if_pos hz_b, toMat_ofMat, Matrix.transpose_mul, Matrix.transpose_transpose, (isSPD_inv hsq.1).1]
+          simp only [O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_transpose]
+          rw [if_pos hz_b, O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_mul, Matrix.transpose_transpose, (isSPD_inv hsq.1).1]
         have hSeq : S_b = spdSqrt (A_bᵀ * A_b) := by
           dsimp only [S_b]; rw [hPb_eq, Matrix.transpose_mul, (isSPD_inv hsq.1).1, Matrix.mul_assoc,
             show A_bᵀ * A_b = spdSqrt (A_bᵀ * A_b) * spdSqrt (A_bᵀ * A_b) from hsq.2.symm,
@@ -1466,7 +1466,7 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
       (tallPolarOp Q c a) (tallPolarOp_measurable Q c a) (tallPolarOp_specLe Q c a) Rmat
     simpa [μ, f, g, fIndepTall, gIndepTall, oneStepRisk] using hr
   · intro B hB τ h hh a hne_ab
-    have hα : 0 < batchSignalFactor B τ := batchSignalFactor_pos hB
+    have hα : 0 < batchSignalFactor B τ := (show 0 < batchSignalFactor B τ by unfold batchSignalFactor; positivity)
     have h1 := hf_strict a hne_ab
     have h2 : g a = g b := by rw [hg_const a, hg_const b]
     unfold oneStepRisk; rw [h2]; nlinarith [mul_pos hh hα]
