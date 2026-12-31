@@ -152,7 +152,8 @@ private lemma analyticOnNhd_zero_set_volume_zero_box :
           intro i _; refine Fin.cases ?_ ?_ i
           · exact hx
           · intro j; exact hy₀ j (Set.mem_univ _)
-        exact (hf _ hmemB).comp (f := fun t : ℝ => Fin.cons t y₀) (analyticAt_finCons_left y₀ x)
+        exact (hf (Fin.cons (α := fun _ => ℝ) x y₀) hmemB).comp_of_eq
+          (analyticAt_finCons_left y₀ x) rfl
       have hae_not_bad : ∀ᵐ x ∂(volume : Measure ℝ), x ∉ Bad :=
         ae_iff.mpr (by simpa [Bad] using hBad_null)
       filter_upwards [hae_not_bad] with x hx_nb
@@ -171,7 +172,8 @@ private lemma analyticOnNhd_zero_set_volume_zero_box :
           intro i _; refine Fin.cases ?_ ?_ i
           · exact hxI
           · intro j; exact hy j (Set.mem_univ _)
-        exact (hf _ hmemB).comp (f := fun w : Fin k → ℝ => Fin.cons x w) (analyticAt_finCons_right x y)
+        exact (hf (Fin.cons (α := fun _ => ℝ) x y) hmemB).comp_of_eq
+          (analyticAt_finCons_right x y) rfl
       · have hemp : Prod.mk x ⁻¹' S_prod = ∅ := by
           ext y; simp only [Set.mem_preimage, Set.mem_empty_iff_false, iff_false]
           intro hy
@@ -401,6 +403,14 @@ lemma analyticAt_matInv {m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpac
 def IsSPD {m : ℕ} (S : Matrix (Fin m) (Fin m) ℝ) : Prop :=
   Sᵀ = S ∧ ∀ v : Fin m → ℝ, v ≠ 0 → 0 < dotProduct v (S.mulVec v)
 
+private lemma dotProduct_mulVec_adjoint {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ)
+    (x : Fin m → ℝ) (y : Fin n → ℝ) :
+    dotProduct x (M.mulVec y) = dotProduct (Mᵀ.mulVec x) y := by
+  simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply]
+  simp_rw [Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+
 /-- Uniqueness of symmetric positive-definite square root. -/
 lemma eq_of_isSPD_sq_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℝ}
     (hA : IsSPD A) (hB : IsSPD B) (hsq : A * A = B * B) : A = B := by
@@ -434,15 +444,20 @@ lemma eq_of_isSPD_sq_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℝ}
     have hv_ne : v ≠ 0 := fun h0 => by simp [h0] at hv_norm
     have hval : dotProduct v (A.mulVec v) = hAh.eigenvalues i := by
       have hmul : A.mulVec v = hAh.eigenvalues i • v := by
-        rw [hUA_spec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-        have h1 : UAᵀ.mulVec v = Pi.single i 1 := by
-          ext j
-          have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M j i) hUA1
-          simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
-            Matrix.one_apply, Pi.single_apply, v] using h
-        rw [h1, Matrix.mulVec_diagonal]
-        ext j
-        simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
+        calc A.mulVec v = (UA * Matrix.diagonal hAh.eigenvalues * UAᵀ).mulVec v :=
+                congrArg (fun M => M.mulVec v) hUA_spec
+          _ = UA.mulVec ((Matrix.diagonal hAh.eigenvalues).mulVec (UAᵀ.mulVec v)) := by
+                rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+          _ = UA.mulVec ((Matrix.diagonal hAh.eigenvalues).mulVec (Pi.single i 1)) := by
+                have h1 : UAᵀ.mulVec v = Pi.single i 1 := by
+                  ext j
+                  have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M j i) hUA1
+                  simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
+                    Matrix.one_apply, Pi.single_apply, v] using h
+                rw [h1]
+          _ = hAh.eigenvalues i • v := by
+                rw [Matrix.mulVec_diagonal]
+                ext j; simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
       rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
     rw [← hval]; exact hA.2 v hv_ne
   have hlamB_pos : ∀ j, 0 < hBh.eigenvalues j := fun j => by
@@ -453,36 +468,45 @@ lemma eq_of_isSPD_sq_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℝ}
     have hv_ne : v ≠ 0 := fun h0 => by simp [h0] at hv_norm
     have hval : dotProduct v (B.mulVec v) = hBh.eigenvalues j := by
       have hmul : B.mulVec v = hBh.eigenvalues j • v := by
-        rw [hUB_spec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-        have h1 : UBᵀ.mulVec v = Pi.single j 1 := by
-          ext l
-          have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M l j) hUB1
-          simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
-            Matrix.one_apply, Pi.single_apply, v] using h
-        rw [h1, Matrix.mulVec_diagonal]
-        ext l
-        simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
+        calc B.mulVec v = (UB * Matrix.diagonal hBh.eigenvalues * UBᵀ).mulVec v :=
+                congrArg (fun M => M.mulVec v) hUB_spec
+          _ = UB.mulVec ((Matrix.diagonal hBh.eigenvalues).mulVec (UBᵀ.mulVec v)) := by
+                rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+          _ = UB.mulVec ((Matrix.diagonal hBh.eigenvalues).mulVec (Pi.single j 1)) := by
+                have h1 : UBᵀ.mulVec v = Pi.single j 1 := by
+                  ext l
+                  have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M l j) hUB1
+                  simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
+                    Matrix.one_apply, Pi.single_apply, v] using h
+                rw [h1]
+          _ = hBh.eigenvalues j • v := by
+                rw [Matrix.mulVec_diagonal]
+                ext l; simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
       rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
     rw [← hval]; exact hB.2 v hv_ne
   let C : Matrix (Fin m) (Fin m) ℝ := UAᵀ * UB
   have hAsq : A * A = UA * Matrix.diagonal (fun i => hAh.eigenvalues i ^ 2) * UAᵀ := by
-    rw [hUA_spec]
-    calc UA * Matrix.diagonal hAh.eigenvalues * UAᵀ *
-          (UA * Matrix.diagonal hAh.eigenvalues * UAᵀ)
-        = UA * Matrix.diagonal hAh.eigenvalues * (UAᵀ * UA) *
+    calc A * A = (UA * Matrix.diagonal hAh.eigenvalues * UAᵀ) *
+            (UA * Matrix.diagonal hAh.eigenvalues * UAᵀ) :=
+              congrArg₂ (· * ·) hUA_spec hUA_spec
+      _ = UA * Matrix.diagonal hAh.eigenvalues * (UAᵀ * UA) *
           Matrix.diagonal hAh.eigenvalues * UAᵀ := by simp only [Matrix.mul_assoc]
       _ = UA * (Matrix.diagonal hAh.eigenvalues * Matrix.diagonal hAh.eigenvalues) * UAᵀ := by
             rw [hUA1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-      _ = _ := by rw [Matrix.diagonal_mul_diagonal]; congr 2; funext i; ring
+      _ = UA * Matrix.diagonal (fun i => hAh.eigenvalues i ^ 2) * UAᵀ := by
+            rw [Matrix.diagonal_mul_diagonal]
+            rw [congrArg Matrix.diagonal (funext fun i => (sq (hAh.eigenvalues i)).symm)]
   have hBsq : B * B = UB * Matrix.diagonal (fun j => hBh.eigenvalues j ^ 2) * UBᵀ := by
-    rw [hUB_spec]
-    calc UB * Matrix.diagonal hBh.eigenvalues * UBᵀ *
-          (UB * Matrix.diagonal hBh.eigenvalues * UBᵀ)
-        = UB * Matrix.diagonal hBh.eigenvalues * (UBᵀ * UB) *
+    calc B * B = (UB * Matrix.diagonal hBh.eigenvalues * UBᵀ) *
+            (UB * Matrix.diagonal hBh.eigenvalues * UBᵀ) :=
+              congrArg₂ (· * ·) hUB_spec hUB_spec
+      _ = UB * Matrix.diagonal hBh.eigenvalues * (UBᵀ * UB) *
           Matrix.diagonal hBh.eigenvalues * UBᵀ := by simp only [Matrix.mul_assoc]
       _ = UB * (Matrix.diagonal hBh.eigenvalues * Matrix.diagonal hBh.eigenvalues) * UBᵀ := by
             rw [hUB1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-      _ = _ := by rw [Matrix.diagonal_mul_diagonal]; congr 2; funext j; ring
+      _ = UB * Matrix.diagonal (fun j => hBh.eigenvalues j ^ 2) * UBᵀ := by
+            rw [Matrix.diagonal_mul_diagonal]
+            rw [congrArg Matrix.diagonal (funext fun j => (sq (hBh.eigenvalues j)).symm)]
   have hcomm_sq : Matrix.diagonal (fun i => hAh.eigenvalues i ^ 2) * C =
       C * Matrix.diagonal (fun j => hBh.eigenvalues j ^ 2) := by
     have h := congrArg (fun M => UAᵀ * M * UB) hsq
@@ -504,19 +528,21 @@ lemma eq_of_isSPD_sq_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℝ}
     · simp [hC0]
     · have hsq_eq : hAh.eigenvalues i ^ 2 = hBh.eigenvalues j ^ 2 :=
         mul_right_cancel₀ hC0 (by linarith)
-      have heq : hAh.eigenvalues i = hBh.eigenvalues j := by
-        nlinarith [hlamA_pos i, hlamB_pos j]
+      have hfac : (hAh.eigenvalues i - hBh.eigenvalues j) *
+          (hAh.eigenvalues i + hBh.eigenvalues j) = 0 := by linarith
+      have heq : hAh.eigenvalues i = hBh.eigenvalues j :=
+        sub_eq_zero.mp ((mul_eq_zero.mp hfac).resolve_right (by linarith [hlamA_pos i, hlamB_pos j]))
       rw [heq]
-  rw [hUA_spec, hUB_spec]
-  calc UA * Matrix.diagonal hAh.eigenvalues * UAᵀ
-      = UA * Matrix.diagonal hAh.eigenvalues * (UAᵀ * UB * UBᵀ) := by
-          rw [Matrix.mul_assoc, hUB2, Matrix.mul_one]
+  calc A = UA * Matrix.diagonal hAh.eigenvalues * UAᵀ := hUA_spec
+    _ = UA * Matrix.diagonal hAh.eigenvalues * (UAᵀ * (UB * UBᵀ)) := by
+          rw [hUB2, Matrix.mul_one]
     _ = UA * (Matrix.diagonal hAh.eigenvalues * C) * UBᵀ := by
           simp only [C, Matrix.mul_assoc]
     _ = UA * (C * Matrix.diagonal hBh.eigenvalues) * UBᵀ := by rw [hcomm]
     _ = (UA * UAᵀ) * UB * Matrix.diagonal hBh.eigenvalues * UBᵀ := by
           simp only [C, Matrix.mul_assoc]
     _ = UB * Matrix.diagonal hBh.eigenvalues * UBᵀ := by rw [hUA2, Matrix.one_mul]
+    _ = B := hUB_spec.symm
 
 /-- Canonical symmetric positive-definite square root via Mathlib's `IsHermitian.spectral_theorem`. -/
 noncomputable def spdSqrt {m : ℕ} (S : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
@@ -547,14 +573,20 @@ lemma spdSqrt_spec {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ} (hS : IsSPD S) :
     have hv_ne : v ≠ 0 := fun h0 => by simp [h0] at hv_norm
     have hval : dotProduct v (S.mulVec v) = hSh.eigenvalues i := by
       have hmul : S.mulVec v = hSh.eigenvalues i • v := by
-        rw [hS_spec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-        have h1 : Uᵀ.mulVec v = Pi.single i 1 := by
-          ext j
-          have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M j i) hU1
-          simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
-            Matrix.one_apply, Pi.single_apply, v] using h
-        rw [h1, Matrix.mulVec_diagonal]
-        ext j; simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
+        calc S.mulVec v = (U * Matrix.diagonal hSh.eigenvalues * Uᵀ).mulVec v :=
+                congrArg (fun M => M.mulVec v) hS_spec
+          _ = U.mulVec ((Matrix.diagonal hSh.eigenvalues).mulVec (Uᵀ.mulVec v)) := by
+                rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+          _ = U.mulVec ((Matrix.diagonal hSh.eigenvalues).mulVec (Pi.single i 1)) := by
+                have h1 : Uᵀ.mulVec v = Pi.single i 1 := by
+                  ext j
+                  have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M j i) hU1
+                  simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
+                    Matrix.one_apply, Pi.single_apply, v] using h
+                rw [h1]
+          _ = hSh.eigenvalues i • v := by
+                rw [Matrix.mulVec_diagonal]
+                ext j; simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
       rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
     rw [← hval]; exact hS.2 v hv_ne
   have heq : spdSqrt S = U * Matrix.diagonal (fun i => Real.sqrt (hSh.eigenvalues i)) * Uᵀ := by
@@ -570,16 +602,10 @@ lemma spdSqrt_spec {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ} (hS : IsSPD S) :
     have hquad : dotProduct v
         ((U * Matrix.diagonal (fun i => Real.sqrt (hSh.eigenvalues i)) * Uᵀ).mulVec v) =
         ∑ i : Fin m, Real.sqrt (hSh.eigenvalues i) * w i ^ 2 := by
-      have h1 : dotProduct v
-          ((U * Matrix.diagonal (fun i => Real.sqrt (hSh.eigenvalues i)) * Uᵀ).mulVec v) =
-          dotProduct w ((Matrix.diagonal (fun i => Real.sqrt (hSh.eigenvalues i))).mulVec w) := by
-        rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-        simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply, w]
-        simp_rw [Finset.mul_sum, Finset.sum_mul]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
-      rw [h1]; simp only [dotProduct, Matrix.mulVec_diagonal]
-      refine Finset.sum_congr rfl fun i _ => by ring
+      rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+        dotProduct_mulVec_adjoint]
+      simp only [dotProduct, Matrix.mulVec_diagonal, w]
+      exact Finset.sum_congr rfl fun i _ => by ring
     rw [hquad]
     obtain ⟨i, hi⟩ : ∃ i, w i ≠ 0 := by by_contra h; push_neg at h; exact hw_ne (funext h)
     exact Finset.sum_pos' (fun j _ => mul_nonneg (Real.sqrt_nonneg _) (sq_nonneg _))
@@ -593,8 +619,8 @@ lemma spdSqrt_spec {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ} (hS : IsSPD S) :
             Matrix.diagonal (fun i => Real.sqrt (hSh.eigenvalues i))) * Uᵀ := by
             rw [hU1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       _ = U * Matrix.diagonal hSh.eigenvalues * Uᵀ := by
-            rw [Matrix.diagonal_mul_diagonal]
-            congr 2; funext i; exact Real.mul_self_sqrt (hlam_pos i).le
+            rw [Matrix.diagonal_mul_diagonal,
+              congrArg Matrix.diagonal (funext fun i => Real.mul_self_sqrt (hlam_pos i).le)]
       _ = S := hS_spec.symm
 
 lemma isOpen_isSPD {m : ℕ} : IsOpen {S : Matrix (Fin m) (Fin m) ℝ | ∀ v : Fin m → ℝ,
@@ -720,7 +746,27 @@ theorem exists_analytic_spdSqrt_branch {m : ℕ} {S₀ : Matrix (Fin m) (Fin m) 
     funext i j
     exact congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M i j) hX₀_spec.2
   have hsq_an : AnalyticAt ℝ sqF X₀ := by
-    refine analyticAt_pi.mpr fun i => analyticAt_pi.mpr fun j => ?_
+    have analyticAt_pi_of : ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+        [FiniteDimensional ℝ F] (φ : (Fin m → Fin m → ℝ) → (Fin m → F)),
+        (∀ i, AnalyticAt ℝ (fun X => φ X i) X₀) → AnalyticAt ℝ φ X₀ := by
+      intro F _ _ _ φ hφ
+      have hsum : ∀ (s : Finset (Fin m)),
+          AnalyticAt ℝ (fun X => ∑ i ∈ s,
+            (LinearMap.single ℝ (fun _ : Fin m => F) i).toContinuousLinearMap (φ X i)) X₀ := by
+        intro s; induction s using Finset.induction_on with
+        | empty => simpa using (analyticAt_const (𝕜 := ℝ) (v := (0 : Fin m → F)))
+        | @insert a s ha ih =>
+          have hstep : AnalyticAt ℝ (fun X =>
+              (LinearMap.single ℝ (fun _ : Fin m => F) a).toContinuousLinearMap (φ X a)) X₀ :=
+            ((LinearMap.single ℝ (fun _ : Fin m => F) a).toContinuousLinearMap.analyticAt
+              (φ X₀ a)).comp (hφ a)
+          simpa [Finset.sum_insert ha] using hstep.add ih
+      have heq : (fun X => ∑ i : Fin m,
+          (LinearMap.single ℝ (fun _ : Fin m => F) i).toContinuousLinearMap (φ X i)) = φ := by
+        funext X j
+        simp [Finset.sum_apply, LinearMap.single_apply, Pi.single_apply]
+      exact heq ▸ hsum Finset.univ
+    refine analyticAt_pi_of sqF fun i => analyticAt_pi_of (fun X => sqF X i) fun j => ?_
     exact analyticAt_matMul (f := fun X : Fin m → Fin m → ℝ => Matrix.of X)
       (g := fun X : Fin m → Fin m → ℝ => Matrix.of X)
       (fun r c => ((ContinuousLinearMap.proj (R := ℝ) c).comp
@@ -739,8 +785,8 @@ theorem exists_analytic_spdSqrt_branch {m : ℕ} {S₀ : Matrix (Fin m) (Fin m) 
         funext i j
         change (X₀m * (c • Matrix.of H) + (c • Matrix.of H) * X₀m) i j =
           (c • (X₀m * Matrix.of H + Matrix.of H * X₀m)) i j
-        simp only [Matrix.mul_smul, Matrix.smul_mul, smul_add, Matrix.smul_apply,
-          Matrix.add_apply, smul_eq_mul] }
+        simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply,
+          Matrix.add_apply, smul_eq_mul]; ring }
   have hL_inj : Function.Injective L_lm := by
     intro H₁ H₂ h12
     let Dm : Matrix (Fin m) (Fin m) ℝ := Matrix.of H₁ - Matrix.of H₂
@@ -769,14 +815,20 @@ theorem exists_analytic_spdSqrt_branch {m : ℕ} {S₀ : Matrix (Fin m) (Fin m) 
       have hv_ne : v ≠ 0 := fun h0' => by simp [h0'] at hv_norm
       have hval : dotProduct v (X₀m.mulVec v) = hXh.eigenvalues i := by
         have hmul : X₀m.mulVec v = hXh.eigenvalues i • v := by
-          rw [hX_spec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-          have h1 : Uᵀ.mulVec v = Pi.single i 1 := by
-            ext j
-            have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M j i) hU1
-            simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
-              Matrix.one_apply, Pi.single_apply, v] using h
-          rw [h1, Matrix.mulVec_diagonal]
-          ext j; simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
+          calc X₀m.mulVec v = (U * Matrix.diagonal hXh.eigenvalues * Uᵀ).mulVec v :=
+                  congrArg (fun M => M.mulVec v) hX_spec
+            _ = U.mulVec ((Matrix.diagonal hXh.eigenvalues).mulVec (Uᵀ.mulVec v)) := by
+                  rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+            _ = U.mulVec ((Matrix.diagonal hXh.eigenvalues).mulVec (Pi.single i 1)) := by
+                  have h1 : Uᵀ.mulVec v = Pi.single i 1 := by
+                    ext j
+                    have h := congrArg (fun M : Matrix (Fin m) (Fin m) ℝ => M j i) hU1
+                    simpa [Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, dotProduct,
+                      Matrix.one_apply, Pi.single_apply, v] using h
+                  rw [h1]
+            _ = hXh.eigenvalues i • v := by
+                  rw [Matrix.mulVec_diagonal]
+                  ext j; simp [Matrix.mulVec, Pi.single_apply, v, mul_comm]
         rw [hmul, dotProduct_smul, smul_eq_mul, hv_norm, mul_one]
       rw [← hval]; exact hX₀.2 v hv_ne
     let K : Matrix (Fin m) (Fin m) ℝ := Uᵀ * Dm * U
@@ -813,10 +865,12 @@ theorem exists_analytic_spdSqrt_branch {m : ℕ} {S₀ : Matrix (Fin m) (Fin m) 
       (matMulBilin m X₀ H + matMulBilin m H X₀) i j
     rfl
   obtain ⟨p, hp⟩ := hsq_an
-  have hp1 : p 1 = (continuousMultilinearCurryFin1 ℝ _ _).symm
-      (L_cle : (Fin m → Fin m → ℝ) →L[ℝ] (Fin m → Fin m → ℝ)) := by
-    have huniq := hp.hasFDerivAt.unique hsq_fderiv
-    exact (LinearIsometryEquiv.eq_symm_apply _).mpr huniq
+  let curry1 := continuousMultilinearCurryFin1 ℝ (Fin m → Fin m → ℝ) (Fin m → Fin m → ℝ)
+  have hp1 : p 1 = curry1.symm (L_cle : (Fin m → Fin m → ℝ) →L[ℝ] (Fin m → Fin m → ℝ)) := by
+    have huniq : curry1 (p 1) = (L_cle : (Fin m → Fin m → ℝ) →L[ℝ] (Fin m → Fin m → ℝ)) :=
+      hp.hasFDerivAt.unique hsq_fderiv
+    have := congrArg curry1.symm huniq
+    simpa [curry1] using this
   have hstrict : HasStrictFDerivAt sqF (L_cle : (Fin m → Fin m → ℝ) →L[ℝ] (Fin m → Fin m → ℝ)) X₀ := by
     have hs := hp.hasStrictFDerivAt
     rwa [hp.hasFDerivAt.unique hsq_fderiv] at hs
@@ -855,8 +909,9 @@ theorem exists_analytic_spdSqrt_branch {m : ℕ} {S₀ : Matrix (Fin m) (Fin m) 
     have h := f.right_inv hStgt
     ext i j; exact congrArg (fun M : Fin m → Fin m → ℝ => M i j) h
   have hXXT : Xmᵀ * Xmᵀ = Sm := by
-    have := congrArg Matrix.transpose hXX
-    simpa [Matrix.transpose_mul, hSsym] using this
+    have h := congrArg Matrix.transpose hXX
+    rw [Matrix.transpose_mul] at h
+    exact h.trans hSsym
   have hsymX : Xmᵀ = Xm := by
     have h := f.injOn hSTsrc hXsrc (by
       funext i j
@@ -867,12 +922,7 @@ theorem exists_analytic_spdSqrt_branch {m : ℕ} {S₀ : Matrix (Fin m) (Fin m) 
   have hspdS : IsSPD Sm := by
     refine ⟨hSsym, fun v hv => ?_⟩
     have hmul : dotProduct v (Sm.mulVec v) = dotProduct (Xm.mulVec v) (Xm.mulVec v) := by
-      rw [← hXX, ← Matrix.mulVec_mulVec]
-      conv_lhs => rw [← hsymX]
-      simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply]
-      simp_rw [Finset.mul_sum, Finset.sum_mul]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+      rw [← hXX, ← Matrix.mulVec_mulVec, dotProduct_mulVec_adjoint, hsymX]
     rw [hmul]
     have hXv_ne : Xm.mulVec v ≠ 0 := fun h0 => by
       have hpos := hSpd v hv
