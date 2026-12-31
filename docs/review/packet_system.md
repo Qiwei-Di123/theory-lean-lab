@@ -21,10 +21,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `a4492e2`, committed `2026-12-31 16:47:21 +0000`)
-- **Generated**: `2026-12-31 16:54 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5752dc9`, committed `2026-12-31 17:57:33 +0000`)
+- **Generated**: `2026-12-31 18:11 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 314 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `314` Lean files (`327,378` lines), **`2219`** public `theorem` declarations, **`1610`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
+- **Scale**: `314` Lean files (`328,051` lines), **`2219`** public `theorem` declarations, **`1610`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=45 (Architecture) | `O`=53 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
 
 ---
@@ -1927,7 +1927,7 @@ theorem o48_gauge_covariant_fiber_witness :
 ```
 
 ### `D45` — D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + 2)`-Parameter — Softmax-Attention vs. Lookup-Memorizer System
-*File*: `TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean` (2819 lines | 3 theorems, 15 lemmas, 9 defs)
+*File*: `TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean` (3492 lines | 3 theorems, 15 lemmas, 9 defs)
 
 **Definitions**: `grokCe`, `grokPtgt`, `grokBtgt`, `grokD`, `grokEst`, `grokEhi`, `InP1Inv`, `InP2Inv`, `InP3Inv`
 
