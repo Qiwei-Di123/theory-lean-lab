@@ -134,11 +134,11 @@ private lemma hasFDerivAt_polarStepU {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ)
   have hr_pos : 0 < r := uNorm_pos_of_ne_zero hu
   have hsq_pos : 0 < uSqNorm u := uSqNorm_pos_of_ne_zero hu
   have hsq_d : HasFDerivAt (uSqNorm (n := n))
-      (∑ j : Fin n, (2 * u j) • ContinuousLinearMap.proj (R := ℝ) j) u := by
+      (∑ j : Fin n, (2 * u j) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) j) u := by
     unfold uSqNorm
     have h1 := HasFDerivAt.sum (u := Finset.univ)
       (A := fun j : Fin n => fun w : Fin n → ℝ => w j ^ 2)
-      (A' := fun j : Fin n => (2 * u j) • ContinuousLinearMap.proj (R := ℝ) j)
+      (A' := fun j : Fin n => (2 * u j) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) j)
       fun j _ => by
         have hp := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) j).hasFDerivAt (x := u)
         exact (hp.pow 2).congr_fderiv (by
@@ -199,7 +199,6 @@ private lemma toMatrix_polarJacCLM {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ) (
     ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply,
     ContinuousLinearMap.proj_apply, smul_eq_mul, Matrix.add_apply, Matrix.diagonal_apply,
     Matrix.of_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-  by_cases hij : i = j <;> simp [hij]
 
 /-! ### 2. Exact Rank-1 Jacobian Determinant & Multivariate Polynomial Zero-Set Nullity -/
 
@@ -223,9 +222,11 @@ private lemma det_polarJacMat_mul_pow {n : ℕ} (lam k : Fin n → ℝ) (c : ℝ
     change Matrix.diagonal (fun i => phi lam k c i r) i j + (c * k i * u i / r ^ 3) * u j =
       D i j + (D * (A * B)) i j
     congr 1
-    simp only [D, A, B, Matrix.diagonal_mul, Matrix.mul_apply, Fin.sum_univ_one, Matrix.of_apply]
+    dsimp only [D]
+    rw [Matrix.diagonal_mul]
+    simp only [A, B, Matrix.mul_apply, Fin.sum_univ_one, Matrix.of_apply]
     have hpi : phi lam k c i r ≠ 0 := hphi_ne i
-    field_simp [hr_ne, hpi]; try ring
+    field_simp [hr_ne, hpi]
   have hdet_rk1 : (1 + A * B).det = 1 + ∑ j : Fin n, (c * k j * u j ^ 2) / (r ^ 3 * phi lam k c j r) := by
     rw [Matrix.det_one_add_mul_comm A B]
     simp only [Matrix.det_unique, Fin.default_eq_zero, Matrix.add_apply, Matrix.one_apply_eq,
@@ -270,9 +271,7 @@ private lemma polyEven_add_mul_polyOdd_eval {n : ℕ} (R2 : MvPolynomial (Fin n)
     MvPolynomial.eval u (polyEven R2 q) + r * MvPolynomial.eval u (polyOdd R2 q) =
       q.eval₂ (MvPolynomial.eval u) r := by
   unfold polyEven polyOdd
-  change (MvPolynomial.eval u) (∑ m ∈ q.support, if m % 2 = 0 then q.coeff m * R2 ^ (m / 2) else 0) +
-      r * (MvPolynomial.eval u) (∑ m ∈ q.support, if m % 2 = 1 then q.coeff m * R2 ^ (m / 2) else 0) =
-      ∑ m ∈ q.support, (MvPolynomial.eval u) (q.coeff m) * r ^ m
+  rw [Polynomial.eval₂_eq_sum, Polynomial.sum_def, Polynomial.sum_def, Polynomial.sum_def]
   rw [map_sum, map_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun m _ => ?_
   by_cases he : m % 2 = 0
@@ -354,7 +353,7 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
       have h1 := congrArg (MvPolynomial.eval 0) h0
       have hck : c * k j ≠ 0 := (mul_pos hc (hk j)).ne'
       simp [qj, R2] at h1
-      exact hck (by nlinarith)
+      exact hck (by rcases h1 with rfl | hkj <;> simp [*])
     have hsub : {u : Fin n → ℝ | u ≠ 0 ∧ phi lam k c j (uNorm u) = 0} ⊆
         {u | MvPolynomial.eval u qj = 0} := by
       intro u ⟨hu0, hpu⟩
@@ -385,7 +384,7 @@ private lemma volume_regSet_compl_eq_zero {n : ℕ} (hn : 0 < n) (lam k : Fin n 
       fun j => by simp [φ, lin, mul_comm]
     change φ Hpoly = _
     simp only [Hpoly, map_add, map_mul, map_pow, map_prod, map_sum, hlin_e]
-    simp [φ, mul_comm]
+    simp [φ]
   let Pdet : MvPolynomial (Fin n) ℝ := polyEven R2 Hpoly ^ 2 - R2 * polyOdd R2 Hpoly ^ 2
   have hPdet_eval : ∀ (u : Fin n → ℝ) (r : ℝ), r ^ 2 = uNorm u ^ 2 →
       MvPolynomial.eval u Pdet =
@@ -543,12 +542,12 @@ theorem quasiMeasurePreserving_polarStepU {n : ℕ} (hn : 0 < n) (lam k : Fin n 
       let ex := polarJacCLE lam k c hx_Ω.2.2
       have hGx : HasFDerivAt G (ex : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (f.symm y) := by
         rw [polarJacCLE_toCLM]; exact hasFDerivAt_polarStepU lam k c hx_Ω.1
-      have hcont_at : ContinuousAt f.symm y := f.continuousOn_symm.continuousAt (hW_open.mem_nhds hy)
+      have hcont_at : ContinuousAt f.symm y := f.continuousOn_symm.continuousAt (f.open_target.mem_nhds hy.1)
       have hright : ∀ᶠ w in 𝓝 y, G (f.symm w) = w := by
         filter_upwards [f.open_target.mem_nhds hy.1] with w hw
         exact f.right_inv hw
       have hinv_d : HasFDerivAt f.symm (ex.symm : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) y :=
-        HasFDerivAt.of_local_left_inverse hcont_at hGx (f := f.symm) (g := G) hright
+        HasFDerivAt.of_local_left_inverse hcont_at hGx hright
       exact hinv_d.differentiableAt.differentiableWithinAt
     have hsub : G ⁻¹' N ∩ U ⊆ f.symm '' (N ∩ W) := by
       intro x ⟨hxN, hxU⟩
