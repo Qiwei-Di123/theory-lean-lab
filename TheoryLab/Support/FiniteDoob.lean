@@ -34,7 +34,7 @@ lemma prodWeight_nonneg {α : Type*} {ν : α → ℝ} (hν0 : ∀ a, 0 ≤ ν a
 lemma sum_prodWeight_eq_one {α : Type*} [Fintype α] {ν : α → ℝ}
     (hν1 : ∑ a : α, ν a = 1) (K : ℕ) :
     ∑ ω : Fin K → α, prodWeight ν ω = 1 := by
-  have h := Fintype.prod_sum (fun (_ : Fin K) (a : α) => ν a)
+  have h := (Fintype.prod_sum (fun (_ : Fin K) (a : α) => ν a)).symm
   simpa [prodWeight, hν1] using h
 
 /-- `f` depends only on the first `m` coordinates `0, 1, ..., m - 1` of `ω`. -/
@@ -144,7 +144,8 @@ lemma martSum_succ {α E : Type*} [AddCommMonoid E] {K : ℕ}
         simp [hlt, this, hjk]
       · have : ¬ j.val < k.val + 1 := by omega
         simp [hlt, this, hjk]
-  simp_rw [hdiff, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  simp_rw [hdiff]
+  simp [Finset.sum_add_distrib]
 
 lemma martSum_prefixMeas {α E : Type*} [AddCommMonoid E] {K : ℕ}
     {ξ : Fin K → (Fin K → α) → E} (had : ∀ k : Fin K, PrefixMeas (k.val + 1) (ξ k)) (m : ℕ) :
@@ -246,7 +247,8 @@ theorem martingale_sum_norm_sq {α E : Type*} [Fintype α] [DecidableEq α]
             simp [hlt, this, hk]
           · have : ¬ k.val < m + 1 := by omega
             simp [hlt, this, hk]
-      simp_rw [hRHS, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      simp_rw [hRHS]
+      simp [Finset.sum_add_distrib]
   simpa [Fin.is_lt] using hstep K le_rfl
 
 /-- Running maximum `M*_K(ω) = max_{0 ≤ m ≤ K} ‖M_m(ω)‖`. -/
@@ -354,7 +356,8 @@ lemma finite_doob_weak_max {α E : Type*} [Fintype α] [DecidableEq α]
       let m₀ := Nat.find hex
       have hm₀_mem : m₀ ∈ Finset.range (K + 1) := Finset.mem_range.mpr (Nat.find_spec hex).1
       have huniq : ∀ m ∈ Finset.range (K + 1), firstHit m ω ↔ m = m₀ := by
-        intro m _
+        intro m hm
+        have hm_lt : m < K + 1 := Finset.mem_range.mp hm
         constructor
         · intro ⟨hm1, hm2⟩
           by_contra hne
@@ -426,11 +429,16 @@ theorem finite_doob_l2_max {α E : Type*} [Fintype α] [DecidableEq α]
       intro p hp hgt hpw x hx
       rw [List.pairwise_cons] at hpw
       rcases hx with rfl | hmem
-      · have hzero : ∀ i : Fin (a :: rest).length, ¬ (a :: rest)[i] ≤ x := by
+      · have hzero : ∀ i : Fin (a :: rest).length, ¬ (a :: rest)[i] ≤ p := by
           intro i
           have hmem' : (a :: rest)[i] ∈ a :: rest := List.getElem_mem _
           linarith [hgt _ hmem']
-        simp [hzero]
+        have hs0 : (∑ i : Fin (a :: rest).length,
+            if (a :: rest)[i] ≤ p then
+              (a :: rest)[i] * ((a :: rest)[i] -
+                if h0 : i.val = 0 then p else (a :: rest)[i.val - 1]'(by omega))
+            else 0) = 0 := Finset.sum_eq_zero fun i _ => if_neg (hzero i)
+        rw [hs0]; simp
       · have ha_gt : p < a := hgt a (by simp)
         have ha_le_x : a ≤ x := by
           rcases List.mem_cons.mp hmem with rfl | hrest
@@ -457,15 +465,22 @@ theorem finite_doob_l2_max {α E : Type*} [Fintype α] [DecidableEq α]
                   (if rest[j] ≤ x then
                     rest[j] * (rest[j] - if h0 : j.val = 0 then a else rest[j.val - 1]'(by omega))
                   else 0) := by
+          let f : Fin (rest.length + 1) → ℝ := fun i =>
+            if (a :: rest)[i.val]'(by simpa using i.isLt) ≤ x then
+              (a :: rest)[i.val]'(by simpa using i.isLt) *
+                ((a :: rest)[i.val]'(by simpa using i.isLt) -
+                  if h0 : i.val = 0 then p else (a :: rest)[i.val - 1]'(by simp at i; omega))
+            else 0
+          change ∑ i : Fin (rest.length + 1), f i = _
           rw [Fin.sum_univ_succ]
           congr 1
-          · simp [ha_le_x]
+          · simp [f, ha_le_x]
           · refine Finset.sum_congr rfl fun j _ => ?_
             cases j with
             | mk jv hj =>
               cases jv with
-              | zero => simp
-              | succ jv' => simp
+              | zero => simp [f]
+              | succ jv' => simp [f]
         rw [hsplit_sum]
         linarith
   have hmain_eq : ∀ (L : List ℝ) (p : ℝ), 0 ≤ p → (∀ y ∈ L, p < y) → L.Pairwise (· < ·) →
@@ -485,26 +500,27 @@ theorem finite_doob_l2_max {α E : Type*} [Fintype α] [DecidableEq α]
       intro p hp hgt hpw x hx
       rw [List.pairwise_cons] at hpw
       rcases hx with rfl | hmem
-      · have hzero : ∀ i : Fin (a :: rest).length, ¬ (a :: rest)[i] ≤ x := by
+      · have hzero : ∀ i : Fin (a :: rest).length, ¬ (a :: rest)[i] ≤ p := by
           intro i; linarith [hgt _ (List.getElem_mem _)]
-        simp [hzero]
+        have hs0 : (∑ i : Fin (a :: rest).length,
+            if (a :: rest)[i] ≤ p then
+              (a :: rest)[i] - (if h0 : i.val = 0 then p else (a :: rest)[i.val - 1]'(by omega))
+            else 0) = 0 := Finset.sum_eq_zero fun i _ => if_neg (hzero i)
+        rw [hs0]; ring
       · have ha_le_x : a ≤ x := by
           rcases List.mem_cons.mp hmem with rfl | hrest
           · exact le_rfl
           · exact (hpw.1 x hrest).le
         have ha_gt : p < a := hgt a (by simp)
+        let f : Fin (rest.length + 1) → ℝ := fun i =>
+          if (a :: rest)[i.val]'(by simpa using i.isLt) ≤ x then
+            (a :: rest)[i.val]'(by simpa using i.isLt) -
+              (if h0 : i.val = 0 then p else (a :: rest)[i.val - 1]'(by simp at i; omega))
+          else 0
+        change ∑ i : Fin (rest.length + 1), f i = x - p
         rw [Fin.sum_univ_succ]
-        have htail :
-            ∑ j : Fin rest.length,
-                (if (a :: rest)[j.succ] ≤ x then
-                  (a :: rest)[j.succ] -
-                    (if h0 : j.succ.val = 0 then p else (a :: rest)[j.succ.val - 1]'(by omega))
-                else 0) = x - a := by
-          have heq : ∑ j : Fin rest.length,
-                (if (a :: rest)[j.succ] ≤ x then
-                  (a :: rest)[j.succ] -
-                    (if h0 : j.succ.val = 0 then p else (a :: rest)[j.succ.val - 1]'(by omega))
-                else 0) =
+        have htail : ∑ j : Fin rest.length, f j.succ = x - a := by
+          have heq : ∑ j : Fin rest.length, f j.succ =
               ∑ j : Fin rest.length,
                 (if rest[j] ≤ x then
                   rest[j] - (if h0 : j.val = 0 then a else rest[j.val - 1]'(by omega))
@@ -513,17 +529,17 @@ theorem finite_doob_l2_max {α E : Type*} [Fintype α] [DecidableEq α]
             cases j with
             | mk jv hj =>
               cases jv with
-              | zero => simp
-              | succ jv' => simp
+              | zero => simp [f]
+              | succ jv' => simp [f]
           rw [heq]
           exact ih a (by linarith) hpw.1 hpw.2 x
             (by rcases List.mem_cons.mp hmem with rfl | hr; exact Or.inl rfl; exact Or.inr hr)
         rw [htail]
-        simp [ha_le_x]
+        simp [f, ha_le_x]
   have hl_pw : l.Pairwise (· < ·) := by
     have hle : l.Pairwise (· ≤ ·) := vals.pairwise_sort (· ≤ ·)
     have hnd : l.Nodup := vals.sort_nodup (· ≤ ·)
-    exact List.Pairwise.and hle hnd |>.imp fun h => lt_of_le_of_ne h.1 h.2
+    exact (List.Pairwise.and hle hnd).imp fun h => lt_of_le_of_ne h.1 h.2
   have hl_pos : ∀ y ∈ l, (0 : ℝ) < y := by
     intro y hy
     exact (Finset.mem_filter.mp ((vals.mem_sort (· ≤ ·)).mp hy)).2
@@ -541,6 +557,7 @@ theorem finite_doob_l2_max {α E : Type*} [Fintype α] [DecidableEq α]
     split_ifs with h0
     · linarith [hl_pos l[i] (List.getElem_mem _)]
     · have hlt := List.pairwise_iff_getElem.mp hl_pw (i.val - 1) i.val (by omega) i.isLt (by omega)
+      change 0 ≤ l[i.val] - l[i.val - 1]
       linarith
   have hcs_bound : EM2 ≤ 2 * ∑ ω : Fin K → α, prodWeight ν ω * (‖martSum ξ K ω‖ * martMaxNorm ξ ω) := by
     calc EM2
@@ -626,7 +643,7 @@ lemma discrete_gronwall {u : ℕ → ℝ} {A B : ℝ} {K : ℕ} (hA : 0 ≤ A) (
           ring
       calc u k ≤ A + B * ∑ j ∈ Finset.range k, u j := hrec k hk
         _ ≤ A + B * ∑ j ∈ Finset.range k, A * (1 + B) ^ j :=
-            add_le_add_left (mul_le_mul_of_nonneg_left hsum hB) A
+            add_le_add le_rfl (mul_le_mul_of_nonneg_left hsum hB)
         _ = A * (1 + B) ^ k := hgeom
   intro k hk
   calc u k ≤ A * (1 + B) ^ k := hpow k hk

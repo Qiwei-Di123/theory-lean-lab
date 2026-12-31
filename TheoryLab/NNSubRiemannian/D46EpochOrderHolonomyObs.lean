@@ -556,7 +556,7 @@ lemma norm_compField_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ �
       ⟨0, ⟨le_rfl, zero_le_one⟩, by simp⟩ ⟨1, ⟨zero_le_one, le_rfl⟩, by simp⟩
     simp only [zero_smul, add_zero, one_smul, add_sub_cancel, hz, sub_zero] at hmv
     exact le_trans hmv (mul_le_mul_of_nonneg_left hxz h.hM₁_pos.le)
-  have hsub_bd : ‖a - Φ x‖ ≤ ‖a‖ + M₁ * r := le_trans (norm_sub_le a (Φ x)) (add_le_add_left hΦx _)
+  have hsub_bd : ‖a - Φ x‖ ≤ ‖a‖ + M₁ * r := by linarith [norm_sub_le a (Φ x), hΦx]
   calc ‖compField Φ a x‖
       ≤ ‖(fderiv ℝ Φ x).adjoint‖ * ‖a - Φ x‖ := ContinuousLinearMap.le_opNorm _ _
     _ = ‖fderiv ℝ Φ x‖ * ‖a - Φ x‖ := by rw [norm_adjoint_eq]
@@ -594,7 +594,7 @@ lemma norm_fderiv_compField_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁
           mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
       _ ≤ (M₂ * ‖v‖) * (‖a‖ + M₁ * r) :=
           mul_le_mul (mul_le_mul_of_nonneg_right (h.hΦ_d2 x hx) (norm_nonneg _))
-            (le_trans (norm_sub_le _ _) (add_le_add_left hΦx _)) (norm_nonneg _) (by positivity)
+            (le_trans (norm_sub_le _ _) (add_le_add le_rfl hΦx)) (norm_nonneg _) (by positivity)
       _ = M₂ * (‖a‖ + M₁ * r) * ‖v‖ := by ring
   have h2 : ‖(fderiv ℝ Φ x).adjoint (fderiv ℝ Φ x v)‖ ≤ M₁ ^ 2 * ‖v‖ := by
     calc ‖(fderiv ℝ Φ x).adjoint (fderiv ℝ Φ x v)‖
@@ -671,7 +671,7 @@ lemma norm_fderiv_compField_sub_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ 
           rw [norm_adjoint_eq]; rfl
       _ ≤ (‖fderiv ℝ (fderiv ℝ Φ) y - fderiv ℝ (fderiv ℝ Φ) x‖ * ‖v‖) * (‖a‖ + M₁ * r) :=
           mul_le_mul (ContinuousLinearMap.le_opNorm _ _)
-            (le_trans (norm_sub_le _ _) (add_le_add_left hΦy _)) (norm_nonneg _) (by positivity)
+            (le_trans (norm_sub_le _ _) (add_le_add le_rfl hΦy)) (norm_nonneg _) (by positivity)
       _ ≤ ((M₃ * ‖y - x‖) * ‖v‖) * (‖a‖ + M₁ * r) :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hD2Φ_lip (norm_nonneg _)) (by positivity)
       _ = M₃ * (‖a‖ + M₁ * r) * ‖y - x‖ * ‖v‖ := by ring
@@ -1217,7 +1217,8 @@ lemma eulerEpoch_expansion {p q N : ℕ}
             by_cases hlt : i.val < j
             · simp [hlt, show i.val < j + 1 by omega, hi]
             · simp [hlt, show ¬ i.val < j + 1 by omega, hi]
-        simp_rw [this, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+        simp_rw [this]
+        simp [Finset.sum_add_distrib]
       simp only [epochIter, hj, ↓reduceDIte]
       rw [hsum_split, smul_add]
       have hsp :
@@ -1360,7 +1361,8 @@ lemma eulerEpoch_expansion {p q N : ℕ}
               by_cases hlt : i.val < j
               · simp [hlt, show i.val < j + 1 by omega, hi]
               · simp [hlt, show ¬ i.val < j + 1 by omega, hi]
-          simp_rw [this, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+          simp_rw [this]
+          simp [Finset.sum_add_distrib]
         simp only [epochIter, hj, ↓reduceDIte]
         rw [hsum1_split, hpair_split, smul_add, smul_add]
         have hsp :
@@ -2864,8 +2866,10 @@ theorem rotation_epoch_order_obs_witness :
       have ⟨k, hk⟩ : ∃ k, ω k ≠ Equiv.swap 0 2 := by
         by_contra hall; push_neg at hall; exact h (funext hall)
       exact Finset.prod_eq_zero (Finset.mem_univ k) (by simp [ν_rev, hk])
-  simp_rw [hw1, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h1
-  simp_rw [hw2, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h2
+  simp_rw [hw1, ite_mul, one_mul, zero_mul] at h1
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h1
+  simp_rw [hw2, ite_mul, one_mul, zero_mul] at h2
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h2
   exact ⟨le_trans h1 (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg η)),
          le_trans h2 (mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg η))⟩
 
