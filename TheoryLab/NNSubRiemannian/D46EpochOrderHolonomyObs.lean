@@ -229,7 +229,7 @@ lemma norm_adjoint_eq {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 zero-fiber manifold `M = Φ⁻¹(0)` with `C²` nearest-point projection `Π`. -/
 structure TubularFiberSpec {p q : ℕ}
     (Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q))
-    (Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p))
+    (Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p))
     (r M₁ M₂ M₃ P₁ P₂ κ : ℝ) : Prop where
   hr_pos : 0 < r
   hM₁_pos : 0 < M₁
@@ -239,37 +239,37 @@ structure TubularFiberSpec {p q : ℕ}
   hP₂_nn : 0 ≤ P₂
   hκ_pos : 0 < κ
   hΦ_cd : ∀ x ∈ tube Φ r, ContDiffAt ℝ 3 Φ x
-  hΠ_cd : ∀ x ∈ tube Φ r, ContDiffAt ℝ 2 Π x
-  hΠ_mem : ∀ x ∈ tube Φ r, Φ (Π x) = 0
-  hΠ_fix : ∀ z, Φ z = 0 → Π z = z
-  hΠ_nearest : ∀ x ∈ tube Φ r, ∀ z, Φ z = 0 → ‖x - Π x‖ ≤ ‖x - z‖
+  hΠ_cd : ∀ x ∈ tube Φ r, ContDiffAt ℝ 2 Pmap x
+  hΠ_mem : ∀ x ∈ tube Φ r, Φ (Pmap x) = 0
+  hΠ_fix : ∀ z, Φ z = 0 → Pmap z = z
+  hΠ_nearest : ∀ x ∈ tube Φ r, ∀ z, Φ z = 0 → ‖x - Pmap x‖ ≤ ‖x - z‖
   hΦ_d1 : ∀ x ∈ tube Φ r, ‖fderiv ℝ Φ x‖ ≤ M₁
   hΦ_d2 : ∀ x ∈ tube Φ r, ‖fderiv ℝ (fderiv ℝ Φ) x‖ ≤ M₂
   hΦ_d3 : ∀ x ∈ tube Φ r, ‖fderiv ℝ (fderiv ℝ (fderiv ℝ Φ)) x‖ ≤ M₃
-  hΠ_d1 : ∀ x ∈ tube Φ r, ‖fderiv ℝ Π x‖ ≤ P₁
-  hΠ_d2 : ∀ x ∈ tube Φ r, ‖fderiv ℝ (fderiv ℝ Π) x‖ ≤ P₂
+  hΠ_d1 : ∀ x ∈ tube Φ r, ‖fderiv ℝ Pmap x‖ ≤ P₁
+  hΠ_d2 : ∀ x ∈ tube Φ r, ‖fderiv ℝ (fderiv ℝ Pmap) x‖ ≤ P₂
   hgram : ∀ z, Φ z = 0 → ∀ u, κ * ‖u‖ ^ 2 ≤ ‖horizField Φ u z‖ ^ 2
 
 namespace TubularFiberSpec
 
 variable {p q : ℕ}
 variable {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-variable {Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+variable {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
 variable {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
 
-lemma hΦ_cd2 (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ) {x : EuclideanSpace ℝ (Fin p)}
+lemma hΦ_cd2 (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ) {x : EuclideanSpace ℝ (Fin p)}
     (hx : x ∈ tube Φ r) : ContDiffAt ℝ 2 Φ x :=
   (h.hΦ_cd x hx).of_le (by norm_num)
 
-lemma hΦ_diff (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ) {x : EuclideanSpace ℝ (Fin p)}
+lemma hΦ_diff (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ) {x : EuclideanSpace ℝ (Fin p)}
     (hx : x ∈ tube Φ r) : DifferentiableAt ℝ Φ x :=
   (h.hΦ_cd x hx).differentiableAt (by norm_num)
 
-lemma hΠ_diff (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ) {x : EuclideanSpace ℝ (Fin p)}
-    (hx : x ∈ tube Φ r) : DifferentiableAt ℝ Π x :=
+lemma hΠ_diff (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ) {x : EuclideanSpace ℝ (Fin p)}
+    (hx : x ∈ tube Φ r) : DifferentiableAt ℝ Pmap x :=
   (h.hΠ_cd x hx).differentiableAt (by norm_num)
 
-lemma surj_on_fiber (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma surj_on_fiber (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     {z : EuclideanSpace ℝ (Fin p)} (hz : Φ z = 0) :
     Function.Surjective (fderiv ℝ Φ z) := by
   have hmem : z ∈ tube Φ r := mem_tube_of_zero hz h.hr_pos.le
@@ -300,9 +300,9 @@ lemma surj_on_fiber (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
   exact hy
 
 /-- Derived from `A35.nearestPoint_fderiv_eq_vertProj`: `DΠ(z) = P_{V_z}` on `M = Φ⁻¹(0)`. -/
-lemma fderiv_proj_eq_vertProj (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma fderiv_proj_eq_vertProj (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     {z : EuclideanSpace ℝ (Fin p)} (hz : Φ z = 0) :
-    fderiv ℝ Π z = (vertSpace Φ z).starProjection := by
+    fderiv ℝ Pmap z = (vertSpace Φ z).starProjection := by
   have hz_mem : z ∈ tube Φ r := mem_tube_of_zero hz h.hr_pos.le
   have hball_sub : Metric.ball z r ⊆ tube Φ r := fun x hx =>
     ⟨z, hz, (by simpa [dist_eq_norm] using (Metric.mem_ball.mp hx).le)⟩
@@ -312,66 +312,66 @@ lemma fderiv_proj_eq_vertProj (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ 
     rw [h.hΠ_mem x (hball_sub hx), hz]
   · exact h.hΠ_nearest x (hball_sub hx) y hy
 
-lemma vertCoupling_eq_fderiv_proj (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma vertCoupling_eq_fderiv_proj (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     {z : EuclideanSpace ℝ (Fin p)} (hz : Φ z = 0) (u v : EuclideanSpace ℝ (Fin q)) :
-    vertCoupling Φ z u v = fderiv ℝ Π z (fderiv ℝ (horizField Φ u) z (horizField Φ v z)) := by
+    vertCoupling Φ z u v = fderiv ℝ Pmap z (fderiv ℝ (horizField Φ u) z (horizField Φ v z)) := by
   rw [h.fderiv_proj_eq_vertProj hz]; rfl
 
 /-- Normal vector `x - Π x` is orthogonal to `V_{Π x}` (first-order optimality of nearest point). -/
-lemma sub_proj_mem_vert_orth (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma sub_proj_mem_vert_orth (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     {x : EuclideanSpace ℝ (Fin p)} (hx : x ∈ tube Φ r) :
-    x - Π x ∈ (vertSpace Φ (Π x))ᗮ := by
-  have hz : Φ (Π x) = 0 := h.hΠ_mem x hx
-  have hdist : ‖x - Π x‖ ≤ r := by
+    x - Pmap x ∈ (vertSpace Φ (Pmap x))ᗮ := by
+  have hz : Φ (Pmap x) = 0 := h.hΠ_mem x hx
+  have hdist : ‖x - Pmap x‖ ≤ r := by
     rcases hx with ⟨z₀, hz₀, hxz₀⟩
     exact le_trans (h.hΠ_nearest x hx z₀ hz₀) hxz₀
   -- Wait: for `z = Π x`, take any curve `γ(t) = Π(z + t v)` with `Φ(γ(t)) = 0`, `γ'(0) = v` for `v ∈ V_z`.
   intro v hv
-  have hmem_z : Π x ∈ tube Φ r := mem_tube_of_zero hz h.hr_pos.le
-  let γ : ℝ → EuclideanSpace ℝ (Fin p) := fun t => Π (Π x + t • v)
-  have hγ0 : γ 0 = Π x := by simp [γ, h.hΠ_fix _ hz]
-  have hline : HasDerivAt (fun t : ℝ => Π x + t • v) v 0 := by
-    simpa only [one_smul] using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add (Π x)
-  have hγ_d : HasDerivAt γ (fderiv ℝ Π (Π x) v) 0 := by
-    have hd : HasFDerivAt Π (fderiv ℝ Π (Π x)) (Π x + (0 : ℝ) • v) := by
+  have hmem_z : Pmap x ∈ tube Φ r := mem_tube_of_zero hz h.hr_pos.le
+  let γ : ℝ → EuclideanSpace ℝ (Fin p) := fun t => Pmap (Pmap x + t • v)
+  have hγ0 : γ 0 = Pmap x := by simp [γ, h.hΠ_fix _ hz]
+  have hline : HasDerivAt (fun t : ℝ => Pmap x + t • v) v 0 := by
+    simpa only [one_smul] using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add (Pmap x)
+  have hγ_d : HasDerivAt γ (fderiv ℝ Pmap (Pmap x) v) 0 := by
+    have hd : HasFDerivAt Pmap (fderiv ℝ Pmap (Pmap x)) (Pmap x + (0 : ℝ) • v) := by
       simpa only [zero_smul, add_zero] using (h.hΠ_diff hmem_z).hasFDerivAt
     exact hd.comp_hasDerivAt 0 hline
-  have hγ_vel : fderiv ℝ Π (Π x) v = v := by
+  have hγ_vel : fderiv ℝ Pmap (Pmap x) v = v := by
     rw [h.fderiv_proj_eq_vertProj hz]
-    exact vertProj_eq_self Φ (Π x) hv
+    exact vertProj_eq_self Φ (Pmap x) hv
   rw [hγ_vel] at hγ_d
   let f : ℝ → ℝ := fun t => ‖x - γ t‖ ^ 2
-  have hf_d : HasDerivAt f (-2 * inner ℝ (x - Π x) v) 0 := by
+  have hf_d : HasDerivAt f (-2 * inner ℝ (x - Pmap x) v) 0 := by
     have hsub : HasDerivAt (fun t => x - γ t) (-v) 0 := hγ_d.const_sub x
     have hsq := hsub.inner ℝ hsub
     have hfeq : f = fun t => inner ℝ (x - γ t) (x - γ t) := by
       funext t; exact (real_inner_self_eq_norm_sq _).symm
     rw [hfeq]
     convert hsq using 1
-    rw [hγ0, inner_neg_left, inner_neg_right, real_inner_comm v (x - Π x)]
+    rw [hγ0, inner_neg_left, inner_neg_right, real_inner_comm v (x - Pmap x)]
     ring
   have hf_min : IsLocalMin f 0 := by
-    have hball : ∀ᶠ t : ℝ in nhds 0, Π x + t • v ∈ tube Φ r := by
+    have hball : ∀ᶠ t : ℝ in nhds 0, Pmap x + t • v ∈ tube Φ r := by
       have ht : ∀ᶠ t : ℝ in nhds (0 : ℝ), ‖t • v‖ < r := by
         have hcont : Continuous (fun t : ℝ => ‖t • v‖) := by continuity
         have : ‖(0 : ℝ) • v‖ < r := by simpa using h.hr_pos
         exact (hcont.tendsto 0).eventually (gt_mem_nhds this)
       filter_upwards [ht] with t htn
-      exact ⟨Π x, hz, by simpa [add_sub_cancel_left] using htn.le⟩
+      exact ⟨Pmap x, hz, by simpa [add_sub_cancel_left] using htn.le⟩
     filter_upwards [hball] with t htb
     show ‖x - γ 0‖ ^ 2 ≤ ‖x - γ t‖ ^ 2
     rw [hγ0]
     exact pow_le_pow_left₀ (norm_nonneg _) (h.hΠ_nearest x hx (γ t) (h.hΠ_mem _ htb)) 2
-  have h0 : -2 * inner ℝ (x - Π x) v = 0 := hf_min.hasDerivAt_eq_zero hf_d
+  have h0 : -2 * inner ℝ (x - Pmap x) v = 0 := hf_min.hasDerivAt_eq_zero hf_d
   rw [real_inner_comm]
   linarith
 
 /-- On `tube Φ r`, `‖x - Π x‖ ≤ (2 / √κ) ‖Φ x‖` whenever `r ≤ √κ / (2 M₂)`. -/
-lemma norm_sub_proj_le_output (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma norm_sub_proj_le_output (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (hr_small : r ≤ Real.sqrt κ / (2 * M₂))
     {x : EuclideanSpace ℝ (Fin p)} (hx : x ∈ tube Φ r) :
-    ‖x - Π x‖ ≤ (2 / Real.sqrt κ) * ‖Φ x‖ := by
-  set z := Π x
+    ‖x - Pmap x‖ ≤ (2 / Real.sqrt κ) * ‖Φ x‖ := by
+  set z := Pmap x
   have hz : Φ z = 0 := h.hΠ_mem x hx
   have hn_le : ‖x - z‖ ≤ r := by
     rcases hx with ⟨z₀, hz₀, hxz₀⟩
@@ -482,11 +482,11 @@ lemma norm_sub_proj_le_output (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ 
   linarith
 
 /-- Uniform Gram coercivity on `tube Φ r` when `r ≤ √κ / (2 M₂)`. -/
-lemma gram_lower_on_tube (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma gram_lower_on_tube (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (hr_small : r ≤ Real.sqrt κ / (2 * M₂))
     {x : EuclideanSpace ℝ (Fin p)} (hx : x ∈ tube Φ r) (u : EuclideanSpace ℝ (Fin q)) :
     (κ / 4) * ‖u‖ ^ 2 ≤ ‖horizField Φ u x‖ ^ 2 := by
-  set z := Π x
+  set z := Pmap x
   have hz : Φ z = 0 := h.hΠ_mem x hx
   have hn_le : ‖x - z‖ ≤ r := by
     rcases hx with ⟨z₀, hz₀, hxz₀⟩
@@ -534,7 +534,7 @@ lemma gram_lower_on_tube (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ 
     rw [mul_pow, div_pow, Real.sq_sqrt h.hκ_pos.le]; ring
   nlinarith [Real.sqrt_nonneg κ, norm_nonneg u, norm_nonneg (horizField Φ u x)]
 
-lemma norm_compField_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma norm_compField_le (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     {x : EuclideanSpace ℝ (Fin p)} (hx : x ∈ tube Φ r) (a : EuclideanSpace ℝ (Fin q)) :
     ‖compField Φ a x‖ ≤ M₁ * (‖a‖ + M₁ * r) := by
   rcases hx with ⟨z, hz, hxz⟩
@@ -562,7 +562,7 @@ lemma norm_compField_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ �
     _ = ‖fderiv ℝ Φ x‖ * ‖a - Φ x‖ := by rw [norm_adjoint_eq]
     _ ≤ M₁ * (‖a‖ + M₁ * r) := mul_le_mul (h.hΦ_d1 x ⟨z, hz, hxz⟩) hsub_bd (norm_nonneg _) h.hM₁_pos.le
 
-lemma norm_fderiv_compField_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma norm_fderiv_compField_le (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     {x : EuclideanSpace ℝ (Fin p)} (hx : x ∈ tube Φ r) (a : EuclideanSpace ℝ (Fin q)) :
     ‖fderiv ℝ (compField Φ a) x‖ ≤ M₂ * (‖a‖ + M₁ * r) + M₁ ^ 2 := by
   have hΦx : ‖Φ x‖ ≤ M₁ * r := by
@@ -612,7 +612,7 @@ lemma norm_fderiv_compField_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁
     _ ≤ M₂ * (‖a‖ + M₁ * r) * ‖v‖ + M₁ ^ 2 * ‖v‖ := add_le_add h1 h2
     _ = (M₂ * (‖a‖ + M₁ * r) + M₁ ^ 2) * ‖v‖ := by ring
 
-lemma norm_fderiv_compField_sub_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma norm_fderiv_compField_sub_le (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (a : EuclideanSpace ℝ (Fin q))
     {x y : EuclideanSpace ℝ (Fin p)} (hx : x ∈ tube Φ (r / 2)) (hxy : ‖y - x‖ ≤ r / 2) :
     ‖fderiv ℝ (compField Φ a) y - fderiv ℝ (compField Φ a) x‖ ≤
@@ -707,12 +707,12 @@ lemma norm_fderiv_compField_sub_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ 
         add_le_add (add_le_add t1 t2) (add_le_add t3 t4)
     _ = (M₃ * (‖a‖ + M₁ * r) + 3 * M₁ * M₂) * ‖y - x‖ * ‖v‖ := by ring
 
-lemma vertCoupling_norm_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma vertCoupling_norm_le (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     {z : EuclideanSpace ℝ (Fin p)} (hz : Φ z = 0) (u v : EuclideanSpace ℝ (Fin q)) :
     ‖vertCoupling Φ z u v‖ ≤ P₁ * M₂ * M₁ * ‖u‖ * ‖v‖ := by
   have hzm : z ∈ tube Φ r := mem_tube_of_zero hz h.hr_pos.le
   rw [h.vertCoupling_eq_fderiv_proj hz, fderiv_horizField_apply (h.hΦ_cd2 hzm), horizField_eq_adjoint (h.hΦ_diff hzm)]
-  calc ‖fderiv ℝ Π z ((fderiv ℝ (fderiv ℝ Φ) z ((fderiv ℝ Φ z).adjoint v)).adjoint u)‖
+  calc ‖fderiv ℝ Pmap z ((fderiv ℝ (fderiv ℝ Φ) z ((fderiv ℝ Φ z).adjoint v)).adjoint u)‖
       ≤ P₁ * ‖(fderiv ℝ (fderiv ℝ Φ) z ((fderiv ℝ Φ z).adjoint v)).adjoint u‖ :=
         le_trans (ContinuousLinearMap.le_opNorm _ _) (mul_le_mul_of_nonneg_right (h.hΠ_d1 z hzm) (norm_nonneg _))
     _ ≤ P₁ * (M₂ * (M₁ * ‖v‖) * ‖u‖) := by
@@ -731,7 +731,7 @@ lemma vertCoupling_norm_le (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P�
                 h.hM₂_pos.le) (norm_nonneg _)
     _ = P₁ * M₂ * M₁ * ‖u‖ * ‖v‖ := by ring
 
-lemma vertCoupling_global_lip (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+lemma vertCoupling_global_lip (h : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (u v : EuclideanSpace ℝ (Fin q))
     {z₁ z₂ : EuclideanSpace ℝ (Fin p)} (hz₁ : Φ z₁ = 0) (hz₂ : Φ z₂ = 0) :
     ‖vertCoupling Φ z₂ u v - vertCoupling Φ z₁ u v‖ ≤
@@ -759,7 +759,7 @@ lemma vertCoupling_global_lip (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ 
     have hz₁_half : z₁ ∈ tube Φ (r / 2) := mem_tube_of_zero hz₁ (by linarith [h.hr_pos])
     have hz₁m : z₁ ∈ tube Φ r := mem_tube_of_zero hz₁ h.hr_pos.le
     have hz₂m : z₂ ∈ tube Φ r := mem_tube_of_zero hz₂ h.hr_pos.le
-    have hDΠ_lip : ‖fderiv ℝ Π z₂ - fderiv ℝ Π z₁‖ ≤ P₂ * ‖z₂ - z₁‖ :=
+    have hDΠ_lip : ‖fderiv ℝ Pmap z₂ - fderiv ℝ Pmap z₁‖ ≤ P₂ * ‖z₂ - z₁‖ :=
       norm_sub_le_of_fderiv_bound_on_tube
         (fun _ hw => ((h.hΠ_cd _ hw).fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num))
         h.hΠ_d2 hz₁_half hfar.le
@@ -828,15 +828,15 @@ lemma vertCoupling_global_lip (h : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ 
         _ ≤ _ := add_le_add ha hb
         _ = (M₃ * M₁ + M₂ ^ 2) * ‖u‖ * ‖v‖ * ‖z₂ - z₁‖ := by ring
     rw [h.vertCoupling_eq_fderiv_proj hz₂, h.vertCoupling_eq_fderiv_proj hz₁]
-    have hsp : fderiv ℝ Π z₂ w₂ - fderiv ℝ Π z₁ w₁ =
-        (fderiv ℝ Π z₂ - fderiv ℝ Π z₁) w₁ + fderiv ℝ Π z₂ (w₂ - w₁) := by
+    have hsp : fderiv ℝ Pmap z₂ w₂ - fderiv ℝ Pmap z₁ w₁ =
+        (fderiv ℝ Pmap z₂ - fderiv ℝ Pmap z₁) w₁ + fderiv ℝ Pmap z₂ (w₂ - w₁) := by
       simp only [map_sub, ContinuousLinearMap.sub_apply]; abel
     rw [hsp]
-    have h1 : ‖(fderiv ℝ Π z₂ - fderiv ℝ Π z₁) w₁‖ ≤ P₂ * M₂ * M₁ * ‖u‖ * ‖v‖ * ‖z₂ - z₁‖ := by
-      calc _ ≤ ‖fderiv ℝ Π z₂ - fderiv ℝ Π z₁‖ * ‖w₁‖ := ContinuousLinearMap.le_opNorm _ _
+    have h1 : ‖(fderiv ℝ Pmap z₂ - fderiv ℝ Pmap z₁) w₁‖ ≤ P₂ * M₂ * M₁ * ‖u‖ * ‖v‖ * ‖z₂ - z₁‖ := by
+      calc _ ≤ ‖fderiv ℝ Pmap z₂ - fderiv ℝ Pmap z₁‖ * ‖w₁‖ := ContinuousLinearMap.le_opNorm _ _
         _ ≤ (P₂ * ‖z₂ - z₁‖) * (M₂ * M₁ * ‖u‖ * ‖v‖) := mul_le_mul hDΠ_lip hw₁_bd (norm_nonneg _) (mul_nonneg h.hP₂_nn (norm_nonneg _))
         _ = P₂ * M₂ * M₁ * ‖u‖ * ‖v‖ * ‖z₂ - z₁‖ := by ring
-    have h2 : ‖fderiv ℝ Π z₂ (w₂ - w₁)‖ ≤ P₁ * (M₃ * M₁ + M₂ ^ 2) * ‖u‖ * ‖v‖ * ‖z₂ - z₁‖ := by
+    have h2 : ‖fderiv ℝ Pmap z₂ (w₂ - w₁)‖ ≤ P₁ * (M₃ * M₁ + M₂ ^ 2) * ‖u‖ * ‖v‖ * ‖z₂ - z₁‖ := by
       calc _ ≤ P₁ * ‖w₂ - w₁‖ := le_trans (ContinuousLinearMap.le_opNorm _ _)
             (mul_le_mul_of_nonneg_right (h.hΠ_d1 z₂ hz₂m) (norm_nonneg _))
         _ ≤ P₁ * ((M₃ * M₁ + M₂ ^ 2) * ‖u‖ * ‖v‖ * ‖z₂ - z₁‖) := mul_le_mul_of_nonneg_left hw_lip h.hP₁_pos.le
@@ -894,6 +894,7 @@ lemma epochTraj_prefixMeas {p q N K : ℕ}
     simp only [epochTraj]
     by_cases hk : k < K
     · simp only [hk, ↓reduceDIte]
+      dsimp only
       rw [ih ω ω' (fun j hj => h j (by omega)), h ⟨k, hk⟩ (by omega)]
     · simp only [hk, ↓reduceDIte]
       exact ih ω ω' (fun j hj => h j (by omega))
@@ -937,7 +938,7 @@ lemma sum_pair_vertCoupling_eq_orderDriftTerm {p q N : ℕ}
     intro s f v
     induction s using Finset.cons_induction with
     | empty => simpa using hzero_L v
-    | cons x s hx ih => simp [hadd_L, ih]
+    | cons x s hx ih => rw [Finset.sum_cons, Finset.sum_cons, hadd_L, ih]
   have hadd_R : ∀ u v₁ v₂, vertCoupling Φ z u (v₁ + v₂) = vertCoupling Φ z u v₁ + vertCoupling Φ z u v₂ := by
     intro u v₁ v₂
     have hX : horizField Φ (v₁ + v₂) z = horizField Φ v₁ z + horizField Φ v₂ z := by
@@ -957,7 +958,7 @@ lemma sum_pair_vertCoupling_eq_orderDriftTerm {p q N : ℕ}
     intro u s f
     induction s using Finset.cons_induction with
     | empty => simpa using hzero_R u
-    | cons x s hx ih => simp [hadd_R, ih]
+    | cons x s hx ih => rw [Finset.sum_cons, Finset.sum_cons, hadd_R, ih]
   have hdecomp : ∀ u v,
       vertCoupling Φ z v u = vertCouplingPlus Φ z u v - vertCouplingMinus Φ z u v := by
     intro u v; unfold vertCouplingPlus vertCouplingMinus
@@ -973,11 +974,13 @@ lemma sum_pair_vertCoupling_eq_orderDriftTerm {p q N : ℕ}
     have h1 : ∑ pr : Fin N × Fin N, vertCoupling Φ z (a pr.1) (a pr.2) = 0 := by
       rw [Fintype.sum_prod_type]
       refine Finset.sum_eq_zero fun i _ => ?_
-      rw [← hsum_R, hsum0, hzero_R]
+      dsimp only
+      rw [← hsum_R (a i) Finset.univ a, hsum0, hzero_R]
     have h2 : ∑ pr : Fin N × Fin N, vertCoupling Φ z (a pr.2) (a pr.1) = 0 := by
       rw [Fintype.sum_prod_type, Finset.sum_comm]
       refine Finset.sum_eq_zero fun j _ => ?_
-      rw [← hsum_R, hsum0, hzero_R]
+      dsimp only
+      rw [← hsum_R (a j) Finset.univ a, hsum0, hzero_R]
     rw [h1, h2, add_zero, smul_zero]
   have hplus_pair :
       (∑ pr : Fin N × Fin N, if pr.1 < pr.2 then vertCouplingPlus Φ z (a (π pr.1)) (a (π pr.2)) else 0) =
@@ -987,7 +990,7 @@ lemma sum_pair_vertCoupling_eq_orderDriftTerm {p q N : ℕ}
       simpa [hplus_sum_zero] using this
     have hdiag : ∑ i : Fin N, vertCouplingPlus Φ z (a (π i)) (a (π i)) =
         ∑ i : Fin N, vertCouplingPlus Φ z (a i) (a i) :=
-      π.sum_comp (fun i => vertCouplingPlus Φ z (a i) (a i))
+      Equiv.sum_comp π (fun i => vertCouplingPlus Φ z (a i) (a i))
     have htri : ∀ pr : Fin N × Fin N,
         vertCouplingPlus Φ z (a (π pr.1)) (a (π pr.2)) =
           (if pr.1 < pr.2 then vertCouplingPlus Φ z (a (π pr.1)) (a (π pr.2)) else 0) +
@@ -1014,8 +1017,8 @@ lemma sum_pair_vertCoupling_eq_orderDriftTerm {p q N : ℕ}
       calc (2 : ℝ) • Slt + ∑ i : Fin N, vertCouplingPlus Φ z (a i) (a i)
           = (Slt + Slt) + ∑ i : Fin N, vertCouplingPlus Φ z (a i) (a i) := by rw [two_smul]
         _ = ∑ pr : Fin N × Fin N, vertCouplingPlus Φ z (a (π pr.1)) (a (π pr.2)) := by
-            conv_rhs => simp_rw [htri]
-            rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hswap, hdiag']
+            have hsum_tri := Finset.sum_congr (s := (Finset.univ : Finset (Fin N × Fin N))) rfl (fun pr _ => htri pr)
+            rw [hsum_tri, Finset.sum_add_distrib, Finset.sum_add_distrib, hswap, hdiag']
         _ = 0 := hperm
     have hS : (2 : ℝ) • Slt = - ∑ i : Fin N, vertCouplingPlus Φ z (a i) (a i) :=
       eq_neg_of_add_eq_zero_left h2S
@@ -1038,9 +1041,9 @@ lemma sum_pair_vertCoupling_eq_orderDriftTerm {p q N : ℕ}
 /-- Exact 1-epoch Taylor expansion + normal contraction + projected fiber step bundled cleanly. -/
 lemma eulerEpoch_expansion {p q N : ℕ}
     {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (hN : 1 ≤ N) (hr_small : r ≤ Real.sqrt κ / (2 * M₂))
     {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
     {A : ℝ} (hA : ∀ i : Fin N, ‖a i‖ ≤ A) (hA0 : 0 ≤ A) :
@@ -1054,7 +1057,7 @@ lemma eulerEpoch_expansion {p q N : ℕ}
       (∀ (η : ℝ) (π : Equiv.Perm (Fin N)) (x : EuclideanSpace ℝ (Fin p)),
         0 < η → η ≤ η_ep → x ∈ tube Φ (r / 2) →
         ‖Φ x‖ ≤ C_n * η →
-        ‖Π (eulerEpoch Φ a η π x) - Π x - η ^ 2 • orderDriftTerm Φ a π (Π x)‖ ≤ C_R * η ^ 3) := by
+        ‖Pmap (eulerEpoch Φ a η π x) - Pmap x - η ^ 2 • orderDriftTerm Φ a π (Pmap x)‖ ≤ C_R * η ^ 3) := by
   let B₀ : ℝ := M₁ * (A + M₁ * r)
   let B₁ : ℝ := M₂ * (A + M₁ * r) + M₁ ^ 2
   let B₂ : ℝ := M₃ * (A + M₁ * r) + 3 * M₁ * M₂
@@ -1534,7 +1537,7 @@ lemma eulerEpoch_expansion {p q N : ℕ}
   · intro η π x hη0 hη1 hx hΦx
     have hxr : x ∈ tube Φ r := by rcases hx with ⟨z, hz, hxz⟩; exact ⟨z, hz, by linarith [hspec.hr_pos]⟩
     set x' := eulerEpoch Φ a η π x
-    set z := Π x
+    set z := Pmap x
     have hz : Φ z = 0 := hspec.hΠ_mem x hxr
     have hzm : z ∈ tube Φ r := mem_tube_of_zero hz hspec.hr_pos.le
     have hz_half : z ∈ tube Φ (r / 2) := mem_tube_of_zero hz (by linarith [hspec.hr_pos])
@@ -1573,40 +1576,40 @@ lemma eulerEpoch_expansion {p q N : ℕ}
             have hCep : 0 ≤ C_ep := by positivity
             dsimp only [C_Δ]; nlinarith
     have hdx_r2 : ‖x' - x‖ ≤ r / 2 := le_trans hdx_bd2 (hη_Δ η hη0 hη1)
-    have hΠ_t2 : ‖Π x' - z - fderiv ℝ Π x (x' - x)‖ ≤ P₂ * C_Δ ^ 2 * η ^ 4 := by
+    have hΠ_t2 : ‖Pmap x' - z - fderiv ℝ Pmap x (x' - x)‖ ≤ P₂ * C_Δ ^ 2 * η ^ 4 := by
       refine le_trans (norm_sub_fderiv_le_of_d2_on_tube hspec.hP₂_nn hspec.hΠ_cd hspec.hΠ_d2 hx hdx_r2) ?_
       calc P₂ * ‖x' - x‖ ^ 2 ≤ P₂ * (C_Δ * η ^ 2) ^ 2 :=
             mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hdx_bd2 2) hspec.hP₂_nn
         _ = P₂ * C_Δ ^ 2 * η ^ 4 := by ring
-    have hDΠ_lip : ‖fderiv ℝ Π x - fderiv ℝ Π z‖ ≤ P₂ * K_n * η := by
+    have hDΠ_lip : ‖fderiv ℝ Pmap x - fderiv ℝ Pmap z‖ ≤ P₂ * K_n * η := by
       calc _ ≤ P₂ * ‖x - z‖ := norm_sub_le_of_fderiv_bound_on_tube
             (fun _ hw => ((hspec.hΠ_cd _ hw).fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num))
             hspec.hΠ_d2 hz_half hn_r2
         _ ≤ P₂ * (K_n * η) := mul_le_mul_of_nonneg_left hn_bd hspec.hP₂_nn
         _ = P₂ * K_n * η := by ring
-    have hDΠ_swap : ‖fderiv ℝ Π x (x' - x) - fderiv ℝ Π z (x' - x)‖ ≤ P₂ * K_n * C_Δ * η ^ 3 := by
-      calc ‖(fderiv ℝ Π x - fderiv ℝ Π z) (x' - x)‖
-          ≤ ‖fderiv ℝ Π x - fderiv ℝ Π z‖ * ‖x' - x‖ := ContinuousLinearMap.le_opNorm _ _
+    have hDΠ_swap : ‖fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)‖ ≤ P₂ * K_n * C_Δ * η ^ 3 := by
+      calc ‖(fderiv ℝ Pmap x - fderiv ℝ Pmap z) (x' - x)‖
+          ≤ ‖fderiv ℝ Pmap x - fderiv ℝ Pmap z‖ * ‖x' - x‖ := ContinuousLinearMap.le_opNorm _ _
         _ ≤ (P₂ * K_n * η) * (C_Δ * η ^ 2) := mul_le_mul hDΠ_lip hdx_bd2 (norm_nonneg _) (by positivity)
         _ = P₂ * K_n * C_Δ * η ^ 3 := by ring
-    have hkill : fderiv ℝ Π z ((fderiv ℝ Φ z).adjoint (Φ x)) = 0 := by
+    have hkill : fderiv ℝ Pmap z ((fderiv ℝ Φ z).adjoint (Φ x)) = 0 := by
       rw [hspec.fderiv_proj_eq_vertProj hz]
       have horth : (fderiv ℝ Φ z).adjoint (Φ x) ∈ (vertSpace Φ z)ᗮ := by
         intro v hv
         rw [real_inner_comm, ContinuousLinearMap.adjoint_inner_left,
           show fderiv ℝ Φ z v = 0 from hv, inner_zero_right]
       exact (Submodule.starProjection_apply_eq_zero_iff (vertSpace Φ z)).mpr horth
-    have hlead_proj : ‖fderiv ℝ Π z lead‖ ≤ P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 := by
+    have hlead_proj : ‖fderiv ℝ Pmap z lead‖ ≤ P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 := by
       have hDΦ_lip : ‖fderiv ℝ Φ x - fderiv ℝ Φ z‖ ≤ M₂ * ‖x - z‖ :=
         norm_sub_le_of_fderiv_bound_on_tube
           (fun _ hw => ((hspec.hΦ_cd2 hw).fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num))
           hspec.hΦ_d2 hz_half hn_r2
-      have hdiff_v : fderiv ℝ Π z lead =
-          -((N : ℝ) * η) • fderiv ℝ Π z ((fderiv ℝ Φ x - fderiv ℝ Φ z).adjoint (Φ x)) := by
+      have hdiff_v : fderiv ℝ Pmap z lead =
+          -((N : ℝ) * η) • fderiv ℝ Pmap z ((fderiv ℝ Φ x - fderiv ℝ Φ z).adjoint (Φ x)) := by
         dsimp only [lead]
         rw [map_smul, map_sub, map_sub, ContinuousLinearMap.sub_apply, map_sub, hkill, sub_zero]
       rw [hdiff_v, norm_smul, Real.norm_of_nonneg (by positivity)]
-      calc (N : ℝ) * η * ‖fderiv ℝ Π z ((fderiv ℝ Φ x - fderiv ℝ Φ z).adjoint (Φ x))‖
+      calc (N : ℝ) * η * ‖fderiv ℝ Pmap z ((fderiv ℝ Φ x - fderiv ℝ Φ z).adjoint (Φ x))‖
           ≤ (N : ℝ) * η * (P₁ * (M₂ * (K_n * η) * (C_n * η))) := by
             refine mul_le_mul_of_nonneg_left ?_ (by positivity)
             calc _ ≤ P₁ * ‖(fderiv ℝ Φ x - fderiv ℝ Φ z).adjoint (Φ x)‖ :=
@@ -1618,14 +1621,14 @@ lemma eulerEpoch_expansion {p q N : ℕ}
                   mul_le_mul_of_nonneg_left (mul_le_mul (le_trans hDΦ_lip
                     (mul_le_mul_of_nonneg_left hn_bd hspec.hM₂_pos.le)) hΦx (norm_nonneg _) (by positivity)) hspec.hP₁_pos.le
         _ = P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 := by ring
-    have hpair_z_eq : fderiv ℝ Π z (pairS z) = orderDriftTerm Φ a π z := by
+    have hpair_z_eq : fderiv ℝ Pmap z (pairS z) = orderDriftTerm Φ a π z := by
       rw [← sum_pair_vertCoupling_eq_orderDriftTerm (hspec.hΦ_cd2 hzm) hsum0 π]
       dsimp only [pairS]
       rw [map_sum]
       refine Finset.sum_congr rfl fun ⟨i, j⟩ _ => ?_
       split_ifs
       · rw [fderiv_compField_apply (hspec.hΦ_cd2 hzm), hz, sub_zero, map_sub]
-        have hk : fderiv ℝ Π z ((fderiv ℝ Φ z).adjoint (fderiv ℝ Φ z (compField Φ (a (π i)) z))) = 0 := by
+        have hk : fderiv ℝ Pmap z ((fderiv ℝ Φ z).adjoint (fderiv ℝ Φ z (compField Φ (a (π i)) z))) = 0 := by
           rw [hspec.fderiv_proj_eq_vertProj hz]
           exact (Submodule.starProjection_apply_eq_zero_iff (vertSpace Φ z)).mpr fun v hv => by
             rw [real_inner_comm, ContinuousLinearMap.adjoint_inner_left,
@@ -1672,23 +1675,23 @@ lemma eulerEpoch_expansion {p q N : ℕ}
         _ = (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η := by
             simp [Finset.sum_const, Fintype.card_prod, Fintype.card_fin]; ring
     have hsp :
-        Π x' - z - η ^ 2 • orderDriftTerm Φ a π z =
-          (Π x' - z - fderiv ℝ Π x (x' - x)) +
-          (fderiv ℝ Π x (x' - x) - fderiv ℝ Π z (x' - x)) +
-          fderiv ℝ Π z (x' - x - (lead + η ^ 2 • pairS x)) +
-          fderiv ℝ Π z lead +
-          η ^ 2 • fderiv ℝ Π z (pairS x - pairS z) := by
+        Pmap x' - z - η ^ 2 • orderDriftTerm Φ a π z =
+          (Pmap x' - z - fderiv ℝ Pmap x (x' - x)) +
+          (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)) +
+          fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x)) +
+          fderiv ℝ Pmap z lead +
+          η ^ 2 • fderiv ℝ Pmap z (pairS x - pairS z) := by
       rw [← hpair_z_eq, map_sub, map_add, map_sub, map_smul, smul_sub]; abel
     rw [hsp]
-    have hP1_T2 : ‖fderiv ℝ Π z (x' - x - (lead + η ^ 2 • pairS x))‖ ≤ P₁ * C_ep * η ^ 3 := by
+    have hP1_T2 : ‖fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x))‖ ≤ P₁ * C_ep * η ^ 3 := by
       calc _ ≤ P₁ * ‖x' - x - (lead + η ^ 2 • pairS x)‖ :=
             le_trans (ContinuousLinearMap.le_opNorm _ _) (mul_le_mul_of_nonneg_right (hspec.hΠ_d1 z hzm) (norm_nonneg _))
         _ ≤ P₁ * (C_ep * η ^ 3) := mul_le_mul_of_nonneg_left hT2 hspec.hP₁_pos.le
         _ = P₁ * C_ep * η ^ 3 := by ring
-    have hP1_pair : ‖η ^ 2 • fderiv ℝ Π z (pairS x - pairS z)‖ ≤
+    have hP1_pair : ‖η ^ 2 • fderiv ℝ Pmap z (pairS x - pairS z)‖ ≤
         P₁ * (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η ^ 3 := by
       rw [norm_smul, Real.norm_of_nonneg (sq_nonneg η)]
-      calc η ^ 2 * ‖fderiv ℝ Π z (pairS x - pairS z)‖
+      calc η ^ 2 * ‖fderiv ℝ Pmap z (pairS x - pairS z)‖
           ≤ η ^ 2 * (P₁ * ((N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η)) :=
             mul_le_mul_of_nonneg_left (le_trans (ContinuousLinearMap.le_opNorm _ _)
               (mul_le_mul (hspec.hΠ_d1 z hzm) hpair_lip (norm_nonneg _) hspec.hP₁_pos.le)) (sq_nonneg η)
@@ -1698,13 +1701,13 @@ lemma eulerEpoch_expansion {p q N : ℕ}
         P₂ * C_Δ ^ 2 * η ^ 4 + P₂ * K_n * C_Δ * η ^ 3 + P₁ * C_ep * η ^ 3 +
           P₁ * (N : ℝ) * M₂ * K_n * C_n * η ^ 3 +
           P₁ * (N : ℝ) ^ 2 * (B₂ * K_n * B₀ + B₁ ^ 2 * K_n) * η ^ 3 := by
-      have t1 := norm_add_le (Π x' - z - fderiv ℝ Π x (x' - x) + (fderiv ℝ Π x (x' - x) - fderiv ℝ Π z (x' - x)) +
-        fderiv ℝ Π z (x' - x - (lead + η ^ 2 • pairS x)) + fderiv ℝ Π z lead) (η ^ 2 • fderiv ℝ Π z (pairS x - pairS z))
-      have t2 := norm_add_le (Π x' - z - fderiv ℝ Π x (x' - x) + (fderiv ℝ Π x (x' - x) - fderiv ℝ Π z (x' - x)) +
-        fderiv ℝ Π z (x' - x - (lead + η ^ 2 • pairS x))) (fderiv ℝ Π z lead)
-      have t3 := norm_add_le (Π x' - z - fderiv ℝ Π x (x' - x) + (fderiv ℝ Π x (x' - x) - fderiv ℝ Π z (x' - x)))
-        (fderiv ℝ Π z (x' - x - (lead + η ^ 2 • pairS x)))
-      have t4 := norm_add_le (Π x' - z - fderiv ℝ Π x (x' - x)) (fderiv ℝ Π x (x' - x) - fderiv ℝ Π z (x' - x))
+      have t1 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x) + (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)) +
+        fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x)) + fderiv ℝ Pmap z lead) (η ^ 2 • fderiv ℝ Pmap z (pairS x - pairS z))
+      have t2 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x) + (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)) +
+        fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x))) (fderiv ℝ Pmap z lead)
+      have t3 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x) + (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x)))
+        (fderiv ℝ Pmap z (x' - x - (lead + η ^ 2 • pairS x)))
+      have t4 := norm_add_le (Pmap x' - z - fderiv ℝ Pmap x (x' - x)) (fderiv ℝ Pmap x (x' - x) - fderiv ℝ Pmap z (x' - x))
       linarith
     have hP2C : 0 ≤ P₂ * C_Δ ^ 2 := by have := hspec.hP₂_nn; positivity
     dsimp only [C_R]; nlinarith
@@ -1716,9 +1719,9 @@ conflicting targets `∑ i, a i = 0` tracks the slow-time holonomy ODE
 at rate `𝔼[max_{0 ≤ k ≤ ⌊T/η²⌋} ‖θ_k - z(k η²)‖²] ≤ C_T η²`. -/
 theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
     {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (hN : 1 ≤ N)
     {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
     {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
@@ -1740,7 +1743,7 @@ theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
   have hr'_pos : 0 < r' := lt_min hspec.hr_pos (by have := hspec.hκ_pos; have := hspec.hM₂_pos; positivity)
   have hr'_le_r : r' ≤ r := min_le_left _ _
   have hr'_small : r' ≤ Real.sqrt κ / (2 * M₂) := min_le_right _ _
-  have hspec' : TubularFiberSpec Φ Π r' M₁ M₂ M₃ P₁ P₂ κ :=
+  have hspec' : TubularFiberSpec Φ Pmap r' M₁ M₂ M₃ P₁ P₂ κ :=
     { hr_pos := hr'_pos
       hM₁_pos := hspec.hM₁_pos
       hM₂_pos := hspec.hM₂_pos
@@ -1933,7 +1936,7 @@ theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
   have htube : ∀ (ω : Fin K → Equiv.Perm (Fin N)) (k : ℕ),
       ‖Φ (epochTraj Φ a η z₀ ω k)‖ ≤ C_n * η ∧
       epochTraj Φ a η z₀ ω k ∈ tube Φ (r' / 2) ∧
-      ‖epochTraj Φ a η z₀ ω k - Π (epochTraj Φ a η z₀ ω k)‖ ≤ K_n * η := by
+      ‖epochTraj Φ a η z₀ ω k - Pmap (epochTraj Φ a η z₀ ω k)‖ ≤ K_n * η := by
     intro ω k
     induction k with
     | zero =>
@@ -1956,18 +1959,18 @@ theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
             nlinarith [sq_nonneg η]
           have hprev := mul_le_mul_of_nonneg_left ih.1 (show 0 ≤ 1 - (N : ℝ) * (κ / 4) * η by linarith)
           linarith
-        have hn_new : ‖x' - Π x'‖ ≤ K_n * η := by
-          calc ‖x' - Π x'‖ ≤ (2 / Real.sqrt κ) * ‖Φ x'‖ := hspec'.norm_sub_proj_le_output hr'_small hx'_r'
+        have hn_new : ‖x' - Pmap x'‖ ≤ K_n * η := by
+          calc ‖x' - Pmap x'‖ ≤ (2 / Real.sqrt κ) * ‖Φ x'‖ := hspec'.norm_sub_proj_le_output hr'_small hx'_r'
             _ ≤ (2 / Real.sqrt κ) * (C_n * η) := mul_le_mul_of_nonneg_left hΦ_new (by positivity)
             _ = K_n * η := by dsimp only [K_n]; ring
-        refine ⟨hΦ_new, ⟨Π x', hspec'.hΠ_mem x' hx'_r', le_trans hn_new hη_Kn⟩, hn_new⟩
+        refine ⟨hΦ_new, ⟨Pmap x', hspec'.hΠ_mem x' hx'_r', le_trans hn_new hη_Kn⟩, hn_new⟩
       · simp only [hk, ↓reduceDIte]; exact ih
   have htube_all : ∀ (ω : Fin K → Equiv.Perm (Fin N)) (k : ℕ), epochTraj Φ a η z₀ ω k ∈ tube Φ r := by
     intro ω k
     rcases (htube ω k).2.1 with ⟨w, hw, hd⟩
     exact ⟨w, hw, by linarith⟩
   -- Define martingale differences `ξ k ω := η² • (orderDriftTerm (ω k) (Π θ_k) - orderDrift (Π θ_k))`.
-  let ζ (k : ℕ) (ω : Fin K → Equiv.Perm (Fin N)) := Π (epochTraj Φ a η z₀ ω k)
+  let ζ (k : ℕ) (ω : Fin K → Equiv.Perm (Fin N)) := Pmap (epochTraj Φ a η z₀ ω k)
   let ξ : Fin K → (Fin K → Equiv.Perm (Fin N)) → EuclideanSpace ℝ (Fin p) := fun k ω =>
     η ^ 2 • (orderDriftTerm Φ a (ω k) (ζ k.val ω) - orderDrift Φ a ν (ζ k.val ω))
   have hM : IsMartDiff ν ξ :=
@@ -1977,7 +1980,7 @@ theorem unprojected_epoch_sgd_holonomy_tracking {p q N : ℕ}
         simp only [ξ, hζ, h k (by omega)]
       zero_mean := fun k ω => by
         have hζ : ∀ π, ζ k.val (Function.update ω k π) = ζ k.val ω := fun π =>
-          congrArg Π ((epochTraj_prefixMeas Φ a η z₀ k.val).update_eq ω k π le_rfl)
+          congrArg Pmap ((epochTraj_prefixMeas Φ a η z₀ k.val).update_eq ω k π le_rfl)
         simp only [ξ, hζ, Function.update_self, smul_comm (ν _), ← Finset.smul_sum,
           smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, hν1, one_smul, orderDrift, sub_self, smul_zero] }
   have hξ_bd : ∀ k ω, ‖ξ k ω‖ ≤ 2 * C_b * η ^ 2 := by
@@ -2169,9 +2172,9 @@ For every `L_Ψ`-Lipschitz held-out prediction map `Ψ` on `tube Φ r`,
 `𝔼[max_{0 ≤ k ≤ ⌊T/η²⌋} ‖Ψ(θ_k) - Ψ(z(k η²))‖²] ≤ C_T L_Ψ² η²`. -/
 theorem unprojected_epoch_sgd_observable_tracking {p q m N : ℕ}
     {Φ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)}
-    {Π : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
+    {Pmap : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {r M₁ M₂ M₃ P₁ P₂ κ : ℝ}
-    (hspec : TubularFiberSpec Φ Π r M₁ M₂ M₃ P₁ P₂ κ)
+    (hspec : TubularFiberSpec Φ Pmap r M₁ M₂ M₃ P₁ P₂ κ)
     (hN : 1 ≤ N)
     {a : Fin N → EuclideanSpace ℝ (Fin q)} (hsum0 : ∑ i : Fin N, a i = 0)
     {ν : Equiv.Perm (Fin N) → ℝ} (hν0 : ∀ π, 0 ≤ ν π) (hν1 : ∑ π, ν π = 1)
@@ -2228,17 +2231,17 @@ theorem unprojected_epoch_sgd_observable_tracking {p q m N : ℕ}
 
 /-- Planar rotation `R_φ v = (cos φ v₀ - sin φ v₁, sin φ v₀ + cos φ v₁)`. -/
 noncomputable def rotVec (φ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
-  (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+  WithLp.toLp 2
     ![Real.cos φ * v 0 - Real.sin φ * v 1, Real.sin φ * v 0 + Real.cos φ * v 1]
 
 /-- Derivative of `R_φ` in `φ`: `J R_φ v = (-sin φ v₀ - cos φ v₁, cos φ v₀ - sin φ v₁)`. -/
 noncomputable def rotVecJ (φ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
-  (WithLp.equiv 2 (Fin 2 → ℝ)).symm
+  WithLp.toLp 2
     ![-Real.sin φ * v 0 - Real.cos φ * v 1, Real.cos φ * v 0 - Real.sin φ * v 1]
 
 /-- Extract a 2D vector from coordinates `(i, j)` of `ℝ⁵`. -/
 def pair5 (i j : Fin 5) (θ : EuclideanSpace ℝ (Fin 5)) : EuclideanSpace ℝ (Fin 2) :=
-  (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![θ i, θ j]
+  WithLp.toLp 2 ![θ i, θ j]
 
 /-- Extract the first column `w₁` of `W = [w₁, w₂]` from `θ = (w₁, w₂, φ) ∈ ℝ⁵`. -/
 def rotW1 (θ : EuclideanSpace ℝ (Fin 5)) : EuclideanSpace ℝ (Fin 2) := pair5 0 1 θ
@@ -2257,20 +2260,20 @@ noncomputable def rotPsi (θ : EuclideanSpace ℝ (Fin 5)) : EuclideanSpace ℝ 
 /-- Nearest-point projection `Π(w₁, w₂, φ) = (0, w₂, φ)` onto `rotPhi⁻¹(0)`. -/
 def rotPiCLM : EuclideanSpace ℝ (Fin 5) →L[ℝ] EuclideanSpace ℝ (Fin 5) :=
   LinearMap.toContinuousLinearMap
-    { toFun := fun θ => (WithLp.equiv 2 (Fin 5 → ℝ)).symm ![0, 0, θ 2, θ 3, θ 4]
+    { toFun := fun θ => WithLp.toLp 2 ![0, 0, θ 2, θ 3, θ 4]
       map_add' := fun x y => by ext i; fin_cases i <;> simp
       map_smul' := fun c x => by ext i; fin_cases i <;> simp }
 
 /-- Basis vectors `e₁, e₂ ∈ ℝ²` and `e_φ ∈ ℝ⁵`. -/
-def rotE1 : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]
-def rotE2 : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![0, 1]
-def rotEPhi : EuclideanSpace ℝ (Fin 5) := (WithLp.equiv 2 (Fin 5 → ℝ)).symm ![0, 0, 0, 0, 1]
+def rotE1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+def rotE2 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
+def rotEPhi : EuclideanSpace ℝ (Fin 5) := WithLp.toLp 2 ![0, 0, 0, 0, 1]
 
 /-- Initial fiber point `z₀ = ([0, e₁], 0) = (0, 0, 1, 0, 0)`. -/
-def rotInit : EuclideanSpace ℝ (Fin 5) := (WithLp.equiv 2 (Fin 5 → ℝ)).symm ![0, 0, 1, 0, 0]
+def rotInit : EuclideanSpace ℝ (Fin 5) := WithLp.toLp 2 ![0, 0, 1, 0, 0]
 
 /-- Balanced conflicting targets `a₁ = e₁, a₂ = e₂, a₃ = -e₁ - e₂`. -/
-def rotTargets : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![rotE1, rotE2, -rotE1 - rotE2]
+noncomputable def rotTargets : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![rotE1, rotE2, -rotE1 - rotE2]
 
 /-- Held-out squared risk `L_te(W, φ) = ½ ‖Ψ(W, φ) - e₂‖²`. -/
 noncomputable def rotTestLoss (θ : EuclideanSpace ℝ (Fin 5)) : ℝ :=
@@ -2278,12 +2281,12 @@ noncomputable def rotTestLoss (θ : EuclideanSpace ℝ (Fin 5)) : ℝ :=
 
 /-- Analytic slow curves `z_+(s) = ([0, e₁], s)` and `z_-(s) = ([0, e₁], -s)`. -/
 def rotSlow (σ : ℝ) (s : ℝ) : EuclideanSpace ℝ (Fin 5) :=
-  (WithLp.equiv 2 (Fin 5 → ℝ)).symm ![0, 0, 1, 0, σ * s]
+  WithLp.toLp 2 ![0, 0, 1, 0, σ * s]
 
 lemma rotVec_norm (φ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) : ‖rotVec φ v‖ = ‖v‖ := by
   have hsq : ‖rotVec φ v‖ ^ 2 = ‖v‖ ^ 2 := by
     simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs, rotVec,
-      WithLp.equiv_symm_pi_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
     have htrig := Real.sin_sq_add_cos_sq φ
     nlinarith
   nlinarith [norm_nonneg (rotVec φ v), norm_nonneg v]
@@ -2291,7 +2294,7 @@ lemma rotVec_norm (φ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) : ‖rotVec φ v�
 lemma rotVecJ_norm (φ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) : ‖rotVecJ φ v‖ = ‖v‖ := by
   have hsq : ‖rotVecJ φ v‖ ^ 2 = ‖v‖ ^ 2 := by
     simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs, rotVecJ,
-      WithLp.equiv_symm_pi_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
     have htrig := Real.sin_sq_add_cos_sq φ
     nlinarith
   nlinarith [norm_nonneg (rotVecJ φ v), norm_nonneg v]
@@ -2314,12 +2317,12 @@ lemma rotSlow_testLoss (s : ℝ) :
     rotTestLoss (rotSlow 1 s) = 1 - Real.sin s ∧ rotTestLoss (rotSlow (-1) s) = 1 + Real.sin s := by
   constructor
   · simp only [rotTestLoss, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs,
-      PiLp.sub_apply, rotPsi, rotVec, rotW2, pair5, rotSlow, rotE2, WithLp.equiv_symm_pi_apply,
+      PiLp.sub_apply, rotPsi, rotVec, rotW2, pair5, rotSlow, rotE2, WithLp.ofLp_toLp,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.cons_val_four, Matrix.head_cons, one_mul, mul_one, mul_zero, sub_zero, add_zero]
     linarith [Real.sin_sq_add_cos_sq s]
   · simp only [rotTestLoss, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs,
-      PiLp.sub_apply, rotPsi, rotVec, rotW2, pair5, rotSlow, rotE2, WithLp.equiv_symm_pi_apply,
+      PiLp.sub_apply, rotPsi, rotVec, rotW2, pair5, rotSlow, rotE2, WithLp.ofLp_toLp,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.cons_val_four, Matrix.head_cons, neg_one_mul, mul_one, mul_zero, sub_zero, add_zero,
       Real.cos_neg, Real.sin_neg]
@@ -2344,8 +2347,7 @@ private lemma hasFDerivAt_euclid {E : Type*} [NormedAddCommGroup E] [NormedSpace
     hasFDerivAt_pi.mpr h
   have hcomp := (EuclideanSpace.equiv (Fin k) ℝ).symm.toContinuousLinearMap.hasFDerivAt.comp x hpi
   convert hcomp using 1
-  · funext y; ext i; rfl
-  · ext v i; rfl
+  ext v i; rfl
 
 private lemma hasDerivAt_euclid {k : ℕ}
     {f : ℝ → EuclideanSpace ℝ (Fin k)} {v : EuclideanSpace ℝ (Fin k)} {s : ℝ}
@@ -2356,13 +2358,13 @@ private lemma hasDerivAt_euclid {k : ℕ}
     hasDerivAt_pi.mpr h
   have hcomp := (EuclideanSpace.equiv (Fin k) ℝ).symm.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt s hpi
   convert hcomp using 1
-  · funext t; ext i; rfl
-  · ext i; rfl
+  ext i; rfl
 
 lemma rotPhi_hasFDerivAt (θ : EuclideanSpace ℝ (Fin 5)) :
     HasFDerivAt rotPhi (rotPhiD1 θ) θ := by
   have hcoord : ∀ i : Fin 5, HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 5) => x i)
-      (EuclideanSpace.proj i) θ := fun i => (EuclideanSpace.proj i).hasFDerivAt
+      (EuclideanSpace.proj (𝕜 := ℝ) i) θ := fun i =>
+    (EuclideanSpace.proj (𝕜 := ℝ) i : EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ).hasFDerivAt
   have hc : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 5) => Real.cos (x 4))
       ((-Real.sin (θ 4)) • EuclideanSpace.proj 4) θ := by
     simpa [smul_eq_mul] using (Real.hasDerivAt_cos (θ 4)).comp_hasFDerivAt θ (hcoord 4)
@@ -2398,7 +2400,7 @@ lemma rotPhi_contDiff : ContDiff ℝ 3 rotPhi := by
     · change ContDiff ℝ 3 (fun x : EuclideanSpace ℝ (Fin 5) =>
         Real.sin (x 4) * x 0 + Real.cos (x 4) * x 1)
       fun_prop
-  have heq : rotPhi = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ∘
+  have heq : rotPhi = WithLp.toLp 2 ∘
       (fun x : EuclideanSpace ℝ (Fin 5) => (WithLp.equiv 2 (Fin 2 → ℝ)) (rotPhi x)) := by
     funext x; simp
   rw [heq]
@@ -2411,7 +2413,7 @@ lemma rotPhi_tube_spec :
   have hnorm_w1 : ∀ v : EuclideanSpace ℝ (Fin 5), ‖rotW1 v‖ ≤ ‖v‖ := fun v => by
     have hsq : ‖rotW1 v‖ ^ 2 ≤ ‖v‖ ^ 2 := by
       simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_five, Real.norm_eq_abs,
-        sq_abs, rotW1, pair5, WithLp.equiv_symm_pi_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        sq_abs, rotW1, pair5, WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one]
       nlinarith [sq_nonneg (v 2), sq_nonneg (v 3), sq_nonneg (v 4)]
     nlinarith [norm_nonneg (rotW1 v), norm_nonneg v]
   have hclm_fderiv : ∀ {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G]
@@ -2425,7 +2427,7 @@ lemma rotPhi_tube_spec :
     have hfeq : f = fun x => ∑ i : Fin 5, mk i (f x (EuclideanSpace.single i 1)) := by
       funext x; ext v
       have hv : v = ∑ i : Fin 5, v i • EuclideanSpace.single i (1 : ℝ) := by
-        ext j; simp [Finset.sum_apply, EuclideanSpace.single_apply]
+        ext j; simp [Fin.sum_univ_five, EuclideanSpace.single_apply]; fin_cases j <;> simp
       conv_lhs => rw [hv, map_sum]
       simp [mk, ContinuousLinearMap.sum_apply, map_smul, EuclideanSpace.proj]
     have hs := HasFDerivAt.sum (u := Finset.univ) fun i _ =>
@@ -2434,7 +2436,7 @@ lemma rotPhi_tube_spec :
     convert hs using 1
     ext u v
     have hv : v = ∑ i : Fin 5, v i • EuclideanSpace.single i (1 : ℝ) := by
-      ext j; simp [Finset.sum_apply, EuclideanSpace.single_apply]
+      ext j; simp [Fin.sum_univ_five, EuclideanSpace.single_apply]; fin_cases j <;> simp
     conv_lhs => rw [hv, map_sum]
     simp [mk, ContinuousLinearMap.sum_apply, map_smul, EuclideanSpace.proj]
   have hrotW1_tube : ∀ θ ∈ tube rotPhi 1, ‖rotW1 θ‖ ≤ 1 := by
@@ -2442,7 +2444,7 @@ lemma rotPhi_tube_spec :
     rw [rotPhi_eq_zero_iff] at hz
     have hsq : ‖rotW1 θ‖ ^ 2 ≤ ‖θ - z‖ ^ 2 := by
       simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_five, Real.norm_eq_abs,
-        sq_abs, rotW1, pair5, WithLp.equiv_symm_pi_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        sq_abs, rotW1, pair5, WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one,
         PiLp.sub_apply, hz.1, hz.2, sub_zero]
       nlinarith [sq_nonneg (θ 2 - z 2), sq_nonneg (θ 3 - z 3), sq_nonneg (θ 4 - z 4)]
     nlinarith [norm_nonneg (rotW1 θ), norm_nonneg (θ - z)]
@@ -2452,7 +2454,8 @@ lemma rotPhi_tube_spec :
     refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun h => ?_
     calc ‖rotVec (θ 4) (rotW1 h) + h 4 • rotVecJ (θ 4) (rotW1 θ)‖
         ≤ ‖rotVec (θ 4) (rotW1 h)‖ + |h 4| * ‖rotVecJ (θ 4) (rotW1 θ)‖ := by
-          simpa [norm_smul, Real.norm_eq_abs] using norm_add_le _ _
+          have ht := norm_add_le (rotVec (θ 4) (rotW1 h)) (h 4 • rotVecJ (θ 4) (rotW1 θ))
+          rwa [norm_smul, Real.norm_eq_abs] at ht
       _ = ‖rotW1 h‖ + |h 4| * ‖rotW1 θ‖ := by rw [rotVec_norm, rotVecJ_norm]
       _ ≤ ‖h‖ + ‖h‖ * 1 := add_le_add (hnorm_w1 h) (mul_le_mul (hnorm_coord4 h) hw1 (norm_nonneg _) (norm_nonneg _))
       _ = 2 * ‖h‖ := by ring
@@ -2462,10 +2465,28 @@ lemma rotPhi_tube_spec :
       { toFun := fun v => LinearMap.toContinuousLinearMap
           { toFun := fun h => v 4 • rotVecJ (x 4) (rotW1 h) + h 4 • rotVecJ (x 4) (rotW1 v) -
               (v 4 * h 4) • rotVec (x 4) (rotW1 x)
-            map_add' := fun a b => by ext i; fin_cases i <;> simp [rotVec, rotVecJ, rotW1, pair5] <;> ring
-            map_smul' := fun c a => by ext i; fin_cases i <;> simp [rotVec, rotVecJ, rotW1, pair5] <;> ring }
-        map_add' := fun a b => by ext h i; fin_cases i <;> simp [rotVec, rotVecJ, rotW1, pair5] <;> ring
-        map_smul' := fun c a => by ext h i; fin_cases i <;> simp [rotVec, rotVecJ, rotW1, pair5] <;> ring }
+            map_add' := fun a b => by
+              ext i; fin_cases i <;>
+                simp only [rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp, Matrix.cons_val_zero,
+                  Matrix.cons_val_one, Matrix.head_cons, PiLp.add_apply, PiLp.sub_apply,
+                  PiLp.smul_apply, smul_eq_mul] <;> ring
+            map_smul' := fun c a => by
+              ext i; fin_cases i <;>
+                simp only [rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp, Matrix.cons_val_zero,
+                  Matrix.cons_val_one, Matrix.head_cons, PiLp.add_apply, PiLp.sub_apply,
+                  PiLp.smul_apply, smul_eq_mul, RingHom.id_apply] <;> ring }
+        map_add' := fun a b => by
+          ext h i; fin_cases i <;>
+            simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+              ContinuousLinearMap.add_apply, rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp,
+              Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, PiLp.add_apply,
+              PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul] <;> ring
+        map_smul' := fun c a => by
+          ext h i; fin_cases i <;>
+            simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+              ContinuousLinearMap.smul_apply, rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp,
+              Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, PiLp.add_apply,
+              PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, RingHom.id_apply] <;> ring }
   let d3 (x : EuclideanSpace ℝ (Fin 5)) :
       EuclideanSpace ℝ (Fin 5) →L[ℝ] EuclideanSpace ℝ (Fin 5) →L[ℝ]
         EuclideanSpace ℝ (Fin 5) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
@@ -2477,15 +2498,44 @@ lemma rotPhi_tube_spec :
                   (u 4 * h 4) • rotVec (x 4) (rotW1 v) -
                   (v 4 * h 4) • rotVec (x 4) (rotW1 u) -
                   (u 4 * v 4 * h 4) • rotVecJ (x 4) (rotW1 x)
-                map_add' := fun a b => by ext i; fin_cases i <;> simp [rotVec, rotVecJ, rotW1, pair5] <;> ring
-                map_smul' := fun c a => by ext i; fin_cases i <;> simp [rotVec, rotVecJ, rotW1, pair5] <;> ring }
-            map_add' := fun a b => by ext h i; fin_cases i <;> simp [rotVec, rotVecJ, rotW1, pair5] <;> ring
-            map_smul' := fun c a => by ext h i; fin_cases i <;> simp [rotVec, rotVecJ, rotW1, pair5] <;> ring }
-        map_add' := fun a b => by ext v h i; fin_cases i <;> simp [rotVec, rotVecJ, rotW1, pair5] <;> ring
-        map_smul' := fun c a => by ext v h i; fin_cases i <;> simp [rotVec, rotVecJ, rotW1, pair5] <;> ring }
+                map_add' := fun a b => by
+                  ext i; fin_cases i <;>
+                    simp only [rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp, Matrix.cons_val_zero,
+                      Matrix.cons_val_one, Matrix.head_cons, PiLp.add_apply, PiLp.sub_apply,
+                      PiLp.smul_apply, smul_eq_mul] <;> ring
+                map_smul' := fun c a => by
+                  ext i; fin_cases i <;>
+                    simp only [rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp, Matrix.cons_val_zero,
+                      Matrix.cons_val_one, Matrix.head_cons, PiLp.add_apply, PiLp.sub_apply,
+                      PiLp.smul_apply, smul_eq_mul, RingHom.id_apply] <;> ring }
+            map_add' := fun a b => by
+              ext h i; fin_cases i <;>
+                simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+                  ContinuousLinearMap.add_apply, rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp,
+                  Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, PiLp.add_apply,
+                  PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul] <;> ring
+            map_smul' := fun c a => by
+              ext h i; fin_cases i <;>
+                simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+                  ContinuousLinearMap.smul_apply, rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp,
+                  Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, PiLp.add_apply,
+                  PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, RingHom.id_apply] <;> ring }
+        map_add' := fun a b => by
+          ext v h i; fin_cases i <;>
+            simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+              ContinuousLinearMap.add_apply, rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp,
+              Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, PiLp.add_apply,
+              PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul] <;> ring
+        map_smul' := fun c a => by
+          ext v h i; fin_cases i <;>
+            simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+              ContinuousLinearMap.smul_apply, rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp,
+              Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, PiLp.add_apply,
+              PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, RingHom.id_apply] <;> ring }
   have hd2_has : ∀ θ, HasFDerivAt rotPhiD1 (d2 θ) θ := fun θ => by
     have hcoord : ∀ i : Fin 5, HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 5) => x i)
-        (EuclideanSpace.proj i) θ := fun i => (EuclideanSpace.proj i).hasFDerivAt
+        (EuclideanSpace.proj (𝕜 := ℝ) i) θ := fun i =>
+      (EuclideanSpace.proj (𝕜 := ℝ) i : EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ).hasFDerivAt
     have hc : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 5) => Real.cos (x 4))
         ((-Real.sin (θ 4)) • EuclideanSpace.proj 4) θ := by
       simpa [smul_eq_mul] using (Real.hasDerivAt_cos (θ 4)).comp_hasFDerivAt θ (hcoord 4)
@@ -2507,7 +2557,8 @@ lemma rotPhi_tube_spec :
       · ext v; simp [d2, rotVec, rotVecJ, rotW1, pair5, EuclideanSpace.proj]; ring
   have hd3_has : ∀ θ, HasFDerivAt d2 (d3 θ) θ := fun θ => by
     have hcoord : ∀ i : Fin 5, HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 5) => x i)
-        (EuclideanSpace.proj i) θ := fun i => (EuclideanSpace.proj i).hasFDerivAt
+        (EuclideanSpace.proj (𝕜 := ℝ) i) θ := fun i =>
+      (EuclideanSpace.proj (𝕜 := ℝ) i : EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ).hasFDerivAt
     have hc : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 5) => Real.cos (x 4))
         ((-Real.sin (θ 4)) • EuclideanSpace.proj 4) θ := by
       simpa [smul_eq_mul] using (Real.hasDerivAt_cos (θ 4)).comp_hasFDerivAt θ (hcoord 4)
@@ -2611,7 +2662,7 @@ lemma rotPhi_tube_spec :
         have hsq : ‖x - rotPiCLM x‖ ^ 2 ≤ ‖x - z‖ ^ 2 := by
           simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_five, Real.norm_eq_abs, sq_abs,
             PiLp.sub_apply, rotPiCLM, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk,
-            AddHom.coe_mk, WithLp.equiv_symm_pi_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+            AddHom.coe_mk, WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one,
             Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, hz.1, hz.2, sub_self, sub_zero]
           nlinarith [sq_nonneg (x 2 - z 2), sq_nonneg (x 3 - z 3), sq_nonneg (x 4 - z 4)]
         nlinarith [norm_nonneg (x - rotPiCLM x), norm_nonneg (x - z)]
@@ -2624,7 +2675,7 @@ lemma rotPhi_tube_spec :
         have hsq : ‖rotPiCLM v‖ ^ 2 ≤ ‖v‖ ^ 2 := by
           simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_five, Real.norm_eq_abs, sq_abs,
             rotPiCLM, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
-            WithLp.equiv_symm_pi_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+            WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one,
             Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four]
           nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
         nlinarith [norm_nonneg (rotPiCLM v), norm_nonneg v]
@@ -2633,7 +2684,7 @@ lemma rotPhi_tube_spec :
         rw [hfd, fderiv_const]; simp
       hgram := fun z hz u => by
         rw [rotPhi_eq_zero_iff] at hz
-        have hX : horizField rotPhi u z = (WithLp.equiv 2 (Fin 5 → ℝ)).symm
+        have hX : horizField rotPhi u z = WithLp.toLp 2
             ![Real.cos (z 4) * u 0 + Real.sin (z 4) * u 1,
               -Real.sin (z 4) * u 0 + Real.cos (z 4) * u 1, 0, 0, 0] := by
           refine ext_inner_right ℝ fun v => ?_
@@ -2641,17 +2692,17 @@ lemma rotPhi_tube_spec :
             (rotPhi_hasFDerivAt z).fderiv]
           simp only [PiLp.inner_apply, Fin.sum_univ_two, Fin.sum_univ_five, RCLike.inner_apply,
             conj_trivial, rotPhiD1, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk,
-            AddHom.coe_mk, rotVec, rotVecJ, rotW1, pair5, WithLp.equiv_symm_pi_apply,
+            AddHom.coe_mk, rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp,
             Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
             Matrix.cons_val_four, Matrix.head_cons, hz.1, hz.2, mul_zero, sub_zero, add_zero,
             PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
           ring
         rw [hX]
-        have hsq : ‖(WithLp.equiv 2 (Fin 5 → ℝ)).symm
+        have hsq : ‖WithLp.toLp 2
             ![Real.cos (z 4) * u 0 + Real.sin (z 4) * u 1,
               -Real.sin (z 4) * u 0 + Real.cos (z 4) * u 1, 0, 0, 0]‖ ^ 2 = ‖u‖ ^ 2 := by
           simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_five, Real.norm_eq_abs,
-            sq_abs, WithLp.equiv_symm_pi_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+            sq_abs, WithLp.ofLp_toLp, Matrix.cons_val_zero, Matrix.cons_val_one,
             Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons]
           nlinarith [Real.sin_sq_add_cos_sq (z 4)]
         linarith }
@@ -2664,7 +2715,7 @@ lemma rotPhi_vertCoupling_on_fiber {z : EuclideanSpace ℝ (Fin 5)} (hz : rotPhi
     vertCouplingPlus rotPhi z u v = 0 ∧
     vertCouplingMinus rotPhi z u v = (v 0 * u 1 - v 1 * u 0) • rotEPhi := by
   have hz01 := (rotPhi_eq_zero_iff z).mp hz
-  have hXu : ∀ x : EuclideanSpace ℝ (Fin 5), horizField rotPhi u x = (WithLp.equiv 2 (Fin 5 → ℝ)).symm
+  have hXu : ∀ x : EuclideanSpace ℝ (Fin 5), horizField rotPhi u x = WithLp.toLp 2
       ![Real.cos (x 4) * u 0 + Real.sin (x 4) * u 1,
         -Real.sin (x 4) * u 0 + Real.cos (x 4) * u 1,
         0, 0,
@@ -2676,11 +2727,11 @@ lemma rotPhi_vertCoupling_on_fiber {z : EuclideanSpace ℝ (Fin 5)} (hz : rotPhi
       (rotPhi_hasFDerivAt x).fderiv]
     simp only [PiLp.inner_apply, Fin.sum_univ_two, Fin.sum_univ_five, RCLike.inner_apply,
       conj_trivial, rotPhiD1, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk,
-      AddHom.coe_mk, rotVec, rotVecJ, rotW1, pair5, WithLp.equiv_symm_pi_apply,
+      AddHom.coe_mk, rotVec, rotVecJ, rotW1, pair5, WithLp.ofLp_toLp,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.cons_val_four, Matrix.head_cons, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
     ring
-  have hXvz : horizField rotPhi v z = (WithLp.equiv 2 (Fin 5 → ℝ)).symm
+  have hXvz : horizField rotPhi v z = WithLp.toLp 2
       ![Real.cos (z 4) * v 0 + Real.sin (z 4) * v 1,
         -Real.sin (z 4) * v 0 + Real.cos (z 4) * v 1, 0, 0, 0] := by
     rw [hXu z]; ext i; fin_cases i <;> simp [hz01.1, hz01.2]
