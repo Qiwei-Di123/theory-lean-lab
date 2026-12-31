@@ -1934,7 +1934,8 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
   have hrem_le : tokNormSq (fun i => res' i - res i) ≤ (Real.exp (K * Rs) * h * M) ^ 2 := by
     have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hout_diff 2
     rwa [Real.sq_sqrt (tokNormSq_nonneg _)] at hsq
-  exact asymPolar_combine_step hh0 hM0 hq0 he_pos (Real.sqrt_nonneg _) hq_le_M hKR he_gt hlin hrem_le hsq_exp
+  exact asymPolar_combine_step hh0 hM0 hq0 he_pos (Real.sqrt_nonneg _)
+    (by linarith [hq_le_M, hM0] : q ≤ M) hKR he_gt hlin hrem_le hsq_exp
 
 /-- **A45 Theorem 2b (`preNorm_attn_aggFrame_asymPolar_hitting`)**:
 Full end-to-end finite-step theorem from `W 0 = 0` under ANY admissible time-varying commuting
