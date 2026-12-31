@@ -3139,7 +3139,8 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
           t⁻¹ • (f (b + pMax + t) - f (b + pMax)) ≤ 0 := by
         filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
         rw [smul_eq_mul]
-        have hf_le := hdec.antitoneOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr (by linarith)) (by linarith)
+        have hf_le : f (b + pMax + t) ≤ f (b + pMax) :=
+          hdec.antitoneOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr (by linarith)) (by linarith)
         exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr ht.le) (by linarith)
       exact le_of_tendsto hslope hnp
     refine ⟨hg_mono, ?_, ?_⟩
