@@ -63,8 +63,9 @@ private lemma isCompact_stiefel (m n : ℕ) :
     IsCompact {P : Mat m n | O46WidePolarMatrixAe.toMat P * (O46WidePolarMatrixAe.toMat P)ᵀ = 1} := by
   have hclosed : IsClosed {P : Mat m n | O46WidePolarMatrixAe.toMat P * (O46WidePolarMatrixAe.toMat P)ᵀ = 1} := by
     have hcont : Continuous (fun P : Mat m n => O46WidePolarMatrixAe.ofMat (O46WidePolarMatrixAe.toMat P * (O46WidePolarMatrixAe.toMat P)ᵀ)) :=
-      continuous_pi fun i => continuous_pi fun j =>
-        continuous_finset_sum _ fun l _ =>
+      continuous_pi fun i => continuous_pi fun j => by
+        change Continuous fun P : Mat m n => ∑ l : Fin n, P i l * P j l
+        exact continuous_finset_sum _ fun l _ =>
           ((continuous_apply l).comp (continuous_apply i)).mul
             ((continuous_apply l).comp (continuous_apply j))
     exact isClosed_singleton.preimage hcont |>.congr (fun _ => rfl)
@@ -131,9 +132,10 @@ private lemma cayley_param_skew {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
           calc (A + 1)⁻¹ * (A - 1)
               = (A + 1)⁻¹ * (A - 1) * ((A + 1) * (A + 1)⁻¹) := by rw [hinv_r, Matrix.mul_one]
             _ = (A + 1)⁻¹ * ((A + 1) * (A - 1)) * (A + 1)⁻¹ := by
-                  simp only [Matrix.mul_assoc]; congr 2
-                  simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one]
-                  abel
+                  have hcomm : (A - 1) * (A + 1) = (A + 1) * (A - 1) := by
+                    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one]
+                    abel
+                  simp only [Matrix.mul_assoc, ← Matrix.mul_assoc (A - 1) (A + 1), hcomm]
             _ = (A - 1) * (A + 1)⁻¹ := by rw [← Matrix.mul_assoc, hinv_l, Matrix.one_mul]
   have h1sub : 1 - Ω = (2 : ℝ) • (A + 1)⁻¹ := by
     dsimp only [Ω]
@@ -181,7 +183,7 @@ lemma card_topSet {m n : ℕ} (hmn : m ≤ n) : (topSet m n).card = m := by
     exact ⟨fun hj => ⟨⟨j.val, hj⟩, by ext; rfl⟩, fun ⟨i, hi⟩ => hi ▸ i.isLt⟩
   rw [heq, Finset.card_image_of_injective]
   · simp
-  · intro i j hij; exact Fin.ext (congrArg Fin.val hij)
+  · intro i j hij; exact Fin.ext (congrArg (Fin.val (n := n)) hij)
 
 private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScard : S.card = m)
     (eS : Fin m ≃ {j : Fin n // j ∈ S}) (eSc : Fin (n - m) ≃ {j : Fin n // j ∉ S}) :
@@ -333,24 +335,34 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
             have hpreB' : ec ⁻¹' Set.univ.pi r' = Set.univ.pi fun i => Set.univ.pi fun q => B' i q := by
               ext M; simp only [Set.mem_preimage, Set.mem_univ_pi, ec, matVecCLE, B',
                 LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk]
-              exact ⟨fun h i q => by simpa [e'] using h (e' (i, q)),
-                fun h l => by simpa [e'] using h (e'.symm l).1 (e'.symm l).2⟩
+              exact ⟨fun h i q => by
+                  have h1 := h (e' (i, q))
+                  change M (e'.symm (e' (i, q))).1 (e'.symm (e' (i, q))).2 ∈ r' (e' (i, q)) at h1
+                  rwa [e'.symm_apply_apply] at h1,
+                fun h l => by
+                  have h1 := h (e'.symm l).1 (e'.symm l).2
+                  dsimp only [B'] at h1
+                  rwa [Prod.mk.eta, e'.apply_symm_apply] at h1⟩
             have hSB' : MeasurableSet (Set.univ.pi fun i => Set.univ.pi fun q => B' i q) :=
               MeasurableSet.univ_pi fun i => MeasurableSet.univ_pi fun q => hr' _
             rw [Measure.smul_apply, smul_eq_mul, Measure.map_apply hmec (MeasurableSet.univ_pi hr'),
               hpreB', Measure.map_apply measurable_snd hSB', Measure.restrict_apply (measurable_snd hSB')]
             have hi' : Prod.snd ⁻¹' (Set.univ.pi fun i => Set.univ.pi fun q => B' i q) ∩ (Bk k ×ˢ Set.univ) =
                 Bk k ×ˢ (Set.univ.pi fun i => Set.univ.pi fun q => B' i q) := by ext ⟨a, b⟩; simp [and_comm]
-            rw [hi', hpi (Ak k) B' (fun i p => (hAm i p).inter measurableSet_Icc) (fun i q => hr' _),
-              ← mul_assoc, ENNReal.inv_mul_cancel hk0 (hBk_fin k), one_mul, ← hpreB',
-              ← Measure.map_apply hmec (MeasurableSet.univ_pi hr'), hmp_c.map_eq, Measure.pi_pi]
+            rw [hi', hpi (Ak k) B' (fun i p => (hAm i p).inter measurableSet_Icc) (fun i q => hr' _)]
+            change (μA (Bk k))⁻¹ * (μA (Bk k) * μB (Set.univ.pi fun i => Set.univ.pi fun q => B' i q)) = _
+            rw [← mul_assoc, ENNReal.inv_mul_cancel hk0 (hBk_fin k), one_mul, ← hpreB',
+              ← Measure.map_apply hmec (MeasurableSet.univ_pi hr'), (show μB.map ec = _ from hmp_c.map_eq), Measure.pi_pi]
           have hm' : νk.map ec = ((μA (Bk k)) • μB).map ec := by
             rw [Measure.map_smul, (show μB.map ec = _ from hmp_c.map_eq)]
             calc νk.map ec = (μA (Bk k)) • ((μA (Bk k))⁻¹ • (νk.map ec)) := by
                   rw [smul_smul, ENNReal.mul_inv_cancel hk0 (hBk_fin k), one_smul]
               _ = _ := by rw [hsc]
-          rw [show νk = (νk.map ec).map ec.symm by rw [Measure.map_map ec.symm.continuous.measurable hmec]; simp,
-            hm', Measure.map_map ec.symm.continuous.measurable hmec]; simp
+          rw [show νk = (νk.map ec).map ec.symm by
+              rw [Measure.map_map ec.symm.continuous.measurable hmec]
+              change νk.map id = νk; simp,
+            hm', Measure.map_map ec.symm.continuous.measurable hmec]
+          change ((μA (Bk k)) • μB).map id = (μA (Bk k)) • μB; simp
       have hv := congrArg (fun μ => μ t') hνk_eq
       simp only [νk, Measure.map_apply measurable_snd ht',
         Measure.restrict_apply (measurable_snd ht'), Measure.smul_apply, smul_eq_mul] at hv
@@ -375,14 +387,20 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
         have hpreA : ea ⁻¹' Set.univ.pi r = Set.univ.pi fun i => Set.univ.pi fun p => A i p := by
           ext M; simp only [Set.mem_preimage, Set.mem_univ_pi, ea, matVecCLE, A,
             LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk]
-          exact ⟨fun h i p => by simpa [e] using h (e (i, p)),
-            fun h l => by simpa [e] using h (e.symm l).1 (e.symm l).2⟩
+          exact ⟨fun h i p => by
+              have h1 := h (e (i, p))
+              change M (e.symm (e (i, p))).1 (e.symm (e (i, p))).2 ∈ r (e (i, p)) at h1
+              rwa [e.symm_apply_apply] at h1,
+            fun h l => by
+              have h1 := h (e.symm l).1 (e.symm l).2
+              dsimp only [A] at h1
+              rwa [Prod.mk.eta, e.apply_symm_apply] at h1⟩
         have hSA : MeasurableSet (Set.univ.pi fun i => Set.univ.pi fun p => A i p) :=
           MeasurableSet.univ_pi fun i => MeasurableSet.univ_pi fun p => hr _
         have hμA_eq : μA (Set.univ.pi fun i => Set.univ.pi fun p => A i p) =
             ∏ l : Fin (m * m), volume (r l) := by
           rw [← hpreA, ← Measure.map_apply hmea (MeasurableSet.univ_pi hr),
-            hmp_a.map_eq, Measure.pi_pi]
+            (show μA.map ea = _ from hmp_a.map_eq), Measure.pi_pi]
         rw [Measure.smul_apply, smul_eq_mul, Measure.map_apply hmea (MeasurableSet.univ_pi hr), hpreA]
         simp only [ν₂, Measure.map_apply measurable_fst hSA,
           Measure.restrict_apply (measurable_fst hSA)]
@@ -397,8 +415,11 @@ private lemma measurePreserving_colSplit {m n : ℕ} (S : Finset (Fin n)) (hScar
               rw [smul_smul, ENNReal.mul_inv_cancel ht0 ht'_top, one_smul]
           _ = _ := by rw [hscaled]
       have hν₂_eq : ν₂ = (μB t') • μA := by
-        rw [show ν₂ = (ν₂.map ea).map ea.symm by rw [Measure.map_map ea.symm.continuous.measurable hmea]; simp,
-          heq_map, Measure.map_map ea.symm.continuous.measurable hmea]; simp
+        rw [show ν₂ = (ν₂.map ea).map ea.symm by
+            rw [Measure.map_map ea.symm.continuous.measurable hmea]
+            change ν₂.map id = ν₂; simp,
+          heq_map, Measure.map_map ea.symm.continuous.measurable hmea]
+        change ((μB t') • μA).map id = (μB t') • μA; simp
       have hval := congrArg (fun μ => μ s) hν₂_eq
       simp only [ν₂, Measure.map_apply measurable_fst hs,
         Measure.restrict_apply (measurable_fst hs), Measure.smul_apply, smul_eq_mul] at hval
@@ -473,7 +494,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
   let μC : Fin (n - m) → ℝ := fun q => μ (idxC q)
   have hμ_ne : ∀ (p : Fin m) (q : Fin (n - m)), μS p ≠ μC q := fun p q h => by
     have hidx : idxS p = idxC q := hμ.injective h
-    exact (eSc q).2 (by rw [← hidx]; exact (eS p).2)
+    exact (eSc q).2 (show idxC q ∈ S by rw [← hidx]; exact (eS p).2)
   have hex_exp : ∃ r : Fin m × Fin (n - m), μS r.1 < μC r.2 := by
     have hne_diff : (topSet m n \ S).Nonempty := by
       by_contra hempty
@@ -517,7 +538,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
           | inr q =>
               have hj : colEquiv (Sum.inr q) = j := by rw [← h, Equiv.apply_symm_apply]
               simp [h, hj]
-        right_inv := fun ab => by ext i p <;> simp [colEquiv]
+        right_inv := fun ab => by cases ab; ext i p <;> simp [colEquiv]
         map_add' := fun _ _ => rfl
         map_smul' := fun _ _ => rfl }
   have hmp_split : MeasurePreserving splitAB (volume : Measure (Mat m n))
@@ -547,35 +568,39 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         else if h2 : j < i then -w (eSkew.symm ⟨(j, i), h2⟩)
         else 0
       map_add' := fun w₁ w₂ => by
-        funext i j; split_ifs <;> simp only [Pi.add_apply, Pi.neg_apply, Pi.zero_apply] <;> ring
+        funext i j; by_cases h1 : i < j
+        · simp [h1]
+        · by_cases h2 : j < i <;> simp [h1, h2] <;> ring
       map_smul' := fun r w => by
-        funext i j; split_ifs <;> simp only [Pi.smul_apply, Pi.neg_apply, Pi.zero_apply, smul_eq_mul, RingHom.id_apply] <;> ring }
+        funext i j; by_cases h1 : i < j
+        · simp [h1]
+        · by_cases h2 : j < i <;> simp [h1, h2] }
   let unpackH : XSp →ₗ[ℝ] Mat m m :=
     { toFun := fun x i j =>
         if h : i ≤ j then x (eX.symm (Sum.inl ⟨(i, j), h⟩))
         else x (eX.symm (Sum.inl ⟨(j, i), le_of_not_ge h⟩))
-      map_add' := fun x₁ x₂ => by funext i j; split_ifs <;> simp only [Pi.add_apply]
-      map_smul' := fun r x => by funext i j; split_ifs <;> simp only [Pi.smul_apply, RingHom.id_apply] }
+      map_add' := fun x₁ x₂ => by funext i j; by_cases h1 : i ≤ j <;> simp [h1]
+      map_smul' := fun r x => by funext i j; by_cases h1 : i ≤ j <;> simp [h1] }
   let unpackR : (XSp × YSp) →ₗ[ℝ] Mat m (n - m) :=
     { toFun := fun z i j =>
         if h : μC j < μS i then z.1 (eX.symm (Sum.inr ⟨(i, j), h⟩))
         else z.2 (eY.symm ⟨(i, j), lt_of_le_of_ne (le_of_not_gt h) (hμ_ne i j)⟩)
-      map_add' := fun z₁ z₂ => by funext i j; split_ifs <;> simp only [Prod.fst_add, Prod.snd_add, Pi.add_apply]
-      map_smul' := fun r z => by funext i j; split_ifs <;> simp only [Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, RingHom.id_apply] }
+      map_add' := fun z₁ z₂ => by funext i j; by_cases h1 : μC j < μS i <;> simp [h1]
+      map_smul' := fun r z => by funext i j; by_cases h1 : μC j < μS i <;> simp [h1] }
   let packXY : (Mat m m × Mat m (n - m)) →ₗ[ℝ] (XSp × YSp) :=
     { toFun := fun HR =>
         (fun a => match eX a with
           | Sum.inl p => HR.1 p.1.1 p.1.2
           | Sum.inr r => HR.2 r.1.1 r.1.2,
          fun b => HR.2 (eY b).1.1 (eY b).1.2)
-      map_add' := fun _ _ => by
+      map_add' := fun x y => by
         ext a
-        · cases eX a <;> rfl
-        · rfl
-      map_smul' := fun _ _ => by
+        · dsimp; cases eX a <;> simp
+        · simp
+      map_smul' := fun r x => by
         ext a
-        · cases eX a <;> rfl
-        · rfl }
+        · dsimp; cases eX a <;> simp
+        · simp }
   have hunpackH_sym : ∀ x, (O46WidePolarMatrixAe.toMat (unpackH x))ᵀ = O46WidePolarMatrixAe.toMat (unpackH x) := fun x => by
     ext i j; change unpackH x j i = unpackH x i j
     dsimp only [unpackH, LinearMap.coe_mk, AddHom.coe_mk]
@@ -631,11 +656,11 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
   let MF : (XSp × YSp) → Matrix (Fin m) (Fin m) ℝ := fun z =>
     let H := O46WidePolarMatrixAe.toMat (unpackH z.1)
     let X := spdSqrt (StotF z)
-    -H * Matrix.diagonal (fun p => 1 - lamS p) + c • (X⁻¹ * H * Matrix.diagonal kS)
+    (-H) * Matrix.diagonal (fun p => 1 - lamS p) + c • (X⁻¹ * H * Matrix.diagonal kS)
   let NF : (XSp × YSp) → Matrix (Fin m) (Fin (n - m)) ℝ := fun z =>
     let R := O46WidePolarMatrixAe.toMat (unpackR z)
     let X := spdSqrt (StotF z)
-    -R * Matrix.diagonal (fun q => 1 - lamC q) + c • (X⁻¹ * R * Matrix.diagonal kC)
+    (-R) * Matrix.diagonal (fun q => 1 - lamC q) + c • (X⁻¹ * R * Matrix.diagonal kC)
   let Ω_red : Set (XSp × YSp) :=
     {z | (StotF z).det ≠ 0 ∧ ((MF z)ᵀ * MF z).det ≠ 0}
   let redStepXY : (XSp × YSp) → (XSp × YSp) := fun z =>
@@ -2087,6 +2112,7 @@ private lemma exists_subset_of_stiefel_sym_diag {m n : ℕ} {μ : Fin n → ℝ}
     have h := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M j₁ j₂) hsym
     simp only [Matrix.transpose_apply, Matrix.mul_diagonal] at h
     have hG21 : G j₂ j₁ = G j₁ j₂ := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M j₁ j₂) hG_sym
+    change G j₂ j₁ * μ j₁ = G j₁ j₂ * μ j₂ at h
     rw [hG21] at h
     have hfac : G j₁ j₂ * (μ j₁ - μ j₂) = 0 := by linarith
     exact (mul_eq_zero.mp hfac).resolve_right (sub_ne_zero.mpr (fun he => hne (hμ_inj he)))
@@ -2111,12 +2137,14 @@ private lemma exists_subset_of_stiefel_sym_diag {m n : ℕ} {μ : Fin n → ℝ}
     by_cases h12 : j₁ = j₂
     · subst h12
       simp only [Matrix.diagonal_apply_eq, S, Finset.mem_filter, Finset.mem_univ, true_and]
-      rcases hG_bit j₁ with h0 | h1 <;> simp [h0, h1]
+      rcases hG_bit j₁ with h0 | h1
+      · simp [h0]
+      · simp [h1]
     · simp [Matrix.diagonal_apply_ne _ h12, hG_diag j₁ j₂ h12]
   have hScard : S.card = m := by
     have htr1 : Matrix.trace G = (S.card : ℝ) := by
       rw [hG_eq, Matrix.trace_diagonal]
-      simp [Finset.sum_boole]
+      simp
     have htr2 : Matrix.trace G = (m : ℝ) := by
       dsimp only [G]
       rw [Matrix.trace_mul_comm, hPPT, Matrix.trace_one, Fintype.card_fin]
@@ -2261,7 +2289,7 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
   have hbadBase_null : (volume : Measure (Mat m n)) badBase = 0 := by
     refine measure_union_null (volume_fullRankSet_compl_eq_zero hmn) ?_
     exact measure_iUnion_null fun S => hW_null S
-  have hqmp_G : QuasiMeasurePreserving G (volume : Measure (Mat m n)) volume :=
+  have hqmp_G : Measure.QuasiMeasurePreserving G (volume : Measure (Mat m n)) volume :=
     quasiMeasurePreserving_polarStepMat hmn lam k c hlam1
   let badAll : Set (Mat m n) := ⋃ t : ℕ, G^[t] ⁻¹' badBase
   have hbadAll_null : (volume : Measure (Mat m n)) badAll = 0 :=
@@ -2282,8 +2310,10 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
         Matrix.diagonal (fun j => if j ∈ S.1 then (1 : ℝ) else 0) := by
       ext j₁ j₂
       have ht : Filter.Tendsto (fun r => ((O46WidePolarMatrixAe.toMat (P (φ r)))ᵀ * O46WidePolarMatrixAe.toMat (P (φ r))) j₁ j₂)
-          Filter.atTop (nhds (((O46WidePolarMatrixAe.toMat Pstar)ᵀ * O46WidePolarMatrixAe.toMat Pstar) j₁ j₂)) :=
-        tendsto_finset_sum _ fun i _ =>
+          Filter.atTop (nhds (((O46WidePolarMatrixAe.toMat Pstar)ᵀ * O46WidePolarMatrixAe.toMat Pstar) j₁ j₂)) := by
+        change Filter.Tendsto (fun r => ∑ i : Fin m, P (φ r) i j₁ * P (φ r) i j₂)
+          Filter.atTop (nhds (∑ i : Fin m, Pstar i j₁ * Pstar i j₂))
+        exact tendsto_finset_sum _ fun i _ =>
           (((continuous_apply j₁).comp (continuous_apply i)).tendsto Pstar |>.comp hφ_lim).mul
           (((continuous_apply j₂).comp (continuous_apply i)).tendsto Pstar |>.comp hφ_lim)
       have hconst : (fun r => ((O46WidePolarMatrixAe.toMat (P (φ r)))ᵀ * O46WidePolarMatrixAe.toMat (P (φ r))) j₁ j₂) =
@@ -2308,7 +2338,7 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
         have h2 := norm_le_pi_norm ((U (φ r) - (fun i j => c * P (φ r) i j * μ j)) i) j
         exact le_trans h2 (le_trans h1 (hU_dist (φ r)).le)
       simpa using hdiff_ij.add hP_ij
-    have hev := hU_lim.eventually ((hW_open S.1 S.2).mem_nhds (hW_mem S.1 S.2 Pstar hPstar_mem hPTP_star))
+    have hev := hU_lim.eventually ((hW_open S).mem_nhds (hW_mem S Pstar hPstar_mem hPTP_star))
     obtain ⟨r, hr⟩ := hev.exists
     exact hU_not (φ r) hr
   choose δ_of hδ_pos hδ_sub using hex_δS
@@ -2334,7 +2364,15 @@ theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn
   by_contra hgood
   apply hnot
   dsimp only
-  intro U Y P Z Λs V
+  let U : ℕ → Mat m n := fun t => G^[t] (fun i j => Y₀ i j * k j)
+  let Y : ℕ → Mat m n := fun t i j => U t i j / k j
+  let P : ℕ → Mat m n := fun t => polarMat (U t)
+  let Z : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t =>
+    Matrix.of fun i j => U t i j / Real.sqrt (k j)
+  let Λs : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (fun j => Real.sqrt (lam j))
+  let V : ℕ → ℝ := fun t =>
+    frobInner (Z t) (Z t) - (1 / 2) * frobInner (Z t * Λs) (Z t * Λs) -
+    c * Matrix.trace ((O46WidePolarMatrixAe.toMat (U t))ᵀ * (spdSqrt (O46WidePolarMatrixAe.toMat (U t) * (O46WidePolarMatrixAe.toMat (U t))ᵀ))⁻¹ * O46WidePolarMatrixAe.toMat (U t))
   have hnot_bad : ∀ t : ℕ, U t ∉ badBase := fun t ht =>
     hgood (Set.mem_iUnion.mpr ⟨t, ht⟩)
   have hfull : ∀ t : ℕ, U t ∈ fullRankSet m n := fun t => by
