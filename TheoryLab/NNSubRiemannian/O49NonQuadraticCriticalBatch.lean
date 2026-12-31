@@ -188,10 +188,8 @@ lemma sum_batch_vec_with_repl (n : ℕ) (v : Fin n → E) :
       ((B * n ^ (B - 1) : ℕ) : ℝ) • ∑ a : Fin n, v a
   | 0 => by simp
   | B + 1 => by
-    have heq : ∑ p : Fin n × (Fin B → Fin n), ∑ k : Fin (B + 1), v (Fin.cons p.1 p.2 k) =
-        ∑ idx : Fin (B + 1) → Fin n, ∑ k : Fin (B + 1), v (idx k) :=
-      Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (B + 1) => Fin n)) _ _ (fun _ => rfl)
-    rw [← heq, Fintype.sum_prod_type]
+    rw [← (Fin.consEquiv (fun _ : Fin (B + 1) => Fin n)).sum_comp
+      (fun idx : Fin (B + 1) → Fin n => ∑ k : Fin (B + 1), v (idx k)), Fintype.sum_prod_type]
     have hsplit : ∀ (a : Fin n) (idx' : Fin B → Fin n),
         ∑ k : Fin (B + 1), v (Fin.cons a idx' k) = v a + ∑ k : Fin B, v (idx' k) := by
       intro a idx'
@@ -218,10 +216,8 @@ lemma sum_batch_norm_sq_with_repl {n : ℕ} (v : Fin n → E) (hv0 : ∑ a : Fin
       (B : ℝ) * (n : ℝ) ^ (B - 1) * ∑ a : Fin n, ‖v a‖ ^ 2
   | 0 => by simp
   | B + 1 => by
-    have heq : ∑ p : Fin n × (Fin B → Fin n), ‖∑ k : Fin (B + 1), v (Fin.cons p.1 p.2 k)‖ ^ 2 =
-        ∑ idx : Fin (B + 1) → Fin n, ‖∑ k : Fin (B + 1), v (idx k)‖ ^ 2 :=
-      Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (B + 1) => Fin n)) _ _ (fun _ => rfl)
-    rw [← heq, Fintype.sum_prod_type]
+    rw [← (Fin.consEquiv (fun _ : Fin (B + 1) => Fin n)).sum_comp
+      (fun idx : Fin (B + 1) → Fin n => ‖∑ k : Fin (B + 1), v (idx k)‖ ^ 2), Fintype.sum_prod_type]
     have hsplit : ∀ (a : Fin n) (idx' : Fin B → Fin n),
         ‖∑ k : Fin (B + 1), v (Fin.cons a idx' k)‖ ^ 2 =
           ‖v a‖ ^ 2 + 2 * inner ℝ (v a) (∑ k : Fin B, v (idx' k)) +
@@ -283,7 +279,8 @@ theorem finset_mb_mean_and_var_with_repl {n B : ℕ} (hn : 0 < n) (hB : 0 < B) (
     simp_rw [hdiff, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg B)),
       mul_pow, ← mul_sum, sum_batch_norm_sq_with_repl v hv0 B]
     rw [hpow]
-    field_simp [hn_ne, hB_ne]
+    field_simp [hn_ne, hB_ne, pow_ne_zero (B - 1) hn_ne]
+    rfl
   have hsec : unifExpectWR (fun idx : Fin B → Fin n => ‖batchAvgWR g idx‖ ^ 2) =
       ‖empMean g‖ ^ 2 + sampleCoeffWR B * empVar g := by
     have hrew : ∀ idx : Fin B → Fin n, ‖batchAvgWR g idx‖ ^ 2 =
@@ -471,7 +468,7 @@ lemma sum_batch_norm_sq_without_repl {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B)
             · exact sum_subset (subset_univ S) fun j _ hj => by simp [hj]
           · exact sum_subset (subset_univ S) fun i _ hi =>
               sum_eq_zero fun j _ => by simp [hi]
-        exact hsub
+        exact hsub.symm
       · rw [sum_comm]
         apply sum_congr rfl
         intro i _
@@ -573,13 +570,14 @@ theorem finset_mb_mean_and_var_without_repl {n B : ℕ}
     have hwo_cast : (n : ℝ) * ((n : ℝ) - 1) * (Nat.choose (n - 2) (B - 1) : ℝ) =
         (B : ℝ) * ((n : ℝ) - (B : ℝ)) * (Nat.choose n B : ℝ) := by
       have hnat := choose_wo_identity h2 hB1 hBn
-      have hn1_cast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := Nat.cast_sub (by omega)
-      have hnB_cast : ((n - B : ℕ) : ℝ) = (n : ℝ) - (B : ℝ) := Nat.cast_sub hBn
+      have hn1_cast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+        simpa using Nat.cast_sub (R := ℝ) (by omega : 1 ≤ n)
+      have hnB_cast : ((n - B : ℕ) : ℝ) = (n : ℝ) - (B : ℝ) := Nat.cast_sub (R := ℝ) hBn
       have hc := congrArg (fun m : ℕ => (m : ℝ)) hnat
       push_cast at hc
       rwa [hn1_cast, hnB_cast] at hc
     field_simp [hn_ne, hn1_ne, hB_ne, hch_ne]
-    nlinarith [hwo_cast]
+    linear_combination (∑ i : Fin n, ‖v i‖ ^ 2) * hwo_cast
   have hsec : unifExpectWO (B := B) (fun S => ‖batchAvgWO B g S‖ ^ 2) =
       ‖empMean g‖ ^ 2 + sampleCoeffWO n B * empVar g := by
     have hrew : ∀ S : Finset (Fin n), ‖batchAvgWO B g S‖ ^ 2 =
@@ -610,8 +608,7 @@ theorem finset_mb_mean_and_var_without_repl {n B : ℕ}
       rw [sum_const, hcard_pc, nsmul_eq_mul]
       field_simp [hch_ne]
     rw [hcross, hconst, add_zero, add_comm]
-    congr 1
-    exact hvar
+    exact congrArg (‖empMean g‖ ^ 2 + ·) hvar
   exact ⟨hmean, hvar, hsec⟩
 
 /-- Direct bridge to `O05.batchDescent` & `O05.critical_batch_size_and_pareto_law`:
@@ -944,9 +941,12 @@ theorem nonquad_onestep_descent_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
       F x - η * inner ℝ gradF_x (batchAvgWR (fun i => g i x) idx) +
         (L * η ^ 2 / 2) * ‖batchAvgWR (fun i => g i x) idx‖ ^ 2 := by
     intro idx
-    have h1 := hs x (mbStepWR g η x idx)
-    simp only [mbStepWR, sub_sub_cancel_left, inner_neg_right, real_inner_smul_right,
-      norm_neg, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs] at h1
+    have h1 := hs x (mbStepWR (B := B) g η x idx)
+    have hdiff : mbStepWR (B := B) g η x idx - x = -(η • batchAvgWR (fun i => g i x) idx) := by
+      simp [mbStepWR]
+    rw [hdiff, inner_neg_right, real_inner_smul_right, norm_neg, norm_smul,
+      Real.norm_eq_abs, mul_pow, sq_abs] at h1
+    change F (mbStepWR (B := B) g η x idx) ≤ _
     linarith
   have hmb := finset_mb_mean_and_var_with_repl hn hB (fun i => g i x)
   have hlin : unifExpectWR (fun idx : Fin B → Fin n =>
@@ -992,8 +992,11 @@ theorem nonquad_onestep_descent_wo {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (h
         (L * η ^ 2 / 2) * ‖batchAvgWO B (fun i => g i x) S‖ ^ 2 := by
     intro S
     have h1 := hs x (mbStepWO (B := B) g η x S)
-    simp only [mbStepWO, sub_sub_cancel_left, inner_neg_right, real_inner_smul_right,
-      norm_neg, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs] at h1
+    have hdiff : mbStepWO (B := B) g η x S - x = -(η • batchAvgWO B (fun i => g i x) S) := by
+      simp [mbStepWO]
+    rw [hdiff, inner_neg_right, real_inner_smul_right, norm_neg, norm_smul,
+      Real.norm_eq_abs, mul_pow, sq_abs] at h1
+    change F (mbStepWO (B := B) g η x S) ≤ _
     linarith
   have hmb := finset_mb_mean_and_var_without_repl h2 hB1 hBn (fun i => g i x)
   have hch_ne : (Nat.choose n B : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos hBn).ne'
@@ -1127,7 +1130,7 @@ theorem nonquad_interp_global_linear_conv_wo {n B : ℕ}
   have hq1 : qStar < 1 := by dsimp only [qStar]; linarith [mul_pos hμ hη_pos]
   refine ⟨hq0, hq1, ?_⟩
   have hstep : ∀ x : E,
-      unifExpectWO (B := B) (fun S => F (mbStepWO g ηStar x S) - fStar) ≤
+      unifExpectWO (B := B) (fun S => F (mbStepWO (B := B) g ηStar x S) - fStar) ≤
         qStar * (F x - fStar) + 0 := by
     intro x
     have haff := unifExpectWO_affine (n := n) (B := B) hBn 1 (-fStar)
@@ -1308,7 +1311,7 @@ theorem nonquad_noninterp_target_phase_transition_wr {n B : ℕ} (hn : 0 < n) (h
     field_simp [hB_pos.ne', hL.ne', hμ.ne', hBρ_pos.ne']
   have hconv : ∀ (t : ℕ) (x₀ : E), 0 < F x₀ - fStar →
       Real.log (2 * (F x₀ - fStar) / ε) / (μ * ηAdm) ≤ (t : ℝ) →
-      trajExpectWR (mbStepWR g ηAdm) (fun x => F x - fStar) t x₀ ≤ ε := by
+      trajExpectWR (B := B) (mbStepWR (B := B) g ηAdm) (fun x => F x - fStar) t x₀ ≤ ε := by
     intro t x₀ hΔ0 ht
     have hηCurv_pos : 0 < ηCurv := by rw [hηCurv_eq]; positivity
     have hηNoise_pos : 0 < ηNoise := by dsimp only [ηNoise]; positivity
@@ -1482,6 +1485,7 @@ theorem nonquad_expected_smoothness_pl_conv_wr {n B : ℕ} (hn : 0 < n) (hB : 0 
   have hfl : d / (1 - qStar) = (L * c * ηStar / (2 * μ)) * σInt := by
     dsimp only [d, qStar]
     field_simp [hμ.ne', hη_pos.ne']
+    ring
   rwa [hfl] at hunr
 
 end TrajectoryPL
@@ -1631,7 +1635,7 @@ theorem nonconvexPLObj_smooth_and_pl :
     refine ⟨fun x => by unfold nonconvexPLObj; positivity, fun x => ?_⟩
     have hsin_le : (Real.sin x) ^ 2 ≤ x ^ 2 := by
       have := Real.abs_sin_le_abs (x := x)
-      nlinarith [sq_abs (Real.sin x), sq_abs x]
+      nlinarith [sq_abs (Real.sin x), sq_abs x, abs_nonneg (Real.sin x), abs_nonneg x]
     have hf_le : nonconvexPLObj x ≤ (3 / 2 : ℝ) * x ^ 2 := by
       unfold nonconvexPLObj; linarith
     have hg_ge : (1 / 9 : ℝ) * x ^ 2 ≤ (nonconvexPLGrad x) ^ 2 := by
@@ -1831,12 +1835,12 @@ theorem interp2D_dynamic_nsr_jump_and_proxy_failure :
     (nonquad_wo_eval_dichotomy (n := 2) le_rfl 5).2.2.2.2 (by norm_num) 1 le_rfl (by omega)
   have hfast_step : unifExpectWR (B := 1) (fun idx =>
       interp2DF (mbStepWR interp2DG (1 / 4) xFast idx)) - interp2DF xFast = -15 / 8 := by
-    have heq : ∑ idx : Fin 1 → Fin 2, interp2DF (mbStepWR interp2DG (1 / 4) xFast idx) =
-        interp2DF (mbStepWR interp2DG (1 / 4) xFast (fun _ => 0)) +
-          interp2DF (mbStepWR interp2DG (1 / 4) xFast (fun _ => 1)) := by
+    have heq : ∑ idx : Fin 1 → Fin 2, interp2DF (mbStepWR (B := 1) interp2DG (1 / 4) xFast idx) =
+        interp2DF (mbStepWR (B := 1) interp2DG (1 / 4) xFast (fun _ : Fin 1 => 0)) +
+          interp2DF (mbStepWR (B := 1) interp2DG (1 / 4) xFast (fun _ : Fin 1 => 1)) := by
       have := Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin 2))
-        (fun idx : Fin 1 → Fin 2 => interp2DF (mbStepWR interp2DG (1 / 4) xFast idx))
-        (fun a : Fin 2 => interp2DF (mbStepWR interp2DG (1 / 4) xFast (fun _ => a)))
+        (fun idx : Fin 1 → Fin 2 => interp2DF (mbStepWR (B := 1) interp2DG (1 / 4) xFast idx))
+        (fun a : Fin 2 => interp2DF (mbStepWR (B := 1) interp2DG (1 / 4) xFast (fun _ : Fin 1 => a)))
         (fun idx => by congr 1; ext j; fin_cases j; rfl)
       rw [this, Fin.sum_univ_two]
     unfold unifExpectWR
@@ -1844,12 +1848,12 @@ theorem interp2D_dynamic_nsr_jump_and_proxy_failure :
     norm_num [interp2DF, mbStepWR, batchAvgWR, interp2DG, xFast]
   have hslow_wr : unifExpectWR (B := 1) (fun idx =>
       interp2DF (mbStepWR interp2DG (1 / 4) xSlow idx)) - interp2DF xSlow = 9 / 32 := by
-    have heq : ∑ idx : Fin 1 → Fin 2, interp2DF (mbStepWR interp2DG (1 / 4) xSlow idx) =
-        interp2DF (mbStepWR interp2DG (1 / 4) xSlow (fun _ => 0)) +
-          interp2DF (mbStepWR interp2DG (1 / 4) xSlow (fun _ => 1)) := by
+    have heq : ∑ idx : Fin 1 → Fin 2, interp2DF (mbStepWR (B := 1) interp2DG (1 / 4) xSlow idx) =
+        interp2DF (mbStepWR (B := 1) interp2DG (1 / 4) xSlow (fun _ : Fin 1 => 0)) +
+          interp2DF (mbStepWR (B := 1) interp2DG (1 / 4) xSlow (fun _ : Fin 1 => 1)) := by
       have := Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin 2))
-        (fun idx : Fin 1 → Fin 2 => interp2DF (mbStepWR interp2DG (1 / 4) xSlow idx))
-        (fun a : Fin 2 => interp2DF (mbStepWR interp2DG (1 / 4) xSlow (fun _ => a)))
+        (fun idx : Fin 1 → Fin 2 => interp2DF (mbStepWR (B := 1) interp2DG (1 / 4) xSlow idx))
+        (fun a : Fin 2 => interp2DF (mbStepWR (B := 1) interp2DG (1 / 4) xSlow (fun _ : Fin 1 => a)))
         (fun idx => by congr 1; ext j; fin_cases j; rfl)
       rw [this, Fin.sum_univ_two]
     unfold unifExpectWR
