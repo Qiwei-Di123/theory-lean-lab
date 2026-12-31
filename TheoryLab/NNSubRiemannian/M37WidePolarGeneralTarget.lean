@@ -546,9 +546,9 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
       rw [h.1]; exact h.2.le
     unfold fIndepWide
     rw [integral_pos_iff_support_of_nonneg_ae hnn hint]
-    have hsub : {z | (gaussX z * (gaussX z)ᵀ).det ≠ 0} ⊆
-        Function.support (fun z => frobInner (gaussX z)
-          (widePolarOp Q c b (fun i j => gaussX z i j) * scaleMat Q c (1 / 2 - b))) := by
+    have hsub : {z : Fin (m * n + m * n) → ℝ | (gaussX z * (gaussX z)ᵀ).det ≠ 0} ⊆
+        Function.support (fun z : Fin (m * n + m * n) → ℝ => frobInner (gaussX z)
+          (widePolarOp (m := m) Q c b (fun i j => gaussX z i j) * scaleMat Q c (1 / 2 - b))) := by
       intro z hz; change frobInner _ _ ≠ 0
       have h := htr_pos_eq z hz
       dsimp only at h
@@ -1041,9 +1041,9 @@ theorem m37_wide_gaussian_full_target {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n)
           hev.filter_mono (nhdsWithin_mono 0 fun x hx => ne_of_gt hx)
         have hne : (nhdsWithin (0 : ℝ) (Set.Ioi 0)).NeBot := nhdsWithin_Ioi_neBot le_rfl
         obtain ⟨t, ht_neg, ht_pos⟩ := (hev_pos.and self_mem_nhdsWithin).exists
-        refine ⟨b + t, by linarith [Set.mem_Ioi.mp ht_pos], ?_⟩
+        refine ⟨b + t, by linarith, ?_⟩
         have hsub : oneStepRisk (m * n : ℝ) B τ h f g (b + t) - oneStepRisk (m * n : ℝ) B τ h f g b < 0 := by
-          have ht0 : 0 < t := Set.mem_Ioi.mp ht_pos
+          have ht0 : 0 < t := ht_pos
           have := mul_lt_mul_of_pos_left ht_neg ht0
           field_simp [ht0.ne'] at this; linarith
         linarith
@@ -1297,40 +1297,59 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
         frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat) ≤
           frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) := by
       filter_upwards [hfull_col b] with z hz_b
-      have hpol_b := (tallPolarOp_isRectPolar Q c b (gaussX z) hz_b).2
+      have hpol_b : (tallPolarOp Q c b (gaussX z))ᵀ * tallPolarOp Q c b (gaussX z) = 1 ∧
+          IsRectPolar (gaussX z * Rmat) (tallPolarOp Q c b (gaussX z))
+            ((tallPolarOp Q c b (gaussX z))ᵀ * (gaussX z * Rmat)) :=
+        tallPolarOp_isRectPolar Q c b (gaussX z) hz_b
       have hsh : ∀ P : Matrix (Fin m) (Fin n) ℝ,
           frobInner (gaussX z) (P * Rmat) = frobInner (gaussX z * Rmat) P := fun P => by
         unfold frobInner
-        rw [Matrix.transpose_mul, scaleMat_transpose, Matrix.mul_assoc]
-        simpa [Matrix.mul_assoc] using Matrix.trace_mul_comm ((gaussX z)ᵀ * P) Rmat
-      rw [hsh, hsh]
-      have h1 := (rect_polar_vonNeumann_duality hpol_b).2.1
+        calc Matrix.trace ((gaussX z)ᵀ * (P * Rmat))
+            = Matrix.trace (((gaussX z)ᵀ * P) * Rmat) := by rw [← Matrix.mul_assoc]
+          _ = Matrix.trace (Rmat * ((gaussX z)ᵀ * P)) := Matrix.trace_mul_comm _ _
+          _ = Matrix.trace ((Rmat * (gaussX z)ᵀ) * P) := by rw [← Matrix.mul_assoc]
+          _ = Matrix.trace ((gaussX z * Rmat)ᵀ * P) := by rw [Matrix.transpose_mul, scaleMat_transpose]
+      have h1 := (rect_polar_vonNeumann_duality hpol_b.2).2.1
         (tallPolarOp Q c a (gaussX z)) (tallPolarOp_specLe Q c a (gaussX z))
-      have h2 := (rect_polar_vonNeumann_duality hpol_b).1
-      rw [h2]; exact h1
+      have h2 := (rect_polar_vonNeumann_duality hpol_b.2).1
+      rw [hsh, hsh]
+      exact h1.trans_eq h2.symm
     have hpt_lt : ∀ᵐ z ∂μ,
         frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat) <
           frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) := by
       filter_upwards [hfull_col a, hfull_col b, hae_off, hpt_le] with z hz_a hz_b hoff hle
       refine lt_of_le_of_ne hle ?_
-      intro heq
-      set A_a := gaussX z * scaleMat Q c (1 / 2 - a)
-      set A_b := gaussX z * scaleMat Q c (1 / 2 - b)
-      set P_a := tallPolarOp Q c a (gaussX z)
-      set P_b := tallPolarOp Q c b (gaussX z)
-      set S_a := P_aᵀ * A_a
-      set S_b := P_bᵀ * A_b
-      have hpa := tallPolarOp_isRectPolar Q c a (gaussX z) hz_a
-      have hpb := tallPolarOp_isRectPolar Q c b (gaussX z) hz_b
+      intro heq0
+      set A_a : Matrix (Fin m) (Fin n) ℝ := gaussX z * scaleMat Q c (1 / 2 - a)
+      set A_b : Matrix (Fin m) (Fin n) ℝ := gaussX z * scaleMat Q c (1 / 2 - b)
+      set P_a : Matrix (Fin m) (Fin n) ℝ := tallPolarOp Q c a (gaussX z)
+      set P_b : Matrix (Fin m) (Fin n) ℝ := tallPolarOp Q c b (gaussX z)
+      set S_a : Matrix (Fin n) (Fin n) ℝ := P_aᵀ * A_a
+      set S_b : Matrix (Fin n) (Fin n) ℝ := P_bᵀ * A_b
+      have hpa : P_aᵀ * P_a = 1 ∧ IsRectPolar A_a P_a S_a :=
+        tallPolarOp_isRectPolar Q c a (gaussX z) hz_a
+      have hpb : P_bᵀ * P_b = 1 ∧ IsRectPolar A_b P_b S_b :=
+        tallPolarOp_isRectPolar Q c b (gaussX z) hz_b
       have hsh : ∀ P : Matrix (Fin m) (Fin n) ℝ,
           frobInner (gaussX z) (P * Rmat) = frobInner A_b P := fun P => by
         unfold frobInner
-        rw [Matrix.transpose_mul, scaleMat_transpose, Matrix.mul_assoc]
-        simpa [Matrix.mul_assoc, A_b] using Matrix.trace_mul_comm ((gaussX z)ᵀ * P) Rmat
-      rw [hsh, hsh, (rect_polar_vonNeumann_duality hpb.2).1] at heq
+        calc Matrix.trace ((gaussX z)ᵀ * (P * Rmat))
+            = Matrix.trace (((gaussX z)ᵀ * P) * Rmat) := by rw [← Matrix.mul_assoc]
+          _ = Matrix.trace (Rmat * ((gaussX z)ᵀ * P)) := Matrix.trace_mul_comm _ _
+          _ = Matrix.trace ((Rmat * (gaussX z)ᵀ) * P) := by rw [← Matrix.mul_assoc]
+          _ = Matrix.trace (A_bᵀ * P) := by
+                dsimp only [A_b, Rmat]; rw [Matrix.transpose_mul, scaleMat_transpose]
+      have htr_b_eq : frobInner A_b P_b = Matrix.trace S_b :=
+        (rect_polar_vonNeumann_duality hpb.2).1
+      have heq : frobInner A_b P_a = Matrix.trace S_b := by
+        have h0 : frobInner A_b P_a = frobInner A_b P_b :=
+          (hsh P_a).symm.trans (heq0.trans (hsh P_b))
+        exact h0.trans htr_b_eq
       -- Spectral decomposition of SPD `S_b` proves `P_a = P_b`!
       have hSb_spd : IsSPD S_b := by
-        have hG_spd := isSPD_gram (by simpa [Matrix.transpose_transpose] using hz_b)
+        have hG_spd : IsSPD (A_bᵀ * A_b) := by
+          have h := isSPD_gram (U := A_bᵀ) (by rw [Matrix.transpose_transpose]; exact hz_b)
+          rwa [Matrix.transpose_transpose] at h
         have hsq := spdSqrt_spec hG_spd
         have hdetX : (spdSqrt (A_bᵀ * A_b)).det ≠ 0 := by
           intro h0; have h := congrArg Matrix.det hsq.2
