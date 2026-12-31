@@ -553,8 +553,11 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
       have h := htr_pos_eq z hz
       dsimp only at h
       rw [h.1]; exact h.2.ne'
+    have hdet_c : Continuous (fun G : Fin m → Fin m → ℝ => (Matrix.of G).det) :=
+      continuous_id.matrix_det.comp (continuous_pi fun i => continuous_pi fun j =>
+        (continuous_apply j).comp (continuous_apply i))
     have hdet_m : Measurable (fun z : Fin (m * n + m * n) → ℝ => (gaussX z * (gaussX z)ᵀ).det) :=
-      continuous_id.matrix_det.measurable.comp (measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun j => by
+      hdet_c.measurable.comp (measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun j => by
         simp only [Matrix.mul_apply, Matrix.transpose_apply]
         exact Finset.measurable_sum _ fun l _ => (measurable_gaussX_entry i l).mul (measurable_gaussX_entry j l))
     have hm_set : MeasurableSet {z | (gaussX z * (gaussX z)ᵀ).det ≠ 0} :=
@@ -1357,11 +1360,14 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
         have hPb_eq : P_b = A_b * (spdSqrt (A_bᵀ * A_b))⁻¹ := by
           dsimp only [P_b, tallPolarOp]; unfold polarMat
           simp only [O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_transpose]
-          rw [if_pos hz_b, O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_mul, Matrix.transpose_transpose, (isSPD_inv hsq.1).1]
+          have hdet_b' : (A_bᵀ * A_b).det ≠ 0 := hz_b
+          rw [if_pos hdet_b', O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_mul, Matrix.transpose_transpose, (isSPD_inv hsq.1).1]
         have hSeq : S_b = spdSqrt (A_bᵀ * A_b) := by
-          dsimp only [S_b]; rw [hPb_eq, Matrix.transpose_mul, (isSPD_inv hsq.1).1, Matrix.mul_assoc,
-            show A_bᵀ * A_b = spdSqrt (A_bᵀ * A_b) * spdSqrt (A_bᵀ * A_b) from hsq.2.symm,
-            ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdetX), Matrix.one_mul]
+          have hmul : A_bᵀ * A_b = spdSqrt (A_bᵀ * A_b) * spdSqrt (A_bᵀ * A_b) := hsq.2.symm
+          dsimp only [S_b]
+          rw [hPb_eq, Matrix.transpose_mul, (isSPD_inv hsq.1).1, Matrix.mul_assoc]
+          generalize spdSqrt (A_bᵀ * A_b) = X at hdetX hmul ⊢
+          rw [hmul, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul X (isUnit_iff_ne_zero.mpr hdetX), Matrix.one_mul]
         exact hSeq ▸ hsq.1
       rcases real_symm_spectral hSb_spd.1 with ⟨V, σ, hV1, hV2, hspec⟩
       have hσ_pos : ∀ k : Fin n, 0 < σ k := fun k => by
@@ -1381,7 +1387,9 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
       have hgap : ∑ k : Fin n, σ k *
           dotProduct ((P_a - P_b).mulVec (fun j => V j k)) ((P_a - P_b).mulVec (fun j => V j k)) ≤ 0 := by
         have htr_id : frobInner A_b P_a = Matrix.trace (S_b * (P_bᵀ * P_a)) := by
-          unfold frobInner; rw [hpb.2.eq_mul, Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
+          unfold frobInner
+          rw [hpb.2.eq_mul, Matrix.transpose_mul, hpb.2.psd.1]
+          simp only [Matrix.mul_assoc]
         have hsum_eq : Matrix.trace S_b - Matrix.trace (S_b * (P_bᵀ * P_a)) =
             ∑ k : Fin n, σ k * (1 - dotProduct (P_b.mulVec (fun j => V j k)) (P_a.mulVec (fun j => V j k))) := by
           rw [hspec, show V * Matrix.diagonal σ * Vᵀ * (P_bᵀ * P_a) =
@@ -1389,7 +1397,7 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
             Matrix.trace_mul_comm V _,
             show Matrix.trace (V * Matrix.diagonal σ * Vᵀ) = ∑ k : Fin n, σ k by
               rw [show V * Matrix.diagonal σ * Vᵀ = V * (Matrix.diagonal σ * Vᵀ) by simp only [Matrix.mul_assoc],
-                Matrix.trace_mul_comm V _, ← Matrix.mul_assoc, hV2, Matrix.mul_one]
+                Matrix.trace_mul_comm V _, Matrix.mul_assoc, hV2, Matrix.mul_one]
               simp [Matrix.trace, Matrix.diag]]
           have h2 : Matrix.trace (Matrix.diagonal σ * Vᵀ * (P_bᵀ * P_a) * V) =
               ∑ k : Fin n, σ k * dotProduct (P_b.mulVec (fun j => V j k)) (P_a.mulVec (fun j => V j k)) := by
@@ -1425,8 +1433,12 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
                 _ = ∑ l : Fin n, vk l * ∑ r : Fin m, P_b r l * ∑ s : Fin n, P_b r s * vk s :=
                       Finset.sum_congr rfl fun l _ => by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun r _ => by ring
             rw [h1, hpb.1, Matrix.one_mulVec, hvk_norm]
-          simp only [Matrix.sub_mulVec, dotProduct_sub, sub_dotProduct, dotProduct_comm (P_a.mulVec vk) (P_b.mulVec vk)]
-          linarith
+          have hcomm_dp : dotProduct (P_a.mulVec vk) (P_b.mulVec vk) = dotProduct (P_b.mulVec vk) (P_a.mulVec vk) :=
+            dotProduct_comm _ _
+          change dotProduct ((P_a - P_b).mulVec vk) ((P_a - P_b).mulVec vk) ≤
+            2 * (1 - dotProduct (P_b.mulVec vk) (P_a.mulVec vk))
+          simp only [Matrix.sub_mulVec, dotProduct_sub, sub_dotProduct]
+          linarith [hPa_bd, hPb_eq1, hcomm_dp]
         calc ∑ k : Fin n, σ k * dotProduct ((P_a - P_b).mulVec (fun j => V j k)) ((P_a - P_b).mulVec (fun j => V j k))
             ≤ ∑ k : Fin n, σ k * (2 * (1 - dotProduct (P_b.mulVec (fun j => V j k)) (P_a.mulVec (fun j => V j k)))) :=
                 Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hle_diff k) (hσ_pos k).le
@@ -1445,6 +1457,7 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
           ext i; by_contra hne0
           have hpos := Finset.sum_pos' (fun r _ => mul_self_nonneg ((P_a - P_b).mulVec (fun j => V j k) r))
             ⟨i, Finset.mem_univ _, mul_self_pos.mpr hne0⟩
+          change ∑ r : Fin m, (P_a - P_b).mulVec (fun j => V j k) r * (P_a - P_b).mulVec (fun j => V j k) r = 0 at hdp0
           linarith
         have hmul0 : (P_a - P_b) * V = 0 := by
           ext i k; have := congrFun (hzero k) i
@@ -1456,7 +1469,8 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
       -- `P_a = P_b` forces `S_b` (hence `A_bᵀ A_b = S_b²`) to commute with `D = C^{b - a}`, contradicting `hoff`!
       set D := scaleMat Q c (b - a)
       have hAa_eq : A_a = A_b * D := by
-        dsimp only [A_a, A_b, D]; rw [Matrix.mul_assoc, scaleMat_mul hQ2 hc]; congr 2; ring
+        dsimp only [A_a, A_b, D]
+        rw [Matrix.mul_assoc, scaleMat_mul hQ2 hc, show (1 / 2 - b) + (b - a) = 1 / 2 - a by ring]
       have hSa_eq : S_a = S_b * D := by
         dsimp only [S_a, S_b]; rw [hPa_eq_Pb, hAa_eq, Matrix.mul_assoc]
       have hcomm1 : S_b * D = D * S_b := by
@@ -1464,18 +1478,15 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
         rw [hSa_eq, Matrix.transpose_mul, scaleMat_transpose, hpb.2.psd.1] at hsym
         exact hsym.symm
       have hSb_sq : S_b * S_b = A_bᵀ * A_b := by
-        dsimp only [S_b]
-        calc (P_bᵀ * A_b) * (P_bᵀ * A_b) = ((P_bᵀ * A_b)ᵀ) * (P_bᵀ * A_b) := by rw [hpb.2.psd.1]
-          _ = A_bᵀ * (P_b * P_bᵀ * A_b) := by simp [Matrix.transpose_mul, Matrix.mul_assoc]
-          _ = A_bᵀ * A_b := by
-                have hP_id : A_bᵀ * P_b * (P_bᵀ * A_b) = A_bᵀ * A_b := by
-                  rw [Matrix.mul_assoc, ← hpb.2.eq_mul]
-                simpa [Matrix.mul_assoc] using hP_id
+        calc S_b * S_b = S_bᵀ * S_b := by rw [hpb.2.psd.1]
+          _ = (A_bᵀ * P_b) * S_b := by dsimp only [S_b]; rw [Matrix.transpose_mul, Matrix.transpose_transpose]
+          _ = A_bᵀ * (P_b * S_b) := Matrix.mul_assoc _ _ _
+          _ = A_bᵀ * A_b := by rw [← hpb.2.eq_mul]
       have hcomm2 : (A_bᵀ * A_b) * D = D * (A_bᵀ * A_b) := by
         rw [← hSb_sq]
         calc S_b * S_b * D = S_b * (S_b * D) := by rw [Matrix.mul_assoc]
           _ = S_b * (D * S_b) := by rw [hcomm1]
-          _ = (S_b * D) * S_b := by rw [Matrix.mul_assoc]
+          _ = (S_b * D) * S_b := by rw [← Matrix.mul_assoc]
           _ = D * (S_b * S_b) := by rw [hcomm1, Matrix.mul_assoc]
       have hQcomm : (Qᵀ * (A_bᵀ * A_b) * Q) * Matrix.diagonal (fun j => c j ^ (b - a)) =
           Matrix.diagonal (fun j => c j ^ (b - a)) * (Qᵀ * (A_bᵀ * A_b) * Q) := by
@@ -1486,11 +1497,13 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
           _ = Qᵀ * (D * (A_bᵀ * A_b)) * Q := by rw [hcomm2]
           _ = Matrix.diagonal (fun j => c j ^ (b - a)) * (Qᵀ * (A_bᵀ * A_b) * Q) := by
                 dsimp only [D, scaleMat, orthDiag]
-                simp only [Matrix.mul_assoc]
-                rw [show Qᵀ * (Q * (Matrix.diagonal (fun j => c j ^ (b - a)) * (Qᵀ * (A_bᵀ * A_b * Q)))) =
-                  (Qᵀ * Q) * (Matrix.diagonal (fun j => c j ^ (b - a)) * (Qᵀ * (A_bᵀ * A_b * Q))) by
-                  simp only [Matrix.mul_assoc], hQ2, Matrix.one_mul]
+                calc Qᵀ * ((Q * Matrix.diagonal (fun j => c j ^ (b - a)) * Qᵀ) * (A_bᵀ * A_b)) * Q
+                    = (Qᵀ * Q) * (Matrix.diagonal (fun j => c j ^ (b - a)) * (Qᵀ * (A_bᵀ * A_b) * Q)) := by
+                        simp only [Matrix.mul_assoc]
+                  _ = Matrix.diagonal (fun j => c j ^ (b - a)) * (Qᵀ * (A_bᵀ * A_b) * Q) := by
+                        rw [hQ2, Matrix.one_mul]
       have hentry := congrArg (fun M : Matrix (Fin n) (Fin n) ℝ => M i₀ j₀) hQcomm
+      dsimp only at hentry
       rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at hentry
       have hpow_ne : c i₀ ^ (b - a) ≠ c j₀ ^ (b - a) := by
         intro hp
@@ -1512,7 +1525,6 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
           frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
           frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat) :=
         hpt_le.mono fun _ h => sub_nonneg.mpr h
-      rw [integral_pos_iff_support_of_nonneg_ae hdiff_nn (hint_b.sub hint_a)]
       have hmeas_diff : Measurable (fun z =>
           frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
           frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat)) := by
@@ -1539,7 +1551,8 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
           frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
           frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat))) = 1 :=
         le_antisymm prob_le_one (hu ▸ measure_mono hsub)
-      rw [h1]; exact zero_lt_one
+      exact (integral_pos_iff_support_of_nonneg_ae hdiff_nn (hint_b.sub hint_a)).mpr
+        (by rw [h1]; exact ENNReal.zero_lt_one)
     rw [integral_sub hint_b hint_a] at hdiff_pos
     dsimp only [f, fIndepTall]; linarith
   refine ⟨fun B hB τ i j => noisyGrad_posterior_condExp hB i j, ?_, hg_const, hf_strict, ?_⟩
