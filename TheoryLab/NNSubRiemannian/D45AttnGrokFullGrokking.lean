@@ -1623,41 +1623,77 @@ private lemma est_lower_step_scalar
     have hquad_p2 : (w' - w) * (p' - p) + w * Rp ≤
         η ^ 2 * ((1 / 4 : ℝ) * p * x + x ^ 2) * e ^ 2 := by
       have h1 : (w' - w) * (p' - p) ≤ (1 / 4 : ℝ) * η ^ 2 * p * x * e ^ 2 := by
-        have hdw_le : w' - w ≤ η * p * e := by rw [hw']; nlinarith
+        have hdw_le : w' - w ≤ η * p * e := by
+          have heq : w' - w = η * p * e - η * lam * w := by rw [hw']; ring
+          linarith only [heq, mul_nonneg (mul_nonneg hη0.le hlam0.le) hw_pos.le]
         have hdp_le : p' - p ≤ (1 / 4 : ℝ) * (η * x * e) := by
           have := hdp_abs
-          rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)] at this
-          linarith
-        nlinarith [show 0 ≤ p' - p by linarith]
+          rw [abs_of_nonneg (by linarith only [hp_le_p']), abs_of_nonneg (by linarith only [hbb'])] at this
+          have hm := mul_le_mul_of_nonneg_left hb'_db (by norm_num : (0 : ℝ) ≤ 1 / 4)
+          linarith only [this, hm]
+        have hm := mul_le_mul hdw_le hdp_le (by linarith only [hp_le_p']) (by positivity)
+        linarith only [hm,
+          show (η * p * e) * ((1 / 4 : ℝ) * (η * x * e)) = (1 / 4 : ℝ) * η ^ 2 * p * x * e ^ 2 by ring]
       have h2 : w * Rp ≤ η ^ 2 * x ^ 2 * e ^ 2 := by
         have hRp := (abs_le.mp hRp_bd).2
-        have hsq : (b' - b) ^ 2 ≤ (η * x * e) ^ 2 := pow_le_pow_left₀ (by linarith) hb'_db 2
-        have hwpRp : w * Rp ≤ (w * p) * (b' - b) ^ 2 := by nlinarith
-        nlinarith [hwp, sq_nonneg (b' - b)]
-      nlinarith
+        have hsq : (b' - b) ^ 2 ≤ (η * x * e) ^ 2 := pow_le_pow_left₀ (by linarith only [hbb']) hb'_db 2
+        have hwpRp : w * Rp ≤ (w * p) * (b' - b) ^ 2 := by
+          have hm := mul_le_mul_of_nonneg_left hRp hw_pos.le
+          linarith only [hm, show w * (p * (b' - b) ^ 2) = (w * p) * (b' - b) ^ 2 by ring]
+        have hm := mul_le_mul hwp hsq (sq_nonneg _) zero_le_one
+        linarith only [hwpRp, hm, show (η * x * e) ^ 2 = η ^ 2 * x ^ 2 * e ^ 2 by ring]
+      linarith only [h1, h2,
+        show η ^ 2 * ((1 / 4 : ℝ) * p * x + x ^ 2) * e ^ 2 =
+          (1 / 4 : ℝ) * η ^ 2 * p * x * e ^ 2 + η ^ 2 * x ^ 2 * e ^ 2 by ring]
+    have hld_bound : 2 * (lam / D') ≤ 1 / (25 * (1 + Real.log (N : ℝ))) := by
+      have hld : lam / D' ≤ lam * (N : ℝ) := by
+        rw [div_le_iff₀ hD'_pos]
+        calc lam = (lam * (N : ℝ)) * (1 / (N : ℝ)) := by field_simp [hN_pos.ne']
+          _ ≤ (lam * (N : ℝ)) * D' := mul_le_mul_of_nonneg_left hD'_ge_N (by positivity)
+      have h1 : lam * (N : ℝ) ≤ 1 / (100 * (1 + Real.log (N : ℝ)) ^ 2) := by
+        rw [le_div_iff₀ (by positivity)]
+        linarith only [hlam2,
+          show lam * (N : ℝ) * (100 * (1 + Real.log (N : ℝ)) ^ 2) =
+            100 * (lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2) by ring]
+      have h2 : 1 / (100 * (1 + Real.log (N : ℝ)) ^ 2) ≤ 1 / (50 * (1 + Real.log (N : ℝ))) :=
+        one_div_le_one_div_of_le (by positivity) (by nlinarith only [hL])
+      linarith only [hld, h1, h2,
+        show 2 * (1 / (50 * (1 + Real.log (N : ℝ)))) = 1 / (25 * (1 + Real.log (N : ℝ))) by ring]
     -- Exact cancellation bound on `Est' - Est`!
     have hEst_p2 : Est' - Est ≤
         lam * x * (η * x * e) / D' + η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by
-      have hp2_nn : 0 ≤ (p' ^ 2 - p ^ 2) * NE := by nlinarith
+      have hp2_nn : 0 ≤ (p' ^ 2 - p ^ 2) * NE :=
+        mul_nonneg (by nlinarith only [hp_pos, hp_le_p']) (by linarith only [hNE_ge1])
       have hterm1 : lam * (x * (b' - b) * D) / (D' * D) ≤ lam * x * (η * x * e) / D' := by
-        rw [show lam * (x * (b' - b) * D) / (D' * D) = lam * x * (b' - b) / D' by field_simp [hD_pos.ne', hD'_pos.ne']]
+        have hrew : lam * (x * (b' - b) * D) / (D' * D) = lam * x * (b' - b) / D' := by
+          rw [show lam * (x * (b' - b) * D) = lam * x * (b' - b) * D by ring, mul_div_mul_right _ _ hD_pos.ne']
+        rw [hrew]
         exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hb'_db (by positivity)) hD'_pos.le
       have hterm2 : lam * ((x' - x) * (b' * D - (x + x') * NE)) / (D' * D) ≤
           η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by
         by_cases hxx' : x ≤ x'
         · have hneg : b' * D - (x + x') * NE ≤ 0 := by
             have h2 : D = lam + 1 / (N : ℝ) + p ^ 2 + x ^ 2 := by dsimp only [D, grokD, x]
-            rw [h2]; dsimp only [NE]; nlinarith
+            have hbx2 : x ^ 2 * b' ≤ (x + x') * (x * b) := by
+              have ha := mul_le_mul_of_nonneg_left hb'_ub (sq_nonneg x)
+              have hb := mul_le_mul_of_nonneg_right (by linarith only [hxx'] : 2 * x ≤ x + x') (mul_nonneg hx_nn hb_pos.le)
+              linarith only [ha, hb,
+                show x ^ 2 * (2 * b) = (2 * x) * (x * b) by ring,
+                show (x + x') * (x * b) = (x + x') * (x * b) by rfl]
+            rw [h2]; dsimp only [NE]
+            linarith only [hdb_cond, hbx2, hx_nn, hxx',
+              show b' * (lam + 1 / (N : ℝ) + p ^ 2 + x ^ 2) = b' * (lam + 1 / (N : ℝ) + p ^ 2) + x ^ 2 * b' by ring,
+              show (x + x') * (1 + x * b) = x + x' + (x + x') * (x * b) by ring]
           exact le_trans (div_nonpos_of_nonpos_of_nonneg
-            (mul_nonpos_of_nonneg_of_nonpos hlam0.le (mul_nonpos_of_nonneg_of_nonpos (by linarith) hneg))
+            (mul_nonpos_of_nonneg_of_nonpos hlam0.le (mul_nonpos_of_nonneg_of_nonpos (by linarith only [hxx']) hneg))
             (by positivity)) (by positivity)
         · push_neg at hxx'
           have hbd : (x' - x) * (b' * D - (x + x') * NE) ≤ 2 * η * lam * D * NE := by
-            have hx2D : x ^ 2 ≤ D := by dsimp only [D, grokD, x]; linarith only [sq_nonneg p, hlam0, hN_pos]
+            have hx2D : x ^ 2 ≤ D := by dsimp only [D, grokD, x]; linarith only [sq_nonneg p, hlam0, one_div_pos.mpr hN_pos]
             by_cases hneg : b' * D ≤ (x + x') * NE
             · have hx_sub : x - x' ≤ η * lam * x := by linarith only [hx'_ge]
               have hbrack : (x + x') * NE - b' * D ≤ 2 * x * NE := by
-                have h1 : 0 ≤ b' * D := by positivity
+                have h1 : 0 ≤ b' * D := mul_nonneg (by linarith only [hb_pos, hbb']) hD_pos.le
                 have h2 : (x + x') * NE ≤ (2 * x) * NE :=
                   mul_le_mul_of_nonneg_right (by linarith only [hxx']) (by linarith only [hNE_ge1])
                 linarith only [h1, h2]
@@ -1680,70 +1716,104 @@ private lemma est_lower_step_scalar
                 div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hbd hlam0.le) (by positivity)
             _ = 2 * (lam / D') * (η * lam * NE) := by field_simp [hD_pos.ne', hD'_pos.ne']
             _ ≤ η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by
-                have hld : lam / D' ≤ lam * (N : ℝ) := by
-                  rw [div_le_iff₀ hD'_pos]
-                  calc lam = (lam * (N : ℝ)) * (1 / (N : ℝ)) := by field_simp [hN_pos.ne']
-                    _ ≤ (lam * (N : ℝ)) * D' := mul_le_mul_of_nonneg_left hD'_ge_N (by positivity)
-                have h1 : 2 * (lam / D') ≤ 1 / (25 * (1 + Real.log (N : ℝ))) := by nlinarith
                 rw [show η * lam * NE / (25 * (1 + Real.log (N : ℝ))) =
                   (1 / (25 * (1 + Real.log (N : ℝ)))) * (η * lam * NE) by ring]
-                exact mul_le_mul_of_nonneg_right h1 (by positivity)
+                exact mul_le_mul_of_nonneg_right hld_bound (by positivity)
       rw [hEst_rat, show lam * (x * (b' - b) * D + (x' - x) * (b' * D - (x + x') * NE) - (p' ^ 2 - p ^ 2) * NE) / (D' * D) =
         lam * (x * (b' - b) * D) / (D' * D) + lam * ((x' - x) * (b' * D - (x + x') * NE)) / (D' * D) -
         lam * ((p' ^ 2 - p ^ 2) * NE) / (D' * D) by ring]
-      linarith [hterm1, hterm2, div_nonneg (mul_nonneg hlam0.le hp2_nn) (by positivity : 0 ≤ D' * D)]
+      linarith only [hterm1, hterm2, div_nonneg (mul_nonneg hlam0.le hp2_nn) (mul_nonneg hD'_pos.le hD_pos.le)]
     have hx2_D' : x ^ 2 ≤ 2 * D' := by
-      have : x' ^ 2 ≤ D' := by dsimp only [D', grokD, x']; linarith [sq_nonneg p', hlam0, hN_pos]
-      have : (9 / 10 : ℝ) ≤ 1 - η * lam := by nlinarith
-      nlinarith
+      have hx'2_D' : x' ^ 2 ≤ D' := by dsimp only [D', grokD, x']; linarith only [sq_nonneg p', hlam0, one_div_pos.mpr hN_pos]
+      have h9 : (9 / 10 : ℝ) ≤ 1 - η * lam := by
+        have hm := mul_le_mul hη1 hlam1 hlam0.le (by norm_num); linarith only [hm]
+      have hs1 := pow_le_pow_left₀ (by linarith only [h9, hx_nn] : 0 ≤ (9 / 10 : ℝ) * x)
+        (le_trans (mul_le_mul_of_nonneg_right h9 hx_nn) hx'_ge) 2
+      linarith only [hs1, hx'2_D', sq_nonneg x, show ((9 / 10 : ℝ) * x) ^ 2 = (81 / 100 : ℝ) * x ^ 2 by ring]
     have hx2_div : lam * x * (η * x * e) / D' ≤ 2 * lam * (η * e) := by
-      rw [div_le_iff₀ hD'_pos]; nlinarith
-    have hEst_nn : 0 ≤ Est := div_nonneg (mul_nonneg hlam0.le (by positivity)) hD_pos.le
+      rw [div_le_iff₀ hD'_pos]
+      have hm := mul_le_mul_of_nonneg_left hx2_D' (mul_nonneg (mul_nonneg hη0.le hlam0.le) he0)
+      linarith only [hm, show lam * x * (η * x * e) = η * lam * e * x ^ 2 by ring,
+        show 2 * lam * (η * e) * D' = η * lam * e * (2 * D') by ring]
+    have hEst_nn : 0 ≤ Est := div_nonneg (mul_nonneg hlam0.le (by linarith only [hNE_ge1])) hD_pos.le
     by_cases he_big : 2 * Est ≤ e
-    · have h1 : (1 / 4 : ℝ) * e ≤ (1 - η * D) * (e - grokCe N * Est) := by nlinarith
+    · have h1 : (1 / 4 : ℝ) * e ≤ (1 - η * D) * (e - grokCe N * Est) := by
+        have hce_e' : grokCe N * Est ≤ Est := by
+          have hm := mul_le_mul_of_nonneg_right hce_hi.le hEst_nn; linarith only [hm]
+        have hm := mul_le_mul (by linarith only [hηD_le] : (1 / 2 : ℝ) ≤ 1 - η * D)
+          (by linarith only [he_big, hce_e'] : e / 2 ≤ e - grokCe N * Est)
+          (by linarith only [he0]) (by linarith only [hηD_le])
+        linarith only [hm]
       have h2 : η ^ 2 * ((1 / 4 : ℝ) * p * x + x ^ 2) * e ^ 2 ≤ (1 / 8 : ℝ) * e := by
-        have hpx : p * x ≤ 1 / 2 := by nlinarith
-        have hx2 : x ^ 2 ≤ 1 := by nlinarith
-        nlinarith
-      have h3 : 2 * lam * (η * e) ≤ (1 / 16 : ℝ) * e := by nlinarith
-      have hbud : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
-      linarith [he_id, h1, h2, h3, hquad_p2, hEst_p2, hx2_div, hbud, hce_lo, hce_hi]
+        have hpx : p * x ≤ 1 / 2 := by
+          have hm := mul_le_mul hp_half hx_le1 hx_nn (by norm_num); linarith only [hm]
+        have hx2 : x ^ 2 ≤ 1 := by
+          have hm := mul_le_mul hx_le1 hx_le1 hx_nn zero_le_one; linarith only [hm]
+        have hη2 : η ^ 2 ≤ 1 / 16 := by nlinarith only [hη0, hη1]
+        have he2 : e ^ 2 ≤ e := by nlinarith only [he0, he1]
+        have hm1 := mul_le_mul hη2 (by linarith only [hpx, hx2] : (1 / 4 : ℝ) * p * x + x ^ 2 ≤ 9 / 8)
+          (by positivity) (by norm_num)
+        have hm2 := mul_le_mul hm1 he2 (sq_nonneg e) (by norm_num)
+        linarith only [hm2]
+      have h3 : 2 * lam * (η * e) ≤ (1 / 16 : ℝ) * e := by
+        have hm := mul_le_mul hlam1 hη1 hη0.le (by norm_num)
+        have hm2 := mul_le_mul_of_nonneg_right hm he0
+        linarith only [hm2, show 2 * lam * (η * e) = 2 * (lam * η * e) by ring]
+      have hce_Est : grokCe N * (Est' - Est) ≤
+          2 * lam * (η * e) + η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by
+        have hU_nn : 0 ≤ 2 * lam * (η * e) + η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by positivity
+        exact le_trans (mul_le_mul_of_nonneg_left (le_trans hEst_p2 (by linarith only [hx2_div]))
+            (by linarith only [hce_lo]))
+          (by have hm := mul_le_mul_of_nonneg_right hce_hi.le hU_nn; linarith only [hm])
+      have hce_q : (w' - w) * (p' - p) + w * Rp ≤ (1 / 8 : ℝ) * e := le_trans hquad_p2 h2
+      have hbud_nn : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
+      linarith only [he_id, h1, hce_q, h3, hce_Est, hbud_nn, he0,
+        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
+        show η * lam * NE / (25 * (1 + Real.log (N : ℝ))) = (1 / 25 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring]
     · push_neg at he_big
-      have he_le_lam : e ≤ 2 * lam * NE / D := by dsimp only [Est, grokEst] at he_big; linarith
+      have he_le_lam : e ≤ 2 * lam * NE / D := by
+        dsimp only [Est, grokEst] at he_big; linarith only [he_big, show 2 * (lam * NE / D) = 2 * lam * NE / D by ring]
       have h2 : η ^ 2 * ((1 / 4 : ℝ) * p * x + x ^ 2) * e ^ 2 ≤
           η * lam * NE / (20 * (1 + Real.log (N : ℝ))) := by
-        have hpx_D : p * x ≤ D / 2 := by dsimp only [D, grokD, x]; nlinarith [sq_nonneg (p - w * p * (1 - p))]
-        have hx2_D : x ^ 2 ≤ D := by dsimp only [D, grokD, x]; linarith [sq_nonneg p, hlam0, hN_pos]
+        have hpx_D : p * x ≤ D / 2 := by
+          dsimp only [D, grokD, x]
+          nlinarith only [sq_nonneg (p - w * p * (1 - p)), hlam0, one_div_pos.mpr hN_pos]
+        have hx2_D : x ^ 2 ≤ D := by dsimp only [D, grokD, x]; linarith only [sq_nonneg p, hlam0, one_div_pos.mpr hN_pos]
         have hbd : ((1 / 4 : ℝ) * p * x + x ^ 2) * e ≤ (9 / 4 : ℝ) * (lam * NE) := by
           calc ((1 / 4 : ℝ) * p * x + x ^ 2) * e
               ≤ ((9 / 8 : ℝ) * D) * (2 * lam * NE / D) :=
-                mul_le_mul (by linarith) he_le_lam he0 (by positivity)
+                mul_le_mul (by linarith only [hpx_D, hx2_D]) he_le_lam he0 (by positivity)
             _ = (9 / 4 : ℝ) * (lam * NE) := by field_simp [hD_pos.ne']; ring
-        have hNE_2L : NE ≤ 2 * (1 + Real.log (N : ℝ)) := by dsimp only [NE]; nlinarith
+        have hNE_2L : NE ≤ 2 * (1 + Real.log (N : ℝ)) := by
+          have hxb := x_mul_b_le_one_add_log hN2 hb_pos.le hw_pos.le hwp
+          dsimp only [NE, x, p]; linarith only [hxb, hL]
         have he_small : e ≤ 4 * lam * (N : ℝ) * (1 + Real.log (N : ℝ)) := by
           calc e ≤ 2 * lam * NE / D := he_le_lam
             _ ≤ 2 * lam * NE / (1 / (N : ℝ)) :=
                 div_le_div_of_nonneg_left (by positivity) (by positivity) hD_ge_N
             _ = 2 * lam * (N : ℝ) * NE := by field_simp [hN_pos.ne']
-            _ ≤ 4 * lam * (N : ℝ) * (1 + Real.log (N : ℝ)) := by nlinarith
+            _ ≤ 4 * lam * (N : ℝ) * (1 + Real.log (N : ℝ)) := by
+                have hm := mul_le_mul_of_nonneg_left hNE_2L (by positivity : 0 ≤ 2 * lam * (N : ℝ))
+                linarith only [hm]
         have hcoef : (9 / 16 : ℝ) * (4 * lam * (N : ℝ) * (1 + Real.log (N : ℝ))) ≤
             1 / (20 * (1 + Real.log (N : ℝ))) := by
-          rw [le_div_iff₀ (by linarith)]; nlinarith [hlam2]
+          rw [le_div_iff₀ (by linarith only [hL])]
+          linarith only [hlam2,
+            show (9 / 16 : ℝ) * (4 * lam * (N : ℝ) * (1 + Real.log (N : ℝ))) * (20 * (1 + Real.log (N : ℝ))) =
+              45 * (lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2) by ring]
         calc η ^ 2 * ((1 / 4 : ℝ) * p * x + x ^ 2) * e ^ 2
             = η * e * (η * (((1 / 4 : ℝ) * p * x + x ^ 2) * e)) := by ring
           _ ≤ η * (4 * lam * (N : ℝ) * (1 + Real.log (N : ℝ))) *
-                ((1 / 4 : ℝ) * ((9 / 4 : ℝ) * (lam * NE))) := by
-              nlinarith [hbd, he_small, hη0, hη1, he0]
+                ((1 / 4 : ℝ) * ((9 / 4 : ℝ) * (lam * NE))) :=
+              mul_le_mul (mul_le_mul_of_nonneg_left he_small hη0.le)
+                (mul_le_mul hη1 hbd (by positivity) (by norm_num))
+                (by positivity) (by positivity)
           _ = ((9 / 16 : ℝ) * (4 * lam * (N : ℝ) * (1 + Real.log (N : ℝ)))) * (η * lam * NE) := by ring
           _ ≤ (1 / (20 * (1 + Real.log (N : ℝ)))) * (η * lam * NE) :=
               mul_le_mul_of_nonneg_right hcoef (by positivity)
           _ = η * lam * NE / (20 * (1 + Real.log (N : ℝ))) := by ring
       have h3 : lam * x * (η * x * e) / D' ≤ η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by
-        have hx2_D : x ^ 2 ≤ D := by dsimp only [D, grokD, x]; linarith [sq_nonneg p, hlam0, hN_pos]
-        have hld : lam / D' ≤ lam * (N : ℝ) := by
-          rw [div_le_iff₀ hD'_pos]
-          calc lam = (lam * (N : ℝ)) * (1 / (N : ℝ)) := by field_simp [hN_pos.ne']
-            _ ≤ (lam * (N : ℝ)) * D' := mul_le_mul_of_nonneg_left hD'_ge_N (by positivity)
+        have hx2_D : x ^ 2 ≤ D := by dsimp only [D, grokD, x]; linarith only [sq_nonneg p, hlam0, one_div_pos.mpr hN_pos]
         calc lam * x * (η * x * e) / D'
             = (lam / D') * (η * x ^ 2 * e) := by ring
           _ ≤ (lam / D') * (η * D * (2 * lam * NE / D)) := by
@@ -1751,76 +1821,144 @@ private lemma est_lower_step_scalar
               exact mul_le_mul (mul_le_mul_of_nonneg_left hx2_D hη0.le) he_le_lam he0 (by positivity)
           _ = 2 * (lam / D') * (η * lam * NE) := by field_simp [hD_pos.ne']
           _ ≤ (1 / (25 * (1 + Real.log (N : ℝ)))) * (η * lam * NE) :=
-              mul_le_mul_of_nonneg_right (by nlinarith) (by positivity)
+              mul_le_mul_of_nonneg_right hld_bound (by positivity)
           _ = η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by ring
-      have hce_nn : 0 ≤ (1 - η * D) * (e - grokCe N * Est) := mul_nonneg (by linarith) (by linarith)
-      have hbud : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
-      linarith [he_id, hce_nn, hquad_p2, h2, hEst_p2, h3, hbud, hce_lo, hce_hi]
+      have hce_Est : grokCe N * (Est' - Est) ≤
+          η * lam * NE / (25 * (1 + Real.log (N : ℝ))) + η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by
+        have hU_nn : 0 ≤ η * lam * NE / (25 * (1 + Real.log (N : ℝ))) +
+            η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by positivity
+        exact le_trans (mul_le_mul_of_nonneg_left (le_trans hEst_p2 (by linarith only [h3]))
+            (by linarith only [hce_lo]))
+          (by have hm := mul_le_mul_of_nonneg_right hce_hi.le hU_nn; linarith only [hm])
+      have hce_nn : 0 ≤ (1 - η * D) * (e - grokCe N * Est) :=
+        mul_nonneg (by linarith only [hηD_le]) (by linarith only [hce_e])
+      have hce_q : (w' - w) * (p' - p) + w * Rp ≤ η * lam * NE / (20 * (1 + Real.log (N : ℝ))) :=
+        le_trans hquad_p2 h2
+      have hbud_nn : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
+      linarith only [he_id, hce_nn, hce_q, hce_Est, hbud_nn,
+        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
+        show η * lam * NE / (20 * (1 + Real.log (N : ℝ))) = (1 / 20 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
+        show η * lam * NE / (25 * (1 + Real.log (N : ℝ))) = (1 / 25 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring]
   · -- === PHASE 3 BRANCH (`p ≥ grokPtgt N`, so `D ≥ 1/(4 L)` and `D' ≥ 1/(8 L)`) ===
+    have hb_gt4 : (4 : ℝ) < b :=
+      lt_of_lt_of_le hpb.2.2.2.2.2.1 ((hpb.2.2.2.2.2.2.2.2.2 b).mp (hp_eq ▸ hp_ge))
+    have hb'_pos : 0 < b' := by linarith only [hb_gt4, (abs_le.mp hdb_step_half).1]
     have hD_lo : 1 / (4 * Real.log (N : ℝ)) ≤ D := by
       have hp2 := pow_le_pow_left₀ hpb.2.2.2.1.le hp_ge 2
       have heq : grokPtgt N ^ 2 = 1 / (4 * Real.log (N : ℝ)) := by
         unfold grokPtgt; rw [div_pow, one_pow, mul_pow, Real.sq_sqrt hL_pos.le]; ring
-      dsimp only [D, grokD]; linarith [sq_nonneg x]
+      dsimp only [D, grokD]
+      linarith only [hp2, heq, sq_nonneg x, hlam0, hN_pos, one_div_pos.mpr hN_pos]
+    have hlam_L5_4 : lam * (Real.log (N : ℝ) + 5) ^ 4 ≤ 3 * lam * (N : ℝ) := by
+      have hm := mul_le_mul_of_nonneg_left hpow4 hlam0.le
+      linarith only [hm]
+    have hlamN_5 : lam * (N : ℝ) ≤ 1 / 100000 := by
+      have h1 : (1 : ℝ) ≤ (1 + Real.log (N : ℝ)) ^ 4 := by
+        have ha : (1 : ℝ) ≤ 1 + Real.log (N : ℝ) := by linarith only [hL]
+        calc (1 : ℝ) = 1 ^ 4 := by norm_num
+          _ ≤ (1 + Real.log (N : ℝ)) ^ 4 := pow_le_pow_left₀ zero_le_one ha 4
+      have hm := mul_le_mul_of_nonneg_left h1 (mul_nonneg hlam0.le hN_pos.le)
+      linarith only [hm, hlam]
+    have hlam_b : lam * b ≤ 1 / 100 := by
+      have hb_le : b ≤ (1 + Real.log (N : ℝ)) ^ 2 := by nlinarith only [hb_hi, hL]
+      have hm1 := mul_le_mul_of_nonneg_left hb_le hlam0.le
+      have hm2 := mul_le_mul_of_nonneg_right
+        (le_mul_of_one_le_right hlam0.le (by linarith only [hN_ge] : (1 : ℝ) ≤ (N : ℝ)))
+        (sq_nonneg (1 + Real.log (N : ℝ)))
+      linarith only [hm1, hm2, hlam2]
+    have hlam_w : lam * w ≤ 1 / 100 := by
+      have hw_le : w ≤ (1 + Real.log (N : ℝ)) ^ 2 := by nlinarith only [hw_hi, hsb_le_L, hL]
+      have hm1 := mul_le_mul_of_nonneg_left hw_le hlam0.le
+      have hm2 := mul_le_mul_of_nonneg_right
+        (le_mul_of_one_le_right hlam0.le (by linarith only [hN_ge] : (1 : ℝ) ≤ (N : ℝ)))
+        (sq_nonneg (1 + Real.log (N : ℝ)))
+      linarith only [hm1, hm2, hlam2]
     have hp'_lo : (3 / 4 : ℝ) * p ≤ p' := by
-      have h1 : b - b' ≤ η * lam * b := by rw [hb']; nlinarith
+      have h1 : b - b' ≤ η * lam * b := by
+        have heq : b - b' = η * lam * b - η * x * e := by rw [hb']; dsimp only [x]; ring
+        linarith only [heq, mul_nonneg (mul_nonneg hη0.le hx_nn) he0]
       have h2 : p - p' ≤ (1 / 4 : ℝ) * η * lam * b := by
         by_cases hle : b ≤ b'
-        · linarith [hp_eq ▸ hp'_eq ▸ attnProb_mono hN2 hle]
+        · have hm : p ≤ p' := hp_eq ▸ hp'_eq ▸ attnProb_mono hN2 hle
+          linarith only [hm, mul_nonneg (mul_nonneg hη0.le hlam0.le) hb_pos.le]
         · push_neg at hle
           have := hdp_abs
-          rw [abs_of_neg (by linarith [hp_eq ▸ hp'_eq ▸ attnProb_mono hN2 hle.le]),
-              abs_of_neg (by linarith)] at this; linarith
-      have h3 : (1 / 4 : ℝ) * η * lam * b ≤ 1 / (100 * (N : ℝ)) := by nlinarith
+          rw [abs_of_nonpos (by linarith only [hp_eq ▸ hp'_eq ▸ attnProb_mono hN2 hle.le]),
+              abs_of_neg (by linarith only [hle])] at this
+          linarith only [this, h1]
+      have h3 : (1 / 4 : ℝ) * η * lam * b ≤ 1 / (100 * (N : ℝ)) := by
+        have hb_le : b ≤ (1 + Real.log (N : ℝ)) ^ 2 := by nlinarith only [hb_hi, hL]
+        have hlb : lam * b ≤ 1 / (100 * (N : ℝ)) := by
+          rw [le_div_iff₀ (by positivity)]
+          have hm := mul_le_mul_of_nonneg_left hb_le (mul_nonneg hlam0.le hN_pos.le)
+          linarith only [hm, hlam2]
+        have hm := mul_le_mul_of_nonneg_right (by linarith only [hη1] : (1 / 4 : ℝ) * η ≤ 1)
+          (mul_nonneg hlam0.le hb_pos.le)
+        linarith only [hm, hlb, show (1 / 4 : ℝ) * η * lam * b = (1 / 4 : ℝ) * η * (lam * b) by ring]
       have h4 : 1 / (100 * (N : ℝ)) ≤ 1 / (8 * Real.log (N : ℝ)) :=
-        one_div_le_one_div_of_le (by positivity) (by nlinarith [log_sq_le_N hN])
+        one_div_le_one_div_of_le (by positivity) (by nlinarith only [log_sq_le_N hN, hL])
       have h5 : 1 / (2 * Real.log (N : ℝ)) ≤ grokPtgt N := by
         unfold grokPtgt; rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ))]
-      linarith
+        linarith only [hsb_le_L]
+      linarith only [h2, h3, h4, h5, hp_ge]
     have hD'_lo : 1 / (8 * Real.log (N : ℝ)) ≤ D' := by
-      have hp'2 := pow_le_pow_left₀ (by positivity) hp'_lo 2
+      have hp'2 := pow_le_pow_left₀ (by linarith only [hp_pos] : 0 ≤ (3 / 4 : ℝ) * p) hp'_lo 2
       have hp2 : 1 / (4 * Real.log (N : ℝ)) ≤ p ^ 2 := by
-        have := pow_le_pow_left₀ hpb.2.2.2.1.le hp_ge 2
+        have h := pow_le_pow_left₀ hpb.2.2.2.1.le hp_ge 2
         have heq : grokPtgt N ^ 2 = 1 / (4 * Real.log (N : ℝ)) := by
           unfold grokPtgt; rw [div_pow, one_pow, mul_pow, Real.sq_sqrt hL_pos.le]; ring
-        linarith
-      dsimp only [D', grokD]; nlinarith [sq_nonneg x']
+        linarith only [h, heq]
+      have hm := mul_le_mul_of_nonneg_left hp2 (by norm_num : (0 : ℝ) ≤ 9 / 16)
+      dsimp only [D', grokD]
+      linarith only [hp'2, hm, sq_nonneg x', hlam0, hN_pos, one_div_pos.mpr hN_pos,
+        show ((3 / 4 : ℝ) * p) ^ 2 = (9 / 16 : ℝ) * p ^ 2 by ring,
+        show (9 / 16 : ℝ) * (1 / (4 * Real.log (N : ℝ))) = (9 / 8 : ℝ) * (1 / (8 * Real.log (N : ℝ))) by ring,
+        show (0 : ℝ) ≤ 1 / (8 * Real.log (N : ℝ)) by positivity]
     have hD'_canc : lam / D' ≤ 8 * Real.log (N : ℝ) * lam := by
       rw [div_le_iff₀ hD'_pos]
       calc lam = (8 * Real.log (N : ℝ) * lam) * (1 / (8 * Real.log (N : ℝ))) := by field_simp [hL_pos.ne']
         _ ≤ (8 * Real.log (N : ℝ) * lam) * D' := mul_le_mul_of_nonneg_left hD'_lo (by positivity)
-    have hD_canc : lam / D ≤ 4 * Real.log (N : ℝ) * lam := by
-      rw [div_le_iff₀ hD_pos]
-      calc lam = (4 * Real.log (N : ℝ) * lam) * (1 / (4 * Real.log (N : ℝ))) := by field_simp [hL_pos.ne']
-        _ ≤ (4 * Real.log (N : ℝ) * lam) * D := mul_le_mul_of_nonneg_left hD_lo (by positivity)
     have hdx_abs : |x' - x| ≤ |w' - w| + w * |p' - p| := by
       have hfac : x' - x = (w' - w) * (p' * (1 - p')) + w * (p' - p) * (1 - p' - p) := by
         dsimp only [x, x']; ring
       rw [hfac]
+      have hp'1p'_nn : 0 ≤ p' * (1 - p') := mul_nonneg hp'_pos.le (by linarith only [hp'_half])
+      have hp'1p'_le1 : p' * (1 - p') ≤ 1 := by nlinarith only [hp'_pos, hp'_half]
       calc |(w' - w) * (p' * (1 - p')) + w * (p' - p) * (1 - p' - p)|
           ≤ |w' - w| * (p' * (1 - p')) + w * |p' - p| * |1 - p' - p| := by
             have := abs_add_le ((w' - w) * (p' * (1 - p'))) (w * (p' - p) * (1 - p' - p))
-            rwa [abs_mul, abs_mul, abs_mul, abs_of_nonneg (by nlinarith), abs_of_pos hw_pos] at this
+            rwa [abs_mul, abs_mul, abs_mul, abs_of_nonneg hp'1p'_nn, abs_of_pos hw_pos] at this
         _ ≤ |w' - w| + w * |p' - p| := by
             have h1 : |w' - w| * (p' * (1 - p')) ≤ |w' - w| * 1 :=
-              mul_le_mul_of_nonneg_left (by nlinarith) (abs_nonneg _)
-            have h2 : |1 - p' - p| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-            nlinarith [mul_nonneg hw_pos.le (abs_nonneg (p' - p))]
-    have hstep_b : |b' - b| ≤ η * (e + lam * (Real.log (N : ℝ) + 5)) := by nlinarith [hdb_abs]
+              mul_le_mul_of_nonneg_left hp'1p'_le1 (abs_nonneg _)
+            have h2 : |1 - p' - p| ≤ 1 :=
+              abs_le.mpr ⟨by linarith only [hp_half, hp'_half], by linarith only [hp_pos, hp'_pos]⟩
+            have h3 := mul_le_mul_of_nonneg_left h2 (mul_nonneg hw_pos.le (abs_nonneg (p' - p)))
+            linarith only [h1, h3]
+    have hstep_b : |b' - b| ≤ η * (e + lam * (Real.log (N : ℝ) + 5)) := by
+      have h1 := mul_le_mul_of_nonneg_right hx_le1 he0
+      have h2 := mul_le_mul_of_nonneg_left (by linarith only [hb_hi] : b ≤ Real.log (N : ℝ) + 5) hlam0.le
+      have h3 := mul_le_mul_of_nonneg_left (by linarith only [h1, h2] : x * e + lam * b ≤ e + lam * (Real.log (N : ℝ) + 5)) hη0.le
+      linarith only [hdb_abs, h3]
+    have hstep_w : |w' - w| ≤ η * (e + lam * (Real.log (N : ℝ) + 5)) := by
+      have h1 := mul_le_mul_of_nonneg_right (by linarith only [hp_half] : p ≤ 1) he0
+      have h2 := mul_le_mul_of_nonneg_left (by nlinarith only [hw_hi, hsb_le_L, hL] : w ≤ Real.log (N : ℝ) + 5) hlam0.le
+      have h3 := mul_le_mul_of_nonneg_left (by linarith only [h1, h2] : p * e + lam * w ≤ e + lam * (Real.log (N : ℝ) + 5)) hη0.le
+      linarith only [hdw_abs, h3]
     have hstep_x : |x' - x| ≤ η * (Real.log (N : ℝ) + 5) * (e + lam * (Real.log (N : ℝ) + 5)) := by
-      have hw_ub2 : w ≤ 2 * Real.log (N : ℝ) := by linarith
-      calc |x' - x| ≤ |w' - w| + w * |p' - p| := hdx_abs
-        _ ≤ η * (e + lam * (Real.log (N : ℝ) + 5)) +
-            (2 * Real.log (N : ℝ)) * ((1 / 4 : ℝ) * (η * (e + lam * (Real.log (N : ℝ) + 5)))) := by
-            apply add_le_add
-            · nlinarith [hdw_abs]
-            · exact mul_le_mul hw_ub2
-                (le_trans hdp_abs (mul_le_mul_of_nonneg_left hdb_abs (by norm_num) |> fun h => by nlinarith))
-                (by positivity) (by positivity)
-        _ ≤ η * (Real.log (N : ℝ) + 5) * (e + lam * (Real.log (N : ℝ) + 5)) := by nlinarith
+      have hw_ub2 : w ≤ 2 * Real.log (N : ℝ) := by linarith only [hw_hi, hsb_le_L]
+      have hS_nn : 0 ≤ η * (e + lam * (Real.log (N : ℝ) + 5)) := by positivity
+      have hdp_s : |p' - p| ≤ (1 / 4 : ℝ) * (η * (e + lam * (Real.log (N : ℝ) + 5))) :=
+        le_trans hdp_abs (mul_le_mul_of_nonneg_left hstep_b (by norm_num))
+      have hm := mul_le_mul hw_ub2 hdp_s (abs_nonneg _) (by positivity)
+      have hcoef := mul_le_mul_of_nonneg_right (by linarith only [hL] : 1 + Real.log (N : ℝ) / 2 ≤ Real.log (N : ℝ) + 5) hS_nn
+      linarith only [hdx_abs, hstep_w, hm, hcoef,
+        show (2 * Real.log (N : ℝ)) * ((1 / 4 : ℝ) * (η * (e + lam * (Real.log (N : ℝ) + 5)))) =
+          (Real.log (N : ℝ) / 2) * (η * (e + lam * (Real.log (N : ℝ) + 5))) by ring,
+        show η * (Real.log (N : ℝ) + 5) * (e + lam * (Real.log (N : ℝ) + 5)) =
+          (Real.log (N : ℝ) + 5) * (η * (e + lam * (Real.log (N : ℝ) + 5))) by ring]
     have hb'_ub : b' ≤ Real.log (N : ℝ) + 5 := by
-      have : b' - b ≤ η * (x * e + lam * b) := (abs_le.mp hdb_abs).2; nlinarith
+      linarith only [hb_hi, (abs_le.mp hdb_step_half).2]
     have hEst_p3_raw : Est' - Est ≤
         η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * (e + lam * (Real.log (N : ℝ) + 5)) * NE := by
       have hsum_bd : ∀ a a' : ℝ, 0 ≤ a → 0 ≤ a' → a ^ 2 ≤ D → a' ^ 2 ≤ D' →
@@ -1830,125 +1968,176 @@ private lemma est_lower_step_scalar
         have ha'_sD' : a' ≤ Real.sqrt D' := by rw [← Real.sqrt_sq ha']; exact Real.sqrt_le_sqrt ha'D'
         have hsD : 1 / (2 * Real.sqrt (Real.log (N : ℝ))) ≤ Real.sqrt D := by
           rw [← Real.sqrt_sq (by positivity : 0 ≤ 1 / (2 * Real.sqrt (Real.log (N : ℝ))))]
-          exact Real.sqrt_le_sqrt (by rw [div_pow, one_pow, mul_pow, Real.sq_sqrt hL_pos.le]; linarith)
+          exact Real.sqrt_le_sqrt (by rw [div_pow, one_pow, mul_pow, Real.sq_sqrt hL_pos.le]; linarith only [hD_lo])
         have hsD' : 1 / (4 * Real.sqrt (Real.log (N : ℝ))) ≤ Real.sqrt D' := by
           rw [← Real.sqrt_sq (by positivity : 0 ≤ 1 / (4 * Real.sqrt (Real.log (N : ℝ))))]
-          exact Real.sqrt_le_sqrt (by rw [div_pow, one_pow, mul_pow, Real.sq_sqrt hL_pos.le]; nlinarith)
+          exact Real.sqrt_le_sqrt (by
+            rw [div_pow, one_pow, mul_pow, Real.sq_sqrt hL_pos.le]
+            linarith only [hD'_lo, show 0 ≤ 1 / (16 * Real.log (N : ℝ)) by positivity,
+              show 1 / (8 * Real.log (N : ℝ)) = 2 * (1 / (16 * Real.log (N : ℝ))) by ring])
+        have hLsqrt : Real.log (N : ℝ) * Real.sqrt (Real.log (N : ℝ)) ≤ Real.log (N : ℝ) ^ 2 := by
+          have hm := mul_le_mul_of_nonneg_left hsb_le_L hL_pos.le
+          linarith only [hm, show Real.log (N : ℝ) * Real.log (N : ℝ) = Real.log (N : ℝ) ^ 2 by ring]
         have hp1 : a / (D' * D) ≤ 16 * Real.log (N : ℝ) ^ 2 := by
           calc a / (D' * D) ≤ Real.sqrt D / (D' * D) := div_le_div_of_nonneg_right ha_sD (by positivity)
             _ = 1 / (D' * Real.sqrt D) := by
                 have := Real.mul_self_sqrt hD_pos.le
-                field_simp [hD_pos.ne', hD'_pos.ne', (Real.sqrt_pos.mpr hD_pos).ne']; linarith
+                field_simp [hD_pos.ne', hD'_pos.ne', (Real.sqrt_pos.mpr hD_pos).ne']; linarith only [this]
             _ ≤ 1 / ((1 / (8 * Real.log (N : ℝ))) * (1 / (2 * Real.sqrt (Real.log (N : ℝ))))) :=
                 one_div_le_one_div_of_le (by positivity)
                   (mul_le_mul hD'_lo hsD (by positivity) hD'_pos.le)
             _ = 16 * Real.log (N : ℝ) * Real.sqrt (Real.log (N : ℝ)) := by
                 field_simp [hL_pos.ne', (Real.sqrt_pos.mpr hL_pos).ne']; ring
-            _ ≤ 16 * Real.log (N : ℝ) ^ 2 := by nlinarith
+            _ ≤ 16 * Real.log (N : ℝ) ^ 2 := by linarith only [hLsqrt]
         have hp2 : a' / (D' * D) ≤ 16 * Real.log (N : ℝ) ^ 2 := by
           calc a' / (D' * D) ≤ Real.sqrt D' / (D' * D) := div_le_div_of_nonneg_right ha'_sD' (by positivity)
             _ = 1 / (Real.sqrt D' * D) := by
                 have := Real.mul_self_sqrt hD'_pos.le
-                field_simp [hD_pos.ne', hD'_pos.ne', (Real.sqrt_pos.mpr hD'_pos).ne']; linarith
+                field_simp [hD_pos.ne', hD'_pos.ne', (Real.sqrt_pos.mpr hD'_pos).ne']; linarith only [this]
             _ ≤ 1 / ((1 / (4 * Real.sqrt (Real.log (N : ℝ)))) * (1 / (4 * Real.log (N : ℝ)))) :=
                 one_div_le_one_div_of_le (by positivity)
                   (mul_le_mul hsD' hD_lo (by positivity) (Real.sqrt_pos.mpr hD'_pos).le)
             _ = 16 * Real.log (N : ℝ) * Real.sqrt (Real.log (N : ℝ)) := by
                 field_simp [hL_pos.ne', (Real.sqrt_pos.mpr hL_pos).ne']; ring
-            _ ≤ 16 * Real.log (N : ℝ) ^ 2 := by nlinarith
-        rw [add_div]; linarith
+            _ ≤ 16 * Real.log (N : ℝ) ^ 2 := by linarith only [hLsqrt]
+        rw [add_div]; linarith only [hp1, hp2]
       have hxx := hsum_bd x x' hx_nn hx'_nn
-        (by dsimp only [D, grokD, x]; linarith [sq_nonneg p, hlam0, hN_pos])
-        (by dsimp only [D', grokD, x']; linarith [sq_nonneg p', hlam0, hN_pos])
+        (by dsimp only [D, grokD, x]; linarith only [sq_nonneg p, hlam0, one_div_pos.mpr hN_pos])
+        (by dsimp only [D', grokD, x']; linarith only [sq_nonneg p', hlam0, one_div_pos.mpr hN_pos])
       have hpp := hsum_bd p p' hp_pos.le hp'_pos.le
-        (by dsimp only [D, grokD, x]; linarith [sq_nonneg x, hlam0, hN_pos])
-        (by dsimp only [D', grokD, x']; linarith [sq_nonneg x', hlam0, hN_pos])
+        (by dsimp only [D, grokD, x]; linarith only [sq_nonneg x, hlam0, one_div_pos.mpr hN_pos])
+        (by dsimp only [D', grokD, x']; linarith only [sq_nonneg x', hlam0, one_div_pos.mpr hN_pos])
       have hpartA : lam * (x * (b' - b) * D + (x' - x) * (b' * D)) / (D' * D) ≤
           8 * Real.log (N : ℝ) * lam * (|b' - b| + |x' - x| * b') := by
-        rw [show lam * (x * (b' - b) * D + (x' - x) * (b' * D)) / (D' * D) =
-          (lam / D') * (x * (b' - b) + (x' - x) * b') by field_simp [hD_pos.ne', hD'_pos.ne']]
+        have hrew : lam * (x * (b' - b) * D + (x' - x) * (b' * D)) / (D' * D) =
+            (lam / D') * (x * (b' - b) + (x' - x) * b') := by
+          field_simp [hD_pos.ne', hD'_pos.ne']
+        rw [hrew]
         calc (lam / D') * (x * (b' - b) + (x' - x) * b')
             ≤ (lam / D') * (|b' - b| + |x' - x| * b') := by
               apply mul_le_mul_of_nonneg_left _ (by positivity)
-              have h1 : x * (b' - b) ≤ |b' - b| := by nlinarith [le_abs_self (b' - b), abs_nonneg (b' - b)]
-              have h2 : (x' - x) * b' ≤ |x' - x| * b' := mul_le_mul_of_nonneg_right (le_abs_self _) (by linarith)
-              linarith
+              have h1 : x * (b' - b) ≤ |b' - b| :=
+                le_trans (mul_le_mul_of_nonneg_left (le_abs_self _) hx_nn)
+                  (by have := mul_le_mul_of_nonneg_right hx_le1 (abs_nonneg (b' - b)); linarith only [this])
+              have h2 : (x' - x) * b' ≤ |x' - x| * b' := mul_le_mul_of_nonneg_right (le_abs_self _) hb'_pos.le
+              linarith only [h1, h2]
           _ ≤ 8 * Real.log (N : ℝ) * lam * (|b' - b| + |x' - x| * b') :=
-              mul_le_mul_of_nonneg_right hD'_canc (by positivity)
+              mul_le_mul_of_nonneg_right hD'_canc (add_nonneg (abs_nonneg _) (mul_nonneg (abs_nonneg _) hb'_pos.le))
       have hpartB : lam * (-(x' - x) * (x + x') * NE - (p' ^ 2 - p ^ 2) * NE) / (D' * D) ≤
           32 * Real.log (N : ℝ) ^ 2 * lam * (|x' - x| + |p' - p|) * NE := by
-        have h1 : -(x' - x) * (x + x') * NE ≤ |x' - x| * (x + x') * NE := by nlinarith [neg_le_abs (x' - x)]
+        have h1 : -(x' - x) * (x + x') * NE ≤ |x' - x| * (x + x') * NE :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right (neg_le_abs _) (add_nonneg hx_nn hx'_nn)) (by linarith only [hNE_ge1])
         have h2 : -(p' ^ 2 - p ^ 2) * NE ≤ |p' - p| * (p + p') * NE := by
           rw [show -(p' ^ 2 - p ^ 2) = -(p' - p) * (p + p') by ring]
-          nlinarith [neg_le_abs (p' - p)]
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right (neg_le_abs _) (add_nonneg hp_pos.le hp'_pos.le)) (by linarith only [hNE_ge1])
         calc lam * (-(x' - x) * (x + x') * NE - (p' ^ 2 - p ^ 2) * NE) / (D' * D)
             ≤ lam * (|x' - x| * ((x + x') / (D' * D)) + |p' - p| * ((p + p') / (D' * D))) * NE := by
               have hrew : lam * (|x' - x| * (x + x') * NE + |p' - p| * (p + p') * NE) / (D' * D) =
                   lam * (|x' - x| * ((x + x') / (D' * D)) + |p' - p| * ((p + p') / (D' * D))) * NE := by ring
               rw [← hrew]
-              exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) hlam0.le) (by positivity)
+              exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith only [h1, h2]) hlam0.le) (by positivity)
           _ ≤ lam * (|x' - x| * (32 * Real.log (N : ℝ) ^ 2) + |p' - p| * (32 * Real.log (N : ℝ) ^ 2)) * NE := by
-              apply mul_le_mul_of_nonneg_right _ (by positivity)
+              apply mul_le_mul_of_nonneg_right _ (by linarith only [hNE_ge1])
               apply mul_le_mul_of_nonneg_left _ hlam0.le
               exact add_le_add (mul_le_mul_of_nonneg_left hxx (abs_nonneg _))
                 (mul_le_mul_of_nonneg_left hpp (abs_nonneg _))
           _ = 32 * Real.log (N : ℝ) ^ 2 * lam * (|x' - x| + |p' - p|) * NE := by ring
-      have hstep_p : |p' - p| ≤ η * (e + lam * (Real.log (N : ℝ) + 5)) := by linarith [hdp_abs, hstep_b]
-      have hS_nn : 0 ≤ η * (e + lam * (Real.log (N : ℝ) + 5)) := by positivity
-      have h1 : |b' - b| + |x' - x| * b' ≤
-          (1 + (Real.log (N : ℝ) + 5) ^ 2) * (η * (e + lam * (Real.log (N : ℝ) + 5))) := by
-        have := mul_le_mul hstep_x hb'_ub (by linarith) (by positivity); nlinarith
-      have h2 : |x' - x| + |p' - p| ≤
-          (1 + (Real.log (N : ℝ) + 5)) * (η * (e + lam * (Real.log (N : ℝ) + 5))) := by nlinarith
+      have hstep_p : |p' - p| ≤ η * (e + lam * (Real.log (N : ℝ) + 5)) := by
+        linarith only [hdp_abs, hstep_b, show 0 ≤ η * (e + lam * (Real.log (N : ℝ) + 5)) by positivity]
+      set S : ℝ := η * (e + lam * (Real.log (N : ℝ) + 5))
+      have hS_nn : 0 ≤ S := by dsimp only [S]; positivity
+      have h1 : |b' - b| + |x' - x| * b' ≤ (1 + (Real.log (N : ℝ) + 5) ^ 2) * S := by
+        have hm := mul_le_mul hstep_x hb'_ub hb'_pos.le (by positivity)
+        linarith only [hstep_b, hm,
+          show (η * (Real.log (N : ℝ) + 5) * (e + lam * (Real.log (N : ℝ) + 5))) * (Real.log (N : ℝ) + 5) =
+            (Real.log (N : ℝ) + 5) ^ 2 * S by dsimp only [S]; ring]
+      have h2 : |x' - x| + |p' - p| ≤ (1 + (Real.log (N : ℝ) + 5)) * S := by
+        linarith only [hstep_x, hstep_p,
+          show η * (Real.log (N : ℝ) + 5) * (e + lam * (Real.log (N : ℝ) + 5)) =
+            (Real.log (N : ℝ) + 5) * S by dsimp only [S]; ring]
       have h3 : 8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) +
           32 * Real.log (N : ℝ) ^ 2 * (1 + (Real.log (N : ℝ) + 5)) ≤
-          50 * (Real.log (N : ℝ) + 5) ^ 3 := by nlinarith
-      have h4 : 8 * Real.log (N : ℝ) * (|b' - b| + |x' - x| * b') ≤
-          8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) *
-            (η * (e + lam * (Real.log (N : ℝ) + 5))) * NE := by
-        have := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 8 * Real.log (N : ℝ)); nlinarith
-      have h5 : 32 * Real.log (N : ℝ) ^ 2 * (|x' - x| + |p' - p|) * NE ≤
-          32 * Real.log (N : ℝ) ^ 2 * (1 + (Real.log (N : ℝ) + 5)) *
-            (η * (e + lam * (Real.log (N : ℝ) + 5))) * NE := by
-        have := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 32 * Real.log (N : ℝ) ^ 2); nlinarith
+          50 * (Real.log (N : ℝ) + 5) ^ 3 := by
+        have hid : 50 * (Real.log (N : ℝ) + 5) ^ 3 -
+            (8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) +
+             32 * Real.log (N : ℝ) ^ 2 * (1 + (Real.log (N : ℝ) + 5))) =
+            10 * Real.log (N : ℝ) ^ 3 + 318 * Real.log (N : ℝ) ^ 2 + 2342 * Real.log (N : ℝ) + 6250 := by ring
+        linarith only [hid, hL_pos, sq_nonneg (Real.log (N : ℝ)), pow_nonneg hL_pos.le 3]
+      have h4 : 8 * Real.log (N : ℝ) * lam * (|b' - b| + |x' - x| * b') ≤
+          8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) * lam * S * NE := by
+        have hm1 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 8 * Real.log (N : ℝ) * lam)
+        have hm2 := mul_le_mul_of_nonneg_left hNE_ge1
+          (by positivity : 0 ≤ 8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) * lam * S)
+        linarith only [hm1, hm2,
+          show 8 * Real.log (N : ℝ) * lam * ((1 + (Real.log (N : ℝ) + 5) ^ 2) * S) =
+            8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) * lam * S by ring]
+      have h5 : 32 * Real.log (N : ℝ) ^ 2 * lam * (|x' - x| + |p' - p|) * NE ≤
+          32 * Real.log (N : ℝ) ^ 2 * (1 + (Real.log (N : ℝ) + 5)) * lam * S * NE := by
+        have hm := mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 32 * Real.log (N : ℝ) ^ 2 * lam))
+          (by linarith only [hNE_ge1] : 0 ≤ NE)
+        linarith only [hm,
+          show 32 * Real.log (N : ℝ) ^ 2 * lam * ((1 + (Real.log (N : ℝ) + 5)) * S) * NE =
+            32 * Real.log (N : ℝ) ^ 2 * (1 + (Real.log (N : ℝ) + 5)) * lam * S * NE by ring]
+      have h3m := mul_le_mul_of_nonneg_right h3 (mul_nonneg (mul_nonneg hlam0.le hS_nn) (by linarith only [hNE_ge1]))
       rw [hEst_rat, show lam * (x * (b' - b) * D + (x' - x) * (b' * D - (x + x') * NE) - (p' ^ 2 - p ^ 2) * NE) / (D' * D) =
         lam * (x * (b' - b) * D + (x' - x) * (b' * D)) / (D' * D) +
         lam * (-(x' - x) * (x + x') * NE - (p' ^ 2 - p ^ 2) * NE) / (D' * D) by ring]
-      nlinarith [hpartA, hpartB, h3, h4, h5, hS_nn, hlam0]
-    have hNE_hi : NE ≤ Real.log (N : ℝ) + 5 := by dsimp only [NE]; nlinarith
+      linarith only [hpartA, hpartB, h4, h5, h3m,
+        show 50 * (Real.log (N : ℝ) + 5) ^ 3 * (lam * S * NE) =
+          η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * (e + lam * (Real.log (N : ℝ) + 5)) * NE by
+            dsimp only [S]; ring,
+        show (8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) +
+            32 * Real.log (N : ℝ) ^ 2 * (1 + (Real.log (N : ℝ) + 5))) * (lam * S * NE) =
+          8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) * lam * S * NE +
+          32 * Real.log (N : ℝ) ^ 2 * (1 + (Real.log (N : ℝ) + 5)) * lam * S * NE by ring]
+    have hNE_hi : NE ≤ Real.log (N : ℝ) + 5 := by
+      have hxb := x_mul_b_le_one_add_log hN2 hb_pos.le hw_pos.le hwp
+      dsimp only [NE, x, p]; linarith only [hxb]
     have h50_lam : 50 * (Real.log (N : ℝ) + 5) ^ 4 * lam ≤ 1 / (8 * (1 + Real.log (N : ℝ))) := by
       have h1 : 150 / (100 * (1 + Real.log (N : ℝ)) ^ 2) ≤ 1 / (8 * (1 + Real.log (N : ℝ))) := by
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
-      nlinarith [hlam_p4]
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith only [hL]
+      linarith only [h1, hlam_p4,
+        show 50 * (Real.log (N : ℝ) + 5) ^ 4 * lam = 50 * (lam * (Real.log (N : ℝ) + 5) ^ 4) by ring,
+        show (50 : ℝ) * (3 / (100 * (1 + Real.log (N : ℝ)) ^ 2)) = 150 / (100 * (1 + Real.log (N : ℝ)) ^ 2) by ring]
     have h50_e : 50 * (Real.log (N : ℝ) + 5) ^ 3 * lam * NE ≤ 1 / 100 := by
-      have h1 : 50 * (Real.log (N : ℝ) + 5) ^ 3 * lam * NE ≤ 50 * (Real.log (N : ℝ) + 5) ^ 4 * lam := by
-        nlinarith [hNE_hi, hlam0]
-      have h2 : (Real.log (N : ℝ) + 5) ^ 4 * lam ≤ 3 * lam * (N : ℝ) := by
-        nlinarith [log_add_5_pow4_le hN, hlam0]
-      have h3 : lam * (N : ℝ) ≤ 1 / 100000 := by
-        have : (1 : ℝ) ≤ (1 + Real.log (N : ℝ)) ^ 4 := by nlinarith
-        nlinarith [hlam]
-      nlinarith
+      have h1 := mul_le_mul_of_nonneg_left hNE_hi (by positivity : 0 ≤ 50 * (Real.log (N : ℝ) + 5) ^ 3 * lam)
+      linarith only [h1, hlam_L5_4, hlamN_5,
+        show 50 * (Real.log (N : ℝ) + 5) ^ 3 * lam * (Real.log (N : ℝ) + 5) =
+          50 * (lam * (Real.log (N : ℝ) + 5) ^ 4) by ring]
     have hlam_sq_p3 : (1 / 4 : ℝ) * η ^ 2 * lam ^ 2 * (w * b) + 2 * η ^ 2 * lam ^ 2 * b ^ 2 ≤
         η * lam * NE / (200 * (1 + Real.log (N : ℝ))) := by
       have hwb : (1 / 4 : ℝ) * (w * b) + 2 * b ^ 2 ≤ 3 * (Real.log (N : ℝ) + 5) ^ 2 := by
-        nlinarith [Real.sqrt_nonneg (Real.log (N : ℝ)), hsb_le_L]
+        have hw_le : w ≤ Real.log (N : ℝ) + 5 := by nlinarith only [hw_hi, hsb_le_L, hL]
+        have hm1 := mul_le_mul hw_le (by linarith only [hb_hi] : b ≤ Real.log (N : ℝ) + 5) hb_pos.le (by positivity)
+        have hm2 := pow_le_pow_left₀ hb_pos.le (by linarith only [hb_hi] : b ≤ Real.log (N : ℝ) + 5) 2
+        linarith only [hm1, hm2]
       have hbd : lam * (Real.log (N : ℝ) + 5) ^ 2 ≤ 1 / (200 * (1 + Real.log (N : ℝ))) := by
-        rw [le_div_iff₀ (by linarith)]
+        rw [le_div_iff₀ (by linarith only [hL])]
         have h1 : (1 + Real.log (N : ℝ)) * (Real.log (N : ℝ) + 5) ^ 2 ≤ (Real.log (N : ℝ) + 5) ^ 4 := by
-          nlinarith
-        have h2 : lam * (Real.log (N : ℝ) + 5) ^ 4 ≤ 3 * lam * (N : ℝ) := by
-          nlinarith [log_add_5_pow4_le hN, hlam0]
-        have h3 : lam * (N : ℝ) ≤ 1 / 100000 := by
-          have : (1 : ℝ) ≤ (1 + Real.log (N : ℝ)) ^ 4 := by nlinarith
-          nlinarith [hlam]
-        nlinarith
+          have ha := mul_le_mul_of_nonneg_right
+            (by linarith only [hL] : 1 + Real.log (N : ℝ) ≤ Real.log (N : ℝ) + 5)
+            (sq_nonneg (Real.log (N : ℝ) + 5))
+          have hb := mul_le_mul_of_nonneg_right
+            (by linarith only [hL] : (1 : ℝ) ≤ Real.log (N : ℝ) + 5)
+            (pow_nonneg (by linarith only [hL] : 0 ≤ Real.log (N : ℝ) + 5) 3)
+          linarith only [ha, hb,
+            show (Real.log (N : ℝ) + 5) * (Real.log (N : ℝ) + 5) ^ 2 = (Real.log (N : ℝ) + 5) ^ 3 by ring,
+            show (Real.log (N : ℝ) + 5) * (Real.log (N : ℝ) + 5) ^ 3 = (Real.log (N : ℝ) + 5) ^ 4 by ring]
+        have hm := mul_le_mul_of_nonneg_left h1 hlam0.le
+        linarith only [hm, hlam_L5_4, hlamN_5,
+          show lam * (Real.log (N : ℝ) + 5) ^ 2 * (200 * (1 + Real.log (N : ℝ))) =
+            200 * (lam * ((1 + Real.log (N : ℝ)) * (Real.log (N : ℝ) + 5) ^ 2)) by ring]
       calc (1 / 4 : ℝ) * η ^ 2 * lam ^ 2 * (w * b) + 2 * η ^ 2 * lam ^ 2 * b ^ 2
           = η * lam * (η * lam * ((1 / 4 : ℝ) * (w * b) + 2 * b ^ 2)) := by ring
         _ ≤ η * lam * ((1 / 4 : ℝ) * lam * (3 * (Real.log (N : ℝ) + 5) ^ 2)) := by
-            apply mul_le_mul_of_nonneg_left _ (by positivity); nlinarith
+            apply mul_le_mul_of_nonneg_left _ (by positivity)
+            exact mul_le_mul (mul_le_mul_of_nonneg_right hη1 hlam0.le) hwb (by positivity) (by positivity)
         _ ≤ η * lam * (lam * (Real.log (N : ℝ) + 5) ^ 2) := by
-            apply mul_le_mul_of_nonneg_left _ (by positivity); nlinarith
+            apply mul_le_mul_of_nonneg_left _ (by positivity)
+            linarith only [mul_nonneg hlam0.le (sq_nonneg (Real.log (N : ℝ) + 5))]
         _ ≤ η * lam * (1 / (200 * (1 + Real.log (N : ℝ)))) :=
             mul_le_mul_of_nonneg_left hbd (by positivity)
         _ ≤ η * lam * NE / (200 * (1 + Real.log (N : ℝ))) := by
@@ -1959,61 +2148,125 @@ private lemma est_lower_step_scalar
       have h1 := le_trans (le_abs_self _) (by rw [abs_mul] : |(w' - w) * (p' - p)| = |w' - w| * |p' - p|)
       have h2 := mul_le_mul hdw_abs hdp_abs (abs_nonneg _) (by positivity)
       have h3 := mul_le_mul_of_nonneg_left hdb_abs (by positivity : 0 ≤ (1 / 4 : ℝ) * (η * (p * e + lam * w)))
-      linarith
+      linarith only [h1, h2, h3,
+        show (η * (p * e + lam * w)) * ((1 / 4 : ℝ) * |b' - b|) =
+          (1 / 4 : ℝ) * (η * (p * e + lam * w)) * |b' - b| by ring,
+        show (1 / 4 : ℝ) * (η * (p * e + lam * w)) * (η * (x * e + lam * b)) =
+          (1 / 4 : ℝ) * η ^ 2 * (p * e + lam * w) * (x * e + lam * b) by ring]
     have hwRp : w * Rp ≤ 2 * η ^ 2 * (x ^ 2 * e ^ 2 + lam ^ 2 * b ^ 2) := by
       have h1 := mul_le_mul_of_nonneg_left (le_trans (le_abs_self _) hRp_bd) hw_pos.le
       have hsq := pow_le_pow_left₀ (abs_nonneg _) hdb_abs 2; rw [sq_abs] at hsq
-      have hwpRp : w * Rp ≤ (w * p) * (b' - b) ^ 2 := by nlinarith
-      nlinarith [hwp, sq_nonneg (x * e - lam * b), sq_nonneg (b' - b)]
+      have h2 := mul_le_mul hwp hsq (sq_nonneg _) zero_le_one
+      have h3 : (η * (x * e + lam * b)) ^ 2 ≤ 2 * η ^ 2 * (x ^ 2 * e ^ 2 + lam ^ 2 * b ^ 2) := by
+        have hid : 2 * η ^ 2 * (x ^ 2 * e ^ 2 + lam ^ 2 * b ^ 2) - (η * (x * e + lam * b)) ^ 2 =
+            η ^ 2 * (x * e - lam * b) ^ 2 := by ring
+        linarith only [hid, mul_nonneg (sq_nonneg η) (sq_nonneg (x * e - lam * b))]
+      linarith only [h1, h2, h3, show w * (p * (b' - b) ^ 2) = w * p * (b' - b) ^ 2 by ring]
+    have hpx_half : p * x ≤ 1 / 2 := by
+      have hm := mul_le_mul hp_half hx_le1 hx_nn (by norm_num); linarith only [hm]
+    have hx2_one : x ^ 2 ≤ 1 := by
+      have hm := mul_le_mul hx_le1 hx_le1 hx_nn zero_le_one; linarith only [hm]
+    have hη2_16 : η ^ 2 ≤ 1 / 16 := by nlinarith only [hη0, hη1]
+    have he2_e : e ^ 2 ≤ e := by nlinarith only [he0, he1]
+    have hEst_nn : 0 ≤ Est := div_nonneg (mul_nonneg hlam0.le (by positivity)) hD_pos.le
     by_cases he_big : 2 * Est ≤ e
-    · have h1 : (1 / 4 : ℝ) * e ≤ (1 - η * D) * (e - grokCe N * Est) := by nlinarith
+    · have h1 : (1 / 4 : ℝ) * e ≤ (1 - η * D) * (e - grokCe N * Est) := by
+        have hce_e' : grokCe N * Est ≤ Est := by
+          have hm := mul_le_mul_of_nonneg_right hce_hi.le hEst_nn; linarith only [hm]
+        have hm := mul_le_mul (by linarith only [hηD_le] : (1 / 2 : ℝ) ≤ 1 - η * D)
+          (by linarith only [he_big, hce_e'] : e / 2 ≤ e - grokCe N * Est)
+          (by linarith only [he0]) (by linarith only [hηD_le])
+        linarith only [hm]
       have h2 : (1 / 4 : ℝ) * η ^ 2 * p * e * (x * e) + 2 * η ^ 2 * x ^ 2 * e ^ 2 ≤ (5 / 32 : ℝ) * e := by
-        have hpx : p * x ≤ 1 / 2 := by nlinarith
-        have hx2 : x ^ 2 ≤ 1 := by nlinarith
-        nlinarith
+        have hco : (1 / 4 : ℝ) * (p * x) + 2 * x ^ 2 ≤ 17 / 8 := by linarith only [hpx_half, hx2_one]
+        have hm1 := mul_le_mul hη2_16 hco (by positivity) (by norm_num)
+        have hm2 := mul_le_mul hm1 he2_e (sq_nonneg e) (by norm_num)
+        linarith only [hm2,
+          show (1 / 4 : ℝ) * η ^ 2 * p * e * (x * e) + 2 * η ^ 2 * x ^ 2 * e ^ 2 =
+            η ^ 2 * ((1 / 4 : ℝ) * (p * x) + 2 * x ^ 2) * e ^ 2 by ring]
       have h3 : (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) ≤ (1 / 32 : ℝ) * e := by
-        have : lam * b ≤ 1 / 100 := by nlinarith
-        have : lam * w ≤ 1 / 100 := by nlinarith
-        nlinarith
+        have ha : p * (lam * b) ≤ 1 / 100 := by
+          have hm := mul_le_mul hp_half hlam_b (by positivity) (by norm_num); linarith only [hm]
+        have hb : x * (lam * w) ≤ 1 / 100 := by
+          have hm := mul_le_mul hx_le1 hlam_w (by positivity) zero_le_one; linarith only [hm]
+        have hm := mul_le_mul_of_nonneg_right
+          (mul_le_mul hη2_16 (by linarith only [ha, hb] : p * (lam * b) + x * (lam * w) ≤ 1 / 50) (by positivity) (by norm_num)) he0
+        linarith only [hm,
+          show (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) =
+            (1 / 4 : ℝ) * (η ^ 2 * (p * (lam * b) + x * (lam * w)) * e) by ring]
       have hEst_big : Est' - Est ≤ (1 / 100 : ℝ) * (η * e) + η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by
-        have h4 : η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * e * NE ≤ (1 / 100 : ℝ) * (η * e) := by nlinarith
+        have h4 : η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * e * NE ≤ (1 / 100 : ℝ) * (η * e) := by
+          have hm := mul_le_mul_of_nonneg_right h50_e (mul_nonneg hη0.le he0)
+          linarith only [hm,
+            show η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * e * NE =
+              50 * (Real.log (N : ℝ) + 5) ^ 3 * lam * NE * (η * e) by ring]
         have h5 : η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * (lam * (Real.log (N : ℝ) + 5)) * NE ≤
             η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by
           rw [show η * lam * NE / (8 * (1 + Real.log (N : ℝ))) =
             (1 / (8 * (1 + Real.log (N : ℝ)))) * (η * lam * NE) by ring]
-          linarith [mul_le_mul_of_nonneg_right h50_lam (show 0 ≤ η * lam * NE by positivity)]
-        linarith [hEst_p3_raw, h4, h5]
-      have hbud : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
-      linarith [he_id, h1, hwp_p, hwRp, h2, h3, hlam_sq_p3, hEst_big, hbud, hce_lo, hce_hi]
+          have hm := mul_le_mul_of_nonneg_right h50_lam (by positivity : 0 ≤ η * lam * NE)
+          linarith only [hm,
+            show η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * (lam * (Real.log (N : ℝ) + 5)) * NE =
+              50 * (Real.log (N : ℝ) + 5) ^ 4 * lam * (η * lam * NE) by ring]
+        linarith only [hEst_p3_raw, h4, h5,
+          show η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * (e + lam * (Real.log (N : ℝ) + 5)) * NE =
+            η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * e * NE +
+            η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * (lam * (Real.log (N : ℝ) + 5)) * NE by ring]
+      have hce_Est : grokCe N * (Est' - Est) ≤
+          (1 / 100 : ℝ) * (η * e) + η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by
+        have hU_nn : 0 ≤ (1 / 100 : ℝ) * (η * e) + η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by positivity
+        exact le_trans (mul_le_mul_of_nonneg_left hEst_big (by linarith only [hce_lo]))
+          (by have hm := mul_le_mul_of_nonneg_right hce_hi.le hU_nn; linarith only [hm])
+      have hηe_e : (1 / 100 : ℝ) * (η * e) ≤ (1 / 400 : ℝ) * e := by
+        have hm := mul_le_mul_of_nonneg_right hη1 he0; linarith only [hm]
+      have hbud_nn : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
+      linarith only [he_id, h1, hwp_p, hwRp, h2, h3, hlam_sq_p3, hce_Est, hηe_e, hbud_nn, he0,
+        show (1 / 4 : ℝ) * η ^ 2 * (p * e + lam * w) * (x * e + lam * b) =
+          (1 / 4 : ℝ) * η ^ 2 * p * e * (x * e) +
+          (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) +
+          (1 / 4 : ℝ) * η ^ 2 * lam ^ 2 * (w * b) by ring,
+        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
+        show η * lam * NE / (200 * (1 + Real.log (N : ℝ))) = (1 / 200 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
+        show η * lam * NE / (8 * (1 + Real.log (N : ℝ))) = (1 / 8 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring]
     · push_neg at he_big
-      have he_le_lam : e ≤ 2 * lam * NE / D := by dsimp only [Est, grokEst] at he_big; linarith
+      have he_le_lam : e ≤ 2 * lam * NE / D := by
+        dsimp only [Est, grokEst] at he_big; linarith only [he_big, show 2 * (lam * NE / D) = 2 * lam * NE / D by ring]
       have he_le_8L : e ≤ 8 * Real.log (N : ℝ) * lam * NE := by
         calc e ≤ 2 * lam * NE / D := he_le_lam
           _ ≤ 2 * lam * NE / (1 / (4 * Real.log (N : ℝ))) :=
               div_le_div_of_nonneg_left (by positivity) (by positivity) hD_lo
           _ = 8 * Real.log (N : ℝ) * lam * NE := by field_simp [hL_pos.ne']; ring
-      have hNE_2L : NE ≤ 2 * (1 + Real.log (N : ℝ)) := by linarith [hNE_hi]
+      have hNE_2L : NE ≤ 2 * (1 + Real.log (N : ℝ)) := by linarith only [hNE_hi]
       have he2_p3 : (1 / 4 : ℝ) * η ^ 2 * p * e * (x * e) + 2 * η ^ 2 * x ^ 2 * e ^ 2 ≤
           η * lam * NE / (200 * (1 + Real.log (N : ℝ))) := by
-        have hpx : p * x ≤ 1 / 2 := by nlinarith
-        have hx2 : x ^ 2 ≤ 1 := by nlinarith
-        have hcoef : (1 / 4 : ℝ) * p * x + 2 * x ^ 2 ≤ 17 / 8 := by linarith
-        have he_hi_16 : e ≤ 16 * Real.log (N : ℝ) * lam * (1 + Real.log (N : ℝ)) := by nlinarith [he_le_8L, hNE_2L]
+        have hcoef : (1 / 4 : ℝ) * p * x + 2 * x ^ 2 ≤ 17 / 8 := by linarith only [hpx_half, hx2_one]
+        have he_hi_16 : e ≤ 16 * Real.log (N : ℝ) * lam * (1 + Real.log (N : ℝ)) := by
+          have hm := mul_le_mul_of_nonneg_left hNE_2L (by positivity : 0 ≤ 8 * Real.log (N : ℝ) * lam)
+          linarith only [he_le_8L, hm]
         have hlam_c : 68 * Real.log (N : ℝ) ^ 2 * (1 + Real.log (N : ℝ)) * lam ≤
             1 / (200 * (1 + Real.log (N : ℝ))) := by
-          rw [le_div_iff₀ (by linarith)]
+          rw [le_div_iff₀ (by linarith only [hL])]
           have h1 : Real.log (N : ℝ) ^ 2 * (1 + Real.log (N : ℝ)) ^ 2 ≤ (1 + Real.log (N : ℝ)) ^ 4 := by
-            have : Real.log (N : ℝ) ^ 2 ≤ (1 + Real.log (N : ℝ)) ^ 2 := by nlinarith
-            nlinarith [sq_nonneg (1 + Real.log (N : ℝ))]
+            have ha := pow_le_pow_left₀ hL_pos.le (by linarith only [hL] : Real.log (N : ℝ) ≤ 1 + Real.log (N : ℝ)) 2
+            have hm := mul_le_mul_of_nonneg_right ha (sq_nonneg (1 + Real.log (N : ℝ)))
+            linarith only [hm,
+              show (1 + Real.log (N : ℝ)) ^ 2 * (1 + Real.log (N : ℝ)) ^ 2 = (1 + Real.log (N : ℝ)) ^ 4 by ring]
           have h2 : lam * (1 + Real.log (N : ℝ)) ^ 4 ≤ 1 / 100000 := by
-            have : (1 : ℝ) ≤ (N : ℝ) := by linarith
-            nlinarith [hlam]
-          nlinarith
+            have hm := mul_le_mul_of_nonneg_right
+              (le_mul_of_one_le_right hlam0.le (by linarith only [hN_ge] : (1 : ℝ) ≤ (N : ℝ)))
+              (pow_nonneg (by linarith only [hL] : 0 ≤ 1 + Real.log (N : ℝ)) 4)
+            linarith only [hm, hlam]
+          have hm := mul_le_mul_of_nonneg_left h1 hlam0.le
+          linarith only [hm, h2,
+            show 68 * Real.log (N : ℝ) ^ 2 * (1 + Real.log (N : ℝ)) * lam * (200 * (1 + Real.log (N : ℝ))) =
+              13600 * (lam * (Real.log (N : ℝ) ^ 2 * (1 + Real.log (N : ℝ)) ^ 2)) by ring]
         calc (1 / 4 : ℝ) * η ^ 2 * p * e * (x * e) + 2 * η ^ 2 * x ^ 2 * e ^ 2
             = η * e * (η * (((1 / 4 : ℝ) * p * x + 2 * x ^ 2) * e)) := by ring
           _ ≤ η * (16 * Real.log (N : ℝ) * lam * (1 + Real.log (N : ℝ))) *
-                ((1 / 4 : ℝ) * ((17 / 8 : ℝ) * (8 * Real.log (N : ℝ) * lam * NE))) := by
-              nlinarith [hcoef, he_le_8L, he_hi_16, he0, hη0, hη1]
+                ((1 / 4 : ℝ) * ((17 / 8 : ℝ) * (8 * Real.log (N : ℝ) * lam * NE))) :=
+              mul_le_mul (mul_le_mul_of_nonneg_left he_hi_16 hη0.le)
+                (mul_le_mul hη1 (mul_le_mul hcoef he_le_8L he0 (by norm_num)) (by positivity) (by norm_num))
+                (by positivity) (by positivity)
           _ = (68 * Real.log (N : ℝ) ^ 2 * (1 + Real.log (N : ℝ)) * lam) * (η * lam * NE) := by ring
           _ ≤ (1 / (200 * (1 + Real.log (N : ℝ)))) * (η * lam * NE) :=
               mul_le_mul_of_nonneg_right hlam_c (by positivity)
@@ -2021,58 +2274,77 @@ private lemma est_lower_step_scalar
       have hcr_p3 : (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) ≤
           η * lam * NE / (200 * (1 + Real.log (N : ℝ))) := by
         have hpbwx : p * b + w * x ≤ Real.log (N : ℝ) + 5 := by
-          have : w * x ≤ 2 * Real.sqrt (Real.log (N : ℝ)) := by nlinarith
-          have : p * b ≤ (1 / 2 : ℝ) * (Real.log (N : ℝ) + 4) := by nlinarith
-          linarith
+          have h1 : w * x ≤ 2 * Real.sqrt (Real.log (N : ℝ)) := by
+            have hm := mul_le_mul_of_nonneg_left hx_le1 hw_pos.le; linarith only [hm, hw_hi]
+          have h2 : p * b ≤ (1 / 2 : ℝ) * (Real.log (N : ℝ) + 4) :=
+            mul_le_mul hp_half hb_hi hb_pos.le (by norm_num)
+          linarith only [h1, h2, hsb_le_L, hL]
         have hlam_c : (1 / 2 : ℝ) * Real.log (N : ℝ) * (Real.log (N : ℝ) + 5) * lam ≤
             1 / (200 * (1 + Real.log (N : ℝ))) := by
-          rw [le_div_iff₀ (by linarith)]
+          rw [le_div_iff₀ (by linarith only [hL])]
           have h1 : (1 + Real.log (N : ℝ)) * Real.log (N : ℝ) * (Real.log (N : ℝ) + 5) ≤
-              (Real.log (N : ℝ) + 5) ^ 4 := by nlinarith
-          have h2 : lam * (Real.log (N : ℝ) + 5) ^ 4 ≤ 3 * lam * (N : ℝ) := by
-            nlinarith [log_add_5_pow4_le hN, hlam0]
-          have h3 : lam * (N : ℝ) ≤ 1 / 100000 := by
-            have : (1 : ℝ) ≤ (1 + Real.log (N : ℝ)) ^ 4 := by nlinarith
-            nlinarith [hlam]
-          nlinarith
+              (Real.log (N : ℝ) + 5) ^ 4 := by
+            have ha := mul_le_mul (by linarith only [hL] : 1 + Real.log (N : ℝ) ≤ Real.log (N : ℝ) + 5)
+              (by linarith only [hL] : Real.log (N : ℝ) ≤ Real.log (N : ℝ) + 5) hL_pos.le (by linarith only [hL])
+            have hb := mul_le_mul_of_nonneg_right ha (by linarith only [hL] : 0 ≤ Real.log (N : ℝ) + 5)
+            have hc := mul_le_mul_of_nonneg_right (by linarith only [hL] : (1 : ℝ) ≤ Real.log (N : ℝ) + 5)
+              (pow_nonneg (by linarith only [hL] : 0 ≤ Real.log (N : ℝ) + 5) 3)
+            linarith only [hb, hc,
+              show (Real.log (N : ℝ) + 5) * (Real.log (N : ℝ) + 5) * (Real.log (N : ℝ) + 5) =
+                (Real.log (N : ℝ) + 5) ^ 3 by ring,
+              show (Real.log (N : ℝ) + 5) * (Real.log (N : ℝ) + 5) ^ 3 = (Real.log (N : ℝ) + 5) ^ 4 by ring]
+          have hm := mul_le_mul_of_nonneg_left h1 hlam0.le
+          linarith only [hm, hlam_L5_4, hlamN_5,
+            show (1 / 2 : ℝ) * Real.log (N : ℝ) * (Real.log (N : ℝ) + 5) * lam * (200 * (1 + Real.log (N : ℝ))) =
+              100 * (lam * ((1 + Real.log (N : ℝ)) * Real.log (N : ℝ) * (Real.log (N : ℝ) + 5))) by ring]
         calc (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e))
             = (1 / 4 : ℝ) * η * (η * lam * ((p * b + w * x) * e)) := by ring
-          _ ≤ (1 / 4 : ℝ) * (1 / 4 : ℝ) * (η * lam * ((Real.log (N : ℝ) + 5) * (8 * Real.log (N : ℝ) * lam * NE))) := by
-              nlinarith [hpbwx, he_le_8L, he0, hη0, hη1]
+          _ ≤ (1 / 4 : ℝ) * (1 / 4 : ℝ) * (η * lam * ((Real.log (N : ℝ) + 5) * (8 * Real.log (N : ℝ) * lam * NE))) :=
+              mul_le_mul (mul_le_mul_of_nonneg_left hη1 (by norm_num))
+                (mul_le_mul_of_nonneg_left (mul_le_mul hpbwx he_le_8L he0 (by positivity)) (by positivity))
+                (by positivity) (by norm_num)
           _ = ((1 / 2 : ℝ) * Real.log (N : ℝ) * (Real.log (N : ℝ) + 5) * lam) * (η * lam * NE) := by ring
           _ ≤ (1 / (200 * (1 + Real.log (N : ℝ)))) * (η * lam * NE) :=
               mul_le_mul_of_nonneg_right hlam_c (by positivity)
           _ = η * lam * NE / (200 * (1 + Real.log (N : ℝ))) := by ring
       have hEst_tiny_p3 : Est' - Est ≤ η * lam * NE / (20 * (1 + Real.log (N : ℝ))) +
           η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by
-        -- Substitute `e ≤ 8 L lam NE ≤ 8 (L + 5) lam NE` directly into `hEst_p3_raw`!
         have h4 : η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * e * NE ≤
             η * lam * NE / (20 * (1 + Real.log (N : ℝ))) := by
-          have hsub : e ≤ 8 * (Real.log (N : ℝ) + 5) * lam * NE := by nlinarith [he_le_8L]
+          have hsub : e ≤ 8 * (Real.log (N : ℝ) + 5) * lam * NE := by
+            have hm := mul_le_mul_of_nonneg_right (by linarith only [hL] : Real.log (N : ℝ) ≤ Real.log (N : ℝ) + 5)
+              (by positivity : 0 ≤ 8 * lam * NE)
+            linarith only [he_le_8L, hm]
           have hcoeff : 400 * (Real.log (N : ℝ) + 5) ^ 4 * lam * NE ≤
               1 / (20 * (1 + Real.log (N : ℝ))) := by
-            rw [le_div_iff₀ (by linarith)]
-            have h1 : (Real.log (N : ℝ) + 5) ^ 4 * lam ≤ 3 * lam * (N : ℝ) := by
-              nlinarith [log_add_5_pow4_le hN, hlam0]
+            rw [le_div_iff₀ (by linarith only [hL])]
             have h2 : 400 * (3 * lam * (N : ℝ)) * (2 * (1 + Real.log (N : ℝ))) *
                 (20 * (1 + Real.log (N : ℝ))) =
                 48000 * (lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2) := by ring
             have h3 : lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2 * (144 : ℝ) ≤
                 lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 4 := by
-              have : (144 : ℝ) ≤ (1 + Real.log (N : ℝ)) ^ 2 := by nlinarith
-              nlinarith
-            have h4_le : 400 * (Real.log (N : ℝ) + 5) ^ 4 * lam * NE * (20 * (1 + Real.log (N : ℝ))) ≤
-                48000 * (lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2) := by
-              have := mul_le_mul_of_nonneg_left hNE_2L
-                (by positivity : 0 ≤ 400 * (Real.log (N : ℝ) + 5) ^ 4 * lam)
-              nlinarith
-            nlinarith [h2, h3, h4_le, hlam]
+              have ha : (144 : ℝ) ≤ (1 + Real.log (N : ℝ)) ^ 2 := by nlinarith only [hL]
+              have hm := mul_le_mul_of_nonneg_left ha (by positivity : 0 ≤ lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2)
+              linarith only [hm,
+                show lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 2 * (1 + Real.log (N : ℝ)) ^ 2 =
+                  lam * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ 4 by ring]
+            have h4a := mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hNE_2L (by positivity : 0 ≤ 400 * (Real.log (N : ℝ) + 5) ^ 4 * lam))
+              (by linarith only [hL] : 0 ≤ 20 * (1 + Real.log (N : ℝ)))
+            have h4b := mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hlam_L5_4 (by norm_num : (0 : ℝ) ≤ 400))
+              (by positivity : 0 ≤ 2 * (1 + Real.log (N : ℝ)) * (20 * (1 + Real.log (N : ℝ))))
+            linarith only [h4a, h4b, h2, h3, hlam,
+              show 400 * (Real.log (N : ℝ) + 5) ^ 4 * lam * (2 * (1 + Real.log (N : ℝ))) * (20 * (1 + Real.log (N : ℝ))) =
+                400 * (lam * (Real.log (N : ℝ) + 5) ^ 4) * (2 * (1 + Real.log (N : ℝ)) * (20 * (1 + Real.log (N : ℝ)))) by ring,
+              show 400 * (3 * lam * (N : ℝ)) * (2 * (1 + Real.log (N : ℝ)) * (20 * (1 + Real.log (N : ℝ)))) =
+                400 * (3 * lam * (N : ℝ)) * (2 * (1 + Real.log (N : ℝ))) * (20 * (1 + Real.log (N : ℝ))) by ring]
           calc η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * e * NE
               ≤ η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) *
                   (8 * (Real.log (N : ℝ) + 5) * lam * NE) * NE := by
                 have := mul_le_mul_of_nonneg_left hsub
                   (by positivity : 0 ≤ η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam))
-                exact mul_le_mul_of_nonneg_right this (by positivity)
+                exact mul_le_mul_of_nonneg_right this (by linarith only [hNE_ge1])
             _ = (400 * (Real.log (N : ℝ) + 5) ^ 4 * lam * NE) * (η * lam * NE) := by ring
             _ ≤ (1 / (20 * (1 + Real.log (N : ℝ)))) * (η * lam * NE) :=
                 mul_le_mul_of_nonneg_right hcoeff (by positivity)
@@ -2081,11 +2353,32 @@ private lemma est_lower_step_scalar
             η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by
           rw [show η * lam * NE / (8 * (1 + Real.log (N : ℝ))) =
             (1 / (8 * (1 + Real.log (N : ℝ)))) * (η * lam * NE) by ring]
-          linarith [mul_le_mul_of_nonneg_right h50_lam (show 0 ≤ η * lam * NE by positivity)]
-        linarith [hEst_p3_raw, h4, h5]
-      have hce_nn : 0 ≤ (1 - η * D) * (e - grokCe N * Est) := mul_nonneg (by linarith) (by linarith)
-      have hbud : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
-      linarith [he_id, hce_nn, hwp_p, hwRp, he2_p3, hcr_p3, hlam_sq_p3, hEst_tiny_p3, hbud, hce_lo, hce_hi]
+          have hm := mul_le_mul_of_nonneg_right h50_lam (by positivity : 0 ≤ η * lam * NE)
+          linarith only [hm,
+            show η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * (lam * (Real.log (N : ℝ) + 5)) * NE =
+              50 * (Real.log (N : ℝ) + 5) ^ 4 * lam * (η * lam * NE) by ring]
+        linarith only [hEst_p3_raw, h4, h5,
+          show η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * (e + lam * (Real.log (N : ℝ) + 5)) * NE =
+            η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * e * NE +
+            η * (50 * (Real.log (N : ℝ) + 5) ^ 3 * lam) * (lam * (Real.log (N : ℝ) + 5)) * NE by ring]
+      have hce_Est : grokCe N * (Est' - Est) ≤ η * lam * NE / (20 * (1 + Real.log (N : ℝ))) +
+          η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by
+        have hU_nn : 0 ≤ η * lam * NE / (20 * (1 + Real.log (N : ℝ))) +
+            η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by positivity
+        exact le_trans (mul_le_mul_of_nonneg_left hEst_tiny_p3 (by linarith only [hce_lo]))
+          (by have hm := mul_le_mul_of_nonneg_right hce_hi.le hU_nn; linarith only [hm])
+      have hce_nn : 0 ≤ (1 - η * D) * (e - grokCe N * Est) :=
+        mul_nonneg (by linarith only [hηD_le]) (by linarith only [hce_e])
+      have hbud_nn : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
+      linarith only [he_id, hce_nn, hwp_p, hwRp, he2_p3, hcr_p3, hlam_sq_p3, hce_Est, hbud_nn,
+        show (1 / 4 : ℝ) * η ^ 2 * (p * e + lam * w) * (x * e + lam * b) =
+          (1 / 4 : ℝ) * η ^ 2 * p * e * (x * e) +
+          (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) +
+          (1 / 4 : ℝ) * η ^ 2 * lam ^ 2 * (w * b) by ring,
+        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
+        show η * lam * NE / (200 * (1 + Real.log (N : ℝ))) = (1 / 200 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
+        show η * lam * NE / (20 * (1 + Real.log (N : ℝ))) = (1 / 20 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
+        show η * lam * NE / (8 * (1 + Real.log (N : ℝ))) = (1 / 8 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring]
 
 /-! ### 4. Clean Phase 2 Escape, Phase 3 Lock & Collapse, Full `(N+2)`-Param Theorem & Witness -/
 
