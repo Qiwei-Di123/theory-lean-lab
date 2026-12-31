@@ -1054,8 +1054,8 @@ lemma hasDerivAt_fullIndPopCE_B_line {m d : ℕ} (hm : 0 < m)
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun k _ => by ring
   unfold fullIndPopCE
-  have hs := (HasDerivAt.sum fun x (_ : x ∈ Finset.univ) =>
-    HasDerivAt.sum fun u (_ : u ∈ Finset.univ) => hloss x u).const_mul _
+  have hs := (HasDerivAt.fun_sum (u := Finset.univ) fun x _ =>
+    HasDerivAt.fun_sum (u := Finset.univ) fun u _ => hloss x u).const_mul _
   convert hs using 1
   unfold matFrobInner fullGradB
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.sum_apply, Finset.mul_sum, Finset.sum_mul]
