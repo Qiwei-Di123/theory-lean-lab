@@ -1472,7 +1472,7 @@ private lemma est_rat_identity
   field_simp [hD, hD']
   rw [hD_eq]; ring
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 4000000 in
 /-- Key 1-step preservation of `grokCe N * grokEst ≤ e` (unified for Phase 2 and Phase 3!). -/
 private lemma est_lower_step_scalar
     {N : ℕ} (hN : 65536 ≤ N) {η lam b w m p p' e b' w' m' : ℝ}
@@ -1658,7 +1658,8 @@ private lemma est_lower_step_scalar
       have h2 : 1 / (100 * (1 + Real.log (N : ℝ)) ^ 2) ≤ 1 / (50 * (1 + Real.log (N : ℝ))) :=
         one_div_le_one_div_of_le (by positivity) (by nlinarith only [hL])
       linarith only [hld, h1, h2,
-        show 2 * (1 / (50 * (1 + Real.log (N : ℝ)))) = 1 / (25 * (1 + Real.log (N : ℝ))) by ring]
+        show 2 * (1 / (50 * (1 + Real.log (N : ℝ)))) = 1 / (25 * (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring]
     -- Exact cancellation bound on `Est' - Est`!
     have hEst_p2 : Est' - Est ≤
         lam * x * (η * x * e) / D' + η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by
@@ -1754,22 +1755,24 @@ private lemma est_lower_step_scalar
         have hm1 := mul_le_mul hη2 (by linarith only [hpx, hx2] : (1 / 4 : ℝ) * p * x + x ^ 2 ≤ 9 / 8)
           (by positivity) (by norm_num)
         have hm2 := mul_le_mul hm1 he2 (sq_nonneg e) (by norm_num)
-        linarith only [hm2]
+        linarith only [hm2, he0]
       have h3 : 2 * lam * (η * e) ≤ (1 / 16 : ℝ) * e := by
         have hm := mul_le_mul hlam1 hη1 hη0.le (by norm_num)
         have hm2 := mul_le_mul_of_nonneg_right hm he0
-        linarith only [hm2, show 2 * lam * (η * e) = 2 * (lam * η * e) by ring]
+        linarith only [hm2, he0, show 2 * lam * (η * e) = 2 * (lam * η * e) by ring]
       have hce_Est : grokCe N * (Est' - Est) ≤
           2 * lam * (η * e) + η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by
         have hU_nn : 0 ≤ 2 * lam * (η * e) + η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by positivity
-        exact le_trans (mul_le_mul_of_nonneg_left (le_trans hEst_p2 (by linarith only [hx2_div]))
+        exact le_trans (mul_le_mul_of_nonneg_left (le_trans hEst_p2 (add_le_add hx2_div le_rfl))
             (by linarith only [hce_lo]))
-          (by have hm := mul_le_mul_of_nonneg_right hce_hi.le hU_nn; linarith only [hm])
+          (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hce_hi.le hU_nn)
       have hce_q : (w' - w) * (p' - p) + w * Rp ≤ (1 / 8 : ℝ) * e := le_trans hquad_p2 h2
       have hbud_nn : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
       linarith only [he_id, h1, hce_q, h3, hce_Est, hbud_nn, he0,
-        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
-        show η * lam * NE / (25 * (1 + Real.log (N : ℝ))) = (1 / 25 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring]
+        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring,
+        show η * lam * NE / (25 * (1 + Real.log (N : ℝ))) = (1 / 25 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring]
     · push_neg at he_big
       have he_le_lam : e ≤ 2 * lam * NE / D := by
         dsimp only [Est, grokEst] at he_big; linarith only [he_big, show 2 * (lam * NE / D) = 2 * lam * NE / D by ring]
@@ -1785,8 +1788,8 @@ private lemma est_lower_step_scalar
                 mul_le_mul (by linarith only [hpx_D, hx2_D]) he_le_lam he0 (by positivity)
             _ = (9 / 4 : ℝ) * (lam * NE) := by field_simp [hD_pos.ne']; ring
         have hNE_2L : NE ≤ 2 * (1 + Real.log (N : ℝ)) := by
-          have hxb := x_mul_b_le_one_add_log hN2 hb_pos.le hw_pos.le hwp
-          dsimp only [NE, x, p]; linarith only [hxb, hL]
+          have hxb := x_mul_b_le_one_add_log hN2 hb_pos.le hw_pos.le (hp_eq ▸ hwp)
+          dsimp only [NE, x]; rw [hp_eq]; linarith only [hxb, hL]
         have he_small : e ≤ 4 * lam * (N : ℝ) * (1 + Real.log (N : ℝ)) := by
           calc e ≤ 2 * lam * NE / D := he_le_lam
             _ ≤ 2 * lam * NE / (1 / (N : ℝ)) :=
@@ -1827,18 +1830,21 @@ private lemma est_lower_step_scalar
           η * lam * NE / (25 * (1 + Real.log (N : ℝ))) + η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by
         have hU_nn : 0 ≤ η * lam * NE / (25 * (1 + Real.log (N : ℝ))) +
             η * lam * NE / (25 * (1 + Real.log (N : ℝ))) := by positivity
-        exact le_trans (mul_le_mul_of_nonneg_left (le_trans hEst_p2 (by linarith only [h3]))
+        exact le_trans (mul_le_mul_of_nonneg_left (le_trans hEst_p2 (add_le_add h3 le_rfl))
             (by linarith only [hce_lo]))
-          (by have hm := mul_le_mul_of_nonneg_right hce_hi.le hU_nn; linarith only [hm])
+          (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hce_hi.le hU_nn)
       have hce_nn : 0 ≤ (1 - η * D) * (e - grokCe N * Est) :=
         mul_nonneg (by linarith only [hηD_le]) (by linarith only [hce_e])
       have hce_q : (w' - w) * (p' - p) + w * Rp ≤ η * lam * NE / (20 * (1 + Real.log (N : ℝ))) :=
         le_trans hquad_p2 h2
       have hbud_nn : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
       linarith only [he_id, hce_nn, hce_q, hce_Est, hbud_nn,
-        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
-        show η * lam * NE / (20 * (1 + Real.log (N : ℝ))) = (1 / 20 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
-        show η * lam * NE / (25 * (1 + Real.log (N : ℝ))) = (1 / 25 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring]
+        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring,
+        show η * lam * NE / (20 * (1 + Real.log (N : ℝ))) = (1 / 20 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring,
+        show η * lam * NE / (25 * (1 + Real.log (N : ℝ))) = (1 / 25 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring]
   · -- === PHASE 3 BRANCH (`p ≥ grokPtgt N`, so `D ≥ 1/(4 L)` and `D' ≥ 1/(8 L)`) ===
     have hb_gt4 : (4 : ℝ) < b :=
       lt_of_lt_of_le hpb.2.2.2.2.2.1 ((hpb.2.2.2.2.2.2.2.2.2 b).mp (hp_eq ▸ hp_ge))
@@ -1900,7 +1906,9 @@ private lemma est_lower_step_scalar
       have h5 : 1 / (2 * Real.log (N : ℝ)) ≤ grokPtgt N := by
         unfold grokPtgt; rw [div_le_div_iff₀ (by positivity) (by positivity)]
         linarith only [hsb_le_L]
-      linarith only [h2, h3, h4, h5, hp_ge]
+      have h4_eq : 1 / (8 * Real.log (N : ℝ)) = (1 / 4 : ℝ) * (1 / (2 * Real.log (N : ℝ))) := by
+        field_simp [hL_pos.ne']; ring
+      linarith only [h2, h3, h4, h4_eq, h5, hp_ge]
     have hD'_lo : 1 / (8 * Real.log (N : ℝ)) ≤ D' := by
       have hp'2 := pow_le_pow_left₀ (by linarith only [hp_pos] : 0 ≤ (3 / 4 : ℝ) * p) hp'_lo 2
       have hp2 : 1 / (4 * Real.log (N : ℝ)) ≤ p ^ 2 := by
@@ -1927,7 +1935,9 @@ private lemma est_lower_step_scalar
       calc |(w' - w) * (p' * (1 - p')) + w * (p' - p) * (1 - p' - p)|
           ≤ |w' - w| * (p' * (1 - p')) + w * |p' - p| * |1 - p' - p| := by
             have := abs_add_le ((w' - w) * (p' * (1 - p'))) (w * (p' - p) * (1 - p' - p))
-            rwa [abs_mul, abs_mul, abs_mul, abs_of_nonneg hp'1p'_nn, abs_of_pos hw_pos] at this
+            rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_of_pos hp'_pos,
+                abs_of_nonneg (by linarith only [hp'_half]), abs_of_pos hw_pos] at this
+            linarith only [this]
         _ ≤ |w' - w| + w * |p' - p| := by
             have h1 : |w' - w| * (p' * (1 - p')) ≤ |w' - w| * 1 :=
               mul_le_mul_of_nonneg_left hp'1p'_le1 (abs_nonneg _)
@@ -1942,7 +1952,7 @@ private lemma est_lower_step_scalar
       linarith only [hdb_abs, h3]
     have hstep_w : |w' - w| ≤ η * (e + lam * (Real.log (N : ℝ) + 5)) := by
       have h1 := mul_le_mul_of_nonneg_right (by linarith only [hp_half] : p ≤ 1) he0
-      have h2 := mul_le_mul_of_nonneg_left (by nlinarith only [hw_hi, hsb_le_L, hL] : w ≤ Real.log (N : ℝ) + 5) hlam0.le
+      have h2 := mul_le_mul_of_nonneg_left (by nlinarith only [hw_hi, Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ)), hL, sq_nonneg (Real.sqrt (Real.log (N : ℝ)) - 1)] : w ≤ Real.log (N : ℝ) + 5) hlam0.le
       have h3 := mul_le_mul_of_nonneg_left (by linarith only [h1, h2] : p * e + lam * w ≤ e + lam * (Real.log (N : ℝ) + 5)) hη0.le
       linarith only [hdw_abs, h3]
     have hstep_x : |x' - x| ≤ η * (Real.log (N : ℝ) + 5) * (e + lam * (Real.log (N : ℝ) + 5)) := by
@@ -2063,7 +2073,7 @@ private lemma est_lower_step_scalar
         have hid : 50 * (Real.log (N : ℝ) + 5) ^ 3 -
             (8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) +
              32 * Real.log (N : ℝ) ^ 2 * (1 + (Real.log (N : ℝ) + 5))) =
-            10 * Real.log (N : ℝ) ^ 3 + 318 * Real.log (N : ℝ) ^ 2 + 2342 * Real.log (N : ℝ) + 6250 := by ring
+            10 * Real.log (N : ℝ) ^ 3 + 478 * Real.log (N : ℝ) ^ 2 + 3542 * Real.log (N : ℝ) + 6250 := by ring
         linarith only [hid, hL_pos, sq_nonneg (Real.log (N : ℝ)), pow_nonneg hL_pos.le 3]
       have h4 : 8 * Real.log (N : ℝ) * lam * (|b' - b| + |x' - x| * b') ≤
           8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) * lam * S * NE := by
@@ -2081,7 +2091,7 @@ private lemma est_lower_step_scalar
         linarith only [hm,
           show 32 * Real.log (N : ℝ) ^ 2 * lam * ((1 + (Real.log (N : ℝ) + 5)) * S) * NE =
             32 * Real.log (N : ℝ) ^ 2 * (1 + (Real.log (N : ℝ) + 5)) * lam * S * NE by ring]
-      have h3m := mul_le_mul_of_nonneg_right h3 (mul_nonneg (mul_nonneg hlam0.le hS_nn) (by linarith only [hNE_ge1]))
+      have h3m := mul_le_mul_of_nonneg_right h3 (mul_nonneg (mul_nonneg hlam0.le hS_nn) (le_trans zero_le_one hNE_ge1))
       rw [hEst_rat, show lam * (x * (b' - b) * D + (x' - x) * (b' * D - (x + x') * NE) - (p' ^ 2 - p ^ 2) * NE) / (D' * D) =
         lam * (x * (b' - b) * D + (x' - x) * (b' * D)) / (D' * D) +
         lam * (-(x' - x) * (x + x') * NE - (p' ^ 2 - p ^ 2) * NE) / (D' * D) by ring]
@@ -2094,8 +2104,8 @@ private lemma est_lower_step_scalar
           8 * Real.log (N : ℝ) * (1 + (Real.log (N : ℝ) + 5) ^ 2) * lam * S * NE +
           32 * Real.log (N : ℝ) ^ 2 * (1 + (Real.log (N : ℝ) + 5)) * lam * S * NE by ring]
     have hNE_hi : NE ≤ Real.log (N : ℝ) + 5 := by
-      have hxb := x_mul_b_le_one_add_log hN2 hb_pos.le hw_pos.le hwp
-      dsimp only [NE, x, p]; linarith only [hxb]
+      have hxb := x_mul_b_le_one_add_log hN2 hb_pos.le hw_pos.le (hp_eq ▸ hwp)
+      dsimp only [NE, x]; rw [hp_eq]; linarith only [hxb]
     have h50_lam : 50 * (Real.log (N : ℝ) + 5) ^ 4 * lam ≤ 1 / (8 * (1 + Real.log (N : ℝ))) := by
       have h1 : 150 / (100 * (1 + Real.log (N : ℝ)) ^ 2) ≤ 1 / (8 * (1 + Real.log (N : ℝ))) := by
         rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith only [hL]
@@ -2110,10 +2120,12 @@ private lemma est_lower_step_scalar
     have hlam_sq_p3 : (1 / 4 : ℝ) * η ^ 2 * lam ^ 2 * (w * b) + 2 * η ^ 2 * lam ^ 2 * b ^ 2 ≤
         η * lam * NE / (200 * (1 + Real.log (N : ℝ))) := by
       have hwb : (1 / 4 : ℝ) * (w * b) + 2 * b ^ 2 ≤ 3 * (Real.log (N : ℝ) + 5) ^ 2 := by
-        have hw_le : w ≤ Real.log (N : ℝ) + 5 := by nlinarith only [hw_hi, hsb_le_L, hL]
+        have hw_le : w ≤ Real.log (N : ℝ) + 5 := by
+          nlinarith only [hw_hi, Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ)), hL, sq_nonneg (Real.sqrt (Real.log (N : ℝ)) - 1)]
         have hm1 := mul_le_mul hw_le (by linarith only [hb_hi] : b ≤ Real.log (N : ℝ) + 5) hb_pos.le (by positivity)
         have hm2 := pow_le_pow_left₀ hb_pos.le (by linarith only [hb_hi] : b ≤ Real.log (N : ℝ) + 5) 2
-        linarith only [hm1, hm2]
+        linarith only [hm1, hm2, sq_nonneg (Real.log (N : ℝ) + 5),
+          show (Real.log (N : ℝ) + 5) * (Real.log (N : ℝ) + 5) = (Real.log (N : ℝ) + 5) ^ 2 by ring]
       have hbd : lam * (Real.log (N : ℝ) + 5) ^ 2 ≤ 1 / (200 * (1 + Real.log (N : ℝ))) := by
         rw [le_div_iff₀ (by linarith only [hL])]
         have h1 : (1 + Real.log (N : ℝ)) * (Real.log (N : ℝ) + 5) ^ 2 ≤ (Real.log (N : ℝ) + 5) ^ 4 := by
@@ -2145,7 +2157,7 @@ private lemma est_lower_step_scalar
               η * lam * 1 / (200 * (1 + Real.log (N : ℝ))) by ring]
             exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hNE_ge1 (by positivity)) (by positivity)
     have hwp_p : (w' - w) * (p' - p) ≤ (1 / 4 : ℝ) * η ^ 2 * (p * e + lam * w) * (x * e + lam * b) := by
-      have h1 := le_trans (le_abs_self _) (by rw [abs_mul] : |(w' - w) * (p' - p)| = |w' - w| * |p' - p|)
+      have h1 : (w' - w) * (p' - p) ≤ |w' - w| * |p' - p| := le_trans (le_abs_self _) (le_of_eq (abs_mul (w' - w) (p' - p)))
       have h2 := mul_le_mul hdw_abs hdp_abs (abs_nonneg _) (by positivity)
       have h3 := mul_le_mul_of_nonneg_left hdb_abs (by positivity : 0 ≤ (1 / 4 : ℝ) * (η * (p * e + lam * w)))
       linarith only [h1, h2, h3,
@@ -2181,7 +2193,7 @@ private lemma est_lower_step_scalar
         have hco : (1 / 4 : ℝ) * (p * x) + 2 * x ^ 2 ≤ 17 / 8 := by linarith only [hpx_half, hx2_one]
         have hm1 := mul_le_mul hη2_16 hco (by positivity) (by norm_num)
         have hm2 := mul_le_mul hm1 he2_e (sq_nonneg e) (by norm_num)
-        linarith only [hm2,
+        linarith only [hm2, he0,
           show (1 / 4 : ℝ) * η ^ 2 * p * e * (x * e) + 2 * η ^ 2 * x ^ 2 * e ^ 2 =
             η ^ 2 * ((1 / 4 : ℝ) * (p * x) + 2 * x ^ 2) * e ^ 2 by ring]
       have h3 : (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) ≤ (1 / 32 : ℝ) * e := by
@@ -2191,7 +2203,7 @@ private lemma est_lower_step_scalar
           have hm := mul_le_mul hx_le1 hlam_w (by positivity) zero_le_one; linarith only [hm]
         have hm := mul_le_mul_of_nonneg_right
           (mul_le_mul hη2_16 (by linarith only [ha, hb] : p * (lam * b) + x * (lam * w) ≤ 1 / 50) (by positivity) (by norm_num)) he0
-        linarith only [hm,
+        linarith only [hm, he0,
           show (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) =
             (1 / 4 : ℝ) * (η ^ 2 * (p * (lam * b) + x * (lam * w)) * e) by ring]
       have hEst_big : Est' - Est ≤ (1 / 100 : ℝ) * (η * e) + η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by
@@ -2216,7 +2228,7 @@ private lemma est_lower_step_scalar
           (1 / 100 : ℝ) * (η * e) + η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by
         have hU_nn : 0 ≤ (1 / 100 : ℝ) * (η * e) + η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by positivity
         exact le_trans (mul_le_mul_of_nonneg_left hEst_big (by linarith only [hce_lo]))
-          (by have hm := mul_le_mul_of_nonneg_right hce_hi.le hU_nn; linarith only [hm])
+          (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hce_hi.le hU_nn)
       have hηe_e : (1 / 100 : ℝ) * (η * e) ≤ (1 / 400 : ℝ) * e := by
         have hm := mul_le_mul_of_nonneg_right hη1 he0; linarith only [hm]
       have hbud_nn : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
@@ -2225,9 +2237,12 @@ private lemma est_lower_step_scalar
           (1 / 4 : ℝ) * η ^ 2 * p * e * (x * e) +
           (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) +
           (1 / 4 : ℝ) * η ^ 2 * lam ^ 2 * (w * b) by ring,
-        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
-        show η * lam * NE / (200 * (1 + Real.log (N : ℝ))) = (1 / 200 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
-        show η * lam * NE / (8 * (1 + Real.log (N : ℝ))) = (1 / 8 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring]
+        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring,
+        show η * lam * NE / (200 * (1 + Real.log (N : ℝ))) = (1 / 200 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring,
+        show η * lam * NE / (8 * (1 + Real.log (N : ℝ))) = (1 / 8 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring]
     · push_neg at he_big
       have he_le_lam : e ≤ 2 * lam * NE / D := by
         dsimp only [Est, grokEst] at he_big; linarith only [he_big, show 2 * (lam * NE / D) = 2 * lam * NE / D by ring]
@@ -2236,7 +2251,7 @@ private lemma est_lower_step_scalar
           _ ≤ 2 * lam * NE / (1 / (4 * Real.log (N : ℝ))) :=
               div_le_div_of_nonneg_left (by positivity) (by positivity) hD_lo
           _ = 8 * Real.log (N : ℝ) * lam * NE := by field_simp [hL_pos.ne']; ring
-      have hNE_2L : NE ≤ 2 * (1 + Real.log (N : ℝ)) := by linarith only [hNE_hi]
+      have hNE_2L : NE ≤ 2 * (1 + Real.log (N : ℝ)) := by linarith only [hNE_hi, hL]
       have he2_p3 : (1 / 4 : ℝ) * η ^ 2 * p * e * (x * e) + 2 * η ^ 2 * x ^ 2 * e ^ 2 ≤
           η * lam * NE / (200 * (1 + Real.log (N : ℝ))) := by
         have hcoef : (1 / 4 : ℝ) * p * x + 2 * x ^ 2 ≤ 17 / 8 := by linarith only [hpx_half, hx2_one]
@@ -2278,7 +2293,10 @@ private lemma est_lower_step_scalar
             have hm := mul_le_mul_of_nonneg_left hx_le1 hw_pos.le; linarith only [hm, hw_hi]
           have h2 : p * b ≤ (1 / 2 : ℝ) * (Real.log (N : ℝ) + 4) :=
             mul_le_mul hp_half hb_hi hb_pos.le (by norm_num)
-          linarith only [h1, h2, hsb_le_L, hL]
+          have h2sb : 2 * Real.sqrt (Real.log (N : ℝ)) ≤ Real.log (N : ℝ) / 2 + 3 := by
+            nlinarith only [Real.sq_sqrt hL_pos.le, Real.sqrt_nonneg (Real.log (N : ℝ)),
+              sq_nonneg (Real.sqrt (Real.log (N : ℝ)) - 2)]
+          linarith only [h1, h2, h2sb]
         have hlam_c : (1 / 2 : ℝ) * Real.log (N : ℝ) * (Real.log (N : ℝ) + 5) * lam ≤
             1 / (200 * (1 + Real.log (N : ℝ))) := by
           rw [le_div_iff₀ (by linarith only [hL])]
@@ -2366,7 +2384,7 @@ private lemma est_lower_step_scalar
         have hU_nn : 0 ≤ η * lam * NE / (20 * (1 + Real.log (N : ℝ))) +
             η * lam * NE / (8 * (1 + Real.log (N : ℝ))) := by positivity
         exact le_trans (mul_le_mul_of_nonneg_left hEst_tiny_p3 (by linarith only [hce_lo]))
-          (by have hm := mul_le_mul_of_nonneg_right hce_hi.le hU_nn; linarith only [hm])
+          (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hce_hi.le hU_nn)
       have hce_nn : 0 ≤ (1 - η * D) * (e - grokCe N * Est) :=
         mul_nonneg (by linarith only [hηD_le]) (by linarith only [hce_e])
       have hbud_nn : 0 ≤ η * lam * NE / (1 + Real.log (N : ℝ)) := by positivity
@@ -2375,10 +2393,14 @@ private lemma est_lower_step_scalar
           (1 / 4 : ℝ) * η ^ 2 * p * e * (x * e) +
           (1 / 4 : ℝ) * η ^ 2 * (p * e * (lam * b) + lam * w * (x * e)) +
           (1 / 4 : ℝ) * η ^ 2 * lam ^ 2 * (w * b) by ring,
-        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
-        show η * lam * NE / (200 * (1 + Real.log (N : ℝ))) = (1 / 200 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
-        show η * lam * NE / (20 * (1 + Real.log (N : ℝ))) = (1 / 20 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring,
-        show η * lam * NE / (8 * (1 + Real.log (N : ℝ))) = (1 / 8 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by ring]
+        show η * lam * NE / (4 * (1 + Real.log (N : ℝ))) = (1 / 4 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring,
+        show η * lam * NE / (200 * (1 + Real.log (N : ℝ))) = (1 / 200 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring,
+        show η * lam * NE / (20 * (1 + Real.log (N : ℝ))) = (1 / 20 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring,
+        show η * lam * NE / (8 * (1 + Real.log (N : ℝ))) = (1 / 8 : ℝ) * (η * lam * NE / (1 + Real.log (N : ℝ))) by
+          field_simp [show 1 + Real.log (N : ℝ) ≠ 0 by linarith only [hL]]; ring]
 
 /-! ### 4. Clean Phase 2 Escape, Phase 3 Lock & Collapse, Full `(N+2)`-Param Theorem & Witness -/
 
