@@ -428,9 +428,9 @@ lemma sVal_gap_lower {m : ℕ} {α : ℝ} (hα : 0 ≤ α) {u k : Fin m} (hk : k
     have hk_le : (k.val : ℝ) + 1 ≤ (m : ℝ) := by exact_mod_cast k.isLt
     have hsk : sVal α u k ≤ 1 / ((k.val : ℝ) + 1) := by
       unfold sVal; simp [hlt, hgt.ne']
-      exact div_le_div_of_nonneg_left zero_le_one (by positivity : (0 : ℝ) < (k.val : ℝ) + 1) (by linarith)
+      exact div_le_div_of_nonneg_left zero_le_one (by positivity : (0 : ℝ) < (k.val : ℝ) + 1) (by linarith [Real.one_le_exp hα])
     have hdiff : 1 / ((u.val : ℝ) + 1) - 1 / ((k.val : ℝ) + 1) =
-        ((k.val : ℝ) - (u.val : ℝ)) / (((u.val : ℝ) + 1) * ((k.val : ℝ) + 1)) := by field_simp; ring
+        ((k.val : ℝ) - (u.val : ℝ)) / (((u.val : ℝ) + 1) * ((k.val : ℝ) + 1)) := by field_simp [show (u.val : ℝ) + 1 ≠ 0 by positivity, show (k.val : ℝ) + 1 ≠ 0 by positivity]; ring
     have h1_le : (1 : ℝ) ≤ (k.val : ℝ) - (u.val : ℝ) := by
       have : (u.val : ℝ) + 1 ≤ (k.val : ℝ) := by exact_mod_cast (by omega : u.val + 1 ≤ k.val)
       linarith
@@ -520,7 +520,7 @@ noncomputable def outQ (m d : ℕ) (α β w : ℝ) (u k : Fin m) : ℝ :=
 noncomputable def outQOff (m d : ℕ) (α β w : ℝ) (u : Fin m) : ℝ :=
   1 / outZ m d α β w u
 
-lemma outZ_pos {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) (u : Fin m) :
+lemma outZ_pos {m d : ℕ} (_hm : 0 < m) (hmd : m < d) (α β w : ℝ) (u : Fin m) :
     0 < outZ m d α β w u := by
   have : (0 : ℝ) < (d : ℝ) - (m : ℝ) := by
     have : (m : ℝ) < (d : ℝ) := Nat.cast_lt.mpr hmd; linarith
@@ -666,7 +666,7 @@ lemma fullOutLogits_sym {m d : ℕ} (hm : 0 < m) (α β w : ℝ)
     unfold matVec projCenter
     simp only [Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, oneHot]
     rw [Finset.sum_eq_single (x k.succ)]
-    · simp; ring
+    · simp only [↓reduceIte, mul_one]; split_ifs <;> ring
     · intro j _ hj; simp [hj]
     · intro h; exact absurd (Finset.mem_univ _) h
   simp_rw [hmv, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, attn2Prob_sum_one hm, one_mul]
@@ -779,28 +779,30 @@ lemma hasDerivAt_indLossAt_of_dp {m d : ℕ} (hm : 0 < m) (hmd : m < d)
   dsimp only [Finset.sum_apply, Pi.add_apply]
   rw [hZ, hpf]
   simp only [Finset.sum_sub_distrib, sub_mul, Finset.mul_sum, ite_mul, one_mul, zero_mul,
-    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, zero_add]
-  rw [Finset.sum_div, Finset.mul_sum]
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  rw [Finset.sum_div]
   have hsum : ∑ k : Fin m, Real.exp (w * attn2Prob α β u k) * (w * dp k) / outZ m d α β w u =
       ∑ k : Fin m, w * (outQ m d α β w u k * dp k) :=
     Finset.sum_congr rfl fun k _ => by unfold outQ; ring
-  rw [hsum]; ring
+  rw [hsum]; simp only [Finset.mul_sum]; ring_nf
 
 lemma hasDerivAt_indPopCE_w {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) :
     HasDerivAt (fun w' => indPopCE m d α β w') (gradW m d α β w) w := by
+  have hpt : ∀ u : Fin m,
+      HasDerivAt (fun w' => indLossAt m d α β w' u) (-indDelta m d α β w u) w := fun u => by
+    have hZ := (outZ_pos hm hmd α β w u).ne'
+    have hZd : HasDerivAt (fun w' => outZ m d α β w' u)
+        (∑ k : Fin m, Real.exp (w * attn2Prob α β u k) * attn2Prob α β u k) w := by
+      unfold outZ
+      convert (hasDerivAt_const w ((d : ℝ) - (m : ℝ))).add
+        (HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
+          ((hasDerivAt_id w).mul_const (attn2Prob α β u k)).exp) using 1
+      simp
+    convert (hZd.log hZ).sub ((hasDerivAt_id w).mul_const (attn2Prob α β u u)) using 1
+    unfold indDelta outQ
+    rw [Finset.sum_div]; simp_rw [mul_div_assoc]; ring
   unfold indPopCE gradW
-  refine (HasDerivAt.fun_sum (u := Finset.univ) fun u _ => ?_).const_mul _
-  have hZ := (outZ_pos hm hmd α β w u).ne'
-  have hZd : HasDerivAt (fun w' => outZ m d α β w' u)
-      (∑ k : Fin m, Real.exp (w * attn2Prob α β u k) * attn2Prob α β u k) w := by
-    unfold outZ
-    convert (hasDerivAt_const w ((d : ℝ) - (m : ℝ))).add
-      (HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
-        ((hasDerivAt_id w).mul_const (attn2Prob α β u k)).exp) using 1
-    simp
-  convert (hZd.log hZ).sub ((hasDerivAt_id w).mul_const (attn2Prob α β u u)) using 1
-  unfold indDelta outQ
-  rw [Finset.sum_div]; simp_rw [mul_div_assoc]; ring
+  exact (HasDerivAt.fun_sum (u := Finset.univ) fun u _ => hpt u).const_mul (1 / (m : ℝ))
 
 lemma hasDerivAt_indPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) :
     HasDerivAt (fun β' => indPopCE m d α β' w) (gradBeta m d α β w) β := by
@@ -810,8 +812,8 @@ lemma hasDerivAt_indPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w :
     (fun b j => b * sVal α u j) (fun j => sVal α u j) β
     (fun j => by simpa using (hasDerivAt_id β).mul_const (sVal α u j)) k
   have h := hasDerivAt_indLossAt_of_dp hm hmd α β w u (fun b => attn2Prob α b u) _ β rfl hdp
-  convert h using 1
-  congr 1; exact Finset.sum_congr rfl fun k _ => by ring
+  exact h.congr_deriv (by
+    congr 1; exact Finset.sum_congr rfl fun k _ => by ring)
 
 lemma hasDerivAt_indPopCE_alpha {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) :
     HasDerivAt (fun α' => indPopCE m d α' β w) (gradAlpha m d α β w) α := by
@@ -840,15 +842,18 @@ lemma hasDerivAt_indPopCE_alpha {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w 
       linarith
     have h1 : ∑ k : Fin m, (outQ m d α β w u k - if k = u then 1 else 0) *
           (attn2Prob α β u k * (β * sValDeriv α u k - β * dBar)) =
-        β * ∑ k : Fin m, attn2Prob α β u k * (outQ m d α β w u k - if k = u then 1 else 0) * sValDeriv α u k -
-        β * dBar * ∑ k : Fin m, (outQ m d α β w u k - if k = u then 1 else 0) * attn2Prob α β u k := by
+        β * (∑ k : Fin m, attn2Prob α β u k * (outQ m d α β w u k - if k = u then 1 else 0) * sValDeriv α u k) -
+        (β * dBar) * (∑ k : Fin m, (outQ m d α β w u k - if k = u then 1 else 0) * attn2Prob α β u k) := by
       rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [h1, hq_sum]; ring
-  rw [show ∑ k : Fin m, (outQ m d α β w u k - if k = u then 1 else 0) *
+  have hdiff' : ∑ k : Fin m, (outQ m d α β w u k - if k = u then 1 else 0) *
         (attn2Prob α β u k * (β * sValDeriv α u k - ∑ j : Fin m, attn2Prob α β u j * (β * sValDeriv α u j))) =
       β * (∑ k : Fin m, attn2Prob α β u k * (outQ m d α β w u k - if k = u then 1 else 0) * sValDeriv α u k +
-        dBar * indDelta m d α β w u) by simpa only [hbar] using hdiff]
+        dBar * indDelta m d α β w u) := by
+    have : ∑ j : Fin m, attn2Prob α β u j * (β * sValDeriv α u j) = β * dBar := hbar
+    simpa only [this] using hdiff
+  rw [hdiff']
   have hrew : ∑ k : Fin m, attn2Prob α β u k *
         (outQ m d α β w u k - (if k = u then 1 else 0) + indDelta m d α β w u) * sValDeriv α u k =
       ∑ k : Fin m, attn2Prob α β u k * (outQ m d α β w u k - if k = u then 1 else 0) * sValDeriv α u k +
@@ -942,7 +947,8 @@ lemma hasDerivAt_fullIndPopCE_W_line {m d : ℕ} (hm : 0 < m)
       rw [hswap]; simp [oneHot]
   unfold fullIndPopCE
   have hs := (HasDerivAt.fun_sum (u := Finset.univ) fun x _ =>
-    HasDerivAt.fun_sum (u := Finset.univ) fun u _ => hloss x u).const_mul _
+    HasDerivAt.fun_sum (u := Finset.univ) fun u _ => hloss x u).const_mul
+    (1 / (((Fintype.card (Fin (m + 1) ↪ Fin d) : ℕ) : ℝ) * (m : ℝ)))
   convert hs using 1
   unfold matFrobInner fullGradW
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.sum_apply, Finset.mul_sum, Finset.sum_mul]
@@ -988,7 +994,7 @@ lemma hasDerivAt_fullIndPopCE_B_line {m d : ℕ} (hm : 0 < m)
         simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, add_mul, mul_add,
           Finset.sum_add_distrib, Finset.mul_sum]
         congr 1; exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun c _ => by ring
-      rw [heq]; simpa using ((hasDerivAt_id t).mul_const (dl j)).const_add _
+      rw [heq]; simpa only [id_eq, one_mul, zero_add] using ((hasDerivAt_id t).mul_const (dl j)).const_add (vecDot (oneHot (x u.castSucc)) (matVec B (layer1Out α x j)))
     have hdp : ∀ k : Fin m, HasDerivAt (fun τ => fullAttn2Prob α (B + τ • ΔB) x u k)
         (p k * (dl k - ∑ j : Fin m, p j * dl j)) t := fun k =>
       hasDerivAt_attn2Prob_gen hm _ dl t hl k
@@ -1050,12 +1056,15 @@ lemma hasDerivAt_fullIndPopCE_B_line {m d : ℕ} (hm : 0 < m)
     have hdl : ∀ k : Fin m, dl k = ∑ c : Fin d, layer1Out α x k c * ΔB (x u.castSucc) c := fun k => by
       dsimp only [dl]; unfold vecDot matVec
       simp [oneHot, mul_comm]
-    simp_rw [hdl, Finset.mul_sum, Finset.sum_mul]
+    simp_rw [hdl, Finset.mul_sum]
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun k _ => by ring
+    exact Finset.sum_congr rfl fun c _ => by
+      rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl fun k _ => by ring
   unfold fullIndPopCE
   have hs := (HasDerivAt.fun_sum (u := Finset.univ) fun x _ =>
-    HasDerivAt.fun_sum (u := Finset.univ) fun u _ => hloss x u).const_mul _
+    HasDerivAt.fun_sum (u := Finset.univ) fun u _ => hloss x u).const_mul
+    (1 / (((Fintype.card (Fin (m + 1) ↪ Fin d) : ℕ) : ℝ) * (m : ℝ)))
   convert hs using 1
   unfold matFrobInner fullGradB
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.sum_apply, Finset.mul_sum, Finset.sum_mul]
@@ -1201,9 +1210,20 @@ theorem fullGradB_eq_smul_projCenter {m d : ℕ} (hm : 0 < m) (hmd : m < d)
       · exact Finset.sum_congr rfl fun k _ => by
           have hk := hck k
           simp only [Function.Embedding.trans_apply, Equiv.toEmbedding_apply] at hk
-          congr 2
-          · rw [hk]
-          · exact Finset.sum_congr rfl fun j _ => by rw [hck j]
+          have hbar : (∑ j : Fin m, attn2Prob α β u j *
+                ∑ i : Fin d,
+                  (fullOutQ α (β • projCenter d) (w • projCenter d) (x.trans π.toEmbedding) u i -
+                    if i = π (x u.succ) then 1 else 0) * (w • projCenter d) i (π (x j.succ))) =
+              ∑ j : Fin m, attn2Prob α β u j *
+                ∑ i : Fin d,
+                  (fullOutQ α (β • projCenter d) (w • projCenter d) x u i -
+                    if i = x u.succ then 1 else 0) * (w • projCenter d) i (x j.succ) :=
+            Finset.sum_congr rfl fun j _ => by
+              have hj := hck j
+              simp only [Function.Embedding.trans_apply, Equiv.toEmbedding_apply] at hj
+              rw [hj]
+          dsimp only
+          rw [hk, hbar]
       · rfl
   have hrow : ∀ r : Fin d, ∑ c : Fin d,
       fullGradB m d α (β • projCenter d) (w • projCenter d) r c = 0 := by
@@ -1299,7 +1319,7 @@ theorem fullIndGD_stays_on_sym_manifold {m d : ℕ} (hm : 0 < m) (hmd : m < d)
   | succ t ih =>
     simp only [fullIndGD, indGD, ih, hfrob_smul,
       fullGradB_eq_smul_projCenter hm hmd, fullGradW_eq_smul_projCenter hm hmd]
-    refine ⟨?_, ?_⟩
+    refine Prod.ext rfl (Prod.ext ?_ ?_)
     · ext i j; simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; field_simp [hd1_ne]
     · ext i j; simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; field_simp [hd1_ne]
 
@@ -1366,6 +1386,7 @@ theorem indPopCE_grad_signs {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
         attn2Prob α β u u * (sVal α u u - sBar) := by
       simp only [mul_sub, sub_mul, mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
         Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      ring
     have hbd : ∑ k : Fin m, attn2Prob α β u k * outQ m d α β w u k * (sVal α u k - sBar) ≤
         (sVal α u u - sBar) * ∑ k : Fin m, attn2Prob α β u k * outQ m d α β w u k := by
       rw [Finset.mul_sum]
@@ -1426,19 +1447,20 @@ theorem indPopCE_grad_signs {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
         (outQ m d α β w u k - (if k = u then 1 else 0) + indDelta m d α β w u) *
         sValDeriv α u k ≤ 0 := fun k => by
       unfold sValDeriv
-      split_ifs with h1 h2
-      · simp
-      · have hku : k = u := Fin.ext h2
-        subst hku; simp only [↓reduceIte]
-        exact mul_nonpos_of_nonpos_of_nonneg
-          (mul_nonpos_of_nonneg_of_nonpos (attn2Prob_pos hm_pos α β k k).le hdiag_coef.le)
-          (by positivity)
-      · have hne : k ≠ u := fun h => h2 (congrArg Fin.val h)
-        simp only [hne, ↓reduceIte, sub_zero]
-        exact mul_nonpos_of_nonneg_of_nonpos
-          (mul_nonneg (attn2Prob_pos hm_pos α β u k).le
-            (add_nonneg (outQ_pos hm_pos hmd α β w u k).le (hΔ u).le))
-          (div_nonpos_of_nonpos_of_nonneg (by linarith [Real.exp_pos α]) (sq_nonneg _))
+      by_cases h1 : k.val < u.val
+      · simp [h1]
+      · by_cases h2 : k.val = u.val
+        · have hku : k = u := Fin.ext h2
+          subst hku; simp only [lt_self_iff_false, ↓reduceIte]
+          exact mul_nonpos_of_nonpos_of_nonneg
+            (mul_nonpos_of_nonneg_of_nonpos (attn2Prob_pos hm_pos α β k k).le hdiag_coef.le)
+            (by positivity)
+        · have hne : k ≠ u := fun h => h2 (congrArg Fin.val h)
+          simp only [h1, h2, hne, ↓reduceIte, sub_zero]
+          exact mul_nonpos_of_nonneg_of_nonpos
+            (mul_nonneg (attn2Prob_pos hm_pos α β u k).le
+              (add_nonneg (outQ_pos hm_pos hmd α β w u k).le (hΔ u).le))
+            (div_nonpos_of_nonpos_of_nonneg (by linarith [Real.exp_pos α]) (sq_nonneg _))
     by_cases hu0 : u.val = 0
     · let k1 : Fin m := ⟨1, by omega⟩
       have hk1_gt : u.val < k1.val := by simp [k1, hu0]
@@ -1452,7 +1474,7 @@ theorem indPopCE_grad_signs {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
         exact mul_neg_of_pos_of_neg
           (mul_pos (attn2Prob_pos hm_pos α β u k1)
             (add_pos (outQ_pos hm_pos hmd α β w u k1) (hΔ u)))
-          (div_neg_of_neg_of_pos (by linarith [Real.exp_pos α]) (by positivity))
+          (div_neg_of_neg_of_pos (neg_neg_of_pos (Real.exp_pos α)) (sq_pos_of_pos (by positivity : (0 : ℝ) < Real.exp α + (k1.val : ℝ))))
       have h := Finset.sum_lt_sum (s := Finset.univ) (g := fun _ : Fin m => (0 : ℝ)) (fun k _ => hterm_nonpos k) ⟨k1, Finset.mem_univ _, hneg1⟩; simpa using h
     · have hneg_u : attn2Prob α β u u *
           (outQ m d α β w u u - (if u = u then 1 else 0) + indDelta m d α β w u) *
@@ -1522,17 +1544,19 @@ theorem indGD_three_stage_emergence {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
   have hs2_b_pos : 0 < (indGD m d η 2).2.1 := by
     change 0 < (indGD m d η 1).2.1 - η 1 * gradBeta m d (indGD m d η 1).1 (indGD m d η 1).2.1 (indGD m d η 1).2.2
     rw [hs1_a, hs1_b, zero_sub]
-    rw [hs1_a, hs1_b] at hsg1
     exact neg_pos.mpr (mul_neg_of_pos_of_neg (hη 1) (hsg1.2.2.1 hs1_w_pos))
   have hs2_w_gt : (indGD m d η 1).2.2 < (indGD m d η 2).2.2 := by
     change (indGD m d η 1).2.2 < (indGD m d η 1).2.2 - η 1 * gradW m d (indGD m d η 1).1 (indGD m d η 1).2.1 (indGD m d η 1).2.2
+    rw [hs1_a, hs1_b]
     linarith [mul_neg_of_pos_of_neg (hη 1) hsg1.1]
   have hs2_w_pos : 0 < (indGD m d η 2).2.2 := lt_trans hs1_w_pos hs2_w_gt
   have hsg2 := indPopCE_grad_signs hm hmd (by rw [hs2_a]) hs2_b_pos.le hs2_w_pos.le
   have hs3_a_pos : 0 < (indGD m d η 3).1 := by
     change 0 < (indGD m d η 2).1 - η 2 * gradAlpha m d (indGD m d η 2).1 (indGD m d η 2).2.1 (indGD m d η 2).2.2
+    have hα_n := hsg2.2.2.2 hs2_b_pos hs2_w_pos
     rw [hs2_a, zero_sub]
-    exact neg_pos.mpr (mul_neg_of_pos_of_neg (hη 2) (hsg2.2.2.2 hs2_b_pos hs2_w_pos))
+    rw [hs2_a] at hα_n
+    exact neg_pos.mpr (mul_neg_of_pos_of_neg (hη 2) hα_n)
   have hs3_b_gt : (indGD m d η 2).2.1 < (indGD m d η 3).2.1 := by
     change (indGD m d η 2).2.1 < (indGD m d η 2).2.1 - η 2 * gradBeta m d (indGD m d η 2).1 (indGD m d η 2).2.1 (indGD m d η 2).2.2
     linarith [mul_neg_of_pos_of_neg (hη 2) (hsg2.2.2.1 hs2_w_pos)]
@@ -1733,8 +1757,8 @@ theorem twoLayer_induction_global_convergence {m d : ℕ} (hm : 2 ≤ m) (hmd : 
     set δ₀ : ℝ := (1 / (m : ℝ)) * (1 - Real.exp (-(β₂ / ((m : ℝ) * (m : ℝ)))))
     have hδ₀_pos : 0 < δ₀ := by
       have hexp : Real.exp (-(β₂ / ((m : ℝ) * (m : ℝ)))) < 1 :=
-        Real.exp_lt_one_iff.mpr (by have : 0 < β₂ / ((m : ℝ) * (m : ℝ)) := by positivity; linarith)
-      dsimp only [δ₀]; positivity
+        Real.exp_lt_one_iff.mpr (neg_neg_of_pos (div_pos hβ₂_pos (mul_pos hm_r hm_r)))
+      exact mul_pos (div_pos one_pos hm_r) (sub_pos.mpr hexp)
     let upper : ℕ → ℝ := fun t =>
       ((d : ℝ) - (m : ℝ)) * Real.exp (-(indGD m d η t).2.2 / (m : ℝ)) +
       ((m : ℝ) - 1) * Real.exp (-δ₀ * (indGD m d η t).2.2)
@@ -1766,7 +1790,7 @@ theorem twoLayer_induction_global_convergence {m d : ℕ} (hm : 2 ≤ m) (hmd : 
         have ht1 : ((d : ℝ) - (m : ℝ)) * Real.exp (-w * attn2Prob α β u u) ≤
             ((d : ℝ) - (m : ℝ)) * Real.exp (-w / (m : ℝ)) :=
           mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by
-            have := mul_le_mul_of_nonneg_left hp_lo hw0; linarith [show w * (1 / (m : ℝ)) = w / (m : ℝ) by ring])) hdm_pos.le
+            have := mul_le_mul_of_nonneg_left hp_lo hw0; rw [mul_one_div] at this; linarith)) hdm_pos.le
         have hgap : ∀ k ∈ Finset.univ.erase u, δ₀ ≤ attn2Prob α β u u - attn2Prob α β u k := by
           intro k hk
           have hne : k ≠ u := Finset.ne_of_mem_erase hk
@@ -1776,11 +1800,11 @@ theorem twoLayer_induction_global_convergence {m d : ℕ} (hm : 2 ≤ m) (hmd : 
             rw [div_mul_eq_mul_div, ← Real.exp_add]; congr 2; ring
           have hexp_le : Real.exp (-β * (sVal α u u - sVal α u k)) ≤
               Real.exp (-(β₂ / ((m : ℝ) * (m : ℝ)))) :=
-            Real.exp_le_exp.mpr (by nlinarith [hsg, hβ_lo, hβ₂_pos])
+            Real.exp_le_exp.mpr (by have h1 : β₂ * (1 / ((m : ℝ) * (m : ℝ))) ≤ β * (sVal α u u - sVal α u k) := mul_le_mul hβ_lo hsg (by positivity) (le_trans hβ₂_pos.le hβ_lo); rw [mul_one_div] at h1; linarith)
           calc δ₀ = (1 / (m : ℝ)) * (1 - Real.exp (-(β₂ / ((m : ℝ) * (m : ℝ))))) := rfl
             _ ≤ attn2Prob α β u u * (1 - Real.exp (-β * (sVal α u u - sVal α u k))) :=
                 mul_le_mul hp_lo (by linarith)
-                  (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (by have : 0 ≤ β₂ / ((m : ℝ) * (m : ℝ)) := by positivity; linarith)))
+                  (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (div_nonneg hβ₂_pos.le (mul_nonneg hm_r.le hm_r.le)))))
                   (attn2Prob_pos hm_pos α β u u).le
             _ = attn2Prob α β u u - attn2Prob α β u k := by rw [hrat]; ring
         have ht2 : ∑ k ∈ Finset.univ.erase u, Real.exp (-w * (attn2Prob α β u u - attn2Prob α β u k)) ≤
