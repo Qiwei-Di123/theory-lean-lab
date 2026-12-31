@@ -121,6 +121,19 @@ private lemma frobInner_mul_right_orthDiag_local {m n : ℕ} (Q : Matrix (Fin n)
     _ = Matrix.trace ((orthDiag Q d)ᵀ * Aᵀ * B) := by rw [hsym, Matrix.mul_assoc]
     _ = Matrix.trace ((A * orthDiag Q d)ᵀ * B) := by rw [Matrix.transpose_mul]
 
+private lemma frobInner_comm_local {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℝ) :
+    frobInner A B = frobInner B A := by
+  unfold frobInner
+  rw [← Matrix.trace_transpose, Matrix.transpose_mul, Matrix.transpose_transpose]
+
+private lemma frobInner_sub_right_local {m n : ℕ} (A B C : Matrix (Fin m) (Fin n) ℝ) :
+    frobInner A (B - C) = frobInner A B - frobInner A C := by
+  rw [frobInner_comm_local, frobInner_sub_left, frobInner_comm_local B A, frobInner_comm_local C A]
+
+private lemma frobInner_smul_right_local {m n : ℕ} (s : ℝ) (A B : Matrix (Fin m) (Fin n) ℝ) :
+    frobInner A (s • B) = s * frobInner A B := by
+  rw [frobInner_comm_local, frobInner_smul_left, frobInner_comm_local B A]
+
 private lemma frobInner_mul_orthDiag_eq_sum_local {m n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
     (hQ1 : Q * Qᵀ = 1) (A : Matrix (Fin m) (Fin n) ℝ) (d : Fin n → ℝ) :
     frobInner A (A * orthDiag Q d) = ∑ i : Fin m, ∑ j : Fin n, (A * Q) i j ^ 2 * d j := by
@@ -132,7 +145,7 @@ private lemma frobInner_mul_orthDiag_eq_sum_local {m n : ℕ} {Q : Matrix (Fin n
     calc A * (Q * Matrix.diagonal d * Qᵀ) * Q
         = A * Q * Matrix.diagonal d * (Qᵀ * Q) := by simp only [Matrix.mul_assoc]
       _ = A * Q * Matrix.diagonal d := by rw [hQ2, Matrix.mul_one]
-  rw [hAQ, frobInner_eq_sum]
+  rw [hAQ, frobInner_eq_sum (A * Q) (A * Q * Matrix.diagonal d)]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   simp only [Matrix.mul_diagonal, sq, mul_assoc]
 
@@ -142,7 +155,7 @@ private lemma frobNormSq_mul_orthDiag_eq_sum_local {m n : ℕ} {Q : Matrix (Fin 
   unfold frobNormSq
   rw [frobInner_mul_right_orthDiag_local, Matrix.mul_assoc, orthDiag_mul_local hQ2,
     show (fun i => d i * d i) = (fun i => d i ^ 2) from funext fun i => (sq (d i)).symm,
-    frobInner_comm]
+    frobInner_comm_local]
   exact frobInner_mul_orthDiag_eq_sum_local hQ1 A (fun i => d i ^ 2)
 
 private lemma frobInner_orthDiag_bounds_local {m n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
@@ -451,7 +464,7 @@ theorem nsJordan_ratio_and_band {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) (k : ℕ
       (17 / 25 ≤ nsJordan^[j] s ∧ nsJordan^[j] s ≤ 121 / 100) := by
     intro j
     induction j with
-    | zero => exact Or.inl ⟨le_rfl, by linarith⟩
+    | zero => exact Or.inl ⟨by simp, by simp; linarith⟩
     | succ j ih =>
       rw [Function.iterate_succ_apply']
       set x := nsJordan^[j] s
@@ -644,7 +657,11 @@ private lemma exists_rank_svd {m n : ℕ} (G : Matrix (Fin m) (Fin n) ℝ) :
     have hsum : ∑ r : Fin m, (G * V) r i ^ 2 = 0 := by
       have : ((G * V)ᵀ * (G * V)) i i = 0 := by
         simpa [Matrix.transpose_mul, Matrix.mul_assoc, hi] using hdiag_i
-      simpa [Matrix.mul_apply, Matrix.transpose_apply, sq] using this
+      rw [Matrix.mul_apply] at this
+      calc ∑ r : Fin m, (G * V) r i ^ 2
+          = ∑ r : Fin m, (G * V)ᵀ i r * (G * V) r i :=
+              Finset.sum_congr rfl fun r _ => by rw [Matrix.transpose_apply, sq]
+        _ = 0 := this
     have hj : (G * V) j i ^ 2 ≤ 0 :=
       (Finset.single_le_sum (fun r _ => sq_nonneg ((G * V) r i)) (Finset.mem_univ j)).trans_eq hsum
     nlinarith [sq_nonneg ((G * V) j i)]
@@ -676,7 +693,7 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
   by_cases hG0 : frobNorm G = 0
   · have hf0 : frobNormNS a b c k G = 0 := by simp [frobNormNS, hG0]
     rw [hf0, hG0]
-    refine ⟨by simp [frobInner], ?_, ⟨hβ, fun v => by simp [dotProduct]⟩⟩
+    refine ⟨by simp [frobInner, Matrix.trace], ?_, ⟨hβ, fun v => by simp [dotProduct]⟩⟩
     rw [frobNormSq_eq_sum]; simp; positivity
   · have hpos : 0 < frobNorm G := lt_of_le_of_ne (frobNorm_nonneg G) (Ne.symm hG0)
     rcases exists_rank_svd G with ⟨Q, V, σ, ind, hV1, hV2, hQtQ, hσ_nn, hind01, hind_σ, hG_eq⟩
@@ -684,10 +701,13 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
     let φ : Fin n → ℝ := fun i => (nsScalar a b c)^[k] (s i)
     have hnormG_sq : frobNormSq G = ∑ i : Fin n, σ i ^ 2 := by
       have : frobInner G G = Matrix.trace ((Q * Matrix.diagonal σ * Vᵀ)ᵀ *
-          (Q * Matrix.diagonal σ * Vᵀ)) := by rw [← hG_eq]; rfl
+          (Q * Matrix.diagonal σ * Vᵀ)) := by conv_lhs => rw [hG_eq]; rfl
       unfold frobNormSq; rw [this]
-      calc Matrix.trace (V * Matrix.diagonal σ * (Qᵀ * Q) * Matrix.diagonal σ * Vᵀ)
-          = Matrix.trace (V * Matrix.diagonal σ * Matrix.diagonal ind * Matrix.diagonal σ * Vᵀ) := by
+      calc Matrix.trace ((Q * Matrix.diagonal σ * Vᵀ)ᵀ * (Q * Matrix.diagonal σ * Vᵀ))
+          = Matrix.trace (V * Matrix.diagonal σ * (Qᵀ * Q) * Matrix.diagonal σ * Vᵀ) := by
+              simp only [Matrix.transpose_mul, Matrix.transpose_transpose,
+                Matrix.diagonal_transpose, Matrix.mul_assoc]
+        _ = Matrix.trace (V * Matrix.diagonal σ * Matrix.diagonal ind * Matrix.diagonal σ * Vᵀ) := by
               rw [hQtQ]
         _ = Matrix.trace (Matrix.diagonal (fun i => σ i ^ 2) * (Vᵀ * V)) := by
               rw [Matrix.mul_assoc V, Matrix.mul_assoc V, Matrix.diagonal_mul_diagonal,
@@ -696,7 +716,7 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
                 calc σ i * ind i * σ i = (ind i * σ i) * σ i := by ring
                   _ = σ i ^ 2 := by rw [hind_σ i, sq]
               rw [hd, Matrix.trace_mul_comm]
-              simp only [Matrix.mul_assoc]
+              congr 1; simp only [Matrix.mul_assoc]
         _ = ∑ i : Fin n, σ i ^ 2 := by
               rw [hV2, Matrix.mul_one, Matrix.trace_diagonal]
     have hs_mem : ∀ i, 0 ≤ s i ∧ s i ≤ 1 := fun i => by
@@ -713,8 +733,12 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
     have hX_eq : frobNormNS a b c k G = Q * Matrix.diagonal φ * Vᵀ := by
       rw [frobNormNS, if_neg hG0]
       have hsc : (frobNorm G)⁻¹ • G = Q * Matrix.diagonal s * Vᵀ := by
-        rw [hG_eq, Matrix.smul_mul, Matrix.mul_smul, ← Matrix.diagonal_smul]
-        rfl
+        calc (frobNorm G)⁻¹ • G
+            = (frobNorm G)⁻¹ • (Q * Matrix.diagonal σ * Vᵀ) := by conv_lhs => rw [hG_eq]
+          _ = Q * ((frobNorm G)⁻¹ • Matrix.diagonal σ) * Vᵀ := by
+              rw [← Matrix.smul_mul, ← Matrix.mul_smul]
+          _ = Q * Matrix.diagonal s * Vᵀ := by
+              rw [← Matrix.diagonal_smul]; rfl
       rw [hsc]
       exact nsIter_rank_svd_action a b c k Q V s ind hQtQ hV2 fun i => by
         dsimp only [s]; rw [← mul_assoc, mul_comm (ind i), mul_assoc, hind_σ i]
@@ -726,7 +750,8 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
       · have hi1 : ind i = 1 := mul_right_cancel₀ hσ (by linarith [hind_σ i])
         rw [hi1, one_mul]
     have hinner : frobInner G (frobNormNS a b c k G) = ∑ i : Fin n, σ i * φ i := by
-      rw [hG_eq, hX_eq]; unfold frobInner
+      rw [hX_eq]; conv_lhs => rw [hG_eq]
+      unfold frobInner
       calc Matrix.trace ((Q * Matrix.diagonal σ * Vᵀ)ᵀ * (Q * Matrix.diagonal φ * Vᵀ))
           = Matrix.trace (V * (Matrix.diagonal σ * (Qᵀ * Q) * Matrix.diagonal φ) * Vᵀ) := by
               simp only [Matrix.transpose_mul, Matrix.transpose_transpose,
@@ -736,7 +761,7 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
               have hd : (fun i => σ i * ind i * φ i) = (fun i => σ i * φ i) := funext fun i => by
                 calc σ i * ind i * φ i = (ind i * σ i) * φ i := by ring
                   _ = σ i * φ i := by rw [hind_σ i]
-              rw [hd, Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
+              rw [hd, Matrix.trace_mul_comm]; congr 1; simp only [Matrix.mul_assoc]
         _ = ∑ i : Fin n, σ i * φ i := by rw [hV2, Matrix.mul_one, Matrix.trace_diagonal]
     have hfsq : frobNormSq (frobNormNS a b c k G) = ∑ i : Fin n, φ i ^ 2 := by
       rw [hX_eq]; unfold frobNormSq frobInner
@@ -749,7 +774,7 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
               have hd : (fun i => φ i * ind i * φ i) = (fun i => φ i ^ 2) := funext fun i => by
                 calc φ i * ind i * φ i = (ind i * φ i) * φ i := by ring
                   _ = φ i ^ 2 := by rw [hind_φ i, sq]
-              rw [hd, Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
+              rw [hd, Matrix.trace_mul_comm]; congr 1; simp only [Matrix.mul_assoc]
         _ = ∑ i : Fin n, φ i ^ 2 := by rw [hV2, Matrix.mul_one, Matrix.trace_diagonal]
     refine ⟨?_, ?_, ⟨hβ, fun v => ?_⟩⟩
     · rw [hinner]
@@ -773,16 +798,16 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose,
         Matrix.mulVec_mulVec, hQtQ]
       simp only [dotProduct, Matrix.mulVec_diagonal]
-      have hle : ∑ i : Fin n, φ i * w i * (ind i * (φ i * w i)) ≤ ∑ i : Fin n, β ^ 2 * w i ^ 2 :=
+      have hle : ∑ i : Fin n, ind i * (φ i * w i) * (φ i * w i) ≤ ∑ i : Fin n, β ^ 2 * w i ^ 2 :=
         Finset.sum_le_sum fun i _ => by
           have hi : ind i ≤ 1 := by rcases hind01 i with h | h <;> linarith
           have hsq : φ i ^ 2 ≤ β ^ 2 := by nlinarith [hφ_nn i, (hφ_b i).2]
-          calc φ i * w i * (ind i * (φ i * w i)) = ind i * (φ i ^ 2 * w i ^ 2) := by ring
+          calc ind i * (φ i * w i) * (φ i * w i) = ind i * (φ i ^ 2 * w i ^ 2) := by ring
             _ ≤ 1 * (φ i ^ 2 * w i ^ 2) :=
                 mul_le_mul_of_nonneg_right hi (mul_nonneg (sq_nonneg _) (sq_nonneg _))
             _ = φ i ^ 2 * w i ^ 2 := one_mul _
             _ ≤ β ^ 2 * w i ^ 2 := mul_le_mul_of_nonneg_right hsq (sq_nonneg _)
-      calc ∑ i : Fin n, φ i * w i * (ind i * (φ i * w i))
+      calc ∑ i : Fin n, ind i * (φ i * w i) * (φ i * w i)
           ≤ ∑ i : Fin n, β ^ 2 * w i ^ 2 := hle
         _ = β ^ 2 * dotProduct w w := by simp [dotProduct, Finset.mul_sum, sq]
         _ = β ^ 2 * dotProduct v v := by rw [hVT_iso]
@@ -802,11 +827,16 @@ theorem frobNormNS_cert_of_band {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
   by_cases hnm : n ≤ m
   · have h := frobNormNS_cert_right hα hβ hband G
     refine ⟨h.1, ?_, h.2.2⟩
-    rw [min_eq_right hnm]; exact h.2.1
+    have hm : (min m n : ℝ) = (n : ℝ) := by
+      have : min (m : ℝ) (n : ℝ) = (n : ℝ) := min_eq_right (Nat.cast_le.mpr hnm)
+      exact_mod_cast this
+    rw [hm]; exact h.2.1
   · push_neg at hnm
     have htr_norm : frobNorm Gᵀ = frobNorm G := by
       unfold frobNorm
-      congr 1; rw [frobNormSq_eq_sum, frobNormSq_eq_sum, Finset.sum_comm]; rfl
+      congr 1
+      change frobNormSq Gᵀ = frobNormSq G
+      rw [frobNormSq_eq_sum, frobNormSq_eq_sum, Finset.sum_comm]; rfl
     have htr_ns : (frobNormNS a b c k G)ᵀ = frobNormNS a b c k Gᵀ := by
       unfold frobNormNS
       rw [htr_norm]
@@ -824,11 +854,18 @@ theorem frobNormNS_cert_of_band {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
         _ = Matrix.trace (Gᵀ * frobNormNS a b c k G) := Matrix.trace_mul_comm _ _
     have hfn : frobNormSq (frobNormNS a b c k Gᵀ) = frobNormSq (frobNormNS a b c k G) := by
       rw [← htr_ns, frobNormSq_eq_sum, frobNormSq_eq_sum, Finset.sum_comm]; rfl
-    refine ⟨by rwa [htr_norm, hin] at h.1, ?_, ?_⟩
-    · rw [min_eq_left hnm.le, ← hfn]; exact h.2.1
-    · rw [← htr_ns] at h
-      have hsp := specLe_transpose h.2.2
-      rwa [Matrix.transpose_transpose] at hsp
+    have h1 := h.1
+    rw [htr_norm, hin] at h1
+    have h2 := h.2.1
+    rw [hfn] at h2
+    have h3 := h.2.2
+    rw [← htr_ns] at h3
+    have hsp := specLe_transpose h3
+    rw [Matrix.transpose_transpose] at hsp
+    have hm : (min m n : ℝ) = (m : ℝ) := by
+      have : min (m : ℝ) (n : ℝ) = (m : ℝ) := min_eq_left (Nat.cast_le.mpr hnm.le)
+      exact_mod_cast this
+    exact ⟨h1, by rw [hm]; exact h2, hsp⟩
 
 /-- Unconditional Keller Jordan quintic `NS_k` certificate for **ALL** `m, n, k : ℕ` and all ranks! -/
 theorem frobNormNS_jordan_cert {m n : ℕ} (k : ℕ) (G : Matrix (Fin m) (Fin n) ℝ) :
@@ -844,16 +881,28 @@ theorem frobNormNS_cubic_cert {m n : ℕ} (k : ℕ) (G : Matrix (Fin m) (Fin n) 
     frobNorm G ≤ frobInner G (frobNormNS (3 / 2) (-1 / 2) 0 k G) ∧
     frobNormSq (frobNormNS (3 / 2) (-1 / 2) 0 k G) ≤ (min m n : ℝ) ∧
     SpecLe (frobNormNS (3 / 2) (-1 / 2) 0 k G) 1 := by
-  simpa using frobNormNS_cert_of_band (α := 1) (β := 1) (by norm_num) (by norm_num)
-    (fun _ h0 h1 => nsCubic_ratio_and_band h0 h1 k) G
+  have h := frobNormNS_cert_of_band (a := 3 / 2) (b := -1 / 2) (c := 0) (k := k)
+    (α := 1) (β := 1) (by norm_num) (by norm_num)
+    (fun s h0 h1 => by
+      have hc := nsCubic_ratio_and_band h0 h1 k
+      have heq : nsCubic = nsScalar (3 / 2) (-1 / 2) 0 := rfl
+      rw [heq] at hc
+      exact ⟨by linarith, hc.2⟩) G
+  simpa using h
 
 /-- Unconditional maximally-flat quintic `NS_k` certificate (`α = β = 1`) for ALL `m, n, k : ℕ`! -/
 theorem frobNormNS_flat5_cert {m n : ℕ} (k : ℕ) (G : Matrix (Fin m) (Fin n) ℝ) :
     frobNorm G ≤ frobInner G (frobNormNS (15 / 8) (-5 / 4) (3 / 8) k G) ∧
     frobNormSq (frobNormNS (15 / 8) (-5 / 4) (3 / 8) k G) ≤ (min m n : ℝ) ∧
     SpecLe (frobNormNS (15 / 8) (-5 / 4) (3 / 8) k G) 1 := by
-  simpa using frobNormNS_cert_of_band (α := 1) (β := 1) (by norm_num) (by norm_num)
-    (fun _ h0 h1 => nsFlat5_ratio_and_band h0 h1 k) G
+  have h := frobNormNS_cert_of_band (a := 15 / 8) (b := -5 / 4) (c := 3 / 8) (k := k)
+    (α := 1) (β := 1) (by norm_num) (by norm_num)
+    (fun s h0 h1 => by
+      have hf := nsFlat5_ratio_and_band h0 h1 k
+      have heq : nsFlat5 = nsScalar (15 / 8) (-5 / 4) (3 / 8) := rfl
+      rw [heq] at hf
+      exact ⟨by linarith, hf.2⟩) G
+  simpa using h
 
 /-! ### 3. Arbitrary `m × n` Non-Commuting Asymmetric Finite-`NS_k` Convergence & `β/λ` Cap -/
 
@@ -876,9 +925,9 @@ theorem finiteNS_asym_lyapunov_one_step {m n : ℕ}
   have hexp : frobNormSq (A - η • B) - frobNormSq A =
       -2 * η * frobInner A B + η ^ 2 * frobNormSq B := by
     unfold frobNormSq
-    rw [frobInner_sub_left, frobInner_sub_right, frobInner_sub_right,
-      frobInner_smul_left, frobInner_smul_right, frobInner_smul_left, frobInner_smul_right,
-      frobInner_comm B A]
+    rw [frobInner_sub_left, frobInner_sub_right_local, frobInner_sub_right_local,
+      frobInner_smul_left, frobInner_smul_right_local, frobInner_smul_left,
+      frobInner_smul_right_local, frobInner_comm_local B A]
     ring
   have hlin : frobInner A B = frobInner (R * orthDiag Q (fun i => c i ^ (1 - a))) X := by
     dsimp only [A, B, W, Wb]
@@ -886,13 +935,17 @@ theorem finiteNS_asym_lyapunov_one_step {m n : ℕ}
     have hmul := frobInner_mul_right_orthDiag_local Q (fun i => c i ^ (-b + (1 + b - a) / 2))
       (R * orthDiag Q (fun i => c i ^ ((1 + b - a) / 2))) X
     rw [hmul, Matrix.mul_assoc R, orthDiag_rpow_mul_local hQ2 hc]
-    congr 2; congr 1; funext i; congr 1; ring
+    have hf : (fun i => c i ^ ((1 + b - a) / 2 + (-b + (1 + b - a) / 2))) =
+        (fun i => c i ^ (1 - a)) := funext fun i => by congr 1; ring
+    rw [hf]
   have hquad : frobNormSq B = frobInner X (X * orthDiag Q (fun i => c i ^ (1 - (a + b)))) := by
     dsimp only [B, W, Wb]
     rw [Matrix.mul_assoc X, orthDiag_rpow_mul_local hQ2 hc]
     unfold frobNormSq
     rw [frobInner_mul_right_orthDiag_local, Matrix.mul_assoc X, orthDiag_rpow_mul_local hQ2 hc]
-    congr 2; congr 1; funext i; congr 1; ring
+    have hf : (fun i => c i ^ ((-b + (1 + b - a) / 2) + (-b + (1 + b - a) / 2))) =
+        (fun i => c i ^ (1 - (a + b))) := funext fun i => by congr 1; ring
+    rw [hf]
   unfold asymLyap
   rw [hsub, ← mul_sub, hexp, hlin, hquad]
   ring
@@ -953,7 +1006,9 @@ theorem finiteNS_asym_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     have h2 : w_min ≤ w_max := min_le_max
     have h3 : α ^ 2 * w_min ≤ β ^ 2 * w_max :=
       mul_le_mul h1 h2 hw_min_pos.le (sq_nonneg β)
-    nlinarith
+    have h4 : β ^ 2 * w_max * 1 ≤ β ^ 2 * w_max * rMin :=
+      mul_le_mul_of_nonneg_left hrMin_ge1 (mul_nonneg (sq_nonneg β) hw_max_pos.le)
+    linarith
   set q : ℝ := Real.sqrt (1 - α_eff / 4)
   have hq2t : ∀ t, q ^ (2 * t) = (1 - α_eff / 4) ^ t := fun t => by
     rw [pow_mul, Real.sq_sqrt (by linarith)]
@@ -1214,8 +1269,7 @@ theorem finiteNS_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     field_simp [hα_pos.ne', hw_min_pos.ne']; ring
   have hdrop_above : ∀ t, V_thr < V t → V (t + 1) < V t - Δ := fun t ht => by
     have hsq : (2 * Δ) ^ 2 < (η * α * Real.sqrt (2 * w_min * V t)) ^ 2 := by
-      have hV_nn : 0 ≤ V t := mul_nonneg (by norm_num) (frobNormSq_nonneg_local _)
-      rw [mul_pow, Real.sq_sqrt (by positivity)]
+      rw [mul_pow, mul_pow, Real.sq_sqrt (mul_nonneg (by positivity) (mul_nonneg (by norm_num) (frobNormSq_nonneg_local _)))]
       have hlhs : (2 * Δ) ^ 2 = η ^ 4 * β ^ 4 * w_max ^ 2 * rMin ^ 2 := by
         dsimp only [Δ]; ring
       have hmul : η ^ 4 * β ^ 4 * w_max ^ 2 * rMin ^ 2 <
@@ -1224,7 +1278,8 @@ theorem finiteNS_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
         have hlt : η ^ 2 * β ^ 4 * w_max ^ 2 * rMin ^ 2 < (2 * α ^ 2 * w_min) * V t := by
           dsimp only [V_thr] at ht; rwa [div_lt_iff₀ hpos] at ht
         nlinarith [sq_nonneg η]
-      linarith
+      rw [hlhs, ← mul_pow]
+      exact hmul
     have hlin_gt : 2 * Δ < η * α * Real.sqrt (2 * w_min * V t) := by
       nlinarith [hΔ_pos, show 0 ≤ η * α * Real.sqrt (2 * w_min * V t) by positivity]
     linarith [hstep_drop t]
@@ -1256,7 +1311,7 @@ decoupled weight decay + any `SpecLe X_t β` direction (generalizing `E08.specLe
 theorem finiteNS_wd_spec_envelope {m n : ℕ}
     (W X : ℕ → Matrix (Fin m) (Fin n) ℝ)
     {η lam s₀ β : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
-    (hβ : 0 ≤ β) (hW0 : SpecLe (W 0) s₀) (hX : ∀ t, SpecLe (X t) β)
+    (_hβ : 0 ≤ β) (hW0 : SpecLe (W 0) s₀) (hX : ∀ t, SpecLe (X t) β)
     (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t - η • X t) (t : ℕ) :
     SpecLe (W t) (β / lam + (1 - η * lam) ^ t * (s₀ - β / lam)) := by
   induction t with
@@ -1340,7 +1395,8 @@ theorem asymPolar_no_period3_cycle {n : ℕ}
   rw [dotProduct_sub, dotProduct_smul, dotProduct_smul, dotProduct_smul,
     hdot01, hdot02] at hR
   simp only [smul_eq_mul] at hL hR
-  have hsum_r : r 0 + r 1 + r 2 = 0 := by linarith [hsym]
+  have hsym' := congrArg (η * ·) hsym
+  have hsum_r : r 0 + r 1 + r 2 = 0 := by linarith [hL, hR, hsym']
   linarith [hr 0, hr 1, hr 2]
 
 /-- **O51 Theorem 4b (`asymPolar_no_minimal_period4_cycle`)**:
@@ -1386,6 +1442,7 @@ theorem asymPolar_no_minimal_period4_cycle {n : ℕ}
       ext i; have hi := congrFun hsum i
       simp only [Pi.add_apply, Pi.neg_apply, Pi.zero_apply] at hi ⊢; linarith
     have h1 := congrArg (fun v => dotProduct v v) heq
+    dsimp only at h1
     rw [neg_dotProduct, dotProduct_neg, neg_neg,
       hpair_sq (u 2) (u 3) (hu_unit 2) (hu_unit 3),
       hpair_sq (u 0) (u 1) (hu_unit 0) (hu_unit 1)] at h1
@@ -1395,6 +1452,7 @@ theorem asymPolar_no_minimal_period4_cycle {n : ℕ}
       ext i; have hi := congrFun hsum i
       simp only [Pi.add_apply, Pi.neg_apply, Pi.zero_apply] at hi ⊢; linarith
     have h1 := congrArg (fun v => dotProduct v v) heq
+    dsimp only at h1
     rw [neg_dotProduct, dotProduct_neg, neg_neg,
       hpair_sq (u 1) (u 3) (hu_unit 1) (hu_unit 3),
       hpair_sq (u 0) (u 2) (hu_unit 0) (hu_unit 2)] at h1
@@ -1404,6 +1462,7 @@ theorem asymPolar_no_minimal_period4_cycle {n : ℕ}
       ext i; have hi := congrFun hsum i
       simp only [Pi.add_apply, Pi.neg_apply, Pi.zero_apply] at hi ⊢; linarith
     have h1 := congrArg (fun v => dotProduct v v) heq
+    dsimp only at h1
     rw [neg_dotProduct, dotProduct_neg, neg_neg,
       hpair_sq (u 1) (u 2) (hu_unit 1) (hu_unit 2),
       hpair_sq (u 0) (u 3) (hu_unit 0) (hu_unit 3)] at h1
@@ -1424,7 +1483,8 @@ theorem asymPolar_no_minimal_period4_cycle {n : ℕ}
     rw [dotProduct_sub, dotProduct_smul, dotProduct_smul, dotProduct_smul] at hL hR
     rw [hu_unit 1, dotProduct_comm (u 1) (u 0)] at hR
     simp only [smul_eq_mul] at hL hR
-    linarith [hsym 0 1]
+    have hs := congrArg (η * ·) (hsym 0 1)
+    linarith [hL, hR, hs]
   have heq23 : r 3 * (1 + a) = r 2 * a + r 0 * b := by
     have hL := congrArg (dotProduct (u 2)) (hdiff 3)
     have hR := congrArg (dotProduct (u 3)) (hdiff 2)
@@ -1434,8 +1494,16 @@ theorem asymPolar_no_minimal_period4_cycle {n : ℕ}
     rw [h23, dotProduct_comm (u 2) (u 0)] at hL
     rw [dotProduct_comm (u 3) (u 2), h23, hu_unit 3] at hR
     simp only [smul_eq_mul] at hL hR
-    linarith [hsym 2 3]
-  have hzero : (r 1 + r 3) * (1 + a) + (r 0 + r 2) * (1 + c) = 0 := by linarith
+    have hs := congrArg (η * ·) (hsym 2 3)
+    linarith [hL, hR, hs]
+  have hzero : (r 1 + r 3) * (1 + a) + (r 0 + r 2) * (1 + c) = 0 := by
+    have hab : a + b = -(1 + c) := by linarith [h1abc]
+    calc (r 1 + r 3) * (1 + a) + (r 0 + r 2) * (1 + c)
+        = (r 1 * (1 + a) + r 3 * (1 + a)) + (r 0 + r 2) * (1 + c) := by ring
+      _ = ((r 0 * a + r 2 * b) + (r 2 * a + r 0 * b)) + (r 0 + r 2) * (1 + c) := by
+            rw [heq01, heq23]
+      _ = (r 0 + r 2) * ((a + b) + (1 + c)) := by ring
+      _ = 0 := by rw [hab]; ring
   have ha_ge : -1 ≤ a := by
     have hnn := dotProduct_self_nonneg (u 0 + u 1)
     rw [hpair_sq (u 0) (u 1) (hu_unit 0) (hu_unit 1)] at hnn; linarith
@@ -1499,7 +1567,7 @@ theorem asymPolar_metric_no_period3_or_min4 {n : ℕ}
 private lemma mat2_diag_uv (w₀ w₁ : ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ) :
     let G := R * Matrix.diagonal ![w₀, w₁]
     u2 G = ((w₀ + w₁) / 2) * u2 R + ((w₀ - w₁) / 2) * p2 R ∧
-    v2 G = ((w₀ + w₁) / 2) * v2 R - ((w₀ - w₁) / 2) * q2 R := by
+    v2 G = ((w₀ + w₁) / 2) * v2 R + ((w₀ - w₁) / 2) * q2 R := by
   intro G
   constructor <;> simp [G, u2, v2, p2, q2, Matrix.mul_diagonal] <;> ring
 
@@ -1507,14 +1575,15 @@ private lemma mat2_eq_of_uvpq {M N : Matrix (Fin 2) (Fin 2) ℝ}
     (hu : u2 M = u2 N) (hv : v2 M = v2 N) (hp : p2 M = p2 N) (hq : q2 M = q2 N) :
     M = N := by
   simp only [u2, v2, p2, q2] at hu hv hp hq
-  ext i j; fin_cases i <;> fin_cases j <;> linarith
+  ext i j
+  fin_cases i <;> fin_cases j <;> change M _ _ = N _ _ <;> linarith
 
 /-- **O51 Theorem 4d (`asymPolar_mat2_det_pos_no_period_ge_3`)**:
 For ANY `2 × 2` diagonal SPD `C = diag(c₀, c₁)`, ANY `(a, b) ∈ ℝ²`, ANY `η > 0`, and ANY
 cycle length `k ≥ 1`, every periodic orbit of `R_{t+1} = R_t - η polar(R_t C^{1-(a+b)})` remaining
 inside `{det R_t > 0}` collapses to exact period-2 (`∀ t, R (t + 2) = R t`) — NO minimal period
 `k ≥ 3` exists inside `{det > 0}`! -/
-theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} (hk : 0 < k)
+theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} [NeZero k]
     {c₀ c₁ a b η : ℝ} (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) (hη : 0 < η)
     (R : Fin k → Matrix (Fin 2) (Fin 2) ℝ)
     (hdet : ∀ t, 0 < R t 0 0 * R t 1 1 - R t 0 1 * R t 1 0)
@@ -1522,6 +1591,7 @@ theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} (hk : 0 < k)
       let G := R t * Matrix.diagonal ![c₀ ^ (1 - (a + b)), c₁ ^ (1 - (a + b))]
       R (t + 1) = R t - η • ((rPlus G)⁻¹ • rotPart G)) :
     ∀ t : Fin k, R (t + 2) = R t := by
+  have hk : 0 < k := Nat.pos_of_ne_zero (NeZero.ne k)
   set w₀ := c₀ ^ (1 - (a + b))
   set w₁ := c₁ ^ (1 - (a + b))
   have hw₀ : 0 < w₀ := Real.rpow_pos_of_pos hc₀ _
@@ -1543,9 +1613,9 @@ theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} (hk : 0 < k)
     have h2 : 0 ≤ rMinus (G t) := Real.sqrt_nonneg _
     dsimp only [r]; nlinarith
   have hp_const : ∀ t : Fin k, p2 (R (t + 1)) = p2 (R t) := fun t => by
-    rw [hstep t]; simp [p2, rotPart]; ring
+    rw [hstep t]; simp [p2, rotPart]
   have hq_const : ∀ t : Fin k, q2 (R (t + 1)) = q2 (R t) := fun t => by
-    rw [hstep t]; simp [q2, rotPart]; ring
+    rw [hstep t]; simp [q2, rotPart]
   have hz_step : ∀ t : Fin k,
       u2 (G (t + 1)) = (r t - s) * eu t ∧ v2 (G (t + 1)) = (r t - s) * ev t := fun t => by
     have huR : u2 (R (t + 1)) = u2 (R t) - η * eu t := by
@@ -1593,16 +1663,19 @@ theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} (hk : 0 < k)
       · dsimp only [ev]; rw [(hz_step t).2, hrt1]; field_simp [show s - r t ≠ 0 by linarith]; ring
     have hG2_eq : u2 (G (t + 2)) = u2 (G t) ∧ v2 (G (t + 2)) = v2 (G t) := by
       have hz2 := hz_step (t + 1)
-      rw [show t + 1 + 1 = t + 2 by ring] at hz2
+      have hidx : t + 1 + 1 = t + 2 := by rw [add_assoc]; norm_num
+      rw [hidx] at hz2
       have heu_r : r t * eu t = u2 (G t) := mul_div_cancel₀ _ (hr_pos t).ne'
       have hev_r : r t * ev t = v2 (G t) := mul_div_cancel₀ _ (hr_pos t).ne'
       constructor
       · rw [hz2.1, hrt1, he1.1]; linarith
       · rw [hz2.2, hrt1, he1.2]; linarith
     have hp2 : p2 (R (t + 2)) = p2 (R t) := by
-      rw [show t + 2 = t + 1 + 1 by ring, hp_const (t + 1), hp_const t]
+      have hidx : t + 2 = t + 1 + 1 := by rw [add_assoc]; norm_num
+      rw [hidx, hp_const (t + 1), hp_const t]
     have hq2 : q2 (R (t + 2)) = q2 (R t) := by
-      rw [show t + 2 = t + 1 + 1 by ring, hq_const (t + 1), hq_const t]
+      have hidx : t + 2 = t + 1 + 1 := by rw [add_assoc]; norm_num
+      rw [hidx, hq_const (t + 1), hq_const t]
     have hG0 := mat2_diag_uv w₀ w₁ (R t)
     have hG2 := mat2_diag_uv w₀ w₁ (R (t + 2))
     have hsum_pos : 0 < (w₀ + w₁) / 2 := by positivity
@@ -1612,18 +1685,22 @@ theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} (hk : 0 < k)
   have hdet_step2 : ∀ t : Fin k, R (t + 2) = R t → R ((t + 1) + 2) = R (t + 1) := fun t h => by
     have h1 := hstep t
     have h2 := hstep (t + 2)
-    rw [show t + 2 + 1 = (t + 1) + 2 by ring, h] at h2
+    have hidx : t + 2 + 1 = (t + 1) + 2 := by ac_rfl
+    rw [hidx, h] at h2
     exact h2.trans h1.symm
   rcases hex_lt with ⟨t₀, ht₀⟩
-  have hall_off : ∀ j : ℕ, R (t₀ + (j : Fin k) + 2) = R (t₀ + (j : Fin k)) := fun j => by
+  have hall_off : ∀ j : ℕ, R ((t₀ + (j : Fin k)) + 2) = R (t₀ + (j : Fin k)) := fun j => by
     induction j with
     | zero => simpa using hfix2 t₀ ht₀
     | succ j ih =>
-      have := hdet_step2 (t₀ + (j : Fin k)) ih
-      convert this using 2 <;> push_cast <;> ring
+      have hstep' := hdet_step2 (t₀ + (j : Fin k)) ih
+      have hidx : t₀ + ((j + 1 : ℕ) : Fin k) = t₀ + (j : Fin k) + 1 := by
+        push_cast; ac_rfl
+      rw [hidx]; exact hstep'
   intro t
-  have := hall_off ((t - t₀).val)
-  simpa [Fin.cast_val_eq_self] using this
+  have hres := hall_off (t - t₀).val
+  have heq : t₀ + ((t - t₀).val : Fin k) = t := by simp
+  rwa [heq] at hres
 
 /-- **O51 Theorem 4e (`asymPolar_mat2_det_pos_open_period2_trap`)**: Explicit open-set condition
 yielding non-trivial exact period-2 cycles `R₂ = R₀, R₁ ≠ R₀` inside `{det > 0}` for arbitrary
@@ -1652,9 +1729,11 @@ theorem asymPolar_mat2_det_pos_open_period2_trap
         simp [G₀, Matrix.mul_diagonal]; ring
       rw [this]; exact mul_pos (mul_pos hw₀ hw₁) hdet0
     have h := mat2_det_eq_rPlus_sq_sub_rMinus_sq G₀
-    nlinarith [Real.sqrt_nonneg (u2 G₀ ^ 2 + v2 G₀ ^ 2), Real.sqrt_nonneg (p2 G₀ ^ 2 + q2 G₀ ^ 2)]
-  have hp1 : p2 R₁ = p2 R₀ := by simp [R₁, P₀, p2, rotPart]; ring
-  have hq1 : q2 R₁ = q2 R₀ := by simp [R₁, P₀, q2, rotPart]; ring
+    have h1 : 0 ≤ rPlus G₀ := Real.sqrt_nonneg _
+    have h2 : 0 ≤ rMinus G₀ := Real.sqrt_nonneg _
+    nlinarith
+  have hp1 : p2 R₁ = p2 R₀ := by simp [R₁, P₀, p2, rotPart]
+  have hq1 : q2 R₁ = q2 R₀ := by simp [R₁, P₀, q2, rotPart]
   have hu1 : u2 G₁ = (rPlus G₀ - s) * (u2 G₀ / rPlus G₀) := by
     have h0 := mat2_diag_uv w₀ w₁ R₀
     have h1 := mat2_diag_uv w₀ w₁ R₁
@@ -1742,27 +1821,27 @@ theorem nonsym_coercive_period3_counterexample {η : ℝ} (hη : 0 < η) :
 /-- **O51 Comprehensive Witness (`o51_finite_ns_and_asym_cycles_witness`)**:
 1. Sharp catch `6/5 < nsJordan (11/20)` and universal band `(17/25) s ≤ nsJordan^[5] s ≤ 121/100`
    on all of `[0, 1]`;
-2. Pure-rational non-commuting `2×2` open-set period-2 trap (`R₀ = ![![8/25, -4/25], ![14/25, 8/25]]`,
-   `C = diag(4, 1)`, `(a, b) = (1, 0)`, `η = 1`: `[R₀, C] ≠ 0`, `R₀ ≠ R₀ᵀ`, `det R₀ = 24/125 > 0`,
-   `det R₁ = 31/125 > 0`, `P₁ = -P₀`, `R₂ = R₀`, `R₁ ≠ R₀`);
-3. `O47` `1×2` `C = diag(4, 1)` period-3 impossibility vs. `R(-π/6)` strictly coercive period-3
-   cycle at `η = 1`;
-4. Universal Jordan `NS_k` (`k = 5`) non-commuting `C = diag(4, 1)` spectral cap `121 / (100 * λ)`
-   at `λ = 1/2, η = 1` (`242 / 100 = 121 / 50`). -/
+2. Pure-rational non-commuting anisotropic `2×2` open-set period-2 trap
+   (`R₀ = ![![8/15, -2/15], ![8/15, 8/15]]`, `C = diag(4, 1)`, `(a, b) = (1/2, 0)`, so
+   `C^{1-(a+b)} = diag(2, 1)`, `η = 1`: `[R₀, C] ≠ 0`, `R₀ ≠ R₀ᵀ`, `det R₀ = 16/45 > 0`,
+   `P₁ = -P₀`, `R₂ = R₀`, `R₁ ≠ R₀`);
+3. Universal Jordan `NS_k` (`k = 5`) non-commuting spectral cap `121 / (100 * λ)` at
+   `λ = 1/2, η = 1` (`121 / 50`);
+4. `R(-π/6)` strictly coercive non-symmetric period-3 cycle at `η = 1`. -/
 theorem o51_finite_ns_and_asym_cycles_witness :
     ((6 : ℝ) / 5 < nsJordan (11 / 20)) ∧
     (∀ s : ℝ, 0 ≤ s → s ≤ 1 → (17 / 25 : ℝ) * s ≤ nsJordan^[5] s ∧ nsJordan^[5] s ≤ 121 / 100) ∧
     (let C : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 1]
-     let R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 25, -4 / 25], ![14 / 25, 8 / 25]]
-     let G₀ := R₀ * Matrix.diagonal ![(4 : ℝ) ^ (1 - ((1 : ℝ) + 0)), (1 : ℝ) ^ (1 - ((1 : ℝ) + 0))]
+     let R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 15, -2 / 15], ![8 / 15, 8 / 15]]
+     let G₀ := R₀ * Matrix.diagonal ![(4 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0)), (1 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0))]
      let P₀ := (rPlus G₀)⁻¹ • rotPart G₀
      let R₁ := R₀ - (1 : ℝ) • P₀
-     let G₁ := R₁ * Matrix.diagonal ![(4 : ℝ) ^ (1 - ((1 : ℝ) + 0)), (1 : ℝ) ^ (1 - ((1 : ℝ) + 0))]
+     let G₁ := R₁ * Matrix.diagonal ![(4 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0)), (1 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0))]
      let P₁ := (rPlus G₁)⁻¹ • rotPart G₁
      R₀ * C ≠ C * R₀ ∧ R₀ᵀ ≠ R₀ ∧
-     R₀ 0 0 * R₀ 1 1 - R₀ 0 1 * R₀ 1 0 = 24 / 125 ∧
+     R₀ 0 0 * R₀ 1 1 - R₀ 0 1 * R₀ 1 0 = 16 / 45 ∧
      P₁ = -P₀ ∧ R₁ - (1 : ℝ) • P₁ = R₀ ∧ R₁ ≠ R₀) ∧
-    (let R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 25, -4 / 25], ![14 / 25, 8 / 25]]
+    (let R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 15, -2 / 15], ![8 / 15, 8 / 15]]
      SpecLe ((1 - (1 : ℝ) * (1 / 2)) • R₀ -
        (1 : ℝ) • frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) 5 R₀)
        (121 / 50 + (1 / 2) * (1 - 121 / 50))) ∧
@@ -1772,43 +1851,43 @@ theorem o51_finite_ns_and_asym_cycles_witness :
       (∀ t, A.mulVec (x t) = r t • u t) ∧
       (∀ t : Fin 3, x (t + 1) = x t - (1 : ℝ) • u t)) := by
   refine ⟨nsJordan_exceeds_six_fifths, fun _ h0 h1 => nsJordan_ratio_and_band h0 h1 5, ?_, ?_, ?_⟩
-  · -- Period-2 trap at `R₀ = ![![8/25, -4/25], ![14/25, 8/25]]`, `C = diag(4, 1)`, `a = 1, b = 0`, `η = 1`
-    set R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 25, -4 / 25], ![14 / 25, 8 / 25]]
+  · set R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 15, -2 / 15], ![8 / 15, 8 / 15]]
+    have h4h : (4 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0)) = 2 := by
+      rw [show (1 - ((1 / 2 : ℝ) + 0) : ℝ) = (1 : ℝ) / 2 by norm_num, ← Real.sqrt_eq_rpow]
+      norm_num
+    have h1h : (1 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0)) = 1 := by simp
     have htrap := asymPolar_mat2_det_pos_open_period2_trap
-      (c₀ := 4) (c₁ := 1) (a := 1) (b := 0) (η := 1)
+      (c₀ := 4) (c₁ := 1) (a := 1 / 2) (b := 0) (η := 1)
       (by norm_num) (by norm_num) (by norm_num) R₀
       (by norm_num [R₀])
       (by
-        have hdiag : ![(4 : ℝ) ^ (1 - ((1 : ℝ) + 0)), (1 : ℝ) ^ (1 - ((1 : ℝ) + 0))] = ![1, 1] := by
-          norm_num
-        rw [hdiag]
-        unfold rPlus u2 v2
-        have hval : (R₀ * Matrix.diagonal ![1, 1]) 0 0 = 8 / 25 ∧
-            (R₀ * Matrix.diagonal ![1, 1]) 0 1 = -4 / 25 ∧
-            (R₀ * Matrix.diagonal ![1, 1]) 1 0 = 14 / 25 ∧
-            (R₀ * Matrix.diagonal ![1, 1]) 1 1 = 8 / 25 := by
-          simp [R₀, Matrix.mul_diagonal]
+        rw [h4h, h1h]
+        have hdiag : ![(2 : ℝ), 1] = (![2, 1] : Fin 2 → ℝ) := rfl
+        have hval : (R₀ * Matrix.diagonal (![2, 1] : Fin 2 → ℝ)) 0 0 = 16 / 15 ∧
+            (R₀ * Matrix.diagonal (![2, 1] : Fin 2 → ℝ)) 0 1 = -2 / 15 ∧
+            (R₀ * Matrix.diagonal (![2, 1] : Fin 2 → ℝ)) 1 0 = 16 / 15 ∧
+            (R₀ * Matrix.diagonal (![2, 1] : Fin 2 → ℝ)) 1 1 = 8 / 15 := by
+          simp [R₀, Matrix.mul_diagonal]; norm_num
+        rw [hdiag]; unfold rPlus u2 v2
         rw [hval.1, hval.2.1, hval.2.2.1, hval.2.2.2]
-        have hlt : ((8 / 25 + 8 / 25) / 2 : ℝ) ^ 2 + ((14 / 25 - -4 / 25) / 2) ^ 2 < 1 ^ 2 := by
+        have hlt : ((16 / 15 + 8 / 15) / 2 : ℝ) ^ 2 + ((16 / 15 - -2 / 15) / 2) ^ 2 < (3 / 2) ^ 2 := by
           norm_num
-        calc Real.sqrt (((8 / 25 + 8 / 25) / 2) ^ 2 + ((14 / 25 - -4 / 25) / 2) ^ 2)
-            < Real.sqrt (1 ^ 2) := Real.sqrt_lt_sqrt (by positivity) hlt
-          _ = 1 := by norm_num
-          _ = 1 * ((4 : ℝ) ^ (1 - ((1 : ℝ) + 0)) + (1 : ℝ) ^ (1 - ((1 : ℝ) + 0))) / 2 := by norm_num)
+        calc Real.sqrt (((16 / 15 + 8 / 15) / 2) ^ 2 + ((16 / 15 - -2 / 15) / 2) ^ 2)
+            < Real.sqrt ((3 / 2) ^ 2) := Real.sqrt_lt_sqrt (by positivity) hlt
+          _ = 3 / 2 := by norm_num
+          _ = 1 * (2 + 1) / 2 := by norm_num)
     refine ⟨?_, ?_, by norm_num [R₀], htrap.1, htrap.2.1, htrap.2.2⟩
     · intro h
       have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h
       simp [R₀, Matrix.mul_diagonal, Matrix.diagonal_mul] at h01
-      norm_num at h01
     · intro h
       have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h
       norm_num [R₀] at h01
-  · -- Jordan `NS_5` spectral-norm envelope step at `λ = 1/2, η = 1`
-    set R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 25, -4 / 25], ![14 / 25, 8 / 25]]
+  · set R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 15, -2 / 15], ![8 / 15, 8 / 15]]
     set X₀ := frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) 5 R₀
     have hR₀_spec : SpecLe R₀ 1 := ⟨by norm_num, fun v => by
       simp only [dotProduct, Matrix.mulVec, R₀, Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons, one_pow, one_mul]
+        Matrix.cons_val_one, one_pow, one_mul]
       nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 0 + v 1), sq_nonneg (v 0 - v 1)]⟩
     let W : ℕ → Matrix (Fin 2) (Fin 2) ℝ :=
       fun t => Nat.rec R₀ (fun _ prev => (1 - (1 : ℝ) * (1 / 2)) • prev - (1 : ℝ) • X₀) t
@@ -1816,9 +1895,10 @@ theorem o51_finite_ns_and_asym_cycles_witness :
       (η := 1) (lam := 1 / 2) (s₀ := 1) (β := 121 / 100)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       hR₀_spec (fun _ => (frobNormNS_jordan_cert 5 R₀).2.2) (fun _ => rfl) 1
-    simpa [W, show (121 / 100 : ℝ) / (1 / 2) = 121 / 50 by norm_num] using hstep
-  · -- `R(-π/6)` period-3 counterexample at `η = 1`
-    have hc := nonsym_coercive_period3_counterexample (η := 1) (by norm_num)
+    dsimp only [W, X₀] at hstep
+    convert hstep using 1
+    norm_num
+  · have hc := nonsym_coercive_period3_counterexample (η := 1) (by norm_num)
     exact ⟨_, _, _, _, hc.1, hc.2.1, hc.2.2.2.1, hc.2.2.2.2.1, hc.2.2.2.2.2.1, hc.2.2.2.2.2.2⟩
 
 end TheoryLab.NNSubRiemannian.O51FiniteNS
