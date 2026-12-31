@@ -33,7 +33,7 @@ descent"*), directly extending `D39DoubleDescent` (`mpCompNeg`, `mpDenom`, `hdRi
    `anisoRisk_exact_decomp`, `anisoRisk_unique_opt_sigma_indep`)**:
    - Exact algebraic reduction for isotropic signal prior `β_k² = r² / p`:
      `R_Σ(γ, λ) = r² / (γ v) - σ² + (σ² - r² λ / γ) / D_Σ(γ, v)`.
-   - Differentiating in `λ` yields **`R_Σ'(λ) = (σ² - r² λ / γ) * (-d/dλ(1/D_Σ))`** where
+   - Differentiating in `λ` yields **`R_Σ'(λ) = (σ² - r² λ / γ) * (d/dλ(1/D_Σ))`** where
      `d/dλ(1/D_Σ) < 0` strictly everywhere!
    - **Universal `Σ`-Independence Theorem**: **`λ* = γ σ² / r²`** is the **UNIQUE global minimizer
      of `R_Σ(γ, λ)` over ALL `λ > 0`** for **EVERY** spectrum `s : Fin p → ℝ` (`s_k > 0`), EVERY

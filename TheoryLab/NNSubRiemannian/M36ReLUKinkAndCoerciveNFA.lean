@@ -1653,4 +1653,130 @@ theorem relu_kink_offdiag_imbalance_generation_witness :
   rw [hv00, hv01, hv10, hv11]
   norm_num
 
+/-! ### 6. Post-R2 Honest Scope Boundaries: Convex-Hull Sign Obstruction, Mixed-Gate Stationary NFA Counterexample & Right-Active Launch Velocity -/
+
+/-- **M36 Theorem 6a (`bias_free_relu_no_strict_sign_of_zero_in_conv`)**:
+**Convex-Hull Feasibility Obstruction for Bias-Free All-Positive / All-Negative Partitions**:
+Whenever `0 ∈ conv{x_1, …, x_N}` (`∃ p ≥ 0, ∑ p_α = 1, ∑ p_α X_{k α} = 0`), NO bias-free
+weight vector `w : Fin d → ℝ` can have strictly positive preactivation on every example
+(`∀ α, 0 < ∑_k w_k X_{k α}`) OR strictly negative preactivation on every example!
+Thus `coercive_post_crossing_mixed_nfa_decay` is strictly an active-cone specialization (impossible
+on centered or antipodally symmetric datasets). -/
+theorem bias_free_relu_no_strict_sign_of_zero_in_conv {d N : ℕ}
+    (X : Matrix (Fin d) (Fin N) ℝ) (p : Fin N → ℝ)
+    (hp_nn : ∀ α, 0 ≤ p α) (hp_sum : ∑ α : Fin N, p α = 1)
+    (hzero : ∀ k : Fin d, ∑ α : Fin N, p α * X k α = 0)
+    (w : Fin d → ℝ) :
+    ¬ (∀ α : Fin N, 0 < ∑ k : Fin d, w k * X k α) ∧
+    ¬ (∀ α : Fin N, ∑ k : Fin d, w k * X k α < 0) := by
+  have havg : ∑ α : Fin N, p α * (∑ k : Fin d, w k * X k α) = 0 := by
+    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    have h1 : ∑ α : Fin N, p α * (w k * X k α) = w k * ∑ α : Fin N, p α * X k α := by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun α _ => by ring
+    rw [h1, hzero k, mul_zero]
+  have hex_pos : ∃ α₀ : Fin N, 0 < p α₀ := by
+    by_contra hall
+    push_neg at hall
+    have h0 : ∑ α : Fin N, p α ≤ 0 := Finset.sum_nonpos fun α _ => hall α
+    linarith
+  rcases hex_pos with ⟨α₀, hα₀⟩
+  constructor
+  · intro hpos
+    have hstrict : 0 < ∑ α : Fin N, p α * (∑ k : Fin d, w k * X k α) := by
+      refine lt_of_lt_of_le (mul_pos hα₀ (hpos α₀)) ?_
+      exact Finset.single_le_sum (f := fun α => p α * ∑ k : Fin d, w k * X k α)
+        (fun α _ => mul_nonneg (hp_nn α) (hpos α).le) (Finset.mem_univ α₀)
+    linarith
+  · intro hneg
+    have hstrict : ∑ α : Fin N, p α * (∑ k : Fin d, w k * X k α) < 0 := by
+      have hle : ∑ α : Fin N, p α * (∑ k : Fin d, w k * X k α) ≤
+          p α₀ * (∑ k : Fin d, w k * X k α₀) := by
+        have h := Finset.single_le_sum (f := fun α => -(p α * ∑ k : Fin d, w k * X k α))
+          (fun α _ => by have := mul_nonpos_of_nonneg_of_nonpos (hp_nn α) (hneg α).le; linarith)
+          (Finset.mem_univ α₀)
+        rw [Finset.sum_neg_distrib] at h
+        linarith
+      exact lt_of_le_of_lt hle (mul_neg_of_pos_of_neg hα₀ (hneg α₀))
+    linarith
+
+/-- **M36 Theorem 6b (`relu_mixed_gate_stationary_nfa_counterexample`)**:
+**Explicit 1-Neuron Balanced Stationary Counterexample to Unrestricted Nonlinear NFA Decay**:
+For `m = 1, d = 1, N = 2`, `X = !![1, -1]`, `a = ![1]`, `W = !![1]`, `y = ![1 + lam, 0]` (`lam > 0`):
+1. Exact regularized-MSE stationarity: `ȧ = 0` and `Ẇ = 0`;
+2. Exact balance: `nlImbalance a W = 0`;
+3. Permanent NFA defect: `(featGram W * featGram W - nlAGOP relu a W X) 0 0 = 1 / 2` and
+   `frobNorm (featGram W * featGram W - nlAGOP relu a W X) = 1 / 2 ≠ 0` forever!
+This proves that in mixed-gate regimes, the unweighted NFA target `M₁² = AGOP` itself fails even
+at exact balance with positive weight decay! -/
+theorem relu_mixed_gate_stationary_nfa_counterexample {lam : ℝ} (_hlam : 0 < lam) :
+    let X : Matrix (Fin 1) (Fin 2) ℝ := !![1, -1]
+    let a : Fin 1 → ℝ := ![1]
+    let W : Matrix (Fin 1) (Fin 1) ℝ := !![1]
+    let y : Fin 2 → ℝ := ![1 + lam, 0]
+    let u : Fin 2 → ℝ := fun α => y α - nlEval relu a W X α
+    (-lam * a 0 + ∑ α : Fin 2, u α * relu (nlPreAct W X 0 α) = 0) ∧
+    (-lam * W 0 0 + nlHorizW relu a W X u 0 0 = 0) ∧
+    nlImbalance a W = 0 ∧
+    (featGram W * featGram W - nlAGOP relu a W X) 0 0 = 1 / 2 ∧
+    frobNorm (featGram W * featGram W - nlAGOP relu a W X) = 1 / 2 := by
+  intro X a W y u
+  have hp0 : nlPreAct W X 0 0 = 1 := by simp [nlPreAct, Matrix.mul_apply, W, X]
+  have hp1 : nlPreAct W X 0 1 = -1 := by simp [nlPreAct, Matrix.mul_apply, W, X]
+  have hr0 : relu (nlPreAct W X 0 0) = 1 := by rw [hp0]; simp [relu]
+  have hr1 : relu (nlPreAct W X 0 1) = 0 := by rw [hp1]; simp [relu]
+  have hdr0 : deriv relu (nlPreAct W X 0 0) = 1 := by rw [hp0]; exact deriv_relu_pos one_pos
+  have hdr1 : deriv relu (nlPreAct W X 0 1) = 0 := by rw [hp1]; exact deriv_relu_neg (by norm_num)
+  have hu0 : u 0 = lam := by
+    dsimp only [u, nlEval, y]; simp [hr0, a]
+  have hu1 : u 1 = 0 := by
+    dsimp only [u, nlEval, y]; simp [hr1, a]
+  have hstat_a : -lam * a 0 + ∑ α : Fin 2, u α * relu (nlPreAct W X 0 α) = 0 := by
+    simp [Fin.sum_univ_two, hu0, hu1, hr0, hr1, a]
+  have hstat_W : -lam * W 0 0 + nlHorizW relu a W X u 0 0 = 0 := by
+    simp [nlHorizW, Fin.sum_univ_two, hu0, hu1, hdr0, hdr1, a, W, X]
+  have himb : nlImbalance a W = 0 := by
+    ext i j; fin_cases i; fin_cases j
+    change (W * Wᵀ) 0 0 - a 0 * a 0 = 0
+    simp [Matrix.mul_apply, W, a]
+  have hdiff00 : (featGram W * featGram W - nlAGOP relu a W X) 0 0 = 1 / 2 := by
+    have hfg : (featGram W * featGram W) 0 0 = 1 := by
+      have h1 : featGram W = 1 := by
+        ext i j; fin_cases i; fin_cases j
+        simp [featGram, Matrix.mul_apply, W]
+      rw [h1, Matrix.one_mul]; simp
+    have hag : nlAGOP relu a W X 0 0 = 1 / 2 := by
+      have hg0 : nlInputGrad relu a W X 0 0 = 1 := by
+        simp [nlInputGrad, hdr0, a, W]
+      have hg1 : nlInputGrad relu a W X 1 0 = 0 := by
+        simp [nlInputGrad, hdr1, a, W]
+      unfold nlAGOP
+      simp only [Matrix.of_apply, Fin.sum_univ_two, hg0, hg1]
+      norm_num
+    simp only [Matrix.sub_apply, hfg, hag]
+    norm_num
+  have hfrob : frobNorm (featGram W * featGram W - nlAGOP relu a W X) = 1 / 2 := by
+    unfold frobNorm
+    rw [frobInner_eq_sum]
+    simp only [Fintype.sum_prod_type, Fin.sum_univ_one, hdiff00]
+    rw [← sq, Real.sqrt_sq (by norm_num)]
+  exact ⟨hstat_a, hstat_W, himb, hdiff00, hfrob⟩
+
+/-- **M36 Lemma 6c (`relu_kink_right_active_velocity_pos`)**:
+At the autonomous crossing instant `tstar` (`z₀₁(tstar) = 0`, `r = kinkR tstar ∈ (0, 2)`), the
+right-active branch vector field for `z₀₁` evaluates to `r * (15 - r²) > 0`, giving the strict
+inward velocity that drives local entry into the positive cone (`hlaunch`). -/
+theorem relu_kink_right_active_velocity_pos {tstar : ℝ}
+    (hr_pos : 0 < kinkR tstar) (hr_lt2 : kinkR tstar < 2) :
+    let r := kinkR tstar
+    let z01_dot_right := -(0 : ℝ) + r * ((5 - r * r) + 2 * (5 - r * 0))
+    z01_dot_right = r * (15 - r ^ 2) ∧ 0 < z01_dot_right := by
+  intro r z01_dot_right
+  have heq : z01_dot_right = r * (15 - r ^ 2) := by dsimp only [z01_dot_right]; ring
+  refine ⟨heq, ?_⟩
+  rw [heq]
+  have h15 : 0 < 15 - r ^ 2 := by nlinarith
+  exact mul_pos hr_pos h15
+
 end TheoryLab.NNSubRiemannian.M36

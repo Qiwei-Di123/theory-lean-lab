@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "fa44edc",
-  "commit_date": "2026-12-31 01:37:04 +0000",
-  "generated_at": "2026-12-31 01:42 UTC",
+  "commit_sha": "5cf8a28",
+  "commit_date": "2026-12-31 02:00:09 +0000",
+  "generated_at": "2026-12-31 02:04 UTC",
   "integrity_passed": true,
-  "total_lean_files": 302,
-  "total_lines": 303741,
-  "total_theorems": 2145,
-  "total_lemmas": 1418,
+  "total_lean_files": 303,
+  "total_lines": 305640,
+  "total_theorems": 2165,
+  "total_lemmas": 1421,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 44,
     "O": 50,
-    "D": 45,
+    "D": 46,
     "M": 39
   },
   "recent_modules": [
+    {
+      "id": "D45",
+      "title": "D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the Coupled `(N + 2)`-Parameter Softmax-Attention vs. Lookup-Memorizer Sys",
+      "theorems": 4,
+      "file": "TheoryLab/NNSubRiemannian/D45AttnGrokDelayedPlateauStage1.lean"
+    },
     {
       "id": "O49",
       "title": "O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (With/Without Replacement, Expected Smoothness, `PL` Phase Transitions & ",
@@ -39,19 +45,19 @@
     {
       "id": "D43",
       "title": "D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay",
-      "theorems": 3,
+      "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean"
     },
     {
       "id": "M37",
       "title": "M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Preconditioning, — Wide-Matrix Projector Derivative & Batch-Size No-Go T",
-      "theorems": 7,
+      "theorems": 10,
       "file": "TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean"
     },
     {
       "id": "O46",
-      "title": "O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Convex Even Lyapunov Potential, Asymptotic Sign Reversal, — Top-`m` Two-Cycle Global ",
-      "theorems": 4,
+      "title": "O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Nonconvex Coercive Even Lyapunov Potential, Asymptotic Sign Reversal, — Sharp Top-`m`",
+      "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean"
     },
     {
@@ -71,56 +77,50 @@
       "title": "M37 (`M × A` | `M01 × A15 × A39 × O07` | Motivated by `P01`): — Data-Weighted Mahalanobis Modular Norm, Two-Sided Finsler Duality — & Rank-1 Pre-RMSNorm Spike Separation",
       "theorems": 13,
       "file": "TheoryLab/NNSubRiemannian/M37MahalanobisModularAndRank1Spike.lean"
-    },
-    {
-      "id": "O45",
-      "title": "O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br",
-      "theorems": 17,
-      "file": "TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 189.0,
-      "est_tokens": 53903
+      "size_kb": 195.3,
+      "est_tokens": 55743
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 46.3,
-      "est_tokens": 12815
+      "size_kb": 46.5,
+      "est_tokens": 12869
     },
     "papers": {
       "filename": "packet_papers.md",
       "rel_path": "docs/review/packet_papers.md",
-      "size_kb": 81.3,
-      "est_tokens": 23023
+      "size_kb": 92.0,
+      "est_tokens": 26117
     },
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 257.9,
-      "est_tokens": 69669
+      "size_kb": 258.7,
+      "est_tokens": 69877
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 294.1,
-      "est_tokens": 79743
+      "size_kb": 298.7,
+      "est_tokens": 81018
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 217.4,
-      "est_tokens": 59189
+      "size_kb": 220.9,
+      "est_tokens": 60164
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 234.2,
-      "est_tokens": 63482
+      "size_kb": 236.5,
+      "est_tokens": 64133
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1238.2,
-      "est_tokens": 337297
+      "size_kb": 1249.5,
+      "est_tokens": 340406
     }
   }
 }

@@ -20,8 +20,8 @@ trajectories"*), directly reusing `A39` (`rmsNormEps_norm_sq_eq`, `rmsNormEpsDer
 `sech_sq_eq_one_sub_tanh_sq`, `tanh_bounds_four_fifths_six_fifths`, `norm_rmsNormEps_sub_le_two`),
 and `M31` (`frobNorm_sq_eq_sum`, `frobNorm_nonneg`):
 
-1. **Sharp `T`-Independent Softmax `ℓ₁` Lipschitz Lemma (`smProb_simplex`, `smProb_l1_sub_le`)**:
-   - `∑_j |softmax(s')_j - softmax(s)_j| ≤ 2 max_j |s'_j - s_j|` for ALL `T ≥ 1`.
+1. **Sharp `T`-Independent Softmax `ℓ₁` Lipschitz Lemma (`smProb_simplex`, `smProb_l1_sub_le_sharp`, `smProb_l1_sub_le`)**:
+   - **Optimal uniform constant `1`** (`smProb_l1_sub_le_sharp`): `∑_j |softmax(s')_j - softmax(s)_j| ≤ max_j |s'_j - s_j|` for ALL `T ≥ 1` (attained infinitesimally at `p = (1/2, 1/2), v = (1, -1)`); `smProb_l1_sub_le` retains the `2 M` interface for downstream compatibility.
 2. **Tokenwise `tokMax` / `tokL1` / `tokNormSq` Norms & `T`-Independent Self-Attention Bounds**:
    - `attnOut_tokMax_le`, `attnAvg_tokMax_lip`, `attnOut_tokMax_lip`, `attnOut_param_lipschitz`:
      100% independent of context length `T`!
@@ -37,10 +37,12 @@ and `M31` (`frobNorm_sq_eq_sum`, `frobNorm_nonneg`):
    - `preNorm_attn_ball_conditioning`: for ALL `T, d, L ≥ 1`, `ε > 0`, `‖W ℓ‖_F ≤ R_W`, `‖B ℓ‖_F ≤ M_B`:
      `L`- & `T`-independent token-norm bounds `[(1 - R_W) √d, tokMax X₀ + R_W √d]` and two-sided
      multi-layer Lipschitz conditioning `[1 - γ₂, e^{γ₂}]` (via `A41.norm_rmsNormEps_sub_le_two`).
-   - `preNorm_attn_orth_pl_lower`: for `T ≤ d` orthogonal tokens `orthTokens hTd`, `B_ℓ = β I_d`,
-     and `‖W_ℓ‖_F ≤ R_W` small enough that perturbation `δ_attn < s₀ (a - b) / √T`, proves the exact
-     `L`-independent Polyak–Łojasiewicz lower bound on the layer-`ℓ` value-matrix gradient norms
-     `∑_ℓ ‖G_ℓ‖_F² ≥ (2 μ₀ / L) L(W)` (where `G_ℓ = (1/L) ∑_i outerVec (r_i) (attnAvg_ℓ i)`).
+   - `preNorm_attn_orth_proxy_grad_lower`: for `T ≤ d` orthogonal tokens `orthTokens hTd`, `B_ℓ = β I_d`,
+     and `‖W_ℓ‖_F ≤ R_W` small enough that perturbation `δ_attn < s₀ (a - b) / √T`, proves a lower bound
+     on the **residual-feature gradient proxy** `G_ℓ = (1/L) ∑_i outerVec (r_i) (attnAvg_ℓ i)`:
+     `∑_ℓ ‖G_ℓ‖_F² ≥ (2 μ₀ / L) L(W)`. *(Honest scope — Post-R2 Audit: `G_ℓ` omits the downstream
+     residual Jacobian `J_{ℓ+1:L}*`, as proved in `proxy_grad_ne_true_grad_1d_counterexample`; true
+     backpropagated PL + finite-step training is tracked in `CONJECTURES.md` as `A-ATTN-TRUE-PL`.)*
 5. **Concrete `T = 2, d = 2, ε = 1/4, β = 1` Separation Witness (`a43_multitoken_attn_pre_post_witness`)**.
 -/
 
@@ -94,13 +96,13 @@ lemma hasDerivAt_smProb_line {T : ℕ} (hT : 0 < T) (s v : Fin T → ℝ) (j : F
   dsimp only [st]
   field_simp [hZne]
 
-/-- **A43 Lemma 1 (Sharp `T`-Independent Softmax `ℓ₁` Lipschitz Bound)**:
-For ALL `T ≥ 1` and ALL `s, s' : Fin T → ℝ`, `∑_j |softmax(s')_j - softmax(s)_j| ≤ 2 M`
-whenever `∀ j, |s'_j - s_j| ≤ M`. -/
-theorem smProb_l1_sub_le {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ} (hM : 0 ≤ M)
+/-- **A43 Lemma 1a (TRUE Sharp Constant-1 `T`-Independent Softmax `ℓ₁` Lipschitz Bound)**:
+For ALL `T ≥ 1` and ALL `s, s' : Fin T → ℝ`, `∑_j |softmax(s')_j - softmax(s)_j| ≤ M`
+whenever `∀ j, |s'_j - s_j| ≤ M` (via Cauchy–Schwarz `𝔼_p|v - 𝔼_p v| ≤ √Var_p(v) ≤ ‖v‖_∞`,
+attained infinitesimally at `p = (1/2, 1/2)` and `v = (1, -1)`!). -/
+theorem smProb_l1_sub_le_sharp {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ} (hM : 0 ≤ M)
     (hdiff : ∀ j : Fin T, |s' j - s j| ≤ M) :
-    ∑ j : Fin T, |smProb s' j - smProb s j| ≤ 2 * M := by
-  have _ := hM
+    ∑ j : Fin T, |smProb s' j - smProb s j| ≤ M := by
   let v : Fin T → ℝ := fun j => s' j - s j
   let c : Fin T → ℝ := fun j => if smProb s j ≤ smProb s' j then 1 else -1
   let g : ℝ → ℝ := fun t => ∑ j : Fin T, c j * smProb (fun r => s r + t * v r) j
@@ -110,33 +112,57 @@ theorem smProb_l1_sub_le {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ}
   have hg_d : ∀ t : ℝ, HasDerivAt g (g' t) t := fun t =>
     HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
       (hasDerivAt_smProb_line hT s v j t).const_mul (c j)
-  have hg'_le : ∀ t : ℝ, |g' t| ≤ 2 * M := fun t => by
+  have hg'_le : ∀ t : ℝ, |g' t| ≤ M := fun t => by
     let st : Fin T → ℝ := fun r => s r + t * v r
-    have hmean : |∑ r : Fin T, smProb st r * v r| ≤ M := by
-      calc |∑ r : Fin T, smProb st r * v r|
-          ≤ ∑ r : Fin T, |smProb st r * v r| := Finset.abs_sum_le_sum_abs _ _
-        _ = ∑ r : Fin T, smProb st r * |v r| :=
-            Finset.sum_congr rfl fun r _ => by rw [abs_mul, abs_of_pos (smProb_pos hT st r)]
-        _ ≤ ∑ r : Fin T, smProb st r * M :=
-            Finset.sum_le_sum fun r _ =>
-              mul_le_mul_of_nonneg_left (hdiff r) (smProb_pos hT st r).le
-        _ = M := by rw [← Finset.sum_mul, smProb_sum_one hT st, one_mul]
-    calc |g' t|
-        ≤ ∑ j : Fin T, |c j * (smProb st j * (v j - ∑ r : Fin T, smProb st r * v r))| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ = ∑ j : Fin T, smProb st j * |v j - ∑ r : Fin T, smProb st r * v r| :=
-          Finset.sum_congr rfl fun j _ => by
-            have hc : |c j| = 1 := by dsimp only [c]; split_ifs <;> norm_num
-            rw [abs_mul, hc, one_mul, abs_mul, abs_of_pos (smProb_pos hT st j)]
-      _ ≤ ∑ j : Fin T, smProb st j * (2 * M) :=
-          Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left
-            (by
-              have h1 := abs_sub (v j) (∑ r : Fin T, smProb st r * v r)
-              linarith [hdiff j, hmean])
-            (smProb_pos hT st j).le
-      _ = 2 * M := by rw [← Finset.sum_mul, smProb_sum_one hT st, one_mul]
+    let μ := ∑ r : Fin T, smProb st r * v r
+    have htri : |g' t| ≤ ∑ j : Fin T, smProb st j * |v j - μ| := by
+      calc |g' t|
+          ≤ ∑ j : Fin T, |c j * (smProb st j * (v j - μ))| := Finset.abs_sum_le_sum_abs _ _
+        _ = ∑ j : Fin T, smProb st j * |v j - μ| :=
+            Finset.sum_congr rfl fun j _ => by
+              have hc : |c j| = 1 := by dsimp only [c]; split_ifs <;> norm_num
+              rw [abs_mul, hc, one_mul, abs_mul, abs_of_pos (smProb_pos hT st j)]
+    have hcs : (∑ j : Fin T, smProb st j * |v j - μ|) ^ 2 ≤
+        (∑ j : Fin T, smProb st j) * ∑ j : Fin T, smProb st j * (v j - μ) ^ 2 := by
+      let u1 : Fin T → ℝ := fun j => Real.sqrt (smProb st j)
+      let u2 : Fin T → ℝ := fun j => Real.sqrt (smProb st j) * |v j - μ|
+      have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ u1 u2
+      have hL : ∑ j : Fin T, u1 j * u2 j = ∑ j : Fin T, smProb st j * |v j - μ| :=
+        Finset.sum_congr rfl fun j _ => by
+          dsimp only [u1, u2]
+          rw [← mul_assoc, Real.mul_self_sqrt (smProb_pos hT st j).le]
+      have hR1 : ∑ j : Fin T, u1 j ^ 2 = ∑ j : Fin T, smProb st j :=
+        Finset.sum_congr rfl fun j _ => Real.sq_sqrt (smProb_pos hT st j).le
+      have hR2 : ∑ j : Fin T, u2 j ^ 2 = ∑ j : Fin T, smProb st j * (v j - μ) ^ 2 :=
+        Finset.sum_congr rfl fun j _ => by
+          dsimp only [u2]; rw [mul_pow, Real.sq_sqrt (smProb_pos hT st j).le, sq_abs]
+      rwa [hL, hR1, hR2] at h
+    have hvar : ∑ j : Fin T, smProb st j * (v j - μ) ^ 2 ≤ M ^ 2 := by
+      have hexp : ∑ j : Fin T, smProb st j * (v j - μ) ^ 2 =
+          (∑ j : Fin T, smProb st j * v j ^ 2) - μ ^ 2 := by
+        have h1 : ∑ j : Fin T, smProb st j * (v j - μ) ^ 2 =
+            ∑ j : Fin T, (smProb st j * v j ^ 2 - 2 * μ * (smProb st j * v j) + μ ^ 2 * smProb st j) :=
+          Finset.sum_congr rfl fun j _ => by ring
+        rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+          smProb_sum_one hT st]
+        change (∑ j : Fin T, smProb st j * v j ^ 2) - 2 * μ * μ + μ ^ 2 * 1 = _
+        ring
+      have hv2 : ∑ j : Fin T, smProb st j * v j ^ 2 ≤ M ^ 2 := by
+        calc ∑ j : Fin T, smProb st j * v j ^ 2
+            ≤ ∑ j : Fin T, smProb st j * M ^ 2 :=
+              Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left
+                (by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hdiff j) 2)
+                (smProb_pos hT st j).le
+          _ = M ^ 2 := by rw [← Finset.sum_mul, smProb_sum_one hT st, one_mul]
+      linarith [sq_nonneg μ]
+    rw [smProb_sum_one hT st, one_mul] at hcs
+    have hsq_le : (∑ j : Fin T, smProb st j * |v j - μ|) ^ 2 ≤ M ^ 2 := hcs.trans hvar
+    have hnn : 0 ≤ ∑ j : Fin T, smProb st j * |v j - μ| :=
+      Finset.sum_nonneg fun j _ => mul_nonneg (smProb_pos hT st j).le (abs_nonneg _)
+    have hle : ∑ j : Fin T, smProb st j * |v j - μ| ≤ M := by nlinarith
+    exact htri.trans hle
   have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-    (f := g) (f' := g') (s := Set.Icc (0 : ℝ) 1) (C := 2 * M)
+    (f := g) (f' := g') (s := Set.Icc (0 : ℝ) 1) (C := M)
     (fun t _ => (hg_d t).hasDerivWithinAt)
     (fun t _ => by simpa [Real.norm_eq_abs] using hg'_le t)
     (convex_Icc 0 1) (Set.left_mem_Icc.mpr zero_le_one) (Set.right_mem_Icc.mpr zero_le_one)
@@ -153,6 +179,13 @@ theorem smProb_l1_sub_le {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ}
   rw [hg10, Real.norm_eq_abs, abs_of_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _),
     Real.norm_eq_abs] at hmvt
   simpa using hmvt
+
+/-- **A43 Lemma 1b (`T`-Independent Softmax `ℓ₁` Lipschitz Bound, `2 M` interface)**:
+Immediate corollary of `smProb_l1_sub_le_sharp` (kept for downstream constant compatibility). -/
+theorem smProb_l1_sub_le {T : ℕ} (hT : 0 < T) (s s' : Fin T → ℝ) {M : ℝ} (hM : 0 ≤ M)
+    (hdiff : ∀ j : Fin T, |s' j - s j| ≤ M) :
+    ∑ j : Fin T, |smProb s' j - smProb s j| ≤ 2 * M :=
+  (smProb_l1_sub_le_sharp hT s s' hM hdiff).trans (by linarith)
 
 /-! ### 2. Token Sequence Norms & `T`-Independent Self-Attention Bounds -/
 
@@ -967,14 +1000,16 @@ theorem preNorm_attn_ball_conditioning {T d L : ℕ} {ε R_W M_B : ℝ}
   exact ⟨(mul_le_mul_of_nonneg_right (by linarith) (tokMax_nonneg hT _)).trans hlo_m,
     hhi_m.trans (mul_le_mul_of_nonneg_right hexp_up (tokMax_nonneg hT _))⟩
 
-/-- **A43 Theorem 4 (Exact `L`-Independent PL Lower Bound for Multi-Token Pre-Norm Self-Attention)**:
+/-- **A43 Theorem 4 (`preNorm_attn_orth_proxy_grad_lower`, Renamed Post-R2 Audit)**:
+**Residual-Feature Gradient-Proxy Lower Bound for Multi-Token Pre-Norm Self-Attention**:
 For `T ≤ d` orthogonal tokens `X₀ = orthTokens hTd`, `B_ℓ = β I_d` (`β > 0`), and ANY weights
 `‖W_ℓ‖_F ≤ R_W` small enough that the attended-representation drift `δ_Z ≤ s₀ (a - b) / (2 √T)`:
-the layer-`ℓ` value-matrix gradient proxy `G_ℓ = (1/L) ∑_i outerVec (r_i) (attnAvg_ℓ i)` satisfies
-`∑_ℓ ‖G_ℓ‖_F² ≥ (2 μ₀ / L) * L(W)` with **`μ₀ = (s₀ (a - b) / 2)² / 2 > 0` independent of `L`!**
-(This directly quantifies why Pre-Norm multi-token self-attention escapes the Post-Norm vanishing
-barrier across ALL `T ≤ d` tokens simultaneously!) -/
-theorem preNorm_attn_orth_pl_lower {T d L : ℕ} {ε β R_W : ℝ}
+the **residual-feature gradient proxy** `G_ℓ = (1/L) ∑_i outerVec (r_i) (attnAvg_ℓ i)` satisfies
+`∑_ℓ ‖G_ℓ‖_F² ≥ (2 μ₀ / L) * L(W)` with `μ₀ = (s₀ (a - b) / 2)² / 2 > 0`!
+*(Honest scope — Post-R2 Audit: `G_ℓ` omits the downstream residual Jacobian `J_{ℓ+1:L}*` present
+in the true backpropagated gradient `∇_{W_ℓ} L = (1/L) (J_{ℓ+1:L}* r) Z_ℓᵀ` — see
+`proxy_grad_ne_true_grad_1d_counterexample` below. True backpropagated PL is queued as `A-ATTN-TRUE-PL`.)* -/
+theorem preNorm_attn_orth_proxy_grad_lower {T d L : ℕ} {ε β R_W : ℝ}
     (hT : 0 < T) (hd : 0 < d) (hL : 0 < L) (hTd : T ≤ d)
     (hε : 0 < ε) (hβ : 0 < β) (hRW_pos : 0 < R_W) (hRW_lt : R_W < 1)
     (YStar : Fin T → Euc d)
@@ -1286,7 +1321,7 @@ theorem a43_multitoken_attn_pre_post_witness :
     refine ⟨(postNorm_attn_tanh_saturated_contraction hT _ hW0 (fun _ => WithLp.toLp 2 ![1, 1])
       (fun _ k => by fin_cases k <;> norm_num)).2.2.2,
       fun X hX => (postNorm_attn_tanh_saturated_contraction hT _ hW0 X hX).1⟩
-  · refine preNorm_attn_orth_pl_lower (T := 2) (d := 2) (L := L)
+  · refine preNorm_attn_orth_proxy_grad_lower (T := 2) (d := 2) (L := L)
       (ε := 1 / 4) (β := 1) (R_W := 1 / 1000)
       (by norm_num) (by norm_num) hL (le_refl 2) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) YStar W hW ?_
@@ -1326,5 +1361,64 @@ theorem a43_multitoken_attn_pre_post_witness :
         (Real.exp ((1 : ℝ) * ((2 : ℝ) / (1 + 1 / 4))) + ((2 : ℝ) - 1)) := by
       rw [le_div_iff₀ (by linarith [Real.exp_pos ((1 : ℝ) * ((2 : ℝ) / (1 + 1 / 4)))])]; linarith
     nlinarith
+
+/-- **A43 Theorem 6 (`proxy_grad_ne_true_grad_1d_counterexample`)**:
+**Exact 1D Counterexample Separating `G_ℓ` (Proxy) from the True Backpropagated Gradient `∇_{W_ℓ} L`**:
+At `T = d = 1, L = 2, ε > 0, X₀ = 1, W₀ = 0, W₁ = w ≠ 0`, with `φ(x) = x / √(x² + ε)`,
+`X₁(u) = 1 + (u / 2) φ(1)`, `X₂(u) = X₁(u) + (w / 2) φ(X₁(u))`, and `L(u) = ½ (X₂(u) - y)²`:
+the true backpropagated gradient at `u = 0` equals `(1 + (w / 2) * (ε / (1 + ε)^(3/2))) * G₀`,
+which is **strictly unequal to the proxy `G₀ = (1/2) (X₂(0) - y) φ(1)`** for EVERY nonzero `w ≠ 0`
+and EVERY nonzero residual `X₂(0) ≠ y` (even for arbitrarily small `|w|`!)! -/
+theorem proxy_grad_ne_true_grad_1d_counterexample {ε w y : ℝ} (hε : 0 < ε) :
+    let φ : ℝ → ℝ := fun x => x / Real.sqrt (x ^ 2 + ε)
+    let X₁ : ℝ → ℝ := fun u => 1 + (u / 2) * φ 1
+    let X₂ : ℝ → ℝ := fun u => X₁ u + (w / 2) * φ (X₁ u)
+    let L : ℝ → ℝ := fun u => (1 / 2) * (X₂ u - y) ^ 2
+    let G₀ : ℝ := (1 / 2) * (X₂ 0 - y) * φ 1
+    let φ'1 : ℝ := ε / ((1 + ε) * Real.sqrt (1 + ε))
+    HasDerivAt L ((1 + (w / 2) * φ'1) * G₀) 0 ∧
+    0 < φ'1 ∧
+    (w ≠ 0 → X₂ 0 ≠ y → (1 + (w / 2) * φ'1) * G₀ ≠ G₀) := by
+  intro φ X₁ X₂ L G₀ φ'1
+  have h1ε : 0 < 1 + ε := by linarith
+  have hrt : 0 < Real.sqrt (1 + ε) := Real.sqrt_pos.mpr h1ε
+  have hφ'1_pos : 0 < φ'1 := div_pos hε (mul_pos h1ε hrt)
+  have hφ1_pos : 0 < φ 1 := by dsimp only [φ]; positivity
+  have hφ_deriv : HasDerivAt φ φ'1 1 := by
+    have hsq : HasDerivAt (fun x : ℝ => x ^ 2 + ε) (2 * (1 : ℝ)) 1 := by
+      simpa using ((hasDerivAt_pow 2 (1 : ℝ)).add_const ε)
+    have hsqrt : HasDerivAt (fun x : ℝ => Real.sqrt (x ^ 2 + ε))
+        ((2 * (1 : ℝ)) / (2 * Real.sqrt (1 ^ 2 + ε))) 1 :=
+      hsq.sqrt (by positivity)
+    have hdiv := (hasDerivAt_id (1 : ℝ)).div hsqrt (by positivity)
+    refine hdiv.congr_deriv ?_
+    dsimp only [φ'1]
+    have hrt2 : Real.sqrt (1 + ε) ^ 2 = 1 + ε := Real.sq_sqrt h1ε.le
+    simp only [id_eq, one_pow]
+    field_simp [h1ε.ne', hrt.ne']
+    nlinarith [hrt2]
+  have hX1_0 : X₁ 0 = 1 := by simp [X₁]
+  have hX1_deriv : HasDerivAt X₁ ((1 / 2) * φ 1) 0 := by
+    dsimp only [X₁]
+    have h := (((hasDerivAt_id (0 : ℝ)).div_const 2).mul_const (φ 1)).const_add 1
+    exact h.congr_deriv (by ring)
+  have hcomp : HasDerivAt (fun u => φ (X₁ u)) (φ'1 * ((1 / 2) * φ 1)) 0 := by
+    have hφ_at : HasDerivAt φ φ'1 (X₁ 0) := by rwa [hX1_0]
+    exact hφ_at.comp (0 : ℝ) hX1_deriv
+  have hX2_deriv : HasDerivAt X₂ ((1 / 2) * φ 1 + (w / 2) * (φ'1 * ((1 / 2) * φ 1))) 0 :=
+    hX1_deriv.add (hcomp.const_mul (w / 2))
+  have hL_deriv : HasDerivAt L ((1 + (w / 2) * φ'1) * G₀) 0 := by
+    have hsub := hX2_deriv.sub_const y
+    have hpow := (hsub.pow 2).const_mul (1 / 2)
+    refine hpow.congr_deriv ?_
+    dsimp only [G₀]; ring
+  refine ⟨hL_deriv, hφ'1_pos, fun hw hres heq => ?_⟩
+  have hG0_ne : G₀ ≠ 0 := by
+    dsimp only [G₀]
+    exact mul_ne_zero (mul_ne_zero (by norm_num) (sub_ne_zero.mpr hres)) hφ1_pos.ne'
+  have hfac : (w / 2) * φ'1 * G₀ = 0 := by linarith
+  have hne : (w / 2) * φ'1 * G₀ ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (div_ne_zero hw (by norm_num)) hφ'1_pos.ne') hG0_ne
+  exact hne hfac
 
 end TheoryLab.NNSubRiemannian.A43AttnPrePost

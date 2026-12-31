@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fa44edc`, committed `2026-12-31 01:37:04 +0000`)
-- **Generated**: `2026-12-31 01:42 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 302 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `302` Lean files (`303,741` lines), **`2145`** public `theorem` declarations, **`1418`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5cf8a28`, committed `2026-12-31 02:00:09 +0000`)
+- **Generated**: `2026-12-31 02:04 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 303 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `303` Lean files (`305,640` lines), **`2165`** public `theorem` declarations, **`1421`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
 
 ---
 ## All 39 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -3499,7 +3499,7 @@ theorem m35_random_init_ntk_witness :
 ```
 
 ### `M36` — M36 (`M-2` | `M05 × M31`): — Coercive Regularized-MSE Energy Bounds, ReLU Kink-Crossing Trajectories & Post-Crossing NFA Decay
-*File*: `TheoryLab/NNSubRiemannian/M36ReLUKinkAndCoerciveNFA.lean` (1656 lines | 12 theorems, 11 lemmas, 8 defs)
+*File*: `TheoryLab/NNSubRiemannian/M36ReLUKinkAndCoerciveNFA.lean` (1782 lines | 15 theorems, 11 lemmas, 8 defs)
 
 ```lean
 theorem regMSE_hasDerivAt_dissipation_subgrad {m d N : ℕ} (σ : ℝ → ℝ) (lam : ℝ)
@@ -3757,6 +3757,32 @@ theorem relu_kink_offdiag_imbalance_generation_witness :
         (-1 * W 0 j k + nlHorizW relu (a 0) (W 0) X u₀ j k) 0) →
       HasDerivAt (fun s => nlImbalance (a s) (W s) 0 1) 4 0
 
+theorem bias_free_relu_no_strict_sign_of_zero_in_conv {d N : ℕ}
+    (X : Matrix (Fin d) (Fin N) ℝ) (p : Fin N → ℝ)
+    (hp_nn : ∀ α, 0 ≤ p α) (hp_sum : ∑ α : Fin N, p α = 1)
+    (hzero : ∀ k : Fin d, ∑ α : Fin N, p α * X k α = 0)
+    (w : Fin d → ℝ) :
+    ¬ (∀ α : Fin N, 0 < ∑ k : Fin d, w k * X k α) ∧
+    ¬ (∀ α : Fin N, ∑ k : Fin d, w k * X k α < 0)
+
+theorem relu_mixed_gate_stationary_nfa_counterexample {lam : ℝ} (_hlam : 0 < lam) :
+    let X : Matrix (Fin 1) (Fin 2) ℝ := !![1, -1]
+    let a : Fin 1 → ℝ := ![1]
+    let W : Matrix (Fin 1) (Fin 1) ℝ := !![1]
+    let y : Fin 2 → ℝ := ![1 + lam, 0]
+    let u : Fin 2 → ℝ := fun α => y α - nlEval relu a W X α
+    (-lam * a 0 + ∑ α : Fin 2, u α * relu (nlPreAct W X 0 α) = 0) ∧
+    (-lam * W 0 0 + nlHorizW relu a W X u 0 0 = 0) ∧
+    nlImbalance a W = 0 ∧
+    (featGram W * featGram W - nlAGOP relu a W X) 0 0 = 1 / 2 ∧
+    frobNorm (featGram W * featGram W - nlAGOP relu a W X) = 1 / 2
+
+theorem relu_kink_right_active_velocity_pos {tstar : ℝ}
+    (hr_pos : 0 < kinkR tstar) (hr_lt2 : kinkR tstar < 2) :
+    let r := kinkR tstar
+    let z01_dot_right := -(0 : ℝ) + r * ((5 - r * r) + 2 * (5 - r * 0))
+    z01_dot_right = r * (15 - r ^ 2) ∧ 0 < z01_dot_right
+
 ```
 
 ### `M37` — M37 (`M × A` | `M01 × A15 × A39 × O07` | Motivated by `P01`): — Data-Weighted Mahalanobis Modular Norm, Two-Sided Finsler Duality — & Rank-1 Pre-RMSNorm Spike Separation
@@ -3937,7 +3963,7 @@ theorem mahalanobis_spike_m37_witness :
 ```
 
 ### `M37` — M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Preconditioning, — Wide-Matrix Projector Derivative & Batch-Size No-Go T
-*File*: `TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean` (594 lines | 7 theorems, 0 lemmas, 3 defs)
+*File*: `TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean` (728 lines | 10 theorems, 0 lemmas, 3 defs)
 
 ```lean
 theorem rowspace_projector_hasDerivAt {m n : ℕ}
@@ -4029,6 +4055,28 @@ theorem m37_wide_polar_risk_witness :
       (c i ^ (1 - 2 * (0 : ℝ)) - c j ^ (1 - 2 * (0 : ℝ))) *
       (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = -(24 / 25 : ℝ) * Real.log 4 ∧
     -(24 / 25 : ℝ) * Real.log 4 < 0
+
+theorem wide_projector_aligned_zero_deriv_counterexample :
+    let c : Fin 2 → ℝ := ![4, 1]
+    let Proj₀ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 : ℝ), 0]
+    Proj₀ᵀ = Proj₀ ∧
+    Proj₀ * Proj₀ = Proj₀ ∧
+    (-∑ i : Fin 2, ∑ j : Fin 2,
+      (c i ^ (1 - 2 * (0 : ℝ)) - c j ^ (1 - 2 * (0 : ℝ))) *
+      (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = 0
+
+theorem wide_projector_curvature_cost_deriv_uniform_bound {n : ℕ}
+    (B : Matrix (Fin n) (Fin n) ℝ) (m l : Fin n → ℝ) {osc_m osc_l : ℝ}
+    (hB_symm : Bᵀ = B) (hB_idem : B * B = B)
+    (hm : ∀ i j : Fin n, |m i - m j| ≤ osc_m) (hl : ∀ i j : Fin n, |l i - l j| ≤ osc_l) :
+    |∑ i : Fin n, ∑ j : Fin n, (m i - m j) * (l i - l j) * B i j ^ 2| ≤
+      Matrix.trace B * osc_m * osc_l
+
+theorem polar_alignment_kantorovich_zero_deriv_at_matched {f : ℝ → ℝ} {b κ : ℝ}
+    (hκ : 1 ≤ κ) (hfb : 0 ≤ f b)
+    (hsand : ∀ a : ℝ,
+      (2 * Real.sqrt (κ ^ (-|a - b|)) / (1 + κ ^ (-|a - b|))) * f b ≤ f a ∧ f a ≤ f b) :
+    HasDerivAt f 0 b
 
 ```
 

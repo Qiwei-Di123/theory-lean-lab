@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fa44edc`, committed `2026-12-31 01:37:04 +0000`)
-- **Generated**: `2026-12-31 01:42 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 302 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `302` Lean files (`303,741` lines), **`2145`** public `theorem` declarations, **`1418`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5cf8a28`, committed `2026-12-31 02:00:09 +0000`)
+- **Generated**: `2026-12-31 02:04 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 303 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `303` Lean files (`305,640` lines), **`2165`** public `theorem` declarations, **`1421`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
 
 ---
 ## All 50 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -4220,7 +4220,7 @@ theorem o44_nonaligned_and_momentum_muon_witness :
 ```
 
 ### `O45` — O45 (`O-1` | `O02 × O07 × O15 × O41 × E07`): — Asymmetric Preconditioned Polar Operators, Noise-Whitening Uniqueness, — Anisotropic Shaped Weight Decay & One-Sided Fiber Balance Br
-*File*: `TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean` (1632 lines | 17 theorems, 6 lemmas, 3 defs)
+*File*: `TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean` (2044 lines | 21 theorems, 6 lemmas, 3 defs)
 
 ```lean
 theorem asymmetric_polar_universal_descent {m n : ℕ}
@@ -4406,6 +4406,60 @@ theorem one_sided_right_precond_breaks_balance_2x2 {r₁ r₂ η : ℝ}
     imbalance W₁ W₂ = 0 ∧
     imbalance W₁' W₂' = Matrix.diagonal ![-(r₁ ^ 2 - r₂ ^ 2) * η ^ 2, (r₁ ^ 2 - r₂ ^ 2) * η ^ 2] ∧
     (r₁ ≠ r₂ → η ≠ 0 → imbalance W₁' W₂' ≠ 0)
+
+theorem asymmetric_polar_kantorovich_sharp_witness {m n : ℕ} (hm : 0 < m)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (d_a d_b : Fin n → ℝ)
+    {i_lo i_hi : Fin n} (hne : i_lo ≠ i_hi)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hda : ∀ i, 0 < d_a i) (hdb : ∀ i, 0 < d_b i) :
+    let H := orthDiag Q d_a
+    let Hinv := orthDiag Q (fun i => (d_a i)⁻¹)
+    let R := orthDiag Q d_b
+    let ℓ := d_b i_lo / d_a i_lo
+    let u := d_b i_hi / d_a i_hi
+    let c_lo := Real.sqrt (u / (ℓ + u))
+    let c_hi := Real.sqrt (ℓ / (ℓ + u))
+    let z : Fin n → ℝ := fun k => c_lo * Q k i_lo + c_hi * Q k i_hi
+    let w : Fin m → ℝ := fun i => if i = ⟨0, hm⟩ then 1 else 0
+    let M : Matrix (Fin m) (Fin n) ℝ := Matrix.of (fun i j => w i * z j) * Hinv
+    let P : Matrix (Fin m) (Fin n) ℝ := Matrix.of (fun i j => w i * z j)
+    let S : Matrix (Fin n) (Fin n) ℝ := Matrix.of (fun i j => z i * z j)
+    let Tz : Fin n → ℝ := fun k => (c_lo * ℓ) * Q k i_lo + (c_hi * u) * Q k i_hi
+    let ρ := Real.sqrt (ℓ * u)
+    let P_R : Matrix (Fin m) (Fin n) ℝ := Matrix.of (fun i j => w i * (Tz j / ρ))
+    let S_R : Matrix (Fin n) (Fin n) ℝ := Matrix.of (fun i j => Tz i * Tz j / ρ)
+    IsRectPolar (M * H) P S ∧
+    IsRectPolar (M * R) P_R S_R ∧
+    Matrix.trace S_R = ρ ∧
+    frobInner M (P * R) = (2 * Real.sqrt (ℓ * u) / (ℓ + u)) * Matrix.trace S_R
+
+theorem shaped_wd_frob_ball_not_invariant_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 : ℝ), 1 / 4]
+    let As : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 : ℝ), 1 / 2]
+    let X₀ : Matrix (Fin 1) (Fin 2) ℝ := !![0, Real.sqrt 2]
+    let O₀ : Matrix (Fin 1) (Fin 2) ℝ := !![-1, 0]
+    let X₁ := X₀ * (1 - A) - O₀ * As
+    As * As = A ∧
+    SpecLe O₀ 1 ∧
+    frobInner X₀ X₀ = 2 ∧
+    frobInner X₁ X₁ = 17 / 8 ∧
+    (2 : ℝ) < frobInner X₁ X₁
+
+theorem shaped_wd_martingale_variance_recursion {η lam r s v : ℝ} (E : ℕ → ℝ)
+    (hη : 0 < η) (hlam : 0 < lam) (hr : 0 < r)
+    (hd2 : η * lam * r ^ 2 < 2)
+    (hstep : ∀ t, E (t + 1) = (1 - η * lam * r ^ 2) ^ 2 * E t + (η * s * r) ^ 2 * v) :
+    let d := η * lam * r ^ 2
+    let E_star := η * s ^ 2 * v / (lam * (2 - d))
+    (∀ t, E t - E_star = ((1 - d) ^ 2) ^ t * (E 0 - E_star)) ∧
+    Filter.Tendsto E Filter.atTop (nhds E_star)
+
+theorem two_sided_right_precond_balance_necessary_iff {n : ℕ}
+    (R₁ R₂ : Matrix (Fin n) (Fin n) ℝ) :
+    (∀ U : Matrix (Fin n) (Fin n) ℝ, U * Uᵀ = 1 → Uᵀ * U = 1 →
+      U * (R₁ * R₁) * Uᵀ = R₂ * R₂) ↔
+    ∃ c : ℝ, R₁ * R₁ = c • (1 : Matrix (Fin n) (Fin n) ℝ) ∧
+      R₂ * R₂ = c • (1 : Matrix (Fin n) (Fin n) ℝ)
 
 theorem o45_asymmetric_polar_and_shaped_wd_witness :
     let d1 := asymPolar2 (1 / 16) (1 / 2) 64 3
@@ -4653,8 +4707,8 @@ theorem o46_adamw_rmsnorm_eps_witness :
 
 ```
 
-### `O46` — O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Convex Even Lyapunov Potential, Asymptotic Sign Reversal, — Top-`m` Two-Cycle Global 
-*File*: `TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean` (1337 lines | 4 theorems, 0 lemmas, 0 defs)
+### `O46` — O46 (`O46-R` | `O41 × O44 × O45 × E07` | Motivated by `P01`): — Wide Asymmetric Polar Descent: Nonconvex Coercive Even Lyapunov Potential, Asymptotic Sign Reversal, — Sharp Top-`m`
+*File*: `TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean` (1695 lines | 7 theorems, 0 lemmas, 0 defs)
 
 ```lean
 theorem wide_polar_lyapunov_descent_and_sign_reversal {m n : ℕ}
@@ -4726,6 +4780,45 @@ theorem wide_polar_1xn_global_top_mode_convergence {n : ℕ} (hn : 0 < n)
     (∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
       Filter.Tendsto (fun t => (-1 : ℝ) ^ t * Y t ⟨0, hn⟩) Filter.atTop
         (nhds (σ * (η * s / b ⟨0, hn⟩))))
+
+theorem wide_polar_lyapunov_nonconvex_1d {b k c : ℝ} (hb : 0 < b) (hk : 0 < k) (hc : 0 < c) :
+    let V : ℝ → ℝ := fun z => (b / 2) * z ^ 2 - c * Real.sqrt k * |z|
+    let z := c * Real.sqrt k / (2 * b)
+    V z = V (-z) ∧
+    (1 / 2 : ℝ) * V z + (1 / 2 : ℝ) * V (-z) < V ((1 / 2 : ℝ) * z + (1 / 2 : ℝ) * (-z))
+
+theorem wide_polar_sharp_top_m_floor_and_classification {m n : ℕ}
+    (Q : Matrix (Fin n) (Fin n) ℝ) (lam k : Fin n → ℝ)
+    (Z P : Matrix (Fin m) (Fin n) ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
+    {η s : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hlam0 : ∀ i, 0 < lam i) (hlam1 : ∀ i, lam i < 1) (hk : ∀ i, 0 < k i)
+    (hη : 0 < η) (hs : 0 < s)
+    (hpol : IsRectPolar (Z * orthDiag Q (fun i => Real.sqrt (k i))) P S) :
+    let Λ := orthDiag Q lam
+    let Λs := orthDiag Q (fun i => Real.sqrt (lam i))
+    let Ks := orthDiag Q (fun i => Real.sqrt (k i))
+    let μ : Fin n → ℝ := fun i => k i / (2 - lam i)
+    let M := orthDiag Q μ
+    let V := frobInner Z Z - (1 / 2) * frobInner (Z * Λs) (Z * Λs) - (η * s) * Matrix.trace S
+    (∀ (T : Finset (Fin n)) (τ : ℝ), T.card = m → 0 ≤ τ →
+      (∀ i ∈ T, τ ≤ μ i) → (∀ i ∉ T, μ i ≤ τ) →
+      -((η * s) ^ 2 / 2) * ∑ i ∈ T, μ i ≤ V) ∧
+    (Z * (1 - Λ) - (η * s) • (P * Ks) = -Z →
+      S = (η * s) • (Pᵀ * P * M) ∧ (Pᵀ * P) * M = M * (Pᵀ * P))
+
+theorem wide_polar_1xn_zero_hit_counterexample :
+    let lam : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    let k : Fin 2 → ℝ := ![2, 1]
+    let Y₀ : Fin 2 → ℝ := ![Real.sqrt 15 / 2, 1]
+    let step : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun y i =>
+      (1 - lam i) * y i - (k i * y i / vecNorm2 (fun j => k j * y j))
+    let Y : ℕ → Fin 2 → ℝ := Nat.rec Y₀ (fun _ prev => step prev)
+    Y 0 0 ≠ 0 ∧
+    vecNorm2 (fun j => k j * Y 0 j) = 4 ∧
+    Y 1 0 = 0 ∧
+    Y 1 1 = 1 / 4 ∧
+    (∀ t ≥ 1, Y t 0 = 0)
 
 ```
 

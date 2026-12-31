@@ -44,9 +44,17 @@ Closes replacement conjecture **`M37-R`** from the adversarial external referee 
    Because `(1 + τ²/B)⁻¹ > 0` is independent of `a`, **`arg min_a inf_{h > 0} R_B(a, h)` is 100%
    independent of batch size `B`**!
 
-6. **Concrete `1×2` Wide-Matrix Witness (`m37_wide_polar_risk_witness`)**:
-   Explicit `N = !![1, 1]`, `C = diag(4, 1)`, `b = 0`: proves exact `g'(0) = -3 log 4 / 2 < 0`
-   directly from `wide_projector_curvature_cost_hasDerivAt`!
+6. **Concrete `1×2` Wide-Matrix Witness, Aligned Zero-Derivative Counterexample & Kantorovich Shortcut**
+   (`m37_wide_polar_risk_witness`, `wide_projector_aligned_zero_deriv_counterexample`,
+   `wide_projector_curvature_cost_deriv_uniform_bound`, `polar_alignment_kantorovich_zero_deriv_at_matched`):
+   - Explicit `N = !![1, 1]`, `C = diag(4, 1)`, `b = 0`: exact `g'(0) = -(24/25) log 4 < 0`;
+   - Explicit aligned counterexample `N = !![1, 0]`, `C = diag(4, 1)`: `Π₀ = diag(1, 0)` gives `g'(a) = 0`
+     (width alone does NOT imply strict negativity without distinct-eigenspace mixing);
+   - Uniform dominated-convergence bound `|g'| ≤ (∑_i B_{ii}) * osc_m * osc_l` and Kantorovich
+     `O((a - b)²)` shortcut proving `HasDerivAt f 0 b` without differentiating the polar map!
+   *(Honest scope — Post-R2 Audit: `PARTIAL` / `CONDITIONAL`. The deterministic projector calculus
+   and abstract separable-risk theorems are verified; constructing the Gaussian random-matrix law
+   `N = (X + τ Z / √B) / √(1 + τ²/B)` in Mathlib `MeasureTheory` remains reopened in `CONJECTURES.md`.)*
 -/
 
 open scoped BigOperators Matrix
@@ -590,5 +598,131 @@ theorem m37_wide_polar_risk_witness :
     have hlog4 : 0 < Real.log 4 := Real.log_pos (by norm_num)
     linarith
   exact ⟨hsym, hidem, hval, hneg⟩
+
+/-- **M37 Theorem 7 (`wide_projector_aligned_zero_deriv_counterexample`)**:
+**Width Alone Does NOT Force `g'(a) < 0`**:
+At `m = 1, n = 2`, `C = diag(4, 1)`, `b = 0`, and aligned row vector `N = !![1, 0]`, the
+row-space projector is `Π_a = diag(1, 0)` for all `a`, which does NOT mix distinct eigenspaces
+of `C`, and its curvature-cost derivative vanishes identically: `g'(a) = 0`! -/
+theorem wide_projector_aligned_zero_deriv_counterexample :
+    let c : Fin 2 → ℝ := ![4, 1]
+    let Proj₀ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(1 : ℝ), 0]
+    Proj₀ᵀ = Proj₀ ∧
+    Proj₀ * Proj₀ = Proj₀ ∧
+    (-∑ i : Fin 2, ∑ j : Fin 2,
+      (c i ^ (1 - 2 * (0 : ℝ)) - c j ^ (1 - 2 * (0 : ℝ))) *
+      (Real.log (c i) - Real.log (c j)) * Proj₀ i j ^ 2) = 0 := by
+  intro c Proj₀
+  refine ⟨Matrix.diagonal_transpose _, ?_, ?_⟩
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [Proj₀, Matrix.mul_apply, Fin.sum_univ_two]
+  · simp [Fin.sum_univ_two, c, Proj₀]
+
+/-- **M37 Theorem 8 (`wide_projector_curvature_cost_deriv_uniform_bound`)**:
+**Uniform Dominated-Convergence Bound for `g'(a)`**:
+For ANY symmetric idempotent `B = Qᵀ Π Q` (`Bᵀ = B, B * B = B`) and ANY nonnegative oscillation
+bounds `∀ i j, |m i - m j| ≤ osc_m` and `∀ i j, |l i - l j| ≤ osc_l`,
+`|∑ i, ∑ j, (m i - m j) * (l i - l j) * B i j ^ 2| ≤ Matrix.trace B * osc_m * osc_l`
+(where `Matrix.trace B = m` for any rank-`m` orthogonal projector, giving the uniform integrable
+envelope needed to differentiate `𝔼[tr(C^{1-2b} Π_a)]` under the expectation!). -/
+theorem wide_projector_curvature_cost_deriv_uniform_bound {n : ℕ}
+    (B : Matrix (Fin n) (Fin n) ℝ) (m l : Fin n → ℝ) {osc_m osc_l : ℝ}
+    (hB_symm : Bᵀ = B) (hB_idem : B * B = B)
+    (hm : ∀ i j : Fin n, |m i - m j| ≤ osc_m) (hl : ∀ i j : Fin n, |l i - l j| ≤ osc_l) :
+    |∑ i : Fin n, ∑ j : Fin n, (m i - m j) * (l i - l j) * B i j ^ 2| ≤
+      Matrix.trace B * osc_m * osc_l := by
+  by_cases hn : n = 0
+  · subst hn; simp
+  have hn_pos : 0 < n := Nat.pos_of_ne_zero hn
+  have hosc_m_nn : 0 ≤ osc_m := le_trans (abs_nonneg _) (hm ⟨0, hn_pos⟩ ⟨0, hn_pos⟩)
+  have hosc_l_nn : 0 ≤ osc_l := le_trans (abs_nonneg _) (hl ⟨0, hn_pos⟩ ⟨0, hn_pos⟩)
+  have hB_diag : ∀ i : Fin n, B i i = ∑ j : Fin n, B i j ^ 2 := fun i => by
+    have h := congrArg (fun X : Matrix (Fin n) (Fin n) ℝ => X i i) hB_idem
+    dsimp only at h; rw [Matrix.mul_apply] at h; rw [← h]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have hsym : B j i = B i j := by
+      have := congrArg (fun X : Matrix (Fin n) (Fin n) ℝ => X i j) hB_symm
+      simpa [Matrix.transpose_apply] using this
+    rw [hsym, sq]
+  calc |∑ i : Fin n, ∑ j : Fin n, (m i - m j) * (l i - l j) * B i j ^ 2|
+      ≤ ∑ i : Fin n, |∑ j : Fin n, (m i - m j) * (l i - l j) * B i j ^ 2| :=
+          Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ i : Fin n, ∑ j : Fin n, |(m i - m j) * (l i - l j) * B i j ^ 2| :=
+          Finset.sum_le_sum fun i _ => Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ i : Fin n, ∑ j : Fin n, (osc_m * osc_l) * B i j ^ 2 := by
+          refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+          rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg (B i j))]
+          exact mul_le_mul_of_nonneg_right (mul_le_mul (hm i j) (hl i j) (abs_nonneg _) hosc_m_nn)
+            (sq_nonneg _)
+    _ = ∑ i : Fin n, (osc_m * osc_l) * B i i := by
+          refine Finset.sum_congr rfl fun i _ => by rw [← Finset.mul_sum, ← hB_diag i]
+    _ = Matrix.trace B * osc_m * osc_l := by
+          rw [← Finset.mul_sum]; simp only [Matrix.trace, Matrix.diag]; ring
+
+/-- **M37 Theorem 9 (`polar_alignment_kantorovich_zero_deriv_at_matched`)**:
+**Kantorovich `O((a - b)²)` Zero-Derivative Shortcut (Avoiding Polar Differentiation Under Expectation)**:
+From `O45.asymmetric_polar_kantorovich_alignment`, any alignment function `f : ℝ → ℝ` sandwiched as
+`(2 * √(κ ^ (-|a - b|)) / (1 + κ ^ (-|a - b|))) * f b ≤ f a ≤ f b` (with `κ ≥ 1, f b ≥ 0`)
+automatically satisfies **`HasDerivAt f 0 b`** without differentiating the polar map! -/
+theorem polar_alignment_kantorovich_zero_deriv_at_matched {f : ℝ → ℝ} {b κ : ℝ}
+    (hκ : 1 ≤ κ) (hfb : 0 ≤ f b)
+    (hsand : ∀ a : ℝ,
+      (2 * Real.sqrt (κ ^ (-|a - b|)) / (1 + κ ^ (-|a - b|))) * f b ≤ f a ∧ f a ≤ f b) :
+    HasDerivAt f 0 b := by
+  have hκ_pos : 0 < κ := by linarith
+  have hlogκ_nn : 0 ≤ Real.log κ := Real.log_nonneg hκ
+  -- Bound `0 ≤ f b - f a ≤ f b * (Real.log κ / 2) ^ 2 * (a - b) ^ 2`
+  have hquad : ∀ a : ℝ, |f a - f b| ≤ f b * (Real.log κ / 2) ^ 2 * |a - b| ^ 2 := by
+    intro a
+    set t := |a - b| * Real.log κ / 2
+    have ht_nn : 0 ≤ t := by dsimp only [t]; positivity
+    have hu_eq : Real.sqrt (κ ^ (-|a - b|)) = Real.exp (-t) := by
+      rw [Real.rpow_def_of_pos hκ_pos, ← Real.exp_half]
+      congr 1; dsimp only [t]; ring
+    have hu2_eq : κ ^ (-|a - b|) = Real.exp (-t) ^ 2 := by
+      rw [← hu_eq, Real.sq_sqrt (Real.rpow_pos_of_pos hκ_pos _).le]
+    have h1mu : 1 - 2 * Real.sqrt (κ ^ (-|a - b|)) / (1 + κ ^ (-|a - b|)) ≤ t ^ 2 := by
+      rw [hu_eq, hu2_eq]
+      set e := Real.exp (-t)
+      have he_pos : 0 < e := Real.exp_pos _
+      have he_le1 : e ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+      have h1me : 1 - e ≤ t := by
+        have h := Real.add_one_le_exp (-t)
+        dsimp only [e]; linarith
+      have hden_ge : 1 ≤ 1 + e ^ 2 := by nlinarith [sq_nonneg e]
+      have halg : 1 - 2 * e / (1 + e ^ 2) = (1 - e) ^ 2 / (1 + e ^ 2) := by
+        field_simp [(by positivity : 0 < 1 + e ^ 2).ne']; ring
+      rw [halg]
+      have h1 : (1 - e) ^ 2 / (1 + e ^ 2) ≤ (1 - e) ^ 2 := div_le_self (sq_nonneg _) hden_ge
+      have h2 : (1 - e) ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ (by linarith) h1me 2
+      exact h1.trans h2
+    have hlo := (hsand a).1
+    have hhi := (hsand a).2
+    rw [abs_of_nonpos (by linarith), neg_sub]
+    have hstep1 : f b - f a ≤ (1 - 2 * Real.sqrt (κ ^ (-|a - b|)) / (1 + κ ^ (-|a - b|))) * f b := by
+      linarith
+    have hstep2 := mul_le_mul_of_nonneg_right h1mu hfb
+    have ht_sq : t ^ 2 * f b = f b * (Real.log κ / 2) ^ 2 * |a - b| ^ 2 := by
+      dsimp only [t]; ring
+    linarith
+  rw [hasDerivAt_iff_tendsto_slope_zero]
+  have hbound : ∀ t : ℝ, ‖t⁻¹ • (f (b + t) - f b) - 0‖ ≤ f b * (Real.log κ / 2) ^ 2 * |t| := fun t => by
+    rw [sub_zero, smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_inv]
+    by_cases ht0 : t = 0
+    · simp [ht0]
+    · have hq := hquad (b + t)
+      rw [add_sub_cancel_left] at hq
+      have ht_pos : 0 < |t| := abs_pos.mpr ht0
+      have h1 := mul_le_mul_of_nonneg_left hq (inv_nonneg.mpr ht_pos.le)
+      have hrew : |t|⁻¹ * (f b * (Real.log κ / 2) ^ 2 * |t| ^ 2) =
+          f b * (Real.log κ / 2) ^ 2 * |t| := by
+        field_simp [ht_pos.ne']
+      linarith
+  have hzero : Filter.Tendsto (fun t : ℝ => f b * (Real.log κ / 2) ^ 2 * |t|)
+      (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds 0) := by
+    have hcont : Continuous (fun t : ℝ => f b * (Real.log κ / 2) ^ 2 * |t|) :=
+      continuous_const.mul continuous_abs
+    simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
+  exact tendsto_zero_iff_norm_tendsto_zero.mpr
+    (squeeze_zero (fun _ => norm_nonneg _) (fun t => by simpa using hbound t) hzero)
 
 end TheoryLab.NNSubRiemannian.M37WidePolarRisk

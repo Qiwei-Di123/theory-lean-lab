@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fa44edc`, committed `2026-12-31 01:37:04 +0000`)
-- **Generated**: `2026-12-31 01:42 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 302 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `302` Lean files (`303,741` lines), **`2145`** public `theorem` declarations, **`1418`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=45 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5cf8a28`, committed `2026-12-31 02:00:09 +0000`)
+- **Generated**: `2026-12-31 02:04 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 303 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `303` Lean files (`305,640` lines), **`2165`** public `theorem` declarations, **`1421`** public `lemma` declarations, **`1`** audited real paper(s) (`8` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=44 (Architecture) | `O`=50 (Optimizers) | `D`=46 (Dynamics & Generalization) | `M`=39 (Macro Effective Theory) | Base=93
 
 ---
-## All 45 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 46 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -3698,7 +3698,7 @@ theorem d43_attention_grokking_witness :
 ```
 
 ### `D43` — D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay
-*File*: `TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean` (668 lines | 3 theorems, 0 lemmas, 2 defs)
+*File*: `TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean` (964 lines | 4 theorems, 0 lemmas, 2 defs)
 
 ```lean
 theorem loewner_inv_of_loewner {n : ℕ} (X Y : SPDContraction n) {γ : ℝ} (hγ : 0 ≤ γ)
@@ -3728,6 +3728,22 @@ theorem moving_shaped_wd_lower_bound {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL :
     (∀ j : Fin L, (Real.exp (-4) / 4) * Real.sqrt Γ ≤ c_mode j) ∧
     (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
       ∑ j : Fin L, c_mode j ^ 2
+
+theorem moving_shaped_wd_lower_bound_matrix_realization {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL : 1 ≤ L) :
+    let G := Nat.ceil Γ
+    let T := G * (2 ^ L - 1) + 1
+    ∃ (M : ℕ → SPDContraction L) (F O : ℕ → Matrix (Fin 1) (Fin L) ℝ)
+      (γ : ℕ → ℝ) (v : Fin L → ℝ),
+      (∀ t, 1 ≤ γ t) ∧
+      (∏ t ∈ Finset.range (T - 1), γ t ≤ Γ) ∧
+      (∀ t < T - 1, ∀ u : Fin L → ℝ,
+        dotProduct u ((M (t + 1)).A.mulVec u) ≤ γ t * dotProduct u ((M t).A.mulVec u)) ∧
+      (∀ t, SpecLe (O t) 1) ∧
+      F 0 = 0 ∧
+      (∀ t, F (t + 1) = F t * (1 - (M t).A) - O t * (M t).As) ∧
+      dotProduct v v = 1 ∧
+      (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
+        dotProduct ((F T * (M (T - 1)).As).mulVec v) ((F T * (M (T - 1)).As).mulVec v)
 
 ```
 
@@ -3854,5 +3870,53 @@ theorem d44_anisotropic_wd_filtering_witness :
       modeNorm (η * lam) s lam rSig 1 / modeNorm (η * lam) s lam rNoise 1 = 1 / 4 ∧
       modeNorm (η * lam) s lam rNoise 30 < modeNorm (η * lam) s lam 1 30 ∧
       modeNorm (η * lam) s lam rNoise 30 < modeNorm (η * lam) s lam rSig 30)
+
+```
+
+### `D45` — D45 Stage 1 (`D-5` | `D43`): — Finite-Step `λ > 0` Delayed-Plateau Memorization & Phase-3 Decay Tail — on the Coupled `(N + 2)`-Parameter Softmax-Attention vs. Lookup-Memorizer Sys
+*File*: `TheoryLab/NNSubRiemannian/D45AttnGrokDelayedPlateauStage1.lean` (479 lines | 4 theorems, 3 lemmas, 2 defs)
+
+```lean
+theorem attnGrokRed_inv_all {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
+    {η lam : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam) (hlamN : lam * (N : ℝ) ≤ 1 / 16) :
+    ∀ t : ℕ, InPhase1Inv T ((attnGrokRedStep N T η lam)^[t] (0, 0, 0))
+  | 0 => ⟨le_rfl, by norm_num, le_rfl, by norm_num, le_rfl, by norm_num, by norm_num⟩
+  | t + 1 => by
+    rw [Function.iterate_succ_apply']
+    exact attnGrokRed_inv_step hN hTN hη0 hη1 hlam0 hlamN
+      (attnGrokRed_inv_all hN hTN hη0 hη1 hlam0 hlamN t)
+/-- **Universal Bernoulli Delayed-Generalization Plateau Lower Bound**:
+From ANY step `t₁` with `m_{t₁} ≥ 3/4` and `e_s ≥ 0` on `[t₁, t₁ + k)` (works for ANY `T ≥ 2`!),
+for ALL `k` with `k η λ ≤ 1/4`, `m_{t₁ + k} ≥ 9/16` and `testLoss(t₁ + k) ≥ 81/512 > 1/8`. -/
+
+theorem attnGrokRed_phase1_and_delayed_plateau {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
+    {η lam : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam) (hlamN : lam * (N : ℝ) ≤ 1 / 16) :
+    ∃ t₁ : ℕ, (t₁ : ℝ) ≤ 6 * (N : ℝ) / η + 1 ∧
+      let s₁ := (attnGrokRedStep N T η lam)^[t₁] (0, 0, 0)
+      (3 / 4 : ℝ) ≤ s₁.2.2 ∧
+      s₁.2.1 * attnProb T s₁.1 ≤ 1 / 16 ∧
+      redTrainLoss T s₁ ≤ 1 / 32 ∧
+      (∀ k : ℕ, (k : ℝ) * η * lam ≤ 1 / 4 →
+        let sk := (attnGrokRedStep N T η lam)^[t₁ + k] (0, 0, 0)
+        let full := (attnGrokFullStep N T η lam)^[t₁ + k] (0, 0, fun _ => 0)
+        full = (sk.1, sk.2.1, fun _ => sk.2.2) ∧
+        (9 / 16 : ℝ) ≤ sk.2.2 ∧
+        (1 / 8 : ℝ) < attnGrokTestLoss T full.1 full.2.1)
+
+theorem attnGrokRed_phase3_exp_m_decay {N T : ℕ} (hN : 0 < N)
+    {η lam : ℝ} (hη0 : 0 < η) (hlam0 : 0 < lam) (hηlam : η * lam ≤ 2)
+    {s₀ : ℝ × ℝ × ℝ} (k : ℕ)
+    (he_small : ∀ j < k,
+      let s := (attnGrokRedStep N T η lam)^[j] s₀
+      1 - s.2.1 * attnProb T s.1 - s.2.2 ≤ ((N : ℝ) * lam / 2) * s.2.2) :
+    let sk := (attnGrokRedStep N T η lam)^[k] s₀
+    sk.2.2 ≤ (1 - η * lam / 2) ^ k * s₀.2.2
+
+theorem d45_delayed_plateau_stage1_witness :
+    ∃ t₁ : ℕ, t₁ ≤ 97 ∧
+      redTrainLoss 16 ((attnGrokRedStep 4 16 (1 / 4) (1 / 1000))^[t₁] (0, 0, 0)) ≤ 1 / 32 ∧
+      ∀ k : ℕ, k ≤ 1000 →
+        let full := (attnGrokFullStep 4 16 (1 / 4) (1 / 1000))^[t₁ + k] (0, 0, fun _ => 0)
+        (1 / 8 : ℝ) < attnGrokTestLoss 16 full.1 full.2.1
 
 ```

@@ -8694,11 +8694,11 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 4. **Bartlett–Long–Lugosi–Tsigler (2020) 尖峰尾良性过拟合**：对 `Σ = diag(1, 1/n², ..., 1/n²)`（`p = 1 + n²`, `n ≥ 5`, `λ = 0`），精确插值解同时做到偏差 `B_Σ ≤ 2 r²/n² → 0`、方差 `V_Σ ≤ 5 σ²/n → 0`、总风险 **`≤ 2 r²/n² + 5 σ²/n → 0`**，完爆相同 `γ` 下 `D39` 各向同性模型的灾难性偏差下界 `B_iso ≥ r²(1 - 1/n) → r²`！
 
 ### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
-- **四项透明审阅注记（`MINOR_DIFF`）**：
+- **四项透明审阅注记（`MINOR_DIFF`｜Post-R2 修订）**：
   - **(a)** 直接处理确定性的有限正特征值谱 `s : Fin p → ℝ`（`s_k > 0`），尚未形式化样本协方差随机矩阵 `n⁻¹ X Xᵀ → Σ` 的渐近收敛；
   - **(b)** 普适最优岭 `λ* = γ σ² / r²` 依赖各向同性信号先验 `β_k² = r² / p`（一般非均匀 `β` 会与特征谱对齐耦合）；
   - **(c)** 良性过拟合定理针对显式双层谱 `Σ = diag(1, 1/n², ..., 1/n²)`（`p = 1 + n²`, `n ≥ 5`），证得 `V_Σ ≤ 5 σ²/n`（草稿初版 `n ≥ 4, 4 σ²/n` 已在验真前收紧）；
-  - **(d)** **`D-4` 保持 `🟡 PROTOTYPE`**。
+  - **(d)** **Post-R2 修订**：已修正文件头注释里的求导符号笔误（精确为 `R_Σ'(λ) = (σ² - r²λ/γ) · d/dλ(1/D_Σ)`，此前证明体本身完全正确）；**`D-4` 保持 `🟡 PROTOTYPE`**。
 
 ### 极简具体例子（`d42_anisotropic_double_descent_witness`）
 - **普适最优 `λ*`**：非各向同性谱 `s = [1, 4]`（`γ = 1, r = 1, σ = 1`），`λ* = 1` 严格打败**所有**其他 `λ ≠ 1`（如 `1/2` 或 `2`）！
@@ -8722,10 +8722,11 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 4. **真实自治正则 MSE ReLU 折点穿越轨迹**：在 `m = 1, d = 2, N = 2, X = [[1, 1], [0, 1]], y = (5, 5), λ = 1` 下，从 `(a₀, w₀) = (1, (1, -3/2))`（此时样本 0 活跃 `z₀₀ = 1 > 0`、样本 1 死亡 `z₀₁ = -1/2 < 0`）出发，用精确伯努利解 `r(t) = 2/√(1 + 3 e^{-8t})` 证出唯一穿越时刻 `t_* ∈ (0, ln(3/2))` 处 `z₀₁(t_*) = 0`，且**任何进入正锥的连续延拓都会被三面严格向内速度挡板永久锁死在 `{a₀, z₀₀, z₀₁ > 0}`**，在所有 `t > t_*` 自动满足 `‖M₁(t)² - AGOP(t)‖_F ≤ (181/4)(9/4) e^{-2t}`！
 
 ### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
-- **三项透明审阅注记（`MINOR_DIFF`）**：
+- **四项透明审阅注记（`MINOR_DIFF`｜Post-R2 升级）**：
   - **(a)** `coercive_post_crossing_mixed_nfa_decay` 允许 `[0, t₁]` 上有任意有限个折点 `S : Finset ℝ`，但仍需给出进入稳定分区的时间 `t₀`（活跃神经元在 `[t₀, t₁]` 严格为正、死亡神经元在 `t₀` 严格为负）；
-  - **(b)** `relu_post_crossing_positive_cone_invariance` 诚实地由 Lean 逼出两个边界细节：① 用 `hlaunch` 刻画右导数 `g(0) = 1` 把 `z₀₁` 推入正锥的局部启动；② 精确 `AGOP` 等式与范数上界只在开区间端点 `t ∈ (t_*, t₁]` 上成立——因为恰在 `t = t_*` 那一瞬间，Mathlib 里 `deriv relu 0 = 0` 会把样本 1 的梯度置零！
-  - **(c)** 仍假设给定了连续分段光滑解（未形式化多神经元 Picard–Lindelöf 解存在性）；因此 **`M-2` 保持 `🟡 PROTOTYPE`**。
+  - **(b)** `relu_post_crossing_positive_cone_invariance` 诚实地由 Lean 逼出两个边界细节：① 用 `hlaunch` 刻画右导数 `g(0) = 1` 把 `z₀₁` 推入正锥的局部启动；② 精确 `AGOP` 等式与范数上界只在开区间端点 `t ∈ (t_*, t₁]` 上成立——因为恰在 `t = t_*` 那一瞬间，Mathlib 里 `deriv relu 0 = 0` 会把样本 1 的梯度置零；
+  - **(c)** **Post-R2 补强（3 条新 Lean 定理）**：① `bias_free_relu_no_strict_sign_of_zero_in_conv`（若 $0 \in \operatorname{conv}\{x_i\}$，则无偏置 ReLU 不存在任何对所有样本同号的非零权重，证明混合门控不可避免）；② `relu_mixed_gate_stationary_nfa_counterexample`（1 神经元精确平衡不动点，但 $\|(W^\top W)^2 - \operatorname{AGOP}\|_F = 1/2$ 永久不衰减！）；③ `relu_kink_right_active_velocity_pos`（显式证出折点右极限活跃速度 $\dot z_{01}(t_*^+) = r(15 - r^2) > 0$，支撑右支启动）；
+  - **(d)** 仍假设给定了连续分段光滑解（未形式化多神经元 Picard–Lindelöf 解存在性）；因此 **`M-2` 保持 `🟡 PROTOTYPE`**。
 
 ### 极简具体例子（`relu_autonomous_kink_crossing_exact` & `relu_kink_offdiag_imbalance_generation_witness`）
 - **自治折点穿越（`m = 1, d = 2, N = 2`）**：`X = [[1, 1], [0, 1]], y = (5, 5), λ = 1`，初始 `a₀ = 1, w₀ = (1, -3/2)`，能量 `L₁(0) = 181/8`（强制 `‖W‖_F² ≤ 181/4`）。样本 0 拉着 `w₀₀ = r(t)` 从 `1` 涨向 `2`，而 `w₀₁ = -(3/2)e^{-t}` 缩向 `0`，在唯一 `t_* ∈ (0, ln(3/2))` 处撞穿 `z₀₁ = 0` 进入全正锥，随后 `‖M₁(t)² - AGOP(t)‖_F ≤ (181/4)(9/4) e^{-2t}`！
@@ -8741,15 +8742,15 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 ### 一句话白话
 把 `A41` 的单向量 `tanh` 残差网络正式推广到**任意上下文长度 `T ≥ 1` 的多 Token 双线性 Softmax 自注意力**，证明了四个与上下文长度 `T` / 深度 `L` 完全无关的核心结论：
-1. **常数 2 的 `T` 无关 Softmax `ℓ₁` Lipschitz 界**：不管序列有多长 `T`，`∑_j |softmax(s')_j - softmax(s)_j| ≤ 2 max_j |s'_j - s_j|` 永远成立，从而整个自注意力块的 `tokMax` 范数界、状态 Lipschitz 常数、以及对 `(W, B)` 的参数 Lipschitz 常数都 **100% 不随 `T` 膨胀**。
+1. **尖锐常数 1（及常数 2）的 `T` 无关 Softmax `ℓ₁` Lipschitz 界（Post-R2 升级）**：不管序列有多长 `T`，Post-R2 新增 `smProb_l1_sub_le_sharp` 证明了**真正尖锐的常数 1 界** `∑_j |softmax(s')_j - softmax(s)_j| ≤ max_j |s'_j - s_j|`（将原常数 2 界收紧一倍！），从而整个自注意力块的 `tokMax` 范数界、状态 Lipschitz 常数、以及对 `(W, B)` 的参数 Lipschitz 常数都 **100% 不随 `T` 膨胀**。
 2. **Post-Norm 饱和收缩（对所有 `T ≥ 1, L ≥ 1`）**：在 `d = 2, ε = 1/4, α = 1`、大球 `‖W - 20 I₂‖_F ≤ 1/2`、均匀多 Token 注意力 + `tanh` 值映射下，所有 Token 永远被锁在 `[4/5, 6/5]²` 内，并且 Jacobian 严格指数收缩 **`q ≤ 19/20 < 1`**，彻底压扁早期层梯度。
 3. **Pre-Norm (`α = 1/L`) 全深度 `[1 - γ₂, e^{γ₂}]` 双侧条件数（对所有 `T, d, L ≥ 1`）**：复用 `A41.norm_rmsNormEps_sub_le_two`，只要 `‖W_ℓ‖_F ≤ R_W, ‖B_ℓ‖_F ≤ M_B` 且 `γ₂ < 1`，每层 Token 范数与跨层扰动都被 **`T`、`L` 双无关**地夹在 `[1 - γ₂, e^{γ₂}]` 内。
-4. **Pre-Norm `L` 无关 Polyak–Łojasiewicz (PL) 下界**：对于 `T ≤ d` 个正交等范数 Token `X_{0,i} = √d e_i` 和 `B_ℓ = β I_d`，先算出对称双随机注意力矩阵的精确最小奇异值 `σ_min(P₀) = (e^s - 1)/(e^s + T - 1) > 0`，再在足够小的权重球 `‖W_ℓ‖_F ≤ R_W` 上证出 `∑_ℓ ‖G_ℓ‖_F² ≥ (2 μ₀ / L) L(W)`，其中 `μ₀ = (s₀ · gap)² / 4 > 0` **完全不随深度 `L` 衰减**！
+4. **Pre-Norm 代理梯度下界 + 真实梯度偏离反例（Post-R2 诚实更名）**：对于 `T ≤ d` 个正交等范数 Token `X_{0,i} = √d e_i` 和 `B_ℓ = β I_d`，先算出对称双随机注意力矩阵的精确最小奇异值 `σ_min(P₀) = (e^s - 1)/(e^s + T - 1) > 0`，再在足够小的权重球 `‖W_ℓ‖_F ≤ R_W` 上证出**代理梯度**下界 `preNorm_attn_orth_proxy_grad_lower`（`∑_ℓ ‖G_ℓ‖_F² ≥ (2 μ₀ / L) L(W)`，`μ₀ = (s₀ · gap)² / 4 > 0` 与 `L` 无关）；并新增 `proxy_grad_ne_true_grad_1d_counterexample` 明确证明真实反向梯度 `∇_{W_0} L = (1 + (w/2) φ'(1)) G_0 ≠ G_0`（真正的全反向链式法则 PL 下界已作为新旗舰猜想 **`A-ATTN-TRUE-PL`** 单独排期）。
 
 ### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
-- **两项透明审阅注记（`MINOR_DIFF`）**：
+- **两项透明审阅注记（`MINOR_DIFF`｜Post-R2 诚实更名）**：
   - **(a)** `postNorm_attn_tanh_saturated_contraction` 针对的是 **均匀多 Token 注意力 + `tanh` 值映射**（`d = 2, ε = 1/4, α = 1, ‖W - 20 I₂‖_F ≤ 1/2`），尚未把任意非均匀可学习 `B_ℓ` 注意力分数纳入 Post-Norm 饱和不变箱；
-  - **(b)** `preNorm_attn_orth_pl_lower` 锁死的是固定小球 `‖W_ℓ‖_F ≤ R_W` 上、以 `G_ℓ = (1/L) ∑_i outerVec (r_i) (attnAvg_ℓ i)` 为代表的层 `ℓ` 值矩阵梯度代理（尚未接上反向残差 Jacobian 传输与多步 `(W_t, B_t)` 联合 GD 轨迹追踪）；因此 **`A-3` 保持 `🟡 PROTOTYPE`**。
+  - **(b)** `preNorm_attn_orth_proxy_grad_lower`（Post-R2 已从原名 `preNorm_attn_orth_pl_lower` 更名）锁死的是层 `ℓ` 值矩阵**代理梯度** `G_ℓ = (1/L) ∑_i outerVec (r_i) (attnAvg_ℓ i)`，未含后续残差块反向 Jacobian 传输（由 `proxy_grad_ne_true_grad_1d_counterexample` 显式展示二者不相等）；因此 **`A-3` 保持 `🟡 PROTOTYPE`**。
 
 ### 极简具体例子（`a43_multitoken_attn_pre_post_witness`）
 - **参数**：`T = 2, d = 2, ε = 1/4, β = 1`。
@@ -8761,77 +8762,79 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实写明 Post-Norm 均匀注意力、`G_ℓ` 梯度代理及多步 GD 追踪待续；`A-3` 保持 `🟡 PROTOTYPE`；下一轮按 `A → O → D → M` 轮转推进 **`O45`**！）。
 ---
 
-## `O45` (`O-1` | `O02 × O07 × O15 × O41 × E07` | 由 `P01` 触发，审稿升级版) — 非对称预条件极分解、加权单调性、任意维 Frobenius 二分、Kantorovich 夹逼、各向异性权重衰减与平衡破坏
-- **状态**：`🟢 VERIFIED`（`MATCHES` | 第 `290` 个 Lean 文件，1,632 行，23 条公开定理/引理 + 3 个定义，**0 错误、0 警告、0 `sorry`、0 自定义公理**）
+## `O45` (`O-1` | `O02 × O07 × O15 × O41 × E07` | 由 `P01` 触发，R1+R2 双轮审稿升级版) — 非对称预条件极分解、加权单调性、任意维 Frobenius 二分、Kantorovich 尖锐夹逼、各向异性权重衰减与双边平衡必要性
+- **状态**：`🟢 VERIFIED`（**双轴标注**：数学完备度 `FULL_TARGET` [`B01`] / 论文对应度 `EXACT_INSTANCE` + `COUNTEREXAMPLE`｜第 `290` 个 Lean 文件，27 条公开定理/引理 + 3 个定义，**0 错误、0 警告、0 `sorry`、0 自定义公理**）
 - **Lean 文件**：`TheoryLab/NNSubRiemannian/O45AsymmetricPolarAndShapedWD.lean`（命名空间 `O45AsymmetricPolar`）
 
 ### 一句话白话
-把真实论文 `P01`（Toner, `arXiv:2612.47176v1`）背后去掉论文名字依然成立的通用数学定理全部在 Lean 4 中锁死，并根据外部对抗审稿意见（`reviews/2026-12-30_p01_toner_audit.md`）完成了全维度升级：
+把真实论文 `P01`（Toner, `arXiv:2612.47176v1`）背后去掉论文名字依然成立的通用数学定理全部在 Lean 4 中锁死，并根据 R1 与 R2 两轮外部对抗审稿意见完成了全维度升级：
 1. **普遍下降与精确加权单调性（`asymmetric_polar_universal_descent`, `asymmetric_polar_weighted_monotonicity`）**：对任意维度 $(m, n)$ 和正定可交换 $H, R \succ 0$（记 $T = H^{-1} R$），非对称极分解算子 $D(M) = \operatorname{polar}(M H) R$ 永远满足 $\langle M, P R\rangle_F = \operatorname{tr}(T S) \ge 0$（$M \neq 0$ 时严格 $> 0$），并且在加权 Hilbert 内积 $\langle\cdot,\cdot\rangle_{T^{-1}}$ 下对**所有维度 $(m, n)$ 精确单调**：$0 \le \langle M_1 - M_2, (D(M_1) - D(M_2)) T^{-1}\rangle_F$（因为 $D(M) T^{-1} = \operatorname{polar}(M H) H \in \partial\|M H\|_*$）。
 2. **任意维 Frobenius 单调性充要二分（`asymmetric_polar_frob_monotone_iff`，无需雅可比）**：对**一切** $m, n \ge 1$，$D(M)$ 在标准 Frobenius 内积下单调 **当且仅当 $T = \alpha I_n$**（即 $a = b$）；只要 $T$ 有两个不同特征值，直接在任意 $(m, n)$ 构造秩-1 反例 $M_1 = t w z^\top H^{-1}, M_2 = w v^\top H^{-1}$ 当场破坏单调性。
-3. **Kantorovich 对齐下界与确定性共轭（`asymmetric_polar_kantorovich_alignment`, `deterministic_asymmetric_polar_conjugacy`）**：对一切 $(m, n)$ 和秩，若 $\ell I \preceq H^{-1} R \preceq u I$，则 $\frac{2\sqrt{\ell u}}{\ell+u}\|M R\|_* \le \langle M, P R\rangle_F \le \|M R\|_*$；确定性迭代 $E_{t+1} = E_t - \eta \operatorname{polar}(E_t C^{1-a}) C^{-b}$ 在坐标变换 $Y_t = E_t C^b$ 下精确共轭为 $Y_{t+1} = Y_t - \eta \operatorname{polar}(Y_t C^{1-a-b})$。
-4. **各向异性权重衰减：每模态包络、算子范数越界反例、发散极限与噪声方差抵消（`anisotropic_shaped_wd_inverse_ball`, `shaped_wd_operator_norm_exceeds_one_witness`, `anisotropic_shaped_wd_divergence`, `anisotropic_shaped_wd_tendsto_atTop`, `shaped_wd_stationary_variance_cancellation`）**：$\eta\lambda r_i^2 \le 1$ 时每条特征方向精确落入反向不变球 $\|(W_t R) q_i\|_2 \le s/\lambda$，但混合特征方向的算子范数**不**保单位球（2 步精确见证 $\|X_2\|_2^2 = 17/16 > 1$！）；$\eta\lambda r_i^2 > 2$ 时在非零初值上严格发散至 $+\infty$（`Tendsto atTop`）；且独立同分布各向同性噪声下稳态加权方差 $\frac{\eta s^2 v}{\lambda(2 - \eta\lambda r_i^2)}$ 中权重矩阵 $r_i^2$ 与衰减 $r_i^2$ 精确抵消（仅剩 $O(\eta\lambda r_i^2)$ 分母高阶项）。
-5. **两层平衡破坏（`ordinary_muon_breaks_general_balance_2x2`, `one_sided_right_precond_breaks_balance_2x2`）**：不仅单边右预条件会在 $W_1 = W_2 = I_2$ 处以二阶项破坏平衡，**即使普通未预条件的 Muon**，在非各向同性平衡点 $W_1 = W_2 = \operatorname{diag}(2, 1)$ 处也会以一阶项破坏平衡（与 `E07` 的各向同性保平衡形成诚实对照，并直接否决了原先的 `O47(b)` 正猜想）。
+3. **Kantorovich 对齐下界、全维尖锐取等见证与确定性共轭（`asymmetric_polar_kantorovich_alignment`, `asymmetric_polar_kantorovich_sharp_witness`, `deterministic_asymmetric_polar_conjugacy`）**：对一切 $(m, n)$ 和秩，若 $\ell I \preceq H^{-1} R \preceq u I$，则 $\frac{2\sqrt{\ell u}}{\ell+u}\|M R\|_* \le \langle M, P R\rangle_F \le \|M R\|_*$；**Post-R2 新增 `asymmetric_polar_kantorovich_sharp_witness`** 证明在所有 $m \ge 1, n \ge 2$ 上该下界精确取等！确定性迭代 $E_{t+1} = E_t - \eta \operatorname{polar}(E_t C^{1-a}) C^{-b}$ 在坐标变换 $Y_t = E_t C^b$ 下精确共轭为 $Y_{t+1} = Y_t - \eta \operatorname{polar}(Y_t C^{1-a-b})$。
+4. **各向异性权重衰减：每模态包络、算子/Frobenius 球双越界反例、发散极限与鞅方差递推（`anisotropic_shaped_wd_inverse_ball`, `shaped_wd_operator_norm_exceeds_one_witness`, `shaped_wd_frob_ball_not_invariant_witness`, `anisotropic_shaped_wd_divergence`, `anisotropic_shaped_wd_tendsto_atTop`, `shaped_wd_stationary_variance_cancellation`, `shaped_wd_martingale_variance_recursion`）**：$\eta\lambda r_i^2 \le 1$ 时每条特征方向精确落入反向不变球 $\|(W_t R) q_i\|_2 \le s/\lambda$，但混合特征方向既不保算子范数单位球（2 步精确见证 $\|X_2\|_2^2 = 17/16 > 1$），也不保 Frobenius 球（**Post-R2 新增 1 步见证 $\|X_0\|_F^2 = 2 \to \|X_1\|_F^2 = 17/8 > 2$**）；$\eta\lambda r_i^2 > 2$ 时严格发散至 $+\infty$；**Post-R2 新增鞅交叉项消去递推 `shaped_wd_martingale_variance_recursion`** 支撑稳态加权方差的精确抵消。
+5. **两层平衡破坏与双边右预条件保平衡充要条件（`ordinary_muon_breaks_general_balance_2x2`, `one_sided_right_precond_breaks_balance_2x2`, `two_sided_right_precond_balance_necessary_iff`）**：普通 Muon 在非各向同性平衡点一阶破平衡，单边右预条件在 $I_2$ 二阶破平衡；**Post-R2 新增 `two_sided_right_precond_balance_necessary_iff`** 证明跨所有 $U \in O(n)$ 保平衡的充要条件是 $R_1^2 = R_2^2 = c I$（纯标量各向同性！）。
 
 ### 极简具体例子（`o45_asymmetric_polar_and_shaped_wd_witness` & 新增见证）
-- **算子范数越界反例**：$R = \operatorname{diag}(1/2, 1), \eta\lambda = 1, s = \lambda = 1$，经两步单位算子范数强迫后 $X_2 = \begin{pmatrix}3/4 & 1\\ 1/4 & 0\end{pmatrix}$ 满足 $\|X_2\|_2^2 \ge \frac{17}{16} > 1$；
+- **算子/Frobenius 球越界反例**：$R = \operatorname{diag}(1/2, 1), \eta\lambda = 1, s = \lambda = 1$，算子范数两步达 $\|X_2\|_2^2 \ge 17/16 > 1$，Frobenius 范数一步从 $\|X_0\|_F^2 = 2$ 跳到 $\|X_1\|_F^2 = 17/8 > 2$；
 - **普通 Muon 一阶破平衡**：$W_1 = W_2 = \operatorname{diag}(2, 1), U = \begin{pmatrix}0&1\\-1&0\end{pmatrix} \implies \dot C_{0,1} = 2 \neq 0$。
 
 ---
 
-## `M37` (`M-1` | `M01 × O05 × O07 × O45` | 由 `P01` 触发，`M37-R` 闭环) — 宽矩阵极分解行空间投影导数、最优非对称指数偏移与优化学习率下的批大小无关定理
-- **状态**：`🟢 VERIFIED`（`MINOR_DIFF` | 第 `291` 个 Lean 文件，594 行，7 条公开定理/引理 + 3 个定义，**0 错误、0 警告、0 `sorry`、0 自定义公理**）
+## `M37` (`M-1` | `M01 × O05 × O07 × O45` | 由 `P01` 触发，Post-R2 诚实重校准：`CONDITIONAL / PARTIAL`) — 宽矩阵极分解行空间投影导数、确定性极对齐驻点与优化学习率下的抽象批大小无关定理
+- **状态**：`🟢 VERIFIED`（**双轴标注**：数学完备度 `CONDITIONAL` [`B02`] / 论文对应度 `CONDITIONAL_TRANSFER`｜第 `291` 个 Lean 文件，10 条公开定理/引理 + 3 个定义，**0 错误、0 警告、0 `sorry`、0 自定义公理**；高斯随机矩阵期望桥接已在 `CONJECTURES.md` `M37-R` 诚实重开）
 - **Lean 文件**：`TheoryLab/NNSubRiemannian/M37WidePolarRiskAndBatchNoGo.lean`（命名空间 `M37WidePolarRisk`）
 
 ### 一句话白话
-彻底讲清了为什么宽矩阵（$m < n$）和高/方矩阵（$m \ge n$）的最优非对称极分解指数 $a^*$ 完全不同，以及为什么“增大批大小就该调小 $a$”在优化学习率后**失效**：
+把宽矩阵（$m < n$）和高/方矩阵（$m \ge n$）的非对称极分解曲率代价导数与抽象一步二次型风险彻底形式化，并在 Post-R2 诚实区分了“已证毕的确定性/抽象核心”与“尚未形式化的高斯随机矩阵期望桥接”：
 1. **行空间正交投影的精确切空间导数（`rowspace_projector_hasDerivAt`）**：对任意可微行满秩矩阵族 $A(a) \in \mathbb{R}^{m\times n}$ 满足 $A'(a_0) = -A(a_0) L$（$L^\top = L$），其行空间正交投影 $\Pi(a) = A(a)^\top (A(a)A(a)^\top)^{-1} A(a)$ 满足精确导数公式 $\Pi'(a_0) = -(\Pi(a_0) L (I - \Pi(a_0)) + (I - \Pi(a_0)) L \Pi(a_0))$。
-2. **宽矩阵曲率代价的精确逐点导数（`wide_projector_curvature_cost_hasDerivAt`）**：对任意 $Q \in O(n)$、正谱 $c_i > 0$ 与 $M = Q \operatorname{diag}(c^{1-2b}) Q^\top$，
+2. **宽矩阵曲率代价的精确逐点导数、非混合零导数反例与一致可积包络（`wide_projector_curvature_cost_hasDerivAt`, `wide_projector_aligned_zero_deriv_counterexample`, `wide_projector_curvature_cost_deriv_uniform_bound`）**：对任意 $Q \in O(n)$、正谱 $c_i > 0$ 与 $M = Q \operatorname{diag}(c^{1-2b}) Q^\top$，
    $$\frac{d}{da}\operatorname{tr}(C^{1-2b}\Pi(a))\Big|_{a=a_0} = -\sum_{i,j} \bigl(c_i^{1-2b} - c_j^{1-2b}\bigr)(\log c_i - \log c_j)\bigl(Q^\top \Pi(a_0) Q\bigr)_{ij}^2.$$
-   只要 $b < 1/2$，此导数恒 $\le 0$，且只要 $\Pi(a_0)$ 混合了两个不同特征空间，**严格 $< 0$**！
-3. **高/方矩阵 vs 宽矩阵最优指数二分（`tall_square_risk_minimizer_eq_b`, `wide_risk_minimizer_strictly_gt_b`）**：一步高斯风险 $R_B(a, h) = R_0 - 2 h \sqrt{\frac{B}{B+\sigma^2}} f(a) + h^2 g(a)$ 中，高/方矩阵（$m \ge n$）满秩时 $\Pi_a \equiv I_n$ 故 $g(a) \equiv g_0$ 为常数，唯一最优 $a^* = b$；而宽矩阵（$m < n$）在 $a = b$ 处 $f'(b) = 0$ 但 $g'(b) < 0$，因此 $\partial_a R_B(b, h) < 0$，**所有最优解必严格右移至 $a^* \in (b, 1]$**！
-4. **固定步长比较静力学 vs 优化学习率下的批大小无关定理（`fixed_step_batch_comparative_statics`, `lr_optimized_batch_size_nogo`）**：固定步长 $h > 0$ 时增大 $B$ 确实让最优 $a^*(B, h)$ 单调下降；但一旦同时优化步长 $h > 0$，最小风险精确化简为 $R_0 - \frac{B}{B+\sigma^2}\cdot \frac{f(a)^2}{g(a)}$，其极小值点 $\arg\max_a \frac{f(a)^2}{g(a)}$ **与批大小 $B$ 和噪声水平 $\sigma^2$ 100% 无关！**
+   当 $b < 1/2$ 时恒 $\le 0$，混合不同特征空间时严格 $< 0$；**Post-R2 新增**：① `wide_projector_aligned_zero_deriv_counterexample` 证明对齐（不混合）投影导数精确为 $0$；② `wide_projector_curvature_cost_deriv_uniform_bound` 给出 Leibniz 期望下求导所需的一致可积包络 $\le \operatorname{tr}(B)\cdot \operatorname{osc}_m \cdot \operatorname{osc}_l$；③ `polar_alignment_kantorovich_zero_deriv_at_matched` 证明确定性极对齐标量 $f_{\det}(a) = \langle M, \operatorname{polar}(M C^{b-a})\rangle$ 在 $a = b$ 处导数精确为 $0$。
+3. **抽象二次型风险二分与批大小无关定理（`tall_square_risk_minimizer_eq_b`, `wide_risk_minimizer_strictly_gt_b`, `fixed_step_batch_comparative_statics`, `lr_optimized_batch_size_nogo`）**：在抽象一步二次型风险 $R_B(a, h) = R_0 - 2 h \sqrt{\frac{B}{B+\sigma^2}} f(a) + h^2 g(a)$ 下，固定步长 $h$ 时增大 $B$ 让 $a^*(B, h)$ 单调下降；而同时优化步长 $h > 0$ 后，最小风险极小点 $\arg\max_a \frac{f(a)^2}{g(a)}$ 与批大小 $B$、噪声 $\sigma^2$ 100% 无关（前提是真实步内噪声确实按该可分模型缩放，不含额外不可分高阶批效应）。
 
-### 成立前提与诚实审阅注记（`MINOR_DIFF`）
-- 逐点投影导数、曲率代价导数与 4 条风险/批大小定理均零缩水完全形式化；其中一步风险函数 `oneStepRisk` 直接以条件高斯一步风险的显式二次型表达式为入口（未在 Mathlib `MeasureTheory` 中重新积分随机矩阵的期望 $\mathbb{E}[\operatorname{tr}(C^{1-2b}\Pi_a)]$，因该期望是逐点严格负导数的正测度平均，符号完全保持）。
+### 成立前提与诚实审阅注记（Post-R2 修订：`CONDITIONAL`）
+- **已证毕**：逐点投影导数、曲率代价导数与一致可积包络、非混合零导数反例、确定性 $f_{\det}'(b) = 0$，以及条件于可分二次型假设 `oneStepRisk` 的 4 条风险/批大小定理。
+- **诚实重开（`M37-R`）**：高斯随机矩阵期望 $\mathbb{E}[\operatorname{tr}(C^{1-2b}\Pi_a)]$ 的 Lebesgue 积分下求导、一般随机信号+噪声下 $f'(b) = 0$ 的推导，以及对 `P01` 非高斯/梯度累积批效应的适用性边界均尚未闭环，故 **`M37`（`B02`）评级为 `CONDITIONAL / PARTIAL`（非 `FULL_TARGET`）**。
 
 ### 极简具体例子（`m37_wide_polar_risk_witness`）
 - 宽 $1\times 2$ 矩阵：$C = \operatorname{diag}(4, 1)$，$b = 0$，$A(0) = [2, 1]$，$\Pi(0) = \frac{1}{5}\begin{pmatrix}4&2\\2&1\end{pmatrix}$ 耦合两个不同特征值 $4 \neq 1$，精确给出 $\frac{d}{da}\operatorname{tr}(C\,\Pi(a))\big|_{a=0} = -\frac{24}{25}\log 4 < 0$；对 $B_1 = 1 < B_2 = 100$，优化步长 $h$ 后的最优解在任意 $(f, g)$ 下严格一致。
 
 ---
 
-## `D43` (`O-5 / D-4` | `O15 × O41 × O45 × O39` | 由 `P01` 触发，`D43-R` 闭环) — 非可交换时变各向异性权重衰减的双侧尖锐算子范数放大率 $\Theta(\sqrt{\Gamma\log(1 + T/\Gamma)})$
-- **状态**：`🟢 VERIFIED`（`MATCHES` | 第 `292` 个 Lean 文件，668 行，3 条核心公开定理 + 2 个结构/定义，**0 错误、0 警告、0 `sorry`、0 自定义公理**）
+## `D43` (`O-5 / D-4` | `O15 × O41 × O45 × O39` | 由 `P01` 触发，Post-R2 补齐显式矩阵实现：`FULL_TARGET` for `B04` / `CONDITIONAL` for `P01`) — 非可交换时变各向异性权重衰减的双侧尖锐算子范数放大率 $\Theta(\sqrt{\Gamma\log(1 + T/\Gamma)})$
+- **状态**：`🟢 VERIFIED`（**双轴标注**：数学完备度 `FULL_TARGET` [`B04`] / 论文对应度 `CONDITIONAL_TRANSFER` [`P01` 在线 EMA 桥接重开于 `D43-R`]｜第 `292` 个 Lean 文件，4 条核心公开定理 + 2 个结构/定义，**0 错误、0 警告、0 `sorry`、0 自定义公理**）
 - **Lean 文件**：`TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean`（命名空间 `D43MovingShapedWD`）
 
 ### 一句话白话
-彻底终结了“时变几何 $R_t$ 下各向异性权重衰减究竟能把终端算子范数 $\|F_T A_{T-1}^{1/2}\|_2$ 放大多少倍”这一核心问题，给出了**与维度 $(m, n)$ 完全无关、上下界同阶匹配**的完整定理：
+彻底终结了“非可交换时变 SPD 几何 $A_t$ 下各向异性权重衰减最坏情形能把终端算子范数 $\|F_T A_{T-1}^{1/2}\|_2$ 放大多少倍”这一核心问题，并在 Post-R2 补齐了下界的**完整显式矩阵递推实现**，使上下界完全同型闭环：
 1. **非可交换 Loewner 逆序翻转引理（`loewner_inv_of_loewner`）**：仅用 5 行 Cauchy–Schwarz 证明对任意非可交换 SPD 矩阵，$X \preceq \gamma Y \implies Y^{-1} \preceq \gamma X^{-1}$。
-2. **维数无关的非可交换上界（`moving_shaped_wd_upper_bound`）**：对任意维度 $(m, n)$、任意步数 $T \ge 1$、任意非可交换 SPD 收缩序列 $0 \prec A_t \preceq I$ 满足单侧变化率 $A_{t+1} \preceq \gamma_t A_t$（$\gamma_t \ge 1, \prod_{t < T-1}\gamma_t \le \Gamma$）与任意单位算子范数强迫 $\|O_t\|_2 \le 1$，结合正向能量耗散（$\sum b_k^2 \le \|v\|_2^2$）与逆度规能量耗散（$\sum (k+1) b_k^2 \le \Gamma \|v\|_2^2$）及加权 Cauchy–Schwarz，精确证出：
+2. **维数无关的非可交换上界（`moving_shaped_wd_upper_bound`）**：对任意维度 $(m, n)$、任意步数 $T \ge 1$、任意非可交换 SPD 收缩序列 $0 \prec A_t \preceq I$ 满足单侧变化率 $A_{t+1} \preceq \gamma_t A_t$（$\gamma_t \ge 1, \prod_{t < T-1}\gamma_t \le \Gamma$）与任意单位算子范数强迫 $\|O_t\|_2 \le 1$，精确证出：
    $$\|F_T A_{T-1}^{1/2}\|_2 \le \sqrt{2\,\Gamma \log\Bigl(1 + \frac{T}{\Gamma}\Bigr)}.$$
-3. **同阶构造性下界（`moving_shaped_wd_lower_bound`）**：对所有 $\Gamma \ge 1$ 与二进尺度 $L \ge 1$（取 $G = \lceil\Gamma\rceil, T = G(2^L - 1) + 1$），构造显式 $1\times L$ 对角系统与分块单位强迫，证出精确下界：
-   $$\Bigl(\frac{e^{-4}}{4\sqrt{3}}\Bigr)^2 \Gamma \log\Bigl(1 + \frac{T}{\Gamma}\Bigr) \le \sum_{j=0}^{L-1} c_j^2.$$
+3. **同阶构造性标量下界 + 完整显式矩阵递推实现（`moving_shaped_wd_lower_bound`, Post-R2 新增 `moving_shaped_wd_lower_bound_matrix_realization`）**：对所有 $\Gamma \ge 1$ 与二进尺度 $L \ge 1$（$G = \lceil\Gamma\rceil, T = G(2^L - 1) + 1$），显式构造 `SPDContraction L` 序列 $M_t$（满足单侧 $A_{t+1} \preceq \gamma_t A_t, \prod \gamma_t \le \Gamma$）、单位算子范数强迫 $O_t \in \mathbb{R}^{1\times L}$、完整矩阵递推 $F_{t+1} = F_t(I - A_t) - O_t A_t^{1/2}$ 以及单位向量 $v \in \mathbb{R}^L$，严格证出：
+   $$\Bigl(\frac{e^{-4}}{4\sqrt{3}}\Bigr)^2 \Gamma \log\Bigl(1 + \frac{T}{\Gamma}\Bigr) \le \bigl\|(F_T A_{T-1}^{1/2}) v\bigr\|_2^2.$$
    特别地，即使几何**完全冻结**（$\Gamma = 1$），最坏情形算子范数放大依然严格按 $\Theta(\sqrt{\log(1+T)})$ 增长，永远不可能被常数 $1$ 封顶！
+
+### 成立前提与诚实审阅注记（Post-R2 修订）
+- 作为纯数学最坏情形放大定理（`B04`），上下界均已由显式矩阵递推完整闭环（`FULL_TARGET`）；
+- 作为对 `P01` 在线 Adam/EMA 预条件器的迁移（`D43-R`），尚需把真实 EMA 更新的漂移因子 $\Gamma_T$ 与实际（非最坏对抗）梯度序列的对齐情况接上，因此对 `P01` 标注为 `CONDITIONAL_TRANSFER`。
 
 ---
 
-## `O46` (`O-1` | `O41 × O44 × O45 × E07` | 由 `P01` 触发，`O46-R` 闭环) — 宽矩阵非对称极分解的偶凸 Lyapunov 势、普适符号翻转、Top-$m$ 二周期极小化与 $1\times n$ 全局收敛
-- **状态**：`🟢 VERIFIED`（`MINOR_DIFF` | 第 `293` 个 Lean 文件，1,337 行，4 条主定理，**0 错误、0 警告、0 `sorry`、0 自定义公理**）
+## `O46` (`O-1` | `O41 × O44 × O45 × E07` | 由 `P01` 触发，Post-R2 升级与诚实重校准：`CONDITIONAL / PARTIAL`) — 宽矩阵非对称极分解的偶强制（非凸）Lyapunov 势、尖锐 Top-$m$ 下界、二周期对易分类、1 步熄灭反例与 $1\times n$ 全局收敛
+- **状态**：`🟢 VERIFIED`（**双轴标注**：数学完备度 `CONDITIONAL` [`B06`] / 论文对应度 `CONDITIONAL_TRANSFER`｜第 `293` 个 Lean 文件，7 条主定理，**0 错误、0 警告、0 `sorry`、0 自定义公理**；一般 $m \ge 2$ 宽矩阵全局 Top-$m$ 选择已在 `CONJECTURES.md` `O46-R` 诚实重开）
 - **Lean 文件**：`TheoryLab/NNSubRiemannian/O46WideAsymmetricPolarTwoCycle.lean`（命名空间 `O46WideTwoCycle`）
 
 ### 一句话白话
-把宽矩阵非对称极分解加权衰减动力学 $Z_{t+1} = Z_t (I - \Lambda) - \eta s\, P_t K^{1/2}$（其中 $P_t$ 是 $Z_t K^{1/2}$ 的极分解因子，$0 < \lambda_i < 1, k_i > 0$）的长期归宿彻底刻画清楚：
-1. **任意维偶凸 Lyapunov 下降与普适渐近符号翻转（`wide_polar_lyapunov_descent_and_sign_reversal`）**：定义偶函数 $V(Z) = \|Z\|_F^2 - \frac{1}{2}\|Z \Lambda^{1/2}\|_F^2 - \eta s\,\|Z K^{1/2}\|_*$，对**任意维度 $(m, n)$ 和任意初值 $Z_0$**，精确证出：
-   $$V(Z_{t+1}) - V(Z_t) \le -\frac{1}{2}\|(Z_t + Z_{t+1})\Lambda^{1/2}\|_F^2, \qquad V(Z_t) \ge -\frac{(\eta s)^2}{2}\sum_{i=1}^n \frac{k_i}{2 - \lambda_i},$$
-   从而望远镜求和直接迫使**所有轨道满足 $Z_t + Z_{t+1} \to 0$**（任意维度均必然锁入渐近符号翻转的二周期吸引子！）。
-2. **所有二周期分类与 Top-$m$ 全局唯一能量极小（`wide_polar_two_cycle_classification_and_top_m_minimum`）**：对任意维度 $(m, n)$，精确刻画二周期等价于 $Z_t B = \eta s\, P_t K^{1/2}$（$B = 2I - \Lambda$），且任意支撑在 $m$ 个特征基集合 $S$ 上的二周期能量精确等于 $V(Z_S) = -\frac{(\eta s)^2}{2}\sum_{i \in S} \frac{k_i}{2 - \lambda_i}$，**全局唯一极小点正是取满前 $m$ 大模态 $\mu_i = \frac{k_i}{2 - \lambda_i}$ 的子空间**！
-3. **非主模态严格鞍点不稳定 vs 主模态局部收缩（`wide_polar_1xn_saddle_and_local_contraction`）**：在宽 $1\times n$ 向量上，每个非主二周期 $j \neq 0$ 在主模态 $0$ 方向上的线性乘子严格大于 $1$（$1 + b_0(\mu_0/\mu_j - 1) > 1$），而主二周期 $j = 0$ 对所有非主模态 $i \neq 0$ 的乘子严格小于 $1$（$|1 - b_i \mu_i / \mu_0| < 1$）。
-4. **宽 $1\times n$ 向量全局收敛至主模态二周期（`wide_polar_1xn_global_top_mode_convergence`）**：对**每一条**避开余维-1 零命中集（$\forall t, Y_t(0) \neq 0$）的 $1\times n$ 轨迹，利用 $V$ 下降 + 有限聚点间隔锁定引理 + 非主鞍点指数爆破反证，精确证出：
-   $$\alpha_t := \frac{\eta s}{\|k \odot Y_t\|_2} \to \frac{1}{\mu_0}, \qquad Y_t(i) \to 0\;(\forall i \neq 0), \qquad \exists \sigma \in \{\pm 1\},\; (-1)^t Y_t(0) \to \sigma\frac{\eta s}{2 - \lambda_0}!$$
+把宽矩阵非对称极分解加权衰减动力学 $Z_{t+1} = Z_t (I - \Lambda) - \eta s\, P_t K^{1/2}$（$P_t$ 为 $Z_t K^{1/2}$ 的极分解因子，$0 < \lambda_i < 1, k_i > 0$）的长期归宿彻底刻画清楚，并在 Post-R2 修正了“凸性”措辞错误、补齐了全维尖锐 Top-$m$ 下界与 1 步熄灭反例：
+1. **任意维偶强制（严格非凸！）Lyapunov 下降与普适渐近符号翻转（`wide_polar_lyapunov_descent_and_sign_reversal`, Post-R2 新增 `wide_polar_lyapunov_nonconvex_1d`）**：偶函数 $V(Z) = \|Z\|_F^2 - \frac{1}{2}\|Z \Lambda^{1/2}\|_F^2 - \eta s\,\|Z K^{1/2}\|_*$ **本身是严格非凸的**（由 `wide_polar_lyapunov_nonconvex_1d` 在 1D 显式证出 $\frac{1}{2}V(z) + \frac{1}{2}V(-z) < 0 = V(0)$；真正驱动下降证明的偶凸函数是辅助函数 $g(Z) = \frac{1}{2}\|Z \Lambda^{1/2}\|_F^2 + \eta s\,\|Z K^{1/2}\|_*$）。对**任意维度 $(m, n)$ 和任意初值 $Z_0$** 仍有精确下降：
+   $$V(Z_{t+1}) - V(Z_t) \le -\frac{1}{2}\|(Z_t + Z_{t+1})\Lambda^{1/2}\|_F^2,$$
+   从而望远镜求和迫使**所有轨道满足 $Z_t + Z_{t+1} \to 0$**（任意维度均锁入渐近符号翻转的二周期吸引子！）。
+2. **全维尖锐 Top-$m$ 能量下界与完整驻点二周期对易分类（`wide_polar_two_cycle_classification_and_top_m_minimum`, Post-R2 新增 `wide_polar_sharp_top_m_floor_and_classification`）**：对任意 $m \le n$，把原先的朴素全-$n$ 下界收紧为**精确 Ky Fan Top-$m$ 尖锐下界** $-\frac{(\eta s)^2}{2}\sum_{i \in T} \mu_i \le V(Z)$（由 Top-$m$ 二周期精确取等！），并证明任意驻点二周期必满足 $S = (\eta s)\, P^\top P M$ 以及精确对易律 **$(P^\top P) M = M (P^\top P)$**（$P^\top P$ 必与 $M = Q \operatorname{diag}(\mu) Q^\top$ 共对角化！）。
+3. **非主模态鞍点不稳定、1 步熄灭反例与 $1\times n$ 全局收敛（`wide_polar_1xn_saddle_and_local_contraction`, `wide_polar_1xn_global_top_mode_convergence`, Post-R2 新增 `wide_polar_1xn_zero_hit_counterexample`）**：在宽 $1\times n$ 向量上，对所有避开余维-1 零命中集（$\forall t, Y_t(0) \neq 0$）的轨道精确收敛至主模态二周期；同时 **Post-R2 新增 `wide_polar_1xn_zero_hit_counterexample`**（$Y_0 = (\sqrt{15}/2, 1) \mapsto Y_1 = (0, 1/4), \forall t \ge 1, Y_t(0) = 0$），严格证明仅仅 $Y_0(0) \neq 0$ **不足以**保证不掉进零命中集，从而完全证明了轨线条件 $\forall t, Y_t(0) \neq 0$ 不可省去！
 
-### 成立前提与诚实审阅注记（`MINOR_DIFF`）
-- 定理 1（偶凸 Lyapunov 下降、有界下界与 $Z_t + Z_{t+1} \to 0$）与定理 2（二周期分类与 Top-$m$ 能量极小化）对**任意矩阵维度 $(m, n)$** 无条件成立；
-- 定理 3–4 的全局收敛目前在宽 $1\times n$ 向量（单行）上对所有满足 $\forall t, Y_t(0) \neq 0$ 的轨道完整闭环；一般 $m \ge 2$ 宽矩阵上非主鞍点稳定流形的勒贝格零测度排除留作后续推广。
+### 成立前提与诚实审阅注记（Post-R2 修订：`CONDITIONAL`）
+- **已证毕**：全维 Lyapunov 下降与 $Z_t + Z_{t+1} \to 0$、全维尖锐 Ky Fan Top-$m$ 能量下界与 $(P^\top P) M = M (P^\top P)$ 对易分类、$1\times n$ 鞍点/局部收缩与避零全局收敛、1 步主模态熄灭反例；
+- **诚实重开（`O46-R`）**：一般 $m \ge 2$ 宽矩阵上非主鞍点稳定流形的勒贝格零测度排除与几乎处处全局收敛至 Top-$m$ 子空间尚未证毕，故 **`O46`（`B06`）评级为 `CONDITIONAL / PARTIAL`**。
 ---
 
 ## `O46` (`O-5` | `O40 × O42 × E04`) — `AdamW` 的精确隐式正则子、非线性 `RMSNorm_ε` 全局有状态收敛与旋转对称性破缺

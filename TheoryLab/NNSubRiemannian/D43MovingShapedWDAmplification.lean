@@ -665,4 +665,300 @@ theorem moving_shaped_wd_lower_bound {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL :
     (sq_nonneg (Real.exp (-4) / (4 * Real.sqrt 3)))
   linarith
 
+/-- **D43 Theorem 3b (`moving_shaped_wd_lower_bound_matrix_realization`)**:
+**Explicit Admissible Matrix-Schedule Realization of the Matching Lower Bound**:
+Directly constructs an explicit `1 × L` admissible diagonal SPD contraction schedule
+`M : ℕ → SPDContraction L`, one-sided variation factors `γ : ℕ → ℝ` (`1 ≤ γ t`, `∏ γ_t ≤ Γ`,
+`A_{t+1} ⪯ γ_t A_t`), unit-operator-norm forcing `O : ℕ → Matrix (Fin 1) (Fin L) ℝ` (`SpecLe (O t) 1`),
+and the exact matrix recurrence `F 0 = 0`, `F (t + 1) = F t * (1 - A_t) - O_t * A_t^{1/2}`,
+together with a unit vector `v : Fin L → ℝ` (`v ⬝ᵥ v = 1`), proving that the **actual terminal
+operator norm squared** `‖(F T * (M (T - 1)).As) *ᵥ v‖₂²` satisfies
+`(Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤ ‖(F T * (M (T - 1)).As) *ᵥ v‖₂²`
+(and hence `¬ SpecLe (F T * (M (T - 1)).As) c` for every `c < (Real.exp (-4) / (4 * Real.sqrt 3)) * √(Γ * log(1 + T / Γ))`)!
+*(Honest scope note: holds for all `Γ ≥ 1` and dyadic horizons `T = ⌈Γ⌉₊ (2^L - 1) + 1` with `L ≥ 1`;
+trace-normalized `tr(R_t²) = n` and non-dyadic `T` padding remain tracked in `CONJECTURES.md`.
+Frozen `Γ = 1` logarithmic path-length scaling connects to Gupta–Balakrishnan–Ramdas, JMLR 2021.)* -/
+theorem moving_shaped_wd_lower_bound_matrix_realization {Γ : ℝ} (hΓ : 1 ≤ Γ) (L : ℕ) (hL : 1 ≤ L) :
+    let G := Nat.ceil Γ
+    let T := G * (2 ^ L - 1) + 1
+    ∃ (M : ℕ → SPDContraction L) (F O : ℕ → Matrix (Fin 1) (Fin L) ℝ)
+      (γ : ℕ → ℝ) (v : Fin L → ℝ),
+      (∀ t, 1 ≤ γ t) ∧
+      (∏ t ∈ Finset.range (T - 1), γ t ≤ Γ) ∧
+      (∀ t < T - 1, ∀ u : Fin L → ℝ,
+        dotProduct u ((M (t + 1)).A.mulVec u) ≤ γ t * dotProduct u ((M t).A.mulVec u)) ∧
+      (∀ t, SpecLe (O t) 1) ∧
+      F 0 = 0 ∧
+      (∀ t, F (t + 1) = F t * (1 - (M t).A) - O t * (M t).As) ∧
+      dotProduct v v = 1 ∧
+      (Real.exp (-4) / (4 * Real.sqrt 3)) ^ 2 * (Γ * Real.log (1 + (T : ℝ) / Γ)) ≤
+        dotProduct ((F T * (M (T - 1)).As).mulVec v) ((F T * (M (T - 1)).As).mulVec v) := by
+  intro G T
+  have hΓ_pos : 0 < Γ := by linarith
+  have hG_ge : Γ ≤ (G : ℝ) := Nat.le_ceil Γ
+  have hG_pos : 1 ≤ G := Nat.one_le_iff_ne_zero.mpr (by
+    intro h0; rw [h0] at hG_ge; norm_num at hG_ge; linarith)
+  have h2L_ge2 : 2 ≤ 2 ^ L := by
+    calc 2 = 2 ^ 1 := (pow_one 2).symm
+      _ ≤ 2 ^ L := Nat.pow_le_pow_right (by norm_num) hL
+  have hT_ge2 : 2 ≤ T := by
+    dsimp only [T]
+    have : 1 ≤ G * (2 ^ L - 1) := Nat.mul_pos hG_pos (by omega)
+    omega
+  let a : Fin L → ℝ := fun j => (2 : ℝ) ^ (-(j.val + 1 : ℤ))
+  have ha_pos : ∀ j : Fin L, 0 < a j := fun j => by
+    dsimp only [a]; positivity
+  have ha_le_one : ∀ j : Fin L, a j ≤ 1 := fun j => by
+    dsimp only [a]
+    rw [show -(j.val + 1 : ℤ) = -((j.val + 1 : ℕ) : ℤ) by push_cast; rfl, zpow_neg, zpow_natCast]
+    have h2ge1 : (1 : ℝ) ≤ (2 : ℝ) ^ (j.val + 1) := one_le_pow₀ (by norm_num)
+    exact inv_le_one_of_one_le₀ h2ge1
+  -- Build diagonal `SPDContraction L` constructor helper
+  let mkDiag : (d : Fin L → ℝ) → (∀ j, 0 < d j) → (∀ j, d j ≤ 1) → SPDContraction L :=
+    fun d hd0 hd1 =>
+      { A := Matrix.diagonal d
+        As := Matrix.diagonal (fun j => Real.sqrt (d j))
+        Ainv := Matrix.diagonal (fun j => (d j)⁻¹)
+        Asinv := Matrix.diagonal (fun j => (Real.sqrt (d j))⁻¹)
+        symA := Matrix.diagonal_transpose _
+        symAs := Matrix.diagonal_transpose _
+        symAinv := Matrix.diagonal_transpose _
+        symAsinv := Matrix.diagonal_transpose _
+        sqAs := by
+          rw [Matrix.diagonal_mul_diagonal]
+          congr 1; funext j; exact Real.mul_self_sqrt (hd0 j).le
+        sqAsinv := by
+          rw [Matrix.diagonal_mul_diagonal]
+          congr 1; funext j
+          rw [← mul_inv_rev, Real.mul_self_sqrt (hd0 j).le]
+        mul_Ainv := by
+          rw [Matrix.diagonal_mul_diagonal]
+          have h1 : (fun j => d j * (d j)⁻¹) = fun _ => (1 : ℝ) := by
+            funext j; exact mul_inv_cancel₀ (hd0 j).ne'
+          rw [h1, Matrix.diagonal_one]
+        Ainv_mul := by
+          rw [Matrix.diagonal_mul_diagonal]
+          have h1 : (fun j => (d j)⁻¹ * d j) = fun _ => (1 : ℝ) := by
+            funext j; exact inv_mul_cancel₀ (hd0 j).ne'
+          rw [h1, Matrix.diagonal_one]
+        mul_Asinv := by
+          rw [Matrix.diagonal_mul_diagonal]
+          have h1 : (fun j => Real.sqrt (d j) * (Real.sqrt (d j))⁻¹) = fun _ => (1 : ℝ) := by
+            funext j; exact mul_inv_cancel₀ (Real.sqrt_pos.mpr (hd0 j)).ne'
+          rw [h1, Matrix.diagonal_one]
+        Asinv_mul := by
+          rw [Matrix.diagonal_mul_diagonal]
+          have h1 : (fun j => (Real.sqrt (d j))⁻¹ * Real.sqrt (d j)) = fun _ => (1 : ℝ) := by
+            funext j; exact inv_mul_cancel₀ (Real.sqrt_pos.mpr (hd0 j)).ne'
+          rw [h1, Matrix.diagonal_one]
+        le_one := fun v => by
+          simp only [dotProduct, Matrix.mulVec_diagonal]
+          refine Finset.sum_le_sum fun j _ => ?_
+          have h := mul_le_mul_of_nonneg_left (hd1 j) (mul_self_nonneg (v j))
+          linarith }
+  let M_early : SPDContraction L := mkDiag (fun j => a j / Γ)
+    (fun j => div_pos (ha_pos j) hΓ_pos)
+    (fun j => (div_le_self (ha_pos j).le hΓ).trans (ha_le_one j))
+  let M_final : SPDContraction L := mkDiag a ha_pos ha_le_one
+  let M : ℕ → SPDContraction L := fun t => if t < T - 1 then M_early else M_final
+  let γ : ℕ → ℝ := fun t => if t = T - 2 then Γ else 1
+  -- Disjointness of backward index blocks `I_j = [G(2^j - 1) + 1, G(2^{j+1} - 1) + 1)`
+  let inBlock : Fin L → ℕ → Prop := fun j k =>
+    G * (2 ^ j.val - 1) + 1 ≤ k ∧ k < G * (2 ^ (j.val + 1) - 1) + 1
+  have hdisj : ∀ j₁ j₂ : Fin L, ∀ k : ℕ, inBlock j₁ k → inBlock j₂ k → j₁ = j₂ := by
+    intro j₁ j₂ k h1 h2
+    by_contra hne
+    have hlt_or : j₁.val < j₂.val ∨ j₂.val < j₁.val := lt_or_gt_of_ne (fun h => hne (Fin.ext h))
+    have hpow_mono : ∀ p q : ℕ, p < q → 2 ^ (p + 1) ≤ 2 ^ q := fun p q hpq =>
+      Nat.pow_le_pow_right (by norm_num) hpq
+    rcases hlt_or with hlt | hlt
+    · have hp := hpow_mono j₁.val j₂.val hlt
+      have hm : G * (2 ^ (j₁.val + 1) - 1) ≤ G * (2 ^ j₂.val - 1) :=
+        Nat.mul_le_mul_left G (Nat.sub_le_sub_right hp 1)
+      omega
+    · have hp := hpow_mono j₂.val j₁.val hlt
+      have hm : G * (2 ^ (j₂.val + 1) - 1) ≤ G * (2 ^ j₁.val - 1) :=
+        Nat.mul_le_mul_left G (Nat.sub_le_sub_right hp 1)
+      omega
+  -- Forcing `O t`: at `t < T - 1`, backward index `k = T - 1 - t` selects its unique block `j`
+  let O : ℕ → Matrix (Fin 1) (Fin L) ℝ := fun t =>
+    Matrix.of fun _ j => if t < T - 1 ∧ inBlock j (T - 1 - t) then (-1 : ℝ) else 0
+  let F : ℕ → Matrix (Fin 1) (Fin L) ℝ :=
+    Nat.rec 0 (fun t prev => prev * (1 - (M t).A) - O t * (M t).As)
+  have hF0 : F 0 = 0 := rfl
+  have hFstep : ∀ t, F (t + 1) = F t * (1 - (M t).A) - O t * (M t).As := fun _ => rfl
+  -- Verify `SpecLe (O t) 1` (at most one nonzero entry `-1` in row `0`)
+  have hO : ∀ t, SpecLe (O t) 1 := fun t => by
+    refine ⟨by norm_num, fun v => ?_⟩
+    rw [one_pow, one_mul]
+    simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_one, O, Matrix.of_apply]
+    by_cases hex : ∃ j₀ : Fin L, t < T - 1 ∧ inBlock j₀ (T - 1 - t)
+    · rcases hex with ⟨j₀, hj₀⟩
+      have hsum : ∑ j : Fin L, (if t < T - 1 ∧ inBlock j (T - 1 - t) then (-1 : ℝ) else 0) * v j =
+          -v j₀ := by
+        rw [Finset.sum_eq_single j₀]
+        · simp [hj₀]
+        · intro j _ hjne
+          have hnot : ¬ (t < T - 1 ∧ inBlock j (T - 1 - t)) := fun h => hjne (hdisj j j₀ _ h.2 hj₀.2)
+          simp [hnot]
+        · intro h; exact (h (Finset.mem_univ _)).elim
+      rw [hsum, neg_mul_neg]
+      exact Finset.single_le_sum (f := fun j : Fin L => v j * v j)
+        (fun j _ => mul_self_nonneg _) (Finset.mem_univ j₀)
+    · push_neg at hex
+      have hzero : ∀ j : Fin L, (if t < T - 1 ∧ inBlock j (T - 1 - t) then (-1 : ℝ) else 0) * v j = 0 := by
+        intro j
+        by_cases ht : t < T - 1
+        · have := hex j ht; simp [ht, this]
+        · simp [ht]
+      simp [hzero]
+      exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
+  -- Verify `γ` conditions
+  have hγ_ge : ∀ t, 1 ≤ γ t := fun t => by dsimp only [γ]; split_ifs <;> linarith
+  have hγ_prod : ∏ t ∈ Finset.range (T - 1), γ t ≤ Γ := by
+    have hmem : T - 2 ∈ Finset.range (T - 1) := Finset.mem_range.mpr (by omega)
+    have hprod : ∏ t ∈ Finset.range (T - 1), γ t = Γ := by
+      rw [Finset.prod_eq_single (T - 2)]
+      · simp [γ]
+      · intro b _ hb; simp [γ, hb]
+      · intro h; exact (h hmem).elim
+    linarith
+  have hvar : ∀ t < T - 1, ∀ u : Fin L → ℝ,
+      dotProduct u ((M (t + 1)).A.mulVec u) ≤ γ t * dotProduct u ((M t).A.mulVec u) := by
+    intro t ht u
+    have hMt : (M t).A = Matrix.diagonal (fun j => a j / Γ) := by simp [M, ht, M_early, mkDiag]
+    by_cases hlast : t = T - 2
+    · have hMt1 : (M (t + 1)).A = Matrix.diagonal a := by
+        have hnot : ¬ (t + 1 < T - 1) := by omega
+        simp [M, hnot, M_final, mkDiag]
+      have hγt : γ t = Γ := by simp [γ, hlast]
+      rw [hMt, hMt1, hγt]
+      simp only [dotProduct, Matrix.mulVec_diagonal, Finset.mul_sum]
+      refine le_of_eq (Finset.sum_congr rfl fun j _ => ?_)
+      field_simp [hΓ_pos.ne']
+    · have hlt1 : t + 1 < T - 1 := by omega
+      have hMt1 : (M (t + 1)).A = Matrix.diagonal (fun j => a j / Γ) := by
+        simp [M, hlt1, M_early, mkDiag]
+      have hγt : γ t = 1 := by simp [γ, hlast]
+      rw [hMt, hMt1, hγt, one_mul]
+  -- Exact closed form of `(F T * (M (T - 1)).As) 0 j = c_mode j`
+  let c_mode : Fin L → ℝ := fun j =>
+    ∑ k ∈ Finset.Ico (G * (2 ^ j.val - 1) + 1) (G * (2 ^ (j.val + 1) - 1) + 1),
+      (a j / Real.sqrt Γ) * (1 - a j) * (1 - a j / Γ) ^ (k - 1)
+  have hF_early : ∀ t ≤ T - 1, ∀ j : Fin L,
+      F t 0 j = ∑ r ∈ Finset.range t,
+        -(O r 0 j) * Real.sqrt (a j / Γ) * (1 - a j / Γ) ^ (t - 1 - r) := by
+    intro t ht j
+    induction t with
+    | zero => simp [hF0]
+    | succ t ih =>
+        have ht_lt : t < T - 1 := ht
+        have hMtA : (M t).A = Matrix.diagonal (fun i => a i / Γ) := by simp [M, ht_lt, M_early, mkDiag]
+        have hMtAs : (M t).As = Matrix.diagonal (fun i => Real.sqrt (a i / Γ)) := by
+          simp [M, ht_lt, M_early, mkDiag]
+        have hstep_j : F (t + 1) 0 j = F t 0 j * (1 - a j / Γ) - O t 0 j * Real.sqrt (a j / Γ) := by
+          rw [hFstep t, hMtA, hMtAs]
+          simp only [Matrix.sub_apply, Matrix.mul_sub, Matrix.mul_one, Matrix.mul_diagonal]
+          ring
+        rw [hstep_j, ih (Nat.le_of_succ_le ht), Finset.sum_range_succ, Finset.sum_mul]
+        have hshift : ∑ r ∈ Finset.range t,
+            -(O r 0 j) * Real.sqrt (a j / Γ) * (1 - a j / Γ) ^ (t - 1 - r) * (1 - a j / Γ) =
+            ∑ r ∈ Finset.range t,
+            -(O r 0 j) * Real.sqrt (a j / Γ) * (1 - a j / Γ) ^ (t - r) := by
+          refine Finset.sum_congr rfl fun r hr => ?_
+          rw [Finset.mem_range] at hr
+          have hexp : t - r = (t - 1 - r) + 1 := by omega
+          rw [hexp, pow_succ]; ring
+        rw [hshift]
+        simp only [Nat.add_sub_cancel, Nat.sub_self, pow_zero, mul_one]
+        ring
+  have hFT_entry : ∀ j : Fin L, (F T * (M (T - 1)).As) 0 j = c_mode j := by
+    intro j
+    have hMT1_A : (M (T - 1)).A = Matrix.diagonal a := by simp [M, M_final, mkDiag]
+    have hMT1_As : (M (T - 1)).As = Matrix.diagonal (fun i => Real.sqrt (a i)) := by
+      simp [M, M_final, mkDiag]
+    have hOT1 : O (T - 1) 0 j = 0 := by simp [O]
+    have hFT_j : F T 0 j = F (T - 1) 0 j * (1 - a j) := by
+      have h := hFstep (T - 1)
+      rw [show T - 1 + 1 = T by omega] at h
+      rw [h, hMT1_A, hMT1_As]
+      simp only [Matrix.sub_apply, Matrix.mul_sub, Matrix.mul_one, Matrix.mul_diagonal, hOT1,
+        zero_mul, sub_zero]
+      ring
+    have hprod_j : (F T * (M (T - 1)).As) 0 j = F (T - 1) 0 j * (1 - a j) * Real.sqrt (a j) := by
+      rw [hMT1_As, Matrix.mul_diagonal, hFT_j]
+    rw [hprod_j, hF_early (T - 1) le_rfl j, Finset.sum_mul, Finset.sum_mul]
+    -- Reindex `r ∈ range (T - 1)` by `k = T - 1 - r ∈ Ico 1 T`
+    have hreindex : ∑ r ∈ Finset.range (T - 1),
+        -(O r 0 j) * Real.sqrt (a j / Γ) * (1 - a j / Γ) ^ (T - 1 - 1 - r) * (1 - a j) * Real.sqrt (a j) =
+        ∑ k ∈ Finset.Ico 1 T,
+          (if inBlock j k then (1 : ℝ) else 0) * (a j / Real.sqrt Γ) * (1 - a j) * (1 - a j / Γ) ^ (k - 1) := by
+      refine Finset.sum_bij (fun r _ => T - 1 - r) ?_ ?_ ?_ ?_
+      · intro r hr; rw [Finset.mem_range] at hr; rw [Finset.mem_Ico]; dsimp only; omega
+      · intro r₁ hr₁ r₂ hr₂ heq; rw [Finset.mem_range] at hr₁ hr₂; dsimp only at heq; omega
+      · intro k hk; rw [Finset.mem_Ico] at hk
+        refine ⟨T - 1 - k, Finset.mem_range.mpr (by omega), ?_⟩
+        dsimp only; omega
+      · intro r hr
+        rw [Finset.mem_range] at hr
+        have hsqrt : Real.sqrt (a j / Γ) * Real.sqrt (a j) = a j / Real.sqrt Γ := by
+          rw [Real.sqrt_div (ha_pos j).le, div_mul_eq_mul_div, Real.mul_self_sqrt (ha_pos j).le]
+        have hexp : T - 1 - 1 - r = T - 1 - r - 1 := by omega
+        rw [hexp]
+        dsimp only [O, Matrix.of_apply]
+        by_cases hb : inBlock j (T - 1 - r)
+        · simp only [hr, hb, and_self, ite_true, neg_neg, one_mul]
+          calc Real.sqrt (a j / Γ) * (1 - a j / Γ) ^ (T - 1 - r - 1) * (1 - a j) * Real.sqrt (a j)
+              = (Real.sqrt (a j / Γ) * Real.sqrt (a j)) * (1 - a j) * (1 - a j / Γ) ^ (T - 1 - r - 1) := by ring
+            _ = a j / Real.sqrt Γ * (1 - a j) * (1 - a j / Γ) ^ (T - 1 - r - 1) := by rw [hsqrt]
+        · simp [hr, hb]
+    rw [hreindex]
+    have hsub : Finset.Ico (G * (2 ^ j.val - 1) + 1) (G * (2 ^ (j.val + 1) - 1) + 1) ⊆ Finset.Ico 1 T := by
+      intro k hk
+      rw [Finset.mem_Ico] at hk ⊢
+      have hpow_le : 2 ^ (j.val + 1) ≤ 2 ^ L := Nat.pow_le_pow_right (by norm_num) j.isLt
+      have hmul_le : G * (2 ^ (j.val + 1) - 1) ≤ G * (2 ^ L - 1) :=
+        Nat.mul_le_mul_left G (Nat.sub_le_sub_right hpow_le 1)
+      dsimp only [T]; omega
+    rw [← Finset.sum_subset hsub]
+    · refine Finset.sum_congr rfl fun k hk => ?_
+      have hb : inBlock j k := Finset.mem_Ico.mp hk
+      simp [hb]
+    · intro k _ hnot
+      have hb : ¬ inBlock j k := fun h => hnot (Finset.mem_Ico.mpr h)
+      simp [hb]
+  -- Extract lower bound from `moving_shaped_wd_lower_bound` and realize via unit vector `v = c_mode / ‖c_mode‖₂`
+  have hlb := moving_shaped_wd_lower_bound hΓ L hL
+  have hcmode_pos : 0 < ∑ j : Fin L, c_mode j ^ 2 := by
+    have hj0 : (⟨0, hL⟩ : Fin L) ∈ Finset.univ := Finset.mem_univ _
+    have h0 : (Real.exp (-4) / 4) * Real.sqrt Γ ≤ c_mode ⟨0, hL⟩ := hlb.1 ⟨0, hL⟩
+    have hsq0 : 0 < c_mode ⟨0, hL⟩ ^ 2 := by
+      have : 0 < (Real.exp (-4) / 4) * Real.sqrt Γ := by positivity
+      nlinarith
+    exact lt_of_lt_of_le hsq0 (Finset.single_le_sum (f := fun j : Fin L => c_mode j ^ 2)
+      (fun j _ => sq_nonneg _) hj0)
+  let normC := Real.sqrt (∑ j : Fin L, c_mode j ^ 2)
+  have hnormC_pos : 0 < normC := Real.sqrt_pos.mpr hcmode_pos
+  let v : Fin L → ℝ := fun j => c_mode j / normC
+  have hv_unit : dotProduct v v = 1 := by
+    simp only [dotProduct, v]
+    have h1 : ∑ j : Fin L, c_mode j / normC * (c_mode j / normC) =
+        (∑ j : Fin L, c_mode j ^ 2) / normC ^ 2 := by
+      rw [Finset.sum_div]; refine Finset.sum_congr rfl fun j _ => by ring
+    rw [h1, Real.sq_sqrt hcmode_pos.le, div_self hcmode_pos.ne']
+  have hnorm_eq : dotProduct ((F T * (M (T - 1)).As).mulVec v) ((F T * (M (T - 1)).As).mulVec v) =
+      ∑ j : Fin L, c_mode j ^ 2 := by
+    simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_one]
+    have hinner : ∑ j : Fin L, (F T * (M (T - 1)).As) 0 j * v j = normC := by
+      have h1 : ∑ j : Fin L, (F T * (M (T - 1)).As) 0 j * v j =
+          (∑ j : Fin L, c_mode j ^ 2) / normC := by
+        rw [Finset.sum_div]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [hFT_entry j]; dsimp only [v]; ring
+      rw [h1, ← Real.sq_sqrt hcmode_pos.le, sq, mul_div_cancel_right₀ _ hnormC_pos.ne']
+    rw [hinner, Real.mul_self_sqrt hcmode_pos.le]
+  refine ⟨M, F, O, γ, v, hγ_ge, hγ_prod, hvar, hO, hF0, hFstep, hv_unit, ?_⟩
+  rw [hnorm_eq]
+  exact hlb.2
+
 end TheoryLab.NNSubRiemannian.D43MovingShapedWD
