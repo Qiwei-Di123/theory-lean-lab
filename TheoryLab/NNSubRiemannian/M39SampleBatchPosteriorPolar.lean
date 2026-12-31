@@ -2440,7 +2440,8 @@ theorem m39_same_batch_wide_1x2_witness :
         have hsub : {z | G z 0 0 ≠ 0 ∧ G z 0 1 ≠ 0} ⊆ Function.support (fun z => dg_pt z a₀) :=
           fun z hz => (witness1x2_pointwise_derivs (a := a₀) hz.1 hz.2).2.2.1.ne'
         have hfull : μ {z | G z 0 0 ≠ 0 ∧ G z 0 1 ≠ 0} = 1 := by
-          have hc : μ {z | G z 0 0 ≠ 0 ∧ G z 0 1 ≠ 0}ᶜ = 0 := compl_mem_ae_iff.mp hae_nz
+          have hc : μ {z | G z 0 0 ≠ 0 ∧ G z 0 1 ≠ 0}ᶜ = 0 := by
+            rw [Set.compl_setOf]; exact ae_iff.mp hae_nz
           have hm : MeasurableSet {z | G z 0 0 ≠ 0 ∧ G z 0 1 ≠ 0} :=
             (measurableSet_eq_fun (hGj_meas 0) measurable_const).compl.inter
               (measurableSet_eq_fun (hGj_meas 1) measurable_const).compl
@@ -2483,7 +2484,8 @@ theorem m39_same_batch_wide_1x2_witness :
       (measurableSet_eq_fun (hGj_meas 0) measurable_const).compl.inter
         (measurableSet_eq_fun (hGj_meas 1) measurable_const).compl
     have hu := measure_add_measure_compl hm (μ := μ)
-    have hc : μ {z | G z 0 0 ≠ 0 ∧ G z 0 1 ≠ 0}ᶜ = 0 := compl_mem_ae_iff.mp hae_nz
+    have hc : μ {z | G z 0 0 ≠ 0 ∧ G z 0 1 ≠ 0}ᶜ = 0 := by
+      rw [Set.compl_setOf]; exact ae_iff.mp hae_nz
     rw [hc, add_zero, measure_univ] at hu
     have h1 : μ (Function.support (fun z => witnessF1x2 (G z 0 0) (G z 0 1) a)) = 1 :=
       le_antisymm prob_le_one (hu ▸ measure_mono hsub)
