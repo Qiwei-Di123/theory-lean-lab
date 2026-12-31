@@ -9450,3 +9450,24 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：通用定理（`rr_prefix_variance_and_decomp`、`rr_epoch_prefix_sums`、`rr_one_epoch_descent_pl`、`rr_multi_epoch_global_conv_pl`、`rr_tuned_rate_pl`）= **`FULL_TARGET` / `EXACT_INSTANCE`**；具体实例（`rr_vs_wr_vs_cyclic_quadratic_witness`、`nonconvex_pl_rr_epoch_witness`）= **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-4`** 同步补充 `O50` **`🟢 VERIFIED`**（划掉"有状态随机重排 epoch"缺口），并**维持 `🟡 PROTOTYPE`**（自适应/重要性采样及高维多层神经网络 `SGC`/`PL` 验证仍开放）。
   - 下一轮接力草稿（已完整保存至 `docs/drafts/M39SameBatchGeneralTarget.lean`，`3,032` 行、`0 sorry`，不放入 `TheoryLab/` 以保持 `auto-explore` 维持 `O50` `8061/8061` 全绿）：`M39-R`（`M-1`，把 `M39` 的条件局部化与宽矩阵严格下移升级为任意 `1 ≤ n ≤ m` 与 `1 ≤ m < n` 下的无条件 `stdGaussMeasure` `FULL_TARGET`）；首次 CI（`53034860795`）已定位全部机械修复清单（详见 `CONJECTURES.md`），主要是补 `open M37GaussianLaw` / `spdSqrt` 命名空间、`RingHom.mapMatrix_apply`、`Matrix.transpose_map` 与几处 `isDefEq` 超时拆解。
+
+---
+
+## `M39-R` 一般 `(m, n)` 同批协方差后验极分解无条件 `FULL_TARGET` (`M39SameBatchGeneralTarget.lean`, `🟢 VERIFIED`, 317 个 Lean 文件 / 8,062 个 Lake 任务)
+- **验证凭证**：commit `adea083` · CI run `53043081475` / job `164247005849` · `lake build` **`8062/8062` 成功**（`M39SameBatchGeneralTarget` **`117s`**，**0 errors, 0 `sorry`**，仅无害 `simp`/未使用变量提示，缓存已保存）· `check_integrity.py` 通过（`317` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 3902 declarations (visited 78227 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，`sorryAx` 数量为 **`0`**，**21/21** 条 `M39SameBatchGeneral` 定理/引理严格 `⊆ [propext, Classical.choice, Quot.sound]`）。
+- **一句话白话**：把此前 `M39` 里还挂着“假设 `f, g` 单调性”和“假设投影矩阵可微”的**条件版**同批协方差后验极分解定理，彻底升级为**任意维度、零代理假设的无条件 `FULL_TARGET`**：对**任意**高/方阵（`1 ≤ n ≤ m`）或宽矩阵（`1 ≤ m < n`）、**任意**样本量 `N ≥ 1`、**任意**正定非标量样本协方差 `S = (1/N) X Xᵀ = Q diag(s) Qᵀ` 与任意噪声强度 `σ_w, σ_ε > 0`，直接在真实的 Mathlib 标准高斯测度 `stdGaussMeasure (m*n + m*N)` 上锁死两件核心事实：
+  1. **高/方阵（`1 ≤ n ≤ m`）与 `b = 0`**：曲率代价 `g` 恒定，任意固定步长 `h > 0` 的全局最优指数 `a*` **必定**落在 `[b + p_-, b + p_+]` 之内（`0 < p_- ≤ p_+ < 1` 为各特征值对的对数收缩斜率极值）；
+  2. **宽矩阵（`1 ≤ m < n, b > 0`）**：曲率代价严格单增 `g_N'(a) > 0`，无论固定步长 `h > 0` 还是最优学习率风险，全局最优指数 `a*` 都满足**严格下移 `a* < b + p_+`**！
+- **成立前提（与被 Lean 逼出的隐藏假设 / 防作弊核查）**：
+  - **关键技术突破**：用 `sameBatchG` 的满射性（`S ≻ 0`、`σ_w > 0`）把任意非零多元多项式 `MvPolynomial` 的零测性直接拉回到 `stdGaussMeasure`（`sameBatchG_ae_mvPoly_ne_zero`），一举证出几乎处处满秩 + 高阵 Gram 交叉项非零 + 宽阵特征子空间混合 `(Qᵀ Π_a Q)_{ij} ≠ 0`；再复用 `O46.hasFDerivAt_spdSqrt_comp` 写出高/宽统一的点态柯西导数 `-½ ∑_{i,j} ((σ_i - σ_j)² / (σ_i + σ_j)) T̃_{ij} L̃_{ji}`，并靠无 `(det G)⁻¹` 奇异性的可积包络 `C · frobNorm (G z)` 走通控制收敛求导（`hasDerivAt_integral_of_dominated_loc_of_deriv_le`）。
+  - **Lean 抓出并修复的内部代数小错**：中间引理 `hcoeff` 原写 `σ_i (σ_i - σ_j)`，被 Lean 精准抓出应为 `σ_j (σ_j - σ_i)`（对偶重排对称化后最终柯西核符号完全一致，主定理零削弱）；同时通过 `hEMσ_eq : Emᵀ diag(σ_top) Em = diag(σ)` 把宽阵迹计算压到数行并消除递归超时。
+  - **透明边界披露（`MINOR_DIFF`）**：(a) 样本矩阵 `X` 固定在条件上（要求非标量 `hns : ∃ i j, s i < s j`，因为标量 `S = s I_n` 时指数 `a` 退化消失），**尚未对随机 Wishart 分布的 `X` 积分**；(b) 高/方阵主定理显式列出固定 `h > 0` 的局部化（最优学习率因 `g₀` 恒定且 `f_N > 0` 等价于最大化 `f_N`），宽矩阵主定理同时显式列出固定 `h > 0` 与最优学习率两条结论；(c) 极分解算子为几乎处处满秩的规范算子 `tallPolarOp`/`widePolarOp`（零测奇异集置零）；(d) `M39` 中独立批次基线的 `f_indep, g_indep > 0` 仍位于 `M37WidePolarGeneralTarget.lean` 未重复搬入；(e) 使用了仓库常规 `maxHeartbeats 800000`（`wide_pointwise_deriv`、`m39_tall_square_gaussian_full_target`）与 `1200000`（`m39_wide_gaussian_full_target`）。
+- **极简具体例子（`m = 1, n = 2` 与高阵 `2 × 2` 直觉）**：
+  - 取 `S = diag(4, 1)`、`N = 2`、`δ₂ = σ_ε² / (N σ_w²) = 1/2`、`b = 1/2`：
+    - 唯一一对特征值 `(s₁, s₂) = (1, 4)` 的对数收缩斜率 `p_- = p_+ = log((4 + 1/2)/(1 + 1/2)) / log(4/1) = log(3) / log(4) ≈ 0.7925`（严格介于 `0` 与 `1` 之间，当 `N → ∞`、`δ_N → 0` 时 `p_± → 1`）。
+    - **高/方阵（`m ≥ 2`）**：`g₀ = 4⁻¹ + 1⁻¹ = 5/4` 恒定，`f_N(a)` 在 `a < 1/2 + p_-` 严格递增、在 `a > 1/2 + p_+` 严格递减，全局最优指数被精确钉死在 `[1/2 + p_-, 1/2 + p_+]`；
+    - **宽矩阵（`m = 1 < 2, b = 1/2 > 0`）**：虽然 `f_N` 也在 `1/2 + p_+` 右侧严格下降，但因为 `g_N(a)` 在全体实数上严格递增（增大指数 `a` 会把 1 维行空间投影往小特征值 `s₁ = 1` 推，而 `s₁^{-2b} = 1 > 1/4 = s₂^{-2b}` 使曲率代价变贵！），所以全局最优 `a*` 必定**严格小于 `1/2 + p_+`**！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：主定理 `m39_tall_square_gaussian_full_target`、`m39_wide_gaussian_full_target` 及全部 `sameBatchG_ae_*` / `cauchy_comonotone_pos_of_cut` / `pMin_pMax_bounds` = **`FULL_TARGET` / `EXACT_INSTANCE`**（就固定 `X`、`stdGaussMeasure` 的单步同批极分解模型而言已完全闭环，无任何行为假设残留）。
+  - `FRAMEWORK.md` 前沿矩阵 **`M-1`** 同步补充 `M39-R` **`🟢 VERIFIED`**，并**诚实维持 `🟡 PROTOTYPE`**（随机 Wishart `X` 分布积分、多步耦合极分解动力学及多层非线性神经网络迁移仍开放）。
+

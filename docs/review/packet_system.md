@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ea53958`, committed `2026-12-31 20:39:28 +0000`)
-- **Generated**: `2026-12-31 20:45 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 316 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `316` Lean files (`330,745` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `adea083`, committed `2026-12-31 21:43:35 +0000`)
+- **Generated**: `2026-12-31 21:50 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 317 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `317` Lean files (`333,899` lines), **`2235`** public `theorem` declarations, **`1659`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -144,7 +144,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | 🟡 PROTOTYPE behavior (✅ SOLID recurrence library) | `D04, D08–D11, D13, D14` — conditional PL decay (assuming `L'(t) ≤ -2μ L(t)`), summable-step stagnation (under total normalized budget `< 1`), WSD noise floor & exact `O(1/n)` / linear cooldown variance recurrences; disc… |
 | **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39, D42` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, `D39` isotropic MP double descent, AND `… |
 | **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37, D36, D43AttnGrok, D45, D46` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a 3-parameter learned-rotation witness (`S⁺ ≡ 0`, pure… |
-| **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30, M33, M35, M37, M37Mahalanobis, M37WidePolarGeneral, M39` — dimensionally consistent modular bounds (`M01` isotropic-update scaling — note rank-1 `xxᵀ/n` gives `O(1)` feature change at unit Frobenius norm), `M30` linear `μP`, `M33`/`M35` finite-width random-init NTK concentration, **`M37` + `M37-R` (`M37WidePolarGeneralTarget.lean`, `🟢 VERIFIED`, `FULL_TARGET` / `EXACT_INSTANCE`, `313` files, `3,819` decls, `8058/8058` jobs, `15s` build, CI `52992979698`, `0` errors, `0` `sorry`)**: genuine Mathlib `stdGaussMeasure` for **arbitrary** `1 ≤ m < n` wide & `1 ≤ n ≤ m` tall/square shapes, arbitrary `Q ∈ O(n)`, arbitrary positive non-scalar `c > 0`, exact `IsRectPolar` (`widePolarOp`/`tallPolarOp`), zero abstract `f, g` assumptions — Bayesian posterior, `B, τ`-independent `oneStepRisk`, Kantorovich `f'(b) = 0`, dominated-convergence `g' < 0` & `StrictAnti g`, strict overshooting `a* > b`, unconditional fixed-step batch comparative statics `a₂ ≤ a₁`, LR-opt batch-size no-go, and tall/square unique global minimizer `a = b` (closing all 3 `P01-R2` reopenings `D43-R`, `O46-R`, `M37-R`!), **`M37Mahalanobis`** (`M37MahalanobisModularAndRank1Spike.lean`, data-weighted Mahalanobis modular norm, `O(d_in)` rank-1 Pre-RMSNorm spike deflation & `r/σ > μ/σ` isotropic-Muon slowdown), AND **`M39` (`M-SAMPLE-POLAR`, `307` files, `8052/8052` jobs, `55s`, `0` errors, `0` `sorry`)** genuine Mathlib Lebesgue-density `stdGaussMeasure` same-batch posterior `μ[E | σ(G)] =ᵐ G (S + δ_N I)⁻¹`, exact residual covariance & Householder tower law, Cauchy-kernel positivity & comonotone laws, exact two-eigenvalue `a_N* ↗ b + 1` breaking the batch-size no-go, wide `CONDITIONAL` downward cor… |
+| **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30, M33, M35, M37, M37Mahalanobis, M37WidePolarGeneral, M39, M39-R` — dimensionally consistent modular bounds (`M01` isotropic-update scaling — note rank-1 `xxᵀ/n` gives `O(1)` feature change at unit Frobeniu… |
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31, M36` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction, `M31` dynamic WD control, AND **`M36`** coercive energy bounds, exact cross-pattern imba… |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID conditional + 1 witness (🟡 PROTOTYPE architecture transfer) | `M03, M07, O37, D46` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking discharged on a 3-parameter learned-rotation witness, AND `… |
 | **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13, M32` — scaling laws from prescribed spectra PLUS `M32` (`272` files, `2,903` decls): first-principles `2^L × 2^L` hierarchical-tree Haar & discrete 1D periodic Sobolev/Matérn emergence (`γ =… |
@@ -390,7 +390,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D45`** (3 thms): D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + …
 - **`D46`** (3 thms): D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable He…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (42 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (43 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -432,6 +432,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M37`** (4 thms): M37 Full-Target Generalization (`M37WidePolarGeneralTarget.lean` | Reuses Immutable ID `M37`): — General `1 ≤ …
 - **`M37`** (10 thms): M37 (`M37-R` | `M01 × O05 × O07 × O45` | Motivated by `P01`): — Rectangularity-Dependent Optimal Asymmetric Pr…
 - **`M38`** (15 thms): M38 (`M-5` | `M29 × M34 × A44`): — Two-Layer Causal Induction Heads: Sharp 1-Layer Impossibility, Exact `S_d` …
+- **`M39`** (4 thms): M39-R (`M-1` | `M39 × M37-R × O46` | Motivated by `P01`): — Unconditional General `(m, n)` Same-Batch Covarian…
 - **`M39`** (14 thms): M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Brea…
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (46 unnumbered Support + 25 sealed `E` modules)
@@ -577,7 +578,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 
 ---
 
-## Exact Stripped Lean 4 Theorem Signatures (9 Paper-Motivated Modules + 2 Latest Foundational Modules)
+## Exact Stripped Lean 4 Theorem Signatures (10 Paper-Motivated Modules + 2 Latest Foundational Modules)
 
 ### `D43` — D43 (`D43-R` | `O15 × O41 × O45 × O39` | Motivated by `P01`): — Sharp Two-Sided Operator-Norm Amplification Under Non-Commuting Moving Shaped Weight Decay
 *File*: `TheoryLab/NNSubRiemannian/D43MovingShapedWDAmplification.lean` (1680 lines | 6 theorems, 0 lemmas, 2 defs)
@@ -1083,6 +1084,96 @@ theorem polar_alignment_kantorovich_zero_deriv_at_matched {f : ℝ → ℝ} {b �
     (hsand : ∀ a : ℝ,
       (2 * Real.sqrt (κ ^ (-|a - b|)) / (1 + κ ^ (-|a - b|))) * f b ≤ f a ∧ f a ≤ f b) :
     HasDerivAt f 0 b
+
+```
+
+### `M39` — M39-R (`M-1` | `M39 × M37-R × O46` | Motivated by `P01`): — Unconditional General `(m, n)` Same-Batch Covariance Posterior Polar `FULL_TARGET`
+*File*: `TheoryLab/NNSubRiemannian/M39SameBatchGeneralTarget.lean` (3154 lines | 4 theorems, 17 lemmas, 6 defs)
+
+**Definitions**: `pairShrinkSlope`, `pMinEig`, `pMaxEig`, `sameBatchFTall`, `sameBatchFWide`, `sameBatchGWide`
+
+```lean
+theorem cauchy_comonotone_pos_of_cut {n : ℕ} (σ τ l : Fin n → ℝ)
+    (W : Matrix (Fin n) (Fin n) ℝ)
+    (hW1 : W * Wᵀ = 1) (hW2 : Wᵀ * W = 1)
+    (hσ : ∀ i, 0 ≤ σ i) (hτ : Monotone τ) (hl : Monotone l)
+    (p₀ : Fin n) (hp₀ : p₀.val + 1 < n)
+    (hτ_st : τ p₀ < τ ⟨p₀.val + 1, hp₀⟩) (hl_st : l p₀ < l ⟨p₀.val + 1, hp₀⟩)
+    (i₀ j₀ : Fin n) (hσ_ne : σ i₀ ≠ σ j₀)
+    (hcut_ne : (Wᵀ * Matrix.diagonal (fun k => if p₀ < k then (1 : ℝ) else 0) * W) i₀ j₀ ≠ 0) :
+    let Tt := Wᵀ * Matrix.diagonal τ * W
+    let Lt := Wᵀ * Matrix.diagonal l * W
+    0 < ∑ i : Fin n, ∑ j : Fin n, ((σ i - σ j) ^ 2 / (σ i + σ j)) * Tt i j * Lt j i
+
+theorem sameBatchG_ae_mvPoly_ne_zero {m n N : ℕ} {X : Matrix (Fin n) (Fin N) ℝ} {σ_w σ_ε : ℝ}
+    (hσw : 0 < σ_w) (hS : IsSPD (sampleCov X))
+    (p : MvPolynomial (Fin (m * n)) ℝ) (hp : p ≠ 0) :
+    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * N)),
+      MvPolynomial.eval (fun t => sameBatchG X σ_w σ_ε z
+        (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2) p ≠ 0
+
+theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm : n ≤ m) (hN : 0 < N)
+    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hs : ∀ j, 0 < s j)
+    (hns : ∃ i j : Fin n, s i < s j)
+    (hS : sampleCov X = orthDiag Q s) (b : ℝ) :
+    let μ := stdGaussMeasure (m * n + m * N)
+    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+    let pMin := pMinEig s δ hns
+    let pMax := pMaxEig s δ hns
+    let Rmat := orthDiag Q (fun j => s j ^ (-b))
+    let f := sameBatchFTall (m := m) X σ_w σ_ε Q s δ b
+    let g₀ := ∑ j : Fin n, s j ^ (-2 * b)
+    (∀ h a : ℝ,
+      ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE σ_w z -
+        h • (tallPolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat)) ^ 2 ∂μ =
+      (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g₀) ∧
+    (0 < pMin ∧ pMin ≤ pMax ∧ pMax < 1) ∧
+    (∀ a : ℝ, 0 < f a) ∧
+    StrictMonoOn f (Set.Iic (b + pMin)) ∧
+    StrictAntiOn f (Set.Ici (b + pMax)) ∧
+    (∀ h > 0, ∀ aStar : ℝ,
+      (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f aStar + (h ^ 2 / 2) * g₀ ≤
+        (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g₀) →
+      aStar ∈ Set.Icc (b + pMin) (b + pMax))
+
+theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n) (hN : 0 < N)
+    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hs : ∀ j, 0 < s j)
+    (hns : ∃ i j : Fin n, s i < s j)
+    (hS : sampleCov X = orthDiag Q s) (b : ℝ) (hb : 0 ≤ b) :
+    let μ := stdGaussMeasure (m * n + m * N)
+    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+    let pMin := pMinEig s δ hns
+    let pMax := pMaxEig s δ hns
+    let Rmat := orthDiag Q (fun j => s j ^ (-b))
+    let f := sameBatchFWide (m := m) X σ_w σ_ε Q s δ b
+    let g := sameBatchGWide (m := m) X σ_w σ_ε Q s b
+    (∀ h a : ℝ,
+      ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE σ_w z -
+        h • (widePolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat)) ^ 2 ∂μ =
+      (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g a) ∧
+    (0 < pMin ∧ pMin ≤ pMax ∧ pMax < 1) ∧
+    (∀ a : ℝ, 0 < f a) ∧
+    (∀ a : ℝ, 0 < g a) ∧
+    StrictMonoOn f (Set.Iic (b + pMin)) ∧
+    StrictAntiOn f (Set.Ici (b + pMax)) ∧
+    (b = 0 → ∀ h > 0, ∀ aStar : ℝ,
+      (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f aStar + (h ^ 2 / 2) * g aStar ≤
+        (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g a) →
+      aStar ∈ Set.Icc pMin pMax) ∧
+    (0 < b →
+      StrictMono g ∧
+      (∀ h > 0, ∀ aStar : ℝ,
+        (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f aStar + (h ^ 2 / 2) * g aStar ≤
+          (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g a) →
+        aStar < b + pMax) ∧
+      (∀ aStar : ℝ,
+        (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - (1 / 2 : ℝ) * (f aStar ^ 2 / g aStar) ≤
+          (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - (1 / 2 : ℝ) * (f a ^ 2 / g a)) →
+        aStar < b + pMax))
 
 ```
 

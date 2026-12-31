@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ea53958`, committed `2026-12-31 20:39:28 +0000`)
-- **Generated**: `2026-12-31 20:45 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 316 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `316` Lean files (`330,745` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `adea083`, committed `2026-12-31 21:43:35 +0000`)
+- **Generated**: `2026-12-31 21:50 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 317 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `317` Lean files (`333,899` lines), **`2235`** public `theorem` declarations, **`1659`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
 
 ---
-## All 42 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 43 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -4315,6 +4315,94 @@ theorem m38_induction_head_witness :
     (let traj := fullIndGD 3 4 (fun _ => 1)
      Filter.Tendsto (fun t => fullIndPopCE 3 4 (traj t).1 (traj t).2.1 (traj t).2.2)
        Filter.atTop (nhds 0))
+
+```
+
+### `M39` — M39-R (`M-1` | `M39 × M37-R × O46` | Motivated by `P01`): — Unconditional General `(m, n)` Same-Batch Covariance Posterior Polar `FULL_TARGET`
+*File*: `TheoryLab/NNSubRiemannian/M39SameBatchGeneralTarget.lean` (3154 lines | 4 theorems, 17 lemmas, 6 defs)
+
+```lean
+theorem cauchy_comonotone_pos_of_cut {n : ℕ} (σ τ l : Fin n → ℝ)
+    (W : Matrix (Fin n) (Fin n) ℝ)
+    (hW1 : W * Wᵀ = 1) (hW2 : Wᵀ * W = 1)
+    (hσ : ∀ i, 0 ≤ σ i) (hτ : Monotone τ) (hl : Monotone l)
+    (p₀ : Fin n) (hp₀ : p₀.val + 1 < n)
+    (hτ_st : τ p₀ < τ ⟨p₀.val + 1, hp₀⟩) (hl_st : l p₀ < l ⟨p₀.val + 1, hp₀⟩)
+    (i₀ j₀ : Fin n) (hσ_ne : σ i₀ ≠ σ j₀)
+    (hcut_ne : (Wᵀ * Matrix.diagonal (fun k => if p₀ < k then (1 : ℝ) else 0) * W) i₀ j₀ ≠ 0) :
+    let Tt := Wᵀ * Matrix.diagonal τ * W
+    let Lt := Wᵀ * Matrix.diagonal l * W
+    0 < ∑ i : Fin n, ∑ j : Fin n, ((σ i - σ j) ^ 2 / (σ i + σ j)) * Tt i j * Lt j i
+
+theorem sameBatchG_ae_mvPoly_ne_zero {m n N : ℕ} {X : Matrix (Fin n) (Fin N) ℝ} {σ_w σ_ε : ℝ}
+    (hσw : 0 < σ_w) (hS : IsSPD (sampleCov X))
+    (p : MvPolynomial (Fin (m * n)) ℝ) (hp : p ≠ 0) :
+    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * N)),
+      MvPolynomial.eval (fun t => sameBatchG X σ_w σ_ε z
+        (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2) p ≠ 0
+
+theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm : n ≤ m) (hN : 0 < N)
+    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hs : ∀ j, 0 < s j)
+    (hns : ∃ i j : Fin n, s i < s j)
+    (hS : sampleCov X = orthDiag Q s) (b : ℝ) :
+    let μ := stdGaussMeasure (m * n + m * N)
+    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+    let pMin := pMinEig s δ hns
+    let pMax := pMaxEig s δ hns
+    let Rmat := orthDiag Q (fun j => s j ^ (-b))
+    let f := sameBatchFTall (m := m) X σ_w σ_ε Q s δ b
+    let g₀ := ∑ j : Fin n, s j ^ (-2 * b)
+    (∀ h a : ℝ,
+      ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE σ_w z -
+        h • (tallPolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat)) ^ 2 ∂μ =
+      (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g₀) ∧
+    (0 < pMin ∧ pMin ≤ pMax ∧ pMax < 1) ∧
+    (∀ a : ℝ, 0 < f a) ∧
+    StrictMonoOn f (Set.Iic (b + pMin)) ∧
+    StrictAntiOn f (Set.Ici (b + pMax)) ∧
+    (∀ h > 0, ∀ aStar : ℝ,
+      (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f aStar + (h ^ 2 / 2) * g₀ ≤
+        (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g₀) →
+      aStar ∈ Set.Icc (b + pMin) (b + pMax))
+
+theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n) (hN : 0 < N)
+    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hs : ∀ j, 0 < s j)
+    (hns : ∃ i j : Fin n, s i < s j)
+    (hS : sampleCov X = orthDiag Q s) (b : ℝ) (hb : 0 ≤ b) :
+    let μ := stdGaussMeasure (m * n + m * N)
+    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+    let pMin := pMinEig s δ hns
+    let pMax := pMaxEig s δ hns
+    let Rmat := orthDiag Q (fun j => s j ^ (-b))
+    let f := sameBatchFWide (m := m) X σ_w σ_ε Q s δ b
+    let g := sameBatchGWide (m := m) X σ_w σ_ε Q s b
+    (∀ h a : ℝ,
+      ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE σ_w z -
+        h • (widePolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat)) ^ 2 ∂μ =
+      (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g a) ∧
+    (0 < pMin ∧ pMin ≤ pMax ∧ pMax < 1) ∧
+    (∀ a : ℝ, 0 < f a) ∧
+    (∀ a : ℝ, 0 < g a) ∧
+    StrictMonoOn f (Set.Iic (b + pMin)) ∧
+    StrictAntiOn f (Set.Ici (b + pMax)) ∧
+    (b = 0 → ∀ h > 0, ∀ aStar : ℝ,
+      (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f aStar + (h ^ 2 / 2) * g aStar ≤
+        (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g a) →
+      aStar ∈ Set.Icc pMin pMax) ∧
+    (0 < b →
+      StrictMono g ∧
+      (∀ h > 0, ∀ aStar : ℝ,
+        (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f aStar + (h ^ 2 / 2) * g aStar ≤
+          (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g a) →
+        aStar < b + pMax) ∧
+      (∀ aStar : ℝ,
+        (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - (1 / 2 : ℝ) * (f aStar ^ 2 / g aStar) ≤
+          (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - (1 / 2 : ℝ) * (f a ^ 2 / g a)) →
+        aStar < b + pMax))
 
 ```
 

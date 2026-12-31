@@ -20,14 +20,104 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `ea53958`, committed `2026-12-31 20:39:28 +0000`)
-- **Generated**: `2026-12-31 20:45 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 316 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `316` Lean files (`330,745` lines), **`2231`** public `theorem` declarations, **`1642`** public `lemma` declarations, **`1`** audited real paper(s) (`9` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=42 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `adea083`, committed `2026-12-31 21:43:35 +0000`)
+- **Generated**: `2026-12-31 21:50 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 317 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `317` Lean files (`333,899` lines), **`2235`** public `theorem` declarations, **`1659`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=46 (Architecture) | `O`=54 (Optimizers) | `D`=48 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M39` — M39-R (`M-1` | `M39 × M37-R × O46` | Motivated by `P01`): — Unconditional General `(m, n)` Same-Batch Covariance Posterior Polar `FULL_TARGET`
+*File*: `TheoryLab/NNSubRiemannian/M39SameBatchGeneralTarget.lean` (3154 lines | 4 theorems, 17 lemmas, 6 defs)
+
+**Definitions**: `pairShrinkSlope`, `pMinEig`, `pMaxEig`, `sameBatchFTall`, `sameBatchFWide`, `sameBatchGWide`
+
+```lean
+theorem cauchy_comonotone_pos_of_cut {n : ℕ} (σ τ l : Fin n → ℝ)
+    (W : Matrix (Fin n) (Fin n) ℝ)
+    (hW1 : W * Wᵀ = 1) (hW2 : Wᵀ * W = 1)
+    (hσ : ∀ i, 0 ≤ σ i) (hτ : Monotone τ) (hl : Monotone l)
+    (p₀ : Fin n) (hp₀ : p₀.val + 1 < n)
+    (hτ_st : τ p₀ < τ ⟨p₀.val + 1, hp₀⟩) (hl_st : l p₀ < l ⟨p₀.val + 1, hp₀⟩)
+    (i₀ j₀ : Fin n) (hσ_ne : σ i₀ ≠ σ j₀)
+    (hcut_ne : (Wᵀ * Matrix.diagonal (fun k => if p₀ < k then (1 : ℝ) else 0) * W) i₀ j₀ ≠ 0) :
+    let Tt := Wᵀ * Matrix.diagonal τ * W
+    let Lt := Wᵀ * Matrix.diagonal l * W
+    0 < ∑ i : Fin n, ∑ j : Fin n, ((σ i - σ j) ^ 2 / (σ i + σ j)) * Tt i j * Lt j i
+
+theorem sameBatchG_ae_mvPoly_ne_zero {m n N : ℕ} {X : Matrix (Fin n) (Fin N) ℝ} {σ_w σ_ε : ℝ}
+    (hσw : 0 < σ_w) (hS : IsSPD (sampleCov X))
+    (p : MvPolynomial (Fin (m * n)) ℝ) (hp : p ≠ 0) :
+    ∀ᵐ z ∂(stdGaussMeasure (m * n + m * N)),
+      MvPolynomial.eval (fun t => sameBatchG X σ_w σ_ε z
+        (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2) p ≠ 0
+
+theorem m39_tall_square_gaussian_full_target {m n N : ℕ} (hn : 1 ≤ n) (hnm : n ≤ m) (hN : 0 < N)
+    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hs : ∀ j, 0 < s j)
+    (hns : ∃ i j : Fin n, s i < s j)
+    (hS : sampleCov X = orthDiag Q s) (b : ℝ) :
+    let μ := stdGaussMeasure (m * n + m * N)
+    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+    let pMin := pMinEig s δ hns
+    let pMax := pMaxEig s δ hns
+    let Rmat := orthDiag Q (fun j => s j ^ (-b))
+    let f := sameBatchFTall (m := m) X σ_w σ_ε Q s δ b
+    let g₀ := ∑ j : Fin n, s j ^ (-2 * b)
+    (∀ h a : ℝ,
+      ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE σ_w z -
+        h • (tallPolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat)) ^ 2 ∂μ =
+      (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g₀) ∧
+    (0 < pMin ∧ pMin ≤ pMax ∧ pMax < 1) ∧
+    (∀ a : ℝ, 0 < f a) ∧
+    StrictMonoOn f (Set.Iic (b + pMin)) ∧
+    StrictAntiOn f (Set.Ici (b + pMax)) ∧
+    (∀ h > 0, ∀ aStar : ℝ,
+      (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f aStar + (h ^ 2 / 2) * g₀ ≤
+        (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g₀) →
+      aStar ∈ Set.Icc (b + pMin) (b + pMax))
+
+theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n) (hN : 0 < N)
+    (X : Matrix (Fin n) (Fin N) ℝ) {σ_w σ_ε : ℝ} (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1) (hs : ∀ j, 0 < s j)
+    (hns : ∃ i j : Fin n, s i < s j)
+    (hS : sampleCov X = orthDiag Q s) (b : ℝ) (hb : 0 ≤ b) :
+    let μ := stdGaussMeasure (m * n + m * N)
+    let δ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+    let pMin := pMinEig s δ hns
+    let pMax := pMaxEig s δ hns
+    let Rmat := orthDiag Q (fun j => s j ^ (-b))
+    let f := sameBatchFWide (m := m) X σ_w σ_ε Q s δ b
+    let g := sameBatchGWide (m := m) X σ_w σ_ε Q s b
+    (∀ h a : ℝ,
+      ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE σ_w z -
+        h • (widePolarOp Q s (a + 1 / 2) (fun r c => sameBatchG X σ_w σ_ε z r c) * Rmat)) ^ 2 ∂μ =
+      (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g a) ∧
+    (0 < pMin ∧ pMin ≤ pMax ∧ pMax < 1) ∧
+    (∀ a : ℝ, 0 < f a) ∧
+    (∀ a : ℝ, 0 < g a) ∧
+    StrictMonoOn f (Set.Iic (b + pMin)) ∧
+    StrictAntiOn f (Set.Ici (b + pMax)) ∧
+    (b = 0 → ∀ h > 0, ∀ aStar : ℝ,
+      (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f aStar + (h ^ 2 / 2) * g aStar ≤
+        (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g a) →
+      aStar ∈ Set.Icc pMin pMax) ∧
+    (0 < b →
+      StrictMono g ∧
+      (∀ h > 0, ∀ aStar : ℝ,
+        (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f aStar + (h ^ 2 / 2) * g aStar ≤
+          (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - h * f a + (h ^ 2 / 2) * g a) →
+        aStar < b + pMax) ∧
+      (∀ aStar : ℝ,
+        (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - (1 / 2 : ℝ) * (f aStar ^ 2 / g aStar) ≤
+          (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - (1 / 2 : ℝ) * (f a ^ 2 / g a)) →
+        aStar < b + pMax))
+
+```
 
 ### `O50` — O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg
 *File*: `TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean` (1193 lines | 6 theorems, 11 lemmas, 5 defs)
@@ -309,56 +399,5 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
 theorem quasiMeasurePreserving_polarStepMat {m n : ℕ} (hmn : m ≤ n)
     (lam k : Fin n → ℝ) (c : ℝ) (hlam1 : ∀ j, lam j < 1) :
     Measure.QuasiMeasurePreserving (polarStepMat (m
-
-```
-
-### `O46` — O46-R Final Closure (`O46WidePolarMatrixAeConv.lean` | Reuses Immutable ID `O46`): — Non-Principal Saddle Exclusion (`O(m)` Quotient + Cone-Tonelli + Finite Cayley Cover) — and Unc
-*File*: `TheoryLab/NNSubRiemannian/O46WidePolarMatrixAeConv.lean` (3121 lines | 2 theorems, 1 lemmas, 1 defs)
-
-**Definitions**: `topSet`
-
-```lean
-theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n)
-    (lam k : Fin n → ℝ) {c : ℝ}
-    (hlam0 : ∀ j, 0 < lam j) (hlam1 : ∀ j, lam j < 1)
-    (hk : ∀ j, 0 < k j) (hc : 0 < c)
-    (hμ : StrictAnti (fun j => k j / (2 - lam j)))
-    (S : Finset (Fin n)) (hScard : S.card = m) (hSne : S ≠ topSet m n) :
-    let G := polarStepMat (m := m) (n := n) lam k c
-    let μ : Fin n → ℝ := fun j => k j / (2 - lam j)
-    ∃ W : Set (Mat m n),
-      IsOpen W ∧
-      (∀ P : Mat m n, O46WidePolarMatrixAe.toMat P * (O46WidePolarMatrixAe.toMat P)ᵀ = 1 →
-        (O46WidePolarMatrixAe.toMat P)ᵀ * O46WidePolarMatrixAe.toMat P = Matrix.diagonal (fun j => if j ∈ S then (1 : ℝ) else 0) →
-        (fun i j => c * P i j * μ j) ∈ W) ∧
-      (volume : Measure (Mat m n)) (⋂ t : ℕ, G^[t] ⁻¹' W) = 0
-
-theorem wide_polar_matrix_ae_principal_convergence {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n)
-    (lam k : Fin n → ℝ) {η s : ℝ}
-    (hlam0 : ∀ j, 0 < lam j) (hlam1 : ∀ j, lam j < 1)
-    (hk : ∀ j, 0 < k j) (hη : 0 < η) (hs : 0 < s)
-    (hμ : StrictAnti (fun j => k j / (2 - lam j))) :
-    let c : ℝ := η * s
-    let μ : Fin n → ℝ := fun j => k j / (2 - lam j)
-    let G := polarStepMat (m := m) (n := n) lam k c
-    let T := topSet m n
-    ∀ᵐ Y₀ : Mat m n ∂(volume : Measure (Mat m n)),
-      let U : ℕ → Mat m n := fun t => G^[t] (fun i j => Y₀ i j * k j)
-      let Y : ℕ → Mat m n := fun t i j => U t i j / k j
-      let P : ℕ → Mat m n := fun t => polarMat (U t)
-      let Z : ℕ → Matrix (Fin m) (Fin n) ℝ := fun t =>
-        Matrix.of fun i j => U t i j / Real.sqrt (k j)
-      let Λs : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (fun j => Real.sqrt (lam j))
-      let V : ℕ → ℝ := fun t =>
-        frobInner (Z t) (Z t) - (1 / 2) * frobInner (Z t * Λs) (Z t * Λs) -
-        c * Matrix.trace ((O46WidePolarMatrixAe.toMat (U t))ᵀ * (spdSqrt (O46WidePolarMatrixAe.toMat (U t) * (O46WidePolarMatrixAe.toMat (U t))ᵀ))⁻¹ * O46WidePolarMatrixAe.toMat (U t))
-      (∀ t i j, Y (t + 1) i j = (1 - lam j) * Y t i j - c * P t i j) ∧
-      (∀ t : ℕ, (O46WidePolarMatrixAe.toMat (U t) * (O46WidePolarMatrixAe.toMat (U t))ᵀ).det ≠ 0) ∧
-      (∀ j : Fin n, m ≤ j.val → ∀ i : Fin m, Filter.Tendsto (fun t => Y t i j) Filter.atTop (nhds 0)) ∧
-      Filter.Tendsto (fun t => (O46WidePolarMatrixAe.toMat (P t))ᵀ * O46WidePolarMatrixAe.toMat (P t)) Filter.atTop
-        (nhds (Matrix.diagonal (fun j : Fin n => if j ∈ T then (1 : ℝ) else 0))) ∧
-      Filter.Tendsto (fun t => (O46WidePolarMatrixAe.toMat (Y t))ᵀ * O46WidePolarMatrixAe.toMat (Y t)) Filter.atTop
-        (nhds (Matrix.diagonal (fun j : Fin n => if j.val < m then (c / (2 - lam j)) ^ 2 else 0))) ∧
-      Filter.Tendsto V Filter.atTop (nhds (-(c ^ 2 / 2) * ∑ j ∈ T, μ j))
 
 ```
