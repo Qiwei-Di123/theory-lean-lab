@@ -126,7 +126,7 @@ private lemma matFrobInner_mul_right_diag {d : ℕ} (R dC Wb : Matrix (Fin d) (F
       matFrobInner (R * Wbᵀ * Matrix.diagonal dv) dC := by
   unfold matFrobInner
   simp_rw [Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply]
-  simp only [mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq',
+  simp only [mul_ite, mul_zero, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]
   calc ∑ i : Fin d, ∑ j : Fin d, R i j * ∑ k : Fin d, dC i k * dv k * Wb k j
       = ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d, R i j * (dC i k * dv k * Wb k j) :=
@@ -892,18 +892,15 @@ theorem soft_aux_escapes_dead_expert {r0 : ℝ} (hr0 : 0 < r0) :
     have hneg_r : -(r / 2) = -r / 2 := by ring
     unfold A42MoESSM.mtMoeBatchAuxLoss TheoryLab.NNSubRiemannian.moeAuxLoss
       A42MoESSM.mtMoeAvgLoad A42MoESSM.mtMoeProb TheoryLab.NNSubRiemannian.moeRouter
-    have hexp_sig' : Real.exp (r * (1 / 2)) * (Real.exp (r * (-1 / 2)) + Real.exp (r * (1 / 2)))⁻¹ =
-        A42MoESSM.selSigmoid r := by
-      rw [show r * (1 / 2) = r / 2 by ring, show r * (-1 / 2) = -r / 2 by ring,
-          add_comm, ← div_eq_mul_inv]
-      exact hexp_sig
-    have hexp_1m' : Real.exp (r * (-1 / 2)) * (Real.exp (r * (-1 / 2)) + Real.exp (r * (1 / 2)))⁻¹ =
-        1 - A42MoESSM.selSigmoid r := by
-      rw [show r * (1 / 2) = r / 2 by ring, show r * (-1 / 2) = -r / 2 by ring,
-          add_comm (Real.exp (-r / 2)), ← div_eq_mul_inv]
-      exact hexp_1m
     simp [Fin.sum_univ_four, Fin.sum_univ_two, R, A42MoESSM.switchX, dotProduct, hneg_r,
-      hexp_sig, hexp_1m, hexp_sig', hexp_1m']
+      hexp_sig, hexp_1m]
+    rw [show r * (1 / 2) = r / 2 by ring, show r * (-1 / 2) = -r / 2 by ring,
+        add_comm (Real.exp (-r / 2))]
+    have hs1 : Real.exp (r / 2) * (Real.exp (r / 2) + Real.exp (-r / 2))⁻¹ =
+        A42MoESSM.selSigmoid r := by rwa [← div_eq_mul_inv]
+    have hs2 : Real.exp (-r / 2) * (Real.exp (r / 2) + Real.exp (-r / 2))⁻¹ =
+        1 - A42MoESSM.selSigmoid r := by rwa [← div_eq_mul_inv]
+    simp_rw [mul_assoc, hs1, hs2]
     ring
   obtain ⟨hp0, hp1⟩ := A42MoESSM.selSigmoid_bounds r0
   have hp_gt : 1 / 2 < p := by
