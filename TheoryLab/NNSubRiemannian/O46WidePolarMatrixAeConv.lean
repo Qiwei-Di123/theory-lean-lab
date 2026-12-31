@@ -1109,20 +1109,21 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         have hsum : HasFDerivAt (fun z => ∑ l : Fin m, (spdSqrt (StotF z))⁻¹ i l * unpackR z l j)
             ((c * μS i)⁻¹ • ((ContinuousLinearMap.proj (R := ℝ) j).comp
               (ContinuousLinearMap.proj (R := ℝ) i)).comp dRL) zstar := by
-          refine (HasFDerivAt.fun_sum fun l _ => ?_).congr_fderiv ?_
-          · have p1 := ((ContinuousLinearMap.proj (R := ℝ) l).comp
-              (ContinuousLinearMap.proj (R := ℝ) i)).hasFDerivAt.comp zstar hXinv_d
-            have p2 := ((ContinuousLinearMap.proj (R := ℝ) j).comp
-              (ContinuousLinearMap.proj (R := ℝ) l)).hasFDerivAt.comp zstar hR_d
-            exact p1.mul p2
-          · apply ContinuousLinearMap.ext; intro dz
-            simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.add_apply,
-              ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
-              ContinuousLinearMap.proj_apply, smul_eq_mul]
-            have h0 : ∀ l : Fin m, unpackR zstar l j = 0 := fun l =>
-              congrArg (fun M : Matrix _ _ ℝ => M l j) hzstar_R
-            simp only [h0, mul_zero, add_zero, hX_star, hHstar_inv, Matrix.diagonal_apply,
-              ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+          have hterm := fun l : Fin m =>
+            (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) l).comp
+              (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin m → ℝ) i)).hasFDerivAt.comp zstar hXinv_d).mul
+            (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (n - m) => ℝ) j).comp
+              (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => Fin (n - m) → ℝ) l)).hasFDerivAt.comp zstar hR_d)
+          refine (HasFDerivAt.fun_sum (u := Finset.univ) fun l _ => hterm l).congr_fderiv ?_
+          apply ContinuousLinearMap.ext; intro dz
+          simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.add_apply,
+            ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
+            ContinuousLinearMap.proj_apply, smul_eq_mul, Function.comp_apply,
+            toMat_ofMat, O46WidePolarMatrixAe.ofMat]
+          have h0 : ∀ l : Fin m, unpackR zstar l j = 0 := fun l =>
+            congrArg (fun M : Matrix _ _ ℝ => M l j) hzstar_R
+          simp only [h0, mul_zero, add_zero, hX_star, hHstar_inv, Matrix.diagonal_apply,
+            ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
         exact hsum
       have hN_eq : (fun z => O46WidePolarMatrixAe.ofMat (NF z) i j) = fun z =>
           -(unpackR z i j) * (1 - lamC j) +
@@ -1994,7 +1995,7 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
           cases s with
           | inl p => simp [p.2]
           | inr p => simp [not_lt.mpr p.2]
-        right_inv := fun r => by split_ifs <;> rfl }
+        right_inv := fun r => by dsimp only; split_ifs <;> rfl }
     let eCtrExp : (CtrIdx ⊕ ExpIdx) ≃ (Fin m × Fin (n - m)) :=
       { toFun := fun s => s.elim Subtype.val Subtype.val
         invFun := fun r => if h : μC r.2 < μS r.1 then Sum.inl ⟨r, h⟩
@@ -2003,48 +2004,68 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
           cases s with
           | inl p => simp [p.2]
           | inr p => simp [not_lt.mpr p.2.le]
-        right_inv := fun r => by split_ifs <;> rfl }
+        right_inv := fun r => by dsimp only; split_ifs <;> rfl }
     let eDim : (SkewIdx ⊕ (SymIdx ⊕ (CtrIdx ⊕ ExpIdx))) ≃ (Fin m × Fin n) :=
       (Equiv.sumAssoc SkewIdx SymIdx (CtrIdx ⊕ ExpIdx)).symm.trans
         ((Equiv.sumCongr eSkewSym eCtrExp).trans
           ((Equiv.prodSumDistrib (Fin m) (Fin m) (Fin (n - m))).symm.trans
             (Equiv.prodCongr (Equiv.refl _) colEquiv)))
+    let chTo : (WSp × (XSp × YSp)) → (Fin (m * n) → ℝ) := fun wz l =>
+      match eDim.symm (finProdFinEquiv.symm l) with
+      | Sum.inl p => wz.1 (eSkew.symm p)
+      | Sum.inr (Sum.inl a) => wz.2.1 (eX.symm (Sum.inl a))
+      | Sum.inr (Sum.inr (Sum.inl b)) => wz.2.1 (eX.symm (Sum.inr b))
+      | Sum.inr (Sum.inr (Sum.inr c')) => wz.2.2 (eY.symm c')
     let eCh : (WSp × (XSp × YSp)) ≃L[ℝ] (Fin (m * n) → ℝ) :=
       LinearEquiv.toContinuousLinearEquiv
-        { toFun := fun wz l =>
-            match eDim.symm (finProdFinEquiv.symm l) with
-            | Sum.inl p => wz.1 (eSkew.symm p)
-            | Sum.inr (Sum.inl a) => wz.2.1 (eX.symm (Sum.inl a))
-            | Sum.inr (Sum.inr (Sum.inl b)) => wz.2.1 (eX.symm (Sum.inr b))
-            | Sum.inr (Sum.inr (Sum.inr c')) => wz.2.2 (eY.symm c')
+        { toFun := chTo
           invFun := fun v =>
             (fun i => v (finProdFinEquiv (eDim (Sum.inl (eSkew i)))),
              (fun a => match eX a with
                | Sum.inl p => v (finProdFinEquiv (eDim (Sum.inr (Sum.inl p))))
                | Sum.inr q => v (finProdFinEquiv (eDim (Sum.inr (Sum.inr (Sum.inl q))))),
               fun b => v (finProdFinEquiv (eDim (Sum.inr (Sum.inr (Sum.inr (eY b))))))))
-          left_inv := fun wz => by
-            ext i
-            · simp
-            · cases h : eX i <;> simp [← h]
-            · simp
-          right_inv := fun v => by
-            funext l
+          left_inv := fun wz => Prod.ext
+            (funext fun i => by dsimp only [chTo]; simp)
+            (Prod.ext
+              (funext fun a => by
+                dsimp only [chTo]
+                cases h : eX a with
+                | inl p =>
+                    simp only [Equiv.symm_apply_apply]
+                    rw [show eX.symm (Sum.inl p) = a by rw [← h, Equiv.symm_apply_apply]]
+                | inr q =>
+                    simp only [Equiv.symm_apply_apply]
+                    rw [show eX.symm (Sum.inr q) = a by rw [← h, Equiv.symm_apply_apply]])
+              (funext fun b => by dsimp only [chTo]; simp))
+          right_inv := fun v => funext fun l => by
+            dsimp only [chTo]
+            have hl : ∀ x, eDim.symm (finProdFinEquiv.symm l) = x →
+                finProdFinEquiv (eDim x) = l := fun x hx => by
+              rw [← hx, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
             cases h : eDim.symm (finProdFinEquiv.symm l) with
-            | inl p => simp [show eDim (Sum.inl p) = finProdFinEquiv.symm l by rw [← h, Equiv.apply_symm_apply]]
+            | inl p =>
+                simp only [Equiv.apply_symm_apply, hl _ h]
             | inr s => cases s with
-              | inl p => simp [show eDim (Sum.inr (Sum.inl p)) = finProdFinEquiv.symm l by rw [← h, Equiv.apply_symm_apply]]
+              | inl p =>
+                  simp only [Equiv.apply_symm_apply, hl _ h]
               | inr t => cases t with
-                | inl q => simp [show eDim (Sum.inr (Sum.inr (Sum.inl q))) = finProdFinEquiv.symm l by rw [← h, Equiv.apply_symm_apply]]
-                | inr c' => simp [show eDim (Sum.inr (Sum.inr (Sum.inr c'))) = finProdFinEquiv.symm l by rw [← h, Equiv.apply_symm_apply]]
-          map_add' := fun a b => by
-            funext l; cases eDim.symm (finProdFinEquiv.symm l) with
+                | inl q =>
+                    simp only [Equiv.apply_symm_apply, hl _ h]
+                | inr c' =>
+                    simp only [Equiv.apply_symm_apply, hl _ h]
+          map_add' := fun a b => funext fun l => by
+            dsimp only [chTo, Pi.add_apply]
+            generalize eDim.symm (finProdFinEquiv.symm l) = u
+            cases u with
             | inl _ => rfl
             | inr s => cases s with
               | inl _ => rfl
               | inr t => cases t <;> rfl
-          map_smul' := fun r a => by
-            funext l; cases eDim.symm (finProdFinEquiv.symm l) with
+          map_smul' := fun r a => funext fun l => by
+            dsimp only [chTo, RingHom.id_apply, Pi.smul_apply]
+            generalize eDim.symm (finProdFinEquiv.symm l) = u
+            cases u with
             | inl _ => rfl
             | inr s => cases s with
               | inl _ => rfl
@@ -2060,44 +2081,61 @@ theorem nonprincipal_saddle_set_volume_zero {m n : ℕ} (hm : 0 < m) (hmn : m �
         | Sum.inr q => r_box (finProdFinEquiv (eDim (Sum.inr (Sum.inr (Sum.inl q)))))
       let Sy : Fin q_dim → Set ℝ := fun b =>
         r_box (finProdFinEquiv (eDim (Sum.inr (Sum.inr (Sum.inr (eY b))))))
+      have heCh_eq : ∀ wz l, eCh wz l = chTo wz l := fun _ _ => rfl
       have hpre : eCh ⁻¹' Set.univ.pi r_box =
           (Set.univ.pi Sw) ×ˢ ((Set.univ.pi Sx) ×ˢ (Set.univ.pi Sy)) := by
         ext wz
         simp only [Set.mem_preimage, Set.mem_prod, Set.mem_univ_pi]
         constructor
         · intro h
-          refine ⟨fun i => by simpa [eCh, Sw] using h (finProdFinEquiv (eDim (Sum.inl (eSkew i)))),
-            fun a => ?_,
-            fun b => by simpa [eCh, Sy] using
-              h (finProdFinEquiv (eDim (Sum.inr (Sum.inr (Sum.inr (eY b))))))⟩
-          cases ha : eX a with
-          | inl p =>
-              simpa [eCh, Sx, ha] using
-                h (finProdFinEquiv (eDim (Sum.inr (Sum.inl p))))
-          | inr q =>
-              simpa [eCh, Sx, ha] using
-                h (finProdFinEquiv (eDim (Sum.inr (Sum.inr (Sum.inl q)))))
+          refine ⟨fun i => ?_, fun a => ?_, fun b => ?_⟩
+          · have hi := h (finProdFinEquiv (eDim (Sum.inl (eSkew i))))
+            rw [heCh_eq] at hi; dsimp only [chTo] at hi
+            simpa only [Equiv.symm_apply_apply] using hi
+          · cases ha : eX a with
+            | inl p =>
+                have hx := h (finProdFinEquiv (eDim (Sum.inr (Sum.inl p))))
+                rw [heCh_eq] at hx; dsimp only [chTo] at hx
+                simp only [Equiv.symm_apply_apply] at hx
+                rw [show eX.symm (Sum.inl p) = a by rw [← ha, Equiv.symm_apply_apply]] at hx
+                dsimp only [Sx]; rw [ha]; exact hx
+            | inr q =>
+                have hx := h (finProdFinEquiv (eDim (Sum.inr (Sum.inr (Sum.inl q)))))
+                rw [heCh_eq] at hx; dsimp only [chTo] at hx
+                simp only [Equiv.symm_apply_apply] at hx
+                rw [show eX.symm (Sum.inr q) = a by rw [← ha, Equiv.symm_apply_apply]] at hx
+                dsimp only [Sx]; rw [ha]; exact hx
+          · have hb := h (finProdFinEquiv (eDim (Sum.inr (Sum.inr (Sum.inr (eY b))))))
+            rw [heCh_eq] at hb; dsimp only [chTo] at hb
+            simpa only [Equiv.symm_apply_apply] using hb
         · rintro ⟨hw, hx, hy⟩ l
-          simp only [eCh, LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.coe_mk, AddHom.coe_mk]
+          rw [heCh_eq]; dsimp only [chTo]
+          have hl : ∀ x, eDim.symm (finProdFinEquiv.symm l) = x →
+              finProdFinEquiv (eDim x) = l := fun x h' => by
+            rw [← h', Equiv.apply_symm_apply, Equiv.apply_symm_apply]
           cases h : eDim.symm (finProdFinEquiv.symm l) with
           | inl p =>
-              have hl : finProdFinEquiv (eDim (Sum.inl (eSkew (eSkew.symm p)))) = l := by
-                simp [show eDim (Sum.inl p) = finProdFinEquiv.symm l by rw [← h, Equiv.apply_symm_apply]]
-              simpa [Sw, hl] using hw (eSkew.symm p)
+              have hi := hw (eSkew.symm p)
+              dsimp only [Sw] at hi
+              simp only [Equiv.apply_symm_apply] at hi
+              rwa [hl _ h] at hi
           | inr s => cases s with
             | inl p =>
-                have hl : finProdFinEquiv (eDim (Sum.inr (Sum.inl p))) = l := by
-                  simp [show eDim (Sum.inr (Sum.inl p)) = finProdFinEquiv.symm l by rw [← h, Equiv.apply_symm_apply]]
-                simpa [Sx, hl] using hx (eX.symm (Sum.inl p))
+                have hi := hx (eX.symm (Sum.inl p))
+                dsimp only [Sx] at hi
+                simp only [Equiv.apply_symm_apply] at hi
+                rwa [hl _ h] at hi
             | inr t => cases t with
               | inl q =>
-                  have hl : finProdFinEquiv (eDim (Sum.inr (Sum.inr (Sum.inl q)))) = l := by
-                    simp [show eDim (Sum.inr (Sum.inr (Sum.inl q))) = finProdFinEquiv.symm l by rw [← h, Equiv.apply_symm_apply]]
-                  simpa [Sx, hl] using hx (eX.symm (Sum.inr q))
+                  have hi := hx (eX.symm (Sum.inr q))
+                  dsimp only [Sx] at hi
+                  simp only [Equiv.apply_symm_apply] at hi
+                  rwa [hl _ h] at hi
               | inr c' =>
-                  have hl : finProdFinEquiv (eDim (Sum.inr (Sum.inr (Sum.inr (eY (eY.symm c')))))) = l := by
-                    simp [show eDim (Sum.inr (Sum.inr (Sum.inr c'))) = finProdFinEquiv.symm l by rw [← h, Equiv.apply_symm_apply]]
-                  simpa [Sy, hl] using hy (eY.symm c')
+                  have hi := hy (eY.symm c')
+                  dsimp only [Sy] at hi
+                  simp only [Equiv.apply_symm_apply] at hi
+                  rwa [hl _ h] at hi
       rw [Measure.map_apply eCh.continuous.measurable (MeasurableSet.univ_pi hr_box), hpre,
         Measure.volume_eq_prod, Measure.volume_eq_prod, Measure.prod_prod, Measure.prod_prod]
       change (Measure.pi fun _ : Fin s_dim => (volume : Measure ℝ)) (Set.univ.pi Sw) *
