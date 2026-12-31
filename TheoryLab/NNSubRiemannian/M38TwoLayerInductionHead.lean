@@ -146,8 +146,9 @@ theorem oneLayer_permEquiv_mse_lower {m d : ℕ} (hm : 0 < m)
       rw [h1]
       calc ∑ i : Fin d, μ i * ((1 / (m : ℝ)) * ∑ t : Fin m, oneHot (y t) i)
           = (1 / (m : ℝ)) * ∑ t : Fin m, ∑ i : Fin d, μ i * oneHot (y t) i := by
-            simp_rw [← mul_assoc, mul_comm (μ _) (1 / (m : ℝ)), mul_assoc, Finset.mul_sum]
-            rw [← Finset.mul_sum, Finset.sum_comm]
+            simp_rw [Finset.mul_sum]
+            rw [Finset.sum_comm]
+            exact Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun i _ => by ring
         _ = (1 / (m : ℝ)) * ∑ _t : Fin m, (1 / (m : ℝ)) := by simp_rw [hdot_μ]
         _ = 1 / (m : ℝ) := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -205,7 +206,7 @@ theorem oneLayer_permEquiv_ce_lower {m d : ℕ} (hm : 0 < m)
     have hpos_avg : 0 < (1 / (m : ℝ)) * ∑ t : Fin m, p (y t) :=
       mul_pos (by positivity) (Finset.sum_pos (fun t _ => hp_pos (y t)) ⟨⟨0, hm⟩, Finset.mem_univ _⟩)
     calc Real.log ((1 / (m : ℝ)) * ∑ t : Fin m, p (y t))
-        ≤ Real.log (1 / (m : ℝ)) := Real.log_le_log hpos_avg (by nlinarith)
+        ≤ Real.log (1 / (m : ℝ)) := Real.log_le_log hpos_avg (by simpa using mul_le_mul_of_nonneg_left hsum_le (by positivity : (0 : ℝ) ≤ 1 / (m : ℝ)))
       _ = -Real.log (m : ℝ) := by rw [one_div, Real.log_inv]
   have hneg : (1 / (m : ℝ)) * ∑ t : Fin m, (-Real.log (p (y t))) =
       -((1 / (m : ℝ)) * ∑ t : Fin m, Real.log (p (y t))) := by
@@ -227,7 +228,7 @@ theorem oneLayer_permEquiv_top1_upper {m d : ℕ} (hm : 0 < m)
       · intro h; exact absurd (Finset.mem_univ t₀) h
     · push_neg at hex
       simp [hex]
-  exact mul_le_mul_of_nonneg_left hcard (by positivity)
+  simpa using mul_le_mul_of_nonneg_left hcard (by positivity : (0 : ℝ) ≤ 1 / (m : ℝ))
 
 /-! ## Section 2: Two-Layer Causal Induction Head & Exact `S_d` Symmetry Reduction -/
 
@@ -257,7 +258,7 @@ lemma projCenter_frobNorm_sq {d : ℕ} (hd : 0 < d) :
         (if i = j then (1 : ℝ) else 0) - (2 / (d : ℝ)) * (if i = j then (1 : ℝ) else 0) +
         (1 / (d : ℝ)) ^ 2 := fun j => by
       split_ifs <;> ring
-    simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    simp only [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
       Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul]
     field_simp [hd_pos.ne']; ring
@@ -311,10 +312,10 @@ theorem matrix_eq_smul_projCenter_of_perm_inv_rowSum_zero {d : ℕ} (hd : 2 ≤ 
   have hfrob : matFrobInner G (projCenter d) = (d : ℝ) * gd := by
     unfold matFrobInner projCenter
     have hri : ∀ i : Fin d, ∑ j : Fin d, G i j * ((if i = j then (1 : ℝ) else 0) - 1 / (d : ℝ)) = gd := fun i => by
-      simp_rw [mul_sub, Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero,
+      simp only [mul_sub, Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero,
         Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, ← Finset.sum_mul, hrow i,
         zero_mul, sub_zero, hdiag i]
-    simp_rw [hri, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    simp only [Matrix.of_apply, hri, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   rw [hfrob]
   ext i j
   simp only [Matrix.smul_apply, smul_eq_mul, projCenter, Matrix.of_apply]
@@ -383,7 +384,7 @@ lemma attn1Prob_eq_sVal {m : ℕ} (α : ℝ) (u k : Fin m) :
     have hnl : ¬ u.val < k.val := by omega
     simp [h1, hne, hnl]
   · by_cases h2 : k.val = u.val
-    · simp [h1, h2]
+    · simp [h2]
     · have hlt : u.val < k.val := by omega
       simp [h1, h2, hlt, hlt.ne]
 
@@ -427,9 +428,9 @@ lemma sVal_gap_lower {m : ℕ} {α : ℝ} (hα : 0 ≤ α) {u k : Fin m} (hk : k
     have hk_le : (k.val : ℝ) + 1 ≤ (m : ℝ) := by exact_mod_cast k.isLt
     have hsk : sVal α u k ≤ 1 / ((k.val : ℝ) + 1) := by
       unfold sVal; simp [hlt, hgt.ne']
-      exact div_le_div_of_nonneg_left zero_le_one (by positivity) (by linarith)
+      exact div_le_div_of_nonneg_left zero_le_one (by positivity : (0 : ℝ) < (k.val : ℝ) + 1) (by linarith)
     have hdiff : 1 / ((u.val : ℝ) + 1) - 1 / ((k.val : ℝ) + 1) =
-        ((k.val : ℝ) - (u.val : ℝ)) / (((u.val : ℝ) + 1) * ((k.val : ℝ) + 1)) := by field_simp
+        ((k.val : ℝ) - (u.val : ℝ)) / (((u.val : ℝ) + 1) * ((k.val : ℝ) + 1)) := by field_simp; ring
     have h1_le : (1 : ℝ) ≤ (k.val : ℝ) - (u.val : ℝ) := by
       have : (u.val : ℝ) + 1 ≤ (k.val : ℝ) := by exact_mod_cast (by omega : u.val + 1 ≤ k.val)
       linarith
@@ -556,12 +557,12 @@ lemma indLossAt_nonneg {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) (u
   have hle : Real.exp (w * attn2Prob α β u u) ≤ outZ m d α β w u := by
     unfold outZ
     have h1 : Real.exp (w * attn2Prob α β u u) ≤ ∑ k : Fin m, Real.exp (w * attn2Prob α β u k) :=
-      Finset.single_le_sum (fun _ _ => (Real.exp_pos _).le) (Finset.mem_univ u)
+      Finset.single_le_sum (f := fun k => Real.exp (w * attn2Prob α β u k)) (fun _ _ => (Real.exp_pos _).le) (Finset.mem_univ u)
     have h2 : (0 : ℝ) ≤ (d : ℝ) - (m : ℝ) := by
       have : (m : ℝ) < (d : ℝ) := Nat.cast_lt.mpr hmd; linarith
     linarith
   have := Real.log_le_log (Real.exp_pos _) hle
-  rwa [Real.log_exp] at this
+  rw [Real.log_exp] at this; linarith
 
 lemma indPopCE_nonneg {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) :
     0 ≤ indPopCE m d α β w :=
@@ -580,7 +581,7 @@ lemma layer1Out_dot_query {m d : ℕ} (α : ℝ) (x : Fin (m + 1) ↪ Fin d) (u 
     simp [oneHot]
   rw [h1, Finset.sum_eq_single u.castSucc]
   · simp [oneHot, attn1Prob_eq_sVal]
-  · intro j _ hj; simp [oneHot, x.injective.ne hj]
+  · intro j _ hj; simp [oneHot, x.injective.ne hj.symm]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 lemma layer1Out_sum {m d : ℕ} (α : ℝ) (x : Fin (m + 1) ↪ Fin d) (k : Fin m) :
@@ -640,11 +641,16 @@ lemma fullAttn2Prob_sym {m d : ℕ} (α β : ℝ) (x : Fin (m + 1) ↪ Fin d) (u
             rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum]; simp
         _ = β * layer1Out α x j i - β / (d : ℝ) := by rw [layer1Out_sum, mul_one]
     rw [h1]; unfold vecDot
-    simp_rw [mul_sub, Finset.sum_sub_distrib, mul_comm _ (β * _), ← mul_assoc, mul_comm _ β,
-      mul_assoc, ← Finset.mul_sum]
+    have hsp : ∑ i : Fin d, oneHot (x u.castSucc) i * (β * layer1Out α x j i - β / (d : ℝ)) =
+        β * ∑ i : Fin d, oneHot (x u.castSucc) i * layer1Out α x j i -
+        (β / (d : ℝ)) * ∑ i : Fin d, oneHot (x u.castSucc) i := by
+      simp only [mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
+      congr 1
+      · exact Finset.sum_congr rfl fun i _ => by ring
+      · exact Finset.sum_congr rfl fun i _ => by ring
     have hq := layer1Out_dot_query α x u j
     unfold vecDot at hq
-    rw [hq]; simp [oneHot]
+    rw [hsp, hq]; simp [oneHot]
   simp_rw [hlog, sub_eq_add_neg, Real.exp_add, ← Finset.sum_mul]
   exact mul_div_mul_right _ _ (Real.exp_pos _).ne'
 
@@ -659,7 +665,10 @@ lemma fullOutLogits_sym {m d : ℕ} (hm : 0 < m) (α β w : ℝ)
       w * oneHot (x k.succ) i - w / (d : ℝ) := fun k => by
     unfold matVec projCenter
     simp only [Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, oneHot]
-    simp [mul_sub, mul_comm]
+    rw [Finset.sum_eq_single (x k.succ)]
+    · simp; ring
+    · intro j _ hj; simp [hj]
+    · intro h; exact absurd (Finset.mem_univ _) h
   simp_rw [hmv, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, attn2Prob_sum_one hm, one_mul]
 
 /-- Exact loss equivalence between the full `(d × d, d × d)` matrix network and the reduced
@@ -689,7 +698,7 @@ theorem fullIndPopCE_eq_reduced {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w 
       dsimp only [c]
       rw [Finset.sum_eq_single k]
       · simp [oneHot]; ring
-      · intro j _ hj; simp [oneHot, x.injective.ne (Fin.succ_ne_succ_iff.mpr hj.symm)]
+      · intro j _ hj; simp [oneHot, x.injective.ne (fun h => hj (Fin.succ_injective _ h.symm))]
       · intro h; exact absurd (Finset.mem_univ k) h
     have hc_off : ∀ i : Fin d, i ∉ Finset.univ.image (fun k : Fin m => x k.succ) → c i = 0 := fun i hi => by
       dsimp only [c]
@@ -745,7 +754,7 @@ lemma hasDerivAt_attn2Prob_gen {m : ℕ} (hm : 0 < m) (lf : ℝ → Fin m → �
   have hpos : 0 < ∑ r : Fin m, Real.exp (lf t r) :=
     Finset.sum_pos (fun _ _ => Real.exp_pos _) ⟨⟨0, hm⟩, Finset.mem_univ _⟩
   have hnum := (hl k).exp
-  have hden := HasDerivAt.sum fun r (_ : r ∈ Finset.univ) => (hl r).exp
+  have hden := HasDerivAt.fun_sum (u := Finset.univ) fun r _ => (hl r).exp
   convert hnum.div hden hpos.ne' using 1
   dsimp only [p]
   have hsum : ∑ j : Fin m, (Real.exp (lf t j) / ∑ r : Fin m, Real.exp (lf t r)) * dl j =
@@ -764,9 +773,10 @@ lemma hasDerivAt_indLossAt_of_dp {m d : ℕ} (hm : 0 < m) (hmd : m < d)
   have hZ_ne : ((d : ℝ) - (m : ℝ)) + ∑ k : Fin m, Real.exp (w * pf t k) ≠ 0 :=
     hZ ▸ (outZ_pos hm hmd α β w u).ne'
   have hZd := (hasDerivAt_const t ((d : ℝ) - (m : ℝ))).add
-    (HasDerivAt.sum fun k (_ : k ∈ Finset.univ) => ((hdp k).const_mul w).exp)
-  have hsub := (hZd.log hZ_ne).sub ((hdp u).const_mul w)
+    (HasDerivAt.fun_sum (u := Finset.univ) fun k _ => ((hdp k).const_mul w).exp)
+  have hsub := (hZd.log (by simpa only [Finset.sum_apply, Pi.add_apply] using hZ_ne)).sub ((hdp u).const_mul w)
   convert hsub using 1
+  dsimp only [Finset.sum_apply, Pi.add_apply]
   rw [hZ, hpf]
   simp only [Finset.sum_sub_distrib, sub_mul, Finset.mul_sum, ite_mul, one_mul, zero_mul,
     Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, zero_add]
@@ -779,13 +789,13 @@ lemma hasDerivAt_indLossAt_of_dp {m d : ℕ} (hm : 0 < m) (hmd : m < d)
 lemma hasDerivAt_indPopCE_w {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) :
     HasDerivAt (fun w' => indPopCE m d α β w') (gradW m d α β w) w := by
   unfold indPopCE gradW
-  refine (HasDerivAt.sum fun u (_ : u ∈ Finset.univ) => ?_).const_mul _
+  refine (HasDerivAt.fun_sum (u := Finset.univ) fun u _ => ?_).const_mul _
   have hZ := (outZ_pos hm hmd α β w u).ne'
   have hZd : HasDerivAt (fun w' => outZ m d α β w' u)
       (∑ k : Fin m, Real.exp (w * attn2Prob α β u k) * attn2Prob α β u k) w := by
     unfold outZ
     convert (hasDerivAt_const w ((d : ℝ) - (m : ℝ))).add
-      (HasDerivAt.sum fun k (_ : k ∈ Finset.univ) =>
+      (HasDerivAt.fun_sum (u := Finset.univ) fun k _ =>
         ((hasDerivAt_id w).mul_const (attn2Prob α β u k)).exp) using 1
     simp
   convert (hZd.log hZ).sub ((hasDerivAt_id w).mul_const (attn2Prob α β u u)) using 1
@@ -795,7 +805,7 @@ lemma hasDerivAt_indPopCE_w {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : �
 lemma hasDerivAt_indPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) :
     HasDerivAt (fun β' => indPopCE m d α β' w) (gradBeta m d α β w) β := by
   unfold indPopCE gradBeta
-  refine (HasDerivAt.sum fun u (_ : u ∈ Finset.univ) => ?_).const_mul _
+  refine (HasDerivAt.fun_sum (u := Finset.univ) fun u _ => ?_).const_mul _
   have hdp := fun k : Fin m => hasDerivAt_attn2Prob_gen hm
     (fun b j => b * sVal α u j) (fun j => sVal α u j) β
     (fun j => by simpa using (hasDerivAt_id β).mul_const (sVal α u j)) k
@@ -806,7 +816,7 @@ lemma hasDerivAt_indPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w :
 lemma hasDerivAt_indPopCE_alpha {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w : ℝ) :
     HasDerivAt (fun α' => indPopCE m d α' β w) (gradAlpha m d α β w) α := by
   unfold indPopCE gradAlpha
-  refine (HasDerivAt.sum fun u (_ : u ∈ Finset.univ) => ?_).const_mul _
+  refine (HasDerivAt.fun_sum (u := Finset.univ) fun u _ => ?_).const_mul _
   have hdp := fun k : Fin m => hasDerivAt_attn2Prob_gen hm
     (fun a j => β * sVal a u j) (fun j => β * sValDeriv α u j) α
     (fun j => (hasDerivAt_sVal α u j).const_mul β) k
@@ -822,7 +832,7 @@ lemma hasDerivAt_indPopCE_alpha {m d : ℕ} (hm : 0 < m) (hmd : m < d) (α β w 
     have hq_sum : ∑ k : Fin m, (outQ m d α β w u k - if k = u then 1 else 0) * attn2Prob α β u k =
         -indDelta m d α β w u := by
       unfold indDelta
-      simp_rw [sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul,
+      simp only [sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul,
         Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
       have : ∑ k : Fin m, outQ m d α β w u k * attn2Prob α β u k =
           ∑ k : Fin m, attn2Prob α β u k * outQ m d α β w u k :=
@@ -889,23 +899,23 @@ lemma hasDerivAt_fullIndPopCE_W_line {m d : ℕ} (hm : 0 < m)
       have hterm : ∀ k : Fin m, HasDerivAt
           (fun τ => p k * ∑ j : Fin d, (W + τ • ΔW) i j * oneHot (x k.succ) j)
           (p k * ΔW i (x k.succ)) t := fun k => by
-        have hs : (fun τ => ∑ j : Fin d, (W + τ • ΔW) i j * oneHot (x k.succ) j) =
-            fun τ => W i (x k.succ) + τ * ΔW i (x k.succ) := by
-          funext τ; simp [oneHot]
+        have hs : (fun τ => p k * ∑ j : Fin d, (W + τ • ΔW) i j * oneHot (x k.succ) j) =
+            fun τ => p k * (W i (x k.succ) + τ * ΔW i (x k.succ)) := by
+          funext τ; congr 1; simp [oneHot]
         rw [hs]
         simpa using ((hasDerivAt_id t).mul_const (ΔW i (x k.succ))).const_add (W i (x k.succ)) |>.const_mul (p k)
-      exact HasDerivAt.sum fun k _ => hterm k
+      exact HasDerivAt.fun_sum (u := Finset.univ) fun k _ => hterm k
     have hZ_pos : 0 < ∑ i : Fin d, Real.exp (fullOutLogits α B (W + t • ΔW) x u i) :=
       Finset.sum_pos (fun _ _ => Real.exp_pos _) ⟨x u.succ, Finset.mem_univ _⟩
-    have hlog := (HasDerivAt.sum fun i (_ : i ∈ Finset.univ) => (hzd i).exp).log hZ_pos.ne'
+    have hlog := (HasDerivAt.fun_sum (u := Finset.univ) fun i _ => (hzd i).exp).log hZ_pos.ne'
     convert hlog.sub (hzd (x u.succ)) using 1
-    rw [Finset.sum_div]
+    dsimp only; rw [Finset.sum_div]
     unfold matFrobInner fullLossGradW
     simp only [Matrix.of_apply]
     have hlhs : ∑ i : Fin d, Real.exp (fullOutLogits α B (W + t • ΔW) x u i) * dz i /
           ∑ c : Fin d, Real.exp (fullOutLogits α B (W + t • ΔW) x u c) - dz (x u.succ) =
         ∑ r : Fin d, (fullOutQ α B (W + t • ΔW) x u r - if r = x u.succ then 1 else 0) * dz r := by
-      simp_rw [sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul,
+      simp only [sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul,
         Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
       congr 1; exact Finset.sum_congr rfl fun r _ => by unfold fullOutQ; ring
     rw [hlhs]
@@ -931,8 +941,8 @@ lemma hasDerivAt_fullIndPopCE_W_line {m d : ℕ} (hm : 0 < m)
                 rw [← Finset.mul_sum, ← Finset.mul_sum]
       rw [hswap]; simp [oneHot]
   unfold fullIndPopCE
-  have hs := (HasDerivAt.sum fun x (_ : x ∈ Finset.univ) =>
-    HasDerivAt.sum fun u (_ : u ∈ Finset.univ) => hloss x u).const_mul _
+  have hs := (HasDerivAt.fun_sum (u := Finset.univ) fun x _ =>
+    HasDerivAt.fun_sum (u := Finset.univ) fun u _ => hloss x u).const_mul _
   convert hs using 1
   unfold matFrobInner fullGradW
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.sum_apply, Finset.mul_sum, Finset.sum_mul]
@@ -975,10 +985,9 @@ lemma hasDerivAt_fullIndPopCE_B_line {m d : ℕ} (hm : 0 < m)
       have heq : (fun τ => vecDot (oneHot (x u.castSucc)) (matVec (B + τ • ΔB) (layer1Out α x j))) =
           fun τ => vecDot (oneHot (x u.castSucc)) (matVec B (layer1Out α x j)) + τ * dl j := by
         funext τ; unfold vecDot matVec dl
-        simp_rw [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, add_mul, Finset.sum_add_distrib,
-          mul_add, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
-        congr 1; simp_rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun c _ => by ring
+        simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, add_mul, mul_add,
+          Finset.sum_add_distrib, Finset.mul_sum]
+        congr 1; exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun c _ => by ring
       rw [heq]; simpa using ((hasDerivAt_id t).mul_const (dl j)).const_add _
     have hdp : ∀ k : Fin m, HasDerivAt (fun τ => fullAttn2Prob α (B + τ • ΔB) x u k)
         (p k * (dl k - ∑ j : Fin m, p j * dl j)) t := fun k =>
@@ -986,12 +995,12 @@ lemma hasDerivAt_fullIndPopCE_B_line {m d : ℕ} (hm : 0 < m)
     let dz : Fin d → ℝ := fun i =>
       ∑ k : Fin m, (p k * (dl k - ∑ j : Fin m, p j * dl j)) * matVec W (oneHot (x k.succ)) i
     have hzd : ∀ i : Fin d, HasDerivAt (fun τ => fullOutLogits α (B + τ • ΔB) W x u i) (dz i) t := fun i =>
-      HasDerivAt.sum fun k _ => (hdp k).mul_const _
+      HasDerivAt.fun_sum (u := Finset.univ) fun k _ => (hdp k).mul_const _
     have hZ_pos : 0 < ∑ i : Fin d, Real.exp (fullOutLogits α Bt W x u i) :=
       Finset.sum_pos (fun _ _ => Real.exp_pos _) ⟨x u.succ, Finset.mem_univ _⟩
-    have hlog := (HasDerivAt.sum fun i (_ : i ∈ Finset.univ) => (hzd i).exp).log hZ_pos.ne'
+    have hlog := (HasDerivAt.fun_sum (u := Finset.univ) fun i _ => (hzd i).exp).log hZ_pos.ne'
     convert hlog.sub (hzd (x u.succ)) using 1
-    rw [Finset.sum_div]
+    dsimp only; rw [Finset.sum_div]
     let q := fullOutQ α Bt W x u
     let ck : Fin m → ℝ := fun k => ∑ i : Fin d, (q i - if i = x u.succ then 1 else 0) * W i (x k.succ)
     let cBar : ℝ := ∑ j : Fin m, p j * ck j
@@ -1001,7 +1010,7 @@ lemma hasDerivAt_fullIndPopCE_B_line {m d : ℕ} (hm : 0 < m)
       have ha : ∑ i : Fin d, Real.exp (fullOutLogits α Bt W x u i) * dz i /
             ∑ c : Fin d, Real.exp (fullOutLogits α Bt W x u c) - dz (x u.succ) =
           ∑ i : Fin d, (q i - if i = x u.succ then 1 else 0) * dz i := by
-        simp_rw [sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul,
+        simp only [sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul,
           Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
         congr 1; exact Finset.sum_congr rfl fun i _ => by dsimp only [q, fullOutQ]; ring
       rw [ha]
@@ -1080,6 +1089,7 @@ private lemma fullOutQ_sym_perm {m d : ℕ} (hm : 0 < m) (α β w : ℝ)
       fullOutLogits α (β • projCenter d) (w • projCenter d) x u c := fun c => by
     simp only [fullOutLogits_sym hm α β w, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
       oneHot, Equiv.apply_eq_iff_eq]
+  dsimp only
   rw [hlog i]
   congr 1
   rw [← Equiv.sum_comp π (fun c => Real.exp (fullOutLogits α (β • projCenter d) (w • projCenter d) (x.trans π.toEmbedding) u c))]
@@ -1186,7 +1196,15 @@ theorem fullGradB_eq_smul_projCenter {m d : ℕ} (hm : 0 < m) (hmd : m < d)
           simp only [Function.Embedding.trans_apply, Equiv.toEmbedding_apply, Equiv.apply_eq_iff_eq,
             Matrix.smul_apply, smul_eq_mul, projCenter, Matrix.of_apply]
       simp only [Matrix.of_apply, fullAttn2Prob_sym, Function.Embedding.trans_apply,
-        Equiv.toEmbedding_apply, Equiv.apply_eq_iff_eq, hck, layer1Out_perm]
+        Equiv.toEmbedding_apply, Equiv.apply_eq_iff_eq, layer1Out_perm]
+      split_ifs
+      · exact Finset.sum_congr rfl fun k _ => by
+          have hk := hck k
+          simp only [Function.Embedding.trans_apply, Equiv.toEmbedding_apply] at hk
+          congr 2
+          · rw [hk]
+          · exact Finset.sum_congr rfl fun j _ => by rw [hck j]
+      · rfl
   have hrow : ∀ r : Fin d, ∑ c : Fin d,
       fullGradB m d α (β • projCenter d) (w • projCenter d) r c = 0 := by
     intro r
@@ -1281,7 +1299,7 @@ theorem fullIndGD_stays_on_sym_manifold {m d : ℕ} (hm : 0 < m) (hmd : m < d)
   | succ t ih =>
     simp only [fullIndGD, indGD, ih, hfrob_smul,
       fullGradB_eq_smul_projCenter hm hmd, fullGradW_eq_smul_projCenter hm hmd]
-    refine ⟨rfl, ?_, ?_⟩
+    refine ⟨?_, ?_⟩
     · ext i j; simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; field_simp [hd1_ne]
     · ext i j; simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; field_simp [hd1_ne]
 
@@ -1331,11 +1349,12 @@ theorem indPopCE_grad_signs {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
     set sBar := ∑ j : Fin m, attn2Prob α β u j * sVal α u j
     have hs_gap : 0 < sVal α u u - sBar := by
       have h1 : sVal α u u - sBar = ∑ k : Fin m, attn2Prob α β u k * (sVal α u u - sVal α u k) := by
-        simp_rw [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, attn2Prob_sum_one hm_pos, one_mul]
+        dsimp only [sBar]
+        simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, attn2Prob_sum_one hm_pos, one_mul]
       rw [h1]
       let k1 : Fin m := if u.val = 0 then ⟨1, by omega⟩ else ⟨0, hm_pos⟩
       have hk1 : k1 ≠ u := by
-        intro h; have := congrArg Fin.val h; dsimp only [k1] at this; split_ifs at this <;> omega
+        intro h; have := congrArg Fin.val h; dsimp only [k1] at this; split_ifs at this with hu0 <;> simp_all
       refine Finset.sum_pos' (fun k _ => ?_) ⟨k1, Finset.mem_univ _, ?_⟩
       · by_cases hk : k = u
         · subst hk; simp
@@ -1345,7 +1364,7 @@ theorem indPopCE_grad_signs {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
           (sVal α u k - sBar) =
         ∑ k : Fin m, attn2Prob α β u k * outQ m d α β w u k * (sVal α u k - sBar) -
         attn2Prob α β u u * (sVal α u u - sBar) := by
-      simp_rw [mul_sub, sub_mul, mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
+      simp only [mul_sub, sub_mul, mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
         Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
     have hbd : ∑ k : Fin m, attn2Prob α β u k * outQ m d α β w u k * (sVal α u k - sBar) ≤
         (sVal α u u - sBar) * ∑ k : Fin m, attn2Prob α β u k * outQ m d α β w u k := by
@@ -1393,7 +1412,7 @@ theorem indPopCE_grad_signs {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
       have hp_lt : attn2Prob α β u u < 1 := by
         let k1 : Fin m := if u.val = 0 then ⟨1, by omega⟩ else ⟨0, hm_pos⟩
         have hk1 : k1 ≠ u := by
-          intro h; have := congrArg Fin.val h; dsimp only [k1] at this; split_ifs at this <;> omega
+          intro h; have := congrArg Fin.val h; dsimp only [k1] at this; split_ifs at this with hu0 <;> simp_all
         have hs := attn2Prob_sum_one hm_pos α β u
         rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ u)] at hs
         have hpos : 0 < ∑ k ∈ Finset.univ.erase u, attn2Prob α β u k :=
@@ -1483,7 +1502,7 @@ theorem indGD_three_stage_emergence {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
     have hp : ∀ u k : Fin m, attn2Prob 0 0 u k = 1 / (m : ℝ) := fun u k => by
       simp [attn2Prob, Finset.sum_const, nsmul_eq_mul]
     have hZ : ∀ u : Fin m, outZ m d 0 0 0 u = (d : ℝ) := fun u => by
-      unfold outZ; simp [Finset.sum_const, nsmul_eq_mul]; ring
+      unfold outZ; simp [Finset.sum_const, nsmul_eq_mul]
     have hq : ∀ u k : Fin m, outQ m d 0 0 0 u k = 1 / (d : ℝ) := fun u k => by
       unfold outQ; rw [hZ u]; simp
     simp_rw [hp, hq, ← Finset.sum_mul, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -1503,9 +1522,8 @@ theorem indGD_three_stage_emergence {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
   have hs2_b_pos : 0 < (indGD m d η 2).2.1 := by
     change 0 < (indGD m d η 1).2.1 - η 1 * gradBeta m d (indGD m d η 1).1 (indGD m d η 1).2.1 (indGD m d η 1).2.2
     rw [hs1_a, hs1_b, zero_sub]
-    have := hsg1.2.2.1 (by rwa [hs1_a, hs1_b] at hs1_w_pos)
-    rw [hs1_a, hs1_b] at this
-    exact neg_pos.mpr (mul_neg_of_pos_of_neg (hη 1) this)
+    rw [hs1_a, hs1_b] at hsg1
+    exact neg_pos.mpr (mul_neg_of_pos_of_neg (hη 1) (hsg1.2.2.1 hs1_w_pos))
   have hs2_w_gt : (indGD m d η 1).2.2 < (indGD m d η 2).2.2 := by
     change (indGD m d η 1).2.2 < (indGD m d η 1).2.2 - η 1 * gradW m d (indGD m d η 1).1 (indGD m d η 1).2.1 (indGD m d η 1).2.2
     linarith [mul_neg_of_pos_of_neg (hη 1) hsg1.1]
@@ -1600,10 +1618,10 @@ theorem twoLayer_induction_global_convergence {m d : ℕ} (hm : 2 ≤ m) (hmd : 
     monotone_nat_of_le_succ fun t => (hmono_step t).2.1
   have hmono_w : Monotone (fun t => (indGD m d η t).2.2) :=
     monotone_nat_of_le_succ fun t => (hmono_step t).2.2
-  have h3 := indGD_three_stage_emergence hm hmd hη
+  rcases indGD_three_stage_emergence hm hmd hη with ⟨_, _, _, hw1p, _, hβ2p, hw2gt, _, _, _⟩
   have hβ_ge : ∀ t : ℕ, 2 ≤ t → (indGD m d η 2).2.1 ≤ (indGD m d η t).2.1 := fun t ht => hmono_β ht
   have hw_pos_ge2 : ∀ t : ℕ, 2 ≤ t → 0 < (indGD m d η t).2.2 := fun t ht =>
-    lt_of_lt_of_le (lt_trans h3.2.2.2.1 h3.2.2.2.2.2.1) (hmono_w ht)
+    lt_of_lt_of_le (lt_trans hw1p hw2gt) (hmono_w ht)
   -- Step 1: prove `w_t → +∞`
   have hw_div : Filter.Tendsto (fun t => (indGD m d η t).2.2) Filter.atTop Filter.atTop := by
     by_contra hnot
@@ -1683,13 +1701,13 @@ theorem twoLayer_induction_global_convergence {m d : ℕ} (hm : 2 ≤ m) (hmd : 
     set β := (indGD m d η t).2.1
     set w := (indGD m d η t).2.2
     have hα0 : 0 ≤ α := (hnn t).1
-    have hβp : 0 < β := lt_of_lt_of_le h3.2.2.2.2.2.1 (hβ_ge t ht)
+    have hβp : 0 < β := lt_of_lt_of_le hβ2p (hβ_ge t ht)
     have hwp : 0 < w := hw_pos_ge2 t ht
     have htarget : ∑ k : Fin m, attn2Prob α β u k * (w * oneHot (x k.succ) (x u.succ)) =
         w * attn2Prob α β u u := by
       rw [Finset.sum_eq_single u]
       · simp [oneHot]; ring
-      · intro k _ hk; simp [oneHot, x.injective.ne (Fin.succ_ne_succ_iff.mpr hk.symm)]
+      · intro k _ hk; simp [oneHot, x.injective.ne (fun h => hk (Fin.succ_injective _ h.symm))]
       · intro h; exact absurd (Finset.mem_univ u) h
     rw [htarget]
     by_cases hex : ∃ k : Fin m, i = x k.succ
@@ -1699,7 +1717,7 @@ theorem twoLayer_induction_global_convergence {m d : ℕ} (hm : 2 ≤ m) (hmd : 
           w * attn2Prob α β u k := by
         rw [Finset.sum_eq_single k]
         · simp [oneHot]; ring
-        · intro j _ hj; simp [oneHot, x.injective.ne (Fin.succ_ne_succ_iff.mpr hj.symm)]
+        · intro j _ hj; simp [oneHot, x.injective.ne (fun h => hj (Fin.succ_injective _ h.symm))]
         · intro h; exact absurd (Finset.mem_univ k) h
       rw [hval]; linarith [mul_lt_mul_of_pos_left (attn2Prob_diag_gt hm_pos hα0 hβp hk_ne) hwp]
     · push_neg at hex
@@ -1711,7 +1729,7 @@ theorem twoLayer_induction_global_convergence {m d : ℕ} (hm : 2 ≤ m) (hmd : 
       (fun t => fullIndPopCE m d (fullIndGD m d η t).1 (fullIndGD m d η t).2.1 (fullIndGD m d η t).2.2)
       Filter.atTop (nhds 0) := by
     set β₂ := (indGD m d η 2).2.1
-    have hβ₂_pos : 0 < β₂ := h3.2.2.2.2.2.1
+    have hβ₂_pos : 0 < β₂ := hβ2p
     set δ₀ : ℝ := (1 / (m : ℝ)) * (1 - Real.exp (-(β₂ / ((m : ℝ) * (m : ℝ)))))
     have hδ₀_pos : 0 < δ₀ := by
       have hexp : Real.exp (-(β₂ / ((m : ℝ) * (m : ℝ)))) < 1 :=
@@ -1819,7 +1837,8 @@ theorem m38_induction_head_witness :
        Filter.atTop (nhds 0)) := by
   have hsum1 : Filter.Tendsto (fun t => ∑ _s ∈ Finset.range t, (1 : ℝ)) Filter.atTop Filter.atTop := by
     simpa [Finset.sum_const, nsmul_eq_mul] using tendsto_natCast_atTop_atTop (R := ℝ)
-  have h3 := indGD_three_stage_emergence (m := 2) (d := 3) (by norm_num) (by norm_num) (fun _ => one_pos)
+  rcases indGD_three_stage_emergence (m := 2) (d := 3) (by norm_num) (by norm_num) (fun _ => one_pos) with
+    ⟨_, _, hw1eq, hw1p, _, hβ2p, hw2gt, hα3p, hβ3gt, hw3gt⟩
   have hg23 := twoLayer_induction_global_convergence (m := 2) (d := 3) (by norm_num) (by norm_num)
     (fun _ => one_pos) hsum1
   have hg34 := twoLayer_induction_global_convergence (m := 3) (d := 4) (by norm_num) (by norm_num)
@@ -1827,12 +1846,11 @@ theorem m38_induction_head_witness :
   refine ⟨?_, ?_, ?_, hg34.2.2.2⟩
   · intro y f p pred hp hps
     refine ⟨?_, ?_, oneLayer_permEquiv_top1_upper (by norm_num) y pred⟩
-    · simpa using oneLayer_permEquiv_mse_lower (by norm_num) y f
-    · simpa using oneLayer_permEquiv_ce_lower (by norm_num) y p hp hps
-  · refine ⟨by have := h3.2.2.1; norm_num at this ⊢; exact this,
-      h3.2.2.2.2.2.2.1,
-      lt_trans h3.2.2.2.2.1 h3.2.2.2.2.2.2.2.1,
-      lt_trans (lt_trans h3.2.2.2.1 h3.2.2.2.2.2.1) h3.2.2.2.2.2.2.2.2,
+    · have := oneLayer_permEquiv_mse_lower (by norm_num : 0 < 2) y f
+      norm_num at this ⊢; exact this
+    · simpa using oneLayer_permEquiv_ce_lower (by norm_num : 0 < 2) y p hp hps
+  · refine ⟨by norm_num at hw1eq ⊢; exact hw1eq,
+      hα3p, lt_trans hβ2p hβ3gt, lt_trans (lt_trans hw1p hw2gt) hw3gt,
       hg23.2.2.1, hg23.2.2.2⟩
   · intro y f p pred hp hps
     refine ⟨?_, ?_, oneLayer_permEquiv_top1_upper (by norm_num) y pred⟩
