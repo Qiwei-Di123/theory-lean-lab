@@ -85,6 +85,149 @@ lemma attnProb_mono {T : ℕ} (hT : 2 ≤ T) {β β' : ℝ} (hle : β ≤ β') :
   rw [attnProb, attnProb, div_le_div_iff₀ hden1 hden2]
   nlinarith
 
+/-- Pure scalar core of `attnGrokRed_inv_step` (no `Real.exp` / `attnProb` in context,
+keeping `isDefEq` trivial and fast). -/
+private lemma attnGrokRed_inv_step_scalar
+    {Nℝ Tℝ η lam β w m p p' e β' w' m' : ℝ}
+    (hN_ge4 : 4 ≤ Nℝ) (hT_ge : 4 * Nℝ ≤ Tℝ)
+    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam) (hlamN : lam * Nℝ ≤ 1 / 16)
+    (hβ0 : 0 ≤ β) (hβm : β ≤ m / 4) (hw0 : 0 ≤ w) (hwm : w ≤ m / 2)
+    (hm0 : 0 ≤ m) (hm1 : m ≤ 1) (he0 : 0 ≤ e)
+    (hp_pos : 0 < p) (hp_lt1 : p < 1) (hp_le : p ≤ 1 / (2 * Nℝ))
+    (hpdiff : β ≤ β' → β' ≤ 1 / 4 → p' - p ≤ (2 / Tℝ) * (β' - β))
+    (hmono_le : β ≤ β' → p ≤ p')
+    (hmono_ge : β' ≤ β → p' ≤ p)
+    (he : e = 1 - w * p - m)
+    (hβ' : β' = (1 - η * lam) * β + η * w * p * (1 - p) * e)
+    (hw' : w' = (1 - η * lam) * w + η * p * e)
+    (hm' : m' = (1 - η * lam) * m + (η / Nℝ) * e) :
+    0 ≤ β' ∧ β' ≤ m' / 4 ∧ 0 ≤ w' ∧ w' ≤ m' / 2 ∧ 0 ≤ m' ∧ m' ≤ 1 ∧ 0 ≤ 1 - w' * p' - m' := by
+  have hN_pos : 0 < Nℝ := by linarith only [hN_ge4]
+  have hT_pos : 0 < Tℝ := by linarith only [hN_pos, hT_ge]
+  have hlam_le : lam ≤ 1 / 64 := by nlinarith only [hN_ge4, hlamN, hlam0]
+  have hηlam_lt1 : η * lam < 1 := by nlinarith only [hη0, hη1, hlam0, hlam_le]
+  have h1_ηlam : 0 < 1 - η * lam := by linarith only [hηlam_lt1]
+  have h1p_nn : 0 ≤ 1 - p := by linarith only [hp_lt1]
+  have hβ'0 : 0 ≤ β' := by
+    have h1 : 0 ≤ (1 - η * lam) * β := mul_nonneg h1_ηlam.le hβ0
+    have h2 : 0 ≤ η * w * p * (1 - p) * e :=
+      mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hη0.le hw0) hp_pos.le) h1p_nn) he0
+    linarith only [hβ', h1, h2]
+  have hw'0 : 0 ≤ w' := by
+    have h1 : 0 ≤ (1 - η * lam) * w := mul_nonneg h1_ηlam.le hw0
+    have h2 : 0 ≤ η * p * e := mul_nonneg (mul_nonneg hη0.le hp_pos.le) he0
+    linarith only [hw', h1, h2]
+  have hm'0 : 0 ≤ m' := by
+    have h1 : 0 ≤ (1 - η * lam) * m := mul_nonneg h1_ηlam.le hm0
+    have h2 : 0 ≤ (η / Nℝ) * e := mul_nonneg (div_nonneg hη0.le hN_pos.le) he0
+    linarith only [hm', h1, h2]
+  have hwp_le_4N : w * p * (1 - p) ≤ 1 / (4 * Nℝ) := by
+    have hw_half : w ≤ 1 / 2 := by linarith only [hwm, hm1]
+    have h1p_le1 : 1 - p ≤ 1 := by linarith only [hp_pos]
+    calc w * p * (1 - p) ≤ (1 / 2) * (1 / (2 * Nℝ)) * 1 := by
+          apply mul_le_mul _ h1p_le1 h1p_nn (by positivity)
+          exact mul_le_mul hw_half hp_le hp_pos.le (by norm_num)
+      _ = 1 / (4 * Nℝ) := by ring
+  have hβ'm' : β' ≤ m' / 4 := by
+    have h1 : η * w * p * (1 - p) * e ≤ (η / (4 * Nℝ)) * e := by
+      have h0 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hwp_le_4N hη0.le) he0
+      have hrew : η * (1 / (4 * Nℝ)) * e = (η / (4 * Nℝ)) * e := by ring
+      have hrew2 : η * (w * p * (1 - p)) * e = η * w * p * (1 - p) * e := by ring
+      linarith only [h0, hrew, hrew2]
+    have h2 : (1 - η * lam) * β ≤ (1 - η * lam) * (m / 4) :=
+      mul_le_mul_of_nonneg_left hβm h1_ηlam.le
+    have hrew : ((1 - η * lam) * m + η / Nℝ * e) / 4 =
+        (1 - η * lam) * (m / 4) + (η / (4 * Nℝ)) * e := by ring
+    linarith only [hβ', hm', h1, h2, hrew]
+  have hw'm' : w' ≤ m' / 2 := by
+    have h1 : η * p * e ≤ (η / (2 * Nℝ)) * e := by
+      have h0 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hp_le hη0.le) he0
+      have hrew : η * (1 / (2 * Nℝ)) * e = (η / (2 * Nℝ)) * e := by ring
+      have hrew2 : η * p * e = η * p * e := rfl
+      linarith only [h0, hrew, hrew2]
+    have h2 : (1 - η * lam) * w ≤ (1 - η * lam) * (m / 2) :=
+      mul_le_mul_of_nonneg_left hwm h1_ηlam.le
+    have hrew : ((1 - η * lam) * m + η / Nℝ * e) / 2 =
+        (1 - η * lam) * (m / 2) + (η / (2 * Nℝ)) * e := by ring
+    linarith only [hw', hm', h1, h2, hrew]
+  have hm'1 : m' ≤ 1 := by
+    have hηN_le1 : η / Nℝ ≤ 1 := by
+      rw [div_le_one hN_pos]; linarith only [hη1, hN_ge4]
+    have he_le : e ≤ 1 - m := by
+      have hwp_nn : 0 ≤ w * p := mul_nonneg hw0 hp_pos.le
+      linarith only [he, hwp_nn]
+    have h1 : (1 - η * lam) * m ≤ m := by
+      have h0 : 0 ≤ η * lam * m := mul_nonneg (mul_nonneg hη0.le hlam0.le) hm0
+      linarith only [h0]
+    have h2 : (η / Nℝ) * e ≤ 1 - m := by
+      calc (η / Nℝ) * e ≤ 1 * (1 - m) := mul_le_mul hηN_le1 he_le he0 (by norm_num)
+        _ = 1 - m := one_mul _
+    linarith only [hm', h1, h2]
+  have hdp_bound : w' * (p' - p) ≤ (η / (4 * Nℝ)) * e := by
+    by_cases hle : β ≤ β'
+    · have hmv := hpdiff hle (by linarith only [hβ'm', hm'1])
+      have hβdiff : β' - β ≤ η * w * p * (1 - p) * e := by
+        have hneg : 0 ≤ η * lam * β := mul_nonneg (mul_nonneg hη0.le hlam0.le) hβ0
+        linarith only [hβ', hneg]
+      have hβdiff' : β' - β ≤ (η / (4 * Nℝ)) * e := by
+        have h0 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hwp_le_4N hη0.le) he0
+        have hrew : η * (1 / (4 * Nℝ)) * e = (η / (4 * Nℝ)) * e := by ring
+        have hrew2 : η * (w * p * (1 - p)) * e = η * w * p * (1 - p) * e := by ring
+        linarith only [hβdiff, h0, hrew, hrew2]
+      have hw'_half : w' ≤ 1 / 2 := by linarith only [hw'm', hm'1]
+      have h2T_le1 : 2 / Tℝ ≤ 1 := by
+        rw [div_le_one hT_pos]; linarith only [hT_ge, hN_ge4]
+      have hpdiff_le : p' - p ≤ (η / (4 * Nℝ)) * e := by
+        calc p' - p ≤ (2 / Tℝ) * (β' - β) := hmv
+          _ ≤ 1 * ((η / (4 * Nℝ)) * e) :=
+              mul_le_mul h2T_le1 hβdiff' (sub_nonneg.mpr hle) (by norm_num)
+          _ = (η / (4 * Nℝ)) * e := one_mul _
+      have hpdiff_nn : 0 ≤ p' - p := sub_nonneg.mpr (hmono_le hle)
+      calc w' * (p' - p)
+          ≤ (1 / 2) * ((η / (4 * Nℝ)) * e) :=
+            mul_le_mul hw'_half hpdiff_le hpdiff_nn (by norm_num)
+        _ ≤ (η / (4 * Nℝ)) * e := by
+            have h0 : 0 ≤ (η / (4 * Nℝ)) * e := mul_nonneg (div_nonneg hη0.le (by linarith only [hN_pos])) he0
+            linarith only [h0]
+    · have hp'_le_p : p' ≤ p := hmono_ge (le_of_not_ge hle)
+      have hneg : w' * (p' - p) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos hw'0 (by linarith only [hp'_le_p])
+      have hpos : 0 ≤ (η / (4 * Nℝ)) * e := mul_nonneg (div_nonneg hη0.le (by linarith only [hN_pos])) he0
+      linarith only [hneg, hpos]
+  have he'0 : 0 ≤ 1 - w' * p' - m' := by
+    have hstep1 : w' * p + m' = (1 - η * lam) * (w * p + m) + (η * p ^ 2 + η / Nℝ) * e := by
+      rw [hw', hm']; ring
+    have hpp : p ^ 2 ≤ 1 / (4 * Nℝ) := by
+      have h1 : p ^ 2 ≤ (1 / (2 * Nℝ)) ^ 2 := pow_le_pow_left₀ hp_pos.le hp_le 2
+      have h2 : (1 / (2 * Nℝ)) ^ 2 ≤ 1 / (4 * Nℝ) := by
+        rw [div_pow, one_pow, div_le_div_iff₀ (by positivity) (by positivity)]
+        have : (1 : ℝ) ≤ Nℝ := by linarith only [hN_ge4]
+        nlinarith only [this, hN_pos]
+      linarith only [h1, h2]
+    have hcoeff : η * p ^ 2 + η / Nℝ + η / (4 * Nℝ) ≤ 1 := by
+      have h1 : η * p ^ 2 ≤ η / (4 * Nℝ) := by
+        have h0 := mul_le_mul_of_nonneg_left hpp hη0.le
+        have hrew : η * (1 / (4 * Nℝ)) = η / (4 * Nℝ) := by ring
+        linarith only [h0, hrew]
+      have h2 : η / (4 * Nℝ) + η / Nℝ + η / (4 * Nℝ) = (3 / 2 : ℝ) * (η / Nℝ) := by ring
+      have h3 : η / Nℝ ≤ 1 / 16 := by
+        rw [div_le_div_iff₀ hN_pos (by norm_num)]; linarith only [hη1, hN_ge4]
+      linarith only [h1, h2, h3]
+    have hwp_nn : 0 ≤ w * p := mul_nonneg hw0 hp_pos.le
+    have hsum_nn : 0 ≤ w * p + m := by linarith only [hwp_nn, hm0]
+    have hηlam_nn : 0 ≤ η * lam := mul_nonneg hη0.le hlam0.le
+    have hwm_le : (1 - η * lam) * (w * p + m) ≤ w * p + m := by
+      have h0 : 0 ≤ η * lam * (w * p + m) := mul_nonneg hηlam_nn hsum_nn
+      linarith only [h0]
+    have hce : (η * p ^ 2 + η / Nℝ + η / (4 * Nℝ)) * e ≤ e :=
+      mul_le_of_le_one_left he0 hcoeff
+    have hsplit : w' * p' + m' = w' * (p' - p) + (w' * p + m') := by ring
+    have hdist : (η * p ^ 2 + η / Nℝ + η / (4 * Nℝ)) * e =
+        (η / (4 * Nℝ)) * e + (η * p ^ 2 + η / Nℝ) * e := by ring
+    have he_def : w * p + m + e = 1 := by rw [he]; ring
+    linarith only [hsplit, hstep1, hdp_bound, hwm_le, hce, hdist, he_def]
+  exact ⟨hβ'0, hβ'm', hw'0, hw'm', hm'0, hm'1, he'0⟩
+
 /-- Exact 1-step preservation of `InPhase1Inv` for `N ≥ 4, T ≥ 4 N, 0 < η ≤ 1/4, 0 < λ, λ N ≤ 1/16`. -/
 lemma attnGrokRed_inv_step {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
     {η lam : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hlam0 : 0 < lam) (hlamN : lam * (N : ℝ) ≤ 1 / 16)
@@ -92,145 +235,29 @@ lemma attnGrokRed_inv_step {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
     InPhase1Inv T (attnGrokRedStep N T η lam s) := by
   rcases s with ⟨β, w, m⟩
   rcases hs with ⟨hβ0, hβm, hw0, hwm, hm0, hm1, he0⟩
-  have hN_pos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hN_ge4 : (4 : ℝ) ≤ N := by exact_mod_cast hN
   have hT_ge2 : 2 ≤ T := by omega
   have hT_pos : (0 : ℝ) < T := by exact_mod_cast (by omega : 0 < T)
   have hT_ge : 4 * (N : ℝ) ≤ (T : ℝ) := by exact_mod_cast hTN
-  have hηlam_lt1 : η * lam < 1 := by
-    have h1 : lam ≤ 1 / 64 := by nlinarith
-    nlinarith
-  have h1_ηlam : 0 < 1 - η * lam := by linarith
-  have hp_pos : 0 < attnProb T β := attnProb_pos hT_ge2 β
-  have hp_lt1 : attnProb T β < 1 := attnProb_lt_one hT_ge2 β
-  have hp_le_2T : attnProb T β ≤ 2 / (T : ℝ) := attnProb_le_two_div_T hT_ge2 (by linarith)
-  have h2T_le : 2 / (T : ℝ) ≤ 1 / (2 * (N : ℝ)) := by
-    rw [div_le_div_iff₀ hT_pos (by positivity)]; linarith
-  have hp_le : attnProb T β ≤ 1 / (2 * (N : ℝ)) := le_trans hp_le_2T h2T_le
-  set e := 1 - w * attnProb T β - m
-  set p := attnProb T β
-  set β' := (1 - η * lam) * β + η * w * p * (1 - p) * e
-  set w' := (1 - η * lam) * w + η * p * e
-  set m' := (1 - η * lam) * m + (η / (N : ℝ)) * e
-  have hβ'0 : 0 ≤ β' := by
-    have : 0 ≤ η * w * p * (1 - p) * e := by
-      have : 0 ≤ 1 - p := by linarith
-      positivity
-    nlinarith
-  have hw'0 : 0 ≤ w' := by
-    have : 0 ≤ η * p * e := by positivity
-    nlinarith
-  have hm'0 : 0 ≤ m' := by
-    have : 0 ≤ (η / (N : ℝ)) * e := by positivity
-    nlinarith
-  have hwp_le_4N : w * p * (1 - p) ≤ 1 / (4 * (N : ℝ)) := by
-    have hw_half : w ≤ 1 / 2 := by linarith
-    have h1p_le1 : 1 - p ≤ 1 := by linarith
-    calc w * p * (1 - p) ≤ (1 / 2) * (1 / (2 * (N : ℝ))) * 1 := by
-          apply mul_le_mul _ h1p_le1 (by linarith) (by positivity)
-          exact mul_le_mul hw_half hp_le hp_pos.le (by positivity)
-      _ = 1 / (4 * (N : ℝ)) := by ring
-  have hβ'm' : β' ≤ m' / 4 := by
-    have h1 : η * w * p * (1 - p) * e ≤ (η / (4 * (N : ℝ))) * e := by
-      have h0 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hwp_le_4N hη0.le) he0
-      have hrew : η * (1 / (4 * (N : ℝ))) * e = (η / (4 * (N : ℝ))) * e := by ring
-      linarith
-    have h2 : (1 - η * lam) * β ≤ (1 - η * lam) * (m / 4) :=
-      mul_le_mul_of_nonneg_left hβm h1_ηlam.le
-    have hrew : ((1 - η * lam) * m + η / (N : ℝ) * e) / 4 =
-        (1 - η * lam) * (m / 4) + (η / (4 * (N : ℝ))) * e := by ring
-    dsimp only [β', m']
-    linarith
-  have hw'm' : w' ≤ m' / 2 := by
-    have h1 : η * p * e ≤ (η / (2 * (N : ℝ))) * e := by
-      have h0 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hp_le hη0.le) he0
-      have hrew : η * (1 / (2 * (N : ℝ))) * e = (η / (2 * (N : ℝ))) * e := by ring
-      linarith
-    have h2 : (1 - η * lam) * w ≤ (1 - η * lam) * (m / 2) :=
-      mul_le_mul_of_nonneg_left hwm h1_ηlam.le
-    have hrew : ((1 - η * lam) * m + η / (N : ℝ) * e) / 2 =
-        (1 - η * lam) * (m / 2) + (η / (2 * (N : ℝ))) * e := by ring
-    dsimp only [w', m']
-    linarith
-  have hm'1 : m' ≤ 1 := by
-    have hηN_le1 : η / (N : ℝ) ≤ 1 := by
-      rw [div_le_one hN_pos]; linarith
-    have he_le : e ≤ 1 - m := by
-      dsimp only [e]; nlinarith [mul_nonneg hw0 hp_pos.le]
-    have h1 : (1 - η * lam) * m ≤ m := by nlinarith [mul_pos hη0 hlam0]
-    have h2 : (η / (N : ℝ)) * e ≤ 1 - m := by
-      calc (η / (N : ℝ)) * e ≤ 1 * (1 - m) := mul_le_mul hηN_le1 he_le he0 (by norm_num)
-        _ = 1 - m := one_mul _
-    dsimp only [m']
-    linarith
-  have hdp_bound : w' * (attnProb T β' - p) ≤ (η / (4 * (N : ℝ))) * e := by
-    by_cases hle : β ≤ β'
-    · have hmv := attnProb_sub_le_of_le hT_ge2 hle (by linarith only [hβ'm', hm'1])
-      have hβdiff : β' - β ≤ η * w * p * (1 - p) * e := by
-        have hneg : 0 ≤ η * lam * β := by positivity
-        change (1 - η * lam) * β + η * w * p * (1 - p) * e - β ≤ η * w * p * (1 - p) * e
-        linarith only [hneg]
-      have hβdiff' : β' - β ≤ (η / (4 * (N : ℝ))) * e := by
-        have h0 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hwp_le_4N hη0.le) he0
-        have hrew : η * (1 / (4 * (N : ℝ))) * e = (η / (4 * (N : ℝ))) * e := by ring
-        have hrew2 : η * (w * p * (1 - p)) * e = η * w * p * (1 - p) * e := by ring
-        linarith only [hβdiff, h0, hrew, hrew2]
-      have hw'_half : w' ≤ 1 / 2 := by linarith only [hw'm', hm'1]
-      have h2T_le1 : 2 / (T : ℝ) ≤ 1 := by
-        rw [div_le_one hT_pos]; linarith only [hT_ge, hN_ge4]
-      have hpdiff_le : attnProb T β' - p ≤ (η / (4 * (N : ℝ))) * e := by
-        calc attnProb T β' - p ≤ (2 / (T : ℝ)) * (β' - β) := hmv
-          _ ≤ 1 * ((η / (4 * (N : ℝ))) * e) :=
-              mul_le_mul h2T_le1 hβdiff' (sub_nonneg.mpr hle) (by norm_num)
-          _ = (η / (4 * (N : ℝ))) * e := one_mul _
-      have hpdiff_nn : 0 ≤ attnProb T β' - p := sub_nonneg.mpr (attnProb_mono hT_ge2 hle)
-      calc w' * (attnProb T β' - p)
-          ≤ (1 / 2) * ((η / (4 * (N : ℝ))) * e) :=
-            mul_le_mul hw'_half hpdiff_le hpdiff_nn (by norm_num)
-        _ ≤ (η / (4 * (N : ℝ))) * e := by
-            have h0 : 0 ≤ (η / (4 * (N : ℝ))) * e := by positivity
-            linarith only [h0]
-    · have hmono : attnProb T β' ≤ p := attnProb_mono hT_ge2 (le_of_not_ge hle)
-      have hneg : w' * (attnProb T β' - p) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos hw'0 (by linarith only [hmono])
-      have hpos : 0 ≤ (η / (4 * (N : ℝ))) * e := by positivity
-      linarith only [hneg, hpos]
-  have he'0 : 0 ≤ 1 - w' * attnProb T β' - m' := by
-    have hstep1 : w' * p + m' = (1 - η * lam) * (w * p + m) + (η * p ^ 2 + η / (N : ℝ)) * e := by
-      dsimp only [w', m']; ring
-    have hpp : p ^ 2 ≤ 1 / (4 * (N : ℝ)) := by
-      have h1 : p ^ 2 ≤ (1 / (2 * (N : ℝ))) ^ 2 := pow_le_pow_left₀ hp_pos.le hp_le 2
-      have h2 : (1 / (2 * (N : ℝ))) ^ 2 ≤ 1 / (4 * (N : ℝ)) := by
-        rw [div_pow, one_pow, div_le_div_iff₀ (by positivity) (by positivity)]
-        have : (1 : ℝ) ≤ N := by linarith only [hN_ge4]
-        nlinarith only [this, hN_pos]
-      linarith only [h1, h2]
-    have hcoeff : η * p ^ 2 + η / (N : ℝ) + η / (4 * (N : ℝ)) ≤ 1 := by
-      have h1 : η * p ^ 2 ≤ η / (4 * (N : ℝ)) := by
-        have h0 := mul_le_mul_of_nonneg_left hpp hη0.le
-        have hrew : η * (1 / (4 * (N : ℝ))) = η / (4 * (N : ℝ)) := by ring
-        linarith only [h0, hrew]
-      have h2 : η / (4 * (N : ℝ)) + η / (N : ℝ) + η / (4 * (N : ℝ)) =
-          (3 / 2 : ℝ) * (η / (N : ℝ)) := by ring
-      have h3 : η / (N : ℝ) ≤ 1 / 16 := by
-        rw [div_le_div_iff₀ hN_pos (by norm_num)]; linarith only [hη1, hN_ge4]
-      linarith only [h1, h2, h3]
-    have hsum_le : w' * attnProb T β' + m' ≤ 1 := by
-      have hwp_nn : 0 ≤ w * p := mul_nonneg hw0 hp_pos.le
-      have hsum_nn : 0 ≤ w * p + m := by linarith only [hwp_nn, hm0]
-      have hηlam_nn : 0 ≤ η * lam := mul_nonneg hη0.le hlam0.le
-      have hwm_le : (1 - η * lam) * (w * p + m) ≤ w * p + m := by
-        have h0 : 0 ≤ η * lam * (w * p + m) := mul_nonneg hηlam_nn hsum_nn
-        linarith only [h0]
-      have hce : (η * p ^ 2 + η / (N : ℝ) + η / (4 * (N : ℝ))) * e ≤ e :=
-        mul_le_of_le_one_left he0 hcoeff
-      have hsplit : w' * attnProb T β' + m' = w' * (attnProb T β' - p) + (w' * p + m') := by ring
-      have hdist : (η * p ^ 2 + η / (N : ℝ) + η / (4 * (N : ℝ))) * e =
-          (η / (4 * (N : ℝ))) * e + (η * p ^ 2 + η / (N : ℝ)) * e := by ring
-      have he_def : w * p + m + e = 1 := by dsimp only [e]; ring
-      linarith only [hsplit, hstep1, hdp_bound, hwm_le, hce, hdist, he_def]
-    linarith only [hsum_le]
-  exact ⟨hβ'0, hβ'm', hw'0, hw'm', hm'0, hm'1, he'0⟩
+  have hp_le : attnProb T β ≤ 1 / (2 * (N : ℝ)) := by
+    refine le_trans (attnProb_le_two_div_T hT_ge2 (by linarith only [hβm, hm1])) ?_
+    rw [div_le_div_iff₀ hT_pos (by positivity)]
+    linarith only [hT_ge]
+  dsimp only [InPhase1Inv, attnGrokRedStep]
+  exact attnGrokRed_inv_step_scalar
+    (p := attnProb T β)
+    (p' := attnProb T ((1 - η * lam) * β + η * w * attnProb T β * (1 - attnProb T β) * (1 - w * attnProb T β - m)))
+    (e := 1 - w * attnProb T β - m)
+    (β' := (1 - η * lam) * β + η * w * attnProb T β * (1 - attnProb T β) * (1 - w * attnProb T β - m))
+    (w' := (1 - η * lam) * w + η * attnProb T β * (1 - w * attnProb T β - m))
+    (m' := (1 - η * lam) * m + η / (N : ℝ) * (1 - w * attnProb T β - m))
+    hN_ge4 hT_ge hη0 hη1 hlam0 hlamN
+    hβ0 hβm hw0 hwm hm0 hm1 he0
+    (attnProb_pos hT_ge2 β) (attnProb_lt_one hT_ge2 β) hp_le
+    (fun hle hhi => attnProb_sub_le_of_le hT_ge2 hle hhi)
+    (fun hle => attnProb_mono hT_ge2 hle)
+    (fun hge => attnProb_mono hT_ge2 hge)
+    rfl rfl rfl rfl
 
 /-- Global preservation of `InPhase1Inv` for all `t : ℕ` from exact `(0, 0, 0)`. -/
 theorem attnGrokRed_inv_all {N T : ℕ} (hN : 4 ≤ N) (hTN : 4 * N ≤ T)
