@@ -45,12 +45,16 @@ private lemma analyticAt_pi_mk' {ι E F : Type*} [Fintype ι] [DecidableEq ι]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f : ι → E → F} {x : E} (hf : ∀ i, AnalyticAt ℝ (f i) x) :
     AnalyticAt ℝ (fun u i => f i u) x := by
-  have heq : (fun u i => f i u) = fun u => ∑ i : ι, Pi.single i (f i u) := by
+  have heq : (fun u i => f i u) = fun u => ∑ i : ι, (Pi.single i (f i u) : ι → F) := by
     funext u j; simp [Finset.sum_apply, Pi.single_apply]
   rw [heq]
-  have hterm : ∀ i : ι, AnalyticAt ℝ (fun u => Pi.single i (f i u)) x := fun i => by
+  have hterm : ∀ i : ι, AnalyticAt ℝ (fun u => (Pi.single i (f i u) : ι → F)) x := fun i => by
     let Li : F →L[ℝ] (ι → F) := ContinuousLinearMap.single (R := ℝ) (φ := fun _ : ι => F) i
-    exact AnalyticAt.comp (g := fun y : F => Li y) (f := f i) (x := x) (Li.analyticAt (f i x)) (hf i)
+    have hcomp : AnalyticAt ℝ (fun u => Li (f i u)) x :=
+      AnalyticAt.comp (g := fun y : F => Li y) (f := f i) (x := x) (Li.analyticAt (f i x)) (hf i)
+    have heqi : (fun u => Li (f i u)) = fun u => (Pi.single i (f i u) : ι → F) := by
+      funext u; rfl
+    rwa [heqi] at hcomp
   clear * - hterm
   induction (Finset.univ : Finset ι) using Finset.induction_on with
   | empty => simpa using (analyticAt_const : AnalyticAt ℝ (fun _ : E => (0 : ι → F)) x)
