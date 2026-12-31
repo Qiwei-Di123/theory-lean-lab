@@ -48,7 +48,7 @@ open scoped BigOperators Matrix
 
 namespace TheoryLab.NNSubRiemannian.M40MultiLagFactoredInd
 
-open TheoryLab.NNSubRiemannian.C01MatrixFactorization
+open TheoryLab.NNSubRiemannian
 
 /-! ## Section 1: Multi-Lag Positional Layer-1 & Layer-2 Induction Model -/
 
@@ -98,12 +98,13 @@ lemma mlAttn1_eq_by_lag {m : ℕ} (a : Fin m → ℝ) (k : Fin m) (j : Fin (k.va
   unfold mlAttn1
   congr 1
   rw [← Fin.sum_univ_eq_sum_range]
-  have hrev : Equiv.Perm (Fin (k.val + 1)) := Fin.revPerm
-  rw [← Equiv.sum_comp hrev]
+  rw [← Equiv.sum_comp (Fin.revPerm : Equiv.Perm (Fin (k.val + 1)))]
   refine Finset.sum_congr rfl fun t _ => ?_
+  have ht_lt : t.val < k.val + 1 := t.isLt
+  have hk_lt : k.val < m := k.isLt
   have hlt : t.val < m := by omega
-  simp only [hrev, Fin.revPerm_apply, Fin.val_rev, hlt, ↓reduceDIte]
-  congr 2; ext; omega
+  simp only [Fin.revPerm_apply, Fin.val_rev, hlt, ↓reduceDIte]
+  congr 2; ext; dsimp only; omega
 
 /-- Under lag-1 dominance (`∀ Δ, a Δ ≤ a 0`), the diagonal overlap `mlSVal a u u` strictly
 exceeds every off-diagonal overlap `mlSVal a u k` (`k ≠ u`)! -/
@@ -130,8 +131,8 @@ theorem mlSVal_diag_gt_off {m : ℕ} (hm : 0 < m) {a : Fin m → ℝ}
         ∑ r ∈ Finset.range (u.val + 1), Real.exp (if hr : r < m then a ⟨r, hr⟩ else 0) <
         ∑ r ∈ Finset.range (k.val + 1), Real.exp (if hr : r < m then a ⟨r, hr⟩ else 0) :=
       Finset.sum_lt_sum_of_subset hsub.subset
-        (Finset.mem_range.mpr (by omega))
-        (by simp; omega)
+        (Finset.mem_range.mpr (show u.val + 1 < k.val + 1 by omega))
+        (by simp only [Finset.mem_range, not_lt]; omega)
         (Real.exp_pos _)
         (fun _ _ _ => (Real.exp_pos _).le)
     have hdu_pos :
@@ -172,50 +173,74 @@ lemma hasDerivAt_mlSVal_a {m : ℕ} (a : Fin m → ℝ) (Δ u k : Fin m) :
       by_cases heq : k.val - u.val = Δ.val
       · have hf : (⟨k.val - u.val, by omega⟩ : Fin m) = Δ := Fin.ext heq
         simp only [heq, ↓reduceIte, hf, Function.update_self]
-        exact Real.hasDerivAt_exp (a Δ)
+        simpa [heq, hf] using Real.hasDerivAt_exp (a Δ)
       · have hf : (⟨k.val - u.val, by omega⟩ : Fin m) ≠ Δ := fun h => heq (congrArg Fin.val h)
         simp only [heq, ↓reduceIte, Function.update_of_ne hf]
         exact hasDerivAt_const _ _
     have hterm : ∀ t : Fin (k.val + 1), HasDerivAt
         (fun x => Real.exp (Function.update a Δ x ⟨k.val - t.val, by omega⟩))
         (if t.val = k.val - Δ.val then Real.exp (a Δ) else 0) (a Δ) := fun t => by
+      have ht_lt : t.val ≤ k.val := Nat.lt_succ_iff.mp t.isLt
       by_cases heq : t.val = k.val - Δ.val
-      · have hf : (⟨k.val - t.val, by omega⟩ : Fin m) = Δ := Fin.ext (by omega)
+      · have hf : (⟨k.val - t.val, by omega⟩ : Fin m) = Δ := Fin.ext (by dsimp only; omega)
         simp only [heq, ↓reduceIte, hf, Function.update_self]
-        exact Real.hasDerivAt_exp (a Δ)
+        simpa [heq, hf] using Real.hasDerivAt_exp (a Δ)
       · have hf : (⟨k.val - t.val, by omega⟩ : Fin m) ≠ Δ := fun h => by
-          have := congrArg Fin.val h; omega
+          have hv : k.val - t.val = Δ.val := congrArg Fin.val h
+          omega
         simp only [heq, ↓reduceIte, Function.update_of_ne hf]
         exact hasDerivAt_const _ _
     have hden : HasDerivAt
         (fun x => ∑ t : Fin (k.val + 1), Real.exp (Function.update a Δ x ⟨k.val - t.val, by omega⟩))
         (Real.exp (a Δ)) (a Δ) := by
-      have hs := HasDerivAt.sum (u := Finset.univ) fun t _ => hterm t
-      convert hs using 1
-      rw [Finset.sum_eq_single ⟨k.val - Δ.val, by omega⟩]
-      · simp
-      · intro t _ ht; have : t.val ≠ k.val - Δ.val := fun h => ht (Fin.ext h); simp [this]
-      · intro h; exact absurd (Finset.mem_univ _) h
-    have hupd_eq : (fun x => mlAttn1 (Function.update a Δ x) k ⟨u.val, by omega⟩) =
+      have hs : HasDerivAt
+          (fun x => ∑ t : Fin (k.val + 1), Real.exp (Function.update a Δ x ⟨k.val - t.val, by omega⟩))
+          (∑ t : Fin (k.val + 1), if t.val = k.val - Δ.val then Real.exp (a Δ) else 0) (a Δ) := by
+        simpa using HasDerivAt.sum (u := Finset.univ) fun t _ => hterm t
+      have hsum_eq : (∑ t : Fin (k.val + 1), if t.val = k.val - Δ.val then Real.exp (a Δ) else 0) =
+          Real.exp (a Δ) := by
+        rw [Finset.sum_eq_single (⟨k.val - Δ.val, by omega⟩ : Fin (k.val + 1))]
+        · simp
+        · intro t _ ht
+          have hne : t.val ≠ k.val - Δ.val := fun h => ht (Fin.ext h)
+          simp [hne]
+        · intro h; exact absurd (Finset.mem_univ _) h
+      rwa [hsum_eq] at hs
+    have hdiv := hnum.div hden (by simpa [Function.update_eq_self] using hZ_pos.ne')
+    have heq_fn : (fun x => mlAttn1 (Function.update a Δ x) k ⟨u.val, by omega⟩) =
         (fun x => Real.exp (Function.update a Δ x ⟨k.val - u.val, by omega⟩) /
           ∑ t : Fin (k.val + 1), Real.exp (Function.update a Δ x ⟨k.val - t.val, by omega⟩)) := rfl
-    have hdiv := hnum.div hden (by simpa [Function.update_eq_self] using hZ_pos.ne')
-    rw [hupd_eq]
-    convert hdiv using 1
-    simp only [Function.update_eq_self, mlAttn1]
-    have hD : (⟨k.val - (k.val - Δ.val), by omega⟩ : Fin m) = Δ := Fin.ext (by omega)
-    rw [hD]
-    by_cases heq : k.val - u.val = Δ.val
-    · have hf : (⟨k.val - u.val, by omega⟩ : Fin m) = Δ := Fin.ext heq
-      simp only [heq, ↓reduceIte, hf]
-      field_simp [hZ_pos.ne']; ring
-    · simp only [heq, ↓reduceIte]
-      field_simp [hZ_pos.ne']; ring
+    rw [heq_fn]
+    have hderiv_eq :
+        ((if k.val - u.val = Δ.val then Real.exp (a Δ) else 0) * Z -
+          Real.exp (a ⟨k.val - u.val, by omega⟩) * Real.exp (a Δ)) / Z ^ 2 =
+        mlAttn1 a k ⟨u.val, by omega⟩ *
+          ((if k.val - u.val = Δ.val then (1 : ℝ) else 0) -
+            mlAttn1 a k ⟨k.val - Δ.val, by omega⟩) := by
+      unfold mlAttn1
+      have hD : (⟨k.val - (k.val - Δ.val), by omega⟩ : Fin m) = Δ := Fin.ext (by dsimp only; omega)
+      rw [hD]
+      have hZdef : ∑ t : Fin (k.val + 1), Real.exp (a ⟨k.val - t.val, by omega⟩) = Z := rfl
+      rw [hZdef]
+      by_cases heq : k.val - u.val = Δ.val
+      · have hf : (⟨k.val - u.val, by omega⟩ : Fin m) = Δ := Fin.ext heq
+        simp only [heq, ↓reduceIte, hf]
+        field_simp [hZ_pos.ne']
+      · simp only [heq, ↓reduceIte]
+        field_simp [hZ_pos.ne']; ring
+    have hdiv' : HasDerivAt
+        (fun x => Real.exp (Function.update a Δ x ⟨k.val - u.val, by omega⟩) /
+          ∑ t : Fin (k.val + 1), Real.exp (Function.update a Δ x ⟨k.val - t.val, by omega⟩))
+        (((if k.val - u.val = Δ.val then Real.exp (a Δ) else 0) * Z -
+          Real.exp (a ⟨k.val - u.val, by omega⟩) * Real.exp (a Δ)) / Z ^ 2) (a Δ) := by
+      simpa only [Function.update_eq_self] using hdiv
+    rwa [hderiv_eq] at hdiv'
   · have hconst : (fun x => mlAttn1 (Function.update a Δ x) k ⟨u.val, by omega⟩) =
         fun _ => mlAttn1 a k ⟨u.val, by omega⟩ := by
       funext x; unfold mlAttn1
       have hne : ∀ t : Fin (k.val + 1), (⟨k.val - t.val, by omega⟩ : Fin m) ≠ Δ := fun t h => by
-        have := congrArg Fin.val h; omega
+        have hv : k.val - t.val = Δ.val := congrArg Fin.val h
+        omega
       simp_rw [Function.update_of_ne (hne _)]
     rw [hconst]; exact hasDerivAt_const _ _
   · exact hasDerivAt_const _ _
@@ -364,8 +389,12 @@ theorem mlDelta_lower_and_pos {m d : ℕ} (hm : 0 < m) (hmd : m < d) {a : Fin m 
   have hlow : mlAttn2 a β u u * ((d : ℝ) - (m : ℝ)) * mlOutQOff m d a β w u ≤
       mlDelta m d a β w u := by
     unfold mlDelta
-    have := mlOutQ_sum_eq hm hmd a β w u
-    nlinarith
+    have hqs := mlOutQ_sum_eq hm hmd a β w u
+    have hp_nn := (mlAttn2_pos hm a β u u).le
+    calc mlAttn2 a β u u * ((d : ℝ) - (m : ℝ)) * mlOutQOff m d a β w u
+        = mlAttn2 a β u u * (1 - ∑ k : Fin m, mlOutQ m d a β w u k) := by rw [hqs]; ring
+      _ = mlAttn2 a β u u - mlAttn2 a β u u * ∑ k : Fin m, mlOutQ m d a β w u k := by ring
+      _ ≤ mlAttn2 a β u u - ∑ k : Fin m, mlAttn2 a β u k * mlOutQ m d a β w u k := by linarith
   exact ⟨hlow, lt_of_lt_of_le (mul_pos (mul_pos (mlAttn2_pos hm a β u u) hdm)
     (mlOutQOff_pos hm hmd a β w u)) hlow⟩
 
@@ -404,17 +433,15 @@ private lemma hasDerivAt_mlLossAt_of_sVal {m d : ℕ} (hm : 0 < m) (hmd : m < d)
     have hdiv := hnum.div hsum_d hZp_pos.ne'
     convert hdiv using 1
     dsimp only [p]
+    set Zp := ∑ j : Fin m, Real.exp (β * s t₀ j)
+    have hZp_ne : Zp ≠ 0 := hZp_pos.ne'
     have hfact : ∑ j : Fin m, β * ds j * Real.exp (β * s t₀ j) =
         β * ∑ j : Fin m, Real.exp (β * s t₀ j) * ds j := by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by ring
-    rw [hfact, Finset.sum_div]
-    simp_rw [mul_div_assoc]
-    field_simp [hZp_pos.ne']
-    rw [Finset.mul_sum]
-    ring_nf
-    simp_rw [Finset.sum_mul]
-    congr 1
-    exact Finset.sum_congr rfl fun j _ => by ring
+    have hsum_simp : ∑ j : Fin m, (Real.exp (β * s t₀ j) / Zp) * ds j =
+        (∑ j : Fin m, Real.exp (β * s t₀ j) * ds j) / Zp := by
+      rw [Finset.sum_div]; exact Finset.sum_congr rfl fun j _ => by ring
+    rw [hfact, hsum_simp]; field_simp [hZp_ne]; ring
   have hZ_d : HasDerivAt
       (fun t => ((d : ℝ) - (m : ℝ)) +
         ∑ k : Fin m, Real.exp (w * (Real.exp (β * s t k) /
@@ -458,7 +485,7 @@ private lemma hasDerivAt_mlLossAt_of_sVal {m d : ℕ} (hm : 0 < m) (hmd : m < d)
         ∑ k : Fin m, p k * q k - ∑ k : Fin m, p k * (if k = u then 1 else 0) := by
       rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun k _ => by ring
     rw [hsplit, Finset.sum_eq_single u]
-    · simp; ring
+    · simp
     · intro k _ hk; simp [hk]
     · intro h; exact absurd (Finset.mem_univ u) h
   have hA : ∑ k : Fin m, p k * (q k - if k = u then 1 else 0) * (ds k - ∑ j : Fin m, p j * ds j) =
@@ -489,8 +516,11 @@ theorem hasDerivAt_mlPopCE_a {m d : ℕ} (hm : 0 < m) (hmd : m < d)
       (fun k => hasDerivAt_mlSVal_a a Δ u k)
     simpa only [Function.update_eq_self, mlLossAt, mlOutZ, mlAttn2, mlOutQ, mlDelta] using h
   have hs := (HasDerivAt.sum (u := Finset.univ) fun u _ => hu u).const_mul (1 / (m : ℝ))
-  convert hs using 1
-  unfold mlGradA; rw [← Finset.mul_sum]; ring
+  have hval : (1 / (m : ℝ)) * ∑ u : Fin m, (w * β * ∑ k : Fin m,
+      mlAttn2 a β u k * ((mlOutQ m d a β w u k - if k = u then 1 else 0) +
+        mlDelta m d a β w u) * mlSValDeriv a Δ u k) = mlGradA m d a β w Δ := by
+    unfold mlGradA; rw [← Finset.mul_sum]; ring
+  rwa [hval] at hs
 
 /-- **M40 Theorem 1b (`hasDerivAt_mlPopCE_beta`)**: Exact derivative of `mlPopCE` w.r.t. `β`. -/
 theorem hasDerivAt_mlPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d)
@@ -506,8 +536,11 @@ theorem hasDerivAt_mlPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d)
       (fun k => by simpa using (hasDerivAt_id β).mul_const (mlSVal a u k))
     simpa only [one_mul, mul_one, mlLossAt, mlOutZ, mlAttn2, mlOutQ, mlDelta] using h
   have hs := (HasDerivAt.sum (u := Finset.univ) fun u _ => hu u).const_mul (1 / (m : ℝ))
-  convert hs using 1
-  unfold mlGradB; rw [← Finset.mul_sum]; ring
+  have hval : (1 / (m : ℝ)) * ∑ u : Fin m, (w * ∑ k : Fin m,
+      mlAttn2 a β u k * ((mlOutQ m d a β w u k - if k = u then 1 else 0) +
+        mlDelta m d a β w u) * mlSVal a u k) = mlGradB m d a β w := by
+    unfold mlGradB; rw [← Finset.mul_sum]; ring
+  rwa [hval] at hs
 
 /-- **M40 Theorem 1c (`hasDerivAt_mlPopCE_w`)**: Exact derivative of `mlPopCE` w.r.t. `w`. -/
 theorem hasDerivAt_mlPopCE_w {m d : ℕ} (hm : 0 < m) (hmd : m < d)
@@ -516,20 +549,21 @@ theorem hasDerivAt_mlPopCE_w {m d : ℕ} (hm : 0 < m) (hmd : m < d)
   have hu : ∀ u : Fin m,
       HasDerivAt (fun v => mlLossAt m d a β v u) (-mlDelta m d a β w u) w := fun u => by
     have hZ_pos := mlOutZ_pos hm hmd a β w u
+    have hterm_d : ∀ k : Fin m, HasDerivAt (fun v => Real.exp (v * mlAttn2 a β u k))
+        (mlAttn2 a β u k * Real.exp (w * mlAttn2 a β u k)) w := fun k => by
+      have h1 := (Real.hasDerivAt_exp (w * mlAttn2 a β u k)).comp w
+        (by simpa using (hasDerivAt_id w).mul_const (mlAttn2 a β u k))
+      convert h1 using 1; ring
     have hsum_d : HasDerivAt (fun v => ((d : ℝ) - (m : ℝ)) +
           ∑ k : Fin m, Real.exp (v * mlAttn2 a β u k))
-        (∑ k : Fin m, mlAttn2 a β u k * Real.exp (w * mlAttn2 a β u k)) w := by
-      have h := (HasDerivAt.sum (u := Finset.univ) fun k _ =>
-        (Real.hasDerivAt_exp (w * mlAttn2 a β u k)).comp w
-          (by simpa using (hasDerivAt_id w).mul_const (mlAttn2 a β u k))).const_add ((d : ℝ) - (m : ℝ))
-      convert h using 1
-      exact Finset.sum_congr rfl fun k _ => by ring
+        (∑ k : Fin m, mlAttn2 a β u k * Real.exp (w * mlAttn2 a β u k)) w :=
+      (HasDerivAt.sum (u := Finset.univ) fun k _ => hterm_d k).const_add ((d : ℝ) - (m : ℝ))
     have hd := (hsum_d.log hZ_pos.ne').sub
       (by simpa using (hasDerivAt_id w).mul_const (mlAttn2 a β u u))
-    convert hd using 1
-    unfold mlDelta mlOutQ
-    rw [Finset.sum_div]
-    simp_rw [mul_div_assoc]; ring
+    have hval : (∑ k : Fin m, mlAttn2 a β u k * Real.exp (w * mlAttn2 a β u k)) /
+        mlOutZ m d a β w u - mlAttn2 a β u u = -mlDelta m d a β w u := by
+      unfold mlDelta mlOutQ; rw [Finset.sum_div]; simp_rw [mul_div_assoc]; ring
+    exact hval ▸ hd
   exact (HasDerivAt.sum (u := Finset.univ) fun u _ => hu u).const_mul (1 / (m : ℝ))
 
 /-- Exact Layer-1 softmax shift invariance `∑ Δ, mlGradA m d a β w Δ = 0`. -/
@@ -618,7 +652,9 @@ private lemma sum_neg_of_nonpos {α : Type*} [DecidableEq α] {s : Finset α} {f
     {a : α} (ha : a ∈ s) (hlt : f a < 0) (hle : ∀ x ∈ s, f x ≤ 0) :
     ∑ x ∈ s, f x < 0 := by
   rw [← Finset.add_sum_erase s f ha]
-  linarith [Finset.sum_nonpos fun x hx => hle x (Finset.mem_of_mem_erase hx)]
+  have hrest : ∑ x ∈ s.erase a, f x ≤ 0 :=
+    Finset.sum_nonpos fun x hx => hle x (Finset.mem_of_mem_erase hx)
+  linarith
 
 
 private lemma ml_dLds_diag_neg_any {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d) {a : Fin m → ℝ}
@@ -635,8 +671,8 @@ private lemma ml_dLds_diag_neg_any {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d) {a :
   have hp_lt : mlAttn2 a β u u < 1 := by
     have hex : ∃ k : Fin m, k ≠ u := by
       by_cases h0 : u.val = 0
-      · exact ⟨⟨1, by omega⟩, fun h => by have := congrArg Fin.val h; omega⟩
-      · exact ⟨⟨0, hm_pos⟩, fun h => by have := congrArg Fin.val h; omega⟩
+      · exact ⟨⟨1, by omega⟩, fun h => by have hv : (1 : ℕ) = u.val := congrArg Fin.val h; omega⟩
+      · exact ⟨⟨0, hm_pos⟩, fun h => by have hv : (0 : ℕ) = u.val := congrArg Fin.val h; omega⟩
     rcases hex with ⟨k, hk⟩
     have hsum := mlAttn2_sum_one hm_pos a β u
     have hle : mlAttn2 a β u u + mlAttn2 a β u k ≤ ∑ j : Fin m, mlAttn2 a β u j := by
@@ -651,7 +687,7 @@ private lemma ml_dLds_diag_neg_any {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d) {a :
     Finset.single_le_sum
       (fun k _ => mul_nonneg (mlAttn2_pos hm_pos a β u k).le (mlOutQ_pos hm_pos hmd a β w u k).le)
       (Finset.mem_univ u)
-  have _ := (hdom, hβ)
+  clear hdom hβ
   unfold mlDelta; nlinarith
 
 /-- **M40 Theorem 2a (`mlPopCE_grad_signs_and_lag1_dominance`)**:
@@ -660,6 +696,7 @@ For ALL `m ≥ 2`, `d > m`, lag profile `a` with `∀ Δ, a Δ ≤ a 0`, and `β
 2. `mlGradB ≤ 0` (`< 0` for `w > 0`);
 3. `mlGradA 0 ≤ 0` (`< 0` for `β > 0, w > 0`);
 4. **Lag-1 dominance gap growth**: `∀ Δ ≠ 0, mlGradA 0 < mlGradA Δ` whenever `β > 0, w > 0`! -/
+set_option maxHeartbeats 800000 in
 theorem mlPopCE_grad_signs_and_lag1_dominance {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
     {a : Fin m → ℝ} {β w : ℝ}
     (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, by omega⟩) (hβ : 0 ≤ β) (hw : 0 ≤ w) :
@@ -693,7 +730,7 @@ theorem mlPopCE_grad_signs_and_lag1_dominance {m d : ℕ} (hm : 2 ≤ m) (hmd : 
       rw [Finset.sum_mul, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [hsplit, mlAttn2_sum_one hm_pos a β u, one_mul, Finset.sum_eq_single u]
-    · simp; ring
+    · simp
     · intro k _ hk; simp [hk]
     · intro h; exact absurd (Finset.mem_univ u) h
   have hc_diag_neg : ∀ u : Fin m, c u u < 0 := fun u => by
@@ -719,8 +756,8 @@ theorem mlPopCE_grad_signs_and_lag1_dominance {m d : ℕ} (hm : 2 ≤ m) (hmd : 
       zero_add]
     have hne : (Finset.univ.erase u).Nonempty := by
       by_cases h0 : u.val = 0
-      · exact ⟨⟨1, by omega⟩, Finset.mem_erase.mpr ⟨fun h => by have := congrArg Fin.val h; omega, Finset.mem_univ _⟩⟩
-      · exact ⟨⟨0, hm_pos⟩, Finset.mem_erase.mpr ⟨fun h => by have := congrArg Fin.val h; omega, Finset.mem_univ _⟩⟩
+      · exact ⟨⟨1, by omega⟩, Finset.mem_erase.mpr ⟨fun h => by have hv : (1 : ℕ) = u.val := congrArg Fin.val h; omega, Finset.mem_univ _⟩⟩
+      · exact ⟨⟨0, hm_pos⟩, Finset.mem_erase.mpr ⟨fun h => by have hv : (0 : ℕ) = u.val := congrArg Fin.val h; omega, Finset.mem_univ _⟩⟩
     rcases hne with ⟨k₀, hk₀⟩
     exact sum_neg_of_nonpos hk₀
       (mul_neg_of_pos_of_neg (hc_off_pos u k₀ (Finset.ne_of_mem_erase hk₀))
@@ -942,6 +979,7 @@ Sharp counterexample refuting naive monotone distractor suppression (`∀ Δ ≥
 At `m = 3, d = 4, a = ![0, Real.log 10, 0], β = 2, w = 4` (lag 2 dominates lag 1),
 **`mlGradA 3 4 a 2 4 2 < 0`** strictly (increasing distractor lag 3 helps reduce lag-2
 contamination at `u = 1` more than it hurts `u = 0` and `u = 2`). -/
+set_option maxHeartbeats 800000 in
 theorem mlGradA_distractor_negative_counterexample :
     let a : Fin 3 → ℝ := ![0, Real.log 10, 0]
     mlGradA 3 4 a 2 4 ⟨2, by omega⟩ < 0 := by
@@ -959,35 +997,41 @@ theorem mlGradA_distractor_negative_counterexample :
       match u.val with | 0 => 1 / 12 | 1 => 5 / 6 | _ => 1 / 12 := fun u => by
     unfold mlAttn1
     have hZ : ∑ t : Fin 3, Real.exp (a ⟨2 - t.val, by omega⟩) = 12 := by
-      rw [Fin.sum_univ_three]; simp [a, hexp10]; norm_num
-    rw [hZ]; fin_cases u <;> simp [a, hexp10] <;> norm_num
+      rw [Fin.sum_univ_three]; dsimp only [a]; norm_num [hexp10]
+    rw [hZ]; fin_cases u <;> dsimp only [a] <;> norm_num [hexp10]
   have hs_k1 : ∀ u : Fin 2, mlAttn1 a ⟨1, by omega⟩ u =
       match u.val with | 0 => 10 / 11 | _ => 1 / 11 := fun u => by
     unfold mlAttn1
     have hZ : ∑ t : Fin 2, Real.exp (a ⟨1 - t.val, by omega⟩) = 11 := by
-      rw [Fin.sum_univ_two]; simp [a, hexp10]; norm_num
-    rw [hZ]; fin_cases u <;> simp [a, hexp10] <;> norm_num
+      rw [Fin.sum_univ_two]; dsimp only [a]; norm_num [hexp10]
+    rw [hZ]; fin_cases u <;> dsimp only [a] <;> norm_num [hexp10]
   have hs_00 : mlSVal a ⟨0, by omega⟩ ⟨0, by omega⟩ = 1 := by
-    unfold mlSVal mlAttn1; simp [a]
+    unfold mlSVal mlAttn1; norm_num
   have hs_01 : mlSVal a ⟨0, by omega⟩ ⟨1, by omega⟩ = 10 / 11 := by
-    unfold mlSVal; simp [hs_k1]
+    unfold mlSVal; simp only [Nat.zero_le, ↓reduceDIte]; exact hs_k1 ⟨0, by omega⟩
   have hs_02 : mlSVal a ⟨0, by omega⟩ ⟨2, by omega⟩ = 1 / 12 := by
-    unfold mlSVal; simp [hs_k2]
-  have hs_10 : mlSVal a ⟨1, by omega⟩ ⟨0, by omega⟩ = 0 := by unfold mlSVal; simp
+    unfold mlSVal; simp only [Nat.zero_le, ↓reduceDIte]; exact hs_k2 ⟨0, by omega⟩
+  have hs_10 : mlSVal a ⟨1, by omega⟩ ⟨0, by omega⟩ = 0 := by unfold mlSVal; norm_num
   have hs_11 : mlSVal a ⟨1, by omega⟩ ⟨1, by omega⟩ = 1 / 11 := by
-    unfold mlSVal; simp [hs_k1]
+    unfold mlSVal; simp only [le_refl, ↓reduceDIte]; exact hs_k1 ⟨1, by omega⟩
   have hs_12 : mlSVal a ⟨1, by omega⟩ ⟨2, by omega⟩ = 5 / 6 := by
-    unfold mlSVal; simp [hs_k2]
-  have hs_20 : mlSVal a ⟨2, by omega⟩ ⟨0, by omega⟩ = 0 := by unfold mlSVal; simp
-  have hs_21 : mlSVal a ⟨2, by omega⟩ ⟨1, by omega⟩ = 0 := by unfold mlSVal; simp
+    unfold mlSVal; simp only [show (1 : ℕ) ≤ 2 by omega, ↓reduceDIte]; exact hs_k2 ⟨1, by omega⟩
+  have hs_20 : mlSVal a ⟨2, by omega⟩ ⟨0, by omega⟩ = 0 := by unfold mlSVal; norm_num
+  have hs_21 : mlSVal a ⟨2, by omega⟩ ⟨1, by omega⟩ = 0 := by unfold mlSVal; norm_num
   have hs_22 : mlSVal a ⟨2, by omega⟩ ⟨2, by omega⟩ = 1 / 12 := by
-    unfold mlSVal; simp [hs_k2]
+    unfold mlSVal; simp only [le_refl, ↓reduceDIte]; exact hs_k2 ⟨2, by omega⟩
   have hsd : ∀ u k : Fin 3, mlSValDeriv a ⟨2, by omega⟩ u k =
       if k = ⟨2, by omega⟩ then
         match u.val with | 0 => 11 / 144 | 1 => -10 / 144 | _ => -1 / 144
       else 0 := fun u k => by
     unfold mlSValDeriv
-    fin_cases k <;> fin_cases u <;> simp [hs_k2] <;> norm_num
+    fin_cases k <;> fin_cases u <;> simp only [Fin.mk_eq_mk, Fin.isValue] <;>
+      try (norm_num; done)
+    · have := hs_k2 ⟨0, by omega⟩; simp at this ⊢; rw [this]; norm_num
+    · have h1 := hs_k2 ⟨1, by omega⟩; have h0 := hs_k2 ⟨0, by omega⟩
+      simp at h1 h0 ⊢; rw [h1, h0]; norm_num
+    · have h2 := hs_k2 ⟨2, by omega⟩; have h0 := hs_k2 ⟨0, by omega⟩
+      simp at h2 h0 ⊢; rw [h2, h0]; norm_num
   -- Bound the three query contributions `t u = p2(u, 2) * ((q2(u) - δ_{u,2}) + Δ_u)`
   have he_sixth_hi : Real.exp (1 / 6) ≤ 6 / 5 := by
     have := exp_le_quad_unit (x := 1 / 6) (by norm_num) (by norm_num); linarith
@@ -1048,13 +1092,10 @@ theorem mlGradA_distractor_negative_counterexample :
       have hden_ge : (4 : ℝ) ≤ ((4 : ℝ) - 3) +
           ∑ k : Fin 3, Real.exp (4 * mlAttn2 a 2 ⟨0, by omega⟩ k) := by
         rw [Fin.sum_univ_three]
-        have h0 := Real.one_le_exp (show 0 ≤ 4 * mlAttn2 a 2 ⟨0, by omega⟩ 0 by
-          positivity [mlAttn2_pos (by omega : 0 < 3) a 2 ⟨0, by omega⟩ 0])
-        have h1 := Real.one_le_exp (show 0 ≤ 4 * mlAttn2 a 2 ⟨0, by omega⟩ 1 by
-          positivity [mlAttn2_pos (by omega : 0 < 3) a 2 ⟨0, by omega⟩ 1])
-        have h2 := Real.one_le_exp (show 0 ≤ 4 * mlAttn2 a 2 ⟨0, by omega⟩ 2 by
-          positivity [mlAttn2_pos (by omega : 0 < 3) a 2 ⟨0, by omega⟩ 2])
-        norm_num at *; linarith
+        have h0 : (1 : ℝ) ≤ Real.exp (4 * mlAttn2 a 2 ⟨0, by omega⟩ 0) := Real.one_le_exp (mul_nonneg (by norm_num) (mlAttn2_pos (by omega) a 2 _ _).le)
+        have h1 : (1 : ℝ) ≤ Real.exp (4 * mlAttn2 a 2 ⟨0, by omega⟩ 1) := Real.one_le_exp (mul_nonneg (by norm_num) (mlAttn2_pos (by omega) a 2 _ _).le)
+        have h2 : (1 : ℝ) ≤ Real.exp (4 * mlAttn2 a 2 ⟨0, by omega⟩ 2) := Real.one_le_exp (mul_nonneg (by norm_num) (mlAttn2_pos (by omega) a 2 _ _).le)
+        linarith
       calc Real.exp (4 * mlAttn2 a 2 ⟨0, by omega⟩ ⟨2, by omega⟩) /
               (((4 : ℝ) - 3) + ∑ k : Fin 3, Real.exp (4 * mlAttn2 a 2 ⟨0, by omega⟩ k))
           ≤ (3 / 2) / 4 := div_le_div₀ (by norm_num) he_num (by norm_num) hden_ge
@@ -1081,10 +1122,12 @@ theorem mlGradA_distractor_negative_counterexample :
           have hZp : 0 < ∑ j : Fin 3, Real.exp (2 * mlSVal a ⟨0, by omega⟩ j) :=
             Finset.sum_pos (fun _ _ => Real.exp_pos _) ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
           refine div_le_div_of_nonneg_right (Real.exp_le_exp.mpr ?_) hZp.le
-          fin_cases k <;> simp [hs_00, hs_01, hs_02] <;> norm_num
+          fin_cases k <;> (change 2 * mlSVal a ⟨0, _⟩ _ ≤ 2 * mlSVal a ⟨0, _⟩ ⟨0, _⟩; simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, hs_00, hs_01, hs_02]; norm_num)
         have hqs := mlOutQ_sum_eq (by omega : 0 < 3) (by omega) a 2 4 ⟨0, by omega⟩
-        nlinarith [mlOutQOff_pos (by omega : 0 < 3) (by omega) a 2 4 ⟨0, by omega⟩,
-          mlAttn2_pos (by omega : 0 < 3) a 2 ⟨0, by omega⟩ ⟨0, by omega⟩]
+        have hqoff := (mlOutQOff_pos (by omega : 0 < 3) (by omega) a 2 4 ⟨0, by omega⟩).le
+        have hqsum_le : ∑ k : Fin 3, mlOutQ 3 4 a 2 4 ⟨0, by omega⟩ k ≤ 1 := by linarith
+        have hmul_le := mul_le_mul_of_nonneg_left hqsum_le (mlAttn2_pos (by omega : 0 < 3) a 2 ⟨0, by omega⟩ ⟨0, by omega⟩).le
+        linarith
       linarith
     have hmul : mlAttn2 a 2 ⟨0, by omega⟩ ⟨2, by omega⟩ *
         (mlOutQ 3 4 a 2 4 ⟨0, by omega⟩ ⟨2, by omega⟩ + mlDelta 3 4 a 2 4 ⟨0, by omega⟩) ≤
@@ -1103,8 +1146,8 @@ theorem mlGradA_distractor_negative_counterexample :
           Real.exp (2 * mlSVal a ⟨2, by omega⟩ ⟨1, by omega⟩) +
           Real.exp (2 * mlSVal a ⟨2, by omega⟩ ⟨2, by omega⟩)
         rw [hs_20, hs_21, hs_22]
-        have : (1 : ℝ) ≤ Real.exp (2 * (1 / 12)) := Real.one_le_exp (by norm_num)
-        norm_num; linarith
+        have h1 : (1 : ℝ) ≤ Real.exp (2 * (1 / 12)) := Real.one_le_exp (by norm_num)
+        rw [mul_zero, Real.exp_zero]; linarith
       rw [hs_22, show (2 : ℝ) * (1 / 12) = 1 / 6 by norm_num]
       calc Real.exp (1 / 6) / ∑ j : Fin 3, Real.exp (2 * mlSVal a ⟨2, by omega⟩ j)
           ≤ (6 / 5) / 3 := div_le_div₀ (by norm_num) he_sixth_hi (by norm_num) hZ2
@@ -1121,10 +1164,12 @@ theorem mlGradA_distractor_negative_counterexample :
         have hZp : 0 < ∑ j : Fin 3, Real.exp (2 * mlSVal a ⟨2, by omega⟩ j) :=
           Finset.sum_pos (fun _ _ => Real.exp_pos _) ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
         refine div_le_div_of_nonneg_right (Real.exp_le_exp.mpr ?_) hZp.le
-        fin_cases k <;> simp [hs_20, hs_21, hs_22] <;> norm_num
+        fin_cases k <;> (change 2 * mlSVal a ⟨2, _⟩ _ ≤ 2 * mlSVal a ⟨2, _⟩ ⟨2, _⟩; simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, hs_20, hs_21, hs_22]; norm_num)
       have hqs := mlOutQ_sum_eq (by omega : 0 < 3) (by omega) a 2 4 ⟨2, by omega⟩
-      nlinarith [mlOutQOff_pos (by omega : 0 < 3) (by omega) a 2 4 ⟨2, by omega⟩,
-        mlAttn2_pos (by omega : 0 < 3) a 2 ⟨2, by omega⟩ ⟨2, by omega⟩]
+      have hqoff := (mlOutQOff_pos (by omega : 0 < 3) (by omega) a 2 4 ⟨2, by omega⟩).le
+      have hqsum_le : ∑ k : Fin 3, mlOutQ 3 4 a 2 4 ⟨2, by omega⟩ k ≤ 1 := by linarith
+      have hmul_le := mul_le_mul_of_nonneg_left hqsum_le (mlAttn2_pos (by omega : 0 < 3) a 2 ⟨2, by omega⟩ ⟨2, by omega⟩).le
+      linarith
     have hq22 := (mlOutQ_pos (by omega : 0 < 3) (by omega) a 2 4 ⟨2, by omega⟩ ⟨2, by omega⟩).le
     have hp22_nn := (mlAttn2_pos (by omega : 0 < 3) a 2 ⟨2, by omega⟩ ⟨2, by omega⟩).le
     nlinarith
@@ -1181,15 +1226,14 @@ theorem mlGradA_distractor_negative_counterexample :
     have hZout_lo : Real.exp (4 * mlAttn2 a 2 ⟨1, by omega⟩ ⟨2, by omega⟩) + 3 ≤
         mlOutZ 3 4 a 2 4 ⟨1, by omega⟩ := by
       unfold mlOutZ; rw [Fin.sum_univ_three]
-      have h0 := Real.one_le_exp (show 0 ≤ 4 * mlAttn2 a 2 ⟨1, by omega⟩ 0 by
-        positivity [mlAttn2_pos (by omega : 0 < 3) a 2 ⟨1, by omega⟩ 0])
-      have h1 := Real.one_le_exp (show 0 ≤ 4 * mlAttn2 a 2 ⟨1, by omega⟩ 1 by
-        positivity [mlAttn2_pos (by omega : 0 < 3) a 2 ⟨1, by omega⟩ 1])
-      norm_num at *; linarith
+      have h0 : (1 : ℝ) ≤ Real.exp (4 * mlAttn2 a 2 ⟨1, by omega⟩ 0) := Real.one_le_exp (mul_nonneg (by norm_num) (mlAttn2_pos (by omega) a 2 _ _).le)
+      have h1 : (1 : ℝ) ≤ Real.exp (4 * mlAttn2 a 2 ⟨1, by omega⟩ 1) := Real.one_le_exp (mul_nonneg (by norm_num) (mlAttn2_pos (by omega) a 2 _ _).le)
+      linarith
     have hZout_hi : mlOutZ 3 4 a 2 4 ⟨1, by omega⟩ ≤
         Real.exp (4 * mlAttn2 a 2 ⟨1, by omega⟩ ⟨2, by omega⟩) + 5.3 := by
       unfold mlOutZ; rw [Fin.sum_univ_three]
-      norm_num at *; linarith
+      change ((4 : ℝ) - 3) + (Real.exp (4 * mlAttn2 a 2 ⟨1, by omega⟩ ⟨0, by omega⟩) + Real.exp (4 * mlAttn2 a 2 ⟨1, by omega⟩ ⟨1, by omega⟩) + Real.exp (4 * mlAttn2 a 2 ⟨1, by omega⟩ ⟨2, by omega⟩)) ≤ _
+      linarith
     have hZout_p : 0 < mlOutZ 3 4 a 2 4 ⟨1, by omega⟩ := mlOutZ_pos (by omega) (by omega) a 2 4 _
     have hq2_lo : (7 / 10 : ℝ) ≤ mlOutQ 3 4 a 2 4 ⟨1, by omega⟩ ⟨2, by omega⟩ := by
       unfold mlOutQ
@@ -1254,7 +1298,8 @@ theorem mlGradA_distractor_negative_counterexample :
       · intro k _ hk; simp [hsd, hk]
       · intro h; exact absurd (Finset.mem_univ _) h
     rw [hrow 0, hrow 1, hrow 2]
-    norm_num; ring
+    change mlAttn2 a 2 ⟨0, _⟩ ⟨2, _⟩ * ((mlOutQ 3 4 a 2 4 ⟨0, _⟩ ⟨2, _⟩ - 0) + mlDelta 3 4 a 2 4 ⟨0, _⟩) * (11 / 144) + mlAttn2 a 2 ⟨1, _⟩ ⟨2, _⟩ * ((mlOutQ 3 4 a 2 4 ⟨1, _⟩ ⟨2, _⟩ - 0) + mlDelta 3 4 a 2 4 ⟨1, _⟩) * (-10 / 144) + mlAttn2 a 2 ⟨2, _⟩ ⟨2, _⟩ * ((mlOutQ 3 4 a 2 4 ⟨2, _⟩ ⟨2, _⟩ - 1) + mlDelta 3 4 a 2 4 ⟨2, _⟩) * (-1 / 144) = _
+    ring
   rw [hsum_eq]
   have hneg_sum : (11 / 144 : ℝ) * (mlAttn2 a 2 ⟨0, by omega⟩ ⟨2, by omega⟩ *
         ((mlOutQ 3 4 a 2 4 ⟨0, by omega⟩ ⟨2, by omega⟩ - 0) + mlDelta 3 4 a 2 4 ⟨0, by omega⟩)) -
@@ -1315,15 +1360,17 @@ theorem factored_zero_init_saddle {m d : ℕ} (hm : 0 < m) (hmd : m < d) (η : �
     unfold mlPopCE mlLossAt mlOutZ mlAttn2
     have hsum_e : ∀ u : Fin m, ∑ k : Fin m, Real.exp (0 : ℝ) = (m : ℝ) := fun _ => by
       simp [Finset.sum_const, nsmul_eq_mul]
-    simp_rw [zero_mul, Real.exp_zero, hsum_e, sub_zero]
+    have h0 : ∀ u : Fin m, Real.log (((d : ℝ) - (m : ℝ)) + ∑ k : Fin m, Real.exp (0 * (Real.exp (0 * mlSVal (fun _ => 0) u k) / ∑ j : Fin m, Real.exp (0 * mlSVal (fun _ => 0) u j)))) - 0 * (Real.exp (0 * mlSVal (fun _ => 0) u u) / ∑ j : Fin m, Real.exp (0 * mlSVal (fun _ => 0) u j)) = Real.log (d : ℝ) := fun u => by
+      simp only [zero_mul, Real.exp_zero, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, sub_zero]
+      congr 1; ring
+    simp_rw [h0]
     have hdm : ((d : ℝ) - (m : ℝ)) + (m : ℝ) = (d : ℝ) := by ring
     simp [hdm, Finset.sum_const, nsmul_eq_mul]; field_simp [hm_r.ne']
   have hstate : ∀ t : ℕ, factIndGD m d η 0 0 0 0 t = (fun _ => 0, 0, 0, 0, 0) := fun t => by
     induction t with
     | zero => rfl
     | succ t ih =>
-      simp only [factIndGD, ih, mul_zero, zero_mul, sub_zero, mlGradA, zero_div, zero_mul]
-      ext <;> simp
+      simp only [factIndGD, ih, mul_zero, zero_mul, sub_zero, mlGradA, zero_div]
   intro t
   exact ⟨hstate t, by rw [hstate t]; exact hloss⟩
 
@@ -1337,6 +1384,7 @@ For ALL `m ≥ 2`, `d > m`, ANY fixed step size `η > 0`, and ANY asymmetric ran
    lags (`∀ Δ ≠ 0, a₃ 0 > a₃ Δ`), maintained permanently for all `t ≥ 3`;
 4. **Global convergence**: `w_t → +∞` and **`mlPopCE → 0`** (strictly beating `M38`'s `log m`
    1-layer barrier)! -/
+set_option maxHeartbeats 1200000 in
 theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
     {η q₀ u₀ : ℝ} (hη : 0 < η) (hq₀ : 0 < q₀) (hu₀ : 0 < u₀) :
     let tr := factIndGD m d η q₀ 0 u₀ 0
@@ -1377,11 +1425,11 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
             (tr t).1 ⟨0, hm_pos⟩ - η * mlGradA m d (tr t).1 _ _ ⟨0, hm_pos⟩
           by_cases hβp : 0 < (tr t).2.1 * (tr t).2.2.1
           · by_cases hwp : 0 < (tr t).2.2.2.1 * (tr t).2.2.2.2
-            · linarith [hdom Δ, mul_lt_mul_of_pos_left (hsg.2.2.2.2.2 hβp hwp Δ hΔ) hη]
+            · linarith [hdom Δ, mul_lt_mul_of_pos_left (hsg.2.2.2.2.2.2 hβp hwp Δ hΔ) hη]
             · have hw0 : (tr t).2.2.2.1 * (tr t).2.2.2.2 = 0 := le_antisymm (not_lt.mp hwp) hw_nn
-              simp [mlGradA, hw0, hdom Δ]
+              simp only [mlGradA, hw0, zero_mul, zero_div, mul_zero, sub_zero]; exact hdom Δ
           · have hβ0 : (tr t).2.1 * (tr t).2.2.1 = 0 := le_antisymm (not_lt.mp hβp) hβ_nn
-            simp [mlGradA, hβ0, hdom Δ]
+            simp only [mlGradA, hβ0, mul_zero, zero_div, sub_zero]; exact hdom Δ
       · change q₀ ≤ (tr t).2.1 - η * ((tr t).2.2.1 * mlGradB m d _ _ _)
         have : (tr t).2.2.1 * mlGradB m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1)
             ((tr t).2.2.2.1 * (tr t).2.2.2.2) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hk hsg.2.1
@@ -1406,16 +1454,17 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
     have hsg0 := mlPopCE_grad_signs_and_lag1_dominance hm hmd (hinv 0).1 le_rfl le_rfl
     have hu1 : (tr 1).2.2.2.1 = u₀ := by simp [tr, factIndGD]
     have hv1 : 0 < (tr 1).2.2.2.2 := by
-      change 0 < 0 - η * (u₀ * mlGradW m d (fun _ => 0) 0 0)
-      nlinarith [hsg0.1]
+      have hveq : (tr 1).2.2.2.2 = 0 - η * (u₀ * mlGradW m d (fun _ => 0) 0 0) := by
+        simp [tr, factIndGD]
+      rw [hveq]; nlinarith [hsg0.1]
     have hq1 : (tr 1).2.1 = q₀ := by simp [tr, factIndGD]
     have hk1 : (tr 1).2.2.1 = 0 := by simp [tr, factIndGD, mlGradB]
     have ha1 : (tr 1).1 = fun _ => 0 := by ext; simp [tr, factIndGD, mlGradA]
     exact ⟨by rw [hu1]; exact mul_pos hu₀ hv1, by rw [hk1, mul_zero], ha1⟩
   -- Stage 2
   have hst2 : 0 < (tr 2).2.1 * (tr 2).2.2.1 ∧ (tr 2).1 = fun _ => 0 := by
-    have hsg1 := mlPopCE_grad_signs_and_lag1_dominance hm hmd (hinv 1).1
-      (by rw [hst1.2.1]) hst1.1.le
+    have hsg1 := mlPopCE_grad_signs_and_lag1_dominance (β := (tr 1).2.1 * (tr 1).2.2.1)
+      (w := (tr 1).2.2.2.1 * (tr 1).2.2.2.2) hm hmd (hinv 1).1 (by rw [hst1.2.1]) hst1.1.le
     have hgb1 : mlGradB m d (tr 1).1 ((tr 1).2.1 * (tr 1).2.2.1)
         ((tr 1).2.2.2.1 * (tr 1).2.2.2.2) < 0 := hsg1.2.2.1 hst1.1
     have hq2_p : 0 < (tr 2).2.1 := hq₀.trans_le (hinv 2).2.1
@@ -1462,7 +1511,7 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
     | base =>
       have hsg2 := mlPopCE_grad_signs_and_lag1_dominance hm hmd (hinv 2).1 hst2.1.le
         (hst1.1.le.trans (hw_ge1 2 (by norm_num)))
-      have hgap := hsg2.2.2.2.2 hst2.1 (lt_of_lt_of_le hst1.1 (hw_ge1 2 (by norm_num))) Δ hΔ
+      have hgap := hsg2.2.2.2.2.2 hst2.1 (lt_of_lt_of_le hst1.1 (hw_ge1 2 (by norm_num))) Δ hΔ
       change (tr 2).1 Δ - η * mlGradA m d (tr 2).1 _ _ Δ <
         (tr 2).1 ⟨0, hm_pos⟩ - η * mlGradA m d (tr 2).1 _ _ ⟨0, hm_pos⟩
       rw [hst2.2]; linarith [mul_lt_mul_of_pos_left hgap hη]
@@ -1470,7 +1519,7 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
       have hβp : 0 < (tr t).2.1 * (tr t).2.2.1 := lt_of_lt_of_le hst2.1 (hβ_ge2 t (by omega))
       have hwp : 0 < (tr t).2.2.2.1 * (tr t).2.2.2.2 := lt_of_lt_of_le hst1.1 (hw_ge1 t (by omega))
       have hsg := mlPopCE_grad_signs_and_lag1_dominance hm hmd (hinv t).1 hβp.le hwp.le
-      have hgap := hsg.2.2.2.2.2 hβp hwp Δ hΔ
+      have hgap := hsg.2.2.2.2.2.2 hβp hwp Δ hΔ
       change (tr t).1 Δ - η * mlGradA m d (tr t).1 _ _ Δ <
         (tr t).1 ⟨0, hm_pos⟩ - η * mlGradA m d (tr t).1 _ _ ⟨0, hm_pos⟩
       linarith [ih, mul_lt_mul_of_pos_left hgap hη]
@@ -1507,7 +1556,8 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
           calc _ ≤ ∑ _k : Fin m, Real.exp W := Finset.sum_le_sum fun k _ => Real.exp_le_exp.mpr
                 (by nlinarith [hW_le t, mlAttn2_le_one hm_pos (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k, hw_nn])
             _ = (m : ℝ) * Real.exp W := by simp [Finset.sum_const, nsmul_eq_mul]
-        nlinarith [Real.one_le_exp hW_nn, hdm_pos]
+        have he1 := Real.one_le_exp hW_nn
+        nlinarith [hdm_pos, hs_le]
       have hpt : ∀ u : Fin m, cW ≤ mlDelta m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1)
             ((tr t).2.2.2.1 * (tr t).2.2.2.2) u := fun u => by
         have h1 := (mlDelta_lower_and_pos hm_pos hmd (hinv t).1 hβ_nn u).1
@@ -1541,7 +1591,9 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
         set g := -mlGradW m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1) (u * v)
         have hstep_w : (tr (t + 1)).2.2.2.1 * (tr (t + 1)).2.2.2.2 =
             u * v + η * (u ^ 2 + v ^ 2) * g + η ^ 2 * u * v * g ^ 2 := by
-          change (u - η * (v * (-g))) * (v - η * (u * (-g))) = _; ring
+          have hgu : mlGradW m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1) (u * v) = -g := by
+            dsimp only [g]; ring
+          dsimp only [tr, factIndGD]; rw [hgu]; ring
         have hg_ge : cW ≤ g := hgrad_le t
         have hg_nn : 0 ≤ g := hcW_pos.le.trans hg_ge
         have hu_ge : u₀ ≤ u := (hinv t).2.2.2.1
@@ -1852,7 +1904,7 @@ theorem m40_multilag_factored_dup_witness :
     (mlGradA 3 4 ![0, Real.log 10, 0] 2 4 ⟨2, by omega⟩ < 0) ∧
     (dupCE (3 / 4) (1 / 4) (3 / 4) (1 / 4) = binEntropy (3 / 4) ∧
       binEntropy (3 / 4) < dupCE (3 / 4) (1 / 4) (1 / 2) (1 / 2) ∧
-      (1 / 2 : ℝ) < (3 / 4) / (3 / 4 + 1 / 4) ∧ (1 / 4) / (3 / 4 + 1 / 4) < 1 / 2) := by
+      (1 / 2 : ℝ) < (3 / 4 : ℝ) / (3 / 4 + 1 / 4) ∧ (1 / 4 : ℝ) / (3 / 4 + 1 / 4) < 1 / 2) := by
   have hconv := factored_multiLag_3stage_and_global_conv (m := 3) (d := 4)
     (by norm_num) (by norm_num) (η := 1) (q₀ := 1) (u₀ := 1) one_pos one_pos one_pos
   have hdup_opt := dupToken_ce_eq_entropy_add_kl (p := 3 / 4) (r := 1 / 4) (q₁ := 3 / 4) (q₂ := 1 / 4)
@@ -1864,10 +1916,10 @@ theorem m40_multilag_factored_dup_witness :
     ⟨hconv.1.1, hconv.2.1.1, hconv.2.2.1 3 le_rfl, hconv.2.2.2.1, hconv.2.2.2.2.2⟩,
     mlGradA_distractor_negative_counterexample,
     ⟨?_, ?_, (hdup_pt.1 (by norm_num)).1, (hdup_pt.1 (by norm_num)).2⟩⟩
-  · exact hdup_opt.2.2.mpr (by norm_num)
-  · refine lt_of_le_of_ne hdup_unif.2.1 fun heq => ?_
-    have hq := hdup_unif.2.2.mp heq.symm
-    norm_num at hq
+  · exact hdup_opt.2.2.mpr ⟨by norm_num, by norm_num⟩
+  · exact lt_of_le_of_ne hdup_unif.2.1 fun heq => by
+      have hq := (hdup_unif.2.2.mp heq.symm).1
+      norm_num at hq
 
 end TheoryLab.NNSubRiemannian.M40MultiLagFactoredInd
 
