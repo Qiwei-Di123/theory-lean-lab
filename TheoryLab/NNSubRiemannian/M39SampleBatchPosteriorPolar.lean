@@ -1621,9 +1621,9 @@ theorem cauchy_comonotone_nonneg {n : ℕ} (σ τ l : Fin n → ℝ)
         wτ p * wl r * (((σ i - σ j) ^ 2 / (σ i + σ j)) * proj p i j * proj r j i)
     · exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
     · rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun _ _ => ?_
+      refine Finset.sum_congr rfl fun p _ => ?_
       trans ∑ i : Fin n, ∑ r : Fin n, ∑ j : Fin n,
-          wτ _ * wl r * (((σ i - σ j) ^ 2 / (σ i + σ j)) * proj _ i j * proj r j i)
+          wτ p * wl r * (((σ i - σ j) ^ 2 / (σ i + σ j)) * proj p i j * proj r j i)
       · exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
       · rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun _ _ => by simp_rw [Finset.mul_sum]
@@ -2069,6 +2069,7 @@ lemma witness1x2_pointwise_derivs {g₀ g₁ a : ℝ} (hg₀ : g₀ ≠ 0) (hg�
       ((4 : ℝ) ^ (a - 1 / 2) / (9 / 2) - 1 / (3 / 2))) by ring]
   exact neg_nonpos.mpr (mul_nonneg (by positivity) hgap)
 
+set_option maxHeartbeats 800000 in
 /-- **M39 Theorem 5 (`m39_same_batch_wide_1x2_witness`)**:
 Full end-to-end `m = 1, n = 2, N = 2` same-batch Gaussian witness (`S = diag(4, 1)`,
 `σ_w = σ_ε = 1`, `δ₂ = 1/2`, `b = 1/2`):
