@@ -855,7 +855,7 @@ theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
         (X i + matCLM W (tanhVec (attnAvg B X i))) k := fun i k => by
     rw [hW_eq, matCLM_add, matCLM_smul, matCLM_one]
     simp only [PiLp.add_apply, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec, WithLp.ofLp_toLp]
+      ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec]
     have h1 := (abs_le.mp (hΔW_k i k)).1
     simp only [ΔW, tanhVec] at h1
     have h2 : α * (1 - 77 / 6700) * Real.tanh (attnAvg B X i k) =
@@ -866,7 +866,7 @@ theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
         α * (1 + (77 / 6700 : ℝ)) * Real.tanh (attnAvg B X i k) + X i k := fun i k => by
     rw [hW_eq, matCLM_add, matCLM_smul, matCLM_one]
     simp only [PiLp.add_apply, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec, WithLp.ofLp_toLp]
+      ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec]
     have h1 := (abs_le.mp (hΔW_k i k)).2
     simp only [ΔW, tanhVec] at h1
     have h2 : α * (1 + 77 / 6700) * Real.tanh (attnAvg B X i k) =
@@ -1019,7 +1019,7 @@ theorem postNorm_attn_learnedB_contraction_general_d {T d : ℕ} (hT : 0 < T) (h
     have hWeq : W = α • (1 : Matrix (Fin d) (Fin d) ℝ) + ΔW := by ext r s; simp [ΔW]
     rw [hWeq, matCLM_add, matCLM_smul, matCLM_one]
     simp only [PiLp.add_apply, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec, WithLp.ofLp_toLp]
+      ContinuousLinearMap.id_apply, PiLp.smul_apply, smul_eq_mul, tanhVec]
     have h1 := (abs_le.mp hΔk).1
     simp only [ΔW, tanhVec] at h1
     have hx := (hcb i k).1; norm_num at hx
@@ -1216,7 +1216,7 @@ theorem postNorm_small_t_expansion_counterexample :
       let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
       let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
       let W : Matrix (Fin 2) (Fin 2) ℝ := (1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-      let layer := postNormAttnLayer (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ) W
+      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ) W
       (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
         tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i) := by
   -- 1D scalar profile g(t) = (½ + t + 1000 tanh(½ + t)) / √(½((z+)^2 + (z-)^2) + 1/4)
