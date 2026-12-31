@@ -704,7 +704,12 @@ lemma sameBatchG_eq_dot {m n N : ℕ} (X : Matrix (Fin n) (Fin N) ℝ) (σ_w σ_
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun k _ => by ring
-  · rw [Finset.mul_sum]
+  · have hrhs : (∑ x : Fin (m * n + m * N), ∑ k : Fin N,
+        if x = xiIdx i k then σ_ε / (N : ℝ) * X j k * z x else 0) =
+        ∑ k : Fin N, σ_ε / (N : ℝ) * X j k * z (xiIdx i k) := by
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun k _ => by simp
+    rw [hrhs, Finset.mul_sum]
     exact Finset.sum_congr rfl fun k _ => by ring
 
 lemma resid_eq_dot {m n N : ℕ} (X : Matrix (Fin n) (Fin N) ℝ) (σ_w σ_ε : ℝ)
@@ -1184,9 +1189,13 @@ theorem same_batch_expected_risk_tower {m n N : ℕ} (hN : 0 < N)
   have hrew_int := integral_congr_ae (μ := μ) (ae_of_all _ hexp_pt)
   change ∫ z, (1 / 2 : ℝ) * frobNorm (gaussE (N := N) σ_w z - h • (P (Gfun z) * Rmat)) ^ 2 ∂μ = _
   rw [hrew_int]
-  rw [integral_add ((hint_Esq.const_mul _).sub (hint_E_PR.const_mul _)) (hint_PRsq.const_mul _),
-    integral_sub (hint_Esq.const_mul _) (hint_E_PR.const_mul _),
-    integral_const_mul, integral_const_mul, integral_const_mul, hE_norm, hcross_sum]
+  have h1_int : Integrable (fun x => (1 / 2 : ℝ) * frobNorm (gaussE (N := N) σ_w x) ^ 2) μ := hint_Esq.const_mul _
+  have h2_int : Integrable (fun x => h * frobInner (gaussE (N := N) σ_w x) (P (Gfun x) * Rmat)) μ := hint_E_PR.const_mul _
+  have h3_int : Integrable (fun x => (h ^ 2 / 2) * frobNorm (P (Gfun x) * Rmat) ^ 2) μ := hint_PRsq.const_mul _
+  have hsp1 := integral_add (h1_int.sub h2_int) h3_int
+  have hsp2 := integral_sub h1_int h2_int
+  simp only [Pi.add_apply, Pi.sub_apply] at hsp1 hsp2
+  rw [hsp1, hsp2, integral_const_mul, integral_const_mul, integral_const_mul, hE_norm, hcross_sum]
 
 /-! ### 2. Spectral Shrinkage & Universal Cauchy-Kernel Positivity -/
 
@@ -1330,7 +1339,8 @@ theorem cauchy_quadForm_nonneg_and_eq_zero_iff {n : ℕ} (σ u : Fin n → ℝ) 
     obtain ⟨δ, hδ_pos, hδ_ball⟩ := Metric.continuous_iff.mp hcont_g t (g t / 2) (by linarith)
     have hpos_int : 0 < ∫ x in (0 : ℝ)..(t + δ / 2), g x := by
       have hsplit := intervalIntegral.integral_add_adjacent_intervals
-        (hcont_g.intervalIntegrable 0 t) (hcont_g.intervalIntegrable t (t + δ / 2))
+        (hcont_g.intervalIntegrable (μ := volume) 0 t)
+        (hcont_g.intervalIntegrable (μ := volume) t (t + δ / 2))
       have h1 : 0 ≤ ∫ x in (0 : ℝ)..t, g x := hI_nn t ht
       have h2 : (g t / 2) * (δ / 2) ≤ ∫ x in t..(t + δ / 2), g x := by
         calc (g t / 2) * (δ / 2) = ∫ _ in t..(t + δ / 2), (g t / 2) := by simp; ring
@@ -1547,9 +1557,9 @@ theorem cauchy_comonotone_nonneg {n : ℕ} (σ τ l : Fin n → ℝ)
                   -(((σ i - σ j) ^ 2 / (σ i + σ j)) * (W k i * W m i) * (W k j * W m j))
               · exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
               · rw [Finset.sum_comm]
-                refine Finset.sum_congr rfl fun _ _ => ?_
+                refine Finset.sum_congr rfl fun k _ => ?_
                 trans ∑ i : Fin n, ∑ m : Fin n with m ≤ a, ∑ j : Fin n,
-                    -(((σ i - σ j) ^ 2 / (σ i + σ j)) * (W _ i * W m i) * (W _ j * W m j))
+                    -(((σ i - σ j) ^ 2 / (σ i + σ j)) * (W k i * W m i) * (W k j * W m j))
                 · exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
                 · rw [Finset.sum_comm]
                   exact Finset.sum_congr rfl fun _ _ => by simp [Finset.sum_neg_distrib]
@@ -2277,10 +2287,10 @@ theorem m39_same_batch_wide_1x2_witness :
         unfold witnessG1x2; dsimp only
         rw [show (G z 0 0 * (4 : ℝ) ^ (-a)) ^ 2 + G z 0 1 ^ 2 = d from rfl]
         field_simp [hnm_ne, hd_pos.ne']
-        nlinarith [hnm_sq]
+        rw [hnm_sq]; ring
       unfold frobNorm frobInner
       rw [htr, Real.sq_sqrt (by
-        unfold witnessG1x2; exact div_nonneg (by positivity) hd_pos.le)]
+        unfold witnessG1x2; dsimp only; exact div_nonneg (by positivity) hd_pos.le)]
     have hg_eq : ∫ z, frobNorm (witnessP1x2 a (fun i j => G z i j) * Rmat) ^ 2 ∂μ = g_exp a :=
       integral_congr_ae (by filter_upwards [hae_nz] with z hz; exact hg_pt z (Or.inl hz.1))
     dsimp only [R_exp]
