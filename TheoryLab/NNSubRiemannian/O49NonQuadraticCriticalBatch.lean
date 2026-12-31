@@ -188,10 +188,9 @@ lemma sum_batch_vec_with_repl (n : ℕ) (v : Fin n → E) :
       ((B * n ^ (B - 1) : ℕ) : ℝ) • ∑ a : Fin n, v a
   | 0 => by simp
   | B + 1 => by
-    have heq := Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (B + 1) => Fin n))
-      (fun p : Fin n × (Fin B → Fin n) => ∑ k : Fin (B + 1), v (Fin.cons p.1 p.2 k))
-      (fun idx : Fin (B + 1) → Fin n => ∑ k : Fin (B + 1), v (idx k))
-      (fun p => by simp [Fin.consEquiv])
+    have heq : ∑ p : Fin n × (Fin B → Fin n), ∑ k : Fin (B + 1), v (Fin.cons p.1 p.2 k) =
+        ∑ idx : Fin (B + 1) → Fin n, ∑ k : Fin (B + 1), v (idx k) :=
+      Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (B + 1) => Fin n)) _ _ (fun _ => rfl)
     rw [← heq, Fintype.sum_prod_type]
     have hsplit : ∀ (a : Fin n) (idx' : Fin B → Fin n),
         ∑ k : Fin (B + 1), v (Fin.cons a idx' k) = v a + ∑ k : Fin B, v (idx' k) := by
@@ -219,10 +218,9 @@ lemma sum_batch_norm_sq_with_repl {n : ℕ} (v : Fin n → E) (hv0 : ∑ a : Fin
       (B : ℝ) * (n : ℝ) ^ (B - 1) * ∑ a : Fin n, ‖v a‖ ^ 2
   | 0 => by simp
   | B + 1 => by
-    have heq := Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (B + 1) => Fin n))
-      (fun p : Fin n × (Fin B → Fin n) => ‖∑ k : Fin (B + 1), v (Fin.cons p.1 p.2 k)‖ ^ 2)
-      (fun idx : Fin (B + 1) → Fin n => ‖∑ k : Fin (B + 1), v (idx k)‖ ^ 2)
-      (fun p => by simp [Fin.consEquiv])
+    have heq : ∑ p : Fin n × (Fin B → Fin n), ‖∑ k : Fin (B + 1), v (Fin.cons p.1 p.2 k)‖ ^ 2 =
+        ∑ idx : Fin (B + 1) → Fin n, ‖∑ k : Fin (B + 1), v (idx k)‖ ^ 2 :=
+      Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (B + 1) => Fin n)) _ _ (fun _ => rfl)
     rw [← heq, Fintype.sum_prod_type]
     have hsplit : ∀ (a : Fin n) (idx' : Fin B → Fin n),
         ‖∑ k : Fin (B + 1), v (Fin.cons a idx' k)‖ ^ 2 =
@@ -271,7 +269,7 @@ theorem finset_mb_mean_and_var_with_repl {n B : ℕ} (hn : 0 < n) (hB : 0 < B) (
     congr 1
     push_cast
     rw [hpow]
-    field_simp [hn_ne, hB_ne]
+    field_simp [hn_ne, hB_ne, pow_ne_zero (B - 1) hn_ne]
   have hvar : unifExpectWR (fun idx : Fin B → Fin n => ‖batchAvgWR g idx - empMean g‖ ^ 2) =
       sampleCoeffWR B * empVar g := by
     set v : Fin n → E := fun i => g i - empMean g
@@ -306,13 +304,14 @@ theorem finset_mb_mean_and_var_with_repl {n B : ℕ} (hn : 0 < n) (hB : 0 < B) (
         2 * inner ℝ (batchAvgWR g idx - empMean g) (empMean g)) = 0 := by
       unfold unifExpectWR
       rw [← mul_sum, ← sum_inner, sum_sub_distrib, hsum_avg, sum_const, card_univ,
-        Fintype.card_fun, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ, Nat.cast_pow,
-        sub_self, inner_zero_left, mul_zero, mul_zero]
+        Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ,
+        Nat.cast_pow, sub_self, inner_zero_left, mul_zero, mul_zero]
     unfold unifExpectWR at hcross ⊢
     simp_rw [hrew, sum_add_distrib, mul_add]
     have hconst : ((n : ℝ) ^ B)⁻¹ * ∑ _idx : Fin B → Fin n, ‖empMean g‖ ^ 2 =
         ‖empMean g‖ ^ 2 := by
-      rw [sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow]
+      rw [sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin,
+        nsmul_eq_mul, Nat.cast_pow]
       field_simp [pow_ne_zero B hn_ne]
     rw [hcross, hconst, add_zero, add_comm]
     exact congrArg (‖empMean g‖ ^ 2 + ·) hvar
@@ -378,8 +377,7 @@ lemma card_powersetCard_mem_pair {n B : ℕ} (hB2 : 2 ≤ B) {i j : Fin n} (hij 
         omega
       · rw [erase_insert hiJT, erase_insert hjT]
   rw [hbij, card_powersetCard, card_erase_of_mem (mem_erase.mpr ⟨hij.symm, mem_univ j⟩),
-    card_erase_of_mem (mem_univ i), card_univ, Fintype.card_fin]
-  omega
+    card_erase_of_mem (mem_univ i), card_univ, Fintype.card_fin, Nat.sub_sub]
 
 /-- Pure binomial identity behind the finite-population correction `(n - B) / (B * (n - 1))`. -/
 lemma choose_wo_identity {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤ n) :
@@ -400,13 +398,13 @@ lemma choose_wo_identity {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (hBn : B ≤
     have h2' : Nat.choose n B * Nat.factorial B * Nat.factorial (n - B) = Nat.factorial n :=
       Nat.choose_mul_factorial_mul_factorial hBn
     have hfB : B * Nat.factorial (B - 1) = Nat.factorial B :=
-      Nat.mul_factorial_pred (by omega : 0 < B)
+      Nat.mul_factorial_pred (by omega : B ≠ 0)
     have hfNB : (n - B) * Nat.factorial (n - B - 1) = Nat.factorial (n - B) :=
-      Nat.mul_factorial_pred (by omega : 0 < n - B)
+      Nat.mul_factorial_pred (by omega : n - B ≠ 0)
     have hfn : n * ((n - 1) * Nat.factorial (n - 2)) = Nat.factorial n := by
       have h1' : (n - 1) * Nat.factorial (n - 2) = Nat.factorial (n - 1) := by
-        simpa [show n - 1 - 1 = n - 2 by omega] using Nat.mul_factorial_pred (by omega : 0 < n - 1)
-      rw [h1', Nat.mul_factorial_pred (by omega : 0 < n)]
+        simpa [show n - 1 - 1 = n - 2 by omega] using Nat.mul_factorial_pred (by omega : n - 1 ≠ 0)
+      rw [h1', Nat.mul_factorial_pred (by omega : n ≠ 0)]
     calc n * (n - 1) * Nat.choose (n - 2) (B - 1) *
           (Nat.factorial (B - 1) * Nat.factorial (n - B - 1))
         = n * (n - 1) * (Nat.choose (n - 2) (B - 1) *
@@ -433,7 +431,7 @@ lemma sum_batch_vec_without_repl {n B : ℕ} (hB1 : 1 ≤ B) (v : Fin n → E) :
     · rw [sum_comm]
       apply sum_congr rfl
       intro i _
-      simp [sum_filter]
+      rw [← sum_filter]
   rw [hswap]
   simp_rw [sum_const, card_powersetCard_mem hB1]
   have hcast : ∀ x : E, Nat.choose (n - 1) (B - 1) • x =
@@ -463,19 +461,17 @@ lemma sum_batch_norm_sq_without_repl {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B)
         rw [← real_inner_self_eq_norm_sq, sum_inner]
         simp_rw [inner_sum]
         symm
-        rw [sum_subset (subset_univ S)]
-        · apply sum_congr rfl
-          intro i hi
-          rw [sum_subset (subset_univ S)]
+        have hsub : ∑ i ∈ S, ∑ j ∈ S, inner ℝ (v i) (v j) =
+            ∑ i : Fin n, ∑ j : Fin n, if i ∈ S ∧ j ∈ S then inner ℝ (v i) (v j) else 0 := by
+          trans ∑ i ∈ S, ∑ j : Fin n, if i ∈ S ∧ j ∈ S then inner ℝ (v i) (v j) else 0
           · apply sum_congr rfl
-            intro j hj
-            simp [hi, hj]
-          · intro j _ hj
-            simp [hi, hj]
-        · intro i _ hi
-          apply sum_eq_zero
-          intro j _
-          simp [hi]
+            intro i hi
+            trans ∑ j ∈ S, if i ∈ S ∧ j ∈ S then inner ℝ (v i) (v j) else 0
+            · apply sum_congr rfl; intro j hj; simp [hi, hj]
+            · exact sum_subset (subset_univ S) fun j _ hj => by simp [hj]
+          · exact sum_subset (subset_univ S) fun i _ hi =>
+              sum_eq_zero fun j _ => by simp [hi]
+        exact hsub
       · rw [sum_comm]
         apply sum_congr rfl
         intro i _
@@ -518,7 +514,7 @@ lemma sum_batch_norm_sq_without_repl {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B)
           (Nat.choose (n - 2) (B - 2) : ℝ) *
             (inner ℝ (v i) (v i) + ∑ j ∈ univ.erase i, inner ℝ (v i) (v j)) := by
         rw [real_inner_self_eq_norm_sq]; ring
-      rw [htot, add_sum_erase _ _ (mem_univ i)]
+      rw [htot, add_sum_erase univ (fun j => inner ℝ (v i) (v j)) (mem_univ i)]
     simp_rw [hinner_split, sum_add_distrib, ← mul_sum]
     have hzero : ∑ i : Fin n, ∑ j : Fin n, inner ℝ (v i) (v j) = 0 := by
       simp_rw [← inner_sum, hv0, inner_zero_right, sum_const_zero]
@@ -547,7 +543,7 @@ theorem finset_mb_mean_and_var_without_repl {n B : ℕ}
     have hb1 : B - 1 + 1 = B := by omega
     rw [hn1, hb1] at hmul
     linarith
-  have hmean : unifExpectWOVec (batchAvgWO (B := B) g) = empMean g := by
+  have hmean : unifExpectWOVec (B := B) (batchAvgWO B g) = empMean g := by
     unfold unifExpectWOVec batchAvgWO empMean
     rw [← smul_sum, sum_batch_vec_without_repl hB1 g, smul_smul, smul_smul]
     congr 1
@@ -672,7 +668,7 @@ theorem wo_onestep_optimal_step_and_improvement {n B : ℕ}
     exact mul_lt_mul_of_pos_left hfrac (by positivity)
   · intro hBn_eq
     have hα0 : α = 0 := by simp [α, hBn_eq]
-    simp only [ηWO, ΔWO, hα0, zero_mul, zero_div, add_zero, div_self hB_pos.ne', mul_one]
+    exact ⟨by simp [ηWO, hα0, hB_pos.ne'], by simp [ΔWO, hα0, hB_pos.ne']⟩
 
 end FinitePopMB
 
@@ -719,7 +715,8 @@ lemma grad_sq_le_two_L_gap {L fStar : ℝ} {f : E → ℝ} {grad : E → E}
       linarith
     have := mul_le_mul_of_nonneg_left (show (2 * L)⁻¹ * ‖grad x‖ ^ 2 ≤ f x - fStar by linarith)
       (show 0 ≤ 2 * L by positivity)
-    simpa [mul_inv_cancel₀ (by positivity : 2 * L ≠ 0)] using this
+    have hlhs : 2 * L * ((2 * L)⁻¹ * ‖grad x‖ ^ 2) = ‖grad x‖ ^ 2 := by field_simp [hL_pos.ne']
+    linarith
 
 /-- Every `L`-smooth `μ`-PL function with at least one non-optimal point obeys `μ ≤ L`. -/
 lemma mu_le_L_of_smooth_pl {L μ fStar : ℝ} {f : E → ℝ} {grad : E → E}
@@ -833,7 +830,8 @@ lemma unifExpectWR_mono {n B : ℕ} {φ₁ φ₂ : (Fin B → Fin n) → ℝ}
 lemma unifExpectWR_const {n B : ℕ} (hn : 0 < n) (c : ℝ) :
     unifExpectWR (n := n) (B := B) (fun _ => c) = c := by
   unfold unifExpectWR
-  rw [sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow]
+  rw [sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin,
+    nsmul_eq_mul, Nat.cast_pow]
   have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
   field_simp [pow_ne_zero B hn_ne]
 
@@ -948,7 +946,7 @@ theorem nonquad_onestep_descent_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
     intro idx
     have h1 := hs x (mbStepWR g η x idx)
     simp only [mbStepWR, sub_sub_cancel_left, inner_neg_right, real_inner_smul_right,
-      norm_neg, norm_smul, mul_pow, sq_abs] at h1
+      norm_neg, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs] at h1
     linarith
   have hmb := finset_mb_mean_and_var_with_repl hn hB (fun i => g i x)
   have hlin : unifExpectWR (fun idx : Fin B → Fin n =>
@@ -993,9 +991,9 @@ theorem nonquad_onestep_descent_wo {n B : ℕ} (h2 : 2 ≤ n) (hB1 : 1 ≤ B) (h
       F x - η * inner ℝ gradF_x (batchAvgWO B (fun i => g i x) S) +
         (L * η ^ 2 / 2) * ‖batchAvgWO B (fun i => g i x) S‖ ^ 2 := by
     intro S
-    have h1 := hs x (mbStepWO g η x S)
+    have h1 := hs x (mbStepWO (B := B) g η x S)
     simp only [mbStepWO, sub_sub_cancel_left, inner_neg_right, real_inner_smul_right,
-      norm_neg, norm_smul, mul_pow, sq_abs] at h1
+      norm_neg, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs] at h1
     linarith
   have hmb := finset_mb_mean_and_var_without_repl h2 hB1 hBn (fun i => g i x)
   have hch_ne : (Nat.choose n B : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos hBn).ne'
@@ -1093,8 +1091,9 @@ theorem nonquad_interp_global_linear_conv_wr {n B : ℕ} (hn : 0 < n) (hB : 0 < 
       simpa [sub_eq_add_neg] using haff
     rw [hsub]
     have hd := nonquad_onestep_descent_wr hn hB hs ηStar x
-    have hp := pl_onestep_from_sgc hL hμ hρ hc_nn hη_pos.le le_rfl
+    have hp := pl_onestep_from_sgc (σSq := 0) hL hμ hρ hc_nn hη_pos.le le_rfl
       (sub_nonneg.mpr (hpl.1 x)) (hpl.2 x) (by linarith [hsgc x])
+    rw [mul_zero, add_zero] at hp
     linarith
   simpa using trajExpectWR_unroll_exact hn (mbStepWR (B := B) g ηStar) (fun x => F x - fStar) hq0 hq1 hstep t x₀
 
@@ -1132,14 +1131,15 @@ theorem nonquad_interp_global_linear_conv_wo {n B : ℕ}
         qStar * (F x - fStar) + 0 := by
     intro x
     have haff := unifExpectWO_affine (n := n) (B := B) hBn 1 (-fStar)
-      (fun S => F (mbStepWO g ηStar x S))
-    have hsub : unifExpectWO (B := B) (fun S => F (mbStepWO g ηStar x S) - fStar) =
-        unifExpectWO (B := B) (fun S => F (mbStepWO g ηStar x S)) - fStar := by
+      (fun S => F (mbStepWO (B := B) g ηStar x S))
+    have hsub : unifExpectWO (B := B) (fun S => F (mbStepWO (B := B) g ηStar x S) - fStar) =
+        unifExpectWO (B := B) (fun S => F (mbStepWO (B := B) g ηStar x S)) - fStar := by
       simpa [sub_eq_add_neg] using haff
     rw [hsub]
     have hd := nonquad_onestep_descent_wo h2 hB1 hBn hs ηStar x
-    have hp := pl_onestep_from_sgc hL hμ hρ hc_nn hη_pos.le le_rfl
+    have hp := pl_onestep_from_sgc (σSq := 0) hL hμ hρ hc_nn hη_pos.le le_rfl
       (sub_nonneg.mpr (hpl.1 x)) (hpl.2 x) (by linarith [hsgc x])
+    rw [mul_zero, add_zero] at hp
     linarith
   simpa using trajExpectWO_unroll_exact hBn (mbStepWO (B := B) g ηStar) (fun x => F x - fStar) hq0 hq1 hstep t x₀
 
@@ -1171,7 +1171,6 @@ theorem nonquad_wo_eval_dichotomy {n : ℕ} (h2 : 2 ≤ n) (ρ : ℝ) :
     have hB_ne : (B : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     unfold evalFactorWO sampleCoeffWO
     field_simp [hB_ne, hn1_pos.ne']
-    ring
   have hdiff : ∀ B₁ B₂ : ℕ, 1 ≤ B₁ → 1 ≤ B₂ →
       evalFactorWO n B₁ ρ - evalFactorWO n B₂ ρ =
         ((B₁ : ℝ) - (B₂ : ℝ)) * (((n : ℝ) - ρ) / ((n : ℝ) - 1)) := by
@@ -1184,11 +1183,13 @@ theorem nonquad_wo_eval_dichotomy {n : ℕ} (h2 : 2 ≤ n) (ρ : ℝ) :
   refine ⟨hlin, hdiff, ?_, ?_, ?_⟩
   · intro hρ B hB2 _
     have hd := hdiff B 1 (by omega) le_rfl
-    have hB_gt : (0 : ℝ) < (B : ℝ) - (1 : ℕ) := by
+    have hB_gt : (0 : ℝ) < (B : ℝ) - 1 := by
       have : (1 : ℝ) < B := by exact_mod_cast (by omega : 1 < B)
-      simpa using sub_pos.mpr this
+      linarith
     have hsl : 0 < ((n : ℝ) - ρ) / ((n : ℝ) - 1) := div_pos (sub_pos.mpr hρ) hn1_pos
-    nlinarith
+    have hmul : 0 < ((B : ℝ) - 1) * (((n : ℝ) - ρ) / ((n : ℝ) - 1)) := mul_pos hB_gt hsl
+    push_cast at hd
+    linarith
   · intro hρ B hB1 hBn
     rw [hlin B hB1 hBn, hρ]
     field_simp [hn1_pos.ne']
@@ -1243,15 +1244,19 @@ theorem nonquad_noninterp_target_phase_transition_wr {n B : ℕ} (hn : 0 < n) (h
     dsimp only [ηNoise, Bcrit]
     rw [div_le_div_iff₀ (mul_pos hL hBρ_pos) (mul_pos hL hσ)]
     have hμε_pos : 0 < μ * ε := mul_pos hμ hε
+    have hBL_pos : 0 < (B : ℝ) * L := mul_pos hB_pos hL
     constructor
     · intro h
-      have h1 : σSq ≤ ((B : ℝ) + (ρ - 1)) * (μ * ε) := by nlinarith
+      have h1 : σSq ≤ ((B : ℝ) + (ρ - 1)) * (μ * ε) := by
+        apply le_of_mul_le_mul_left _ hBL_pos
+        linarith
       have := (div_le_iff₀ hμε_pos).mpr h1
       linarith
     · intro h
       have h1 : σSq ≤ ((B : ℝ) + (ρ - 1)) * (μ * ε) :=
         (div_le_iff₀ hμε_pos).mp (by linarith)
-      nlinarith
+      have := mul_le_mul_of_nonneg_left h1 hBL_pos.le
+      linarith
   have hphase1 : σSq / ρ ≤ μ * ε → Bcrit ≤ 1 ∧ ηAdm = ηCurv := by
     intro h
     have hρ_pos : 0 < ρ := by linarith
@@ -1281,7 +1286,12 @@ theorem nonquad_noninterp_target_phase_transition_wr {n B : ℕ} (hn : 0 < n) (h
           have h1 : μ * ε * ((B : ℝ) + (ρ - 1)) = σSq := by
             have h2 : σSq / (μ * ε) = (B : ℝ) + (ρ - 1) := by linarith
             rw [← h2]; field_simp [(mul_pos hμ hε).ne']
-          nlinarith
+          have hgoal : μ * ε * (B : ℝ) * (L * ((B : ℝ) + (ρ - 1))) = (B : ℝ) * (L * σSq) := by
+            calc μ * ε * (B : ℝ) * (L * ((B : ℝ) + (ρ - 1)))
+                = (B : ℝ) * L * (μ * ε * ((B : ℝ) + (ρ - 1))) := by ring
+              _ = (B : ℝ) * L * σSq := by rw [h1]
+              _ = (B : ℝ) * (L * σSq) := by ring
+          exact hgoal.le
         exact (min_eq_left hle').trans (le_antisymm hle' hge')
       · have hlt : ηNoise < ηCurv := lt_of_not_ge (mt hiff.mp (by intro h; exact heq (le_antisymm hle h)))
         exact min_eq_right hlt.le
@@ -1426,10 +1436,12 @@ theorem nonquad_expected_smoothness_pl_conv_wr {n B : ℕ} (hn : 0 < n) (hB : 0 
     have hgap : 0 ≤ F x - FStar := sub_nonneg.mpr (hpl.1 x)
     have hpl_x := hpl.2 x
     have hprod : L * (1 + c * (Lmax / μ - 1)) * ηStar = 1 := by
-      dsimp only [ηStar]
       have hden : 0 < 1 + c * (Lmax / μ - 1) :=
         add_pos_of_pos_of_nonneg one_pos (mul_nonneg hc_nn hratio_nn)
-      field_simp [hL.ne', hden.ne']
+      have hrew : L * (1 + c * (Lmax / μ - 1)) * ηStar =
+          (L * (1 / L)) * ((1 + c * (Lmax / μ - 1)) * (1 / (1 + c * (Lmax / μ - 1)))) := by
+        dsimp only [ηStar]; ring
+      rw [hrew, mul_one_div_cancel hL.ne', mul_one_div_cancel hden.ne', mul_one]
     have hv : (L * c * ηStar ^ 2 / 2) * empVar (fun i => g i x) ≤
         (L * c * ηStar ^ 2 / 2) * (2 * Lmax * (F x - FStar) + σInt - ‖empMean (fun i => g i x)‖ ^ 2) :=
       mul_le_mul_of_nonneg_left hes (by positivity)
@@ -1456,8 +1468,16 @@ theorem nonquad_expected_smoothness_pl_conv_wr {n B : ℕ} (hn : 0 < n) (hB : 0 
     have hmul : (L * c * Lmax * ηStar ^ 2 - 2 * μ * ηStar * (1 - L * ηStar / 2 * (1 - c))) *
         (F x - FStar) ≤ -(μ * ηStar) * (F x - FStar) :=
       mul_le_mul_of_nonneg_right hrate hgap
-    nlinarith [hd', hv, hpl_step, hmul]
-  have hunr := trajExpectWR_unroll hn (mbStepWR g ηStar) (fun x => F x - FStar)
+    have hcomb1 : unifExpectWR (fun idx : Fin B → Fin n => F (mbStepWR (B := B) g ηStar x idx)) ≤
+        F x - ηStar * (1 - L * ηStar / 2 * (1 - c)) * ‖empMean (fun i => g i x)‖ ^ 2 +
+          L * c * Lmax * ηStar ^ 2 * (F x - FStar) + d := by
+      dsimp only [d]; linarith [hd', hv]
+    have hcomb2 : F x - ηStar * (1 - L * ηStar / 2 * (1 - c)) * ‖empMean (fun i => g i x)‖ ^ 2 +
+          L * c * Lmax * ηStar ^ 2 * (F x - FStar) + d - FStar ≤
+        qStar * (F x - FStar) + d := by
+      dsimp only [qStar]; linarith [hpl_step, hmul]
+    linarith
+  have hunr := trajExpectWR_unroll hn (mbStepWR (B := B) g ηStar) (fun x => F x - FStar)
     hq0 hq1 (by positivity) hstep t x₀
   have hfl : d / (1 - qStar) = (L * c * ηStar / (2 * μ)) * σInt := by
     dsimp only [d, qStar]
@@ -1521,10 +1541,12 @@ lemma isLSmooth_real_of_second_deriv_abs_le {L : ℝ} {f f' f'' : ℝ → ℝ}
     have h1 := (hf t).sub_const (f x)
     have h2 : HasDerivAt (fun s : ℝ => f' x * (s - x)) (f' x) t := by
       have := ((hasDerivAt_id t).sub_const x).const_mul (f' x)
-      convert this using 1; ring
+      simpa [mul_one] using this
     have h3 : HasDerivAt (fun s : ℝ => (L / 2) * (s - x) ^ 2) (L * (t - x)) t := by
-      have := (((hasDerivAt_id t).sub_const x).pow 2).const_mul (L / 2)
-      convert this using 1; ring
+      have hd := (((hasDerivAt_id t).sub_const x).pow 2).const_mul (L / 2)
+      refine (hd.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)).congr_deriv ?_
+      simp only [Nat.cast_ofNat, pow_one, mul_one, id_eq]
+      ring
     exact (h1.sub h2).sub h3
   have hg_lip : ∀ t : ℝ, (x ≤ t → f' t - f' x ≤ L * (t - x)) ∧
       (t ≤ x → L * (t - x) ≤ f' t - f' x) := by
@@ -1562,7 +1584,7 @@ lemma isLSmooth_real_of_second_deriv_abs_le {L : ℝ} {f f' f'' : ℝ → ℝ}
         (fun s _ => (hh s).differentiableAt.differentiableWithinAt)
         (fun s hs => by
           rw [(hh s).deriv]
-          linarith [(hg_lip s).2 (show s ≤ x from interior_subset hs)])
+          linarith [(hg_lip s).2 (le_of_lt (by simpa [interior_Iic] using hs))])
       exact hmono hyx (Set.right_mem_Iic) hyx
   have hhx : h x = 0 := by simp [h]
   have hinner : inner ℝ (f' x) (y - x) = f' x * (y - x) := by simp [mul_comm]
@@ -1608,7 +1630,7 @@ theorem nonconvexPLObj_smooth_and_pl :
   have hpl : IsMuPL (1 / 27 : ℝ) 0 nonconvexPLObj nonconvexPLGrad := by
     refine ⟨fun x => by unfold nonconvexPLObj; positivity, fun x => ?_⟩
     have hsin_le : (Real.sin x) ^ 2 ≤ x ^ 2 := by
-      have := Real.abs_sin_le_abs x
+      have := Real.abs_sin_le_abs (x := x)
       nlinarith [sq_abs (Real.sin x), sq_abs x]
     have hf_le : nonconvexPLObj x ≤ (3 / 2 : ℝ) * x ^ 2 := by
       unfold nonconvexPLObj; linarith
@@ -1665,7 +1687,6 @@ theorem nonconvex_pl_nsr_interp_vs_noisy :
     simp only [empVar, hmeanN, gNoisy, Fin.sum_univ_two, Fin.isValue, ↓reduceIte,
       Fin.one_eq_zero_iff, Real.norm_eq_abs, sq_abs]
     norm_num
-    ring
   have hconv : ∀ (t : ℕ) (x₀ : ℝ),
       trajExpectWR (B := 1) (mbStepWR gInterp (4 / 15 : ℝ)) nonconvexPLObj t x₀ ≤
         (401 / 405 : ℝ) ^ t * nonconvexPLObj x₀ := by
@@ -1682,14 +1703,16 @@ theorem nonconvex_pl_nsr_interp_vs_noisy :
     have hη : 1 / ((3 : ℝ) * (1 + sampleCoeffWR 1 * (5 / 4 - 1))) = 4 / 15 := by
       unfold sampleCoeffWR; norm_num
     have hq : 1 - (1 / 27 : ℝ) * (4 / 15) = 401 / 405 := by norm_num
-    simpa [hη, hq] using hlin.2.2
+    have hres := hlin.2.2
+    simp only [hη, hq, sub_zero] at hres
+    exact hres
   have hdiv : ∀ M : ℝ, 0 < M → ∃ δ : ℝ, 0 < δ ∧ ∀ x : ℝ, 0 < |x| → |x| < δ →
       M < empVar (fun i => gNoisy i x) / ‖nonconvexPLGrad x‖ ^ 2 := by
     intro M hM
     refine ⟨1 / (3 * (M + 1)), by positivity, fun x hx0 hxδ => ?_⟩
     rw [hvarN, Real.norm_eq_abs, sq_abs]
     have hsin_le : |Real.sin (2 * x)| ≤ 2 * |x| := by
-      calc |Real.sin (2 * x)| ≤ |2 * x| := Real.abs_sin_le_abs (2 * x)
+      calc |Real.sin (2 * x)| ≤ |2 * x| := Real.abs_sin_le_abs (x := 2 * x)
         _ = 2 * |x| := by rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     have hg_le : |nonconvexPLGrad x| ≤ 3 * |x| := by
       unfold nonconvexPLGrad
@@ -1773,8 +1796,9 @@ theorem interp2D_dynamic_nsr_jump_and_proxy_failure :
   have hgn : ∀ x : EuclideanSpace ℝ (Fin 2), ‖gradF x‖ ^ 2 = (x 0) ^ 2 + 16 * (x 1) ^ 2 := by
     intro x
     rw [hmean x, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
-    simp [Real.norm_eq_abs, mul_pow, sq_abs]
-    ring
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      Real.norm_eq_abs, mul_pow, sq_abs]
+    norm_num
   have hvar : ∀ x : EuclideanSpace ℝ (Fin 2),
       empVar (fun i => interp2DG i x) = 4 * (x 0) ^ 2 + 4 * (x 1) ^ 2 := by
     intro x
