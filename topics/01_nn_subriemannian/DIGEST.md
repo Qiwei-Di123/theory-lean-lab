@@ -9162,3 +9162,31 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 ### 审阅结论（防作弊审计）
 - **锁死了什么**：`lake build` **`8051/8051` jobs 全部通过**（`A45` 仅 **`32s`** 编译完毕，`TheoryLab` `4.2s`，**0 错误、0 `sorry`**，仅 3 个无害未使用参数提示）；`check_integrity.py` 通过（**`306` 个 Lean 文件、0 `sorry`、0 自定义公理**）；全库 **`3,689`** 条声明（`76,367` 常量）公理审计 **`ALL KERNEL AXIOMS CLEAN!`**（全部 `⊆ [propext, Quot.sound, Classical.choice]`），`A45AttnTruePL` 尾段 `32/32` 条公开声明逐字确认干净。
 - **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实列出固定 `B`、小初值残差 `e₀ ≤ q R_* / 4` 与 `d = 1` 实例范围；`A-3` 保持 `🟡 PROTOTYPE`；`O-1` 保持 `✅ SOLID exact-oracle / 🟡 PROTOTYPE practical optimizer`）。
+
+---
+
+## `M39` (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | 第 `307` 个 Lean 文件，收官全部 3 条旗舰跨支柱目标！) — 同批次协方差估计通过后验谱收缩打破高斯批大小 No-Go 定理
+- **状态**：`🟢 VERIFIED`（后验/残差协方差/塔式分解/Cauchy/双特征值定律 **`FULL_TARGET` / `EXACT_INSTANCE`**，一般 `(m, n)` 宽矩阵单调与向下修正 **`CONDITIONAL` / `CONDITIONAL_TRANSFER`**，`1×2` 高斯见证 **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**，整体 **`MINOR_DIFF`** | Commit `e761bad` | CI run `52936846219`, job `163893008898` | `307` 个 Lean 文件，`8052/8052` jobs）
+
+### 一句话白话
+在 `M37` 里，协方差和噪声梯度彼此独立，调优学习率 `h*` 后最优指数 `a*` 与批大小 `B` **完全无关**（batch-size no-go）；现在改用**同一批样本 `X ∈ ℝ^{n×N}`** 同时计算经验协方差 `S = (1/N) X Xᵀ` 和带噪梯度 `G = (1/N)(E X - Ξ) Xᵀ`，真正的贝叶斯后验均值会精确变成带岭收缩的 **`𝔼[E | G, X] = G (S + δ_N I)⁻¹`**（`δ_N = σ_ε² / (N σ_w²)`）——这让**即使优化完学习率 `h*`，最优极分解指数 `a_N*` 也会随批大小 `N` 严格单调上升并逼近 `b + 1`**，彻底打破了 `M37` 的批大小 No-Go！
+
+### 成立前提（与被 Lean 逼出的隐藏假设 / 审阅注记）
+- **核心前提与零代理构建**：
+  1. 在 Mathlib 原生 Lebesgue 密度高斯概率空间 `stdGaussMeasure (m * n + m * N)` 上真实构造 `(E, Ξ)`，通过 Householder 正交反射不变性（`householder_measurePreserving_stdGauss`）严格证明条件期望 **`μ[E_{ij} | σ(G)] =ᵐ (G (S + δ_N I)⁻¹)_{ij}`** 与残差协方差 **`δ_{ii'} (σ_ε² / N) K_{jj'}`**，**任意 `(m, n, N ≥ 1)` 与任意 `X`（甚至奇异 `S`！）均成立**；
+  2. 通过有限时间 Laplace 积分 `∫₀ᵀ` 锁死 Cauchy 核正定性与零点特征，以及任意正交基 `W` 下的同单调/反单调符号律；
+  3. 对双特征值 `{s_L, s_H}` 证明 `a_N* = b + log((s_H + δ_N)/(s_L + δ_N)) / log(s_H / s_L)` 是对**所有 `G`** 成立的精确全局最优解，严格夹在 `(b + p_L(N), b + p_H(N))` 之间并随 `N → ∞` 单调趋向 `b + 1`；
+  4. **早期数值笔误被 Lean 抓出并修复**：前序会话中 `hhi` 误以为 `shrink 4 (1/4) ≤ 8/9`，实际上 `4 / (4 + 1/4) = 16/17 > 8/9`，已改用精确有理界 `(17/5)^9 < 4^8` 严格证明 `a₄* < 25/18`！
+- **透明审阅注记（`MINOR_DIFF`）**：
+  - **(a)** 一般 `(m, n)` 矩阵的局部化定理 `exponent_localization_of_const_g` 与宽矩阵向下修正 `wide_strict_downward_correction_fixed_h` / `wide_strict_downward_correction_lr_opt` 将 `f`/`g` 的单调性及 `HasMatDerivAt Proj` 作为假设输入，尚未在 Lean 中一般化证明 `m ≥ 2` 矩阵平方根导数 `symSqrt_hasMatDerivAt_of_sq`（而在 `1×2` 高斯见证中已全程免假设闭环验证！）；
+  - **(b)** 条件在固定样本矩阵 `X`（固定 `S`）上，未对随机 Wishart `X` 分布再求外层期望。因此 **`M-1` 诚实保持 `🟡 PROTOTYPE`**。
+
+### 极简具体例子（`m39_same_batch_wide_1x2_witness`）
+- **最小宽矩阵 `1×2` 同批次高斯模型**：取 `m = 1, n = 2, N = 2, X = diag(2√2, √2)`（得 `S = diag(4, 1)`）、`σ_w = σ_ε = 1`（故 `δ₂ = 1/2`）、`b = 1/2`、`Rmat = diag(1/2, 1)`。
+  - **精确后验**：`K = (S + ½ I)⁻¹ = diag(2/9, 2/3)`，残差方差分别为 `1/9` 与 `1/3`；
+  - **批大小驱动的严格跃升**：`N = 2` 时参考指数 `a₂* = 1/2 + log 3 / log 4` 满足 **`7/6 < a₂* < a₄* < 25/18 < 3/2`**，且 `a_N* → 3/2`（打破批大小 No-Go！）；
+  - **宽矩阵严格向下修正**：在 `stdGaussMeasure 4` 上严格证明坐标超平面零测（`μ{G₀₀ = 0 ∨ G₀₁ = 0} = 0`）并做控制收敛积分求导后，无论是**任意固定步长 `h > 0`** 还是**优化步长后的风险 `1 - ½ f(a)² / g(a)`**，全局最优指数都**严格满足 `a* < a₂* < 25/18`**！
+
+### 审阅结论（防作弊审计）
+- **锁死了什么**：`lake build` **`8052/8052` jobs 全部通过**（`M39` **`55s`** 编译，`TheoryLab` `4.0s`，**0 错误、0 `sorry`**，仅 1 条无害 `<;>` 风格提示）；`check_integrity.py` 通过（**`307` 个 Lean 文件、0 `sorry`、0 自定义公理**）；公理审计 **`passed`**（尾段 `30/30` 条 `M39SampleBatchPolar` 公开定理逐字确认 `⊆ [propext, Classical.choice, Quot.sound]`）。
+- **与原推导有无缩水**：评定为 **`MINOR_DIFF`**（已诚实标注一般 `m ≥ 2` 矩阵 `f/g` 导数前提与固定 `X` 条件范围；`M-1` 保持 `🟡 PROTOTYPE`）。**至此，Referee R2 指定的 3 条旗舰跨支柱统一目标（`D-ORDER-OBS`、`A-ATTN-TRUE-PL`、`M-SAMPLE-POLAR`）已全部 `🟢 VERIFIED`！**
