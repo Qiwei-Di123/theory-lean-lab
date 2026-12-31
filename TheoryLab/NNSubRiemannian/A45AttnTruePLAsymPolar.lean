@@ -74,6 +74,13 @@ private lemma quad_det_tr_ge (a b c x y : ℝ) :
       (a * c - b ^ 2) * (x ^ 2 + y ^ 2) = (a * x + b * y) ^ 2 + (b * x + c * y) ^ 2 := by ring
   linarith [sq_nonneg (a * x + b * y), sq_nonneg (b * x + c * y)]
 
+private lemma exp_sq_le_three {x : ℝ} (hx : x ≤ 1 / 2) : Real.exp x ^ 2 ≤ 3 := by
+  rw [← Real.exp_nat_mul]
+  have hle : ((2 : ℕ) : ℝ) * x ≤ 1 := by
+    rw [Nat.cast_ofNat]; linarith
+  calc Real.exp (((2 : ℕ) : ℝ) * x) ≤ Real.exp 1 := Real.exp_le_exp.mpr hle
+    _ ≤ 3 := by linarith [Real.exp_one_lt_d9]
+
 private lemma exp_sub_one_le_exp_mul {x : ℝ} :
     Real.exp x - 1 ≤ Real.exp x * x := by
   have h := Real.add_one_le_exp (-x)
@@ -1853,7 +1860,10 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
     calc ((1 + K * Rs / (L : ℝ)) ^ L - 1) * (h * M / (K * Rs))
         ≤ (Real.exp (K * Rs) * (K * Rs)) * (h * M / (K * Rs)) :=
           mul_le_mul_of_nonneg_right hpow (div_nonneg (mul_nonneg hh0.le hM0.le) hKRs_pos.le)
-      _ = Real.exp (K * Rs) * h * M := by field_simp [hKRs_pos.ne']
+      _ = Real.exp (K * Rs) * h * M := by
+          have hc : ∀ a b c : ℝ, c ≠ 0 → (a * c) * (b / c) = a * b := fun a b c hc => by
+            field_simp [hc]
+          rw [hc (Real.exp (K * Rs)) (h * M) (K * Rs) hKRs_pos.ne', ← mul_assoc]
   -- 4. Combine `e'² = e² + 2 (φ 1 - φ 0) + ‖res' - res‖² ≤ (e - h q / 2)²`!
   have hsq_exp : e' ^ 2 = e ^ 2 + 2 * (φ 1 - φ 0) + tokNormSq (fun i => res' i - res i) := by
     have h1 : φ 1 - φ 0 = tokInner res (fun i => res' i - res i) := by
@@ -1871,15 +1881,10 @@ theorem asymPolar_one_step_progress {T d L : ℕ} {ε M_B r l u σ h : ℝ}
     refine Finset.sum_congr rfl fun i _ => ?_
     have : res' i = res i + (res' i - res i) := by abel
     conv_lhs => rw [this, norm_add_sq_real]
-    ring
   have hrem_sq : tokNormSq (fun i => res' i - res i) ≤ 3 * h ^ 2 * M ^ 2 := by
     have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hout_diff 2
     rw [Real.sq_sqrt (tokNormSq_nonneg _)] at hsq
-    have hexp2 : Real.exp (K * Rs) ^ 2 ≤ 3 := by
-      rw [← Real.exp_nat_mul]
-      have hle : (2 : ℕ) * (K * Rs) ≤ 1 := by push_cast; linarith
-      calc Real.exp ((2 : ℕ) * (K * Rs)) ≤ Real.exp 1 := Real.exp_le_exp.mpr hle
-        _ ≤ 3 := by linarith [Real.exp_one_lt_d9]
+    have hexp2 : Real.exp (K * Rs) ^ 2 ≤ 3 := exp_sq_le_three hKR
     calc tokNormSq (fun i => res' i - res i)
         ≤ Real.exp (K * Rs) ^ 2 * (h ^ 2 * M ^ 2) := by
             have : (Real.exp (K * Rs) * h * M) ^ 2 = Real.exp (K * Rs) ^ 2 * (h ^ 2 * M ^ 2) := by ring
@@ -1955,7 +1960,10 @@ theorem preNorm_attn_aggFrame_asymPolar_hitting {T d L : ℕ} {ε M_B r l u σ h
         rw [preNormAttnState.eq_2, dif_pos (show k < L by omega)]
         rw [ihk]
         simp [hW0, attnOut, matCLM_zero]
-    simp [e, hst L le_rfl]
+    have hfun : (fun i => preNormAttnState ε (1 / (L : ℝ)) B (W 0) X₀ L i - YStar i) =
+        fun i => X₀ i - YStar i := by
+      funext i; rw [congrFun (hst L le_rfl) i]
+    exact congrArg (fun f => Real.sqrt (tokNormSq f)) hfun
   have hball : ∀ t : ℕ, (t : ℝ) * h ≤ Rs → ∀ ℓ, SpecLe (W t ℓ) Rs := fun t ht ℓ => by
     have hstep_bd : ∀ k : ℕ, ∀ ℓ, SpecLe (W k ℓ) ((k : ℝ) * h) := by
       intro k
