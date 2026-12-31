@@ -146,8 +146,10 @@ private lemma frobInner_mul_orthDiag_eq_sum_local {m n : ℕ} {Q : Matrix (Fin n
         = A * Q * Matrix.diagonal d * (Qᵀ * Q) := by simp only [Matrix.mul_assoc]
       _ = A * Q * Matrix.diagonal d := by rw [hQ2, Matrix.mul_one]
   rw [hAQ]; unfold frobInner
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
-    Matrix.mul_diagonal]
+  have hL : (A * Q)ᵀ * (A * Q * Matrix.diagonal d) = ((A * Q)ᵀ * (A * Q)) * Matrix.diagonal d := by
+    rw [Matrix.mul_assoc]
+  rw [hL]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_diagonal, Matrix.mul_apply, Matrix.transpose_apply]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
@@ -695,7 +697,10 @@ private lemma frobNormNS_cert_right {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
   by_cases hG0 : frobNorm G = 0
   · have hf0 : frobNormNS a b c k G = 0 := by simp [frobNormNS, hG0]
     rw [hf0, hG0]
-    refine ⟨by simp [frobInner, Matrix.trace, Matrix.diag], ?_, ⟨hβ, fun v => by simp [dotProduct]⟩⟩
+    refine ⟨by simp [frobInner, Matrix.trace, Matrix.diag], ?_,
+      ⟨hβ, fun v => by
+        simp only [Matrix.zero_mulVec, dotProduct_zero]
+        exact mul_nonneg (sq_nonneg β) (Finset.sum_nonneg fun i _ => mul_self_nonneg (v i))⟩⟩
     rw [frobNormSq_eq_sum]; simp only [Matrix.zero_apply, ne_eq, OfNat.ofNat_ne_zero,
       not_false_eq_true, zero_pow, Finset.sum_const_zero]
     exact mul_nonneg (sq_nonneg β) (Nat.cast_nonneg n)
@@ -961,7 +966,7 @@ theorem finiteNS_asym_lyapunov_one_step {m n : ℕ}
     rw [frobInner_mul_right_orthDiag_local, Matrix.mul_assoc X, orthDiag_rpow_mul_local hQ2 hc]
     have hf : (fun i => c i ^ ((-b + (1 + b - a) / 2) + (-b + (1 + b - a) / 2))) =
         (fun i => c i ^ (1 - (a + b))) := funext fun i => by congr 1; ring
-    rw [hf]
+    rw [hf, frobInner_comm_local]
   unfold asymLyap
   rw [hsub, ← mul_sub, hexp, hlin, hquad]
   ring
@@ -1282,7 +1287,7 @@ theorem finiteNS_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   set V_thr : ℝ := η ^ 2 * β ^ 4 * w_max ^ 2 * rMin ^ 2 / (2 * α ^ 2 * w_min)
   have hB_eq : B_abs = V_thr + Δ := by
     dsimp only [B_abs, V_thr, Δ]
-    field_simp [hα_pos.ne', hw_min_pos.ne']; ring
+    field_simp [hα_pos.ne', hw_min_pos.ne']
   have hdrop_above : ∀ t, V_thr < V t → V (t + 1) < V t - Δ := fun t ht => by
     have h2wV_nn : 0 ≤ 2 * w_min * V t :=
       mul_nonneg (mul_nonneg (by norm_num) hw_min_pos.le)
@@ -1292,7 +1297,9 @@ theorem finiteNS_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
         dsimp only [Δ]; ring
       have hpos : 0 < 2 * α ^ 2 * w_min := by positivity
       have hlt : η ^ 2 * β ^ 4 * w_max ^ 2 * rMin ^ 2 < (2 * α ^ 2 * w_min) * V t := by
-        dsimp only [V_thr] at ht; rwa [div_lt_iff₀ hpos] at ht
+        have ht' : η ^ 2 * β ^ 4 * w_max ^ 2 * rMin ^ 2 / (2 * α ^ 2 * w_min) < V t := ht
+        have := (div_lt_iff₀ hpos).mp ht'
+        linarith
       have hmul : η ^ 4 * β ^ 4 * w_max ^ 2 * rMin ^ 2 <
           (η * α) ^ 2 * (2 * w_min * V t) := by
         have hstep := mul_lt_mul_of_pos_left hlt (sq_pos_of_pos hη)
@@ -1685,8 +1692,10 @@ theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} [NeZero k]
       · dsimp only [eu]; rw [(hz_step t).1, hrt1]; field_simp [show s - r t ≠ 0 by linarith]; ring
       · dsimp only [ev]; rw [(hz_step t).2, hrt1]; field_simp [show s - r t ≠ 0 by linarith]; ring
     have h112 : (1 : Fin k) + 1 = 2 := by
-      show ((1 : ℕ) : Fin k) + ((1 : ℕ) : Fin k) = ((2 : ℕ) : Fin k)
-      rw [← Nat.cast_add]
+      apply Fin.ext
+      rw [Fin.val_add]
+      change (1 % k + 1 % k) % k = 2 % k
+      rw [← Nat.add_mod]
     have hG2_eq : u2 (G (t + 2)) = u2 (G t) ∧ v2 (G (t + 2)) = v2 (G t) := by
       have hz2 := hz_step (t + 1)
       have hidx : t + 1 + 1 = t + 2 := by rw [add_assoc, h112]
@@ -1715,18 +1724,31 @@ theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} [NeZero k]
     rw [hidx, h] at h2
     exact h2.trans h1.symm
   rcases hex_lt with ⟨t₀, ht₀⟩
-  have hall_off : ∀ j : ℕ, R ((t₀ + Nat.cast j) + 2) = R (t₀ + Nat.cast j) := fun j => by
+  let step1 : Fin k → Fin k := fun u => u + 1
+  have hall_off : ∀ j : ℕ, R (step1^[j] t₀ + 2) = R (step1^[j] t₀) := fun j => by
     induction j with
     | zero => simpa using hfix2 t₀ ht₀
     | succ j ih =>
-      have hstep' := hdet_step2 (t₀ + Nat.cast j) ih
-      have hidx : t₀ + (Nat.cast (j + 1) : Fin k) = t₀ + Nat.cast j + 1 := by
-        rw [Nat.cast_add, Nat.cast_one, add_assoc]
-      rw [hidx]; exact hstep'
+      rw [Function.iterate_succ_apply']
+      exact hdet_step2 (step1^[j] t₀) ih
+  have hiter_val : ∀ j : ℕ, (step1^[j] t₀).val = (t₀.val + j) % k := fun j => by
+    induction j with
+    | zero => simp [Nat.mod_eq_of_lt t₀.isLt]
+    | succ j ih =>
+      rw [Function.iterate_succ_apply']
+      dsimp only [step1]
+      rw [Fin.val_add, ih]
+      change ((t₀.val + j) % k + 1 % k) % k = (t₀.val + (j + 1)) % k
+      rw [← Nat.add_mod, add_assoc]
   intro t
-  have hres := hall_off (t - t₀).val
-  have heq : t₀ + (Nat.cast (t - t₀).val : Fin k) = t := by
-    rw [Fin.natCast_val, Fin.cast_id, add_sub_cancel]
+  let j : ℕ := t.val + k - t₀.val
+  have heq : step1^[j] t₀ = t := by
+    apply Fin.ext
+    rw [hiter_val]
+    have hadd : t₀.val + j = t.val + k := by
+      have := t₀.isLt; dsimp only [j]; omega
+    rw [hadd, Nat.add_mod_right, Nat.mod_eq_of_lt t.isLt]
+  have hres := hall_off j
   rwa [heq] at hres
 
 /-- **O51 Theorem 4e (`asymPolar_mat2_det_pos_open_period2_trap`)**: Explicit open-set condition
