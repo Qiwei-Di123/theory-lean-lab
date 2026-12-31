@@ -558,7 +558,10 @@ theorem fIndepWide_pos_and_kantorovich_zero_deriv {m n : ℕ} (hm : 1 ≤ m) (hm
         (continuous_apply j).comp (continuous_apply i))
     have hdet_m : Measurable (fun z : Fin (m * n + m * n) → ℝ => (gaussX z * (gaussX z)ᵀ).det) :=
       hdet_c.measurable.comp (measurable_pi_lambda _ fun i => measurable_pi_lambda _ fun j => by
-        simp only [Matrix.mul_apply, Matrix.transpose_apply]
+        have heq : (fun z : Fin (m * n + m * n) → ℝ => (gaussX z * (gaussX z)ᵀ) i j) =
+            fun z => ∑ l : Fin n, gaussX z i l * gaussX z j l := by
+          funext z; simp [Matrix.mul_apply, Matrix.transpose_apply]
+        rw [heq]
         exact Finset.measurable_sum _ fun l _ => (measurable_gaussX_entry i l).mul (measurable_gaussX_entry j l))
     have hm_set : MeasurableSet {z | (gaussX z * (gaussX z)ᵀ).det ≠ 0} :=
       (measurableSet_eq_fun hdet_m measurable_const).compl
@@ -1358,10 +1361,14 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
           intro h0; have h := congrArg Matrix.det hsq.2
           rw [Matrix.det_mul, h0, zero_mul] at h; exact hz_b h.symm
         have hPb_eq : P_b = A_b * (spdSqrt (A_bᵀ * A_b))⁻¹ := by
-          dsimp only [P_b, tallPolarOp]; unfold polarMat
-          simp only [O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_transpose]
           have hdet_b' : (A_bᵀ * A_b).det ≠ 0 := hz_b
-          rw [if_pos hdet_b', O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_mul, Matrix.transpose_transpose, (isSPD_inv hsq.1).1]
+          have htmp : P_b = (O46WidePolarMatrixAe.toMat (if (A_bᵀ * A_b).det ≠ 0 then
+              O46WidePolarMatrixAe.ofMat ((spdSqrt (A_bᵀ * A_b))⁻¹ * A_bᵀ) else 0))ᵀ := by
+            dsimp only [P_b, tallPolarOp]; unfold polarMat
+            simp only [O46WidePolarMatrixAe.toMat_ofMat, Matrix.transpose_transpose]
+            rfl
+          rw [htmp, if_pos hdet_b', O46WidePolarMatrixAe.toMat_ofMat,
+            Matrix.transpose_mul, Matrix.transpose_transpose, (isSPD_inv hsq.1).1]
         have hSeq : S_b = spdSqrt (A_bᵀ * A_b) := by
           have hmul : A_bᵀ * A_b = spdSqrt (A_bᵀ * A_b) * spdSqrt (A_bᵀ * A_b) := hsq.2.symm
           dsimp only [S_b]
@@ -1472,7 +1479,10 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
         dsimp only [A_a, A_b, D]
         rw [Matrix.mul_assoc, scaleMat_mul hQ2 hc, show (1 / 2 - b) + (b - a) = 1 / 2 - a by ring]
       have hSa_eq : S_a = S_b * D := by
-        dsimp only [S_a, S_b]; rw [hPa_eq_Pb, hAa_eq, Matrix.mul_assoc]
+        calc S_a = P_aᵀ * A_a := rfl
+          _ = P_bᵀ * (A_b * D) := by rw [hPa_eq_Pb, hAa_eq]
+          _ = (P_bᵀ * A_b) * D := (Matrix.mul_assoc _ _ _).symm
+          _ = S_b * D := rfl
       have hcomm1 : S_b * D = D * S_b := by
         have hsym := hpa.2.psd.1
         rw [hSa_eq, Matrix.transpose_mul, scaleMat_transpose, hpb.2.psd.1] at hsym
@@ -1551,10 +1561,16 @@ theorem m37_tall_square_gaussian_full_target {m n : ℕ} (hn : 1 ≤ n) (hnm : n
           frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
           frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat))) = 1 :=
         le_antisymm prob_le_one (hu ▸ measure_mono hsub)
-      exact (integral_pos_iff_support_of_nonneg_ae hdiff_nn (hint_b.sub hint_a)).mpr
-        (by rw [h1]; exact ENNReal.zero_lt_one)
-    rw [integral_sub hint_b hint_a] at hdiff_pos
-    dsimp only [f, fIndepTall]; linarith
+      have hpos_m : (0 : ENNReal) < μ (Function.support (fun z =>
+          frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) -
+          frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat))) := by
+        rw [h1]; exact ENNReal.zero_lt_one
+      exact (integral_pos_iff_support_of_nonneg_ae hdiff_nn (hint_b.sub hint_a)).mpr hpos_m
+    have hsub_eq := integral_sub hint_b hint_a
+    have hlt_sub : 0 < ∫ z, frobInner (gaussX z) (tallPolarOp Q c b (fun i j => gaussX z i j) * Rmat) ∂μ -
+        ∫ z, frobInner (gaussX z) (tallPolarOp Q c a (fun i j => gaussX z i j) * Rmat) ∂μ := by
+      rwa [← hsub_eq]
+    exact sub_pos.mp hlt_sub
   refine ⟨fun B hB τ i j => noisyGrad_posterior_condExp hB i j, ?_, hg_const, hf_strict, ?_⟩
   · intro B hB τ h a
     have hr := gaussian_postStepRisk_eq_oneStepRisk (m := m) (n := n) (τ := τ) (h := h) hB
