@@ -376,7 +376,7 @@ theorem psd_quadForm_upper_tail {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
       rw [hspec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
       have : Qᵀ.mulVec (Q.mulVec (Pi.single i 1)) = Pi.single i 1 := by
         rw [Matrix.mulVec_mulVec, hQ2, Matrix.one_mulVec]
-      rw [this, show (Matrix.diagonal μ).mulVec (Pi.single i 1) = μ i • Pi.single i 1 by
+      rw [this, show (Matrix.diagonal μ).mulVec (Pi.single i (1 : ℝ)) = μ i • Pi.single i (1 : ℝ) by
         ext k; simp [Matrix.mulVec_diagonal, Pi.single_apply], Matrix.mulVec_smul]
     rw [hBv, dotProduct_smul, smul_eq_mul] at hv
     have hvv : dotProduct v v = 1 := by
@@ -494,7 +494,7 @@ private lemma stdGaussMeasure_weighted_row0_tail {n q : ℕ} (hn : 1 ≤ n)
     _ = ENNReal.ofReal (2 * Real.exp (-x)) := by
         rw [← ENNReal.ofReal_add (Real.exp_pos _).le (Real.exp_pos _).le]; congr 1; ring
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 3200000 in
 /-- **BLT (2020) Lemma 9 — Anisotropic Tail Row-Gram Wishart Concentration**:
 For ANY `n ≥ 1, q : ℕ`, `s₂ : Fin q → ℝ` (`0 ≤ s₂_j ≤ L₂`), `S_k = ∑ s₂_j`, `Q_k = ∑ s₂_j²`,
 `X₂ = Z₂ * diag(√s₂)`, and ANY `s ≥ 0`:
@@ -723,7 +723,7 @@ private lemma pd_matrix_inv_exists {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
       ext i j
       change A.mulVec (e.symm (Pi.single j 1)) i = (1 : Matrix (Fin n) (Fin n) ℝ) i j
       have h := congr_fun (e.apply_symm_apply (Pi.single j 1)) i
-      change A.mulVec (e.symm (Pi.single j 1)) i = Pi.single j 1 i at h
+      change A.mulVec (e.symm (Pi.single j (1 : ℝ))) i = (Pi.single j (1 : ℝ) : Fin n → ℝ) i at h
       rw [h, Pi.single_apply, Matrix.one_apply]; by_cases hij : i = j <;> simp [hij, eq_comm]
     exact (Matrix.isUnit_iff_isUnit_det A).mpr (by
       have hd := congr_arg Matrix.det hAB; rw [Matrix.det_mul, Matrix.det_one] at hd
@@ -915,7 +915,7 @@ private lemma woodbury_split {n k : ℕ} {A₂ : Matrix (Fin n) (Fin n) ℝ}
       _ = (1 + M)⁻¹ := by simp
   exact ⟨hA_pd, hW, hIsub⟩
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 1600000 in
 /-- **Deterministic BLT Excess-Risk Bound** under the good event on `(Z₁, Z₂, ε)`. -/
 theorem blt_deterministic_excess_risk {n k q : ℕ}
     (s₁ : Fin k → ℝ) (hs₁ : ∀ j, 0 < s₁ j)
@@ -996,7 +996,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
           _ = Q.mulVec ((Matrix.diagonal μ).mulVec (Pi.single i 1)) := by
                 rw [hQ2, Matrix.one_mulVec]
           _ = μ i • Q.mulVec (Pi.single i 1) := by
-                rw [show (Matrix.diagonal μ).mulVec (Pi.single i 1) = μ i • Pi.single i 1 by
+                rw [show (Matrix.diagonal μ).mulVec (Pi.single i (1 : ℝ)) = μ i • Pi.single i (1 : ℝ) by
                   ext r; simp [Matrix.mulVec_diagonal, Pi.single_apply], Matrix.mulVec_smul]
       have h1 := (hX₂_sw e).1; have h2 := (hX₂_sw e).2
       rw [hAe, dotProduct_smul, smul_eq_mul] at h1 h2
@@ -1046,7 +1046,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
     calc X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y))
         = (X₁ * X₁ᵀ + X₂ * X₂ᵀ).mulVec (A⁻¹.mulVec y) := by
             rw [Matrix.add_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-      _ = A.mulVec (A⁻¹.mulVec y) := congr_arg (fun M => M.mulVec _) (add_comm _ _)
+      _ = A.mulVec (A⁻¹.mulVec y) := by show (X₁ * X₁ᵀ + X₂ * X₂ᵀ).mulVec (A⁻¹.mulVec y) = (X₂ * X₂ᵀ + X₁ * X₁ᵀ).mulVec (A⁻¹.mulVec y); rw [add_comm]
       _ = y := by rw [Matrix.mulVec_mulVec, hA_r, Matrix.one_mulVec]
   -- Lower bound `G = Z₁ᵀ A₂⁻¹ Z₁ ⪰ (n / (3 S_k)) I_k`
   let G := Z₁ᵀ * A₂⁻¹ * Z₁
@@ -1060,8 +1060,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
       simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
     rw [heq]
     have hZ_eq : euclNormSq u = dotProduct v ((Z₁ᵀ * Z₁).mulVec v) := by
-      dsimp only [euclNormSq, u]; rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-      congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+      dsimp only [euclNormSq, u]; rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
     calc cG * euclNormSq v
         = (2 / (3 * S_k)) * (((n : ℝ) / 2) * euclNormSq v) := by dsimp only [cG]; ring
       _ ≤ (2 / (3 * S_k)) * dotProduct v ((Z₁ᵀ * Z₁).mulVec v) :=
@@ -1136,7 +1135,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
     dsimp only [b₂, y, b₂_sig, b₂_var]
     rw [Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul]
     congr 1
-    rw [show A⁻¹.mulVec (X₁.mulVec β₁) = (A⁻¹ * X₁).mulVec β₁ from (Matrix.mulVec_mulVec β₁ A⁻¹ X₁).symm, hW]
+    rw [show A⁻¹.mulVec (X₁.mulVec β₁) = (A⁻¹ * X₁).mulVec β₁ from Matrix.mulVec_mulVec β₁ A⁻¹ X₁, hW]
     simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
   -- Bound 1: Spike bias via `woodbury_energy_bound`!
   have hB1 : ∑ j : Fin k, s₁ j * b₁_sig j ^ 2 ≤
@@ -1156,15 +1155,14 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
     have hsum_eq : ∑ j : Fin q, s₂ j * b₂_sig j ^ 2 = dotProduct u ((X₂ * Matrix.diagonal s₂ * X₂ᵀ).mulVec u) := by
       have h1 : dotProduct u ((X₂ * Matrix.diagonal s₂ * X₂ᵀ).mulVec u) =
           dotProduct (X₂ᵀ.mulVec u) ((Matrix.diagonal s₂).mulVec (X₂ᵀ.mulVec u)) := by
-        rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-        congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+        rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
       rw [h1]; simp only [dotProduct, Matrix.mulVec_diagonal, b₂_sig, u]
       exact Finset.sum_congr rfl fun j _ => by ring
     have hle_L₂ : dotProduct u ((X₂ * Matrix.diagonal s₂ * X₂ᵀ).mulVec u) ≤
         L₂ * dotProduct u (A₂.mulVec u) := by
       have h1 : dotProduct u ((X₂ * Matrix.diagonal s₂ * X₂ᵀ).mulVec u) =
           ∑ j : Fin q, s₂ j * (X₂ᵀ.mulVec u j) ^ 2 := by
-        rw [hsum_eq]; exact Finset.sum_congr rfl fun j _ => by ring
+        rw [← hsum_eq]
       have h2 : dotProduct u (A₂.mulVec u) = ∑ j : Fin q, (X₂ᵀ.mulVec u j) ^ 2 := by
         dsimp only [A₂]; rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
         have : dotProduct (X₂ᵀ.mulVec u) (X₂ᵀ.mulVec u) = ∑ j : Fin q, (X₂ᵀ.mulVec u j) ^ 2 := by
@@ -1189,8 +1187,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
               _ = s₁ j * v j ^ 2 := by rw [Real.mul_self_sqrt (hs₁ j).le]
         have hZ : euclNormSq (X₁.mulVec v) = dotProduct (D₁.mulVec v) ((Z₁ᵀ * Z₁).mulVec (D₁.mulVec v)) := by
           dsimp only [euclNormSq, X₁]
-          rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-          congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+          rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
         rw [hZ, ← hD₁v_sq]; exact hZ₁_hi (D₁.mulVec v)
       calc euclNormSq u ≤ (2 / S_k) ^ 2 * ((3 * (n : ℝ) / 2) * ∑ j : Fin k, s₁ j * v j ^ 2) :=
             h1.trans (mul_le_mul_of_nonneg_left h2 (sq_nonneg _))
@@ -1240,12 +1237,9 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
       refine Finset.sum_congr rfl fun j _ => ?_
       have hD : (Matrix.diagonal (fun i => Real.sqrt (s₁ i)))ᵀ.mulVec (Z₁ᵀ.mulVec (A₂⁻¹.mulVec ε)) j =
           Real.sqrt (s₁ j) * (Z₁ᵀ.mulVec (A₂⁻¹.mulVec ε)) j := by
-        simp [Matrix.mulVec_diagonal, Matrix.transpose_apply, Matrix.diagonal_apply]
+        simp [Matrix.mulVec_diagonal]
       rw [hD]; field_simp [(hs₁ j).ne']
-      calc (Real.sqrt (s₁ j) * (Z₁ᵀ.mulVec (A₂⁻¹.mulVec ε)) j) ^ 2
-          = (Real.sqrt (s₁ j)) ^ 2 * (Z₁ᵀ.mulVec (A₂⁻¹.mulVec ε)) j ^ 2 := by ring
-        _ = s₁ j * ((Z₁ᵀ.mulVec (A₂⁻¹.mulVec ε)) j * (Z₁ᵀ.mulVec (A₂⁻¹.mulVec ε)) j) := by
-            rw [Real.sq_sqrt (hs₁ j).le, sq]
+      rw [Real.sq_sqrt (hs₁ j).le, sq]
     rw [hw_eq] at h
     have hc_inv : cG⁻¹ ^ 2 = 9 * S_k ^ 2 / (n : ℝ) ^ 2 := by
       dsimp only [cG]; field_simp [hn_pos.ne', hS_pos.ne']; ring
@@ -1271,10 +1265,9 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
         rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
           ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
         have hstep1 : Matrix.vecMul ε A⁻¹ = A⁻¹.mulVec ε := by
-          ext i; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, hAinv_symm.apply, mul_comm]
-        rw [hstep1, Matrix.dotProduct_mulVec]
-        congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
-      rw [h1, Finset.mul_sum]
+          rw [← hAinv_symm.eq, Matrix.vecMul_transpose]
+        rw [hstep1, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
+      rw [h1]; unfold dotProduct; simp only [Matrix.mulVec_diagonal]; rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => by simp [b₂_var, Matrix.mulVec_diagonal]; ring
     have htrB : Matrix.trace B ≤ (4 / S_k ^ 2) * ∑ i : Fin n, ∑ j : Fin q, s₂ j ^ 2 * (Z₂ i j) ^ 2 := by
       have hB_tr : Matrix.trace B =
@@ -1294,8 +1287,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
                 exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => by ring
           _ = ∑ j : Fin q, s₂ j * euclNormSq (A⁻¹.mulVec (fun i => X₂ i j)) := by
                 refine Finset.sum_congr rfl fun j _ => ?_; congr 1
-                rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-                congr 1; ext a; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, hAinv_symm.apply, mul_comm]
+                rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← hAinv_symm.eq, Matrix.vecMul_transpose]
       rw [hB_tr, Finset.sum_comm, Finset.mul_sum]
       refine Finset.sum_le_sum fun j _ => ?_
       have hsq : euclNormSq (A⁻¹.mulVec (fun i => X₂ i j)) ≤ (4 / S_k ^ 2) * euclNormSq (fun i => X₂ i j) := by
@@ -1305,7 +1297,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
           field_simp [hS_pos.ne']; ring] at h2
         exact h2
       have hcol_sq : euclNormSq (fun i => X₂ i j) = s₂ j * ∑ i : Fin n, (Z₂ i j) ^ 2 := by
-        simp only [euclNormSq, dotProduct, X₂, Matrix.mul_apply, Matrix.diagonal_apply,
+        simp only [euclNormSq, dotProduct, X₂, D₂, Matrix.mul_apply, Matrix.diagonal_apply,
           mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
         rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => ?_
         have hs := Real.mul_self_sqrt (hs₂ j)
@@ -1571,9 +1563,11 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
       exact Finset.measurable_sum _ fun r _ => (hM_X₂ i r).mul (hM_X₂ j r)) _ _
   have hM_A₂inv : ∀ i j, Measurable fun ω : (Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ) =>
       ((matOfVec n q ω.2.1 * D₂) * (matOfVec n q ω.2.1 * D₂)ᵀ)⁻¹ i j :=
-    measurable_mat_inv _ fun i j => Finset.measurable_sum _ fun r _ =>
-      ((hM_X₂ i r).comp (measurable_fst.comp measurable_snd)).mul
-        ((hM_X₂ j r).comp (measurable_fst.comp measurable_snd))
+    measurable_mat_inv _ fun i j => by
+      change Measurable fun ω => ∑ r : Fin q, (matOfVec n q ω.2.1 * D₂) i r * (matOfVec n q ω.2.1 * D₂) j r
+      exact Finset.measurable_sum _ fun r _ =>
+        ((hM_X₂ i r).comp (measurable_fst.comp measurable_snd)).mul
+          ((hM_X₂ j r).comp (measurable_fst.comp measurable_snd))
   have hM_X₁ : ∀ i j, Measurable fun ω : (Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ) =>
       (matOfVec n k ω.1 * D₁) i j := fun i j => by
     simp only [Matrix.mul_apply, D₁, Matrix.diagonal_apply, mul_ite, mul_zero,
@@ -1582,11 +1576,14 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
   have hM_Ainv : ∀ i j, Measurable fun ω : (Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ) =>
       ((matOfVec n q ω.2.1 * D₂) * (matOfVec n q ω.2.1 * D₂)ᵀ +
        (matOfVec n k ω.1 * D₁) * (matOfVec n k ω.1 * D₁)ᵀ)⁻¹ i j :=
-    measurable_mat_inv _ fun i j =>
-      (Finset.measurable_sum _ fun r _ =>
+    measurable_mat_inv _ fun i j => by
+      change Measurable fun ω =>
+        (∑ r : Fin q, (matOfVec n q ω.2.1 * D₂) i r * (matOfVec n q ω.2.1 * D₂) j r) +
+        (∑ r : Fin k, (matOfVec n k ω.1 * D₁) i r * (matOfVec n k ω.1 * D₁) j r)
+      exact (Finset.measurable_sum _ fun r _ =>
         ((hM_X₂ i r).comp (measurable_fst.comp measurable_snd)).mul
           ((hM_X₂ j r).comp (measurable_fst.comp measurable_snd))).add
-      (Finset.measurable_sum _ fun r _ => (hM_X₁ i r).mul (hM_X₁ j r))
+        (Finset.measurable_sum _ fun r _ => (hM_X₁ i r).mul (hM_X₁ j r))
   have hBsp_meas : MeasurableSet Bsp := by
     refine (hG1_meas.preimage measurable_fst).inter
       ((hG2a_meas.preimage (measurable_fst.comp measurable_snd)).inter ?_)
@@ -1690,7 +1687,7 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
                         _ = Q.mulVec ((Matrix.diagonal μe).mulVec (Pi.single i 1)) := by
                               rw [hQ2, Matrix.one_mulVec]
                         _ = μe i • Q.mulVec (Pi.single i 1) := by
-                              rw [show (Matrix.diagonal μe).mulVec (Pi.single i 1) = μe i • Pi.single i 1 by
+                              rw [show (Matrix.diagonal μe).mulVec (Pi.single i (1 : ℝ)) = μe i • Pi.single i (1 : ℝ) by
                                 ext r; simp [Matrix.mulVec_diagonal, Pi.single_apply], Matrix.mulVec_smul]
                     have hhi := hq e; rw [hAe, dotProduct_smul, smul_eq_mul] at hhi
                     have hlo : 0 ≤ dotProduct e ((D48WishartRidge.sampleCov n k Y₁).mulVec e) := by
@@ -1951,7 +1948,7 @@ theorem d51_benign_overfitting_witness :
       _ = ((Finset.univ : Finset (Fin q)).card : ℝ) * (((1 : ℝ) / 2000000) ^ 2) := nsmul_eq_mul _ _
       _ = 1 / 2000000 := by rw [hcard_q]; norm_num
   have hrk : 256 * ((1 : ℝ) / 2000000) * ((n : ℝ) * Real.log 9 + 2) ≤ ∑ j : Fin q, s₂ j := by
-    rw [hS_eq, show (n : ℝ) = 2000 by change ((2000 : ℕ) : ℝ) = 2000; norm_num]; linarith [hlog9]
+    rw [hS_eq, show (n : ℝ) = 2000 from Nat.cast_ofNat]; linarith [hlog9]
   have hmain := blt_finite_sample_benign_overfitting (n := n) (k := k) (q := q)
     (by norm_num) (by norm_num) s₁ (fun _ => one_pos) s₂ (fun _ => by norm_num)
     (L₂ := 1 / 2000000) (by norm_num) (fun _ => le_rfl) β₁ (σ := 1)
