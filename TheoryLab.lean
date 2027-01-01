@@ -325,3 +325,5 @@ import TheoryLab.NNSubRiemannian.O51FiniteNSAndAsymPolarCycles
 import TheoryLab.NNSubRiemannian.M40MultiLagFactoredInductionHead
 import TheoryLab.NNSubRiemannian.D48WishartConcentrationAndRidgeStability
 import TheoryLab.NNSubRiemannian.A48SwiGLUGatedSelectionAndMultiFeature
+
+import TheoryLab.NNSubRiemannian.O52GeneralRotAndBilinearEoS
