@@ -564,6 +564,7 @@ theorem perturbed_balG_tendsto_mu {μ a_lo a_hi : ℝ} {A B : ℕ → ℝ}
 Inside any 2-piece invariant `p`-box `{a_lo ≤ A ≤ a_hi, 0 ≤ B, A * B ≤ p}` (permitting initial
 `B₀ > (1 - μ)/2` and `η S₀ > 2`!), every trajectory satisfies `r_t → 0`, `L_t → 0`,
 `(A_t, B_t) → (μ + B_∞, B_∞)`, and `B_∞ ≤ (1 - μ)/2, S_∞ ≤ 2/η` whenever `r_t ≠ 0` i.o. -/
+set_option maxHeartbeats 600000 in
 theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
     (hη : 0 < η) (hμ0 : 0 < η * z) (hμ1 : η * z ≤ 1)
     (ha_lo_pos : 0 < a_lo) (hsp_lo : a_lo ≤ a_sp) (hsp_hi : a_sp ≤ a_hi)
@@ -750,13 +751,15 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
           calc μ = Real.sqrt (μ ^ 2) := (Real.sqrt_sq hμ0.le).symm
             _ < Real.sqrt (μ ^ 2 + 4 * p_inf) := Real.sqrt_lt_sqrt (sq_nonneg _) this
         dsimp only [B_inf]; linarith
+      have hsub : Tendsto (fun t => At t - Bt t) atTop (nhds μ) := by
+        have hEq : ∀ t, At t - Bt t = η * rt t + μ := fun t => by
+          have h := (bilinearVec_AB_exact_step η z (bilinearVecIter η z a₀ b₀ t).1
+            (bilinearVecIter η z a₀ b₀ t).2).2.2.1
+          change η * rt t = At t - Bt t - μ at h
+          linarith
+        have h := ((hr0.const_mul η).add (tendsto_const_nhds (x := μ))).congr fun t => (hEq t).symm
+        simpa using h
       have hB_lim : Tendsto Bt atTop (nhds B_inf) := by
-        have hsub : Tendsto (fun t => At t - Bt t) atTop (nhds μ) := by
-          have hEq : ∀ t, At t - Bt t = η * rt t + μ := fun t => by
-            have := (bilinearVec_AB_exact_step η z (bilinearVecIter η z a₀ b₀ t).1
-              (bilinearVecIter η z a₀ b₀ t).2).2.2.1
-            linarith
-          simpa using ((hr0.const_mul η).add tendsto_const_nhds).congr fun t => (hEq t).symm
         have hsum_sq : Tendsto (fun t => (At t + Bt t) ^ 2) atTop (nhds (μ ^ 2 + 4 * p_inf)) := by
           have hEq : ∀ t, (At t + Bt t) ^ 2 = (At t - Bt t) ^ 2 + 4 * Pt t := fun t => by
             dsimp only [Pt]; ring
@@ -765,16 +768,10 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
           refine (hsum_sq.sqrt).congr fun t => ?_
           rw [Real.sqrt_sq (by linarith [(hinv t).1, (hinv t).2.2.1])]
         have hB_eq : ∀ t, Bt t = ((At t + Bt t) - (At t - Bt t)) / 2 := fun t => by ring
-        simpa [B_inf, sub_eq_add_neg, add_comm] using
-          ((hsum.sub hsub).div_const 2).congr fun t => (hB_eq t).symm
-      have hA_lim : Tendsto At atTop (nhds (μ + B_inf)) := by
-        have hsub : Tendsto (fun t => At t - Bt t) atTop (nhds μ) := by
-          have hEq : ∀ t, At t - Bt t = η * rt t + μ := fun t => by
-            have := (bilinearVec_AB_exact_step η z (bilinearVecIter η z a₀ b₀ t).1
-              (bilinearVecIter η z a₀ b₀ t).2).2.2.1
-            linarith
-          simpa using ((hr0.const_mul η).add tendsto_const_nhds).congr fun t => (hEq t).symm
-        exact (hsub.add hB_lim).congr fun t => by ring
+        have h := ((hsum.sub hsub).div_const 2).congr fun t => (hB_eq t).symm
+        rwa [show (Real.sqrt (μ ^ 2 + 4 * p_inf) - μ) / 2 = B_inf by dsimp only [B_inf]; ring] at h
+      have hA_lim : Tendsto At atTop (nhds (μ + B_inf)) :=
+        (hsub.add hB_lim).congr fun t => by ring
       exact ⟨B_inf, hB_inf_nn, hB_lim, hA_lim, hr0⟩
     · have hp0 : p_inf = 0 := le_antisymm (not_lt.mp hp_pos) hp_inf_nn
       rw [hp0] at hP_lim
