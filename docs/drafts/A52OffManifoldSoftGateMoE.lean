@@ -246,6 +246,7 @@ and ALL `(w₀, w₁) ∈ [0, 1] × [-1, 0]` (incl. `w₀ = w₁ = 0` and arbitr
 - Box `{0 ≤ w₀ ≤ 1, -1 ≤ w₁ ≤ 0}` preserved ∀ `k` (strict interior ∀ `k ≥ 1`);
 - `u_k = r_k + β_k → +∞`, `v_k = r_k - β_k → -∞`, `β_k → +∞`, `β_k - |r_k| → +∞`;
 - `w₀(k) → +1`, `w₁(k) → -1`, and `softMoeSwitchLoss → 0`! -/
+set_option maxHeartbeats 800000 in
 theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
     (hη0 : 0 < η) (hη1 : η ≤ 1) (hβ0 : 0 < β0)
     (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
@@ -566,6 +567,7 @@ theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
 For ALL `0 < η ≤ 1/4`, ALL `(r₀, β₀) ∈ ℝ × (0, ∞)`, and ALL `(w₀, w₁) ∈ [0, 1] × [-1, 0]`:
 - Global lower bound: `∀ k, 1 / (4 * (1 + exp(r₀ + β₀) + 8 * η * k)) ≤ L_k`;
 - Global upper bound: `∃ C > 0, ∀ k, L_k ≤ C / (k + 1)`! -/
+set_option maxHeartbeats 800000 in
 theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
     (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hβ0 : 0 < β0)
     (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
@@ -704,7 +706,7 @@ theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
   have hv_exp_lb : ∀ j : ℕ, 1 + (η / 8) * (j : ℝ) ≤ Real.exp (-v (K0 + j)) := by
     intro j; induction j with
     | zero =>
-        simp only [Nat.add_zero, Nat.cast_zero, mul_zero, add_zero]
+        simp only [Nat.cast_zero, mul_zero, add_zero]
         exact Real.one_le_exp (by linarith [(hK0 K0 le_rfl).1.2])
     | succ j ih =>
         have hinfo := hK0 (K0 + j) (Nat.le_add_right K0 j)
@@ -715,9 +717,9 @@ theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
           change (softMoeGDIter η (r0, β0, w0, w1) (K0 + j + 1)).1 -
             (softMoeGDIter η (r0, β0, w0, w1) (K0 + j + 1)).2.1 = _
           rw [softMoeGDIter_succ]; exact huv.2.1
-        have hd_ge : (1 / 2 : ℝ) ≤ (W0 (K0 + j) - W1 (K0 + j)) / 2 := by linarith [hinfo.2.1, hinfo.2.2]
+        have hd_ge : (1 / 2 : ℝ) ≤ (W0 (K0 + j) - W1 (K0 + j)) / 2 := by linarith only [hinfo.2.1, hinfo.2.2]
         have hs_ge : (1 / 2 : ℝ) ≤ 1 + (W0 (K0 + j) + W1 (K0 + j)) / 2 := by
-          linarith [(hinv (K0 + j)).1, (hinv (K0 + j)).2.2.1]
+          linarith only [(hinv (K0 + j)).1, (hinv (K0 + j)).2.2.1]
         have h1sig_ge : (1 / 2 : ℝ) ≤ 1 - selSigmoid (v (K0 + j)) := by
           have : selSigmoid 0 = 1 / 2 := by unfold selSigmoid; norm_num
           linarith [this ▸ selSigmoid_strictMono.monotone hinfo.1.2]

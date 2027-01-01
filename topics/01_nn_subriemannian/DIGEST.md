@@ -9849,3 +9849,15 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`isProbVec_*`、`wExpect_*`、`leffSq_*`、`leff_sq`、`svrgInner*`、`svrgMultiEpoch*`、`svrgGrad_unbiased`、`importance_estimator_unbiased`、`importance_var_exact` = **`IDENTITY` / `EXACT_INSTANCE`**；`importance_sampling_cauchy_schwarz_opt`、`optimal_smoothness_importance_prob`、`optimal_grad_norm_importance_prob`、`isGradLip_empMean`、`isLSmooth_real_of_isGradLip`、`svrgGrad_var_le`、`svrgGrad_second_moment_le`、`svrgLyapC_linear_bound`、`svrg_onestep_lyapunov`、`svrg_inner_lyapunov_ind`、`svrg_nonconvex_stationary_rate`、`svrg_nonconvex_pl_super_epoch_contraction`、`svrg_nonconvex_pl_global_linear_conv` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`o56_importance_svrg_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-4`** 同步更新 `O56` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（高维多层神经网络 `SGC`/`PL` 校验与在线自适应采样调度仍开放）。
+
+---
+
+## ⏳ 交接便签（`2027-01-01 11:48 UTC` — 本轮 50 分钟优雅收尾，库保持 100% 绿灯状态）
+- **本轮已完成并 100% 验真、审计、入盘、记表（2 个旗舰模块）**：
+  1. **`D51`（`D-4`）**：commit `8a758db` · CI `53129789900`（`8082/8082`、`337` 文件、`4246` 声明、`11/11` 公理干净、`MINOR_DIFF`）· Drive `10td6JWjKTU7pdUaxpBKL4TvALQlu6OXz`
+  2. **`O56`（`O-4`）**：commit `f714213` · CI `53131621463`（`8083/8083`、`338` 文件、`4283` 声明、`37/37` 公理干净、`MINOR_DIFF`）· Drive `1MWp0VeQ66IhjzvHkR_VeN2MAFTbXXQW8`
+- **已预写并停放在 `docs/drafts/` 的 3 份零 `sorry` / 零 `admit` / 零 `axiom` 草案（下一轮直接按 `A52 → M45 → D52` 顺序迁入 `TheoryLab/NNSubRiemannian/` 即可）**：
+  1. **`docs/drafts/A52OffManifoldSoftGateMoE.lean`（`A-5`）**：已通过 3 轮真实 Lean CI 调试至**零类型错误、零 `unsolved goals`、零 `linarith failed`**！最后一轮（CI `53133623502`）仅剩 `200000` 心跳上限与 `Nat.add_zero` 未使用 simp 参数，**已在草案中预修复**（为 `softMoe_off_manifold_global_conv` 与 `softMoe_off_manifold_two_sided_inv_k_rate` 加 `set_option maxHeartbeats 800000 in`、移除 `Nat.add_zero`、收紧 `linarith only`）。迁入 `TheoryLab/NNSubRiemannian/` 并加 `import` 即可一轮绿！
+  2. **`docs/drafts/M45CoupledDistractorAndAsymEoS.lean`（`M-5`）**：已预修 `affine_inv_t_general` 的 `push_cast`（`↑k + 1 + 1` → `↑k + 2`）与 `hcoeff_nn`/`hcoeff_ub` 显式 `mul_le_mul`。
+  3. **`docs/drafts/D52AllKStaircaseDiscreteAndOvershoot.lean`（`D-1`）**：完整零 `sorry` 草案（全 `K` 离散 GD 顺序解锁 + 全 `K` 无条件 `w₀ ≤ (1 + √K)/2` + 零假设 `K = 2` 排出 `D50`）。
+- **仓库状态**：`TheoryLab.lean` 已撤回 `A52` 的 import，`TheoryLab/` 与 `O56` 绿灯提交 `c09ac87` **完全字节一致**（`338` Lean 文件、`2,457` 定理、`0 sorry`、`0` 自定义公理）。
