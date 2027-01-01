@@ -615,7 +615,7 @@ theorem condSel_uncond_crosses_three_quarters_eos {η c₀ s₀ : ℝ}
       have hgs_le := hstep.2.2.1
       have hrew : -(1 / (1 + Real.exp (2 * ((condSelGDStep η)^[j] (c₀, s₀)).2))) / 8 =
           -1 / (8 * (1 + Real.exp (2 * ((condSelGDStep η)^[j] (c₀, s₀)).2))) := by
-        ring
+        rw [neg_div, div_div, mul_comm (1 + _), ← neg_div]
       dsimp only at hconj
       exact hconj ⟨hinv.1, hinv.2.1, hinv.2.2, by rwa [hrew] at hgs_le⟩
   have hstep_lb : ∀ t < TMax,
