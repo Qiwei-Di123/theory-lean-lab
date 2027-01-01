@@ -10023,4 +10023,24 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MATCHES`）**：
   - 双轴标签：`signedCondSelGradP_at_optU`、`signedCondSelGradS_at_optU` = **`IDENTITY` / `EXACT_INSTANCE`**；10 条通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`negCondSel_discrete_escape_past_zero` = **`CONCRETE_INSTANCE` / `COUNTEREXAMPLE`**（针对仓库内部 `A49.swiglu_wrong_sign_trap_gf` 的朴素离散化）；`a54_swiglu_coupled_2d_and_horseshoe_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步登记 `A54` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。
-  - **本轮 50 分钟运行小结（`2027-01-01`）**：连续完成并全绿验真 **`O58`**（`O-2`, `8091/8091`, `29/29` axioms clean, `0` warnings, `MATCHES`）与 **`A54`**（`A-4`, `8092/8092`, `14/14` axioms clean, `0` warnings, `MATCHES`）；仓库推进至 **`347` Lean 文件、`4,411` 校验声明、`0 sorry`、`0` 自定义公理**。下轮按均匀轮换建议从 **`M` 支柱（`M47`：`factoredDup` 非平衡二维离散 GD / 平衡 `η_c` 周期-2）→ `D` 支柱（`D54`）** 继续推进！
+  - **本轮 50 分钟运行小结（`2027-01-01`）**：连续完成并全绿验真 **`O58`**（`O-2`, `8091/8091`, `29/29` axioms clean, `0` warnings, `MATCHES`）与 **`A54`**（`A-4`, `8092/8092`, `14/14` axioms clean, `0` warnings, `MATCHES`），随后继续完成 **`M47`**（`M-5`, `8093/8093`, `4/4` axioms clean, `0` warnings, `MINOR_DIFF`）！
+
+---
+
+## `M47` 分解式冲突目标归纳头全局 Period-2 EoS 极限环存在性、分解 vs 非分解 EoS 阈值分离窗口与条件性离散不平衡包络 (`M47FactoredDupPeriod2EoS.lean`, `🟢 VERIFIED`, 348 个 Lean 文件 / 8,093 个 Lake 任务)
+- **验证凭证**：commit `9214128` · CI run `53160991658` / job `164621270264`（`3m59s`）· `lake build` **`8093/8093` 成功**（`M47FactoredDupPeriod2EoS` **`7.7s`**，`TheoryLab` **`3.6s`**，**0 errors, 0 warnings in `M47`, 0 `sorry`**）· `check_integrity.py` 通过（`348` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4415 declarations (visited 79681 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**4/4** 条 `M47FactoredPeriod2` 公开声明全部干净）。
+- **一句话白话**：正式闭合 `M46` 留下的平衡态分解式归纳头 period-2 EoS 存在性缺口：**（1）对所有 `0 < r < p`（设 `π = p/(p+r), δ* = log(p/r) > 0`）和所有超出临界值 `η > η_c^factored = 1/(δ* π(1-π))` 的学习率，平衡分解迭代 `factoredBalStep p r η` 必然存在精确的非平凡 2 周期轨道 `0 < x₁ < √δ* < x₂`，且两端损失都严格大于贝叶斯熵下界 `binEntropy π`（证明只用了 `f'(√δ*) = λ < -1` 推出 `(f∘f)'(√δ*) = λ² > 1`，再取 `a = sup {x ∈ [0, xR] | f(x) = √δ*}` 对 `f(f(x)) - x` 用一次中值定理！）；（2）只要冲突比例满足 `p/r > e^{1/2}`（即 `δ* > 1/2`），分解头的 EoS 门槛就严格低于非分解对数几率头 `η_c^factored < η_c^unfactored = 2/(π(1-π))`，并且对窗口 `(η_c^factored, η_c^unfactored]` 内的每个学习率，分解头已经出现 2 周期振荡而同任务的非分解头绝不存在任何 2 周期轨道；（3）补充多步离散不平衡包络：只要整条轨迹满足 `|η (σ(α_t w_t) - π)| ≤ ρ < 1`，平方不平衡量 `|α_t² - w_t²|` 沿轨迹单调不增且平衡态 `α₀ = w₀` 永久保持。**
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - `factoredDup_balanced_period2_of_gt` 证明的是 period-2 轨道的**存在性**，并未证明唯一性、局部/全局吸引性或更高周期/混沌阈值。
+  - `factoredDup_vs_unfactored_eos_window` 直接调用 `M46.dupLogitCE_asym_period2_iff` 排除了非分解头的 **2 周期**轨道（不涵盖 3 周期以上或全局收敛）。
+  - `factoredDup_discrete_imbalance_envelope` 是**条件定理**（需要假设整条轨迹满足 `|η g_t| ≤ ρ < 1`，比代数必需的 `≤ 1` 略强）；并且只证出单调不增 `|imb(t+1)| ≤ |imb(t)|` 与一致上界 `≤ |imb(0)|`（不是渐近衰减到 `0`），文件头部摘要词 “Decay Bound” 略偏强，故如实评为 **`MINOR_DIFF`**。
+  - 模型仍是 `2` 参数秩-1 分解归纳头，而非全矩阵 `(W_Q, W_K, W_V, W_O)` Transformer 块。
+- **极简具体例子（`m47_factored_period2_eos_witness`, `p = 3, r = 1, η = 6`）**：
+  - 此时 `π = 3/4`，`π(1-π) = 3/16`，`δ* = log 3 > 1 > 1/2`。
+  - 分解门槛 `η_c^factored = 16/(3 log 3) < 16/3 ≈ 5.33 < 6`，非分解门槛 `η_c^unfactored = 32/3 ≈ 10.67 ≥ 6`。
+  - 在同一学习率 `η = 6` 下：分解头 `factoredBalStep 3 1 6` 存在精确 2 周期轨道 `0 < x₁ < √(log 3) < x₂` 且两端 `dupLogitCE 3 1 (x_i²) > binEntropy (3/4)`；而非分解头 `dupLogitGDStep 3 1 6` **不存在**任何 `δ₁ ≠ δ₂` 的 2 周期轨道！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`factoredDup_balanced_period2_of_gt`、`factoredDup_vs_unfactored_eos_window` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`factoredDup_discrete_imbalance_envelope` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`m47_factored_period2_eos_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步登记 `M47` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。
+  - **本轮 50 分钟运行总小结（`2027-01-01`）**：累计完成并全绿验真 **`O58`**（`O-2`, `8091/8091`, `29/29` axioms clean, `0` warnings, `MATCHES`）、**`A54`**（`A-4`, `8092/8092`, `14/14` axioms clean, `0` warnings, `MATCHES`）、**`M47`**（`M-5`, `8093/8093`, `4/4` axioms clean, `0` warnings, `MINOR_DIFF`）！仓库推进至 **`348` Lean 文件、`4,415` 校验声明、`0 sorry`、`0` 自定义公理**。下轮按均匀轮换建议从 **`D` 支柱（`D54`，如 `D-1` 阶梯 `K ≥ 4` 或 `D-4` 过拟合）** 继续推进！
+

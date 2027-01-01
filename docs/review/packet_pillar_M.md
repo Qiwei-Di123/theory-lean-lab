@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2c1f653`, committed `2027-01-01 15:31:33 +0000`)
-- **Generated**: `2027-01-01 15:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 347 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `347` Lean files (`366,929` lines), **`2545`** public `theorem` declarations, **`1855`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=62 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9214128`, committed `2027-01-01 15:46:40 +0000`)
+- **Generated**: `2027-01-01 15:51 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 348 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `348` Lean files (`367,226` lines), **`2549`** public `theorem` declarations, **`1855`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=62 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=95
 
 ---
-## All 50 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 51 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -5252,5 +5252,55 @@ theorem m46_factored_induction_and_asym_eos_witness :
        atTop (𝓝 (binEntropy (3 / 4)))) ∧
     (1 - 2 * (6 : ℝ) * Real.log 3 * ((3 / 4) * (1 - 3 / 4)) < -1 ∧ (6 : ℝ) < 32 / 3) ∧
     (|(factoredDupGDStep 3 1 1 (2, 1)).1 ^ 2 - (factoredDupGDStep 3 1 1 (2, 1)).2 ^ 2| < 3)
+
+```
+
+### `M47` — M47 (`M-5` | `M46 × C01 × O-2`): — Global Period-2 EoS Limit Cycle Existence for Factored Conflicting-Target Induction Heads — (`η > 1 / (δ* π (1 - π))`), Exact Factored-vs-Unfacto
+*File*: `TheoryLab/NNSubRiemannian/M47FactoredDupPeriod2EoS.lean` (297 lines | 4 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem factoredDup_balanced_period2_of_gt {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hη_gt : 1 / (Real.log (p / r) * ((p / (p + r)) * (1 - p / (p + r)))) < η) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let xs := Real.sqrt δs
+    let f := factoredBalStep p r η
+    ∃ x₁ x₂ : ℝ, 0 < x₁ ∧ x₁ < xs ∧ xs < x₂ ∧ f x₁ = x₂ ∧ f x₂ = x₁ ∧
+      binEntropy π < dupLogitCE p r (x₁ ^ 2) ∧
+      binEntropy π < dupLogitCE p r (x₂ ^ 2)
+
+theorem factoredDup_vs_unfactored_eos_window {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hδ_half : Real.exp (1 / 2) < p / r)
+    (hη_lo : 1 / (Real.log (p / r) * ((p / (p + r)) * (1 - p / (p + r)))) < η)
+    (hη_hi : η ≤ 2 / ((p / (p + r)) * (1 - p / (p + r)))) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let xs := Real.sqrt δs
+    (1 / (δs * (π * (1 - π))) < 2 / (π * (1 - π))) ∧
+    (∃ x₁ x₂ : ℝ, 0 < x₁ ∧ x₁ < xs ∧ xs < x₂ ∧
+      factoredBalStep p r η x₁ = x₂ ∧ factoredBalStep p r η x₂ = x₁) ∧
+    (¬ ∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧
+      dupLogitGDStep p r η δ₁ = δ₂ ∧ dupLogitGDStep p r η δ₂ = δ₁)
+
+theorem factoredDup_discrete_imbalance_envelope {p r η ρ : ℝ}
+    (st₀ : ℝ × ℝ) (hρ1 : ρ < 1)
+    (hstep_bd : ∀ t : ℕ,
+      let st := (factoredDupGDStep p r η)^[t] st₀
+      |η * (selSigmoid (st.1 * st.2) - p / (p + r))| ≤ ρ) :
+    let imb := fun t => ((factoredDupGDStep p r η)^[t] st₀).1 ^ 2 -
+      ((factoredDupGDStep p r η)^[t] st₀).2 ^ 2
+    (∀ t, |imb (t + 1)| ≤ |imb t|) ∧
+    (∀ t, |imb t| ≤ |imb 0|) ∧
+    (st₀.1 = st₀.2 → ∀ t, ((factoredDupGDStep p r η)^[t] st₀).1 =
+      ((factoredDupGDStep p r η)^[t] st₀).2)
+
+theorem m47_factored_period2_eos_witness :
+    (1 / (Real.log 3 * ((3 / 4 : ℝ) * (1 - 3 / 4))) < 6) ∧
+    (∃ x₁ x₂ : ℝ, 0 < x₁ ∧ x₁ < Real.sqrt (Real.log 3) ∧ Real.sqrt (Real.log 3) < x₂ ∧
+      factoredBalStep 3 1 6 x₁ = x₂ ∧ factoredBalStep 3 1 6 x₂ = x₁ ∧
+      binEntropy (3 / 4) < dupLogitCE 3 1 (x₁ ^ 2) ∧
+      binEntropy (3 / 4) < dupLogitCE 3 1 (x₂ ^ 2)) ∧
+    (¬ ∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧
+      dupLogitGDStep 3 1 6 δ₁ = δ₂ ∧ dupLogitGDStep 3 1 6 δ₂ = δ₁)
 
 ```
