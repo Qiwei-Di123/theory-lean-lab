@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "4c3601f",
-  "commit_date": "2027-01-01 12:07:42 +0000",
-  "generated_at": "2027-01-01 12:13 UTC",
+  "commit_sha": "dc8977b",
+  "commit_date": "2027-01-01 12:24:32 +0000",
+  "generated_at": "2027-01-01 12:30 UTC",
   "integrity_passed": true,
-  "total_lean_files": 339,
-  "total_lines": 359232,
-  "total_theorems": 2462,
-  "total_lemmas": 1825,
+  "total_lean_files": 340,
+  "total_lines": 360021,
+  "total_theorems": 2468,
+  "total_lemmas": 1830,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 52,
     "O": 60,
     "D": 53,
-    "M": 48
+    "M": 49
   },
   "recent_modules": [
+    {
+      "id": "M45",
+      "title": "M45 (`M-5` | `M44 × M40 × O03`): — Coupled 2-Variable `(a₁, a₂)` Asymmetric (`p ≠ r`) Distractor-Bearing Duplicate-Token GD, — Exact `O(1/t)` Excess-Risk Decay (`O(1/t²)` Margin KL",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/M45CoupledDistractorAndAsymEoS.lean"
+    },
     {
       "id": "A52",
       "title": "A52 (`A-5` | `A51`): — Off-Manifold Asymmetric Coupled Soft-Gate MoE (`r₀ ∈ ℝ, w₀ + w₁ ≠ 0`): — Global Discrete-GD Convergence, Exact Two-Sided `Θ(1/k)` Rate, and Role-Swap Counter",
@@ -71,26 +77,20 @@
       "title": "A50 (`A-5` | `A42 × A47`): — Unconditional `w₀ = 1` Selective-SSM Phase-0 Wiener Shrinkage Into the `Ω((8/5)^{2T}/(η T))` — Starvation Plateau & Coupled DeepSeek-V3 Bias-Balanced /",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/A50SelSSMPhase0AndBiasBalMoE.lean"
-    },
-    {
-      "id": "D50",
-      "title": "D50 (`D-1` | `D38 × D40 × D41`): — Universal `K`-Independent Staircase Balance-PL Inequality, — All-`K` Front-Advancement & `O(K)`-Time Global Exponential Gradient-Flow Convergence",
-      "theorems": 8,
-      "file": "TheoryLab/NNSubRiemannian/D50AllKStaircaseBalancePLAndEscape.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 213.8,
-      "est_tokens": 60929
+      "size_kb": 209.3,
+      "est_tokens": 59653
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 37.0,
-      "est_tokens": 10245
+      "size_kb": 36.3,
+      "est_tokens": 10038
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 283.3,
-      "est_tokens": 77023
+      "size_kb": 286.7,
+      "est_tokens": 77970
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1429.4,
-      "est_tokens": 389991
+      "size_kb": 1432.8,
+      "est_tokens": 390939
     }
   }
 }

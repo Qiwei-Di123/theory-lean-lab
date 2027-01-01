@@ -9865,3 +9865,19 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`selSigmoid_strictMono`、`one_sub_selSigmoid_eq`、`selSigmoid_eq_exp_div`、`selSigmoid_neg_eq`、`tendsto_selSigmoid_atTop`、`tendsto_selSigmoid_atBot`、`softMoeGDStep_uv`、`softMoeGDIter_succ` = **`IDENTITY` / `EXACT_INSTANCE`**；`exp_le_one_add_two_mul`、`affine_contraction_bound`、`affine_inv_k_bound`、`softMoeGDStep_box_invariant`、`softMoe_off_manifold_global_conv`、`softMoe_off_manifold_two_sided_inv_k_rate` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`a52_role_swap_and_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**（第 1 项为针对内部朴素假设 `w₁ ≤ w₀` 免除 `w₁ ≤ 0` 的 **`COUNTEREXAMPLE`**）。
   - `FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步更新 `A52` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（`E ≥ 3`/Top-`k`、高维 `d ≥ 2` 与多通道 Phase-0 仍开放）。
+
+---
+
+## `M45` 耦合双变量 `(a₁, a₂)` 非对称（`p ≠ r`）含干扰项重复词元 GD、精确 `O(1/t)` 超额风险与一般 `η_c = 2/(π(1-π))` EoS 失稳 (`M45CoupledDistractorAndAsymEoS.lean`, `🟢 VERIFIED`, 340 个 Lean 文件 / 8,085 个 Lake 任务)
+- **验证凭证**：commit `dc8977b` · CI run `53138047601` / job `164549283269`（`5m30s`）· `lake build` **`8085/8085` 成功**（`M45CoupledDistractorAndAsymEoS` **`37s`**，`TheoryLab` **`3.8s`**，**0 errors, 0 `sorry`**, 1 条无害 unused simp 参数警告 `Nat.add_zero`）· `check_integrity.py` 通过（`340` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4309 declarations (visited 79464 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**11/11** 条 `M45CoupledDistractor` 公理检查全部干净）。
+- **一句话白话**：彻底补齐 `M44` 在 `M-5` 留下的非对称耦合缺口：在含干扰质量 `M > 0` 且类别不等概率 `p ≠ r`（`π = p/(p+r)`）的完整双变量 `(a₁, a₂)` 交叉熵 GD 上，无需任何 `a₁ = a₂` 对称假设：**（1）证明精确 2D 梯度与 `(1/2)`-光滑下降（`0 < η ≤ 2`）；（2）对全部 `p, r, M > 0`、全部 `0 < η ≤ 2` 及任意初值 `(a₁⁰, a₂⁰) ∈ ℝ²`，证明 `a₁ + a₂ → +∞`、`q_M → 0`、`δ_t = a₁ - a₂ → log(p/r)`、`L_t → binEntropy π`、有限步 Top-1 反转（`p > r`），并锁死精确 `|δ_t - log(p/r)| ≤ C/(t+1)` 与 `L_t - binEntropy π ≤ C/(t+1)`；（3）对任意 `p, r > 0` 与 `η > 2/(π(1-π))`，证明 `δ* = log(p/r)` 处线性失稳斜率 `1 - η π(1-π) < -1`（`p = r` 时退化回 `M44` 的 `η_c = 8`）；（4）补齐分解版 `(0, 0)` 静止鞍点。**
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - 文件头注释写速率范围为 `0 < η ≤ 1` 并提及 `KL = O(1/(t+1)²)`，而**实际定理更强**：直接在全部 `0 < η ≤ 2` 上同时证明了收敛与 `O(1/(t+1))` 间隔/总超额风险界；`hkl_ub : dupLogitCE p r (δ t) - binEntropy π ≤ (1/8)(δ t - δs)²` 在证明内部建立，未单独导出为外层合取项。
+  - 仍属于 `M44` 的双 logit 模型 `(a₁, a₂)`，不是全秩矩阵 `(W_Q, W_K, W_V, W_O)` Transformer 训练。
+  - `dupLogitCE_asym_eos_instability` 锁定不动点局部线性失稳 `g'(δ*) < -1`，未断言一般 `p ≠ r` 的全局 2 周期轨道存在性；`factoredDup_zero_init_saddle` 直接代入 `M44` 梯度表达式，未重复证 `HasDerivAt`。
+- **极简具体例子**：
+  - **错多数非对称初值（`p = 3, r = 1, M = 2, η = 1, a⁰ = (-2, 0)`）**：初始 `δ₀ = -2 < 0` 押错标签且 `M = 2` 持续分流概率质量，GD 仍推动 `a₁ + a₂ → +∞`、`δ_t → log 3`、有限步翻转为 `a₁(t) > a₂(t)`、`L_t → binEntropy(3/4)`，并以 `O(1/(t+1))` 速率消除干扰与间隔误差。
+  - **非对称 EoS 阈值（`p = 3, r = 1, π = 3/4`）**：`η_c = 32/3 ≈ 10.67`，取 `η = 11` 时 `g'(log 3) = -17/16 < -1` 严格线性失稳（对比平衡情形 `η_c = 8`）。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`distQ_props`、`dupDistractorCE_eq_lse`、`hasDerivAt_dupDistractorCE`、`dupDist2DStep_sd`、`factoredDup_zero_init_saddle` = **`IDENTITY` / `EXACT_INSTANCE`**；`dupDistractorCE_smooth_step`、`dupLogitCE_coercive`、`affine_inv_t_general`、`dupDistractor2D_gd_global_conv_and_rate`、`dupLogitCE_asym_eos_instability` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`m45_coupled_distractor_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步更新 `M45` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（全秩随机矩阵 `(W_Q, W_K, W_V, W_O)` 归纳头与新提示词非线性回归仍开放）。

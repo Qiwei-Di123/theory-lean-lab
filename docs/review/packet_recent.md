@@ -20,14 +20,83 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4c3601f`, committed `2027-01-01 12:07:42 +0000`)
-- **Generated**: `2027-01-01 12:13 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 339 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `339` Lean files (`359,232` lines), **`2462`** public `theorem` declarations, **`1825`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dc8977b`, committed `2027-01-01 12:24:32 +0000`)
+- **Generated**: `2027-01-01 12:30 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 340 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `340` Lean files (`360,021` lines), **`2468`** public `theorem` declarations, **`1830`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M45` — M45 (`M-5` | `M44 × M40 × O03`): — Coupled 2-Variable `(a₁, a₂)` Asymmetric (`p ≠ r`) Distractor-Bearing Duplicate-Token GD, — Exact `O(1/t)` Excess-Risk Decay (`O(1/t²)` Margin KL
+*File*: `TheoryLab/NNSubRiemannian/M45CoupledDistractorAndAsymEoS.lean` (789 lines | 6 theorems, 5 lemmas, 4 defs)
+
+**Definitions**: `distQ1`, `distQ2`, `distQM`, `dupDist2DStep`
+
+```lean
+theorem hasDerivAt_dupDistractorCE {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 ≤ M) (a₁ a₂ : ℝ) :
+    let π := p / (p + r)
+    HasDerivAt (fun x => dupDistractorCE p r M x a₂) (distQ1 M a₁ a₂ - π) a₁ ∧
+    HasDerivAt (fun y => dupDistractorCE p r M a₁ y) (distQ2 M a₁ a₂ - (1 - π)) a₂
+
+theorem dupDistractorCE_smooth_step {p r M η : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 ≤ M)
+    (hη0 : 0 < η) (hη2 : η ≤ 2) (a₁ a₂ : ℝ) :
+    let π := p / (p + r)
+    let g₁ := distQ1 M a₁ a₂ - π
+    let g₂ := distQ2 M a₁ a₂ - (1 - π)
+    dupDistractorCE p r M (a₁ - η * g₁) (a₂ - η * g₂) ≤
+      dupDistractorCE p r M a₁ a₂ - (η / 2) * (g₁ ^ 2 + g₂ ^ 2)
+
+theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
+    (hp : 0 < p) (hr : 0 < r) (hM : 0 < M) (hη0 : 0 < η) (hη2 : η ≤ 2) (a₁₀ a₂₀ : ℝ) :
+    let π := p / (p + r)
+    let st := fun t : ℕ => (dupDist2DStep p r M η)^[t] (a₁₀, a₂₀)
+    let s := fun t => (st t).1 + (st t).2
+    let δ := fun t => (st t).1 - (st t).2
+    let L := fun t => dupDistractorCE p r M (st t).1 (st t).2
+    (∀ t : ℕ, L (t + 1) ≤ L t) ∧
+    (∀ t : ℕ, s t < s (t + 1)) ∧
+    Tendsto s atTop atTop ∧
+    Tendsto (fun t => distQM M (st t).1 (st t).2) atTop (𝓝 0) ∧
+    Tendsto δ atTop (𝓝 (Real.log (p / r))) ∧
+    Tendsto (fun t => distQ1 M (st t).1 (st t).2) atTop (𝓝 π) ∧
+    Tendsto (fun t => distQ2 M (st t).1 (st t).2) atTop (𝓝 (1 - π)) ∧
+    Tendsto L atTop (𝓝 (binEntropy π)) ∧
+    (∃ C : ℝ, 0 < C ∧ ∀ t : ℕ,
+      |δ t - Real.log (p / r)| ≤ C / ((t : ℝ) + 1) ∧ L t - binEntropy π ≤ C / ((t : ℝ) + 1)) ∧
+    (r < p → ∃ T : ℕ, ∀ t ≥ T, (st t).2 < (st t).1)
+
+theorem dupLogitCE_asym_eos_instability {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
+    (hη : 2 / ((p / (p + r)) * (1 - p / (p + r))) < η) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let g := fun δ => δ - η * (selSigmoid δ - π)
+    g δs = δs ∧
+    HasDerivAt g (1 - η * (π * (1 - π))) δs ∧
+    1 - η * (π * (1 - π)) < -1
+
+theorem factoredDup_zero_init_saddle {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (η : ℝ) :
+    let gα := fun α w => w * (selSigmoid (w * α) - p / (p + r))
+    let gw := fun α w => α * (selSigmoid (w * α) - p / (p + r))
+    (0 - η * gα 0 0, 0 - η * gw 0 0) = (0, 0) ∧
+    dupLogitCE p r (0 * 0) = Real.log 2
+
+theorem m45_coupled_distractor_witness :
+    (let st := fun t : ℕ => (dupDist2DStep 3 1 2 1)^[t] (-2, 0)
+     let L := fun t => dupDistractorCE 3 1 2 (st t).1 (st t).2
+     Tendsto (fun t => (st t).1 + (st t).2) atTop atTop ∧
+     Tendsto (fun t => (st t).1 - (st t).2) atTop (𝓝 (Real.log 3)) ∧
+     Tendsto L atTop (𝓝 (binEntropy (3 / 4))) ∧
+     (∃ T : ℕ, ∀ t ≥ T, (st t).2 < (st t).1) ∧
+     (∃ C : ℝ, 0 < C ∧ ∀ t : ℕ, L t - binEntropy (3 / 4) ≤ C / ((t : ℝ) + 1))) ∧
+    (let g := fun δ => δ - 11 * (selSigmoid δ - 3 / 4)
+     g (Real.log 3) = Real.log 3 ∧
+     HasDerivAt g (-(17 / 16 : ℝ)) (Real.log 3) ∧
+     -(17 / 16 : ℝ) < -1) ∧
+    dupLogitCE 3 1 (0 * 0) = Real.log 2
+
+```
 
 ### `A52` — A52 (`A-5` | `A51`): — Off-Manifold Asymmetric Coupled Soft-Gate MoE (`r₀ ∈ ℝ, w₀ + w₁ ≠ 0`): — Global Discrete-GD Convergence, Exact Two-Sided `Θ(1/k)` Rate, and Role-Swap Counter
 *File*: `TheoryLab/NNSubRiemannian/A52OffManifoldSoftGateMoE.lean` (899 lines | 5 theorems, 10 lemmas, 0 defs)
@@ -557,86 +626,5 @@ theorem a51_coupled_soft_moe_witness :
      Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
      Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)) ∧
     (0 < softMoeGradR 100 1 (1 / 2) (-(1 / 2)) ∧ softMoeGradB 100 1 (1 / 2) (-(1 / 2)) < 0)
-
-```
-
-### `O55` — O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀ < 4`), — Exact `A' B' = (1 - R²)² A B` Unbalanced Lyapunov Law, and `
-*File*: `TheoryLab/NNSubRiemannian/O55BilinearCriticalAndUnbalanced.lean` (1106 lines | 8 theorems, 6 lemmas, 1 defs)
-
-**Definitions**: `balG`
-
-```lean
-theorem balanced_two_step_factor (ζ x : ℝ) :
-    let u := 1 + ζ - x
-    balG ζ (balG ζ x) = (u * (1 + ζ - balG ζ x)) ^ 2 * x ∧
-    u * (1 + ζ - balG ζ x) - 1 = (u - 1) * (u + 1) * (u ^ 2 - (1 + ζ) * u + 1)
-
-theorem balG_at_peak_gt_third {ζ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 : ζ ≤ 1) :
-    (1 + ζ) / 3 < balG ζ ((4 / 27 : ℝ) * (1 + ζ) ^ 3)
-
-theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 : ζ ≤ 1)
-    (hx0 : 0 < x₀) (hx1 : x₀ < 1 + ζ) :
-    Tendsto (fun t => (balG ζ)^[t] x₀) atTop (nhds ζ)
-
-theorem bilinear_balanced_global_conv_one {d : ℕ} {η z : ℝ}
-    (hη : 0 < η) (hz : 0 < z) (hμ1 : η * z ≤ 1)
-    (a₀ : Fin d → ℝ)
-    (hx0 : 0 < η * dotProduct a₀ a₀) (hx1 : η * dotProduct a₀ a₀ < 1 + η * z) :
-    let traj := bilinearVecIter η z a₀ a₀
-    Tendsto (fun t => η * dotProduct (traj t).1 (traj t).1) atTop (nhds (η * z)) ∧
-    Tendsto (fun t => bilinearRes z (traj t).1 (traj t).2) atTop (nhds 0) ∧
-    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop (nhds 0) ∧
-    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop (nhds (2 * z))
-
-theorem bilinearVec_AB_prod_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
-    let A := bilinA η a b
-    let B := bilinB η a b
-    let R := η * bilinearRes z a b
-    let p' := bilinearVecStep η z (a, b)
-    bilinA η p'.1 p'.2 * bilinB η p'.1 p'.2 = (1 - R ^ 2) ^ 2 * (A * B)
-
-theorem bilinear_unbalanced_conv_of_pos_lim {d : ℕ} {η z c : ℝ}
-    (hη : 0 < η) (_hc_nn : 0 ≤ c) (hc_lt : c ^ 2 < 2)
-    (a₀ b₀ : Fin d → ℝ)
-    (hR_bd : ∀ t : ℕ, |η * bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
-      (bilinearVecIter η z a₀ b₀ t).2| ≤ c)
-    (hpos : ∃ δ > 0, ∀ t : ℕ,
-      δ ≤ bilinA η (bilinearVecIter η z a₀ b₀ t).1 (bilinearVecIter η z a₀ b₀ t).2 *
-          bilinB η (bilinearVecIter η z a₀ b₀ t).1 (bilinearVecIter η z a₀ b₀ t).2) :
-    Tendsto (fun t => bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
-      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds 0) ∧
-    Tendsto (fun t => bilinearVecLoss z (bilinearVecIter η z a₀ b₀ t).1
-      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds 0)
-
-theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
-    (hη : 0 < η) (hz : 0 < z) (hμ1 : η * z < 1)
-    (a₀ b₀ : Fin d → ℝ)
-    (hA0_pos : 0 < bilinA η a₀ b₀)
-    (hA0_hi : bilinA η a₀ b₀ ≤ (1 / 54 : ℝ) * (3 + η * z) ^ 3)
-    (hB0_lo : 0 ≤ bilinB η a₀ b₀)
-    (hB0_hi : bilinB η a₀ b₀ ≤ (1 - η * z) / 2)
-    (hP0_hi : bilinA η a₀ b₀ * bilinB η a₀ b₀ ≤
-      ((1 - η * z) / 2) * ((1 - ((1 / 54 : ℝ) * (3 + η * z) ^ 3 - η * z)) ^ 2 * (η * z))) :
-    let traj := bilinearVecIter η z a₀ b₀
-    (∀ t : ℕ, |η * bilinearRes z (traj t).1 (traj t).2| < 1) ∧
-    Tendsto (fun t => bilinearRes z (traj t).1 (traj t).2) atTop (nhds 0) ∧
-    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop (nhds 0)
-
-theorem o55_bilinear_critical_and_unbalanced_witness :
-    (let a₀ : Fin 2 → ℝ := ![Real.sqrt (19 / 10), 0]
-     let traj := bilinearVecIter 1 1 a₀ a₀
-     bilinearSharp a₀ a₀ = 19 / 5 ∧
-     Tendsto (fun t => bilinearRes 1 (traj t).1 (traj t).2) atTop (nhds 0) ∧
-     Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop (nhds 2)) ∧
-    (let s := Real.sqrt (27 / 25)
-     let a₀ : Fin 2 → ℝ := ![s + 1 / 10, 1 / 10]
-     let b₀ : Fin 2 → ℝ := ![s - 1 / 10, -(1 / 10)]
-     let traj := bilinearVecIter 1 (9 / 10) a₀ b₀
-     0 < bilinB 1 a₀ b₀ ∧
-     bilinearImb a₀ b₀ ≠ 0 ∧
-     bilinearSharp a₀ b₀ = 11 / 5 ∧
-     (∀ t : ℕ, |bilinearRes (9 / 10) (traj t).1 (traj t).2| < 1) ∧
-     Tendsto (fun t => bilinearRes (9 / 10) (traj t).1 (traj t).2) atTop (nhds 0) ∧
-     Tendsto (fun t => bilinearVecLoss (9 / 10) (traj t).1 (traj t).2) atTop (nhds 0))
 
 ```
