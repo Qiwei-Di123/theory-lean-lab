@@ -20,14 +20,125 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6120fee`, committed `2026-12-31 23:27:26 +0000`)
-- **Generated**: `2026-12-31 23:33 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 320 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `320` Lean files (`337,929` lines), **`2284`** public `theorem` declarations, **`1669`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5ee329c`, committed `2027-01-01 00:42:21 +0000`)
+- **Generated**: `2027-01-01 00:49 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 321 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `321` Lean files (`340,042` lines), **`2298`** public `theorem` declarations, **`1688`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M40` — M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & — Asymmetric Escape, and Duplicate-Token Conflicting-Target Bayes Floor
+*File*: `TheoryLab/NNSubRiemannian/M40MultiLagFactoredInductionHead.lean` (2113 lines | 14 theorems, 19 lemmas, 16 defs)
+
+**Definitions**: `mlAttn1`, `mlSVal`, `mlSValDeriv`, `mlAttn2`, `mlOutZ`, `mlOutQ`, `mlOutQOff`, `mlLossAt`, `mlPopCE`, `mlDelta`, `mlGradW`, `mlGradB`, `mlGradA`, `factIndGD`, `binEntropy`, `dupCE`
+
+```lean
+theorem mlSVal_diag_gt_off {m : ℕ} (hm : 0 < m) {a : Fin m → ℝ}
+    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm⟩) {u k : Fin m} (hk : k ≠ u) :
+    mlSVal a u k < mlSVal a u u
+
+theorem mlDelta_lower_and_pos {m d : ℕ} (hm : 0 < m) (hmd : m < d) {a : Fin m → ℝ}
+    {β w : ℝ} (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm⟩) (hβ : 0 ≤ β) (u : Fin m) :
+    mlAttn2 a β u u * ((d : ℝ) - (m : ℝ)) * mlOutQOff m d a β w u ≤ mlDelta m d a β w u ∧
+    0 < mlDelta m d a β w u
+
+theorem hasDerivAt_mlPopCE_a {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (a : Fin m → ℝ) (β w : ℝ) (Δ : Fin m) :
+    HasDerivAt (fun x => mlPopCE m d (Function.update a Δ x) β w) (mlGradA m d a β w Δ) (a Δ)
+
+theorem hasDerivAt_mlPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (a : Fin m → ℝ) (β w : ℝ) :
+    HasDerivAt (fun b => mlPopCE m d a b w) (mlGradB m d a β w) β
+
+theorem hasDerivAt_mlPopCE_w {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (a : Fin m → ℝ) (β w : ℝ) :
+    HasDerivAt (fun v => mlPopCE m d a β v) (mlGradW m d a β w) w
+
+theorem mlGradA_sum_zero {m d : ℕ} (a : Fin m → ℝ) (β w : ℝ) :
+    ∑ Δ : Fin m, mlGradA m d a β w Δ = 0
+
+theorem mlPopCE_grad_signs_and_lag1_dominance {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {a : Fin m → ℝ} {β w : ℝ}
+    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, by omega⟩) (hβ : 0 ≤ β) (hw : 0 ≤ w) :
+    mlGradW m d a β w < 0 ∧
+    mlGradB m d a β w ≤ 0 ∧
+    (0 < w → mlGradB m d a β w < 0) ∧
+    mlGradA m d a β w ⟨0, by omega⟩ ≤ 0 ∧
+    (0 < β → 0 < w → mlGradA m d a β w ⟨0, by omega⟩ < 0) ∧
+    (0 < β → 0 < w → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
+      mlGradA m d a β w ⟨0, by omega⟩ < mlGradA m d a β w Δ)
+
+theorem mlGradA_distractor_negative_counterexample :
+    let a : Fin 3 → ℝ := ![0, Real.log 10, 0]
+    mlGradA 3 4 a 2 4 ⟨2, by omega⟩ < 0
+
+theorem factored_ind_imbalance_const
+    {d rB rW : Type*} [Fintype d] [Fintype rB] [Fintype rW]
+    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
+    (W₁B : ℝ → Matrix rB d ℝ) (W₂B : ℝ → Matrix d rB ℝ) (UB : ℝ → Matrix d d ℝ)
+    (W₁W : ℝ → Matrix rW d ℝ) (W₂W : ℝ → Matrix d rW ℝ) (UW : ℝ → Matrix d d ℝ)
+    (h1B : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁B τ i j) (horizStep1 (W₂B t) (UB t) i j) t)
+    (h2B : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂B τ i j) (horizStep2 (W₁B t) (UB t) i j) t)
+    (h1W : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁W τ i j) (horizStep1 (W₂W t) (UW t) i j) t)
+    (h2W : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂W τ i j) (horizStep2 (W₁W t) (UW t) i j) t)
+    {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ s) (ht₂ : t₂ ∈ s) :
+    imbalance (W₁B t₁) (W₂B t₁) = imbalance (W₁B t₂) (W₂B t₂) ∧
+    imbalance (W₁W t₁) (W₂W t₁) = imbalance (W₁W t₂) (W₂W t₂)
+
+theorem factored_zero_init_saddle {m d : ℕ} (hm : 0 < m) (hmd : m < d) (η : ℝ) :
+    ∀ t : ℕ,
+      factIndGD m d η 0 0 0 0 t = (fun _ => 0, 0, 0, 0, 0) ∧
+      mlPopCE m d (factIndGD m d η 0 0 0 0 t).1 0 0 = Real.log (d : ℝ)
+
+theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {η q₀ u₀ : ℝ} (hη : 0 < η) (hq₀ : 0 < q₀) (hu₀ : 0 < u₀) :
+    let tr := factIndGD m d η q₀ 0 u₀ 0
+    (0 < (tr 1).2.2.2.1 * (tr 1).2.2.2.2 ∧ (tr 1).2.1 * (tr 1).2.2.1 = 0 ∧
+      (tr 1).1 = fun _ => 0) ∧
+    (0 < (tr 2).2.1 * (tr 2).2.2.1 ∧ (tr 2).1 = fun _ => 0) ∧
+    (∀ t : ℕ, 3 ≤ t → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
+      (tr t).1 Δ < (tr t).1 ⟨0, by omega⟩) ∧
+    (∀ t : ℕ, 2 ≤ t → ∀ u k : Fin m, k ≠ u →
+      mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k <
+        mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u) ∧
+    Filter.Tendsto (fun t => (tr t).2.2.2.1 * (tr t).2.2.2.2) Filter.atTop Filter.atTop ∧
+    Filter.Tendsto (fun t =>
+      mlPopCE m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1) ((tr t).2.2.2.1 * (tr t).2.2.2.2))
+      Filter.atTop (nhds 0)
+
+theorem dupToken_ce_eq_entropy_add_kl {p r q₁ q₂ : ℝ}
+    (hp : 0 < p) (hr : 0 < r) (hq₁ : 0 < q₁) (hq₂ : 0 < q₂) (hsum : q₁ + q₂ ≤ 1) :
+    let π := p / (p + r)
+    let kl := π * Real.log (π / q₁) + (1 - π) * Real.log ((1 - π) / q₂)
+    dupCE p r q₁ q₂ = binEntropy π + kl ∧
+    binEntropy π ≤ dupCE p r q₁ q₂ ∧
+    (dupCE p r q₁ q₂ = binEntropy π ↔ q₁ = π ∧ q₂ = 1 - π)
+
+theorem dupToken_top1_phase_transition {p r : ℝ} (hp : 0 < p) (hr : 0 < r) :
+    (p > r → 1 / 2 < p / (p + r) ∧ r / (p + r) < 1 / 2) ∧
+    (p = r → p / (p + r) = 1 / 2 ∧ r / (p + r) = 1 / 2) ∧
+    (p < r → p / (p + r) < 1 / 2 ∧ 1 / 2 < r / (p + r))
+
+theorem m40_multilag_factored_dup_witness :
+    (∀ t : ℕ, mlPopCE 3 4 (factIndGD 3 4 1 0 0 0 0 t).1 0 0 = Real.log 4) ∧
+    (let tr := factIndGD 3 4 1 1 0 1 0
+     0 < (tr 1).2.2.2.1 * (tr 1).2.2.2.2 ∧
+     0 < (tr 2).2.1 * (tr 2).2.2.1 ∧
+     (∀ Δ : Fin 3, Δ ≠ ⟨0, by omega⟩ → (tr 3).1 Δ < (tr 3).1 ⟨0, by omega⟩) ∧
+     (∀ t : ℕ, 2 ≤ t → ∀ u k : Fin 3, k ≠ u →
+       mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k <
+         mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u) ∧
+     Filter.Tendsto (fun t =>
+       mlPopCE 3 4 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) ((tr t).2.2.2.1 * (tr t).2.2.2.2))
+       Filter.atTop (nhds 0)) ∧
+    (mlGradA 3 4 ![0, Real.log 10, 0] 2 4 ⟨2, by omega⟩ < 0) ∧
+    (dupCE (3 / 4) (1 / 4) (3 / 4) (1 / 4) = binEntropy (3 / 4) ∧
+      binEntropy (3 / 4) < dupCE (3 / 4) (1 / 4) (1 / 2) (1 / 2) ∧
+      (1 / 2 : ℝ) < (3 / 4 : ℝ) / (3 / 4 + 1 / 4) ∧ (1 / 4 : ℝ) / (3 / 4 + 1 / 4) < 1 / 2)
+
+```
 
 ### `O51` — O51 (`O-1` | `O04 × O07 × E08 × O44 × O45 × O47`): — Finite-Iteration Newton–Schulz Non-Commuting Asymmetric Muon Convergence, — Universal Period-3 / Minimal Period-4 Cycle Impossi
 *File*: `TheoryLab/NNSubRiemannian/O51FiniteNSAndAsymPolarCycles.lean` (1959 lines | 21 theorems, 2 lemmas, 1 defs)
@@ -681,95 +792,5 @@ theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
       (Real.exp (-(2 / 27 : ℝ) * (K : ℝ) / (4 * 6)) + 1 / ((K : ℝ) ^ 2 * 2)) * f x0 +
       (32 / 9 : ℝ) * 6 ^ 2 * 1 * (Real.log ((K : ℝ) ^ 2 * 2)) ^ 2 /
         ((2 / 27 : ℝ) ^ 3 * (K : ℝ) ^ 2 * 2)
-
-```
-
-### `A46` — A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa
-*File*: `TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean` (1501 lines | 6 theorems, 21 lemmas, 6 defs)
-
-**Definitions**: `InPosCone`, `tokMax2`, `postNormAttnLayer`, `postNormAttnStack`, `cTanh`, `stepCone`
-
-```lean
-theorem postNorm_global_cone_collapse_of_W_eq_alpha_id {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
-    {α : ℝ} (hα : 0 < α) (B : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (X₀ : Fin T → Euc d) (hX₀ : ∀ i k, 0 < X₀ i k) :
-    ∀ (i : Fin T) (k : Fin d),
-      Tendsto (fun ℓ => postNormAttnStack 0 B (fun _ => α • 1) ℓ X₀ i k) atTop (𝓝 1)
-
-theorem postNorm_cone_invariance_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
-    {ε α : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
-    (B W : Matrix (Fin d) (Fin d) ℝ)
-    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
-    {X : Fin T → Euc d} (hX : InPosCone (6 / 5) (99 / 100) X) :
-    (∀ i k, (14 : ℝ) ≤ (X i + matCLM W (tanhVec (attnAvg B X i))) k) ∧
-    InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)
-
-theorem postNorm_attn_learnedB_contraction_general_d {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
-    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
-    (B W : Matrix (Fin d) (Fin d) ℝ)
-    (hB : ‖matCLM B‖ ≤ 1 / (500 * (d : ℝ)))
-    (hW_row : ∀ k : Fin d, ∑ r : Fin d, |(W - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
-    (hW_op : ‖matCLM (W - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100) :
-    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
-      InPosCone (6 / 5) (99 / 100) (postNormAttnLayer ε B W X)) ∧
-    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
-      tokMax2 hT (fun i => postNormAttnLayer ε B W X' i - postNormAttnLayer ε B W X i) ≤
-        (9 / 10 : ℝ) * tokMax2 hT (fun i => X' i - X i))
-
-theorem postNorm_depth_L_token_collapse_and_sensitivity {T d : ℕ} (hT : 0 < T) (hd : 0 < d)
-    {ε α : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 4) (hα : 20 ≤ α)
-    (B W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (hB : ∀ ℓ, ‖matCLM (B ℓ)‖ ≤ 1 / (500 * (d : ℝ)))
-    (hW_row : ∀ ℓ (k : Fin d),
-      ∑ r : Fin d, |(W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ)) k r| ≤ α / 100)
-    (hW_op : ∀ ℓ, ‖matCLM (W ℓ - α • (1 : Matrix (Fin d) (Fin d) ℝ))‖ ≤ α / 100)
-    (L : ℕ) :
-    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X →
-      InPosCone (6 / 5) (99 / 100) (postNormAttnStack ε B W L X)) ∧
-    (∀ X X' : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → InPosCone (6 / 5) (99 / 100) X' →
-      tokMax2 hT (fun i => postNormAttnStack ε B W L X' i - postNormAttnStack ε B W L X i) ≤
-        (9 / 10 : ℝ) ^ L * tokMax2 hT (fun i => X' i - X i)) ∧
-    (∀ X : Fin T → Euc d, InPosCone (6 / 5) (99 / 100) X → ∀ i j : Fin T,
-      ‖postNormAttnStack ε B W L X i - postNormAttnStack ε B W L X j‖ ≤
-        2 * (9 / 10 : ℝ) ^ L * tokMax2 hT (fun r => X r - X ⟨0, hT⟩))
-
-theorem postNorm_small_t_expansion_counterexample :
-    ∃ (δ : ℝ), 0 < δ ∧
-      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
-      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
-      let W : Matrix (Fin 2) (Fin 2) ℝ := (1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ) W
-      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
-        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i)
-
-theorem a46_postNorm_general_d_witness :
-    let B : Matrix (Fin 4) (Fin 4) ℝ :=
-      Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 2000)
-    let W : Matrix (Fin 4) (Fin 4) ℝ :=
-      (40 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) +
-        Matrix.diagonal (fun k : Fin 4 => ![1, -1, 1 / 2, -1 / 2] k / 4)
-    let X₀ : Fin 3 → Euc 4 := fun i =>
-      match i with
-      | 0 => WithLp.toLp 2 ![1, 1, 1, 1]
-      | 1 => WithLp.toLp 2 ![104 / 100, 95 / 100, 1, 1]
-      | 2 => WithLp.toLp 2 ![95 / 100, 104 / 100, 1, 1]
-    (InPosCone (6 / 5) (99 / 100) X₀ ∧
-      attnProb B X₀ 0 0 < attnProb B X₀ 0 1) ∧
-    (∀ (L : ℕ) (i j : Fin 3),
-      ‖postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ i -
-        postNormAttnStack (1 / 10) (fun _ => B) (fun _ => W) L X₀ j‖ ≤
-      2 * (9 / 10 : ℝ) ^ L *
-        tokMax2 (by norm_num : 0 < 3) (fun r => X₀ r - X₀ 0)) ∧
-    (∀ (i : Fin 3) (k : Fin 4),
-      Tendsto (fun ℓ =>
-        postNormAttnStack 0 (fun _ => B) (fun _ => (1 : ℝ) • 1) ℓ
-          (fun _ => WithLp.toLp 2 ![1, 10, 2, 5]) i k) atTop (𝓝 1)) ∧
-    (∃ δ : ℝ, 0 < δ ∧
-      let x0 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2, 1 / 2]
-      let x1 : Fin 1 → Euc 2 := fun _ => WithLp.toLp 2 ![1 / 2 + δ, 1 / 2 - δ]
-      let layer := postNormAttnLayer (T := 1) (1 / 4) (0 : Matrix (Fin 2) (Fin 2) ℝ)
-        ((1000 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
-      (3 / 2 : ℝ) * tokMax2 (by norm_num : 0 < 1) (fun i => x1 i - x0 i) <
-        tokMax2 (by norm_num : 0 < 1) (fun i => layer x1 i - layer x0 i))
 
 ```

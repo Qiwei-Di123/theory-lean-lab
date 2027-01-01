@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "6120fee",
-  "commit_date": "2026-12-31 23:27:26 +0000",
-  "generated_at": "2026-12-31 23:33 UTC",
+  "commit_sha": "5ee329c",
+  "commit_date": "2027-01-01 00:42:21 +0000",
+  "generated_at": "2027-01-01 00:49 UTC",
   "integrity_passed": true,
-  "total_lean_files": 320,
-  "total_lines": 337929,
-  "total_theorems": 2284,
-  "total_lemmas": 1669,
+  "total_lean_files": 321,
+  "total_lines": 340042,
+  "total_theorems": 2298,
+  "total_lemmas": 1688,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 47,
     "O": 55,
     "D": 49,
-    "M": 43
+    "M": 44
   },
   "recent_modules": [
+    {
+      "id": "M40",
+      "title": "M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & — Asymmetric Escape, and Duplicate-Token Conflicting-Target Bayes Floor",
+      "theorems": 14,
+      "file": "TheoryLab/NNSubRiemannian/M40MultiLagFactoredInductionHead.lean"
+    },
     {
       "id": "O51",
       "title": "O51 (`O-1` | `O04 × O07 × E08 × O44 × O45 × O47`): — Finite-Iteration Newton–Schulz Non-Commuting Asymmetric Muon Convergence, — Universal Period-3 / Minimal Period-4 Cycle Impossi",
@@ -71,26 +77,20 @@
       "title": "O46-R Final Closure (`O46WidePolarMatrixAe.lean` | Reuses Immutable ID `O46`): — Unconditional General `m × n` Lebesgue-a.e. Principal-Subspace Convergence — for Wide Asymmetric Po",
       "theorems": 1,
       "file": "TheoryLab/NNSubRiemannian/O46WidePolarMatrixAe.lean"
-    },
-    {
-      "id": "O46",
-      "title": "O46-R Final Closure (`O46WidePolarMatrixAeConv.lean` | Reuses Immutable ID `O46`): — Non-Principal Saddle Exclusion (`O(m)` Quotient + Cone-Tonelli + Finite Cayley Cover) — and Unc",
-      "theorems": 2,
-      "file": "TheoryLab/NNSubRiemannian/O46WidePolarMatrixAeConv.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 217.1,
-      "est_tokens": 61805
+      "size_kb": 217.6,
+      "est_tokens": 61893
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 44.5,
-      "est_tokens": 12409
+      "size_kb": 45.4,
+      "est_tokens": 12597
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 256.8,
-      "est_tokens": 69748
+      "size_kb": 262.8,
+      "est_tokens": 71382
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1325.3,
-      "est_tokens": 361341
+      "size_kb": 1331.3,
+      "est_tokens": 362975
     }
   }
 }

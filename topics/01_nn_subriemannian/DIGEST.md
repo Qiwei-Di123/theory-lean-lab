@@ -9532,3 +9532,24 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `FRAMEWORK.md` 前沿矩阵 **`O-1`** 同步补充 `O51` **`🟢 VERIFIED`**，并诚实维持 **`✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer)`**（动量/随机批有限 `NS_k`、变号 `det` `2 × 2`、`1 × n` `k ≥ 5` 及一般 `n ≥ 3` 矩阵周期仍开放）。
   - **下一轮接力草稿（已暂存至 `docs/drafts/M40MultiLagFactoredInductionHead.lean`，`0 sorry`，不放入 `TheoryLab/` 以保持 `auto-explore` 维持 `O51` `320` 文件 / `8065/8065` 全绿）**：`M40`（`M-5` | `M38 × C01`，多滞后位置注意力 `a : Fin m → ℝ`、`a₀ ≥ a_Δ` 下 `g₀ < 0` 与 `g₀ < g_Δ` 逐项递增、`a = ![0, log 10, 0]` 处 `g₂ < 0` 反例、`C01` 因子分解 `(Q₂, K₂, W_O, W_V)` 守恒与零初值鞍点 vs 非对称逃逸三阶段全局收敛、以及重复 token 冲突目标熵底 `binEntropy π + KL` 与 `p > r` 相变）。首次两轮 CI（`53056579988` → `53057186559`）已将问题收窄到 `57` 处纯机械语法（3 处 `set_option` 错放在 docstring 之后、`hasDerivAt_mlSVal_a`/`hasDerivAt_mlLossAt_of_sVal` 局部 `convert`/`rwa` 类型匹配、`mlGradA_distractor_negative_counterexample` 的 `Fin 3` `omega`/`linarith` 细节、`factIndGD` `hsg` 投影与 `dupToken`  witness `rfl`）。历史编号备忘：回滚前旧 `M40FreeProbNarayanaWeylDK.lean` 已迁至 `M20FreeProbNarayanaWeylDK.lean`（不修改 `renumber_map.json`）。
 
+
+---
+
+## `M40` 多滞后位置注意力、干扰项负梯度反例、因子分解三阶段全局收敛与重复 Token 熵底 (`M40MultiLagFactoredInductionHead.lean`, `🟢 VERIFIED`, 321 个 Lean 文件 / 8,066 个 Lake 任务)
+- **验证凭证**：commit `5ee329c` · CI run `53063943380` / job `164315328225` · `lake build` **`8066/8066` 成功**（`M40MultiLagFactoredInductionHead` **`137s`**，**0 errors, 0 `sorry`**，8 条无害 linter 提示）· `check_integrity.py` 通过（`321` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 3994 declarations (visited 78578 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**33/33** 条 `M40MultiLagFactoredInd` 公理检查全部干净）。
+- **一句话白话**：在 `M38` 双层因果 induction head 的基础上直接补齐 **`M-5`** 三大缺口：
+  1. **多滞后位置注意力 `a : Fin m → ℝ`**：只要 lag-1 占优（`∀ Δ, a Δ ≤ a 0`），就严格成立 `g_W < 0`、`g_B < 0`、`g₀ < 0` 且 **`g₀ < g_Δ`**（lag-1 对所有干扰滞后都拉大优势）；但一旦 lag-2 压过 lag-1，朴素单调抑制猜想（"所有干扰项梯度必为正"）就会**严格翻车**；
+  2. **`C01` 因子分解 `(Q₂, K₂, W_O, W_V)`**：连续时间任意秩矩阵流严格守恒两套 `C01` 不平衡矩阵；零初值 `(0, 0, 0, 0, 0)` 是死锁鞍点（损失恒为 `log d`），而非对称 rank-1 初值 `(q₀ > 0, k₀ = 0, u₀ > 0, v₀ = 0)` 会精准跑完 `w₁ > 0 → β₂ > 0 → a₃(0) > a₃(Δ)` 三阶段，从 **`t ≥ 2` 起实现 100% Top-1** 并使 **`mlPopCE → 0`**；
+  3. **重复 Token 冲突目标**：交叉熵存在精确下界 `H(π) + KL`，且 Top-1 准确率在 `p = r` 处发生严格相变。
+- **成立前提（与被 Lean 逼出的关键修正 / 防作弊核查）**：
+  - **关键数学纠错**：早期草稿曾宣称任意满足 `a Δ ≤ a 0` 的 `a` 都有统一间隔 `mlSVal a u u - mlSVal a u k ≥ 1/m²`，Lean 直接抓出反例（如 `u = 2, k = 3, a = ![0, 0, -100, -100]` 时差值指数趋近 0）；正式版改为证明从 `t ≥ 3` 起 lag-1 间隔 **`a_t(0) - a_t(Δ)` 严格单调递增**，用 **`δ₃ = inf_{Δ ≠ 0} (a₃(0) - a₃(Δ)) > 0`** 得到正下界 `(1 - exp(-δ₃))/m > 0`，从而严谨锁死 `mlPopCE → 0`！
+  - **历史编号说明**：回滚前的旧 `M40FreeProbNarayanaWeylDK.lean` 已迁至 `M20FreeProbNarayanaWeylDK.lean`（未改动 `renumber_map.json`）；本文件沿用 `M-5` 紧邻 `M39` 的 `M40` 槽位。
+  - **透明边界披露（`MINOR_DIFF`）**：(a) `factored_multiLag_3stage_and_global_conv` 分析的是 rank-1 标量化坐标 `(a, q, k, u, v)` 与非对称初值 `(q₀ > 0, k₀ = 0, u₀ > 0, v₀ = 0)`（尚未推广至一般满秩随机矩阵初值）；(b) `dupToken_*` 处理静态冲突目标 Bayes 风险与相变（不含动态重复 token GD 轨迹）；(c) `mlGradA_distractor_negative_counterexample` 与 `factored_multiLag_3stage_and_global_conv` 使用 `maxHeartbeats 1200000`；另含 8 条无害未用变量 / `simp` 提示。
+- **极简具体例子**：
+  1. **`m = 3, d = 4, η = 1` 鞍点 vs 三阶段全局收敛**：`(0, 0, 0, 0)` 永久卡在损失 `log 4`；`(q₀ = 1, k₀ = 0, u₀ = 1, v₀ = 0)` 第 1 步 `w₁ > 0`、第 2 步 `β₂ > 0` 且此后 Top-1 恒为 `100%`、第 3 步 `a₃(0) > a₃(1), a₃(2)` 且永久保持，最终 `mlPopCE → 0`；
+  2. **干扰项负梯度反例**：`m = 3, d = 4, a = ![0, log 10, 0], β = 2, w = 4`（lag-2 权重是 lag-1 的 10 倍）下 **`g₂ = ∂L/∂a₂ < 0`**（增加干扰 lag-3 反而减轻 `u = 1` 处的 lag-2 污染）；
+  3. **重复 Token 冲突**：`(p, r) = (3/4, 1/4)` 时最优预测 `(3/4, 1/4)` 精准达到熵底 `H(3/4)`，均匀预测 `(1/2, 1/2)` 严格更高，Top-1 满足 `3/4 > 1/2 > 1/4`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：主要梯度符号/鞍点/三阶段全局收敛/重复 Token 定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`mlGradA_distractor_negative_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`factored_ind_imbalance_const` = **`IDENTITY` / `EXACT_INSTANCE`**；综合 witness = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步补充 `M40` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（一般满秩随机矩阵初值、动态重复 token GD 轨迹及新鲜 prompt 非线性回归仍开放）。
+  - **下一轮接力草稿（已暂存至 `docs/drafts/D48WishartConcentrationAndRidgeStability.lean`，`0 sorry`，不放入 `TheoryLab/` 以保持 `auto-explore` 维持 `M40` `321` 文件 / `8066/8066` 全绿）**：`D48`（`D-4` | `D47 × M37`，复用 `M39.stdGaussMeasure`、`M37.orthEquiv_measurePreserving_stdGauss`、`M56.lecam_poisson_stein_and_laurent_massart`、`D47.ridge_estimator_and_risk_stability`，已预清理未用 `M54` 导入并对齐 `O37` 的 `spectral_theorem` 写法），用于闭合 `D-4` 遗留的有限样本 Wishart 算子范数收敛 `‖(1/n) Xᵀ X - Σ‖_op ≤ L ε` 并端到端桥接至 `D47` 岭回归估计与风险稳定性。

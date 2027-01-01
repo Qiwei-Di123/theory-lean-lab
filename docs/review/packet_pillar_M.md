@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6120fee`, committed `2026-12-31 23:27:26 +0000`)
-- **Generated**: `2026-12-31 23:33 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 320 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `320` Lean files (`337,929` lines), **`2284`** public `theorem` declarations, **`1669`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5ee329c`, committed `2027-01-01 00:42:21 +0000`)
+- **Generated**: `2027-01-01 00:49 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 321 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `321` Lean files (`340,042` lines), **`2298`** public `theorem` declarations, **`1688`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
 
 ---
-## All 43 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 44 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -4559,5 +4559,114 @@ theorem m39_same_batch_wide_1x2_witness :
     (∀ h > 0, ∀ aStar, (∀ a, R_exp h aStar ≤ R_exp h a) → aStar < twoEigOpt (1 / 2) 4 1 (1 / 2)) ∧
     (∀ aStar, (∀ a, 1 - (1 / 2 : ℝ) * (f_exp aStar ^ 2 / g_exp aStar) ≤
         1 - (1 / 2 : ℝ) * (f_exp a ^ 2 / g_exp a)) → aStar < twoEigOpt (1 / 2) 4 1 (1 / 2))
+
+```
+
+### `M40` — M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & — Asymmetric Escape, and Duplicate-Token Conflicting-Target Bayes Floor
+*File*: `TheoryLab/NNSubRiemannian/M40MultiLagFactoredInductionHead.lean` (2113 lines | 14 theorems, 19 lemmas, 16 defs)
+
+```lean
+theorem mlSVal_diag_gt_off {m : ℕ} (hm : 0 < m) {a : Fin m → ℝ}
+    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm⟩) {u k : Fin m} (hk : k ≠ u) :
+    mlSVal a u k < mlSVal a u u
+
+theorem mlDelta_lower_and_pos {m d : ℕ} (hm : 0 < m) (hmd : m < d) {a : Fin m → ℝ}
+    {β w : ℝ} (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm⟩) (hβ : 0 ≤ β) (u : Fin m) :
+    mlAttn2 a β u u * ((d : ℝ) - (m : ℝ)) * mlOutQOff m d a β w u ≤ mlDelta m d a β w u ∧
+    0 < mlDelta m d a β w u
+
+theorem hasDerivAt_mlPopCE_a {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (a : Fin m → ℝ) (β w : ℝ) (Δ : Fin m) :
+    HasDerivAt (fun x => mlPopCE m d (Function.update a Δ x) β w) (mlGradA m d a β w Δ) (a Δ)
+
+theorem hasDerivAt_mlPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (a : Fin m → ℝ) (β w : ℝ) :
+    HasDerivAt (fun b => mlPopCE m d a b w) (mlGradB m d a β w) β
+
+theorem hasDerivAt_mlPopCE_w {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (a : Fin m → ℝ) (β w : ℝ) :
+    HasDerivAt (fun v => mlPopCE m d a β v) (mlGradW m d a β w) w
+
+theorem mlGradA_sum_zero {m d : ℕ} (a : Fin m → ℝ) (β w : ℝ) :
+    ∑ Δ : Fin m, mlGradA m d a β w Δ = 0
+
+theorem mlPopCE_grad_signs_and_lag1_dominance {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {a : Fin m → ℝ} {β w : ℝ}
+    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, by omega⟩) (hβ : 0 ≤ β) (hw : 0 ≤ w) :
+    mlGradW m d a β w < 0 ∧
+    mlGradB m d a β w ≤ 0 ∧
+    (0 < w → mlGradB m d a β w < 0) ∧
+    mlGradA m d a β w ⟨0, by omega⟩ ≤ 0 ∧
+    (0 < β → 0 < w → mlGradA m d a β w ⟨0, by omega⟩ < 0) ∧
+    (0 < β → 0 < w → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
+      mlGradA m d a β w ⟨0, by omega⟩ < mlGradA m d a β w Δ)
+
+theorem mlGradA_distractor_negative_counterexample :
+    let a : Fin 3 → ℝ := ![0, Real.log 10, 0]
+    mlGradA 3 4 a 2 4 ⟨2, by omega⟩ < 0
+
+theorem factored_ind_imbalance_const
+    {d rB rW : Type*} [Fintype d] [Fintype rB] [Fintype rW]
+    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
+    (W₁B : ℝ → Matrix rB d ℝ) (W₂B : ℝ → Matrix d rB ℝ) (UB : ℝ → Matrix d d ℝ)
+    (W₁W : ℝ → Matrix rW d ℝ) (W₂W : ℝ → Matrix d rW ℝ) (UW : ℝ → Matrix d d ℝ)
+    (h1B : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁B τ i j) (horizStep1 (W₂B t) (UB t) i j) t)
+    (h2B : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂B τ i j) (horizStep2 (W₁B t) (UB t) i j) t)
+    (h1W : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁W τ i j) (horizStep1 (W₂W t) (UW t) i j) t)
+    (h2W : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂W τ i j) (horizStep2 (W₁W t) (UW t) i j) t)
+    {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ s) (ht₂ : t₂ ∈ s) :
+    imbalance (W₁B t₁) (W₂B t₁) = imbalance (W₁B t₂) (W₂B t₂) ∧
+    imbalance (W₁W t₁) (W₂W t₁) = imbalance (W₁W t₂) (W₂W t₂)
+
+theorem factored_zero_init_saddle {m d : ℕ} (hm : 0 < m) (hmd : m < d) (η : ℝ) :
+    ∀ t : ℕ,
+      factIndGD m d η 0 0 0 0 t = (fun _ => 0, 0, 0, 0, 0) ∧
+      mlPopCE m d (factIndGD m d η 0 0 0 0 t).1 0 0 = Real.log (d : ℝ)
+
+theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {η q₀ u₀ : ℝ} (hη : 0 < η) (hq₀ : 0 < q₀) (hu₀ : 0 < u₀) :
+    let tr := factIndGD m d η q₀ 0 u₀ 0
+    (0 < (tr 1).2.2.2.1 * (tr 1).2.2.2.2 ∧ (tr 1).2.1 * (tr 1).2.2.1 = 0 ∧
+      (tr 1).1 = fun _ => 0) ∧
+    (0 < (tr 2).2.1 * (tr 2).2.2.1 ∧ (tr 2).1 = fun _ => 0) ∧
+    (∀ t : ℕ, 3 ≤ t → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
+      (tr t).1 Δ < (tr t).1 ⟨0, by omega⟩) ∧
+    (∀ t : ℕ, 2 ≤ t → ∀ u k : Fin m, k ≠ u →
+      mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k <
+        mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u) ∧
+    Filter.Tendsto (fun t => (tr t).2.2.2.1 * (tr t).2.2.2.2) Filter.atTop Filter.atTop ∧
+    Filter.Tendsto (fun t =>
+      mlPopCE m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1) ((tr t).2.2.2.1 * (tr t).2.2.2.2))
+      Filter.atTop (nhds 0)
+
+theorem dupToken_ce_eq_entropy_add_kl {p r q₁ q₂ : ℝ}
+    (hp : 0 < p) (hr : 0 < r) (hq₁ : 0 < q₁) (hq₂ : 0 < q₂) (hsum : q₁ + q₂ ≤ 1) :
+    let π := p / (p + r)
+    let kl := π * Real.log (π / q₁) + (1 - π) * Real.log ((1 - π) / q₂)
+    dupCE p r q₁ q₂ = binEntropy π + kl ∧
+    binEntropy π ≤ dupCE p r q₁ q₂ ∧
+    (dupCE p r q₁ q₂ = binEntropy π ↔ q₁ = π ∧ q₂ = 1 - π)
+
+theorem dupToken_top1_phase_transition {p r : ℝ} (hp : 0 < p) (hr : 0 < r) :
+    (p > r → 1 / 2 < p / (p + r) ∧ r / (p + r) < 1 / 2) ∧
+    (p = r → p / (p + r) = 1 / 2 ∧ r / (p + r) = 1 / 2) ∧
+    (p < r → p / (p + r) < 1 / 2 ∧ 1 / 2 < r / (p + r))
+
+theorem m40_multilag_factored_dup_witness :
+    (∀ t : ℕ, mlPopCE 3 4 (factIndGD 3 4 1 0 0 0 0 t).1 0 0 = Real.log 4) ∧
+    (let tr := factIndGD 3 4 1 1 0 1 0
+     0 < (tr 1).2.2.2.1 * (tr 1).2.2.2.2 ∧
+     0 < (tr 2).2.1 * (tr 2).2.2.1 ∧
+     (∀ Δ : Fin 3, Δ ≠ ⟨0, by omega⟩ → (tr 3).1 Δ < (tr 3).1 ⟨0, by omega⟩) ∧
+     (∀ t : ℕ, 2 ≤ t → ∀ u k : Fin 3, k ≠ u →
+       mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k <
+         mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u) ∧
+     Filter.Tendsto (fun t =>
+       mlPopCE 3 4 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) ((tr t).2.2.2.1 * (tr t).2.2.2.2))
+       Filter.atTop (nhds 0)) ∧
+    (mlGradA 3 4 ![0, Real.log 10, 0] 2 4 ⟨2, by omega⟩ < 0) ∧
+    (dupCE (3 / 4) (1 / 4) (3 / 4) (1 / 4) = binEntropy (3 / 4) ∧
+      binEntropy (3 / 4) < dupCE (3 / 4) (1 / 4) (1 / 2) (1 / 2) ∧
+      (1 / 2 : ℝ) < (3 / 4 : ℝ) / (3 / 4 + 1 / 4) ∧ (1 / 4 : ℝ) / (3 / 4 + 1 / 4) < 1 / 2)
 
 ```

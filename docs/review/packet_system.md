@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6120fee`, committed `2026-12-31 23:27:26 +0000`)
-- **Generated**: `2026-12-31 23:33 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 320 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `320` Lean files (`337,929` lines), **`2284`** public `theorem` declarations, **`1669`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=43 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5ee329c`, committed `2027-01-01 00:42:21 +0000`)
+- **Generated**: `2027-01-01 00:49 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 321 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `321` Lean files (`340,042` lines), **`2298`** public `theorem` declarations, **`1688`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -148,7 +148,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31, M36` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction, `M31` dynamic WD control, AND **`M36`** coercive energy bounds, exact cross-pattern imba… |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID conditional + 1 witness (🟡 PROTOTYPE architecture transfer) | `M03, M07, O37, D46` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking discharged on a 3-parameter learned-rotation witness, AND `… |
 | **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13, M32` — scaling laws from prescribed spectra PLUS `M32` (`272` files, `2,903` decls): first-principles `2^L × 2^L` hierarchical-tree Haar & discrete 1D periodic Sobolev/Matérn emergence (`γ =… |
-| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29, M34, M38` — constructed ICL circuits, static depth separations, `M29` shared-prompt linear-attention meta-GD (`iclPopRisk < d/4 < d/2`), `M34` (`280` files, `3,077` decls) fresh-prompt **1-l… |
+| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29, M34, M38, M40` — constructed ICL circuits, static depth separations, `M29` shared-prompt linear-attention meta-GD (`iclPopRisk < d/4 < d/2`), `M34` (`280` files, `3,077` decls) fresh-prompt… |
 
 ### 6.2 Level 2+ Deep & Unexplored Frontiers (Open-Ended — Freely Extensible to `X-10+`!)
 
@@ -393,7 +393,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D46`** (3 thms): D-ORDER-OBS (`D46`, Flagship Cross-Pillar Unification P0+): — Unprojected Epoch-Order Holonomy & Measurable He…
 - **`D47`** (14 thms): D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separa…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (43 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (44 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -437,6 +437,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M38`** (15 thms): M38 (`M-5` | `M29 × M34 × A44`): — Two-Layer Causal Induction Heads: Sharp 1-Layer Impossibility, Exact `S_d` …
 - **`M39`** (4 thms): M39-R (`M-1` | `M39 × M37-R × O46` | Motivated by `P01`): — Unconditional General `(m, n)` Same-Batch Covarian…
 - **`M39`** (14 thms): M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Brea…
+- **`M40`** (14 thms): M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & —…
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (46 unnumbered Support + 25 sealed `E` modules)
 - `TheoryLab/Support/` (46 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
@@ -2022,6 +2023,117 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `M40` — M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & — Asymmetric Escape, and Duplicate-Token Conflicting-Target Bayes Floor
+*File*: `TheoryLab/NNSubRiemannian/M40MultiLagFactoredInductionHead.lean` (2113 lines | 14 theorems, 19 lemmas, 16 defs)
+
+**Definitions**: `mlAttn1`, `mlSVal`, `mlSValDeriv`, `mlAttn2`, `mlOutZ`, `mlOutQ`, `mlOutQOff`, `mlLossAt`, `mlPopCE`, `mlDelta`, `mlGradW`, `mlGradB`, `mlGradA`, `factIndGD`, `binEntropy`, `dupCE`
+
+```lean
+theorem mlSVal_diag_gt_off {m : ℕ} (hm : 0 < m) {a : Fin m → ℝ}
+    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm⟩) {u k : Fin m} (hk : k ≠ u) :
+    mlSVal a u k < mlSVal a u u
+
+theorem mlDelta_lower_and_pos {m d : ℕ} (hm : 0 < m) (hmd : m < d) {a : Fin m → ℝ}
+    {β w : ℝ} (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm⟩) (hβ : 0 ≤ β) (u : Fin m) :
+    mlAttn2 a β u u * ((d : ℝ) - (m : ℝ)) * mlOutQOff m d a β w u ≤ mlDelta m d a β w u ∧
+    0 < mlDelta m d a β w u
+
+theorem hasDerivAt_mlPopCE_a {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (a : Fin m → ℝ) (β w : ℝ) (Δ : Fin m) :
+    HasDerivAt (fun x => mlPopCE m d (Function.update a Δ x) β w) (mlGradA m d a β w Δ) (a Δ)
+
+theorem hasDerivAt_mlPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (a : Fin m → ℝ) (β w : ℝ) :
+    HasDerivAt (fun b => mlPopCE m d a b w) (mlGradB m d a β w) β
+
+theorem hasDerivAt_mlPopCE_w {m d : ℕ} (hm : 0 < m) (hmd : m < d)
+    (a : Fin m → ℝ) (β w : ℝ) :
+    HasDerivAt (fun v => mlPopCE m d a β v) (mlGradW m d a β w) w
+
+theorem mlGradA_sum_zero {m d : ℕ} (a : Fin m → ℝ) (β w : ℝ) :
+    ∑ Δ : Fin m, mlGradA m d a β w Δ = 0
+
+theorem mlPopCE_grad_signs_and_lag1_dominance {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {a : Fin m → ℝ} {β w : ℝ}
+    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, by omega⟩) (hβ : 0 ≤ β) (hw : 0 ≤ w) :
+    mlGradW m d a β w < 0 ∧
+    mlGradB m d a β w ≤ 0 ∧
+    (0 < w → mlGradB m d a β w < 0) ∧
+    mlGradA m d a β w ⟨0, by omega⟩ ≤ 0 ∧
+    (0 < β → 0 < w → mlGradA m d a β w ⟨0, by omega⟩ < 0) ∧
+    (0 < β → 0 < w → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
+      mlGradA m d a β w ⟨0, by omega⟩ < mlGradA m d a β w Δ)
+
+theorem mlGradA_distractor_negative_counterexample :
+    let a : Fin 3 → ℝ := ![0, Real.log 10, 0]
+    mlGradA 3 4 a 2 4 ⟨2, by omega⟩ < 0
+
+theorem factored_ind_imbalance_const
+    {d rB rW : Type*} [Fintype d] [Fintype rB] [Fintype rW]
+    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
+    (W₁B : ℝ → Matrix rB d ℝ) (W₂B : ℝ → Matrix d rB ℝ) (UB : ℝ → Matrix d d ℝ)
+    (W₁W : ℝ → Matrix rW d ℝ) (W₂W : ℝ → Matrix d rW ℝ) (UW : ℝ → Matrix d d ℝ)
+    (h1B : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁B τ i j) (horizStep1 (W₂B t) (UB t) i j) t)
+    (h2B : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂B τ i j) (horizStep2 (W₁B t) (UB t) i j) t)
+    (h1W : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁W τ i j) (horizStep1 (W₂W t) (UW t) i j) t)
+    (h2W : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂W τ i j) (horizStep2 (W₁W t) (UW t) i j) t)
+    {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ s) (ht₂ : t₂ ∈ s) :
+    imbalance (W₁B t₁) (W₂B t₁) = imbalance (W₁B t₂) (W₂B t₂) ∧
+    imbalance (W₁W t₁) (W₂W t₁) = imbalance (W₁W t₂) (W₂W t₂)
+
+theorem factored_zero_init_saddle {m d : ℕ} (hm : 0 < m) (hmd : m < d) (η : ℝ) :
+    ∀ t : ℕ,
+      factIndGD m d η 0 0 0 0 t = (fun _ => 0, 0, 0, 0, 0) ∧
+      mlPopCE m d (factIndGD m d η 0 0 0 0 t).1 0 0 = Real.log (d : ℝ)
+
+theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
+    {η q₀ u₀ : ℝ} (hη : 0 < η) (hq₀ : 0 < q₀) (hu₀ : 0 < u₀) :
+    let tr := factIndGD m d η q₀ 0 u₀ 0
+    (0 < (tr 1).2.2.2.1 * (tr 1).2.2.2.2 ∧ (tr 1).2.1 * (tr 1).2.2.1 = 0 ∧
+      (tr 1).1 = fun _ => 0) ∧
+    (0 < (tr 2).2.1 * (tr 2).2.2.1 ∧ (tr 2).1 = fun _ => 0) ∧
+    (∀ t : ℕ, 3 ≤ t → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
+      (tr t).1 Δ < (tr t).1 ⟨0, by omega⟩) ∧
+    (∀ t : ℕ, 2 ≤ t → ∀ u k : Fin m, k ≠ u →
+      mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k <
+        mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u) ∧
+    Filter.Tendsto (fun t => (tr t).2.2.2.1 * (tr t).2.2.2.2) Filter.atTop Filter.atTop ∧
+    Filter.Tendsto (fun t =>
+      mlPopCE m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1) ((tr t).2.2.2.1 * (tr t).2.2.2.2))
+      Filter.atTop (nhds 0)
+
+theorem dupToken_ce_eq_entropy_add_kl {p r q₁ q₂ : ℝ}
+    (hp : 0 < p) (hr : 0 < r) (hq₁ : 0 < q₁) (hq₂ : 0 < q₂) (hsum : q₁ + q₂ ≤ 1) :
+    let π := p / (p + r)
+    let kl := π * Real.log (π / q₁) + (1 - π) * Real.log ((1 - π) / q₂)
+    dupCE p r q₁ q₂ = binEntropy π + kl ∧
+    binEntropy π ≤ dupCE p r q₁ q₂ ∧
+    (dupCE p r q₁ q₂ = binEntropy π ↔ q₁ = π ∧ q₂ = 1 - π)
+
+theorem dupToken_top1_phase_transition {p r : ℝ} (hp : 0 < p) (hr : 0 < r) :
+    (p > r → 1 / 2 < p / (p + r) ∧ r / (p + r) < 1 / 2) ∧
+    (p = r → p / (p + r) = 1 / 2 ∧ r / (p + r) = 1 / 2) ∧
+    (p < r → p / (p + r) < 1 / 2 ∧ 1 / 2 < r / (p + r))
+
+theorem m40_multilag_factored_dup_witness :
+    (∀ t : ℕ, mlPopCE 3 4 (factIndGD 3 4 1 0 0 0 0 t).1 0 0 = Real.log 4) ∧
+    (let tr := factIndGD 3 4 1 1 0 1 0
+     0 < (tr 1).2.2.2.1 * (tr 1).2.2.2.2 ∧
+     0 < (tr 2).2.1 * (tr 2).2.2.1 ∧
+     (∀ Δ : Fin 3, Δ ≠ ⟨0, by omega⟩ → (tr 3).1 Δ < (tr 3).1 ⟨0, by omega⟩) ∧
+     (∀ t : ℕ, 2 ≤ t → ∀ u k : Fin 3, k ≠ u →
+       mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k <
+         mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u) ∧
+     Filter.Tendsto (fun t =>
+       mlPopCE 3 4 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) ((tr t).2.2.2.1 * (tr t).2.2.2.2))
+       Filter.atTop (nhds 0)) ∧
+    (mlGradA 3 4 ![0, Real.log 10, 0] 2 4 ⟨2, by omega⟩ < 0) ∧
+    (dupCE (3 / 4) (1 / 4) (3 / 4) (1 / 4) = binEntropy (3 / 4) ∧
+      binEntropy (3 / 4) < dupCE (3 / 4) (1 / 4) (1 / 2) (1 / 2) ∧
+      (1 / 2 : ℝ) < (3 / 4 : ℝ) / (3 / 4 + 1 / 4) ∧ (1 / 4 : ℝ) / (3 / 4 + 1 / 4) < 1 / 2)
+
+```
+
 ### `O51` — O51 (`O-1` | `O04 × O07 × E08 × O44 × O45 × O47`): — Finite-Iteration Newton–Schulz Non-Commuting Asymmetric Muon Convergence, — Universal Period-3 / Minimal Period-4 Cycle Impossi
 *File*: `TheoryLab/NNSubRiemannian/O51FiniteNSAndAsymPolarCycles.lean` (1959 lines | 21 theorems, 2 lemmas, 1 defs)
 
@@ -2243,113 +2355,5 @@ theorem o51_finite_ns_and_asym_cycles_witness :
       (∀ t, 0 < r t) ∧ (∀ t, dotProduct (u t) (u t) = 1) ∧
       (∀ t, A.mulVec (x t) = r t • u t) ∧
       (∀ t : Fin 3, x (t + 1) = x t - (1 : ℝ) • u t))
-
-```
-
-### `A47` — A47 (`A-5` | `C01 × A07 × A42`): — Coupled Multi-Channel Matrix Selective-SSM `(α, W_B, W_C)` & Sparse Top-1 MoE `(R, W)`
-*File*: `TheoryLab/NNSubRiemannian/A47MultiChannelSelSSMAndTop1MoE.lean` (970 lines | 14 theorems, 0 lemmas, 15 defs)
-
-**Definitions**: `matFrobSq`, `matFrobInner`, `sigDiag`, `distDiag`, `multiSelLoss`, `multiSelGradC`, `multiSelGradB`, `selDistVar`, `jointSelLoss`, `jointSelGradU`, `jointSelGradAlpha`, `jointSelStep`, `top1MoePred`, `top1MoeTaskLoss`, `switchXAug`
-
-```lean
-theorem hasDerivAt_multiSelLoss_line_C (T : ℕ) {d : ℕ} (α : Fin d → ℝ)
-    (Wc Wb dC : Matrix (Fin d) (Fin d) ℝ) :
-    HasDerivAt (fun s : ℝ => multiSelLoss T α (Wc + s • dC) Wb)
-      (matFrobInner (multiSelGradC T α Wc Wb) dC) 0
-
-theorem hasDerivAt_multiSelLoss_line_B (T : ℕ) {d : ℕ} (α : Fin d → ℝ)
-    (Wc Wb dB : Matrix (Fin d) (Fin d) ℝ) :
-    HasDerivAt (fun s : ℝ => multiSelLoss T α Wc (Wb + s • dB))
-      (matFrobInner (multiSelGradB T α Wc Wb) dB) 0
-
-theorem multiSel_shared_gate_balance_deriv_zero (T : ℕ) {d : ℕ} (α₀ : ℝ)
-    (Wc Wb : Matrix (Fin d) (Fin d) ℝ) :
-    let α : Fin d → ℝ := fun _ => α₀
-    let Ec := multiSelGradC T α Wc Wb
-    let Eb := multiSelGradB T α Wc Wb
-    Wcᵀ * Ec + Ecᵀ * Wc = Eb * Wbᵀ + Wb * Ebᵀ
-
-theorem multiSel_per_channel_breaks_balance_2x2 :
-    let α : Fin 2 → ℝ := ![0, -Real.log 3]
-    let Wc : Matrix (Fin 2) (Fin 2) ℝ := 1
-    let Wb : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
-    let Ec := multiSelGradC 1 α Wc Wb
-    let Eb := multiSelGradB 1 α Wc Wb
-    (Wcᵀ * Ec + Ecᵀ * Wc - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 = -73 / 256 ∧
-    (Wcᵀ * Ec + Ecᵀ * Wc - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 ≠ 0
-
-theorem jointSelLoss_eq_multiSelLoss_d1 (T : ℕ) (α b c : ℝ) :
-    jointSelLoss T α b c = multiSelLoss T (fun _ : Fin 1 => α) (fun _ _ => c) (fun _ _ => b)
-
-theorem hasDerivAt_jointSelLoss_bc_and_balance (T : ℕ) (α b c : ℝ) :
-    HasDerivAt (fun x => jointSelLoss T α x c) (c * jointSelGradU T α (b * c)) b ∧
-    HasDerivAt (fun y => jointSelLoss T α b y) (b * jointSelGradU T α (b * c)) c ∧
-    b * (c * jointSelGradU T α (b * c)) - c * (b * jointSelGradU T α (b * c)) = 0
-
-theorem hasDerivAt_jointSelLoss_alpha (T : ℕ) (_hT : 1 ≤ T) (α b c : ℝ) :
-    HasDerivAt (fun z => jointSelLoss T z b c) (jointSelGradAlpha T α b c) α
-
-theorem jointSel_zero_readout_trap (T : ℕ) (η α₀ : ℝ) (t : ℕ) :
-    (jointSelStep T η)^[t] (α₀, 0, 0) = (α₀, 0, 0) ∧
-    jointSelLoss T α₀ 0 0 = 1 / 2
-
-theorem jointSel_wiener_shrinkage_plateau {T : ℕ} (hT : 4 ≤ T) {η w₀ : ℝ}
-    (hη0 : 0 < η) (hη_hi : η ≤ 1 / 2) (hw0 : 0 ≤ w₀)
-    (hw0_hi : w₀ ^ 2 ≤ 8 * (5 / 8 : ℝ) ^ (T + 1)) (t : ℕ)
-    (ht : η * (t : ℝ) * (200 * ((T : ℝ) + 1) * (5 / 8 : ℝ) ^ (2 * T + 2)) ≤ 1 / 2) :
-    let s := (jointSelStep T η)^[t] (0, w₀, w₀)
-    let M : ℝ := 200 * ((T : ℝ) + 1) * (5 / 8 : ℝ) ^ (2 * T + 2)
-    s.2.1 = s.2.2 ∧
-    0 ≤ s.2.1 ∧ s.2.1 ^ 2 ≤ 8 * (5 / 8 : ℝ) ^ (T + 1) ∧
-    s.1 ≤ η * (t : ℝ) * M ∧
-    |jointSelGradAlpha T s.1 s.2.1 s.2.2| ≤ M ∧
-    1 / 3 ≤ jointSelLoss T s.1 s.2.1 s.2.2
-
-theorem frozen_vs_joint_gate_starvation {T : ℕ} (hT : 4 ≤ T) :
-    let p : ℝ := 1 / 2
-    let uStar : ℝ := p ^ (T + 1) / (p ^ (2 * T + 2) + selDistVar T p)
-    (1 / 9 : ℝ) ≤ |A42MoESSM.selCopyGrad T 0| ∧
-    0 < uStar ∧ uStar ≤ 4 * p ^ (T + 1) ∧
-    |jointSelGradAlpha T 0 (Real.sqrt uStar) (Real.sqrt uStar)| ≤
-      200 * ((T : ℝ) + 1) * (1 / 4 : ℝ) ^ (T + 1)
-
-theorem top1Moe_dead_expert_zero_grad_trap {r0 β : ℝ} (hcol : |β| < r0) (w0 w1 : ℝ) :
-    top1MoeTaskLoss r0 β w0 w1 = (1 / 2 : ℝ) * (w0 ^ 2 + 1) ∧
-    (1 / 2 : ℝ) ≤ top1MoeTaskLoss r0 β w0 w1 ∧
-    HasDerivAt (fun x => top1MoeTaskLoss r0 β w0 x) 0 w1 ∧
-    HasDerivAt (fun x => top1MoeTaskLoss x β w0 w1) 0 r0 ∧
-    HasDerivAt (fun x => top1MoeTaskLoss r0 x w0 w1) 0 β
-
-theorem top1Moe_active_routing_exp_conv {r0 β : ℝ} (hact : |r0| < β) (η w0 w1 : ℝ) (t : ℕ) :
-    let step : ℝ × ℝ → ℝ × ℝ := fun (u0, u1) => (u0 - η * ((u0 - 1) / 2), u1 - η * ((u1 + 1) / 2))
-    let p := step^[t] (w0, w1)
-    top1MoeTaskLoss r0 β w0 w1 = (1 / 4 : ℝ) * ((w0 - 1) ^ 2 + (w1 + 1) ^ 2) ∧
-    top1MoeTaskLoss r0 β p.1 p.2 = (1 - η / 2) ^ (2 * t) * top1MoeTaskLoss r0 β w0 w1
-
-theorem soft_aux_escapes_dead_expert {r0 : ℝ} (hr0 : 0 < r0) :
-    let R : ℝ → Fin 2 → Fin 3 → ℝ := fun r => ![![r / 2, 0, 0], ![-r / 2, 0, 0]]
-    let p := A42MoESSM.selSigmoid r0
-    A42MoESSM.mtMoeBatchAuxLoss (R r0) switchXAug = 2 * (p ^ 2 + (1 - p) ^ 2) ∧
-    1 < A42MoESSM.mtMoeBatchAuxLoss (R r0) switchXAug ∧
-    HasDerivAt (fun r => A42MoESSM.mtMoeBatchAuxLoss (R r) switchXAug)
-      (4 * (2 * p - 1) * p * (1 - p)) r0 ∧
-    0 < 4 * (2 * p - 1) * p * (1 - p)
-
-theorem a47_multichannel_selssm_and_top1_moe_witness :
-    (let Wc : Matrix (Fin 2) (Fin 2) ℝ := 1
-      let Wb : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
-      let Ec : Matrix (Fin 2) (Fin 2) ℝ := multiSelGradC 1 ![0, -Real.log 3] Wc Wb
-      let Eb : Matrix (Fin 2) (Fin 2) ℝ := multiSelGradB 1 ![0, -Real.log 3] Wc Wb
-      (Wcᵀ * Ec + Ecᵀ * Wc - (Eb * Wbᵀ + Wb * Ebᵀ)) 0 1 = -73 / 256) ∧
-    (∀ t : ℕ, t ≤ 10000 →
-      let s := (jointSelStep 20 (1 / 2))^[t] (0, (1 / 2 : ℝ) ^ 11, (1 / 2 : ℝ) ^ 11)
-      1 / 3 ≤ jointSelLoss 20 s.1 s.2.1 s.2.2) ∧
-    (1 / 9 : ℝ) ≤ |A42MoESSM.selCopyGrad 20 0| ∧
-    (∀ w0 w1 : ℝ, 1 / 2 ≤ top1MoeTaskLoss 1 (1 / 2) w0 w1 ∧
-      HasDerivAt (fun x => top1MoeTaskLoss 1 (1 / 2) w0 x) 0 w1) ∧
-    (∀ t : ℕ,
-      let p := (fun (u0, u1) => (u0 - (u0 - 1) / 2, u1 - (u1 + 1) / 2))^[t] (0, 0)
-      top1MoeTaskLoss 0 1 p.1 p.2 = (1 / 2 : ℝ) ^ (2 * t + 1)) ∧
-    1 < A42MoESSM.mtMoeBatchAuxLoss ![![(1 : ℝ) / 2, 0, 0], ![-1 / 2, 0, 0]] switchXAug
 
 ```
