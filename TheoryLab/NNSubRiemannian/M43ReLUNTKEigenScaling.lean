@@ -506,12 +506,12 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
   have hμH_pos : ∀ k : Fin N, 0 < μH k := fun k => by
     have h := (heaviside_ntk_exact_eig k).1
     have heq : (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (N : ℝ) + 1) / 2 =
-        (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1)) := by rw [div_div, mul_comm]
+        (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1)) := by rw [div_div]; congr 1; ring
     dsimp only [μH]; rwa [← heq]
   have hvH_eig : ∀ k : Fin N, ((diffMat N)ᵀ * diffMat N).mulVec (vH k) = μH k • vH k := fun k => by
     have h := (heaviside_ntk_exact_eig k).2.1
     have heq : (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (N : ℝ) + 1) / 2 =
-        (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1)) := by rw [div_div, mul_comm]
+        (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1)) := by rw [div_div]; congr 1; ring
     dsimp only [μH, vH]; rwa [← heq]
   have hvH_nz : ∀ k : Fin N, vH k ≠ 0 := fun k h0 => by
     have h1 : vH k ⟨0, hN⟩ = 0 := congr_fun h0 ⟨0, hN⟩
@@ -615,7 +615,9 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
     constructor
     · rw [div_pow] at hs1
       have hm := mul_le_mul_of_nonneg_left hs1 (by norm_num : (0 : ℝ) ≤ 4)
-      rw [mul_div_assoc'] at hm; exact hm
+      calc 4 * (2 * (k.val : ℝ) + 1) ^ 2 / (2 * (N : ℝ) + 1) ^ 2
+          = 4 * ((2 * (k.val : ℝ) + 1) ^ 2 / (2 * (N : ℝ) + 1) ^ 2) := by ring
+        _ ≤ 4 * Real.sin θ ^ 2 := hm
     · have hθ2 : 4 * θ ^ 2 = Real.pi ^ 2 * (2 * (k.val : ℝ) + 1) ^ 2 / (2 * (N : ℝ) + 1) ^ 2 := by
         dsimp only [θ]; field_simp [hden.ne']; ring
       linarith
@@ -705,7 +707,7 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
         have hsq := pow_le_pow_left₀ (hμH_pos k2).le hμ_hi 2
         have hrew : (Real.pi ^ 2 * (2 * (k2.val : ℝ) + 1) ^ 2 / (2 * (N : ℝ) + 1) ^ 2) ^ 2 =
             Real.pi ^ 4 * (2 * (k2.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by
-          rw [div_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul]
+          rw [div_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul]; norm_num
         rwa [hrew] at hsq
       have hlin : 2 * (k2.val : ℝ) + 1 ≤ 5 * ((k.val : ℝ) + 1) := by
         have : 2 * k2.val + 1 ≤ 5 * (k.val + 1) := by dsimp only [k2]; omega
@@ -824,8 +826,7 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
   · intro k
     have hlam_k : lam (k.val + 1) = ((2 * (N : ℝ) + 1) ^ 4 * σ k)⁻¹ := by
       simp only [lam, show 1 ≤ k.val + 1 ∧ k.val + 1 ≤ N by omega, and_self, ↓reduceDIte]
-      have : (⟨k.val + 1 - 1, by omega⟩ : Fin N) = k := Fin.ext (by simp)
-      simp [this]
+      rw [show (⟨k.val + 1 - 1, by omega⟩ : Fin N) = k from Fin.ext (by simp)]
     have hden_ne : (2 * (N : ℝ) + 1) ^ 4 ≠ 0 := by positivity
     have hmul : (2 * (N : ℝ) + 1) ^ 4 * lam (k.val + 1) = (σ k)⁻¹ := by
       rw [hlam_k]; field_simp [hden_ne, (hσ_pos k).ne']
@@ -833,12 +834,10 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
   · intro k₁ k₂ h12
     have h1 : lam (k₁.val + 1) = ((2 * (N : ℝ) + 1) ^ 4 * σ k₁)⁻¹ := by
       simp only [lam, show 1 ≤ k₁.val + 1 ∧ k₁.val + 1 ≤ N by omega, and_self, ↓reduceDIte]
-      have : (⟨k₁.val + 1 - 1, by omega⟩ : Fin N) = k₁ := Fin.ext (by simp)
-      simp [this]
+      rw [show (⟨k₁.val + 1 - 1, by omega⟩ : Fin N) = k₁ from Fin.ext (by simp)]
     have h2 : lam (k₂.val + 1) = ((2 * (N : ℝ) + 1) ^ 4 * σ k₂)⁻¹ := by
       simp only [lam, show 1 ≤ k₂.val + 1 ∧ k₂.val + 1 ≤ N by omega, and_self, ↓reduceDIte]
-      have : (⟨k₂.val + 1 - 1, by omega⟩ : Fin N) = k₂ := Fin.ext (by simp)
-      simp [this]
+      rw [show (⟨k₂.val + 1 - 1, by omega⟩ : Fin N) = k₂ from Fin.ext (by simp)]
     rw [h1, h2]
     exact inv_anti₀ (mul_pos (by positivity) (hσ_pos k₁))
       (mul_le_mul_of_nonneg_left (hσ_mono h12) (by positivity))
