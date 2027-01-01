@@ -190,9 +190,9 @@ theorem exists_shell_ordered_enum {d : ℕ} (hd : 0 < d) (R : ℕ) :
   have hfinj : Function.Injective f := fun i j hij => by
     have hval : L.get ⟨i.val, by omega⟩ = L.get ⟨j.val, by omega⟩ := congr_arg Subtype.val hij
     have := (List.nodup_iff_injective_get.mp hnodup) hval
-    exact Fin.ext (congr_arg Fin.val this)
+    exact Fin.ext (Fin.mk.inj this)
   have hfcard : Fintype.card (Fin ((R + 1) ^ d - 1)) = Fintype.card (posCube hd R) := by
-    simp [S, card_posCube hd R]
+    simp [card_posCube hd R]
   let e : Fin ((R + 1) ^ d - 1) ≃ posCube hd R :=
     Equiv.ofBijective f ((Fintype.bijective_iff_injective_and_card f).mpr ⟨hfinj, hfcard⟩)
   refine ⟨e, fun i => ?_⟩
@@ -325,7 +325,7 @@ theorem multidim_torus_matern_emergent_scaling {d N R : ℕ} {α s : ℝ}
     dsimp only [b]; rw [one_lt_div hd_pos]; linarith
   have hγ_eq : (b - 1) / a = γ := by
     dsimp only [a, b, γ]; field_simp [hd_pos.ne', hα.ne']
-  have hnorm_bounds : ∀ m ∈ Finset.Icc 1 M,
+  have hnorm_bounds : ∀ (m : ℕ) (hm : m ∈ Finset.Icc 1 M),
       let k := (e ⟨m - 1, by have := Finset.mem_Icc.mp hm; omega⟩).val
       4 * (m : ℝ) ^ (2 / (d : ℝ)) ≤ (N : ℝ) ^ 2 * torusLapEig N k ∧
       (N : ℝ) ^ 2 * torusLapEig N k ≤ 4 * Real.pi ^ 2 * (d : ℝ) * (m : ℝ) ^ (2 / (d : ℝ)) := by
@@ -355,9 +355,8 @@ theorem multidim_torus_matern_emergent_scaling {d N R : ℕ} {α s : ℝ}
             Finset.single_le_sum (fun j _ => sq_nonneg (k j : ℝ)) (Finset.mem_univ j0)
     have hsq_hi : ∑ j : Fin d, (k j : ℝ) ^ 2 ≤ (d : ℝ) * (r : ℝ) ^ 2 := by
       calc ∑ j : Fin d, (k j : ℝ) ^ 2
-          ≤ ∑ _j : Fin d, (r : ℝ) ^ 2 := Finset.sum_le_sum fun j _ => by
-            have : (k j : ℝ) ≤ (r : ℝ) := Nat.cast_le.mpr (hkb j)
-            nlinarith [Nat.cast_nonneg (k j)]
+          ≤ ∑ _j : Fin d, (r : ℝ) ^ 2 := Finset.sum_le_sum fun j _ =>
+            pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.mpr (hkb j)) 2
         _ = (d : ℝ) * (r : ℝ) ^ 2 := by simp
     have hN2_lo : 16 * (r : ℝ) ^ 2 ≤ (N : ℝ) ^ 2 * torusLapEig N k := by
       have h := mul_le_mul_of_nonneg_left htor.1 (sq_nonneg (N : ℝ))
@@ -543,7 +542,7 @@ theorem chinchilla_optimal_allocation_exact {E A B α β C : ℝ}
       rw [← huv, ← Real.rpow_add (by dsimp only [u]; positivity), hwsum, Real.rpow_one]
     have hlin : w1 * u + w2 * v = A * Nstar ^ (-α) + B * Dstar ^ (-β) := by
       dsimp only [w1, w2, u, v]; field_simp [hsum.ne', hα.ne', hβ.ne']
-    have hu_lin : w1 * u + w2 * v = u := by rw [← huv]; linarith [hwsum]
+    have hu_lin : w1 * u + w2 * v = u := by rw [← huv, ← add_mul, hwsum, one_mul]
     unfold chinchillaLoss Lstar
     linarith [hu_g, hlin, hu_lin, hg]
   refine ⟨hNpos, hDpos, hbudget, hbal, hstar_eq, fun N D hN hD hbud => ?_⟩
@@ -571,28 +570,52 @@ theorem chinchilla_optimal_allocation_exact {E A B α β C : ℝ}
         have h1 : Real.log (u ^ w1 * v ^ w2) = Real.log m := by rw [heq_amgm]
         rw [Real.log_mul (Real.rpow_pos_of_pos hu_pos w1).ne' (Real.rpow_pos_of_pos hv_pos w2).ne',
           Real.log_rpow hu_pos, Real.log_rpow hv_pos] at h1
-        rw [Real.log_div hu_pos.ne' hm_pos.ne', Real.log_div hv_pos.ne' hm_pos.ne']
-        linarith [hwsum]
+        rw [Real.log_div hu_pos.ne' hm_pos.ne', Real.log_div hv_pos.ne' hm_pos.ne', mul_sub, mul_sub]
+        have hmlog : w1 * Real.log m + w2 * Real.log m = Real.log m := by
+          rw [← add_mul, hwsum, one_mul]
+        linarith
       have hne_u : u / m ≠ 1 := fun h => hne (by
-        have : u = m := (div_eq_one_iff_eq hm_pos.ne').mp h
-        dsimp only [m] at this; nlinarith [hw2, hwsum])
+        have h1 : u = m := (div_eq_one_iff_eq hm_pos.ne').mp h
+        have h2 : w1 * u + w2 * u = u := by rw [← add_mul, hwsum, one_mul]
+        have h3 : w2 * (u - v) = 0 := by dsimp only [m] at h1; linarith
+        linarith [(mul_eq_zero.mp h3).resolve_left hw2.ne'])
       have hlt_u : Real.log (u / m) < u / m - 1 := Real.log_lt_sub_one_of_pos (div_pos hu_pos hm_pos) hne_u
       have hle_v : Real.log (v / m) ≤ v / m - 1 := Real.log_le_sub_one_of_pos (div_pos hv_pos hm_pos)
       have hsum_rhs : w1 * (u / m - 1) + w2 * (v / m - 1) = 0 := by
-        have : w1 * u + w2 * v = m := rfl
-        field_simp [hm_pos.ne']; linarith [hwsum]
-      nlinarith
+        have hm_eq : w1 * u + w2 * v = m := rfl
+        have hws : w1 * m + w2 * m = m := by rw [← add_mul, hwsum, one_mul]
+        field_simp [hm_pos.ne']; linarith
+      have hs1 := mul_lt_mul_of_pos_left hlt_u hw1
+      have hs2 := mul_le_mul_of_nonneg_left hle_v hw2.le
+      linarith
     have hbal_ND : α * A * N ^ (-α) = β * B * D ^ (-β) := by
-      dsimp only [u, v] at huv; field_simp [hα.ne', hβ.ne', hsum.ne'] at huv; nlinarith
+      dsimp only [u, v] at huv
+      have h1 : (α + β) / β * A * N ^ (-α) * (α * β) = (α + β) / α * B * D ^ (-β) * (α * β) := by
+        rw [huv]
+      have h2 : (α + β) * (α * A * N ^ (-α)) = (α + β) * (β * B * D ^ (-β)) := by
+        field_simp [hα.ne', hβ.ne'] at h1 ⊢; linarith
+      exact mul_left_cancel₀ hsum.ne' h2
     have hNpow_ND : N ^ (α + β) = (α * A / (β * B)) * (C / 6) ^ β := by
       have hND : N * D = C / 6 := by linarith
-      have hD_eq : D = (C / 6) / N := by field_simp [hN.ne']; linarith
+      have hD_eq : D = (C / 6) / N := (eq_div_iff hN.ne').mpr (by linarith)
       rw [hD_eq, Real.rpow_neg hN.le, Real.rpow_neg (by positivity : 0 ≤ (C / 6) / N),
         Real.div_rpow hC6.le hN.le, inv_div] at hbal_ND
       rw [Real.rpow_add hN]
       have hNpα : 0 < N ^ α := Real.rpow_pos_of_pos hN α
       have hCpβ : 0 < (C / 6) ^ β := Real.rpow_pos_of_pos hC6 β
-      field_simp [hNpα.ne', hCpβ.ne', hβ.ne', hB.ne'] at hbal_ND ⊢; nlinarith
+      have hmul : α * A * (C / 6) ^ β = β * B * (N ^ α * N ^ β) := by
+        have h1 : α * A * (N ^ α)⁻¹ * (N ^ α * (C / 6) ^ β) =
+            β * B * (N ^ β / (C / 6) ^ β) * (N ^ α * (C / 6) ^ β) := by rw [hbal_ND]
+        have hl : α * A * (N ^ α)⁻¹ * (N ^ α * (C / 6) ^ β) = α * A * (C / 6) ^ β := by
+          field_simp [hNpα.ne']
+        have hr : β * B * (N ^ β / (C / 6) ^ β) * (N ^ α * (C / 6) ^ β) =
+            β * B * (N ^ α * N ^ β) := by
+          field_simp [hCpβ.ne']
+        linarith
+      have hβB : β * B ≠ 0 := by positivity
+      calc N ^ α * N ^ β = (β * B * (N ^ α * N ^ β)) / (β * B) := by field_simp [hβB]
+        _ = (α * A * (C / 6) ^ β) / (β * B) := by rw [← hmul]
+        _ = (α * A / (β * B)) * (C / 6) ^ β := by ring
     have hN_eq : N = Nstar := by
       have h := congr_arg (fun x : ℝ => x ^ (1 / (α + β))) (hNpow_ND.trans hNpow.symm)
       have hl : (N ^ (α + β)) ^ (1 / (α + β)) = N := by
@@ -601,6 +624,7 @@ theorem chinchilla_optimal_allocation_exact {E A B α β C : ℝ}
       have hr : (Nstar ^ (α + β)) ^ (1 / (α + β)) = Nstar := by
         rw [← Real.rpow_mul hNpos.le]; have : (α + β) * (1 / (α + β)) = 1 := by field_simp [hsum.ne']
         rw [this, Real.rpow_one]
+      dsimp only at h
       rwa [hl, hr] at h
     exact ⟨hN_eq, by dsimp only [Dstar]; rw [← hN_eq]; field_simp [hN.ne']; linarith⟩
   · rintro ⟨rfl, rfl⟩; exact hstar_eq
@@ -693,7 +717,7 @@ theorem diffMat_mul_heavisideMat (N : ℕ) : diffMat N * heavisideMat N = 1 := b
           simp [hij, hne_ip, hip_eq, hji, hjip]
         · have hnot : ¬ (j ≤ ip) := fun h => hji (le_trans h (by change i.val - 1 ≤ i.val; omega))
           simp [hij, hne_ip, hip_eq, hji, hnot]
-    · intro k _ hki hkip
+    · intro k _ ⟨hki, hkip⟩
       have hno : ¬ (k.val + 1 = i.val) := fun h => hkip (Fin.ext (by dsimp only [ip]; omega))
       simp [hki.symm, hno]
     · intro h; exact absurd (Finset.mem_univ _) h
@@ -709,7 +733,7 @@ theorem diffMat_mul_reluMat (N : ℕ) : diffMat N * reluMat N = heavisideMat N :
       · have heq : i.val = j.val := by change j.val ≤ i.val at hji; omega
         simp [hji, heq]
       · simp [hji]
-    · intro k _ hk; have hno : ¬ (k.val + 1 = i.val) := by omega; simp [hk.symm, hno]
+    · intro k _ hk; simp [hk.symm, hi0]
     · intro h; exact absurd (Finset.mem_univ _) h
   · let ip : Fin N := ⟨i.val - 1, by omega⟩
     have hne_ip : i ≠ ip := fun h => by have := congr_arg Fin.val h; dsimp only [ip] at this; omega
@@ -726,7 +750,7 @@ theorem diffMat_mul_reluMat (N : ℕ) : diffMat N * reluMat N = heavisideMat N :
           simp [hne_ip, hip_eq, hji, hjip, heq]
       · have hjip : ¬ (j ≤ ip) := fun h => hji (le_trans h (by change i.val - 1 ≤ i.val; omega))
         simp [hne_ip, hip_eq, hji, hjip]
-    · intro k _ hki hkip
+    · intro k _ ⟨hki, hkip⟩
       have hno : ¬ (k.val + 1 = i.val) := fun h => hkip (Fin.ext (by dsimp only [ip]; omega))
       simp [hki.symm, hno]
     · intro h; exact absurd (Finset.mem_univ _) h
@@ -783,7 +807,11 @@ theorem heaviside_ntk_exact_eig {N : ℕ} (k : Fin N) :
       rw [show 2 * (θ / 2) = θ by ring] at h
       have hsc := Real.sin_sq_add_cos_sq (θ / 2)
       linarith
-    dsimp only [μ]; linarith
+    dsimp only [μ]
+    calc 2 * Real.sin (((j : ℝ) + 1) * θ) - Real.sin ((j : ℝ) * θ) - Real.sin (((j : ℝ) + 2) * θ)
+        = 2 * Real.sin (((j : ℝ) + 1) * θ) - (Real.sin ((j : ℝ) * θ) + Real.sin (((j : ℝ) + 2) * θ)) := by ring
+      _ = 2 * Real.sin (((j : ℝ) + 1) * θ) * (1 - Real.cos θ) := by rw [h1]; ring
+      _ = 4 * Real.sin (θ / 2) ^ 2 * Real.sin (((j : ℝ) + 1) * θ) := by rw [hcos]; ring
   have hDv : ∀ i : Fin N, (diffMat N).mulVec v i =
       if i.val = 0 then v i else v i - Real.sin ((i.val : ℝ) * θ) := fun i => by
     simp only [Matrix.mulVec, dotProduct, diffMat]
@@ -791,7 +819,7 @@ theorem heaviside_ntk_exact_eig {N : ℕ} (k : Fin N) :
     · simp only [hi0, ↓reduceIte]
       rw [Finset.sum_eq_single i]
       · simp
-      · intro j _ hji; have hno : ¬ (j.val + 1 = i.val) := by omega; simp [hji.symm, hno]
+      · intro j _ hji; simp [hji.symm]
       · intro h; exact absurd (Finset.mem_univ _) h
     · simp only [hi0, ↓reduceIte]
       let ip : Fin N := ⟨i.val - 1, by omega⟩
@@ -801,40 +829,46 @@ theorem heaviside_ntk_exact_eig {N : ℕ} (k : Fin N) :
       · simp only [↓reduceIte, hne_ip, hip_eq, one_mul, neg_one_mul]
         have : (ip.val : ℝ) + 1 = (i.val : ℝ) := by exact_mod_cast hip_eq
         dsimp only [v]; rw [this]; ring
-      · intro j _ hji hjip
+      · intro j _ ⟨hji, hjip⟩
         have hno : ¬ (j.val + 1 = i.val) := fun h => hjip (Fin.ext (by dsimp only [ip]; omega))
         simp [hji.symm, hno]
       · intro h; exact absurd (Finset.mem_univ _) h
       · intro h; exact absurd (Finset.mem_univ _) h
   have hDtD : ((diffMat N)ᵀ * diffMat N).mulVec v = μ • v := by
-    rw [Matrix.mulVec_mulVec]
+    rw [← Matrix.mulVec_mulVec]
     ext i
-    simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, diffMat, Pi.smul_apply, smul_eq_mul]
+    simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Pi.smul_apply, smul_eq_mul]
     by_cases hlast : i.val + 1 = N
     · rw [Finset.sum_eq_single i]
-      · simp only [↓reduceIte, one_mul, hDv i]
+      · have hdiag : diffMat N i i = 1 := by simp [diffMat]
+        rw [hdiag, one_mul]
+        change (diffMat N).mulVec v i = μ * v i
+        rw [hDv i]
         have hbd : Real.sin (((i.val : ℝ) + 2) * θ) = Real.sin (((i.val : ℝ) + 1) * θ) := by
           have hsum_ang : ((i.val : ℝ) + 2) * θ + ((i.val : ℝ) + 1) * θ = (2 * (k.val : ℝ) + 1) * Real.pi := by
             have hN_eq : (i.val : ℝ) + 1 = (N : ℝ) := by exact_mod_cast hlast
-            dsimp only [θ]; rw [hN_eq]; field_simp [hden.ne']; ring
-          have : ((i.val : ℝ) + 2) * θ = Real.pi - ((i.val : ℝ) + 1) * θ + (k.val : ℝ) * (2 * Real.pi) := by linarith
+            dsimp only [θ]; rw [hN_eq]; field_simp [hden.ne']; linarith
           rw [show ((i.val : ℝ) + 2) * θ = (Real.pi - ((i.val : ℝ) + 1) * θ) + (k.val : ℤ) * (2 * Real.pi) by push_cast; linarith,
             Real.sin_add_int_mul_two_pi, Real.sin_pi_sub]
         have ht := htrig i.val
         rw [hbd] at ht
         by_cases hi0 : i.val = 0
         · simp only [hi0, ↓reduceIte, Nat.cast_zero, zero_mul, Real.sin_zero, sub_zero] at ht ⊢
-          dsimp only [v]; simp only [hi0, Nat.cast_zero] at ht ⊢; linarith
+          dsimp only [v]; simp only [hi0, Nat.cast_zero]; linarith
         · simp only [hi0, ↓reduceIte]; dsimp only [v]; linarith
       · intro j _ hji
         have hno : ¬ (i.val + 1 = j.val) := by omega
-        simp [hji, hno]
+        simp [diffMat, hji, hno]
       · intro h; exact absurd (Finset.mem_univ _) h
     · let inxt : Fin N := ⟨i.val + 1, by omega⟩
       have hne_nx : i ≠ inxt := fun h => by have := congr_arg Fin.val h; dsimp only [inxt] at this; omega
       have hnx_eq : i.val + 1 = inxt.val := rfl
       rw [Finset.sum_eq_add i inxt hne_nx]
-      · simp only [↓reduceIte, hne_nx, hnx_eq, one_mul, neg_one_mul, hDv i, hDv inxt]
+      · have hdiag : diffMat N i i = 1 := by simp [diffMat]
+        have hoff : diffMat N inxt i = -1 := by simp [diffMat, hne_nx.symm, hnx_eq]
+        rw [hdiag, hoff, one_mul, neg_one_mul]
+        change (diffMat N).mulVec v i + -(diffMat N).mulVec v inxt = μ * v i
+        rw [hDv i, hDv inxt]
         have hinxt0 : ¬ (inxt.val = 0) := by dsimp only [inxt]; omega
         simp only [hinxt0, ↓reduceIte]
         have hnx_c : (inxt.val : ℝ) = (i.val : ℝ) + 1 := by dsimp only [inxt]; push_cast; ring
@@ -842,11 +876,13 @@ theorem heaviside_ntk_exact_eig {N : ℕ} (k : Fin N) :
         have ht := htrig i.val
         by_cases hi0 : i.val = 0
         · simp only [hi0, ↓reduceIte, Nat.cast_zero, zero_mul, Real.sin_zero, sub_zero] at ht ⊢
-          dsimp only [v]; rw [hnx_c, hnx_c2]; simp only [hi0, Nat.cast_zero] at ht ⊢; linarith
-        · simp only [hi0, ↓reduceIte]; dsimp only [v]; rw [hnx_c, hnx_c2]; linarith
-      · intro j _ hji hjn
+          dsimp only [v]; rw [hnx_c, show (i.val : ℝ) + 1 + 1 = (i.val : ℝ) + 2 by ring]
+          simp only [hi0, Nat.cast_zero]; linarith
+        · simp only [hi0, ↓reduceIte]; dsimp only [v]
+          rw [hnx_c, show (i.val : ℝ) + 1 + 1 = (i.val : ℝ) + 2 by ring]; linarith
+      · intro j _ ⟨hji, hjn⟩
         have hno : ¬ (i.val + 1 = j.val) := fun h => hjn (Fin.ext (by dsimp only [inxt]; omega))
-        simp [hji, hno]
+        simp [diffMat, hji, hno]
       · intro h; exact absurd (Finset.mem_univ _) h
       · intro h; exact absurd (Finset.mem_univ _) h
   have hinv : (heavisideMat N * (heavisideMat N)ᵀ) * ((diffMat N)ᵀ * diffMat N) = 1 := by
@@ -895,7 +931,7 @@ theorem heaviside_ntk_emergent_scaling {N : ℕ} {b : ℝ} (hN : 1 ≤ N) (hb : 
     have hden : (0 : ℝ) < 2 * (N : ℝ) + 1 := by positivity
     set u : ℝ := (2 * ((m - 1 : ℕ) : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1))
     have h2m1 : 2 * ((m - 1 : ℕ) : ℝ) + 1 = 2 * (m : ℝ) - 1 := by
-      have : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := Nat.cast_sub hm1
+      have : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by simpa using Nat.cast_sub (R := ℝ) hm1
       linarith
     have hm_pos : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
     have h2m_pos : 0 < 2 * (m : ℝ) - 1 := by linarith [show (1 : ℝ) ≤ m by exact_mod_cast hm1]
@@ -947,7 +983,7 @@ theorem heaviside_ntk_emergent_scaling {N : ℕ} {b : ℝ} (hN : 1 ≤ N) (hb : 
     (fun m _ => by simp [cSq])
     (fun m _ => by simp [cSq])
   exact ⟨hband, fun t ht h1 => by simpa only [one_mul] using htr.1 t ht h1,
-    fun t ht h1 hM => by simpa only [one_mul] using htr.2 t ht h1 hM⟩
+    fun t ht h1 hM => by simpa only [one_mul] using htr.2 t ht (by linarith) (by simpa only [one_mul] using hM)⟩
 
 /-! ### Part 4: Concrete Witness -/
 
@@ -966,21 +1002,26 @@ theorem m42_multidim_chinchilla_relu_ntk_witness :
     ((heavisideMat 3 * (heavisideMat 3)ᵀ) 1 2 = 2 ∧
      (diffMat 3 * diffMat 3) * reluMat 3 = 1 ∧
      (reluMat 3 * (reluMat 3)ᵀ) * (((diffMat 3 * diffMat 3)ᵀ) * (diffMat 3 * diffMat 3)) = 1) := by
-  have hc := chinchilla_optimal_allocation_exact (E := 0) (A := 1) (B := 1) (α := 1) (β := 1) (C := 24)
+  have hc := chinchilla_optimal_allocation_exact (E := (0 : ℝ)) (A := (1 : ℝ)) (B := (1 : ℝ))
+    (α := (1 : ℝ)) (β := (1 : ℝ)) (C := (24 : ℝ))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   dsimp only at hc
-  have hN2 : ((1 * 1 / (1 * 1) * (24 / 6) ^ (1 : ℝ)) ^ (1 / (1 + 1 : ℝ))) = 2 := by
-    norm_num [show (4 : ℝ) ^ ((1 : ℝ) / 2) = Real.sqrt 4 by rw [Real.sqrt_eq_rpow],
-      show Real.sqrt 4 = 2 by rw [Real.sqrt_eq_iff_eq_sq] <;> norm_num]
+  have hsqrt4 : Real.sqrt (4 : ℝ) = 2 := by rw [Real.sqrt_eq_iff_eq_sq] <;> norm_num
+  have hN2 : ((1 * 1 / (1 * 1) * (24 / 6 : ℝ) ^ (1 : ℝ)) ^ (1 / (1 + 1 : ℝ))) = 2 := by
+    rw [show (1 * 1 / (1 * 1) * (24 / 6 : ℝ) ^ (1 : ℝ)) = 4 by norm_num,
+      show (1 / (1 + 1 : ℝ)) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow, hsqrt4]
   have hD2 : ((24 : ℝ) / 6) / 2 = 2 := by norm_num
-  have hL1 : (0 : ℝ) + (1 + 1) * (1 / 1) ^ (1 / (1 + 1 : ℝ)) * (1 / 1) ^ (1 / (1 + 1 : ℝ)) *
-      (24 / 6) ^ (-(1 * 1 / (1 + 1 : ℝ))) = 1 := by
-    norm_num [show (4 : ℝ) ^ (-(1 / 2 : ℝ)) = (Real.sqrt 4)⁻¹ by rw [Real.rpow_neg (by norm_num), Real.sqrt_eq_rpow],
-      show Real.sqrt 4 = 2 by rw [Real.sqrt_eq_iff_eq_sq] <;> norm_num]
+  have hL1 : (0 : ℝ) + (1 + 1) * (1 / 1 : ℝ) ^ (1 / (1 + 1 : ℝ)) * (1 / 1 : ℝ) ^ (1 / (1 + 1 : ℝ)) *
+      (24 / 6 : ℝ) ^ (-(1 * 1 / (1 + 1 : ℝ))) = 1 := by
+    rw [show (1 / 1 : ℝ) = 1 by norm_num, Real.one_rpow,
+      show (24 / 6 : ℝ) = 4 by norm_num,
+      show (-(1 * 1 / (1 + 1 : ℝ))) = -(1 / 2 : ℝ) by norm_num,
+      Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 4), ← Real.sqrt_eq_rpow, hsqrt4]
+    norm_num
   rw [hN2, hD2, hL1] at hc
-  refine ⟨⟨curse_of_dim_exponent_drop (by decide : 2 < 3) (by norm_num),
-           curse_of_dim_exponent_drop (by decide : 1 < 2) (by norm_num)⟩,
-    ⟨hc.2.2.2.2.1, by simp [chinchillaLoss]; norm_num, hc.2.2.2.2.2⟩,
+  refine ⟨⟨curse_of_dim_exponent_drop (α := (1 : ℝ)) (s := (2 : ℝ)) (by decide : 2 < 3) (by norm_num),
+           curse_of_dim_exponent_drop (α := (1 : ℝ)) (s := (2 : ℝ)) (by decide : 1 < 2) (by norm_num)⟩,
+    ⟨hc.2.2.2.2.1, by simp [chinchillaLoss, Real.rpow_neg_one]; norm_num, hc.2.2.2.2.2⟩,
     ⟨by simpa using heaviside_ntk_eq_min 3 1 2, (diffMat_sq_mul_reluMat 3).1, (diffMat_sq_mul_reluMat 3).2⟩⟩
 
 end TheoryLab.NNSubRiemannian.M42ScalingAndNTK

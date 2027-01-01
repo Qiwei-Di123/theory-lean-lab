@@ -44,7 +44,7 @@ Advances `FRAMEWORK.md` **`D-1`** beyond `D41`'s `K = 3` analysis by extracting 
 
 4. **Concrete Witness (`d50_all_k_staircase_witness`)**:
    - Identical `K`-independent `μ = 25/288` PL constant across `K = 4, 8, 20` at `B = 6/5, c = 1/2`;
-   - Concrete `K = 4` active-front velocity witness `w = ![1, 1, 0, 0] ⇒ g_2 = 1, ‖∇L‖₂² ≥ 1`;
+   - Concrete `K = 4` active-front velocity witness `w = ![1, 1, 0, 0] ⇒ g_2 ≥ 1/4, ‖∇L_1‖₂² ≥ 1/16`;
    - Concrete `K = 4` sublevel `L ≤ 1/8` ⇒ `∀ m, 1/2 ≤ p_m ≤ 3/2`.
 -/
 
@@ -206,13 +206,13 @@ theorem staircase_prefix_front_lower {K : ℕ} {w : Fin K → ℝ} {c : ℝ}
       rw [heq]; exact hprev rm (by dsimp only [rm]; omega)
   have hgr_ge : (1 - prefixProdW w r.val) * prodExcept w r.val r ≤ stairNegGrad (fun _ => 1) w r := by
     unfold stairNegGrad
-    exact Finset.single_le_sum (f := fun m : Fin K =>
+    exact le_trans (by simp) (Finset.single_le_sum (f := fun m : Fin K =>
       if r.val ≤ m.val then (1 - prefixProdW w m.val) * prodExcept w m.val r else 0)
       (fun m _ => by
         split_ifs with hrm
         · exact mul_nonneg (by linarith [htail m hrm]) (prodExcept_nonneg_of_nonneg hw m.val r)
         · exact le_rfl)
-      (Finset.mem_univ r) |>.trans_eq (by simp)
+      (Finset.mem_univ r))
   have hv : c * (1 - c) ≤ stairNegGrad (fun _ => 1) w r := by nlinarith
   have hsq : c ^ 2 * (1 - c) ^ 2 ≤ stairNegGrad (fun _ => 1) w r ^ 2 := by
     have : 0 ≤ c * (1 - c) := mul_nonneg hc0.le (by linarith)
@@ -515,7 +515,7 @@ theorem staircase_all_K_gf_balance_ordering {K : ℕ} {w : ℝ → Fin K → ℝ
       have h2 := (hode τ i1).pow 2
       have hd := staircase_adj_balance_diff (fun _ => 1) (w τ) i hnext
       dsimp only at hd
-      exact (h1.sub h2).congr_deriv (by linarith [hd])
+      exact (h1.sub h2).congr_deriv (by simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]; linarith [hd])
     have hmono : MonotoneOn bal (Set.Icc 0 T) :=
       monotoneOn_of_deriv_nonneg (convex_Icc 0 T)
         (continuous_iff_continuousAt.mpr fun τ => (hbal_d τ).continuousAt).continuousOn
