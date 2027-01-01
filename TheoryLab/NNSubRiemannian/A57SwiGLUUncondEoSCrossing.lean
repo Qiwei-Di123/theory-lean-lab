@@ -220,7 +220,7 @@ private lemma condSelTubeRadius_drop_le {s s₁ : ℝ} (_hs : 3 ≤ s) (hss : s 
   have hexp_diff : Real.exp (2 * s₁) - Real.exp (2 * s) ≤ 4 * (s₁ - s) * Real.exp (2 * s) := by
     have hmul : Real.exp (2 * s₁) - Real.exp (2 * s) =
         Real.exp (2 * s) * (Real.exp (2 * (s₁ - s)) - 1) := by
-      rw [mul_sub, mul_one, ← Real.exp_add]; congr 1; ring
+      rw [mul_sub, mul_one, ← Real.exp_add, show 2 * s + 2 * (s₁ - s) = 2 * s₁ by ring]
     have he := exp_le_one_add_two_mul (by linarith : 0 ≤ 2 * (s₁ - s)) (by linarith)
     rw [hmul]; nlinarith [Real.exp_pos (2 * s)]
   have hsub : condSelTubeRadius s - condSelTubeRadius s₁ =
@@ -414,7 +414,7 @@ theorem condSelTube_step {η c s : ℝ}
       rw [hrew]
       have hm1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hds_le_zq (by norm_num : (0 : ℝ) ≤ 2)) hq_pos.le
       have hm2 := mul_le_mul_of_nonneg_left hq_le (show 0 ≤ (5 / 9 : ℝ) * z * q by positivity)
-      linarith only [hm1, hm2]
+      linarith only [hm1, hm2, mul_nonneg hz_pos.le hq_pos.le]
     exact hd.trans this
   have hBs_eq : condSelTubeRadius s = q / 2 := by
     dsimp only [condSelTubeRadius, q]; rw [div_div, mul_comm]
@@ -422,7 +422,7 @@ theorem condSelTube_step {η c s : ℝ}
     linarith only [hdrop, hBs_eq]
   have hB1_lo : (49 / 100 : ℝ) * q ≤ condSelTubeRadius p₁.2 := by
     have hm := mul_le_mul_of_nonneg_right hz_hi hq_pos.le
-    linarith only [hB1_zq, hm]
+    linarith only [hB1_zq, hm, hq_pos]
   -- Step 4: exact factorization `y₁ = y * (1 - z * (y - 1))² * (α(s₁) / α(s))`
   set r : ℝ := condSelAlpha p₁.2 / condSelAlpha s
   have hy1_eq : p₁.1 ^ 2 * condSelAlpha p₁.2 = y * (1 - z * (y - 1)) ^ 2 * r := by
@@ -473,7 +473,7 @@ theorem condSelTube_step {η c s : ℝ}
           nlinarith only [hd0, hd1]
         have hq2 : q ^ 2 ≤ q / 300 := by
           nlinarith only [hq_pos, hq_le]
-        linarith only [hlo, hd1, hd2, hq2, hB1_lo]
+        linarith only [hlo, hd1, hd2, hq2, hB1_lo, hq_pos]
       · have hg_pos_bd : 0 ≤ 1 + d - (3 / 2 : ℝ) * z * d := by
           have hm := mul_le_mul_of_nonneg_right hz_hi hd0
           linarith only [hd0, hd1, hq_le, hm]
@@ -493,7 +493,7 @@ theorem condSelTube_step {η c s : ℝ}
           rcases le_or_gt sl 0 with hsl | hsl
           · have h1 : d * sl ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hd0 hsl
             have hm := mul_le_mul_of_nonneg_right hz_hi hq_pos.le
-            linarith only [h1, hm]
+            linarith only [h1, hm, hq_pos]
           · have h1 : d * sl ≤ (q / 2) * sl := mul_le_mul_of_nonneg_right hd1 hsl.le
             have h2 : (5 / 18 : ℝ) * z * q + (q / 2) * sl ≤ q / 2 - (1 / 100 : ℝ) * z * q := by
               dsimp only [sl]
@@ -542,12 +542,12 @@ theorem condSelTube_step {η c s : ℝ}
         have h1 : 1 - (1 - z) * (q / 2) ≤ 1 - (1 - z) * e := by
           have hm := mul_le_mul_of_nonneg_left he1 (show 0 ≤ 1 - z by linarith only [hz_hi])
           linarith only [hm]
-        linarith only [hlo, h1, hB1_zq]
+        linarith only [hlo, h1, hB1_zq, mul_nonneg hz_pos.le hq_pos.le]
       · have hprod : y * (1 - z * (y - 1)) ^ 2 * r ≤ (1 + q / 4) * (1 + (5 / 24 : ℝ) * q) :=
           (mul_le_mul_of_nonneg_right hg_hi (by linarith only [hrat_lo])).trans
             (mul_le_mul_of_nonneg_left hrat_hi (by positivity))
         have hq2 : q ^ 2 ≤ q / 300 := by nlinarith only [hq_pos, hq_le]
-        linarith only [hprod, hq2, hB1_lo]
+        linarith only [hprod, hq2, hB1_lo, hq_pos]
   exact ⟨hc1_pos, hs1_gt, hgs_hi, hs1_sub_lo, hs1_sub_hi, habs_y1⟩
 
 /-- Inductive preservation of the ridge tube along `condSelGDStep η` while `η * silu s_t ≤ 3 / 4`. -/
@@ -615,9 +615,9 @@ theorem condSel_uncond_crosses_three_quarters_eos {η c₀ s₀ : ℝ}
       have hgs_le := hstep.2.2.1
       have hrew : -(1 / (1 + Real.exp (2 * ((condSelGDStep η)^[j] (c₀, s₀)).2))) / 8 =
           -1 / (8 * (1 + Real.exp (2 * ((condSelGDStep η)^[j] (c₀, s₀)).2))) := by
-        rw [neg_div, div_div, mul_comm (1 + _)]
+        ring
       dsimp only at hconj
-      linarith only [hconj ⟨hinv.1, hinv.2.1, hinv.2.2⟩, hgs_le, hrew]
+      exact hconj ⟨hinv.1, hinv.2.1, hinv.2.2, by rwa [hrew] at hgs_le⟩
   have hstep_lb : ∀ t < TMax,
       η / (8 * (1 + Real.exp (2 * sHi))) ≤
         ((condSelGDStep η)^[t + 1] (c₀, s₀)).2 - ((condSelGDStep η)^[t] (c₀, s₀)).2 := by
