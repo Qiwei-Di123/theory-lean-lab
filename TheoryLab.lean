@@ -357,3 +357,5 @@ import TheoryLab.NNSubRiemannian.M48FactoredDupChaosAndDecay
 import TheoryLab.NNSubRiemannian.D55AllKStaircaseGlobalGF
 import TheoryLab.NNSubRiemannian.O60BiasCorrectedAMSGrad
 import TheoryLab.NNSubRiemannian.A56SwiGLUCoupledEoSCycle
+import TheoryLab.NNSubRiemannian.M49FactoredUnbalancedEoSAndBalancing
+
