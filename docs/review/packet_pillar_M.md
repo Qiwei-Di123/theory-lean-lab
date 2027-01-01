@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2d4b2f9`, committed `2027-01-01 20:11:02 +0000`)
-- **Generated**: `2027-01-01 20:17 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1149551`, committed `2027-01-01 20:47:05 +0000`)
+- **Generated**: `2027-01-01 20:54 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 356 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `356` Lean files (`376,977` lines), **`2611`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `356` Lean files (`377,075` lines), **`2611`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=64 (Optimizers) | `D`=57 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
 
 ---
@@ -5388,7 +5388,7 @@ theorem m48_factored_chaos_and_decay_witness :
 ```
 
 ### `M49` — M49 (`M-5` | `M46 × M47 × M48 × C01 × E12 × O-2`): — Exact 2D Unbalanced Factored Induction-Head Dynamics: 45° `(u, v)` Decoupling, — Universal Period-2 Balancing, Hyperbola EoS Lo
-*File*: `TheoryLab/NNSubRiemannian/M49FactoredUnbalancedEoSAndBalancing.lean` (1262 lines | 9 theorems, 5 lemmas, 3 defs)
+*File*: `TheoryLab/NNSubRiemannian/M49FactoredUnbalancedEoSAndBalancing.lean` (1360 lines | 9 theorems, 5 lemmas, 3 defs)
 
 ```lean
 theorem factoredDup_uv_decoupling (p r η : ℝ) (st : ℝ × ℝ) :

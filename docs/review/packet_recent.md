@@ -20,14 +20,132 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2d4b2f9`, committed `2027-01-01 20:11:02 +0000`)
-- **Generated**: `2027-01-01 20:17 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1149551`, committed `2027-01-01 20:47:05 +0000`)
+- **Generated**: `2027-01-01 20:54 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 356 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `356` Lean files (`376,977` lines), **`2611`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `356` Lean files (`377,075` lines), **`2611`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=64 (Optimizers) | `D`=57 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M49` — M49 (`M-5` | `M46 × M47 × M48 × C01 × E12 × O-2`): — Exact 2D Unbalanced Factored Induction-Head Dynamics: 45° `(u, v)` Decoupling, — Universal Period-2 Balancing, Hyperbola EoS Lo
+*File*: `TheoryLab/NNSubRiemannian/M49FactoredUnbalancedEoSAndBalancing.lean` (1360 lines | 9 theorems, 5 lemmas, 3 defs)
+
+**Definitions**: `factoredUVStep`, `toUV`, `fromUV`
+
+```lean
+theorem factoredDup_uv_decoupling (p r η : ℝ) (st : ℝ × ℝ) :
+    let uv := toUV st
+    toUV (factoredDupGDStep p r η st) = factoredUVStep p r η uv ∧
+    st.1 * st.2 = (uv.1 ^ 2 - uv.2 ^ 2) / 4 ∧
+    st.1 ^ 2 - st.2 ^ 2 = uv.1 * uv.2 ∧
+    st.1 ^ 2 + st.2 ^ 2 = (uv.1 ^ 2 + uv.2 ^ 2) / 2
+
+theorem factoredDup_antibalanced_trap {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hη0 : 0 < η) (hη_hi : η < 2 / (p / (p + r))) (α₀ : ℝ) :
+    let π := p / (p + r)
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] (α₀, -α₀)
+    (∀ t : ℕ, (st t).1 = -(st t).2) ∧
+    Tendsto st atTop (𝓝 (0, 0)) ∧
+    (∀ t : ℕ, dupLogitCE p r 0 ≤ dupLogitCE p r ((st t).1 * (st t).2)) ∧
+    binEntropy π < dupLogitCE p r 0
+
+theorem factoredDup_no_unbalanced_period2_all_eta {p r η : ℝ} (hη : η ≠ 0) (st₀ : ℝ × ℝ)
+    (hper : (factoredDupGDStep p r η)^[2] st₀ = st₀) (hunbal : st₀.1 ^ 2 ≠ st₀.2 ^ 2) :
+    factoredDupGDStep p r η st₀ = st₀
+
+theorem factoredDup_periodic_must_be_balanced {p r η : ℝ} {k : ℕ} (hk : 0 < k) (st₀ : ℝ × ℝ)
+    (hper : (factoredDupGDStep p r η)^[k] st₀ = st₀)
+    (hbd : ∀ t < k,
+      let st := (factoredDupGDStep p r η)^[t] st₀
+      (η * (selSigmoid (st.1 * st.2) - p / (p + r))) ^ 2 < 2)
+    (hnonstat : ∃ t < k,
+      let st := (factoredDupGDStep p r η)^[t] st₀
+      η * (selSigmoid (st.1 * st.2) - p / (p + r)) ≠ 0) :
+    ∀ t : ℕ,
+      let st := (factoredDupGDStep p r η)^[t] st₀
+      st.1 ^ 2 = st.2 ^ 2
+
+theorem factoredDup_hyperbola_eos_threshold {p r η α w : ℝ} (hr : 0 < r) (hrp : r < p)
+    (heq : α * w = Real.log (p / r)) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let c := α ^ 2 - w ^ 2
+    let normFactor := Real.sqrt (c ^ 2 + 4 * δs ^ 2)
+    let ηc := fun imb : ℝ => 2 / (Real.sqrt (imb ^ 2 + 4 * δs ^ 2) * (π * (1 - π)))
+    let lamPerp := 1 - η * normFactor * (π * (1 - π))
+    factoredDupGDStep p r η (α, w) = (α, w) ∧
+    (∃ L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ),
+      HasFDerivAt (factoredDupGDStep p r η) L (α, w) ∧
+      L (α, -w) = (α, -w) ∧
+      L (w, α) = lamPerp • (w, α)) ∧
+    (|lamPerp| < 1 ↔ 0 < η ∧ η < ηc c) ∧
+    (c ≠ 0 → ηc c < ηc 0) ∧
+    Tendsto ηc atTop (𝓝 0)
+
+theorem factoredDup_period2_transverse_multiplier {p r η x₁ x₂ : ℝ}
+    (hx₁ : x₁ ≠ 0) (hf1 : factoredBalStep p r η x₁ = x₂)
+    (hf2 : factoredBalStep p r η x₂ = x₁) :
+    let g₁ := selSigmoid (x₁ ^ 2) - p / (p + r)
+    let g₂ := selSigmoid (x₂ ^ 2) - p / (p + r)
+    let df := fun x : ℝ => 1 - η * (selSigmoid (x ^ 2) - p / (p + r)) -
+      2 * η * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)))
+    let lamU := df x₁ * df x₂
+    let lamV := (1 + η * g₁) * (1 + η * g₂)
+    lamV = (1 - (η * g₁) ^ 2) * (1 - (η * g₂) ^ 2) ∧
+    lamV = 1 + 2 * η ^ 2 * (g₁ * g₂) ∧
+    HasFDerivAt ((factoredUVStep p r η)^[2])
+      ((lamU • ContinuousLinearMap.fst ℝ ℝ ℝ).prod (lamV • ContinuousLinearMap.snd ℝ ℝ ℝ))
+      (2 * x₁, 0) ∧
+    (g₁ * g₂ < 0 → -1 < η ^ 2 * (g₁ * g₂) → |lamV| < 1) ∧
+    (η ^ 2 * (g₁ * g₂) < -1 → lamV < -1)
+
+theorem m49_factored_2d_period2_attractor :
+    let T := factoredDupGDStep 3 1 (11 / 2)
+    let Tuv := factoredUVStep 3 1 (11 / 2)
+    let B₀ : Set (ℝ × ℝ) := Metric.closedBall ((155873 / 100000 : ℝ), (0 : ℝ)) (1 / 100)
+    ∃ αs α₁ : ℝ,
+      toUV (αs, αs) ∈ B₀ ∧
+      αs < α₁ ∧
+      T^[2] (αs, αs) = (αs, αs) ∧
+      T (αs, αs) = (α₁, α₁) ∧
+      binEntropy (3 / 4) < dupLogitCE 3 1 (αs * αs) ∧
+      binEntropy (3 / 4) < dupLogitCE 3 1 (α₁ * α₁) ∧
+      (∀ st₀ : ℝ × ℝ, toUV st₀ ∈ B₀ →
+        (∀ k : ℕ, dist (Tuv^[2 * k] (toUV st₀)) (toUV (αs, αs)) ≤
+          (7 / 10 : ℝ) ^ k * dist (toUV st₀) (toUV (αs, αs))) ∧
+        Tendsto (fun k => T^[2 * k] st₀) atTop (𝓝 (αs, αs)) ∧
+        Tendsto (fun k => T^[2 * k + 1] st₀) atTop (𝓝 (α₁, α₁)) ∧
+        Tendsto (fun t => (T^[t] st₀).1 - (T^[t] st₀).2) atTop (𝓝 0))
+
+theorem m49_factored_transverse_symmetry_breaking_witness :
+    let f := factoredBalStep 10 1 8
+    let g := fun x : ℝ => selSigmoid (x ^ 2) - 10 / 11
+    let df := fun x : ℝ => 1 - 8 * (selSigmoid (x ^ 2) - 10 / 11) -
+      16 * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)))
+    ∃ x₁ x₂ : ℝ,
+      7 / 10 < x₁ ∧ x₁ < 73 / 100 ∧
+      f x₁ = x₂ ∧ f x₂ = x₁ ∧
+      |df x₁ * df x₂| < 1 / 2 ∧
+      (1 + 8 * g x₁) * (1 + 8 * g x₂) < -3 / 2
+
+theorem m49_factored_unbalanced_eos_witness :
+    (∃ αs α₁ : ℝ, αs < α₁ ∧ (factoredDupGDStep 3 1 (11 / 2))^[2] (αs, αs) = (αs, αs) ∧
+      factoredDupGDStep 3 1 (11 / 2) (αs, αs) = (α₁, α₁)) ∧
+    (∃ x₁ x₂ : ℝ, 7 / 10 < x₁ ∧ x₁ < 73 / 100 ∧
+      factoredBalStep 10 1 8 x₁ = x₂ ∧ factoredBalStep 10 1 8 x₂ = x₁ ∧
+      (1 + 8 * (selSigmoid (x₁ ^ 2) - 10 / 11)) *
+        (1 + 8 * (selSigmoid (x₂ ^ 2) - 10 / 11)) < -3 / 2) ∧
+    (let ηc := fun c : ℝ =>
+      2 / (Real.sqrt (c ^ 2 + 4 * Real.log 3 ^ 2) * ((3 / 4 : ℝ) * (1 - 3 / 4)))
+     (4 : ℝ) < ηc 0 ∧ ηc (4 - Real.log 3 ^ 2 / 4) < 4) ∧
+    (Tendsto (fun t => (factoredDupGDStep 3 1 1)^[t] (1, -1)) atTop (𝓝 (0, 0)) ∧
+     ∀ t, dupLogitCE 3 1 0 ≤
+       dupLogitCE 3 1 (((factoredDupGDStep 3 1 1)^[t] (1, -1)).1 *
+         ((factoredDupGDStep 3 1 1)^[t] (1, -1)).2))
+
+```
 
 ### `A56` — A56 (`A-4` | `A48 × A53 × A54 × A55`): — Coupled 2D `SwiGLU` Period-2 Vieta Gate-Drift Reversal, Off-Diagonal Hessian EoS Shift, — and Strictly Attracting Coupled 2D Period-2 EoS L
 *File*: `TheoryLab/NNSubRiemannian/A56SwiGLUCoupledEoSCycle.lean` (1618 lines | 9 theorems, 12 lemmas, 4 defs)
@@ -422,143 +540,5 @@ theorem a55_swiglu_wall_and_crossing_witness :
         condSelOptU (((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).2)) →
       (∃ T : ℕ, 2 < silu (((condSelGDStep (1 / 2))^[T] (1, 1 / 8)).2)) ∧
       (∃ T' : ℕ, 4 < silu (((condSelGDStep (1 / 2))^[T'] (1, 1 / 8)).2)))
-
-```
-
-### `O59` — O59 (`O-4` | `O56 × O49`): — Optimal Importance-Sampling `PAGE` (`O(n + √n L̄ / ε)` Non-Convex Stationary & — Single-Loop `μ`-PL Linear Convergence, `n^{1/6}` Separation vs. `SVRG`
-*File*: `TheoryLab/NNSubRiemannian/O59ImportanceSamplingPAGE.lean` (1318 lines | 10 theorems, 26 lemmas, 11 defs)
-
-**Definitions**: `batchWeight`, `batchExpect`, `batchMean`, `pageDiff`, `pageUpdate`, `pageStepExpect`, `pageIterExpect`, `pageSumExpect`, `pageOptEta`, `pagePLEta`, `pageOraclePerStep`
-
-```lean
-theorem pageUpdate_error_var_exact {n b : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p) (hb : 1 ≤ b)
-    (grad : Fin n → E → E) (x x' g : E) :
-    let μ := empMean (fun i => grad i x') - empMean (fun i => grad i x)
-    batchExpect (b
-
-theorem page_nonconvex_stationary_rate {n b T : ℕ} {q : ℝ} {p : Fin n → ℝ}
-    (hp : IsProbVec p) (hb : 1 ≤ b) (hT : 1 ≤ T) (hq0 : 0 < q) (hq1 : q ≤ 1)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar η : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
-    (hlb : ∀ x : E, fStar ≤ f x)
-    (hη_pos : 0 < η) (hden_pos : 0 < L_f + Real.sqrt ((1 - q) / (q * (b : ℝ))) * leff n p L)
-    (hη_le : η ≤ pageOptEta L_f (leff n p L) q b) (x0 : E) :
-    let gFull := fun y => empMean (fun i => grad i y)
-    (T : ℝ)⁻¹ * pageSumExpect b q p grad η T (fun s => ‖gFull s.1‖ ^ 2) (x0, gFull x0) ≤
-      2 * (f x0 - fStar) / (η * (T : ℝ))
-
-theorem page_optimal_oracle_complexity {n : ℕ} (hn : 1 ≤ n) {p : Fin n → ℝ} (hp : IsProbVec p)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar ε : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
-    (hlb : ∀ x : E, fStar ≤ f x) (hLeff_pos : 0 < leff n p L) (hε : 0 < ε) (x0 : E)
-    (hgap_pos : 0 < f x0 - fStar) :
-    let b := Nat.ceil (Real.sqrt (n : ℝ))
-    let q := (b : ℝ) / ((n : ℝ) + (b : ℝ))
-    let L_eff := leff n p L
-    let η := 1 / (L_f + L_eff)
-    let T := Nat.ceil (2 * (L_f + L_eff) * (f x0 - fStar) / ε)
-    let gFull := fun y => empMean (fun i => grad i y)
-    1 ≤ b ∧ 0 < q ∧ q < 1 ∧ η ≤ pageOptEta L_f L_eff q b ∧
-    pageOraclePerStep n b q ≤ 3 * (Real.sqrt (n : ℝ) + 1) ∧
-    (T : ℝ)⁻¹ * pageSumExpect b q p grad η T (fun s => ‖gFull s.1‖ ^ 2) (x0, gFull x0) ≤ ε ∧
-    (n : ℝ) + (T : ℝ) * pageOraclePerStep n b q ≤
-      (n : ℝ) + 3 * (Real.sqrt (n : ℝ) + 1) * (2 * (L_f + L_eff) * (f x0 - fStar) / ε + 1)
-
-theorem page_nonconvex_pl_global_linear_conv {n b : ℕ} {q : ℝ} {p : Fin n → ℝ}
-    (hp : IsProbVec p) (hb : 1 ≤ b) (hq0 : 0 < q) (hq1 : q ≤ 1)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar η : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
-    (hPL : IsMuPL μ fStar f (fun x => empMean (fun i => grad i x)))
-    (hμ : 0 < μ) (hη_pos : 0 < η)
-    (hden_pos : 0 < L_f + Real.sqrt (2 * (1 - q) / (q * (b : ℝ))) * leff n p L)
-    (hη_le : η ≤ pagePLEta L_f (leff n p L) q b) (x0 : E) :
-    let gFull := fun y => empMean (fun i => grad i y)
-    let ρ := max (1 - η * μ) (1 - q / 2)
-    1 / 2 ≤ ρ ∧ ρ < 1 ∧
-    (∀ T : ℕ,
-      pageIterExpect b q p grad η T (fun s => f s.1 - fStar) (x0, gFull x0) ≤
-        ρ ^ T * (f x0 - fStar)) ∧
-    Tendsto (fun T : ℕ =>
-      pageIterExpect b q p grad η T (fun s => f s.1 - fStar) (x0, gFull x0)) atTop (𝓝 0)
-
-theorem page_pl_optimal_oracle_complexity {n : ℕ} (hn : 1 ≤ n) {p : Fin n → ℝ} (hp : IsProbVec p)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar ε : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
-    (hPL : IsMuPL μ fStar f (fun x => empMean (fun i => grad i x)))
-    (hμ : 0 < μ) (hLeff_pos : 0 < leff n p L) (hε : 0 < ε) (x0 : E)
-    (hε_lt : ε < f x0 - fStar) :
-    let b := Nat.ceil (Real.sqrt (n : ℝ))
-    let q := (b : ℝ) / ((n : ℝ) + (b : ℝ))
-    let L_eff := leff n p L
-    let η := 1 / (L_f + Real.sqrt 2 * L_eff)
-    let κ_eff := (L_f + Real.sqrt 2 * L_eff) / μ
-    let T := Nat.ceil ((κ_eff + 2 * Real.sqrt (n : ℝ) + 2) * Real.log ((f x0 - fStar) / ε))
-    let gFull := fun y => empMean (fun i => grad i y)
-    pageIterExpect b q p grad η T (fun s => f s.1 - fStar) (x0, gFull x0) ≤ ε ∧
-    (n : ℝ) + (T : ℝ) * pageOraclePerStep n b q ≤
-      (n : ℝ) + 3 * (Real.sqrt (n : ℝ) + 1) *
-        ((κ_eff + 2 * Real.sqrt (n : ℝ) + 2) * Real.log ((f x0 - fStar) / ε) + 1)
-
-theorem page_q_one_eq_gd {n b : ℕ} (p : Fin n → ℝ) (grad : Fin n → E → E)
-    (L_f L_eff η : ℝ) (φ : E × E → ℝ) (s : E × E) :
-    pageStepExpect b 1 p grad η φ s =
-      φ (s.1 - η • s.2, empMean (fun i => grad i (s.1 - η • s.2))) ∧
-    pageOptEta L_f L_eff 1 b = 1 / L_f ∧
-    pagePLEta L_f L_eff 1 b = 1 / L_f
-
-theorem page_optimal_importance_vs_uniform {n b : ℕ} (hn : 1 ≤ n) (hb : 1 ≤ b)
-    (L : Fin n → ℝ) (hL : ∀ i, 0 < L i) (hne : ∃ i j : Fin n, L i ≠ L j)
-    {L_f q : ℝ} (hLf : 0 ≤ L_f) (hq0 : 0 < q) (hq1 : q < 1) :
-    let pOpt := optProb L
-    let pUnif := unifProb n
-    leff n pOpt L < leff n pUnif L ∧
-    pageOptEta L_f (leff n pUnif L) q b < pageOptEta L_f (leff n pOpt L) q b ∧
-    pagePLEta L_f (leff n pUnif L) q b < pagePLEta L_f (leff n pOpt L) q b
-
-theorem page_vs_svrg_complexity_separation {κ : ℝ} (hκ : 0 < κ) :
-    (∀ n : ℕ, 2 ≤ n →
-      Real.sqrt (n : ℝ) * κ < (n : ℝ) ^ ((2 : ℝ) / 3) * κ ∧
-      ((n : ℝ) ^ ((2 : ℝ) / 3) * κ) / (Real.sqrt (n : ℝ) * κ) = (n : ℝ) ^ ((1 : ℝ) / 6)) ∧
-    (∀ C : ℝ, ∃ n : ℕ, 2 ≤ n ∧ C * (Real.sqrt (n : ℝ) * κ) < (n : ℝ) ^ ((2 : ℝ) / 3) * κ)
-
-theorem page_q_zero_nonconv_counterexample {η x0 : ℝ} (hη : 0 < η) (hx0 : x0 ≠ 0) :
-    let f : ℝ → ℝ := fun x => x ^ 2 / 2
-    let gComp : Fin 2 → ℝ → ℝ := ![fun x => 2 * x, fun _ => 0]
-    let p : Fin 2 → ℝ := unifProb 2
-    (∀ t : ℕ, η ^ 2 * x0 ^ 2 ≤
-      pageIterExpect 1 0 p gComp η (t + 1) (fun s => (s.2 - s.1) ^ 2) (x0, x0)) ∧
-    ¬ Tendsto (fun t : ℕ => pageIterExpect 1 0 p gComp η t (fun s => f s.1) (x0, x0))
-        atTop (𝓝 0)
-
-theorem o59_importance_page_witness :
-    let f : ℝ → ℝ := fun x => 5 * nonconvexPLObj x
-    let gComp : Fin 2 → ℝ → ℝ :=
-      ![fun x => 9 * nonconvexPLGrad x + 1, fun x => nonconvexPLGrad x - 1]
-    let Lnc : Fin 2 → ℝ := ![27, 3]
-    let pOpt : Fin 2 → ℝ := optProb Lnc
-    empVar (fun i => gComp i 0) = 1 ∧
-    leff 2 pOpt Lnc = 15 ∧
-    pagePLEta 15 (leff 2 (unifProb 2) Lnc) (1 / 2) 1 <
-      pagePLEta 15 (leff 2 pOpt Lnc) (1 / 2) 1 ∧
-    (∀ x0 : ℝ,
-      (∀ T : ℕ, pageIterExpect 1 (1 / 2) pOpt gComp (1 / 37) T (fun s => f s.1)
-          (x0, empMean (fun i => gComp i x0)) ≤ (994 / 999 : ℝ) ^ T * f x0) ∧
-      Tendsto (fun T : ℕ => pageIterExpect 1 (1 / 2) pOpt gComp (1 / 37) T (fun s => f s.1)
-          (x0, empMean (fun i => gComp i x0))) atTop (𝓝 0)) ∧
-    (∀ x0 : ℝ, ∀ T : ℕ,
-      pageIterExpect 1 1 pOpt gComp (1 / 15) T (fun s => f s.1)
-        (x0, empMean (fun i => gComp i x0)) ≤ (80 / 81 : ℝ) ^ T * f x0) ∧
-    (Real.sqrt (1000000 : ℝ) = 1000 ∧ (1000000 : ℝ) ^ ((2 : ℝ) / 3) = 10000 ∧
-      ((1000000 : ℝ) ^ ((2 : ℝ) / 3) * 1) / (Real.sqrt (1000000 : ℝ) * 1) = 10) ∧
-    ((∀ t : ℕ, (1 / 4 : ℝ) ≤
-        pageIterExpect 1 0 (unifProb 2) ![fun x => 2 * x, fun _ => 0] (1 / 2) (t + 1)
-          (fun s => (s.2 - s.1) ^ 2) (1, 1)) ∧
-      ¬ Tendsto (fun t : ℕ =>
-        pageIterExpect 1 0 (unifProb 2) ![fun x => 2 * x, fun _ => 0] (1 / 2) t
-          (fun s => s.1 ^ 2 / 2) (1, 1)) atTop (𝓝 0))
 
 ```
