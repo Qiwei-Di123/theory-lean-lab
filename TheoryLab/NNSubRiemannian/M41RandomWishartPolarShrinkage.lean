@@ -62,7 +62,8 @@ open MeasureTheory
 open TheoryLab.NNSubRiemannian
 open TheoryLab.NNSubRiemannian.D47AnisoPriorBLT
 open TheoryLab.NNSubRiemannian.D48WishartRidge
-open TheoryLab.NNSubRiemannian.O45AsymPolar
+open TheoryLab.NNSubRiemannian.O45AsymmetricPolar
+open TheoryLab.NNSubRiemannian.M37WidePolarGeneral
 open TheoryLab.NNSubRiemannian.M39SampleBatchPolar
 open TheoryLab.NNSubRiemannian.M39SameBatchGeneral
 
@@ -132,14 +133,20 @@ theorem pMin_pMax_in_band {n : ℕ} {s : Fin n → ℝ} {δ sLo sHi : ℝ}
 
 /-! ### 2. Eigenvalue Band & Non-Scalarity Under Operator-Norm Perturbation -/
 
+private lemma dp_mulVec_transpose {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (u v : Fin n → ℝ) :
+    dotProduct u (A.mulVec v) = dotProduct (Aᵀ.mulVec u) v := by
+  rw [Matrix.dotProduct_mulVec]
+  congr 1
+  ext i
+  simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+
 private lemma quad_orthDiag_eq {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (s : Fin n → ℝ)
     (v : Fin n → ℝ) :
     dotProduct v ((orthDiag Q s).mulVec v) =
       ∑ j : Fin n, s j * (Qᵀ.mulVec v j) ^ 2 := by
   dsimp only [orthDiag]
   rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec,
-      Matrix.dotProduct_mulVec, Matrix.vecMul_transpose,
-      ← Matrix.mulVec_mulVec]
+      dp_mulVec_transpose, ← Matrix.mulVec_mulVec]
   simp only [dotProduct, Matrix.mulVec_diagonal]
   refine Finset.sum_congr rfl fun j _ => by ring
 
@@ -176,7 +183,7 @@ theorem eigs_in_band_and_nonscalar_of_opNorm {n : ℕ}
     have hdp : euclNormSq (Q.mulVec (Pi.single j 1)) =
         dotProduct (Pi.single j (1 : ℝ)) ((Qᵀ * Q).mulVec (Pi.single j 1)) := by
       dsimp only [euclNormSq]
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, ← Matrix.mulVec_mulVec]
+      rw [dp_mulVec_transpose, Matrix.mulVec_mulVec, dotProduct_comm]
     rw [hdp, hQ2, Matrix.one_mulVec]
     simp [dotProduct]
   have hq_eig : ∀ j : Fin n,
@@ -206,8 +213,8 @@ theorem eigs_in_band_and_nonscalar_of_opNorm {n : ℕ}
       have hnormQ : ∑ j : Fin n, (Qᵀ.mulVec v j) ^ 2 = 1 := by
         have hdp : ∑ j : Fin n, (Qᵀ.mulVec v j) ^ 2 = dotProduct (Qᵀ.mulVec v) (Qᵀ.mulVec v) := by
           simp only [dotProduct, sq]
-        rw [hdp, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.transpose_transpose,
-            ← Matrix.mulVec_mulVec, hQ1, Matrix.one_mulVec]
+        rw [hdp, dp_mulVec_transpose, Matrix.transpose_transpose, Matrix.mulVec_mulVec, hQ1,
+            Matrix.one_mulVec]
         exact hv
       calc ∑ j : Fin n, s j * (Qᵀ.mulVec v j) ^ 2
           = ∑ j : Fin n, c * (Qᵀ.mulVec v j) ^ 2 := Finset.sum_congr rfl fun j _ => by
@@ -238,8 +245,10 @@ private lemma exists_orthDiag_of_isSymm {n : ℕ} {S : Matrix (Fin n) (Fin n) �
     simpa [Q, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] using h
   have hS : S = orthDiag Q s := by
     have hspec := hH.spectral_theorem
-    simpa [Q, s, orthDiag, Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial, Unitary.conjStarAlgAut_apply] using hspec
+    rw [Unitary.conjStarAlgAut_apply] at hspec
+    change S = Q * Matrix.diagonal (RCLike.ofReal ∘ s) * Qᴴ at hspec
+    simpa [orthDiag, Matrix.conjTranspose_eq_transpose_of_trivial,
+      Function.comp_def, RCLike.ofReal_real_eq_id, Matrix.mul_assoc] using hspec
   exact ⟨Q, s, hQ1, hQ2, hS⟩
 
 /-! ### 3. Unconditional High-Probability Random-Batch `M39-R` Theorems -/
@@ -461,13 +470,13 @@ theorem m41_random_wishart_polar_witness :
           M39SampleBatchPolar.sampleCov (Xof z) = orthDiag Q ev ∧
           (∀ h > 0, ∀ aStar : ℝ,
             (∀ a : ℝ,
-              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE 1 w -
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE (m := 2) (n := 2) (N := 70000) 1 w -
                 h • (tallPolarOp Q ev (aStar + 1 / 2)
-                  (fun r c => sameBatchG (Xof z) 1 1 w r c) *
+                  (fun r c => sameBatchG (m := 2) (Xof z) 1 1 w r c) *
                   orthDiag Q (fun j => ev j ^ (-(1 / 2 : ℝ))))) ^ 2 ∂(stdGaussMeasure (2 * 2 + 2 * 70000)) ≤
-              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE 1 w -
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE (m := 2) (n := 2) (N := 70000) 1 w -
                 h • (tallPolarOp Q ev (a + 1 / 2)
-                  (fun r c => sameBatchG (Xof z) 1 1 w r c) *
+                  (fun r c => sameBatchG (m := 2) (Xof z) 1 1 w r c) *
                   orthDiag Q (fun j => ev j ^ (-(1 / 2 : ℝ))))) ^ 2 ∂(stdGaussMeasure (2 * 2 + 2 * 70000))) →
             1 / 2 + (1 - η) / (1 - η + 1 / 70000) < aStar ∧
             aStar < 1 / 2 + (4 + η) / (4 + η + 1 / 70000))}ᶜ ≤ ENNReal.ofReal (2 * Real.exp (-2))) := by
@@ -510,7 +519,9 @@ theorem m41_random_wishart_polar_witness :
         nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
       have hnn : 0 ≤ euclNormSq v := by simp [euclNormSq, dotProduct]; positivity
       have := Real.sqrt_le_sqrt hsq
-      rwa [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 16), show Real.sqrt 16 = 4 by norm_num] at this
+      have hsq16 : Real.sqrt (16 : ℝ) = 4 := by
+        rw [Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)]; norm_num
+      rwa [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 16), hsq16] at this
     have hRay : ∀ v : Fin 2 → ℝ, euclNormSq v = 1 →
         1 ≤ dotProduct v (Sig.mulVec v) ∧ dotProduct v (Sig.mulVec v) ≤ 4 := fun v hv => by
       simp [Sig, euclNormSq, dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_two] at hv ⊢

@@ -327,3 +327,4 @@ import TheoryLab.NNSubRiemannian.D48WishartConcentrationAndRidgeStability
 import TheoryLab.NNSubRiemannian.A48SwiGLUGatedSelectionAndMultiFeature
 
 import TheoryLab.NNSubRiemannian.O52GeneralRotAndBilinearEoS
+import TheoryLab.NNSubRiemannian.M41RandomWishartPolarShrinkage
