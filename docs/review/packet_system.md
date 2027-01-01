@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c623712`, committed `2027-01-01 14:47:44 +0000`)
-- **Generated**: `2027-01-01 14:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 345 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `345` Lean files (`365,021` lines), **`2514`** public `theorem` declarations, **`1842`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `59840cf`, committed `2027-01-01 15:15:20 +0000`)
+- **Generated**: `2027-01-01 15:21 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 346 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `346` Lean files (`366,237` lines), **`2532`** public `theorem` declarations, **`1854`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=62 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -135,7 +135,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38, A48, A49, A53` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), `A38… |
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40, A42, A47, A50, A51, A52` — structural equivalences, LTI SSM identities, `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE, `A40` coupled task+aux MoE joint training, `A42` (`285`… |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O46, O47, O48, A45, O51` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` Pauli sp… |
-| **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43, O52, O54, O55, O57` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω|` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exact `ℝ^d × ℝ^d` multi-step bilinear `L(a,b)=½(⟪a,b⟫-z)²` macro/hyperbolic closure (unconditional `z = 0, 0 < η S₀ < 4` self-stabilization `r_t → 0` & `S_∞ ≤ 2/η` if `∀ t, r_t ≠ 0`, sharp `4/η` boundary, and `z ≥ 0` hyperbolic EoS under `η² r_t² ≤ c < 2` with `z = 1` blowup counterexample), **`O52` (`324` files, `4,070` decls, `8069/8069` jobs, `60s` build, CI `53080433307`, `0` errors, `0` warnings, `0` `sorry`, `13/13` axioms clean)**: general non-cyclic `O(d)` rotating-curvature geometric-mean necessity (`∏ |1 - η λ_i| < 1`), `‖M^m‖_F² < 1` sufficiency, dense `SO(3)` super-EoS convergence (`941/1152 < 1`) vs `rot₁₂(π/2)` counterexample (`3/32 < 1` yet `(9/4)^k → ∞`), `u = η S - 2 - 2 η² z r` exact shifted-EoS identity & **100% uncondit… |
+| **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43, O52, O54, O55, O57, O58` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω|` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exact `ℝ^d × ℝ^d` multi-step bilinear `L(a,b)=½(⟪a,b⟫-z)²` macro/hyperbolic closure (unconditional `z = 0, 0 < η S₀ < 4` self-stabilization `r_t → 0` & `S_∞ ≤ 2/η` if `∀ t, r_t ≠ 0`, sharp `4/η` boundary, and `z ≥ 0` hyperbolic EoS under `η² r_t² ≤ c < 2` with `z = 1` blowup counterexample), **`O52` (`324` files, `4,070` decls, `8069/8069` jobs, `60s` build, CI `53080433307`, `0` errors, `0` warnings, `0` `sorry`, `13/13` axioms clean)**: general non-cyclic `O(d)` rotating-curvature geometric-mean necessity (`∏ |1 - η λ_i| < 1`), `‖M^m‖_F² < 1` sufficiency, dense `SO(3)` super-EoS convergence (`941/1152 < 1`) vs `rot₁₂(π/2)` counterexample (`3/32 < 1` yet `(9/4)^k → ∞`), `u = η S - 2 - 2 η² z r` exact shifted-EoS identity & **100% unconditional `z > 0` self-stabilization** (`0 < η z ≤ 1/2`, allowing `η S₀` up to `5/2 > 2`), `η z > 1` impossibility of nonzero residual convergence, & closed-form balanced period-2 cycle (`9 - 2(μ+1)² ∈ (-1,1) ↔ μ < √5 - 1`, `23/72` & `25/36` witness), AND **`O54` (`332` files, `4,172` decls, `8077/8077` jobs, `55s` build, CI `53107809856`, `0` errors, `0` `sorry`, `6/6` axioms clean)**: exact 2-variable `(A, B)` polynomial macro reduction of `bilinearVecIter` (`∀ d, η, z`), full `2d`-dimensional nonlinear period-2 local attraction basin for `1 < η z < √5 - 1` (allowing unbalanced `C₀ ≠ 0` & non-collinear starts, geometric contraction & `B_t, C_t → 0`, `d = 2` witness `S_{2k} → 8/9, S_{2k+1} → 1/2`), and global balanced strict-Lyapunov self-stabilization for `0 < η z ≤ 4/5` (allowing `η S₀` up to `18/5 = 3.6 > 2`, witness `S₀ = 72/25 → S_t → 8/5`); AND **`O55` (`334` files, `4,199` decls, `8079/8079` jobs, `85s` build, CI `53119494750`, `0` errors, `0` warnings, `0` `sorry`, `14/14` axioms clean)**: exact 2-step `balG` factorization & `A' B' = (1 - R²)² A B` product Lyapunov law, closing `0 < η z ≤ 1` balanced self-stabilization (incl. exact critical `η z = 1`, `S₀ = 3.8 → S_t → 2`) and `0 < η z < 1` unbalanced convergence inside the explicit invariant box (`z = 9/10, C₀ ≠ 0, S₀ = 2.2 → L_t → 0`); AND **`O57`** (`342` files, `4,332` decls, `8087/8087` jobs, `20s` build, CI `53145384920`, `0` errors, `0` `sorry`, `14/14` axioms clean): exact residual multiplier `R' = R(1 - 2(A+B) + R(A-B))`, universal `S_∞ ≤ 2/η` ceiling & `M_μ` stability `iff` (`B < (1-μ)/2`), critical `η z = 1` forced spontaneous balancing (`B_t → 0, A_t → 1, C_t → 0, S_t → 2/η`), `η z > 1` zero-loss non-convergence (incl. unbalanced), perturbed `balG` `liminf`/`limsup` convergence + 2-piece invariant `p`-box permitting `B₀ > (1-μ)/2, η S₀ > 2` (witnesses: `η = z = 1, S₀ = 2.22 → C_t → 0, S_t → 2` & `z = 9/10, B₀ = 7/100 > 1/20, S₀ = 2.54 → 4-step drop → B_∞ < 1/20, S_∞ < 2`), period-2 `B`-multiplier `(3-2μ)²` / `μ > √5-1` doubling instability, & anti-balanced `a₀ = -b₀` runaway (`B₀ > max(0, 2-ηz)`); AND **`O58`** (`346` files, `8091/8091` jobs, `13s` build, CI `53157273359`, `0` errors, `0` warnings in `O58`, `0` `sorry`, `29/29` axioms clean): exact `4(1+μ)³ - 27(2+μ) = (μ - 2)(2μ + 5)²` escape boundary (`0 < μ ≤ 2` invariant `[0, 2+μ]`, `A₀ > 2+μ` & `μ > 2` peak blowup), `μ = 2` full 3-branch horseshoe on `[0, 4]` (all `s : ℕ → Fin 3`, all periodic words & all minimal periods `p ≥ 1`, `≥ 2` prefix-branch divergence), sub-escape `μ = 17/10 < 2` Period-3 orbit inside `[0, 2.916]`, & universal 2D unbalanced two-sided super-exponential blowup wedges (`|R₀| ≥ max(4, 2μ) ∧ R₀² ≥ 16 max(A₀, B₀)` ⇒ `|R_t| ≥ 4^{2^t}, L_t, S_t → +∞`, non-collinear `0.9005` / `0.8995` witnesses, + conditional cubic `2A + 2 ≤ B`); open: transition zone between `p`-boxes & blowup wedges, global unbalanced `η z > 1` attractors, & general non-cy… |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42, O53` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam*… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37, O49, O50, O56` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a 3-parameter learned-rotation witness; **`O49`** (`302… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40, O45, D43, D44, O46` — `ε = 0` scale invariance, `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage, `O45` fixed-geometry shaped-WD envelopes + operator-ball (`17/16`) & Frobenius-ball (`… |
@@ -291,7 +291,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A52`** (5 thms): A52 (`A-5` | `A51`): — Off-Manifold Asymmetric Coupled Soft-Gate MoE (`r₀ ∈ ℝ, w₀ + w₁ ≠ 0`): — Global Discret…
 - **`A53`** (13 thms): A53 (`A-4` | `A48 × A49 × O52 × O55`): — Discrete-GD `SwiGLU` Exact `balG` Isomorphism, Exact `1 / η` Edge-of-…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (61 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (62 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -353,6 +353,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O55`** (8 thms): O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀…
 - **`O56`** (13 thms): O56 (`O-4` | `O49 × O50`): — Optimal Importance Sampling & Non-Convex `μ`-PL `SVRG` Global Linear Convergence …
 - **`O57`** (11 thms): O57 (`O-2` | `O52 × O54 × O55`): — Unbalanced Bilinear EoS Sharp Phase Diagram: — Universal `S_∞ ≤ 2 / η` Ceil…
+- **`O58`** (18 thms): O58 (`O-2` | `O52 × O54 × O55 × O57`): — Bilinear EoS Global Escape Threshold (`η z = 2`), Full 3-Branch Horse…
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (55 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -2047,6 +2048,189 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `O58` — O58 (`O-2` | `O52 × O54 × O55 × O57`): — Bilinear EoS Global Escape Threshold (`η z = 2`), Full 3-Branch Horseshoe, — Sub-Escape Period-3 Chaos, and 2D Unbalanced Triple-Exponentia
+*File*: `TheoryLab/NNSubRiemannian/O58BilinearHorseshoeAndBlowup.lean` (1216 lines | 18 theorems, 12 lemmas, 1 defs)
+
+**Definitions**: `horseInt`
+
+```lean
+theorem balG_peak_vs_right_fixed (μ : ℝ) :
+    4 * (1 + μ) ^ 3 - 27 * (2 + μ) = (μ - 2) * (2 * μ + 5) ^ 2 ∧
+    (0 < μ → ((4 / 27) * (1 + μ) ^ 3 < 2 + μ ↔ μ < 2)) ∧
+    (0 < μ → ((4 / 27) * (1 + μ) ^ 3 = 2 + μ ↔ μ = 2)) ∧
+    (0 < μ → (2 + μ < (4 / 27) * (1 + μ) ^ 3 ↔ 2 < μ))
+
+theorem balG_invariant_Icc_of_le_two {μ x : ℝ} (_hμ0 : 0 < μ) (hμ2 : μ ≤ 2)
+    (hx0 : 0 ≤ x) (hx2 : x ≤ 2 + μ) :
+    0 ≤ balG μ x ∧ balG μ x ≤ 2 + μ
+
+theorem balG_above_right_fixed_blowup {μ A₀ : ℝ} (hμ0 : 0 < μ) (hA₀ : 2 + μ < A₀) :
+    let seq := fun t => (balG μ)^[t] A₀
+    (∀ t, 2 + μ < seq t) ∧
+    (∀ t, seq t < seq (t + 1)) ∧
+    Tendsto seq atTop atTop ∧
+    (∀ t, seq t ≥ 2 * (1 + μ) → (1 / 4 : ℝ) * (seq t) ^ 3 ≤ seq (t + 1))
+
+theorem bilinear_balanced_above_escape_blowup {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hz : 0 < z) (a₀ : Fin d → ℝ)
+    (hA₀ : 2 + η * z < η * dotProduct a₀ a₀) :
+    let traj := bilinearVecIter η z a₀ a₀
+    Tendsto (fun t => bilinA η (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop
+
+theorem bilinear_balanced_super_two_peak_blowup {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hsuper : 2 < η * z) (a₀ : Fin d → ℝ)
+    (hpeak : η * dotProduct a₀ a₀ = (1 + η * z) / 3) :
+    let traj := bilinearVecIter η z a₀ a₀
+    2 + η * z < bilinA η (traj 1).1 (traj 1).2 ∧
+    Tendsto (fun t => bilinA η (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop
+
+theorem balG_two_full_horseshoe_tracking (s : ℕ → Fin 3) :
+    ∃ x ∈ Set.Icc (0 : ℝ) 4, ∀ t : ℕ, (balG 2)^[t] x ∈ horseInt (s t)
+
+theorem balG_two_periodic_word {p : ℕ} (hp : 0 < p) (w : Fin p → Fin 3) :
+    ∃ x ∈ Set.Icc (0 : ℝ) 4,
+      (balG 2)^[p] x = x ∧
+      ∀ t : ℕ, (balG 2)^[t] x ∈ horseInt (w ⟨t % p, Nat.mod_lt t hp⟩)
+
+theorem balG_two_all_minimal_periods {p : ℕ} (hp : 0 < p) :
+    ∃ x ∈ Set.Icc (0 : ℝ) 4,
+      (balG 2)^[p] x = x ∧ ∀ k : ℕ, 0 < k → k < p → (balG 2)^[k] x ≠ x
+
+theorem balG_two_branch_divergence (s : ℕ → Fin 3) (k : ℕ) :
+    ∃ x ∈ Set.Icc (0 : ℝ) 4, ∃ y ∈ Set.Icc (0 : ℝ) 4,
+      (∀ t < k, (balG 2)^[t] x ∈ horseInt (s t) ∧ (balG 2)^[t] y ∈ horseInt (s t)) ∧
+      2 ≤ |(balG 2)^[k] x - (balG 2)^[k] y|
+
+theorem bilinear_balanced_mu_two_horseshoe {d : ℕ} (hd : 0 < d) {η z : ℝ}
+    (hη : 0 < η) (hμ2 : η * z = 2) :
+    (∀ s : ℕ → Fin 3, ∃ a₀ : Fin d → ℝ,
+      ∀ t : ℕ, bilinA η (bilinearVecIter η z a₀ a₀ t).1 (bilinearVecIter η z a₀ a₀ t).2 ∈
+        horseInt (s t)) ∧
+    (∀ p : ℕ, 0 < p → ∃ a₀ : Fin d → ℝ,
+      bilinA η (bilinearVecIter η z a₀ a₀ p).1 (bilinearVecIter η z a₀ a₀ p).2 =
+        bilinA η a₀ a₀ ∧
+      ∀ k : ℕ, 0 < k → k < p →
+        bilinA η (bilinearVecIter η z a₀ a₀ k).1 (bilinearVecIter η z a₀ a₀ k).2 ≠
+          bilinA η a₀ a₀)
+
+theorem balG_subtwo_period3 :
+    (∀ x ∈ Set.Icc (0 : ℝ) (2916 / 1000), balG (17 / 10) x ∈ Set.Icc (0 : ℝ) (2916 / 1000)) ∧
+    ∃ x₀ ∈ Set.Ioo (1 / 5 : ℝ) (1 / 4),
+      balG (17 / 10) (balG (17 / 10) (balG (17 / 10) x₀)) = x₀ ∧
+      x₀ < balG (17 / 10) x₀ ∧
+      balG (17 / 10) x₀ < balG (17 / 10) (balG (17 / 10) x₀) ∧
+      (balG (17 / 10))^[3] x₀ = x₀ ∧
+      balG (17 / 10) x₀ ≠ x₀ ∧
+      (balG (17 / 10))^[2] x₀ ≠ x₀
+
+theorem bilinear_balanced_subtwo_period3 {d : ℕ} (hd : 0 < d) {η z : ℝ}
+    (hη : 0 < η) (hμ : η * z = 17 / 10) :
+    ∃ a₀ : Fin d → ℝ,
+      let traj := bilinearVecIter η z a₀ a₀
+      bilinA η (traj 0).1 (traj 0).2 < bilinA η (traj 1).1 (traj 1).2 ∧
+      bilinA η (traj 1).1 (traj 1).2 < bilinA η (traj 2).1 (traj 2).2 ∧
+      bilinA η (traj 3).1 (traj 3).2 = bilinA η (traj 0).1 (traj 0).2
+
+theorem abStep_excessB_blowup {μ A₀ B₀ : ℝ} (hμ : 0 < μ) (hA₀ : 0 ≤ A₀) (hB₀ : 0 < B₀)
+    (hr4 : 4 ≤ B₀ - A₀ + μ) (hrμ : 2 * μ ≤ B₀ - A₀ + μ)
+    (hrat : 8 * B₀ ≤ (B₀ - A₀ + μ) * (B₀ - A₀)) :
+    let seq := fun t => (abStep μ)^[t] (A₀, B₀)
+    let r := fun t => (seq t).2 - (seq t).1 + μ
+    (∀ t, 0 ≤ (seq t).1 ∧ 0 < (seq t).2 ∧ 4 ≤ r t ∧ 2 * μ ≤ r t ∧
+      8 * (seq t).2 ≤ r t * ((seq t).2 - (seq t).1)) ∧
+    (∀ t, (r t) ^ 2 ≤ r (t + 1)) ∧
+    (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ r t) ∧
+    (∀ t, (r t - 1) ^ 2 * (seq t).2 = (seq (t + 1)).2)
+
+theorem abStep_excessA_blowup {μ A₀ B₀ : ℝ} (hμ : 0 < μ) (hA₀ : 0 < A₀) (hB₀ : 0 ≤ B₀)
+    (hR4 : 4 ≤ A₀ - B₀ - μ) (hRμ : 2 * μ ≤ A₀ - B₀ - μ)
+    (hrat : 8 * A₀ ≤ (A₀ - B₀ - μ) * (A₀ - B₀)) :
+    let seq := fun t => (abStep μ)^[t] (A₀, B₀)
+    let R := fun t => (seq t).1 - (seq t).2 - μ
+    (∀ t, 0 < (seq t).1 ∧ 0 ≤ (seq t).2 ∧ 4 ≤ R t ∧ 2 * μ ≤ R t ∧
+      8 * (seq t).1 ≤ R t * ((seq t).1 - (seq t).2)) ∧
+    (∀ t, (R t) ^ 2 ≤ R (t + 1)) ∧
+    (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ R t) ∧
+    (∀ t, (R t - 1) ^ 2 * (seq t).1 = (seq (t + 1)).1)
+
+theorem bilinear_unbalanced_excessB_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η) (hz : 0 < z)
+    (a₀ b₀ : Fin d → ℝ)
+    (hr4 : 4 ≤ bilinB η a₀ b₀ - bilinA η a₀ b₀ + η * z)
+    (hrμ : 2 * (η * z) ≤ bilinB η a₀ b₀ - bilinA η a₀ b₀ + η * z)
+    (hrat : 8 * bilinB η a₀ b₀ ≤
+      (bilinB η a₀ b₀ - bilinA η a₀ b₀ + η * z) * (bilinB η a₀ b₀ - bilinA η a₀ b₀)) :
+    let traj := bilinearVecIter η z a₀ b₀
+    let r := fun t => -(η * bilinearRes z (traj t).1 (traj t).2)
+    (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ r t) ∧
+    Tendsto r atTop atTop ∧
+    Tendsto (fun t => bilinB η (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop
+
+theorem bilinear_unbalanced_excessA_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η) (hz : 0 < z)
+    (a₀ b₀ : Fin d → ℝ)
+    (hR4 : 4 ≤ bilinA η a₀ b₀ - bilinB η a₀ b₀ - η * z)
+    (hRμ : 2 * (η * z) ≤ bilinA η a₀ b₀ - bilinB η a₀ b₀ - η * z)
+    (hrat : 8 * bilinA η a₀ b₀ ≤
+      (bilinA η a₀ b₀ - bilinB η a₀ b₀ - η * z) * (bilinA η a₀ b₀ - bilinB η a₀ b₀)) :
+    let traj := bilinearVecIter η z a₀ b₀
+    let R := fun t => η * bilinearRes z (traj t).1 (traj t).2
+    (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ R t) ∧
+    Tendsto R atTop atTop ∧
+    Tendsto (fun t => bilinA η (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop
+
+theorem bilinear_unbalanced_wedge_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η) (hz : 0 < z)
+    (a₀ b₀ : Fin d → ℝ)
+    (hR4 : 4 ≤ |η * bilinearRes z a₀ b₀|)
+    (hRμ : 2 * (η * z) ≤ |η * bilinearRes z a₀ b₀|)
+    (hwedge : 16 * max (bilinA η a₀ b₀) (bilinB η a₀ b₀) ≤ (η * bilinearRes z a₀ b₀) ^ 2) :
+    let traj := bilinearVecIter η z a₀ b₀
+    (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ |η * bilinearRes z (traj t).1 (traj t).2|) ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop
+
+theorem o58_bilinear_horseshoe_and_blowup_witness :
+    (∃ a₀ : Fin 2 → ℝ,
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 3).1 (bilinearVecIter 1 2 a₀ a₀ 3).2 = bilinA 1 a₀ a₀ ∧
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 1).1 (bilinearVecIter 1 2 a₀ a₀ 1).2 ≠ bilinA 1 a₀ a₀ ∧
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 2).1 (bilinearVecIter 1 2 a₀ a₀ 2).2 ≠ bilinA 1 a₀ a₀) ∧
+    (∃ a₀ : Fin 2 → ℝ,
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 4).1 (bilinearVecIter 1 2 a₀ a₀ 4).2 = bilinA 1 a₀ a₀ ∧
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 1).1 (bilinearVecIter 1 2 a₀ a₀ 1).2 ≠ bilinA 1 a₀ a₀ ∧
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 2).1 (bilinearVecIter 1 2 a₀ a₀ 2).2 ≠ bilinA 1 a₀ a₀ ∧
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 3).1 (bilinearVecIter 1 2 a₀ a₀ 3).2 ≠ bilinA 1 a₀ a₀) ∧
+    (∃ a₀ : Fin 2 → ℝ,
+      bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 0).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 0).2 <
+        bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 1).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 1).2 ∧
+      bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 1).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 1).2 <
+        bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 2).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 2).2 ∧
+      bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 3).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 3).2 =
+        bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 0).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 0).2) ∧
+    (∃ a₀ : Fin 2 → ℝ,
+      (9 / 2 : ℝ) < bilinA 1 (bilinearVecIter 1 (5 / 2) a₀ a₀ 1).1 (bilinearVecIter 1 (5 / 2) a₀ a₀ 1).2 ∧
+      Tendsto (fun t => bilinearVecLoss (5 / 2) (bilinearVecIter 1 (5 / 2) a₀ a₀ t).1
+        (bilinearVecIter 1 (5 / 2) a₀ a₀ t).2) atTop atTop) ∧
+    (let a₀ : Fin 2 → ℝ := ![Real.sqrt (1801 / 2), Real.sqrt 1000]
+     let b₀ : Fin 2 → ℝ := ![Real.sqrt (1801 / 2), -Real.sqrt 1000]
+     (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ |bilinearRes (1 / 2) (bilinearVecIter 1 (1 / 2) a₀ b₀ t).1
+       (bilinearVecIter 1 (1 / 2) a₀ b₀ t).2|) ∧
+     Tendsto (fun t => bilinearVecLoss (1 / 2) (bilinearVecIter 1 (1 / 2) a₀ b₀ t).1
+       (bilinearVecIter 1 (1 / 2) a₀ b₀ t).2) atTop atTop) ∧
+    (let a₀ : Fin 2 → ℝ := ![Real.sqrt 1000, Real.sqrt (1799 / 2)]
+     let b₀ : Fin 2 → ℝ := ![Real.sqrt 1000, -Real.sqrt (1799 / 2)]
+     (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ |bilinearRes (1 / 2) (bilinearVecIter 1 (1 / 2) a₀ b₀ t).1
+       (bilinearVecIter 1 (1 / 2) a₀ b₀ t).2|) ∧
+     Tendsto (fun t => bilinearVecLoss (1 / 2) (bilinearVecIter 1 (1 / 2) a₀ b₀ t).1
+       (bilinearVecIter 1 (1 / 2) a₀ b₀ t).2) atTop atTop)
+
+```
+
 ### `D53` — D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Exponential Convergence, — Unconditional `K = 2` & `K = 3` Global GF Conver
 *File*: `TheoryLab/NNSubRiemannian/D53AllKStaircaseUnconditional.lean` (1277 lines | 6 theorems, 0 lemmas, 0 defs)
 
@@ -2114,139 +2298,5 @@ theorem d53_staircase_unconditional_witness :
         Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
         (∀ i : Fin 3, Tendsto (fun t => w t i) atTop (𝓝 1))) ∧
     ((1 - (1 / 2 : ℝ)) ^ 4 / (4 * (1 + (1 / 2 : ℝ)) ^ 2) = 1 / 144)
-
-```
-
-### `M46` — M46 (`M-5` | `M44 × M45 × C01 × E12 × O-2`): — Factored Conflicting-Target Induction-Head Dynamics (`C01` Hyperbola, `E12` Arcsinh ODE, — `Θ(log(1/r₀))` Balanced Saddle Delay vs. `
-*File*: `TheoryLab/NNSubRiemannian/M46FactoredInductionDynamicsAndAsymEoS.lean` (1303 lines | 12 theorems, 1 lemmas, 2 defs)
-
-**Definitions**: `factoredDupGDStep`, `factoredBalStep`
-
-```lean
-theorem dupLogitCE_sub_entropy_le_sq {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    dupLogitCE p r δ - binEntropy π ≤ (1 / 8 : ℝ) * (δ - δs) ^ 2
-
-theorem dupDistractor2D_gd_margin_kl_inv_t_sq {p r M η : ℝ}
-    (hp : 0 < p) (hr : 0 < r) (hM : 0 < M) (hη0 : 0 < η) (hη2 : η ≤ 2) (a₁₀ a₂₀ : ℝ) :
-    let π := p / (p + r)
-    let st := fun t : ℕ => (dupDist2DStep p r M η)^[t] (a₁₀, a₂₀)
-    ∃ C : ℝ, 0 < C ∧ ∀ t : ℕ,
-      dupLogitCE p r ((st t).1 - (st t).2) - binEntropy π ≤ C / ((t : ℝ) + 1) ^ 2
-
-theorem dupLogitCE_asym_period2_iff {p r η : ℝ} (hp : 0 < p) (hr : 0 < r) (hη : 0 < η) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    let g := dupLogitGDStep p r η
-    ((∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧ g δ₁ = δ₂ ∧ g δ₂ = δ₁) ↔ 2 / (π * (1 - π)) < η) ∧
-    (2 / (π * (1 - π)) < η → ∃ δ₁ δ₂ : ℝ, δ₁ < δs ∧ δs < δ₂ ∧ g δ₁ = δ₂ ∧ g δ₂ = δ₁ ∧
-      binEntropy π < dupLogitCE p r δ₁ ∧ binEntropy π < dupLogitCE p r δ₂)
-
-theorem dupLogitCE_no_period2_two_step_toward_star {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
-    (hη0 : 0 < η) (hη_le : η ≤ 2 / ((p / (p + r)) * (1 - p / (p + r)))) :
-    let δs := Real.log (p / r)
-    let g := dupLogitGDStep p r η
-    (∀ δ : ℝ, δs < δ → g (g δ) < δ) ∧ (∀ δ : ℝ, δ < δs → δ < g (g δ))
-
-theorem factoredDup_delta_ode {p r : ℝ} (α w : ℝ → ℝ)
-    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
-    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t) :
-    let c := α 0 ^ 2 - w 0 ^ 2
-    let δ := fun t => α t * w t
-    (∀ t : ℝ, α t ^ 2 - w t ^ 2 = c) ∧
-    (∀ t : ℝ, α t ^ 2 + w t ^ 2 = Real.sqrt (c ^ 2 + 4 * δ t ^ 2)) ∧
-    (∀ t : ℝ, HasDerivAt δ (-(Real.sqrt (c ^ 2 + 4 * δ t ^ 2) * (selSigmoid (δ t) - p / (p + r)))) t)
-
-theorem factoredDup_gf_global_conv {p r : ℝ} (hr : 0 < r) (hrp : r < p) (α w : ℝ → ℝ)
-    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
-    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
-    (hα0 : 0 ≤ α 0) (hw0 : 0 ≤ w 0) (hnz : α 0 ≠ 0 ∨ w 0 ≠ 0) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    let c := α 0 ^ 2 - w 0 ^ 2
-    let δ := fun t => α t * w t
-    let κ := Real.sqrt (c ^ 2 + 4 * (min (δ 0) δs) ^ 2)
-    let B := max (δ 0) δs
-    let mB := selSigmoid B * (1 - selSigmoid B)
-    let αs := Real.sqrt ((Real.sqrt (c ^ 2 + 4 * δs ^ 2) + c) / 2)
-    let ws := Real.sqrt ((Real.sqrt (c ^ 2 + 4 * δs ^ 2) - c) / 2)
-    0 < κ ∧ 0 < mB ∧
-    (∀ t ≥ 0, 0 ≤ α t ∧ 0 ≤ w t) ∧
-    (∀ t ≥ 0, (δ t - δs) ^ 2 ≤ (δ 0 - δs) ^ 2 * Real.exp (-(2 * κ * mB * t))) ∧
-    Tendsto δ atTop (𝓝 δs) ∧
-    Tendsto α atTop (𝓝 αs) ∧
-    Tendsto w atTop (𝓝 ws) ∧
-    Tendsto (fun t => dupLogitCE p r (δ t)) atTop (𝓝 (binEntropy π))
-
-theorem factoredDup_balanced_log_escape {p r r₀ : ℝ} (hr : 0 < r) (hrp : r < p)
-    (hr₀ : 0 < r₀) (hsmall : r₀ ^ 2 < Real.log (p / r) / 2) (α w : ℝ → ℝ)
-    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
-    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
-    (hα0 : α 0 = r₀) (hw0 : w 0 = r₀) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    let δ := fun t => α t * w t
-    let T_hi := (1 / (2 * π * (1 - π) * δs)) * Real.log ((δs - r₀ ^ 2) / r₀ ^ 2)
-    (∀ t ≥ 0, δs / 2 ≤ δ t → (2 / δs) * Real.log ((δs - r₀ ^ 2) / r₀ ^ 2) ≤ t) ∧
-    (0 < T_hi ∧ δs / 2 ≤ δ T_hi)
-
-theorem factoredDup_unbalanced_const_escape {p r : ℝ} (hr : 0 < r) (hrp : r < p) (α w : ℝ → ℝ)
-    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
-    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
-    (hα0 : 0 ≤ α 0) (hw0 : 0 ≤ w 0) (hc_ne : α 0 ^ 2 - w 0 ^ 2 ≠ 0)
-    (hsmall : α 0 * w 0 < Real.log (p / r) / 2) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    let c := α 0 ^ 2 - w 0 ^ 2
-    let δ := fun t => α t * w t
-    let T_esc := δs / (2 * |c| * (π - selSigmoid (δs / 2)))
-    0 < T_esc ∧
-    δs / 2 ≤ δ T_esc ∧
-    (∀ t ≥ 0, δs - δ t ≤ (δs - δ 0) * Real.exp (-(|c| * π * (1 - π) * t)))
-
-theorem factoredDup_discrete_imbalance_step (p r η α w : ℝ) :
-    let st' := factoredDupGDStep p r η (α, w)
-    let g := selSigmoid (α * w) - p / (p + r)
-    st'.1 ^ 2 - st'.2 ^ 2 = (1 - (η * g) ^ 2) * (α ^ 2 - w ^ 2) ∧
-    (α = w → st'.1 = st'.2) ∧
-    (α ^ 2 ≠ w ^ 2 → 0 < |η * g| → |η * g| < 1 →
-      |st'.1 ^ 2 - st'.2 ^ 2| < |α ^ 2 - w ^ 2|)
-
-theorem factoredDup_balanced_eos_instability {p r η : ℝ} (hr : 0 < r) (hrp : r < p) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    let xs := Real.sqrt δs
-    let ηc_fact := 1 / (δs * (π * (1 - π)))
-    let ηc_unfact := 2 / (π * (1 - π))
-    factoredBalStep p r η xs = xs ∧
-    HasDerivAt (factoredBalStep p r η) (1 - 2 * η * δs * (π * (1 - π))) xs ∧
-    (1 - 2 * η * δs * (π * (1 - π)) < -1 ↔ ηc_fact < η) ∧
-    ηc_fact / ηc_unfact = 1 / (2 * δs)
-
-theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hrp : r < p)
-    (hr₀ : 0 < r₀) (hη0 : 0 < η) (hη_hi : η ≤ 1 / (1 + max (Real.log (p / r)) (r₀ ^ 2) / 2)) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    let xs := Real.sqrt δs
-    let seq := fun t : ℕ => (factoredBalStep p r η)^[t] r₀
-    Tendsto seq atTop (𝓝 xs) ∧
-    Tendsto (fun t => (seq t) ^ 2) atTop (𝓝 δs) ∧
-    Tendsto (fun t => dupLogitCE p r ((seq t) ^ 2)) atTop (𝓝 (binEntropy π))
-
-theorem m46_factored_induction_and_asym_eos_witness :
-    (let st := fun t : ℕ => (dupDist2DStep 3 1 2 1)^[t] (-2, 0)
-     ∃ C : ℝ, 0 < C ∧ ∀ t : ℕ,
-       dupLogitCE 3 1 ((st t).1 - (st t).2) - binEntropy (3 / 4) ≤ C / ((t : ℝ) + 1) ^ 2) ∧
-    (∃ δ₁ δ₂ : ℝ, δ₁ < Real.log 3 ∧ Real.log 3 < δ₂ ∧
-      dupLogitGDStep 3 1 11 δ₁ = δ₂ ∧ dupLogitGDStep 3 1 11 δ₂ = δ₁ ∧
-      binEntropy (3 / 4) < dupLogitCE 3 1 δ₁ ∧ binEntropy (3 / 4) < dupLogitCE 3 1 δ₂) ∧
-    (¬ ∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧
-      dupLogitGDStep 3 1 10 δ₁ = δ₂ ∧ dupLogitGDStep 3 1 10 δ₂ = δ₁) ∧
-    (Tendsto (fun t : ℕ => (factoredBalStep 3 1 (1 / 4))^[t] (1 / 2)) atTop (𝓝 (Real.sqrt (Real.log 3))) ∧
-     Tendsto (fun t : ℕ => dupLogitCE 3 1 (((factoredBalStep 3 1 (1 / 4))^[t] (1 / 2)) ^ 2))
-       atTop (𝓝 (binEntropy (3 / 4)))) ∧
-    (1 - 2 * (6 : ℝ) * Real.log 3 * ((3 / 4) * (1 - 3 / 4)) < -1 ∧ (6 : ℝ) < 32 / 3) ∧
-    (|(factoredDupGDStep 3 1 1 (2, 1)).1 ^ 2 - (factoredDupGDStep 3 1 1 (2, 1)).2 ^ 2| < 3)
 
 ```

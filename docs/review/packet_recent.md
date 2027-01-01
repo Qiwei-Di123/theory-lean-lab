@@ -20,14 +20,197 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c623712`, committed `2027-01-01 14:47:44 +0000`)
-- **Generated**: `2027-01-01 14:53 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 345 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `345` Lean files (`365,021` lines), **`2514`** public `theorem` declarations, **`1842`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `59840cf`, committed `2027-01-01 15:15:20 +0000`)
+- **Generated**: `2027-01-01 15:21 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 346 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `346` Lean files (`366,237` lines), **`2532`** public `theorem` declarations, **`1854`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=62 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O58` — O58 (`O-2` | `O52 × O54 × O55 × O57`): — Bilinear EoS Global Escape Threshold (`η z = 2`), Full 3-Branch Horseshoe, — Sub-Escape Period-3 Chaos, and 2D Unbalanced Triple-Exponentia
+*File*: `TheoryLab/NNSubRiemannian/O58BilinearHorseshoeAndBlowup.lean` (1216 lines | 18 theorems, 12 lemmas, 1 defs)
+
+**Definitions**: `horseInt`
+
+```lean
+theorem balG_peak_vs_right_fixed (μ : ℝ) :
+    4 * (1 + μ) ^ 3 - 27 * (2 + μ) = (μ - 2) * (2 * μ + 5) ^ 2 ∧
+    (0 < μ → ((4 / 27) * (1 + μ) ^ 3 < 2 + μ ↔ μ < 2)) ∧
+    (0 < μ → ((4 / 27) * (1 + μ) ^ 3 = 2 + μ ↔ μ = 2)) ∧
+    (0 < μ → (2 + μ < (4 / 27) * (1 + μ) ^ 3 ↔ 2 < μ))
+
+theorem balG_invariant_Icc_of_le_two {μ x : ℝ} (_hμ0 : 0 < μ) (hμ2 : μ ≤ 2)
+    (hx0 : 0 ≤ x) (hx2 : x ≤ 2 + μ) :
+    0 ≤ balG μ x ∧ balG μ x ≤ 2 + μ
+
+theorem balG_above_right_fixed_blowup {μ A₀ : ℝ} (hμ0 : 0 < μ) (hA₀ : 2 + μ < A₀) :
+    let seq := fun t => (balG μ)^[t] A₀
+    (∀ t, 2 + μ < seq t) ∧
+    (∀ t, seq t < seq (t + 1)) ∧
+    Tendsto seq atTop atTop ∧
+    (∀ t, seq t ≥ 2 * (1 + μ) → (1 / 4 : ℝ) * (seq t) ^ 3 ≤ seq (t + 1))
+
+theorem bilinear_balanced_above_escape_blowup {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hz : 0 < z) (a₀ : Fin d → ℝ)
+    (hA₀ : 2 + η * z < η * dotProduct a₀ a₀) :
+    let traj := bilinearVecIter η z a₀ a₀
+    Tendsto (fun t => bilinA η (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop
+
+theorem bilinear_balanced_super_two_peak_blowup {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hsuper : 2 < η * z) (a₀ : Fin d → ℝ)
+    (hpeak : η * dotProduct a₀ a₀ = (1 + η * z) / 3) :
+    let traj := bilinearVecIter η z a₀ a₀
+    2 + η * z < bilinA η (traj 1).1 (traj 1).2 ∧
+    Tendsto (fun t => bilinA η (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop
+
+theorem balG_two_full_horseshoe_tracking (s : ℕ → Fin 3) :
+    ∃ x ∈ Set.Icc (0 : ℝ) 4, ∀ t : ℕ, (balG 2)^[t] x ∈ horseInt (s t)
+
+theorem balG_two_periodic_word {p : ℕ} (hp : 0 < p) (w : Fin p → Fin 3) :
+    ∃ x ∈ Set.Icc (0 : ℝ) 4,
+      (balG 2)^[p] x = x ∧
+      ∀ t : ℕ, (balG 2)^[t] x ∈ horseInt (w ⟨t % p, Nat.mod_lt t hp⟩)
+
+theorem balG_two_all_minimal_periods {p : ℕ} (hp : 0 < p) :
+    ∃ x ∈ Set.Icc (0 : ℝ) 4,
+      (balG 2)^[p] x = x ∧ ∀ k : ℕ, 0 < k → k < p → (balG 2)^[k] x ≠ x
+
+theorem balG_two_branch_divergence (s : ℕ → Fin 3) (k : ℕ) :
+    ∃ x ∈ Set.Icc (0 : ℝ) 4, ∃ y ∈ Set.Icc (0 : ℝ) 4,
+      (∀ t < k, (balG 2)^[t] x ∈ horseInt (s t) ∧ (balG 2)^[t] y ∈ horseInt (s t)) ∧
+      2 ≤ |(balG 2)^[k] x - (balG 2)^[k] y|
+
+theorem bilinear_balanced_mu_two_horseshoe {d : ℕ} (hd : 0 < d) {η z : ℝ}
+    (hη : 0 < η) (hμ2 : η * z = 2) :
+    (∀ s : ℕ → Fin 3, ∃ a₀ : Fin d → ℝ,
+      ∀ t : ℕ, bilinA η (bilinearVecIter η z a₀ a₀ t).1 (bilinearVecIter η z a₀ a₀ t).2 ∈
+        horseInt (s t)) ∧
+    (∀ p : ℕ, 0 < p → ∃ a₀ : Fin d → ℝ,
+      bilinA η (bilinearVecIter η z a₀ a₀ p).1 (bilinearVecIter η z a₀ a₀ p).2 =
+        bilinA η a₀ a₀ ∧
+      ∀ k : ℕ, 0 < k → k < p →
+        bilinA η (bilinearVecIter η z a₀ a₀ k).1 (bilinearVecIter η z a₀ a₀ k).2 ≠
+          bilinA η a₀ a₀)
+
+theorem balG_subtwo_period3 :
+    (∀ x ∈ Set.Icc (0 : ℝ) (2916 / 1000), balG (17 / 10) x ∈ Set.Icc (0 : ℝ) (2916 / 1000)) ∧
+    ∃ x₀ ∈ Set.Ioo (1 / 5 : ℝ) (1 / 4),
+      balG (17 / 10) (balG (17 / 10) (balG (17 / 10) x₀)) = x₀ ∧
+      x₀ < balG (17 / 10) x₀ ∧
+      balG (17 / 10) x₀ < balG (17 / 10) (balG (17 / 10) x₀) ∧
+      (balG (17 / 10))^[3] x₀ = x₀ ∧
+      balG (17 / 10) x₀ ≠ x₀ ∧
+      (balG (17 / 10))^[2] x₀ ≠ x₀
+
+theorem bilinear_balanced_subtwo_period3 {d : ℕ} (hd : 0 < d) {η z : ℝ}
+    (hη : 0 < η) (hμ : η * z = 17 / 10) :
+    ∃ a₀ : Fin d → ℝ,
+      let traj := bilinearVecIter η z a₀ a₀
+      bilinA η (traj 0).1 (traj 0).2 < bilinA η (traj 1).1 (traj 1).2 ∧
+      bilinA η (traj 1).1 (traj 1).2 < bilinA η (traj 2).1 (traj 2).2 ∧
+      bilinA η (traj 3).1 (traj 3).2 = bilinA η (traj 0).1 (traj 0).2
+
+theorem abStep_excessB_blowup {μ A₀ B₀ : ℝ} (hμ : 0 < μ) (hA₀ : 0 ≤ A₀) (hB₀ : 0 < B₀)
+    (hr4 : 4 ≤ B₀ - A₀ + μ) (hrμ : 2 * μ ≤ B₀ - A₀ + μ)
+    (hrat : 8 * B₀ ≤ (B₀ - A₀ + μ) * (B₀ - A₀)) :
+    let seq := fun t => (abStep μ)^[t] (A₀, B₀)
+    let r := fun t => (seq t).2 - (seq t).1 + μ
+    (∀ t, 0 ≤ (seq t).1 ∧ 0 < (seq t).2 ∧ 4 ≤ r t ∧ 2 * μ ≤ r t ∧
+      8 * (seq t).2 ≤ r t * ((seq t).2 - (seq t).1)) ∧
+    (∀ t, (r t) ^ 2 ≤ r (t + 1)) ∧
+    (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ r t) ∧
+    (∀ t, (r t - 1) ^ 2 * (seq t).2 = (seq (t + 1)).2)
+
+theorem abStep_excessA_blowup {μ A₀ B₀ : ℝ} (hμ : 0 < μ) (hA₀ : 0 < A₀) (hB₀ : 0 ≤ B₀)
+    (hR4 : 4 ≤ A₀ - B₀ - μ) (hRμ : 2 * μ ≤ A₀ - B₀ - μ)
+    (hrat : 8 * A₀ ≤ (A₀ - B₀ - μ) * (A₀ - B₀)) :
+    let seq := fun t => (abStep μ)^[t] (A₀, B₀)
+    let R := fun t => (seq t).1 - (seq t).2 - μ
+    (∀ t, 0 < (seq t).1 ∧ 0 ≤ (seq t).2 ∧ 4 ≤ R t ∧ 2 * μ ≤ R t ∧
+      8 * (seq t).1 ≤ R t * ((seq t).1 - (seq t).2)) ∧
+    (∀ t, (R t) ^ 2 ≤ R (t + 1)) ∧
+    (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ R t) ∧
+    (∀ t, (R t - 1) ^ 2 * (seq t).1 = (seq (t + 1)).1)
+
+theorem bilinear_unbalanced_excessB_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η) (hz : 0 < z)
+    (a₀ b₀ : Fin d → ℝ)
+    (hr4 : 4 ≤ bilinB η a₀ b₀ - bilinA η a₀ b₀ + η * z)
+    (hrμ : 2 * (η * z) ≤ bilinB η a₀ b₀ - bilinA η a₀ b₀ + η * z)
+    (hrat : 8 * bilinB η a₀ b₀ ≤
+      (bilinB η a₀ b₀ - bilinA η a₀ b₀ + η * z) * (bilinB η a₀ b₀ - bilinA η a₀ b₀)) :
+    let traj := bilinearVecIter η z a₀ b₀
+    let r := fun t => -(η * bilinearRes z (traj t).1 (traj t).2)
+    (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ r t) ∧
+    Tendsto r atTop atTop ∧
+    Tendsto (fun t => bilinB η (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop
+
+theorem bilinear_unbalanced_excessA_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η) (hz : 0 < z)
+    (a₀ b₀ : Fin d → ℝ)
+    (hR4 : 4 ≤ bilinA η a₀ b₀ - bilinB η a₀ b₀ - η * z)
+    (hRμ : 2 * (η * z) ≤ bilinA η a₀ b₀ - bilinB η a₀ b₀ - η * z)
+    (hrat : 8 * bilinA η a₀ b₀ ≤
+      (bilinA η a₀ b₀ - bilinB η a₀ b₀ - η * z) * (bilinA η a₀ b₀ - bilinB η a₀ b₀)) :
+    let traj := bilinearVecIter η z a₀ b₀
+    let R := fun t => η * bilinearRes z (traj t).1 (traj t).2
+    (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ R t) ∧
+    Tendsto R atTop atTop ∧
+    Tendsto (fun t => bilinA η (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop
+
+theorem bilinear_unbalanced_wedge_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η) (hz : 0 < z)
+    (a₀ b₀ : Fin d → ℝ)
+    (hR4 : 4 ≤ |η * bilinearRes z a₀ b₀|)
+    (hRμ : 2 * (η * z) ≤ |η * bilinearRes z a₀ b₀|)
+    (hwedge : 16 * max (bilinA η a₀ b₀) (bilinB η a₀ b₀) ≤ (η * bilinearRes z a₀ b₀) ^ 2) :
+    let traj := bilinearVecIter η z a₀ b₀
+    (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ |η * bilinearRes z (traj t).1 (traj t).2|) ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop
+
+theorem o58_bilinear_horseshoe_and_blowup_witness :
+    (∃ a₀ : Fin 2 → ℝ,
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 3).1 (bilinearVecIter 1 2 a₀ a₀ 3).2 = bilinA 1 a₀ a₀ ∧
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 1).1 (bilinearVecIter 1 2 a₀ a₀ 1).2 ≠ bilinA 1 a₀ a₀ ∧
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 2).1 (bilinearVecIter 1 2 a₀ a₀ 2).2 ≠ bilinA 1 a₀ a₀) ∧
+    (∃ a₀ : Fin 2 → ℝ,
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 4).1 (bilinearVecIter 1 2 a₀ a₀ 4).2 = bilinA 1 a₀ a₀ ∧
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 1).1 (bilinearVecIter 1 2 a₀ a₀ 1).2 ≠ bilinA 1 a₀ a₀ ∧
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 2).1 (bilinearVecIter 1 2 a₀ a₀ 2).2 ≠ bilinA 1 a₀ a₀ ∧
+      bilinA 1 (bilinearVecIter 1 2 a₀ a₀ 3).1 (bilinearVecIter 1 2 a₀ a₀ 3).2 ≠ bilinA 1 a₀ a₀) ∧
+    (∃ a₀ : Fin 2 → ℝ,
+      bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 0).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 0).2 <
+        bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 1).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 1).2 ∧
+      bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 1).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 1).2 <
+        bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 2).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 2).2 ∧
+      bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 3).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 3).2 =
+        bilinA 1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 0).1 (bilinearVecIter 1 (17 / 10) a₀ a₀ 0).2) ∧
+    (∃ a₀ : Fin 2 → ℝ,
+      (9 / 2 : ℝ) < bilinA 1 (bilinearVecIter 1 (5 / 2) a₀ a₀ 1).1 (bilinearVecIter 1 (5 / 2) a₀ a₀ 1).2 ∧
+      Tendsto (fun t => bilinearVecLoss (5 / 2) (bilinearVecIter 1 (5 / 2) a₀ a₀ t).1
+        (bilinearVecIter 1 (5 / 2) a₀ a₀ t).2) atTop atTop) ∧
+    (let a₀ : Fin 2 → ℝ := ![Real.sqrt (1801 / 2), Real.sqrt 1000]
+     let b₀ : Fin 2 → ℝ := ![Real.sqrt (1801 / 2), -Real.sqrt 1000]
+     (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ |bilinearRes (1 / 2) (bilinearVecIter 1 (1 / 2) a₀ b₀ t).1
+       (bilinearVecIter 1 (1 / 2) a₀ b₀ t).2|) ∧
+     Tendsto (fun t => bilinearVecLoss (1 / 2) (bilinearVecIter 1 (1 / 2) a₀ b₀ t).1
+       (bilinearVecIter 1 (1 / 2) a₀ b₀ t).2) atTop atTop) ∧
+    (let a₀ : Fin 2 → ℝ := ![Real.sqrt 1000, Real.sqrt (1799 / 2)]
+     let b₀ : Fin 2 → ℝ := ![Real.sqrt 1000, -Real.sqrt (1799 / 2)]
+     (∀ t, (4 : ℝ) ^ (2 ^ t) ≤ |bilinearRes (1 / 2) (bilinearVecIter 1 (1 / 2) a₀ b₀ t).1
+       (bilinearVecIter 1 (1 / 2) a₀ b₀ t).2|) ∧
+     Tendsto (fun t => bilinearVecLoss (1 / 2) (bilinearVecIter 1 (1 / 2) a₀ b₀ t).1
+       (bilinearVecIter 1 (1 / 2) a₀ b₀ t).2) atTop atTop)
+
+```
 
 ### `D53` — D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Exponential Convergence, — Unconditional `K = 2` & `K = 3` Global GF Conver
 *File*: `TheoryLab/NNSubRiemannian/D53AllKStaircaseUnconditional.lean` (1277 lines | 6 theorems, 0 lemmas, 0 defs)
@@ -539,74 +722,5 @@ theorem d52_staircase_witness :
       (∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) →
       ∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
         ∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25)))
-
-```
-
-### `M45` — M45 (`M-5` | `M44 × M40 × O03`): — Coupled 2-Variable `(a₁, a₂)` Asymmetric (`p ≠ r`) Distractor-Bearing Duplicate-Token GD, — Exact `O(1/t)` Excess-Risk Decay (`O(1/t²)` Margin KL
-*File*: `TheoryLab/NNSubRiemannian/M45CoupledDistractorAndAsymEoS.lean` (789 lines | 6 theorems, 5 lemmas, 4 defs)
-
-**Definitions**: `distQ1`, `distQ2`, `distQM`, `dupDist2DStep`
-
-```lean
-theorem hasDerivAt_dupDistractorCE {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 ≤ M) (a₁ a₂ : ℝ) :
-    let π := p / (p + r)
-    HasDerivAt (fun x => dupDistractorCE p r M x a₂) (distQ1 M a₁ a₂ - π) a₁ ∧
-    HasDerivAt (fun y => dupDistractorCE p r M a₁ y) (distQ2 M a₁ a₂ - (1 - π)) a₂
-
-theorem dupDistractorCE_smooth_step {p r M η : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 ≤ M)
-    (hη0 : 0 < η) (hη2 : η ≤ 2) (a₁ a₂ : ℝ) :
-    let π := p / (p + r)
-    let g₁ := distQ1 M a₁ a₂ - π
-    let g₂ := distQ2 M a₁ a₂ - (1 - π)
-    dupDistractorCE p r M (a₁ - η * g₁) (a₂ - η * g₂) ≤
-      dupDistractorCE p r M a₁ a₂ - (η / 2) * (g₁ ^ 2 + g₂ ^ 2)
-
-theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
-    (hp : 0 < p) (hr : 0 < r) (hM : 0 < M) (hη0 : 0 < η) (hη2 : η ≤ 2) (a₁₀ a₂₀ : ℝ) :
-    let π := p / (p + r)
-    let st := fun t : ℕ => (dupDist2DStep p r M η)^[t] (a₁₀, a₂₀)
-    let s := fun t => (st t).1 + (st t).2
-    let δ := fun t => (st t).1 - (st t).2
-    let L := fun t => dupDistractorCE p r M (st t).1 (st t).2
-    (∀ t : ℕ, L (t + 1) ≤ L t) ∧
-    (∀ t : ℕ, s t < s (t + 1)) ∧
-    Tendsto s atTop atTop ∧
-    Tendsto (fun t => distQM M (st t).1 (st t).2) atTop (𝓝 0) ∧
-    Tendsto δ atTop (𝓝 (Real.log (p / r))) ∧
-    Tendsto (fun t => distQ1 M (st t).1 (st t).2) atTop (𝓝 π) ∧
-    Tendsto (fun t => distQ2 M (st t).1 (st t).2) atTop (𝓝 (1 - π)) ∧
-    Tendsto L atTop (𝓝 (binEntropy π)) ∧
-    (∃ C : ℝ, 0 < C ∧ ∀ t : ℕ,
-      |δ t - Real.log (p / r)| ≤ C / ((t : ℝ) + 1) ∧ L t - binEntropy π ≤ C / ((t : ℝ) + 1)) ∧
-    (r < p → ∃ T : ℕ, ∀ t ≥ T, (st t).2 < (st t).1)
-
-theorem dupLogitCE_asym_eos_instability {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
-    (hη : 2 / ((p / (p + r)) * (1 - p / (p + r))) < η) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    let g := fun δ => δ - η * (selSigmoid δ - π)
-    g δs = δs ∧
-    HasDerivAt g (1 - η * (π * (1 - π))) δs ∧
-    1 - η * (π * (1 - π)) < -1
-
-theorem factoredDup_zero_init_saddle {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (η : ℝ) :
-    let gα := fun α w => w * (selSigmoid (w * α) - p / (p + r))
-    let gw := fun α w => α * (selSigmoid (w * α) - p / (p + r))
-    (0 - η * gα 0 0, 0 - η * gw 0 0) = (0, 0) ∧
-    dupLogitCE p r (0 * 0) = Real.log 2
-
-theorem m45_coupled_distractor_witness :
-    (let st := fun t : ℕ => (dupDist2DStep 3 1 2 1)^[t] (-2, 0)
-     let L := fun t => dupDistractorCE 3 1 2 (st t).1 (st t).2
-     Tendsto (fun t => (st t).1 + (st t).2) atTop atTop ∧
-     Tendsto (fun t => (st t).1 - (st t).2) atTop (𝓝 (Real.log 3)) ∧
-     Tendsto L atTop (𝓝 (binEntropy (3 / 4))) ∧
-     (∃ T : ℕ, ∀ t ≥ T, (st t).2 < (st t).1) ∧
-     (∃ C : ℝ, 0 < C ∧ ∀ t : ℕ, L t - binEntropy (3 / 4) ≤ C / ((t : ℝ) + 1))) ∧
-    (let g := fun δ => δ - 11 * (selSigmoid δ - 3 / 4)
-     g (Real.log 3) = Real.log 3 ∧
-     HasDerivAt g (-(17 / 16 : ℝ)) (Real.log 3) ∧
-     -(17 / 16 : ℝ) < -1) ∧
-    dupLogitCE 3 1 (0 * 0) = Real.log 2
 
 ```

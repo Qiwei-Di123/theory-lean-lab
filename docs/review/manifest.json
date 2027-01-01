@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "c623712",
-  "commit_date": "2027-01-01 14:47:44 +0000",
-  "generated_at": "2027-01-01 14:53 UTC",
+  "commit_sha": "59840cf",
+  "commit_date": "2027-01-01 15:15:20 +0000",
+  "generated_at": "2027-01-01 15:21 UTC",
   "integrity_passed": true,
-  "total_lean_files": 345,
-  "total_lines": 365021,
-  "total_theorems": 2514,
-  "total_lemmas": 1842,
+  "total_lean_files": 346,
+  "total_lines": 366237,
+  "total_theorems": 2532,
+  "total_lemmas": 1854,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 53,
-    "O": 61,
+    "O": 62,
     "D": 55,
     "M": 50
   },
   "recent_modules": [
+    {
+      "id": "O58",
+      "title": "O58 (`O-2` | `O52 × O54 × O55 × O57`): — Bilinear EoS Global Escape Threshold (`η z = 2`), Full 3-Branch Horseshoe, — Sub-Escape Period-3 Chaos, and 2D Unbalanced Triple-Exponentia",
+      "theorems": 18,
+      "file": "TheoryLab/NNSubRiemannian/O58BilinearHorseshoeAndBlowup.lean"
+    },
     {
       "id": "D53",
       "title": "D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Exponential Convergence, — Unconditional `K = 2` & `K = 3` Global GF Conver",
@@ -71,26 +77,20 @@
       "title": "D51 (`D-4` | `D47 × D48 × D49`): — Finite-Sample Bartlett–Long–Lugosi–Tsigler (2020) `λ = 0` Benign Overfitting — on Genuine Product Gaussian Laws",
       "theorems": 11,
       "file": "TheoryLab/NNSubRiemannian/D51FiniteSampleBenignOverfitting.lean"
-    },
-    {
-      "id": "M44",
-      "title": "M44 (`M-5` | `M40 × C01 × A04 × O03`): — Dynamic Duplicate-Token Conflicting-Target Induction-Head GD: — Finite Bayes Equilibrium `δ* = log(p/r)`, Sharp `η = 8` Period-2 EoS Cycle,",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/M44DynamicDuplicateTokenAndEoS.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 217.1,
-      "est_tokens": 61778
+      "size_kb": 223.6,
+      "est_tokens": 63553
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 35.7,
-      "est_tokens": 9816
+      "size_kb": 42.8,
+      "est_tokens": 11708
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 362.0,
-      "est_tokens": 98441
+      "size_kb": 372.6,
+      "est_tokens": 101290
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1461.7,
-      "est_tokens": 398793
+      "size_kb": 1472.3,
+      "est_tokens": 401642
     }
   }
 }
