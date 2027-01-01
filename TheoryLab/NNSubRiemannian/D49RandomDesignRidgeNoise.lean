@@ -501,7 +501,8 @@ theorem ridge_random_noise_decomp {n p : ℕ}
         (sampleCov n p X - Sig).mulVec βPop + Sig.mulVec βStar := by
       rw [Matrix.sub_mulVec, ← hPop, Matrix.add_mulVec, Matrix.add_mulVec]
       ext i; simp only [Pi.add_apply, Pi.sub_apply]; ring
-    rw [hsub_pop, Matrix.sub_mulVec, Matrix.mulVec_sub, Matrix.mulVec_sub]
+    rw [hsub_pop, Matrix.mulVec_sub]
+    simp only [Matrix.sub_mulVec]
     ext i; simp only [Pi.add_apply, Pi.sub_apply]; ring
   have htri : ∀ u v : Fin p → ℝ, euclNorm (u + v) ≤ euclNorm u + euclNorm v := fun u v => by
     have hcs := abs_dotProduct_le_euclNorm_mul u v
@@ -734,7 +735,10 @@ theorem random_design_ridge_full_hp {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
                 (sampleCov n p (Xof z) - Sig).mulVec v + Sig.mulVec v := by
               rw [Matrix.sub_mulVec]; ext i; simp
             rw [heq]
-            linarith [htri _ _, hz v, hOp v]
+            have h1 := htri ((sampleCov n p (Xof z) - Sig).mulVec v) (Sig.mulVec v)
+            have h2 := hz v
+            have h3 := hOp v
+            linarith
           exact fixed_design_noise_tail hn hp (Xof z) (by positivity) hOp_hat hsε
         · have hzero : (fun ε => fBN (z, ε)) = fun _ => 0 := by
             funext ε; simp [fBN, BadNoise, hz]
