@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dc8977b`, committed `2027-01-01 12:24:32 +0000`)
-- **Generated**: `2027-01-01 12:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 340 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `340` Lean files (`360,021` lines), **`2468`** public `theorem` declarations, **`1830`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `936c624`, committed `2027-01-01 12:42:25 +0000`)
+- **Generated**: `2027-01-01 12:47 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 341 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `341` Lean files (`360,564` lines), **`2472`** public `theorem` declarations, **`1835`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
 
 ---
-## All 53 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 54 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -4632,5 +4632,49 @@ theorem d51_benign_overfitting_witness :
       X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y ∧
       (∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ≤ 1} ≥
       ENNReal.ofReal (1 - 7 * Real.exp (-2))
+
+```
+
+### `D52` — D52 (`D-1` | `D38 × D40 × D41 × D50`): — All-`K` Exact Sequential-Unlocking Discrete GD, Sharp `w₀ ≤ (1 + √K)/2` Ceiling, — and Complete Zero-Hypothesis `K = 2` Discharge of `D50` 
+*File*: `TheoryLab/NNSubRiemannian/D52AllKStaircaseDiscreteAndOvershoot.lean` (543 lines | 4 theorems, 5 lemmas, 0 defs)
+
+```lean
+theorem staircase_all_K_discrete_sequential_unlock {K : ℕ} (hK : 1 ≤ K) {η : ℝ}
+    (hη0 : 0 < η) (hηK : η < 1 / ((K : ℝ) ^ 2)) :
+    let w : ℕ → Fin K → ℝ := fun t => (stairGDStep (fun _ => 1) η)^[t] (fun _ => 0)
+    ∀ t : ℕ, t ≤ K →
+      (∀ k : Fin K, t ≤ k.val → w t k = 0) ∧
+      (∀ k : Fin K, k.val < t → 0 < w t k ∧ w t k ≤ (t : ℝ) * (η * (K : ℝ)) ∧ w t k < 1)
+
+theorem staircase_all_K_gf_w0_ceiling {K : ℕ} (hK : 0 < K)
+    {w : ℝ → Fin K → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin K, w 0 i = 0) (t : ℝ) (ht : 0 ≤ t) :
+    w t ⟨0, hK⟩ ≤ (1 + Real.sqrt (K : ℝ)) / 2
+
+theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin 2, w 0 i = 0)
+    (hnn : ∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) :
+    let L : ℝ → ℝ := fun t => staircaseLoss (fun _ => 1) (w t)
+    (∀ t ≥ 0, w t 0 ≤ 5 / 4 ∧ w t 1 ≤ 5 / 4 ∧ prefixProdW (w t) 1 ≤ 1) ∧
+    (∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ L T ≤ 1 / 8 ∧
+      (∀ t ≥ T, L t ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
+      Tendsto L atTop (𝓝 0) ∧
+      (∀ i : Fin 2, Tendsto (fun t => w t i) atTop (𝓝 1)))
+
+theorem d52_staircase_witness :
+    (let w : ℕ → Fin 4 → ℝ := fun t => (stairGDStep (fun _ => 1) (1 / 32))^[t] (fun _ => 0)
+     w 1 1 = 0 ∧ w 1 2 = 0 ∧ w 1 3 = 0 ∧ 0 < w 1 0 ∧ w 1 0 < 1 ∧
+     w 2 2 = 0 ∧ w 2 3 = 0 ∧ 0 < w 2 1 ∧ w 2 1 < 1 ∧
+     w 3 3 = 0 ∧ 0 < w 3 2 ∧ w 3 2 < 1 ∧
+     0 < w 4 3 ∧ w 4 3 < 1) ∧
+    (1 + Real.sqrt (4 : ℝ)) / 2 = 3 / 2 ∧
+    (∀ w : ℝ → Fin 2 → ℝ,
+      (∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
+      (∀ i : Fin 2, w 0 i = 0) →
+      (∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) →
+      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
+        ∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25)))
 
 ```

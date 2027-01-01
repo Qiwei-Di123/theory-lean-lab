@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dc8977b`, committed `2027-01-01 12:24:32 +0000`)
-- **Generated**: `2027-01-01 12:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 340 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `340` Lean files (`360,021` lines), **`2468`** public `theorem` declarations, **`1830`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `936c624`, committed `2027-01-01 12:42:25 +0000`)
+- **Generated**: `2027-01-01 12:47 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 341 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `341` Lean files (`360,564` lines), **`2472`** public `theorem` declarations, **`1835`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -139,7 +139,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42, O53` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam*… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37, O49, O50, O56` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a 3-parameter learned-rotation witness; **`O49`** (`302… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40, O45, D43, D44, O46` — `ε = 0` scale invariance, `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage, `O45` fixed-geometry shaped-WD envelopes + operator-ball (`17/16`) & Frobenius-ball (`… |
-| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41, D50` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD, `D41` (`283` files, **`3,133` decls**!) exact all-`K` adjacent balance-difference law `w_i g_i - w_{i+1} g_{i+1} = (α_i - p_i) p_i` & end-to-end `K = 3` coupled discrete GD from exact zero `(0, 0, 0)`, AND **`D50` (`330` files, `4,156` decls, `8075/8075` jobs, `8.0s` build, CI `53100279780`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: universal `K`-independent balance-PL (`c²/(2 B²) L ≤ ‖∇L‖₂²`, identical `25/288` across `K = 4, 8, 20`), all-`K` active-front floor (`g_r ≥ c(1 - c)`), conditional all-`K` `C¹` GF `O(K)` capture (`T ≤ 64 B² L(0)`) & `K`-independent `e^{-(t-T)/(8 B²)}` decay → `w_i → 1` (assuming `0 ≤ w_i ≤ B` & weak tail `p_r < 1/2 ⇒ ∀ m ≥ r, p_m ≤ 1`), exact `w(0) = 0` causal ordering `w_{i+1}² ≤ w_i²` & `|p_m| ≤ 1 + √K`; open: discharging `hbound`/`htail` end-to-end from `w(0) = 0` & general `K ≥ 4` discrete fixed-step GD from exact zero. |
+| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41, D50, D52` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD, `D41` (`283` files, **`3,133` decls**!) exact all-`K` adjacent balance-difference law `w_i g_i - w_{i+1} g_{i+1} = (α_i - p_i) p_i` & end-to-end `K = 3` coupled discrete GD from exact zero `(0, 0, 0)`, AND **`D50` (`330` files, `4,156` decls, `8075/8075` jobs, `8.0s` build, CI `53100279780`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: universal `K`-independent balance-PL (`c²/(2 B²) L ≤ ‖∇L‖₂²`, identical `25/288` across `K = 4, 8, 20`), all-`K` active-front floor (`g_r ≥ c(1 - c)`), conditional all-`K` `C¹` GF `O(K)` capture (`T ≤ 64 B² L(0)`) & `K`-independent `e^{-(t-T)/(8 B²)}` decay → `w_i → 1` (assuming `0 ≤ w_i ≤ B` & weak tail `p_r < 1/2 ⇒ ∀ m ≥ r, p_m ≤ 1`), exact `w(0) = 0` causal ordering `w_{i+1}² ≤ w_i²` & `|p_m| ≤ 1 + √K`; AND **`D52` (`341` files, `4,318` decls, `8086/8086` jobs, `8.3s` build, CI `53140034690`, `0` errors, `0` warnings, `0` `sorry`, `9/9` axioms clean)**: reusable `C¹` first-exit barrier, exact all-`K` discrete… |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | 🟡 PROTOTYPE behavior (✅ SOLID recurrence library) | `D04, D08–D11, D13, D14` — conditional PL decay (assuming `L'(t) ≤ -2μ L(t)`), summable-step stagnation (under total normalized budget `< 1`), WSD noise floor & exact `O(1/n)` / linear cooldown variance recurrences; disc… |
 | **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39, D42, D47, D48, D49, D51` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, `D39` isotropic MP d… |
@@ -352,7 +352,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O55`** (8 thms): O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀…
 - **`O56`** (13 thms): O56 (`O-4` | `O49 × O50`): — Optimal Importance Sampling & Non-Convex `μ`-PL `SVRG` Global Linear Convergence …
 
-#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (53 core modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (54 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -406,6 +406,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D49`** (6 thms): D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy R…
 - **`D50`** (8 thms): D50 (`D-1` | `D38 × D40 × D41`): — Universal `K`-Independent Staircase Balance-PL Inequality, — All-`K` Front-…
 - **`D51`** (11 thms): D51 (`D-4` | `D47 × D48 × D49`): — Finite-Sample Bartlett–Long–Lugosi–Tsigler (2020) `λ = 0` Benign Overfittin…
+- **`D52`** (4 thms): D52 (`D-1` | `D38 × D40 × D41 × D50`): — All-`K` Exact Sequential-Unlocking Discrete GD, Sharp `w₀ ≤ (1 + √K)/…
 
 #### Macro Layer (`M`) — Macroscopic Effective Theory (49 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -2042,6 +2043,50 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `D52` — D52 (`D-1` | `D38 × D40 × D41 × D50`): — All-`K` Exact Sequential-Unlocking Discrete GD, Sharp `w₀ ≤ (1 + √K)/2` Ceiling, — and Complete Zero-Hypothesis `K = 2` Discharge of `D50` 
+*File*: `TheoryLab/NNSubRiemannian/D52AllKStaircaseDiscreteAndOvershoot.lean` (543 lines | 4 theorems, 5 lemmas, 0 defs)
+
+```lean
+theorem staircase_all_K_discrete_sequential_unlock {K : ℕ} (hK : 1 ≤ K) {η : ℝ}
+    (hη0 : 0 < η) (hηK : η < 1 / ((K : ℝ) ^ 2)) :
+    let w : ℕ → Fin K → ℝ := fun t => (stairGDStep (fun _ => 1) η)^[t] (fun _ => 0)
+    ∀ t : ℕ, t ≤ K →
+      (∀ k : Fin K, t ≤ k.val → w t k = 0) ∧
+      (∀ k : Fin K, k.val < t → 0 < w t k ∧ w t k ≤ (t : ℝ) * (η * (K : ℝ)) ∧ w t k < 1)
+
+theorem staircase_all_K_gf_w0_ceiling {K : ℕ} (hK : 0 < K)
+    {w : ℝ → Fin K → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin K, w 0 i = 0) (t : ℝ) (ht : 0 ≤ t) :
+    w t ⟨0, hK⟩ ≤ (1 + Real.sqrt (K : ℝ)) / 2
+
+theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin 2, w 0 i = 0)
+    (hnn : ∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) :
+    let L : ℝ → ℝ := fun t => staircaseLoss (fun _ => 1) (w t)
+    (∀ t ≥ 0, w t 0 ≤ 5 / 4 ∧ w t 1 ≤ 5 / 4 ∧ prefixProdW (w t) 1 ≤ 1) ∧
+    (∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ L T ≤ 1 / 8 ∧
+      (∀ t ≥ T, L t ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
+      Tendsto L atTop (𝓝 0) ∧
+      (∀ i : Fin 2, Tendsto (fun t => w t i) atTop (𝓝 1)))
+
+theorem d52_staircase_witness :
+    (let w : ℕ → Fin 4 → ℝ := fun t => (stairGDStep (fun _ => 1) (1 / 32))^[t] (fun _ => 0)
+     w 1 1 = 0 ∧ w 1 2 = 0 ∧ w 1 3 = 0 ∧ 0 < w 1 0 ∧ w 1 0 < 1 ∧
+     w 2 2 = 0 ∧ w 2 3 = 0 ∧ 0 < w 2 1 ∧ w 2 1 < 1 ∧
+     w 3 3 = 0 ∧ 0 < w 3 2 ∧ w 3 2 < 1 ∧
+     0 < w 4 3 ∧ w 4 3 < 1) ∧
+    (1 + Real.sqrt (4 : ℝ)) / 2 = 3 / 2 ∧
+    (∀ w : ℝ → Fin 2 → ℝ,
+      (∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
+      (∀ i : Fin 2, w 0 i = 0) →
+      (∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) →
+      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
+        ∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25)))
+
+```
+
 ### `M45` — M45 (`M-5` | `M44 × M40 × O03`): — Coupled 2-Variable `(a₁, a₂)` Asymmetric (`p ≠ r`) Distractor-Bearing Duplicate-Token GD, — Exact `O(1/t)` Excess-Risk Decay (`O(1/t²)` Margin KL
 *File*: `TheoryLab/NNSubRiemannian/M45CoupledDistractorAndAsymEoS.lean` (789 lines | 6 theorems, 5 lemmas, 4 defs)
 
@@ -2108,68 +2153,5 @@ theorem m45_coupled_distractor_witness :
      HasDerivAt g (-(17 / 16 : ℝ)) (Real.log 3) ∧
      -(17 / 16 : ℝ) < -1) ∧
     dupLogitCE 3 1 (0 * 0) = Real.log 2
-
-```
-
-### `A52` — A52 (`A-5` | `A51`): — Off-Manifold Asymmetric Coupled Soft-Gate MoE (`r₀ ∈ ℝ, w₀ + w₁ ≠ 0`): — Global Discrete-GD Convergence, Exact Two-Sided `Θ(1/k)` Rate, and Role-Swap Counter
-*File*: `TheoryLab/NNSubRiemannian/A52OffManifoldSoftGateMoE.lean` (899 lines | 5 theorems, 10 lemmas, 0 defs)
-
-```lean
-theorem softMoeGDStep_uv (η r β w0 w1 : ℝ) :
-    let st' := softMoeGDStep η (r, β, w0, w1)
-    let u := r + β; let v := r - β
-    let s := (w0 + w1) / 2; let d := (w0 - w1) / 2
-    st'.1 + st'.2.1 = u + (η / 2) * d * (1 - s) * (1 - gateT u ^ 2) ∧
-    st'.1 - st'.2.1 = v - (η / 2) * d * (1 + s) * (1 - gateT v ^ 2) ∧
-    st'.2.2.1 = (1 - (η / 2) * (selSigmoid u + selSigmoid v)) * w0 +
-      (η / 2) * (selSigmoid u - selSigmoid v) ∧
-    st'.2.2.2 = (1 - (η / 2) * (2 - selSigmoid u - selSigmoid v)) * w1 -
-      (η / 2) * (selSigmoid u - selSigmoid v)
-
-theorem softMoeGDStep_box_invariant {η r β w0 w1 : ℝ}
-    (hη0 : 0 < η) (hη1 : η ≤ 1) (hβ : 0 < β)
-    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
-    let st' := softMoeGDStep η (r, β, w0, w1)
-    0 < st'.2.2.1 ∧ st'.2.2.1 < 1 ∧ -1 < st'.2.2.2 ∧ st'.2.2.2 < 0 ∧
-    β ≤ st'.2.1 ∧ r + β ≤ st'.1 + st'.2.1 ∧ st'.1 - st'.2.1 ≤ r - β ∧
-    (w1 < w0 → β < st'.2.1 ∧ r + β < st'.1 + st'.2.1 ∧ st'.1 - st'.2.1 < r - β)
-
-theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
-    (hη0 : 0 < η) (hη1 : η ≤ 1) (hβ0 : 0 < β0)
-    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
-    let st := softMoeGDIter η (r0, β0, w0, w1)
-    let u := fun k => (st k).1 + (st k).2.1
-    let v := fun k => (st k).1 - (st k).2.1
-    let W0 := fun k => (st k).2.2.1
-    let W1 := fun k => (st k).2.2.2
-    let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (W0 k) (W1 k)
-    (∀ k : ℕ, 0 ≤ W0 k ∧ W0 k ≤ 1 ∧ -1 ≤ W1 k ∧ W1 k ≤ 0 ∧ 0 < (st k).2.1 ∧
-      u k ≤ u (k + 1) ∧ v (k + 1) ≤ v k) ∧
-    Tendsto u atTop atTop ∧ Tendsto v atTop atBot ∧
-    Tendsto (fun k => (st k).2.1) atTop atTop ∧
-    Tendsto (fun k => (st k).2.1 - |(st k).1|) atTop atTop ∧
-    Tendsto W0 atTop (𝓝 1) ∧ Tendsto W1 atTop (𝓝 (-1)) ∧
-    Tendsto L atTop (𝓝 0)
-
-theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
-    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hβ0 : 0 < β0)
-    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
-    let st := softMoeGDIter η (r0, β0, w0, w1)
-    let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (st k).2.2.1 (st k).2.2.2
-    (∀ k : ℕ, 1 / (4 * (1 + Real.exp (r0 + β0) + 8 * η * (k : ℝ))) ≤ L k) ∧
-    (∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, L k ≤ C / ((k : ℝ) + 1))
-
-theorem a52_role_swap_and_witness :
-    (∀ η : ℝ, 0 < η →
-      let st1 := softMoeGDStep η (10, 1, 1, 1)
-      st1.2.2.1 < st1.2.2.2) ∧
-    (let st := softMoeGDIter (1 / 4) (100, 1, 1 / 2, 0)
-     let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (st k).2.2.1 (st k).2.2.2
-     Tendsto (fun k => (st k).2.1 - |(st k).1|) atTop atTop ∧
-     Tendsto (fun k => (st k).2.2.1) atTop (𝓝 1) ∧
-     Tendsto (fun k => (st k).2.2.2) atTop (𝓝 (-1)) ∧
-     Tendsto L atTop (𝓝 0) ∧
-     (∀ k : ℕ, 1 / (4 * (1 + Real.exp 101 + 2 * (k : ℝ))) ≤ L k) ∧
-     (∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, L k ≤ C / ((k : ℝ) + 1)))
 
 ```

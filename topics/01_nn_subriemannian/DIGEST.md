@@ -9881,3 +9881,29 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`distQ_props`、`dupDistractorCE_eq_lse`、`hasDerivAt_dupDistractorCE`、`dupDist2DStep_sd`、`factoredDup_zero_init_saddle` = **`IDENTITY` / `EXACT_INSTANCE`**；`dupDistractorCE_smooth_step`、`dupLogitCE_coercive`、`affine_inv_t_general`、`dupDistractor2D_gd_global_conv_and_rate`、`dupLogitCE_asym_eos_instability` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`m45_coupled_distractor_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步更新 `M45` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（全秩随机矩阵 `(W_Q, W_K, W_V, W_O)` 归纳头与新提示词非线性回归仍开放）。
+
+---
+
+## `D52` 全 `K` 离散 GD 顺序单项式解锁、无条件 `w₀ ≤ (1 + √K)/2` 上界与 `K = 2` 排出 `D50` (`D52AllKStaircaseDiscreteAndOvershoot.lean`, `🟢 VERIFIED`, 341 个 Lean 文件 / 8,086 个 Lake 任务)
+- **验证凭证**：commit `936c624` · CI run `53140034690` / job `164555466906`（`4m15s`）· `lake build` **`8086/8086` 成功**（`D52AllKStaircaseDiscreteAndOvershoot` **`8.3s`**，`TheoryLab` **`3.3s`**，**0 errors, 0 `sorry`, 0 warnings**!）· `check_integrity.py` 通过（`341` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4318 declarations (visited 79486 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**9/9** 条 `D52StaircaseFull` 公理检查全部干净）。
+- **一句话白话**：在 `D50` 的全 `K` 阶梯函数（`α = 1`）上补齐三大关键拼图：**（1）任意 `K ≥ 1` 与 `0 < η < 1/K²` 从零点 `w(0) = 0` 出发的离散 GD 在 `t ≤ K` 内严格按 `k + 1` 步顺序解锁：`w_t(k) = 0`（`t ≤ k`）且 `0 < w_t(k) ≤ t η K < 1`（`k < t ≤ K`）；（2）任意 `K ≥ 1`、`C¹` 连续梯度流从 `w(0) = 0` 出发（零上界/零非负假设！），首坐标恒满足 `w_t(0) ≤ (1 + √K)/2`；（3）对 `K = 2` 在仅保留 `w_t ≥ 0`（完全去除 `hbound` 与 `htail`！）的前提下直接证明 `w_t(0), w_t(1) ≤ 5/4`、`p₁ = w₀ w₁ ≤ 1`，并调用 `D50` 给出 `T ≤ 100` 捕获与 `L(t) ≤ (1/8) e^{-2(t-T)/25} → 0`！**
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - 文件头将 `staircase_k2_gf_discharges_d50` 称为“零假设排出”，但**实际定理仍显式假设非负性 `hnn : ∀ t ≥ 0, ∀ i, 0 ≤ w t i` 以及 `C¹` 梯度流解 `w` 的存在性**（真正消去的是 `D50` 的上界 `hbound` 与尾界 `htail`）。
+  - 注释提及 `w t 1 ≤ 1 ≤ 5/4`，实际导出定理声明写作 `w t 1 ≤ 5/4`。
+  - `staircase_all_K_discrete_sequential_unlock` 覆盖初始顺序解锁窗口 `t ≤ K`，一般 `K ≥ 4` 离散 GD 的后期全局 `t → ∞` 收敛以及 `K ≥ 3` 无上界连续流排出 `D50` 仍开放；`(1 + √K)/2` 仅证上界，未证大 `K` 可达性。
+- **极简具体例子**：
+  - **`K = 4, η = 1/32` 顺序激活时间表**：`t = 1` 仅 `w₀ ∈ (0, 1)`、`w₁ = w₂ = w₃ = 0`；`t = 2` 解锁 `w₁ ∈ (0, 1)`、`w₂ = w₃ = 0`；`t = 3` 解锁 `w₂`；`t = 4` 解锁 `w₃`。
+  - **`K = 4` 首坐标上界**：`(1 + √4)/2 = 3/2`（对任意 `C¹` GF 轨迹无条件成立）。
+  - **`K = 2` 排出 `D50`**：`B = 5/4`、`L(0) = 1`，`T ≤ 64 × (5/4)² = 100` 内 `L(T) ≤ 1/8`，此后以 `e^{-2(t-T)/25}` 衰减至 `0`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`stairNegGrad_eq_prev_sum`、`stairPrevProd_eq_zero_of_lt`、`prefixProdW_eq_zero_of_le`、`k2_grad_exact` = **`IDENTITY` / `EXACT_INSTANCE`**；`exists_first_exit_deriv_nonneg`、`staircase_all_K_discrete_sequential_unlock`、`staircase_all_K_gf_w0_ceiling` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`staircase_k2_gf_discharges_d50` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`d52_staircase_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`D-1`** 同步更新 `D52` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（`K ≥ 3` 连续流无上界排出与 `K ≥ 4` 离散 GD 全程 `t → ∞` 收敛仍开放）。
+
+---
+
+## ✅ 本轮 50 分钟会话收尾总览（`2027-01-01 12:01–12:48 UTC` — 三连冠全绿，`docs/drafts/` 清零！）
+- **本轮已完成并 100% 验真、审计、入盘、上传 Drive、记表的 3 个旗舰模块**：
+  1. **`A52`（`A-5`）**：commit `4c3601f` / docs `86012d7` · CI `53136213731`（`8084/8084`、`38s`、**0 warnings**、`15/15` 公理干净、`MINOR_DIFF`）· Drive `1pX4ZABPy42YvZ_mbCnSrkGzBVxwjCRsP`
+  2. **`M45`（`M-5`）**：commit `dc8977b` / docs `360c901` · CI `53138047601`（`8085/8085`、`37s`、`1` 无害 unused simp 警告、`11/11` 公理干净、`MINOR_DIFF`）· Drive `1LzcSDcdPPi531wWrEuz7kiWI12c2hinT`
+  3. **`D52`（`D-1`）**：commit `936c624` · CI `53140034690`（`8086/8086`、`8.3s`、**0 warnings**、`9/9` 公理干净、`MINOR_DIFF`）
+- **仓库状态**：`341` Lean 文件、`4,318` 校验声明、`0 sorry`、`0` 自定义公理，`docs/drafts/` 三份交接草案全部转正毕业，下轮按均匀轮换从 **`O` 支柱**（如 `O-2`/`O-3`/`O-4`/`O-5`）继续推进！

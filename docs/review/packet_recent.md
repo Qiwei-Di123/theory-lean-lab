@@ -20,14 +20,58 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dc8977b`, committed `2027-01-01 12:24:32 +0000`)
-- **Generated**: `2027-01-01 12:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 340 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `340` Lean files (`360,021` lines), **`2468`** public `theorem` declarations, **`1830`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `936c624`, committed `2027-01-01 12:42:25 +0000`)
+- **Generated**: `2027-01-01 12:47 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 341 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `341` Lean files (`360,564` lines), **`2472`** public `theorem` declarations, **`1835`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D52` — D52 (`D-1` | `D38 × D40 × D41 × D50`): — All-`K` Exact Sequential-Unlocking Discrete GD, Sharp `w₀ ≤ (1 + √K)/2` Ceiling, — and Complete Zero-Hypothesis `K = 2` Discharge of `D50` 
+*File*: `TheoryLab/NNSubRiemannian/D52AllKStaircaseDiscreteAndOvershoot.lean` (543 lines | 4 theorems, 5 lemmas, 0 defs)
+
+```lean
+theorem staircase_all_K_discrete_sequential_unlock {K : ℕ} (hK : 1 ≤ K) {η : ℝ}
+    (hη0 : 0 < η) (hηK : η < 1 / ((K : ℝ) ^ 2)) :
+    let w : ℕ → Fin K → ℝ := fun t => (stairGDStep (fun _ => 1) η)^[t] (fun _ => 0)
+    ∀ t : ℕ, t ≤ K →
+      (∀ k : Fin K, t ≤ k.val → w t k = 0) ∧
+      (∀ k : Fin K, k.val < t → 0 < w t k ∧ w t k ≤ (t : ℝ) * (η * (K : ℝ)) ∧ w t k < 1)
+
+theorem staircase_all_K_gf_w0_ceiling {K : ℕ} (hK : 0 < K)
+    {w : ℝ → Fin K → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin K, w 0 i = 0) (t : ℝ) (ht : 0 ≤ t) :
+    w t ⟨0, hK⟩ ≤ (1 + Real.sqrt (K : ℝ)) / 2
+
+theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin 2, w 0 i = 0)
+    (hnn : ∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) :
+    let L : ℝ → ℝ := fun t => staircaseLoss (fun _ => 1) (w t)
+    (∀ t ≥ 0, w t 0 ≤ 5 / 4 ∧ w t 1 ≤ 5 / 4 ∧ prefixProdW (w t) 1 ≤ 1) ∧
+    (∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ L T ≤ 1 / 8 ∧
+      (∀ t ≥ T, L t ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
+      Tendsto L atTop (𝓝 0) ∧
+      (∀ i : Fin 2, Tendsto (fun t => w t i) atTop (𝓝 1)))
+
+theorem d52_staircase_witness :
+    (let w : ℕ → Fin 4 → ℝ := fun t => (stairGDStep (fun _ => 1) (1 / 32))^[t] (fun _ => 0)
+     w 1 1 = 0 ∧ w 1 2 = 0 ∧ w 1 3 = 0 ∧ 0 < w 1 0 ∧ w 1 0 < 1 ∧
+     w 2 2 = 0 ∧ w 2 3 = 0 ∧ 0 < w 2 1 ∧ w 2 1 < 1 ∧
+     w 3 3 = 0 ∧ 0 < w 3 2 ∧ w 3 2 < 1 ∧
+     0 < w 4 3 ∧ w 4 3 < 1) ∧
+    (1 + Real.sqrt (4 : ℝ)) / 2 = 3 / 2 ∧
+    (∀ w : ℝ → Fin 2 → ℝ,
+      (∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
+      (∀ i : Fin 2, w 0 i = 0) →
+      (∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) →
+      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
+        ∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25)))
+
+```
 
 ### `M45` — M45 (`M-5` | `M44 × M40 × O03`): — Coupled 2-Variable `(a₁, a₂)` Asymmetric (`p ≠ r`) Distractor-Bearing Duplicate-Token GD, — Exact `O(1/t)` Excess-Risk Decay (`O(1/t²)` Margin KL
 *File*: `TheoryLab/NNSubRiemannian/M45CoupledDistractorAndAsymEoS.lean` (789 lines | 6 theorems, 5 lemmas, 4 defs)
@@ -548,83 +592,5 @@ theorem m44_dynamic_dup_token_witness :
     (let a := fun t : ℕ => (dupDistractorSymStep 2 1)^[t] 0
      Tendsto a atTop atTop ∧
      ∀ t : ℕ, Real.log (1 + 2 / (2 * Real.exp (a t))) ≤ 4 / ((t : ℝ) + 1))
-
-```
-
-### `A51` — A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Discrete-GD Convergence (Incl. `β₀ = 0` & `w₀ = w₁ = 0` Escape), — Exact
-*File*: `TheoryLab/NNSubRiemannian/A51CoupledSoftGateMoEAndRate.lean` (820 lines | 9 theorems, 15 lemmas, 7 defs)
-
-**Definitions**: `gateT`, `softMoeGradR`, `softMoeGradB`, `softMoeGradW0`, `softMoeGradW1`, `softMoeGDStep`, `softMoeGDIter`
-
-```lean
-theorem softMoeSwitchLoss_sd_eq (r0 β s d : ℝ) :
-    let tp := gateT (r0 + β)
-    let tm := gateT (r0 - β)
-    softMoeSwitchLoss r0 β (s + d) (s - d) =
-      (1 / 4 : ℝ) * (s + d * tp - 1) ^ 2 +
-      (1 / 4 : ℝ) * (s + d * tm + 1) ^ 2 +
-      (1 / 4 : ℝ) * d ^ 2 * ((1 - tp ^ 2) + (1 - tm ^ 2))
-
-theorem hasDerivAt_softMoe_all4 (r0 β w0 w1 : ℝ) :
-    HasDerivAt (fun r => softMoeSwitchLoss r β w0 w1) (softMoeGradR r0 β w0 w1) r0 ∧
-    HasDerivAt (fun b => softMoeSwitchLoss r0 b w0 w1) (softMoeGradB r0 β w0 w1) β ∧
-    HasDerivAt (fun u => softMoeSwitchLoss r0 β u w1) (softMoeGradW0 r0 β w0 w1) w0 ∧
-    HasDerivAt (fun v => softMoeSwitchLoss r0 β w0 v) (softMoeGradW1 r0 β w0 w1) w1
-
-theorem softMoe_beta_grad_strict_neg_all_bias (r0 β w0 w1 : ℝ)
-    (hd : w1 < w0) (hs : |w0 + w1| < 2) :
-    softMoeGradB r0 β w0 w1 < 0
-
-theorem softMoe_bias_self_corrects {r0 β w : ℝ} (hr : 0 < r0) (hβ : 0 < β) (hw : 0 < w) :
-    0 < softMoeGradR r0 β w (-w) ∧ softMoeGradB r0 β w (-w) < 0
-
-theorem softMoe_saddle_curvature :
-    softMoeSwitchLoss 0 0 0 0 = 1 / 2 ∧
-    softMoeGradR 0 0 0 0 = 0 ∧ softMoeGradB 0 0 0 0 = 0 ∧
-    softMoeGradW0 0 0 0 0 = 0 ∧ softMoeGradW1 0 0 0 0 = 0 ∧
-    ∀ ε : ℝ, 0 < ε →
-      softMoeSwitchLoss 0 ε (gateT ε) (-gateT ε) < 1 / 2 ∧
-      1 / 2 < softMoeSwitchLoss 0 (-ε) (gateT ε) (-gateT ε)
-
-theorem softMoeGDStep_symm_invariance (η β₀ d₀ : ℝ) (k : ℕ) :
-    let st := softMoeGDIter η (0, β₀, d₀, -d₀) k
-    st.1 = 0 ∧ st.2.2.2 = -st.2.2.1
-
-theorem softMoe_gd_global_conv {η β₀ d₀ : ℝ}
-    (hη0 : 0 < η) (hη2 : η < 2) (hβ0 : 0 ≤ β₀) (hd0 : 0 ≤ d₀) (hne : β₀ ≠ 0 ∨ d₀ ≠ 0) :
-    let traj := softMoeGDIter η (0, β₀, d₀, -d₀)
-    (∀ k, (traj k).1 = 0 ∧ (traj k).2.2.2 = -(traj k).2.2.1) ∧
-    (∀ k, 0 ≤ (traj k).2.1 ∧ 0 ≤ (traj k).2.2.1) ∧
-    Monotone (fun k => (traj k).2.1) ∧
-    Tendsto (fun k => (traj k).2.1) atTop atTop ∧
-    Tendsto (fun k => gateT (traj k).2.1) atTop (nhds 1) ∧
-    Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
-    Tendsto (fun k => (traj k).2.2.2) atTop (nhds (-1)) ∧
-    Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)
-
-theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
-    (hη0 : 0 < η) (hηh : η ≤ 1 / 2) (hβ0 : 0 ≤ β₀) (hd0 : 0 ≤ d₀) (hd1 : d₀ ≤ 1)
-    (hne : β₀ ≠ 0 ∨ d₀ ≠ 0) :
-    let traj := softMoeGDIter η (0, β₀, d₀, -d₀)
-    let a₀ := (1 + Real.exp β₀) / 2
-    (∀ k : ℕ, 1 / (a₀ + 2 * η * (k : ℝ)) ≤ 1 - gateT (traj k).2.1 ∧
-      1 / (2 * (a₀ + 2 * η * (k : ℝ))) ≤
-        softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) ∧
-    (∃ C > 0, ∀ k : ℕ,
-      1 - gateT (traj k).2.1 ≤ C / ((k : ℝ) + 1) ∧
-      softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2 ≤ C / ((k : ℝ) + 1))
-
-theorem a51_coupled_soft_moe_witness :
-    (let traj := softMoeGDIter (1 / 2) (0, 0, 1 / 2, -(1 / 2))
-     Tendsto (fun k => (traj k).2.1) atTop atTop ∧
-     Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0) ∧
-     (∀ k : ℕ, 1 / (2 + 2 * (k : ℝ)) ≤
-       softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) ∧
-     (∃ C > 0, ∀ k : ℕ,
-       softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2 ≤ C / ((k : ℝ) + 1))) ∧
-    (let traj := softMoeGDIter 1 (0, 1, 0, 0)
-     Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
-     Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)) ∧
-    (0 < softMoeGradR 100 1 (1 / 2) (-(1 / 2)) ∧ softMoeGradB 100 1 (1 / 2) (-(1 / 2)) < 0)
 
 ```
