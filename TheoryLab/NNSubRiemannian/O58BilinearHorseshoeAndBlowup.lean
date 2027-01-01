@@ -399,13 +399,15 @@ lemma balG_two_branch_pullback (i : Fin 3) {u v : ℝ} (hu0 : 0 ≤ u) (huv : u 
   have hf1 : balG 2 1 = 4 := by unfold balG; norm_num
   have hf3 : balG 2 3 = 0 := by unfold balG; norm_num
   have hf4 : balG 2 4 = 4 := by unfold balG; norm_num
-  have hcont := (continuous_balG 2).continuousOn
+  have hcont : ContinuousOn (balG 2) (Set.Icc (0 : ℝ) 4) := (continuous_balG 2).continuousOn
   fin_cases i
   · -- Branch 0: [0, 1], increasing 0 → 4
     have hsm := balG_two_branch_strictMono.1
-    obtain ⟨a, ha, hfa⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1) hcont
+    have hcont0 : ContinuousOn (balG 2) (Set.Icc (0 : ℝ) 1) :=
+      hcont.mono (fun x hx => ⟨hx.1, by linarith [hx.2]⟩)
+    obtain ⟨a, ha, hfa⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1) hcont0
       (by rw [hf0, hf1]; exact ⟨hu0, huv.trans hv4⟩)
-    obtain ⟨b, hb, hfb⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1) hcont
+    obtain ⟨b, hb, hfb⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1) hcont0
       (by rw [hf0, hf1]; exact ⟨hu0.trans huv, hv4⟩)
     have hab : a ≤ b := by
       by_contra hlt; push_neg at hlt
@@ -416,9 +418,11 @@ lemma balG_two_branch_pullback (i : Fin 3) {u v : ℝ} (hu0 : 0 ≤ u) (huv : u 
       Or.inl ⟨hfa, hfb⟩⟩
   · -- Branch 1: [1, 3], decreasing 4 → 0
     have hsa := balG_two_branch_strictMono.2.1
-    obtain ⟨a, ha, hfa⟩ := intermediate_value_Icc' (by norm_num : (1 : ℝ) ≤ 3) hcont
+    have hcont1 : ContinuousOn (balG 2) (Set.Icc (1 : ℝ) 3) :=
+      hcont.mono (fun x hx => ⟨by linarith [hx.1], by linarith [hx.2]⟩)
+    obtain ⟨a, ha, hfa⟩ := intermediate_value_Icc' (by norm_num : (1 : ℝ) ≤ 3) hcont1
       (by rw [hf1, hf3]; exact ⟨hu0.trans huv, hv4⟩)
-    obtain ⟨b, hb, hfb⟩ := intermediate_value_Icc' (by norm_num : (1 : ℝ) ≤ 3) hcont
+    obtain ⟨b, hb, hfb⟩ := intermediate_value_Icc' (by norm_num : (1 : ℝ) ≤ 3) hcont1
       (by rw [hf1, hf3]; exact ⟨hu0, huv.trans hv4⟩)
     have hab : a ≤ b := by
       by_contra hlt; push_neg at hlt
@@ -429,9 +433,11 @@ lemma balG_two_branch_pullback (i : Fin 3) {u v : ℝ} (hu0 : 0 ≤ u) (huv : u 
       Or.inr ⟨hfa, hfb⟩⟩
   · -- Branch 2: [3, 4], increasing 0 → 4
     have hsm := balG_two_branch_strictMono.2.2
-    obtain ⟨a, ha, hfa⟩ := intermediate_value_Icc (by norm_num : (3 : ℝ) ≤ 4) hcont
+    have hcont2 : ContinuousOn (balG 2) (Set.Icc (3 : ℝ) 4) :=
+      hcont.mono (fun x hx => ⟨by linarith [hx.1], hx.2⟩)
+    obtain ⟨a, ha, hfa⟩ := intermediate_value_Icc (by norm_num : (3 : ℝ) ≤ 4) hcont2
       (by rw [hf3, hf4]; exact ⟨hu0, huv.trans hv4⟩)
-    obtain ⟨b, hb, hfb⟩ := intermediate_value_Icc (by norm_num : (3 : ℝ) ≤ 4) hcont
+    obtain ⟨b, hb, hfb⟩ := intermediate_value_Icc (by norm_num : (3 : ℝ) ≤ 4) hcont2
       (by rw [hf3, hf4]; exact ⟨hu0.trans huv, hv4⟩)
     have hab : a ≤ b := by
       by_contra hlt; push_neg at hlt
@@ -485,7 +491,8 @@ theorem balG_two_full_horseshoe_tracking (s : ℕ → Fin 3) :
   have hlim_t : Tendsto (fun k => (balG 2)^[t] (xs (φ k))) atTop (nhds ((balG 2)^[t] x)) :=
     (hcont_t.tendsto x).comp hφ_lim
   have hev : ∀ᶠ k in atTop, (balG 2)^[t] (xs (φ k)) ∈ horseInt (s t) :=
-    Filter.eventually_atTop.mpr ⟨t + 1, fun k hk => hxs_tr (φ k) t (lt_of_lt_of_le (by omega) (hφ_mono.id_le k))⟩
+    Filter.eventually_atTop.mpr ⟨t + 1, fun k hk =>
+      hxs_tr (φ k) t (lt_of_lt_of_le (Nat.lt_of_succ_le hk) (hφ_mono.id_le k))⟩
   exact (isClosed_horseInt (s t)).mem_of_tendsto hlim_t hev
 
 /-- **Universal Periodic Word Realization at `μ = 2`**: every period `p ≥ 1` and every word
@@ -522,7 +529,11 @@ theorem balG_two_periodic_word {p : ℕ} (hp : 0 < p) (w : Fin p → Fin 3) :
     have := hdiv (t / p) (t % p)
     rwa [Nat.div_add_mod] at this
   rw [hmod]
-  exact htr (t % p) (Nat.mod_lt t hp) x hx_ab
+  have hfin : (⟨(t % p) % p, Nat.mod_lt (t % p) hp⟩ : Fin p) = ⟨t % p, Nat.mod_lt t hp⟩ :=
+    Fin.ext (Nat.mod_mod t p)
+  have h1 := htr (t % p) (Nat.mod_lt t hp) x hx_ab
+  dsimp only [wext] at h1
+  rwa [hfin] at h1
 
 /-- **Exact Minimal Periods for ALL `p ≥ 1` at `μ = 2`**: since `I₀ = [0, 1]` and `I₂ = [3, 4]`
 are strictly disjoint, the periodic word `(2, 0, 0, ..., 0)` yields a point of exact minimal
@@ -539,7 +550,8 @@ theorem balG_two_all_minimal_periods {p : ℕ} (hp : 0 < p) :
     exact this
   have hxk0 : (balG 2)^[k] x ∈ Set.Icc (0 : ℝ) 1 := by
     have := htr k
-    rw [Nat.mod_eq_of_lt hkp] at this
+    have hfi : (⟨k % p, Nat.mod_lt k hp⟩ : Fin p) = ⟨k, hkp⟩ := Fin.ext (Nat.mod_eq_of_lt hkp)
+    rw [hfi] at this
     have hne : k ≠ 0 := by omega
     simp only [w, hne, ↓reduceIte, horseInt] at this
     exact this
@@ -585,11 +597,14 @@ theorem bilinear_balanced_mu_two_horseshoe {d : ℕ} (hd : 0 < d) {η z : ℝ}
   · intro p hp
     obtain ⟨x, hx, hper, hmin⟩ := balG_two_all_minimal_periods hp
     obtain ⟨a₀, ha₀⟩ := exists_balanced_vec_of_nonneg hd hη hx.1
+    have h0 : bilinA η a₀ a₀ = η * dotProduct a₀ a₀ := by
+      have := (balanced_loss_and_sharp (z := z) hη a₀ 0).1
+      simpa [bilinearVecIter, Function.iterate_zero_apply] using this
     refine ⟨a₀, ?_, fun k hk0 hkp => ?_⟩
-    · rw [(balanced_loss_and_sharp hη a₀ p).1, (balanced_loss_and_sharp hη a₀ 0).1, hμ2, ha₀]
-      simpa using hper
-    · rw [(balanced_loss_and_sharp hη a₀ k).1, (balanced_loss_and_sharp hη a₀ 0).1, hμ2, ha₀]
-      simpa using hmin k hk0 hkp
+    · rw [(balanced_loss_and_sharp hη a₀ p).1, h0, hμ2, ha₀]
+      exact hper
+    · rw [(balanced_loss_and_sharp hη a₀ k).1, h0, hμ2, ha₀]
+      exact hmin k hk0 hkp
 
 /-! ### 3. Sub-Escape Period-3 Orbit at `μ = 17/10 < 2` -/
 
@@ -682,21 +697,27 @@ theorem bilinear_balanced_subtwo_period3 {d : ℕ} (hd : 0 < d) {η z : ℝ}
       bilinA η (traj 0).1 (traj 0).2 < bilinA η (traj 1).1 (traj 1).2 ∧
       bilinA η (traj 1).1 (traj 1).2 < bilinA η (traj 2).1 (traj 2).2 ∧
       bilinA η (traj 3).1 (traj 3).2 = bilinA η (traj 0).1 (traj 0).2 := by
-  obtain ⟨_, x₀, hx₀, _, h01, h12, h30, _, _⟩ := balG_subtwo_period3
+  obtain ⟨_, x₀, hx₀, hf3_eq, h01, h12, _, _, _⟩ := balG_subtwo_period3
   obtain ⟨a₀, ha₀⟩ := exists_balanced_vec_of_nonneg hd hη (by linarith [hx₀.1])
+  have hA_at : ∀ t, bilinA η (bilinearVecIter η z a₀ a₀ t).1 (bilinearVecIter η z a₀ a₀ t).2 =
+      (balG (17 / 10))^[t] x₀ := fun t => by
+    rw [(balanced_loss_and_sharp hη a₀ t).1, hμ, ha₀]
   refine ⟨a₀, ?_, ?_, ?_⟩
-  · rw [(balanced_loss_and_sharp hη a₀ 0).1, (balanced_loss_and_sharp hη a₀ 1).1, hμ, ha₀]
-    simpa [Function.iterate_one] using h01
-  · rw [(balanced_loss_and_sharp hη a₀ 1).1, (balanced_loss_and_sharp hη a₀ 2).1, hμ, ha₀]
-    simpa [Function.iterate_succ_apply'] using h12
-  · rw [(balanced_loss_and_sharp hη a₀ 3).1, (balanced_loss_and_sharp hη a₀ 0).1, hμ, ha₀]
-    simpa using h30
+  · change bilinA η (bilinearVecIter η z a₀ a₀ 0).1 (bilinearVecIter η z a₀ a₀ 0).2 <
+        bilinA η (bilinearVecIter η z a₀ a₀ 1).1 (bilinearVecIter η z a₀ a₀ 1).2
+    rw [hA_at 0, hA_at 1]; exact h01
+  · change bilinA η (bilinearVecIter η z a₀ a₀ 1).1 (bilinearVecIter η z a₀ a₀ 1).2 <
+        bilinA η (bilinearVecIter η z a₀ a₀ 2).1 (bilinearVecIter η z a₀ a₀ 2).2
+    rw [hA_at 1, hA_at 2]; exact h12
+  · change bilinA η (bilinearVecIter η z a₀ a₀ 3).1 (bilinearVecIter η z a₀ a₀ 3).2 =
+        bilinA η (bilinearVecIter η z a₀ a₀ 0).1 (bilinearVecIter η z a₀ a₀ 0).2
+    rw [hA_at 3, hA_at 0]; exact hf3_eq
 
 /-! ### 4. Universal 2D Unbalanced Two-Sided Triple-Exponential Blowup Basins -/
 
 /-- Exact rational inequality powering both 2D unbalanced blowup wedges:
 `r (r - 1)² - (r + 1)² (r - 8) - 4 (r - 1)² = 24 r + 4 > 0` for all `r ≥ 1`. -/
-lemma blowup_ratio_step {r q : ℝ} (hr : 1 < r) (hq_nn : 0 ≤ q) (hq_le : q ≤ 1 - 8 / r) :
+lemma blowup_ratio_step {r q : ℝ} (hr : 1 < r) (_hq_nn : 0 ≤ q) (hq_le : q ≤ 1 - 8 / r) :
     ((r + 1) / (r - 1)) ^ 2 * q ≤ 1 - 4 / r := by
   have hr_pos : 0 < r := by linarith
   have hrm_pos : 0 < r - 1 := by linarith
@@ -764,11 +785,13 @@ theorem abStep_excessB_blowup {μ A₀ B₀ : ℝ} (hμ : 0 < μ) (hA₀ : 0 ≤
         rw [this]
         have hBr : (1 / 2 : ℝ) ≤ B / rv := by
           rw [le_div_iff₀ hrv_pos]; linarith
-        nlinarith [sq_nonneg (rv - 1)]
-      have h2 : rv ^ 2 ≤ 2 * (rv - 1) ^ 2 := by nlinarith
+        nlinarith only [sq_nonneg (rv - 1), hBr]
+      have h2 : rv ^ 2 ≤ 2 * (rv - 1) ^ 2 := by nlinarith only [hr4']
       dsimp only [rv']; linarith
-    have h2r : 2 * rv ≤ rv' := by nlinarith
-    have hr4_next : 4 ≤ rv' := by nlinarith
+    have h2r : 2 * rv ≤ rv' := by
+      have : 2 * rv ≤ rv ^ 2 := by nlinarith only [hr4']
+      linarith
+    have hr4_next : 4 ≤ rv' := by linarith
     have hrμ_next : 2 * μ ≤ rv' := by linarith
     have hrat_next : 8 * q.2 ≤ rv' * (q.2 - q.1) := by
       have h1 : 4 * q.2 ≤ rv * (q.2 - q.1) := by
@@ -776,7 +799,10 @@ theorem abStep_excessB_blowup {μ A₀ B₀ : ℝ} (hμ : 0 < μ) (hA₀ : 0 ≤
         field_simp [hrv_pos.ne'] at this; linarith
       have hq2_gt_q1 : 0 ≤ q.2 - q.1 := by
         have := mul_nonneg (by positivity : (0 : ℝ) ≤ 4 / rv) hq2_pos.le; linarith
-      nlinarith
+      calc 8 * q.2 = 2 * (4 * q.2) := by ring
+        _ ≤ 2 * (rv * (q.2 - q.1)) := mul_le_mul_of_nonneg_left h1 (by norm_num)
+        _ = (2 * rv) * (q.2 - q.1) := by ring
+        _ ≤ rv' * (q.2 - q.1) := mul_le_mul_of_nonneg_right h2r hq2_gt_q1
     exact ⟨hq1_nn, hq2_pos, hsq_ge, hr4_next, hrμ_next, hrat_next, hq2.symm⟩
   have hinv : ∀ t, 0 ≤ (seq t).1 ∧ 0 < (seq t).2 ∧ 4 ≤ r t ∧ 2 * μ ≤ r t ∧
       8 * (seq t).2 ≤ r t * ((seq t).2 - (seq t).1) := by
@@ -800,7 +826,7 @@ theorem abStep_excessB_blowup {μ A₀ B₀ : ℝ} (hμ : 0 < μ) (hA₀ : 0 ≤
     | succ m ih =>
         calc (4 : ℝ) ^ (2 ^ (m + 1)) = ((4 : ℝ) ^ (2 ^ m)) ^ 2 := by
               rw [pow_succ, pow_mul]
-          _ ≤ (r m) ^ 2 := by nlinarith [show (0 : ℝ) ≤ (4 : ℝ) ^ (2 ^ m) by positivity]
+          _ ≤ (r m) ^ 2 := by nlinarith only [ih, show (0 : ℝ) ≤ (4 : ℝ) ^ (2 ^ m) by positivity]
           _ ≤ r (m + 1) := hsq m
   have hBstep : ∀ t, (r t - 1) ^ 2 * (seq t).2 = (seq (t + 1)).2 := fun t => by
     have hst : seq (t + 1) = abStep μ (seq t) := Function.iterate_succ_apply' _ _ _
@@ -815,7 +841,7 @@ lemma abStep_excessB_cubic_of_half {μ A B : ℝ} (hμ : 0 < μ) (hB : 0 < B) (h
     (1 / 4 : ℝ) * B ^ 3 ≤ (abStep μ (A, B)).2 := by
   unfold abStep; dsimp only
   have hfac : B / 2 ≤ -(1 + (A - B - μ)) := by linarith
-  have hsq : (B / 2) ^ 2 ≤ (1 + (A - B - μ)) ^ 2 := by nlinarith
+  have hsq : (B / 2) ^ 2 ≤ (1 + (A - B - μ)) ^ 2 := by nlinarith only [hfac, hB]
   have := mul_le_mul_of_nonneg_right hsq hB.le
   linarith
 
@@ -869,11 +895,13 @@ theorem abStep_excessA_blowup {μ A₀ B₀ : ℝ} (hμ : 0 < μ) (hA₀ : 0 < A
         rw [this]
         have hAr : (1 : ℝ) ≤ A / Rv := by
           rw [le_div_iff₀ hRv_pos]; linarith
-        nlinarith [sq_nonneg (Rv - 1)]
-      have h2 : Rv ^ 2 + μ ≤ 4 * (Rv - 1) ^ 2 := by nlinarith
+        nlinarith only [sq_nonneg (Rv - 1), hAr]
+      have h2 : Rv ^ 2 + μ ≤ 4 * (Rv - 1) ^ 2 := by nlinarith only [hR4', hRμ']
       dsimp only [Rv']; linarith
-    have h2R : 2 * Rv ≤ Rv' := by nlinarith
-    have hR4_next : 4 ≤ Rv' := by nlinarith
+    have h2R : 2 * Rv ≤ Rv' := by
+      have : 2 * Rv ≤ Rv ^ 2 := by nlinarith only [hR4']
+      linarith
+    have hR4_next : 4 ≤ Rv' := by linarith
     have hRμ_next : 2 * μ ≤ Rv' := by linarith
     have hrat_next : 8 * q.1 ≤ Rv' * (q.1 - q.2) := by
       have h1 : 4 * q.1 ≤ Rv * (q.1 - q.2) := by
@@ -881,7 +909,10 @@ theorem abStep_excessA_blowup {μ A₀ B₀ : ℝ} (hμ : 0 < μ) (hA₀ : 0 < A
         field_simp [hRv_pos.ne'] at this; linarith
       have hq1_gt_q2 : 0 ≤ q.1 - q.2 := by
         have := mul_nonneg (by positivity : (0 : ℝ) ≤ 4 / Rv) hq1_pos.le; linarith
-      nlinarith
+      calc 8 * q.1 = 2 * (4 * q.1) := by ring
+        _ ≤ 2 * (Rv * (q.1 - q.2)) := mul_le_mul_of_nonneg_left h1 (by norm_num)
+        _ = (2 * Rv) * (q.1 - q.2) := by ring
+        _ ≤ Rv' * (q.1 - q.2) := mul_le_mul_of_nonneg_right h2R hq1_gt_q2
     exact ⟨hq1_pos, hq2_nn, hsq_ge, hR4_next, hRμ_next, hrat_next, hq1.symm⟩
   have hinv : ∀ t, 0 < (seq t).1 ∧ 0 ≤ (seq t).2 ∧ 4 ≤ R t ∧ 2 * μ ≤ R t ∧
       8 * (seq t).1 ≤ R t * ((seq t).1 - (seq t).2) := by
@@ -905,7 +936,7 @@ theorem abStep_excessA_blowup {μ A₀ B₀ : ℝ} (hμ : 0 < μ) (hA₀ : 0 < A
     | succ m ih =>
         calc (4 : ℝ) ^ (2 ^ (m + 1)) = ((4 : ℝ) ^ (2 ^ m)) ^ 2 := by
               rw [pow_succ, pow_mul]
-          _ ≤ (R m) ^ 2 := by nlinarith [show (0 : ℝ) ≤ (4 : ℝ) ^ (2 ^ m) by positivity]
+          _ ≤ (R m) ^ 2 := by nlinarith only [ih, show (0 : ℝ) ≤ (4 : ℝ) ^ (2 ^ m) by positivity]
           _ ≤ R (m + 1) := hsq m
   have hAstep : ∀ t, (R t - 1) ^ 2 * (seq t).1 = (seq (t + 1)).1 := fun t => by
     have hst : seq (t + 1) = abStep μ (seq t) := Function.iterate_succ_apply' _ _ _
@@ -949,14 +980,17 @@ theorem bilinear_unbalanced_excessB_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η)
       ((abStep (η * z))^[t] (bilinA η a₀ b₀, bilinB η a₀ b₀)).1 + η * z := by
     intro t
     have h1 := (bilinearVec_AB_exact_step η z (traj t).1 (traj t).2).2.2.1
-    have hA := congr_arg Prod.fst (hAB_eq t)
-    have hB := congr_arg Prod.snd (hAB_eq t)
+    have hA : bilinA η (traj t).1 (traj t).2 =
+        ((abStep (η * z))^[t] (bilinA η a₀ b₀, bilinB η a₀ b₀)).1 := congr_arg Prod.fst (hAB_eq t)
+    have hB : bilinB η (traj t).1 (traj t).2 =
+        ((abStep (η * z))^[t] (bilinA η a₀ b₀, bilinB η a₀ b₀)).2 := congr_arg Prod.snd (hAB_eq t)
     dsimp only [r]; rw [h1, hA, hB]; ring
   have hpow : ∀ t, (4 : ℝ) ^ (2 ^ t) ≤ r t := fun t => by rw [hr_eq t]; exact hb.2.2.1 t
   have hr_lim : Tendsto r atTop atTop := tendsto_atTop_mono hpow tendsto_four_pow_two_pow_atTop
   have hB_lim : Tendsto (fun t => bilinB η (traj t).1 (traj t).2) atTop atTop :=
     tendsto_atTop_mono (fun t => by
-      have hB := congr_arg Prod.snd (hAB_eq t)
+      have hB : bilinB η (traj t).1 (traj t).2 =
+          ((abStep (η * z))^[t] (bilinA η a₀ b₀, bilinB η a₀ b₀)).2 := congr_arg Prod.snd (hAB_eq t)
       have hi := hb.1 t
       rw [hB]
       have : r t / 2 ≤ ((abStep (η * z))^[t] (bilinA η a₀ b₀, bilinB η a₀ b₀)).2 := by
@@ -972,7 +1006,7 @@ theorem bilinear_unbalanced_excessB_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η)
     have hsq : Tendsto (fun t => (r t) ^ 2) atTop atTop :=
       tendsto_atTop_mono (fun t => by
         have : 4 ≤ r t := by rw [hr_eq t]; exact (hb.1 t).2.2.1
-        nlinarith) hr_lim
+        nlinarith only [this]) hr_lim
     exact hsq.atTop_div_const (by positivity)
   have hS_lim : Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop :=
     tendsto_atTop_mono (fun t => by
@@ -1013,14 +1047,17 @@ theorem bilinear_unbalanced_excessA_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η)
       ((abStep (η * z))^[t] (bilinA η a₀ b₀, bilinB η a₀ b₀)).2 - η * z := by
     intro t
     have h1 := (bilinearVec_AB_exact_step η z (traj t).1 (traj t).2).2.2.1
-    have hA := congr_arg Prod.fst (hAB_eq t)
-    have hB := congr_arg Prod.snd (hAB_eq t)
+    have hA : bilinA η (traj t).1 (traj t).2 =
+        ((abStep (η * z))^[t] (bilinA η a₀ b₀, bilinB η a₀ b₀)).1 := congr_arg Prod.fst (hAB_eq t)
+    have hB : bilinB η (traj t).1 (traj t).2 =
+        ((abStep (η * z))^[t] (bilinA η a₀ b₀, bilinB η a₀ b₀)).2 := congr_arg Prod.snd (hAB_eq t)
     dsimp only [R]; rw [h1, hA, hB]
   have hpow : ∀ t, (4 : ℝ) ^ (2 ^ t) ≤ R t := fun t => by rw [hR_eq t]; exact hb.2.2.1 t
   have hR_lim : Tendsto R atTop atTop := tendsto_atTop_mono hpow tendsto_four_pow_two_pow_atTop
   have hA_lim : Tendsto (fun t => bilinA η (traj t).1 (traj t).2) atTop atTop :=
     tendsto_atTop_mono (fun t => by
-      have hA := congr_arg Prod.fst (hAB_eq t)
+      have hA : bilinA η (traj t).1 (traj t).2 =
+          ((abStep (η * z))^[t] (bilinA η a₀ b₀, bilinB η a₀ b₀)).1 := congr_arg Prod.fst (hAB_eq t)
       have hi := hb.1 t
       rw [hA, hR_eq t]; linarith [hi.2.1, hμ]) hR_lim
   have hL_lim : Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop atTop := by
@@ -1033,7 +1070,7 @@ theorem bilinear_unbalanced_excessA_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η)
     have hsq : Tendsto (fun t => (R t) ^ 2) atTop atTop :=
       tendsto_atTop_mono (fun t => by
         have : 4 ≤ R t := by rw [hR_eq t]; exact (hb.1 t).2.2.1
-        nlinarith) hR_lim
+        nlinarith only [this]) hR_lim
     exact hsq.atTop_div_const (by positivity)
   have hS_lim : Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop atTop :=
     tendsto_atTop_mono (fun t => by
@@ -1061,6 +1098,7 @@ theorem bilinear_unbalanced_wedge_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η) (
   intro traj
   have hReq := (bilinearVec_AB_exact_step η z a₀ b₀).2.2.1
   have hμ : 0 < η * z := mul_pos hη hz
+  rw [← sq_abs] at hwedge
   by_cases hneg : η * bilinearRes z a₀ b₀ < 0
   · have habs : |η * bilinearRes z a₀ b₀| = bilinB η a₀ b₀ - bilinA η a₀ b₀ + η * z := by
       rw [abs_of_neg hneg, hReq]; ring
@@ -1087,7 +1125,7 @@ theorem bilinear_unbalanced_wedge_blowup {d : ℕ} {η z : ℝ} (hη : 0 < η) (
 2. `μ = 17/10 < 2` sub-escape Period-3 orbit inside invariant `[0, 2916/1000] ⊂ [0, 37/10]`;
 3. `μ = 5/2 > 2` peak blowup (`A₀ = 7/6`, 1-step escape past `9/2`);
 4. 2D unbalanced excess-`B` wedge blowup (`μ = 1/2, B₀ = 1000, A₀ = 900.5, A₀/B₀ = 0.9005`);
-5. 2D unbalanced excess-`A` wedge blowup (`μ = 1/2, A₀ = 1000, B₀ = 899.5, B₀/A₀ = 0.8995`). -/
+5. 2D unbalanced excess-`A` wedge blowup (`μ = 1/2, A₀ = 1000, B₀ = 1799/2, B₀/A₀ = 0.8995`). -/
 theorem o58_bilinear_horseshoe_and_blowup_witness :
     -- (1) μ = 2 balanced exact minimal periods 3 and 4
     (∃ a₀ : Fin 2 → ℝ,
@@ -1135,12 +1173,12 @@ theorem o58_bilinear_horseshoe_and_blowup_witness :
     constructor
     · unfold bilinA bilinearAlpha
       simp only [dotProduct, Fin.sum_univ_two, Pi.add_apply, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons, add_neg_cancel, mul_zero, add_zero]
+        Matrix.cons_val_one, add_neg_cancel, mul_zero, add_zero]
       have hsq : Real.sqrt x * Real.sqrt x = x := Real.mul_self_sqrt hx
       nlinarith
     · unfold bilinB bilinearBeta
       simp only [dotProduct, Fin.sum_univ_two, Pi.sub_apply, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons, sub_self, mul_zero, zero_add, sub_neg_eq_add]
+        Matrix.cons_val_one, sub_self, mul_zero, zero_add, sub_neg_eq_add]
       have hsq : Real.sqrt y * Real.sqrt y = y := Real.mul_self_sqrt hy
       nlinarith
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
