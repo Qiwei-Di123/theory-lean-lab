@@ -1019,9 +1019,11 @@ theorem m42_multidim_chinchilla_relu_ntk_witness :
       Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 4), ← Real.sqrt_eq_rpow, hsqrt4]
     norm_num
   rw [hN2, hD2, hL1] at hc
-  refine ⟨⟨curse_of_dim_exponent_drop (α := (1 : ℝ)) (s := (2 : ℝ)) (by decide : 2 < 3) (by norm_num),
-           curse_of_dim_exponent_drop (α := (1 : ℝ)) (s := (2 : ℝ)) (by decide : 1 < 2) (by norm_num)⟩,
+  refine ⟨⟨by simpa only [Nat.cast_ofNat] using
+              curse_of_dim_exponent_drop (α := (1 : ℝ)) (s := (2 : ℝ)) (by decide : 2 < 3) (by norm_num),
+           by simpa only [Nat.cast_ofNat, Nat.cast_one] using
+              curse_of_dim_exponent_drop (α := (1 : ℝ)) (s := (2 : ℝ)) (by decide : 1 < 2) (by norm_num)⟩,
     ⟨hc.2.2.2.2.1, by simp [chinchillaLoss, Real.rpow_neg_one]; norm_num, hc.2.2.2.2.2⟩,
-    ⟨by simpa using heaviside_ntk_eq_min 3 1 2, (diffMat_sq_mul_reluMat 3).1, (diffMat_sq_mul_reluMat 3).2⟩⟩
+    ⟨by rw [heaviside_ntk_eq_min]; norm_num, (diffMat_sq_mul_reluMat 3).1, (diffMat_sq_mul_reluMat 3).2⟩⟩
 
 end TheoryLab.NNSubRiemannian.M42ScalingAndNTK
