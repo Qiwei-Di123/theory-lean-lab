@@ -307,7 +307,7 @@ lemma exists_orth_map_e0_to_unit {p : ℕ} (hp : 1 ≤ p) {u : Fin p → ℝ} (h
     have hv_ne : v ≠ 0 := sub_ne_zero.mpr heq
     have hv_pos : 0 < sqNormVec v := sqNormVec_pos_of_ne_zero hv_ne
     have hdot_ve0 : dotProduct v e0 = u ⟨0, by omega⟩ - 1 := by
-      simp [v, e0, dotProduct_sub]
+      simp [v, e0]
     have hv_sq : sqNormVec v = 2 * (1 - u ⟨0, by omega⟩) := by
       unfold sqNormVec
       have h1 : ∑ i : Fin p, (u i - e0 i) ^ 2 =
@@ -357,7 +357,7 @@ lemma exists_orth_map_e0_to_unit {p : ℕ} (hp : 1 ≤ p) {u : Fin p → ℝ} (h
       have hcancel : 2 / sqNormVec v * (v i * (u ⟨0, by omega⟩ - 1)) = -v i := by
         rw [hv_sq]; have hne : 1 - u ⟨0, by omega⟩ ≠ 0 := by linarith
         field_simp [hne]; ring
-      rw [hcancel]; dsimp only [v]; ring
+      rw [hcancel]; dsimp only [v]; simp only [Pi.sub_apply]; ring
     exact ⟨Q, by rw [hQ_symm]; exact hQQ, by rw [hQ_symm]; exact hQQ, hQe0⟩
 
 private lemma stdGaussMeasure_dropCoord {k : ℕ} (c : Fin (k + 1))
@@ -368,7 +368,7 @@ private lemma stdGaussMeasure_dropCoord {k : ℕ} (c : Fin (k + 1))
   have hmp := volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) c
   have hpre : (fun (z : Fin (k + 1) → ℝ) (i : Fin k) => z (c.succAbove i)) ⁻¹' A =
       e ⁻¹' (Set.univ ×ˢ A) := by
-    ext z; simp [e, MeasurableEquiv.piFinSuccAbove, Fin.removeNth]
+    ext z; simp only [Set.mem_preimage, Set.mem_prod, Set.mem_univ, true_and, e, MeasurableEquiv.piFinSuccAbove_apply]; exact Iff.of_eq (congrArg (· ∈ A) (funext fun i => (Fin.removeNth_apply c z i).symm))
   rw [hpre, stdGaussMeasure, stdGaussMeasure,
       withDensity_apply _ (e.measurable (MeasurableSet.univ.prod hA)),
       withDensity_apply _ hA]
@@ -461,7 +461,7 @@ private lemma stdGaussMeasure_margin_inj :
       exact hmp.measure_preimage hS.nullMeasurableSet
 
 /-- Marginalization of the first `n` coordinates of `stdGaussMeasure (n * p)` gives `stdGaussMeasure n`. -/
-private lemma stdGaussMeasure_first_col_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
+private lemma stdGaussMeasure_first_col_tail {n p : ℕ} (_hn : 1 ≤ n) (hp : 1 ≤ p)
     {S : Set (Fin n → ℝ)} (hS : MeasurableSet S) :
     stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
       (fun i : Fin n => matOfVec n p z i ⟨0, by omega⟩) ∈ S} = stdGaussMeasure n S := by
@@ -1326,9 +1326,7 @@ theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
           (1 / (n : ℝ) ^ 2) * ((∑ i : Fin n, (z i ^ 2 - 1)) * (∑ i : Fin n, (z i ^ 2 - 1)) *
             stdGaussDensity n z) by ring]
     congr 1; rw [Finset.sum_mul, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun i _ => by
-      rw [Finset.mul_sum, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun j _ => by ring
+    exact Finset.sum_congr rfl fun i _ => by rw [Finset.mul_sum, Finset.sum_mul]
   rw [htoReal, integral_const_mul, integral_finset_sum _ fun i _ =>
     integrable_finset_sum _ fun j _ => (hpair i j).1]
   have hsum : ∑ i : Fin n, ∫ z : Fin n → ℝ, ∑ j : Fin n,
