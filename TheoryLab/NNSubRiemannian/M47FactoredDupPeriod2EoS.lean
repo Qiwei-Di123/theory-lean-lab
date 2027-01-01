@@ -99,8 +99,7 @@ theorem factoredDup_balanced_period2_of_gt {p r η : ℝ} (hr : 0 < r) (hrp : r 
     ht1.eventually (gt_mem_nhds (by linarith))
   have hev2 : ∀ᶠ x in 𝓝[≠] xs, 0 < ((f (f x) - x) - (f (f xs) - xs)) / (x - xs) :=
     ht2.eventually (lt_mem_nhds hlam2_pos)
-  have hev_both := Metric.eventually_nhdsWithin_iff.mp (hev1.and hev2)
-  obtain ⟨δ, hδ_pos, hδ⟩ := hev_both
+  obtain ⟨δ, hδ_pos, hδ⟩ := Metric.mem_nhdsWithin_iff.mp (hev1.and hev2)
   let ε : ℝ := min (δ / 2) (xs / 2)
   have hε_pos : 0 < ε := lt_min (by linarith) (by linarith)
   have hε_lt_δ : ε < δ := lt_of_le_of_lt (min_le_left _ _) (by linarith)
@@ -111,7 +110,7 @@ theorem factoredDup_balanced_period2_of_gt {p r η : ℝ} (hr : 0 < r) (hrp : r 
   have hxR_dist : dist xR xs < δ := by
     rw [Real.dist_eq, show xR - xs = -ε by dsimp only [xR]; ring, abs_neg, abs_of_pos hε_pos]
     exact hε_lt_δ
-  have hcond := hδ hxR_dist hxR_lt.ne
+  have hcond := hδ ⟨by rwa [Metric.mem_ball], hxR_lt.ne⟩
   have hfxR_gt : xs < f xR := by
     have h1 : (f xR - xs) / (xR - xs) < 0 := by simpa [hfix] using hcond.1
     have hden : xR - xs < 0 := by linarith
@@ -275,7 +274,7 @@ theorem m47_factored_period2_eos_witness :
     rwa [Real.log_exp] at this
   have hη_lo : 1 / (Real.log ((3 : ℝ) / 1) * (((3 : ℝ) / (3 + 1)) * (1 - 3 / (3 + 1)))) < 6 := by
     rw [div_one]; norm_num
-    rw [div_lt_iff₀ (by linarith)]
+    rw [← div_eq_mul_inv, div_lt_iff₀ (by linarith : (0 : ℝ) < Real.log 3)]
     linarith
   have hδ_half : Real.exp (1 / 2) < (3 : ℝ) / 1 := by
     have h1 : Real.exp (1 / 2) < Real.exp 1 := Real.exp_lt_exp.mpr (by norm_num)
@@ -286,7 +285,7 @@ theorem m47_factored_period2_eos_witness :
   obtain ⟨x₁, x₂, hx₁0, hx₁s, hx₂s, hf1, hf2, hL1, hL2⟩ :=
     factoredDup_balanced_period2_of_gt (p := 3) (r := 1) (η := 6)
       (by norm_num) (by norm_num) hη_lo
-  exact ⟨by simpa using hη_lo,
+  exact ⟨by norm_num at hη_lo ⊢; linarith,
     ⟨x₁, x₂, hx₁0, by simpa using hx₁s, by simpa using hx₂s, hf1, hf2,
       by simpa [show (3 : ℝ) / (3 + 1) = 3 / 4 by norm_num] using hL1,
       by simpa [show (3 : ℝ) / (3 + 1) = 3 / 4 by norm_num] using hL2⟩,
