@@ -209,7 +209,8 @@ theorem hasDerivAt_swigluEmpLoss_a {m d N : ℕ} (lam : ℝ)
           ∑ l ∈ Finset.univ.erase j, (a l ^ 2 + ∑ k : Fin d, (g l k ^ 2 + v l k ^ 2)) :=
         Finset.sum_congr rfl fun l hl => by simp [Function.update_of_ne (Finset.ne_of_mem_erase hl)]
       rw [hr]; ring
-    rw [hrew]
+    have hrew' := funext fun t => congrArg ((lam / 2) * ·) (congrFun hrew t)
+    rw [hrew']
     convert (((hasDerivAt_pow 2 (a j)).add_const _).const_mul (lam / 2)) using 1; ring
   convert hloss.add hreg using 1
   simp_rw [mul_assoc]; rw [← Finset.mul_sum]; ring
@@ -268,7 +269,8 @@ theorem hasDerivAt_swigluEmpLoss_g {m d N : ℕ} (lam : ℝ)
         Finset.sum_congr rfl fun l hl => by
           simp [Function.update_of_ne (Finset.ne_of_mem_erase hl)]
       rw [hr, Finset.sum_add_distrib]; ring
-    rw [hrew]
+    have hrew' := funext fun t => congrArg ((lam / 2) * ·) (congrFun hrew t)
+    rw [hrew']
     convert ((hasDerivAt_sum_update_sq (g j) k).add_const _).const_mul (lam / 2) using 1; ring
   convert hloss.add hreg using 1
   simp_rw [mul_assoc]; rw [← Finset.mul_sum]; ring
@@ -324,7 +326,8 @@ theorem hasDerivAt_swigluEmpLoss_v {m d N : ℕ} (lam : ℝ)
         Finset.sum_congr rfl fun l hl => by
           simp [Function.update_of_ne (Finset.ne_of_mem_erase hl)]
       rw [hr, Finset.sum_add_distrib]; ring
-    rw [hrew]
+    have hrew' := funext fun t => congrArg ((lam / 2) * ·) (congrFun hrew t)
+    rw [hrew']
     convert ((hasDerivAt_sum_update_sq (v j) k).add_const _).const_mul (lam / 2) using 1; ring
   convert hloss.add hreg using 1
   simp_rw [mul_assoc]; rw [← Finset.mul_sum]; ring
@@ -1005,7 +1008,7 @@ lemma condSel_sublevel_grad_floor {L1 S : ℝ} (hL1 : L1 < 1 / 8) :
           unfold condSelLoss at hle; nlinarith [sq_nonneg (c ^ 2 * silu (-s))]
         have habs : |c ^ 2 * silu s - 1| ≤ 2 * Real.sqrt L1 := by
           have hr2 : (2 * Real.sqrt L1) ^ 2 = 4 * L1 := by rw [mul_pow, Real.sq_sqrt hL1_pos.le]; ring
-          nlinarith [sq_abs (c ^ 2 * silu s - 1), abs_nonneg (c ^ 2 * silu s - 1)]
+          exact le_of_sq_le_sq (by rw [sq_abs, hr2]; exact hsq_bd) (by positivity)
         have ⟨hlo_w, hhi_w⟩ := abs_le.mp habs
         have hcs_lo : a_lo ≤ c ^ 2 * silu s := by dsimp only [a_lo]; linarith
         have hcs_hi : c ^ 2 * silu s ≤ a_hi := by dsimp only [a_hi]; linarith
@@ -1469,14 +1472,14 @@ theorem multiCondSel_gf_global_conv {k : ℕ} {w : Fin k → ℝ} (hw : ∀ r, w
       exact hd.congr_deriv (by
         simp only [cr, sr, id_eq]
         rw [neg_mul, mul_assoc, mul_comm (condSelGradC _ _), ← mul_assoc,
-            show w r ^ 2 * (1 / w r ^ 2) = 1 by field_simp [hwr.ne'], one_mul])
+            mul_one_div_cancel hwr.ne', one_mul])
     have hsr_ode : ∀ τ : ℝ, 0 ≤ τ → HasDerivAt sr (-condSelGradS (cr τ) (sr τ)) τ := fun τ hτ => by
       have hd := (hs_ode r (τ / w r ^ 2) (div_nonneg hτ hwr.le)).comp τ
         ((hasDerivAt_id τ).div_const (w r ^ 2))
       exact hd.congr_deriv (by
         simp only [cr, sr, id_eq]
         rw [neg_mul, mul_assoc, mul_comm (condSelGradS _ _), ← mul_assoc,
-            show w r ^ 2 * (1 / w r ^ 2) = 1 by field_simp [hwr.ne'], one_mul])
+            mul_one_div_cancel hwr.ne', one_mul])
     have hconv := swiglu_condSel_gf_global_conv
       (by simpa [cr] using hc0 r) (by simpa [cr, sr] using hL0 r) hcr_ode hsr_ode
     have hscale : Tendsto (fun t : ℝ => w r ^ 2 * t) atTop atTop :=
