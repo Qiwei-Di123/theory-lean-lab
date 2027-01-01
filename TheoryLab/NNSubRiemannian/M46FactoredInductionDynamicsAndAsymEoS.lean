@@ -60,19 +60,19 @@ private lemma selSigmoid_strictMono : StrictMono selSigmoid := fun a b hab => by
   have hb : 0 < 1 + Real.exp (-b) := by positivity
   have hlt : 1 + Real.exp (-b) < 1 + Real.exp (-a) := by
     linarith [Real.exp_lt_exp.mpr (show -b < -a by linarith)]
-  exact one_div_lt_one_div_of_lt hb hlt
+  exact inv_strictAnti₀ hb hlt
 
 private lemma continuous_selSigmoid : Continuous selSigmoid := by
   unfold selSigmoid
-  exact continuous_const.div
-    (continuous_const.add (Real.continuous_exp.comp continuous_neg)) (fun x => by positivity)
+  exact Continuous.inv₀ (continuous_const.add (Real.continuous_exp.comp continuous_neg))
+    (fun x => by positivity)
 
 private lemma continuous_dupLogitCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) :
     Continuous (dupLogitCE p r) := by
   have heq : dupLogitCE p r = fun x => Real.log (1 + Real.exp x) - (p / (p + r)) * x :=
     funext (dupLogitCE_eq_lse hp hr)
   rw [heq]
-  exact (Real.continuous_log.comp' (continuous_const.add Real.continuous_exp)
+  exact (Continuous.log (continuous_const.add Real.continuous_exp)
     (fun x => by positivity)).sub (continuous_const.mul continuous_id)
 
 private lemma selSigmoid_eq_at_log {p r : ℝ} (hp : 0 < p) (hr : 0 < r) :
@@ -123,7 +123,7 @@ private lemma hasDerivAt_posPartSq (x : ℝ) :
     rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hh
     have hnn : 0 ≤ max 0 h := le_max_left 0 h
     have hle : max 0 h ≤ |h| := max_le (abs_nonneg h) (le_abs_self h)
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (max 0 h))]
+    simp only [smul_zero, sub_zero, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (max 0 h))]
     nlinarith [sq_abs h]
   · have hev : (fun t : ℝ => (max 0 t) ^ 2) =ᶠ[𝓝 x] fun t => t ^ 2 :=
       Filter.eventually_of_mem (Ioi_mem_nhds hx) fun t ht => by
@@ -230,8 +230,8 @@ lemma logit_diff_gt_secant {π t : ℝ} (hπ0 : 0 < π) (hπ1 : π < 1)
     have hsm : s ∈ Set.Ioo 0 t := by rwa [interior_Icc] at hs
     rw [(hderiv s (Set.Ioo_subset_Icc_self hsm)).deriv]
     have h1m : 0 < 1 - π := by linarith
-    have hp2 : 0 < π ^ 2 - s ^ 2 := by nlinarith [hsm.1, hsm.2]
-    have hq2 : 0 < (1 - π) ^ 2 - s ^ 2 := by nlinarith [hsm.1, hsm.2]
+    have hp2 : 0 < π ^ 2 - s ^ 2 := by nlinarith [hsm.1, hsm.2, htπ]
+    have hq2 : 0 < (1 - π) ^ 2 - s ^ 2 := by nlinarith [hsm.1, hsm.2, ht1π]
     positivity
   have hpos : 0 < φ t := by
     have h0 : φ 0 = 0 := by dsimp only [φ]; ring
@@ -251,7 +251,6 @@ private lemma log_sig_ratio (δ : ℝ) :
   have hrat : (1 + Real.exp (-δ))⁻¹ / (1 - (1 + Real.exp (-δ))⁻¹) = Real.exp δ := by
     field_simp [hden.ne', h1.ne']
     linarith
-  simp only [one_div]
   rw [hrat, Real.log_exp]
 
 private lemma dupLogitGDStep_two_step_neg {p r η : ℝ} (hp : 0 < p) (hr : 0 < r) (hη : 0 < η) :
@@ -273,8 +272,8 @@ private lemma dupLogitGDStep_two_step_neg {p r η : ℝ} (hp : 0 < p) (hr : 0 < 
   set R : ℝ := max (max (Real.log (p / r) + 1) (M + 1)) (M + η + 1)
   have hR_gt : Real.log (p / r) < R :=
     lt_of_lt_of_le (by linarith) (le_trans (le_max_left _ _) (le_max_left _ _))
-  have hR_M : M ≤ R := by linarith [le_max_right (Real.log (p / r) + 1) (M + 1),
-    le_max_left (max (Real.log (p / r) + 1) (M + 1)) (M + η + 1)]
+  have hR_M : M ≤ R :=
+    le_trans (by linarith) (le_trans (le_max_right _ _) (le_max_left _ _))
   have hR_gM : M ≤ dupLogitGDStep p r η R := by
     have hs1 : selSigmoid R < 1 := (selSigmoid_bounds R).2
     have hbd : M + η + 1 ≤ R := le_max_right _ _
@@ -303,8 +302,8 @@ private lemma dupLogitGDStep_two_step_pos {p r η : ℝ} (hp : 0 < p) (hr : 0 < 
   set L : ℝ := min (min (Real.log (p / r) - 1) (M - 1)) (M - η - 1)
   have hL_lt : L < Real.log (p / r) :=
     lt_of_le_of_lt (le_trans (min_le_left _ _) (min_le_left _ _)) (by linarith)
-  have hL_M : L ≤ M := by linarith [min_le_right (Real.log (p / r) - 1) (M - 1),
-    min_le_left (min (Real.log (p / r) - 1) (M - 1)) (M - η - 1)]
+  have hL_M : L ≤ M :=
+    le_trans (le_trans (min_le_left _ _) (min_le_right _ _)) (by linarith)
   have hL_gM : dupLogitGDStep p r η L ≤ M := by
     have hs0 : 0 < selSigmoid L := (selSigmoid_bounds L).1
     have hπ1 : π < 1 := (div_lt_one hpr).mpr (by linarith)
@@ -353,9 +352,14 @@ theorem dupLogitCE_asym_period2_iff {p r η : ℝ} (hp : 0 < p) (hr : 0 < r) (h�
     have hderiv_pos : 0 < (1 - η * (π * (1 - π))) ^ 2 - 1 := by nlinarith
     have h0 : h δs = 0 := by change g (g δs) - δs = 0; rw [hfix_g, hfix_g, sub_self]
     have htend : Tendsto (fun x => (h x - h δs) / (x - δs)) (𝓝[>] δs)
-        (𝓝 ((1 - η * (π * (1 - π))) ^ 2 - 1)) :=
-      (hasDerivWithinAt_iff_tendsto_slope.mp hhd.hasDerivWithinAt).mono_left
-        (nhdsWithin_mono δs fun _ hx => ne_of_gt hx)
+        (𝓝 ((1 - η * (π * (1 - π))) ^ 2 - 1)) := by
+      have ht0 := hhd.tendsto_slope_zero_right
+      have hsub_t : Tendsto (fun x => x - δs) (𝓝[>] δs) (𝓝[>] 0) :=
+        tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+          ((continuous_id.sub continuous_const).continuousAt.tendsto.mono_left nhdsWithin_le_nhds |>.trans (by simp))
+          (Filter.eventually_of_mem self_mem_nhdsWithin fun x hx => sub_pos.mpr hx)
+      exact (ht0.comp hsub_t).congr fun x => by
+        simp only [Function.comp_apply, smul_eq_mul, add_sub_cancel, div_eq_inv_mul]
     obtain ⟨R, hR_gt, hR_neg⟩ := dupLogitGDStep_two_step_neg hp hr hη
     have hmem_Ioo : ∀ᶠ x in 𝓝[>] δs, x ∈ Set.Ioo δs R :=
       Filter.eventually_of_mem (Ioo_mem_nhdsGT hR_gt) fun _ hx => hx
@@ -455,9 +459,9 @@ theorem dupLogitCE_no_period2_two_step_toward_star {p r η : ℝ} (hp : 0 < p) (
     obtain ⟨L, hL_lt, hL_pos⟩ := dupLogitGDStep_two_step_pos hp hr hη0
     have hmem : ∃ c, c < δs ∧ g (g c) - c = 0 := by
       rcases le_total L δ with hLle | hδL
-      · obtain ⟨c, hc, hcz⟩ := intermediate_value_Icc hLle hcont_h.continuousOn ⟨hneg.le, hL_pos.le⟩
+      · obtain ⟨c, hc, hcz⟩ := intermediate_value_Icc' hLle hcont_h.continuousOn ⟨hneg.le, hL_pos.le⟩
         exact ⟨c, lt_of_le_of_lt hc.2 hδ, hcz⟩
-      · obtain ⟨c, hc, hcz⟩ := intermediate_value_Icc' hδL hcont_h.continuousOn ⟨hneg.le, hL_pos.le⟩
+      · obtain ⟨c, hc, hcz⟩ := intermediate_value_Icc hδL hcont_h.continuousOn ⟨hneg.le, hL_pos.le⟩
         exact ⟨c, lt_of_le_of_lt hc.2 hL_lt, hcz⟩
     obtain ⟨c, hc_lt, hcz⟩ := hmem
     exact hno_p2 c hc_lt.ne (sub_eq_zero.mp hcz)
@@ -475,10 +479,8 @@ theorem factoredDup_delta_ode {p r : ℝ} (α w : ℝ → ℝ)
     (∀ t : ℝ, α t ^ 2 + w t ^ 2 = Real.sqrt (c ^ 2 + 4 * δ t ^ 2)) ∧
     (∀ t : ℝ, HasDerivAt δ (-(Real.sqrt (c ^ 2 + 4 * δ t ^ 2) * (selSigmoid (δ t) - p / (p + r)))) t) := by
   intro c δ
-  have hcd : ∀ t : ℝ, HasDerivAt (fun s => α s ^ 2 - w s ^ 2) 0 t := fun t => by
-    have h1 := ((hα t).pow 2).congr_deriv (by norm_num; ring)
-    have h2 := ((hw t).pow 2).congr_deriv (by norm_num; ring)
-    exact (h1.sub h2).congr_deriv (by ring)
+  have hcd : ∀ t : ℝ, HasDerivAt (fun s => α s ^ 2 - w s ^ 2) 0 t := fun t =>
+    (((hα t).pow 2).sub ((hw t).pow 2)).congr_deriv (by norm_num; ring)
   have hcons : ∀ t : ℝ, α t ^ 2 - w t ^ 2 = c := fun t =>
     is_const_of_deriv_eq_zero (fun s => (hcd s).differentiableAt) (fun s => (hcd s).deriv) t 0
   have hsum_sq : ∀ t : ℝ, α t ^ 2 + w t ^ 2 = Real.sqrt (c ^ 2 + 4 * δ t ^ 2) := fun t => by
@@ -521,7 +523,8 @@ private lemma factoredDup_delta_band {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w
               exact selSigmoid_strictMono.monotone (le_trans hge.le (min_le_right (δ 0) δs))
             have h1 : 0 ≤ max 0 (A - δ s) := le_max_left _ _
             have h2 : 0 ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) := Real.sqrt_nonneg _
-            nlinarith
+            exact mul_nonpos_of_nonneg_of_nonpos (by linarith)
+              (mul_nonpos_of_nonneg_of_nonpos h2 (sub_nonpos.mpr hs_le))
     have hle := hanti Set.left_mem_Ici ht ht
     have hφ0 : φ 0 = 0 := by
       dsimp only [φ]; rw [max_eq_left (by linarith [min_le_left (δ 0) δs])]; norm_num
@@ -546,7 +549,8 @@ private lemma factoredDup_delta_band {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w
               exact selSigmoid_strictMono.monotone (le_trans (le_max_right (δ 0) δs) hle'.le)
             have h1 : 0 ≤ max 0 (δ s - B) := le_max_left _ _
             have h2 : 0 ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) := Real.sqrt_nonneg _
-            nlinarith
+            exact mul_nonpos_of_nonneg_of_nonpos (by linarith)
+              (neg_nonpos.mpr (mul_nonneg h2 (sub_nonneg.mpr hs_ge)))
     have hle := hanti Set.left_mem_Ici ht ht
     have hφ0 : φ 0 = 0 := by
       dsimp only [φ]; rw [max_eq_left (by linarith [le_max_left (δ 0) δs])]; norm_num
@@ -562,6 +566,7 @@ gradient-flow trajectory `(α, w)` on `ℝ`:
 2. `(δ(t) - δ*)² ≤ (δ(0) - δ*)² exp(-2 κ m_B t)` with explicit `κ, m_B > 0`;
 3. `δ(t) → δ*`, `L(α(t), w(t)) → binEntropy π`, and `(α(t), w(t)) → (α*, w*)` (unique nonnegative
    intersection of `α² - w² = c` and `α w = δ*`). -/
+set_option maxHeartbeats 400000 in
 theorem factoredDup_gf_global_conv {p r : ℝ} (hr : 0 < r) (hrp : r < p) (α w : ℝ → ℝ)
     (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
     (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
@@ -618,7 +623,7 @@ theorem factoredDup_gf_global_conv {p r : ℝ} (hr : 0 < r) (hrp : r < p) (α w 
       have hvd : HasDerivAt v (-(selSigmoid (δ s) - π) * v s) s :=
         ((hα s).add (hw s)).congr_deriv (by dsimp only [v, δ, π]; ring)
       have hv2 : HasDerivAt (fun u => (v u) ^ 2) (2 * v s * (-(selSigmoid (δ s) - π) * v s)) s :=
-        (hvd.pow 2).congr_deriv (by norm_num; ring)
+        (hvd.pow 2).congr_deriv (by norm_num)
       exact ((hasDerivAt_exp_mul 2 s).mul hv2).congr_deriv (by ring)
     have hmono : MonotoneOn q (Set.Ici 0) :=
       monotoneOn_of_deriv_nonneg (convex_Ici 0)
@@ -674,20 +679,22 @@ theorem factoredDup_gf_global_conv {p r : ℝ} (hr : 0 < r) (hrp : r < p) (α w 
               rw [hsig_eq] at hsb
               have hs_nn : 0 ≤ selSigmoid (δ s) - π := by
                 rw [← hsig_eq]; exact sub_nonneg.mpr (selSigmoid_strictMono.monotone hge)
-              have : κ * mB * (δ s - δs) ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (selSigmoid (δ s) - π) :=
-                calc κ * mB * (δ s - δs)
-                    ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (mB * (δ s - δs)) := by nlinarith
-                  _ ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (selSigmoid (δ s) - π) := by nlinarith
-              nlinarith
+              have hκm : κ * (mB * (δ s - δs)) ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (mB * (δ s - δs)) :=
+                mul_le_mul_of_nonneg_right hsqrt_ge (mul_nonneg hmB_pos.le (sub_nonneg.mpr hge))
+              have hms : Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (mB * (δ s - δs)) ≤
+                  Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (selSigmoid (δ s) - π) :=
+                mul_le_mul_of_nonneg_left hsb (Real.sqrt_nonneg _)
+              exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hge) (by linarith)
             · have hsb := (selSigmoid_sub_bounds_on_Icc (le_refl 0) hle hmem_s hmem_star).1
               rw [hsig_eq] at hsb
               have hs_np : selSigmoid (δ s) - π ≤ 0 := by
                 rw [← hsig_eq]; exact sub_nonpos.mpr (selSigmoid_strictMono.monotone hle)
-              have h1 : κ * mB * (δs - δ s) ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (π - selSigmoid (δ s)) :=
-                calc κ * mB * (δs - δ s)
-                    ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (mB * (δs - δ s)) := by nlinarith
-                  _ ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (π - selSigmoid (δ s)) := by nlinarith
-              nlinarith
+              have hκm : κ * (mB * (δs - δ s)) ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (mB * (δs - δ s)) :=
+                mul_le_mul_of_nonneg_right hsqrt_ge (mul_nonneg hmB_pos.le (sub_nonneg.mpr hle))
+              have hms : Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (mB * (δs - δ s)) ≤
+                  Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (π - selSigmoid (δ s)) :=
+                mul_le_mul_of_nonneg_left hsb (Real.sqrt_nonneg _)
+              exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hle) (by linarith)
           have he_pos : 0 < 2 * Real.exp (2 * κ * mB * s) := by positivity
           nlinarith
     have hE := hanti Set.left_mem_Ici ht ht
@@ -785,7 +792,8 @@ theorem factoredDup_balanced_log_escape {p r r₀ : ℝ} (hr : 0 < r) (hrp : r <
           have hs0 : 0 ≤ s := interior_subset hs
           have hψd : HasDerivAt ψ
               (Real.exp ((δs / 2) * s) * ((δs / 2) * (δs - δ s) - 2 * δ s * (π - selSigmoid (δ s)))) s :=
-            ((hasDerivAt_exp_mul (δs / 2) s).mul ((hasDerivAt_const s δs).sub (hδ_ode_nn s hs0))).congr_deriv
+            ((hasDerivAt_exp_mul (δs / 2) s).mul
+              (((hasDerivAt_const s δs).sub (hδ_ode_nn s hs0)).congr_deriv (by ring))).congr_deriv
               (by ring)
           rw [hψd.deriv]
           have hlo : 0 ≤ δ s := le_trans (sq_nonneg r₀) (hδ_pos_ge s hs0)
@@ -805,8 +813,9 @@ theorem factoredDup_balanced_log_escape {p r r₀ : ℝ} (hr : 0 < r) (hrp : r <
     have hnum := hδ_ode_nn t ht
     have hden : HasDerivAt (fun s => δs - δ s) (-(2 * δ t * (π - selSigmoid (δ t)))) t :=
       ((hasDerivAt_const t δs).sub hnum).congr_deriv (by ring)
-    exact ((Real.hasDerivAt_log (div_pos hlo hhi).ne').comp t (hnum.div hden hhi.ne')).congr_deriv
-      (by field_simp [hlo.ne', hhi.ne']; ring)
+    have hq_div := (Real.hasDerivAt_log (div_pos hlo hhi).ne').comp t (hnum.div hden hhi.ne')
+    refine hq_div.congr_deriv ?_
+    field_simp [hlo.ne', hhi.ne']; ring
   have hq0 : q 0 = -Real.log ((δs - r₀ ^ 2) / r₀ ^ 2) := by
     dsimp only [q]; rw [hδ0, ← Real.log_inv, inv_div]
   have hlog_pos : 0 < Real.log ((δs - r₀ ^ 2) / r₀ ^ 2) :=
@@ -823,10 +832,12 @@ theorem factoredDup_balanced_log_escape {p r r₀ : ℝ} (hr : 0 < r) (hrp : r <
       have hanti : AntitoneOn φ (Set.Ici 0) :=
         antitoneOn_of_deriv_nonpos (convex_Ici 0)
           (fun s hs => ((hqd s hs).sub (hlin s)).continuousAt.continuousWithinAt)
-          (fun s hs => ((hqd s hs).sub (hlin s)).differentiableAt.differentiableWithinAt)
+          (fun s hs => ((hqd s (interior_subset hs)).sub (hlin s)).differentiableAt.differentiableWithinAt)
           fun s hs => by
             have hs0 : 0 ≤ s := interior_subset hs
-            rw [((hqd s hs0).sub (hlin s)).deriv]
+            have hdφ : HasDerivAt φ (2 * δs * ((π - selSigmoid (δ s)) / (δs - δ s)) - δs / 2) s :=
+              (hqd s hs0).sub (hlin s)
+            rw [hdφ.deriv]
             have hhi : 0 < δs - δ s := sub_pos.mpr (hδ_lt_star s hs0)
             have hlo : 0 ≤ δ s := le_trans (sq_nonneg r₀) (hδ_pos_ge s hs0)
             have hsb := (selSigmoid_sub_bounds_on_Icc (le_refl 0) (hδ_lt_star s hs0).le
@@ -849,10 +860,12 @@ theorem factoredDup_balanced_log_escape {p r r₀ : ℝ} (hr : 0 < r) (hrp : r <
       have hmono : MonotoneOn φ (Set.Ici 0) :=
         monotoneOn_of_deriv_nonneg (convex_Ici 0)
           (fun s hs => ((hqd s hs).sub (hlin s)).continuousAt.continuousWithinAt)
-          (fun s hs => ((hqd s hs).sub (hlin s)).differentiableAt.differentiableWithinAt)
+          (fun s hs => ((hqd s (interior_subset hs)).sub (hlin s)).differentiableAt.differentiableWithinAt)
           fun s hs => by
             have hs0 : 0 ≤ s := interior_subset hs
-            rw [((hqd s hs0).sub (hlin s)).deriv]
+            have hdφ : HasDerivAt φ (2 * δs * ((π - selSigmoid (δ s)) / (δs - δ s)) - 2 * π * (1 - π) * δs) s :=
+              (hqd s hs0).sub (hlin s)
+            rw [hdφ.deriv]
             have hhi : 0 < δs - δ s := sub_pos.mpr (hδ_lt_star s hs0)
             have hlo : 0 ≤ δ s := le_trans (sq_nonneg r₀) (hδ_pos_ge s hs0)
             have hsb := (selSigmoid_sub_bounds_on_Icc (le_refl 0) (hδ_lt_star s hs0).le
@@ -867,8 +880,9 @@ theorem factoredDup_balanced_log_escape {p r r₀ : ℝ} (hr : 0 < r) (hrp : r <
       dsimp only [T_hi]; field_simp [hπ0.ne', h1π.ne', hδs_pos.ne']
     rw [hq0, hqT_eq] at hlb
     have hratio : 1 ≤ δ T_hi / (δs - δ T_hi) := by
-      rwa [← Real.log_nonneg_iff (div_pos (lt_of_lt_of_le (sq_pos_of_pos hr₀) (hδ_pos_ge T_hi hT_pos.le))
-        (sub_pos.mpr (hδ_lt_star T_hi hT_pos.le)))]
+      have hqT_nn : 0 ≤ q T_hi := by linarith
+      exact (Real.log_nonneg_iff (div_pos (lt_of_lt_of_le (sq_pos_of_pos hr₀) (hδ_pos_ge T_hi hT_pos.le))
+        (sub_pos.mpr (hδ_lt_star T_hi hT_pos.le)))).mp hqT_nn
     linarith [(one_le_div (sub_pos.mpr (hδ_lt_star T_hi hT_pos.le))).mp hratio]
 
 /-- **Zero-Saddle `O(1 / |c|)` Unbalanced Escape (`C01` `c = α(0)² - w(0)² ≠ 0`)**:
@@ -934,7 +948,8 @@ theorem factoredDup_unbalanced_const_escape {p r : ℝ} (hr : 0 < r) (hrp : r < 
         (fun s _ => ((hδ_ode s).sub (hlin s)).differentiableAt.differentiableWithinAt)
         fun s hs => by
           have hs' : s ∈ Set.Icc 0 T_esc := interior_subset hs
-          rw [((hδ_ode s).sub (hlin s)).deriv]
+          have hdφ : HasDerivAt φ (-(Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (selSigmoid (δ s) - π)) - |c| * (π - selSigmoid (δs / 2))) s := (hδ_ode s).sub (hlin s)
+          rw [hdφ.deriv]
           have hsig_le : selSigmoid (δ s) ≤ selSigmoid (δs / 2) :=
             selSigmoid_strictMono.monotone (le_trans (hδ_mono hs'.1 hT_pos.le hs'.2) hlt.le)
           have hbd : |c| * (π - selSigmoid (δs / 2)) ≤
@@ -958,8 +973,11 @@ theorem factoredDup_unbalanced_const_escape {p r : ℝ} (hr : 0 < r) (hrp : r < 
     let E : ℝ → ℝ := fun s => Real.exp (γ * s) * (δs - δ s)
     have hEd : ∀ s : ℝ, HasDerivAt E
         (Real.exp (γ * s) * (γ * (δs - δ s) -
-          Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (π - selSigmoid (δ s)))) s := fun s =>
-      ((hasDerivAt_exp_mul γ s).mul ((hasDerivAt_const s δs).sub (hδ_ode s))).congr_deriv (by ring)
+          Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (π - selSigmoid (δ s)))) s := fun s => by
+      have hsub : HasDerivAt (fun u => δs - δ u)
+          (Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (selSigmoid (δ s) - π)) s :=
+        ((hasDerivAt_const s δs).sub (hδ_ode s)).congr_deriv (by ring)
+      exact ((hasDerivAt_exp_mul γ s).mul hsub).congr_deriv (by ring)
     have hanti : AntitoneOn E (Set.Ici 0) :=
       antitoneOn_of_deriv_nonpos (convex_Ici 0)
         (fun s _ => (hEd s).continuousAt.continuousWithinAt)
@@ -971,16 +989,19 @@ theorem factoredDup_unbalanced_const_escape {p r : ℝ} (hr : 0 < r) (hrp : r < 
           rw [hsig_eq] at hsb
           have hbd : γ * (δs - δ s) ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (π - selSigmoid (δ s)) :=
             calc γ * (δs - δ s) = |c| * (π * (1 - π) * (δs - δ s)) := by dsimp only [γ]; ring
-              _ ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (π * (1 - π) * (δs - δ s)) := by
-                  have : 0 ≤ π * (1 - π) * (δs - δ s) := by nlinarith
-                  nlinarith [hsqrt_ge (δ s)]
+              _ ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (π * (1 - π) * (δs - δ s)) :=
+                  mul_le_mul_of_nonneg_right (hsqrt_ge (δ s))
+                    (mul_nonneg (mul_nonneg hπ0.le h1π.le) (sub_nonneg.mpr hmem.2))
               _ ≤ Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (π - selSigmoid (δ s)) := by
                   nlinarith [Real.sqrt_nonneg (c ^ 2 + 4 * δ s ^ 2)]
           nlinarith [Real.exp_pos (γ * s)]
     have hle := hanti Set.left_mem_Ici ht ht
     dsimp only [E] at hle; simp only [mul_zero, Real.exp_zero, one_mul] at hle
-    have hinv : Real.exp (-(γ * t)) * Real.exp (γ * t) = 1 := by rw [← Real.exp_add]; simp
-    nlinarith [Real.exp_pos (-(γ * t))]
+    have hmul := mul_le_mul_of_nonneg_right hle (Real.exp_pos (-(γ * t))).le
+    have hinv : Real.exp (γ * t) * Real.exp (-(γ * t)) = 1 := by rw [← Real.exp_add]; simp
+    calc δs - δ t = Real.exp (γ * t) * (δs - δ t) * Real.exp (-(γ * t)) := by
+          rw [mul_assoc, mul_comm (δs - δ t), ← mul_assoc, hinv, one_mul]
+      _ ≤ (δs - δ 0) * Real.exp (-(γ * t)) := hmul
   exact ⟨hT_pos, h_esc, h_exp⟩
 
 /-! ### 4. Factored Discrete GD: Imbalance Law, EoS Ratio & Global Convergence -/
@@ -1080,9 +1101,9 @@ theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hr
   have hδs_pos : 0 < δs := Real.log_pos ((one_lt_div hr).mpr hrp)
   have hxs_pos : 0 < xs := Real.sqrt_pos.mpr hδs_pos
   have hxs_sq : xs ^ 2 = δs := Real.sq_sqrt hδs_pos.le
-  have hsig_eq : selSigmoid (xs ^ 2) = π := by rw [hxs_sq]; exact selSigmoid_eq_at_log hp hr
+  have hsig_eq : selSigmoid (xs ^ 2) = p / (p + r) := by rw [hxs_sq]; exact selSigmoid_eq_at_log hp hr
   let f := factoredBalStep p r η
-  have hcont_f : Continuous f := fun x => (hasDerivAt_factoredBalStep p r η x).continuousAt
+  have hcont_f : Continuous f := continuous_iff_continuousAt.mpr fun x => (hasDerivAt_factoredBalStep p r η x).continuousAt
   have hfix : f xs = xs := by
     dsimp only [f, factoredBalStep]; rw [hsig_eq]; change xs - η * xs * (π - π) = xs; ring
   have hB_pos : 0 < 1 + max δs (r₀ ^ 2) / 2 := by positivity
@@ -1093,9 +1114,9 @@ theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hr
     have h1 : Tendsto (fun t => f (seq t)) atTop (𝓝 (f L)) := hcont_f.continuousAt.tendsto.comp hL
     have h2 : Tendsto (fun t => seq (t + 1)) atTop (𝓝 L) := hL.comp (tendsto_add_atTop_nat 1)
     have hfp : f L = L := tendsto_nhds_unique (by simpa only [hseq_succ] using h1) h2
-    have hmul0 : η * L * (selSigmoid (L ^ 2) - π) = 0 := by
+    have hmul0 : η * L * (selSigmoid (L ^ 2) - p / (p + r)) = 0 := by
       dsimp only [f, factoredBalStep] at hfp; linarith
-    have hsigL : selSigmoid (L ^ 2) = π := by
+    have hsigL : selSigmoid (L ^ 2) = p / (p + r) := by
       have := (mul_eq_zero.mp hmul0).resolve_left (mul_pos hη0 hLpos).ne'
       linarith
     have hL_sq : L ^ 2 = δs := by
@@ -1115,8 +1136,9 @@ theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hr
               rw [← hsig_eq]; exact selSigmoid_strictMono.monotone (by linarith)
             have hsd : selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)) ≤ 1 / 4 := by
               nlinarith [sq_nonneg (selSigmoid (x ^ 2) - 1 / 2)]
-            have h1 : η * (x ^ 2 / 2) ≤ 1 := by
-              have := le_max_left δs (r₀ ^ 2)
+            have h1 : 2 * η * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2))) ≤ 1 := by
+              have hx_max : x ^ 2 ≤ max δs (r₀ ^ 2) := le_trans hx_sq (le_max_left _ _)
+              have : 2 * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2))) ≤ max δs (r₀ ^ 2) / 2 := by nlinarith
               nlinarith
             nlinarith
       have hstep : ∀ t : ℕ, r₀ ≤ seq t ∧ seq t ≤ xs ∧ seq t ≤ seq (t + 1) := by
@@ -1126,7 +1148,7 @@ theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hr
           rw [hseq_succ 0]; change r₀ ≤ f r₀
           have hs_le : selSigmoid (r₀ ^ 2) ≤ p / (p + r) := by
             rw [← hsig_eq]; exact selSigmoid_strictMono.monotone (by nlinarith [hle0, hxs_sq])
-          dsimp only [f, factoredBalStep]; nlinarith
+          dsimp only [f, factoredBalStep]; exact le_sub_iff_add_le.mpr (by linarith [mul_nonpos_of_nonneg_of_nonpos (mul_pos hη0 hr₀).le (sub_nonpos.mpr hs_le)])
         | succ k ih =>
           have hlo : r₀ ≤ seq (k + 1) := le_trans ih.1 ih.2.2
           have hhi : seq (k + 1) ≤ xs := by
@@ -1136,7 +1158,7 @@ theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hr
             rw [hseq_succ (k + 1)]
             have hs_le : selSigmoid ((seq (k + 1)) ^ 2) ≤ p / (p + r) := by
               rw [← hsig_eq]; exact selSigmoid_strictMono.monotone (by nlinarith [hhi, hxs_sq])
-            dsimp only [f, factoredBalStep]; nlinarith
+            dsimp only [f, factoredBalStep]; exact le_sub_iff_add_le.mpr (by linarith [mul_nonpos_of_nonneg_of_nonpos (mul_pos hη0 (lt_of_lt_of_le hr₀ hlo)).le (sub_nonpos.mpr hs_le)])
           exact ⟨hlo, hhi, hinc⟩
       have hmono : Monotone seq := monotone_nat_of_le_succ fun t => (hstep t).2.2
       have hbdd : BddAbove (Set.range seq) := ⟨xs, by rintro _ ⟨t, rfl⟩; exact (hstep t).2.1⟩
@@ -1156,7 +1178,9 @@ theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hr
             have hsd : selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)) ≤ 1 / 4 := by
               nlinarith [sq_nonneg (selSigmoid (x ^ 2) - 1 / 2)]
             have h1 : η * (1 + r₀ ^ 2 / 2) ≤ 1 := by nlinarith [le_max_right δs (r₀ ^ 2)]
-            nlinarith
+            have h2 : η * (selSigmoid (x ^ 2) - p / (p + r)) ≤ η * 1 := mul_le_mul_of_nonneg_left hs_bd hη0.le
+            have h3 : 2 * η * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2))) ≤ η * (r₀ ^ 2 / 2) := by nlinarith
+            linarith
       have hstep : ∀ t : ℕ, xs ≤ seq t ∧ seq t ≤ r₀ ∧ seq (t + 1) ≤ seq t := by
         intro t; induction t with
         | zero =>
@@ -1164,7 +1188,7 @@ theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hr
           rw [hseq_succ 0]; change f r₀ ≤ r₀
           have hs_ge : p / (p + r) ≤ selSigmoid (r₀ ^ 2) := by
             rw [← hsig_eq]; exact selSigmoid_strictMono.monotone (by nlinarith [hgt0, hxs_pos, hxs_sq])
-          dsimp only [f, factoredBalStep]; nlinarith
+          dsimp only [f, factoredBalStep]; linarith [mul_nonneg (mul_pos hη0 hr₀).le (sub_nonneg.mpr hs_ge)]
         | succ k ih =>
           have hlo : xs ≤ seq (k + 1) := by
             rw [hseq_succ k, ← hfix]
@@ -1174,7 +1198,7 @@ theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hr
             rw [hseq_succ (k + 1)]
             have hs_ge : p / (p + r) ≤ selSigmoid ((seq (k + 1)) ^ 2) := by
               rw [← hsig_eq]; exact selSigmoid_strictMono.monotone (by nlinarith [hlo, hxs_pos, hxs_sq])
-            dsimp only [f, factoredBalStep]; nlinarith
+            dsimp only [f, factoredBalStep]; linarith [mul_nonneg (mul_pos hη0 (lt_of_lt_of_le hxs_pos hlo)).le (sub_nonneg.mpr hs_ge)]
           exact ⟨hlo, hhi, hdec⟩
       have hanti : Antitone seq := antitone_nat_of_succ_le fun t => (hstep t).2.2
       have hbdd : BddBelow (Set.range seq) := ⟨xs, by rintro _ ⟨t, rfl⟩; exact (hstep t).1⟩
@@ -1254,9 +1278,10 @@ theorem m46_factored_induction_and_asym_eos_witness :
         linarith
       exact sub_ne_zero.mpr hne)
     (by
-      rw [one_mul, h34, abs_lt]
-      obtain ⟨h0, h1⟩ := selSigmoid_bounds (2 * 1)
-      constructor <;> linarith)
+      rw [one_mul, h34, mul_one]
+      have h0 : 0 < selSigmoid 2 := (selSigmoid_bounds 2).1
+      have h1 : selSigmoid 2 < 1 := (selSigmoid_bounds 2).2
+      exact abs_lt.mpr ⟨by linarith, by linarith⟩)
   refine ⟨by simpa only [h34] using hkl,
     by simpa only [h31, h34] using heos11,
     hno10,
