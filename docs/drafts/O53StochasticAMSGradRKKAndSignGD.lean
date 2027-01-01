@@ -1111,7 +1111,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
             have hpT : pLo ≤ pOf ω (T - 1) i :=
               (amsPrec_bounds hε hG_nn (fun j => (hinv.2.2.1 j).1) (fun j => (hinv.2.2.1 j).2) i).1
             linarith
-        _ = (d : ℝ) * (pHi - pLo) := by simp [Finset.sum_const, Fintype.card_fin, nsmul_eq_mul]
+        _ = (d : ℝ) * (pHi - pLo) := by simp [Finset.sum_const, Fintype.card_fin, nsmul_eq_mul]; ring
     have hm_le := amsgrad_m_sum_le_g_sum g hβ1_0 hβ1_1 x₀ ω
     rw [htel_f] at hsum
     have hcoeff_m : 0 ≤ L ^ 2 * α ^ 2 * η ^ 3 * pHi ^ 4 / (2 * pLo) := by positivity
@@ -1189,9 +1189,11 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
           gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i * pOf ω t.val i *
             (∑ j : Fin n, g j (amsRun g β₁ β₂ ε η x₀ ω t.val).x i -
               (n : ℝ) * gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i) := by
-        simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-          nsmul_eq_mul, mul_sub, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun _ _ => by ring
+        simp only [mul_sub, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+          nsmul_eq_mul, Finset.mul_sum]
+        congr 1
+        · exact Finset.sum_congr rfl fun _ _ => by ring
+        · ring
       rw [heq, hu, sub_self, mul_zero]
   have hzero2 : ∀ t : Fin T,
       expFinNT (fun ω => vdot (gradF (zOf ω t.val) - gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)
@@ -1217,9 +1219,11 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
           (gradF (zOf ω t.val) - gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x) i * (-η * pOf ω t.val i) *
             (∑ j : Fin n, g j (amsRun g β₁ β₂ ε η x₀ ω t.val).x i -
               (n : ℝ) * gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i) := by
-        simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-          nsmul_eq_mul, mul_sub, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun _ _ => by ring
+        simp only [mul_sub, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+          nsmul_eq_mul, Finset.mul_sum]
+        congr 1
+        · exact Finset.sum_congr rfl fun _ _ => by ring
+        · ring
       rw [heq, hu, sub_self, mul_zero]
   have hzero3 : ∀ t : Fin T,
       expFinNT (fun ω => vdot (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)
@@ -1238,9 +1242,11 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
           gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i *
             (∑ j : Fin n, g j (amsRun g β₁ β₂ ε η x₀ ω t.val).x i -
               (n : ℝ) * gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i) := by
-        simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-          nsmul_eq_mul, mul_sub, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun _ _ => by ring
+        simp only [mul_sub, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+          nsmul_eq_mul, Finset.mul_sum]
+        congr 1
+        · exact Finset.sum_congr rfl fun _ _ => by ring
+        · ring
       rw [heq, hu, sub_self, mul_zero]
   have hvar_t : ∀ t : Fin T,
       expFinNT (fun ω => sqNorm (g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x -
