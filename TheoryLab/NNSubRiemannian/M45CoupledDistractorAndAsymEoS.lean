@@ -145,23 +145,44 @@ theorem dupDistractorCE_smooth_step {p r M η : ℝ} (hp : 0 < p) (hr : 0 < r) (
         simpa using ((hasDerivAt_id t).mul_const v₁).const_add a₁
       have hl2 : HasDerivAt (fun s : ℝ => a₂ + s * v₂) v₂ t := by
         simpa using ((hasDerivAt_id t).mul_const v₂).const_add a₂
-      have he1 := hl1.exp; have he2 := hl2.exp
+      have he1 : HasDerivAt (fun s : ℝ => Real.exp (a₁ + s * v₁)) (Real.exp (a₁ + t * v₁) * v₁) t :=
+        (Real.hasDerivAt_exp (a₁ + t * v₁)).comp t hl1
+      have he2 : HasDerivAt (fun s : ℝ => Real.exp (a₂ + s * v₂)) (Real.exp (a₂ + t * v₂) * v₂) t :=
+        (Real.hasDerivAt_exp (a₂ + t * v₂)).comp t hl2
       have hlog := ((he1.add he2).add_const M).log (hZ t).ne'
       refine ((hlog.sub (hl1.const_mul π)).sub (hl2.const_mul (1 - π))).congr_deriv ?_
-      dsimp only [φ', q1t, q2t, distQ1, distQ2]; ring
+      dsimp only [φ', q1t, q2t, distQ1, distQ2]
+      have halg : ∀ e1 e2 : ℝ, e1 + e2 + M ≠ 0 →
+          (e1 * v₁ + e2 * v₂) / (e1 + e2 + M) - π * v₁ - (1 - π) * v₂ =
+          (e1 / (e1 + e2 + M) - π) * v₁ + (e2 / (e1 + e2 + M) - (1 - π)) * v₂ :=
+        fun e1 e2 h => by field_simp [h]; ring
+      exact halg _ _ (hZ t).ne'
     have hφ' : ∀ t, HasDerivAt φ' (φ'' t) t := fun t => by
       have hl1 : HasDerivAt (fun s : ℝ => a₁ + s * v₁) v₁ t := by
         simpa using ((hasDerivAt_id t).mul_const v₁).const_add a₁
       have hl2 : HasDerivAt (fun s : ℝ => a₂ + s * v₂) v₂ t := by
         simpa using ((hasDerivAt_id t).mul_const v₂).const_add a₂
-      have he1 := hl1.exp; have he2 := hl2.exp
+      have he1 : HasDerivAt (fun s : ℝ => Real.exp (a₁ + s * v₁)) (Real.exp (a₁ + t * v₁) * v₁) t :=
+        (Real.hasDerivAt_exp (a₁ + t * v₁)).comp t hl1
+      have he2 : HasDerivAt (fun s : ℝ => Real.exp (a₂ + s * v₂)) (Real.exp (a₂ + t * v₂) * v₂) t :=
+        (Real.hasDerivAt_exp (a₂ + t * v₂)).comp t hl2
       have hdZ := (he1.add he2).add_const M
       have hq1 : HasDerivAt q1t (q1t t * v₁ - q1t t * (q1t t * v₁ + q2t t * v₂)) t :=
         (he1.div hdZ (hZ t).ne').congr_deriv (by
-          dsimp only [q1t, q2t, distQ1, distQ2]; field_simp [(hZ t).ne']; ring)
+          dsimp only [q1t, q2t, distQ1, distQ2]
+          have halg : ∀ e1 e2 : ℝ, e1 + e2 + M ≠ 0 →
+              (e1 * v₁ * (e1 + e2 + M) - e1 * (e1 * v₁ + e2 * v₂)) / (e1 + e2 + M) ^ 2 =
+              e1 / (e1 + e2 + M) * v₁ - e1 / (e1 + e2 + M) * (e1 / (e1 + e2 + M) * v₁ + e2 / (e1 + e2 + M) * v₂) :=
+            fun e1 e2 h => by field_simp [h]; ring
+          exact halg _ _ (hZ t).ne')
       have hq2 : HasDerivAt q2t (q2t t * v₂ - q2t t * (q1t t * v₁ + q2t t * v₂)) t :=
         (he2.div hdZ (hZ t).ne').congr_deriv (by
-          dsimp only [q1t, q2t, distQ1, distQ2]; field_simp [(hZ t).ne']; ring)
+          dsimp only [q1t, q2t, distQ1, distQ2]
+          have halg : ∀ e1 e2 : ℝ, e1 + e2 + M ≠ 0 →
+              (e2 * v₂ * (e1 + e2 + M) - e2 * (e1 * v₁ + e2 * v₂)) / (e1 + e2 + M) ^ 2 =
+              e2 / (e1 + e2 + M) * v₂ - e2 / (e1 + e2 + M) * (e1 / (e1 + e2 + M) * v₁ + e2 / (e1 + e2 + M) * v₂) :=
+            fun e1 e2 h => by field_simp [h]; ring
+          exact halg _ _ (hZ t).ne')
       exact (((hq1.sub_const π).mul_const v₁).add ((hq2.sub_const (1 - π)).mul_const v₂)).congr_deriv
         (by dsimp only [φ'']; ring)
     have hφ''_le : ∀ t, φ'' t ≤ (1 / 2 : ℝ) * (v₁ ^ 2 + v₂ ^ 2) := fun t => by
@@ -202,7 +223,7 @@ theorem dupDistractorCE_smooth_step {p r M η : ℝ} (hp : 0 < p) (hr : 0 < r) (
   rw [show a₁ + -η * g₁ = a₁ - η * g₁ by ring, show a₂ + -η * g₂ = a₂ - η * g₂ by ring] at h
   have hcoeff : g₁ * (-η * g₁) + g₂ * (-η * g₂) + (1 / 4 : ℝ) * ((-η * g₁) ^ 2 + (-η * g₂) ^ 2) =
       -(η * (1 - η / 4)) * (g₁ ^ 2 + g₂ ^ 2) := by ring
-  rw [hcoeff] at h
+  rw [add_assoc, hcoeff] at h
   have hpos : 0 ≤ g₁ ^ 2 + g₂ ^ 2 := by positivity
   nlinarith
 
@@ -237,10 +258,12 @@ lemma dupDist2DStep_sd {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 ≤ M) (�
     rw [h1qM, hsig]; unfold distQ1; field_simp [hS.ne', hZ.ne']
   have hq2_eq : distQ2 M a₁ a₂ = (1 - qM) * (1 - selSigmoid δ) := by linarith
   constructor
-  · dsimp only [st', dupDist2DStep, π]
-    linarith [hqsum]
-  · dsimp only [st', dupDist2DStep, π, δ]
-    linarith [hq1_eq, hq2_eq]
+  · change (a₁ - η * (distQ1 M a₁ a₂ - π)) + (a₂ - η * (distQ2 M a₁ a₂ - (1 - π))) = (a₁ + a₂) + η * qM
+    have h1 : 1 - (distQ1 M a₁ a₂ + distQ2 M a₁ a₂) = qM := by linarith [hqsum]
+    rw [← h1]; ring
+  · change (a₁ - η * (distQ1 M a₁ a₂ - π)) - (a₂ - η * (distQ2 M a₁ a₂ - (1 - π))) =
+      δ - η * (2 * (1 - qM) * (selSigmoid δ - π) - qM * (2 * π - 1))
+    rw [hq1_eq, hq2_eq]; dsimp only [δ]; ring
 
 /-- Coercivity of `dupLogitCE`: `min(π, 1 - π) * |δ| ≤ dupLogitCE p r δ`. -/
 lemma dupLogitCE_coercive {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
@@ -447,7 +470,7 @@ theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
           rw [hs_step (T0 + j)]
           have := div_le_div_of_nonneg_left hM.le (by positivity) hZ_le
           have := mul_le_mul_of_nonneg_left this hη0.le
-          dsimp only [distQM]; linarith
+          dsimp only [distQM]; linarith [show η * (M / (4 * Real.exp (D / 2) * Real.exp (s (T0 + j) / 2))) = η * M / (4 * Real.exp (D / 2) * Real.exp (s (T0 + j) / 2)) by ring]
         have hstep : Real.exp (s (T0 + j) / 2) + αs ≤ Real.exp (s (T0 + j + 1) / 2) := by
           have hm : Real.exp (s (T0 + j + 1) / 2) =
               Real.exp (s (T0 + j) / 2) * Real.exp ((s (T0 + j + 1) - s (T0 + j)) / 2) := by
@@ -500,7 +523,7 @@ theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
   have hsig_δs : selSigmoid δs = π := by
     unfold selSigmoid; dsimp only [δs, π]
     rw [Real.exp_neg, Real.exp_log (div_pos hp hr)]
-    field_simp [hp.ne', hr.ne', hpr.ne']; ring
+    field_simp [hp.ne', hr.ne', hpr.ne']
   set D' : ℝ := max D |δs|
   have hsig_lb : ∃ cD : ℝ, 0 < cD ∧ cD ≤ 1 / 4 ∧
       ∀ z : ℝ, |z| ≤ D' → cD ≤ selSigmoid z * (1 - selSigmoid z) := by
@@ -541,7 +564,7 @@ theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
           by linarith [le_abs_self δs, le_max_right D |δs|, hξ.2]⟩
         refine ⟨selSigmoid ξ * (1 - selSigmoid ξ), hcD_lb ξ hξ_bd,
           by nlinarith [sq_nonneg (selSigmoid ξ - 1 / 2)], ?_⟩
-        have := (eq_div_iff (sub_ne_zero.mpr hlt.ne')).mp hm.symm
+        have := (eq_div_iff (sub_ne_zero.mpr hlt.ne')).mp hm
         linarith
       · exact ⟨cD, le_rfl, hcD_hi, by rw [heq]; ring⟩
       · obtain ⟨ξ, hξ, hm⟩ := exists_hasDerivAt_eq_slope selSigmoid
@@ -552,7 +575,7 @@ theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
           by linarith [(abs_le.mp (hδ_bdd t)).2, le_max_left D |δs|, hξ.2]⟩
         refine ⟨selSigmoid ξ * (1 - selSigmoid ξ), hcD_lb ξ hξ_bd,
           by nlinarith [sq_nonneg (selSigmoid ξ - 1 / 2)], ?_⟩
-        have := (eq_div_iff (sub_ne_zero.mpr hgt.ne')).mp hm.symm
+        have := (eq_div_iff (sub_ne_zero.mpr hgt.ne')).mp hm
         linarith
     obtain ⟨m, hm_lo, hm_hi, hm_eq⟩ := hm_band
     have hcoeff_nn : 0 ≤ 1 - 2 * η * (1 - distQM M (st t).1 (st t).2) * m := by
@@ -601,8 +624,6 @@ theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
         show δs = Real.log p - Real.log r from Real.log_div hp.ne' hr.ne', h1m]
       dsimp only [π]
       rw [Real.log_div hp.ne' hpr.ne', Real.log_div hr.ne' hpr.ne']
-      change Real.log (p + r) - Real.log r - (p / (p + r)) * (Real.log p - Real.log r) =
-        -((p / (p + r)) * (Real.log p - Real.log (p + r)) + (r / (p + r)) * (Real.log r - Real.log (p + r)))
       field_simp [hpr.ne']; ring
     let φ : ℝ → ℝ := fun x => dupLogitCE p r x - binEntropy π - (1 / 8 : ℝ) * (x - δs) ^ 2
     have hφ : ∀ x, HasDerivAt φ (selSigmoid x - π - (1 / 4 : ℝ) * (x - δs)) x := fun x => by
@@ -650,7 +671,7 @@ theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
         rw [div_pow]; refine div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) ?_
         have : (1 : ℝ) ≤ (t : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) t]
         nlinarith
-      linarith [hkl_ub t]
+      linarith [hkl_ub t, show (1 / 8 : ℝ) * (Cδ ^ 2 / ((t : ℝ) + 1)) = (Cδ ^ 2 / 8) / ((t : ℝ) + 1) by ring]
     have hsum : L t - binEntropy π ≤ (Cq + Cδ ^ 2 / 8) / ((t : ℝ) + 1) := by
       dsimp only [L]; rw [hdecomp]; linarith [hratio_ub t,
         show (Cq + Cδ ^ 2 / 8) / ((t : ℝ) + 1) = Cq / ((t : ℝ) + 1) + (Cδ ^ 2 / 8) / ((t : ℝ) + 1) by ring]
@@ -683,7 +704,7 @@ theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
   have hL_lim : Tendsto L atTop (𝓝 (binEntropy π)) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (by simpa using (tendsto_const_nhds (x := binEntropy π)).add
-        (tendsto_const_nhds (x := Ctot) |>.div_atTop
+        ((tendsto_const_nhds (x := Ctot)).div_atTop
           (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)))
       (fun t => (dupDistractorCE_no_finite_min hp hr hM (st t).1 (st t).2).le)
       (fun t => by linarith [(hrate t).2])
@@ -714,10 +735,10 @@ theorem dupLogitCE_asym_eos_instability {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
   have hsig : selSigmoid δs = π := by
     unfold selSigmoid; dsimp only [δs, π]
     rw [Real.exp_neg, Real.exp_log (div_pos hp hr)]
-    field_simp [hp.ne', hr.ne', hpr.ne']; ring
+    field_simp [hp.ne', hr.ne', hpr.ne']
   refine ⟨by dsimp only [g]; rw [hsig]; ring, ?_, ?_⟩
   · have hd := (hasDerivAt_id δs).sub (((hasDerivAt_selSigmoid δs).sub_const π).const_mul η)
-    exact hd.congr_deriv (by rw [hsig]; ring)
+    exact hd.congr_deriv (by rw [hsig])
   · have hmul : 2 < η * (π * (1 - π)) := (div_lt_iff₀ hπ_pos).mp hη
     linarith
 
@@ -729,7 +750,7 @@ theorem factoredDup_zero_init_saddle {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (η :
     (0 - η * gα 0 0, 0 - η * gw 0 0) = (0, 0) ∧
     dupLogitCE p r (0 * 0) = Real.log 2 := by
   refine ⟨by simp, ?_⟩
-  rw [zero_mul, dupLogitCE_eq_lse hp hr 0]; simp
+  rw [zero_mul, dupLogitCE_eq_lse hp hr 0]; simp; norm_num
 
 /-! ### 4. Concrete Witnesses -/
 
