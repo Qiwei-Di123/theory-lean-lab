@@ -450,10 +450,13 @@ theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
       have : v 1 - B < (j : ℝ) * c := (div_lt_iff₀ hc_pos).mp hj
       linarith [hlin j]
     linarith [hbdd (j + 1)]
-  have hβ_top : Tendsto (fun k => (st k).2.1) atTop atTop := by
-    have : (fun k => (st k).2.1) = fun k => (u k + (-v k)) / 2 := by funext k; dsimp only [u, v]; ring
-    rw [this]
-    exact ((hu_top.atTop_add (tendsto_neg_atBot_atTop.comp hv_bot)).atTop_div_const (by norm_num))
+  have hβ_top : Tendsto (fun k => (st k).2.1) atTop atTop :=
+    tendsto_atTop.mpr fun B =>
+      ((hu_top.eventually_ge_atTop B).and
+        ((tendsto_neg_atBot_atTop.comp hv_bot).eventually_ge_atTop B)).mono fun k hk => by
+        have h1 : B ≤ (st k).1 + (st k).2.1 := hk.1
+        have h2 : B ≤ -((st k).1 - (st k).2.1) := hk.2
+        linarith
   have hmargin_top : Tendsto (fun k => (st k).2.1 - |(st k).1|) atTop atTop := by
     have hmin_top : Tendsto (fun k => min (u k) (-v k)) atTop atTop :=
       tendsto_atTop.mpr fun B => (hu_top.eventually_ge_atTop B).and
@@ -500,7 +503,9 @@ theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
     have hkj : k = K + (k - K) := (Nat.add_sub_of_le (le_trans (Nat.le_add_right K J) hk)).symm
     rw [hkj]
     have hjJ : J ≤ k - K := by omega
-    have hdist : 1 - W0 (K + (k - K)) < ε := by linarith [hbd (k - K), hJ (k - K) hjJ]
+    have h1 := hbd (k - K); dsimp only at h1; rw [Nat.add_zero] at h1
+    have h2 : (1 - η / 4) ^ (k - K) * (1 - W0 K) < ε / 2 := hJ (k - K) hjJ
+    have hdist : 1 - W0 (K + (k - K)) < ε := by linarith
     rw [Real.dist_eq, abs_of_nonpos (by linarith [(hinv (K + (k - K))).2.1])]
     linarith
   have hW1_lim : Tendsto W1 atTop (𝓝 (-1)) := by
@@ -538,7 +543,9 @@ theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
     have hkj : k = K + (k - K) := (Nat.add_sub_of_le (le_trans (Nat.le_add_right K J) hk)).symm
     rw [hkj]
     have hjJ : J ≤ k - K := by omega
-    have hdist : 1 + W1 (K + (k - K)) < ε := by linarith [hbd (k - K), hJ (k - K) hjJ]
+    have h1 := hbd (k - K); dsimp only at h1; rw [Nat.add_zero] at h1
+    have h2 : (1 - η / 4) ^ (k - K) * (1 + W1 K) < ε / 2 := hJ (k - K) hjJ
+    have hdist : 1 + W1 (K + (k - K)) < ε := by linarith
     rw [Real.dist_eq, show W1 (K + (k - K)) - -1 = 1 + W1 (K + (k - K)) by ring,
       abs_of_nonneg (by linarith [(hinv (K + (k - K))).2.2.1])]
     exact hdist
@@ -747,9 +754,11 @@ theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
               Real.exp ((-v (K0 + j + 1)) - (-v (K0 + j))) := by
             linarith [Real.add_one_le_exp ((-v (K0 + j + 1)) - (-v (K0 + j)))]
           have h3 : (1 / 2 : ℝ) ≤ Real.exp (-v (K0 + j)) * selSigmoid (v (K0 + j)) := by
-            rw [show v (K0 + j) = -(-v (K0 + j)) by ring, selSigmoid_neg_eq, ← div_eq_mul_inv,
-              le_div_iff₀ (by linarith)]
-            linarith
+            have hneg : selSigmoid (v (K0 + j)) = (1 + Real.exp (-v (K0 + j)))⁻¹ := by
+              have h := selSigmoid_neg_eq (-v (K0 + j))
+              rwa [neg_neg] at h
+            rw [hneg, ← div_eq_mul_inv, le_div_iff₀ (by linarith [he_ge1])]
+            linarith [he_ge1]
           have hprod := mul_le_mul_of_nonneg_left h2 (Real.exp_pos (-v (K0 + j))).le
           have hstep := mul_le_mul_of_nonneg_left hΔ_ge (Real.exp_pos (-v (K0 + j))).le
           have hη3 := mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ η / 4)
@@ -768,7 +777,7 @@ theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
     · push_neg at hk
       set j := k - K0
       have hkj : k = K0 + j := (Nat.add_sub_of_le hk.le).symm
-      rw [hkj, one_sub_selSigmoid_eq, one_div, inv_le_div_iff₀ (by positivity) (by positivity)]
+      rw [hkj, one_sub_selSigmoid_eq, ← one_div, div_le_div_iff₀ (by positivity) (by positivity)]
       have hl := hu_exp_lb j
       have h1 : (K0 : ℝ) + 1 ≤ Cu := le_max_left _ _
       have h2 : 8 ≤ η * Cu := ((div_le_iff₀ hη0).mp (le_max_right ((K0 : ℝ) + 1) (8 / η))).trans_eq (mul_comm _ _)
@@ -782,8 +791,10 @@ theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
     · push_neg at hk
       set j := k - K0
       have hkj : k = K0 + j := (Nat.add_sub_of_le hk.le).symm
-      rw [hkj, show v (K0 + j) = -(-v (K0 + j)) by ring, selSigmoid_neg_eq,
-        inv_le_div_iff₀ (by positivity) (by positivity)]
+      have hneg : selSigmoid (v (K0 + j)) = (1 + Real.exp (-v (K0 + j)))⁻¹ := by
+        have h := selSigmoid_neg_eq (-v (K0 + j))
+        rwa [neg_neg] at h
+      rw [hkj, hneg, ← one_div, div_le_div_iff₀ (by positivity) (by positivity)]
       have hl := hv_exp_lb j
       have h1 : (K0 : ℝ) + 1 ≤ Cu := le_max_left _ _
       have h2 : 8 ≤ η * Cu := ((div_le_iff₀ hη0).mp (le_max_right ((K0 : ℝ) + 1) (8 / η))).trans_eq (mul_comm _ _)
@@ -825,10 +836,10 @@ theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
     have hmul := mul_le_mul_of_nonneg_right hcoef hgap
     have hpp_mul := mul_le_mul_of_nonneg_left (hpp_ub k) hη0.le
     rw [hW1_s]; linarith
-  obtain ⟨Cw0, hCw0_pos, hW0_ub⟩ := affine_inv_k_bound hη0 (by linarith) hCu_pos
-    (fun k => by linarith [(hinv k).1]) hW0_step
-  obtain ⟨Cw1, hCw1_pos, hW1_ub⟩ := affine_inv_k_bound hη0 (by linarith) hCu_pos
-    (fun k => by linarith [(hinv k).2.2.2.1]) hW1_step
+  obtain ⟨Cw0, hCw0_pos, hW0_ub⟩ := affine_inv_k_bound (a := fun k => 1 - W0 k) (K0 := K0)
+    hη0 (by linarith) hCu_pos (fun k => by linarith [(hinv k).1]) hW0_step
+  obtain ⟨Cw1, hCw1_pos, hW1_ub⟩ := affine_inv_k_bound (a := fun k => 1 + W1 k) (K0 := K0)
+    hη0 (by linarith) hCu_pos (fun k => by linarith [(hinv k).2.2.2.1]) hW1_step
   refine ⟨hlb, 2 * Cu + Cw0 / 4 + Cw1 / 4, by positivity, fun k => ?_⟩
   have hL_le : L k ≤ (1 - selSigmoid (u k)) + selSigmoid (v k) +
       (1 - W0 k) / 4 + (1 + W1 k) / 4 := by
