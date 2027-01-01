@@ -595,15 +595,15 @@ theorem factoredDup_global_invariant_bounds {p r η : ℝ} (hr : 0 < r) (hrp : r
             linarith only [mul_le_mul_of_nonneg_left hg_le hη0.le]
           calc umin ≤ (1 - η * (1 - π)) * Real.sqrt (4 * δs) := min_le_right _ _
             _ ≤ (1 - η * g) * |u| :=
-                mul_le_mul hfac_lo hu_gt (Real.sqrt_nonneg (4 * δs)) (by linarith only [hη_1m_lt])
+                mul_le_mul hfac_lo hu_gt (Real.sqrt_nonneg (4 * δs)) (by linarith only [hfac_lo, hη_1m_lt])
   exact ⟨hηg_lt, hc_anti, hc_sign, hbox, humin_part⟩
 
+set_option maxHeartbeats 800000 in
 /-- **Unconditional Global 2D Convergence of Factored Duplicate-Token Induction Heads
 (`0 < η ≤ 1 / π`)**: for ALL `0 < r < p`, ALL `0 < η ≤ 1 / π`, and ALL `(α₀, w₀) ∈ ℝ²`
 with `α₀ + w₀ ≠ 0`, `factoredDupGDStep` converges globally to a Bayes-optimal equilibrium
 `(α*, w*)` on the hyperbola `α* w* = log(p/r)` with `|α*² - w*²| ≤ |α₀² - w₀²|`,
 same imbalance sign, and `dupLogitCE p r (α_t w_t) → binEntropy π`. -/
-set_option maxHeartbeats 800000 in
 theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
     (hη0 : 0 < η) (hη_hi : η ≤ 1 / (p / (p + r))) (st₀ : ℝ × ℝ)
     (hu₀ : st₀.1 + st₀.2 ≠ 0) :
@@ -1013,9 +1013,10 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
             have hfeq : factoredBalStep p r η y - xs =
                 (1 - η * (selSigmoid (ξ ^ 2) - π) -
                   2 * η * ξ ^ 2 * (selSigmoid (ξ ^ 2) * (1 - selSigmoid (ξ ^ 2)))) * (y - xs) := by
-              rw [← hfix]
-              have hne : y - xs ≠ 0 := by linarith
-              field_simp [hne] at hslope; linarith
+              rw [hfix] at hslope
+              have hne : y - xs ≠ 0 := by linarith only [hgt]
+              rw [eq_div_iff hne] at hslope
+              linarith only [hslope]
             have hs1 : selSigmoid (ξ ^ 2) < 1 := (selSigmoid_bounds (ξ ^ 2)).2
             have hq := mul_selSigmoid_deriv_le_quarter (sq_nonneg ξ)
             have hderiv_lo : -(3 / (2 * π) - 2) ≤
@@ -1027,12 +1028,12 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
                 have := mul_le_mul_of_nonneg_left hq (by positivity : 0 ≤ 2 * η); linarith only [this]
               have hterm : η * (3 / 2 - π) ≤ (1 / π) * (3 / 2 - π) :=
                 mul_le_mul_of_nonneg_right hη_hi (by linarith only [hπ1])
-              have hrew : (1 / π) * (3 / 2 - π) = 3 / (2 * π) - 1 := by field_simp [hπ0.ne']; ring
+              have hrew : (1 / π) * (3 / 2 - π) = 3 / (2 * π) - 1 := by field_simp [hπ0.ne']
               linarith only [h1, h2, hterm, hrew]
             have hρ_ge : 3 / (2 * π) - 2 ≤ ρ := le_trans (le_max_right 0 _) (le_max_right _ _)
             rw [hfeq]
             exact mul_le_mul_of_nonneg_right (by linarith only [hderiv_lo, hρ_ge]) (by linarith only [hgt])
-          rw [abs_of_pos (by linarith), abs_le]
+          rw [abs_of_pos (by linarith only [hgt] : 0 < y - xs), abs_le]
           exact ⟨hlower, le_trans hupper
             (mul_le_mul_of_nonneg_right (le_max_left (1 - γlo) (max 0 (3 / (2 * π) - 2)))
               (by linarith only [hgt]))⟩
@@ -1058,7 +1059,9 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
           have hper : |η * x t * (selSigmoid ((x t) ^ 2) - selSigmoid (δ t))| ≤
               (η * Bu / 32) * (uv t).2 ^ 2 := by
             rw [abs_mul, abs_of_nonneg (mul_nonneg hη0.le hxt_nn)]
-            nlinarith [sq_nonneg (uv t).2]
+            have h1 : η * x t ≤ η * (Bu / 2) := mul_le_mul_of_nonneg_left hxt_le hη0.le
+            have h2 := mul_le_mul h1 hlip (abs_nonneg _) (by positivity)
+            linarith only [h2]
           have htri : |x (t + 1) - xs| ≤ |factoredBalStep p r η (x t) - xs| +
               |η * x t * (selSigmoid ((x t) ^ 2) - selSigmoid (δ t))| := by
             rw [hx_step, show factoredBalStep p r η (x t) +
@@ -1081,9 +1084,11 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
       set us : ℝ := su * (2 * xs)
       have hus_lim : Tendsto (fun t : ℕ => (uv t).1) atTop (𝓝 us) := by
         rcases hu_sign with hnn | hnp
-        · dsimp only [us, su]; rw [if_pos (hnn 0), one_mul]
+        · have hsu : su = 1 := if_pos (hnn 0)
+          rw [show us = su * (2 * xs) from rfl, hsu, one_mul]
           exact hu_abs_lim.congr (fun t => abs_of_nonneg (hnn t))
-        · dsimp only [us, su]; rw [if_neg (not_le.mpr (lt_of_le_of_ne (hnp 0) hu₀)), neg_one_mul]
+        · have hsu : su = -1 := if_neg (not_le.mpr (lt_of_le_of_ne (hnp 0) hu₀))
+          rw [show us = su * (2 * xs) from rfl, hsu, neg_one_mul]
           exact hu_abs_lim.neg.congr (fun t => by rw [abs_of_nonpos (hnp t), neg_neg])
       have hsu_sq : su ^ 2 = 1 := by dsimp only [su]; split_ifs <;> norm_num
       have hus_δ : (us ^ 2 - (0 : ℝ) ^ 2) / 4 = δs := by
@@ -1110,11 +1115,11 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
   exact ⟨αs, ws, hαw, by rwa [hc_eq_uv], by rwa [hc_eq_uv], hst_lim, hδ_lim, hc_lim,
     hloss_of_δ hδ_lim⟩
 
+set_option maxHeartbeats 400000 in
 /-- **Dynamic EoS Self-Balancing Cap**: under `0 < η ≤ 1 / π` and `α₀ + w₀ ≠ 0`, any
 trajectory that never lands strictly on the zero-gradient hyperbola (`∀ t, α_t w_t ≠ δ*`)
 MUST erase imbalance down into the `M49` stable band `η ≤ η_c(c*)`, i.e.,
 `c*² ≤ (2 / (η π (1 - π)))² - 4 δ*²`. -/
-set_option maxHeartbeats 400000 in
 theorem factoredDup_self_balancing_eos_cap {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
     (hη0 : 0 < η) (hη_hi : η ≤ 1 / (p / (p + r))) (st₀ : ℝ × ℝ)
     (hu₀ : st₀.1 + st₀.2 ≠ 0)
@@ -1324,13 +1329,13 @@ theorem factoredDup_critical_imbalance_algebra {π : ℝ} (hπ0 : 0 < π) (hπ1 
     nlinarith
   exact ⟨hsq, h1, h2, h3, h4⟩
 
+set_option maxHeartbeats 1200000 in
 /-- **General Critical Imbalance Blowup Theorem**: for ALL `0 < r < p` with
 `π = p / (p + r) > (5 + √5) / 10`, at `η_* = 1 / √(π (1 - π)) < η_c(0)`, for ANY ratio
 window `1 < r_a ≤ r_b < (1 + η_* π) / (η_* π - 1)`, there exists an explicit threshold `U₀ > 0`
 such that EVERY `(u₀, v₀)` with `|u₀| ≥ U₀` and `r_a |u₀| ≤ |v₀| ≤ r_b |u₀|` preserves
 the ratio cone forever, grows geometrically at rate `((1 + γ) / 2)^k`, and drives
 `|c_{2k}| → +∞`, `δ_{2k} → -∞`, `δ_{2k+1} → +∞`, and `dupLogitCE p r (δ_{2k}) → +∞`. -/
-set_option maxHeartbeats 800000 in
 theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
     (hr : 0 < r) (hrp : r < p) (hπ_hi : (5 + Real.sqrt 5) / 10 < p / (p + r))
     (hra : 1 < ra) (hrab : ra ≤ rb)
@@ -1503,6 +1508,7 @@ theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
               _ = δ := by field_simp [hηs_pos.ne', hδ_pos.ne']
           have he₁_pos : 0 < e₁ := mul_pos hηs_pos heps₁_pos
           have hstep1 : uv (2 * k + 1) = ((am - e₁) * u, -(bm - e₁) * v) := by
+            dsimp only [uv]
             rw [show 2 * k + 1 = (2 * k).succ by rfl, Function.iterate_succ_apply']
             dsimp only [factoredUVStep, u, v, d₀, am, bm, e₁, eps₁]; ext <;> ring
           set u₁ := (uv (2 * k + 1)).1
@@ -1542,7 +1548,7 @@ theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
                   mul_le_mul_of_nonneg_right (min_le_right ((rIn ^ 2 - 1) / 4) ((1 - θ ^ 2) / 4))
                     (mul_nonneg (sq_nonneg U₀) (pow_nonneg (by linarith only [hγlo_gt1]) (2 * k)))
               _ = ((1 - θ ^ 2) / 4) * (U₀ * γlo ^ k) ^ 2 := by
-                  rw [mul_pow, ← pow_mul, show k * 2 = 2 * k by ring]
+                  rw [mul_pow, ← pow_mul, Nat.mul_comm]
               _ ≤ ((1 - θ ^ 2) / 4) * u₁ ^ 2 :=
                   mul_le_mul_of_nonneg_left hu₁_sq (by nlinarith only [hθ_pos, hθ_lt1])
               _ ≤ (u₁ ^ 2 - v₁ ^ 2) / 4 := by linarith
@@ -1569,6 +1575,7 @@ theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
               _ = δ := by field_simp [hηs_pos.ne', hδ_pos.ne']
           have he₂_pos : 0 < e₂ := mul_pos hηs_pos heps₂_pos
           have hstep2 : uv (2 * (k + 1)) = ((ap + e₂) * u₁, (bp - e₂) * v₁) := by
+            dsimp only [uv]
             rw [show 2 * (k + 1) = (2 * k + 1).succ by ring, Function.iterate_succ_apply']
             dsimp only [factoredUVStep, u₁, v₁, d₁, ap, bp, e₂, eps₂]; ext <;> ring
           have hu₂_abs : |(uv (2 * (k + 1))).1| = (ap + e₂) * (am - e₁) * |u| := by
@@ -1579,10 +1586,10 @@ theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
               abs_mul, abs_of_pos (by linarith), hv₁_abs]; ring
           have hprod_ge : γlo ≤ (ap + e₂) * (am - e₁) := by
             calc γlo ≤ γ - δ * ap := by linarith [hδ_γ]
-              _ = (am - δ) * ap := by rw [← ham_ap]; ring
+              _ = ap * (am - δ) := by rw [← ham_ap]; ring
               _ ≤ (ap + e₂) * (am - e₁) :=
                   mul_le_mul (by linarith only [he₂_pos]) (by linarith only [he₁_le_δ])
-                    hap_pos.le (by linarith only [hap_pos, he₂_pos])
+                    (by linarith only [ham_gt2, hδ_1]) (by linarith only [hap_pos, he₂_pos])
           have he_max_bd : K * max e₁ e₂ ≤ gap * (1 - q) * q ^ k / rb := by
             set emax := ηs / (c₁ * U₀ ^ 2 * γlo ^ (2 * k)) ^ 2
             have he1_le : e₁ ≤ emax := by
@@ -1595,7 +1602,7 @@ theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
               rw [← pow_mul]; exact pow_le_pow_right₀ hγlo_gt1.le (by omega)
             have hem_le : emax ≤ (ηs / (c₁ * U₀ ^ 2) ^ 2) * q ^ k := by
               dsimp only [emax, q]
-              rw [mul_pow, inv_pow, mul_one_div,
+              rw [mul_pow, inv_pow, ← div_eq_mul_inv,
                 div_le_div_iff₀ (by positivity) (by positivity)]
               have h1 : γlo ^ k ≤ (γlo ^ (2 * k)) ^ 2 := hpow_le
               have hηq := mul_nonneg hηs_pos.le (pow_nonneg (by linarith only [hγlo_gt1]) k)
@@ -1632,9 +1639,11 @@ theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
                 nlinarith only [div_nonneg (le_trans he₁_pos.le he1_m) hbm_pos.le,
                   div_nonneg (le_trans he₁_pos.le he1_m) (by linarith only [hbp_gt1] : 0 ≤ bp)]
               have hab0 : 0 ≤ 1 - em / bm - em / bp := by
-                have := mul_nonneg h1_nn h2_nn
-                linarith [show (1 - em / bm) * (1 - em / bp) ≤ 1 - em / bm - em / bp +
-                  (em / bm) * (em / bp) by linarith]
+                have hem_le_δ : em ≤ δ := max_le he₁_le_δ he₂_le_δ
+                have h_bm : em / bm ≤ 1 / 2 := (div_le_iff₀ hbm_pos).mpr (by linarith only [hem_le_δ, hδ_bm])
+                have h_bp : em / bp ≤ 1 / 2 := (div_le_iff₀ (by linarith only [hbp_gt1])).mpr
+                  (by linarith only [hem_le_δ, hδ_ap, hη1m_lt1, hbp_gt1, show ap < 1 by dsimp only [ap]; linarith [mul_pos hηs_pos (by linarith : 0 < 1 - π)]])
+                linarith only [h_bm, h_bp]
               nlinarith only [hab, hab0, h3_nn, div_nonneg (le_trans he₁_pos.le he1_m) hap_pos.le]
             have hinv_ap : 1 - em / ap ≤ ap / (ap + e₂) := by
               rw [le_div_iff₀ (by linarith)]
@@ -1655,12 +1664,16 @@ theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
               calc 1 - (em / bm + em / bp + em / ap)
                   ≤ (1 - em / bm) * (1 - em / bp) * (1 - em / ap) := hpoly
                 _ ≤ ((bm - e₁) / bm) * ((bp - e₂) / bp) * (ap / (ap + e₂)) := by
-                    have h12 := mul_le_mul hstep_b hstep_p h2_nn (by positivity)
-                    exact mul_le_mul h12 hinv_ap h3_nn (by positivity)
+                    have hbm_e1_nn : 0 ≤ (bm - e₁) / bm := div_nonneg (by linarith only [hbm_pos, he₁_le_δ, hδ_bm]) hbm_pos.le
+                    have hbp_e2_nn : 0 ≤ (bp - e₂) / bp := div_nonneg
+                      (by linarith only [hbp_gt1, he₂_le_δ, hδ_ap, show ap < 1 by dsimp only [ap]; linarith [mul_pos hηs_pos (by linarith : 0 < 1 - π)]])
+                      (by linarith only [hbp_gt1])
+                    have h12 := mul_le_mul hstep_b hstep_p h2_nn hbm_e1_nn
+                    exact mul_le_mul h12 hinv_ap h3_nn (mul_nonneg hbm_e1_nn hbp_e2_nn)
                 _ = ((bm - e₁) / am) * ((bp - e₂) / (ap + e₂)) := by
                     field_simp [hbm_pos.ne', (by linarith : bp ≠ 0), (by linarith : am ≠ 0),
                       (by linarith : ap + e₂ ≠ 0)]
-                    linarith [hbm_bp_eq]
+                    rw [hbm_bp_eq]
             have hpos_den : 0 < (ap + e₂) * am := by positivity
             have hmul := mul_le_mul_of_nonneg_right hprod_frac hpos_den.le
             have hrew : ((bm - e₁) / am) * ((bp - e₂) / (ap + e₂)) * ((ap + e₂) * am) =
@@ -1716,12 +1729,17 @@ theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
               have h2 : rb * (gap * (1 - q) * q ^ k / rb) = gap * (1 - q) * q ^ k := by
                 field_simp [(by linarith : rb ≠ 0)]
               dsimp only [rk]; rw [pow_succ]; linarith
+            have hprod_nn : 0 ≤ (ap + e₂) * (am - e₁) :=
+              mul_nonneg (by linarith only [hap_pos, he₂_pos]) (by linarith only [ham_gt2, he₁_le_δ, hδ_1])
+            have hbm_e1_nn : 0 ≤ bm - e₁ := by linarith only [hbm_pos, he₁_le_δ, hδ_bm]
+            have hbp_e2_nn : 0 ≤ bp - e₂ := by
+              linarith only [hbp_gt1, he₂_le_δ, hδ_ap, show ap < 1 by dsimp only [ap]; linarith [mul_pos hηs_pos (by linarith : 0 < 1 - π)]]
             calc (rIn + gap * q ^ (k + 1)) * ((ap + e₂) * (am - e₁) * |u|)
                 ≤ (rk * (1 - K * max e₁ e₂)) * ((ap + e₂) * (am - e₁) * |u|) :=
-                  mul_le_mul_of_nonneg_right hstep_rk (by positivity)
+                  mul_le_mul_of_nonneg_right hstep_rk (mul_nonneg hprod_nn (abs_nonneg u))
               _ = (1 - K * max e₁ e₂) * ((ap + e₂) * (am - e₁)) * (rk * |u|) := by ring
               _ ≤ (bp - e₂) * (bm - e₁) * |v| :=
-                  mul_le_mul hratio_lo hv_lo (by positivity) (by positivity)
+                  mul_le_mul hratio_lo hv_lo (by positivity) (mul_nonneg hbp_e2_nn hbm_e1_nn)
           · rw [hv₂_abs, hu₂_abs]
             calc (bp - e₂) * (bm - e₁) * |v|
                 ≤ (ap + e₂) * (am - e₁) * (rb * |u|) :=
@@ -1867,6 +1885,7 @@ private lemma log_three_bounds : (1.08 : ℝ) < Real.log 3 ∧ Real.log 3 < (1.1
   exact ⟨by rw [← Real.log_exp (1.08 : ℝ)]; exact Real.log_lt_log (Real.exp_pos _) he108,
     by rw [← Real.log_exp (1.12 : ℝ)]; exact Real.log_lt_log (by norm_num) he112⟩
 
+set_option maxHeartbeats 1200000 in
 /-- **Concrete Same-Problem Phase Separation on `p = 3, r = 1`**
 (`π = 3/4, δ* = log 3, 1/π = 4/3, η_* = 4/√3 < 8/3 = 2/π < η_c(0)`):
 - **(a) Dynamic self-balancing (`η = 1 < 4/3`, `(α₀, w₀) = (1000, 1)`)**: starts `> 10000×` past
@@ -1878,7 +1897,6 @@ private lemma log_three_bounds : (1.08 : ℝ) < Real.log 3 ∧ Real.log 3 < (1.1
   whereas unbalanced `(α₀, w₀) = (25, -5)` (`(u₀, v₀) = (20, 30)`) diverges globally with
   `|u_{2k}| ≥ 20 (11/10)^k`, `|v_{2k}| ≥ 28 (11/10)^k`, `|α_{2k}² - w_{2k}²| → +∞`,
   `δ_{2k} → -∞`, `δ_{2k+1} → +∞`, and `dupLogitCE 3 1 (α_{2k} w_{2k}) → +∞`. -/
-set_option maxHeartbeats 800000 in
 theorem m50_self_balancing_vs_blowup_witness :
     let δs := Real.log 3
     let ηs := 4 / Real.sqrt 3
@@ -2095,7 +2113,7 @@ theorem m50_self_balancing_vs_blowup_witness :
     have hst_lim : Tendsto stBal atTop (𝓝 (xs, xs)) :=
       (hseq_lim.prodMk_nhds hseq_lim).congr (fun t => (hst_eq t).symm)
     have hδ_lim : Tendsto (fun t => (stBal t).1 * (stBal t).2) atTop (𝓝 δs) := by
-      rw [← hxs_sq]
+      rw [← hxs_sq, sq]
       exact (continuous_fst.continuousAt.tendsto.comp hst_lim).mul (continuous_snd.continuousAt.tendsto.comp hst_lim)
     have hloss : Tendsto (fun t => dupLogitCE 3 1 ((stBal t).1 * (stBal t).2))
         atTop (𝓝 (binEntropy (3 / 4))) := by
@@ -2149,11 +2167,11 @@ theorem m50_self_balancing_vs_blowup_witness :
           linarith
         have hv2 : (49 / 25 : ℝ) * u ^ 2 ≤ v ^ 2 := by
           have := pow_le_pow_left₀ (by positivity) hv_ge_14 2
-          simpa only [mul_pow, sq_abs] using this
+          simpa only [mul_pow, sq_abs, show (7 / 5 : ℝ) ^ 2 = 49 / 25 by norm_num] using this
         set d₀ := (u ^ 2 - v ^ 2) / 4
         have hD_le_d₀ : 96 * (121 / 100 : ℝ) ^ k ≤ -d₀ := by dsimp only [d₀]; nlinarith only [hu2, hv2]
         set e₁ := ηs * selSigmoid d₀
-        have he₁_pos : 0 < e₁ := mul_pos hηs_pos (selSigmoid_bounds d₀).1
+        have he₁_pos : 0 < e₁ := mul_pos (by linarith only [hηs_lo]) (selSigmoid_bounds d₀).1
         have hqk_bd : 1 / (96 * (121 / 100 : ℝ) ^ k) ^ 2 ≤ (1 / 9000 : ℝ) * (5 / 6 : ℝ) ^ k := by
           have h1 : (5 / 6 : ℝ) * (121 / 100 : ℝ) ^ 2 ≥ 1 := by norm_num
           have h2 : 1 ≤ ((5 / 6 : ℝ) * (121 / 100 : ℝ) ^ 2) ^ k := one_le_pow₀ h1
@@ -2179,6 +2197,7 @@ theorem m50_self_balancing_vs_blowup_witness :
         have hqk_le1 : (5 / 6 : ℝ) ^ k ≤ 1 := pow_le_one₀ hq_pos.le (by norm_num)
         have he₁_tiny : e₁ ≤ 1 / 3000 := by nlinarith only [he₁_le, hqk_le1]
         have hstep1 : uvUnb (2 * k + 1) = ((am - e₁) * u, -(bm - e₁) * v) := by
+          dsimp only [uvUnb]
           rw [show 2 * k + 1 = (2 * k).succ by rfl, Function.iterate_succ_apply']
           dsimp only [factoredUVStep, u, v, d₀, am, bm, e₁]; rw [hπ_eq]; ext <;> ring
         set u₁ := (uvUnb (2 * k + 1)).1
@@ -2218,6 +2237,7 @@ theorem m50_self_balancing_vs_blowup_witness :
           dsimp only [e₂]; nlinarith only [h1, hηs_hi, pow_nonneg hq_pos.le k]
         have he₂_tiny : e₂ ≤ 1 / 3000 := by nlinarith only [he₂_le, hqk_le1]
         have hstep2 : uvUnb (2 * (k + 1)) = ((ap + e₂) * u₁, (bp - e₂) * v₁) := by
+          dsimp only [uvUnb]
           rw [show 2 * (k + 1) = (2 * k + 1).succ by ring, Function.iterate_succ_apply']
           dsimp only [factoredUVStep, u₁, v₁, d₁, ap, bp, e₂]; rw [hπ_eq]; ext <;> ring
         have hu₂_abs : |(uvUnb (2 * (k + 1))).1| = (ap + e₂) * (am - e₁) * |u| := by
@@ -2238,7 +2258,7 @@ theorem m50_self_balancing_vs_blowup_witness :
           calc (bp - e₂) * (bm - e₁)
               ≤ ((bp / ap) * (ap + e₂)) * ((bm / am) * (am - e₁)) :=
                 mul_le_mul h2 h1 (by dsimp only [bm]; linarith)
-                  (by dsimp only [bp, ap]; positivity)
+                  (by dsimp only [bp, ap]; exact mul_nonneg (div_nonneg (by linarith only [hηs_lo]) (by linarith only [hηs_hi])) (by linarith only [hηs_hi, he₂_pos]))
             _ = ((bm * bp) / (am * ap)) * ((ap + e₂) * (am - e₁)) := by ring
             _ = (ap + e₂) * (am - e₁) := by
                 rw [hbm_bp_eq, ham_ap_eq, div_self (by positivity), one_mul]
@@ -2256,13 +2276,13 @@ theorem m50_self_balancing_vs_blowup_witness :
             have hprod_lb : (11 / 10 : ℝ) ≤ (ap + e₂) * (am - e₁) := hprod_ge
             have h1 : (1 / 100 : ℝ) * (5 / 6 : ℝ) ^ k * ((ap + e₂) * (am - e₁)) ≥ 30 * em * (11 / 10) := by
               dsimp only [em]; nlinarith only [hprod_lb, pow_nonneg hq_pos.le k]
-            nlinarith only [hdiff, herr, h1]
+            linarith only [hdiff, herr, h1, show (0 : ℝ) ≤ em by dsimp only [em]; positivity]
           linarith only [hkey]
         refine ⟨?_, ?_, ?_⟩
         · rw [hu₂_abs]
           calc 20 * (11 / 10 : ℝ) ^ (k + 1) = (11 / 10) * (20 * (11 / 10 : ℝ) ^ k) := by ring
             _ ≤ (ap + e₂) * (am - e₁) * |u| :=
-                mul_le_mul hprod_ge hu_ge (by positivity) (by dsimp only [ap, am]; linarith)
+                mul_le_mul hprod_ge hu_ge (by positivity) (by linarith only [hprod_ge])
         · rw [hv₂_abs, hu₂_abs]
           have hrk_le : (7 / 5 : ℝ) + (1 / 10 : ℝ) * (5 / 6 : ℝ) ^ k ≤ 3 / 2 := by linarith
           have hstep_r : (7 / 5 : ℝ) + (1 / 10 : ℝ) * (5 / 6 : ℝ) ^ (k + 1) ≤
@@ -2277,7 +2297,9 @@ theorem m50_self_balancing_vs_blowup_witness :
             _ = (1 - (1 / 100 : ℝ) * (5 / 6 : ℝ) ^ k) * ((ap + e₂) * (am - e₁)) *
                 (((7 / 5 : ℝ) + (1 / 10 : ℝ) * (5 / 6 : ℝ) ^ k) * |u|) := by ring
             _ ≤ (bp - e₂) * (bm - e₁) * |v| :=
-                mul_le_mul hrat_lo hv_lo (by positivity) (by positivity)
+                mul_le_mul hrat_lo hv_lo (by positivity)
+                  (mul_nonneg (by dsimp only [bp]; linarith only [hηs_lo, he₂_tiny])
+                    (by dsimp only [bm]; linarith only [hηs_lo, he₁_tiny]))
         · rw [hv₂_abs, hu₂_abs]
           calc (bp - e₂) * (bm - e₁) * |v|
               ≤ (ap + e₂) * (am - e₁) * ((3 / 2 : ℝ) * |u|) :=
@@ -2286,7 +2308,9 @@ theorem m50_self_balancing_vs_blowup_witness :
   have huv_lb : ∀ k : ℕ, 20 * (11 / 10 : ℝ) ^ k ≤ |(uvUnb (2 * k)).1| ∧
       28 * (11 / 10 : ℝ) ^ k ≤ |(uvUnb (2 * k)).2| := fun k => by
     obtain ⟨hu_ge, hv_lo, _⟩ := hind k
-    exact ⟨hu_ge, by have h0 : 0 ≤ (1 / 10 : ℝ) * (5 / 6 : ℝ) ^ k := by positivity; nlinarith only [hv_lo, h0, abs_nonneg (uvUnb (2 * k)).1]⟩
+    refine ⟨hu_ge, ?_⟩
+    have h0 : 0 ≤ (1 / 10 : ℝ) * (5 / 6 : ℝ) ^ k := by positivity
+    nlinarith only [hv_lo, h0, abs_nonneg (uvUnb (2 * k)).1]
   have hpow_top : Tendsto (fun k : ℕ => (121 / 100 : ℝ) ^ k) atTop atTop :=
     tendsto_pow_atTop_atTop_of_one_lt (by norm_num)
   have hd0_le : ∀ k : ℕ, (stUnb (2 * k)).1 * (stUnb (2 * k)).2 ≤ -(96 * (121 / 100 : ℝ) ^ k) :=
@@ -2298,9 +2322,10 @@ theorem m50_self_balancing_vs_blowup_witness :
           rw [← pow_mul, mul_comm, pow_mul]; norm_num] at h; linarith
       have hv2 : (49 / 25 : ℝ) * (uvUnb (2 * k)).1 ^ 2 ≤ (uvUnb (2 * k)).2 ^ 2 := by
         have h : (7 / 5 : ℝ) * |(uvUnb (2 * k)).1| ≤ |(uvUnb (2 * k)).2| := by
-          have h0 : 0 ≤ (1 / 10 : ℝ) * (5 / 6 : ℝ) ^ k := by positivity; nlinarith only [hv_lo, h0, abs_nonneg (uvUnb (2 * k)).1]
+          have h0 : 0 ≤ (1 / 10 : ℝ) * (5 / 6 : ℝ) ^ k := by positivity
+          nlinarith only [hv_lo, h0, abs_nonneg (uvUnb (2 * k)).1]
         have h2 := pow_le_pow_left₀ (by positivity) h 2
-        simpa only [mul_pow, sq_abs] using h2
+        simpa only [mul_pow, sq_abs, show (7 / 5 : ℝ) ^ 2 = 49 / 25 by norm_num] using h2
       rw [hδ_uv (2 * k)]; nlinarith only [hu2, hv2]
   have hd1_ge : ∀ k : ℕ, 96 * (121 / 100 : ℝ) ^ k ≤ (stUnb (2 * k + 1)).1 * (stUnb (2 * k + 1)).2 :=
     fun k => by
@@ -2314,7 +2339,7 @@ theorem m50_self_balancing_vs_blowup_witness :
         have hpow : (1 : ℝ) ≤ (121 / 100 : ℝ) ^ k := one_le_pow₀ (by norm_num)
         have heps : selSigmoid d₀ ≤ 1 / (96 * (121 / 100 : ℝ) ^ k) ^ 2 :=
           calc selSigmoid d₀ ≤ selSigmoid (-(96 * (121 / 100 : ℝ) ^ k)) :=
-                selSigmoid_strictMono''.monotone (by linarith)
+                selSigmoid_strictMono''.monotone (by linarith only [hd₀_le])
             _ ≤ Real.exp (-(96 * (121 / 100 : ℝ) ^ k)) := selSigmoid_neg_le_exp _
             _ = (Real.exp (96 * (121 / 100 : ℝ) ^ k))⁻¹ := Real.exp_neg _
             _ ≤ ((96 * (121 / 100 : ℝ) ^ k) ^ 2)⁻¹ :=
@@ -2322,9 +2347,12 @@ theorem m50_self_balancing_vs_blowup_witness :
             _ = 1 / (96 * (121 / 100 : ℝ) ^ k) ^ 2 := (one_div _).symm
         have h1 : (96 : ℝ) ^ 2 ≤ (96 * (121 / 100 : ℝ) ^ k) ^ 2 := by nlinarith only [hpow]
         have hfrac : 1 / (96 * (121 / 100 : ℝ) ^ k) ^ 2 ≤ 1 / (96 : ℝ) ^ 2 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) h1
-        dsimp only [e₁]; nlinarith only [heps, hfrac, hηs_hi]
+        have h12 : ηs * selSigmoid d₀ ≤ ηs * (1 / (96 : ℝ) ^ 2) :=
+          mul_le_mul_of_nonneg_left (le_trans heps hfrac) (by linarith only [hηs_lo])
+        dsimp only [e₁]; linarith only [h12, hηs_hi]
       have hstep1 : uvUnb (2 * k + 1) =
           ((am - e₁) * (uvUnb (2 * k)).1, -(bm - e₁) * (uvUnb (2 * k)).2) := by
+        dsimp only [uvUnb]
         rw [show 2 * k + 1 = (2 * k).succ by rfl, Function.iterate_succ_apply']
         dsimp only [factoredUVStep, d₀, am, bm, e₁]; rw [hπ_eq]; ext <;> ring
       have hu₁_abs : |(uvUnb (2 * k + 1)).1| = (am - e₁) * |(uvUnb (2 * k)).1| := by
