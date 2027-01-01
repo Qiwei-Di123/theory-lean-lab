@@ -983,7 +983,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
     have hμ_band : ∀ i : Fin n, 0 < μ i ∧ μ i ≤ 3 * S_k / 2 := fun i => by
       let e := Q.mulVec (Pi.single i 1)
       have he : euclNormSq e = 1 := by
-        dsimp only [e, euclNormSq]; rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose,
+        dsimp only [e, euclNormSq]; rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
           Matrix.mulVec_mulVec, hQ2, Matrix.one_mulVec]; simp [dotProduct, Pi.single_apply]
       have hAe : A₂.mulVec e = μ i • e := by
         dsimp only [e]
@@ -1666,7 +1666,7 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
                   have hμ_bd : ∀ i : Fin k, 0 ≤ μe i ∧ μe i ≤ 6 / S_k ^ 2 := fun i => by
                     let e := Q.mulVec (Pi.single i 1)
                     have he : euclNormSq e = 1 := by
-                      dsimp only [e, euclNormSq]; rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose,
+                      dsimp only [e, euclNormSq]; rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
                         Matrix.mulVec_mulVec, hQ2, Matrix.one_mulVec]; simp [dotProduct, Pi.single_apply]
                     have hAe : (D48WishartRidge.sampleCov n k Y₁).mulVec e = μe i • e := by
                       dsimp only [e]
