@@ -9743,6 +9743,8 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`bilinearVec_AB_exact_step`、`bilinearVecIter_AB_eq` = **`IDENTITY` / `EXACT_INSTANCE`**；`bilinear_super_eos_period2_local_basin`、`balanced_map_strict_lyapunov_four_fifths`、`bilinear_balanced_global_conv_four_fifths` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`o54_bilinear_eos_basin_and_four_fifths_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-2`** 同步补充 `O54` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（`4/5 < η z < 1` 平衡、`1/2 < η z < 1` 非平衡及一般非循环 `O(d)` 精确谱半径 `iff` 仍开放）。
-  - **草稿区状态**：`docs/drafts/` 当前保留两份 **0 `sorry`** 预审草稿待后续晋升：`M43ReLUNTKEigenScaling.lean`（`M-4`）与 `D51FiniteSampleBenignOverfitting.lean`（`D-4`，有限样本 `λ = 0` BLT 良性过拟合）。
+  - **草稿区状态（50 分钟上限干净收口，`auto-explore` 保持 332 文件 / 8,077 任务全绿）**：`docs/drafts/` 当前保留两份 **0 `sorry`** 草稿待下一小时触发晋升：
+    1. **`docs/drafts/M43ReLUNTKEigenScaling.lean`**（`M-4`：已通过真实 CI `53108448221` & `53108836497` 暴露出全部 19 处细小 tactic 报错并**已逐条修完**，包括 `Mathlib.Analysis.Matrix.Spectrum`、`Real.two_le_pi`、`div_div`、`horth j i`、`hT_eq`、`dotProduct_comm`、`div_pow` 与 witness 收尾；下轮触发可直接移回 `TheoryLab/NNSubRiemannian/` 冲全绿，并注意顺手复核 line 506/511 `mul_comm` 参数位置与 line 613 `mul_div_assoc'`）；
+    2. **`docs/drafts/D51FiniteSampleBenignOverfitting.lean`**（`D-4`，有限样本 `λ = 0` BLT 良性过拟合：下轮晋升时建议同步更新 docstring 第 48 行 `n = 1000, q = 10⁶` → `n = 2000, q = 2000000` 并复核 line 1191 `convert`）。
 
 

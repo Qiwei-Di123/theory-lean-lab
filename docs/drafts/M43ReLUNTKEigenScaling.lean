@@ -82,7 +82,7 @@ lemma diff_norm_sq_eq_trans_add_boundary {N : ℕ} (hN : 1 ≤ N) (y : Fin N →
       · simp
       · intro j _ hji
         have hno : ¬ (i.val + 1 = j.val) := by omega
-        simp [hji, hno]
+        simp [hji.symm, hno]
       · intro h; exact absurd (Finset.mem_univ _) h
     · simp only [hl, ↓reduceDIte]
       let inx : Fin N := ⟨i.val + 1, by omega⟩
@@ -139,7 +139,7 @@ lemma diff_norm_sq_eq_trans_add_boundary {N : ℕ} (hN : 1 ≤ N) (y : Fin N →
         have := congr_arg Fin.val h; dsimp only at this; omega, Finset.mem_univ _⟩,
         Fin.ext rfl⟩)
       (fun i hi => by
-        have hne : i.val + 1 ≠ N := fun h => Finset.ne_of_mem_erase hi (Fin.ext (by omega))
+        have hne : i.val + 1 ≠ N := fun h => Finset.ne_of_mem_erase hi (Fin.ext (by dsimp only; have := i.isLt; omega))
         simp only [hne, ↓reduceDIte]; ring)
   rw [h1, h2]; ring
 
@@ -181,12 +181,12 @@ lemma diffMat_norm_sq_le_four {N : ℕ} (x : Fin N → ℝ) :
         ∑ j ∈ Finset.univ.filter (fun j : Fin N => j.val + 1 < N), 2 * x j ^ 2 :=
       Finset.sum_bij (fun i hi => ⟨i.val - 1, by omega⟩)
         (fun i hi => Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-          have := (Finset.mem_filter.mp hi).2; omega⟩)
+          dsimp only; have := (Finset.mem_filter.mp hi).2; have := i.isLt; omega⟩)
         (fun i₁ h₁ i₂ h₂ h => by
           have p1 := (Finset.mem_filter.mp h₁).2; have p2 := (Finset.mem_filter.mp h₂).2
           have := congr_arg Fin.val h; dsimp only at this; exact Fin.ext (by omega))
         (fun j hj => ⟨⟨j.val + 1, (Finset.mem_filter.mp hj).2⟩,
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩, Fin.ext (by simp)⟩)
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _, Nat.succ_pos j.val⟩, Fin.ext (by simp)⟩)
         (fun i hi => by simp [(Finset.mem_filter.mp hi).2])
     rw [heq]
     exact Finset.sum_le_univ_sum_of_nonneg fun j => by positivity
@@ -201,7 +201,7 @@ lemma relu_inv_quad_ge_inv_quartic {N : ℕ} (x : Fin N → ℝ) :
     dsimp only [y]; rw [Matrix.mulVec_mulVec, (diffMat_sq_mul_reluMat N).1 |> Matrix.mul_eq_one_comm.mp, Matrix.one_mulVec]
   have hquad : dotProduct (((diffMat N * diffMat N)ᵀ * (diffMat N * diffMat N)).mulVec x) x =
       dotProduct y y := by
-    rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+    rw [← Matrix.mulVec_mulVec, dotProduct_comm, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, dotProduct_comm]
   rw [hquad]
   have hcs : dotProduct x x ≤ (∑ i : Fin N, ∑ j : Fin N, (reluMat N i j) ^ 2) * dotProduct y y := by
     rw [← hx]; simp only [dotProduct, Matrix.mulVec, ← sq]
@@ -213,7 +213,7 @@ lemma relu_inv_quad_ge_inv_quartic {N : ℕ} (x : Fin N → ℝ) :
       unfold reluMat; split_ifs with h
       · have hle : ((i.val - j.val + 1 : ℕ) : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : i.val - j.val + 1 ≤ N)
         nlinarith [Nat.cast_nonneg (α := ℝ) (i.val - j.val + 1)]
-      · simp; positivity
+      · simp
     calc ∑ i : Fin N, ∑ j : Fin N, (reluMat N i j) ^ 2
         ≤ ∑ _i : Fin N, ∑ _j : Fin N, (N : ℝ) ^ 2 :=
           Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hentry i j
@@ -276,7 +276,7 @@ lemma sym_ascending_eigenbasis {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} (hA : 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · rw [horth i i]; simp [sq]
-    · intro j _ hji; rw [horth i j]; simp [hji.symm]
+    · intro j _ hji; rw [horth j i]; simp [hji]
     · intro h; exact absurd (Finset.mem_univ _) h
   have hquad : dotProduct x (A.mulVec x) = ∑ i : Fin N, σ i * (c i) ^ 2 := by
     conv_lhs => rw [hrep]
@@ -286,7 +286,7 @@ lemma sym_ascending_eigenbasis {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} (hA : 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · rw [horth i i]; simp [sq]; ring
-    · intro j _ hji; rw [horth i j]; simp [hji.symm]
+    · intro j _ hji; rw [horth j i]; simp [hji]
     · intro h; exact absurd (Finset.mem_univ _) h
   exact ⟨c, hrep, hnorm, hquad⟩
 
@@ -325,10 +325,9 @@ lemma courant_fischer_le {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
   let T : Submodule ℝ (Fin N → ℝ) := Submodule.span ℝ (b '' (idx : Set (Fin N)))
   have hli := (linIndep_of_orthonormal_dot horth).comp (fun i : idx => i.val) Subtype.val_injective
   have hdimT : Module.finrank ℝ T = N - k.val := by
-    have hset : b '' (idx : Set (Fin N)) = Set.range (fun i : idx => b i.val) := by
-      ext v; simp
-    rw [show T = Submodule.span ℝ (Set.range (fun i : idx => b i.val)) by rw [hset],
-      finrank_span_eq_card hli, Fintype.card_coe]
+    have hT_eq : T = Submodule.span ℝ (Set.range (b ∘ fun i : idx => i.val)) := by
+      dsimp only [T]; congr 1; ext v; simp
+    rw [hT_eq, finrank_span_eq_card hli, Fintype.card_coe]
     have hcard : idx.card = N - k.val := by
       have : idx.card = (Finset.Ico k.val N).card :=
         Finset.card_bij (fun i _ => i.val)
@@ -339,9 +338,11 @@ lemma courant_fischer_le {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
       simpa using this
     exact hcard
   obtain ⟨x, ⟨hxS, hxT⟩, hxne⟩ := exists_nonzero_mem_inf (S := S) (T := T) (by omega)
-  have hset : b '' (idx : Set (Fin N)) = Set.range (fun i : idx => b i.val) := by ext v; simp
-  rw [show T = Submodule.span ℝ (Set.range (fun i : idx => b i.val)) by rw [hset],
-    Finsupp.mem_span_range_iff_exists_finsupp] at hxT
+  have hT_eq : T = Submodule.span ℝ (Set.range (fun i : idx => b i.val)) := by
+    dsimp only [T]; congr 1; ext v; simp
+  rw [hT_eq] at hxT
+  change x ∈ Submodule.span ℝ (Set.range (fun i : idx => b i.val)) at hxT
+  rw [Finsupp.mem_span_range_iff_exists_finsupp] at hxT
   obtain ⟨c, hc⟩ := hxT
   have hx_eq : x = ∑ i : idx, c i • b i.val := by
     rw [← hc]; simp [Finsupp.sum_fintype]
@@ -385,9 +386,9 @@ lemma courant_fischer_ge {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
   let T : Submodule ℝ (Fin N → ℝ) := Submodule.span ℝ (b '' (idx : Set (Fin N)))
   have hli := (linIndep_of_orthonormal_dot horth).comp (fun i : idx => i.val) Subtype.val_injective
   have hdimT : Module.finrank ℝ T = k.val + 1 := by
-    have hset : b '' (idx : Set (Fin N)) = Set.range (fun i : idx => b i.val) := by ext v; simp
-    rw [show T = Submodule.span ℝ (Set.range (fun i : idx => b i.val)) by rw [hset],
-      finrank_span_eq_card hli, Fintype.card_coe]
+    have hT_eq : T = Submodule.span ℝ (Set.range (b ∘ fun i : idx => i.val)) := by
+      dsimp only [T]; congr 1; ext v; simp
+    rw [hT_eq, finrank_span_eq_card hli, Fintype.card_coe]
     have hcard : idx.card = k.val + 1 := by
       have : idx.card = (Finset.range (k.val + 1)).card :=
         Finset.card_bij (fun i _ => i.val)
@@ -398,9 +399,11 @@ lemma courant_fischer_ge {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
       simpa using this
     exact hcard
   obtain ⟨x, ⟨hxS, hxT⟩, hxne⟩ := exists_nonzero_mem_inf (S := S) (T := T) (by omega)
-  have hset : b '' (idx : Set (Fin N)) = Set.range (fun i : idx => b i.val) := by ext v; simp
-  rw [show T = Submodule.span ℝ (Set.range (fun i : idx => b i.val)) by rw [hset],
-    Finsupp.mem_span_range_iff_exists_finsupp] at hxT
+  have hT_eq : T = Submodule.span ℝ (Set.range (fun i : idx => b i.val)) := by
+    dsimp only [T]; congr 1; ext v; simp
+  rw [hT_eq] at hxT
+  change x ∈ Submodule.span ℝ (Set.range (fun i : idx => b i.val)) at hxT
+  rw [Finsupp.mem_span_range_iff_exists_finsupp] at hxT
   obtain ⟨c, hc⟩ := hxT
   have hx_eq : x = ∑ i : idx, c i • b i.val := by
     rw [← hc]; simp [Finsupp.sum_fintype]
@@ -503,12 +506,12 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
   have hμH_pos : ∀ k : Fin N, 0 < μH k := fun k => by
     have h := (heaviside_ntk_exact_eig k).1
     have heq : (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (N : ℝ) + 1) / 2 =
-        (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1)) := by ring
+        (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1)) := by rw [div_div, mul_comm]
     dsimp only [μH]; rwa [← heq]
   have hvH_eig : ∀ k : Fin N, ((diffMat N)ᵀ * diffMat N).mulVec (vH k) = μH k • vH k := fun k => by
     have h := (heaviside_ntk_exact_eig k).2.1
     have heq : (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (N : ℝ) + 1) / 2 =
-        (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1)) := by ring
+        (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1)) := by rw [div_div, mul_comm]
     dsimp only [μH, vH]; rwa [← heq]
   have hvH_nz : ∀ k : Fin N, vH k ≠ 0 := fun k h0 => by
     have h1 : vH k ⟨0, hN⟩ = 0 := congr_fun h0 ⟨0, hN⟩
@@ -610,7 +613,9 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
     have hs2 := pow_le_pow_left₀ (Real.sin_nonneg_of_nonneg_of_le_pi hθ0.le (by linarith [Real.pi_pos])) hhi 2
     dsimp only [μH]
     constructor
-    · rw [div_pow] at hs1; linarith
+    · rw [div_pow] at hs1
+      have hm := mul_le_mul_of_nonneg_left hs1 (by norm_num : (0 : ℝ) ≤ 4)
+      rw [mul_div_assoc'] at hm; exact hm
     · have hθ2 : 4 * θ ^ 2 = Real.pi ^ 2 * (2 * (k.val : ℝ) + 1) ^ 2 / (2 * (N : ℝ) + 1) ^ 2 := by
         dsimp only [θ]; field_simp [hden.ne']; ring
       linarith
@@ -630,7 +635,9 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
     intro idx x ⟨hxW, hx0, hx1⟩
     have hset : vH '' (idx : Set (Fin N)) = Set.range (fun j : idx => vH j.val) := by
       ext w; simp
-    rw [hset, Finsupp.mem_span_range_iff_exists_finsupp] at hxW
+    rw [hset] at hxW
+    change x ∈ Submodule.span ℝ (Set.range (fun j : idx => vH j.val)) at hxW
+    rw [Finsupp.mem_span_range_iff_exists_finsupp] at hxW
     obtain ⟨c, hc⟩ := hxW
     have hx_eq : x = ∑ i : idx, c i • vH i.val := by
       rw [← hc]; simp [Finsupp.sum_fintype]
@@ -656,16 +663,16 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
   have hσ_hi : ∀ k : Fin N, σ k ≤ 10000 * Real.pi ^ 4 * ((k.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by
     intro k
     have hpi4 : (1 : ℝ) ≤ Real.pi ^ 4 := by
-      have : (1 : ℝ) ≤ Real.pi := by linarith [Real.pi_gt_three]
+      have : (1 : ℝ) ≤ Real.pi := by linarith [Real.two_le_pi]
       exact one_le_pow₀ this
     by_cases hfit : k.val + 2 < N
     · let idx : Finset (Fin N) := Finset.univ.filter fun j : Fin N => j.val ≤ k.val + 2
       let W : Submodule ℝ (Fin N → ℝ) := Submodule.span ℝ (vH '' (idx : Set (Fin N)))
       have hliW := hvH_li.comp (fun j : idx => j.val) Subtype.val_injective
       have hdimW : Module.finrank ℝ W = k.val + 3 := by
-        have hset : vH '' (idx : Set (Fin N)) = Set.range (fun j : idx => vH j.val) := by ext w; simp
-        rw [show W = Submodule.span ℝ (Set.range (fun j : idx => vH j.val)) by rw [hset],
-          finrank_span_eq_card hliW, Fintype.card_coe]
+        have hW_eq : W = Submodule.span ℝ (Set.range (vH ∘ fun j : idx => j.val)) := by
+          dsimp only [W]; congr 1; ext w; simp
+        rw [hW_eq, finrank_span_eq_card hliW, Fintype.card_coe]
         have hcard : idx.card = (Finset.range (k.val + 3)).card :=
           Finset.card_bij (fun j _ => j.val)
             (fun j hj => Finset.mem_range.mpr (by have := (Finset.mem_filter.mp hj).2; omega))
@@ -697,7 +704,8 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
           Real.pi ^ 4 * (2 * (k2.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by
         have hsq := pow_le_pow_left₀ (hμH_pos k2).le hμ_hi 2
         have hrew : (Real.pi ^ 2 * (2 * (k2.val : ℝ) + 1) ^ 2 / (2 * (N : ℝ) + 1) ^ 2) ^ 2 =
-            Real.pi ^ 4 * (2 * (k2.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by ring
+            Real.pi ^ 4 * (2 * (k2.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by
+          rw [div_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul]
         rwa [hrew] at hsq
       have hlin : 2 * (k2.val : ℝ) + 1 ≤ 5 * ((k.val : ℝ) + 1) := by
         have : 2 * k2.val + 1 ≤ 5 * (k.val + 1) := by dsimp only [k2]; omega
@@ -748,9 +756,9 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
       let U : Submodule ℝ (Fin N → ℝ) := Submodule.span ℝ (vH '' (idx : Set (Fin N)))
       have hliU := hvH_li.comp (fun j : idx => j.val) Subtype.val_injective
       have hdimU : Module.finrank ℝ U = N - k.val + 2 := by
-        have hset : vH '' (idx : Set (Fin N)) = Set.range (fun j : idx => vH j.val) := by ext w; simp
-        rw [show U = Submodule.span ℝ (Set.range (fun j : idx => vH j.val)) by rw [hset],
-          finrank_span_eq_card hliU, Fintype.card_coe]
+        have hU_eq : U = Submodule.span ℝ (Set.range (vH ∘ fun j : idx => j.val)) := by
+          dsimp only [U]; congr 1; ext w; simp
+        rw [hU_eq, finrank_span_eq_card hliU, Fintype.card_coe]
         have hcard : idx.card = (Finset.Ico (k.val - 2) N).card :=
           Finset.card_bij (fun j _ => j.val)
             (fun j hj => Finset.mem_Ico.mpr ⟨(Finset.mem_filter.mp hj).2, j.isLt⟩)
@@ -783,7 +791,8 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
       have hμ_sq_lo : 16 * (2 * (k0.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 ≤ (μH k0) ^ 2 := by
         have hsq := pow_le_pow_left₀ (by positivity) hμ_lo 2
         have hrew : (4 * (2 * (k0.val : ℝ) + 1) ^ 2 / (2 * (N : ℝ) + 1) ^ 2) ^ 2 =
-            16 * (2 * (k0.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by ring
+            16 * (2 * (k0.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by
+          rw [div_pow, mul_pow, ← pow_mul, ← pow_mul]; norm_num
         rwa [hrew] at hsq
       have hlin : (k.val : ℝ) + 1 ≤ 4 * (2 * (k0.val : ℝ) + 1) := by
         have : k.val + 1 ≤ 4 * (2 * k0.val + 1) := by dsimp only [k0]; omega
@@ -947,10 +956,15 @@ theorem m43_relu_ntk_eigen_scaling_witness :
       rw [Real.rpow_neg (by norm_num), show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
       norm_num
     rw [h4p] at h4
-    exact ⟨lam, by simpa using h1.1, by simpa using h1.2, by linarith [h4.1], by linarith [h4.2]⟩
+    have h4lo : 1 / (2560000 * Real.pi ^ 4) = 1 / (10000 * Real.pi ^ 4) * (1 / 256) := by ring
+    have h4hi : (16 : ℝ) * (1 / 256) = 1 / 16 := by norm_num
+    exact ⟨lam, by simpa using h1.1, by simpa using h1.2,
+      by rw [h4lo]; exact h4.1, by rw [← h4hi]; exact h4.2⟩
   · have hsep := relu_vs_heaviside_scaling_separation (b := 5) (t := 2) (by norm_num) (by norm_num)
     dsimp only at hsep
-    exact ⟨by norm_num, by norm_num, by norm_num, by simpa only [show ((5 : ℝ) - 1) / 2 = 2 by norm_num,
-      show ((5 : ℝ) - 1) / 4 = 1 by norm_num] using hsep.2.2.2⟩
+    have h2eq : ((5 : ℝ) - 1) / 2 = 2 := by norm_num
+    have h1eq : ((5 : ℝ) - 1) / 4 = 1 := by norm_num
+    rw [h2eq, h1eq] at hsep
+    exact ⟨by norm_num, by norm_num, by norm_num, hsep.2.2.2⟩
 
 end TheoryLab.NNSubRiemannian.M43ReLUNTKScaling
