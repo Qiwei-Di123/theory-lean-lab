@@ -495,19 +495,11 @@ private lemma stdGaussMeasure_weighted_row0_tail {n q : ℕ} (hn : 1 ≤ n)
     _ = ENNReal.ofReal (2 * Real.exp (-x)) := by
         rw [← ENNReal.ofReal_add (Real.exp_pos _).le (Real.exp_pos _).le]; congr 1; ring
 
-set_option maxHeartbeats 800000 in
-private lemma weighted_row_gram_unit_tail {n q : ℕ} (hn : 1 ≤ n)
-    (s₂ : Fin q → ℝ) {L₂ x : ℝ} (hL₂ : 0 ≤ L₂) (hs0 : ∀ j, 0 ≤ s₂ j) (hsL : ∀ j, s₂ j ≤ L₂)
-    (hx : 0 ≤ x) (u : Fin n → ℝ) (hu_sq : sqNormVec u = 1) :
-    let S_k := ∑ j : Fin q, s₂ j
-    let Q_k := ∑ j : Fin q, s₂ j ^ 2
-    let t := 2 * Real.sqrt (Q_k * x) + 2 * L₂ * x
-    stdGaussMeasure (n * q) {z : Fin (n * q) → ℝ |
-      let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-      t < |dotProduct u ((X₂ * X₂ᵀ - S_k • 1).mulVec u)|} ≤
-      ENNReal.ofReal (2 * Real.exp (-x)) := by
-  intro S_k Q_k t
-  obtain ⟨Q, hQtQ, hQQt, hQe0⟩ := exists_orth_map_e0_to_unit hn hu_sq
+private lemma row_rotate_equiv_mp {n q : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
+    (hQtQ : Qᵀ * Q = 1) (hQQt : Q * Qᵀ = 1) :
+    ∃ T : (Fin (n * q) → ℝ) ≃ₗ[ℝ] (Fin (n * q) → ℝ),
+      (∀ z k, T z k = (Qᵀ * matOfVec n q z) (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2) ∧
+      MeasurePreserving T (stdGaussMeasure (n * q)) (stdGaussMeasure (n * q)) := by
   let Tfun : (Fin (n * q) → ℝ) → (Fin (n * q) → ℝ) := fun z k =>
     (Qᵀ * matOfVec n q z) (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2
   let Tinv : (Fin (n * q) → ℝ) → (Fin (n * q) → ℝ) := fun z k =>
@@ -556,7 +548,21 @@ private lemma weighted_row_gram_unit_tail {n q : ℕ} (hn : 1 ≤ n)
       exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => sq _
     rw [hl, hr, Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc,
       ← Matrix.mul_assoc Q Qᵀ, hQQt, Matrix.one_mul]
-  have hmp := orthEquiv_measurePreserving_stdGauss T hT_norm
+  exact ⟨T, fun _ _ => rfl, orthEquiv_measurePreserving_stdGauss T hT_norm⟩
+
+private lemma weighted_row_gram_unit_tail {n q : ℕ} (hn : 1 ≤ n)
+    (s₂ : Fin q → ℝ) {L₂ x : ℝ} (hL₂ : 0 ≤ L₂) (hs0 : ∀ j, 0 ≤ s₂ j) (hsL : ∀ j, s₂ j ≤ L₂)
+    (hx : 0 ≤ x) (u : Fin n → ℝ) (hu_sq : sqNormVec u = 1) :
+    let S_k := ∑ j : Fin q, s₂ j
+    let Q_k := ∑ j : Fin q, s₂ j ^ 2
+    let t := 2 * Real.sqrt (Q_k * x) + 2 * L₂ * x
+    stdGaussMeasure (n * q) {z : Fin (n * q) → ℝ |
+      let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+      t < |dotProduct u ((X₂ * X₂ᵀ - S_k • 1).mulVec u)|} ≤
+      ENNReal.ofReal (2 * Real.exp (-x)) := by
+  intro S_k Q_k t
+  obtain ⟨Q, hQtQ, hQQt, hQe0⟩ := exists_orth_map_e0_to_unit hn hu_sq
+  obtain ⟨T, hT_coe, hmp⟩ := row_rotate_equiv_mp Q hQtQ hQQt
   have hquad_eq : ∀ z : Fin (n * q) → ℝ,
       let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
       dotProduct u ((X₂ * X₂ᵀ - S_k • 1).mulVec u) =
@@ -572,8 +578,8 @@ private lemma weighted_row_gram_unit_tail {n q : ℕ} (hn : 1 ≤ n)
       rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
     rw [h1]
     have hrow : ∀ j : Fin q, (X₂ᵀ.mulVec u) j = Real.sqrt (s₂ j) * matOfVec n q (T z) ⟨0, hn⟩ j := fun j => by
-      dsimp only [X₂, T, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, Tfun, matOfVec]
-      rw [Equiv.symm_apply_apply]
+      dsimp only [X₂, matOfVec]
+      rw [hT_coe, Equiv.symm_apply_apply]
       simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.mul_apply, Matrix.diagonal_apply,
         mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
       rw [Finset.mul_sum]
@@ -1969,7 +1975,82 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
 
 /-! ### 5. Concrete Quantitative Witness (`n = 2000, k = 1, q = 2×10⁶`, `λ = 0`) -/
 
-set_option maxHeartbeats 800000 in
+private lemma d51_witness_param (n k q : ℕ) (hn_eq : n = 2000) (hk_eq : k = 1) (hq_eq : q = 2000000) :
+    let s₁ : Fin k → ℝ := fun _ => 1
+    let s₂ : Fin q → ℝ := fun _ => (1 : ℝ) / 2000000
+    let β₁ : Fin k → ℝ := fun _ => 1
+    let μ := (stdGaussMeasure (n * k)).prod ((stdGaussMeasure (n * q)).prod (stdGaussMeasure n))
+    let D₁ := Matrix.diagonal (fun j => Real.sqrt (s₁ j))
+    let D₂ := Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+    (0 : ℝ) < 1 - 7 * Real.exp (-2) ∧
+    μ {ω : (Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ) |
+      let Z₁ := matOfVec n k ω.1; let Z₂ := matOfVec n q ω.2.1; let ε := ω.2.2
+      let X₁ := Z₁ * D₁; let X₂ := Z₂ * D₂; let A := X₂ * X₂ᵀ + X₁ * X₁ᵀ
+      let y := X₁.mulVec β₁ + (1 : ℝ) • ε
+      let b₁ := X₁ᵀ.mulVec (A⁻¹.mulVec y) - β₁; let b₂ := X₂ᵀ.mulVec (A⁻¹.mulVec y)
+      IsUnit A ∧
+      X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y ∧
+      (∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ≤ 1} ≥
+      ENNReal.ofReal (1 - 7 * Real.exp (-2)) := by
+  intro s₁ s₂ β₁ μ D₁ D₂
+  have hexp_lt : 7 * Real.exp (-2) < 1 := by
+    have he : (2.71 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+    have he2 : (7.3 : ℝ) < Real.exp 2 := by
+      have : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
+      rw [this]; nlinarith
+    rw [Real.exp_neg, show 7 * (Real.exp 2)⁻¹ = 7 / Real.exp 2 by ring, div_lt_one (Real.exp_pos _)]
+    linarith
+  have hlog9 : Real.log 9 < 3 := by
+    rw [Real.log_lt_iff_lt_exp (by norm_num : (0 : ℝ) < 9)]
+    have he : (2.71 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+    have h3 : Real.exp 3 = Real.exp 1 * Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add, ← Real.exp_add]; norm_num
+    rw [h3]; nlinarith
+  have hcard_q : ((Finset.univ : Finset (Fin q)).card : ℝ) = 2000000 := by
+    rw [Finset.card_univ, Fintype.card_fin, hq_eq]; norm_num
+  have hS_eq : ∑ j : Fin q, s₂ j = 1 := by
+    calc ∑ j : Fin q, s₂ j = ∑ _j : Fin q, ((1 : ℝ) / 2000000) := Finset.sum_congr rfl fun _ _ => rfl
+      _ = (Finset.univ : Finset (Fin q)).card • ((1 : ℝ) / 2000000) := Finset.sum_const _
+      _ = ((Finset.univ : Finset (Fin q)).card : ℝ) * ((1 : ℝ) / 2000000) := nsmul_eq_mul _ _
+      _ = 1 := by rw [hcard_q]; norm_num
+  have hQ_eq : ∑ j : Fin q, s₂ j ^ 2 = 1 / 2000000 := by
+    calc ∑ j : Fin q, s₂ j ^ 2 = ∑ _j : Fin q, (((1 : ℝ) / 2000000) ^ 2) := Finset.sum_congr rfl fun _ _ => rfl
+      _ = (Finset.univ : Finset (Fin q)).card • (((1 : ℝ) / 2000000) ^ 2) := Finset.sum_const _
+      _ = ((Finset.univ : Finset (Fin q)).card : ℝ) * (((1 : ℝ) / 2000000) ^ 2) := nsmul_eq_mul _ _
+      _ = 1 / 2000000 := by rw [hcard_q]; norm_num
+  have hn_cast : (n : ℝ) = 2000 := by rw [hn_eq]; norm_num
+  have hk_cast : (k : ℝ) = 1 := by rw [hk_eq]; norm_num
+  have hn_sp' : 256 * ((k : ℝ) * Real.log 9 + 2) ≤ (n : ℝ) := by rw [hn_cast, hk_cast]; linarith only [hlog9]
+  have hrk : 256 * ((1 : ℝ) / 2000000) * ((n : ℝ) * Real.log 9 + 2) ≤ ∑ j : Fin q, s₂ j := by
+    rw [hS_eq, hn_cast]; linarith only [hlog9]
+  have hs₁_pos : ∀ j : Fin k, 0 < s₁ j := fun _ => one_pos
+  have hs₂_nn : ∀ j : Fin q, 0 ≤ s₂ j := fun _ => div_nonneg zero_le_one (by norm_num)
+  have hS_pos : 0 < ∑ j : Fin q, s₂ j := by rw [hS_eq]; exact one_pos
+  have hmain := blt_finite_sample_benign_overfitting (n := n) (k := k) (q := q)
+    (by omega) (by omega)
+    s₁ hs₁_pos s₂ hs₂_nn
+    (L₂ := 1 / 2000000) (div_nonneg zero_le_one (by norm_num)) (fun _ => le_rfl) β₁ (σ := 1)
+    (s₁t := 2) (s₂t := 2) (sε := 2) zero_le_one (by norm_num) (by norm_num) (by norm_num)
+    hn_sp' hrk hS_pos
+  refine ⟨by linarith only [hexp_lt], ?_⟩
+  have hprob_eq : (1 : ℝ≥0∞) - ENNReal.ofReal (2 * Real.exp (-2) + 3 * Real.exp (-2) + 2 * Real.exp (-2)) =
+      ENNReal.ofReal (1 - 7 * Real.exp (-2)) := by
+    rw [show 2 * Real.exp (-2) + 3 * Real.exp (-2) + 2 * Real.exp (-2) = 7 * Real.exp (-2) by ring,
+      ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 (by positivity)]
+  rw [← hprob_eq]
+  have hrt2 : Real.sqrt 2 < 2 := by
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hsum_b : ∑ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2 = 1 := by
+    have hconst : ∀ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2 = (1 : ℝ) := fun _ => by dsimp only [s₁, β₁]; norm_num
+    calc ∑ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2 = ∑ _j : Fin k, (1 : ℝ) := Finset.sum_congr rfl fun j _ => hconst j
+      _ = (Finset.univ : Finset (Fin k)).card • (1 : ℝ) := Finset.sum_const _
+      _ = ((Finset.univ : Finset (Fin k)).card : ℝ) * 1 := nsmul_eq_mul _ _
+      _ = 1 := by rw [Finset.card_univ, Fintype.card_fin, hk_cast]; ring
+  refine hmain.trans (measure_mono fun ω hω => ?_)
+  dsimp only [Set.mem_setOf_eq] at hω ⊢
+  refine ⟨hω.1, hω.2.1, hω.2.2.trans ?_⟩
+  rw [hS_eq, hQ_eq, hsum_b, hn_cast, hk_cast, one_mul]
+  nlinarith only [hrt2]
+
 /-- **D51 Concrete Benign Overfitting Witness**:
 `k = 1, n = 2000, q = 2,000,000`, `s₁ = ![1]`, `s₂ = fun _ => 1/(2×10⁶)`, `β₁ = ![1]`, `σ = 1`:
 exact `S_k = 1, L₂ = Q_k = 5×10⁻⁷, r_k = R_k = 2×10⁶ ≥ 256 (2000 log 9 + 2)`:
@@ -1996,63 +2077,8 @@ theorem d51_benign_overfitting_witness :
       IsUnit A ∧
       X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y ∧
       (∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ≤ 1} ≥
-      ENNReal.ofReal (1 - 7 * Real.exp (-2)) := by
-  intro n k q s₁ s₂ β₁ μ D₁ D₂
-  have hexp_lt : 7 * Real.exp (-2) < 1 := by
-    have he : (2.71 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
-    have he2 : (7.3 : ℝ) < Real.exp 2 := by
-      have : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
-      rw [this]; nlinarith
-    rw [Real.exp_neg, show 7 * (Real.exp 2)⁻¹ = 7 / Real.exp 2 by ring, div_lt_one (Real.exp_pos _)]
-    linarith
-  have hlog9 : Real.log 9 < 3 := by
-    rw [Real.log_lt_iff_lt_exp (by norm_num : (0 : ℝ) < 9)]
-    have he : (2.71 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
-    have h3 : Real.exp 3 = Real.exp 1 * Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add, ← Real.exp_add]; norm_num
-    rw [h3]; nlinarith
-  have hcard_q : ((Finset.univ : Finset (Fin q)).card : ℝ) = 2000000 := by
-    rw [Finset.card_univ, Fintype.card_fin]; change ((2000000 : ℕ) : ℝ) = 2000000; norm_num
-  have hS_eq : ∑ j : Fin q, s₂ j = 1 := by
-    have hs_const : ∀ j : Fin q, s₂ j = (1 : ℝ) / 2000000 := fun _ => rfl
-    calc ∑ j : Fin q, s₂ j = ∑ _j : Fin q, ((1 : ℝ) / 2000000) := Finset.sum_congr rfl fun j _ => hs_const j
-      _ = (Finset.univ : Finset (Fin q)).card • ((1 : ℝ) / 2000000) := Finset.sum_const _
-      _ = ((Finset.univ : Finset (Fin q)).card : ℝ) * ((1 : ℝ) / 2000000) := nsmul_eq_mul _ _
-      _ = 1 := by rw [hcard_q]; norm_num
-  have hQ_eq : ∑ j : Fin q, s₂ j ^ 2 = 1 / 2000000 := by
-    have hs_const : ∀ j : Fin q, s₂ j ^ 2 = ((1 : ℝ) / 2000000) ^ 2 := fun _ => rfl
-    calc ∑ j : Fin q, s₂ j ^ 2 = ∑ _j : Fin q, (((1 : ℝ) / 2000000) ^ 2) := Finset.sum_congr rfl fun j _ => hs_const j
-      _ = (Finset.univ : Finset (Fin q)).card • (((1 : ℝ) / 2000000) ^ 2) := Finset.sum_const _
-      _ = ((Finset.univ : Finset (Fin q)).card : ℝ) * (((1 : ℝ) / 2000000) ^ 2) := nsmul_eq_mul _ _
-      _ = 1 / 2000000 := by rw [hcard_q]; norm_num
-  have hn_cast : (n : ℝ) = 2000 := by dsimp only [n]; norm_num
-  have hk_cast : (k : ℝ) = 1 := by dsimp only [k]; norm_num
-  have hn_sp' : 256 * ((k : ℝ) * Real.log 9 + 2) ≤ (n : ℝ) := by rw [hn_cast, hk_cast]; linarith [hlog9]
-  have hrk : 256 * ((1 : ℝ) / 2000000) * ((n : ℝ) * Real.log 9 + 2) ≤ ∑ j : Fin q, s₂ j := by
-    rw [hS_eq, hn_cast]; linarith [hlog9]
-  have hmain := blt_finite_sample_benign_overfitting (n := n) (k := k) (q := q)
-    (show 1 ≤ n by dsimp only [n]; norm_num) (show 1 ≤ k by dsimp only [k]; norm_num)
-    s₁ (fun _ => one_pos) s₂ (fun _ => by norm_num)
-    (L₂ := 1 / 2000000) (by norm_num) (fun _ => le_rfl) β₁ (σ := 1)
-    (s₁t := 2) (s₂t := 2) (sε := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    hn_sp' hrk (by rw [hS_eq]; norm_num)
-  refine ⟨by linarith, ?_⟩
-  have hprob_eq : (1 : ℝ≥0∞) - ENNReal.ofReal (2 * Real.exp (-2) + 3 * Real.exp (-2) + 2 * Real.exp (-2)) =
-      ENNReal.ofReal (1 - 7 * Real.exp (-2)) := by
-    rw [show 2 * Real.exp (-2) + 3 * Real.exp (-2) + 2 * Real.exp (-2) = 7 * Real.exp (-2) by ring,
-      ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 (by positivity)]
-  rw [← hprob_eq]
-  refine hmain.trans (measure_mono fun ω hω => ?_)
-  simp only [Set.mem_setOf_eq] at hω ⊢
-  refine ⟨hω.1, hω.2.1, hω.2.2.trans ?_⟩
-  have hrt2 : Real.sqrt 2 < 2 := by
-    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  have hsum_b : ∑ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2 = 1 := by
-    have hconst : ∀ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2 = (1 : ℝ) := fun _ => by dsimp only [s₁, β₁]; norm_num
-    calc ∑ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2 = ∑ _j : Fin k, (1 : ℝ) := Finset.sum_congr rfl fun j _ => hconst j
-      _ = (Finset.univ : Finset (Fin k)).card • (1 : ℝ) := Finset.sum_const _
-      _ = 1 := by rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hk_cast]; norm_num
-  rw [hS_eq, hQ_eq, hsum_b, hn_cast, hk_cast]
-  nlinarith [hrt2]
+      ENNReal.ofReal (1 - 7 * Real.exp (-2)) :=
+  d51_witness_param 2000 1 2000000 rfl rfl rfl
 
 end TheoryLab.NNSubRiemannian.D51BenignOverfitting
 
