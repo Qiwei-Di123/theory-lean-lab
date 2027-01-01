@@ -609,7 +609,27 @@ private lemma weighted_row_gram_unit_tail {n q : ℕ} (hn : 1 ≤ n)
   rw [hpre, hmp.measure_preimage hE_meas.nullMeasurableSet]
   exact stdGaussMeasure_weighted_row0_tail hn s₂ hL₂ hs0 hsL hx
 
-set_option maxHeartbeats 1600000 in
+private lemma weighted_wishart_union_bound {Ω ι : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (N : Finset ι) (badAll : Set Ω) (badU : ι → Set Ω) {n : ℕ} {x s : ℝ}
+    (hsub : badAll ⊆ ⋃ u ∈ N, badU u)
+    (hunit : ∀ u ∈ N, μ (badU u) ≤ ENNReal.ofReal (2 * Real.exp (-x)))
+    (hNcard : (N.card : ℝ) ≤ (9 : ℝ) ^ n) (hx : x = (n : ℝ) * Real.log 9 + s) :
+    μ badAll ≤ ENNReal.ofReal (2 * Real.exp (-s)) := by
+  have hlog : (N.card : ℝ) * Real.exp (-x) ≤ Real.exp (-s) := by
+    have h9 : (9 : ℝ) ^ n = Real.exp ((n : ℝ) * Real.log 9) := by
+      rw [← Real.rpow_natCast, Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 9)]; ring_nf
+    calc (N.card : ℝ) * Real.exp (-x)
+        ≤ (9 : ℝ) ^ n * Real.exp (-x) := mul_le_mul_of_nonneg_right hNcard (Real.exp_pos _).le
+      _ = Real.exp ((n : ℝ) * Real.log 9 - x) := by rw [h9, ← Real.exp_add, sub_eq_add_neg]
+      _ = Real.exp (-s) := by congr 1; rw [hx]; ring
+  calc μ badAll
+      ≤ ∑ u ∈ N, μ (badU u) := (measure_mono hsub).trans (measure_biUnion_finset_le N badU)
+    _ ≤ ∑ _u ∈ N, ENNReal.ofReal (2 * Real.exp (-x)) := Finset.sum_le_sum fun u hu => hunit u hu
+    _ = ENNReal.ofReal (2 * ((N.card : ℝ) * Real.exp (-x))) := by
+        rw [Finset.sum_const, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
+          ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]; congr 1; ring
+    _ ≤ ENNReal.ofReal (2 * Real.exp (-s)) := ENNReal.ofReal_le_ofReal (by linarith)
+
 /-- **BLT (2020) Lemma 9 — Anisotropic Tail Row-Gram Wishart Concentration**:
 For ANY `n ≥ 1, q : ℕ`, `s₂ : Fin q → ℝ` (`0 ≤ s₂_j ≤ L₂`), `S_k = ∑ s₂_j`, `Q_k = ∑ s₂_j²`,
 `X₂ = Z₂ * diag(√s₂)`, and ANY `s ≥ 0`:
@@ -631,48 +651,24 @@ theorem weighted_wishart_row_gram_conc {n q : ℕ} (hn : 1 ≤ n)
   set t : ℝ := 2 * Real.sqrt (Q_k * x) + 2 * L₂ * x
   have ht_nn : 0 ≤ t := by positivity
   obtain ⟨N, hNu, hNcov, hNcard⟩ := exists_sphere_quarter_net n
-  have hsub : {z : Fin (n * q) → ℝ |
-        let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-        ¬ OpNormLe (X₂ * X₂ᵀ - S_k • 1) ε} ⊆
-      ⋃ u ∈ N, {z : Fin (n * q) → ℝ |
-        let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-        t < |dotProduct u ((X₂ * X₂ᵀ - S_k • 1).mulVec u)|} := by
-    intro z hz
+  refine weighted_wishart_union_bound (stdGaussMeasure (n * q)) N _
+    (fun u => {z : Fin (n * q) → ℝ |
+      let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+      t < |dotProduct u ((X₂ * X₂ᵀ - S_k • 1).mulVec u)|})
+    ?_ ?_ hNcard rfl
+  · intro z hz
     by_contra hnone
     simp only [Set.mem_iUnion, Set.mem_setOf_eq, not_exists, not_lt] at hnone
     let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
     have hsym : (X₂ * X₂ᵀ - S_k • (1 : Matrix (Fin n) (Fin n) ℝ)).IsSymm := by
       ext i j; simp [Matrix.transpose_apply, Matrix.mul_apply, Matrix.one_apply, eq_comm, mul_comm]
     exact hz (opNormLe_of_quarter_net hsym hNu hNcov ht_nn hnone)
-  have hunit_bd : ∀ u ∈ N,
-      stdGaussMeasure (n * q) {z : Fin (n * q) → ℝ |
-        let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-        t < |dotProduct u ((X₂ * X₂ᵀ - S_k • 1).mulVec u)|} ≤
-        ENNReal.ofReal (2 * Real.exp (-x)) := fun u hu => by
+  · intro u hu
     have hu_sq : sqNormVec u = 1 := by
       have h := hNu u hu; rw [euclNorm] at h
       have h1 : euclNormSq u = 1 := by rw [← Real.sq_sqrt (euclNormSq_nonneg u), h]; norm_num
       simpa [sqNormVec, euclNormSq, dotProduct, sq] using h1
     exact weighted_row_gram_unit_tail hn s₂ hL₂ hs0 hsL hx u hu_sq
-  have hlog : (N.card : ℝ) * Real.exp (-x) ≤ Real.exp (-s) := by
-    have h9 : (9 : ℝ) ^ n = Real.exp ((n : ℝ) * Real.log 9) := by
-      rw [← Real.rpow_natCast, Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 9)]; ring_nf
-    calc (N.card : ℝ) * Real.exp (-x)
-        ≤ (9 : ℝ) ^ n * Real.exp (-x) := mul_le_mul_of_nonneg_right hNcard (Real.exp_pos _).le
-      _ = Real.exp ((n : ℝ) * Real.log 9 - x) := by rw [h9, ← Real.exp_add, sub_eq_add_neg]
-      _ = Real.exp (-s) := by congr 1; dsimp only [x]; ring
-  calc stdGaussMeasure (n * q) {z |
-          let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-          ¬ OpNormLe (X₂ * X₂ᵀ - S_k • 1) ε}
-      ≤ ∑ u ∈ N, stdGaussMeasure (n * q) {z |
-          let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-          t < |dotProduct u ((X₂ * X₂ᵀ - S_k • 1).mulVec u)|} :=
-        (measure_mono hsub).trans (measure_biUnion_finset_le N _)
-    _ ≤ ∑ _u ∈ N, ENNReal.ofReal (2 * Real.exp (-x)) := Finset.sum_le_sum fun u hu => hunit_bd u hu
-    _ = ENNReal.ofReal (2 * ((N.card : ℝ) * Real.exp (-x))) := by
-        rw [Finset.sum_const, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
-          ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]; congr 1; ring
-    _ ≤ ENNReal.ofReal (2 * Real.exp (-s)) := ENNReal.ofReal_le_ofReal (by linarith)
 
 /-- Effective-rank corollary: `r_k = S_k / L₂ ≥ 256 (n log 9 + s)` yields
 `(S_k / 2) I_n ⪯ X₂ X₂ᵀ ⪯ (3 S_k / 2) I_n` with probability `≥ 1 - 2 e^{-s}`! -/
@@ -1066,7 +1062,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
   have hfit : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y := by
     calc X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y))
         = (X₁ * X₁ᵀ + X₂ * X₂ᵀ).mulVec (A⁻¹.mulVec y) := by
-            rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec X₁ X₁ᵀ, ← Matrix.mulVec_mulVec X₂ X₂ᵀ]
+            simp only [Matrix.add_mulVec, Matrix.mulVec_mulVec]
       _ = A.mulVec (A⁻¹.mulVec y) := by show (X₁ * X₁ᵀ + X₂ * X₂ᵀ).mulVec (A⁻¹.mulVec y) = (X₂ * X₂ᵀ + X₁ * X₁ᵀ).mulVec (A⁻¹.mulVec y); rw [add_comm]
       _ = y := by rw [Matrix.mulVec_mulVec, hA_r, Matrix.one_mulVec]
   -- Lower bound `G = Z₁ᵀ A₂⁻¹ Z₁ ⪰ (n / (3 S_k)) I_k`
@@ -1179,7 +1175,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
         calc dotProduct u ((X₂ * Matrix.diagonal s₂ * X₂ᵀ).mulVec u)
             = dotProduct u ((X₂ * (Matrix.diagonal s₂ * X₂ᵀ)).mulVec u) := by rw [Matrix.mul_assoc]
           _ = dotProduct u (X₂.mulVec ((Matrix.diagonal s₂).mulVec (X₂ᵀ.mulVec u))) := by
-                rw [← Matrix.mulVec_mulVec X₂ (Matrix.diagonal s₂ * X₂ᵀ), ← Matrix.mulVec_mulVec (Matrix.diagonal s₂) X₂ᵀ]
+                simp only [← Matrix.mulVec_mulVec]
           _ = dotProduct (X₂ᵀ.mulVec u) ((Matrix.diagonal s₂).mulVec (X₂ᵀ.mulVec u)) := by
                 rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
       rw [h1]; simp only [dotProduct, Matrix.mulVec_diagonal, b₂_sig, u]
@@ -1280,7 +1276,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
           mul_le_mul_of_nonneg_left hspike_noise (by positivity)
       _ = 54 * ((k : ℝ) + 2 * Real.sqrt ((k : ℝ) * sε) + 2 * sε) / (n : ℝ) := by
           have hsimp : (9 * S_k ^ 2 / (n : ℝ) ^ 2) * (6 * (n : ℝ) / S_k ^ 2) = 54 / (n : ℝ) := by
-            field_simp [hn_pos.ne', hS_pos.ne']
+            field_simp [hn_pos.ne', hS_pos.ne']; norm_num
           rw [← mul_assoc, hsimp]; ring
   -- Bound 4: Tail variance via `htail_noise` + `tr(B) ≤ (4 / S_k²) tr(X₂ Σ₂ X₂ᵀ)` + `htail_tr`!
   have hV2 : ∑ j : Fin q, s₂ j * b₂_var j ^ 2 ≤
@@ -1463,12 +1459,12 @@ private lemma y1_sampleCov_opNormLe {n k : ℕ} (hn : 1 ≤ n) {S_k : ℝ} (hS_p
     have h2_sq : euclNormSq (Z₁.mulVec w) ≤ (3 * (n : ℝ) / 2) * euclNormSq w := by
       have : euclNormSq (Z₁.mulVec w) = dotProduct w ((Z₁ᵀ * Z₁).mulVec w) := by
         dsimp only [euclNormSq]
-        rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.transpose_transpose, dotProduct_comm]
+        rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec w Z₁ᵀ (Z₁.mulVec w), Matrix.vecMul_transpose]
       rw [this]; exact hZ₁_hi w
     rw [D48WishartRidge.sampleCov, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
     have heq : dotProduct w ((Y₁ᵀ * Y₁).mulVec w) = euclNormSq (Y₁.mulVec w) := by
       dsimp only [euclNormSq]
-      rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.transpose_transpose, dotProduct_comm]
+      rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec w Y₁ᵀ (Y₁.mulVec w), Matrix.vecMul_transpose]
     rw [heq]
     have hs1 := pow_le_pow_left₀ (euclNorm_nonneg _) h1_op 2
     rw [mul_pow, euclNorm_sq, euclNorm_sq] at hs1
@@ -1520,7 +1516,7 @@ private lemma y1_sampleCov_opNormLe {n k : ℕ} (hn : 1 ≤ n) {S_k : ℝ} (hS_p
       rw [this]; exact mul_nonneg (inv_nonneg.mpr hn_pos.le) (euclNormSq_nonneg _)
     rw [hAe, dotProduct_smul, smul_eq_mul] at hlo
     have he' : dotProduct e e = 1 := he
-    rw [he', mul_one] at hlo; rw [he, mul_one] at hhi; exact ⟨hlo, hhi⟩
+    rw [he', mul_one] at hlo hhi; exact ⟨hlo, hhi⟩
   have hsq_op : euclNormSq ((D48WishartRidge.sampleCov n k Y₁).mulVec v) ≤ (6 / S_k ^ 2) ^ 2 * euclNormSq v := by
     set g := Qᵀ.mulVec v
     have hg_sq : euclNormSq g = euclNormSq v := by
@@ -1854,7 +1850,7 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
                     Matrix.transpose_mul X₂ (Matrix.diagonal s₂),
                     Matrix.transpose_transpose X₂]
                   have hDs : (Matrix.diagonal s₂)ᵀ = Matrix.diagonal s₂ := by
-                    ext i j; simp [Matrix.diagonal_apply, eq_comm]
+                    ext i j; by_cases h : i = j <;> simp [Matrix.diagonal_apply, h, eq_comm]
                   rw [hDs]; simp only [Matrix.mul_assoc]
                 have hB_psd : ∀ v, 0 ≤ dotProduct v (B.mulVec v) := fun v => by
                   have h1_eq : dotProduct v (B.mulVec v) =
@@ -1865,7 +1861,7 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
                     have : Matrix.vecMul v A⁻¹ = A⁻¹.mulVec v := by
                       ext i; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, hAinv_symm.apply, mul_comm]
                     rw [this, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
-                      ← Matrix.mulVec_mulVec X₂ᵀ A⁻¹]
+                      ← Matrix.mulVec_mulVec]
                   rw [h1_eq]; simp only [dotProduct, Matrix.mulVec_diagonal]
                   exact Finset.sum_nonneg fun j _ => by nlinarith [hs₂ j, sq_nonneg (X₂ᵀ.mulVec (A⁻¹.mulVec v) j)]
                 have ht := psd_quadForm_upper_tail hB_symm hB_psd hsε
