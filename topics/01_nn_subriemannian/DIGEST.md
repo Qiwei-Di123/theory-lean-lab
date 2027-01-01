@@ -10110,3 +10110,18 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：`factoredBalStep_odd` = **`IDENTITY` / `EXACT_INSTANCE`**；4 条通用稳定/混沌/爆炸定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`factoredDup_imbalance_geometric_decay` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`m48_factored_chaos_and_decay_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步登记 `M48` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。
   - **本轮 50 分钟运行总小结（`2027-01-01`）**：累计完成并全绿验真 **`O59`**（`O-4`, `8095/8095`, `25s`, 30/30 visible axioms clean, `MINOR_DIFF`）、**`A55`**（`A-4`, `8096/8096`, `12s`, `13/13` axioms clean, `MINOR_DIFF`）、**`M48`**（`M-5`, `8097/8097`, `9.2s`, **`0` warnings**, `8/8` axioms clean, `MINOR_DIFF`）！仓库推进至 **`352` Lean 文件、`4,483` 校验声明、`0 sorry`、`0` 自定义公理**。下轮按均匀轮换建议从 **`D` 支柱（`D55`：全 `K ≥ 1` 阶梯网络第一阶段二次下界障碍 `w_{i+1} ≥ w_i²/(2K+2)` 与双指数逃逸下界）** 继续推进！
+
+---
+
+## `D55` 全 `K ≥ 1` 阶梯网络零假设全局梯度流收敛、一致上下界、`K`-无关二次障碍与双指数小时间上界 (`D55AllKStaircaseGlobalGF.lean`, `🟢 VERIFIED`, 353 个 Lean 文件 / 8,098 个 Lake 任务)
+- **验证凭证**：commit `b604830` · CI run `53179229122` / job `164678867696`（`4m48s`）· `lake build` **`8098/8098` 成功**（`D55AllKStaircaseGlobalGF` **`10s`**，`TheoryLab` **`3.7s`**，**0 errors, 0 warnings in `D55`, 0 `sorry`**）· `check_integrity.py` 通过（`353` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4489 declarations (visited 79881 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**6/6** 条 `D55AllKStaircaseGlobalGF` 公开声明全部干净）。
+- **一句话白话**：把 `D53` 仅在 `K = 2, 3` 封闭的连续梯度流全局收敛一次性推向**任意 `K : ℕ`**，同时给出第一阶段精确双侧阶梯画像：**（1）全 `K` 一致上界**：仅凭 `L(t) ≤ L(0) = K/2`、`D41` 相邻平衡差公式和 `sSup` 最后穿越论证，对所有 `t ≥ 0` 与所有层 `i` 锁死 `0 ≤ w_i(t) ≤ √(i+1)(1+√K) ≤ √K(1+√K)`；**（2）显式全 `K` 一致下界**：给出显式有限进入时间 `stairLowerTime ε i`，令所有坐标永久落入 `[ε, B]`（`ε = 1/(2 B^K)`）；**（3）零附加假设全局收敛**：彻底摘掉 `hnn`、`hbound`、`htail` 与 `hL_hit`，用 `[0, B]^K` 紧性 + `L' = -‖∇L‖₂²` + `D40` 唯一临界点 + `D53 (δ = 1/2)` 证明有限时间进入 `{L ≤ 1/8}` 并以与 `K` 无关的速率 `L(t) ≤ L(T₀) e^{-(t-T₀)/72}`（`μ = 1/144`）收敛至 `w_i → 1`；**（4）`K`-无关二次下界障碍与双指数小时间上界**：在 `w₀ ≤ 1` 上证出比 `1/(2K+2)` 更紧的常数 `w_{i+1} ≥ w_i² / 3`（统一余量 `1/9`）及 `w_i ≥ 3(w₀/3)^{2^i}`，并在 `t ∈ [0, 1/K]` 上证出 `w_i(t) ≤ (K t)^{2^i} / 2^i`。
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - 严格按 `AGENTS.md` 双轴政策，5 条通用定理均以全局 `C¹` 轨迹存在性 `hode` 为前提（未在 Lean 内重新证明 Picard–Lindelöf），诚实标为 **`CONDITIONAL` / `EXACT_INSTANCE`**。
+  - `staircase_all_K_gf_zero_hyp_global_conv` 由紧性给出有限时间 `∃ T₀ ≥ 0, L(T₀) ≤ 1/8`，未给出 `T₀` 的显式 `O(K)` 上界；`K ≥ 4` 的离散固定步长 `t → ∞` 全局收敛仍开放，因此 **`D-1` 维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`d55_all_k_staircase_witness`）**：
+  - `K = 4`：`B = 6`、`ε = 1/2592`、`L(t) ≤ L(T₀) e^{-(t-T₀)/72}`、`w_i → 1`，且在 `w₀ ≤ 1` 区间满足 `3(w₀/3)^8 ≤ w₃`；
+  - `K = 5`：在 `t = 1/10 ∈ [0, 1/5]` 时 `w₄(1/10) ≤ (5/10)^{16}/16 = 1/1048576`（直观展现高阶单项式在小时间被双指数压制）。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：5 条通用连续梯度流定理 = **`CONDITIONAL` / `EXACT_INSTANCE`**；`d55_all_k_staircase_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`D-1`** 同步登记 `D55` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`353` Lean 文件、`4,489` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮轮换支柱为 **`O`（`O60`：非延迟带偏差修正随机 `AMSGrad` 非凸全局收敛与 RKK 3-周期分离）**。
