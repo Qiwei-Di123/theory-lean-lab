@@ -518,7 +518,7 @@ theorem factoredDup_hyperbola_eos_threshold {p r η α w : ℝ} (hr : 0 < r) (hr
       dsimp only [ηc]
       have hle : imb ≤ Real.sqrt (imb ^ 2 + 4 * δs ^ 2) := by
         rw [← Real.sqrt_sq himb.le]
-        exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (mul_nonneg (by norm_num) (sq_nonneg δs)))
+        exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) (sq_nonneg δs)))
       exact div_le_div_of_nonneg_left (by norm_num) (mul_pos himb hπp)
         (mul_le_mul_of_nonneg_right hle hπp.le)
     · have : (fun imb : ℝ => 2 / (imb * (π * (1 - π)))) =
@@ -564,18 +564,26 @@ lemma hasFDerivAt_factoredUVStep (p r η : ℝ) (uv : ℝ × ℝ) :
          ((uv.2 / 2) • ContinuousLinearMap.snd ℝ ℝ ℝ)))))) uv :=
     (((hasFDerivAt_const (1 : ℝ) uv).sub (hg_fd.const_mul η)).mul hfst).congr_fderiv
       (ContinuousLinearMap.ext fun ⟨a, b⟩ => by
-        simp only [g, sd, ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply,
+        simp only [g, sd, d, Pi.sub_apply, ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply,
           ContinuousLinearMap.neg_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.zero_apply,
-          ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]; ring)
+          ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
+        ring_nf
+        try rw [show selSigmoid (uv.1 ^ 2 * (1 / 4 : ℝ) + uv.2 ^ 2 * (-1 / 4 : ℝ)) =
+          selSigmoid ((uv.1 ^ 2 - uv.2 ^ 2) / 4) from congr_arg selSigmoid (by ring)]
+        ring)
   have hf2 : HasFDerivAt (fun z : ℝ × ℝ => (1 + η * (selSigmoid ((z.1 ^ 2 - z.2 ^ 2) / 4) - p / (p + r))) * z.2)
       (((1 + η * g) • ContinuousLinearMap.snd ℝ ℝ ℝ) +
        uv.2 • (η • (sd • (((uv.1 / 2) • ContinuousLinearMap.fst ℝ ℝ ℝ) -
          ((uv.2 / 2) • ContinuousLinearMap.snd ℝ ℝ ℝ))))) uv :=
     (((hasFDerivAt_const (1 : ℝ) uv).add (hg_fd.const_mul η)).mul hsnd).congr_fderiv
       (ContinuousLinearMap.ext fun ⟨a, b⟩ => by
-        simp only [g, sd, ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply,
+        simp only [g, sd, d, Pi.add_apply, ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply,
           ContinuousLinearMap.smul_apply, ContinuousLinearMap.zero_apply,
-          ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]; ring)
+          ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
+        ring_nf
+        try rw [show selSigmoid (uv.1 ^ 2 * (1 / 4 : ℝ) + uv.2 ^ 2 * (-1 / 4 : ℝ)) =
+          selSigmoid ((uv.1 ^ 2 - uv.2 ^ 2) / 4) from congr_arg selSigmoid (by ring)]
+        ring)
   refine (hf1.prodMk hf2).congr_fderiv (ContinuousLinearMap.ext fun ⟨a, b⟩ => Prod.ext ?_ ?_) <;>
   · simp only [L, g, sd, ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
       ContinuousLinearMap.sub_apply, ContinuousLinearMap.neg_apply, ContinuousLinearMap.smul_apply,
