@@ -94,7 +94,7 @@ theorem condSel_exists_s_for_target_mu {η μ : ℝ} (hη : 0 < η) (hμ : 0 < �
     ((continuous_const.mul (continuous_iff_continuousAt.mpr fun s =>
       (hasDerivAt_silu' s).continuousAt))).continuousOn
   obtain ⟨s, hs, hseq⟩ := intermediate_value_Icc hS_pos.le hcont ⟨h0.symm ▸ hμ.le, hS_gt.le⟩
-  have hs_ne : s ≠ 0 := fun h => by rw [h, h0] at hseq; linarith
+  have hs_ne : s ≠ 0 := fun h => by dsimp only at hseq; rw [h, h0] at hseq; linarith
   exact ⟨s, lt_of_le_of_ne hs.1 hs_ne.symm, hseq⟩
 
 /-- Exact `η * silu s = 2` escape threshold, invariance, and blowup for `SwiGLU` readout GD. -/
@@ -292,7 +292,8 @@ theorem signedCondSelGradS_at_optU {s : ℝ} (hs : s ≠ 0) :
       ((hasDerivAt_silu' (-s)).comp s (hasDerivAt_neg s)).congr_deriv (by ring)
     have hA := (hp.mul hs1).sub_const 1
     have hB := hp.mul hs2
-    exact (((hA.pow 2).add (hB.pow 2)).const_mul (1 / 4 : ℝ)).congr_deriv (by ring)
+    exact (((hA.pow 2).add (hB.pow 2)).const_mul (1 / 4 : ℝ)).congr_deriv
+      (by simp only [Nat.cast_ofNat, pow_one]; ring)
   rw [signedCondSelGradP_at_optU hs, zero_mul, zero_add] at hcomp_deriv
   have hrhs_deriv : HasDerivAt (fun τ : ℝ => (1 / 4 : ℝ) / (1 + Real.exp (2 * τ)))
       (-(1 / 2 : ℝ) * Real.exp (2 * s) / (1 + Real.exp (2 * s)) ^ 2) s := by
@@ -398,7 +399,7 @@ theorem condSel_coupled_no_conv_finite {η c_star s_star : ℝ} (hη : 0 < η) (
     have hs := continuous_iff_continuousAt.mpr fun z => (hasDerivAt_silu' z).continuousAt
     have hsig : Continuous sigmoid :=
       (continuous_const.add (Real.continuous_exp.comp continuous_neg)).inv₀
-        (fun z => by linarith [Real.exp_pos (-z)])
+        (fun z => (add_pos one_pos (Real.exp_pos (-z))).ne')
     have hsd : Continuous siluDeriv :=
       hsig.mul (continuous_const.add (continuous_id.mul (continuous_const.sub hsig)))
     exact ((continuous_fst.pow 2).div_const 2).mul
@@ -507,7 +508,7 @@ theorem negCondSel_no_finite_stationary_point {c s : ℝ} (hc : c ≠ 0) :
     have hp_eq : -(c ^ 2) = condSelOptU s := by
       unfold condSelOptU
       have hne : silu s * (1 + Real.exp (-2 * s)) ≠ 0 := mul_ne_zero hsilu_neg.ne hden_pos.ne'
-      field_simp [hne]; linarith
+      exact eq_div_of_mul_eq hne (by linarith)
     unfold negCondSelGradS at hgs
     rw [hp_eq] at hgs
     linarith [(signedCondSelGradS_at_optU hneg.ne).2]
@@ -550,12 +551,12 @@ theorem negCondSel_discrete_escape_past_zero :
   have hsig1_lo : (0.7 : ℝ) < sigmoid 1 := by
     unfold sigmoid; rw [hneg_e]
     rw [lt_inv_comm₀ (by norm_num) (by positivity)]
-    have : (Real.exp 1)⁻¹ < 1 / 2.7 := (inv_lt_inv₀ (by positivity) (by norm_num)).mpr he_lo
+    have : (Real.exp 1)⁻¹ < (2.7 : ℝ)⁻¹ := (inv_lt_inv₀ (by positivity) (by norm_num)).mpr he_lo
     linarith
   have hsig1_hi : sigmoid 1 < (0.75 : ℝ) := by
     unfold sigmoid; rw [hneg_e]
     rw [inv_lt_comm₀ (by positivity) (by norm_num)]
-    have : 1 / 2.8 < (Real.exp 1)⁻¹ := (inv_lt_inv₀ (by norm_num) (by positivity)).mpr he_hi
+    have : (2.8 : ℝ)⁻¹ < (Real.exp 1)⁻¹ := (inv_lt_inv₀ (by norm_num) (by positivity)).mpr he_hi
     linarith
   have hsigm1_lo : (0.25 : ℝ) < sigmoid (-1) := by linarith [sigmoid_add_neg 1]
   have hsigm1_hi : sigmoid (-1) < (0.3 : ℝ) := by linarith [sigmoid_add_neg 1]
@@ -588,9 +589,9 @@ theorem condSel_coupled_phase0_two_step_escape {η c₀ : ℝ}
     condSelLoss p₁.1 p₁.2 < 1 / 4 ∧ p₁.2 < p₂.2 := by
   intro p₁ p₂
   have h1 := swiglu_discrete_phase0_escape_one_step hη0 hc0
-  have hp1_c : p₁.1 = c₀ := h1.1
-  have hp1_s : p₁.2 = η * c₀ ^ 2 / 4 := h1.2.1
-  have hs1_pos : 0 < p₁.2 := h1.2.2.1
+  have hp1_c : p₁.1 = c₀ := h1.2.1
+  have hp1_s : p₁.2 = η * c₀ ^ 2 / 4 := h1.2.2.1
+  have hs1_pos : 0 < p₁.2 := h1.2.2.2.1
   have hs1_le : p₁.2 ≤ 1 / 4 := by
     rw [hp1_s]; nlinarith only [hη0, hη1, hc0, hc1]
   have hsig_lt1 : sigmoid p₁.2 < 1 := by
@@ -610,12 +611,10 @@ theorem condSel_coupled_phase0_two_step_escape {η c₀ : ℝ}
   have hL1_lt : condSelLoss p₁.1 p₁.2 < 1 / 4 := h1.2.2.2.2 (by linarith)
   have hle_opt : p₁.1 ^ 2 ≤ condSelOptU p₁.2 := by
     rw [hp1_c]
-    have hα_pos : 0 < condSelAlpha p₁.2 := condSelAlpha_pos hs1_pos
-    have : c₀ ^ 2 ≤ (condSelAlpha p₁.2)⁻¹ :=
-      (le_inv_comm₀ (sq_pos_of_pos hc0) hα_pos).mp (by
-        have := (mul_lt_iff_lt_one_right (sq_pos_of_pos hc0)).mpr hu1_lt
-        linarith [show c₀ ^ 2 * condSelAlpha p₁.2 < 1 from hu1_lt])
-    rwa [condSelAlpha_eq_inv_optU hs1_pos, inv_inv] at this
+    have hopt_pos : 0 < condSelOptU p₁.2 := by
+      unfold condSelOptU; exact div_pos one_pos (mul_pos (silu_pos' hs1_pos) (by positivity))
+    rw [condSelAlpha_eq_inv_optU hs1_pos, ← div_eq_mul_inv, div_lt_one hopt_pos] at hu1_lt
+    exact hu1_lt.le
   have hgs_neg : condSelGradS p₁.1 p₁.2 < 0 :=
     condSelGradS_neg_of_le_optU (by rw [hp1_c]; exact hc0.ne') hs1_pos hle_opt
   have hs2_gt : p₁.2 < p₂.2 := by
