@@ -212,7 +212,7 @@ theorem hasDerivAt_swigluEmpLoss_a {m d N : ℕ} (lam : ℝ)
     rw [hrew]
     convert (((hasDerivAt_pow 2 (a j)).add_const _).const_mul (lam / 2)) using 1; ring
   convert hloss.add hreg using 1
-  rw [← Finset.mul_sum]; ring
+  simp_rw [mul_assoc]; rw [← Finset.mul_sum]; ring
 
 /-- Exact `HasDerivAt` gradient of `swigluEmpLoss` w.r.t. gate weight `g j k`. -/
 theorem hasDerivAt_swigluEmpLoss_g {m d N : ℕ} (lam : ℝ)
@@ -261,18 +261,17 @@ theorem hasDerivAt_swigluEmpLoss_g {m d N : ℕ} (lam : ℝ)
             ∑ l ∈ Finset.univ.erase j, (a l ^ 2 + ∑ r : Fin d, (g l r ^ 2 + v l r ^ 2))) := by
       funext t
       rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ j)]
-      simp only [Function.update_self, Finset.sum_add_distrib]
+      simp only [Function.update_self]
       have hr : ∑ l ∈ Finset.univ.erase j,
-          (a l ^ 2 + (∑ r : Fin d, Function.update g j (Function.update (g j) k t) l r ^ 2 +
-            ∑ r : Fin d, v l r ^ 2)) =
+          (a l ^ 2 + ∑ r : Fin d, (Function.update g j (Function.update (g j) k t) l r ^ 2 + v l r ^ 2)) =
           ∑ l ∈ Finset.univ.erase j, (a l ^ 2 + ∑ r : Fin d, (g l r ^ 2 + v l r ^ 2)) :=
         Finset.sum_congr rfl fun l hl => by
-          simp [Function.update_of_ne (Finset.ne_of_mem_erase hl), Finset.sum_add_distrib]
-      rw [hr]; ring
+          simp [Function.update_of_ne (Finset.ne_of_mem_erase hl)]
+      rw [hr, Finset.sum_add_distrib]; ring
     rw [hrew]
     convert ((hasDerivAt_sum_update_sq (g j) k).add_const _).const_mul (lam / 2) using 1; ring
   convert hloss.add hreg using 1
-  rw [← Finset.mul_sum]; ring
+  simp_rw [mul_assoc]; rw [← Finset.mul_sum]; ring
 
 /-- Exact `HasDerivAt` gradient of `swigluEmpLoss` w.r.t. value weight `v j k`. -/
 theorem hasDerivAt_swigluEmpLoss_v {m d N : ℕ} (lam : ℝ)
@@ -318,18 +317,17 @@ theorem hasDerivAt_swigluEmpLoss_v {m d N : ℕ} (lam : ℝ)
             ∑ l ∈ Finset.univ.erase j, (a l ^ 2 + ∑ r : Fin d, (g l r ^ 2 + v l r ^ 2))) := by
       funext t
       rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ j)]
-      simp only [Function.update_self, Finset.sum_add_distrib]
+      simp only [Function.update_self]
       have hr : ∑ l ∈ Finset.univ.erase j,
-          (a l ^ 2 + (∑ r : Fin d, g l r ^ 2 +
-            ∑ r : Fin d, Function.update v j (Function.update (v j) k t) l r ^ 2)) =
+          (a l ^ 2 + ∑ r : Fin d, (g l r ^ 2 + Function.update v j (Function.update (v j) k t) l r ^ 2)) =
           ∑ l ∈ Finset.univ.erase j, (a l ^ 2 + ∑ r : Fin d, (g l r ^ 2 + v l r ^ 2)) :=
         Finset.sum_congr rfl fun l hl => by
-          simp [Function.update_of_ne (Finset.ne_of_mem_erase hl), Finset.sum_add_distrib]
-      rw [hr]; ring
+          simp [Function.update_of_ne (Finset.ne_of_mem_erase hl)]
+      rw [hr, Finset.sum_add_distrib]; ring
     rw [hrew]
     convert ((hasDerivAt_sum_update_sq (v j) k).add_const _).const_mul (lam / 2) using 1; ring
   convert hloss.add hreg using 1
-  rw [← Finset.mul_sum]; ring
+  simp_rw [mul_assoc]; rw [← Finset.mul_sum]; ring
 
 /-- **Exact Unpaired Readout–Value Balance Law (`∀ m, d, N, lam`)**:
 Without ANY antipodal pairing, the `a_j` and `v_j` empirical `SwiGLU` gradients satisfy the exact
@@ -546,13 +544,27 @@ theorem linear_mse_ge_eighth_condSel {d : ℕ} (hd : 2 ≤ d) (b : ℝ) (w : Fin
     dsimp only [R]
     rw [hx, hx0, hx1, hx01]
     simp only [x0, x1, x01, Function.update_self, Function.update_of_ne hi01, Function.update_of_ne hi01.symm]
+    set u0 : ℝ := w i0
+    set v0 : ℝ := w i1
     set c0 : ℝ := b + ∑ k ∈ (Finset.univ.erase i0).erase i1, w k * sgnR (x k)
-    have h4 : (w i0 + w i1 + c0 - 1) ^ 2 + (w i0 - w i1 + c0) ^ 2 +
-        (-w i0 + w i1 + c0 + 1) ^ 2 + (-w i0 - w i1 + c0) ^ 2 =
-        4 * (w i0 - 1 / 2) ^ 2 + 4 * w i1 ^ 2 + 4 * c0 ^ 2 + 1 := by ring
+    have h4 : 1 ≤ (u0 + v0 + c0 - 1) ^ 2 + (u0 - v0 + c0) ^ 2 +
+        (-u0 + v0 + c0 + 1) ^ 2 + (-u0 - v0 + c0) ^ 2 := by
+      have hid : (u0 + v0 + c0 - 1) ^ 2 + (u0 - v0 + c0) ^ 2 +
+          (-u0 + v0 + c0 + 1) ^ 2 + (-u0 - v0 + c0) ^ 2 =
+          4 * (u0 - 1 / 2) ^ 2 + 4 * v0 ^ 2 + 4 * c0 ^ 2 + 1 := by ring
+      linarith [sq_nonneg (u0 - 1 / 2), sq_nonneg v0, sq_nonneg c0]
     cases x i0 <;> cases x i1 <;>
-      simp only [Bool.not_true, Bool.not_false, sgnR, ↓reduceIte, Bool.false_eq_true] <;>
-      nlinarith [h4, sq_nonneg (w i0 - 1 / 2), sq_nonneg (w i1), sq_nonneg c0]
+      simp only [Bool.not_true, Bool.not_false, sgnR, ↓reduceIte, Bool.false_eq_true]
+    · have : (-u0 - v0 + c0) ^ 2 + (u0 - v0 + c0) ^ 2 + (-u0 + v0 + c0 + 1) ^ 2 + (u0 + v0 + c0 - 1) ^ 2 =
+          (u0 + v0 + c0 - 1) ^ 2 + (u0 - v0 + c0) ^ 2 + (-u0 + v0 + c0 + 1) ^ 2 + (-u0 - v0 + c0) ^ 2 := by ring
+      linarith [show ∀ a b : ℝ, a * -1 = -a by intros; ring]
+    · have : (-u0 + v0 + c0 + 1) ^ 2 + (u0 + v0 + c0 - 1) ^ 2 + (-u0 - v0 + c0) ^ 2 + (u0 - v0 + c0) ^ 2 =
+          (u0 + v0 + c0 - 1) ^ 2 + (u0 - v0 + c0) ^ 2 + (-u0 + v0 + c0 + 1) ^ 2 + (-u0 - v0 + c0) ^ 2 := by ring
+      linarith [show ∀ a : ℝ, a * -1 = -a by intros; ring]
+    · have : (u0 - v0 + c0) ^ 2 + (-u0 - v0 + c0) ^ 2 + (u0 + v0 + c0 - 1) ^ 2 + (-u0 + v0 + c0 + 1) ^ 2 =
+          (u0 + v0 + c0 - 1) ^ 2 + (u0 - v0 + c0) ^ 2 + (-u0 + v0 + c0 + 1) ^ 2 + (-u0 - v0 + c0) ^ 2 := by ring
+      linarith [show ∀ a : ℝ, a * -1 = -a by intros; ring]
+    · linarith
   let f0 : (Fin d → Bool) ≃ (Fin d → Bool) :=
     { toFun := fun x => Function.update x i0 (!(x i0))
       invFun := fun x => Function.update x i0 (!(x i0))
@@ -731,7 +743,7 @@ lemma hasDerivAt_condSelLoss_comp {c s : ℝ → ℝ} {c' s' t : ℝ}
   have h1 := (hcs.mul hsi).sub_const 1
   have h2 := hcs.mul hsni
   have htot := ((h1.pow 2).add (h2.pow 2)).const_mul (1 / 4 : ℝ)
-  exact htot.congr_deriv (by push_cast; ring)
+  exact htot.congr_deriv (by simp only [Pi.mul_apply, Pi.pow_apply]; push_cast; ring)
 
 /-- Coercive barrier: `L(c, s) ≥ 1/4` for ALL `s ≤ 0` and ALL `c : ℝ`. -/
 theorem condSelLoss_ge_quarter_of_nonpos {c s : ℝ} (hs : s ≤ 0) :
@@ -808,7 +820,7 @@ theorem condSelGradS_at_opt {c s : ℝ} (hs : 0 < s) (hc : c ^ 2 = condSelOptU s
     unfold sigmoid; rw [show -(-2 * s) = 2 * s by ring]
     have he : Real.exp (-2 * s) * Real.exp (2 * s) = 1 := by rw [← Real.exp_add]; simp
     have h1 : 0 < 1 + Real.exp (2 * s) := by linarith [Real.exp_pos (2 * s)]
-    field_simp [h1.ne', hden_pos.ne']; nlinarith [he]
+    rw [← one_div, div_eq_div_iff h1.ne' hden_pos.ne', one_mul, mul_add, mul_one, he, add_comm]
   have hsig2 : sigmoid (2 * s) = 1 / (1 + Real.exp (-2 * s)) := by
     unfold sigmoid; rw [show -(2 * s) = -2 * s by ring, one_div]
   rw [hsig1, hsig2, hc]
@@ -960,6 +972,7 @@ lemma condSel_sublevel_grad_floor {L1 S : ℝ} (hL1 : L1 < 1 / 8) :
         rw [mul_inv_cancel₀ hq_pos.ne'] at hm; linarith
       have hlog : Real.log ((1 - q) / q) ≤ 2 * s := by
         rw [← Real.log_exp (2 * s)]; exact Real.log_le_log (div_pos (by linarith) hq_pos) hexp
+      have hs_ge : smin ≤ s := by dsimp only [smin]; linarith
       linarith
     · push_neg at hS
       have hr_lt : 2 * Real.sqrt L1 < 1 := by
@@ -985,9 +998,9 @@ lemma condSel_sublevel_grad_floor {L1 S : ℝ} (hL1 : L1 < 1 / 8) :
         rw [show -(-2 * s) = 2 * s by ring,
             inv_le_comm₀ (by linarith [Real.exp_pos (2 * s)]) hq_pos] at h1
         have hexp : (1 - q) / q ≤ Real.exp (2 * s) := by
-        rw [div_le_iff₀ hq_pos]
-        have hm := mul_le_mul_of_nonneg_left h1 hq_pos.le
-        rw [mul_inv_cancel₀ hq_pos.ne'] at hm; linarith
+          rw [div_le_iff₀ hq_pos]
+          have hm := mul_le_mul_of_nonneg_left h1 hq_pos.le
+          rw [mul_inv_cancel₀ hq_pos.ne'] at hm; linarith
         have hlog : Real.log ((1 - q) / q) ≤ 2 * s := by
           rw [← Real.log_exp (2 * s)]; exact Real.log_le_log (div_pos (by linarith) hq_pos) hexp
         have hs_ge : smin ≤ s := by dsimp only [smin]; linarith
@@ -1463,14 +1476,14 @@ theorem multiCondSel_gf_global_conv {k : ℕ} {w : Fin k → ℝ} (hw : ∀ r, w
       have hd := (hc_ode r (τ / w r ^ 2) (div_nonneg hτ hwr.le)).comp τ
         ((hasDerivAt_id τ).div_const (w r ^ 2))
       exact hd.congr_deriv (by
-        dsimp only [cr, sr]
-        field_simp [hwr.ne']; ring)
+        simp only [cr, sr, id_eq]
+        field_simp [hwr.ne'])
     have hsr_ode : ∀ τ : ℝ, 0 ≤ τ → HasDerivAt sr (-condSelGradS (cr τ) (sr τ)) τ := fun τ hτ => by
       have hd := (hs_ode r (τ / w r ^ 2) (div_nonneg hτ hwr.le)).comp τ
         ((hasDerivAt_id τ).div_const (w r ^ 2))
       exact hd.congr_deriv (by
-        dsimp only [cr, sr]
-        field_simp [hwr.ne']; ring)
+        simp only [cr, sr, id_eq]
+        field_simp [hwr.ne'])
     have hconv := swiglu_condSel_gf_global_conv
       (by simpa [cr] using hc0 r) (by simpa [cr, sr] using hL0 r) hcr_ode hsr_ode
     have hscale : Tendsto (fun t : ℝ => w r ^ 2 * t) atTop atTop :=
