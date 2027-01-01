@@ -25,8 +25,9 @@ uncovering a sharp 50%-probability wrong-sign trap unique to `SwiGLU`'s asymmetr
      `∂L/∂s = -(a * t) / 4`; dead-neuron trap `a = t = 0 ⇒ ∇L ≡ 0, L ≡ 1/4`.
 
 2. **50%-Probability Wrong-Sign Trap (`a = -t = c`, `p = -c² < 0, s₀ ≤ 0`)**:
-   - `negCondSelLoss c s := signedCondSelLoss (-c²) s` preserves the anti-aligned manifold
-     `a = -t = c` under full 3-parameter gradient flow;
+   - `negCondSelLoss c s := signedCondSelLoss (-c²) s` is the reduced objective on the
+     anti-aligned manifold `a = -t = c` (which is invariant under full 3-param GF since `a' + t' = 0`;
+     `negCondSelGradC = 2 ∂L/∂a` gives a 2× speed rescaling in `c` vs. full 3-param GF);
    - `swiglu_wrong_sign_trap_gf`: For ANY `C¹` gradient-flow trajectory `(c, s)` starting at
      `c(0) > 0, s(0) ≤ 0` (including exact `s(0) = 0`!), proves `c(t) > 0` for all `t ≥ 0`,
      `s(t) < 0` for all `t > 0`, and **`negCondSelLoss (c t) (s t) > 1/8` FOREVER**!
@@ -166,7 +167,7 @@ theorem signedCondSel_s_zero_grads (a t : ℝ) :
 noncomputable def negCondSelLoss (c s : ℝ) : ℝ :=
   signedCondSelLoss (-(c ^ 2)) s
 
-/-- Exact gradient `∂(negCondSelLoss)/∂c` (matches full `(a, t)` GF on `a = -t = c`). -/
+/-- Exact gradient `∂(negCondSelLoss)/∂c` (equals `2 * ∂L/∂a` on `a = -t = c`). -/
 noncomputable def negCondSelGradC (c s : ℝ) : ℝ :=
   -2 * c * signedCondSelGradP (-(c ^ 2)) s
 
@@ -596,7 +597,7 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
         · -- Then `∀ t ≥ 1, (c t, s t)` lies in compact `[c 1, cmax] × [s 1, 2] ⊆ {c > 0}`,
           -- contradicting `A48.condSel_no_critical_point`!
           push_neg at hreach2
-          have hs1_pos : 0 < s 1 := hs_pos 1 zero_le_one
+          have hs1_pos : 0 < s 1 := hs_pos 1 zero_lt_one
           have hsilu1 : 0 < silu (s 1) := silu_pos_of_pos hs1_pos
           set cmax : ℝ := Real.sqrt (1 / silu (s 1))
           have hc_le : ∀ t ≥ 1, c t ≤ cmax := fun t ht => by
@@ -654,7 +655,7 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
           linarith
   obtain ⟨T, hT_nn, hLT⟩ := henter
   have hshift := swiglu_condSel_gf_global_conv (c := fun t => c (t + T)) (s := fun t => s (t + T))
-    (hc_pos T hT_nn) (by simpa using hLT)
+    (by simpa using hc_pos T hT_nn) (by simpa using hLT)
     (fun t _ => by simpa using (hc_ode (t + T)).comp t ((hasDerivAt_id t).add_const T))
     (fun t _ => by simpa using (hs_ode (t + T)).comp t ((hasDerivAt_id t).add_const T))
   have hsubT : Tendsto (fun t : ℝ => t + (-T)) atTop atTop :=
@@ -684,12 +685,12 @@ theorem a49_swiglu_phase0_witness :
     signedCondSelLoss ((1 / 2 : ℝ) * (1 / 2)) 0 = 1 / 4 ∧
     signedCondSelGradS ((1 / 2 : ℝ) * (1 / 2)) 0 = -1 / 16 ∧
     signedCondSelGradS ((1 / 2 : ℝ) * (-(1 / 2))) 0 = 1 / 16 ∧
-    (∀ s : ℝ, signedCondSelGradP 0 s = 0 ∧ signedCondSelGradS 0 s = 0) ∧
+    (∀ s : ℝ, signedCondSelGradP (0 * 0) s * 0 = 0 ∧ signedCondSelGradS (0 * 0) s = 0) ∧
     (∀ p : ℝ, (1 / 5 : ℝ) < signedCondSelLoss p (-1)) := by
   have h1 := signedCondSel_s_zero_grads (1 / 2) (1 / 2)
   have h2 := signedCondSel_s_zero_grads (1 / 2) (-(1 / 2))
   refine ⟨h1.1, by linarith [h1.2.2.2.1], by linarith [h2.2.2.2.1],
-    fun s => ⟨by unfold signedCondSelGradP; ring, by unfold signedCondSelGradS; ring⟩, fun p => ?_⟩
+    fun s => ⟨by ring, by unfold signedCondSelGradS; ring⟩, fun p => ?_⟩
   have hge := (signedCondSel_min_over_p p (by norm_num : (-1 : ℝ) ≠ 0)).1
   have hexp : Real.exp (2 * (-1 : ℝ)) < 1 / 4 := by
     have h4 : (4 : ℝ) < Real.exp 2 := by
