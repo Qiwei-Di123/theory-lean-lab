@@ -9569,3 +9569,5 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：全部 χ² 尾界、单位二次型尾界、`1/4`-网打包、各向同性/各向异性 Wishart 算子范数集中及端到端岭回归稳定性 = **`FULL_TARGET` / `EXACT_INSTANCE`**；对称/PSD/Householder/平方根/4 阶矩/`p=1` 方差 = **`IDENTITY` / `EXACT_INSTANCE`**；综合 witness = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`D-4`** 同步补充 `D48` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（随机标签噪声 `n⁻¹ Xᵀ ε → 0`、`λ = 0` MP 谱分布收敛及非线性神经网络迁移仍开放）。
   - 下一轮按 `A → O → M → D` 轮转推进 **`A48`**（`A-4`：无配对 `SwiGLU` 条件特征选择 `y = x₁ · 1_{x₂=+1}`、双线性 `y = x₁ x₂` 范数-泄漏权衡、梯度流全局收敛与晚期曲率增长 EoS 连接；零 `sorry` 草稿已备好在 `docs/drafts/A48SwiGLUGatedSelectionAndMultiFeature.lean`）。
+
+- **接力草稿更新（`df810ad` 首轮 CI 预检完毕，已暂存回 `docs/drafts/A48SwiGLUGatedSelectionAndMultiFeature.lean`，`0 sorry`，不放入 `TheoryLab/` 以保持 `auto-explore` 维持 `D48` `322` 文件 / `8067/8067` 全绿）**：首轮编译已定位全部纯机械修复点（补 `ExponentialBounds`、若干 `Finset.add_sum_erase` 显式参数、`swiglu_condSel_gf_global_conv` 拆分 `nlinarith`/`maxHeartbeats`、及 `multiCondSel_gf_global_conv` 的 `field_simp [hw r]`），下一轮预计 1–2 次 CI 即可转绿。

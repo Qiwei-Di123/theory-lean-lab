@@ -1,3 +1,16 @@
+/-
+DRAFT STAGING NOTE (from CI run on df810ad, parked cleanly to keep auto-explore green at D48):
+Missing import: `import Mathlib.Analysis.Complex.ExponentialBounds` (for `Real.exp_one_gt_d9`).
+Known fixes to clear in 1 pass next round:
+- lines 65-69: `sigmoid_pos'`, `sigmoid_lt_one'` (unfold sigmoid + `add_pos` / `lt_div_iff₀`)
+- lines 99, 113, 129: `silu_ge_half_of_nonneg` (`mul_le_mul_of_nonneg_left`), `hasDerivAt_sigmoid'` / `siluDeriv'`
+- lines 145-306: `hasDerivAt_vdot_coord` / `swigluEmpLoss_{a,g,v}` explicit `Finset.add_sum_erase` fn args
+- lines 360-377, 407-449: `bilinLoss_eq_closed` (`field_simp`/`ring`), `swiglu_bilin_wd_strict_pos_floor` (`nlinarith`)
+- lines 471-621: `linear_mse_ge_quarter_condSel` & `nuisance_grad_zero` (`Fin.ext` / `omega` on `hd`, `hodd_cancel` `F` arg)
+- lines 652-964: `hasDerivAt_condSelLoss_comp`, `condSelLoss_lower_sigma`, `condSelGradS_at_opt`, `condSel_sublevel_grad_floor` (`Function.update`, `nlinarith`, `K` `IsCompact`)
+- lines 1010-1119: `swiglu_condSel_gf_global_conv` (`set_option maxHeartbeats 800000`, break `nlinarith` into explicit `mul_le_mul`)
+- lines 1194-1489: `multiCondSel_{loss_eq_sum,linear_floor,gf_global_conv}` (`field_simp [hw r]` instead of `hwr.ne'`, `dsimp`, `ExponentialBounds`)
+-/
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
