@@ -443,7 +443,8 @@ private lemma frobSmooth_implies_specSmooth {m n : ℕ} {γ L_F η : ℝ}
     unfold frobNormSq; rw [frobInner_smul_left, frobInner_smul_right_o61]; ring
   have hq : (L_F / 2) * (η ^ 2 * frobNormSq X) ≤
       ((L_F * (min m n : ℝ)) / 2) * (η * γ) ^ 2 := by
-    have hmul := mul_le_mul_of_nonneg_left hfn (mul_nonneg (div_nonneg hL_F (by norm_num)) (sq_nonneg η))
+    have hc : 0 ≤ L_F / 2 * η ^ 2 := mul_nonneg (div_nonneg hL_F (by norm_num : (0 : ℝ) ≤ 2)) (sq_nonneg η)
+    have hmul := mul_le_mul_of_nonneg_left hfn hc
     have hrew : ((L_F * (min m n : ℝ)) / 2) * (η * γ) ^ 2 =
         (L_F / 2 * η ^ 2) * (γ ^ 2 * (min m n : ℝ)) := by ring
     have hrew2 : (L_F / 2) * (η ^ 2 * frobNormSq X) =
@@ -548,7 +549,7 @@ theorem detMomNS_stationarity_rate {m n k T : ℕ} (hT : 0 < T)
     refine ⟨hc.1, ?_, hc.2.2⟩
     have hsq : frobNorm (frobNormNS a b c k (run (t + 1)).M) ^ 2 ≤ (γ * sr) ^ 2 := by
       dsimp only [sr]
-      rw [frobNorm_sq, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
+      rw [frobNorm_sq, mul_pow, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ min (m : ℝ) (n : ℝ))]
       exact hc.2.1
     nlinarith [frobNorm_nonneg (frobNormNS a b c k (run (t + 1)).M), mul_nonneg hγ hsr_nn]
   have hD0 : frobNorm (D 0) ≤ β * frobNorm (M₀ - grad W₀) := by
@@ -641,7 +642,7 @@ theorem detMomNS_stationarity_rate {m n k T : ℕ} (hT : 0 < T)
         field_simp [hη.ne', hα.ne', hT_pos.ne']
       linarith
     have hscale : 0 ≤ γ * sr / α := by positivity
-    exact hdiv.trans (by dsimp only [momB]; nlinarith [mul_le_mul_of_nonneg_left hDavg hscale])
+    exact hdiv.trans (by dsimp only [momB]; exact add_le_add_left (mul_le_mul_of_nonneg_left hDavg hscale) _)
   have hGavg : (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, frobNorm (grad (run t).W) ≤ momB + errB := by
     have hpw : ∀ t ∈ Finset.range T,
         frobNorm (grad (run t).W) ≤ frobNorm (run (t + 1)).M + frobNorm (D t) := fun t _ => by
@@ -689,8 +690,9 @@ theorem detMomNS_sqrtT_rate {m n k T : ℕ} (hT : 0 < T)
     f grad W₀ M₀ hΔ_ge hf_lo hsmooth hlip
   have h1 : Δ / (α * (Real.sqrt (T : ℝ))⁻¹ * (T : ℝ)) = (Δ / α) / Real.sqrt (T : ℝ) := by
     have hsq2 : Real.sqrt (T : ℝ) ^ 2 = (T : ℝ) := Real.sq_sqrt hT_pos.le
-    rw [← hsq2]
-    field_simp [hα.ne', hsq_pos.ne']
+    calc Δ / (α * (Real.sqrt (T : ℝ))⁻¹ * (T : ℝ))
+        = Δ / (α * (Real.sqrt (T : ℝ))⁻¹ * Real.sqrt (T : ℝ) ^ 2) := by rw [hsq2]
+      _ = (Δ / α) / Real.sqrt (T : ℝ) := by field_simp [hα.ne', hsq_pos.ne']
   have h2 : (L_s * γ ^ 2 / (2 * α)) * (Real.sqrt (T : ℝ))⁻¹ =
       (L_s * γ ^ 2 / (2 * α)) / Real.sqrt (T : ℝ) := div_eq_mul_inv _ _ |>.symm
   have h3 : frobNorm (M₀ - grad W₀) / (T : ℝ) ≤ frobNorm (M₀ - grad W₀) / Real.sqrt (T : ℝ) := by
@@ -737,6 +739,7 @@ theorem detMomNS_sqrtT_rate {m n k T : ℕ} (hT : 0 < T)
 
 /-! ### 4. Stochastic Momentum Finite-`NS_k` Convergence (`O(T^{-1/4})`) -/
 
+set_option maxHeartbeats 400000 in
 /-- **O61 Theorem 2 (`stochMomNS_stationarity_rate`)**: General non-convex convergence of
 stochastic EMA-momentum Frobenius-normalized finite-`NS_k` `Muon` over any finite product law
 `(Ω, p)` and conditionally-unbiased variance-`σ²` (possibly state-dependent!) noise oracle `ξ`. -/
@@ -783,7 +786,7 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
     refine ⟨hc.1, ?_, hc.2.2⟩
     have hsq : frobNorm (frobNormNS a b c k (run ω (t + 1)).M) ^ 2 ≤ (γ * sr) ^ 2 := by
       dsimp only [sr]
-      rw [frobNorm_sq, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
+      rw [frobNorm_sq, mul_pow, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ min (m : ℝ) (n : ℝ))]
       exact hc.2.1
     nlinarith [frobNorm_nonneg (frobNormNS a b c k (run ω (t + 1)).M), mul_nonneg hγ hsr_nn]
   have hξ_inner_zero : ∀ t < T, ∀ U W : Matrix (Fin m) (Fin n) ℝ,
@@ -1030,8 +1033,9 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
           η * γ * sr * frobNorm (D t ω) := fun t ht ω => by
     set X := frobNormNS a b c k (run ω (t + 1)).M
     have hW : (run ω (t + 1)).W = (run ω t).W - η • X := by
-      change (run ω (t + 1)).W = (run ω t).W - η • frobNormNS a b c k (run ω (t + 1)).M
-      conv_lhs => simp only [run, stochMomNSRun, ht, dite_true, momNSStep]
+      have hst : run ω (t + 1) = momNSStep grad a b c k β η (run ω t) (ξ t (run ω t).W (ω ⟨t, ht⟩)) := by
+        simp only [run, stochMomNSRun, ht, dite_true]
+      rw [hst]; rfl
     have hsm := hsmooth (run ω t).W X (hcert t ω).2.2
     rw [← hW] at hsm
     have hGeq : grad (run ω t).W = (run ω (t + 1)).M - D t ω := by
@@ -1060,7 +1064,7 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
         rw [Finset.sum_range_succ, Finset.sum_range_succ, Nat.cast_succ]
         linarith [ih (by omega), hstep j (by omega) ω]
     have h := hind T le_rfl
-    have hf0 : (run ω 0).W = W₀ := rfl
+    have hf0 : f (run ω 0).W = f W₀ := rfl
     linarith [h, hΔ_ge, hf_lo (run ω T).W, hf0]
   have htele :
       η * α * ∑ t ∈ Finset.range T, expProd p (fun ω => frobNorm (run ω (t + 1)).M) ≤
@@ -1092,7 +1096,7 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
         field_simp [hη.ne', hα.ne', hT_pos.ne']
       linarith
     have hscale : 0 ≤ γ * sr / α := by positivity
-    exact hdiv.trans (by dsimp only [momB]; nlinarith [mul_le_mul_of_nonneg_left hDavg hscale])
+    exact hdiv.trans (by dsimp only [momB]; exact add_le_add_left (mul_le_mul_of_nonneg_left hDavg hscale) _)
   have hGavg : (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T,
       expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤ momB + errB := by
     have hpw : ∀ t ∈ Finset.range T,
@@ -1302,6 +1306,7 @@ theorem stochMomNS_jordan_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
     (fun _ h0 h1 => nsJordan_ratio_and_band h0 h1 k)
     hLs hLF hσ f grad ξ W₀ M₀ hΔ_ge hf_lo hsmooth hlip hξ_zero hξ_var
 
+set_option maxHeartbeats 400000 in
 /-- Frobenius-smooth corollary: removes the separate `L_s` hypothesis by setting `L_s = L_F * min m n`. -/
 theorem stochMomNS_of_frobSmooth_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (hT : 0 < T)
     {p : Ω → ℝ} (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑ j : Ω, p j = 1)
@@ -1330,7 +1335,8 @@ theorem stochMomNS_of_frobSmooth_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintyp
       C / (T : ℝ) ^ ((1 : ℝ) / 4)) :=
   stochMomNS_tuned_rate hT hp0 hp1 hα hγ hband (mul_nonneg hLF (Nat.cast_nonneg _)) hLF hσ
     f grad ξ W₀ M₀ hΔ_ge hf_lo
-    (fun W X hX => frobSmooth_implies_specSmooth f grad hLF hfrob_smooth W X hX)
+    (fun W X hX => frobSmooth_implies_specSmooth (η := ((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹)
+      f grad hLF hfrob_smooth W X hX)
     hlip hξ_zero hξ_var
 
 /-! ### 5. Sharp `β = 0` Stochastic Non-Convergence Counterexample -/
@@ -1359,17 +1365,16 @@ lemma asymNoise_props :
 
 private lemma zeroMom_step_entry (a b c : ℝ) (k : ℕ) (η : ℝ) (x : ℝ) (j : Fin 2) :
     (momNSStep (fun W : Matrix (Fin 1) (Fin 1) ℝ => W) a b c k 0 η
-      ⟨fun _ _ => x, 0⟩ (asymNoiseMat 0 0 j)).W 0 0 =
+      ⟨Matrix.of (fun _ _ => x), 0⟩ (asymNoiseMat 0 0 j)).W 0 0 =
       x - η * (if (x + (if j = 0 then 1 else -3)) = 0 then 0
         else if 0 < x + (if j = 0 then 1 else -3) then (nsScalar a b c)^[k] 1
         else -(nsScalar a b c)^[k] 1) := by
-  have hM : ((0 : ℝ) • (0 : Matrix (Fin 1) (Fin 1) ℝ) +
-      (1 - (0 : ℝ)) • (((fun _ _ => x) : Matrix (Fin 1) (Fin 1) ℝ) + asymNoiseMat 0 0 j)) 0 0 =
-      x + (if j = 0 then 1 else -3) := by
-    simp [asymNoiseMat]
-  change x - η * frobNormNS a b c k
-    ((0 : ℝ) • (0 : Matrix (Fin 1) (Fin 1) ℝ) +
-      (1 - (0 : ℝ)) • ((fun _ _ => x) + asymNoiseMat 0 0 j)) 0 0 = _
+  set M1 : Matrix (Fin 1) (Fin 1) ℝ :=
+    (0 : ℝ) • (0 : Matrix (Fin 1) (Fin 1) ℝ) +
+      (1 - (0 : ℝ)) • (Matrix.of (fun _ _ => x) + asymNoiseMat 0 0 j)
+  have hM : M1 0 0 = x + (if j = 0 then 1 else -3) := by
+    simp [M1, asymNoiseMat]
+  change x - η * frobNormNS a b c k M1 0 0 = _
   rw [frobNormNS_one_by_one, hM]
 
 private lemma zeroMom_lyap_one_step {ηe : ℝ} (hηe : 0 < ηe) (x : ℝ) :
@@ -1464,7 +1469,7 @@ theorem zeroMom_ns_lyapunov_bound {T : ℕ} {a b c : ℝ} {k : ℕ} {η x₀ : �
     let tf : Fin T := ⟨t, htT⟩
     let B : (Fin T → Fin 2) → Fin 2 → ℝ := fun ω j =>
       (2 : ℝ) ^ (((momNSStep (fun W : Matrix (Fin 1) (Fin 1) ℝ => W) a b c k 0 η
-        ⟨fun _ _ => (run ω t).W 0 0, 0⟩ (asymNoiseMat 0 0 j)).W 0 0 + 1) / ηe) -
+        ⟨Matrix.of (fun _ _ => (run ω t).W 0 0), 0⟩ (asymNoiseMat 0 0 j)).W 0 0 + 1) / ηe) -
       (7 / 8 : ℝ) * (2 : ℝ) ^ (((run ω t).W 0 0 + 1) / ηe) - 2
     have hB_ind : ∀ ω j j', B (Function.update ω tf j) j' = B ω j' := fun ω j j' => by
       have hst : run (Function.update ω tf j) t = run ω t :=
@@ -1475,22 +1480,27 @@ theorem zeroMom_ns_lyapunov_bound {T : ℕ} {a b c : ℝ} {k : ℕ} {η x₀ : �
       set x := (run ω t).W 0 0
       have hstep_eq : ∀ j : Fin 2,
           (momNSStep (fun W : Matrix (Fin 1) (Fin 1) ℝ => W) a b c k 0 η
-            ⟨fun _ _ => x, 0⟩ (asymNoiseMat 0 0 j)).W 0 0 =
+            ⟨Matrix.of (fun _ _ => x), 0⟩ (asymNoiseMat 0 0 j)).W 0 0 =
           x - ηe * (if (x + (if j = 0 then (1 : ℝ) else -3)) = 0 then 0
             else if 0 < x + (if j = 0 then 1 else -3) then 1 else -1) := fun j => by
         rw [zeroMom_step_entry]
         dsimp only [ηe]; split_ifs <;> ring
       have hl := zeroMom_lyap_one_step hηe x
       dsimp only at hl
-      simp only [Fin.sum_univ_two, asymNoiseProb, Matrix.cons_val_zero, Matrix.cons_val_one,
-        B, hstep_eq]
+      have h0 := hstep_eq 0
+      have h1 := hstep_eq 1
+      have hs0 : (if (0 : Fin 2) = 0 then (1 : ℝ) else -3) = 1 := rfl
+      have hs1 : (if (1 : Fin 2) = 0 then (1 : ℝ) else -3) = -3 := by decide
+      rw [hs0] at h0; rw [hs1] at h1
+      simp only [Fin.sum_univ_two, asymNoiseProb, Matrix.cons_val_zero, Matrix.cons_val_one, B]
+      rw [show (run ω t).W 0 0 = x from rfl, h0, h1]
       linarith [hl]
     have hcond := expProd_cond_le hp0 hp1 tf B hB_ind hB_le
     have hstep_id : ∀ ω : Fin T → Fin 2,
         (run ω (t + 1)).W 0 0 =
           (momNSStep (fun W : Matrix (Fin 1) (Fin 1) ℝ => W) a b c k 0 η
-            ⟨fun _ _ => (run ω t).W 0 0, 0⟩ (asymNoiseMat 0 0 (ω tf))).W 0 0 := fun ω => by
-      have hW_eq : (run ω t).W = fun _ _ => (run ω t).W 0 0 := by
+            ⟨Matrix.of (fun _ _ => (run ω t).W 0 0), 0⟩ (asymNoiseMat 0 0 (ω tf))).W 0 0 := fun ω => by
+      have hW_eq : (run ω t).W = Matrix.of (fun _ _ => (run ω t).W 0 0) := by
         ext i j; fin_cases i; fin_cases j; rfl
       have hstep1 : run ω (t + 1) = momNSStep (fun W : Matrix (Fin 1) (Fin 1) ℝ => W)
           a b c k 0 η (run ω t) (asymNoiseMat t (run ω t).W (ω tf)) := by
@@ -1672,12 +1682,12 @@ theorem o61_momentum_vs_zeroMom_separation_witness (k : ℕ) :
     have hb1 : (1 - ((32 : ℝ) ^ 2)⁻¹) = 1 - (1024 : ℝ)⁻¹ := by norm_num
     have he1 : ((32 : ℝ) ^ 3)⁻¹ = (32768 : ℝ)⁻¹ := by norm_num
     rw [hb1, he1] at h1
-    have hconst : (0 + 1 / 2 + (1 + Real.sqrt (min 1 1 : ℝ)) *
-        (1 * Real.sqrt (min 1 1 : ℝ) + frobNorm ((0 : Matrix (Fin 1) (Fin 1) ℝ) - grad 0) +
+    have hconst : (0 + 1 / 2 + (1 + Real.sqrt (min ((1 : ℕ) : ℝ) ((1 : ℕ) : ℝ))) *
+        (1 * Real.sqrt (min ((1 : ℕ) : ℝ) ((1 : ℕ) : ℝ)) + frobNorm ((0 : Matrix (Fin 1) (Fin 1) ℝ) - grad 0) +
           Real.sqrt 3)) / 32 ≤ 3 / 16 := by
       have hg0 : frobNorm ((0 : Matrix (Fin 1) (Fin 1) ℝ) - grad 0) = 0 := by
         unfold frobNorm; dsimp only [grad]; rw [sub_self, frobInner_zero_right_o61, Real.sqrt_zero]
-      rw [hg0]; simp only [min_self, Nat.cast_one, Real.sqrt_one]; linarith
+      rw [hg0]; simp only [Nat.cast_one, min_self, Real.sqrt_one]; linarith
     exact h1.trans hconst
   have hC_zero : (21 : ℝ) / 64 ≤
       (T1 : ℝ)⁻¹ * ∑ t ∈ Finset.range T1, expProd asymNoiseProb (fun ω => frobNorm (grad (runC_0 ω t).W)) := by
@@ -1733,12 +1743,12 @@ theorem o61_momentum_vs_zeroMom_separation_witness (k : ℕ) :
     have he2 : ((64 : ℝ) ^ 3)⁻¹ = (262144 : ℝ)⁻¹ := by norm_num
     rw [hb2, he2] at h1
     have hconst : (0 / (17 / 25) + 1 * (121 / 100) ^ 2 / (2 * (17 / 25)) +
-        (1 + (121 / 100) * Real.sqrt (min 1 1 : ℝ) / (17 / 25)) *
-          (1 * (121 / 100) * Real.sqrt (min 1 1 : ℝ) +
+        (1 + (121 / 100) * Real.sqrt (min ((1 : ℕ) : ℝ) ((1 : ℕ) : ℝ)) / (17 / 25)) *
+          (1 * (121 / 100) * Real.sqrt (min ((1 : ℕ) : ℝ) ((1 : ℕ) : ℝ)) +
             frobNorm ((0 : Matrix (Fin 1) (Fin 1) ℝ) - grad 0) + Real.sqrt 3)) / 64 ≤ 5 / 32 := by
       have hg0 : frobNorm ((0 : Matrix (Fin 1) (Fin 1) ℝ) - grad 0) = 0 := by
         unfold frobNorm; dsimp only [grad]; rw [sub_self, frobInner_zero_right_o61, Real.sqrt_zero]
-      rw [hg0]; simp only [min_self, Nat.cast_one, Real.sqrt_one]; linarith
+      rw [hg0]; simp only [Nat.cast_one, min_self, Real.sqrt_one]; linarith
     exact h1.trans hconst
   have hJ_zero : (21 : ℝ) / 64 ≤
       (T2 : ℝ)⁻¹ * ∑ t ∈ Finset.range T2, expProd asymNoiseProb (fun ω => frobNorm (grad (runJ_0 ω t).W)) := by
