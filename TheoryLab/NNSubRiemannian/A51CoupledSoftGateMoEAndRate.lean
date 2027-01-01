@@ -158,8 +158,7 @@ lemma softMoeSwitchLoss_symm (β d : ℝ) :
       (1 / 2 : ℝ) * (d - gateT β) ^ 2 + (1 / 2 : ℝ) * (1 - gateT β ^ 2) := by
   have h := softMoeSwitchLoss_sd_eq 0 β 0 d
   dsimp only at h
-  rw [zero_add, zero_sub, gateT_neg] at h
-  rw [zero_add, zero_sub] at h
+  rw [show (0 : ℝ) + β = β by ring, show (0 : ℝ) - β = -β by ring, gateT_neg] at h
   rw [h]; ring
 
 /-- Exact partial derivative functions for all 4 parameters `(r₀, β, w₀, w₁)`. -/
@@ -270,9 +269,9 @@ theorem softMoe_bias_self_corrects {r0 β w : ℝ} (hr : 0 < r0) (hβ : 0 < β) 
       have hneg : -gateT (r0 + β) < gateT (r0 - β) := by
         rw [← gateT_neg]; exact gateT_strictMono (by linarith)
       rw [← sq_abs (gateT (r0 - β)), ← sq_abs (gateT (r0 + β))]
-      have habs : |gateT (r0 - β)| < |gateT (r0 + β)| :=
-        abs_lt.mpr ⟨by linarith [gateT_pos_of_pos (by linarith : 0 < r0 + β)],
-          by linarith [gateT_pos_of_pos (by linarith : 0 < r0 + β)]⟩
+      have habs : |gateT (r0 - β)| < |gateT (r0 + β)| := by
+        rw [abs_of_pos (gateT_pos_of_pos (by linarith : 0 < r0 + β))]
+        exact abs_lt.mpr ⟨hneg, hpos⟩
       exact pow_lt_pow_left₀ habs (abs_nonneg _) (by norm_num)
     have hval : (1 / 4 : ℝ) * ((w - -w) / 2) *
         (((w + -w) / 2 - 1) * (1 - gateT (r0 + β) ^ 2) +
@@ -290,7 +289,7 @@ theorem softMoe_saddle_curvature :
     ∀ ε : ℝ, 0 < ε →
       softMoeSwitchLoss 0 ε (gateT ε) (-gateT ε) < 1 / 2 ∧
       1 / 2 < softMoeSwitchLoss 0 (-ε) (gateT ε) (-gateT ε) := by
-  refine ⟨by rw [softMoeSwitchLoss_symm, gateT_zero]; norm_num,
+  refine ⟨by have h0 := softMoeSwitchLoss_symm 0 0; rw [neg_zero, gateT_zero] at h0; rw [h0]; norm_num,
     by simp [softMoeGradR, gateT_zero], by simp [softMoeGradB, gateT_zero],
     by norm_num [softMoeGradW0, selSigmoid], by norm_num [softMoeGradW1, selSigmoid], ?_⟩
   intro ε hε0
@@ -355,7 +354,7 @@ private lemma linear_filter_tendsto_zero {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α
     Tendsto e atTop (nhds 0) := by
   rw [Metric.tendsto_atTop] at hδ ⊢
   intro ε hε
-  obtain ⟨N, hN⟩ := hδ ((1 - α) * ε / 2) (by positivity)
+  obtain ⟨N, hN⟩ := hδ ((1 - α) * ε / 2) (div_pos (mul_pos (by linarith) hε) (by norm_num))
   have hdec : ∀ m : ℕ, |e (N + m)| ≤ α ^ m * |e N| + ε / 2 := by
     intro m; induction m with
     | zero => simp; linarith
@@ -484,7 +483,7 @@ theorem softMoe_gd_global_conv {η β₀ d₀ : ℝ}
         have hgm := h1m_ge (K + m)
         have hinc : (η / 4) * t1 * (1 - gateT B ^ 2) ≤ (η / 2) * d (K + m) * (1 - gateT (β (K + m)) ^ 2) := by
           nlinarith [mul_le_mul_of_nonneg_left hdm (show 0 ≤ η / 2 by linarith),
-            mul_le_mul_of_nonneg_left hgm (show 0 ≤ (η / 2) * d (K + m) by linarith [(hnn (K + m)).2])]
+            mul_le_mul_of_nonneg_left hgm (mul_nonneg (show 0 ≤ η / 2 by linarith) (hnn (K + m)).2)]
         push_cast; linarith
     have hc_pos : 0 < (η / 4) * t1 * (1 - gateT B ^ 2) := by positivity
     obtain ⟨m, hm⟩ := exists_nat_gt ((B - β K) / ((η / 4) * t1 * (1 - gateT B ^ 2)))
@@ -495,7 +494,7 @@ theorem softMoe_gd_global_conv {η β₀ d₀ : ℝ}
   have hd_sub : Tendsto (fun k => d k - 1) atTop (nhds 0) :=
     linear_filter_tendsto_zero (α := 1 - η / 2) (by linarith) (by linarith)
       (e := fun k => d k - 1) (δ := fun k => (η / 2) * (gateT (β k) - 1))
-      (fun k => by rw [(hstep k).2]; ring)
+      (fun k => by dsimp only; rw [(hstep k).2]; ring)
       (by simpa using (ht_conv.sub_const 1).const_mul (η / 2))
   have hd_conv : Tendsto d atTop (nhds 1) := by simpa using hd_sub.add_const 1
   have hw1_conv : Tendsto (fun k => (traj k).2.2.2) atTop (nhds (-1)) := by
@@ -572,7 +571,9 @@ theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
       nlinarith
   have ha_diff_eq : ∀ k, a (k + 1) - a k = (Real.exp (β k) / 2) * (Real.exp (β (k + 1) - β k) - 1) := fun k => by
     dsimp only [a]
-    rw [show β (k + 1) = β k + (β (k + 1) - β k) by ring, Real.exp_add]; ring
+    have hexp : Real.exp (β (k + 1)) = Real.exp (β k) * Real.exp (β (k + 1) - β k) := by
+      rw [← Real.exp_add]; congr 1; ring
+    rw [hexp]; ring
   have hΔβ_bounds : ∀ k,
       (η / 2) * d k * u k ≤ β (k + 1) - β k ∧
       β (k + 1) - β k ≤ η * u k := fun k => by
@@ -587,7 +588,7 @@ theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
     · calc (η / 2) * d k * u k * (2 - u k)
           ≤ (η / 2) * 1 * u k * 2 := by
             have h1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hd_le1 k) (by linarith : 0 ≤ η / 2)) (hu_bounds k).1.le
-            exact mul_le_mul h1 hhi (by linarith) (by positivity)
+            exact mul_le_mul h1 hhi (by linarith) (mul_nonneg (mul_nonneg (by linarith) zero_le_one) (hu_bounds k).1.le)
         _ = η * u k := by ring
   -- Part 1: Global lower bound `a k ≤ a₀ + 2 η k`!
   have ha_hi : ∀ k, a k ≤ a₀ + 2 * η * (k : ℝ) := by
@@ -595,7 +596,8 @@ theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
     | zero => simp [a, β, traj, softMoeGDIter, a₀]
     | succ k ih =>
       have hΔ_nn : 0 ≤ β (k + 1) - β k := sub_nonneg.mpr (hmono (Nat.le_succ k))
-      have hΔ_le : β (k + 1) - β k ≤ 1 / 2 := by linarith [(hΔβ_bounds k).2, (hu_bounds k).2]
+      have hΔ_le : β (k + 1) - β k ≤ 1 / 2 := by
+        nlinarith [(hΔβ_bounds k).2, (hu_bounds k).2, (hu_bounds k).1, hη0, hηh]
       have hexp : Real.exp (β (k + 1) - β k) - 1 ≤ 2 * (β (k + 1) - β k) :=
         exp_sub_one_le_two_mul hΔ_nn hΔ_le
       have hstep_le : a (k + 1) - a k ≤ 2 * η := by
@@ -624,7 +626,7 @@ theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
         nlinarith
       nlinarith [sq_nonneg (d k - gateT (β k))]
     calc 1 / (2 * (a₀ + 2 * η * (k : ℝ)))
-        = (1 / 2 : ℝ) * (1 / (a₀ + 2 * η * (k : ℝ))) := by ring
+        = (1 / 2 : ℝ) * (1 / (a₀ + 2 * η * (k : ℝ))) := (one_div_mul_one_div 2 _).symm
       _ ≤ (1 / 2 : ℝ) * u k := mul_le_mul_of_nonneg_left hu_lo (by norm_num)
       _ ≤ _ := hL_ge
   -- Part 2: Matching upper bound `u k ≤ C₁ / (k + 1)` and `L k ≤ C / (k + 1)`!
@@ -639,11 +641,11 @@ theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
       linarith [Real.add_one_le_exp (β (k + 1) - β k)]
     have hΔ_lo : (η / 4) * u k ≤ β (k + 1) - β k := by
       have := (hΔβ_bounds k).1
-      nlinarith [hd_half k hk, (hu_bounds k).1]
+      nlinarith [hd_half k hk, (hu_bounds k).1, hη0]
     calc η / 8 = (a k / 2) * ((η / 4) * (a k)⁻¹) := by field_simp [(by linarith [ha_ge1 k] : a k ≠ 0)]; ring
       _ = (a k / 2) * ((η / 4) * u k) := by rw [hu_eq k]
       _ ≤ (Real.exp (β k) / 2) * (Real.exp (β (k + 1) - β k) - 1) :=
-          mul_le_mul hge_half (hΔ_lo.trans hexp) (by positivity) (by positivity)
+          mul_le_mul hge_half (hΔ_lo.trans hexp) (mul_nonneg (by linarith) (hu_bounds k).1.le) (by linarith [Real.exp_pos (β k)])
   have ha_lo_lin : ∀ m : ℕ, 1 + (η / 8) * (m : ℝ) ≤ a (K₀ + m) := by
     intro m; induction m with
     | zero => simpa using ha_ge1 K₀
@@ -740,7 +742,7 @@ theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
         have hstep_frac : (1 - η / 4) / ((k : ℝ) + 1) ≤ 1 / (((k + 1 : ℕ) : ℝ) + 1) := by
           push_cast
           rw [div_le_div_iff₀ (by positivity) (by positivity)]
-          have : 4 ≤ η * (k : ℝ) := (div_le_iff₀ hη0).mp hk_big
+          have : 4 ≤ η * (k : ℝ) := by rw [mul_comm]; exact (div_le_iff₀ hη0).mp hk_big
           nlinarith
         calc |d (k + 1) - gateT (β (k + 1))|
             ≤ M * ((1 - η / 4) / ((k : ℝ) + 1)) := by rw [show M * ((1 - η / 4) / ((k : ℝ) + 1)) = (1 - η / 4) * (M / ((k : ℝ) + 1)) by ring]; exact hrec
@@ -800,7 +802,6 @@ theorem a51_coupled_soft_moe_witness :
       (by norm_num) le_rfl le_rfl (by norm_num) (by norm_num) (Or.inr (by norm_num))
     refine ⟨hconv.2.2.2.1, hconv.2.2.2.2.2.2.2, fun k => ?_, ?_⟩
     · have h := (hrate.1 k).2
-      dsimp only at h
       rw [show (2 : ℝ) * ((1 + Real.exp 0) / 2 + 2 * (1 / 2) * (k : ℝ)) = 2 + 2 * (k : ℝ) by
         rw [Real.exp_zero]; ring] at h
       exact h
@@ -809,6 +810,7 @@ theorem a51_coupled_soft_moe_witness :
   · intro traj
     have hconv := softMoe_gd_global_conv (η := 1) (β₀ := 1) (d₀ := 0)
       one_pos (by norm_num) (by norm_num) le_rfl (Or.inl one_ne_zero)
+    rw [neg_zero] at hconv
     exact ⟨hconv.2.2.2.2.2.1, hconv.2.2.2.2.2.2.2⟩
 
 end TheoryLab.NNSubRiemannian.A51CoupledSoftMoE
