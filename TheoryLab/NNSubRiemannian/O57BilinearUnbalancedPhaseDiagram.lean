@@ -308,7 +308,7 @@ lemma balG_monotoneOn_left {μ x y : ℝ} (hx0 : 0 ≤ x) (hxy : x ≤ y) (hy : 
       have h1 : HasDerivAt (fun t => 1 - (t - μ)) (-1) z := by
         simpa using (hasDerivAt_const z (1 : ℝ)).sub ((hasDerivAt_id z).sub_const μ)
       change HasDerivAt (fun t => (1 - (t - μ)) ^ 2 * t) ((1 + μ - z) * (1 + μ - 3 * z)) z
-      exact ((h1.pow 2).mul (hasDerivAt_id z)).congr_deriv (by ring)
+      exact ((h1.pow 2).mul (hasDerivAt_id z)).congr_deriv (by simp [Pi.pow_apply, id_eq]; ring)
     rw [hd.deriv]
     exact mul_nonneg (by linarith [hz.1, hz.2]) (by linarith [hz.2])
   have hmono : MonotoneOn (balG μ) (Set.Icc 0 ((1 + μ) / 3)) := by
@@ -319,7 +319,7 @@ lemma balG_monotoneOn_left {μ x y : ℝ} (hx0 : 0 ≤ x) (hxy : x ≤ y) (hy : 
         have h1 : HasDerivAt (fun t => 1 - (t - μ)) (-1) z := by
           simpa using (hasDerivAt_const z (1 : ℝ)).sub ((hasDerivAt_id z).sub_const μ)
         change HasDerivAt (fun t => (1 - (t - μ)) ^ 2 * t) ((1 + μ - z) * (1 + μ - 3 * z)) z
-        exact ((h1.pow 2).mul (hasDerivAt_id z)).congr_deriv (by ring)
+        exact ((h1.pow 2).mul (hasDerivAt_id z)).congr_deriv (by simp [Pi.pow_apply, id_eq]; ring)
       exact hd.differentiableAt.differentiableWithinAt
     · intro z hz
       exact hderiv z (interior_subset hz)
@@ -407,7 +407,7 @@ theorem perturbed_balG_tendsto_mu {μ a_lo a_hi : ℝ} {A B : ℕ → ℝ}
         hφψ_mono.tendsto_atTop.eventually h1
       have h2 := hψ_lim.eventually (gt_mem_nhds (by linarith : x < x + ε / 2))
       rcases (h1'.and h2).exists with ⟨k, hk1, hk2⟩
-      linarith
+      dsimp only [Function.comp_apply] at hk2; linarith
     have hx_le_β : x ≤ β := by
       apply le_of_forall_pos_le_add
       intro ε hε
@@ -417,7 +417,7 @@ theorem perturbed_balG_tendsto_mu {μ a_lo a_hi : ℝ} {A B : ℕ → ℝ}
         hφψ_mono.tendsto_atTop.eventually h1
       have h2 := hψ_lim.eventually (lt_mem_nhds (by linarith : x - ε / 2 < x))
       rcases (h1'.and h2).exists with ⟨k, hk1, hk2⟩
-      linarith
+      dsimp only [Function.comp_apply] at hk2; linarith
     have hBψ : Tendsto (fun k => B (φ (ψ k))) atTop (nhds 0) :=
       hB_lim.comp hφψ_mono.tendsto_atTop
     have hA_succ_lim : Tendsto (fun k => A (φ (ψ k) + 1)) atTop (nhds (balG μ x)) := by
@@ -716,10 +716,15 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
     have hstep : Pt (t + 1) = (1 - (η * rt t) ^ 2) ^ 2 * Pt t := hprod
     rw [hstep]
     have hRlt := lt_of_le_of_lt (hR_all t) hrcap_lt1
-    have hfac : (1 - (η * rt t) ^ 2) ^ 2 ≤ 1 := by
-      have hs := sq_nonneg (η * rt t)
-      have hs1 : (η * rt t) ^ 2 ≤ 1 := by nlinarith [abs_lt.mp hRlt]
-      nlinarith
+    set xt := η * rt t
+    have hfac : (1 - xt ^ 2) ^ 2 ≤ 1 := by
+      have hs : 0 ≤ xt ^ 2 := sq_nonneg xt
+      have hs1 : xt ^ 2 ≤ 1 := by
+        have := pow_le_pow_left₀ (abs_nonneg xt) hRlt.le 2
+        rwa [sq_abs, one_pow] at this
+      have h0 : 0 ≤ 1 - xt ^ 2 := by linarith
+      have h1 : 1 - xt ^ 2 ≤ 1 := by linarith
+      simpa using pow_le_pow_left₀ h0 h1 2
     exact mul_le_of_le_one_left (mul_nonneg (lt_of_lt_of_le ha_lo_pos (hinv t).1).le (hinv t).2.2.1) hfac
   have hP_bdd : BddBelow (Set.range Pt) :=
     ⟨0, by rintro _ ⟨t, rfl⟩; exact mul_nonneg (lt_of_lt_of_le ha_lo_pos (hinv t).1).le (hinv t).2.2.1⟩
@@ -732,7 +737,8 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
       Tendsto At atTop (nhds (μ + B_inf)) ∧ Tendsto rt atTop (nhds 0) := by
     by_cases hp_pos : 0 < p_inf
     · have hpos : ∃ δ > 0, ∀ t, δ ≤ Pt t := ⟨p_inf, hp_pos, fun t => ciInf_le hP_bdd t⟩
-      have hrcap_sq : r_cap ^ 2 < 2 := by nlinarith
+      have hrcap_sq : r_cap ^ 2 < 2 :=
+        lt_trans (by simpa using pow_lt_pow_left₀ hrcap_lt1 hrcap_nn (by norm_num : 2 ≠ 0)) (by norm_num)
       have hr0 := (bilinear_unbalanced_conv_of_pos_lim hη hrcap_nn hrcap_sq a₀ b₀ hR_all hpos).1
       -- Solve A - B → μ and A * B → p_inf ⇒ B → (-μ + √(μ² + 4 p_inf))/2
       let B_inf := (-μ + Real.sqrt (μ ^ 2 + 4 * p_inf)) / 2
@@ -1027,9 +1033,9 @@ private lemma exists_d2_vec_of_AB {A₀ B₀ : ℝ} (hA₀ : 0 < A₀) (hB₀ : 
   · unfold bilinB bilinearBeta dotProduct
     simp [Fin.sum_univ_two, a₀, b₀]
     ring_nf
-    rw [show Real.sqrt B₀ ^ 2 = B₀ from Real.sq_sqrt hB₀.le,
+    rw [show Real.sqrt B₀ ^ 2 = B₀ from Real.sq_sqrt hB₀.le, inv_pow,
         show Real.sqrt 2 ^ 2 = 2 from Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-    linarith
+    ring
   · unfold bilinearImb dotProduct
     simp [Fin.sum_univ_two, a₀, b₀]
     have h1 : 0 < Real.sqrt A₀ := Real.sqrt_pos.mpr hA₀
