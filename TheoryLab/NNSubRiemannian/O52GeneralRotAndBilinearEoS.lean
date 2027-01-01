@@ -807,7 +807,7 @@ theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : �
       have hm_pos : 0 < m := by
         by_contra h0; push_neg at h0
         have : m = 0 := Nat.le_zero.mp h0
-        rw [this] at hm_gt; dsimp only [idx] at hm_gt; omega
+        rw [this] at hm_gt; exact Nat.not_lt_zero s hm_gt
       have hprev : idx (m - 1) ≤ s :=
         not_lt.mp fun hlt => hm_min (m - 1) hlt (Nat.sub_lt hm_pos one_pos)
       have hKm : K ≤ m - 1 := by
@@ -1133,7 +1133,7 @@ theorem bilinear_super_eos_exact_period2_cycle {d : ℕ} {η z : ℝ}
         _ < 1 := hb
     have hf2 : (1 - (u₂ - μ) ^ 2) ^ 2 < 1 := by
       have hsq : (u₂ - μ) ^ 2 < 1 := by
-        have := pow_lt_pow_left₀ h2_hi (abs_nonneg _) (by norm_num : 2 ≠ 0); rwa [sq_abs] at this
+        have := pow_lt_pow_left₀ h2_hi (abs_nonneg _) (by norm_num : 2 ≠ 0); rwa [sq_abs, one_pow] at this
       have ha : 0 ≤ 1 - (u₂ - μ) ^ 2 := by linarith
       have hb : 1 - (u₂ - μ) ^ 2 ≤ 1 := by linarith [sq_nonneg (u₂ - μ)]
       by_cases h0 : u₂ - μ = 0
