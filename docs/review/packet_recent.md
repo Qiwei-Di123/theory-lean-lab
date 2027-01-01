@@ -20,14 +20,97 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fffe73a`, committed `2027-01-01 06:49:14 +0000`)
-- **Generated**: `2027-01-01 06:55 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 331 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `331` Lean files (`350,800` lines), **`2397`** public `theorem` declarations, **`1761`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=57 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `94e7528`, committed `2027-01-01 07:36:22 +0000`)
+- **Generated**: `2027-01-01 07:42 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 332 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `332` Lean files (`351,681` lines), **`2402`** public `theorem` declarations, **`1762`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=58 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O54` — O54 (`O-2` | `O43 × O52`): — Full `2d`-Dimensional Nonlinear Period-2 Local Attraction Basin (`1 < η z < √5 - 1`), — Exact `(A_t, B_t)` 2-Variable Bilinear Reduction, and Global Ba
+*File*: `TheoryLab/NNSubRiemannian/O54BilinearEoSBasinAndBalancedGlobal.lean` (881 lines | 5 theorems, 1 lemmas, 3 defs)
+
+**Definitions**: `bilinA`, `bilinB`, `abStep`
+
+```lean
+theorem bilinearVec_AB_exact_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
+    let A := bilinA η a b
+    let B := bilinB η a b
+    let p' := bilinearVecStep η z (a, b)
+    0 ≤ (if 0 ≤ η then A else -A) ∧
+    0 ≤ (if 0 ≤ η then B else -B) ∧
+    η * bilinearRes z a b = A - B - η * z ∧
+    η * bilinearSharp a b = 2 * (A + B) ∧
+    η ^ 2 * bilinearImb a b ^ 2 ≤ 16 * A * B ∧
+    (bilinA η p'.1 p'.2, bilinB η p'.1 p'.2) = abStep (η * z) (A, B)
+
+theorem bilinear_super_eos_period2_local_basin {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hsuper : 1 < η * z) (hupper : η * z < Real.sqrt 5 - 1) :
+    let μ := η * z
+    let Δ := Real.sqrt ((μ - 1) * (μ + 3))
+    let u₁ := (μ + 1 + Δ) / 2
+    let u₂ := (μ + 1 - Δ) / 2
+    ∃ δ K ρ : ℝ, 0 < δ ∧ 1 ≤ K ∧ 0 < ρ ∧ ρ < 1 ∧
+      ∀ a₀ b₀ : Fin d → ℝ,
+        |bilinA η a₀ b₀ - u₁| + K * bilinB η a₀ b₀ ≤ δ →
+        let traj := bilinearVecIter η z a₀ b₀
+        let A := fun t => bilinA η (traj t).1 (traj t).2
+        let B := fun t => bilinB η (traj t).1 (traj t).2
+        let r := fun t => bilinearRes z (traj t).1 (traj t).2
+        let S := fun t => bilinearSharp (traj t).1 (traj t).2
+        let C := fun t => bilinearImb (traj t).1 (traj t).2
+        (∀ k : ℕ, |A (2 * k) - u₁| + K * B (2 * k) ≤ ρ ^ k * (|A 0 - u₁| + K * B 0)) ∧
+        Tendsto B atTop (nhds 0) ∧
+        Tendsto C atTop (nhds 0) ∧
+        Tendsto (fun k => A (2 * k)) atTop (nhds u₁) ∧
+        Tendsto (fun k => A (2 * k + 1)) atTop (nhds u₂) ∧
+        Tendsto (fun k => S (2 * k)) atTop (nhds (2 * u₁ / η)) ∧
+        Tendsto (fun k => S (2 * k + 1)) atTop (nhds (2 * u₂ / η)) ∧
+        Tendsto (fun k => r (2 * k)) atTop (nhds ((u₁ - μ) / η)) ∧
+        Tendsto (fun k => r (2 * k + 1)) atTop (nhds ((u₂ - μ) / η)) ∧
+        0 < (u₁ - μ) ^ 2 / (2 * η ^ 2) ∧ 0 < (u₂ - μ) ^ 2 / (2 * η ^ 2)
+
+theorem balanced_map_strict_lyapunov_four_fifths {ζ x : ℝ}
+    (hζ0 : 0 < ζ) (hζ_hi : ζ ≤ 4 / 5) (hx0 : 0 < x) (hx1 : x < 1 + ζ) (hne : x ≠ ζ) :
+    let g := x * (1 + ζ - x) ^ 2
+    0 < g ∧ g < 1 + ζ ∧ |g - ζ| < |x - ζ|
+
+theorem bilinear_balanced_global_conv_four_fifths {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hz : 0 < z) (hηz : η * z ≤ 4 / 5)
+    {a₀ : Fin d → ℝ}
+    (hpos : 0 < η * dotProduct a₀ a₀)
+    (hhi : η * dotProduct a₀ a₀ < 1 + η * z) :
+    let traj := bilinearVecIter η z a₀ a₀
+    let x := fun t => bilinA η (traj t).1 (traj t).2
+    (∀ t, 0 < x t ∧ x t < 1 + η * z ∧ |x (t + 1) - η * z| ≤ |x t - η * z|) ∧
+    Tendsto x atTop (nhds (η * z)) ∧
+    Tendsto (fun t => bilinearRes z (traj t).1 (traj t).2) atTop (nhds 0) ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop (nhds 0) ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop (nhds (2 * z))
+
+theorem o54_bilinear_eos_basin_and_four_fifths_witness :
+    (∃ δ K ρ : ℝ, 0 < δ ∧ 1 ≤ K ∧ 0 < ρ ∧ ρ < 1 ∧
+      (∃ a₀ b₀ : Fin 2 → ℝ,
+        bilinB 3 a₀ b₀ > 0 ∧ bilinearImb a₀ b₀ ≠ 0 ∧
+        |bilinA 3 a₀ b₀ - 4 / 3| + K * bilinB 3 a₀ b₀ ≤ δ) ∧
+      ∀ a₀ b₀ : Fin 2 → ℝ,
+        |bilinA 3 a₀ b₀ - 4 / 3| + K * bilinB 3 a₀ b₀ ≤ δ →
+        let traj := bilinearVecIter 3 (13 / 36) a₀ b₀
+        Tendsto (fun t => bilinB 3 (traj t).1 (traj t).2) atTop (nhds 0) ∧
+        Tendsto (fun t => bilinearImb (traj t).1 (traj t).2) atTop (nhds 0) ∧
+        Tendsto (fun k => bilinearSharp (traj (2 * k)).1 (traj (2 * k)).2) atTop (nhds (8 / 9)) ∧
+        Tendsto (fun k => bilinearSharp (traj (2 * k + 1)).1 (traj (2 * k + 1)).2) atTop (nhds (1 / 2))) ∧
+    (bilinearSharp (![6 / 5, 0] : Fin 2 → ℝ) (![6 / 5, 0] : Fin 2 → ℝ) = 72 / 25 ∧
+      Tendsto (fun t => bilinearRes (4 / 5)
+        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).1
+        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).2) atTop (nhds 0) ∧
+      Tendsto (fun t => bilinearSharp
+        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).1
+        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).2) atTop (nhds (8 / 5)))
+
+```
 
 ### `A50` — A50 (`A-5` | `A42 × A47`): — Unconditional `w₀ = 1` Selective-SSM Phase-0 Wiener Shrinkage Into the `Ω((8/5)^{2T}/(η T))` — Starvation Plateau & Coupled DeepSeek-V3 Bias-Balanced /
 *File*: `TheoryLab/NNSubRiemannian/A50SelSSMPhase0AndBiasBalMoE.lean` (1120 lines | 6 theorems, 4 lemmas, 4 defs)
@@ -454,96 +537,5 @@ theorem a49_swiglu_phase0_witness :
     signedCondSelGradS ((1 / 2 : ℝ) * (-(1 / 2))) 0 = 1 / 16 ∧
     (∀ s : ℝ, signedCondSelGradP (0 * 0) s * 0 = 0 ∧ signedCondSelGradS (0 * 0) s = 0) ∧
     (∀ p : ℝ, (1 / 5 : ℝ) < signedCondSelLoss p (-1))
-
-```
-
-### `D49` — D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy Ridge Regression Excess Risk & Exact Minimax `p / n` Variance
-*File*: `TheoryLab/NNSubRiemannian/D49RandomDesignRidgeNoise.lean` (1051 lines | 6 theorems, 1 lemmas, 0 defs)
-
-```lean
-theorem stdGaussMeasure_chiSq_subset_upper_tail {n p : ℕ} (S : Finset (Fin n))
-    (hcard : S.card ≤ p) {s : ℝ} (hs : 0 ≤ s) :
-    stdGaussMeasure n {z : Fin n → ℝ |
-      (p : ℝ) + 2 * Real.sqrt ((p : ℝ) * s) + 2 * s ≤ ∑ i ∈ S, z i ^ 2} ≤
-      ENNReal.ofReal (Real.exp (-s))
-
-theorem fixed_design_noise_tail {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p)
-    (X : Matrix (Fin n) (Fin p) ℝ) {M s : ℝ} (hM : 0 ≤ M)
-    (hOp : OpNormLe (sampleCov n p X) M) (hs : 0 ≤ s) :
-    stdGaussMeasure n {ε : Fin n → ℝ |
-      Real.sqrt (M * ((p : ℝ) + 2 * Real.sqrt ((p : ℝ) * s) + 2 * s) / (n : ℝ)) <
-        euclNorm ((n : ℝ)⁻¹ • Xᵀ.mulVec ε)} ≤ ENNReal.ofReal (Real.exp (-s))
-
-theorem ridge_random_noise_decomp {n p : ℕ}
-    {Sig : Matrix (Fin p) (Fin p) ℝ} (hPSD : IsMatrixPSD Sig)
-    (X : Matrix (Fin n) (Fin p) ℝ)
-    {L L_Δ lam σ : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hLΔ : 0 ≤ L_Δ)
-    (hDiff : OpNormLe (sampleCov n p X - Sig) L_Δ) (hlam : 0 < lam) (hσ : 0 ≤ σ)
-    (βStar βPop βHat : Fin p → ℝ) (ε : Fin n → ℝ)
-    (hPop : (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βPop = Sig.mulVec βStar)
-    (hHat : (sampleCov n p X + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βHat =
-      (n : ℝ)⁻¹ • Xᵀ.mulVec (X.mulVec βStar + σ • ε)) :
-    euclNorm (βStar - βPop) ≤ euclNorm βStar ∧
-    euclNorm (βHat - βPop) ≤
-      lam⁻¹ * (L_Δ * euclNorm (βStar - βPop) + σ * euclNorm ((n : ℝ)⁻¹ • Xᵀ.mulVec ε)) ∧
-    0 ≤ dotProduct (βHat - βPop) (Sig.mulVec (βHat - βPop)) ∧
-    dotProduct (βHat - βPop) (Sig.mulVec (βHat - βPop)) ≤
-      L * (lam⁻¹ * (L_Δ * euclNorm βStar + σ * euclNorm ((n : ℝ)⁻¹ • Xᵀ.mulVec ε))) ^ 2
-
-theorem random_design_ridge_full_hp {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
-    {L lam σ sX sε : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hlam : 0 < lam) (hσ : 0 ≤ σ)
-    (hsX : 0 ≤ sX) (hsε : 0 ≤ sε) (βStar : Fin p → ℝ) :
-    ∃ B : Matrix (Fin p) (Fin p) ℝ,
-      B.IsSymm ∧ B * B = Sig ∧
-      let x : ℝ := (p : ℝ) * Real.log 9 + sX
-      let εX : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
-      let ηX : ℝ := L * εX
-      let δEps : ℝ := Real.sqrt (L * (1 + εX) * ((p : ℝ) + 2 * Real.sqrt ((p : ℝ) * sε) + 2 * sε) / (n : ℝ))
-      let Xof : (Fin (n * p) → ℝ) → Matrix (Fin n) (Fin p) ℝ := fun z => matOfVec n p z * B
-      let μ := (stdGaussMeasure (n * p)).prod (stdGaussMeasure n)
-      ENNReal.ofReal (1 - 2 * Real.exp (-sX) - Real.exp (-sε)) ≤
-        μ {pair : (Fin (n * p) → ℝ) × (Fin n → ℝ) |
-          OpNormLe (sampleCov n p (Xof pair.1) - Sig) ηX ∧
-          euclNorm ((n : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec pair.2) ≤ δEps ∧
-          (∃! βPop : Fin p → ℝ,
-            (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βPop = Sig.mulVec βStar) ∧
-          (∃! βHat : Fin p → ℝ,
-            (sampleCov n p (Xof pair.1) + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βHat =
-              (n : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec ((Xof pair.1).mulVec βStar + σ • pair.2)) ∧
-          (∀ βPop βHat : Fin p → ℝ,
-            (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βPop = Sig.mulVec βStar →
-            (sampleCov n p (Xof pair.1) + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βHat =
-              (n : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec ((Xof pair.1).mulVec βStar + σ • pair.2) →
-            euclNorm (βHat - βPop) ≤ lam⁻¹ * (ηX * euclNorm βStar + σ * δEps) ∧
-            0 ≤ dotProduct (βHat - βPop) (Sig.mulVec (βHat - βPop)) ∧
-            dotProduct (βHat - βPop) (Sig.mulVec (βHat - βPop)) ≤
-              L * (lam⁻¹ * (ηX * euclNorm βStar + σ * δEps)) ^ 2)}
-
-theorem isotropic_cross_term_variance_exact {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p) :
-    ∫ pair : (Fin (n * p) → ℝ) × (Fin n → ℝ),
-      euclNormSq ((n : ℝ)⁻¹ • (matOfVec n p pair.1)ᵀ.mulVec pair.2)
-      ∂((stdGaussMeasure (n * p)).prod (stdGaussMeasure n)) = (p : ℝ) / (n : ℝ)
-
-theorem d49_random_design_ridge_witness :
-    let Sig : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 1]
-    (∫ pair : (Fin (1000 * 2) → ℝ) × (Fin 1000 → ℝ),
-      euclNormSq ((1000 : ℝ)⁻¹ • (matOfVec 1000 2 pair.1)ᵀ.mulVec pair.2)
-      ∂((stdGaussMeasure (1000 * 2)).prod (stdGaussMeasure 1000)) = 1 / 500) ∧
-    (∃ B : Matrix (Fin 2) (Fin 2) ℝ, B.IsSymm ∧ B * B = Sig ∧
-      let Xof : (Fin (1000 * 2) → ℝ) → Matrix (Fin 1000) (Fin 2) ℝ := fun z => matOfVec 1000 2 z * B
-      ENNReal.ofReal (1 - 3 * Real.exp (-2)) ≤
-        ((stdGaussMeasure (1000 * 2)).prod (stdGaussMeasure 1000)) {pair |
-          euclNorm ((1000 : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec pair.2) ≤ 1 / 4 ∧
-          (∃! βPop : Fin 2 → ℝ,
-            (Sig + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βPop = Sig.mulVec ![1, 0]) ∧
-          (∃! βHat : Fin 2 → ℝ,
-            (sampleCov 1000 2 (Xof pair.1) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βHat =
-              (1000 : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec ((Xof pair.1).mulVec ![1, 0] + (1 : ℝ) • pair.2)) ∧
-          (∀ βPop βHat : Fin 2 → ℝ,
-            (Sig + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βPop = Sig.mulVec ![1, 0] →
-            (sampleCov 1000 2 (Xof pair.1) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βHat =
-              (1000 : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec ((Xof pair.1).mulVec ![1, 0] + (1 : ℝ) • pair.2) →
-            euclNorm (βHat - βPop) ≤ 9 / 4)})
 
 ```

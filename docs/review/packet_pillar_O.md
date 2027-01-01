@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fffe73a`, committed `2027-01-01 06:49:14 +0000`)
-- **Generated**: `2027-01-01 06:55 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 331 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `331` Lean files (`350,800` lines), **`2397`** public `theorem` declarations, **`1761`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=57 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `94e7528`, committed `2027-01-01 07:36:22 +0000`)
+- **Generated**: `2027-01-01 07:42 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 332 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `332` Lean files (`351,681` lines), **`2402`** public `theorem` declarations, **`1762`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=58 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=95
 
 ---
-## All 57 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 58 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -5973,5 +5973,86 @@ theorem o53_stoch_adam_rkk_signgd_witness :
       (1 / (T : ℝ)) * ∑ t : Fin T,
         expFinNT (fun ω : Fin T → Fin 2 => sqNorm (gradF (amsRun g (1 / 2) (1 / 2) 1 (1 / 50) x0 ω t.val).x)) ≤
         1082 / T + 1 / 10)
+
+```
+
+### `O54` — O54 (`O-2` | `O43 × O52`): — Full `2d`-Dimensional Nonlinear Period-2 Local Attraction Basin (`1 < η z < √5 - 1`), — Exact `(A_t, B_t)` 2-Variable Bilinear Reduction, and Global Ba
+*File*: `TheoryLab/NNSubRiemannian/O54BilinearEoSBasinAndBalancedGlobal.lean` (881 lines | 5 theorems, 1 lemmas, 3 defs)
+
+```lean
+theorem bilinearVec_AB_exact_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
+    let A := bilinA η a b
+    let B := bilinB η a b
+    let p' := bilinearVecStep η z (a, b)
+    0 ≤ (if 0 ≤ η then A else -A) ∧
+    0 ≤ (if 0 ≤ η then B else -B) ∧
+    η * bilinearRes z a b = A - B - η * z ∧
+    η * bilinearSharp a b = 2 * (A + B) ∧
+    η ^ 2 * bilinearImb a b ^ 2 ≤ 16 * A * B ∧
+    (bilinA η p'.1 p'.2, bilinB η p'.1 p'.2) = abStep (η * z) (A, B)
+
+theorem bilinear_super_eos_period2_local_basin {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hsuper : 1 < η * z) (hupper : η * z < Real.sqrt 5 - 1) :
+    let μ := η * z
+    let Δ := Real.sqrt ((μ - 1) * (μ + 3))
+    let u₁ := (μ + 1 + Δ) / 2
+    let u₂ := (μ + 1 - Δ) / 2
+    ∃ δ K ρ : ℝ, 0 < δ ∧ 1 ≤ K ∧ 0 < ρ ∧ ρ < 1 ∧
+      ∀ a₀ b₀ : Fin d → ℝ,
+        |bilinA η a₀ b₀ - u₁| + K * bilinB η a₀ b₀ ≤ δ →
+        let traj := bilinearVecIter η z a₀ b₀
+        let A := fun t => bilinA η (traj t).1 (traj t).2
+        let B := fun t => bilinB η (traj t).1 (traj t).2
+        let r := fun t => bilinearRes z (traj t).1 (traj t).2
+        let S := fun t => bilinearSharp (traj t).1 (traj t).2
+        let C := fun t => bilinearImb (traj t).1 (traj t).2
+        (∀ k : ℕ, |A (2 * k) - u₁| + K * B (2 * k) ≤ ρ ^ k * (|A 0 - u₁| + K * B 0)) ∧
+        Tendsto B atTop (nhds 0) ∧
+        Tendsto C atTop (nhds 0) ∧
+        Tendsto (fun k => A (2 * k)) atTop (nhds u₁) ∧
+        Tendsto (fun k => A (2 * k + 1)) atTop (nhds u₂) ∧
+        Tendsto (fun k => S (2 * k)) atTop (nhds (2 * u₁ / η)) ∧
+        Tendsto (fun k => S (2 * k + 1)) atTop (nhds (2 * u₂ / η)) ∧
+        Tendsto (fun k => r (2 * k)) atTop (nhds ((u₁ - μ) / η)) ∧
+        Tendsto (fun k => r (2 * k + 1)) atTop (nhds ((u₂ - μ) / η)) ∧
+        0 < (u₁ - μ) ^ 2 / (2 * η ^ 2) ∧ 0 < (u₂ - μ) ^ 2 / (2 * η ^ 2)
+
+theorem balanced_map_strict_lyapunov_four_fifths {ζ x : ℝ}
+    (hζ0 : 0 < ζ) (hζ_hi : ζ ≤ 4 / 5) (hx0 : 0 < x) (hx1 : x < 1 + ζ) (hne : x ≠ ζ) :
+    let g := x * (1 + ζ - x) ^ 2
+    0 < g ∧ g < 1 + ζ ∧ |g - ζ| < |x - ζ|
+
+theorem bilinear_balanced_global_conv_four_fifths {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hz : 0 < z) (hηz : η * z ≤ 4 / 5)
+    {a₀ : Fin d → ℝ}
+    (hpos : 0 < η * dotProduct a₀ a₀)
+    (hhi : η * dotProduct a₀ a₀ < 1 + η * z) :
+    let traj := bilinearVecIter η z a₀ a₀
+    let x := fun t => bilinA η (traj t).1 (traj t).2
+    (∀ t, 0 < x t ∧ x t < 1 + η * z ∧ |x (t + 1) - η * z| ≤ |x t - η * z|) ∧
+    Tendsto x atTop (nhds (η * z)) ∧
+    Tendsto (fun t => bilinearRes z (traj t).1 (traj t).2) atTop (nhds 0) ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop (nhds 0) ∧
+    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop (nhds (2 * z))
+
+theorem o54_bilinear_eos_basin_and_four_fifths_witness :
+    (∃ δ K ρ : ℝ, 0 < δ ∧ 1 ≤ K ∧ 0 < ρ ∧ ρ < 1 ∧
+      (∃ a₀ b₀ : Fin 2 → ℝ,
+        bilinB 3 a₀ b₀ > 0 ∧ bilinearImb a₀ b₀ ≠ 0 ∧
+        |bilinA 3 a₀ b₀ - 4 / 3| + K * bilinB 3 a₀ b₀ ≤ δ) ∧
+      ∀ a₀ b₀ : Fin 2 → ℝ,
+        |bilinA 3 a₀ b₀ - 4 / 3| + K * bilinB 3 a₀ b₀ ≤ δ →
+        let traj := bilinearVecIter 3 (13 / 36) a₀ b₀
+        Tendsto (fun t => bilinB 3 (traj t).1 (traj t).2) atTop (nhds 0) ∧
+        Tendsto (fun t => bilinearImb (traj t).1 (traj t).2) atTop (nhds 0) ∧
+        Tendsto (fun k => bilinearSharp (traj (2 * k)).1 (traj (2 * k)).2) atTop (nhds (8 / 9)) ∧
+        Tendsto (fun k => bilinearSharp (traj (2 * k + 1)).1 (traj (2 * k + 1)).2) atTop (nhds (1 / 2))) ∧
+    (bilinearSharp (![6 / 5, 0] : Fin 2 → ℝ) (![6 / 5, 0] : Fin 2 → ℝ) = 72 / 25 ∧
+      Tendsto (fun t => bilinearRes (4 / 5)
+        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).1
+        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).2) atTop (nhds 0) ∧
+      Tendsto (fun t => bilinearSharp
+        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).1
+        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).2) atTop (nhds (8 / 5)))
 
 ```

@@ -9728,3 +9728,21 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
     1. **`docs/drafts/O54BilinearEoSBasinAndBalancedGlobal.lean`**（`O-2`：精确 2 变量 `(A, B)` 约化、全 `2d` 维非线性超 EoS 周期-2 局部吸引盆与 `0 < η z ≤ 4/5` 平衡自稳定全局收敛，含盆内非平衡非共线 witness，已修三次式与 `τ` 消元）；
     2. **`docs/drafts/M43ReLUNTKEigenScaling.lean`**（`M-4`：补全两处 `sorry` 后的完整 0-sorry 版，Courant–Fischer 推出离散 1D ReLU NTK `Θ(m^{-4})` 全 `N`/全 `m` 精确谱带、接入 `M32` 得 `a = 4` 标度律及与 `M42` Heaviside 的 `2×` 分离）。
 
+---
+
+## `O54` 全 `2d` 维非线性超 EoS 周期-2 局部吸引盆、精确 2 变量 `(A, B)` 约化与 `0 < η z ≤ 4/5` 平衡自稳定全局收敛 (`O54BilinearEoSBasinAndBalancedGlobal.lean`, `🟢 VERIFIED`, 332 个 Lean 文件 / 8,077 个 Lake 任务)
+- **验证凭证**：commit `94e7528` · CI run `53107809856` / job `164454798451`（`4m19s`）· `lake build` **`8077/8077` 成功**（`O54BilinearEoSBasinAndBalancedGlobal` **`55s`**，`TheoryLab` **`4.8s`**，**0 errors, 0 `sorry`**，仅 `private lemma abStep2_local_contraction` 第 163 行 1 条无害 unused-var `u₂` 警告）· `check_integrity.py` 通过（`332` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4172 declarations (visited 79131 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**6/6** 条 `O54BilinearBasin` 公理检查全部干净）。
+- **一句话白话**：直接补齐 **`O52`** 在 **`O-2`** 留下的两块核心缺口：(1) 对任意维度 `d` 与任意参数 `η, z`，证明全 `2d` 维非线性双线性梯度下降 `bilinearVecIter` 可**零误差精确压缩**成 2 变量多项式迭代 `A' = (1 - (A - B - η z))² A, B' = (1 + (A - B - η z))² B`（`η r = A - B - η z, η S = 2(A + B), η² C² ≤ 16 A B`）；(2) 在超 EoS 周期-2 区间 `1 < η z < √5 - 1` 内，把 `O52` 的线性化特征值判据升级为**全 `2d` 维非线性局部吸引盆**（允许非平衡 `C₀ ≠ 0` 和非共线 `a₀ ∦ b₀`！），几何收缩并**自动对称化归零 `B_t → 0, C_t → 0`**；(3) 在平衡流形 `a₀ = b₀` 上击穿 `O52` 的 `η z ≤ 1/2` 壁垒，把全局自稳定收敛扩展到 **`0 < η z ≤ 4/5`**（允许初始锐度 `η S₀` 高达 **`18/5 = 3.6 > 2`**！）。
+- **成立前提（与透明边界披露）**：
+  - **`bilinearVec_AB_exact_step` / `bilinearVecIter_AB_eq`**：对所有 `d : ℕ, η, z ∈ ℝ` 与 `a, b : Fin d → ℝ` 无条件精确成立（通过 `if 0 ≤ η` 覆盖负步长符号）。
+  - **`bilinear_super_eos_period2_local_basin`（`MINOR_DIFF`）**：(a) 给出存在性 `δ > 0, K ≥ 1, ρ ∈ (0, 1)`（导数界显式取 `LB = 10⁷`），未给出 `δ` 的闭式数值下界或全局吸引盆；`d = 0` 时前提因 `A = 0` 空真，非空 `d = 2` 吸引盆在 witness 中显式构造；(b) `abStep2_local_contraction` 使用 `set_option maxHeartbeats 800000` 并含 1 条无害 unused-var 警告 `u₂`。
+  - **`bilinear_balanced_global_conv_four_fifths`**：限定平衡初值 `a₀ = b₀`、`0 < η z ≤ 4/5` 与 `0 < η ‖a₀‖₂² < 1 + η z`（`4/5 < η z < 1` 平衡及 `1/2 < η z < 1` 非平衡仍开放）。
+- **极简具体例子**：
+  - **超 EoS 非平衡非共线吸引盆**（`d = 2, η = 3, z = 13/36`, `μ = 13/12 ∈ (1, √5 - 1)`）：存在 `δ > 0, K ≥ 1, ρ ∈ (0, 1)` 及非平衡起点 `a₀ = (2/3 + τ, τ), b₀ = (2/3 - τ, -τ)`（显式证出 `B₀ > 0, C₀ ≠ 0`，且行列式 `-2τ ≠ 0` 故非共线），轨迹自动将 `B_t → 0, C_t → 0`，尖锐度在 **`S_{2k} → 8/9`** 与 **`S_{2k+1} → 1/2`** 之间永久周期-2 震荡。
+  - **突破 `η z ≤ 1/2` 壁垒的平衡自稳定**（`d = 2, η = 1, z = 4/5, a₀ = b₀ = (6/5, 0)`）：初始锐度 **`S₀ = 72/25 = 2.88 > 2`**（同时突破静态 EoS `2` 与 `O52` 的 `η z ≤ 1/2` 限制！），单步严格李雅普诺夫收缩，最终 **`r_t → 0, S_t → 8/5`**。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`bilinearVec_AB_exact_step`、`bilinearVecIter_AB_eq` = **`IDENTITY` / `EXACT_INSTANCE`**；`bilinear_super_eos_period2_local_basin`、`balanced_map_strict_lyapunov_four_fifths`、`bilinear_balanced_global_conv_four_fifths` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`o54_bilinear_eos_basin_and_four_fifths_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`O-2`** 同步补充 `O54` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（`4/5 < η z < 1` 平衡、`1/2 < η z < 1` 非平衡及一般非循环 `O(d)` 精确谱半径 `iff` 仍开放）。
+  - **草稿区状态**：`docs/drafts/` 当前保留两份 **0 `sorry`** 预审草稿待后续晋升：`M43ReLUNTKEigenScaling.lean`（`M-4`）与 `D51FiniteSampleBenignOverfitting.lean`（`D-4`，有限样本 `λ = 0` BLT 良性过拟合）。
+
+

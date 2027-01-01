@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "fffe73a",
-  "commit_date": "2027-01-01 06:49:14 +0000",
-  "generated_at": "2027-01-01 06:55 UTC",
+  "commit_sha": "94e7528",
+  "commit_date": "2027-01-01 07:36:22 +0000",
+  "generated_at": "2027-01-01 07:42 UTC",
   "integrity_passed": true,
-  "total_lean_files": 331,
-  "total_lines": 350800,
-  "total_theorems": 2397,
-  "total_lemmas": 1761,
+  "total_lean_files": 332,
+  "total_lines": 351681,
+  "total_theorems": 2402,
+  "total_lemmas": 1762,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 50,
-    "O": 57,
+    "O": 58,
     "D": 52,
     "M": 46
   },
   "recent_modules": [
+    {
+      "id": "O54",
+      "title": "O54 (`O-2` | `O43 × O52`): — Full `2d`-Dimensional Nonlinear Period-2 Local Attraction Basin (`1 < η z < √5 - 1`), — Exact `(A_t, B_t)` 2-Variable Bilinear Reduction, and Global Ba",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/O54BilinearEoSBasinAndBalancedGlobal.lean"
+    },
     {
       "id": "A50",
       "title": "A50 (`A-5` | `A42 × A47`): — Unconditional `w₀ = 1` Selective-SSM Phase-0 Wiener Shrinkage Into the `Ω((8/5)^{2T}/(η T))` — Starvation Plateau & Coupled DeepSeek-V3 Bias-Balanced /",
@@ -71,26 +77,20 @@
       "title": "A48 (`A-4` | `A38 × D-1 × O-2`): — Unpaired SwiGLU Conditional Feature Selection, Norm-vs-Leakage Separation, — Global Gradient-Flow Convergence & Late-Stage Curvature Growth (EoS)",
       "theorems": 23,
       "file": "TheoryLab/NNSubRiemannian/A48SwiGLUGatedSelectionAndMultiFeature.lean"
-    },
-    {
-      "id": "D48",
-      "title": "D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End-to-End Sample-Covariance Ridge Excess-Risk Stability",
-      "theorems": 11,
-      "file": "TheoryLab/NNSubRiemannian/D48WishartConcentrationAndRidgeStability.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 209.5,
-      "est_tokens": 59711
+      "size_kb": 209.9,
+      "est_tokens": 59828
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 32.1,
-      "est_tokens": 8898
+      "size_kb": 30.6,
+      "est_tokens": 8516
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 335.1,
-      "est_tokens": 91042
+      "size_kb": 339.6,
+      "est_tokens": 92285
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1388.7,
-      "est_tokens": 378814
+      "size_kb": 1393.1,
+      "est_tokens": 380057
     }
   }
 }

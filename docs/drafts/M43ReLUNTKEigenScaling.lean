@@ -462,6 +462,7 @@ lemma finrank_inf_clamped_ge {N : ℕ} (hN : 1 ≤ N) (W : Submodule ℝ (Fin N 
     exact (LinearEquiv.finrank_eq (Submodule.equivMapOfInjective W.subtype Subtype.val_injective (LinearMap.ker L)))
   omega
 
+set_option maxHeartbeats 800000 in
 /-- **M43 Main Theorem 1 (Universal All-`N`, All-`m` ReLU NTK `Θ(m^{-4})` Eigenvalue Law)**:
 For ALL `N ≥ 1`, there exist the exact ascending eigenvalues `0 < σ₀ ≤ ⋯ ≤ σ_{N-1}` of
 `((D²)ᵀ D²)` — equivalently, exact descending eigenvalues `λ_m = σ_{m-1}⁻¹` of the discrete 1D
@@ -501,10 +502,14 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
     Real.sin (((j.val : ℝ) + 1) * ((2 * (k.val : ℝ) + 1) * Real.pi / (2 * (N : ℝ) + 1)))
   have hμH_pos : ∀ k : Fin N, 0 < μH k := fun k => by
     have h := (heaviside_ntk_exact_eig k).1
-    dsimp only [μH]; convert h using 2; ring
+    have heq : (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (N : ℝ) + 1) / 2 =
+        (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1)) := by ring
+    dsimp only [μH]; rwa [← heq]
   have hvH_eig : ∀ k : Fin N, ((diffMat N)ᵀ * diffMat N).mulVec (vH k) = μH k • vH k := fun k => by
     have h := (heaviside_ntk_exact_eig k).2.1
-    dsimp only [μH, vH]; convert h using 3; ring
+    have heq : (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (N : ℝ) + 1) / 2 =
+        (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1)) := by ring
+    dsimp only [μH, vH]; rwa [← heq]
   have hvH_nz : ∀ k : Fin N, vH k ≠ 0 := fun k h0 => by
     have h1 : vH k ⟨0, hN⟩ = 0 := congr_fun h0 ⟨0, hN⟩
     dsimp only [vH] at h1
@@ -693,12 +698,14 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
         have hsq := pow_le_pow_left₀ (hμH_pos k2).le hμ_hi 2
         have hrew : (Real.pi ^ 2 * (2 * (k2.val : ℝ) + 1) ^ 2 / (2 * (N : ℝ) + 1) ^ 2) ^ 2 =
             Real.pi ^ 4 * (2 * (k2.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by ring
-        linarith
+        rwa [hrew] at hsq
       have hlin : 2 * (k2.val : ℝ) + 1 ≤ 5 * ((k.val : ℝ) + 1) := by
         have : 2 * k2.val + 1 ≤ 5 * (k.val + 1) := by dsimp only [k2]; omega
         exact_mod_cast this
       have hpow4 : (2 * (k2.val : ℝ) + 1) ^ 4 ≤ 625 * ((k.val : ℝ) + 1) ^ 4 := by
-        have := pow_le_pow_left₀ (by positivity) hlin 4; linarith
+        calc (2 * (k2.val : ℝ) + 1) ^ 4 ≤ (5 * ((k.val : ℝ) + 1)) ^ 4 :=
+              pow_le_pow_left₀ (by positivity) hlin 4
+          _ = 625 * ((k.val : ℝ) + 1) ^ 4 := by ring
       have hfinal : Real.pi ^ 4 * (2 * (k2.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 ≤
           10000 * Real.pi ^ 4 * ((k.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by
         refine div_le_div_of_nonneg_right ?_ (by positivity)
@@ -723,9 +730,16 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
         have : 2 * N + 1 ≤ 5 * (k.val + 1) := by omega
         exact_mod_cast this
       have hr4 : (2 * (N : ℝ) + 1) ^ 4 ≤ 625 * ((k.val : ℝ) + 1) ^ 4 := by
-        have := pow_le_pow_left₀ (by positivity) hratio 4; linarith
+        calc (2 * (N : ℝ) + 1) ^ 4 ≤ (5 * ((k.val : ℝ) + 1)) ^ 4 :=
+              pow_le_pow_left₀ (by positivity) hratio 4
+          _ = 625 * ((k.val : ℝ) + 1) ^ 4 := by ring
       rw [le_div_iff₀ (by positivity)]
-      nlinarith [show 0 ≤ ((k.val : ℝ) + 1) ^ 4 by positivity]
+      calc σ k * (2 * (N : ℝ) + 1) ^ 4
+          ≤ 16 * (625 * ((k.val : ℝ) + 1) ^ 4) :=
+            mul_le_mul h16 hr4 (by positivity) (by norm_num)
+        _ = 10000 * 1 * ((k.val : ℝ) + 1) ^ 4 := by ring
+        _ ≤ 10000 * Real.pi ^ 4 * ((k.val : ℝ) + 1) ^ 4 :=
+            mul_le_mul_of_nonneg_right (by linarith) (by positivity)
   -- Lower bound on `σ k`: `(1/16) (k + 1)⁴ / (2 N + 1)⁴ ≤ σ k`!
   have hσ_lo : ∀ k : Fin N, (1 / 16 : ℝ) * ((k.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 ≤ σ k := by
     intro k
@@ -770,12 +784,14 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
         have hsq := pow_le_pow_left₀ (by positivity) hμ_lo 2
         have hrew : (4 * (2 * (k0.val : ℝ) + 1) ^ 2 / (2 * (N : ℝ) + 1) ^ 2) ^ 2 =
             16 * (2 * (k0.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by ring
-        linarith
+        rwa [hrew] at hsq
       have hlin : (k.val : ℝ) + 1 ≤ 4 * (2 * (k0.val : ℝ) + 1) := by
         have : k.val + 1 ≤ 4 * (2 * k0.val + 1) := by dsimp only [k0]; omega
         exact_mod_cast this
       have hpow4 : ((k.val : ℝ) + 1) ^ 4 ≤ 256 * (2 * (k0.val : ℝ) + 1) ^ 4 := by
-        have := pow_le_pow_left₀ (by positivity) hlin 4; linarith
+        calc ((k.val : ℝ) + 1) ^ 4 ≤ (4 * (2 * (k0.val : ℝ) + 1)) ^ 4 :=
+              pow_le_pow_left₀ (by positivity) hlin 4
+          _ = 256 * (2 * (k0.val : ℝ) + 1) ^ 4 := by ring
       have hstep : (1 / 16 : ℝ) * ((k.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 ≤
           16 * (2 * (k0.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 :=
         div_le_div_of_nonneg_right (by linarith) (by positivity)
@@ -789,7 +805,8 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
         have : k.val + 1 ≤ 2 := by omega
         exact_mod_cast this
       have hk4 : ((k.val : ℝ) + 1) ^ 4 ≤ 16 := by
-        have := pow_le_pow_left₀ (by positivity) hkle 4; linarith
+        calc ((k.val : ℝ) + 1) ^ 4 ≤ (2 : ℝ) ^ 4 := pow_le_pow_left₀ (by positivity) hkle 4
+          _ = 16 := by norm_num
       rw [div_le_iff₀ (by positivity)]
       linarith
   let lam : ℕ → ℝ := fun m =>
