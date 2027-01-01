@@ -91,12 +91,12 @@ private lemma orth_preserves_dotProduct {d : ℕ} {R : Matrix (Fin d) (Fin d) �
     (hR : Rᵀ * R = 1) (x : Fin d → ℝ) :
     dotProduct (R.mulVec x) (R.mulVec x) = dotProduct x x := by
   calc dotProduct (R.mulVec x) (R.mulVec x)
-      = dotProduct x (Rᵀ.mulVec (R.mulVec x)) := by
-          rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
-    _ = dotProduct x ((Rᵀ * R).mulVec x) := by rw [Matrix.mulVec_mulVec]
+      = dotProduct (Rᵀ.mulVec (R.mulVec x)) x := by
+          rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose]
+    _ = dotProduct ((Rᵀ * R).mulVec x) x := by rw [Matrix.mulVec_mulVec]
     _ = dotProduct x x := by rw [hR, Matrix.one_mulVec]
 
-private lemma diag_normSq_le {d : ℕ} {ρ : ℝ} (hρ : 0 ≤ ρ) (a : Fin d → ℝ)
+private lemma diag_normSq_le {d : ℕ} {ρ : ℝ} (_hρ : 0 ≤ ρ) (a : Fin d → ℝ)
     (ha : ∀ i, |a i| ≤ ρ) (v : Fin d → ℝ) :
     dotProduct ((Matrix.diagonal a).mulVec v) ((Matrix.diagonal a).mulVec v) ≤
       ρ ^ 2 * dotProduct v v := by
@@ -147,8 +147,7 @@ theorem general_rot_eos_sufficient_of_max_lt_one {d : ℕ} {η ρ : ℝ} {lam : 
     simp only [dotProduct]; exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
   have hρ2_lt : ρ ^ 2 < 1 := by nlinarith
   have hlim : Tendsto (fun k => ρ ^ (2 * k) * dotProduct x₀ x₀) atTop (nhds 0) := by
-    have hpow : (fun k => ρ ^ (2 * k)) = fun k => (ρ ^ 2) ^ k := funext fun k => by rw [pow_mul]
-    rw [hpow]
+    simp_rw [pow_mul]
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (sq_nonneg ρ) hρ2_lt).mul_const (dotProduct x₀ x₀)
   exact squeeze_zero hnn (fun k => hbound k x₀) hlim
 
@@ -166,15 +165,12 @@ private lemma abs_det_le_factorial_mul_entry_pow {d : ℕ} (A : Matrix (Fin d) (
     {B : ℝ} (hB : 0 ≤ B) (hA : ∀ i j, |A i j| ≤ B) :
     |Matrix.det A| ≤ (Nat.factorial d : ℝ) * B ^ d := by
   rw [Matrix.det_apply]
-  calc |∑ σ : Equiv.Perm (Fin d), (Equiv.Perm.sign σ : ℝ) * ∏ i : Fin d, A (σ i) i|
-      ≤ ∑ σ : Equiv.Perm (Fin d), |(Equiv.Perm.sign σ : ℝ) * ∏ i : Fin d, A (σ i) i| :=
+  calc |∑ σ : Equiv.Perm (Fin d), Equiv.Perm.sign σ • ∏ i : Fin d, A (σ i) i|
+      ≤ ∑ σ : Equiv.Perm (Fin d), |Equiv.Perm.sign σ • ∏ i : Fin d, A (σ i) i| :=
           Finset.abs_sum_le_sum_abs _ _
     _ = ∑ σ : Equiv.Perm (Fin d), ∏ i : Fin d, |A (σ i) i| := by
           refine Finset.sum_congr rfl fun σ _ => ?_
-          rw [abs_mul, Finset.abs_prod]
-          have hsgn : |(Equiv.Perm.sign σ : ℝ)| = 1 := by
-            rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
-          rw [hsgn, one_mul]
+          rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h, Finset.abs_prod]
     _ ≤ ∑ _σ : Equiv.Perm (Fin d), B ^ d := by
           refine Finset.sum_le_sum fun σ _ => ?_
           calc ∏ i : Fin d, |A (σ i) i|
@@ -219,9 +215,9 @@ theorem general_rot_eos_geom_mean_necessary {d : ℕ} (hd : 1 ≤ d) {η : ℝ} 
       rw [Real.dist_eq, sub_zero] at hlt
       have hdp_eq : dotProduct ((M ^ k).mulVec (Pi.single j 1)) ((M ^ k).mulVec (Pi.single j 1)) =
           ∑ l : Fin d, (M ^ k) l j ^ 2 := by
-        simp only [dotProduct, Matrix.mulVec_single_one, sq]
+        simp only [dotProduct, Matrix.mulVec_single_one, Matrix.col_apply, sq]
       have hle_sum : (M ^ k) i j ^ 2 ≤ ∑ l : Fin d, (M ^ k) l j ^ 2 :=
-        Finset.single_le_sum (fun l _ => sq_nonneg _) (Finset.mem_univ i)
+        Finset.single_le_sum (f := fun l => (M ^ k) l j ^ 2) (fun l _ => sq_nonneg _) (Finset.mem_univ i)
       have hnn : 0 ≤ ∑ l : Fin d, (M ^ k) l j ^ 2 := Finset.sum_nonneg fun l _ => sq_nonneg _
       rw [hdp_eq, abs_of_nonneg hnn] at hlt
       have hsq : |(M ^ k) i j| ^ 2 ≤ ε ^ 2 := by rw [sq_abs]; linarith
@@ -249,7 +245,7 @@ theorem general_rot_eos_geom_mean_necessary {d : ℕ} (hd : 1 ≤ d) {η : ℝ} 
 private lemma frob_normSq_mulVec_le {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (x : Fin d → ℝ) :
     dotProduct (A.mulVec x) (A.mulVec x) ≤
       (∑ i : Fin d, ∑ j : Fin d, A i j ^ 2) * dotProduct x x := by
-  simp only [dotProduct, Matrix.mulVec, Finset.sum_mul]
+  simp only [dotProduct, Matrix.mulVec]
   calc ∑ i : Fin d, (∑ j : Fin d, A i j * x j) * (∑ j : Fin d, A i j * x j)
       ≤ ∑ i : Fin d, (∑ j : Fin d, A i j ^ 2) * (∑ j : Fin d, x j * x j) := by
           refine Finset.sum_le_sum fun i _ => ?_
@@ -291,7 +287,7 @@ theorem frob_pow_lt_one_implies_tendsto_zero {d m : ℕ} (hm : 1 ≤ m)
       C * F ^ (k / m) * dotProduct x₀ x₀ := fun k => by
     have hdiv : k = m * (k / m) + k % m := (Nat.div_add_mod k m).symm
     have hpow : (M ^ k).mulVec x₀ = (M ^ (m * (k / m))).mulVec ((M ^ (k % m)).mulVec x₀) := by
-      conv_lhs => rw [hdiv, pow_add, Matrix.mulVec_mulVec]
+      conv_lhs => rw [hdiv, pow_add, ← Matrix.mulVec_mulVec]
     rw [hpow]
     have hrem_le : ∑ i : Fin d, ∑ j : Fin d, (M ^ (k % m)) i j ^ 2 ≤ C :=
       Finset.le_sup' (fun r => ∑ i : Fin d, ∑ j : Fin d, (M ^ r) i j ^ 2)
@@ -330,14 +326,14 @@ theorem blockDiag_rot_eos_iff {m : ℕ} (ω : Fin m → ℝ) (η : ℝ) (lam1 la
         1 + (1 - η * lam1 j) * (1 - η * lam2 j)) := by
   constructor
   · intro hall j
-    refine (rotating_eos_general_angle_iff (ω j) η (lam1 j) (lam2 j)).mp fun v => ?_
+    refine (rotating_eos_general_angle_iff (ω j) η (lam1 j) (lam2 j)).2.2.mp fun v => ?_
     let x₀ : Fin m → (Fin 2 → ℝ) := fun r => if r = j then v else 0
     simpa [x₀] using hall x₀ j
   · intro hcond x₀ j
-    exact (rotating_eos_general_angle_iff (ω j) η (lam1 j) (lam2 j)).mpr (hcond j) (x₀ j)
+    exact (rotating_eos_general_angle_iff (ω j) η (lam1 j) (lam2 j)).2.2.mpr (hcond j) (x₀ j)
 
 /-- Dense, zero-free rational non-cyclic `SO(3)` matrix `(1/3) ![![1, 2, -2], ![-2, 2, 1], ![2, 1, 2]]`. -/
-def denseSO3 : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def denseSO3 : Matrix (Fin 3) (Fin 3) ℝ :=
   !![(1 / 3 : ℝ), 2 / 3, -2 / 3;
      -2 / 3, 2 / 3, 1 / 3;
      2 / 3, 1 / 3, 2 / 3]
@@ -357,7 +353,7 @@ theorem noncyclic_so3_super_eos_witness :
     (∀ x₀ : Fin 3 → ℝ,
       Tendsto (fun k => dotProduct (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] denseSO3) ^ k).mulVec x₀)
         (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] denseSO3) ^ k).mulVec x₀)) atTop (nhds 0)) := by
-  refine ⟨fun i j => by fin_cases i <;> fin_cases j <;> simp [denseSO3] <;> norm_num,
+  refine ⟨fun i j => by fin_cases i <;> fin_cases j <;> simp [denseSO3],
     fun i => by fin_cases i <;> norm_num, fun x₀ => ?_⟩
   refine frob_pow_lt_one_implies_tendsto_zero (m := 2) (by norm_num) _ ?_ x₀
   simp [genMonoMat, denseSO3, sq, Matrix.mul_apply, Matrix.diagonal, Fin.sum_univ_three]
@@ -387,14 +383,12 @@ theorem noncyclic_geom_mean_not_sufficient_witness :
     induction k with
     | zero => ext i; fin_cases i <;> simp
     | succ k ih =>
-      rw [pow_succ', Matrix.mulVec_mulVec, ih]
+      rw [pow_succ', ← Matrix.mulVec_mulVec, ih]
       ext i; fin_cases i <;>
         simp [M, genMonoMat, lam, R, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
   have hnorm : ∀ k : ℕ, dotProduct ((M ^ k).mulVec ![1, 0, 0]) ((M ^ k).mulVec ![1, 0, 0]) =
       (9 / 4 : ℝ) ^ k := fun k => by
-    rw [hmul k]; simp [dotProduct, Fin.sum_univ_three]; rw [← pow_mul, ← pow_mul]
-    calc (-3 / 2 : ℝ) ^ (k * 2) = ((-3 / 2 : ℝ) ^ 2) ^ k := by rw [mul_comm, pow_mul]
-      _ = (9 / 4 : ℝ) ^ k := by norm_num
+    rw [hmul k]; simp [dotProduct, Fin.sum_univ_three]; rw [← mul_pow]; norm_num
   refine ⟨hR_orth, hR_det, hprod, hnorm, ?_⟩
   simp_rw [hnorm]
   exact tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1 : ℝ) < 9 / 4)
@@ -451,6 +445,7 @@ theorem bilinear_nonzero_target_u_nonpos_invariant {d : ℕ} {η z : ℝ}
 
 /-- One-or-two-step exact contraction for the dimensionless residual `R = η r` in `{0 < η z ≤ 1/2,
 u ≤ 0, |R| ≤ η z, η S ≥ η z}`. -/
+set_option maxHeartbeats 400000 in
 private lemma eos_substep_invariants_and_contraction {ζ R S : ℝ}
     (hζ_pos : 0 < ζ) (hζ_hi : ζ ≤ 1 / 2)
     (hR_bd : |R| ≤ ζ) (hS_lo : ζ ≤ S) (hS_ge_abs : 2 * |R + ζ| ≤ S)
@@ -528,16 +523,20 @@ private lemma eos_substep_invariants_and_contraction {ζ R S : ℝ}
           exact mul_le_mul_of_nonneg_right hq_abs hRp.le
         exact ⟨hsh.trans (by nlinarith [sq_nonneg R]), fun _ => Or.inl hsh⟩
       · push_neg at hq_le
-        have hq_pos : 0 < q := by nlinarith
+        have hR2_le : R ^ 2 ≤ 1 / 4 := by
+          have : R ^ 2 ≤ ζ ^ 2 := by have := pow_le_pow_left₀ (abs_nonneg R) hR_bd 2; rwa [sq_abs] at this
+          nlinarith
+        have hq_pos : 0 < q := by linarith
         have hq_hi : q ≤ 1 + ζ * R - R ^ 2 := by dsimp only [q]; linarith
-        have hR1_neg : R1 < 0 := by dsimp only [R1]; nlinarith
+        have hR1_neg : R1 < 0 := by dsimp only [R1]; exact mul_neg_of_neg_of_pos (neg_neg_of_pos hRp) hq_pos
         have hR1_abs : |R1| = R * q := by
           dsimp only [R1]; rw [abs_of_neg hR1_neg]; ring
         have hR1_le_ζ : |R1| ≤ ζ := by
           rw [hR1_abs]
           have h1 : R * q ≤ R * (1 + ζ * R - R ^ 2) := mul_le_mul_of_nonneg_left hq_hi hRp.le
           have h2 : ζ - R * (1 + ζ * R - R ^ 2) = (ζ - R) * (1 - R ^ 2) := by ring
-          nlinarith [sq_nonneg R]
+          have h3 : 0 ≤ (ζ - R) * (1 - R ^ 2) := mul_nonneg (sub_nonneg.mpr hR_hi) (by linarith)
+          linarith
         refine ⟨hR1_le_ζ, fun _ => Or.inr ⟨hR1_neg, ?_⟩⟩
         set q1 : ℝ := 1 + u1 + ζ * R1 - R1 ^ 2
         have hR1_eq : R1 = -R * q := rfl
@@ -613,6 +612,7 @@ For ALL `d ≥ 1`, `η > 0`, `0 < η z ≤ 1/2`, and ANY initial `(a₀, b₀)` 
 1. Permanently for ALL `t : ℕ`: `u_t ≤ 0`, `|r_t| ≤ z`, `z ≤ S_t`, `P_{t+1} ≤ P_t`, `|C_{t+1}| ≤ |C_t|`;
 2. `r_t → 0` and `bilinearVecLoss z a_t b_t → 0`;
 3. `∃ P_∞ ≥ 0, P_t → P_∞ ∧ S_t → 2√(P_∞ + z²) ∧ 2√(P_∞ + z²) ≤ 2 / η`! -/
+set_option maxHeartbeats 400000 in
 theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : ℝ}
     (hη : 0 < η) (hz : 0 < z) (hηz : η * z ≤ 1 / 2)
     {a₀ b₀ : Fin d → ℝ}
@@ -639,18 +639,22 @@ theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : �
   let u : ℕ → ℝ := fun t => bilinearEoSU η z (traj t).1 (traj t).2
   have hR_step : ∀ t, R (t + 1) = -R t * (1 + u t + ζ * R t - R t ^ 2) := fun t => by
     have h := (bilinearVec_eos_u_exact_step η z (traj t).1 (traj t).2).2.1
-    dsimp only [R, u, ζ, traj] at h ⊢
+    dsimp only [R, u, ζ, r] at h ⊢
     change η * bilinearRes z (bilinearVecStep η z (traj t)).1 (bilinearVecStep η z (traj t)).2 = _
-    linarith [show η ^ 2 * z * r t = ζ * R t by dsimp only [ζ, R]; ring,
-              show η ^ 2 * r t ^ 2 = R t ^ 2 by dsimp only [R]; ring]
+    rw [h]
+    have h1 : η ^ 2 * z * bilinearRes z (traj t).1 (traj t).2 =
+        η * z * (η * bilinearRes z (traj t).1 (traj t).2) := by ring
+    have h2 : η ^ 2 * bilinearRes z (traj t).1 (traj t).2 ^ 2 =
+        (η * bilinearRes z (traj t).1 (traj t).2) ^ 2 := by ring
+    rw [h1, h2]
   have hS_step : ∀ t, Sn (t + 1) = Sn t + R t ^ 2 * (Sn t - 4) - 4 * ζ * R t := fun t => by
     have h := (bilinearVec_exact_macro_step η z (traj t).1 (traj t).2).2.2.2.2.1
     dsimp only at h
     change η * bilinearSharp (bilinearVecStep η z (traj t)).1 (bilinearVecStep η z (traj t)).2 = _
+    dsimp only [bilinearVecStep]
     rw [h]; dsimp only [Sn, R, ζ, r, S]; ring
   have hS_ge_abs : ∀ t, 2 * |R t + ζ| ≤ Sn t := fun t => by
     have h := (bilinearVec_exact_macro_step η z (traj t).1 (traj t).2).2.2.2.2.2.2.2.2.2
-    dsimp only at h
     have hm := mul_le_mul_of_nonneg_left h hη.le
     dsimp only [R, ζ, Sn, r, S]
     have habs : η * (2 * |bilinearRes z (traj t).1 (traj t).2 + z|) =
@@ -688,9 +692,11 @@ theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : �
       have := pow_le_pow_left₀ (abs_nonneg (R t)) (hinv t).2.1 2; rwa [sq_abs] at this
     have hfac : (1 - η ^ 2 * r t ^ 2) ^ 2 ≤ 1 := by
       have he : η ^ 2 * r t ^ 2 = R t ^ 2 := by dsimp only [R]; ring
-      rw [he]; nlinarith [sq_nonneg (R t)]
+      have hζ2 : ζ ^ 2 ≤ 1 := by nlinarith
+      rw [he]; nlinarith [sq_nonneg (R t), hR_le, hζ2]
     change bilinearAlpha (bilinearVecStep η z (traj t)).1 (bilinearVecStep η z (traj t)).2 *
         bilinearBeta (bilinearVecStep η z (traj t)).1 (bilinearVecStep η z (traj t)).2 ≤ P t
+    dsimp only [bilinearVecStep]
     rw [hm]; exact mul_le_of_le_one_left hP_nn hfac
   have hC_anti : ∀ t, |C (t + 1)| ≤ |C t| := fun t => by
     have hm := (bilinearVec_exact_macro_step η z (traj t).1 (traj t).2).2.2.2.1
@@ -702,6 +708,7 @@ theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : �
       nlinarith
     have hfac_le : 1 - η ^ 2 * r t ^ 2 ≤ 1 := by nlinarith [sq_nonneg (η * r t)]
     change |bilinearImb (bilinearVecStep η z (traj t)).1 (bilinearVecStep η z (traj t)).2| ≤ |C t|
+    dsimp only [bilinearVecStep]
     rw [hm, abs_mul, abs_of_nonneg hfac_nn]
     exact mul_le_of_le_one_left (abs_nonneg _) hfac_le
   -- Envelope sequence `b_k` strictly shrinking by `b_{k+1} ≤ (1 - b_k²) b_k` along subsequence `τ k`!
@@ -730,7 +737,8 @@ theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : �
   let idx : ℕ → ℕ := Nat.rec 0 (fun _ t => nextIdx t)
   have hidx_step : ∀ k, (idx (k + 1) = idx k + 1 ∨ idx (k + 1) = idx k + 2) ∧
       |R (idx (k + 1))| ≤ (1 - R (idx k) ^ 2) * |R (idx k)| := fun k => by
-    change (nextIdx (idx k) = idx k + 1 ∨ nextIdx (idx k) = idx k + 2) ∧ _
+    have hidx_eq : idx (k + 1) = nextIdx (idx k) := rfl
+    rw [hidx_eq]
     dsimp only [nextIdx]
     split_ifs with h
     · exact ⟨Or.inl rfl, h⟩
@@ -757,7 +765,7 @@ theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : �
     have hineq : ∀ k, x (k + 1) ≤ (1 - x k ^ 2) * x k := fun k => by
       simpa only [x, sq_abs] using (hidx_step k).2
     have hlim_lhs : Tendsto (fun k => x (k + 1)) atTop (nhds L) :=
-      hL.comp (tendsto_add_atTop_nat 1)
+      (tendsto_add_atTop_iff_nat 1).mpr hL
     have hle : L ≤ (1 - L ^ 2) * L := le_of_tendsto_of_tendsto hlim_lhs hlim_rhs
       (Eventually.of_forall hineq)
     nlinarith
@@ -858,7 +866,7 @@ theorem bilinear_super_eos_no_nonzero_conv {d : ℕ} {η z : ℝ}
     let traj := bilinearVecIter η z a₀ b₀
     let r := fun t => bilinearRes z (traj t).1 (traj t).2
     ¬ (Tendsto r atTop (nhds 0) ∧ ∃ T₀ : ℕ, ∀ t ≥ T₀, r t ≠ 0) := by
-  rintro ⟨hr_tend, T₀, hnz⟩
+  intro traj r; rintro ⟨hr_tend, T₀, hnz⟩
   set δ : ℝ := (η * z - 1) / 4
   have hδ_pos : 0 < δ := by dsimp only [δ]; linarith
   -- Choose `ε > 0` small enough that `|r| < ε` forces `|r'| ≥ (1 + δ) |r|`!
@@ -1056,7 +1064,9 @@ theorem bilinear_super_eos_exact_period2_cycle {d : ℕ} {η z : ℝ}
     have hr1_eq : u₁ - μ = 1 - u₂ := by linarith
     have hr2_eq : u₂ - μ = 1 - u₁ := by linarith
     have h5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-    have hμ_lt : μ < 3 / 2 := by nlinarith [Real.sqrt_nonneg 5]
+    have hμ_lt : μ < 3 / 2 := by
+      have hs5 : Real.sqrt 5 < 5 / 2 := by nlinarith [Real.sqrt_nonneg 5, h5]
+      linarith
     have h1_lt : 0 < u₁ - μ := by linarith
     have h1_hi : u₁ - μ < 1 := by linarith
     have h2_hi : |u₂ - μ| < 1 := by
@@ -1113,9 +1123,9 @@ theorem o52_general_rot_and_bilinear_eos_witness :
     have hC0 : bilinearImb ![1, 1] ![1 / 2, 1 / 2] = 3 / 2 := by
       simp [bilinearImb, dotProduct, Fin.sum_univ_two]; norm_num
     have hr0 : bilinearRes (1 / 2) ![1, 1] ![1 / 2, 1 / 2] = 1 / 2 := by
-      simp [bilinearRes, dotProduct, Fin.sum_univ_two]; norm_num
+      simp [bilinearRes, dotProduct, Fin.sum_univ_two]
     have hu0 : bilinearEoSU 1 (1 / 2) ![1, 1] ![1 / 2, 1 / 2] ≤ 0 := by
-      simp [bilinearEoSU, hS0, hr0]; norm_num
+      rw [bilinearEoSU, hS0, hr0]; norm_num
     have hmain := bilinear_nonzero_target_unconditional_eos_self_stab
       (d := 2) (η := 1) (z := 1 / 2) one_pos (by norm_num) (by norm_num)
       (by rw [hr0]; norm_num) hu0 (by rw [hS0]; norm_num)
