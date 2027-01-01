@@ -821,7 +821,7 @@ private lemma mlAdiff_term_neg {m : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ}
         · have hne0 : (0 : ℕ) ≠ Δ.val := hΔ_pos.ne
           simp only [le_refl, hΔu, ↓reduceDIte, Nat.sub_self, hne0, ↓reduceIte, zero_sub, mul_neg]
           exact neg_nonpos.mpr (mul_nonneg (mlAttn1_pos a u _).le (mlAttn1_pos a u _).le)
-        · simp only [le_refl, hΔu, ↓reduceDIte]; exact le_rfl
+        · simp only [le_refl, hΔu, ↓reduceDIte]
       exact mul_nonpos_of_nonpos_of_nonneg (hc_diag_neg u).le (sub_nonneg.mpr (hΔ_np.trans h0_nn))
     · have hd_le : mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k ≤ 0 := by
         by_cases huk : u.val ≤ k.val
@@ -871,7 +871,7 @@ private lemma mlAdiff_term_neg {m : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ}
               mlAttn1 a ⟨1, by omega⟩ ⟨0, by omega⟩ *
                 (1 - mlAttn1 a ⟨1, by omega⟩ ⟨0, by omega⟩) := by
             unfold mlSValDeriv
-            simp only [hu0, Nat.zero_le, hΔ1, ↓reduceDIte, hΔ_eq, Nat.sub_zero, Nat.sub_self,
+            simp only [hu0, Nat.zero_le, le_refl, ↓reduceDIte, hΔ_eq, Nat.sub_zero, Nat.sub_self,
               ↓reduceIte]
           have hp_le : mlAttn1 a ⟨1, by omega⟩ ⟨0, by omega⟩ ≤
               mlAttn1 a ⟨1, by omega⟩ ⟨1, by omega⟩ := by
@@ -912,12 +912,13 @@ private lemma mlAdiff_term_neg {m : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ}
           · have hne0 : (0 : ℕ) ≠ Δ.val := hΔ_pos.ne
             simp only [le_refl, hΔu, ↓reduceDIte, Nat.sub_self, hne0, ↓reduceIte, zero_sub, mul_neg]
             exact neg_nonpos.mpr (mul_nonneg (mlAttn1_pos a u _).le (mlAttn1_pos a u _).le)
-          · simp only [le_refl, hΔu, ↓reduceDIte]; exact le_rfl
+          · simp only [le_refl, hΔu, ↓reduceDIte]
         linarith
       exact mul_neg_of_neg_of_pos (hc_diag_neg u) hd_pos
   rcases hex_lt with ⟨k, hk⟩
   exact sum_neg_of_nonpos (Finset.mem_univ k) hk (fun j _ => hterm_le j)
 
+set_option maxHeartbeats 1200000 in
 /-- **M40 Theorem 2a (`mlPopCE_grad_signs_and_lag1_dominance`)**:
 For ALL `m ≥ 2`, `d > m`, lag profile `a` with `∀ Δ, a Δ ≤ a 0`, and `β, w ≥ 0`:
 1. `mlGradW < 0` unconditionally (even at `β = w = 0`!);
