@@ -156,6 +156,7 @@ lemma bilinearVecIter_AB_eq {d : ℕ} (η z : ℝ) (a₀ b₀ : Fin d → ℝ) (
 /-! ### 2. Full `2d`-Dimensional Nonlinear Period-2 Local Attraction Basin (`1 < η z < √5 - 1`) -/
 
 /-- Exact 1-step map `abStep μ` polynomial expansion around `(u₁, 0)` to `(u₂, 0)` and back. -/
+set_option maxHeartbeats 800000 in
 private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < Real.sqrt 5 - 1) :
     let Δ := Real.sqrt ((μ - 1) * (μ + 3))
     let u₁ := (μ + 1 + Δ) / 2
