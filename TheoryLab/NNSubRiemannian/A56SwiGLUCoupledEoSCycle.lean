@@ -843,7 +843,7 @@ lemma hasFDerivAt_condSelGDStep (η : ℝ) (p : ℝ × ℝ) :
       ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
       Function.comp_apply, Pi.mul_apply,
       smul_eq_mul, condSelHessCC, condSelHessCS]
-    dsimp only; ring
+    ring
   have hgs : HasFDerivAt (fun q : ℝ × ℝ => condSelGradS q.1 q.2)
       (condSelHessCS p.1 p.2 • ContinuousLinearMap.fst ℝ ℝ ℝ +
        condSelHessSS p.1 p.2 • ContinuousLinearMap.snd ℝ ℝ ℝ) p := by
@@ -1146,16 +1146,62 @@ private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
     (by linarith [hf1.2.2.2.2.2.2.2.2.2.2.1]) (by linarith [hf1.2.2.2.2.2.2.2.2.2.2.2])
     (siluDeriv2_neg p₁.2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   norm_num at hb1
-  refine ⟨hp1_c0, hp1_c1, hp1_s0, hp1_s1, ?_, ?_⟩
-  · have h_a0 := hb0.2.2.1; have h_b0 := hb0.2.2.2.1; have h_d0 := hb0.2.2.2.2
-    have h_a1 := hb1.2.2.1; have h_b1 := hb1.2.2.2.1; have h_d1 := hb1.2.2.2.2
-    have h1 : |a1 * a0 + b1 * b0| ≤ 37 / 100 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
-    have h2 : |a1 * b0 + b1 * d0| ≤ 51 / 100 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+  refine ⟨hp1_c0, hp1_c1, hp1_s0, hp1_s1, ?_⟩
+  intro a0 b0 d0 a1 b1 d1
+  have ha0_lo : (-1325 / 10000 : ℝ) ≤ a0 := by dsimp only [a0]; linarith [hb0.2.2.1.1]
+  have ha0_hi : a0 ≤ -949 / 10000 := by dsimp only [a0]; linarith [hb0.2.2.1.2]
+  have hb0_lo : (-1501 / 10000 : ℝ) ≤ b0 := by dsimp only [b0]; linarith [hb0.2.2.2.1.1]
+  have hb0_hi : b0 ≤ -1395 / 10000 := by dsimp only [b0]; linarith [hb0.2.2.2.1.2]
+  have hd0_lo : (9444 / 10000 : ℝ) ≤ d0 := by dsimp only [d0]; linarith [hb0.2.2.2.2.1]
+  have hd0_hi : d0 ≤ 9464 / 10000 := by dsimp only [d0]; linarith [hb0.2.2.2.2.2]
+  have ha1_lo : (-18928 / 10000 : ℝ) ≤ a1 := by dsimp only [a1]; linarith [hb1.2.2.1.1]
+  have ha1_hi : a1 ≤ -17308 / 10000 := by dsimp only [a1]; linarith [hb1.2.2.1.2]
+  have hb1_lo : (-7836 / 10000 : ℝ) ≤ b1 := by dsimp only [b1]; linarith [hb1.2.2.2.1.1]
+  have hb1_hi : b1 ≤ -7166 / 10000 := by dsimp only [b1]; linarith [hb1.2.2.2.1.2]
+  have hd1_lo : (8223 / 10000 : ℝ) ≤ d1 := by dsimp only [d1]; linarith [hb1.2.2.2.2.1]
+  have hd1_hi : d1 ≤ 8360 / 10000 := by dsimp only [d1]; linarith [hb1.2.2.2.2.2]
+  have h_a1a0_lo : (17308 / 10000 : ℝ) * (949 / 10000) ≤ a1 * a0 := by
+    have := mul_le_mul (by linarith : (17308 / 10000 : ℝ) ≤ -a1) (by linarith : (949 / 10000 : ℝ) ≤ -a0)
+      (by norm_num) (by linarith); linarith
+  have h_a1a0_hi : a1 * a0 ≤ (18928 / 10000 : ℝ) * (1325 / 10000) := by
+    have := mul_le_mul (by linarith : -a1 ≤ 18928 / 10000) (by linarith : -a0 ≤ 1325 / 10000)
+      (by linarith) (by norm_num); linarith
+  have h_b1b0_lo : (7166 / 10000 : ℝ) * (1395 / 10000) ≤ b1 * b0 := by
+    have := mul_le_mul (by linarith : (7166 / 10000 : ℝ) ≤ -b1) (by linarith : (1395 / 10000 : ℝ) ≤ -b0)
+      (by norm_num) (by linarith); linarith
+  have h_b1b0_hi : b1 * b0 ≤ (7836 / 10000 : ℝ) * (1501 / 10000) := by
+    have := mul_le_mul (by linarith : -b1 ≤ 7836 / 10000) (by linarith : -b0 ≤ 1501 / 10000)
+      (by linarith) (by norm_num); linarith
+  have h_a1b0_lo : (17308 / 10000 : ℝ) * (1395 / 10000) ≤ a1 * b0 := by
+    have := mul_le_mul (by linarith : (17308 / 10000 : ℝ) ≤ -a1) (by linarith : (1395 / 10000 : ℝ) ≤ -b0)
+      (by norm_num) (by linarith); linarith
+  have h_a1b0_hi : a1 * b0 ≤ (18928 / 10000 : ℝ) * (1501 / 10000) := by
+    have := mul_le_mul (by linarith : -a1 ≤ 18928 / 10000) (by linarith : -b0 ≤ 1501 / 10000)
+      (by linarith) (by norm_num); linarith
+  have h_b1d0_lo : -(7836 / 10000 : ℝ) * (9464 / 10000) ≤ b1 * d0 := by
+    have := mul_le_mul (by linarith : -b1 ≤ 7836 / 10000) hd0_hi (by linarith) (by norm_num); linarith
+  have h_b1d0_hi : b1 * d0 ≤ -(7166 / 10000 : ℝ) * (9444 / 10000) := by
+    have := mul_le_mul (by linarith : (7166 / 10000 : ℝ) ≤ -b1) hd0_lo (by norm_num) (by linarith); linarith
+  have h_b1a0_lo : (7166 / 10000 : ℝ) * (949 / 10000) ≤ b1 * a0 := by
+    have := mul_le_mul (by linarith : (7166 / 10000 : ℝ) ≤ -b1) (by linarith : (949 / 10000 : ℝ) ≤ -a0)
+      (by norm_num) (by linarith); linarith
+  have h_b1a0_hi : b1 * a0 ≤ (7836 / 10000 : ℝ) * (1325 / 10000) := by
+    have := mul_le_mul (by linarith : -b1 ≤ 7836 / 10000) (by linarith : -a0 ≤ 1325 / 10000)
+      (by linarith) (by norm_num); linarith
+  have h_d1b0_lo : -(8360 / 10000 : ℝ) * (1501 / 10000) ≤ d1 * b0 := by
+    have := mul_le_mul hd1_hi (by linarith : -b0 ≤ 1501 / 10000) (by linarith) (by norm_num); linarith
+  have h_d1b0_hi : d1 * b0 ≤ -(8223 / 10000 : ℝ) * (1395 / 10000) := by
+    have := mul_le_mul hd1_lo (by linarith : (1395 / 10000 : ℝ) ≤ -b0) (by norm_num) (by linarith); linarith
+  have h_d1d0_lo : (8223 / 10000 : ℝ) * (9444 / 10000) ≤ d1 * d0 :=
+    mul_le_mul hd1_lo hd0_lo (by norm_num) (by linarith)
+  have h_d1d0_hi : d1 * d0 ≤ (8360 / 10000 : ℝ) * (9464 / 10000) :=
+    mul_le_mul hd1_hi hd0_hi (by linarith) (by norm_num)
+  constructor
+  · have h1 : |a1 * a0 + b1 * b0| ≤ 37 / 100 := abs_le.mpr ⟨by linarith, by linarith⟩
+    have h2 : |a1 * b0 + b1 * d0| ≤ 51 / 100 := abs_le.mpr ⟨by linarith, by linarith⟩
     linarith
-  · have h_a0 := hb0.2.2.1; have h_b0 := hb0.2.2.2.1; have h_d0 := hb0.2.2.2.2
-    have h_a1 := hb1.2.2.1; have h_b1 := hb1.2.2.2.1; have h_d1 := hb1.2.2.2.2
-    have h1 : |b1 * a0 + d1 * b0| ≤ 58 / 1000 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
-    have h2 : |b1 * b0 + d1 * d0| ≤ 91 / 100 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+  · have h1 : |b1 * a0 + d1 * b0| ≤ 58 / 1000 := abs_le.mpr ⟨by linarith, by linarith⟩
+    have h2 : |b1 * b0 + d1 * d0| ≤ 91 / 100 := abs_le.mpr ⟨by linarith, by linarith⟩
     linarith
 
 set_option maxHeartbeats 1600000 in
