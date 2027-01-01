@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5ee329c`, committed `2027-01-01 00:42:21 +0000`)
-- **Generated**: `2027-01-01 00:49 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 321 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `321` Lean files (`340,042` lines), **`2298`** public `theorem` declarations, **`1688`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a86100`, committed `2027-01-01 01:30:47 +0000`)
+- **Generated**: `2027-01-01 01:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 322 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `322` Lean files (`341,442` lines), **`2309`** public `theorem` declarations, **`1693`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
 
 ---
-## All 228 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 229 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -15197,7 +15197,7 @@ theorem o51_finite_ns_and_asym_cycles_witness :
 
 ```
 
-## === Pillar `D` (49 modules) ===
+## === Pillar `D` (50 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -19377,6 +19377,100 @@ theorem d47_phase_separation_and_resolvent_witness :
       (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
       (Matrix.diagonal ![41 / 10, 9 / 10] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
       euclNorm (βhat - β) ≤ 1 / 10)
+
+```
+
+### `D48` — D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End-to-End Sample-Covariance Ridge Excess-Risk Stability
+*File*: `TheoryLab/NNSubRiemannian/D48WishartConcentrationAndRidgeStability.lean` (1400 lines | 11 theorems, 5 lemmas, 2 defs)
+
+```lean
+theorem lintegral_exp_chiSq_stdGaussMeasure (n : ℕ) {t : ℝ} (ht : t < 1 / 2) :
+    ∫⁻ z : Fin n → ℝ, ENNReal.ofReal (Real.exp (t * sqNormVec z)) ∂stdGaussMeasure n =
+      ENNReal.ofReal (Real.exp (-((n : ℝ) / 2) * Real.log (1 - 2 * t)))
+
+theorem stdGaussMeasure_chiSq_upper_tail (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
+    stdGaussMeasure n {z : Fin n → ℝ |
+      2 * Real.sqrt ((n : ℝ) * x) + 2 * x ≤ sqNormVec z - (n : ℝ)} ≤
+      ENNReal.ofReal (Real.exp (-x))
+
+theorem stdGaussMeasure_chiSq_lower_tail {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 ≤ x) :
+    stdGaussMeasure n {z : Fin n → ℝ |
+      sqNormVec z - (n : ℝ) ≤ -2 * Real.sqrt ((n : ℝ) * x)} ≤
+      ENNReal.ofReal (Real.exp (-x))
+
+theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
+    {u : Fin p → ℝ} (hu : sqNormVec u = 1) {x : ℝ} (hx : 0 ≤ x) :
+    let t : ℝ := 2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ)
+    stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
+      t < |dotProduct u ((sampleCov n p (matOfVec n p z) - 1).mulVec u)|} ≤
+      ENNReal.ofReal (2 * Real.exp (-x))
+
+theorem exists_sphere_quarter_net (p : ℕ) :
+    ∃ N : Finset (Fin p → ℝ),
+      (∀ u ∈ N, euclNorm u = 1) ∧
+      (∀ v : Fin p → ℝ, euclNorm v = 1 → ∃ u ∈ N, euclNorm (v - u) ≤ 1 / 4) ∧
+      (N.card : ℝ) ≤ 9 ^ p
+
+theorem opNormLe_of_quarter_net {p : ℕ} {M : Matrix (Fin p) (Fin p) ℝ}
+    (hM : M.IsSymm) {N : Finset (Fin p → ℝ)}
+    (hNu : ∀ u ∈ N, euclNorm u = 1)
+    (hcov : ∀ v : Fin p → ℝ, euclNorm v = 1 → ∃ u ∈ N, euclNorm (v - u) ≤ 1 / 4)
+    {η : ℝ} (hη : 0 ≤ η) (hnet : ∀ u ∈ N, |dotProduct u (M.mulVec u)| ≤ η) :
+    OpNormLe M (2 * η)
+
+theorem wishart_isotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
+    {s : ℝ} (hs : 0 ≤ s) :
+    let x : ℝ := (p : ℝ) * Real.log 9 + s
+    let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
+    stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
+      ¬ OpNormLe (sampleCov n p (matOfVec n p z) - 1) ε} ≤
+      ENNReal.ofReal (2 * Real.exp (-s))
+
+theorem wishart_anisotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
+    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) {s : ℝ} (hs : 0 ≤ s) :
+    ∃ B : Matrix (Fin p) (Fin p) ℝ,
+      B.IsSymm ∧ B * B = Sig ∧
+      let x : ℝ := (p : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
+      stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
+        ¬ OpNormLe (sampleCov n p (matOfVec n p z * B) - Sig) (L * ε)} ≤
+        ENNReal.ofReal (2 * Real.exp (-s))
+
+theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
+    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L lam s : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hlam : 0 < lam) (hs : 0 ≤ s)
+    (w : Fin p → ℝ) :
+    ∃ B : Matrix (Fin p) (Fin p) ℝ,
+      B.IsSymm ∧ B * B = Sig ∧
+      let x : ℝ := (p : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
+      ENNReal.ofReal (1 - 2 * Real.exp (-s)) ≤
+        stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
+          ∃ β βhat : Fin p → ℝ,
+            (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
+            (sampleCov n p (matOfVec n p z * B) + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βhat = w ∧
+            euclNorm (βhat - β) ≤ ((L * ε) / lam ^ 2) * euclNorm w ∧
+            0 ≤ dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ∧
+            dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ≤
+              L ^ 3 * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2}
+
+theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
+    ∫ z : Fin n → ℝ, (sqNormVec z / (n : ℝ) - 1) ^ 2 ∂stdGaussMeasure n = 2 / (n : ℝ)
+
+theorem d48_wishart_ridge_witness :
+    let x : ℝ := (2 : ℝ) * Real.log 9 + 2
+    let ε : ℝ := 2 * (2 * Real.sqrt (x / 1000) + 2 * x / 1000)
+    ε < 1 / 2 ∧
+    (∫ z : Fin 1000 → ℝ, (sqNormVec z / 1000 - 1) ^ 2 ∂stdGaussMeasure 1000 = 1 / 500) ∧
+    ∃ B : Matrix (Fin 2) (Fin 2) ℝ,
+      B.IsSymm ∧ B * B = Matrix.diagonal ![4, 1] ∧
+      ENNReal.ofReal (1 - 2 * Real.exp (-2)) ≤
+        stdGaussMeasure (1000 * 2) {z : Fin (1000 * 2) → ℝ |
+          ∃ β βhat : Fin 2 → ℝ,
+            (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
+            (sampleCov 1000 2 (matOfVec 1000 2 z * B) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
+            euclNorm (βhat - β) ≤ 2}
 
 ```
 

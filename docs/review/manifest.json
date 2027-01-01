@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "5ee329c",
-  "commit_date": "2027-01-01 00:42:21 +0000",
-  "generated_at": "2027-01-01 00:49 UTC",
+  "commit_sha": "7a86100",
+  "commit_date": "2027-01-01 01:30:47 +0000",
+  "generated_at": "2027-01-01 01:37 UTC",
   "integrity_passed": true,
-  "total_lean_files": 321,
-  "total_lines": 340042,
-  "total_theorems": 2298,
-  "total_lemmas": 1688,
+  "total_lean_files": 322,
+  "total_lines": 341442,
+  "total_theorems": 2309,
+  "total_lemmas": 1693,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 47,
     "O": 55,
-    "D": 49,
+    "D": 50,
     "M": 44
   },
   "recent_modules": [
+    {
+      "id": "D48",
+      "title": "D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End-to-End Sample-Covariance Ridge Excess-Risk Stability",
+      "theorems": 11,
+      "file": "TheoryLab/NNSubRiemannian/D48WishartConcentrationAndRidgeStability.lean"
+    },
     {
       "id": "M40",
       "title": "M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & — Asymmetric Escape, and Duplicate-Token Conflicting-Target Bayes Floor",
@@ -71,26 +77,20 @@
       "title": "M37 Full-Target Generalization (`M37WidePolarGeneralTarget.lean` | Reuses Immutable ID `M37`): — General `1 ≤ m < n` Wide-Matrix & `1 ≤ n ≤ m` Tall/Square-Matrix — `stdGaussMeasure",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M37WidePolarGeneralTarget.lean"
-    },
-    {
-      "id": "O46",
-      "title": "O46-R Final Closure (`O46WidePolarMatrixAe.lean` | Reuses Immutable ID `O46`): — Unconditional General `m × n` Lebesgue-a.e. Principal-Subspace Convergence — for Wide Asymmetric Po",
-      "theorems": 1,
-      "file": "TheoryLab/NNSubRiemannian/O46WidePolarMatrixAe.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 217.6,
-      "est_tokens": 61893
+      "size_kb": 210.7,
+      "est_tokens": 60015
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
       "size_kb": 45.4,
-      "est_tokens": 12597
+      "est_tokens": 12622
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 237.5,
-      "est_tokens": 64660
+      "size_kb": 242.5,
+      "est_tokens": 66063
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1331.3,
-      "est_tokens": 362975
+      "size_kb": 1336.4,
+      "est_tokens": 364378
     }
   }
 }

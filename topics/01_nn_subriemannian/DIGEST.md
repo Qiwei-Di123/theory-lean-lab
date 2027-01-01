@@ -9553,3 +9553,19 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：主要梯度符号/鞍点/三阶段全局收敛/重复 Token 定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`mlGradA_distractor_negative_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`factored_ind_imbalance_const` = **`IDENTITY` / `EXACT_INSTANCE`**；综合 witness = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步补充 `M40` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（一般满秩随机矩阵初值、动态重复 token GD 轨迹及新鲜 prompt 非线性回归仍开放）。
   - **下一轮接力草稿（已暂存至 `docs/drafts/D48WishartConcentrationAndRidgeStability.lean`，`0 sorry`，不放入 `TheoryLab/` 以保持 `auto-explore` 维持 `M40` `321` 文件 / `8066/8066` 全绿）**：`D48`（`D-4` | `D47 × M37`，复用 `M39.stdGaussMeasure`、`M37.orthEquiv_measurePreserving_stdGauss`、`M56.lecam_poisson_stein_and_laurent_massart`、`D47.ridge_estimator_and_risk_stability`，已预清理未用 `M54` 导入并对齐 `O37` 的 `spectral_theorem` 写法），用于闭合 `D-4` 遗留的有限样本 Wishart 算子范数收敛 `‖(1/n) Xᵀ X - Σ‖_op ≤ L ε` 并端到端桥接至 `D47` 岭回归估计与风险稳定性。
+
+
+---
+
+## `D48` 有限样本高斯 Wishart 算子范数集中与端到端岭回归风险稳定性 (`D48WishartConcentrationAndRidgeStability.lean`, `🟢 VERIFIED`, 322 个 Lean 文件 / 8,067 个 Lake 任务)
+- **验证凭证**：commit `7a86100` · CI run `53069542290` / job `164333568634` · `lake build` **`8067/8067` 成功**（`D48WishartConcentrationAndRidgeStability` **`20s`**，`TheoryLab` **`4.4s`**，**0 errors, 0 `sorry`, 0 warnings**）· `check_integrity.py` 通过（`322` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4010 declarations (visited 78628 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**16/16** 条 `D48WishartRidge` 公理检查全部干净）。
+- **一句话白话**：直接补齐 **`D-4`** 遗留的高斯随机矩阵谱集中缺口——在真实 Lebesgue 密度 `N(0, I_{np})` 上用「Laurent–Massart χ² 尾界 + Householder 旋转不变性 + `9^p` 体积打包 `1/4`-网 + 谱定理」锁死了有限样本协方差误差 **`ℙ(‖(1/n) Xᵀ X - Σ‖_op > L_Σ ε) ≤ 2 e^{-s}`**，并端到端接进 `D47` 岭回归扰动界，得到至少 **`1 - 2 e^{-s}`** 概率下的参数误差与总体超额风险上界；同时算出 `p = 1` 精确方差 `2/n`，证明 `n^{-1/2}` 收敛阶不可再压。
+- **成立前提（与防作弊核查 / 隐藏假设披露）**：
+  - 数据矩阵 `X = Z Σ^{1/2}`（`Z_{ij}` i.i.d. `N(0, 1)`），`n, p ≥ 1`，`Σ` 实对称半正定且 `‖Σ‖_op ≤ L_Σ`，置信参数 `s ≥ 0`，取 `x = p log 9 + s`、`ε = 2(2√(x/n) + 2x/n)`。
+  - **透明边界披露（`MINOR_DIFF`）**：(a) 端到端岭回归定理 `wishart_end_to_end_ridge_risk_stability` 对**固定确定性**右端项 `w : Fin p → ℝ` 成立（随机标签噪声交叉项 `n⁻¹ Xᵀ ε → 0` 尚未并入）；(b) 需正正则化 `λ > 0`（`λ = 0` 的 Marchenko–Pastur 谱分布收敛与非线性神经网络转移仍开放）；(c) 结论写为 `∃ β βhat`（唯一性由 `D47` 正定性保证，未在语句里重复写 `∃!`）。
+- **极简具体例子**：
+  - 取 **`p = 2, n = 1000, s = 2, Σ = diag(4, 1), λ = 1, w = ![1, 0]`**：在真实 `stdGaussMeasure 2000` 上 `x = 2 log 9 + 2 < 8`，`ε = 2(2√(x/1000) + 2x/1000) < 1/2`，故以至少 **`1 - 2 e^{-2}`** 的概率同时成立 `‖Σhat - Σ‖_op ≤ 4 ε < 2` 与岭回归误差 **`‖βhat - β*‖₂ ≤ 2`**；作为对比，`p = 1, n = 1000` 时精确样本方差为 **`2 / 1000 = 1 / 500`**。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：全部 χ² 尾界、单位二次型尾界、`1/4`-网打包、各向同性/各向异性 Wishart 算子范数集中及端到端岭回归稳定性 = **`FULL_TARGET` / `EXACT_INSTANCE`**；对称/PSD/Householder/平方根/4 阶矩/`p=1` 方差 = **`IDENTITY` / `EXACT_INSTANCE`**；综合 witness = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`D-4`** 同步补充 `D48` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（随机标签噪声 `n⁻¹ Xᵀ ε → 0`、`λ = 0` MP 谱分布收敛及非线性神经网络迁移仍开放）。
+  - 下一轮按 `A → O → M → D` 轮转推进 **`A48`**（`A-4`：无配对 `SwiGLU` 条件特征选择 `y = x₁ · 1_{x₂=+1}`、双线性 `y = x₁ x₂` 范数-泄漏权衡、梯度流全局收敛与晚期曲率增长 EoS 连接；零 `sorry` 草稿已备好在 `docs/drafts/A48SwiGLUGatedSelectionAndMultiFeature.lean`）。

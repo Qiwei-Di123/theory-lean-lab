@@ -20,14 +20,110 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5ee329c`, committed `2027-01-01 00:42:21 +0000`)
-- **Generated**: `2027-01-01 00:49 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 321 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `321` Lean files (`340,042` lines), **`2298`** public `theorem` declarations, **`1688`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=49 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a86100`, committed `2027-01-01 01:30:47 +0000`)
+- **Generated**: `2027-01-01 01:37 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 322 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `322` Lean files (`341,442` lines), **`2309`** public `theorem` declarations, **`1693`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D48` — D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End-to-End Sample-Covariance Ridge Excess-Risk Stability
+*File*: `TheoryLab/NNSubRiemannian/D48WishartConcentrationAndRidgeStability.lean` (1400 lines | 11 theorems, 5 lemmas, 2 defs)
+
+**Definitions**: `matOfVec`, `sampleCov`
+
+```lean
+theorem lintegral_exp_chiSq_stdGaussMeasure (n : ℕ) {t : ℝ} (ht : t < 1 / 2) :
+    ∫⁻ z : Fin n → ℝ, ENNReal.ofReal (Real.exp (t * sqNormVec z)) ∂stdGaussMeasure n =
+      ENNReal.ofReal (Real.exp (-((n : ℝ) / 2) * Real.log (1 - 2 * t)))
+
+theorem stdGaussMeasure_chiSq_upper_tail (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
+    stdGaussMeasure n {z : Fin n → ℝ |
+      2 * Real.sqrt ((n : ℝ) * x) + 2 * x ≤ sqNormVec z - (n : ℝ)} ≤
+      ENNReal.ofReal (Real.exp (-x))
+
+theorem stdGaussMeasure_chiSq_lower_tail {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 ≤ x) :
+    stdGaussMeasure n {z : Fin n → ℝ |
+      sqNormVec z - (n : ℝ) ≤ -2 * Real.sqrt ((n : ℝ) * x)} ≤
+      ENNReal.ofReal (Real.exp (-x))
+
+theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
+    {u : Fin p → ℝ} (hu : sqNormVec u = 1) {x : ℝ} (hx : 0 ≤ x) :
+    let t : ℝ := 2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ)
+    stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
+      t < |dotProduct u ((sampleCov n p (matOfVec n p z) - 1).mulVec u)|} ≤
+      ENNReal.ofReal (2 * Real.exp (-x))
+
+theorem exists_sphere_quarter_net (p : ℕ) :
+    ∃ N : Finset (Fin p → ℝ),
+      (∀ u ∈ N, euclNorm u = 1) ∧
+      (∀ v : Fin p → ℝ, euclNorm v = 1 → ∃ u ∈ N, euclNorm (v - u) ≤ 1 / 4) ∧
+      (N.card : ℝ) ≤ 9 ^ p
+
+theorem opNormLe_of_quarter_net {p : ℕ} {M : Matrix (Fin p) (Fin p) ℝ}
+    (hM : M.IsSymm) {N : Finset (Fin p → ℝ)}
+    (hNu : ∀ u ∈ N, euclNorm u = 1)
+    (hcov : ∀ v : Fin p → ℝ, euclNorm v = 1 → ∃ u ∈ N, euclNorm (v - u) ≤ 1 / 4)
+    {η : ℝ} (hη : 0 ≤ η) (hnet : ∀ u ∈ N, |dotProduct u (M.mulVec u)| ≤ η) :
+    OpNormLe M (2 * η)
+
+theorem wishart_isotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
+    {s : ℝ} (hs : 0 ≤ s) :
+    let x : ℝ := (p : ℝ) * Real.log 9 + s
+    let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
+    stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
+      ¬ OpNormLe (sampleCov n p (matOfVec n p z) - 1) ε} ≤
+      ENNReal.ofReal (2 * Real.exp (-s))
+
+theorem wishart_anisotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
+    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) {s : ℝ} (hs : 0 ≤ s) :
+    ∃ B : Matrix (Fin p) (Fin p) ℝ,
+      B.IsSymm ∧ B * B = Sig ∧
+      let x : ℝ := (p : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
+      stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
+        ¬ OpNormLe (sampleCov n p (matOfVec n p z * B) - Sig) (L * ε)} ≤
+        ENNReal.ofReal (2 * Real.exp (-s))
+
+theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
+    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L lam s : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hlam : 0 < lam) (hs : 0 ≤ s)
+    (w : Fin p → ℝ) :
+    ∃ B : Matrix (Fin p) (Fin p) ℝ,
+      B.IsSymm ∧ B * B = Sig ∧
+      let x : ℝ := (p : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
+      ENNReal.ofReal (1 - 2 * Real.exp (-s)) ≤
+        stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
+          ∃ β βhat : Fin p → ℝ,
+            (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
+            (sampleCov n p (matOfVec n p z * B) + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βhat = w ∧
+            euclNorm (βhat - β) ≤ ((L * ε) / lam ^ 2) * euclNorm w ∧
+            0 ≤ dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ∧
+            dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ≤
+              L ^ 3 * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2}
+
+theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
+    ∫ z : Fin n → ℝ, (sqNormVec z / (n : ℝ) - 1) ^ 2 ∂stdGaussMeasure n = 2 / (n : ℝ)
+
+theorem d48_wishart_ridge_witness :
+    let x : ℝ := (2 : ℝ) * Real.log 9 + 2
+    let ε : ℝ := 2 * (2 * Real.sqrt (x / 1000) + 2 * x / 1000)
+    ε < 1 / 2 ∧
+    (∫ z : Fin 1000 → ℝ, (sqNormVec z / 1000 - 1) ^ 2 ∂stdGaussMeasure 1000 = 1 / 500) ∧
+    ∃ B : Matrix (Fin 2) (Fin 2) ℝ,
+      B.IsSymm ∧ B * B = Matrix.diagonal ![4, 1] ∧
+      ENNReal.ofReal (1 - 2 * Real.exp (-2)) ≤
+        stdGaussMeasure (1000 * 2) {z : Fin (1000 * 2) → ℝ |
+          ∃ β βhat : Fin 2 → ℝ,
+            (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
+            (sampleCov 1000 2 (matOfVec 1000 2 z * B) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
+            euclNorm (βhat - β) ≤ 2}
+
+```
 
 ### `M40` — M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & — Asymmetric Escape, and Duplicate-Token Conflicting-Target Bayes Floor
 *File*: `TheoryLab/NNSubRiemannian/M40MultiLagFactoredInductionHead.lean` (2113 lines | 14 theorems, 19 lemmas, 16 defs)
@@ -704,93 +800,5 @@ theorem m39_wide_gaussian_full_target {m n N : ℕ} (hm : 1 ≤ m) (hmn : m < n)
         (∀ a : ℝ, (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - (1 / 2 : ℝ) * (f aStar ^ 2 / g aStar) ≤
           (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) - (1 / 2 : ℝ) * (f a ^ 2 / g a)) →
         aStar < b + pMax))
-
-```
-
-### `O50` — O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg
-*File*: `TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean` (1193 lines | 6 theorems, 11 lemmas, 5 defs)
-
-**Definitions**: `permExpect`, `rrInner`, `rrEpoch`, `avgGrad`, `rrTrajExpect`
-
-```lean
-theorem rr_prefix_variance_and_decomp {n k : ℕ} (h2 : 2 ≤ n) (hk : k ≤ n) (g : Fin n → E) :
-    let S : Finset (Fin n) := Finset.univ.filter (fun j : Fin n => j.val < k)
-    let μ := empMean g
-    permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, (g (π j) - μ)‖ ^ 2) =
-      ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g ∧
-    permExpect (fun π : Equiv.Perm (Fin n) => ‖∑ j ∈ S, g (π j)‖ ^ 2) =
-      (k : ℝ) ^ 2 * ‖μ‖ ^ 2 +
-        ((k : ℝ) * ((n : ℝ) - (k : ℝ)) / ((n : ℝ) - 1)) * empVar g
-
-theorem rr_one_epoch_descent_pl {n : ℕ} (h2 : 2 ≤ n)
-    {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
-    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ)))
-    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
-    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
-    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
-    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
-    (x0 : E) (hvar : empVar (fun i => grad i x0) ≤ σSq) :
-    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
-    permExpect (fun π : Equiv.Perm (Fin n) => f (rrEpoch grad η π x0) - fStar) ≤
-      (1 - μ * η * (n : ℝ) / 2) * (f x0 - fStar) +
-        (4 / 9 : ℝ) * η ^ 3 * L ^ 2 * (n : ℝ) ^ 2 * σSq
-
-theorem rr_multi_epoch_global_conv_pl {n : ℕ} (h2 : 2 ≤ n)
-    {L μ fStar σSq η : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq)
-    (hη_pos : 0 < η) (hη_le : η ≤ 1 / (2 * L * (n : ℝ))) (hμ_le_L : μ ≤ L)
-    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
-    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
-    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
-    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
-    (hvar : ∀ x, empVar (fun i => grad i x) ≤ σSq)
-    (K : ℕ) (x0 : E) :
-    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
-    let r := 1 - μ * η * (n : ℝ) / 2
-    let floor := (8 / 9 : ℝ) * η ^ 2 * L ^ 2 * (n : ℝ) * σSq / μ
-    rrTrajExpect grad η (fun x => f x - fStar) K x0 ≤
-      r ^ K * (f x0 - fStar) + (1 - r ^ K) * floor
-
-theorem rr_tuned_rate_pl {n K : ℕ} (h2 : 2 ≤ n) (hK : 1 ≤ K)
-    {L μ fStar σSq : ℝ} (hL : 0 < L) (hμ : 0 < μ) (hσ : 0 ≤ σSq) (hμ_le_L : μ ≤ L)
-    (fi : Fin n → E → ℝ) (grad : Fin n → E → E)
-    (hsm : ∀ i, IsLSmooth L (fi i) (grad i))
-    (hlip : ∀ i x y, ‖grad i y - grad i x‖ ≤ L * ‖y - x‖)
-    (hpl : IsMuPL μ fStar (fun x => (∑ i : Fin n, fi i x) / (n : ℝ)) (avgGrad grad))
-    (hvar : ∀ x, empVar (fun i => grad i x) ≤ σSq) (x0 : E)
-    (hgap_nn : 0 ≤ (∑ i : Fin n, fi i x0) / (n : ℝ) - fStar) :
-    let f := fun x => (∑ i : Fin n, fi i x) / (n : ℝ)
-    let η := min (1 / (2 * L * (n : ℝ))) (2 * Real.log ((K : ℝ) ^ 2 * (n : ℝ)) / (μ * (n : ℝ) * (K : ℝ)))
-    rrTrajExpect grad η (fun x => f x - fStar) K x0 ≤
-      (Real.exp (-μ * (K : ℝ) / (4 * L)) + 1 / ((K : ℝ) ^ 2 * (n : ℝ))) * (f x0 - fStar) +
-      (32 / 9 : ℝ) * L ^ 2 * σSq * (Real.log ((K : ℝ) ^ 2 * (n : ℝ))) ^ 2 /
-        (μ ^ 3 * (K : ℝ) ^ 2 * (n : ℝ))
-
-theorem rr_vs_wr_vs_cyclic_quadratic_witness {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) :
-    let grad : Fin 2 → ℝ → ℝ := fun i x => if i = 0 then x - 1 else x + 1
-    let loss : ℝ → ℝ := fun x => x ^ 2 / 2
-    let rrVal := permExpect (fun π : Equiv.Perm (Fin 2) => loss (rrEpoch grad η π 0))
-    let wrVal := (∑ s : Fin 2 → Fin 2, loss ((fun x i => x - η * grad i x)
-      ((fun x i => x - η * grad i x) 0 (s 0)) (s 1))) / 4
-    let xFix := -η / (2 - η)
-    rrVal = η ^ 4 / 2 ∧
-    wrVal = η ^ 2 * (1 - η + η ^ 2 / 2) ∧
-    rrVal < wrVal ∧
-    rrVal / wrVal = η ^ 2 / (2 - 2 * η + η ^ 2) ∧
-    rrEpoch grad η (Equiv.refl (Fin 2)) xFix = xFix ∧
-    rrVal < loss xFix
-
-theorem nonconvex_pl_rr_epoch_witness (K : ℕ) (hK : 1 ≤ K) (x0 : ℝ) :
-    let fi : Fin 2 → ℝ → ℝ := fun i x =>
-      2 * nonconvexPLObj x + (if i = 0 then x else -x)
-    let grad : Fin 2 → ℝ → ℝ := fun i x =>
-      2 * nonconvexPLGrad x + (if i = 0 then 1 else -1)
-    let f : ℝ → ℝ := fun x => (∑ i : Fin 2, fi i x) / 2
-    let η := min (1 / (2 * 6 * (2 : ℝ))) (2 * Real.log ((K : ℝ) ^ 2 * 2) / ((2 / 27) * 2 * (K : ℝ)))
-    (∃ x : ℝ, deriv (avgGrad grad) x < 0) ∧
-    (∀ x : ℝ, empVar (fun i => grad i x) = 1) ∧
-    rrTrajExpect grad η f K x0 ≤
-      (Real.exp (-(2 / 27 : ℝ) * (K : ℝ) / (4 * 6)) + 1 / ((K : ℝ) ^ 2 * 2)) * f x0 +
-      (32 / 9 : ℝ) * 6 ^ 2 * 1 * (Real.log ((K : ℝ) ^ 2 * 2)) ^ 2 /
-        ((2 / 27 : ℝ) ^ 3 * (K : ℝ) ^ 2 * 2)
 
 ```
