@@ -356,3 +356,4 @@ import TheoryLab.NNSubRiemannian.A55SwiGLUPostPhase0AndWrongSignWall
 import TheoryLab.NNSubRiemannian.M48FactoredDupChaosAndDecay
 import TheoryLab.NNSubRiemannian.D55AllKStaircaseGlobalGF
 import TheoryLab.NNSubRiemannian.O60BiasCorrectedAMSGrad
+import TheoryLab.NNSubRiemannian.A56SwiGLUCoupledEoSCycle
