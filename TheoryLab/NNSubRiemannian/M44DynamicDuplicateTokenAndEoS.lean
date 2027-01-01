@@ -3,6 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.M40MultiLagFactoredInductionHead
+import TheoryLab.NNSubRiemannian.A42MultiTokenMoEAndSelectiveSSM
 
 /-!
 # M44 (`M-5` | `M40 × C01 × A04 × O03`):
@@ -286,7 +287,7 @@ theorem dupLogitCE_eos_period2_counterexample {η : ℝ} (hη : 8 < η) :
   let g : ℝ → ℝ := fun x => η * (selSigmoid x - 1 / 2) - 2 * x
   have hg_cont : Continuous g :=
     (continuous_const.mul ((continuous_const.add (Real.continuous_exp.comp continuous_neg)).inv₀
-      (fun x => by positivity) |>.sub continuous_const)).sub (continuous_const.mul continuous_id)
+      (fun x => by linarith [Real.exp_pos (-x)]) |>.sub continuous_const)).sub (continuous_const.mul continuous_id)
   have hg_small : ∃ a > 0, 0 < g a := by
     have hd : HasDerivAt g (η / 4 - 2) 0 := by
       have h1 := ((hasDerivAt_selSigmoid 0).sub_const (1 / 2 : ℝ)).const_mul η
@@ -349,8 +350,8 @@ theorem hasDerivAt_factoredDupCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w : �
     HasDerivAt (fun u => dupLogitCE p r (u * α)) (α * (selSigmoid (w * α) - π)) w := by
   intro π
   have hd := (hasDerivAt_dupLogitCE hp hr (w * α)).1
-  exact ⟨(hd.comp α ((hasDerivAt_id α).const_mul w)).congr_deriv (by dsimp only [id]; ring),
-         (hd.comp w ((hasDerivAt_id w).mul_const α)).congr_deriv (by dsimp only [id]; ring)⟩
+  exact ⟨(hd.comp α ((hasDerivAt_id α).const_mul w)).congr_deriv (by ring),
+         (hd.comp w ((hasDerivAt_id w).mul_const α)).congr_deriv (by ring)⟩
 
 /-- **Exact `C01` Hyperbola Conservation**: along ANY `C¹` gradient-flow trajectory of
 `L(α, w) = dupLogitCE p r (w * α)`, **`α(t)² - w(t)² = α(0)² - w(0)²`** for ALL `t ∈ ℝ`! -/
@@ -408,7 +409,7 @@ theorem dupDistractorCE_no_finite_min {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (h
   rw [dupDistractorCE_decomp hp hr hM.le a₁ a₂]
   have h1 := (dupLogitCE_eq_entropy_add_kl hp hr (a₁ - a₂)).1
   have h2 : 0 < Real.log (1 + M / (Real.exp a₁ + Real.exp a₂)) :=
-    Real.log_pos (by have : 0 < M / (Real.exp a₁ + Real.exp a₂) := by positivity; linarith)
+    Real.log_pos (lt_add_of_pos_right 1 (div_pos hM (add_pos (Real.exp_pos a₁) (Real.exp_pos a₂))))
   linarith
 
 /-- Symmetric distractor-suppression GD step `a' = a + (η/2) · M / (2 e^a + M)`. -/
