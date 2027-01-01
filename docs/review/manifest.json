@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9214128",
-  "commit_date": "2027-01-01 15:46:40 +0000",
-  "generated_at": "2027-01-01 15:51 UTC",
+  "commit_sha": "dd34e88",
+  "commit_date": "2027-01-01 16:39:56 +0000",
+  "generated_at": "2027-01-01 16:46 UTC",
   "integrity_passed": true,
-  "total_lean_files": 348,
-  "total_lines": 367226,
-  "total_theorems": 2549,
+  "total_lean_files": 349,
+  "total_lines": 369440,
+  "total_theorems": 2558,
   "total_lemmas": 1855,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 54,
     "O": 62,
-    "D": 55,
+    "D": 56,
     "M": 51
   },
   "recent_modules": [
+    {
+      "id": "D54",
+      "title": "D54 (`D-4` | `D47 × D48 × D49 × D51`): — Full-Signal (`β₂ ≠ 0`) Finite-Sample BLT Benign Overfitting & — Matching Two-Sided Expected Variance Lower Bound on Product Gaussian Laws",
+      "theorems": 9,
+      "file": "TheoryLab/NNSubRiemannian/D54FullSignalAndTwoSidedBLT.lean"
+    },
     {
       "id": "M47",
       "title": "M47 (`M-5` | `M46 × C01 × O-2`): — Global Period-2 EoS Limit Cycle Existence for Factored Conflicting-Target Induction Heads — (`η > 1 / (δ* π (1 - π))`), Exact Factored-vs-Unfacto",
@@ -71,26 +77,20 @@
       "title": "M45 (`M-5` | `M44 × M40 × O03`): — Coupled 2-Variable `(a₁, a₂)` Asymmetric (`p ≠ r`) Distractor-Bearing Duplicate-Token GD, — Exact `O(1/t)` Excess-Risk Decay (`O(1/t²)` Margin KL",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/M45CoupledDistractorAndAsymEoS.lean"
-    },
-    {
-      "id": "A52",
-      "title": "A52 (`A-5` | `A51`): — Off-Manifold Asymmetric Coupled Soft-Gate MoE (`r₀ ∈ ℝ, w₀ + w₁ ≠ 0`): — Global Discrete-GD Convergence, Exact Two-Sided `Θ(1/k)` Rate, and Role-Swap Counter",
-      "theorems": 5,
-      "file": "TheoryLab/NNSubRiemannian/A52OffManifoldSoftGateMoE.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 217.8,
-      "est_tokens": 62025
+      "size_kb": 225.1,
+      "est_tokens": 63875
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 38.2,
-      "est_tokens": 10467
+      "size_kb": 46.3,
+      "est_tokens": 12499
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 269.7,
-      "est_tokens": 73376
+      "size_kb": 282.5,
+      "est_tokens": 76709
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1480.5,
-      "est_tokens": 403861
+      "size_kb": 1493.2,
+      "est_tokens": 407195
     }
   }
 }

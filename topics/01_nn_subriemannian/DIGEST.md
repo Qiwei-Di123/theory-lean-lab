@@ -10044,3 +10044,19 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步登记 `M47` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。
   - **本轮 50 分钟运行总小结（`2027-01-01`）**：累计完成并全绿验真 **`O58`**（`O-2`, `8091/8091`, `29/29` axioms clean, `0` warnings, `MATCHES`）、**`A54`**（`A-4`, `8092/8092`, `14/14` axioms clean, `0` warnings, `MATCHES`）、**`M47`**（`M-5`, `8093/8093`, `4/4` axioms clean, `0` warnings, `MINOR_DIFF`）！仓库推进至 **`348` Lean 文件、`4,415` 校验声明、`0 sorry`、`0` 自定义公理**。下轮按均匀轮换建议从 **`D` 支柱（`D54`，如 `D-1` 阶梯 `K ≥ 4` 或 `D-4` 过拟合）** 继续推进！
 
+---
+
+## `D54` 任意全信号（`β₂ ≠ 0`）有限样本良性过拟合与匹配双边方差下界 (`D54FullSignalAndTwoSidedBLT.lean`, `🟢 VERIFIED`, 349 个 Lean 文件 / 8,094 个 Lake 任务)
+- **验证凭证**：commit `dd34e88` · CI run `53167408829` / job `164641503498`（`5m36s`）· `lake build` **`8094/8094` 成功**（`D54FullSignalAndTwoSidedBLT` **`46s`**，`TheoryLab` **`3.0s`**，**0 errors, 0 `sorry`**，4 条轻微 linter 提示：3 处未用 simp 参数与 helper 内 1 处未用参数 `hL₂`）· `check_integrity.py` 通过（`349` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4424 declarations (visited 79742 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**9/9** 条 `D54TwoSidedBLT` 公开声明全部干净）。
+- **一句话白话**：正式补齐 `D51` 留下的两大核心缺口——**（1）去掉了 `β₂ = 0` 的零尾信号假设**：即使真实参数在长尾高维方向上带有任意非零信号 `β₂ ≠ 0`（只要尾信号总能量 `∑ s₂_j β₂_j²` 有限），不要求矩阵可交换的 Woodbury 泄漏界（`spike_leakage_energy_bound`）加上 `D51` 的良性过拟合上界，仍能保证 `λ = 0` 最小范数插值器精确拟合全部 `n` 条带噪样本且超额风险受控于 `2 · d51Rhs + (4 + M/64 + 72 M² (k/n)) ∑ s₂_j β₂_j²`（三因子乘积高斯测度下概率 `≥ 1 - 4 e^{-s₁t} - 5 e^{-s₂t} - 4 e^{-sε}`）；**（2）补上匹配的双边方差下界**：先严格证出高斯二次型期望恒等式 `∫ εᵀ B ε = tr(B)`，再用正交补投影 `P_W = I_n - Z₁(Z₁ᵀ Z₁)⁻¹ Z₁ᵀ`（`tr(P_W) = n - k`）把主特征子空间与尾空间方差下界拆开，证出在高尖峰区（`∀ j, S_k/n ≤ s₁_j`）噪声风险的条件期望 `∫ ε, R(b^{(ε)})` 至少为 `σ² (k/(72 n) + 2(n-k) Q_k/(9 S_k²))`（与 Bartlett–Long–Lugosi–Tsigler 的 `Ω(σ² [k/n + (n-k)/R_k(Σ)])` 阶完全匹配！概率 `≥ 1 - 2 e^{-s₁t} - 2 e^{-s₂t} - e^{-s_L}`）。
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - `β₂` 尾信号偏置项使用的是 `O(1)` 系数 `4 + M/64 + 72 M² (k/n)`（由 `(a+b)² ≤ 2a² + 2b²` 能量拆分得到），因此给出的是受控常数倍风险界，**并未**证出完整 BLT 中随 `R_k` 增大趋向 `0` 的尖锐尾信号收缩率。
+  - 方差下界锁死的是对噪声 `ε` 的**条件期望** `∫ ε, R(b^{(ε)}) ∂stdGaussMeasure n`，而非对 `ε` 的高概率下界；设计阵假设仍为对角协方差高斯矩阵与 `λ = 0` 线性最小范数插值器，尚未扩展到非线性神经网络或完整 Marchenko–Pastur 谱体收敛。
+- **极简具体例子（`d54_full_signal_and_two_sided_blt_witness`）**：
+  - 取 `n = 2000, k = 1, q = 2,000,000, s₁ = ![1], s₂ = 1/(2×10⁶), β₁ = ![1], β₂ = 1`（尾信号总能量 `∑ s₂_j β₂_j² = 1`）, `σ = 1`：
+  - 上界：以概率 `≥ 1 - 13 e^{-4} ≈ 0.762 > 0` 精确插值全部 `2000` 个含噪标签，且超额风险 `≤ 13`；
+  - 下界：以概率 `≥ 1 - 5 e^{-2} ≈ 0.323 > 0` 条件期望噪声风险 `≥ 1/144000 + 1999/9000000 ≈ 2.29 × 10⁻⁴`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`integral_stdGauss_quadForm` = **`IDENTITY` / `EXACT_INSTANCE`**；其余 7 条通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**（相对其各自陈述的非渐近界）；`d54_full_signal_and_two_sided_blt_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`D-4`** 同步登记 `D54` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`349` Lean 文件、`4,424` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮轮换支柱为 **`O`（`O59` 重要性采样 `PAGE` 草稿已本地就绪，待 CI 编译验真）**。
+
