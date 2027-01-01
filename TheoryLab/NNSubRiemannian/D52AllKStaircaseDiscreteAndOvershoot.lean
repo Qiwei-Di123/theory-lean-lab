@@ -73,8 +73,10 @@ lemma exists_first_exit_deriv_nonneg {f f' : ℝ → ℝ} {B t : ℝ}
     set s := t0 - min (δ / 2) (t0 / 2)
     have hs_mem : s ∈ Set.Ico (0 : ℝ) t0 := ⟨by linarith [min_le_right (δ / 2) (t0 / 2)],
       by linarith [lt_min (by linarith : 0 < δ / 2) (by linarith : 0 < t0 / 2)]⟩
-    have hws := hball (by rw [Real.dist_eq, abs_of_neg (by linarith [hs_mem.2])]
-                          linarith [min_le_left (δ / 2) (t0 / 2)])
+    have hdist : dist s t0 < δ := by
+      rw [Real.dist_eq, abs_of_neg (by linarith [hs_mem.2])]
+      dsimp only [s]; linarith [min_le_left (δ / 2) (t0 / 2)]
+    have hws := hball hdist
     rw [Real.dist_eq] at hws
     linarith [(abs_lt.mp hws).1, hbelow s hs_mem]
   have ht0_lt : t0 < t := lt_of_le_of_ne ht0S.1.2 fun heq => by rw [heq] at hft0; linarith
@@ -85,12 +87,16 @@ lemma exists_first_exit_deriv_nonneg {f f' : ℝ → ℝ} {B t : ℝ}
   have hderiv_nn : 0 ≤ f' t0 := by
     by_contra hneg; push_neg at hneg
     have hmem_ev := (hf t0).tendsto_slope_zero_left.eventually (Iio_mem_nhds hneg)
-    obtain ⟨δ, hδ, hmem⟩ := Metric.eventually_nhdsWithin_iff.mp hmem_ev
+    rw [Metric.mem_nhdsWithin_iff] at hmem_ev
+    obtain ⟨δ, hδ, hmem⟩ := hmem_ev
     set ε := min (δ / 2) (t0 / 2)
     have hε_pos : 0 < ε := lt_min (by linarith) (by linarith)
-    have hslope_neg : (-ε)⁻¹ * (f (t0 + -ε) - f t0) < 0 :=
-      hmem (by rw [Real.dist_eq, sub_zero, abs_neg, abs_of_pos hε_pos]; linarith [min_le_left (δ / 2) (t0 / 2)])
-        (by linarith)
+    have hball_mem : -ε ∈ Metric.ball (0 : ℝ) δ ∩ Set.Iio 0 :=
+      ⟨by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_neg, abs_of_pos hε_pos]
+          dsimp only [ε]; linarith [min_le_left (δ / 2) (t0 / 2)], by linarith⟩
+    have hslope_neg : (-ε)⁻¹ * (f (t0 + -ε) - f t0) < 0 := by
+      have h := hmem hball_mem
+      simpa [smul_eq_mul] using h
     have hslope_nn : 0 ≤ (-ε)⁻¹ * (f (t0 + -ε) - f t0) := by
       have h1 : f (t0 + -ε) ≤ B := hle_all (t0 + -ε) ⟨by linarith [min_le_right (δ / 2) (t0 / 2)], by linarith⟩
       rw [hft0, inv_neg, neg_mul]
@@ -188,8 +194,9 @@ theorem staircase_all_K_discrete_sequential_unlock {K : ℕ} (hK : 1 ≤ K) {η 
       · intro k hk
         rw [hw_succ t]; unfold stairGDStep
         have hk0 : w t k = 0 := hzero k (by omega)
+        have htK : t < K := by omega
         have hprev0 : stairPrevProd (w t) k = 0 :=
-          stairPrevProd_eq_zero_of_lt (w t) (j := ⟨t, by omega⟩) (by omega) (hzero ⟨t, by omega⟩ le_rfl)
+          stairPrevProd_eq_zero_of_lt (w t) (j := ⟨t, htK⟩) (by dsimp only; omega) (hzero ⟨t, htK⟩ le_rfl)
         rw [hk0, stairNegGrad_eq_prev_sum, hprev0, zero_mul, mul_zero, add_zero]
       · intro k hk
         rw [hw_succ t]; unfold stairGDStep
@@ -217,7 +224,7 @@ theorem staircase_all_K_discrete_sequential_unlock {K : ℕ} (hK : 1 ≤ K) {η 
             refine lt_of_lt_of_le ?_ (Finset.single_le_sum (f := fun m : Fin K =>
               if k.val ≤ m.val then (1 - prefixProdW (w t) m.val) * stairTailProd (w t) k m.val else 0)
               (fun m _ => by
-                split_ifs
+                dsimp only; split_ifs
                 · exact mul_nonneg (by linarith [(hp_bd m).2])
                     (Finset.prod_nonneg fun j _ => by split_ifs; exact (hw_nonneg j).1; norm_num)
                 · exact le_rfl) (Finset.mem_univ k))
@@ -255,13 +262,13 @@ theorem staircase_all_K_gf_w0_ceiling {K : ℕ} (hK : 0 < K)
     unfold prefixProdW
     rw [Finset.prod_eq_single ⟨0, hK⟩]
     · simp [hwt0]
-    · intro j _ hj; have : ¬ (j.val ≤ 0) := fun h => hj (Fin.ext (by omega)); simp [this]
+    · intro j _ hj; have : ¬ (j.val ≤ 0) := fun h => hj (Fin.ext (by dsimp only; omega)); simp [this]
     · intro h; exact absurd (Finset.mem_univ _) h
   have hsum_neg : ∑ m : Fin K, (if (0 : ℕ) ≤ m.val then (1 - prefixProdW (w t0) m.val) *
       prefixProdW (w t0) m.val else 0) < 0 := by
     have hsplit : ∑ m : Fin K, (if (0 : ℕ) ≤ m.val then (1 - prefixProdW (w t0) m.val) *
         prefixProdW (w t0) m.val else 0) =
-        (B - B ^ 2) + ∑ m ∈ Finset.univ.erase ⟨0, hK⟩,
+        (B - B ^ 2) + ∑ m ∈ Finset.univ.erase (⟨0, hK⟩ : Fin K),
           (1 - prefixProdW (w t0) m.val) * prefixProdW (w t0) m.val := by
       simp only [Nat.zero_le, ↓reduceIte]
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ⟨0, hK⟩), hp0]; ring
@@ -289,10 +296,10 @@ lemma k2_grad_exact (w : Fin 2 → ℝ) :
   have hp0 : prefixProdW w 0 = w 0 := by unfold prefixProdW; rw [Fin.prod_univ_two]; norm_num
   have hp1 : prefixProdW w 1 = w 0 * w 1 := by unfold prefixProdW; rw [Fin.prod_univ_two]; norm_num
   refine ⟨?_, ?_, hp0, hp1⟩
-  · unfold stairNegGrad; rw [Fin.sum_univ_two, hp0, hp1]
-    unfold prodExcept; rw [Fin.prod_univ_two, Fin.prod_univ_two]; norm_num
-  · unfold stairNegGrad; rw [Fin.sum_univ_two, hp0, hp1]
-    unfold prodExcept; rw [Fin.prod_univ_two, Fin.prod_univ_two]; norm_num
+  · simp only [stairNegGrad, prodExcept, Fin.sum_univ_two, Fin.prod_univ_two,
+      Fin.val_zero, Fin.val_one, hp0, hp1]; norm_num; ring
+  · simp only [stairNegGrad, prodExcept, Fin.sum_univ_two, Fin.prod_univ_two,
+      Fin.val_zero, Fin.val_one, hp0, hp1]; norm_num; ring
 
 /-- **Complete Zero-Hypothesis `K = 2` Discharge of `D50`**:
 From exact zero `w(0) = (0, 0)` with only `∀ t ≥ 0, ∀ i, 0 ≤ w t i` (ZERO upper bounds `hbound`
@@ -332,12 +339,13 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
   have hL_eq_zero : ∀ s ≥ 0, w s 0 = 1 → w s 1 = 1 → ∀ u ≥ s, w u 0 * w u 1 = 1 := by
     intro s hs hx1 hy1 u hu
     have hLs : L s = 0 := by
-      dsimp only [L]; unfold staircaseLoss; rw [Fin.sum_univ_two, (k2_grad_exact _).2.2.1,
+      dsimp only [L]; unfold staircaseLoss
+      rw [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, (k2_grad_exact _).2.2.1,
         (k2_grad_exact _).2.2.2, hx1, hy1]; norm_num
     have hLu_le : L u ≤ 0 := (hL_anti hs (le_trans hs hu) hu).trans_eq hLs
     have hterm : (w u 0 * w u 1 - 1) ^ 2 ≤ 0 := by
       dsimp only [L] at hLu_le; unfold staircaseLoss at hLu_le
-      rw [Fin.sum_univ_two, (k2_grad_exact _).2.2.1, (k2_grad_exact _).2.2.2] at hLu_le
+      rw [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, (k2_grad_exact _).2.2.1, (k2_grad_exact _).2.2.2] at hLu_le
       nlinarith [sq_nonneg (w u 0 - 1)]
     nlinarith [sq_nonneg (w u 0 * w u 1 - 1)]
   -- (1) `w t 0 ≤ 5/4` for all `t ≥ 0`
@@ -375,7 +383,7 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
               have hsI := interior_subset hs
               nlinarith [hall1 s hsI, hnn s hsI.1 0])
         have hge := hmono ⟨le_rfl, ht0_nn'⟩ ⟨ht0_nn', le_rfl⟩ ht0_nn'
-        rw [hw0 0, hw0 1] at hge; norm_num at hge; linarith
+        dsimp only at hge; rw [hw0 0, hw0 1] at hge; norm_num at hge; linarith
       · push_neg at hall1
         obtain ⟨s1, hs1, hxs1⟩ := hall1
         set R : Set ℝ := {s ∈ Set.Icc (0 : ℝ) t0 | 1 ≤ w s 0}
@@ -393,10 +401,13 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
           by_contra hgt1; push_neg at hgt1
           obtain ⟨δ, hδ, hball⟩ := Metric.continuousAt_iff.mp (hx_ode s0).continuousAt (w s0 0 - 1) (by linarith)
           set u := s0 + min (δ / 2) ((t0 - s0) / 2)
-          have hu_mem : u ∈ Set.Ioc s0 t0 := ⟨by linarith [lt_min (by linarith) (by linarith : 0 < (t0 - s0) / 2)],
-            by linarith [min_le_right (δ / 2) ((t0 - s0) / 2)]⟩
-          have hwu := hball (by rw [Real.dist_eq, abs_of_pos (by linarith [hu_mem.1])]
-                                linarith [min_le_left (δ / 2) ((t0 - s0) / 2)])
+          have hu_mem : u ∈ Set.Ioc s0 t0 :=
+            ⟨by dsimp only [u]; linarith [lt_min (by linarith : 0 < δ / 2) (by linarith : 0 < (t0 - s0) / 2)],
+             by dsimp only [u]; linarith [min_le_right (δ / 2) ((t0 - s0) / 2)]⟩
+          have hdist : dist u s0 < δ := by
+            rw [Real.dist_eq, abs_of_pos (by linarith [hu_mem.1])]
+            dsimp only [u]; linarith [min_le_left (δ / 2) ((t0 - s0) / 2)]
+          have hwu := hball hdist
           rw [Real.dist_eq] at hwu
           linarith [(abs_lt.mp hwu).1, hbelow u hu_mem]
         have hmono : MonotoneOn (fun s => w s 0 ^ 2 - w s 1 ^ 2) (Set.Icc s0 t0) :=
@@ -406,7 +417,8 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
             (fun s hs => by
               rw [(hbal_ode s).deriv]
               have hsI := interior_subset hs
-              have hlt1 : w s 0 < 1 := hbelow s ⟨(by simpa [interior_Icc] using hs).1, hsI.2⟩
+              rw [interior_Icc] at hs
+              have hlt1 : w s 0 < 1 := hbelow s ⟨hs.1, hsI.2⟩
               nlinarith [hnn s (le_trans hs0R.1.1 hsI.1) 0])
         have hbal_ge : w s0 0 ^ 2 - w s0 1 ^ 2 ≤ w t0 0 ^ 2 - w t0 1 ^ 2 :=
           hmono ⟨le_rfl, hs0_lt.le⟩ ⟨hs0_lt.le, le_rfl⟩ hs0_lt.le
@@ -429,7 +441,7 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
               have hsI := interior_subset hs
               nlinarith [hall1 s hsI, hnn s hsI.1 0])
         have hge := hmono ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
-        rw [hw0 0, hw0 1] at hge; norm_num at hge; nlinarith [hnn t ht 0, hnn t ht 1]
+        dsimp only at hge; rw [hw0 0, hw0 1] at hge; norm_num at hge; nlinarith [hnn t ht 0, hnn t ht 1]
       · push_neg at hall1
         obtain ⟨s1, hs1, hxs1⟩ := hall1
         set R : Set ℝ := {s ∈ Set.Icc (0 : ℝ) t | 1 ≤ w s 0}
@@ -447,10 +459,13 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
           by_contra hgt1; push_neg at hgt1
           obtain ⟨δ, hδ, hball⟩ := Metric.continuousAt_iff.mp (hx_ode s0).continuousAt (w s0 0 - 1) (by linarith)
           set u := s0 + min (δ / 2) ((t - s0) / 2)
-          have hu_mem : u ∈ Set.Ioc s0 t := ⟨by linarith [lt_min (by linarith) (by linarith : 0 < (t - s0) / 2)],
-            by linarith [min_le_right (δ / 2) ((t - s0) / 2)]⟩
-          have hwu := hball (by rw [Real.dist_eq, abs_of_pos (by linarith [hu_mem.1])]
-                                linarith [min_le_left (δ / 2) ((t - s0) / 2)])
+          have hu_mem : u ∈ Set.Ioc s0 t :=
+            ⟨by dsimp only [u]; linarith [lt_min (by linarith : 0 < δ / 2) (by linarith : 0 < (t - s0) / 2)],
+             by dsimp only [u]; linarith [min_le_right (δ / 2) ((t - s0) / 2)]⟩
+          have hdist : dist u s0 < δ := by
+            rw [Real.dist_eq, abs_of_pos (by linarith [hu_mem.1])]
+            dsimp only [u]; linarith [min_le_left (δ / 2) ((t - s0) / 2)]
+          have hwu := hball hdist
           rw [Real.dist_eq] at hwu
           linarith [(abs_lt.mp hwu).1, hbelow u hu_mem]
         have hys0 : w s0 1 ≤ 1 := by have := hp1_ub s0 hs0R.1.1; rw [hxs0, one_mul] at this; exact this
@@ -461,10 +476,11 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
             (fun s hs => by
               rw [(hbal_ode s).deriv]
               have hsI := interior_subset hs
-              have hlt1 : w s 0 < 1 := hbelow s ⟨(by simpa [interior_Icc] using hs).1, hsI.2⟩
+              rw [interior_Icc] at hs
+              have hlt1 : w s 0 < 1 := hbelow s ⟨hs.1, hsI.2⟩
               nlinarith [hnn s (le_trans hs0R.1.1 hsI.1) 0])
         have hge := hmono ⟨le_rfl, hs0_lt.le⟩ ⟨hs0_lt.le, le_rfl⟩ hs0_lt.le
-        rw [hxs0] at hge; nlinarith [hnn s0 hs0R.1.1 1, hnn t ht 0, hnn t ht 1]
+        dsimp only at hge; rw [hxs0] at hge; nlinarith [hnn s0 hs0R.1.1 1, hnn t ht 0, hnn t ht 1]
   have hbound : ∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i ∧ w t i ≤ 5 / 4 := fun t ht i => by
     fin_cases i
     · exact ⟨hnn t ht 0, hx_ub t ht⟩
@@ -472,17 +488,18 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
   have htail : ∀ t ≥ 0, ∀ r : Fin 2, prefixProdW (w t) r.val < 1 / 2 →
       ∀ m : Fin 2, r.val ≤ m.val → prefixProdW (w t) m.val ≤ 1 := fun t ht r hr m hrm => by
     fin_cases m
-    · have hr0 : r = 0 := Fin.ext (by omega)
-      subst hr0; linarith
-    · rw [(k2_grad_exact (w t)).2.2.2]; exact hp1_ub t ht
+    · dsimp only at hrm ⊢; rw [Fin.val_zero] at hrm ⊢
+      have hr0 : r = 0 := Fin.ext (by change r.val = 0; omega)
+      subst hr0; rw [Fin.val_zero] at hr; exact hr.le.trans (by norm_num)
+    · dsimp only; rw [Fin.val_one, (k2_grad_exact (w t)).2.2.2]; exact hp1_ub t ht
   have hd50 := staircase_all_K_global_gf_exp_conv (K := 2) (by norm_num) (B := 5 / 4) (by norm_num)
     hode hbound htail
   have hL0 : L 0 = 1 := by
     dsimp only [L]; unfold staircaseLoss
-    rw [Fin.sum_univ_two, (k2_grad_exact _).2.2.1, (k2_grad_exact _).2.2.2, hw0 0, hw0 1]; norm_num
+    rw [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, (k2_grad_exact _).2.2.1, (k2_grad_exact _).2.2.2, hw0 0, hw0 1]; norm_num
   obtain ⟨T, hT0, hTbd, hLT, hdec, hLlim, hwlim⟩ := hd50.2
   refine ⟨fun t ht => ⟨hx_ub t ht, hy_ub t ht, by rw [(k2_grad_exact (w t)).2.2.2]; exact hp1_ub t ht⟩,
-    T, hT0, by rw [hL0] at hTbd; norm_num at hTbd; exact hTbd, hLT,
+    T, hT0, by dsimp only [L] at hL0; rw [hL0] at hTbd; norm_num at hTbd; exact hTbd, hLT,
     fun t ht => by simpa [show (t - T) / (8 * ((5 / 4 : ℝ) ^ 2)) = (2 * (t - T)) / 25 by ring] using hdec t ht,
     hLlim, hwlim⟩
 
