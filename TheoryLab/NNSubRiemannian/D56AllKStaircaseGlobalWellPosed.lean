@@ -737,7 +737,9 @@ theorem staircase_all_K_ge2_no_global_twosided_ode_from_zero {K : ℕ} (hK : 2 �
       set S : Set ℝ := {s ∈ Icc δ 3 | ∃ j : Fin K, ψ s j ≤ 0}
       have hS_closed : IsClosed S :=
         isClosed_Icc.inter (by
-          convert isClosed_iUnion_of_finite (fun j : Fin K => isClosed_le (hψ_cont j) continuous_const) using 1
+          have hcl : IsClosed (⋃ j : Fin K, {s : ℝ | ψ s j ≤ (0 : ℝ)}) :=
+            isClosed_iUnion_of_finite fun j => isClosed_le (hψ_cont j) continuous_const
+          convert hcl using 1
           ext s; simp)
       have hS_bdd : BddBelow S := ⟨δ, fun _ hs => hs.1.1⟩
       set s₁ : ℝ := sInf S
