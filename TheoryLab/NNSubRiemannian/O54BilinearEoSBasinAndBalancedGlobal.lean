@@ -338,7 +338,7 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
         calc |-2 * (1 + R) * b + (1 + R) ^ 2|
             ≤ |-2 * (1 + R) * b| + |(1 + R) ^ 2| := abs_add_le _ _
           _ = 2 * |1 + R| * |b| + (1 + R) ^ 2 := by
-              rw [abs_mul, abs_mul, abs_of_neg (by norm_num : (-2 : ℝ) < 0), abs_of_nonneg (sq_nonneg _)]; ring
+              rw [abs_mul, abs_mul, abs_of_neg (by norm_num : (-2 : ℝ) < 0), abs_of_nonneg (sq_nonneg (1 + R))]; ring
           _ ≤ 2 * 7 * 1 + 49 :=
               add_le_add (mul_le_mul (mul_le_mul_of_nonneg_left h1pR (by norm_num)) hb1 (abs_nonneg b) (by norm_num)) h1pR_sq
           _ = 63 := by norm_num
@@ -402,7 +402,7 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
   refine ⟨δ, K, ρ, hδ_pos, hK1, hρ_pos, hρ_lt1, fun A B hB0 hball => ?_⟩
   have hA_le : |A - u₁| ≤ δ := by nlinarith
   have hB_le : B ≤ δ := by nlinarith [abs_nonneg (A - u₁)]
-  have hδ_lt : δ < min 1 (min r1 r2) := by dsimp only [δ]; linarith
+  have hδ_lt : δ < min 1 (min r1 r2) := by dsimp only [δ]; linarith [lt_min one_pos (lt_min hr1_pos hr2_pos)]
   have hA_1 : |A - u₁| ≤ 1 := hA_le.trans (hδ_lt.le.trans (min_le_left _ _))
   have hB_1 : |B| ≤ 1 := by rw [abs_of_nonneg hB0]; exact hB_le.trans (hδ_lt.le.trans (min_le_left _ _))
   have hA_r1 : |A - u₁| < r1 := lt_of_le_of_lt hA_le (lt_of_lt_of_le hδ_lt ((min_le_right _ _).trans (min_le_left _ _)))
