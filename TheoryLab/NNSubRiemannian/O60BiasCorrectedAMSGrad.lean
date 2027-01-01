@@ -743,7 +743,22 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
       mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun ω _ => hmain_ω ω) (inv_nonneg.mpr hposN.le)
     rw [havg_add, havg_add, havg_add, havg_add, havg_const,
       havg_mul, havg_sum, havg_sum, havg_mul, havg_sum, havg_mul, havg_sum] at h1
-    simp_rw [hzero1, hzero2, hzero3, Finset.sum_const_zero, mul_zero, add_zero] at h1
+    have hsum1 : ∑ t : Fin T, expFinNT (fun ω : Fin T → Fin n =>
+        vdot (gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)
+          (fun i => pOf ω t.val i * (g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x i -
+            gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x i))) = 0 :=
+      Finset.sum_eq_zero fun t _ => hzero1 t
+    have hsum2 : ∑ t : Fin T, expFinNT (fun ω : Fin T → Fin n =>
+        vdot (gradF (zOf ω t.val) - gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)
+          (fun i => -η * (pOf ω t.val i * (g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x i -
+            gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x i)))) = 0 :=
+      Finset.sum_eq_zero fun t _ => hzero2 t
+    have hsum3 : ∑ t : Fin T, expFinNT (fun ω : Fin T → Fin n =>
+        vdot (gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)
+          (g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x -
+            gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) = 0 :=
+      Finset.sum_eq_zero fun t _ => hzero3 t
+    rw [hsum1, hsum2, hsum3] at h1
     have hvs : ∑ t : Fin T, expFinNT (fun ω : Fin T → Fin n =>
         sqNorm (g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x -
           gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤ (T : ℝ) * σ ^ 2 :=
@@ -766,7 +781,7 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
         4 * (d : ℝ) * (pHi - pLo) * ((1 + α) * G ^ 2 + 3 * L * (1 + α ^ 2) * η * pHi * G ^ 2) / (pLo * T) +
         4 * (d : ℝ) * pHi * G ^ 2 * (α + 3 * L * η * pHi * α) / (pLo * T) +
         4 * η * (L * pHi ^ 2 + L ^ 2 * α ^ 2 * η * pHi ^ 4 / (2 * pLo)) / pLo * σ ^ 2 := by
-        dsimp only [cG]; field_simp [hη.ne', hpLo_pos.ne', hT_pos.ne']; ring
+        dsimp only [cG]; field_simp [hη.ne', hpLo_pos.ne', hT_pos.ne']
 
 /-! ### 3. Explicit `O(1 / √T)` Tuned Corollary -/
 
@@ -1038,7 +1053,7 @@ theorem rkk_bc_adam_wrong_way_drift :
 
 private lemma bcAms1D_v_eq_and_vh (t : ℕ) :
     (bcAms1D rkkSeq (1 / 4) (1 / 10) 1 t).2.1 ≤ 9 * (1 - (1 / 4 : ℝ) ^ t) ∧
-    (∀ ht : 1 ≤ t, (bcAms1D rkkSeq (1 / 4) (1 / 10) 1 t).2.2 = 9) := by
+    (1 ≤ t → (bcAms1D rkkSeq (1 / 4) (1 / 10) 1 t).2.2 = 9) := by
   induction t with
   | zero => exact ⟨by simp [bcAms1D], fun h => by omega⟩
   | succ t ih =>
