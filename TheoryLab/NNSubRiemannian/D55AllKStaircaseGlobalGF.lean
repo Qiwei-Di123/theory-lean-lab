@@ -254,7 +254,7 @@ private lemma prefixProdW_ge_pow_d55 {K : ℕ} {w : Fin K → ℝ} {ε : ℝ}
       · intro a _ b _ hab
         have hval := congr_arg Fin.val hab; dsimp only at hval; exact Fin.ext hval
       · intro r _
-        refine ⟨⟨r.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩, ?_⟩
+        refine ⟨⟨r.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp only; omega⟩, ?_⟩
         ext; rfl
     simpa using hbij
   calc ε ^ (k + 1) = ∏ _j ∈ S, ε := by simp [hcard]
@@ -285,11 +285,11 @@ private lemma stairNegGrad_le_K_prev_d55 {K : ℕ} {w : Fin K → ℝ}
           unfold stairTailProd
           refine Finset.prod_le_one (fun j _ => by
             by_cases h : i.val < j.val ∧ j.val ≤ m.val
-            · simp only [h, ↓reduceIte]; exact (hw01 j).1
-            · simp only [h, ↓reduceIte]; norm_num) fun j _ => by
+            · simp only [h]; exact (hw01 j).1
+            · simp only [h]; norm_num) fun j _ => by
             by_cases h : i.val < j.val ∧ j.val ≤ m.val
-            · simp only [h, ↓reduceIte]; exact (hw01 j).2
-            · simp only [h, ↓reduceIte]; norm_num
+            · simp only [h]; exact (hw01 j).2
+            · simp only [h]; norm_num
         have hq_le : prodExcept w m.val i ≤ stairPrevProd w i := by
           rw [prodExcept_eq_prev_mul_tail w i him]
           calc stairPrevProd w i * stairTailProd w i m.val
@@ -813,7 +813,7 @@ theorem staircase_all_K_gf_quad_lower_barrier {K : ℕ} {w : ℝ → Fin K → �
   have hcasc : ∀ k : ℕ, ∀ hk : k < K,
       3 * (w s ⟨0, hK⟩ / 3) ^ (2 ^ k) ≤ w s ⟨k, hk⟩ := by
     intro k; induction k with
-    | zero => intro hk; norm_num
+    | zero => intro hk; simp only [pow_zero, pow_one]; linarith
     | succ k ih =>
       intro hsk
       have hk : k < K := Nat.lt_of_succ_lt hsk
@@ -1012,7 +1012,6 @@ theorem d55_all_k_staircase_witness :
     have hlo_all : ∀ t ≥ stairLowerTime (1 / 2592) 3, ∀ i : Fin 4,
         (1 / 2592 : ℝ) ≤ w t i ∧ w t i ≤ 6 := by
       have h4 := hlo.2.2.2
-      dsimp only at h4
       have hB4 : Real.sqrt ((4 : ℕ) : ℝ) * (1 + Real.sqrt ((4 : ℕ) : ℝ)) = 6 := by
         rw [Nat.cast_ofNat, hsqrt4]; norm_num
       have hε4 : (1 : ℝ) / (2 * (6 : ℝ) ^ 4) = 1 / 2592 := by norm_num
