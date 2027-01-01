@@ -45,8 +45,8 @@ Closes the random label-noise gap listed under `FRAMEWORK.md` **`D-4`** (*"open:
    - Proves `𝔼_{Z, ε}[‖(1/n) Zᵀ ε‖₂²] = p / n` identically for ALL `n, p ≥ 1` (confirming that
      the `√(p / n)` rate is unimprovable up to constants);
    - Concrete witness `d49_random_design_ridge_witness` (`p = 2, n = 1000, Σ = diag(4, 1), λ = 1,
-     σ = 1, β* = ![1, 0], s_X = s_ε = 2`: `ℙ ≥ 1 - 3 e^{-2}`, `‖n⁻¹ Xᵀ ε‖₂ < 1/4`,
-     `‖β_hat - β_pop‖₂ < 9/4`, exact isotropic variance `2 / 1000 = 1 / 500`).
+     σ = 1, β* = ![1, 0], s_X = s_ε = 2`: `ℙ ≥ 1 - 3 e^{-2}`, `‖n⁻¹ Xᵀ ε‖₂ ≤ 1/4`,
+     `‖β_hat - β_pop‖₂ ≤ 9/4`, exact isotropic variance `2 / 1000 = 1 / 500`).
 -/
 
 open scoped BigOperators Matrix ENNReal
@@ -296,8 +296,7 @@ theorem fixed_design_noise_tail {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p)
           show Qᵀ.mulVec (Q.mulVec (Pi.single k 1)) = Pi.single k 1 by
             rw [Matrix.mulVec_mulVec, hQ2, Matrix.one_mulVec]]
       ext i
-      simp [Matrix.mulVec, dotProduct, Matrix.mulVec_diagonal, Pi.single_apply]
-      ring
+      simp [Matrix.mulVec, dotProduct, Matrix.diagonal_apply, Pi.single_apply]; ring
   have hμ_nn : ∀ k : Fin n, 0 ≤ μ k := fun k => by
     set q := Q.mulVec (Pi.single k 1)
     have hdp : dotProduct q (A.mulVec q) = μ k := by
@@ -502,8 +501,8 @@ theorem ridge_random_noise_decomp {n p : ℕ}
         (sampleCov n p X - Sig).mulVec βPop + Sig.mulVec βStar := by
       rw [Matrix.sub_mulVec, ← hPop, Matrix.add_mulVec, Matrix.add_mulVec]
       ext i; simp only [Pi.add_apply, Pi.sub_apply]; ring
-    rw [hsub_pop, Matrix.sub_mulVec]
-    ext i; simp only [Pi.add_apply, Pi.sub_apply, Matrix.sub_mulVec]; ring
+    rw [hsub_pop, Matrix.sub_mulVec, Matrix.mulVec_sub, Matrix.mulVec_sub]
+    ext i; simp only [Pi.add_apply, Pi.sub_apply]; ring
   have htri : ∀ u v : Fin p → ℝ, euclNorm (u + v) ≤ euclNorm u + euclNorm v := fun u v => by
     have hcs := abs_dotProduct_le_euclNorm_mul u v
     have hsq : euclNormSq (u + v) ≤ (euclNorm u + euclNorm v) ^ 2 := by
@@ -706,24 +705,22 @@ theorem random_design_ridge_full_hp {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
       rw [heq, Measure.prod_prod, measure_univ, mul_one]
       exact hconc
     have h2 : μ BadNoise ≤ ENNReal.ofReal (Real.exp (-sε)) := by
+      let fBN : (Fin (n * p) → ℝ) × (Fin n → ℝ) → ℝ≥0∞ := BadNoise.indicator 1
       have hlint : μ BadNoise =
-          ∫⁻ z, ∫⁻ ε, BadNoise.indicator (1 : _ → ℝ≥0∞) (z, ε) ∂(stdGaussMeasure n)
-            ∂(stdGaussMeasure (n * p)) := by
+          ∫⁻ z, ∫⁻ ε, fBN (z, ε) ∂(stdGaussMeasure n) ∂(stdGaussMeasure (n * p)) := by
         rw [← lintegral_indicator_one hBadN_meas]
-        exact MeasureTheory.lintegral_prod _ (measurable_const.indicator hBadN_meas).aemeasurable
+        exact MeasureTheory.lintegral_prod fBN (measurable_const.indicator hBadN_meas).aemeasurable
       rw [hlint]
       have hpt : ∀ z : Fin (n * p) → ℝ,
-          ∫⁻ ε, BadNoise.indicator (1 : _ → ℝ≥0∞) (z, ε) ∂(stdGaussMeasure n) ≤
-            ENNReal.ofReal (Real.exp (-sε)) := fun z => by
+          ∫⁻ ε, fBN (z, ε) ∂(stdGaussMeasure n) ≤ ENNReal.ofReal (Real.exp (-sε)) := fun z => by
         by_cases hz : z ∈ GX
-        · have hset : (fun ε => BadNoise.indicator (1 : _ → ℝ≥0∞) (z, ε)) =
-              {ε | δEps < euclNorm ((n : ℝ)⁻¹ • (Xof z)ᵀ.mulVec ε)}.indicator 1 := by
+        · have hset : (fun ε => fBN (z, ε)) =
+              {ε : Fin n → ℝ | δEps < euclNorm ((n : ℝ)⁻¹ • (Xof z)ᵀ.mulVec ε)}.indicator 1 := by
             funext ε; by_cases h : δEps < euclNorm ((n : ℝ)⁻¹ • (Xof z)ᵀ.mulVec ε) <;>
-              simp [BadNoise, hz, h]
+              simp [fBN, BadNoise, hz, h]
           have hmeas_sl : MeasurableSet {ε : Fin n → ℝ | δEps < euclNorm ((n : ℝ)⁻¹ • (Xof z)ᵀ.mulVec ε)} :=
-            (isOpen_lt continuous_const (Real.continuous_sqrt.comp (continuous_finset_sum _ fun i _ =>
-              (continuous_const.mul (continuous_finset_sum _ fun r _ => continuous_const.mul (continuous_apply r))).mul
-                (continuous_const.mul (continuous_finset_sum _ fun r _ => continuous_const.mul (continuous_apply r)))))).measurableSet
+            (isOpen_lt continuous_const
+              (hnoise_cont.comp (continuous_const.prodMk continuous_id))).measurableSet
           rw [hset, lintegral_indicator_one hmeas_sl]
           have hOp_hat : OpNormLe (sampleCov n p (Xof z)) (L * (1 + εX)) := fun v => by
             have htri : ∀ u w : Fin p → ℝ, euclNorm (u + w) ≤ euclNorm u + euclNorm w := fun u w => by
@@ -739,11 +736,10 @@ theorem random_design_ridge_full_hp {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
             rw [heq]
             linarith [htri _ _, hz v, hOp v]
           exact fixed_design_noise_tail hn hp (Xof z) (by positivity) hOp_hat hsε
-        · have hzero : (fun ε => BadNoise.indicator (1 : _ → ℝ≥0∞) (z, ε)) = 0 := by
-            funext ε; simp [BadNoise, hz]
+        · have hzero : (fun ε => fBN (z, ε)) = fun _ => 0 := by
+            funext ε; simp [fBN, BadNoise, hz]
           rw [hzero, lintegral_zero]; exact zero_le _
-      calc ∫⁻ z, ∫⁻ ε, BadNoise.indicator (1 : _ → ℝ≥0∞) (z, ε) ∂(stdGaussMeasure n)
-              ∂(stdGaussMeasure (n * p))
+      calc ∫⁻ z, ∫⁻ ε, fBN (z, ε) ∂(stdGaussMeasure n) ∂(stdGaussMeasure (n * p))
           ≤ ∫⁻ _z, ENNReal.ofReal (Real.exp (-sε)) ∂(stdGaussMeasure (n * p)) :=
             lintegral_mono hpt
         _ = ENNReal.ofReal (Real.exp (-sε)) := by simp [measure_univ]
@@ -1032,7 +1028,7 @@ theorem d49_random_design_ridge_witness :
       have harg : 4 * (1 + εX) * (2 + 2 * Real.sqrt (2 * 2) + 2 * 2) / 1000 ≤ (1 / 4 : ℝ) ^ 2 := by
         rw [h4]; nlinarith
       have h14 : Real.sqrt ((1 / 4 : ℝ) ^ 2) = 1 / 4 := by
-        rw [Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)]; norm_num
+        rw [Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)]
       rw [← h14]; exact Real.sqrt_le_sqrt harg
     have hβ_norm : euclNorm (![1, 0] : Fin 2 → ℝ) = 1 := by
       simp [euclNorm, euclNormSq, dotProduct, Fin.sum_univ_two]
@@ -1044,6 +1040,8 @@ theorem d49_random_design_ridge_witness :
     refine ⟨hnoise.trans hδ_le, hpop, hhat, fun βPop βHat hp hh => ?_⟩
     have := (hbd βPop βHat hp hh).1
     rw [hβ_norm] at this
+    simp only [Nat.cast_ofNat] at this
+    change euclNorm (βHat - βPop) ≤ 1⁻¹ * (4 * εX * 1 + 1 * δEps) at this
     linarith [hεX_lt, hδ_le]
 
 end TheoryLab.NNSubRiemannian.D49RandomRidge
