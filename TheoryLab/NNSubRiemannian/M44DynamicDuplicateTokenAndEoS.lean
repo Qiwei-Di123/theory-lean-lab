@@ -78,7 +78,7 @@ lemma dupLogitCE_eq_lse {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
     linarith
   have hs2 : 1 - selSigmoid δ = 1 / (1 + Real.exp δ) := by
     rw [hs1]; field_simp [(by positivity : 0 < 1 + Real.exp δ).ne']; ring
-  rw [hs1, hs2, Real.log_div (Real.exp_pos δ).ne' (by positivity),
+  rw [hs2, hs1, Real.log_div (Real.exp_pos δ).ne' (by positivity),
     Real.log_exp, Real.log_div one_ne_zero (by positivity), Real.log_one]
   have hsum : p / (p + r) + r / (p + r) = 1 := by field_simp [hpr.ne']
   calc p / (p + r) * -(δ - Real.log (1 + Real.exp δ)) +
@@ -93,7 +93,8 @@ theorem dupLogitCE_eq_entropy_add_kl {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ :
     (dupLogitCE p r δ = binEntropy π ↔ δ = Real.log (p / r)) := by
   intro π
   obtain ⟨h0, h1⟩ := selSigmoid_bounds δ
-  have h := dupToken_ce_eq_entropy_add_kl hp hr h0 (by linarith) le_rfl
+  have h := dupToken_ce_eq_entropy_add_kl (q₁ := selSigmoid δ) (q₂ := 1 - selSigmoid δ)
+    hp hr h0 (by linarith) (by linarith)
   refine ⟨h.2.1, h.2.2.trans ?_⟩
   constructor
   · rintro ⟨heq, _⟩
@@ -226,8 +227,9 @@ theorem dupLogitCE_gd_global_conv {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
       have := hdesc t
       have h1 : η * (1 - η / 8) * (selSigmoid (δ t) - π) ^ 2 ≤
           dupLogitCE p r (δ t) - dupLogitCE p r (δ (t + 1)) := by linarith
-      rw [show (η * (1 - η / 8))⁻¹ * (dupLogitCE p r (δ t) - dupLogitCE p r (δ (t + 1))) =
-        (dupLogitCE p r (δ t) - dupLogitCE p r (δ (t + 1))) / (η * (1 - η / 8)) by ring,
+      rw [← mul_inv_rev,
+        show (η * (1 - η / 8))⁻¹ * (dupLogitCE p r (δ t) - dupLogitCE p r (δ (t + 1))) =
+          (dupLogitCE p r (δ t) - dupLogitCE p r (δ (t + 1))) / (η * (1 - η / 8)) by ring,
         le_div_iff₀ hc_pos]
       linarith
     rw [Metric.tendsto_atTop] at hsq_zero ⊢
@@ -287,7 +289,7 @@ theorem dupLogitCE_eos_period2_counterexample {η : ℝ} (hη : 8 < η) :
   let g : ℝ → ℝ := fun x => η * (selSigmoid x - 1 / 2) - 2 * x
   have hg_cont : Continuous g :=
     (continuous_const.mul ((continuous_const.add (Real.continuous_exp.comp continuous_neg)).inv₀
-      (fun x => by linarith [Real.exp_pos (-x)]) |>.sub continuous_const)).sub (continuous_const.mul continuous_id)
+      (fun x => by dsimp only [Function.comp_apply]; linarith [Real.exp_pos (-x)]) |>.sub continuous_const)).sub (continuous_const.mul continuous_id)
   have hg_small : ∃ a > 0, 0 < g a := by
     have hd : HasDerivAt g (η / 4 - 2) 0 := by
       have h1 := ((hasDerivAt_selSigmoid 0).sub_const (1 / 2 : ℝ)).const_mul η
@@ -297,7 +299,7 @@ theorem dupLogitCE_eos_period2_counterexample {η : ℝ} (hη : 8 < η) :
     have hpos : 0 < η / 4 - 2 := by linarith
     have ht := (hasDerivAt_iff_tendsto_slope_zero.mp hd).eventually (lt_mem_nhds hpos)
     have ht' : ∀ᶠ t in nhdsWithin (0 : ℝ) (Set.Ioi 0), 0 < t⁻¹ * g t := by
-      have hg0 : g 0 = 0 := by simp [g, selSigmoid]
+      have hg0 : g 0 = 0 := by norm_num [g, selSigmoid]
       refine (ht.filter_mono (nhdsWithin_mono 0 fun x (hx : 0 < x) => hx.ne')).mono ?_
       intro t ht_val
       simpa [hg0, smul_eq_mul] using ht_val
@@ -350,8 +352,10 @@ theorem hasDerivAt_factoredDupCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w : �
     HasDerivAt (fun u => dupLogitCE p r (u * α)) (α * (selSigmoid (w * α) - π)) w := by
   intro π
   have hd := (hasDerivAt_dupLogitCE hp hr (w * α)).1
-  exact ⟨(hd.comp α ((hasDerivAt_id α).const_mul w)).congr_deriv (by ring),
-         (hd.comp w ((hasDerivAt_id w).mul_const α)).congr_deriv (by ring)⟩
+  have h1 : HasDerivAt (fun a => w * a) w α := by simpa using (hasDerivAt_id α).const_mul w
+  have h2 : HasDerivAt (fun u => u * α) α w := by simpa using (hasDerivAt_id w).mul_const α
+  exact ⟨(hd.comp α h1).congr_deriv (by ring),
+         (hd.comp w h2).congr_deriv (by ring)⟩
 
 /-- **Exact `C01` Hyperbola Conservation**: along ANY `C¹` gradient-flow trajectory of
 `L(α, w) = dupLogitCE p r (w * α)`, **`α(t)² - w(t)² = α(0)² - w(0)²`** for ALL `t ∈ ℝ`! -/
@@ -380,7 +384,6 @@ theorem dupDistractorCE_decomp {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 �
   have hq1 : Real.exp a₁ / (Real.exp a₁ + Real.exp a₂) = selSigmoid (a₁ - a₂) := by
     unfold selSigmoid; rw [show -(a₁ - a₂) = a₂ - a₁ by ring, Real.exp_sub]
     field_simp [(Real.exp_pos a₁).ne', (Real.exp_pos a₂).ne', hS.ne']
-    ring
   have hq2 : Real.exp a₂ / (Real.exp a₁ + Real.exp a₂) = 1 - selSigmoid (a₁ - a₂) := by
     rw [← hq1]; field_simp [hS.ne']; ring
   unfold dupDistractorCE dupLogitCE dupCE
