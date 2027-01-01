@@ -665,6 +665,7 @@ lemma silu_family_enclosure {s sLo sHi emLo emHi gLo gHi : ℝ}
 At `s = 2, c* = √(condSelOptU 2)`, `silu 2 < 20/11 = 1/η` (so `|1 - η H_cc| < 1`), yet
 the off-diagonal coupling `H_cs > 0` lifts the true 2D Hessian eigenvalue strictly past `2 / η`
 (`1 - η * λ_max(H) < -1`)! -/
+set_option maxHeartbeats 1600000 in
 theorem condSel_2d_hess_exceeds_1d_eos_s2 :
     let cStar := Real.sqrt (condSelOptU 2)
     let a := condSelHessCC cStar 2
@@ -745,7 +746,7 @@ theorem condSel_2d_hess_exceeds_1d_eos_s2 :
     have hbr : (1024 / 1000 : ℝ) ≤ (2 * cStar ^ 2 * silu 2 - 1) * siluDeriv 2 -
         2 * cStar ^ 2 * silu (-2) * siluDeriv (-2) := by linarith
     have hm := mul_le_mul hc_lo hbr (by norm_num) (Real.sqrt_nonneg _)
-    linarith
+    exact le_trans (by norm_num) hm
   have hd_hi : d ≤ (20 / 100 : ℝ) := by
     dsimp only [d, condSelHessSS]; rw [hsddm_eq]
     have h1a : siluDeriv 2 ^ 2 ≤ (10909 / 10000 : ℝ) ^ 2 :=
@@ -813,8 +814,8 @@ lemma hasFDerivAt_condSelGDStep (η : ℝ) (p : ℝ × ℝ) :
     refine hraw.congr_fderiv (ContinuousLinearMap.ext fun ⟨u, v⟩ => ?_)
     simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-      Function.comp_apply, Pi.mul_apply, Pi.add_apply, Pi.sub_apply,
-      smul_eq_mul, condSelHessCC, condSelHessCS, Nat.cast_ofNat, pow_one]
+      Function.comp_apply, Pi.mul_apply, Pi.sub_apply,
+      smul_eq_mul, condSelHessCC, condSelHessCS]
     ring
   have hgs : HasFDerivAt (fun q : ℝ × ℝ => condSelGradS q.1 q.2)
       (condSelHessCS p.1 p.2 • ContinuousLinearMap.fst ℝ ℝ ℝ +
@@ -830,7 +831,7 @@ lemma hasFDerivAt_condSelGDStep (η : ℝ) (p : ℝ × ℝ) :
     simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
       Function.comp_apply, Pi.mul_apply, Pi.sub_apply,
-      smul_eq_mul, condSelHessCS, condSelHessSS, Nat.cast_ofNat, pow_one]
+      smul_eq_mul, condSelHessCS, condSelHessSS]
     ring
   have hf1 := hfst.sub (hgc.const_mul η)
   have hf2 := hsnd.sub (hgs.const_mul η)
@@ -1051,6 +1052,7 @@ private lemma step_and_jac_bounds {c s cLo cHi sLo sHi spLo spHi smLo smHi
     linarith [hG.1]
 
 /-- Helper proving `‖J₂(p)‖_∞ ≤ 97/100` and `T(p) ∈ B₁` for every `p ∈ B₀` at `η = 3/5`. -/
+set_option maxHeartbeats 1600000 in
 private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
     (hp : p ∈ Metric.closedBall ((63356 / 100000 : ℝ), (194455 / 100000 : ℝ)) (1 / 500)) :
     let T := condSelGDStep (3 / 5)
@@ -1130,6 +1132,7 @@ private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
     linarith
 
 /-- Center check: `dist (T^[2] p_c) p_c ≤ 5 / 100000` at `p_c = (63356/100000, 194455/100000)`. -/
+set_option maxHeartbeats 1600000 in
 private lemma center_disp_le :
     let pc : ℝ × ℝ := (63356 / 100000, 194455 / 100000)
     dist ((condSelGDStep (3 / 5))^[2] pc) pc ≤ 5 / 100000 := by
@@ -1192,23 +1195,23 @@ private lemma center_disp_le :
     dsimp only [condSelGDStep, condSelGradS]
     have hA := mul_Icc_bounds (a := p1.1 ^ 2 * silu p1.2 - 1) hcs_lo hcs_hi (by norm_num) hsdp hsdp'
     have hprod_lo : (198712 / 100000 * (1 - 879441 / 1000000)) *
-        ((1 - 879437 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1)) ≤ silu (-p1.2) * siluDeriv (-p1.2) := by
+        ((1 - 879441 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1)) ≤ silu (-p1.2) * siluDeriv (-p1.2) := by
       have hm := mul_le_mul (show 198712 / 100000 * (1 - 879441 / 1000000) ≤ -silu (-p1.2) by linarith)
-        (show (1 - 879437 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1) ≤ -siluDeriv (-p1.2) by linarith)
+        (show (1 - 879441 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1) ≤ -siluDeriv (-p1.2) by linarith)
         (by norm_num) (by linarith)
       linarith
     have hprod_hi : silu (-p1.2) * siluDeriv (-p1.2) ≤ (198713 / 100000 * (1 - 879437 / 1000000)) *
-        ((1 - 879441 / 1000000) * (198713 / 100000 * (879441 / 1000000) - 1)) := by
+        ((1 - 879437 / 1000000) * (198713 / 100000 * (879441 / 1000000) - 1)) := by
       have hm := mul_le_mul (show -silu (-p1.2) ≤ 198713 / 100000 * (1 - 879437 / 1000000) by linarith)
-        (show -siluDeriv (-p1.2) ≤ (1 - 879441 / 1000000) * (198713 / 100000 * (879441 / 1000000) - 1) by linarith)
+        (show -siluDeriv (-p1.2) ≤ (1 - 879437 / 1000000) * (198713 / 100000 * (879441 / 1000000) - 1) by linarith)
         (by linarith) (by norm_num)
       linarith
     have hB_lo : (82961 / 100000 : ℝ) ^ 2 * ((198712 / 100000 * (1 - 879441 / 1000000)) *
-        ((1 - 879437 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1))) ≤ p1.1 ^ 2 * silu (-p1.2) * siluDeriv (-p1.2) := by
+        ((1 - 879441 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1))) ≤ p1.1 ^ 2 * silu (-p1.2) * siluDeriv (-p1.2) := by
       rw [mul_assoc]; exact mul_le_mul hp1c2_lo hprod_lo (by norm_num) (sq_nonneg _)
     have hB_hi : p1.1 ^ 2 * silu (-p1.2) * siluDeriv (-p1.2) ≤ (82962 / 100000 : ℝ) ^ 2 *
         ((198713 / 100000 * (1 - 879437 / 1000000)) *
-        ((1 - 879441 / 1000000) * (198713 / 100000 * (879441 / 1000000) - 1))) := by
+        ((1 - 879437 / 1000000) * (198713 / 100000 * (879441 / 1000000) - 1))) := by
       rw [mul_assoc]; exact mul_le_mul hp1c2_hi hprod_hi (by linarith) (by norm_num)
     norm_num at hA hB_lo hB_hi
     rw [abs_le]; constructor <;> nlinarith only [hp1_s.1, hp1_s.2, hp1c2_lo, hp1c2_hi, hA.1, hA.2, hB_lo, hB_hi]
