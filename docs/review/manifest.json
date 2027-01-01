@@ -1,12 +1,12 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "0614854",
-  "commit_date": "2027-01-01 14:24:55 +0000",
-  "generated_at": "2027-01-01 14:31 UTC",
+  "commit_sha": "c623712",
+  "commit_date": "2027-01-01 14:47:44 +0000",
+  "generated_at": "2027-01-01 14:53 UTC",
   "integrity_passed": true,
   "total_lean_files": 345,
-  "total_lines": 364892,
+  "total_lines": 365021,
   "total_theorems": 2514,
   "total_lemmas": 1842,
   "pillar_counts": {
@@ -18,6 +18,12 @@
     "M": 50
   },
   "recent_modules": [
+    {
+      "id": "D53",
+      "title": "D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Exponential Convergence, — Unconditional `K = 2` & `K = 3` Global GF Conver",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/D53AllKStaircaseUnconditional.lean"
+    },
     {
       "id": "M46",
       "title": "M46 (`M-5` | `M44 × M45 × C01 × E12 × O-2`): — Factored Conflicting-Target Induction-Head Dynamics (`C01` Hyperbola, `E12` Arcsinh ODE, — `Θ(log(1/r₀))` Balanced Saddle Delay vs. `",
@@ -71,26 +77,20 @@
       "title": "M44 (`M-5` | `M40 × C01 × A04 × O03`): — Dynamic Duplicate-Token Conflicting-Target Induction-Head GD: — Finite Bayes Equilibrium `δ* = log(p/r)`, Sharp `η = 8` Period-2 EoS Cycle,",
       "theorems": 10,
       "file": "TheoryLab/NNSubRiemannian/M44DynamicDuplicateTokenAndEoS.lean"
-    },
-    {
-      "id": "A51",
-      "title": "A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Discrete-GD Convergence (Incl. `β₀ = 0` & `w₀ = w₁ = 0` Escape), — Exact",
-      "theorems": 9,
-      "file": "TheoryLab/NNSubRiemannian/A51CoupledSoftGateMoEAndRate.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 217.5,
-      "est_tokens": 61928
+      "size_kb": 217.1,
+      "est_tokens": 61778
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 34.8,
-      "est_tokens": 9611
+      "size_kb": 35.7,
+      "est_tokens": 9816
     },
     "papers": {
       "filename": "packet_papers.md",

@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0614854`, committed `2027-01-01 14:24:55 +0000`)
-- **Generated**: `2027-01-01 14:31 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c623712`, committed `2027-01-01 14:47:44 +0000`)
+- **Generated**: `2027-01-01 14:53 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 345 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `345` Lean files (`364,892` lines), **`2514`** public `theorem` declarations, **`1842`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `345` Lean files (`365,021` lines), **`2514`** public `theorem` declarations, **`1842`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
 
 ---
@@ -21090,7 +21090,7 @@ theorem d52_staircase_witness :
 ```
 
 ### `D53` — D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Exponential Convergence, — Unconditional `K = 2` & `K = 3` Global GF Conver
-*File*: `TheoryLab/NNSubRiemannian/D53AllKStaircaseUnconditional.lean` (1148 lines | 6 theorems, 0 lemmas, 0 defs)
+*File*: `TheoryLab/NNSubRiemannian/D53AllKStaircaseUnconditional.lean` (1277 lines | 6 theorems, 0 lemmas, 0 defs)
 
 ```lean
 theorem staircase_all_K_gf_nonneg {K : ℕ} {w : ℝ → Fin K → ℝ}

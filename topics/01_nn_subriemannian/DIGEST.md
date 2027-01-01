@@ -9967,3 +9967,23 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`dupLogitCE_sub_entropy_le_sq`、`logit_diff_gt_secant`、`factoredDup_delta_ode`、`factoredDup_discrete_imbalance_step`、`factoredDup_balanced_eos_instability` = **`IDENTITY` / `EXACT_INSTANCE`**；其余 7 条通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`m46_factored_induction_and_asym_eos_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步更新 `M46` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（全秩随机矩阵 `(W_Q, W_K, W_V, W_O)` 归纳头、非平衡 2D 离散 GD 与新提示词非线性回归仍开放）。
+
+---
+
+## `D53` 任意 `K` 阶梯网络连续梯度流无条件非负不变性、第一阶段全序不变量、与 `K` 无关的子水平面指数收敛及零假设 `K = 2, 3` 全局收敛 (`D53AllKStaircaseUnconditional.lean`, `🟢 VERIFIED`, 345 个 Lean 文件 / 8,090 个 Lake 任务)
+- **验证凭证**：commit `c623712` · CI run `53154081217` / job `164599639002`（`5m13s`）· `lake build` **`8090/8090` 成功**（`D53AllKStaircaseUnconditional` **`99s`**，`TheoryLab` **`4.8s`**，**0 errors, 0 warnings in `D53`, 0 `sorry`**）· `check_integrity.py` 通过（`345` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4367 declarations (visited 79613 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**6/6** 条 `D53StaircaseUncond` 公理检查全部干净）。
+- **一句话白话**：直接补齐 `D50`、`D52` 留下的最大无条件化缺口：**（1）对任意 `K` 层阶梯网络，只要起点 `w(0) ≥ 0`（含精确零点），连续梯度流在所有 `t ≥ 0` 永久保持非负 `w_i(t) ≥ 0`；（2）在第一阶段 `w₀ ≤ 1` 内，全部权重严格保持因果全序 `0 ≤ w_{K-1} ≤ ⋯ ≤ w₀ ≤ 1` 与前缀积 `0 ≤ p_m ≤ 1`；（3）一旦在 `T₀` 时刻进入子水平面 `L(T₀) ≤ δ²/2`（任意 `0 < δ < 1`），后续以与层数 `K` 完全无关的速率 `μ = (1-δ)⁴/(4(1+δ)²)` 指数收敛至 `L → 0` 与 `w → (1,…,1)`；（4）把 `K = 2`（彻底删去 `D52` 的 `hnn` 假设）与 `K = 3`（仅剩 `hode` 与 `w(0) = 0`，零额外边界/尾部/命中假设！）双双推成真正零假设全局收敛定理！**
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - 全部连续梯度流定理假设全局 `C¹` 轨线存在（`hode`，未调用 Picard–Lindelöf 构造解）。
+  - 在 `K = 3` 证明中，最初手算的 `L(t₁) ≤ 157/288` 被 Lean 与数值验算当场抓住为假（在 `y = 1/2, z = 1/12` 处真实值为 `673/1152 ≈ 0.5842`），已修正为精确上界 `673/1152`；幸亏 `673/1152 - 55/400 = 0.4467 < 0.45125 = 361/800 = (19/20)²/2`，所以目标 `T ≤ 120` 原封不动照样证通！
+  - `K = 3` 采用 `δ = 19/20`，保证了完全严格的尾部指数率 `μ = 1/2433600`（较为保守；数值上 `t ≈ 1.97` 已达 `L ≤ 1/8`）。
+  - `staircase_all_K_sublevel_global_exp_conv` 使用 `set_option maxHeartbeats 400000`，`staircase_k3_gf_unconditional` 使用 `set_option maxHeartbeats 1200000`；`D53` 本文件 **0 条警告**。
+  - 一般 `K ≥ 4` 的有限时间进入 `{L ≤ δ²/2}` 证明以及 `K ≥ 4` 离散固定步长后程 `t → ∞` 全局收敛仍开放。
+- **极简具体例子（`d53_staircase_unconditional_witness`）**：
+  - **与 `K` 无关的统一速率**：取 `δ = 1/2`，无论 `K = 2, 3, 100` 还是 `10000`，只要 `L(T₀) ≤ 1/8` 且 `w(T₀) ≥ 0`，都有 `μ(1/2) = (1/2)⁴ / (4 · (3/2)²) = 1/144`、`L(t) ≤ L(T₀) e^{-(t-T₀)/72}`！
+  - **零假设 `K = 2`**：从 `(0, 0)` 出发，无需任何 `hnn`/`hbound`/`htail`，`T ≤ 100` 内 `L(T) ≤ 1/8`，随后以 `e^{-2(t-T)/25}` 衰减到 0。
+  - **零假设 `K = 3`**：从 `(0, 0, 0)` 出发，靠多项式屏障 `y ≥ x²/2` 与 `z ≥ y²/3`，先在 `t₁ ≤ 65` 处触及 `x(t₁) = 1`（此时 `L(t₁) ≤ 673/1152`），再保持 `x ≥ 1, xy ≤ 19/20` 与 `L' ≤ -1/400`，在 `T ≤ 120` 内必压进 `L(T) ≤ 361/800` 并指数收敛到 `(1, 1, 1)`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：5 条通用定理均为 **`FULL_TARGET` / `EXACT_INSTANCE`**；`d53_staircase_unconditional_witness` 为 **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`D-1`** 同步登记 `D53` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（一般 `K ≥ 4` 无条件进入子水平面与离散后程仍开放）。
+  - **本轮 50 分钟运行小结（`2027-01-01`）**：连续完成并全绿验真 **`M46`**（`M-5`, `8089/8089`, `13/13` axioms clean）与 **`D53`**（`D-1`, `8090/8090`, `6/6` axioms clean, `0` warnings）；仓库推进至 **`345` Lean 文件、`4,367` 校验声明、`0 sorry`、`0` 自定义公理**。下轮按均匀轮换可从 **`O` 支柱（`O58`）→ `A` 支柱（`A54`）** 继续推进！

@@ -20,14 +20,84 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0614854`, committed `2027-01-01 14:24:55 +0000`)
-- **Generated**: `2027-01-01 14:31 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `c623712`, committed `2027-01-01 14:47:44 +0000`)
+- **Generated**: `2027-01-01 14:53 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 345 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `345` Lean files (`364,892` lines), **`2514`** public `theorem` declarations, **`1842`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `345` Lean files (`365,021` lines), **`2514`** public `theorem` declarations, **`1842`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D53` — D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Exponential Convergence, — Unconditional `K = 2` & `K = 3` Global GF Conver
+*File*: `TheoryLab/NNSubRiemannian/D53AllKStaircaseUnconditional.lean` (1277 lines | 6 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem staircase_all_K_gf_nonneg {K : ℕ} {w : ℝ → Fin K → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin K, 0 ≤ w 0 i) :
+    ∀ t ≥ 0, ∀ i : Fin K, 0 ≤ w t i
+
+theorem staircase_all_K_gf_phase1_ordering {K : ℕ} {w : ℝ → Fin K → ℝ} {T : ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin K, w 0 i = 0) (hT : 0 ≤ T)
+    (hw0_le1 : ∀ s ∈ Set.Icc (0 : ℝ) T, ∀ hK : 0 < K, w s ⟨0, hK⟩ ≤ 1) :
+    ∀ s ∈ Set.Icc (0 : ℝ) T,
+      (∀ i : Fin K, 0 ≤ w s i ∧ w s i ≤ 1) ∧
+      (∀ i j : Fin K, i.val ≤ j.val → w s j ≤ w s i) ∧
+      (∀ m : ℕ, 0 ≤ prefixProdW (w s) m ∧ prefixProdW (w s) m ≤ 1)
+
+theorem staircase_all_K_sublevel_global_exp_conv {K : ℕ} {w : ℝ → Fin K → ℝ} {δ T₀ : ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hL_init : staircaseLoss (fun _ => 1) (w T₀) ≤ δ ^ 2 / 2)
+    (hw_nn0 : ∀ i : Fin K, 0 ≤ w T₀ i) :
+    let μ : ℝ := (1 - δ) ^ 4 / (4 * (1 + δ) ^ 2)
+    0 < μ ∧
+    (∀ t ≥ T₀, ∀ m : Fin K, 1 - δ ≤ prefixProdW (w t) m.val ∧ prefixProdW (w t) m.val ≤ 1 + δ) ∧
+    (∀ t ≥ T₀, ∀ i : Fin K, 0 < w t i ∧ w t i ≤ (1 + δ) / (1 - δ)) ∧
+    (∀ t ≥ T₀, staircaseLoss (fun _ => 1) (w t) ≤
+      staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-(2 * μ * (t - T₀)))) ∧
+    Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+    (∀ i : Fin K, Tendsto (fun t => w t i) atTop (𝓝 1))
+
+theorem staircase_k2_gf_unconditional_d50 {w : ℝ → Fin 2 → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin 2, w 0 i = 0) :
+    (∀ t ≥ 0, 0 ≤ w t 0 ∧ w t 0 ≤ 5 / 4 ∧ 0 ≤ w t 1 ∧ w t 1 ≤ 5 / 4 ∧
+      prefixProdW (w t) 1 ≤ 1) ∧
+    (∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧
+      staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
+      (∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
+      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin 2, Tendsto (fun t => w t i) atTop (𝓝 1)))
+
+theorem staircase_k3_gf_unconditional {w : ℝ → Fin 3 → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin 3, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin 3, w 0 i = 0) :
+    let δ : ℝ := 19 / 20
+    let μ : ℝ := (1 - δ) ^ 4 / (4 * (1 + δ) ^ 2)
+    ∃ T : ℝ, 0 ≤ T ∧ T ≤ 120 ∧
+      staircaseLoss (fun _ => 1) (w T) ≤ δ ^ 2 / 2 ∧
+      (∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤
+        staircaseLoss (fun _ => 1) (w T) * Real.exp (-(2 * μ * (t - T)))) ∧
+      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin 3, Tendsto (fun t => w t i) atTop (𝓝 1))
+
+theorem d53_staircase_unconditional_witness :
+    (∀ w : ℝ → Fin 2 → ℝ,
+      (∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
+      (∀ i : Fin 2, w 0 i = 0) →
+      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
+        ∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
+    (∀ w : ℝ → Fin 3 → ℝ,
+      (∀ t : ℝ, ∀ i : Fin 3, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
+      (∀ i : Fin 3, w 0 i = 0) →
+      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 120 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 361 / 800 ∧
+        Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+        (∀ i : Fin 3, Tendsto (fun t => w t i) atTop (𝓝 1))) ∧
+    ((1 - (1 / 2 : ℝ)) ^ 4 / (4 * (1 + (1 / 2 : ℝ)) ^ 2) = 1 / 144)
+
+```
 
 ### `M46` — M46 (`M-5` | `M44 × M45 × C01 × E12 × O-2`): — Factored Conflicting-Target Induction-Head Dynamics (`C01` Hyperbola, `E12` Arcsinh ODE, — `Θ(log(1/r₀))` Balanced Saddle Delay vs. `
 *File*: `TheoryLab/NNSubRiemannian/M46FactoredInductionDynamicsAndAsymEoS.lean` (1303 lines | 12 theorems, 1 lemmas, 2 defs)
@@ -538,68 +608,5 @@ theorem m45_coupled_distractor_witness :
      HasDerivAt g (-(17 / 16 : ℝ)) (Real.log 3) ∧
      -(17 / 16 : ℝ) < -1) ∧
     dupLogitCE 3 1 (0 * 0) = Real.log 2
-
-```
-
-### `A52` — A52 (`A-5` | `A51`): — Off-Manifold Asymmetric Coupled Soft-Gate MoE (`r₀ ∈ ℝ, w₀ + w₁ ≠ 0`): — Global Discrete-GD Convergence, Exact Two-Sided `Θ(1/k)` Rate, and Role-Swap Counter
-*File*: `TheoryLab/NNSubRiemannian/A52OffManifoldSoftGateMoE.lean` (899 lines | 5 theorems, 10 lemmas, 0 defs)
-
-```lean
-theorem softMoeGDStep_uv (η r β w0 w1 : ℝ) :
-    let st' := softMoeGDStep η (r, β, w0, w1)
-    let u := r + β; let v := r - β
-    let s := (w0 + w1) / 2; let d := (w0 - w1) / 2
-    st'.1 + st'.2.1 = u + (η / 2) * d * (1 - s) * (1 - gateT u ^ 2) ∧
-    st'.1 - st'.2.1 = v - (η / 2) * d * (1 + s) * (1 - gateT v ^ 2) ∧
-    st'.2.2.1 = (1 - (η / 2) * (selSigmoid u + selSigmoid v)) * w0 +
-      (η / 2) * (selSigmoid u - selSigmoid v) ∧
-    st'.2.2.2 = (1 - (η / 2) * (2 - selSigmoid u - selSigmoid v)) * w1 -
-      (η / 2) * (selSigmoid u - selSigmoid v)
-
-theorem softMoeGDStep_box_invariant {η r β w0 w1 : ℝ}
-    (hη0 : 0 < η) (hη1 : η ≤ 1) (hβ : 0 < β)
-    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
-    let st' := softMoeGDStep η (r, β, w0, w1)
-    0 < st'.2.2.1 ∧ st'.2.2.1 < 1 ∧ -1 < st'.2.2.2 ∧ st'.2.2.2 < 0 ∧
-    β ≤ st'.2.1 ∧ r + β ≤ st'.1 + st'.2.1 ∧ st'.1 - st'.2.1 ≤ r - β ∧
-    (w1 < w0 → β < st'.2.1 ∧ r + β < st'.1 + st'.2.1 ∧ st'.1 - st'.2.1 < r - β)
-
-theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
-    (hη0 : 0 < η) (hη1 : η ≤ 1) (hβ0 : 0 < β0)
-    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
-    let st := softMoeGDIter η (r0, β0, w0, w1)
-    let u := fun k => (st k).1 + (st k).2.1
-    let v := fun k => (st k).1 - (st k).2.1
-    let W0 := fun k => (st k).2.2.1
-    let W1 := fun k => (st k).2.2.2
-    let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (W0 k) (W1 k)
-    (∀ k : ℕ, 0 ≤ W0 k ∧ W0 k ≤ 1 ∧ -1 ≤ W1 k ∧ W1 k ≤ 0 ∧ 0 < (st k).2.1 ∧
-      u k ≤ u (k + 1) ∧ v (k + 1) ≤ v k) ∧
-    Tendsto u atTop atTop ∧ Tendsto v atTop atBot ∧
-    Tendsto (fun k => (st k).2.1) atTop atTop ∧
-    Tendsto (fun k => (st k).2.1 - |(st k).1|) atTop atTop ∧
-    Tendsto W0 atTop (𝓝 1) ∧ Tendsto W1 atTop (𝓝 (-1)) ∧
-    Tendsto L atTop (𝓝 0)
-
-theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
-    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hβ0 : 0 < β0)
-    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
-    let st := softMoeGDIter η (r0, β0, w0, w1)
-    let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (st k).2.2.1 (st k).2.2.2
-    (∀ k : ℕ, 1 / (4 * (1 + Real.exp (r0 + β0) + 8 * η * (k : ℝ))) ≤ L k) ∧
-    (∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, L k ≤ C / ((k : ℝ) + 1))
-
-theorem a52_role_swap_and_witness :
-    (∀ η : ℝ, 0 < η →
-      let st1 := softMoeGDStep η (10, 1, 1, 1)
-      st1.2.2.1 < st1.2.2.2) ∧
-    (let st := softMoeGDIter (1 / 4) (100, 1, 1 / 2, 0)
-     let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (st k).2.2.1 (st k).2.2.2
-     Tendsto (fun k => (st k).2.1 - |(st k).1|) atTop atTop ∧
-     Tendsto (fun k => (st k).2.2.1) atTop (𝓝 1) ∧
-     Tendsto (fun k => (st k).2.2.2) atTop (𝓝 (-1)) ∧
-     Tendsto L atTop (𝓝 0) ∧
-     (∀ k : ℕ, 1 / (4 * (1 + Real.exp 101 + 2 * (k : ℝ))) ≤ L k) ∧
-     (∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, L k ≤ C / ((k : ℝ) + 1)))
 
 ```
