@@ -136,13 +136,16 @@ theorem factoredDup_balanced_period2_of_gt {p r η : ℝ} (hr : 0 < r) (hrp : r 
   have hS_bdd : BddAbove S := ⟨xR, fun x hx => hx.1.2⟩
   let a : ℝ := sSup S
   have ha_mem : a ∈ S := hS_closed.csSup_mem hS_ne hS_bdd
+  have hfa : f a = xs := ha_mem.2
   have ha_pos : 0 < a := by
     have hne : a ≠ 0 := fun h => by
-      have := ha_mem.2; rw [h, hf0] at this; linarith
+      have : f 0 = xs := by rwa [h] at hfa
+      linarith
     exact lt_of_le_of_ne ha_mem.1.1 hne.symm
   have ha_lt_xR : a < xR := by
     have hne : a ≠ xR := fun h => by
-      have := ha_mem.2; rw [h] at this; linarith
+      have : f xR = xs := by rwa [h] at hfa
+      linarith
     exact lt_of_le_of_ne ha_mem.1.2 hne
   have hgt_after_a : ∀ x ∈ Set.Ioc a xR, xs < f x := by
     intro x hx
@@ -155,7 +158,7 @@ theorem factoredDup_balanced_period2_of_gt {p r η : ℝ} (hr : 0 < r) (hrp : r 
   let g : ℝ → ℝ := fun x => f (f x) - x
   have hg_cont : ContinuousOn g (Set.Icc a xR) :=
     ((hcont_f.comp hcont_f).sub continuous_id).continuousOn
-  have hga : 0 < g a := by dsimp only [g]; rw [ha_mem.2, hfix]; linarith
+  have hga : 0 < g a := by dsimp only [g]; rw [hfa, hfix]; linarith
   have hgxR : g xR < 0 := by dsimp only [g]; linarith
   obtain ⟨x₁, hx₁, hgx₁⟩ := intermediate_value_Icc' ha_lt_xR.le hg_cont ⟨hgxR.le, hga.le⟩
   have hx₁_gt_a : a < x₁ :=
