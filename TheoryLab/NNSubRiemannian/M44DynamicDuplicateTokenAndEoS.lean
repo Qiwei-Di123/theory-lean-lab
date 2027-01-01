@@ -203,7 +203,11 @@ theorem dupLogitCE_gd_global_conv {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
     have hs := dupLogitCE_smooth_step hp hr (δ t) (dupLogitGDStep p r η (δ t))
     unfold dupLogitGDStep at hs ⊢
     dsimp only [π] at hs ⊢
-    linarith
+    calc dupLogitCE p r (δ t - η * (selSigmoid (δ t) - p / (p + r)))
+        ≤ dupLogitCE p r (δ t) + (selSigmoid (δ t) - p / (p + r)) *
+            (δ t - η * (selSigmoid (δ t) - p / (p + r)) - δ t) +
+          (1 / 8 : ℝ) * (δ t - η * (selSigmoid (δ t) - p / (p + r)) - δ t) ^ 2 := hs
+      _ = dupLogitCE p r (δ t) - η * (1 - η / 8) * (selSigmoid (δ t) - p / (p + r)) ^ 2 := by ring
   have hc_pos : 0 < η * (1 - η / 8) := mul_pos hη0 (by linarith)
   have hanti : Antitone fun t => dupLogitCE p r (δ t) := antitone_nat_of_succ_le fun t => by
     have := hdesc t; nlinarith [sq_nonneg (selSigmoid (δ t) - π)]
@@ -293,7 +297,7 @@ theorem dupLogitCE_eos_period2_counterexample {η : ℝ} (hη : 8 < η) :
     have ht := (hasDerivAt_iff_tendsto_slope_zero.mp hd).eventually (lt_mem_nhds hpos)
     have ht' : ∀ᶠ t in nhdsWithin (0 : ℝ) (Set.Ioi 0), 0 < t⁻¹ * g t := by
       have hg0 : g 0 = 0 := by simp [g, selSigmoid]
-      refine (ht.filter_mono nhdsWithin_le_nhds).mono ?_
+      refine (ht.filter_mono (nhdsWithin_mono 0 fun x (hx : 0 < x) => hx.ne')).mono ?_
       intro t ht_val
       simpa [hg0, smul_eq_mul] using ht_val
     obtain ⟨r₀, hr₀, hbd⟩ := Metric.eventually_nhds_iff.mp (eventually_nhdsWithin_iff.mp ht')
@@ -345,8 +349,8 @@ theorem hasDerivAt_factoredDupCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w : �
     HasDerivAt (fun u => dupLogitCE p r (u * α)) (α * (selSigmoid (w * α) - π)) w := by
   intro π
   have hd := (hasDerivAt_dupLogitCE hp hr (w * α)).1
-  exact ⟨(hd.comp α ((hasDerivAt_id α).const_mul w)).congr_deriv (by ring),
-         (hd.comp w ((hasDerivAt_id w).mul_const α)).congr_deriv (by ring)⟩
+  exact ⟨(hd.comp α ((hasDerivAt_id α).const_mul w)).congr_deriv (by dsimp only [id]; ring),
+         (hd.comp w ((hasDerivAt_id w).mul_const α)).congr_deriv (by dsimp only [id]; ring)⟩
 
 /-- **Exact `C01` Hyperbola Conservation**: along ANY `C¹` gradient-flow trajectory of
 `L(α, w) = dupLogitCE p r (w * α)`, **`α(t)² - w(t)² = α(0)² - w(0)²`** for ALL `t ∈ ℝ`! -/
@@ -428,7 +432,7 @@ theorem dupDistractorCE_common_mode_inv_t {M η : ℝ} (hM : 0 < M) (hη0 : 0 < 
   have ha_nn : ∀ t, 0 ≤ a t := by
     intro t; induction t with
     | zero => simp [a]
-    | succ t ih => rw [ha_step t]; linarith [show 0 ≤ (η / 2) * (1 / (b t + 1)) by positivity]
+    | succ t ih => rw [ha_step t]; linarith [mul_nonneg (show 0 ≤ η / 2 by linarith) (div_nonneg zero_le_one (by linarith [hb_pos t] : 0 ≤ b t + 1))]
   have hb_ge0 : ∀ t, 2 / M ≤ b t := fun t => by
     dsimp only [b]
     have := Real.one_le_exp (ha_nn t)
@@ -458,14 +462,17 @@ theorem dupDistractorCE_common_mode_inv_t {M η : ℝ} (hM : 0 < M) (hη0 : 0 < 
     | succ t ih => push_cast; linarith [hb_step t]
   have ha_top : Tendsto a atTop atTop := by
     rw [Filter.tendsto_atTop_atTop]; intro B
-    obtain ⟨T, hT⟩ := exists_nat_gt ((M / 2 * Real.exp B) / γ)
+    obtain ⟨T, hT⟩ := exists_nat_gt ((2 / M * Real.exp B) / γ)
     refine ⟨T, fun t ht => ?_⟩
-    have h1 : M / 2 * Real.exp B < (t : ℝ) * γ := by
+    have h1 : 2 / M * Real.exp B < (t : ℝ) * γ := by
       have h0 : (T : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht
       exact ((div_lt_iff₀ hγ_pos).mp hT).trans_le (mul_le_mul_of_nonneg_right h0 hγ_pos.le)
-    have h2 : M / 2 * Real.exp B < b t := by linarith [hb_lin t, div_pos (by norm_num : (0 : ℝ) < 2) hM]
+    have h2 : 2 / M * Real.exp B < b t := by linarith [hb_lin t, div_pos (by norm_num : (0 : ℝ) < 2) hM]
     have h3 : Real.exp B < Real.exp (a t) := by
-      dsimp only [b] at h2; have := (lt_div_iff₀ hM).mp h2; nlinarith
+      dsimp only [b] at h2
+      have := (lt_div_iff₀ hM).mp h2
+      have hmul : 2 * Real.exp B = (2 / M * Real.exp B) * M := by field_simp [hM.ne']
+      linarith
     exact (Real.exp_lt_exp.mp h3).le
   refine ⟨ha_top, fun t => ?_⟩
   have hlog_le : Real.log (1 + M / (2 * Real.exp (a t))) ≤ (b t)⁻¹ := by

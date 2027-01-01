@@ -338,3 +338,4 @@ import TheoryLab.NNSubRiemannian.O54BilinearEoSBasinAndBalancedGlobal
 import TheoryLab.NNSubRiemannian.M43ReLUNTKEigenScaling
 import TheoryLab.NNSubRiemannian.O55BilinearCriticalAndUnbalanced
 import TheoryLab.NNSubRiemannian.A51CoupledSoftGateMoEAndRate
+import TheoryLab.NNSubRiemannian.M44DynamicDuplicateTokenAndEoS
