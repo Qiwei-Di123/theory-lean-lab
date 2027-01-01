@@ -654,7 +654,7 @@ theorem staircase_all_K_ge2_no_global_twosided_ode_from_zero {K : ℕ} (hK : 2 �
       rw [← Finset.add_sum_erase _ _ hmem]
       congr 1
       · have hemp : (∏ r : Fin K, if j.val < r.val ∧ r.val ≤ j.val then ψ s r else 1) = 1 :=
-          Finset.prod_eq_one fun r _ => by simp [show ¬(j.val < r.val ∧ r.val ≤ j.val) by omega]
+          Finset.prod_eq_one fun r _ => by simp
         rw [hemp, mul_one]
       · apply Finset.sum_congr
         · ext m; simp only [Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -733,9 +733,9 @@ theorem staircase_all_K_ge2_no_global_twosided_ode_from_zero {K : ℕ} (hK : 2 �
       set S : Set ℝ := {s ∈ Icc δ 3 | ∃ j : Fin K, ψ s j ≤ 0}
       have hS_closed : IsClosed S :=
         isClosed_Icc.inter (by
-          have : {s : ℝ | ∃ j : Fin K, ψ s j ≤ 0} = ⋃ j : Fin K, {s | ψ s j ≤ 0} := by
+          have hU : {s : ℝ | ∃ j : Fin K, ψ s j ≤ 0} = ⋃ j : Fin K, {s | ψ s j ≤ 0} := by
             ext s; simp
-          rw [this]; exact isClosed_iUnion_of_finite fun j => isClosed_le (hψ_cont j) continuous_const)
+          exact hU ▸ isClosed_iUnion_of_finite fun j => isClosed_le (hψ_cont j) continuous_const)
       have hS_bdd : BddBelow S := ⟨δ, fun _ hs => hs.1.1⟩
       set s₁ : ℝ := sInf S
       have hs₁S : s₁ ∈ S := hS_closed.csInf_mem ⟨sb, hsb, jb, hjb_neg.le⟩ hS_bdd
@@ -799,12 +799,15 @@ theorem staircase_all_K_ge2_no_global_twosided_ode_from_zero {K : ℕ} (hK : 2 �
         Finset.prod_eq_one fun r _ => by
           by_cases hr : r.val ≤ 0 ∧ r ≠ j0
           · exact absurd (Fin.ext (by change r.val = 0; omega)) hr.2
-          · simp [hr]
+          · simp only [if_neg hr]
       rw [hp0, hq0, mul_one]
     have ht1 : (1 + prefixProdW (ψ s) 1) * prodExcept (ψ s) 1 j0 =
         (1 + ψ s j0 * ψ s j1) * ψ s j1 := by
       have hp1 : prefixProdW (ψ s) 1 = ψ s j1 * ψ s j0 := by
-        simpa [j0, j1] using prefixProdW_step_mul_d56 (ψ s) j1 (by dsimp [j1]; omega)
+        have h := prefixProdW_step_mul_d56 (ψ s) j1 (by dsimp [j1]; omega)
+        have hp0 := prefixProdW_zero_eq_d56 (ψ s) (by omega)
+        change prefixProdW (ψ s) 1 = ψ s j1 * prefixProdW (ψ s) 0 at h
+        rw [hp0] at h; exact h
       have hq1 : prodExcept (ψ s) 1 j0 = ψ s j1 := by
         unfold prodExcept; rw [← Finset.prod_filter, Finset.prod_eq_single j1]
         · intro r hr hne
@@ -849,7 +852,8 @@ theorem staircase_all_K_ge2_no_global_twosided_ode_from_zero {K : ℕ} (hK : 2 �
         (fun τ _ => ((hψ_ode τ j0).fun_sub (hasDerivAt_id τ)).differentiableAt.differentiableWithinAt)
         fun τ hτ => by
           have hτI : τ ∈ Icc 0 3 := interior_subset hτ
-          rw [((hψ_ode τ j0).fun_sub (hasDerivAt_id τ)).deriv]
+          have hid : HasDerivAt (fun x : ℝ => x) 1 τ := hasDerivAt_id τ
+          rw [((hψ_ode τ j0).fun_sub hid).deriv]
           have hlb := hψ0_deriv_lb τ hτI
           nlinarith [hψ_nn_03 τ hτI j0, sq_nonneg (ψ τ j1)]
     intro s hs
@@ -903,7 +907,7 @@ theorem staircase_all_K_ge2_no_global_twosided_ode_from_zero {K : ℕ} (hK : 2 �
           simpa only [mul_one] using (hasDerivAt_id s).const_mul 2
         rw [((hzd.fun_inv hzpos.ne').fun_neg.fun_sub hlin).deriv]
         have hrew : -(-z' / z s ^ 2) - 2 = (z' - 2 * z s ^ 2) / z s ^ 2 := by
-          field_simp [hzpos.ne']; ring
+          field_simp [hzpos.ne']
         rw [hrew]; exact div_nonneg (by linarith [hzb hsI]) (sq_nonneg _)
   have hcontra := hriccati (Set.left_mem_Icc.mpr (by norm_num)) (Set.right_mem_Icc.mpr (by norm_num)) (by norm_num)
   have hz2_ge4 : 4 ≤ z 2 := hz_ge4 2 (Set.left_mem_Icc.mpr (by norm_num))
@@ -940,7 +944,7 @@ private lemma staircase_forward_Icc_nonneg {K : ℕ} {w : ℝ → Fin K → ℝ}
   let φ : ℝ → ℝ := fun s => Real.exp (-C * s) * E s
   have hφ_cont : ContinuousOn φ (Icc 0 T) :=
     (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn.mul
-      (continuousOn_finset_sum _ fun i _ => (ContinuousOn.max continuousOn_const (hcont_i i).neg).pow 2)
+      (continuousOn_finset_sum _ fun i _ => (ContinuousOn.sup continuousOn_const (hcont_i i).neg).pow 2)
   have hφ_anti : AntitoneOn φ (Icc 0 T) :=
     antitoneOn_of_deriv_nonpos (convex_Icc 0 T) hφ_cont
       (fun s hs => by
@@ -948,7 +952,8 @@ private lemma staircase_forward_Icc_nonneg {K : ℕ} {w : ℝ → Fin K → ℝ}
         have hmem : Icc 0 T ∈ 𝓝 s := by rw [interior_Icc] at hs; exact Icc_mem_nhds hs.1 hs.2
         have hEd : HasDerivAt E (∑ i : Fin K, 2 * max 0 (-w s i) * (-stairField K (w s) i)) s :=
           HasDerivAt.fun_sum fun i _ =>
-            (hasDerivAt_posPartSq_d56 (-w s i)).comp s (((hode s hsI i).hasDerivAt hmem).fun_neg)
+            (hasDerivAt_posPartSq_d56 (-w s i)).comp (f := fun τ => -w τ i) s
+              (((hode s hsI i).hasDerivAt hmem).fun_neg)
         have hexpd : HasDerivAt (fun τ => Real.exp (-C * τ)) (-C * Real.exp (-C * s)) s :=
           (((hasDerivAt_id s).const_mul (-C)).exp).congr_deriv (by dsimp only [id]; ring)
         exact (hexpd.fun_mul hEd).differentiableAt.differentiableWithinAt)
@@ -957,7 +962,8 @@ private lemma staircase_forward_Icc_nonneg {K : ℕ} {w : ℝ → Fin K → ℝ}
         have hmem : Icc 0 T ∈ 𝓝 s := by rw [interior_Icc] at hs; exact Icc_mem_nhds hs.1 hs.2
         have hEd : HasDerivAt E (∑ i : Fin K, 2 * max 0 (-w s i) * (-stairField K (w s) i)) s :=
           HasDerivAt.fun_sum fun i _ =>
-            (hasDerivAt_posPartSq_d56 (-w s i)).comp s (((hode s hsI i).hasDerivAt hmem).fun_neg)
+            (hasDerivAt_posPartSq_d56 (-w s i)).comp (f := fun τ => -w τ i) s
+              (((hode s hsI i).hasDerivAt hmem).fun_neg)
         have hexpd : HasDerivAt (fun τ => Real.exp (-C * τ)) (-C * Real.exp (-C * s)) s :=
           (((hasDerivAt_id s).const_mul (-C)).exp).congr_deriv (by dsimp only [id]; ring)
         rw [(hexpd.fun_mul hEd).deriv]
@@ -1006,6 +1012,8 @@ private lemma staircase_forward_Icc_nonneg {K : ℕ} {w : ℝ → Fin K → ℝ}
                             have hsing := Finset.single_le_sum (f := fun r : Fin K => max 0 (-w s r))
                               (fun _ _ => le_max_left 0 _) (Finset.mem_univ j)
                             exact le_trans hq_abs (mul_le_mul_of_nonneg_left hsing (by positivity))
+                        rw [show -((1 - prefixProdW (w s) m.val) * prodExcept (w s) m.val i) =
+                          -(1 - prefixProdW (w s) m.val) * prodExcept (w s) m.val i by ring]
                         exact le_trans hdrop hq_lb
                       · simp only [h, ↓reduceIte, neg_zero]; exact hsum_nn
                   _ = (K : ℝ) * B ^ K * ∑ r : Fin K, max 0 (-w s r) := by simp [mul_assoc]
@@ -1281,7 +1289,7 @@ theorem staircase_all_K_gf_exists_unique_forward (K : ℕ) :
         HasDerivWithinAt h (stairField K (h t)) (Icc 0 t₁) t := by
       have hg := hasDerivWithinAt_glue_Icc (a := 0) (b := t₀) (c := t₁)
         (f' := fun t => stairField K (prev.fn t)) (g' := fun t => stairField K (α t))
-        ht₀_nn (by linarith) hα_spec.1.symm (by dsimp only; rw [hα_spec.1])
+        ht₀_nn (by linarith) hα_spec.1.symm (by dsimp only [α]; rw [hα_spec.1])
         prev.hderiv (by simpa only [ht₁_eq] using hα_spec.2)
       intro t ht
       refine (hg t ht).congr_deriv ?_
@@ -1777,7 +1785,7 @@ theorem staircase_all_K_gf_full_target (K : ℕ) :
               have hg := stairNegGrad_ge_single_term_d56 (hw_nn s hs0) ⟨k + 1, hk⟩ hp_le
               rw [prodExcept_self_eq_prev_d56] at hg
               have hprev := stairPrevProd_ge_pow_d56 hε_pos.le ⟨k + 1, hk⟩ fun j hj =>
-                ih j.val hj j.isLt s (le_trans (htime_mono (by change j.val ≤ k; omega)) hs)
+                ih j.val hj j.isLt s (le_trans (htime_mono (by change j.val < k + 1 at hj; omega)) hs)
               dsimp only at hprev; linarith) t (by rwa [← hstep])
     refine ⟨hε_pos, hB_ge1, fun t ht i => ?_⟩
     exact ⟨hind i.val i.isLt t (le_trans (htime_mono (by omega)) ht),
@@ -1802,6 +1810,14 @@ theorem staircase_all_K_gf_full_target (K : ℕ) :
     set L0 : ℝ := staircaseLoss (fun _ => 1) (w 0)
     have hL_nn : ∀ t, 0 ≤ staircaseLoss (fun _ => 1) (w t) :=
       fun _ => mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+    by_cases hL0_zero : L0 = 0
+    · obtain ⟨_, hL_exp, hL_lim, hw_lim⟩ := staircase_forward_sublevel_exp_conv hw_d hw_nn le_rfl
+        (δ := 1 / 2) (by norm_num) (by norm_num) (by change L0 ≤ _; linarith)
+      exact ⟨⟨0, le_rfl, by change L0 ≤ _; linarith, fun t ht => by
+        have h := hL_exp t ht
+        have harg : -(2 * ((1 - (1 / 2 : ℝ)) ^ 4 / (4 * (1 + 1 / 2) ^ 2)) * (t - 0)) = -((t - 0) / 72) := by ring
+        rwa [harg] at h⟩, hL_lim, hw_lim⟩
+    have hL0_pos : 0 < L0 := lt_of_le_of_ne (hL_nn 0) (Ne.symm hL0_zero)
     have hgrad_small : ∀ n : ℕ, ∃ t : ℝ, (n : ℝ) ≤ t ∧
         ∑ i : Fin K, (stairField K (w t) i) ^ 2 ≤ 2 * L0 / ((n : ℝ) + 1) := by
       intro n; by_contra hbig; push_neg at hbig
@@ -1828,7 +1844,9 @@ theorem staircase_all_K_gf_full_target (K : ℕ) :
       have hc_mul : c * ((2 * (n : ℝ) + 1) - (n : ℝ)) = 2 * L0 := by
         dsimp only [c]; have : (n : ℝ) + 1 ≠ 0 := by positivity
         field_simp [this]; ring
-      linarith [hL_anti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr (Nat.cast_nonneg n)) (Nat.cast_nonneg n), hL_nn (2 * (n : ℝ) + 1)]
+      have hLn_le : staircaseLoss (fun _ => 1) (w (n : ℝ)) ≤ L0 :=
+        hL_anti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr (Nat.cast_nonneg n)) (Nat.cast_nonneg n)
+      dsimp only at hle; linarith [hL_nn (2 * (n : ℝ) + 1)]
     choose tseq htseq_ge htseq_grad using hgrad_small
     have hcomp : IsCompact (Set.univ.pi fun _ : Fin K => Icc (0 : ℝ) B) :=
       isCompact_univ_pi fun _ => isCompact_Icc
@@ -1840,7 +1858,7 @@ theorem staircase_all_K_gf_full_target (K : ℕ) :
       refine squeeze_zero (g := fun k : ℕ => 2 * L0 / ((k : ℝ) + 1))
         (fun _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)
         (fun k => le_trans (htseq_grad (φ k)) (div_le_div_of_nonneg_left (by linarith [hL_nn 0]) (by positivity)
-          (by have hk_le : (k : ℝ) ≤ (φ k : ℝ) := by exact_mod_cast hφ_mono.id_le k; exact add_le_add_right hk_le 1))) ?_
+          (by have hk_le : (k : ℝ) ≤ (φ k : ℝ) := by exact_mod_cast hφ_mono.id_le k; exact add_le_add hk_le le_rfl))) ?_
       have ht : Tendsto (fun k : ℕ => ((k : ℝ) + 1)⁻¹) atTop (𝓝 0) :=
         tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
       simpa [div_eq_mul_inv] using ht.const_mul (2 * L0)
@@ -1880,7 +1898,7 @@ theorem staircase_all_K_gf_full_target (K : ℕ) :
       let φ : ℝ → ℝ := fun s => (max 0 (w s i ^ 2 / 3 - w s j)) ^ 2
       have hanti : AntitoneOn φ (Icc 0 T) :=
         antitoneOn_of_deriv_nonpos (convex_Icc 0 T)
-          ((ContinuousOn.max continuousOn_const ((((hcont_i i).mono Icc_subset_Ici_self).pow 2 |>.div_const 3).sub
+          ((ContinuousOn.sup continuousOn_const ((((hcont_i i).mono Icc_subset_Ici_self).pow 2 |>.div_const 3).sub
             ((hcont_i j).mono Icc_subset_Ici_self))).pow 2)
           (fun s hsI => by
             have hso : s ∈ Ioo 0 T := by rwa [interior_Icc] at hsI
