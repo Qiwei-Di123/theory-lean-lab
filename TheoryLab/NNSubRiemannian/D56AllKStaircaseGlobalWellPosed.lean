@@ -92,6 +92,10 @@ private lemma hasDerivAt_posPartSq_d56 (x : ℝ) :
     rw [max_eq_right hx.le]
     exact ((hasDerivAt_pow 2 x).congr_deriv (by norm_num)).congr_of_eventuallyEq hev
 
+private lemma hasDerivAt_posPartSq_comp_d56 {g : ℝ → ℝ} {g' x : ℝ} (hg : HasDerivAt g g' x) :
+    HasDerivAt (fun τ => (max 0 (g τ)) ^ 2) (2 * max 0 (g x) * g') x :=
+  (hasDerivAt_posPartSq_d56 (g x)).comp x hg
+
 private lemma prefixProdW_eq_mul_prodExcept_d56 {K : ℕ} (w : Fin K → ℝ) (m : ℕ) (i : Fin K)
     (hi : i.val ≤ m) :
     prefixProdW w m = w i * prodExcept w m i := by
@@ -362,7 +366,7 @@ private lemma hasDerivWithinAt_glue_Icc {E : Type*} [NormedAddCommGroup E] [Norm
 /-! ### 1. Explicit Hypercube Norm & Lipschitz Bounds (`∀ K : ℕ, 1 ≤ R`) -/
 
 private lemma finset_prod_abs_le_pow {α : Type*} (S : Finset α) {u : α → ℝ} {R : ℝ}
-    (hR : 1 ≤ R) (hu : ∀ j ∈ S, |u j| ≤ R) :
+    (_hR : 1 ≤ R) (hu : ∀ j ∈ S, |u j| ≤ R) :
     |∏ j ∈ S, u j| ≤ R ^ S.card := by
   rw [Finset.abs_prod]
   calc ∏ j ∈ S, |u j| ≤ ∏ _j ∈ S, R := Finset.prod_le_prod (fun _ _ => abs_nonneg _) hu
@@ -520,7 +524,7 @@ theorem staircase_k1_global_twosided_exists :
     simpa only [neg_neg, mul_neg, mul_one] using h1
   refine hd.congr_deriv ?_
   unfold stairField stairNegGrad prefixProdW prodExcept
-  simp [Fin.sum_univ_one, Fin.prod_univ_one]
+  simp
 
 /-- **COUNTEREXAMPLE (Finite Negative-Time Blowup for ALL `K ≥ 2`)**:
 Refutes the global two-sided `∀ t : ℝ` ODE existence hypothesis used in `D53` (`K = 2, 3`) and
@@ -733,9 +737,8 @@ theorem staircase_all_K_ge2_no_global_twosided_ode_from_zero {K : ℕ} (hK : 2 �
       set S : Set ℝ := {s ∈ Icc δ 3 | ∃ j : Fin K, ψ s j ≤ 0}
       have hS_closed : IsClosed S :=
         isClosed_Icc.inter (by
-          have hU : {s : ℝ | ∃ j : Fin K, ψ s j ≤ 0} = ⋃ j : Fin K, {s | ψ s j ≤ 0} := by
-            ext s; simp
-          exact hU ▸ isClosed_iUnion_of_finite fun j => isClosed_le (hψ_cont j) continuous_const)
+          convert isClosed_iUnion_of_finite (fun j : Fin K => isClosed_le (hψ_cont j) continuous_const) using 1
+          ext s; simp)
       have hS_bdd : BddBelow S := ⟨δ, fun _ hs => hs.1.1⟩
       set s₁ : ℝ := sInf S
       have hs₁S : s₁ ∈ S := hS_closed.csInf_mem ⟨sb, hsb, jb, hjb_neg.le⟩ hS_bdd
@@ -952,8 +955,7 @@ private lemma staircase_forward_Icc_nonneg {K : ℕ} {w : ℝ → Fin K → ℝ}
         have hmem : Icc 0 T ∈ 𝓝 s := by rw [interior_Icc] at hs; exact Icc_mem_nhds hs.1 hs.2
         have hEd : HasDerivAt E (∑ i : Fin K, 2 * max 0 (-w s i) * (-stairField K (w s) i)) s :=
           HasDerivAt.fun_sum fun i _ =>
-            (hasDerivAt_posPartSq_d56 (-w s i)).comp (f := fun τ => -w τ i) s
-              (((hode s hsI i).hasDerivAt hmem).fun_neg)
+            hasDerivAt_posPartSq_comp_d56 (((hode s hsI i).hasDerivAt hmem).fun_neg)
         have hexpd : HasDerivAt (fun τ => Real.exp (-C * τ)) (-C * Real.exp (-C * s)) s :=
           (((hasDerivAt_id s).const_mul (-C)).exp).congr_deriv (by dsimp only [id]; ring)
         exact (hexpd.fun_mul hEd).differentiableAt.differentiableWithinAt)
@@ -962,8 +964,7 @@ private lemma staircase_forward_Icc_nonneg {K : ℕ} {w : ℝ → Fin K → ℝ}
         have hmem : Icc 0 T ∈ 𝓝 s := by rw [interior_Icc] at hs; exact Icc_mem_nhds hs.1 hs.2
         have hEd : HasDerivAt E (∑ i : Fin K, 2 * max 0 (-w s i) * (-stairField K (w s) i)) s :=
           HasDerivAt.fun_sum fun i _ =>
-            (hasDerivAt_posPartSq_d56 (-w s i)).comp (f := fun τ => -w τ i) s
-              (((hode s hsI i).hasDerivAt hmem).fun_neg)
+            hasDerivAt_posPartSq_comp_d56 (((hode s hsI i).hasDerivAt hmem).fun_neg)
         have hexpd : HasDerivAt (fun τ => Real.exp (-C * τ)) (-C * Real.exp (-C * s)) s :=
           (((hasDerivAt_id s).const_mul (-C)).exp).congr_deriv (by dsimp only [id]; ring)
         rw [(hexpd.fun_mul hEd).deriv]
@@ -1858,7 +1859,7 @@ theorem staircase_all_K_gf_full_target (K : ℕ) :
       refine squeeze_zero (g := fun k : ℕ => 2 * L0 / ((k : ℝ) + 1))
         (fun _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)
         (fun k => le_trans (htseq_grad (φ k)) (div_le_div_of_nonneg_left (by linarith [hL_nn 0]) (by positivity)
-          (by have hk_le : (k : ℝ) ≤ (φ k : ℝ) := by exact_mod_cast hφ_mono.id_le k; exact add_le_add hk_le le_rfl))) ?_
+          (add_le_add (Nat.cast_le.mpr (hφ_mono.id_le k)) le_rfl))) ?_
       have ht : Tendsto (fun k : ℕ => ((k : ℝ) + 1)⁻¹) atTop (𝓝 0) :=
         tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
       simpa [div_eq_mul_inv] using ht.const_mul (2 * L0)
