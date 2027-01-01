@@ -342,3 +342,4 @@ import TheoryLab.NNSubRiemannian.D51FiniteSampleBenignOverfitting
 import TheoryLab.NNSubRiemannian.O56ImportanceSamplingSVRG
 import TheoryLab.NNSubRiemannian.A52OffManifoldSoftGateMoE
 import TheoryLab.NNSubRiemannian.M45CoupledDistractorAndAsymEoS
+import TheoryLab.NNSubRiemannian.D52AllKStaircaseDiscreteAndOvershoot

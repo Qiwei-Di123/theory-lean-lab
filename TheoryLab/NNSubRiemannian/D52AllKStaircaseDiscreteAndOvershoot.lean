@@ -147,9 +147,14 @@ theorem staircase_all_K_discrete_sequential_unlock {K : ℕ} (hK : 1 ≤ K) {η 
       have hp_bd : ∀ m : Fin K, 0 ≤ prefixProdW (w t) m.val ∧ prefixProdW (w t) m.val < 1 := fun m => by
         refine ⟨prefixProdW_nonneg_of_nonneg (fun j => (hw_nonneg j).1) m.val, ?_⟩
         unfold prefixProdW
-        exact Finset.prod_lt_one (fun j _ => by split_ifs; exact (hw_nonneg j).1; norm_num)
-          (fun j _ => by split_ifs; exact (hw_nonneg j).2.le; exact le_rfl)
-          ⟨m, Finset.mem_univ m, by simp [(hw_nonneg m).2]⟩
+        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ m)]
+        simp only [le_refl, ↓reduceIte]
+        have hrest_nn : 0 ≤ ∏ j ∈ Finset.univ.erase m, (if j.val ≤ m.val then w t j else 1) :=
+          Finset.prod_nonneg fun j _ => by split_ifs; exact (hw_nonneg j).1; norm_num
+        have hrest_le : ∏ j ∈ Finset.univ.erase m, (if j.val ≤ m.val then w t j else 1) ≤ 1 :=
+          Finset.prod_le_one (fun j _ => by split_ifs; exact (hw_nonneg j).1; norm_num)
+            (fun j _ => by split_ifs; exact (hw_nonneg j).2.le; norm_num)
+        nlinarith [(hw_nonneg m).1, (hw_nonneg m).2]
       have hgrad_bd : ∀ k : Fin K,
           0 ≤ stairNegGrad (fun _ => 1) (w t) k ∧ stairNegGrad (fun _ => 1) (w t) k ≤ (K : ℝ) := fun k => by
         rw [stairNegGrad_eq_prev_sum]
@@ -340,7 +345,7 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
     by_contra hgt; push_neg at hgt
     obtain ⟨t0, ht0_nn, _, hxt0, _, hd_nn⟩ := exists_first_exit_deriv_nonneg ht hx_ode
       (by rw [hw0]; norm_num) hgt
-    have hyt0 := hnn t0 ht0_nn 1
+    have hyt0 := hnn t0 ht0_nn.le 1
     rw [hxt0] at hd_nn
     nlinarith [sq_nonneg (w t0 1 - 2 / 5)]
   -- (2) `w t 0 * w t 1 ≤ 1` for all `t ≥ 0`
@@ -354,7 +359,7 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
       by_contra hle; push_neg at hle
       have := hnn t0 ht0_nn' 1; have hy0 : w t0 1 = 0 := le_antisymm hle this
       rw [hy0, mul_zero] at hp1t0; norm_num at hp1t0
-    have hxt0_le1 : w t0 0 ≤ 1 := by nlinarith
+    have hxt0_le1 : w t0 0 ≤ 1 := by nlinarith [hyt0_pos, hd_nn]
     rcases hxt0_le1.eq_or_lt with hxeq1 | hxt0_lt1
     · have hyt0_eq1 : w t0 1 = 1 := by rw [hxeq1, one_mul] at hp1t0; exact hp1t0
       have := hL_eq_zero t0 ht0_nn' hxeq1 hyt0_eq1 t ht0_lt.le
@@ -412,7 +417,7 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
   -- (3) `w t 1 ≤ 5/4` for all `t ≥ 0`
   have hy_ub : ∀ t ≥ 0, w t 1 ≤ 5 / 4 := fun t ht => by
     by_cases h1 : 1 ≤ w t 0
-    · have := hp1_ub t ht; nlinarith
+    · nlinarith [hp1_ub t ht, hnn t ht 1]
     · push_neg at h1
       by_cases hall1 : ∀ s ∈ Set.Icc (0 : ℝ) t, w s 0 ≤ 1
       · have hmono : MonotoneOn (fun s => w s 0 ^ 2 - w s 1 ^ 2) (Set.Icc 0 t) :=
@@ -477,7 +482,7 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
     rw [Fin.sum_univ_two, (k2_grad_exact _).2.2.1, (k2_grad_exact _).2.2.2, hw0 0, hw0 1]; norm_num
   obtain ⟨T, hT0, hTbd, hLT, hdec, hLlim, hwlim⟩ := hd50.2
   refine ⟨fun t ht => ⟨hx_ub t ht, hy_ub t ht, by rw [(k2_grad_exact (w t)).2.2.2]; exact hp1_ub t ht⟩,
-    T, hT0, by rw [hL0] at hTbd; linarith, hLT,
+    T, hT0, by rw [hL0] at hTbd; norm_num at hTbd; exact hTbd, hLT,
     fun t ht => by simpa [show (t - T) / (8 * ((5 / 4 : ℝ) ^ 2)) = (2 * (t - T)) / 25 by ring] using hdec t ht,
     hLlim, hwlim⟩
 
