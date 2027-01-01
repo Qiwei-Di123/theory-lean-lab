@@ -128,7 +128,7 @@ lemma wExpect_var_eq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E
     norm_sub_sq_real (φ i) μ
   calc wExpect p (fun i => ‖φ i - μ‖ ^ 2)
       = wExpect p (fun i => ‖φ i‖ ^ 2 - 2 * inner ℝ (φ i) μ + ‖μ‖ ^ 2) := by
-          unfold wExpect; exact Finset.sum_congr rfl fun i _ => by rw [hexp i]
+          unfold wExpect; exact Finset.sum_congr rfl fun i _ => by dsimp only; rw [hexp i]
     _ = wExpect p (fun i => ‖φ i‖ ^ 2) - 2 * wExpect p (fun i => inner ℝ (φ i) μ) +
           wExpect p (fun _ => ‖μ‖ ^ 2) := by
           rw [wExpect_add, wExpect_sub, wExpect_const_mul]
@@ -138,7 +138,7 @@ lemma wExpect_var_eq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E
           rw [real_inner_self_eq_norm_sq]; ring
 
 /-- Unbiasedness of the importance-weighted empirical-mean estimator `(n p_i)⁻¹ • g_i`. -/
-theorem importance_estimator_unbiased {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem importance_estimator_unbiased {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {n : ℕ} {p : Fin n → ℝ} (hp : ∀ i, p i ≠ 0) (g : Fin n → E) :
     wExpectVec p (fun i => ((n : ℝ) * p i)⁻¹ • g i) = empMean g := by
   unfold wExpectVec empMean
@@ -160,6 +160,7 @@ theorem importance_var_exact {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
   refine Finset.sum_congr rfl fun i _ => ?_
   have hpi : 0 < p i := hp.1 i
   have hnn : 0 ≤ ((n : ℝ) * p i)⁻¹ := inv_nonneg.mpr (mul_nonneg (Nat.cast_nonneg n) hpi.le)
+  dsimp only
   rw [norm_smul, Real.norm_of_nonneg hnn, mul_pow, mul_inv_rev, mul_pow]
   field_simp [hpne i]
 
@@ -404,7 +405,8 @@ theorem svrgGrad_unbiased {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
           unfold svrgGrad wExpectVec; simp only [smul_add, Finset.sum_add_distrib]
     _ = empMean (fun i => grad i x - grad i xTilde) + empMean (fun j => grad j xTilde) := by
           rw [importance_estimator_unbiased hne]
-          congr 1; unfold wExpectVec; rw [← Finset.sum_smul, hp.2, one_smul]
+          congr 1; change ∑ i : Fin n, p i • empMean (fun j => grad j xTilde) = _
+          rw [← Finset.sum_smul, hp.2, one_smul]
     _ = empMean (fun j => grad j x) := by
           unfold empMean; rw [← smul_add, ← Finset.sum_add_distrib]
           congr 1; exact Finset.sum_congr rfl fun j _ => sub_add_cancel _ _
@@ -422,13 +424,12 @@ theorem svrgGrad_var_le {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
   have hμδ : wExpectVec p ξ = empMean δ := importance_estimator_unbiased hne δ
   have hdiff : ∀ i : Fin n,
       svrgGrad p grad x xTilde i - empMean (fun j => grad j x) = ξ i - wExpectVec p ξ := fun i => by
-    rw [hμδ]; unfold svrgGrad empMean δ ξ
-    have : ∑ j : Fin n, (grad j x - grad j xTilde) =
-        ∑ j : Fin n, grad j x - ∑ j : Fin n, grad j xTilde := Finset.sum_sub_distrib _ _
-    rw [this, smul_sub]; abel
+    have hmean_sub : empMean δ = empMean (fun j => grad j x) - empMean (fun j => grad j xTilde) := by
+      unfold empMean δ; rw [Finset.sum_sub_distrib, smul_sub]
+    rw [hμδ, hmean_sub]; unfold svrgGrad ξ; abel
   calc wExpect p (fun i => ‖svrgGrad p grad x xTilde i - empMean (fun j => grad j x)‖ ^ 2)
       = wExpect p (fun i => ‖ξ i - wExpectVec p ξ‖ ^ 2) := by
-          unfold wExpect; exact Finset.sum_congr rfl fun i _ => by rw [hdiff i]
+          unfold wExpect; exact Finset.sum_congr rfl fun i _ => by dsimp only; rw [hdiff i]
     _ = wExpect p (fun i => ‖ξ i‖ ^ 2) - ‖wExpectVec p ξ‖ ^ 2 := wExpect_var_eq hp ξ
     _ ≤ wExpect p (fun i => ‖ξ i‖ ^ 2) := by linarith [sq_nonneg ‖wExpectVec p ξ‖]
     _ = (n : ℝ)⁻¹ ^ 2 * ∑ i : Fin n, ‖δ i‖ ^ 2 / p i := by
@@ -436,6 +437,7 @@ theorem svrgGrad_var_le {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
           have hnn : 0 ≤ ((n : ℝ) * p i)⁻¹ := inv_nonneg.mpr (mul_nonneg (Nat.cast_nonneg n) (hp.1 i).le)
+          dsimp only [ξ]
           rw [norm_smul, Real.norm_of_nonneg hnn, mul_pow, mul_inv_rev, mul_pow]
           field_simp [hne i]
     _ ≤ (n : ℝ)⁻¹ ^ 2 * ∑ i : Fin n, (L i ^ 2 * ‖x - xTilde‖ ^ 2) / p i := by
@@ -458,6 +460,12 @@ theorem svrgGrad_second_moment_le {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec 
   rw [svrgGrad_unbiased hp] at hvar
   have hbd := svrgGrad_var_le hp grad L hL hLip x xTilde
   linarith
+
+end SVRG
+
+section SVRGTree
+
+variable {E : Type*}
 
 /-- Recursive exact expectation of `φ(x_r)` over all `n^r` inner-loop trajectories. -/
 noncomputable def svrgInnerExp {n : ℕ} (p : Fin n → ℝ) (step : E → E → Fin n → E)
@@ -555,13 +563,21 @@ lemma svrgMultiEpochSumExp_const_mul {n : ℕ} (p : Fin n → ℝ) (step : E →
         c * svrgMultiEpochSumExp p step m K φ x
   | 0, _, _ => by simp [svrgMultiEpochSumExp]
   | K + 1, φ, x => by
-      simp only [svrgMultiEpochSumExp,
+      have hfun : svrgMultiEpochSumExp p step m K (fun y => c * φ y) =
+          fun y => c * svrgMultiEpochSumExp p step m K φ y :=
+        funext fun y => svrgMultiEpochSumExp_const_mul p step m c K φ y
+      simp only [svrgMultiEpochSumExp, hfun,
         svrgInnerSumExp_const_mul p step x c m φ x,
-        svrgMultiEpochSumExp_const_mul p step m c K φ,
         svrgInnerExp_const_mul p step x c m, mul_add]
 
+end SVRGTree
+
+section SVRG
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
 /-- Backward Lyapunov sequence `c_0 = 0`, `c_{r+1} = c_r (1 + η β + η² L_eff²) + L_f η² L_eff² / 2`. -/
-def svrgLyapC (L_f L_effSq η β : ℝ) : ℕ → ℝ
+noncomputable def svrgLyapC (L_f L_effSq η β : ℝ) : ℕ → ℝ
   | 0 => 0
   | r + 1 => svrgLyapC L_f L_effSq η β r * (1 + η * β + η ^ 2 * L_effSq) +
       L_f * η ^ 2 * L_effSq / 2
@@ -576,7 +592,7 @@ lemma svrgLyapC_nonneg {L_f L_effSq η β : ℝ} (hLf : 0 ≤ L_f) (hLeff : 0 �
 /-- **Exact Linear Upper Bound on `svrgLyapC`**:
 for `β = L_eff / k`, `η = 1 / (8 L_eff k²)`, `L_f ≤ L_eff`, and ALL `r ≤ k³`,
 `c_r ≤ (L_eff / (64 k⁴)) * r ≤ L_eff / (64 k)` — zero exponentials! -/
-lemma svrgLyapC_linear_bound {L_f L_eff : ℝ} (hLf : 0 ≤ L_f) (hLeff_pos : 0 < L_eff)
+lemma svrgLyapC_linear_bound {L_f L_eff : ℝ} (hLeff_pos : 0 < L_eff)
     (hLf_le : L_f ≤ L_eff) {k : ℕ} (hk : 1 ≤ k) :
     let β := L_eff / (k : ℝ)
     let η := 1 / (8 * L_eff * (k : ℝ) ^ 2)
@@ -671,7 +687,7 @@ lemma svrg_onestep_lyapunov {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
       _ = (f x - fStar) - η * wExpect p (fun i => inner ℝ (svrgGrad p grad x xTilde i) g) +
             (L_f * η ^ 2 / 2) * wExpect p (fun i => ‖svrgGrad p grad x xTilde i‖ ^ 2) := by
             rw [wExpect_add, wExpect_sub, wExpect_const hp, wExpect_const_mul, wExpect_const_mul]
-            congr 3; unfold wExpect; exact Finset.sum_congr rfl fun i _ => by rw [real_inner_comm]
+            congr 3; unfold wExpect; exact Finset.sum_congr rfl fun i _ => by dsimp only; rw [real_inner_comm]
       _ = (f x - fStar) - η * ‖g‖ ^ 2 +
             (L_f * η ^ 2 / 2) * wExpect p (fun i => ‖svrgGrad p grad x xTilde i‖ ^ 2) := by
             rw [wExpect_inner_right, hmean, real_inner_self_eq_norm_sq]
@@ -704,7 +720,7 @@ lemma svrg_onestep_lyapunov {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
         = wExpect p (fun i => ‖x - xTilde‖ ^ 2 -
             2 * η * inner ℝ (svrgGrad p grad x xTilde i) (x - xTilde) +
             η ^ 2 * ‖svrgGrad p grad x xTilde i‖ ^ 2) := by
-            unfold wExpect; exact Finset.sum_congr rfl fun i _ => by rw [hpt i]
+            unfold wExpect; exact Finset.sum_congr rfl fun i _ => by dsimp only; rw [hpt i]
       _ = ‖x - xTilde‖ ^ 2 - 2 * η * wExpect p (fun i => inner ℝ (svrgGrad p grad x xTilde i) (x - xTilde)) +
             η ^ 2 * wExpect p (fun i => ‖svrgGrad p grad x xTilde i‖ ^ 2) := by
             rw [wExpect_add, wExpect_sub, wExpect_const hp, wExpect_const_mul, wExpect_const_mul]
@@ -752,7 +768,7 @@ theorem svrg_inner_lyapunov_ind {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
           (svrgStep η p grad x xTilde i) xTilde
       have havg := wExpect_mono (fun i => (hp.1 i).le) hih
       rw [wExpect_add, wExpect_const_mul] at havg
-      have hone := svrg_onestep_lyapunov hp hL hLip hLf hSmooth hη hβ
+      have hone := svrg_onestep_lyapunov (fStar := fStar) hp hL hLip hLf hSmooth hη hβ
         (svrgLyapC L_f (leffSq n p L) η β r) hc_nn x xTilde
       have hg_nn : 0 ≤ ‖empMean (fun j => grad j x)‖ ^ 2 := sq_nonneg _
       have hγ_mul := mul_le_mul_of_nonneg_right hγ_r hg_nn
@@ -792,7 +808,7 @@ theorem svrg_nonconvex_stationary_rate {n : ℕ} {p : Fin n → ℝ} (hp : IsPro
   have hγ_ok : ∀ t < m, γ ≤ η - L_f * η ^ 2 / 2 -
       svrgLyapC L_f (leffSq n p L) η β t * (η / β + η ^ 2) := fun t ht => by
     rw [hLeff_sq]
-    have hct := svrgLyapC_linear_bound hLf hLeff_pos hLf_le hk t (Nat.le_of_lt ht)
+    have hct := svrgLyapC_linear_bound hLeff_pos hLf_le hk t (Nat.le_of_lt ht)
     have ht_le : (t : ℝ) ≤ (k : ℝ) ^ 3 := by exact_mod_cast (Nat.le_of_lt ht)
     have hct' : svrgLyapC L_f (Leff ^ 2) η β t ≤ Leff / (64 * (k : ℝ)) := by
       calc svrgLyapC L_f (Leff ^ 2) η β t
@@ -803,7 +819,7 @@ theorem svrg_nonconvex_stationary_rate {n : ℕ} {p : Fin n → ℝ} (hp : IsPro
     have hterm1 : L_f * η ^ 2 / 2 ≤ η / 16 := by
       have : L_f * η ≤ 1 / 8 := by
         calc L_f * η ≤ Leff * η := mul_le_mul_of_nonneg_right hLf_le hη_pos.le
-          _ = 1 / (8 * (k : ℝ) ^ 2) := by dsimp only [η]; field_simp [hLeff_pos.ne', hk_pos.ne']
+          _ = 1 / (8 * (k : ℝ) ^ 2) := by dsimp only [η]; field_simp [hLeff_pos.ne', hk_pos.ne']; exact div_self hLeff_pos.ne'
           _ ≤ 1 / 8 := one_div_le_one_div_of_le (by norm_num) (by nlinarith)
       nlinarith
     have hterm2 : svrgLyapC L_f (Leff ^ 2) η β t * (η / β + η ^ 2) ≤ η / 32 := by
@@ -979,7 +995,8 @@ theorem svrg_nonconvex_pl_global_linear_conv {n : ℕ} {p : Fin n → ℝ} (hp :
                 intro r; induction r with
                 | zero => intro _; rfl
                 | succ r ihr => intro _; simp [svrgInnerExp, ihr, wExpect]
-              simp [svrgMultiEpochSumExp, h1, h2, ihj]
+              have hfun : svrgMultiEpochSumExp p (svrgStep η p grad) m j (fun _ => 0) = fun _ => 0 := funext ihj
+              simp [svrgMultiEpochSumExp, h1, hfun, h2]
         exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))
           ((hz K x).symm.trans_le
             (svrgMultiEpochSumExp_mono (fun i => (hp.1 i).le) (svrgStep η p grad) m K ih x))
@@ -1027,7 +1044,7 @@ theorem o56_importance_svrg_witness :
         (1 / 2 : ℝ) ^ R * f x0) ∧
       Tendsto (fun R : ℕ => svrgRestartExp pOpt (svrgStep (1 / 120) pOpt gComp) 1 1296 R f x0)
         atTop (𝓝 0)) := by
-  intro Lsep pInv f gComp Lnc pOpt
+  intro Lsep pInv
   have hLsep_pos : ∀ i : Fin 2, 0 < Lsep i := fun i => by fin_cases i <;> norm_num [Lsep]
   have hopt_sep := optimal_smoothness_importance_prob (n := 2) (by norm_num) Lsep hLsep_pos
   have hpInv_prob : IsProbVec pInv := by
@@ -1040,6 +1057,10 @@ theorem o56_importance_svrg_witness :
   have hsep_inv : leffSq 2 pInv Lsep = 101000101 / 400 := by
     unfold leffSq; rw [Fin.sum_univ_two]; norm_num [Lsep, pInv]
   -- Part (2): non-convex, non-interpolated SVRG witness
+  refine ⟨hopt_sep.1, hpInv_prob, hsep_opt, hsep_unif, hsep_inv,
+    by rw [hsep_opt, hsep_unif]; norm_num,
+    by rw [hsep_opt, hsep_inv]; norm_num, ?_⟩
+  intro f gComp Lnc pOpt
   have hLnc_pos : ∀ i : Fin 2, 0 < Lnc i := fun i => by fin_cases i <;> norm_num [Lnc]
   have hopt_nc := optimal_smoothness_importance_prob (n := 2) (by norm_num) Lnc hLnc_pos
   have hleff_nc : leff 2 pOpt Lnc = 15 := by
@@ -1108,9 +1129,6 @@ theorem o56_importance_svrg_witness :
     simpa only [hleff_nc, sub_zero, Nat.cast_one,
       show (1 : ℝ) / (8 * 15 * (1 : ℝ) ^ 2) = 1 / 120 by norm_num,
       show (1 : ℕ) ^ 3 = 1 by norm_num] using h
-  refine ⟨hopt_sep.1, hpInv_prob, hsep_opt, hsep_unif, hsep_inv,
-    by rw [hsep_opt, hsep_unif]; norm_num,
-    by rw [hsep_opt, hsep_inv]; norm_num,
-    hf_d2, hvar0, hleff_nc, hstrict_nc, hconv⟩
+  exact ⟨hf_d2, hvar0, hleff_nc, hstrict_nc, hconv⟩
 
 end TheoryLab.NNSubRiemannian.O56ImportanceSVRG
