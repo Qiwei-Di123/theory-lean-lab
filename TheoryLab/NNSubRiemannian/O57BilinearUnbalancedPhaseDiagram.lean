@@ -560,11 +560,11 @@ theorem perturbed_balG_tendsto_mu {μ a_lo a_hi : ℝ} {A B : ℕ → ℝ}
   exact tendsto_of_liminf_eq_limsup hα_eq_μ_and_β_eq_μ.1 hα_eq_μ_and_β_eq_μ.2
     hBdd_above hBdd_below
 
+set_option maxHeartbeats 600000 in
 /-- **Unbalanced `p`-Box Global Self-Stabilization (`∀ d, η > 0, z > 0, 0 < μ ≤ 1`)**:
 Inside any 2-piece invariant `p`-box `{a_lo ≤ A ≤ a_hi, 0 ≤ B, A * B ≤ p}` (permitting initial
 `B₀ > (1 - μ)/2` and `η S₀ > 2`!), every trajectory satisfies `r_t → 0`, `L_t → 0`,
 `(A_t, B_t) → (μ + B_∞, B_∞)`, and `B_∞ ≤ (1 - μ)/2, S_∞ ≤ 2/η` whenever `r_t ≠ 0` i.o. -/
-set_option maxHeartbeats 600000 in
 theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
     (hη : 0 < η) (hμ0 : 0 < η * z) (hμ1 : η * z ≤ 1)
     (ha_lo_pos : 0 < a_lo) (hsp_lo : a_lo ≤ a_sp) (hsp_hi : a_sp ≤ a_hi)
