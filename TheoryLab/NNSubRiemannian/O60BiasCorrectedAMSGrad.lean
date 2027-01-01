@@ -741,8 +741,9 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
               (g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x -
                 gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) :=
       mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun ω _ => hmain_ω ω) (inv_nonneg.mpr hposN.le)
-    rw [havg_add, havg_add, havg_add, havg_add, havg_const,
-      havg_mul, havg_sum, havg_sum, havg_mul, havg_sum, havg_mul, havg_sum] at h1
+    rw [havg_mul, havg_sum] at h1
+    rw [havg_add, havg_add, havg_add, havg_add, havg_const] at h1
+    rw [havg_mul, havg_sum, havg_sum, havg_mul, havg_sum, havg_mul, havg_sum] at h1
     have hsum1 : ∑ t : Fin T, expFinNT (fun ω : Fin T → Fin n =>
         vdot (gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)
           (fun i => pOf ω t.val i * (g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x i -
@@ -764,6 +765,7 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
           gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤ (T : ℝ) * σ ^ 2 :=
       le_trans (Finset.sum_le_sum fun t _ => hvar_e t) (by simp)
     have hcG_nn : 0 ≤ cG := by dsimp only [cG]; positivity
+    rw [havg_mul, havg_sum]
     linarith [mul_le_mul_of_nonneg_left hvs hcG_nn]
   rw [havg_mul, havg_sum] at havg_le
   have hT_pos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
