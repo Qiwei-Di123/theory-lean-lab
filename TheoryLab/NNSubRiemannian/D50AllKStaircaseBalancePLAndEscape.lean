@@ -69,13 +69,13 @@ theorem staircase_balance_pl_all_K {K : ℕ} (α w : Fin K → ℝ) {B : ℝ} (h
       2 * B ^ 2 * stairNegGrad α w m ^ 2 +
       (if h : m.val + 1 < K then 2 * B ^ 2 * stairNegGrad α w ⟨m.val + 1, h⟩ ^ 2 else 0) :=
     fun m => by
-      have hm_sq : w m ^ 2 ≤ B ^ 2 := by nlinarith [sq_abs (w m), hw m]
+      have hm_sq : w m ^ 2 ≤ B ^ 2 := by nlinarith [abs_le.mp (hw m)]
       by_cases hnext : m.val + 1 < K
       · simp only [hnext, ↓reduceDIte]
         have hdiff := staircase_adj_balance_diff α w m hnext
         dsimp only at hdiff
         set m1 : Fin K := ⟨m.val + 1, hnext⟩
-        have hm1_sq : w m1 ^ 2 ≤ B ^ 2 := by nlinarith [sq_abs (w m1), hw m1]
+        have hm1_sq : w m1 ^ 2 ≤ B ^ 2 := by nlinarith [abs_le.mp (hw m1)]
         have hsq : (w m * stairNegGrad α w m - w m1 * stairNegGrad α w m1) ^ 2 ≤
             2 * (w m * stairNegGrad α w m) ^ 2 + 2 * (w m1 * stairNegGrad α w m1) ^ 2 := by
           nlinarith [sq_nonneg (w m * stairNegGrad α w m + w m1 * stairNegGrad α w m1)]
@@ -106,11 +106,15 @@ theorem staircase_balance_pl_all_K {K : ℕ} (α w : Fin K → ℝ) {B : ℝ} (h
     have hinj : ∀ m₁ m₂ : Fin K,
         (h₁ : m₁.val + 1 < K) → (h₂ : m₂.val + 1 < K) →
         (⟨m₁.val + 1, h₁⟩ : Fin K) = ⟨m₂.val + 1, h₂⟩ → m₁ = m₂ :=
-      fun _ _ _ _ h => Fin.ext (by have := congr_arg Fin.val h; omega)
+      fun _ _ _ _ h => Fin.ext (by have := congr_arg Fin.val h; dsimp only at this; omega)
     let f : Fin K → ℝ := fun i => 2 * B ^ 2 * stairNegGrad α w i ^ 2
     have hfilt : ∑ m : Fin K, (if h : m.val + 1 < K then f ⟨m.val + 1, h⟩ else 0) =
         ∑ i ∈ Finset.univ.filter (fun i : Fin K => 0 < i.val), f i := by
-      rw [← Finset.sum_filter (s := Finset.univ) (p := fun m : Fin K => m.val + 1 < K)]
+      rw [show (∑ m : Fin K, if h : m.val + 1 < K then f ⟨m.val + 1, h⟩ else 0) =
+          ∑ m ∈ Finset.univ.filter (fun m : Fin K => m.val + 1 < K),
+            (if h : m.val + 1 < K then f ⟨m.val + 1, h⟩ else 0) by
+        rw [Finset.sum_filter]; refine Finset.sum_congr rfl fun m _ => by
+          by_cases h : m.val + 1 < K <;> simp [h]]
       refine Finset.sum_bij (fun m hm => ⟨m.val + 1, (Finset.mem_filter.mp hm).2⟩)
         (fun m _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩)
         (fun m₁ hm₁ m₂ hm₂ h => hinj m₁ m₂ _ _ h)
@@ -209,6 +213,7 @@ theorem staircase_prefix_front_lower {K : ℕ} {w : Fin K → ℝ} {c : ℝ}
     exact le_trans (by simp) (Finset.single_le_sum (f := fun m : Fin K =>
       if r.val ≤ m.val then (1 - prefixProdW w m.val) * prodExcept w m.val r else 0)
       (fun m _ => by
+        dsimp only
         split_ifs with hrm
         · exact mul_nonneg (by linarith [htail m hrm]) (prodExcept_nonneg_of_nonneg hw m.val r)
         · exact le_rfl)
@@ -232,7 +237,7 @@ lemma hasDerivAt_staircaseLoss_comp {K : ℕ} (α : Fin K → ℝ)
       HasDerivAt (fun τ => prefixProdW (w τ) m.val)
         (∑ i : Fin K, if i.val ≤ m.val then prodExcept (w t) m.val i * w' i else 0) t := fun m => by
     unfold prefixProdW
-    have hd := HasDerivAt.finset_prod (u := (Finset.univ : Finset (Fin K)))
+    have hd := HasDerivAt.fun_finset_prod (u := (Finset.univ : Finset (Fin K)))
       (f := fun j τ => if j.val ≤ m.val then w τ j else 1)
       (f' := fun j => if j.val ≤ m.val then w' j else 0)
       (fun j _ => by
@@ -256,7 +261,7 @@ lemma hasDerivAt_staircaseLoss_comp {K : ℕ} (α : Fin K → ℝ)
       ((1 / 2 : ℝ) * ∑ m : Fin K, 2 * (prefixProdW (w t) m.val - α m) *
         (∑ i : Fin K, if i.val ≤ m.val then prodExcept (w t) m.val i * w' i else 0)) t := by
     unfold staircaseLoss
-    refine (HasDerivAt.sum fun m _ => ((hprod_d m).sub_const (α m)).pow 2).const_mul (1 / 2 : ℝ)
+    refine ((HasDerivAt.fun_sum fun m _ => ((hprod_d m).sub_const (α m)).pow 2).const_mul (1 / 2 : ℝ))
       |>.congr_deriv ?_
     congr 1; exact Finset.sum_congr rfl fun _ _ => by ring
   refine hloss_d.congr_deriv ?_
@@ -316,7 +321,8 @@ theorem staircase_all_K_global_gf_exp_conv {K : ℕ} (hK : 0 < K) {B : ℝ} (hB 
       have hterm : (prefixProdW (w t) m.val - 1) ^ 2 ≤ 1 / 4 := by
         have hs : (prefixProdW (w t) m.val - 1) ^ 2 ≤
             ∑ k : Fin K, (prefixProdW (w t) k.val - 1) ^ 2 :=
-          Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ m)
+          Finset.single_le_sum (f := fun k : Fin K => (prefixProdW (w t) k.val - 1) ^ 2)
+            (fun _ _ => sq_nonneg _) (Finset.mem_univ m)
         unfold L staircaseLoss at ht; linarith
       constructor <;> nlinarith
   have hgrad_floor_above : ∀ t ≥ 0, 1 / 8 ≤ L t →
@@ -329,7 +335,8 @@ theorem staircase_all_K_global_gf_exp_conv {K : ℕ} (hK : 0 < K) {B : ℝ} (hB 
           rw [abs_of_nonneg (prefixProdW_nonneg_of_nonneg (fun i => (hbound t ht i).1) m.val)]
           exact hall m)
       have hcoef : (1 / 2 : ℝ) ^ 2 / (2 * B ^ 2) * (1 / 8) = 1 / (64 * B ^ 2) := by ring
-      nlinarith
+      have hmul := mul_le_mul_of_nonneg_left hLt (by positivity : 0 ≤ (1 / 2 : ℝ) ^ 2 / (2 * B ^ 2))
+      linarith
     · push_neg at hall
       let bad : Finset (Fin K) := Finset.univ.filter fun m : Fin K => prefixProdW (w t) m.val < 1 / 2
       have hbad_ne : bad.Nonempty := by
@@ -428,7 +435,8 @@ theorem staircase_all_K_global_gf_exp_conv {K : ℕ} (hK : 0 < K) {B : ℝ} (hB 
     have hsq : Tendsto (fun t => (prefixProdW (w t) m.val - 1) ^ 2) atTop (nhds 0) := by
       refine squeeze_zero (fun _ => sq_nonneg _) (fun t => ?_) (by simpa using htend_L.const_mul 2)
       have hs : (prefixProdW (w t) m.val - 1) ^ 2 ≤ ∑ k : Fin K, (prefixProdW (w t) k.val - 1) ^ 2 :=
-        Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ m)
+        Finset.single_le_sum (f := fun k : Fin K => (prefixProdW (w t) k.val - 1) ^ 2)
+          (fun _ _ => sq_nonneg _) (Finset.mem_univ m)
       unfold L staircaseLoss; linarith
     have habs : Tendsto (fun t => |prefixProdW (w t) m.val - 1|) atTop (nhds 0) := by
       have := (Real.continuous_sqrt.continuousAt.tendsto.comp hsq)
@@ -462,6 +470,7 @@ theorem staircase_all_K_global_gf_exp_conv {K : ℕ} (hK : 0 < K) {B : ℝ} (hB 
       have hpp_pos : 0 < prefixProdW (w t) ip.val :=
         lt_of_lt_of_le (by norm_num) (hfloor_of_le_eighth t
           (le_trans (hL_anti (Set.mem_Ici.mpr hT0) (Set.mem_Ici.mpr (by linarith)) ht') hLT) ip).1
+      dsimp only [Pi.div_apply]
       rw [hdiv t]; field_simp [hpp_pos.ne']
   exact ⟨hL_anti, ⟨T, hT0, hT_hi, hLT, hexp, htend_L, htend_w⟩⟩
 
@@ -492,7 +501,8 @@ theorem staircase_all_K_gf_balance_ordering {K : ℕ} {w : ℝ → Fin K → ℝ
     rw [h0]; unfold staircaseLoss prefixProdW
     have hp0 : ∀ k : Fin K, (∏ j : Fin K, if j.val ≤ k.val then (0 : ℝ) else 1) = 0 := fun k =>
       Finset.prod_eq_zero (Finset.mem_univ k) (by simp)
-    simp_rw [hp0]; simp; ring
+    simp only [hp0, zero_sub, neg_sq, one_pow, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul, mul_one]; ring
   refine ⟨fun t ht => ?_, fun T i hnext hp t ht => ?_⟩
   · have hLt : staircaseLoss (fun _ => 1) (w t) ≤ (K : ℝ) / 2 := by
       rw [← hL0]; exact hL_anti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
@@ -500,7 +510,8 @@ theorem staircase_all_K_gf_balance_ordering {K : ℕ} {w : ℝ → Fin K → ℝ
     have hterm : (prefixProdW (w t) m.val - 1) ^ 2 ≤ (K : ℝ) := by
       have hs : (prefixProdW (w t) m.val - 1) ^ 2 ≤
           ∑ k : Fin K, (prefixProdW (w t) k.val - 1) ^ 2 :=
-        Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ m)
+        Finset.single_le_sum (f := fun k : Fin K => (prefixProdW (w t) k.val - 1) ^ 2)
+          (fun _ _ => sq_nonneg _) (Finset.mem_univ m)
       unfold staircaseLoss at hLt; linarith
     have habs : |prefixProdW (w t) m.val - 1| ≤ Real.sqrt K := by
       rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt hterm
@@ -535,7 +546,8 @@ theorem staircase_all_K_sublevel_box {K : ℕ} {δ : ℝ} (hδ : 0 ≤ δ) (w : 
     1 - δ ≤ prefixProdW w m.val ∧ prefixProdW w m.val ≤ 1 + δ := by
   have hterm : (prefixProdW w m.val - 1) ^ 2 ≤ δ ^ 2 := by
     have hs : (prefixProdW w m.val - 1) ^ 2 ≤ ∑ k : Fin K, (prefixProdW w k.val - 1) ^ 2 :=
-      Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ m)
+      Finset.single_le_sum (f := fun k : Fin K => (prefixProdW w k.val - 1) ^ 2)
+        (fun _ _ => sq_nonneg _) (Finset.mem_univ m)
     unfold staircaseLoss at hL; linarith
   have habs : |prefixProdW w m.val - 1| ≤ δ := by
     rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq hδ]; exact Real.sqrt_le_sqrt hterm
@@ -549,27 +561,29 @@ theorem staircase_all_K_sublevel_box {K : ℕ} {δ : ℝ} (hδ : 0 ≤ δ) (w : 
    `g_2 ≥ 1/4` and `‖∇L_1‖₂² ≥ 1/16`;
 3. Concrete `K = 4` sublevel `L_1 ≤ 1/8` locks `∀ m, 1/2 ≤ p_m ≤ 3/2`. -/
 theorem d50_all_k_staircase_witness :
-    (∀ (w4 : Fin 4 → ℝ), (∀ i, |w4 i| ≤ 6 / 5) → (∀ m, 1 / 2 ≤ |prefixProdW w4 m.val|) →
+    (∀ (w4 : Fin 4 → ℝ), (∀ i, |w4 i| ≤ 6 / 5) → (∀ m : Fin 4, 1 / 2 ≤ |prefixProdW w4 m.val|) →
       (25 / 288 : ℝ) * staircaseLoss (fun _ => 1) w4 ≤ ∑ i : Fin 4, stairNegGrad (fun _ => 1) w4 i ^ 2) ∧
-    (∀ (w8 : Fin 8 → ℝ), (∀ i, |w8 i| ≤ 6 / 5) → (∀ m, 1 / 2 ≤ |prefixProdW w8 m.val|) →
+    (∀ (w8 : Fin 8 → ℝ), (∀ i, |w8 i| ≤ 6 / 5) → (∀ m : Fin 8, 1 / 2 ≤ |prefixProdW w8 m.val|) →
       (25 / 288 : ℝ) * staircaseLoss (fun _ => 1) w8 ≤ ∑ i : Fin 8, stairNegGrad (fun _ => 1) w8 i ^ 2) ∧
-    (∀ (w20 : Fin 20 → ℝ), (∀ i, |w20 i| ≤ 6 / 5) → (∀ m, 1 / 2 ≤ |prefixProdW w20 m.val|) →
+    (∀ (w20 : Fin 20 → ℝ), (∀ i, |w20 i| ≤ 6 / 5) → (∀ m : Fin 20, 1 / 2 ≤ |prefixProdW w20 m.val|) →
       (25 / 288 : ℝ) * staircaseLoss (fun _ => 1) w20 ≤ ∑ i : Fin 20, stairNegGrad (fun _ => 1) w20 i ^ 2) ∧
     ((1 / 4 : ℝ) ≤ stairNegGrad (fun _ => 1) (![1, 1, 0, 0] : Fin 4 → ℝ) 2 ∧
      (1 / 16 : ℝ) ≤ ∑ i : Fin 4, stairNegGrad (fun _ => 1) (![1, 1, 0, 0] : Fin 4 → ℝ) i ^ 2) ∧
     (∀ (w4 : Fin 4 → ℝ), staircaseLoss (fun _ => 1) w4 ≤ 1 / 8 →
       ∀ m : Fin 4, 1 / 2 ≤ prefixProdW w4 m.val ∧ prefixProdW w4 m.val ≤ 3 / 2) := by
   have hcoef : (1 / 2 : ℝ) ^ 2 / (2 * (6 / 5 : ℝ) ^ 2) = 25 / 288 := by norm_num
-  refine ⟨fun w4 hw hp => by simpa [hcoef] using staircase_K_indep_pl_pos (fun _ => 1) w4 (by norm_num) (by norm_num) hw hp,
-    fun w8 hw hp => by simpa [hcoef] using staircase_K_indep_pl_pos (fun _ => 1) w8 (by norm_num) (by norm_num) hw hp,
-    fun w20 hw hp => by simpa [hcoef] using staircase_K_indep_pl_pos (fun _ => 1) w20 (by norm_num) (by norm_num) hw hp,
+  refine ⟨fun w4 hw hp => by simpa [hcoef] using staircase_K_indep_pl_pos (fun _ => 1) w4 (by norm_num : (0 : ℝ) < 6 / 5) (by norm_num : (0 : ℝ) < 1 / 2) hw hp,
+    fun w8 hw hp => by simpa [hcoef] using staircase_K_indep_pl_pos (fun _ => 1) w8 (by norm_num : (0 : ℝ) < 6 / 5) (by norm_num : (0 : ℝ) < 1 / 2) hw hp,
+    fun w20 hw hp => by simpa [hcoef] using staircase_K_indep_pl_pos (fun _ => 1) w20 (by norm_num : (0 : ℝ) < 6 / 5) (by norm_num : (0 : ℝ) < 1 / 2) hw hp,
     ?_,
-    fun w4 hL m => staircase_all_K_sublevel_box (δ := 1 / 2) (by norm_num) w4 (by linarith) m⟩
+    fun w4 hL m => by
+      have h := staircase_all_K_sublevel_box (δ := 1 / 2) (by norm_num) w4 (by linarith) m
+      exact ⟨by linarith [h.1], by linarith [h.2]⟩⟩
   have hfp := staircase_prefix_front_lower (w := (![1, 1, 0, 0] : Fin 4 → ℝ)) (c := 1 / 2)
     (by norm_num) (by norm_num) (fun i => by fin_cases i <;> norm_num) 2
     (fun m hm => by fin_cases m <;> simp [prefixProdW, Fin.prod_univ_four] at hm ⊢ <;> norm_num)
     (fun m hm => by fin_cases m <;> simp [prefixProdW, Fin.prod_univ_four] at hm ⊢ <;> norm_num)
-    (by simp [prefixProdW, Fin.prod_univ_four]; norm_num)
+    (by simp [prefixProdW, Fin.prod_univ_four])
   exact ⟨by linarith [hfp.1], by linarith [hfp.2]⟩
 
 end TheoryLab.NNSubRiemannian.D50AllKStaircase
