@@ -30,7 +30,7 @@ Adam on non-commuting curvature"*) in four self-contained parts:
        non-delayed Adam (`β₁ = 0, β₂ = 1/4`) keeps `v_{3k} ∈ [1, 2]` and drifts strictly RIGHT
        (`x_{3(k+1)} - x_{3k} ≥ η / 5 > 0`), driving `x_{3k} → +∞` (opposite to `x* = -1`)!
      * `rkk_adam_beta2_zero_all_C`: For ALL `C ≥ 3, η > 0, ε ≥ 0`, `(C, -1, ..., -1)` (`β₁ = β₂ = 0`)
-       drifts strictly RIGHT by `((C² - 2C + (C - 2)ε) / ((1 + ε)(C + ε))) η > 0`.
+       drifts strictly RIGHT by `((C² - 2C - ε) / ((1 + ε)(C + ε))) η > 0` for `0 ≤ ε < C(C - 2)`.
      * `rkk_amsgrad_rescue`: On the exact same `rkkSeq`, `AMSGrad` (`v̂_{t+1} = max(v̂_t, v_{t+1})`)
        locks `v̂_{3k+1} = v̂_{3k+2} = v̂_{3k+3}` in every block and moves strictly LEFT
        (`x_{3(k+1)} - x_{3k} ≤ -η / (3 + ε) < 0`), rescuing convergence toward `x* = -1`!
@@ -65,7 +65,7 @@ def sqNorm {d : ℕ} (x : Fin d → ℝ) : ℝ := ∑ i : Fin d, x i ^ 2
 
 def l1Norm {d : ℕ} (x : Fin d → ℝ) : ℝ := ∑ i : Fin d, |x i|
 
-def quadLoss {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (x : Fin d → ℝ) : ℝ :=
+noncomputable def quadLoss {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (x : Fin d → ℝ) : ℝ :=
   (1 / 2 : ℝ) * vdot x (H.mulVec x)
 
 def matL1 {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
@@ -131,7 +131,7 @@ lemma sqNorm_le_l1Norm_sq {d : ℕ} (x : Fin d → ℝ) : sqNorm x ≤ l1Norm x 
   rw [sq, Finset.sum_mul]
   refine Finset.sum_le_sum fun i hi => ?_
   rw [sq, Finset.mul_sum]
-  exact Finset.single_le_sum (fun j _ => mul_nonneg (abs_nonneg _) (abs_nonneg _)) hi
+  exact Finset.single_le_sum (f := fun j => |x i| * |x j|) (fun j _ => mul_nonneg (abs_nonneg _) (abs_nonneg _)) hi
 
 lemma vdot_sq_le_sqNorm {d : ℕ} (x y : Fin d → ℝ) :
     vdot x y ^ 2 ≤ sqNorm x * sqNorm y := by
@@ -165,7 +165,7 @@ lemma vdot_mulVec_symm {d : ℕ} {H : Matrix (Fin d) (Fin d) ℝ} (hSym : Hᵀ =
 
 /-! ### Part 1: `ε = 0` SignGD Non-Commuting Absorbing Ball & Period-2 Cycle -/
 
-def sgnR (x : ℝ) : ℝ := if 0 < x then 1 else if x < 0 then -1 else 0
+noncomputable def sgnR (x : ℝ) : ℝ := if 0 < x then 1 else if x < 0 then -1 else 0
 
 lemma sgnR_mul_self (x : ℝ) : x * sgnR x = |x| := by
   unfold sgnR
@@ -178,10 +178,10 @@ lemma sgnR_mul_self (x : ℝ) : x * sgnR x = |x| := by
 lemma abs_sgnR_le_one (x : ℝ) : |sgnR x| ≤ 1 := by
   unfold sgnR; split_ifs <;> norm_num
 
-def signGDVecStep {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (η : ℝ) (x : Fin d → ℝ) : Fin d → ℝ :=
+noncomputable def signGDVecStep {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (η : ℝ) (x : Fin d → ℝ) : Fin d → ℝ :=
   fun i => x i - η * sgnR (H.mulVec x i)
 
-def signGDVecIter {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (η : ℝ) (x₀ : Fin d → ℝ) :
+noncomputable def signGDVecIter {d : ℕ} (H : Matrix (Fin d) (Fin d) ℝ) (η : ℝ) (x₀ : Fin d → ℝ) :
     ℕ → (Fin d → ℝ)
   | 0 => x₀
   | t + 1 => signGDVecStep H η (signGDVecIter H η x₀ t)
@@ -241,17 +241,23 @@ theorem signGD_noncommuting_absorbing_ball {d : ℕ} (hd : 0 < d)
       · intro j _ hj; simp [Pi.single_eq_of_ne hj]
       · intro h; exact absurd (Finset.mem_univ _) h
     have he0_q : vdot e0 (H.mulVec e0) = H ⟨0, hd⟩ ⟨0, hd⟩ := by
+      let i0 : Fin d := ⟨0, hd⟩
       unfold vdot Matrix.mulVec dotProduct e0
-      rw [Finset.sum_eq_single ⟨0, hd⟩]
-      · simp [Finset.sum_eq_single ⟨0, hd⟩]
+      rw [Finset.sum_eq_single i0]
+      · simp only [Pi.single_eq_same, one_mul]
+        rw [Finset.sum_eq_single i0]
+        · simp [i0]
+        · intro j _ hj; simp [Pi.single_eq_of_ne hj]
+        · intro h; exact absurd (Finset.mem_univ _) h
       · intro j _ hj; simp [Pi.single_eq_of_ne hj]
       · intro h; exact absurd (Finset.mem_univ _) h
     have hdiag : μ ≤ H ⟨0, hd⟩ ⟨0, hd⟩ := by
       have := hlo e0; rw [he0_sq, he0_q] at this; linarith
     have hleB : |H ⟨0, hd⟩ ⟨0, hd⟩| ≤ B := by
       unfold B matL1
-      refine le_trans (Finset.single_le_sum (fun j _ => abs_nonneg _) (Finset.mem_univ ⟨0, hd⟩)) ?_
-      exact Finset.single_le_sum (fun i _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ ⟨0, hd⟩)
+      let i0 : Fin d := ⟨0, hd⟩
+      refine le_trans (Finset.single_le_sum (fun j _ => abs_nonneg (H i0 j)) (Finset.mem_univ i0)) ?_
+      exact Finset.single_le_sum (fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg (H i j)) (Finset.mem_univ i0)
     exact lt_of_lt_of_le (lt_of_lt_of_le hμ hdiag) (le_trans (le_abs_self _) hleB)
   have hstep_drop : ∀ x, η * B ≤ l1Norm (H.mulVec x) →
       quadLoss H (signGDVecStep H η x) ≤ quadLoss H x - (η ^ 2 / 2) * B := fun x hg => by
@@ -439,14 +445,16 @@ theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
     have hstep2 : tr (3 * k + 2) =
         ((tr (3 * k + 1)).1 - η * (-1) / (Real.sqrt vB + ε), vB) := by
       show adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 1 + 1) = _
-      simp only [adam1DNd, hg1, tr]; rw [hstep1]
+      have hs1 : adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 1) = ((tr (3 * k)).1 - η * 3 / (Real.sqrt vA + ε), vA) := hstep1
+      simp only [adam1DNd, hg1, hs1]
       rw [show (1 / 4 : ℝ) * vA + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB by dsimp only [vB]; ring]
     have hstep3 : tr (3 * (k + 1)) =
         ((tr (3 * k + 2)).1 - η * (-1) / (Real.sqrt (vB / 4 + 3 / 4) + ε),
           vB / 4 + 3 / 4) := by
       have : 3 * (k + 1) = 3 * k + 2 + 1 := by omega
       rw [this]; show adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 2 + 1) = _
-      simp only [adam1DNd, hg2, tr]; rw [hstep2]
+      have hs2 : adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 2) = ((tr (3 * k + 1)).1 - η * (-1) / (Real.sqrt vB + ε), vB) := hstep2
+      simp only [adam1DNd, hg2, hs2]
       rw [show (1 / 4 : ℝ) * vB + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB / 4 + 3 / 4 by ring]
     set vC := vB / 4 + 3 / 4
     have hvC_lo : 1 ≤ vC := by dsimp only [vC]; linarith
@@ -455,7 +463,7 @@ theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
       have hs7 : (50 / 19 : ℝ) ≤ Real.sqrt 7 := by
         rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num
       have hsA : (50 / 19 : ℝ) ≤ Real.sqrt vA := le_trans hs7 (Real.sqrt_le_sqrt hvA_lo)
-      rw [ge_iff_le, div_le_iff₀ (by linarith : 0 < Real.sqrt vA + ε)]; linarith
+      rw [ge_iff_le, div_le_iff₀ (by linarith : 0 < Real.sqrt vA + ε)]; nlinarith
     have hsqB : (58 / 100 : ℝ) ≤ 1 / (Real.sqrt vB + ε) := by
       have hsB : Real.sqrt vB ≤ 161 / 100 := by
         rw [Real.sqrt_le_left (by norm_num)]; linarith
@@ -487,17 +495,19 @@ theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
         (tendsto_natCast_atTop_atTop.const_mul_atTop (by positivity : 0 < η / 5)))
   exact ⟨hv_inv, hdrift, hlin, htend⟩
 
-/-- **General `β₂ = 0` RKK Counterexample (`∀ C ≥ 3, η > 0, ε ≥ 0`)**:
-On the period-`C` sequence `(C, -1, ..., -1)` (`𝔼[g] = +1/C > 0`), non-delayed SignGD/Adam (`β₁ = β₂ = 0`)
-drifts strictly RIGHT by `((C² - 2C + (C - 2)ε) / ((1 + ε)(C + ε))) η > 0` every `C` steps! -/
-theorem rkk_adam_beta2_zero_all_C {C : ℕ} (hC : 3 ≤ C) {η ε : ℝ} (hη : 0 < η) (hε : 0 ≤ ε) :
+/-- **General `β₂ = 0` RKK Counterexample (`∀ C ≥ 3, η > 0, 0 ≤ ε < C(C - 2)`)**:
+On the period-`C` sequence `(C, -1, ..., -1)` (`𝔼[g] = +1/C > 0`), non-delayed Adam (`β₁ = β₂ = 0`)
+drifts strictly RIGHT by `((C² - 2C - ε) / ((1 + ε)(C + ε))) η > 0` every `C` steps
+(while large damping `ε > C(C - 2)` flips the sign back to descent!). -/
+theorem rkk_adam_beta2_zero_all_C {C : ℕ} (hC : 3 ≤ C) {η ε : ℝ}
+    (hη : 0 < η) (hε : 0 ≤ ε) (hε_hi : ε < (C : ℝ) * ((C : ℝ) - 2)) :
     let net := ((C : ℝ) - 1) * (η * (1 / (1 + ε))) - η * ((C : ℝ) / ((C : ℝ) + ε))
     0 < net := by
   intro net
   have hC3 : (3 : ℝ) ≤ C := by exact_mod_cast hC
   have h1 : 0 < 1 + ε := by linarith
   have h2 : 0 < (C : ℝ) + ε := by linarith
-  have heq : net = η * (((C : ℝ) ^ 2 - 2 * C + ((C : ℝ) - 2) * ε) / ((1 + ε) * ((C : ℝ) + ε))) := by
+  have heq : net = η * (((C : ℝ) ^ 2 - 2 * C - ε) / ((1 + ε) * ((C : ℝ) + ε))) := by
     dsimp only [net]; field_simp [h1.ne', h2.ne']; ring
   rw [heq]; refine mul_pos hη (div_pos ?_ (mul_pos h1 h2))
   nlinarith
@@ -544,14 +554,16 @@ theorem rkk_amsgrad_rescue {ε η x₀ v₀ : ℝ}
     have hstep2 : tr (3 * k + 2) =
         ((tr (3 * k + 1)).1 - η * (-1) / (Real.sqrt vhA + ε), vB, vhA) := by
       show amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 1 + 1) = _
-      simp only [amsgrad1D, hg1, tr]; rw [hstep1]
+      have hs1 : amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 1) = ((tr (3 * k)).1 - η * 3 / (Real.sqrt vhA + ε), vA, vhA) := hstep1
+      simp only [amsgrad1D, hg1, hs1]
       have h2 : (1 / 4 : ℝ) * vA + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB := by dsimp only [vB]; ring
       rw [h2, hvhB]
     have hstep3 : tr (3 * (k + 1)) =
         ((tr (3 * k + 2)).1 - η * (-1) / (Real.sqrt vhA + ε), vC, vhA) := by
       have : 3 * (k + 1) = 3 * k + 2 + 1 := by omega
       rw [this]; show amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 2 + 1) = _
-      simp only [amsgrad1D, hg2, tr]; rw [hstep2]
+      have hs2 : amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 2) = ((tr (3 * k + 1)).1 - η * (-1) / (Real.sqrt vhA + ε), vB, vhA) := hstep2
+      simp only [amsgrad1D, hg2, hs2]
       have h3 : (1 / 4 : ℝ) * vB + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vC := by dsimp only [vC]; ring
       rw [h3, hvhC]
     refine ⟨by rw [hstep3]; exact ⟨hvC_lo, hvC_hi, hvhA_hi⟩, ?_⟩
@@ -626,14 +638,14 @@ lemma sum_eq_avg_update {T n : ℕ} (t : Fin T) (F : (Fin T → Fin n) → ℝ) 
           have e1 := (Finset.mem_filter.mp h₁).2
           have e2 := (Finset.mem_filter.mp h₂).2
           ext i; by_cases hi : i = t
-          · rw [hi, ht]
+          · subst hi; exact Fin.ext ht
           · have c1 := congr_fun e1 i; have c2 := congr_fun e2 i
             simp only [Function.update_of_ne hi] at c1 c2
             rw [c1, c2]
         · intro k _
           refine ⟨Function.update ω' t k, ?_, by simp⟩
           simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-          ext i; by_cases hi : i = t
+          funext i; by_cases hi : i = t
           · simp [hi, hω't]
           · simp [Function.update_of_ne hi]
       simpa using heq
@@ -714,7 +726,7 @@ lemma amsRun_update_of_le {d n T : ℕ} (g : Fin n → (Fin d → ℝ) → (Fin 
   | succ k ih =>
     have hk : k < T := lt_of_lt_of_le (Nat.lt_succ_self k) (le_trans ht (le_of_lt t₀.isLt))
     have hne : (⟨k, hk⟩ : Fin T) ≠ t₀ := by
-      intro h; have := congr_arg Fin.val h; omega
+      intro h; have := congr_arg Fin.val h; dsimp only at this; omega
     simp only [amsRun, hk, dite_true]
     rw [ih (Nat.le_of_succ_le ht), Function.update_of_ne hne]
 
@@ -748,20 +760,22 @@ lemma amsState_invariants {d n T : ℕ} {g : Fin n → (Fin d → ℝ) → (Fin 
               ≤ |β₁ * (amsRun g β₁ β₂ ε η x₀ ω k).m i| + |(1 - β₁) * g (ω ⟨k, hk⟩) _ i| := abs_add_le _ _
             _ = β₁ * |(amsRun g β₁ β₂ ε η x₀ ω k).m i| + (1 - β₁) * |g (ω ⟨k, hk⟩) _ i| := by
                 rw [abs_mul, abs_mul, abs_of_nonneg hβ1_0, abs_of_pos (by linarith)]
-            _ ≤ β₁ * G + (1 - β₁) * G := by nlinarith [hm i, hGb (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i]
+            _ ≤ β₁ * G + (1 - β₁) * G := add_le_add (mul_le_mul_of_nonneg_left (hm i) hβ1_0) (mul_le_mul_of_nonneg_left (hGb (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i) (by linarith))
             _ = G := by ring
         · dsimp only [amsStep]
           have hgsq : g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i ^ 2 ≤ G ^ 2 := by
-            have := hGb (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i
-            nlinarith [sq_abs (g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i)]
-          exact ⟨by nlinarith [(hv i).1, sq_nonneg (g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i)],
-            by nlinarith [(hv i).2, hgsq]⟩
+            have hab := hGb (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i
+            calc _ = |g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i| ^ 2 := (sq_abs _).symm
+              _ ≤ G ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hab 2
+          exact ⟨add_nonneg (mul_nonneg hβ2_0 (hv i).1) (mul_nonneg (by linarith) (sq_nonneg _)),
+            by linarith [mul_le_mul_of_nonneg_left (hv i).2 hβ2_0, mul_le_mul_of_nonneg_left hgsq (by linarith : 0 ≤ 1 - β₂)]⟩
         · dsimp only [amsStep]
           have hgsq : g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i ^ 2 ≤ G ^ 2 := by
-            have := hGb (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i
-            nlinarith [sq_abs (g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i)]
+            have hab := hGb (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i
+            calc _ = |g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i| ^ 2 := (sq_abs _).symm
+              _ ≤ G ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hab 2
           have hv'le : β₂ * (amsRun g β₁ β₂ ε η x₀ ω k).v i + (1 - β₂) * g (ω ⟨k, hk⟩) _ i ^ 2 ≤ G ^ 2 := by
-            nlinarith [(hv i).2, hgsq]
+            linarith [mul_le_mul_of_nonneg_left (hv i).2 hβ2_0, mul_le_mul_of_nonneg_left hgsq (by linarith : 0 ≤ 1 - β₂)]
           exact ⟨le_trans (hvh i).1 (le_max_left _ _), max_le (hvh i).2 hv'le⟩
       · exact ih
   refine ⟨(hall t).1, (hall t).2.1, (hall t).2.2, fun i => ?_⟩
@@ -803,8 +817,10 @@ lemma amsgrad_m_sum_le_g_sum {d n T : ℕ} (g : Fin n → (Fin d → ℝ) → (F
         ≤ ∑ i : Fin d, (β₁ * (amsRun g β₁ β₂ ε η x₀ ω t.val).m i ^ 2 +
           (1 - β₁) * g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x i ^ 2) :=
           Finset.sum_le_sum fun i _ => by
-            nlinarith [sq_nonneg ((amsRun g β₁ β₂ ε η x₀ ω t.val).m i -
-              g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x i)]
+            have hprod : 0 ≤ β₁ * (1 - β₁) := mul_nonneg hβ1_0 (by linarith)
+            have hsq := mul_nonneg hprod (sq_nonneg ((amsRun g β₁ β₂ ε η x₀ ω t.val).m i -
+              g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x i))
+            linarith
       _ = β₁ * ∑ i : Fin d, (amsRun g β₁ β₂ ε η x₀ ω t.val).m i ^ 2 +
           (1 - β₁) * ∑ i : Fin d, g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x i ^ 2 := by
           rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
@@ -853,7 +869,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
     let pHi := 1 / ε
     let α := β₁ / (1 - β₁)
     (1 / (T : ℝ)) * ∑ t : Fin T,
-      expFinNT (fun ω => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
+      expFinNT (fun ω : Fin T → Fin n => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
       4 * (f x₀ - fMin) / (η * pLo * T) +
       4 * (d : ℝ) * (pHi - pLo) * (3 * α * G ^ 2 + L * α ^ 2 * η * pHi * G ^ 2) / (pLo * T) +
       4 * η * (L * pHi ^ 2 + L ^ 2 * α ^ 2 * η * pHi ^ 4 / (2 * pLo)) / pLo * σ ^ 2 := by
@@ -864,7 +880,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
   have h1mβ_pos : 0 < 1 - β₁ := by linarith
   have hgrad_b : ∀ x i, |gradF x i| ≤ G := fun x i => by
     have h1 : (n : ℝ) * |gradF x i| = |∑ j : Fin n, g j x i| := by
-      rw [hunbias x i, abs_mul, abs_of_pos (Nat.cast_pos.mpr hn)]
+      rw [hunbias x i, abs_mul, abs_of_pos (Nat.cast_pos.mpr hn : (0 : ℝ) < n)]
     have h2 : |∑ j : Fin n, g j x i| ≤ ∑ j : Fin n, |g j x i| := Finset.abs_sum_le_sum_abs _ _
     have h3 : ∑ j : Fin n, |g j x i| ≤ (n : ℝ) * G := by
       calc ∑ j : Fin n, |g j x i| ≤ ∑ _j : Fin n, G := Finset.sum_le_sum fun j _ => hGb j x i
@@ -873,9 +889,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
     nlinarith
   -- Define causal predecessor `vhat` (`pPrev t = p_{max(t-1, 0)}`) and auxiliary iterate `z_t`!
   let vhPrev (ω : Fin T → Fin n) (t : ℕ) : Fin d → ℝ :=
-    match t with
-    | 0 => (amsRun g β₁ β₂ ε η x₀ ω 0).vh
-    | k + 1 => (amsRun g β₁ β₂ ε η x₀ ω k).vh
+    Nat.casesOn t (amsRun g β₁ β₂ ε η x₀ ω 0).vh (fun k => (amsRun g β₁ β₂ ε η x₀ ω k).vh)
   let pOf (ω : Fin T → Fin n) (t : ℕ) : Fin d → ℝ := amsPrec ε (amsRun g β₁ β₂ ε η x₀ ω t).vh
   let pPrev (ω : Fin T → Fin n) (t : ℕ) : Fin d → ℝ := amsPrec ε (vhPrev ω t)
   let zOf (ω : Fin T → Fin n) (t : ℕ) : Fin d → ℝ :=
@@ -1337,7 +1351,7 @@ theorem amsgrad_delayed_deterministic_conv {d T : ℕ} (hT : 0 < T)
     let pHi := 1 / ε
     let α := β₁ / (1 - β₁)
     (1 / (T : ℝ)) * ∑ t : Fin T,
-      sqNorm (gradF (amsRun (fun (_ : Fin 1) => gradF) β₁ β₂ ε η x₀ (fun _ => 0) t.val).x) ≤
+      sqNorm (gradF (amsRun (T := T) (fun (_ : Fin 1) => gradF) β₁ β₂ ε η x₀ (fun _ => 0) t.val).x) ≤
       4 * (f x₀ - fMin) / (η * pLo * T) +
       4 * (d : ℝ) * (pHi - pLo) * (3 * α * G ^ 2 + L * α ^ 2 * η * pHi * G ^ 2) / (pLo * T) := by
   have h := amsgrad_delayed_stochastic_nonconvex_conv (n := 1) (by decide) hT f gradF
@@ -1364,7 +1378,7 @@ private lemma one_sub_cos_descent (x y : ℝ) :
     have h1 := ((hasDerivAt_id t).sub_const x).const_mul (Real.sin x)
     have h2 := (((hasDerivAt_id t).sub_const x).pow 2).const_mul (1 / 2 : ℝ)
     have h3 := (Real.hasDerivAt_cos t).const_sub 1
-    exact (((h1.const_add (1 - Real.cos x)).add h2).sub h3).congr_deriv (by dsimp only [g']; ring)
+    exact (((h1.const_add (1 - Real.cos x)).add h2).sub h3).congr_deriv (by dsimp only [g']; push_cast; ring)
   have hg'_d : ∀ t, HasDerivAt g' (1 - Real.cos t) t := fun t => by
     have h1 := ((hasDerivAt_id t).sub_const x).const_add (Real.sin x)
     exact (h1.sub (Real.hasDerivAt_sin t)).congr_deriv (by ring)
@@ -1389,15 +1403,12 @@ private lemma one_sub_cos_descent (x y : ℝ) :
     rw [← hgx]; exact ha (Set.mem_Iic.mpr hyx) (Set.mem_Iic.mpr le_rfl) hyx
 
 private lemma abs_sin_sub_sin_le' (x y : ℝ) : |Real.sin y - Real.sin x| ≤ |y - x| := by
-  rw [Real.sin_sub_sin, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-  calc 2 * |Real.sin ((y - x) / 2)| * |Real.cos ((y + x) / 2)|
-      ≤ 2 * |(y - x) / 2| * 1 := by
-        apply mul_le_mul
-        · exact mul_le_mul_of_nonneg_left (Real.abs_sin_le_abs _) (by norm_num)
-        · exact Real.abs_cos_le_one _
-        · exact abs_nonneg _
-        · positivity
-    _ = |y - x| := by rw [mul_one, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]; ring
+  have h := convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le
+    (f := Real.sin) (f' := Real.cos) (C := 1)
+    (fun t _ => (Real.hasDerivAt_sin t).hasDerivWithinAt)
+    (fun t _ => by simpa [Real.norm_eq_abs] using Real.abs_cos_le_one t)
+    (Set.mem_univ x) (Set.mem_univ y)
+  simpa [Real.norm_eq_abs] using h
 
 /-- **O53 Comprehensive Witness**:
 1. Non-commuting `H₅ = ![![3, 2], ![2, 3]]` SignGD at `η = 10` (`50×` above static EoS `2/5`):
@@ -1421,14 +1432,14 @@ theorem o53_stoch_adam_rkk_signgd_witness :
       let x0 : Fin 2 → ℝ := ![Real.pi / 2, Real.pi / 2]
       f x0 = 2 ∧
       (1 / (T : ℝ)) * ∑ t : Fin T,
-        expFinNT (fun ω => sqNorm (gradF (amsRun g (1 / 2) (1 / 2) 1 (1 / 50) x0 ω t.val).x)) ≤
+        expFinNT (fun ω : Fin T → Fin 2 => sqNorm (gradF (amsRun g (1 / 2) (1 / 2) 1 (1 / 50) x0 ω t.val).x)) ≤
         1082 / T + 1 / 10) := by
   have h1 := signGD_noncommuting_period2_cycle (η := 10) (by norm_num)
   have h2 := rkk_adam_nondelayed_wrong_way_drift (ε := 1 / 10) (η := 1) (x₀ := 0) (v₀ := 1)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have h3 := rkk_amsgrad_rescue (ε := 1 / 10) (η := 1) (x₀ := 0) (v₀ := 1)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have h4 := rkk_adam_beta2_zero_all_C (C := 3) (by decide) (η := 1) (ε := 1 / 10) (by norm_num) (by norm_num)
+  have h4 := rkk_adam_beta2_zero_all_C (C := 3) (by decide) (η := 1) (ε := 1 / 10) (by norm_num) (by norm_num) (by norm_num)
   refine ⟨fun t => by simpa [show (10 : ℝ) / 2 = 5 by norm_num, show (10 : ℝ) ^ 2 / 4 = 25 by norm_num] using h1.2.2 t,
     fun k => by simpa [div_eq_mul_inv, mul_comm] using h2.2.2.1 k,
     fun k => by have := h3.2.2.1 k; linarith,
