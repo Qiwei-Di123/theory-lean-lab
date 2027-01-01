@@ -10212,3 +10212,19 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`prodProb_*`/`expProd_*`/`frobInner_le_frobNorm_mul`/`frobNorm_sub_le_o61`/`frobNormSq_add_le_convex`/`frobNormNS_one_by_one`/`stochMomNSRun_update_of_le`/`asymNoise_props` = **`IDENTITY` / `EXACT_INSTANCE`**；`detMomNS_*` 与 `stochMomNS_*` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`zeroMom_ns_lyapunov_bound` 与 `zeroMom_ns_persistent_bias` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（反驳“无动量 `β = 0` 的有限步 `NS_k` Muon 在光滑凸函数与零均值有限方差噪声下必收敛”的经验猜测）；两个见证 = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - **仓库里程碑**：推进至 **`358` 个已跟踪 Lean 文件、`4,570` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮按均匀轮换进入 **`A` 支柱（`A57`：无条件耦合 2D `SwiGLU` Phase-0 到 EoS 渐进尖锐化 / 释放 `A55` 的 `c_t² ≤ optU s_t` 轨迹假设）**。
+
+---
+
+## `A57` 无条件耦合 2D `SwiGLU` 指数紧脊线管不变性与有限时间渐进尖锐化跨越 `3/4 < η * silu s_T` (`A57SwiGLUUncondEoSCrossing.lean`, `🟢 VERIFIED`, 359 个 Lean 文件 / 8,104 个 Lake 任务)
+- **验证凭证**：commit `3859915` · CI run `53211990290` / job `164782746217`（`4m31s`）· `lake build` **`8104/8104` 成功**（`A57SwiGLUUncondEoSCrossing` **`46s`**，`TheoryLab` **`4.9s`**，**0 errors, 0 warnings, 0 info, 0 `sorry`**，缓存已保存）· `check_integrity.py` 通过（`359` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4580 declarations (visited 80489 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**10/10** 条 `A57SwiGLUUncondEoS` 公开声明全部干净）。
+- **一句话白话**：正式摘掉 **`A55.condSel_crosses_threshold_of_le_optU`** 上悬着的轨迹假设（`∀ t, c_t² ≤ condSelOptU s_t`）！核心妙招是构造一条随 `s` 指数收紧的双边脊线管 `|c² α(s) - 1| ≤ 1 / (2 (1 + e^{2s}))`——**（1）精确对数导数与比例界**：证明 `α'(s)/α(s) = 1/s + e^{-s}/(1+e^{-s}) - 2e^{-2s}/(1+e^{-2s}) ≤ 3/(2s)`（`s > 0`），以及小步区间上的 `α(s')/α(s) ≤ 1 + 3(s'-s)/s`；**（2）零小步长限制的单步双边不变性**（`condSelTube_step`、`condSelTube_invariant`）：对**一切** `η > 0`、`s ≥ 3`、`η silu(s) ≤ 3/4`（无需假设 `η` 足够小！），即使存在 `O(η)` 读出过冲，管壁依然被死死锁住 `|c₁² α(s₁) - 1| ≤ 1/(2(1+e^{2s₁}))`，同时门控梯度严格为负 `∂L/∂s ≤ -1/(8(1+e^{2s})) < 0`；**（3）无条件有限时间渐进尖锐化**（`condSel_uncond_crosses_three_quarters_eos`）：只要从 `s₀ ≥ 3` 且管内任意点出发（**零轨迹假设！**），耦合 2D 离散 GD 必在显式步数 `T_max = ⌈(s_hi - s₀) · 8(1+e^{2 s_hi})/η⌉₊ + 1`（`s_hi = max(s₀, 1/η)`）内冲破 **`3/4 < η * silu(s_T)`**，全程不脱管且持续爬坡。
+- **成立前提与被 Lean 显式锁死的边界（`MINOR_DIFF`）**：
+  - 起点限定为 `s₀ ≥ 3` 且位于初始指数紧脊线管 `|c₀² α(s₀) - 1| ≤ 1/(2(1+e^{2s₀}))` 内；跨越的门槛是 **`3/4 < η * silu(s_T)`**，尚未打通 **`s₀ = 0 → s ≥ 3`** 入管阶段，也尚未跨过最后的 **`3/4 → 1 < η * silu(s_T)`**（`A53` 精确读出 EoS 失稳线）。
+  - `condSelTube_step` 使用了 `set_option maxHeartbeats 400000`；整个文件编译 **0 错误、0 警告、0 提示**。
+  - `A-4` 仍余 `s₀ = 0 → s ≥ 3` 入管、`3/4 → 1` 最终 EoS 跨越、全局吸引域/一般 `η` 周期-2 家族以及无约束多特征深层 `SwiGLU`，故 **`A-4` 诚实维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`a57_swiglu_uncond_eos_witness`）**：
+  - **精确脊线起点** `s₀ = 3, c₀ = √(condSelOptU 3)`：对**每一个** `0 < η ≤ 1/4`（例如 `η = 1/4` 或 `η = 1/100`，初始均严格满足 `η * silu 3 < 3/4`），无约束耦合 2D 离散梯度下降都无需任何额外轨迹假设，必在显式有限步 `T` 内冲破 `3/4 < η * silu(s_T)`，且对所有 `t < T` 始终留在双边指数紧脊线管内、满足 `condSelGradS < 0`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`condSelAlphaDeriv_div_eq`、`condSelTubeRadius_pos`、`condSelTubeRadius_antitone` = **`IDENTITY` / `EXACT_INSTANCE`**；`condSelAlphaDeriv_div_le`、`condSelAlpha_ratio_le`、`exp_silu_bounds_ge_three`、`condSelTube_step`、`condSelTube_invariant`、`condSel_uncond_crosses_three_quarters_eos` = **`FULL_TARGET` / `EXACT_INSTANCE`**（相对于 `s₀ ≥ 3` 管内启动、`3/4 < η * silu s_T` 目标）；`a57_swiglu_uncond_eos_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **仓库里程碑**：**0 警告**推进至 **`359` 个已跟踪 Lean 文件、`4,580` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步登记 `A57`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`M` 支柱（`M50`）**！
+

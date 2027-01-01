@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "7a213b3",
-  "commit_date": "2027-01-01 22:24:31 +0000",
-  "generated_at": "2027-01-01 22:31 UTC",
+  "commit_sha": "3859915",
+  "commit_date": "2027-01-01 22:50:26 +0000",
+  "generated_at": "2027-01-01 22:55 UTC",
   "integrity_passed": true,
-  "total_lean_files": 358,
-  "total_lines": 381127,
-  "total_theorems": 2629,
-  "total_lemmas": 1928,
+  "total_lean_files": 359,
+  "total_lines": 381830,
+  "total_theorems": 2636,
+  "total_lemmas": 1931,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 56,
+    "A": 57,
     "O": 65,
     "D": 58,
     "M": 53
   },
   "recent_modules": [
+    {
+      "id": "A57",
+      "title": "A57 (`A-4` | `A53 × A54 × A55 × A56`): — Unconditional Coupled 2D `SwiGLU` Ridge-Tube Invariance & Finite-Time Progressive Sharpening — Past `3 / 4 < η * silu s_T` (Discharging `A5",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/A57SwiGLUUncondEoSCrossing.lean"
+    },
     {
       "id": "O61",
       "title": "O61 (`O-1` | `O44 × O51` upgrade): — Stochastic & Deterministic Momentum Finite-`NS_k` Non-Convex `Muon` Convergence (`O(T^{-1/4})`) — and Sharp `β = 0` Persistent-Bias Non-Converg",
@@ -71,26 +77,20 @@
       "title": "O59 (`O-4` | `O56 × O49`): — Optimal Importance-Sampling `PAGE` (`O(n + √n L̄ / ε)` Non-Convex Stationary & — Single-Loop `μ`-PL Linear Convergence, `n^{1/6}` Separation vs. `SVRG`",
       "theorems": 10,
       "file": "TheoryLab/NNSubRiemannian/O59ImportanceSamplingPAGE.lean"
-    },
-    {
-      "id": "D54",
-      "title": "D54 (`D-4` | `D47 × D48 × D49 × D51`): — Full-Signal (`β₂ ≠ 0`) Finite-Sample BLT Benign Overfitting & — Matching Two-Sided Expected Variance Lower Bound on Product Gaussian Laws",
-      "theorems": 9,
-      "file": "TheoryLab/NNSubRiemannian/D54FullSignalAndTwoSidedBLT.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 235.3,
-      "est_tokens": 66790
+      "size_kb": 234.3,
+      "est_tokens": 66582
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 42.0,
-      "est_tokens": 11478
+      "size_kb": 41.0,
+      "est_tokens": 11206
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 314.5,
-      "est_tokens": 85392
+      "size_kb": 317.4,
+      "est_tokens": 86188
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1546.5,
-      "est_tokens": 421682
+      "size_kb": 1549.4,
+      "est_tokens": 422477
     }
   }
 }

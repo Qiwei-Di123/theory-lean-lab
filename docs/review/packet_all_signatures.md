@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a213b3`, committed `2027-01-01 22:24:31 +0000`)
-- **Generated**: `2027-01-01 22:31 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 358 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `358` Lean files (`381,127` lines), **`2629`** public `theorem` declarations, **`1928`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=65 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3859915`, committed `2027-01-01 22:50:26 +0000`)
+- **Generated**: `2027-01-01 22:55 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 359 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `359` Lean files (`381,830` lines), **`2636`** public `theorem` declarations, **`1931`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=57 (Architecture) | `O`=65 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
 
 ---
-## All 265 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 266 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (56 modules) ===
+## === Pillar `A` (57 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -10270,6 +10270,68 @@ theorem a56_swiglu_coupled_eos_witness :
       (condSelGDStep (3 / 5))^[2] pStar = pStar ∧
       1 < (3 / 5 : ℝ) * silu pStar.2 ∧
       1 / 100 < condSelLoss pStar.1 pStar.2)
+
+```
+
+### `A57` — A57 (`A-4` | `A53 × A54 × A55 × A56`): — Unconditional Coupled 2D `SwiGLU` Ridge-Tube Invariance & Finite-Time Progressive Sharpening — Past `3 / 4 < η * silu s_T` (Discharging `A5
+*File*: `TheoryLab/NNSubRiemannian/A57SwiGLUUncondEoSCrossing.lean` (703 lines | 7 theorems, 3 lemmas, 1 defs)
+
+```lean
+theorem condSelAlphaDeriv_div_eq {s : ℝ} (hs : 0 < s) :
+    condSelAlphaDeriv s / condSelAlpha s =
+      1 / s + Real.exp (-s) / (1 + Real.exp (-s)) -
+        2 * Real.exp (-2 * s) / (1 + Real.exp (-2 * s))
+
+theorem condSelAlphaDeriv_div_le {s : ℝ} (hs : 0 < s) :
+    condSelAlphaDeriv s / condSelAlpha s ≤ 3 / (2 * s)
+
+theorem condSelAlpha_ratio_le {s s' : ℝ} (hs : 1 ≤ s) (hss : s ≤ s') :
+    condSelAlpha s' / condSelAlpha s ≤ Real.exp (3 * (s' - s) / (2 * s)) ∧
+    (3 * (s' - s) ≤ s → condSelAlpha s' / condSelAlpha s ≤ 1 + 3 * (s' - s) / s)
+
+theorem condSelTube_step {η c s : ℝ}
+    (hη : 0 < η) (hc : 0 < c) (hs : 3 ≤ s) (hz_hi : η * silu s ≤ 3 / 4)
+    (htube : |c ^ 2 * condSelAlpha s - 1| ≤ condSelTubeRadius s) :
+    let p₁ := condSelGDStep η (c, s)
+    let q := 1 / (1 + Real.exp (2 * s))
+    0 < p₁.1 ∧
+    s < p₁.2 ∧
+    condSelGradS c s ≤ -q / 8 ∧
+    η * q / 8 ≤ p₁.2 - s ∧
+    p₁.2 - s ≤ (3 / 4 : ℝ) * η * q ∧
+    |p₁.1 ^ 2 * condSelAlpha p₁.2 - 1| ≤ condSelTubeRadius p₁.2
+
+theorem condSelTube_invariant {η c₀ s₀ : ℝ}
+    (hη : 0 < η) (hc₀ : 0 < c₀) (hs₀ : 3 ≤ s₀)
+    (htube₀ : |c₀ ^ 2 * condSelAlpha s₀ - 1| ≤ condSelTubeRadius s₀) :
+    ∀ t : ℕ,
+      (∀ j < t, η * silu ((condSelGDStep η)^[j] (c₀, s₀)).2 ≤ 3 / 4) →
+      let pt := (condSelGDStep η)^[t] (c₀, s₀)
+      0 < pt.1 ∧ s₀ ≤ pt.2 ∧ |pt.1 ^ 2 * condSelAlpha pt.2 - 1| ≤ condSelTubeRadius pt.2
+
+theorem condSel_uncond_crosses_three_quarters_eos {η c₀ s₀ : ℝ}
+    (hη : 0 < η) (hc₀ : 0 < c₀) (hs₀ : 3 ≤ s₀)
+    (htube₀ : |c₀ ^ 2 * condSelAlpha s₀ - 1| ≤ condSelTubeRadius s₀) :
+    let sHi := max s₀ (1 / η)
+    let TMax := Nat.ceil ((sHi - s₀) * 8 * (1 + Real.exp (2 * sHi)) / η) + 1
+    ∃ T ≤ TMax,
+      (3 / 4 : ℝ) < η * silu ((condSelGDStep η)^[T] (c₀, s₀)).2 ∧
+      (∀ t < T,
+        let pt := (condSelGDStep η)^[t] (c₀, s₀)
+        0 < pt.1 ∧ s₀ ≤ pt.2 ∧
+        |pt.1 ^ 2 * condSelAlpha pt.2 - 1| ≤ condSelTubeRadius pt.2 ∧
+        condSelGradS pt.1 pt.2 ≤ -1 / (8 * (1 + Real.exp (2 * pt.2))))
+
+theorem a57_swiglu_uncond_eos_witness :
+    let c₀ := Real.sqrt (condSelOptU 3)
+    (∀ η : ℝ, 0 < η → η ≤ 1 / 4 →
+      η * silu 3 < 3 / 4 ∧
+      ∃ T : ℕ,
+        (3 / 4 : ℝ) < η * silu ((condSelGDStep η)^[T] (c₀, 3)).2 ∧
+        (∀ t < T,
+          let pt := (condSelGDStep η)^[t] (c₀, 3)
+          |pt.1 ^ 2 * condSelAlpha pt.2 - 1| ≤ condSelTubeRadius pt.2 ∧
+          condSelGradS pt.1 pt.2 < 0))
 
 ```
 

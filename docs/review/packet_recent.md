@@ -20,14 +20,78 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a213b3`, committed `2027-01-01 22:24:31 +0000`)
-- **Generated**: `2027-01-01 22:31 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 358 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `358` Lean files (`381,127` lines), **`2629`** public `theorem` declarations, **`1928`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=65 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3859915`, committed `2027-01-01 22:50:26 +0000`)
+- **Generated**: `2027-01-01 22:55 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 359 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `359` Lean files (`381,830` lines), **`2636`** public `theorem` declarations, **`1931`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=57 (Architecture) | `O`=65 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A57` — A57 (`A-4` | `A53 × A54 × A55 × A56`): — Unconditional Coupled 2D `SwiGLU` Ridge-Tube Invariance & Finite-Time Progressive Sharpening — Past `3 / 4 < η * silu s_T` (Discharging `A5
+*File*: `TheoryLab/NNSubRiemannian/A57SwiGLUUncondEoSCrossing.lean` (703 lines | 7 theorems, 3 lemmas, 1 defs)
+
+**Definitions**: `condSelTubeRadius`
+
+```lean
+theorem condSelAlphaDeriv_div_eq {s : ℝ} (hs : 0 < s) :
+    condSelAlphaDeriv s / condSelAlpha s =
+      1 / s + Real.exp (-s) / (1 + Real.exp (-s)) -
+        2 * Real.exp (-2 * s) / (1 + Real.exp (-2 * s))
+
+theorem condSelAlphaDeriv_div_le {s : ℝ} (hs : 0 < s) :
+    condSelAlphaDeriv s / condSelAlpha s ≤ 3 / (2 * s)
+
+theorem condSelAlpha_ratio_le {s s' : ℝ} (hs : 1 ≤ s) (hss : s ≤ s') :
+    condSelAlpha s' / condSelAlpha s ≤ Real.exp (3 * (s' - s) / (2 * s)) ∧
+    (3 * (s' - s) ≤ s → condSelAlpha s' / condSelAlpha s ≤ 1 + 3 * (s' - s) / s)
+
+theorem condSelTube_step {η c s : ℝ}
+    (hη : 0 < η) (hc : 0 < c) (hs : 3 ≤ s) (hz_hi : η * silu s ≤ 3 / 4)
+    (htube : |c ^ 2 * condSelAlpha s - 1| ≤ condSelTubeRadius s) :
+    let p₁ := condSelGDStep η (c, s)
+    let q := 1 / (1 + Real.exp (2 * s))
+    0 < p₁.1 ∧
+    s < p₁.2 ∧
+    condSelGradS c s ≤ -q / 8 ∧
+    η * q / 8 ≤ p₁.2 - s ∧
+    p₁.2 - s ≤ (3 / 4 : ℝ) * η * q ∧
+    |p₁.1 ^ 2 * condSelAlpha p₁.2 - 1| ≤ condSelTubeRadius p₁.2
+
+theorem condSelTube_invariant {η c₀ s₀ : ℝ}
+    (hη : 0 < η) (hc₀ : 0 < c₀) (hs₀ : 3 ≤ s₀)
+    (htube₀ : |c₀ ^ 2 * condSelAlpha s₀ - 1| ≤ condSelTubeRadius s₀) :
+    ∀ t : ℕ,
+      (∀ j < t, η * silu ((condSelGDStep η)^[j] (c₀, s₀)).2 ≤ 3 / 4) →
+      let pt := (condSelGDStep η)^[t] (c₀, s₀)
+      0 < pt.1 ∧ s₀ ≤ pt.2 ∧ |pt.1 ^ 2 * condSelAlpha pt.2 - 1| ≤ condSelTubeRadius pt.2
+
+theorem condSel_uncond_crosses_three_quarters_eos {η c₀ s₀ : ℝ}
+    (hη : 0 < η) (hc₀ : 0 < c₀) (hs₀ : 3 ≤ s₀)
+    (htube₀ : |c₀ ^ 2 * condSelAlpha s₀ - 1| ≤ condSelTubeRadius s₀) :
+    let sHi := max s₀ (1 / η)
+    let TMax := Nat.ceil ((sHi - s₀) * 8 * (1 + Real.exp (2 * sHi)) / η) + 1
+    ∃ T ≤ TMax,
+      (3 / 4 : ℝ) < η * silu ((condSelGDStep η)^[T] (c₀, s₀)).2 ∧
+      (∀ t < T,
+        let pt := (condSelGDStep η)^[t] (c₀, s₀)
+        0 < pt.1 ∧ s₀ ≤ pt.2 ∧
+        |pt.1 ^ 2 * condSelAlpha pt.2 - 1| ≤ condSelTubeRadius pt.2 ∧
+        condSelGradS pt.1 pt.2 ≤ -1 / (8 * (1 + Real.exp (2 * pt.2))))
+
+theorem a57_swiglu_uncond_eos_witness :
+    let c₀ := Real.sqrt (condSelOptU 3)
+    (∀ η : ℝ, 0 < η → η ≤ 1 / 4 →
+      η * silu 3 < 3 / 4 ∧
+      ∃ T : ℕ,
+        (3 / 4 : ℝ) < η * silu ((condSelGDStep η)^[T] (c₀, 3)).2 ∧
+        (∀ t < T,
+          let pt := (condSelGDStep η)^[t] (c₀, 3)
+          |pt.1 ^ 2 * condSelAlpha pt.2 - 1| ≤ condSelTubeRadius pt.2 ∧
+          condSelGradS pt.1 pt.2 < 0))
+
+```
 
 ### `O61` — O61 (`O-1` | `O44 × O51` upgrade): — Stochastic & Deterministic Momentum Finite-`NS_k` Non-Convex `Muon` Convergence (`O(T^{-1/4})`) — and Sharp `β = 0` Persistent-Bias Non-Converg
 *File*: `TheoryLab/NNSubRiemannian/O61MomentumFiniteNSMuon.lean` (1870 lines | 11 theorems, 19 lemmas, 8 defs)
@@ -660,72 +724,5 @@ theorem o60_bc_amsgrad_witness :
         expFinNT (fun ω : Fin T → Fin 2 =>
           sqNorm (gradF (bcAmsRun g (1 / 2) (1 / 2) 1 (1 / 50) x0 ω t.val).x)) ≤
         1120 / T + 1 / 10)
-
-```
-
-### `D55` — D55 (`D-1` | `D40 × D41 × D50 × D52 × D53`): — All-`K` Zero-Hypothesis Global Staircase Gradient-Flow Convergence, — Uniform Two-Sided Bounds, `K`-Independent Quadratic Lower Barri
-*File*: `TheoryLab/NNSubRiemannian/D55AllKStaircaseGlobalGF.lean` (1035 lines | 6 theorems, 0 lemmas, 1 defs)
-
-**Definitions**: `stairLowerTime`
-
-```lean
-theorem staircase_all_K_gf_uniform_upper {K : ℕ} {w : ℝ → Fin K → ℝ}
-    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
-    (hw0 : ∀ i : Fin K, w 0 i = 0) :
-    ∀ t ≥ 0, ∀ i : Fin K,
-      0 ≤ w t i ∧ w t i ≤ Real.sqrt ((i.val + 1 : ℕ) : ℝ) * (1 + Real.sqrt (K : ℝ))
-
-theorem staircase_all_K_gf_uniform_lower {K : ℕ} (hK : 0 < K) {w : ℝ → Fin K → ℝ}
-    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
-    (hw0 : ∀ i : Fin K, w 0 i = 0) :
-    let B : ℝ := Real.sqrt (K : ℝ) * (1 + Real.sqrt (K : ℝ))
-    let ε : ℝ := 1 / (2 * B ^ K)
-    0 < ε ∧ 1 ≤ B ∧
-    (∀ i : Fin K, ∀ t ≥ stairLowerTime ε i.val, ε ≤ w t i ∧ w t i ≤ B) ∧
-    (∀ t ≥ stairLowerTime ε (K - 1), ∀ i : Fin K, ε ≤ w t i ∧ w t i ≤ B)
-
-theorem staircase_all_K_gf_zero_hyp_global_conv {K : ℕ} {w : ℝ → Fin K → ℝ}
-    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
-    (hw0 : ∀ i : Fin K, w 0 i = 0) :
-    (∀ t ≥ 0, ∀ i : Fin K,
-      0 ≤ w t i ∧ w t i ≤ Real.sqrt ((i.val + 1 : ℕ) : ℝ) * (1 + Real.sqrt (K : ℝ))) ∧
-    (∃ T₀ : ℝ, 0 ≤ T₀ ∧ staircaseLoss (fun _ => 1) (w T₀) ≤ 1 / 8 ∧
-      (∀ t ≥ T₀, staircaseLoss (fun _ => 1) (w t) ≤
-        staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-((t - T₀) / 72)))) ∧
-    Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
-    (∀ i : Fin K, Tendsto (fun t => w t i) atTop (𝓝 1))
-
-theorem staircase_all_K_gf_quad_lower_barrier {K : ℕ} {w : ℝ → Fin K → ℝ} {T : ℝ}
-    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
-    (hw0 : ∀ i : Fin K, w 0 i = 0) (hT : 0 ≤ T)
-    (hw0_le1 : ∀ s ∈ Set.Icc (0 : ℝ) T, ∀ hK : 0 < K, w s ⟨0, hK⟩ ≤ 1) :
-    ∀ s ∈ Set.Icc (0 : ℝ) T,
-      (∀ (i : Fin K) (hs : i.val + 1 < K), w s i ^ 2 / 3 ≤ w s ⟨i.val + 1, hs⟩) ∧
-      (∀ (i : Fin K) (hK : 0 < K), 3 * (w s ⟨0, hK⟩ / 3) ^ (2 ^ i.val) ≤ w s i)
-
-theorem staircase_all_K_gf_double_exp_upper {K : ℕ} (hK : 0 < K) {w : ℝ → Fin K → ℝ}
-    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
-    (hw0 : ∀ i : Fin K, w 0 i = 0) :
-    ∀ t ∈ Set.Icc (0 : ℝ) (1 / (K : ℝ)),
-      w t ⟨0, hK⟩ ≤ 1 ∧
-      (∀ i : Fin K, 0 ≤ w t i ∧ w t i ≤ ((K : ℝ) * t) ^ (2 ^ i.val) / (2 : ℝ) ^ i.val)
-
-theorem d55_all_k_staircase_witness :
-    (∀ {w : ℝ → Fin 4 → ℝ},
-      (∀ t : ℝ, ∀ i : Fin 4, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
-      (∀ i : Fin 4, w 0 i = 0) →
-      (∀ t ≥ 0, ∀ i : Fin 4, 0 ≤ w t i ∧ w t i ≤ 6) ∧
-      (∀ t ≥ stairLowerTime (1 / 2592) 3, ∀ i : Fin 4, (1 / 2592 : ℝ) ≤ w t i ∧ w t i ≤ 6) ∧
-      (∃ T₀ : ℝ, 0 ≤ T₀ ∧ staircaseLoss (fun _ => 1) (w T₀) ≤ 1 / 8 ∧
-        (∀ t ≥ T₀, staircaseLoss (fun _ => 1) (w t) ≤
-          staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-((t - T₀) / 72)))) ∧
-      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
-      (∀ i : Fin 4, Tendsto (fun t => w t i) atTop (𝓝 1)) ∧
-      (∀ T ≥ 0, (∀ s ∈ Set.Icc (0 : ℝ) T, w s 0 ≤ 1) →
-        ∀ s ∈ Set.Icc (0 : ℝ) T, 3 * (w s 0 / 3) ^ 8 ≤ w s 3)) ∧
-    (∀ {w : ℝ → Fin 5 → ℝ},
-      (∀ t : ℝ, ∀ i : Fin 5, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
-      (∀ i : Fin 5, w 0 i = 0) →
-      w (1 / 10) 4 ≤ 1 / 1048576)
 
 ```
