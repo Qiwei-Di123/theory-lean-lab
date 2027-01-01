@@ -84,7 +84,8 @@ theorem pairShrinkSlope_mvt_bounds {s₁ s₂ δ : ℝ}
     have hpos : 0 < Real.exp u + δ := by linarith [Real.exp_pos u]
     have hin : HasDerivAt (fun x : ℝ => Real.exp x + δ) (Real.exp u) u :=
       (Real.hasDerivAt_exp u).add_const δ
-    exact (Real.hasDerivAt_log hpos.ne').comp u hin |>.congr_deriv (by ring)
+    have hc := (Real.hasDerivAt_log hpos.ne').comp u hin
+    simpa only [div_eq_mul_inv, mul_comm] using hc
   have hcont : ContinuousOn g (Set.Icc (Real.log s₁) (Real.log s₂)) := fun u _ =>
     (hgd u).continuousAt.continuousWithinAt
   have hdiff : DifferentiableOn ℝ g (Set.Ioo (Real.log s₁) (Real.log s₂)) := fun u _ =>
@@ -157,7 +158,8 @@ private lemma abs_quad_diff_le_opNorm {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
   have hnorm_v : euclNorm v = 1 := by
     rw [euclNorm, hv, Real.sqrt_one]
   have hmv := hOp v
-  rw [hnorm_v, mul_one] at hmv hcs
+  rw [hnorm_v, mul_one] at hmv
+  rw [hnorm_v, one_mul] at hcs
   exact hcs.trans hmv
 
 /-- **Spectral Perturbation Band & Automatic Non-Scalarity (`∀ n ≥ 1`)**:
@@ -185,7 +187,7 @@ theorem eigs_in_band_and_nonscalar_of_opNorm {n : ℕ}
       dsimp only [euclNormSq]
       rw [dp_mulVec_transpose, Matrix.mulVec_mulVec, dotProduct_comm]
     rw [hdp, hQ2, Matrix.one_mulVec]
-    simp [dotProduct]
+    simp [dotProduct, Pi.single_apply]
   have hq_eig : ∀ j : Fin n,
       dotProduct (Q.mulVec (Pi.single j 1)) (S.mulVec (Q.mulVec (Pi.single j 1))) = s j := fun j => by
     rw [hS, quad_orthDiag_eq, show Qᵀ.mulVec (Q.mulVec (Pi.single j 1)) = Pi.single j 1 by
@@ -297,7 +299,7 @@ theorem m41_random_wishart_tall_polar_hp {m n N : ℕ}
           (∀ j, 0 < ev j ∧ lamMin - η ≤ ev j ∧ ev j ≤ lamMax + η) ∧
           (∃ i j, ev i < ev j) ∧
           M39SampleBatchPolar.sampleCov (Xof z) = orthDiag Q ev ∧
-          (∀ h > 0, ∀ aStar : ℝ,
+          (∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
             (∀ a : ℝ,
               ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
                 h • (tallPolarOp Q ev (aStar + 1 / 2)
@@ -373,7 +375,7 @@ theorem m41_random_wishart_wide_polar_hp {m n N : ℕ}
           (∀ j, 0 < ev j ∧ lamMin - η ≤ ev j ∧ ev j ≤ lamMax + η) ∧
           (∃ i j, ev i < ev j) ∧
           M39SampleBatchPolar.sampleCov (Xof z) = orthDiag Q ev ∧
-          (b = 0 → ∀ h > 0, ∀ aStar : ℝ,
+          (b = 0 → ∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
             (∀ a : ℝ,
               ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
                 h • (widePolarOp Q ev (aStar + 1 / 2)
@@ -386,7 +388,7 @@ theorem m41_random_wishart_wide_polar_hp {m n N : ℕ}
             (lamMin - η) / (lamMin - η + δ) < aStar ∧
             aStar < (lamMax + η) / (lamMax + η + δ)) ∧
           (0 < b →
-            (∀ h > 0, ∀ aStar : ℝ,
+            (∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
               (∀ a : ℝ,
                 ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
                   h • (widePolarOp Q ev (aStar + 1 / 2)
@@ -468,7 +470,7 @@ theorem m41_random_wishart_polar_witness :
           (∀ j, 0 < ev j ∧ 1 - η ≤ ev j ∧ ev j ≤ 4 + η) ∧
           (∃ i j, ev i < ev j) ∧
           M39SampleBatchPolar.sampleCov (Xof z) = orthDiag Q ev ∧
-          (∀ h > 0, ∀ aStar : ℝ,
+          (∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
             (∀ a : ℝ,
               ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE (m := 2) (n := 2) (N := 70000) 1 w -
                 h • (tallPolarOp Q ev (aStar + 1 / 2)
@@ -517,7 +519,6 @@ theorem m41_random_wishart_polar_witness :
       have hsq : euclNormSq (Sig.mulVec v) ≤ 16 * euclNormSq v := by
         simp [Sig, euclNormSq, dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_two]
         nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
-      have hnn : 0 ≤ euclNormSq v := by simp [euclNormSq, dotProduct]; positivity
       have := Real.sqrt_le_sqrt hsq
       have hsq16 : Real.sqrt (16 : ℝ) = 4 := by
         rw [Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)]; norm_num
@@ -527,6 +528,7 @@ theorem m41_random_wishart_polar_witness :
       simp [Sig, euclNormSq, dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_two] at hv ⊢
       constructor <;> nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
     have hres := m41_random_wishart_tall_polar_hp (m := 2) (n := 2) (N := 70000)
+      (L := 4) (lamMin := 1) (lamMax := 4) (s := 2) (σ_w := 1) (σ_ε := 1)
       (by norm_num) le_rfl (by norm_num) hSym hPSD (by norm_num) hOp (by norm_num)
       one_pos one_pos hRay ![0, 1] ![1, 0]
       (by simp [euclNormSq, dotProduct, Fin.sum_univ_two])
@@ -535,6 +537,6 @@ theorem m41_random_wishart_polar_witness :
       (by simp [Sig, dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_two])
       ⟨by change η < 1; linarith, by change 2 * η < 4 - 1; linarith⟩
       (1 / 2)
-    simpa [one_div] using hres
+    simpa only [Sig, x, ε, η, one_pow, mul_one, Nat.cast_ofNat] using hres
 
 end TheoryLab.NNSubRiemannian.M41WishartPolar
