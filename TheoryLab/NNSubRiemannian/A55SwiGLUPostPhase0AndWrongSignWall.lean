@@ -52,7 +52,7 @@ open TheoryLab.NNSubRiemannian.A38
 open TheoryLab.NNSubRiemannian.A48SwiGLU
 open TheoryLab.NNSubRiemannian.A49SwiGLUDichotomy
 open TheoryLab.NNSubRiemannian.A53SwiGLUDiscrete
-open TheoryLab.NNSubRiemannian.A54SwiGLUCoupled2D
+open TheoryLab.NNSubRiemannian.A54SwiGLUCoupled
 
 namespace TheoryLab.NNSubRiemannian.A55SwiGLUWall
 
@@ -139,7 +139,7 @@ lemma siluDeriv_ge_half_of_nonneg {s : ℝ} (hs : 0 ≤ s) : 1 / 2 ≤ siluDeriv
     exact inv_anti₀ (by positivity) (by linarith)
   have hsig1 : sigmoid s < 1 := sigmoid_lt_one' s
   unfold siluDeriv
-  nlinarith
+  nlinarith only [hs, hsig_ge, hsig1, sigmoid_pos' s]
 
 /-- On `s ∈ [0, 1]`, the wrong-sign gate gradient satisfies `c² / 4 ≤ negCondSelGradS c s`. -/
 lemma negCondSelGradS_ge_quarter_sq (c : ℝ) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
@@ -233,44 +233,46 @@ theorem negCondSel_all_eta_overshoot_and_bounce {η : ℝ} (hη : 0 < η) :
   have hfrac_hi : Real.exp (2 * s₀) / (1 + Real.exp (2 * s₀)) ^ 2 ≤ 1 / 4 := by
     rw [div_le_iff₀ (by positivity)]
     nlinarith [sq_nonneg (1 - Real.exp (2 * s₀))]
-  have hs1_pos : 0 < p₁.2 := by rw [hp1_s]; nlinarith
+  have hs1_pos : 0 < p₁.2 := by
+    rw [hp1_s, mul_div_assoc]; nlinarith only [hη, hδ_eta, hfrac_lo]
   have hL1_gt : 1 / 4 < negCondSelLoss p₁.1 p₁.2 :=
     (negCondSelLoss_ge_quarter_of_nonneg p₁.1 hs1_pos.le).2 (by rw [hp1_c]; exact hc₀_pos.ne') hs1_pos
   refine ⟨hp1_c, hs1_pos, hL1_gt, fun hη8 => ?_⟩
   have hδ_eq : δ = η / 32 := min_eq_right (by linarith)
-  have hs1_le_eta : p₁.2 ≤ η / 8 := by rw [hp1_s]; nlinarith
+  have hs1_le_eta : p₁.2 ≤ η / 8 := by
+    rw [hp1_s, mul_div_assoc]; nlinarith only [hη, hδ_pos, hfrac_hi]
   have hs1_le1 : p₁.2 ≤ 1 := by linarith
   have hgs_ge : c₀ ^ 2 / 4 ≤ negCondSelGradS p₁.1 p₁.2 := by
     rw [hp1_c]; exact negCondSelGradS_ge_quarter_sq c₀ hs1_pos.le hs1_le1
-  have hgs_pos : 0 < negCondSelGradS p₁.1 p₁.2 := by nlinarith [sq_pos_of_pos hc₀_pos]
+  have hgs_pos : 0 < negCondSelGradS p₁.1 p₁.2 := by nlinarith only [hgs_ge, sq_pos_of_pos hc₀_pos]
   have hsilu_lt : silu δ < δ := by
-    unfold silu; nlinarith [sigmoid_lt_one' δ]
+    unfold silu; nlinarith only [hδ_pos, sigmoid_lt_one' δ]
   have hexp_sum_lt : Real.exp δ + Real.exp (-δ) < 3 := by
     have he1 : Real.exp δ < 2 := by
       have hsq : Real.exp δ ^ 2 < 2 ^ 2 := by
         calc Real.exp δ ^ 2 = Real.exp (2 * δ) := by rw [sq, ← Real.exp_add]; congr 1; ring
           _ ≤ Real.exp 1 := Real.exp_le_exp.mpr (by linarith)
-          _ < 4 := lt_trans Real.exp_one_lt_d9 (by norm_num)
-      nlinarith [Real.exp_pos δ]
+          _ < 2 ^ 2 := by linarith [Real.exp_one_lt_d9]
+      nlinarith only [Real.exp_pos δ, hsq]
     have he2 : Real.exp (-δ) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
     linarith
   have hc₀_lb : 32 / (3 * η) < c₀ ^ 2 := by
     rw [hc₀_sq, hopt_eq, hδ_eq]
-    rw [show 32 / (3 * η) = 1 / (3 * (η / 32)) by field_simp [hη.ne']; ring]
+    rw [show 32 / (3 * η) = 1 / (3 * (η / 32)) by field_simp [hη.ne']]
     exact one_div_lt_one_div_of_lt
       (mul_pos (silu_pos_of_pos (by rw [← hδ_eq]; exact hδ_pos)) (by positivity))
       (by
         have hs0' : silu (η / 32) < η / 32 := by rwa [← hδ_eq]
         have hes' : Real.exp (η / 32) + Real.exp (-(η / 32)) < 3 := by rwa [← hδ_eq]
         have hsp' : 0 < silu (η / 32) := by rw [← hδ_eq]; exact silu_pos_of_pos hδ_pos
-        nlinarith)
+        nlinarith only [hη, hs0', hes', hsp'])
   have hs2_neg : p₂.2 < 0 := by
     dsimp only [p₂, negCondSelGDStep]
     have hmul : 8 / 3 < η * (c₀ ^ 2 / 4) := by
       have := mul_lt_mul_of_pos_left hc₀_lb hη
       have hsimp : η * (32 / (3 * η)) = 32 / 3 := by field_simp [hη.ne']
       linarith
-    nlinarith
+    nlinarith only [hη, hη8, hs1_le_eta, hgs_ge, hmul]
   exact ⟨hs1_le1, hgs_pos, hs2_neg⟩
 
 /-! ### 3. Sharp Jump Threshold at `(2, -1)` & Unbounded Small-`η` Trapping Region -/
@@ -355,7 +357,11 @@ theorem negCondSel_small_eta_stays_neg {δ B c s η : ℝ}
     nlinarith [abs_nonneg (siluDeriv s)]
   have ht2 : |(-(c ^ 2) * silu (-s)) * siluDeriv (-s)| ≤ 2 * B ^ 2 * (-s) := by
     rw [abs_mul, abs_mul, abs_neg, abs_of_nonneg (sq_nonneg c)]
-    nlinarith [abs_nonneg (silu (-s)), abs_nonneg (siluDeriv (-s))]
+    calc c ^ 2 * |silu (-s)| * |siluDeriv (-s)|
+        ≤ B ^ 2 * (-s) * 2 :=
+            mul_le_mul (mul_le_mul hc2 hsp_le (abs_nonneg _) (sq_nonneg B))
+              hsd2 (abs_nonneg _) (by positivity)
+      _ = 2 * B ^ 2 * (-s) := by ring
   have hgs_abs : |negCondSelGradS c s| ≤ (B ^ 2 * (B ^ 2 + 1) / δ + B ^ 4) * (-s) := by
     unfold negCondSelGradS signedCondSelGradS
     rw [abs_mul, abs_div, abs_neg, abs_of_nonneg (sq_nonneg c), abs_of_pos (by norm_num : (0 : ℝ) < 2)]
@@ -367,10 +373,15 @@ theorem negCondSel_small_eta_stays_neg {δ B c s η : ℝ}
         _ ≤ 2 * (B ^ 2 + 1) + 2 * B ^ 2 * (-s) := by linarith
     have h1 : B ^ 2 * (B ^ 2 + 1) ≤ (B ^ 2 * (B ^ 2 + 1) / δ) * (-s) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hδ]
-      nlinarith [sq_nonneg B]
+      exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     have hmul : (c ^ 2 / 2) * (2 * (B ^ 2 + 1) + 2 * B ^ 2 * (-s)) ≤
         B ^ 2 * (B ^ 2 + 1) + B ^ 4 * (-s) := by
-      nlinarith [sq_nonneg B, sq_nonneg c]
+      rw [show (c ^ 2 / 2) * (2 * (B ^ 2 + 1) + 2 * B ^ 2 * (-s)) =
+        c ^ 2 * ((B ^ 2 + 1) + B ^ 2 * (-s)) by ring]
+      calc c ^ 2 * ((B ^ 2 + 1) + B ^ 2 * (-s))
+          ≤ B ^ 2 * ((B ^ 2 + 1) + B ^ 2 * (-s)) :=
+              mul_le_mul_of_nonneg_right hc2 (by positivity)
+        _ = B ^ 2 * (B ^ 2 + 1) + B ^ 4 * (-s) := by ring
     nlinarith [sq_nonneg c, abs_nonneg ((-(c ^ 2) * silu s - 1) * siluDeriv s -
       (-(c ^ 2) * silu (-s)) * siluDeriv (-s))]
   have hgs_ge : -((B ^ 2 * (B ^ 2 + 1) / δ + B ^ 4) * (-s)) ≤ negCondSelGradS c s :=
@@ -469,11 +480,12 @@ theorem condSel_crosses_threshold_of_le_optU {η M c₀ s₀ : ℝ}
   have hsStar_pos : 0 < sStar := hs₀.trans_le (le_ciSup hs_bdd 0)
   have hcont_sig : Continuous sigmoid := by
     unfold sigmoid
-    exact continuous_inv₀ (continuous_const.add (Real.continuous_exp.comp continuous_neg))
+    exact (continuous_const.add (Real.continuous_exp.comp continuous_neg)).inv₀
       (fun x => by positivity)
   have hcont_silu : Continuous silu := continuous_id.mul hcont_sig
-  have hcont_sd : Continuous siluDeriv :=
-    hcont_sig.add (continuous_id.mul (hcont_sig.mul (continuous_const.sub hcont_sig)))
+  have hcont_sd : Continuous siluDeriv := by
+    unfold siluDeriv
+    exact hcont_sig.add (continuous_id.mul (hcont_sig.mul (continuous_const.sub hcont_sig)))
   have hopt_lim : cStar ^ 2 ≤ condSelOptU sStar := by
     have hden_ne : silu sStar * (1 + Real.exp (-2 * sStar)) ≠ 0 :=
       (mul_pos (silu_pos_of_pos hsStar_pos) (by positivity)).ne'
@@ -532,8 +544,8 @@ theorem a55_swiglu_wall_and_crossing_witness :
       (negCondSelGDStep η_c (2, -1)).2 = 0 ∧
       (negCondSelGDStep (η_c / 2) (2, -1)).2 < 0 ∧
       0 < (negCondSelGDStep (1 / 2) (2, -1)).2) ∧
-    (∀ _ : (∀ t : ℕ, ((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).1 ^ 2 ≤
-        condSelOptU (((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).2)),
+    ((∀ t : ℕ, ((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).1 ^ 2 ≤
+        condSelOptU (((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).2)) →
       (∃ T : ℕ, 2 < silu (((condSelGDStep (1 / 2))^[T] (1, 1 / 8)).2)) ∧
       (∃ T' : ℕ, 4 < silu (((condSelGDStep (1 / 2))^[T'] (1, 1 / 8)).2))) := by
   have hb := negCondSel_all_eta_overshoot_and_bounce (η := 1 / 100) (by norm_num)
