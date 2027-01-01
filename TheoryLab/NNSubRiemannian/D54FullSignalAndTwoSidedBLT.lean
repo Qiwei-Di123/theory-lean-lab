@@ -1051,10 +1051,12 @@ theorem blt_full_signal_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 1 
           stdGaussMeasure n ((Prod.mk z₂) ⁻¹' ((fun p => (z₁, p)) ⁻¹' E_sp)) =
             ((Prod.mk z₁) ⁻¹' Ssp).indicator (fun _ => (1 : ENNReal)) z₂ := fun z₂ => by
         by_cases h : (z₁, z₂) ∈ Ssp
-        · rw [Set.indicator_of_mem h, show (Prod.mk z₂) ⁻¹' ((fun p => (z₁, p)) ⁻¹' E_sp) = Set.univ by
+        · rw [Set.indicator_of_mem (show z₂ ∈ Prod.mk z₁ ⁻¹' Ssp from h),
+            show (Prod.mk z₂) ⁻¹' ((fun p => (z₁, p)) ⁻¹' E_sp) = Set.univ by
             ext ε; simp only [Set.mem_preimage, Set.mem_univ, iff_true, E_sp, Ssp, Set.mem_setOf_eq] at h ⊢; exact h,
             measure_univ]
-        · rw [Set.indicator_of_notMem h, show (Prod.mk z₂) ⁻¹' ((fun p => (z₁, p)) ⁻¹' E_sp) = ∅ by
+        · rw [Set.indicator_of_notMem (show z₂ ∉ Prod.mk z₁ ⁻¹' Ssp from h),
+            show (Prod.mk z₂) ⁻¹' ((fun p => (z₁, p)) ⁻¹' E_sp) = ∅ by
             ext ε; simp only [Set.mem_preimage, Set.mem_empty_iff_false, iff_false, E_sp, Ssp, Set.mem_setOf_eq] at h ⊢; exact h,
             measure_empty]
       simp_rw [hcongr]
@@ -1100,10 +1102,12 @@ theorem blt_full_signal_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 1 
     have hy_eq : X₁.mulVec β₁ + X₂.mulVec β₂ + σ • ω.2.2 = y := by dsimp only [y, y₁, r]; abel
     have hA_r : A * A⁻¹ = 1 := Matrix.mul_nonsing_inv A ((Matrix.isUnit_iff_isUnit_det A).mp hg1.1)
     have hfit_r : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec r)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec r)) = r := by
-      have : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec r)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec r)) =
-          A.mulVec (A⁻¹.mulVec r) := by
-        dsimp only [A]; rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, add_comm]
-      rw [this, Matrix.mulVec_mulVec, hA_r, Matrix.one_mulVec]
+      have h1 : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec r)) = (X₁ * X₁ᵀ).mulVec (A⁻¹.mulVec r) :=
+        Matrix.mulVec_mulVec _ _ _
+      have h2 : X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec r)) = (X₂ * X₂ᵀ).mulVec (A⁻¹.mulVec r) :=
+        Matrix.mulVec_mulVec _ _ _
+      rw [h1, h2, add_comm, ← Matrix.add_mulVec, show X₂ * X₂ᵀ + X₁ * X₁ᵀ = A from rfl,
+        Matrix.mulVec_mulVec, hA_r, Matrix.one_mulVec]
     have hfit : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y := by
       have : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) =
           (X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y₁)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y₁))) +
@@ -1131,7 +1135,17 @@ theorem blt_full_signal_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 1 
     exact hω ⟨hg1.1, hy_eq.symm ▸ hfit, by
       change ∑ j : Fin k, s₁ j * (X₁ᵀ.mulVec (A⁻¹.mulVec (X₁.mulVec β₁ + X₂.mulVec β₂ + σ • ω.2.2)) j - β₁ j) ^ 2 +
         ∑ j : Fin q, s₂ j * (X₂ᵀ.mulVec (A⁻¹.mulVec (X₁.mulVec β₁ + X₂.mulVec β₂ + σ • ω.2.2)) j - β₂ j) ^ 2 ≤ _
-      rw [hy_eq]; linarith [hg1.2.2, htail, hsplit_s1, hsplit_s2]⟩
+      rw [hy_eq]
+      dsimp only [M] at htail ⊢
+      have hg1_bd := hg1.2.2
+      simp only [Pi.sub_apply] at hg1_bd
+      have htail_bd : ∑ j : Fin k, s₁ j * (X₁ᵀ.mulVec (A⁻¹.mulVec r) j) ^ 2 +
+          ∑ j : Fin q, s₂ j * (X₂ᵀ.mulVec (A⁻¹.mulVec r) j - β₂ j) ^ 2 ≤
+          (2 + (1 + 2 * Real.sqrt sε + 2 * sε) / 128 +
+            36 * (1 + 2 * Real.sqrt sε + 2 * sε) ^ 2 * ((k : ℝ) / (n : ℝ))) *
+            ∑ j : Fin q, s₂ j * β₂ j ^ 2 := by
+        simpa only [Pi.sub_apply] using htail
+      linarith [hg1_bd, htail_bd, hsplit_s1, hsplit_s2]⟩
   have hbad : μ Goodᶜ ≤ ENNReal.ofReal (4 * Real.exp (-s₁t) + 5 * Real.exp (-s₂t) + 4 * Real.exp (-sε)) := by
     calc μ Goodᶜ
         ≤ μ (Good₁ᶜ ∪ E1 ∪ E2a ∪ E_r ∪ E_sp) := measure_mono hsub
