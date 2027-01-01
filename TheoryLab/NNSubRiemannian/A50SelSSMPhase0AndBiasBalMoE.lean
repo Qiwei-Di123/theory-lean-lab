@@ -175,7 +175,7 @@ private lemma neg_jointSelGradAlpha_le {T : ℕ} (hT : 1 ≤ T) {α w : ℝ}
       nlinarith [show 0 ≤ B by dsimp only [B]; positivity]
     have hl : u ^ 2 * ((1 - p) ^ 2 / (1 + p)) ≤ u := by
       have := mul_le_mul hu2 hfrac (by positivity) hu0; linarith
-    rw [mul_assoc]
+    rw [mul_assoc u]
     exact mul_le_mul hl hT_le (by positivity) hu0
   linarith
 
@@ -718,7 +718,7 @@ lemma deepseekMoEStep_collapse0 {r0 β γ η b w0 w1 : ℝ} (hβ : 0 < β) (h : 
       (if 0 ≤ r0 + b + β * 1 then 0 else (w1 * (-1) - (-1)) * (-1)) +
       (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * 1 - (-1)) * 1) +
       (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * (-1) - 1) * (-1))))) = _
-  rw [if_pos h1, if_pos h2]
+  simp only [if_pos h1, if_pos h2]
   exact Prod.ext (by ring) (Prod.ext (by ring) (by ring))
 
 lemma deepseekMoEStep_collapse1 {r0 β γ η b w0 w1 : ℝ} (hβ : 0 < β) (h : r0 + b < -β) :
@@ -739,7 +739,7 @@ lemma deepseekMoEStep_collapse1 {r0 β γ η b w0 w1 : ℝ} (hβ : 0 < β) (h : 
       (if 0 ≤ r0 + b + β * 1 then 0 else (w1 * (-1) - (-1)) * (-1)) +
       (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * 1 - (-1)) * 1) +
       (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * (-1) - 1) * (-1))))) = _
-  rw [if_neg h1, if_neg h2]
+  simp only [if_neg h1, if_neg h2]
   exact Prod.ext (by ring) (Prod.ext (by ring) (by ring))
 
 lemma deepseekMoEStep_active {r0 β γ η b w0 w1 : ℝ} (hβ : 0 < β)
@@ -762,7 +762,7 @@ lemma deepseekMoEStep_active {r0 β γ η b w0 w1 : ℝ} (hβ : 0 < β)
       (if 0 ≤ r0 + b + β * 1 then 0 else (w1 * (-1) - (-1)) * (-1)) +
       (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * 1 - (-1)) * 1) +
       (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * (-1) - 1) * (-1))))) = _
-  rw [if_pos h1, if_neg h2]
+  simp only [if_pos h1, if_neg h2]
   exact Prod.ext (by ring) (Prod.ext (by ring) (by ring))
 
 /-- **A50 Theorem 2a (DeepSeek-V3 Auxiliary-Loss-Free Bias Balancing Global Escape & Convergence)**:
