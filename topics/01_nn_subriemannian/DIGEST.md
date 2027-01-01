@@ -9588,3 +9588,7 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步补充 `A48` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（随机初始化逃逸及离散定步长多神经元无约束 `SwiGLU` 仍开放）。
   - 下一轮按 `A → O → M → D` 轮转推进 **`O52`**（`O-2`：非循环 `O(d)` 旋转曲率 EoS 边界、`u = η S - 2 - 2 η² z r` 无条件 `z > 0` 自稳定吸引盆及 `1 < η z < √5 - 1` 精确 2-周期；草稿已在 `docs/drafts/O52GeneralRotAndBilinearEoS.lean`），随后推进 **`M41`**（`M-1`：`D48 × M39-R` 随机 Wishart 极分解收缩集中；草稿已在 `docs/drafts/M41RandomWishartPolarShrinkage.lean`）。
 
+
+- **接力草稿更新（`O52` & `M41` 已暂存至 `docs/drafts/`，`0 sorry`，`TheoryLab/` 维持 `A48` `323` 文件 / `8068/8068` 全绿）**：
+  - **`docs/drafts/O52GeneralRotAndBilinearEoS.lean`**（`O-2`，4 轮 CI 从 33 错误收窄至最后 3 处纯机械问题 `Set.mem_setOf_eq`/`omega`、`lt_of_pow_lt_pow_left₀`、`2 ≠ 0`，**均已当场修复待 CI 验绿**），下轮直接移入 `TheoryLab/NNSubRiemannian/` + `import` 预计 1 次 CI 全绿！
+  - **`docs/drafts/M41RandomWishartPolarShrinkage.lean`**（`M-1`：`D48 × M39-R` 随机 Wishart 极分解收缩集中，已预清理 docstring 与 `Real.sqrt_eq_iff_eq_sq`），紧随 `O52` 推进。
