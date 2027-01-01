@@ -244,13 +244,13 @@ theorem signGD_noncommuting_absorbing_ball {d : ℕ} (hd : 0 < d)
       let i0 : Fin d := ⟨0, hd⟩
       unfold vdot Matrix.mulVec dotProduct e0
       rw [Finset.sum_eq_single i0]
-      · simp only [Pi.single_eq_same, one_mul]
+      · dsimp only [e0]; rw [Pi.single_eq_same, one_mul]
         rw [Finset.sum_eq_single i0]
-        · simp [i0]
-        · intro j _ hj; simp [Pi.single_eq_of_ne hj]
-        · intro h; exact absurd (Finset.mem_univ _) h
-      · intro j _ hj; simp [Pi.single_eq_of_ne hj]
-      · intro h; exact absurd (Finset.mem_univ _) h
+        · rw [Pi.single_eq_same, mul_one]
+        · intro j _ hj; rw [Pi.single_eq_of_ne hj, mul_zero]
+        · intro h; exact absurd (Finset.mem_univ i0) h
+      · intro j _ hj; dsimp only [e0]; rw [Pi.single_eq_of_ne hj, zero_mul]
+      · intro h; exact absurd (Finset.mem_univ i0) h
     have hdiag : μ ≤ H ⟨0, hd⟩ ⟨0, hd⟩ := by
       have := hlo e0; rw [he0_sq, he0_q] at this; linarith
     have hleB : |H ⟨0, hd⟩ ⟨0, hd⟩| ≤ B := by
@@ -444,21 +444,24 @@ theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
       rw [show (1 / 4 : ℝ) * (tr (3 * k)).2 + (1 - 1 / 4) * (3 : ℝ) ^ 2 = vA by dsimp only [vA]; ring]
     have hstep2 : tr (3 * k + 2) =
         ((tr (3 * k + 1)).1 - η * (-1) / (Real.sqrt vB + ε), vB) := by
-      show adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 1 + 1) = _
-      have hs1 : adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 1) = ((tr (3 * k)).1 - η * 3 / (Real.sqrt vA + ε), vA) := hstep1
-      simp only [adam1DNd, hg1, hs1]
+      change adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 1 + 1) = _
+      rw [adam1DNd]; dsimp only
+      rw [hg1, show adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 1) = tr (3 * k + 1) from rfl, hstep1]
+      dsimp only
       rw [show (1 / 4 : ℝ) * vA + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB by dsimp only [vB]; ring]
     have hstep3 : tr (3 * (k + 1)) =
         ((tr (3 * k + 2)).1 - η * (-1) / (Real.sqrt (vB / 4 + 3 / 4) + ε),
           vB / 4 + 3 / 4) := by
       have : 3 * (k + 1) = 3 * k + 2 + 1 := by omega
-      rw [this]; show adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 2 + 1) = _
-      have hs2 : adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 2) = ((tr (3 * k + 1)).1 - η * (-1) / (Real.sqrt vB + ε), vB) := hstep2
-      simp only [adam1DNd, hg2, hs2]
+      rw [this]; change adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 2 + 1) = _
+      rw [adam1DNd]; dsimp only
+      rw [hg2, show adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 2) = tr (3 * k + 2) from rfl, hstep2]
+      dsimp only
       rw [show (1 / 4 : ℝ) * vB + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB / 4 + 3 / 4 by ring]
     set vC := vB / 4 + 3 / 4
     have hvC_lo : 1 ≤ vC := by dsimp only [vC]; linarith
-    have hvC_hi : vC ≤ 2 := by dsimp only [vC]; linarith
+    have hvC_89 : vC ≤ 89 / 64 := by dsimp only [vC]; linarith
+    have hvC_hi : vC ≤ 2 := by linarith
     have hsqA : (57 / 50 : ℝ) ≥ 3 / (Real.sqrt vA + ε) := by
       have hs7 : (50 / 19 : ℝ) ≤ Real.sqrt 7 := by
         rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num
@@ -470,7 +473,7 @@ theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
       rw [le_div_iff₀ (by positivity : 0 < Real.sqrt vB + ε)]; linarith
     have hsqC : (78 / 100 : ℝ) ≤ 1 / (Real.sqrt vC + ε) := by
       have hsC : Real.sqrt vC ≤ 118 / 100 := by
-        rw [Real.sqrt_le_left (by norm_num)]; linarith
+        rw [Real.sqrt_le_left (by norm_num)]; linarith [hvC_89]
       rw [le_div_iff₀ (by positivity : 0 < Real.sqrt vC + ε)]; linarith
     refine ⟨by rw [hstep3]; exact ⟨hvC_lo, hvC_hi⟩, ?_⟩
     rw [hstep3, hstep2, hstep1]
@@ -553,17 +556,19 @@ theorem rkk_amsgrad_rescue {ε η x₀ v₀ : ℝ}
       rw [h1]
     have hstep2 : tr (3 * k + 2) =
         ((tr (3 * k + 1)).1 - η * (-1) / (Real.sqrt vhA + ε), vB, vhA) := by
-      show amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 1 + 1) = _
-      have hs1 : amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 1) = ((tr (3 * k)).1 - η * 3 / (Real.sqrt vhA + ε), vA, vhA) := hstep1
-      simp only [amsgrad1D, hg1, hs1]
+      change amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 1 + 1) = _
+      rw [amsgrad1D]; dsimp only
+      rw [hg1, show amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 1) = tr (3 * k + 1) from rfl, hstep1]
+      dsimp only
       have h2 : (1 / 4 : ℝ) * vA + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB := by dsimp only [vB]; ring
       rw [h2, hvhB]
     have hstep3 : tr (3 * (k + 1)) =
         ((tr (3 * k + 2)).1 - η * (-1) / (Real.sqrt vhA + ε), vC, vhA) := by
       have : 3 * (k + 1) = 3 * k + 2 + 1 := by omega
-      rw [this]; show amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 2 + 1) = _
-      have hs2 : amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 2) = ((tr (3 * k + 1)).1 - η * (-1) / (Real.sqrt vhA + ε), vB, vhA) := hstep2
-      simp only [amsgrad1D, hg2, hs2]
+      rw [this]; change amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 2 + 1) = _
+      rw [amsgrad1D]; dsimp only
+      rw [hg2, show amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 2) = tr (3 * k + 2) from rfl, hstep2]
+      dsimp only
       have h3 : (1 / 4 : ℝ) * vB + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vC := by dsimp only [vC]; ring
       rw [h3, hvhC]
     refine ⟨by rw [hstep3]; exact ⟨hvC_lo, hvC_hi, hvhA_hi⟩, ?_⟩
@@ -637,8 +642,8 @@ lemma sum_eq_avg_update {T n : ℕ} (t : Fin T) (F : (Fin T → Fin n) → ℝ) 
         · intro ω₁ h₁ ω₂ h₂ ht
           have e1 := (Finset.mem_filter.mp h₁).2
           have e2 := (Finset.mem_filter.mp h₂).2
-          ext i; by_cases hi : i = t
-          · subst hi; exact Fin.ext ht
+          funext i; by_cases hi : i = t
+          · subst hi; exact ht
           · have c1 := congr_fun e1 i; have c2 := congr_fun e2 i
             simp only [Function.update_of_ne hi] at c1 c2
             rw [c1, c2]
@@ -646,7 +651,7 @@ lemma sum_eq_avg_update {T n : ℕ} (t : Fin T) (F : (Fin T → Fin n) → ℝ) 
           refine ⟨Function.update ω' t k, ?_, by simp⟩
           simp only [Finset.mem_filter, Finset.mem_univ, true_and]
           funext i; by_cases hi : i = t
-          · simp [hi, hω't]
+          · subst hi; simp [hω't]
           · simp [Function.update_of_ne hi]
       simpa using heq
     rw [hcard]
@@ -756,11 +761,12 @@ lemma amsState_invariants {d n T : ℕ} {g : Fin n → (Fin d → ℝ) → (Fin 
       · rcases ih with ⟨hm, hv, hvh⟩
         refine ⟨fun i => ?_, fun i => ?_, fun i => ?_⟩
         · dsimp only [amsStep]
-          calc |β₁ * (amsRun g β₁ β₂ ε η x₀ ω k).m i + (1 - β₁) * g (ω ⟨k, hk⟩) _ i|
-              ≤ |β₁ * (amsRun g β₁ β₂ ε η x₀ ω k).m i| + |(1 - β₁) * g (ω ⟨k, hk⟩) _ i| := abs_add_le _ _
-            _ = β₁ * |(amsRun g β₁ β₂ ε η x₀ ω k).m i| + (1 - β₁) * |g (ω ⟨k, hk⟩) _ i| := by
-                rw [abs_mul, abs_mul, abs_of_nonneg hβ1_0, abs_of_pos (by linarith)]
-            _ ≤ β₁ * G + (1 - β₁) * G := add_le_add (mul_le_mul_of_nonneg_left (hm i) hβ1_0) (mul_le_mul_of_nonneg_left (hGb (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i) (by linarith))
+          have h1m : 0 < 1 - β₁ := by linarith
+          calc |β₁ * (amsRun g β₁ β₂ ε η x₀ ω k).m i + (1 - β₁) * g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i|
+              ≤ |β₁ * (amsRun g β₁ β₂ ε η x₀ ω k).m i| + |(1 - β₁) * g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i| := abs_add_le _ _
+            _ = β₁ * |(amsRun g β₁ β₂ ε η x₀ ω k).m i| + (1 - β₁) * |g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i| := by
+                rw [abs_mul, abs_mul, abs_of_nonneg hβ1_0, abs_of_pos h1m]
+            _ ≤ β₁ * G + (1 - β₁) * G := add_le_add (mul_le_mul_of_nonneg_left (hm i) hβ1_0) (mul_le_mul_of_nonneg_left (hGb (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i) h1m.le)
             _ = G := by ring
         · dsimp only [amsStep]
           have hgsq : g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i ^ 2 ≤ G ^ 2 := by
@@ -910,23 +916,23 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
         + (3 * α * η * G ^ 2 + L * α ^ 2 * η ^ 2 * pHi * G ^ 2) * ∑ i : Fin d, dpt i
         + L * η ^ 2 * pHi ^ 2 * sqNorm gt := fun ω t => by
     intro st gt pt dpt zt
-    have hinv := amsState_invariants hβ1_0 hβ1_1 hβ2_0 hβ2_1 hG_nn hGb x₀ ω t.val
+    have hinv := amsState_invariants (ε := ε) (η := η) hβ1_0 hβ1_1 hβ2_0 hβ2_1 hG_nn hGb x₀ ω t.val
     have hp_b : ∀ i, pLo ≤ pt i ∧ pt i ≤ pHi :=
       fun i => amsPrec_bounds hε hG_nn (fun j => (hinv.2.2.1 j).1) (fun j => (hinv.2.2.1 j).2) i
     have hpp_b : ∀ i, pLo ≤ pPrev ω t.val i ∧ pPrev ω t.val i ≤ pHi := fun i => by
       dsimp only [pPrev, vhPrev]
-      cases ht : t.val with
-      | zero => exact amsPrec_bounds hε hG_nn (fun _ => by simp [amsRun])
+      cases ht : t.val
+      · exact amsPrec_bounds hε hG_nn (fun _ => by simp [amsRun])
           (fun _ => by simp [amsRun, sq_nonneg]) i
-      | succ k =>
-        have hk := amsState_invariants hβ1_0 hβ1_1 hβ2_0 hβ2_1 hG_nn hGb x₀ ω k
+      · rename_i k
+        have hk := amsState_invariants (ε := ε) (η := η) hβ1_0 hβ1_1 hβ2_0 hβ2_1 hG_nn hGb x₀ ω k
         exact amsPrec_bounds hε hG_nn (fun j => (hk.2.2.1 j).1) (fun j => (hk.2.2.1 j).2) i
     have hdpt_nn : ∀ i, 0 ≤ dpt i := fun i => by
       dsimp only [dpt, pt, pOf, pPrev, vhPrev]
-      cases ht : t.val with
-      | zero => simp [amsRun]
-      | succ k =>
-        have hk := amsState_invariants hβ1_0 hβ1_1 hβ2_0 hβ2_1 hG_nn hGb x₀ ω k
+      cases ht : t.val
+      · simp [amsRun]
+      · rename_i k
+        have hk := amsState_invariants (ε := ε) (η := η) hβ1_0 hβ1_1 hβ2_0 hβ2_1 hG_nn hGb x₀ ω k
         exact sub_nonneg.mpr (amsPrec_antitone hε (fun j => (hk.2.2.1 j).1) hk.2.2.2 i)
     have hdpt_le : ∀ i, dpt i ≤ pHi := fun i => by
       dsimp only [dpt]; linarith [(hpp_b i).2, (hp_b i).1]
@@ -937,12 +943,9 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
       have ht_lt : t.val < T := t.isLt
       simp only [Pi.sub_apply, Pi.add_apply, zOf, pPrev, vhPrev, pOf, gt, pt, dpt, zt, st]
       simp only [amsRun, ht_lt, dite_true, amsStep, α]
-      cases t.val with
-      | zero =>
-        simp only [amsRun, Pi.zero_apply]
-        field_simp [h1mβ_pos.ne']; ring
-      | succ k =>
-        field_simp [h1mβ_pos.ne']; ring
+      cases t.val
+      · simp only [amsRun, Pi.zero_apply]; field_simp [h1mβ_pos.ne']; ring
+      · field_simp [h1mβ_pos.ne']; ring
     have hdesc := hL_desc zt (zOf ω (t.val + 1))
     rw [hdz] at hdesc
     have hsplit1 : vdot (gradF zt) ((fun i => -η * (pt i * gt i)) + (fun i => α * η * (dpt i * st.m i))) =
@@ -1097,7 +1100,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
               rw [heq, hneg]; ring
             rw [hsub]
             have hp0 : pOf ω 0 i = pHi := by simp [pOf, amsRun, amsPrec, pHi]
-            have hinv := amsState_invariants hβ1_0 hβ1_1 hβ2_0 hβ2_1 hG_nn hGb x₀ ω (T - 1)
+            have hinv := amsState_invariants (ε := ε) (η := η) hβ1_0 hβ1_1 hβ2_0 hβ2_1 hG_nn hGb x₀ ω (T - 1)
             have hpT : pLo ≤ pOf ω (T - 1) i :=
               (amsPrec_bounds hε hG_nn (fun j => (hinv.2.2.1 j).1) (fun j => (hinv.2.2.1 j).2) i).1
             linarith
@@ -1141,7 +1144,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
         ∑ t : Fin T, vdot (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)
           (fun i => pOf ω t.val i * gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i) := by
       rw [Finset.mul_sum]; refine Finset.sum_le_sum fun t _ => ?_
-      have hinv := amsState_invariants hβ1_0 hβ1_1 hβ2_0 hβ2_1 hG_nn hGb x₀ ω t.val
+      have hinv := amsState_invariants (ε := ε) (η := η) hβ1_0 hβ1_1 hβ2_0 hβ2_1 hG_nn hGb x₀ ω t.val
       unfold sqNorm vdot; rw [Finset.mul_sum]; refine Finset.sum_le_sum fun i _ => ?_
       have hp := (amsPrec_bounds hε hG_nn (fun j => (hinv.2.2.1 j).1) (fun j => (hinv.2.2.1 j).2) i).1
       nlinarith [sq_nonneg (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i)]
@@ -1191,9 +1194,9 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
       have hsame : ∀ j, amsRun g β₁ β₂ ε η x₀ (Function.update ω t j) t.val =
           amsRun g β₁ β₂ ε η x₀ ω t.val := fun j => amsRun_update_of_le _ _ _ _ _ _ _ _ _ le_rfl
       have hsame_p : ∀ j, vhPrev (Function.update ω t j) t.val = vhPrev ω t.val := fun j => by
-        dsimp only [vhPrev]; cases ht : t.val with
-        | zero => rfl
-        | succ k => exact congr_arg AMSState.vh (amsRun_update_of_le _ _ _ _ _ _ _ _ k (by omega))
+        dsimp only [vhPrev]; cases ht : t.val
+        · rfl
+        · rename_i k; exact congr_arg AMSState.vh (amsRun_update_of_le _ _ _ _ _ _ _ _ k (by omega))
       simp_rw [show ∀ j, pOf (Function.update ω t j) t.val = pOf ω t.val from
         fun j => by simp only [pOf, hsame j],
         show ∀ j, zOf (Function.update ω t j) t.val = zOf ω t.val from
@@ -1363,7 +1366,8 @@ theorem amsgrad_delayed_deterministic_conv {d T : ℕ} (hT : 0 < T)
       sqNorm (gradF (amsRun (fun (_ : Fin 1) => gradF) β₁ β₂ ε η x₀ (fun _ => 0) t.val).x) := fun t => by
     unfold expFinNT
     have huniq : (Finset.univ : Finset (Fin T → Fin 1)) = {fun _ => 0} := by
-      ext ω; simp [funext_iff, Fin.eq_zero]
+      ext ω; simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
+      funext k; exact Fin.eq_zero (ω k)
     rw [huniq]; simp
   simp_rw [hsing, sq, mul_zero, add_zero] at h
   exact h
