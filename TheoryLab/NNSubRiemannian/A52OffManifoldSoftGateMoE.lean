@@ -106,7 +106,7 @@ lemma affine_contraction_bound {a : ℕ → ℝ} {q ε : ℝ} (_hq0 : 0 < q) (hq
 /-- If `0 ≤ a k ≤ 1` and `a (k+1) ≤ (1 - η/4) a k + η * Cb / (k + 1)` for `k ≥ K0`,
 then `a k = O(1 / (k + 1))`. -/
 lemma affine_inv_k_bound {a : ℕ → ℝ} {η Cb : ℝ} {K0 : ℕ}
-    (hη0 : 0 < η) (hη1 : η ≤ 4) (hCb : 0 < Cb)
+    (hη0 : 0 < η) (hη1 : η ≤ 4) (_hCb : 0 < Cb)
     (ha_hi : ∀ k, a k ≤ 1)
     (hstep : ∀ k, K0 ≤ k → a (k + 1) ≤ (1 - η / 4) * a k + η * (Cb / ((k : ℝ) + 1))) :
     ∃ Cw : ℝ, 0 < Cw ∧ ∀ k : ℕ, a k ≤ Cw / ((k : ℝ) + 1) := by
@@ -267,13 +267,13 @@ theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
     intro k; induction k with
     | zero => exact ⟨hw0_lo, hw0_hi, hw1_lo, hw1_hi, hβ0⟩
     | succ k ih =>
-        have hs := softMoeGDStep_box_invariant hη0 hη1 ih.2.2.2.2 ih.1 ih.2.1 ih.2.2.1 ih.2.2.2.1
+        have hs := softMoeGDStep_box_invariant (r := (st k).1) hη0 hη1 ih.2.2.2.2 ih.1 ih.2.1 ih.2.2.1 ih.2.2.2.1
         change 0 ≤ (softMoeGDIter η (r0, β0, w0, w1) (k + 1)).2.2.1 ∧ _
         rw [softMoeGDIter_succ]
         exact ⟨hs.1.le, hs.2.1.le, hs.2.2.1.le, hs.2.2.2.1.le, lt_of_lt_of_le ih.2.2.2.2 hs.2.2.2.2.1⟩
   have hstep_all : ∀ k : ℕ, u k ≤ u (k + 1) ∧ v (k + 1) ≤ v k ∧ (st k).2.1 ≤ (st (k + 1)).2.1 := fun k => by
     have ih := hinv k
-    have hs := softMoeGDStep_box_invariant hη0 hη1 ih.2.2.2.2 ih.1 ih.2.1 ih.2.2.1 ih.2.2.2.1
+    have hs := softMoeGDStep_box_invariant (r := (st k).1) hη0 hη1 ih.2.2.2.2 ih.1 ih.2.1 ih.2.2.1 ih.2.2.2.1
     dsimp only [u, v, st]
     rw [softMoeGDIter_succ]
     exact ⟨hs.2.2.2.2.2.1, hs.2.2.2.2.2.2.1, hs.2.2.2.2.1⟩
@@ -340,8 +340,9 @@ theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
           have h2 := mul_le_mul_of_nonneg_left hd (by linarith : 0 ≤ η / 2)
           linarith
         have h1m0 : 0 ≤ 1 - η := by linarith
-        exact ⟨by linarith [mul_le_mul_of_nonneg_left ih.1 h1m0],
-               by linarith [mul_le_mul_of_nonneg_left ih.2 h1m0]⟩
+        have hnn : 0 ≤ (1 - η) * ((η / 2) * δ) := mul_nonneg h1m0 (mul_nonneg (by linarith) hδ_pos.le)
+        exact ⟨by linarith [mul_le_mul_of_nonneg_left ih.1 h1m0, hnn],
+               by linarith [mul_le_mul_of_nonneg_left ih.2 h1m0, hnn]⟩
   -- Prove `u → +∞` by contradiction with linear drift!
   have hu_top : Tendsto u atTop atTop := by
     refine tendsto_atTop_atTop.mpr fun B => ?_
@@ -378,7 +379,10 @@ theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
         linarith [(hinv (k + 1)).2.1, (hinv (k + 1)).2.2.2.1]
       have hg_lb := hgate_lb (k + 1)
       have hgt_nn : 0 ≤ 1 - gateT M ^ 2 := (one_sub_gateT_sq_pos M).le
-      rw [hu_s]; dsimp only [c]; nlinarith
+      have h1 := mul_le_mul_of_nonneg_left hd_lb (by linarith : 0 ≤ η / 2)
+      have h2 := mul_le_mul h1 hs_lb (by norm_num : (0 : ℝ) ≤ 1 / 2) (mul_nonneg (by linarith) (by linarith [mul_nonneg (by linarith : 0 ≤ η / 2) hδ_pos.le]))
+      have h3 := mul_le_mul h2 hg_lb hgt_nn (mul_nonneg (mul_nonneg (by linarith) (by linarith [mul_nonneg (by linarith : 0 ≤ η / 2) hδ_pos.le])) (by linarith))
+      rw [hu_s]; dsimp only [c]; linarith
     have hlin : ∀ j : ℕ, u 1 + (j : ℝ) * c ≤ u (j + 1) := fun j => by
       induction j with
       | zero => simp
@@ -423,7 +427,10 @@ theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
         linarith [(hinv (k + 1)).1, (hinv (k + 1)).2.2.1]
       have hg_lb := hgate_lb (k + 1)
       have hgt_nn : 0 ≤ 1 - gateT M ^ 2 := (one_sub_gateT_sq_pos M).le
-      rw [hv_s]; dsimp only [c]; nlinarith
+      have h1 := mul_le_mul_of_nonneg_left hd_lb (by linarith : 0 ≤ η / 2)
+      have h2 := mul_le_mul h1 hs_lb (by norm_num : (0 : ℝ) ≤ 1 / 2) (mul_nonneg (by linarith) (by linarith [mul_nonneg (by linarith : 0 ≤ η / 2) hδ_pos.le]))
+      have h3 := mul_le_mul h2 hg_lb hgt_nn (mul_nonneg (mul_nonneg (by linarith) (by linarith [mul_nonneg (by linarith : 0 ≤ η / 2) hδ_pos.le])) (by linarith))
+      rw [hv_s]; dsimp only [c]; linarith
     have hlin : ∀ j : ℕ, v (j + 1) ≤ v 1 - (j : ℝ) * c := fun j => by
       induction j with
       | zero => simp
@@ -562,7 +569,7 @@ theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
   set v := fun k => (st k).1 - (st k).2.1
   set W0 := fun k => (st k).2.2.1
   set W1 := fun k => (st k).2.2.2
-  have hconv := softMoe_off_manifold_global_conv hη0 (by linarith) hβ0 hw0_lo hw0_hi hw1_lo hw1_hi
+  have hconv := softMoe_off_manifold_global_conv (r0 := r0) hη0 (by linarith) hβ0 hw0_lo hw0_hi hw1_lo hw1_hi
   dsimp only at hconv
   obtain ⟨hinv, hu_top, hv_bot, _, _, hW0_lim, hW1_lim, _⟩ := hconv
   -- Global lower bound `1 + e^{u k} ≤ 1 + e^{u 0} + 8 η k`
