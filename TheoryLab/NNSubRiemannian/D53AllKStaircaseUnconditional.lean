@@ -314,10 +314,10 @@ theorem staircase_all_K_gf_phase1_ordering {K : ℕ} {w : ℝ → Fin K → ℝ}
             (2 * (1 - prefixProdW (w τ) k) * prefixProdW (w τ) k) τ := fun τ => by
           have h1 : HasDerivAt (fun t => w t ⟨k, hk⟩ ^ 2)
               (2 * w τ ⟨k, hk⟩ * stairNegGrad (fun _ => 1) (w τ) ⟨k, hk⟩) τ :=
-            ((hode τ ⟨k, hk⟩).pow 2).congr_deriv (by simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
+            ((hode τ ⟨k, hk⟩).pow 2).congr_deriv (by simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one])
           have h2 : HasDerivAt (fun t => w t ⟨k + 1, hsk⟩ ^ 2)
               (2 * w τ ⟨k + 1, hsk⟩ * stairNegGrad (fun _ => 1) (w τ) ⟨k + 1, hsk⟩) τ :=
-            ((hode τ ⟨k + 1, hsk⟩).pow 2).congr_deriv (by simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
+            ((hode τ ⟨k + 1, hsk⟩).pow 2).congr_deriv (by simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one])
           refine (h1.sub h2).congr_deriv ?_
           have hbal := staircase_adj_balance_diff (fun _ => 1) (w τ) ⟨k, hk⟩ hsk
           change w τ ⟨k, hk⟩ * stairNegGrad (fun _ => 1) (w τ) ⟨k, hk⟩ -
@@ -1228,7 +1228,12 @@ theorem staircase_k3_gf_unconditional {w : ℝ → Fin 3 → ℝ}
           have hy1 : y s ≤ 1 := by nlinarith [hnn s h0s 1]
           have hp2 : x s * y s * z s ≤ 1 := by nlinarith [hnn s h0s 2]
           have hys_ge : 1 / 20 ≤ stairNegGrad (fun _ => 1) (w s) 1 := by
-            rw [(k3_grad_exact (w s)).2.1]; nlinarith [hnn s h0s 0, hnn s h0s 2]
+            rw [(k3_grad_exact (w s)).2.1]
+            change 1 / 20 ≤ x s * (1 - x s * y s) + x s * z s * (1 - x s * y s * z s)
+            have ht1 : 1 / 20 ≤ x s * (1 - x s * y s) := by nlinarith [hok.1, hok.2]
+            have ht2 : 0 ≤ x s * z s * (1 - x s * y s * z s) :=
+              mul_nonneg (mul_nonneg (hnn s h0s 0) (hnn s h0s 2)) (by linarith)
+            linarith
           have hsq_ge : (1 / 400 : ℝ) ≤ ∑ i : Fin 3, (stairNegGrad (fun _ => 1) (w s) i) ^ 2 := by
             have := Finset.single_le_sum (f := fun i : Fin 3 => (stairNegGrad (fun _ => 1) (w s) i) ^ 2)
               (fun _ _ => sq_nonneg _) (Finset.mem_univ (1 : Fin 3))
