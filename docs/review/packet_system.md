@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70bc352`, committed `2027-01-01 02:22:55 +0000`)
-- **Generated**: `2027-01-01 02:28 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 323 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `323` Lean files (`343,000` lines), **`2332`** public `theorem` declarations, **`1717`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=55 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `263f20f`, committed `2027-01-01 03:10:48 +0000`)
+- **Generated**: `2027-01-01 03:17 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 324 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `324` Lean files (`344,207` lines), **`2344`** public `theorem` declarations, **`1718`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=56 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -135,7 +135,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38, A48` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), `A38` antipoda… |
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40, A42` — structural equivalences, LTI SSM identities, `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE, `A40` coupled task+aux MoE joint training, AND `A42` (`285` files, **`3,181` decls**, **`0` warnings**!) general `(N, E, d)` multi-token input-dependent MoE gradients & Switch bounds, `y = s·c` separation (linear `≥ 1/2` vs auto-balanced `L_aux ≡ 1`, zero-WD exp conv & expert-WD emergent hard routing `p_0(+1) ≥ 1 - (e^{2β₀} + η lamW t/4)⁻¹ → 1`), and copy-with-distractors SSM separation (all stable LTI `|a| ≤ 1` collapse `≥ T/(T+1)`, unstable `|a|>1` blowup `2|a|^T` vs BIBO-stable `|h_T| ≤ 1` gated selective-SSM zero-saddle `O(t^{-1/2})` GD convergence for all `η > 0`); AND **`A47` (`319` files, `3,938` decls, `8064/8064` jobs, `27s` build, CI `53050829317`, `0` errors, `0` `sorry`, `14/14` axioms clean)**: matrix-valued multi-channel selective-SSM (`multiSelGradC`/`B`, shared-gate `C01` balance conservation vs. `d = 2` per-channel `-73/256` breaking), joint `(α, b, c)` Wiener-shrinkage `Ω((8/5)^{2T}/(η T))` exponential gate-starvation plateau (`L_t ≥ 1/3` for `t ≤ 10,000` at `T = 20` vs. `A42` frozen `≥ 1/9`), and Top-1 MoE open dead-expert zero-gradient trap (`|β| < r₀`, `L ≥ 1/2`) vs. active `(2, 2)` exp conv (`(1 - η/2)^{2t}`) & bias-augmented `switchXAug` Switch aux escape; open: coupled straight-through Top-k `(R, W)` trajectories & Phase-0 shrinkage from `w₀ = 1`. |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O46, O47, O48, A45, O51` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` Pauli sp… |
-| **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω| ` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exa… |
+| **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω|` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exact `ℝ^d × ℝ^d` multi-step bilinear `L(a,b)=½(⟪a,b⟫-z)²` macro/hyperbolic closure (unconditional `z = 0, 0 < η S₀ < 4` self-stabilization `r_t → 0` & `S_∞ ≤ 2/η` if `∀ t, r_t ≠ 0`, sharp `4/η` boundary, and `z ≥ 0` hyperbolic EoS under `η² r_t² ≤ c < 2` with `z = 1` blowup counterexample), AND **`O52` (`324` files, `4,070` decls, `8069/8069` jobs, `60s` build, CI `53080433307`, `0` errors, `0` warnings, `0` `sorry`, `13/13` axioms clean)**: general non-cyclic `O(d)` rotating-curvature geometric-mean necessity (`∏ |1 - η λ_i| < 1`), `‖M^m‖_F² < 1` sufficiency, dense `SO(3)` super-EoS convergence (`941/1152 < 1`) vs `rot₁₂(π/2)` counterexample (`3/32 < 1` yet `(9/4)^k → ∞`), `u = η S - 2 - 2 η² z r` exact shifted-EoS identity & **100% uncondit… |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; AND `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam**… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37, O49, O50` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a 3-parameter learned-rotation witness; **`O49`** (`302` fil… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40, O45, D43, D44, O46` — `ε = 0` scale invariance, `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage, `O45` fixed-geometry shaped-WD envelopes + operator-ball (`17/16`) & Frobenius-ball (`… |
@@ -286,7 +286,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A47`** (14 thms): A47 (`A-5` | `C01 × A07 × A42`): — Coupled Multi-Channel Matrix Selective-SSM `(α, W_B, W_C)` & Sparse Top-1 M…
 - **`A48`** (23 thms): A48 (`A-4` | `A38 × D-1 × O-2`): — Unpaired SwiGLU Conditional Feature Selection, Norm-vs-Leakage Separation, …
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (55 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (56 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -342,6 +342,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O49`** (21 thms): O49 (`O-4` | `O05 × D04 × O37`): — Non-Quadratic Critical Batch Size Under Trajectory-Dependent Sampling — (Wi…
 - **`O50`** (6 thms): O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance,…
 - **`O51`** (21 thms): O51 (`O-1` | `O04 × O07 × E08 × O44 × O45 × O47`): — Finite-Iteration Newton–Schulz Non-Commuting Asymmetric M…
+- **`O52`** (12 thms): O52 (`O-2` | `O03 × O39 × O43`): — General Non-Cyclic `O(d)` Rotating-Eigenspace EoS Bounds, — Unconditional `…
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (50 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -2025,6 +2026,145 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `O52` — O52 (`O-2` | `O03 × O39 × O43`): — General Non-Cyclic `O(d)` Rotating-Eigenspace EoS Bounds, — Unconditional `z > 0` Super-EoS Self-Stabilization (`u = η S - 2 - 2 η² z r`), — and 
+*File*: `TheoryLab/NNSubRiemannian/O52GeneralRotAndBilinearEoS.lean` (1207 lines | 12 theorems, 1 lemmas, 3 defs)
+
+**Definitions**: `genMonoMat`, `denseSO3`, `bilinearEoSU`
+
+```lean
+theorem general_rot_eos_sufficient_of_max_lt_one {d : ℕ} {η ρ : ℝ} {lam : Fin d → ℝ}
+    {R : Matrix (Fin d) (Fin d) ℝ} (hR : Rᵀ * R = 1) (hρ_nn : 0 ≤ ρ) (hρ_lt : ρ < 1)
+    (hlam : ∀ i, |1 - η * lam i| ≤ ρ) :
+    let M := genMonoMat η lam R
+    (∀ k x₀, dotProduct ((M ^ k).mulVec x₀) ((M ^ k).mulVec x₀) ≤
+      ρ ^ (2 * k) * dotProduct x₀ x₀) ∧
+    (∀ x₀, Tendsto (fun k => dotProduct ((M ^ k).mulVec x₀) ((M ^ k).mulVec x₀))
+      atTop (nhds 0))
+
+theorem general_rot_eos_geom_mean_necessary {d : ℕ} (hd : 1 ≤ d) {η : ℝ} {lam : Fin d → ℝ}
+    {R : Matrix (Fin d) (Fin d) ℝ} (hR : Rᵀ * R = 1) :
+    let M := genMonoMat η lam R
+    let μ := ∏ i : Fin d, |1 - η * lam i|
+    (1 ≤ μ → ¬ (∀ x₀, Tendsto (fun k => dotProduct ((M ^ k).mulVec x₀) ((M ^ k).mulVec x₀))
+      atTop (nhds 0))) ∧
+    (1 < μ → ∀ B : ℝ, 0 ≤ B → ∃ k : ℕ, ∃ i j : Fin d, B < |(M ^ k) i j|)
+
+theorem frob_pow_lt_one_implies_tendsto_zero {d m : ℕ} (hm : 1 ≤ m)
+    (M : Matrix (Fin d) (Fin d) ℝ)
+    (hfrob : ∑ i : Fin d, ∑ j : Fin d, (M ^ m) i j ^ 2 < 1) (x₀ : Fin d → ℝ) :
+    Tendsto (fun k => dotProduct ((M ^ k).mulVec x₀) ((M ^ k).mulVec x₀)) atTop (nhds 0)
+
+theorem blockDiag_rot_eos_iff {m : ℕ} (ω : Fin m → ℝ) (η : ℝ) (lam1 lam2 : Fin m → ℝ) :
+    (∀ x₀ : Fin m → (Fin 2 → ℝ), ∀ j : Fin m,
+      Tendsto (fun k => dotProduct (((monoMat (ω j) η (lam1 j) (lam2 j)) ^ k).mulVec (x₀ j))
+        (((monoMat (ω j) η (lam1 j) (lam2 j)) ^ k).mulVec (x₀ j))) atTop (nhds 0)) ↔
+    (∀ j : Fin m,
+      |(1 - η * lam1 j) * (1 - η * lam2 j)| < 1 ∧
+      |((1 - η * lam1 j) + (1 - η * lam2 j)) * Real.cos (ω j)| <
+        1 + (1 - η * lam1 j) * (1 - η * lam2 j))
+
+theorem noncyclic_so3_super_eos_witness :
+    (∀ i j : Fin 3, denseSO3 i j ≠ 0) ∧
+    (∀ i : Fin 3, 0 < (![(5 / 2 : ℝ), 3 / 4, 3 / 4] : Fin 3 → ℝ) i) ∧
+    (∀ x₀ : Fin 3 → ℝ,
+      Tendsto (fun k => dotProduct (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] denseSO3) ^ k).mulVec x₀)
+        (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] denseSO3) ^ k).mulVec x₀)) atTop (nhds 0))
+
+theorem noncyclic_geom_mean_not_sufficient_witness :
+    let R : Matrix (Fin 3) (Fin 3) ℝ := ![![1, 0, 0], ![0, 0, -1], ![0, 1, 0]]
+    let lam : Fin 3 → ℝ := ![5 / 2, 3 / 4, 3 / 4]
+    let M := genMonoMat 1 lam R
+    Rᵀ * R = 1 ∧ Matrix.det R = 1 ∧
+    (∏ i : Fin 3, |1 - 1 * lam i|) = 3 / 32 ∧
+    (∀ k : ℕ, dotProduct ((M ^ k).mulVec ![1, 0, 0]) ((M ^ k).mulVec ![1, 0, 0]) = (9 / 4 : ℝ) ^ k) ∧
+    Tendsto (fun k => dotProduct ((M ^ k).mulVec ![1, 0, 0]) ((M ^ k).mulVec ![1, 0, 0]))
+      atTop atTop
+
+theorem bilinearVec_eos_u_exact_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
+    let (a', b') := bilinearVecStep η z (a, b)
+    let r := bilinearRes z a b
+    let u := bilinearEoSU η z a b
+    bilinearEoSU η z a' b' =
+      (1 + 2 * η ^ 2 * z * r + η ^ 2 * r ^ 2) * u - 2 * (1 - η ^ 2 * z ^ 2) * (η ^ 2 * r ^ 2) ∧
+    η * bilinearRes z a' b' = -(η * r) * (1 + u + η ^ 2 * z * r - η ^ 2 * r ^ 2) ∧
+    1 + 2 * η ^ 2 * z * r + η ^ 2 * r ^ 2 = (η * r + η * z) ^ 2 + (1 - η ^ 2 * z ^ 2)
+
+theorem bilinear_nonzero_target_u_nonpos_invariant {d : ℕ} {η z : ℝ}
+    (hz_lt : |η * z| < 1) {a₀ b₀ : Fin d → ℝ}
+    (hu₀ : bilinearEoSU η z a₀ b₀ ≤ 0) :
+    ∀ t : ℕ, bilinearEoSU η z (bilinearVecIter η z a₀ b₀ t).1 (bilinearVecIter η z a₀ b₀ t).2 ≤ 0
+
+theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hz : 0 < z) (hηz : η * z ≤ 1 / 2)
+    {a₀ b₀ : Fin d → ℝ}
+    (hr₀ : |bilinearRes z a₀ b₀| ≤ z)
+    (hu₀ : bilinearEoSU η z a₀ b₀ ≤ 0)
+    (hS₀ : z ≤ bilinearSharp a₀ b₀) :
+    let traj := bilinearVecIter η z a₀ b₀
+    let r := fun t => bilinearRes z (traj t).1 (traj t).2
+    let S := fun t => bilinearSharp (traj t).1 (traj t).2
+    let C := fun t => bilinearImb (traj t).1 (traj t).2
+    let P := fun t => bilinearAlpha (traj t).1 (traj t).2 * bilinearBeta (traj t).1 (traj t).2
+    (∀ t, bilinearEoSU η z (traj t).1 (traj t).2 ≤ 0 ∧ |r t| ≤ z ∧ z ≤ S t ∧
+      P (t + 1) ≤ P t ∧ |C (t + 1)| ≤ |C t|) ∧
+    Tendsto r atTop (nhds 0) ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop (nhds 0) ∧
+    (∃ P_inf : ℝ, 0 ≤ P_inf ∧ Tendsto P atTop (nhds P_inf) ∧
+      Tendsto S atTop (nhds (2 * Real.sqrt (P_inf + z ^ 2))) ∧
+      2 * Real.sqrt (P_inf + z ^ 2) ≤ 2 / η)
+
+theorem bilinear_super_eos_no_nonzero_conv {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hz : 0 < z) (hsuper : 1 < η * z)
+    {a₀ b₀ : Fin d → ℝ} :
+    let traj := bilinearVecIter η z a₀ b₀
+    let r := fun t => bilinearRes z (traj t).1 (traj t).2
+    ¬ (Tendsto r atTop (nhds 0) ∧ ∃ T₀ : ℕ, ∀ t ≥ T₀, r t ≠ 0)
+
+theorem bilinear_super_eos_exact_period2_cycle {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hsuper : 1 < η * z) (e : Fin d → ℝ) (he : dotProduct e e = 1) :
+    let μ := η * z
+    let Δ := Real.sqrt ((μ - 1) * (μ + 3))
+    let u₁ := (μ + 1 + Δ) / 2
+    let u₂ := (μ + 1 - Δ) / 2
+    let a₁ := Real.sqrt (u₁ / η) • e
+    let a₂ := Real.sqrt (u₂ / η) • e
+    let g := fun u : ℝ => u * (1 + μ - u) ^ 2
+    let gd := fun u : ℝ => (1 + μ - u) * (1 + μ - 3 * u)
+    0 < u₂ ∧ u₂ < 1 ∧ 1 < u₁ ∧ μ < u₁ ∧ u₁ + u₂ = μ + 1 ∧ u₁ * u₂ = 1 ∧
+    bilinearVecStep η z (a₁, a₁) = (a₂, a₂) ∧
+    bilinearVecStep η z (a₂, a₂) = (a₁, a₁) ∧
+    (∀ k, bilinearVecIter η z a₁ a₁ (2 * k) = (a₁, a₁) ∧
+          bilinearVecIter η z a₁ a₁ (2 * k + 1) = (a₂, a₂)) ∧
+    g u₁ = u₂ ∧ g u₂ = u₁ ∧
+    gd u₁ * gd u₂ = 9 - 2 * (μ + 1) ^ 2 ∧
+    (|gd u₁ * gd u₂| < 1 ↔ μ < Real.sqrt 5 - 1) ∧
+    (μ < Real.sqrt 5 - 1 → (1 - (u₁ - μ) ^ 2) ^ 2 * (1 - (u₂ - μ) ^ 2) ^ 2 < 1)
+
+theorem o52_general_rot_and_bilinear_eos_witness :
+    (∀ x₀ : Fin 3 → ℝ,
+      Tendsto (fun k => dotProduct (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] denseSO3) ^ k).mulVec x₀)
+        (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] denseSO3) ^ k).mulVec x₀)) atTop (nhds 0)) ∧
+    (∃ (R : Matrix (Fin 3) (Fin 3) ℝ), Rᵀ * R = 1 ∧ Matrix.det R = 1 ∧
+      (∏ i : Fin 3, |1 - 1 * (![(5 / 2 : ℝ), 3 / 4, 3 / 4] : Fin 3 → ℝ) i|) = 3 / 32 ∧
+      Tendsto (fun k => dotProduct (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] R) ^ k).mulVec ![1, 0, 0])
+        (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] R) ^ k).mulVec ![1, 0, 0])) atTop atTop) ∧
+    (bilinearSharp ![1, 1] ![1 / 2, 1 / 2] = 5 / 2 ∧
+      bilinearImb ![1, 1] ![1 / 2, 1 / 2] = 3 / 2 ∧
+      Tendsto (fun t => bilinearRes (1 / 2)
+        (bilinearVecIter 1 (1 / 2) ![1, 1] ![1 / 2, 1 / 2] t).1
+        (bilinearVecIter 1 (1 / 2) ![1, 1] ![1 / 2, 1 / 2] t).2) atTop (nhds 0) ∧
+      ∃ P_inf ≥ 0, Tendsto (fun t => bilinearSharp
+        (bilinearVecIter 1 (1 / 2) ![1, 1] ![1 / 2, 1 / 2] t).1
+        (bilinearVecIter 1 (1 / 2) ![1, 1] ![1 / 2, 1 / 2] t).2)
+        atTop (nhds (2 * Real.sqrt (P_inf + (1 / 2) ^ 2))) ∧
+        2 * Real.sqrt (P_inf + (1 / 2) ^ 2) ≤ 2) ∧
+    (bilinearVecStep 3 (13 / 36) (![2 / 3, 0], ![2 / 3, 0]) = (![1 / 2, 0], ![1 / 2, 0]) ∧
+      bilinearVecStep 3 (13 / 36) (![1 / 2, 0], ![1 / 2, 0]) = (![2 / 3, 0], ![2 / 3, 0]) ∧
+      9 - 2 * ((3 : ℝ) * (13 / 36) + 1) ^ 2 = 23 / 72 ∧
+      (1 - ((4 / 3 : ℝ) - 13 / 12) ^ 2) ^ 2 * (1 - ((3 / 4 : ℝ) - 13 / 12) ^ 2) ^ 2 = 25 / 36)
+
+```
+
 ### `A48` — A48 (`A-4` | `A38 × D-1 × O-2`): — Unpaired SwiGLU Conditional Feature Selection, Norm-vs-Leakage Separation, — Global Gradient-Flow Convergence & Late-Stage Curvature Growth (EoS)
 *File*: `TheoryLab/NNSubRiemannian/A48SwiGLUGatedSelectionAndMultiFeature.lean` (1558 lines | 23 theorems, 24 lemmas, 12 defs)
 
@@ -2177,101 +2317,5 @@ theorem a48_swiglu_witness :
     4 ≤ condSelHessCC (Real.sqrt (condSelOptU 4)) 4 ∧
     (∀ c s : Fin 2 → ℝ, multiCondSelLoss ![2, 1] c s =
       4 * condSelLoss (c 0) (s 0) + condSelLoss (c 1) (s 1))
-
-```
-
-### `D48` — D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End-to-End Sample-Covariance Ridge Excess-Risk Stability
-*File*: `TheoryLab/NNSubRiemannian/D48WishartConcentrationAndRidgeStability.lean` (1400 lines | 11 theorems, 5 lemmas, 2 defs)
-
-**Definitions**: `matOfVec`, `sampleCov`
-
-```lean
-theorem lintegral_exp_chiSq_stdGaussMeasure (n : ℕ) {t : ℝ} (ht : t < 1 / 2) :
-    ∫⁻ z : Fin n → ℝ, ENNReal.ofReal (Real.exp (t * sqNormVec z)) ∂stdGaussMeasure n =
-      ENNReal.ofReal (Real.exp (-((n : ℝ) / 2) * Real.log (1 - 2 * t)))
-
-theorem stdGaussMeasure_chiSq_upper_tail (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
-    stdGaussMeasure n {z : Fin n → ℝ |
-      2 * Real.sqrt ((n : ℝ) * x) + 2 * x ≤ sqNormVec z - (n : ℝ)} ≤
-      ENNReal.ofReal (Real.exp (-x))
-
-theorem stdGaussMeasure_chiSq_lower_tail {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 ≤ x) :
-    stdGaussMeasure n {z : Fin n → ℝ |
-      sqNormVec z - (n : ℝ) ≤ -2 * Real.sqrt ((n : ℝ) * x)} ≤
-      ENNReal.ofReal (Real.exp (-x))
-
-theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {u : Fin p → ℝ} (hu : sqNormVec u = 1) {x : ℝ} (hx : 0 ≤ x) :
-    let t : ℝ := 2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ)
-    stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
-      t < |dotProduct u ((sampleCov n p (matOfVec n p z) - 1).mulVec u)|} ≤
-      ENNReal.ofReal (2 * Real.exp (-x))
-
-theorem exists_sphere_quarter_net (p : ℕ) :
-    ∃ N : Finset (Fin p → ℝ),
-      (∀ u ∈ N, euclNorm u = 1) ∧
-      (∀ v : Fin p → ℝ, euclNorm v = 1 → ∃ u ∈ N, euclNorm (v - u) ≤ 1 / 4) ∧
-      (N.card : ℝ) ≤ 9 ^ p
-
-theorem opNormLe_of_quarter_net {p : ℕ} {M : Matrix (Fin p) (Fin p) ℝ}
-    (hM : M.IsSymm) {N : Finset (Fin p → ℝ)}
-    (hNu : ∀ u ∈ N, euclNorm u = 1)
-    (hcov : ∀ v : Fin p → ℝ, euclNorm v = 1 → ∃ u ∈ N, euclNorm (v - u) ≤ 1 / 4)
-    {η : ℝ} (hη : 0 ≤ η) (hnet : ∀ u ∈ N, |dotProduct u (M.mulVec u)| ≤ η) :
-    OpNormLe M (2 * η)
-
-theorem wishart_isotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {s : ℝ} (hs : 0 ≤ s) :
-    let x : ℝ := (p : ℝ) * Real.log 9 + s
-    let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
-    stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
-      ¬ OpNormLe (sampleCov n p (matOfVec n p z) - 1) ε} ≤
-      ENNReal.ofReal (2 * Real.exp (-s))
-
-theorem wishart_anisotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
-    {L : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) {s : ℝ} (hs : 0 ≤ s) :
-    ∃ B : Matrix (Fin p) (Fin p) ℝ,
-      B.IsSymm ∧ B * B = Sig ∧
-      let x : ℝ := (p : ℝ) * Real.log 9 + s
-      let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
-      stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
-        ¬ OpNormLe (sampleCov n p (matOfVec n p z * B) - Sig) (L * ε)} ≤
-        ENNReal.ofReal (2 * Real.exp (-s))
-
-theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
-    {L lam s : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hlam : 0 < lam) (hs : 0 ≤ s)
-    (w : Fin p → ℝ) :
-    ∃ B : Matrix (Fin p) (Fin p) ℝ,
-      B.IsSymm ∧ B * B = Sig ∧
-      let x : ℝ := (p : ℝ) * Real.log 9 + s
-      let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
-      ENNReal.ofReal (1 - 2 * Real.exp (-s)) ≤
-        stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
-          ∃ β βhat : Fin p → ℝ,
-            (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
-            (sampleCov n p (matOfVec n p z * B) + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βhat = w ∧
-            euclNorm (βhat - β) ≤ ((L * ε) / lam ^ 2) * euclNorm w ∧
-            0 ≤ dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ∧
-            dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ≤
-              L ^ 3 * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2}
-
-theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
-    ∫ z : Fin n → ℝ, (sqNormVec z / (n : ℝ) - 1) ^ 2 ∂stdGaussMeasure n = 2 / (n : ℝ)
-
-theorem d48_wishart_ridge_witness :
-    let x : ℝ := (2 : ℝ) * Real.log 9 + 2
-    let ε : ℝ := 2 * (2 * Real.sqrt (x / 1000) + 2 * x / 1000)
-    ε < 1 / 2 ∧
-    (∫ z : Fin 1000 → ℝ, (sqNormVec z / 1000 - 1) ^ 2 ∂stdGaussMeasure 1000 = 1 / 500) ∧
-    ∃ B : Matrix (Fin 2) (Fin 2) ℝ,
-      B.IsSymm ∧ B * B = Matrix.diagonal ![4, 1] ∧
-      ENNReal.ofReal (1 - 2 * Real.exp (-2)) ≤
-        stdGaussMeasure (1000 * 2) {z : Fin (1000 * 2) → ℝ |
-          ∃ β βhat : Fin 2 → ℝ,
-            (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
-            (sampleCov 1000 2 (matOfVec 1000 2 z * B) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
-            euclNorm (βhat - β) ≤ 2}
 
 ```

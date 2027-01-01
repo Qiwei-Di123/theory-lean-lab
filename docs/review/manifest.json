@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "70bc352",
-  "commit_date": "2027-01-01 02:22:55 +0000",
-  "generated_at": "2027-01-01 02:28 UTC",
+  "commit_sha": "263f20f",
+  "commit_date": "2027-01-01 03:10:48 +0000",
+  "generated_at": "2027-01-01 03:17 UTC",
   "integrity_passed": true,
-  "total_lean_files": 323,
-  "total_lines": 343000,
-  "total_theorems": 2332,
-  "total_lemmas": 1717,
+  "total_lean_files": 324,
+  "total_lines": 344207,
+  "total_theorems": 2344,
+  "total_lemmas": 1718,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 48,
-    "O": 55,
+    "O": 56,
     "D": 50,
     "M": 44
   },
   "recent_modules": [
+    {
+      "id": "O52",
+      "title": "O52 (`O-2` | `O03 × O39 × O43`): — General Non-Cyclic `O(d)` Rotating-Eigenspace EoS Bounds, — Unconditional `z > 0` Super-EoS Self-Stabilization (`u = η S - 2 - 2 η² z r`), — and ",
+      "theorems": 12,
+      "file": "TheoryLab/NNSubRiemannian/O52GeneralRotAndBilinearEoS.lean"
+    },
     {
       "id": "A48",
       "title": "A48 (`A-4` | `A38 × D-1 × O-2`): — Unpaired SwiGLU Conditional Feature Selection, Norm-vs-Leakage Separation, — Global Gradient-Flow Convergence & Late-Stage Curvature Growth (EoS)",
@@ -71,26 +77,20 @@
       "title": "A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean"
-    },
-    {
-      "id": "D45",
-      "title": "D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + 2)`-Parameter — Softmax-Attention vs. Lookup-Memorizer System",
-      "theorems": 3,
-      "file": "TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 212.6,
-      "est_tokens": 60601
+      "size_kb": 216.3,
+      "est_tokens": 61614
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 48.5,
-      "est_tokens": 13526
+      "size_kb": 48.2,
+      "est_tokens": 13446
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 321.5,
-      "est_tokens": 87331
+      "size_kb": 329.3,
+      "est_tokens": 89482
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1344.1,
-      "est_tokens": 366556
+      "size_kb": 1351.9,
+      "est_tokens": 368707
     }
   }
 }

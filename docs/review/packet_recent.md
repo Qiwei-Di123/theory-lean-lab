@@ -20,14 +20,153 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70bc352`, committed `2027-01-01 02:22:55 +0000`)
-- **Generated**: `2027-01-01 02:28 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 323 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `323` Lean files (`343,000` lines), **`2332`** public `theorem` declarations, **`1717`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=55 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `263f20f`, committed `2027-01-01 03:10:48 +0000`)
+- **Generated**: `2027-01-01 03:17 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 324 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `324` Lean files (`344,207` lines), **`2344`** public `theorem` declarations, **`1718`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=56 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O52` — O52 (`O-2` | `O03 × O39 × O43`): — General Non-Cyclic `O(d)` Rotating-Eigenspace EoS Bounds, — Unconditional `z > 0` Super-EoS Self-Stabilization (`u = η S - 2 - 2 η² z r`), — and 
+*File*: `TheoryLab/NNSubRiemannian/O52GeneralRotAndBilinearEoS.lean` (1207 lines | 12 theorems, 1 lemmas, 3 defs)
+
+**Definitions**: `genMonoMat`, `denseSO3`, `bilinearEoSU`
+
+```lean
+theorem general_rot_eos_sufficient_of_max_lt_one {d : ℕ} {η ρ : ℝ} {lam : Fin d → ℝ}
+    {R : Matrix (Fin d) (Fin d) ℝ} (hR : Rᵀ * R = 1) (hρ_nn : 0 ≤ ρ) (hρ_lt : ρ < 1)
+    (hlam : ∀ i, |1 - η * lam i| ≤ ρ) :
+    let M := genMonoMat η lam R
+    (∀ k x₀, dotProduct ((M ^ k).mulVec x₀) ((M ^ k).mulVec x₀) ≤
+      ρ ^ (2 * k) * dotProduct x₀ x₀) ∧
+    (∀ x₀, Tendsto (fun k => dotProduct ((M ^ k).mulVec x₀) ((M ^ k).mulVec x₀))
+      atTop (nhds 0))
+
+theorem general_rot_eos_geom_mean_necessary {d : ℕ} (hd : 1 ≤ d) {η : ℝ} {lam : Fin d → ℝ}
+    {R : Matrix (Fin d) (Fin d) ℝ} (hR : Rᵀ * R = 1) :
+    let M := genMonoMat η lam R
+    let μ := ∏ i : Fin d, |1 - η * lam i|
+    (1 ≤ μ → ¬ (∀ x₀, Tendsto (fun k => dotProduct ((M ^ k).mulVec x₀) ((M ^ k).mulVec x₀))
+      atTop (nhds 0))) ∧
+    (1 < μ → ∀ B : ℝ, 0 ≤ B → ∃ k : ℕ, ∃ i j : Fin d, B < |(M ^ k) i j|)
+
+theorem frob_pow_lt_one_implies_tendsto_zero {d m : ℕ} (hm : 1 ≤ m)
+    (M : Matrix (Fin d) (Fin d) ℝ)
+    (hfrob : ∑ i : Fin d, ∑ j : Fin d, (M ^ m) i j ^ 2 < 1) (x₀ : Fin d → ℝ) :
+    Tendsto (fun k => dotProduct ((M ^ k).mulVec x₀) ((M ^ k).mulVec x₀)) atTop (nhds 0)
+
+theorem blockDiag_rot_eos_iff {m : ℕ} (ω : Fin m → ℝ) (η : ℝ) (lam1 lam2 : Fin m → ℝ) :
+    (∀ x₀ : Fin m → (Fin 2 → ℝ), ∀ j : Fin m,
+      Tendsto (fun k => dotProduct (((monoMat (ω j) η (lam1 j) (lam2 j)) ^ k).mulVec (x₀ j))
+        (((monoMat (ω j) η (lam1 j) (lam2 j)) ^ k).mulVec (x₀ j))) atTop (nhds 0)) ↔
+    (∀ j : Fin m,
+      |(1 - η * lam1 j) * (1 - η * lam2 j)| < 1 ∧
+      |((1 - η * lam1 j) + (1 - η * lam2 j)) * Real.cos (ω j)| <
+        1 + (1 - η * lam1 j) * (1 - η * lam2 j))
+
+theorem noncyclic_so3_super_eos_witness :
+    (∀ i j : Fin 3, denseSO3 i j ≠ 0) ∧
+    (∀ i : Fin 3, 0 < (![(5 / 2 : ℝ), 3 / 4, 3 / 4] : Fin 3 → ℝ) i) ∧
+    (∀ x₀ : Fin 3 → ℝ,
+      Tendsto (fun k => dotProduct (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] denseSO3) ^ k).mulVec x₀)
+        (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] denseSO3) ^ k).mulVec x₀)) atTop (nhds 0))
+
+theorem noncyclic_geom_mean_not_sufficient_witness :
+    let R : Matrix (Fin 3) (Fin 3) ℝ := ![![1, 0, 0], ![0, 0, -1], ![0, 1, 0]]
+    let lam : Fin 3 → ℝ := ![5 / 2, 3 / 4, 3 / 4]
+    let M := genMonoMat 1 lam R
+    Rᵀ * R = 1 ∧ Matrix.det R = 1 ∧
+    (∏ i : Fin 3, |1 - 1 * lam i|) = 3 / 32 ∧
+    (∀ k : ℕ, dotProduct ((M ^ k).mulVec ![1, 0, 0]) ((M ^ k).mulVec ![1, 0, 0]) = (9 / 4 : ℝ) ^ k) ∧
+    Tendsto (fun k => dotProduct ((M ^ k).mulVec ![1, 0, 0]) ((M ^ k).mulVec ![1, 0, 0]))
+      atTop atTop
+
+theorem bilinearVec_eos_u_exact_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
+    let (a', b') := bilinearVecStep η z (a, b)
+    let r := bilinearRes z a b
+    let u := bilinearEoSU η z a b
+    bilinearEoSU η z a' b' =
+      (1 + 2 * η ^ 2 * z * r + η ^ 2 * r ^ 2) * u - 2 * (1 - η ^ 2 * z ^ 2) * (η ^ 2 * r ^ 2) ∧
+    η * bilinearRes z a' b' = -(η * r) * (1 + u + η ^ 2 * z * r - η ^ 2 * r ^ 2) ∧
+    1 + 2 * η ^ 2 * z * r + η ^ 2 * r ^ 2 = (η * r + η * z) ^ 2 + (1 - η ^ 2 * z ^ 2)
+
+theorem bilinear_nonzero_target_u_nonpos_invariant {d : ℕ} {η z : ℝ}
+    (hz_lt : |η * z| < 1) {a₀ b₀ : Fin d → ℝ}
+    (hu₀ : bilinearEoSU η z a₀ b₀ ≤ 0) :
+    ∀ t : ℕ, bilinearEoSU η z (bilinearVecIter η z a₀ b₀ t).1 (bilinearVecIter η z a₀ b₀ t).2 ≤ 0
+
+theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hz : 0 < z) (hηz : η * z ≤ 1 / 2)
+    {a₀ b₀ : Fin d → ℝ}
+    (hr₀ : |bilinearRes z a₀ b₀| ≤ z)
+    (hu₀ : bilinearEoSU η z a₀ b₀ ≤ 0)
+    (hS₀ : z ≤ bilinearSharp a₀ b₀) :
+    let traj := bilinearVecIter η z a₀ b₀
+    let r := fun t => bilinearRes z (traj t).1 (traj t).2
+    let S := fun t => bilinearSharp (traj t).1 (traj t).2
+    let C := fun t => bilinearImb (traj t).1 (traj t).2
+    let P := fun t => bilinearAlpha (traj t).1 (traj t).2 * bilinearBeta (traj t).1 (traj t).2
+    (∀ t, bilinearEoSU η z (traj t).1 (traj t).2 ≤ 0 ∧ |r t| ≤ z ∧ z ≤ S t ∧
+      P (t + 1) ≤ P t ∧ |C (t + 1)| ≤ |C t|) ∧
+    Tendsto r atTop (nhds 0) ∧
+    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop (nhds 0) ∧
+    (∃ P_inf : ℝ, 0 ≤ P_inf ∧ Tendsto P atTop (nhds P_inf) ∧
+      Tendsto S atTop (nhds (2 * Real.sqrt (P_inf + z ^ 2))) ∧
+      2 * Real.sqrt (P_inf + z ^ 2) ≤ 2 / η)
+
+theorem bilinear_super_eos_no_nonzero_conv {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hz : 0 < z) (hsuper : 1 < η * z)
+    {a₀ b₀ : Fin d → ℝ} :
+    let traj := bilinearVecIter η z a₀ b₀
+    let r := fun t => bilinearRes z (traj t).1 (traj t).2
+    ¬ (Tendsto r atTop (nhds 0) ∧ ∃ T₀ : ℕ, ∀ t ≥ T₀, r t ≠ 0)
+
+theorem bilinear_super_eos_exact_period2_cycle {d : ℕ} {η z : ℝ}
+    (hη : 0 < η) (hsuper : 1 < η * z) (e : Fin d → ℝ) (he : dotProduct e e = 1) :
+    let μ := η * z
+    let Δ := Real.sqrt ((μ - 1) * (μ + 3))
+    let u₁ := (μ + 1 + Δ) / 2
+    let u₂ := (μ + 1 - Δ) / 2
+    let a₁ := Real.sqrt (u₁ / η) • e
+    let a₂ := Real.sqrt (u₂ / η) • e
+    let g := fun u : ℝ => u * (1 + μ - u) ^ 2
+    let gd := fun u : ℝ => (1 + μ - u) * (1 + μ - 3 * u)
+    0 < u₂ ∧ u₂ < 1 ∧ 1 < u₁ ∧ μ < u₁ ∧ u₁ + u₂ = μ + 1 ∧ u₁ * u₂ = 1 ∧
+    bilinearVecStep η z (a₁, a₁) = (a₂, a₂) ∧
+    bilinearVecStep η z (a₂, a₂) = (a₁, a₁) ∧
+    (∀ k, bilinearVecIter η z a₁ a₁ (2 * k) = (a₁, a₁) ∧
+          bilinearVecIter η z a₁ a₁ (2 * k + 1) = (a₂, a₂)) ∧
+    g u₁ = u₂ ∧ g u₂ = u₁ ∧
+    gd u₁ * gd u₂ = 9 - 2 * (μ + 1) ^ 2 ∧
+    (|gd u₁ * gd u₂| < 1 ↔ μ < Real.sqrt 5 - 1) ∧
+    (μ < Real.sqrt 5 - 1 → (1 - (u₁ - μ) ^ 2) ^ 2 * (1 - (u₂ - μ) ^ 2) ^ 2 < 1)
+
+theorem o52_general_rot_and_bilinear_eos_witness :
+    (∀ x₀ : Fin 3 → ℝ,
+      Tendsto (fun k => dotProduct (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] denseSO3) ^ k).mulVec x₀)
+        (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] denseSO3) ^ k).mulVec x₀)) atTop (nhds 0)) ∧
+    (∃ (R : Matrix (Fin 3) (Fin 3) ℝ), Rᵀ * R = 1 ∧ Matrix.det R = 1 ∧
+      (∏ i : Fin 3, |1 - 1 * (![(5 / 2 : ℝ), 3 / 4, 3 / 4] : Fin 3 → ℝ) i|) = 3 / 32 ∧
+      Tendsto (fun k => dotProduct (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] R) ^ k).mulVec ![1, 0, 0])
+        (((genMonoMat 1 ![5 / 2, 3 / 4, 3 / 4] R) ^ k).mulVec ![1, 0, 0])) atTop atTop) ∧
+    (bilinearSharp ![1, 1] ![1 / 2, 1 / 2] = 5 / 2 ∧
+      bilinearImb ![1, 1] ![1 / 2, 1 / 2] = 3 / 2 ∧
+      Tendsto (fun t => bilinearRes (1 / 2)
+        (bilinearVecIter 1 (1 / 2) ![1, 1] ![1 / 2, 1 / 2] t).1
+        (bilinearVecIter 1 (1 / 2) ![1, 1] ![1 / 2, 1 / 2] t).2) atTop (nhds 0) ∧
+      ∃ P_inf ≥ 0, Tendsto (fun t => bilinearSharp
+        (bilinearVecIter 1 (1 / 2) ![1, 1] ![1 / 2, 1 / 2] t).1
+        (bilinearVecIter 1 (1 / 2) ![1, 1] ![1 / 2, 1 / 2] t).2)
+        atTop (nhds (2 * Real.sqrt (P_inf + (1 / 2) ^ 2))) ∧
+        2 * Real.sqrt (P_inf + (1 / 2) ^ 2) ≤ 2) ∧
+    (bilinearVecStep 3 (13 / 36) (![2 / 3, 0], ![2 / 3, 0]) = (![1 / 2, 0], ![1 / 2, 0]) ∧
+      bilinearVecStep 3 (13 / 36) (![1 / 2, 0], ![1 / 2, 0]) = (![2 / 3, 0], ![2 / 3, 0]) ∧
+      9 - 2 * ((3 : ℝ) * (13 / 36) + 1) ^ 2 = 23 / 72 ∧
+      (1 - ((4 / 3 : ℝ) - 13 / 12) ^ 2) ^ 2 * (1 - ((3 / 4 : ℝ) - 13 / 12) ^ 2) ^ 2 = 25 / 36)
+
+```
 
 ### `A48` — A48 (`A-4` | `A38 × D-1 × O-2`): — Unpaired SwiGLU Conditional Feature Selection, Norm-vs-Leakage Separation, — Global Gradient-Flow Convergence & Late-Stage Curvature Growth (EoS)
 *File*: `TheoryLab/NNSubRiemannian/A48SwiGLUGatedSelectionAndMultiFeature.lean` (1558 lines | 23 theorems, 24 lemmas, 12 defs)
@@ -720,150 +859,5 @@ theorem a47_multichannel_selssm_and_top1_moe_witness :
       let p := (fun (u0, u1) => (u0 - (u0 - 1) / 2, u1 - (u1 + 1) / 2))^[t] (0, 0)
       top1MoeTaskLoss 0 1 p.1 p.2 = (1 / 2 : ℝ) ^ (2 * t + 1)) ∧
     1 < A42MoESSM.mtMoeBatchAuxLoss ![![(1 : ℝ) / 2, 0, 0], ![-1 / 2, 0, 0]] switchXAug
-
-```
-
-### `D47` — D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separation, — Non-Asymptotic Effective-Rank Benign Overfitting & PSD Resolve
-*File*: `TheoryLab/NNSubRiemannian/D47AnisotropicSignalPriorAndEffRank.lean` (1101 lines | 14 theorems, 8 lemmas, 11 defs)
-
-**Definitions**: `silvS3`, `silvB0`, `silvB3`, `tailSum`, `tailSqSum`, `headInvSignal`, `tailSignal`, `euclNormSq`, `euclNorm`, `IsMatrixPSD`, `OpNormLe`
-
-```lean
-theorem hasDerivAt_anisoRisk_v {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    (β : Fin p → ℝ) {γ σ v : ℝ} (hγ : 0 < γ) (hv : 0 < v) (hF : 0 ≤ D42AnisoDD.silvF s γ v) :
-    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
-      ((2 / D42AnisoDD.silvD s γ v) *
-        ((γ / (p : ℝ)) * v * (D42AnisoDD.anisoRisk s β γ σ v + σ ^ 2) * silvS3 s v -
-          silvB3 s β v)) v
-
-theorem hasDerivAt_anisoRisk_v_weighted_sum {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ}
-    (hs : ∀ k, 0 < s k) (β : Fin p → ℝ) {γ σ v : ℝ} (hγ : 0 < γ) (hv : 0 < v)
-    (hF : 0 ≤ D42AnisoDD.silvF s γ v) :
-    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
-      ((2 / ((p : ℝ) * D42AnisoDD.silvD s γ v)) *
-        ∑ k : Fin p, (s k ^ 2 / (1 + s k * v) ^ 3) *
-          (γ * v * (D42AnisoDD.anisoRisk s β γ σ v + σ ^ 2) - (p : ℝ) * β k ^ 2)) v
-
-theorem anisoRisk_deriv_v_iso_bridge {p : ℕ} (hp : 0 < p) {s : Fin p → ℝ} (hs : ∀ k, 0 < s k)
-    (β : Fin p → ℝ) {γ σ r lam v : ℝ} (hγ : 0 < γ) (hlam : 0 ≤ lam) (hv : 0 < v)
-    (hFv : D42AnisoDD.silvF s γ v = lam) (hβ : ∀ k, β k ^ 2 = r ^ 2 / (p : ℝ)) :
-    HasDerivAt (fun w => D42AnisoDD.anisoRisk s β γ σ w)
-      ((2 * γ / ((p : ℝ) * D42AnisoDD.silvD s γ v ^ 2)) *
-        (σ ^ 2 - r ^ 2 * lam / γ) * v * silvS3 s v) v
-
-theorem blt_ridge_v_sandwich {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h2k : 2 * k ≤ n)
-    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) {sTail lam v : ℝ}
-    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
-    (hlam : 0 ≤ lam) (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k + (n : ℝ) * lam)
-    (hv : 0 < v) (hFv : D42AnisoDD.silvF s ((p : ℝ) / (n : ℝ)) v = lam) :
-    let effS := tailSum s k + (n : ℝ) * lam
-    0 < effS ∧
-    (n : ℝ) / (2 * effS) ≤ v ∧
-    v ≤ 2 * (n : ℝ) / effS
-
-theorem blt_ridge_effRank_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h4k : 4 * k ≤ n)
-    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) (β : Fin p → ℝ) {σ sTail lam v : ℝ}
-    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
-    (hlam : 0 ≤ lam) (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k + (n : ℝ) * lam)
-    (hr2 : 16 * (n : ℝ) * tailSqSum s k ≤ (tailSum s k + (n : ℝ) * lam) ^ 2)
-    (hv : 0 < v) (hFv : D42AnisoDD.silvF s ((p : ℝ) / (n : ℝ)) v = lam) :
-    let γ := (p : ℝ) / (n : ℝ)
-    let effS := tailSum s k + (n : ℝ) * lam
-    let varRate := (k : ℝ) / (n : ℝ) + 4 * (n : ℝ) * tailSqSum s k / effS ^ 2
-    let biasRate := (4 / (n : ℝ) ^ 2) * effS ^ 2 * headInvSignal s β k + tailSignal s β k
-    (1 / 2 : ℝ) ≤ D42AnisoDD.silvD s γ v ∧
-    D42AnisoDD.anisoVar s γ σ v ≤ 2 * σ ^ 2 * varRate ∧
-    D42AnisoDD.anisoBias s β γ v ≤ 2 * biasRate ∧
-    D42AnisoDD.anisoRisk s β γ σ v ≤ 2 * biasRate + 2 * σ ^ 2 * varRate
-
-theorem blt_ridgeless_exists_and_risk_bound {p n k : ℕ} (hn : 0 < n) (hnp : n < p) (h4k : 4 * k ≤ n)
-    {s : Fin p → ℝ} (hs : ∀ j, 0 < s j) (β : Fin p → ℝ) {σ sTail : ℝ}
-    (hsTail_pos : 0 < sTail) (hsTail : ∀ j : Fin p, k ≤ j.val → s j ≤ sTail)
-    (hr1 : 2 * (n : ℝ) * sTail ≤ tailSum s k)
-    (hr2 : 16 * (n : ℝ) * tailSqSum s k ≤ tailSum s k ^ 2) :
-    let γ := (p : ℝ) / (n : ℝ)
-    let S := tailSum s k
-    let varRate := (k : ℝ) / (n : ℝ) + 4 * (n : ℝ) * tailSqSum s k / S ^ 2
-    let biasRate := (4 / (n : ℝ) ^ 2) * S ^ 2 * headInvSignal s β k + tailSignal s β k
-    ∃! v₀ : ℝ, 0 < v₀ ∧ D42AnisoDD.silvF s γ v₀ = 0 ∧
-      (1 / 2 : ℝ) ≤ D42AnisoDD.silvD s γ v₀ ∧
-      D42AnisoDD.anisoVar s γ σ v₀ ≤ 2 * σ ^ 2 * varRate ∧
-      D42AnisoDD.anisoBias s β γ v₀ ≤ 2 * biasRate ∧
-      D42AnisoDD.anisoRisk s β γ σ v₀ ≤ 2 * biasRate + 2 * σ ^ 2 * varRate
-
-theorem twoEig_ridgeless_exact {a : ℝ} (ha : 0 < a) (σ : ℝ) :
-    let s : Fin 2 → ℝ := ![a ^ 2, 1]
-    D42AnisoDD.silvF s 2 a⁻¹ = 0 ∧
-    D42AnisoDD.silvD s 2 a⁻¹ = 2 * a / (1 + a) ^ 2 ∧
-    D42AnisoDD.anisoRisk s ![1, 0] 2 σ a⁻¹ = a / 2 + σ ^ 2 * (a ^ 2 + 1) / (2 * a) ∧
-    D42AnisoDD.anisoRisk s ![0, 1] 2 σ a⁻¹ = a / 2 + σ ^ 2 * (a ^ 2 + 1) / (2 * a)
-
-theorem twoEig_aligned_ridgeless_strictly_optimal :
-    let s : Fin 2 → ℝ := ![100, 1]
-    let β : Fin 2 → ℝ := ![1, 0]
-    D42AnisoDD.silvF s 2 (1 / 10) = 0 ∧
-    D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) = 501 / 80 ∧
-    ∀ lam v : ℝ, 0 < lam → 0 < v → D42AnisoDD.silvF s 2 v = lam →
-      D42AnisoDD.anisoRisk s β 2 (1 / 2) (1 / 10) < D42AnisoDD.anisoRisk s β 2 (1 / 2) v
-
-theorem twoEig_zero_noise_ridge_beats_ridgeless {a : ℝ} (ha : 8 / 3 < a) :
-    let s : Fin 2 → ℝ := ![a ^ 2, 1]
-    let β : Fin 2 → ℝ := ![0, 1]
-    let v : ℝ := (a ^ 2)⁻¹
-    let lam : ℝ := a ^ 2 * (a ^ 2 - 1) / (2 * (a ^ 2 + 1))
-    0 < lam ∧ 0 < v ∧
-    D42AnisoDD.silvF s 2 v = lam ∧
-    D42AnisoDD.anisoRisk s β 2 0 v = 4 * a ^ 4 / (3 * (a ^ 2 + 1) ^ 2 - 4) ∧
-    D42AnisoDD.anisoRisk s β 2 0 v < 4 / 3 ∧
-    4 / 3 < D42AnisoDD.anisoRisk s β 2 0 a⁻¹
-
-theorem ridge_linear_system_exists_unique {p : ℕ} {A : Matrix (Fin p) (Fin p) ℝ}
-    (hA : IsMatrixPSD A) {lam : ℝ} (hlam : 0 < lam) (w : Fin p → ℝ) :
-    ∃! β : Fin p → ℝ,
-      (A + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
-      euclNorm β ≤ lam⁻¹ * euclNorm w
-
-theorem ridge_estimator_and_risk_stability {p : ℕ}
-    {A Ahat : Matrix (Fin p) (Fin p) ℝ}
-    (hA : IsMatrixPSD A) (hAhat : IsMatrixPSD Ahat)
-    {ε L_A lam : ℝ} (hε : 0 ≤ ε) (hLA : 0 ≤ L_A) (hlam : 0 < lam)
-    (hdiff : OpNormLe (A - Ahat) ε) (hboundA : OpNormLe A L_A) (w : Fin p → ℝ) :
-    ∃ β βhat : Fin p → ℝ,
-      (A + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
-      (Ahat + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βhat = w ∧
-      euclNorm (βhat - β) ≤ (ε / lam ^ 2) * euclNorm w ∧
-      0 ≤ dotProduct (βhat - β) (A.mulVec (βhat - β)) ∧
-      dotProduct (βhat - β) (A.mulVec (βhat - β)) ≤
-        L_A * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2
-
-theorem d47_multispike_blt_witness :
-    let p : ℕ := 2 + 256
-    let γ : ℝ := (p : ℝ) / 16
-    let s : Fin p → ℝ := fun j => if j.val = 0 then 4 else if j.val = 1 then 1 else (256 : ℝ)⁻¹
-    let β : Fin p → ℝ := fun j => if j.val = 0 then 1 else 0
-    ∃ v₀ : ℝ, 0 < v₀ ∧ D42AnisoDD.silvF s γ v₀ = 0 ∧
-      D42AnisoDD.anisoRisk s β γ 1 v₀ ≤ 97 / 128 ∧
-      (121 / 129 : ℝ) ≤ D39DoubleDescent.ridgelessRisk γ 1 1 ∧
-      (97 / 128 : ℝ) < 121 / 129
-
-theorem d47_ridge_rescue_witness :
-    let p : ℕ := 1 + 16
-    let γ : ℝ := (p : ℝ) / 16
-    let s : Fin p → ℝ := fun j => if j.val = 0 then 1 else (16 : ℝ)⁻¹
-    tailSum s 1 < 2 * (16 : ℝ) * (16 : ℝ)⁻¹ ∧
-    ∃ v : ℝ, 0 < v ∧ D42AnisoDD.silvF s γ v = 1 ∧ D42AnisoDD.anisoVar s γ 1 v ≤ 1 / 6
-
-theorem d47_phase_separation_and_resolvent_witness :
-    (∃ v : ℝ, 0 < v ∧ D42AnisoDD.silvF ![100, 1] 2 v = 1 / 2 ∧
-      D42AnisoDD.anisoRisk ![100, 1] ![1, 0] 2 (1 / 2) (1 / 10) <
-        D42AnisoDD.anisoRisk ![100, 1] ![1, 0] 2 (1 / 2) v) ∧
-    (D42AnisoDD.silvF ![16, 1] 2 (1 / 16) = 120 / 17 ∧
-      D42AnisoDD.anisoRisk ![16, 1] ![0, 1] 2 0 (1 / 16) = 1024 / 863 ∧
-      D42AnisoDD.anisoRisk ![16, 1] ![0, 1] 2 0 (1 / 4) = 2 ∧
-      (1024 / 863 : ℝ) < 2) ∧
-    (∃ β βhat : Fin 2 → ℝ,
-      (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
-      (Matrix.diagonal ![41 / 10, 9 / 10] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
-      euclNorm (βhat - β) ≤ 1 / 10)
 
 ```

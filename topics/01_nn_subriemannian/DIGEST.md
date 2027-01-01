@@ -9592,3 +9592,23 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **接力草稿更新（`O52` & `M41` 已暂存至 `docs/drafts/`，`0 sorry`，`TheoryLab/` 维持 `A48` `323` 文件 / `8068/8068` 全绿）**：
   - **`docs/drafts/O52GeneralRotAndBilinearEoS.lean`**（`O-2`，4 轮 CI 从 33 错误收窄至最后 3 处纯机械问题 `Set.mem_setOf_eq`/`omega`、`lt_of_pow_lt_pow_left₀`、`2 ≠ 0`，**均已当场修复待 CI 验绿**），下轮直接移入 `TheoryLab/NNSubRiemannian/` + `import` 预计 1 次 CI 全绿！
   - **`docs/drafts/M41RandomWishartPolarShrinkage.lean`**（`M-1`：`D48 × M39-R` 随机 Wishart 极分解收缩集中，已预清理 docstring 与 `Real.sqrt_eq_iff_eq_sq`），紧随 `O52` 推进。
+
+---
+
+## `O52` 非循环 `O(d)` 旋转曲率 EoS 边界、无条件 `z > 0` 超 EoS 自稳定与精确 2-周期 (`O52GeneralRotAndBilinearEoS.lean`, `🟢 VERIFIED`, 324 个 Lean 文件 / 8,069 个 Lake 任务)
+- **验证凭证**：commit `263f20f` · CI run `53080433307` / job `164368647137`（`5m57s`）· `lake build` **`8069/8069` 成功**（`O52GeneralRotAndBilinearEoS` **`60s`**，`TheoryLab` **`4.7s`**，**0 errors, 0 warnings, 0 `sorry`**）· `check_integrity.py` 通过（`324` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4070 declarations (visited 78749 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**13/13** 条 `O52GenEoS` 公理检查全部干净）。
+- **一句话白话**：直接补齐 **`O-2`** 两大核心缺口：
+  1. **任意非循环 `R ∈ O(d)` 旋转曲率**：证明几何平均 `∏ |1 - η λ_i| < 1` 是全局收敛的**普适必要条件**（`> 1` 时列元素必无界发散），有限步 Frobenius 收缩 `‖M^m‖_F² < 1` 即可推出超 EoS 收敛，并用反例证明仅靠几何平均 `< 1` 对非循环 `SO(3)` **并不充分**；
+  2. **双线性目标 `L(a,b) = ½(⟨a,b⟩ - z)²` 无条件 `z > 0` 自稳定与 2-周期**：发现精确偏移变量 `u = η S - 2 - 2 η² z r`（允许初始曲率严格高于静态 `2/η`！），对所有 `d ≥ 1`、`0 < η z ≤ 1/2` 无需任何轨迹假设或 `P_∞ > 0` 假设，**无条件**证明 `r_t → 0` 且 `S_t → 2√(P_∞ + z²) ≤ 2/η`；而当 `η z > 1` 时非零残差绝不可能收敛到 `0`，且给出精确解析平衡 2-周期轨道（2 步径向特征值 `9 - 2(η z + 1)² ∈ (-1, 1) ↔ η z < √5 - 1`）。
+- **成立前提（与防作弊核查 / 隐藏假设披露）**：
+  - 非循环部分对任意 `d ≥ 1` 与正交阵 `Rᵀ R = I_d` 成立；`blockDiag_rot_eos_iff` 覆盖任意 `2m` 维 `2×2` 分块任意角度旋转。
+  - 双线性自稳定要求 `d ≥ 1, η > 0, 0 < η z ≤ 1/2, |r₀| ≤ z, u₀ ≤ 0, S₀ ≥ z`（允许 `η S₀` 高达 `5/2 > 2`）。
+  - **透明边界披露（`MINOR_DIFF`）**：(a) 无条件 `z > 0` 自稳定目前锁死了 `0 < η z ≤ 1/2`，区间 `1/2 < η z < 1` 仍开放；(b) `bilinear_super_eos_exact_period2_cycle` 证明的是精确 2-周期轨道及 2 步径向/横向线性化特征值条件，未构造非线性局部吸引盆证明；(c) 一般非循环 `R ∈ O(d)` 的精确谱半径 `iff` 判据仍开放。
+- **极简具体例子（有理数精确验证）**：
+  - **非循环 `SO(3)` 对比**（`λ = (5/2, 3/4, 3/4), η = 1`，`λ₀ = 5/2 > 2`）：稠密无零矩阵 `denseSO3 = (1/3)[[1,2,-2],[-2,2,1],[2,1,2]]` 满足 `‖M²‖_F² = 941/1152 < 1` 全局收敛；换用 `rot₁₂(π/2)` 后几何平均同样 `3/32 < 1`，但 `‖M^k e₀‖₂² = (9/4)^k → ∞`！
+  - **超 EoS 无条件自稳定**（`d = 2, η = 1, z = 1/2, a₀ = (1, 1), b₀ = (1/2, 1/2)`）：初始 `S₀ = 5/2 > 2`、`C₀ = 3/2 ≠ 0`、`u₀ = 0`，仍无条件收敛到 `r_t → 0` 与 `S_∞ ≤ 2`！
+  - **精确 2-周期**（`d = 2, η = 3, z = 13/36`, `η z = 13/12 ∈ (1, √5 - 1)`）：`a₁ = b₁ = (2/3, 0) ↔ a₂ = b₂ = (1/2, 0)`，精确 2 步径向特征值 **`23/72 ∈ (0, 1)`**，横向收缩因子 **`25/36 < 1`**。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`denseSO3_mem_SO3`、`bilinearVec_eos_u_exact_step` = **`IDENTITY` / `EXACT_INSTANCE`**；一般旋转充分性/必要条件/Frobenius 判据/分块 `iff`/`u ≤ 0` 不变性/无条件自稳定/精确 2-周期 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`bilinear_super_eos_no_nonzero_conv`、`noncyclic_geom_mean_not_sufficient_witness` = **`COUNTEREXAMPLE`**（分别为 `FULL_TARGET` 与 `CONCRETE_INSTANCE`）；其余 witness = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`O-2`** 同步补充 `O52` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**。
+  - 下一步按 `A → O → M → D` 轮转立即推进 **`M41`**（`M-1`：`D48 × M39-R` 随机 Wishart 极分解收缩集中，已修复 namespace 与 `dp_mulVec_transpose`）及 **`D49`**（`D-4`：随机标签噪声 `n⁻¹ Xᵀ ε → 0` 与端到端噪声岭回归超额风险）。
