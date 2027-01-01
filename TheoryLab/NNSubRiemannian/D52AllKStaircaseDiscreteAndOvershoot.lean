@@ -93,7 +93,7 @@ lemma exists_first_exit_deriv_nonneg {f f' : ℝ → ℝ} {B t : ℝ}
     have hε_pos : 0 < ε := lt_min (by linarith) (by linarith)
     have hball_mem : -ε ∈ Metric.ball (0 : ℝ) δ ∩ Set.Iio 0 :=
       ⟨by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_neg, abs_of_pos hε_pos]
-          dsimp only [ε]; linarith [min_le_left (δ / 2) (t0 / 2)], by linarith⟩
+          dsimp only [ε]; linarith [min_le_left (δ / 2) (t0 / 2)], Set.mem_Iio.mpr (neg_lt_zero.mpr hε_pos)⟩
     have hslope_neg : (-ε)⁻¹ * (f (t0 + -ε) - f t0) < 0 := by
       have h := hmem hball_mem
       simpa [smul_eq_mul] using h
