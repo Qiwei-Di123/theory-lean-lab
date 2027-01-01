@@ -741,7 +741,8 @@ theorem staircase_all_K_ge2_no_global_twosided_ode_from_zero {K : ℕ} (hK : 2 �
             isClosed_iUnion_of_finite fun j => isClosed_le (hψ_cont j) continuous_const
           convert hcl using 1
           ext s
-          exact Set.mem_iUnion.symm)
+          change (∃ j : Fin K, ψ s j ≤ (0 : ℝ)) ↔ s ∈ ⋃ j : Fin K, {s : ℝ | ψ s j ≤ (0 : ℝ)}
+          rw [Set.mem_iUnion]; rfl)
       have hS_bdd : BddBelow S := ⟨δ, fun _ hs => hs.1.1⟩
       set s₁ : ℝ := sInf S
       have hs₁S : s₁ ∈ S := hS_closed.csInf_mem ⟨sb, hsb, jb, hjb_neg.le⟩ hS_bdd
