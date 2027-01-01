@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d57fbb7`, committed `2027-01-01 17:25:39 +0000`)
-- **Generated**: `2027-01-01 17:31 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 351 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `351` Lean files (`371,326` lines), **`2575`** public `theorem` declarations, **`1887`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=63 (Optimizers) | `D`=56 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `95351ca`, committed `2027-01-01 17:40:00 +0000`)
+- **Generated**: `2027-01-01 17:45 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 352 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `352` Lean files (`371,816` lines), **`2582`** public `theorem` declarations, **`1888`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=63 (Optimizers) | `D`=56 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -148,7 +148,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31, M36` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction, `M31` dynamic WD control, AND **`M36`** coercive energy bounds, exact cross-pattern imba… |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID conditional + 1 witness (🟡 PROTOTYPE architecture transfer) | `M03, M07, O37, D46` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking discharged on a 3-parameter learned-rotation witness, AND `… |
 | **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13, M32, M42, M43` — scaling laws from prescribed spectra, `M32` 1D Haar/Sobolev emergence + systems overhead, **`M42` (`329` files, `4,145` decls, CI `53098636089`, `0` warnings)**: constructiv… |
-| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29, M34, M38, M40, M44, M45, M46, M47` — constructed ICL circuits, static depth separations, `M29` shared-prompt linear-attention meta-GD (`iclPopRisk < d/4 < d/2`), `M34` (`280` files, `3,077` decls) fresh-prompt **1-layer nonlinear softmax attention** associative-retrieval discovery, `M38` (`301` files, `3,523` decls) **2-layer causal induction heads** (1-layer barrier, `S_d` invariance, 3-stage emergence, global conv), `M40` (`321` files, `3,994` decls, `8066/8066` jobs, `137s` build, CI `53063943380`, `0` errors, `0` `sorry`, `33/33` axioms clean): multi-lag positional attention `a : Fin m → ℝ` (`a₀ ≥ a_Δ ⇒ g_W < 0, g_B < 0, g₀ < 0, g₀ < g_Δ`), sharp distractor counterexample (`a = ![0, log 10, 0] ⇒ g₂ < 0`), `C01` arbitrary-rank factored imbalance conservation, rank-1 factored zero-init saddle vs. asymmetric 3-stage global convergence (`100%` Top-1 for `t ≥ 2`, `mlPopCE → 0` via monotone `δ₃` margin), and duplicate-token Bayes floor `binEntropy π + KL` with `p > r` Top-1 transition, AND **`M44` (`336` files, `4,235` decls, `8081/8081` jobs, `10s` build, CI `53126168320`, `0` errors, `0` warnings, `0` `sorry`, `12/12` axioms clean)**: dynamic duplicate-token logit GD (`0 < η < 8`, global conv `δ_t → log(p/r)`, finite-time Top-1 flip), sharp balanced `η = 8` period-2 EoS cycle (`η > 8`), `C01` factored `(α, w)` hyperbola conservation, and `M > 0` distractor orthogonal split / no finite min / symmetric `O(1/t)` suppression for all `η > 0`; AND **`M45` (`340` files, `4,309` decls, `8085/8085` jobs, `37s` build, CI `53138047601`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: exact 2D `(a₁, a₂)` gradients & `(1/2)`-smoothness, global coupled asymmetric `p ≠ r, M > 0` GD conv & `O(1/(t+1))` margin/excess-risk rate for all `0 < η ≤ 2` & all `(a₁⁰, a₂⁰) ∈ ℝ²`, general `η_c = 2/(π(1-π))` EoS linear instability, & `factoredDup_zero_init_saddle`, AND **`M46`** (`344` files, `4,361` decls, `8089/8089` jobs, `40s` build, CI `53151472038`, `0` errors, `0` `sorry`, `13/13` axioms clean): exported `O(1/(t+1)²)` margin KL rate, sharp global asymmetric `p ≠ r` period-2 EoS `iff` (`η > 2/(π(1-π))`), `C01 × E12` factored arcsinh ODE `δ' = -√(c²+4δ²)(σ(δ)-π)` & global GF conv, balanced `Θ(log(1/r₀))` delay vs. unbalanced `O(1/|c|)` zero-saddle escape, discrete imbalance contraction `(1-(ηg)²)`, & factored balanced EoS `η_c = 1/(δ* π(1-π))` (`η = 6 < 32/3`) vs. global conv, AND **`M47`** (`348` files, `4,415` decls, `8093/8093` jobs, `7.7s` build, CI `53160991658`, `0` errors, `0` warnings in `M47`, `0` `sorry`, `4/4` axioms clean): global factored balanced period-2 EoS limit-cycle existence for all `0 < r < p` & `η > 1/(δ* π(1-π))` (`0 < x₁ < √δ* < x₂`, both losses `> binEntropy π`), exact factored-vs-unfactored EoS window for `p/r > e^{1/2}` (`p=3, r=1, η=6` witness), & conditional discrete imbalance non-increase envelope (`|η g_t| ≤ ρ < 1`); open: period-2 uniqueness/attraction & chaos on `factoredBalStep`, unconstrained unbalanced 2D discrete GD, general full-rank random matrix init `(W_Q, W_K, W_V, W_O)` & fresh-prompt out-of-context nonlinear r… |
+| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29, M34, M38, M40, M44, M45, M46, M47, M48` — constructed ICL circuits, static depth separations, `M29` shared-prompt linear-attention meta-GD (`iclPopRisk < d/4 < d/2`), `M34` (`280` files, `3,077` decls) fresh-prompt **1-layer nonlinear softmax attention** associative-retrieval discovery, `M38` (`301` files, `3,523` decls) **2-layer causal induction heads** (1-layer barrier, `S_d` invariance, 3-stage emergence, global conv), `M40` (`321` files, `3,994` decls, `8066/8066` jobs, `137s` build, CI `53063943380`, `0` errors, `0` `sorry`, `33/33` axioms clean): multi-lag positional attention `a : Fin m → ℝ` (`a₀ ≥ a_Δ ⇒ g_W < 0, g_B < 0, g₀ < 0, g₀ < g_Δ`), sharp distractor counterexample (`a = ![0, log 10, 0] ⇒ g₂ < 0`), `C01` arbitrary-rank factored imbalance conservation, rank-1 factored zero-init saddle vs. asymmetric 3-stage global convergence (`100%` Top-1 for `t ≥ 2`, `mlPopCE → 0` via monotone `δ₃` margin), and duplicate-token Bayes floor `binEntropy π + KL` with `p > r` Top-1 transition, AND **`M44` (`336` files, `4,235` decls, `8081/8081` jobs, `10s` build, CI `53126168320`, `0` errors, `0` warnings, `0` `sorry`, `12/12` axioms clean)**: dynamic duplicate-token logit GD (`0 < η < 8`, global conv `δ_t → log(p/r)`, finite-time Top-1 flip), sharp balanced `η = 8` period-2 EoS cycle (`η > 8`), `C01` factored `(α, w)` hyperbola conservation, and `M > 0` distractor orthogonal split / no finite min / symmetric `O(1/t)` suppression for all `η > 0`; AND **`M45` (`340` files, `4,309` decls, `8085/8085` jobs, `37s` build, CI `53138047601`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: exact 2D `(a₁, a₂)` gradients & `(1/2)`-smoothness, global coupled asymmetric `p ≠ r, M > 0` GD conv & `O(1/(t+1))` margin/excess-risk rate for all `0 < η ≤ 2` & all `(a₁⁰, a₂⁰) ∈ ℝ²`, general `η_c = 2/(π(1-π))` EoS linear instability, & `factoredDup_zero_init_saddle`, AND **`M46`** (`344` files, `4,361` decls, `8089/8089` jobs, `40s` build, CI `53151472038`, `0` errors, `0` `sorry`, `13/13` axioms clean): exported `O(1/(t+1)²)` margin KL rate, sharp global asymmetric `p ≠ r` period-2 EoS `iff` (`η > 2/(π(1-π))`), `C01 × E12` factored arcsinh ODE `δ' = -√(c²+4δ²)(σ(δ)-π)` & global GF conv, balanced `Θ(log(1/r₀))` delay vs. unbalanced `O(1/|c|)` zero-saddle escape, discrete imbalance contraction `(1-(ηg)²)`, & factored balanced EoS `η_c = 1/(δ* π(1-π))` (`η = 6 < 32/3`) vs. global conv, **`M47`** (`348` files, `4,415` decls, `8093/8093` jobs, `7.7s` build, CI `53160991658`, `0` errors, `0` warnings in `M47`, `0` `sorry`, `4/4` axioms clean): global factored balanced period-2 EoS limit-cycle existence for all `0 < r < p` & `η > 1/(δ* π(1-π))` (`0 < x₁ < √δ* < x₂`, both losses `> binEntropy π`), exact factored-vs-unfactored EoS window for `p/r > e^{1/2}` (`p=3, r=1, η=6` witness), & conditional discrete imbalance non-increase envelope (`|η g_t| ≤ ρ < 1`); AND **`M48` (`352` files, `4,483` decls, `8097/8097` jobs, `9.2s` build, CI `53174742421`, `0` errors, `0` warnings in `M48`, `0` `sorry`, `8/8` axioms clean, `MINOR_DIFF`)**: odd sign-flip symmetry `f(-x) = -f(x)`, exact sub-threshold local stability `iff` (`|f'(√δ*)| < 1 ↔ η < η_c`) & super-attracting `η = 1/(2 δ* π(1-π))`, `D52`-reusing 2-branch horseshoe (`∀ σ : ℕ → Bool`), ALL minimal periods `k ≥ 1` (`0 < x ≤ x_hi`), pairwise-distinct Period-3 & `≥ b - a` branch divergence (`p=3, r=1, η=20` witness & `∀ 0 < r < p` `η ≥ η_chaos`), conditional `C01` geometric imbalance decay `(1 - c²)^t → 0` (`0 < c ≤ |η g_t| ≤ ρ < 1`), & super-critical `(η g)² > 2` sign-flip amplification (`4 → -21`); open: period-2 uniqueness/global attraction, unconstrained unbalanced 2D discrete GD, general full-rank random matrix init `(W_Q, W_K, W_V, W_… |
 
 ### 6.2 Level 2+ Deep & Unexplored Frontiers (Open-Ended — Freely Extensible to `X-10+`!)
 
@@ -416,7 +416,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D53`** (6 thms): D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Expon…
 - **`D54`** (9 thms): D54 (`D-4` | `D47 × D48 × D49 × D51`): — Full-Signal (`β₂ ≠ 0`) Finite-Sample BLT Benign Overfitting & — Match…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (51 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (52 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -468,6 +468,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M45`** (6 thms): M45 (`M-5` | `M44 × M40 × O03`): — Coupled 2-Variable `(a₁, a₂)` Asymmetric (`p ≠ r`) Distractor-Bearing Dupli…
 - **`M46`** (12 thms): M46 (`M-5` | `M44 × M45 × C01 × E12 × O-2`): — Factored Conflicting-Target Induction-Head Dynamics (`C01` Hype…
 - **`M47`** (4 thms): M47 (`M-5` | `M46 × C01 × O-2`): — Global Period-2 EoS Limit Cycle Existence for Factored Conflicting-Target I…
+- **`M48`** (7 thms): M48 (`M-5` | `M46 × M47 × D-17 × C01`): — Factored Induction-Head Sub-Threshold Attraction `iff`, Full 2-Branc…
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (46 unnumbered Support + 25 sealed `E` modules)
 - `TheoryLab/Support/` (46 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
@@ -2053,6 +2054,88 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `M48` — M48 (`M-5` | `M46 × M47 × D-17 × C01`): — Factored Induction-Head Sub-Threshold Attraction `iff`, Full 2-Branch Horseshoe & — All-Minimal-Period Chaos, and Strict `C01` Imbalance G
+*File*: `TheoryLab/NNSubRiemannian/M48FactoredDupChaosAndDecay.lean` (490 lines | 7 theorems, 1 lemmas, 0 defs)
+
+```lean
+theorem factoredBalStep_odd (p r η x : ℝ) :
+    factoredBalStep p r η (-x) = -factoredBalStep p r η x
+
+theorem factoredBalStep_sub_threshold_attracting {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hη : 0 < η) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let xs := Real.sqrt δs
+    let ηc := 1 / (δs * (π * (1 - π)))
+    let lam := 1 - 2 * η * δs * (π * (1 - π))
+    let f := factoredBalStep p r η
+    (|lam| < 1 ↔ η < ηc) ∧
+    (lam = 0 ↔ η = 1 / (2 * δs * (π * (1 - π)))) ∧
+    (∀ ρ : ℝ, |lam| < ρ → ρ < 1 →
+      ∃ δ : ℝ, 0 < δ ∧ ∀ x : ℝ, |x - xs| < δ →
+        (∀ t : ℕ, |f^[t] x - xs| ≤ ρ ^ t * |x - xs|) ∧
+        Tendsto (fun t : ℕ => f^[t] x) atTop (𝓝 xs))
+
+theorem factoredBalStep_horseshoe_of_endpoints {p r η x₀ x_hi : ℝ}
+    (hx₀_pos : 0 < x₀) (hx₀_lt : x₀ < x_hi)
+    (hpeak : x_hi < factoredBalStep p r η x₀)
+    (hflip : factoredBalStep p r η x_hi < 0) :
+    let f := factoredBalStep p r η
+    ∃ a b c : ℝ,
+      0 < a ∧ a < x₀ ∧ x₀ < b ∧ b < c ∧ c < x_hi ∧
+      let I : Bool → ℝ × ℝ := fun s => if s then (b, c) else (0, a)
+      (∀ σ : ℕ → Bool, ∃ x ∈ Set.Icc (0 : ℝ) x_hi,
+        ∀ t : ℕ, f^[t] x ∈ Set.Icc (I (σ t)).1 (I (σ t)).2) ∧
+      (∀ k : ℕ, 1 ≤ k → ∃ x : ℝ, 0 < x ∧ x ≤ x_hi ∧ f^[k] x = x ∧
+        ∀ d : ℕ, 1 ≤ d → d < k → f^[d] x ≠ x) ∧
+      (∃ x : ℝ, 0 < x ∧ x ≤ x_hi ∧ f^[3] x = x ∧
+        f x ≠ x ∧ f (f x) ≠ x ∧ f x ≠ f (f x)) ∧
+      (∀ (σ : ℕ → Bool) (k : ℕ), ∃ x y : ℝ,
+        x ∈ Set.Icc (0 : ℝ) x_hi ∧ y ∈ Set.Icc (0 : ℝ) x_hi ∧
+        (∀ t < k, f^[t] x ∈ Set.Icc (I (σ t)).1 (I (σ t)).2 ∧
+          f^[t] y ∈ Set.Icc (I (σ t)).1 (I (σ t)).2) ∧
+        b - a ≤ |f^[k] x - f^[k] y|)
+
+theorem factoredBalStep_large_eta_chaos {p r : ℝ} (hr : 0 < r) (hrp : r < p) :
+    ∃ η_chaos : ℝ, 0 < η_chaos ∧ ∀ η : ℝ, η_chaos ≤ η →
+      let f := factoredBalStep p r η
+      (∃ x : ℝ, 0 < x ∧ f x < 0) ∧
+      (∀ k : ℕ, 1 ≤ k → ∃ x : ℝ, 0 < x ∧ f^[k] x = x ∧
+        ∀ d : ℕ, 1 ≤ d → d < k → f^[d] x ≠ x) ∧
+      (∃ x : ℝ, 0 < x ∧ f^[3] x = x ∧ f x ≠ x ∧ f (f x) ≠ x ∧ f x ≠ f (f x))
+
+theorem factoredDup_imbalance_geometric_decay {p r η c ρ : ℝ} (st₀ : ℝ × ℝ)
+    (hc : 0 < c) (hρ : ρ < 1)
+    (hband : ∀ t : ℕ,
+      let st := (factoredDupGDStep p r η)^[t] st₀
+      c ≤ |η * (selSigmoid (st.1 * st.2) - p / (p + r))| ∧
+      |η * (selSigmoid (st.1 * st.2) - p / (p + r))| ≤ ρ) :
+    let imb := fun t => ((factoredDupGDStep p r η)^[t] st₀).1 ^ 2 -
+      ((factoredDupGDStep p r η)^[t] st₀).2 ^ 2
+    (∀ t : ℕ, |imb t| ≤ (1 - c ^ 2) ^ t * |imb 0|) ∧
+    Tendsto (fun t : ℕ => |imb t|) atTop (𝓝 0)
+
+theorem factoredDup_imbalance_supercrit_blowup {p r η α w : ℝ}
+    (hne : α ^ 2 ≠ w ^ 2)
+    (hgt : 2 < (η * (selSigmoid (α * w) - p / (p + r))) ^ 2) :
+    let st' := factoredDupGDStep p r η (α, w)
+    let imb := α ^ 2 - w ^ 2
+    let imb' := st'.1 ^ 2 - st'.2 ^ 2
+    imb' * imb < 0 ∧ |imb| < |imb'|
+
+theorem m48_factored_chaos_and_decay_witness :
+    (1 - 2 * (8 / (3 * Real.log 3)) * Real.log 3 * ((3 / 4 : ℝ) * (1 - 3 / 4)) = 0) ∧
+    (2 < factoredBalStep 3 1 20 (1 / 2) ∧ factoredBalStep 3 1 20 2 < 0) ∧
+    (∃ x : ℝ, 0 < x ∧ x ≤ 2 ∧ (factoredBalStep 3 1 20)^[3] x = x ∧
+      factoredBalStep 3 1 20 x ≠ x ∧
+      factoredBalStep 3 1 20 (factoredBalStep 3 1 20 x) ≠ x ∧
+      factoredBalStep 3 1 20 x ≠ factoredBalStep 3 1 20 (factoredBalStep 3 1 20 x)) ∧
+    (let st' := factoredDupGDStep 3 1 10 (2, 0);
+      (st'.1 ^ 2 - st'.2 ^ 2) * ((2 : ℝ) ^ 2 - 0 ^ 2) < 0 ∧
+      |(2 : ℝ) ^ 2 - 0 ^ 2| < |st'.1 ^ 2 - st'.2 ^ 2|)
+
+```
+
 ### `A55` — A55 (`A-4` | `A48 × A49 × A53 × A54`): — Wrong-Sign `SwiGLU` Universal `1/8` Barrier, All-`η` Discrete `s = 0` Bounce Wall, — Sharp Jump Threshold, Small-`η` Trapping Region, and R
 *File*: `TheoryLab/NNSubRiemannian/A55SwiGLUPostPhase0AndWrongSignWall.lean` (568 lines | 7 theorems, 6 lemmas, 0 defs)
 
@@ -2107,143 +2190,5 @@ theorem a55_swiglu_wall_and_crossing_witness :
         condSelOptU (((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).2)) →
       (∃ T : ℕ, 2 < silu (((condSelGDStep (1 / 2))^[T] (1, 1 / 8)).2)) ∧
       (∃ T' : ℕ, 4 < silu (((condSelGDStep (1 / 2))^[T'] (1, 1 / 8)).2)))
-
-```
-
-### `O59` — O59 (`O-4` | `O56 × O49`): — Optimal Importance-Sampling `PAGE` (`O(n + √n L̄ / ε)` Non-Convex Stationary & — Single-Loop `μ`-PL Linear Convergence, `n^{1/6}` Separation vs. `SVRG`
-*File*: `TheoryLab/NNSubRiemannian/O59ImportanceSamplingPAGE.lean` (1318 lines | 10 theorems, 26 lemmas, 11 defs)
-
-**Definitions**: `batchWeight`, `batchExpect`, `batchMean`, `pageDiff`, `pageUpdate`, `pageStepExpect`, `pageIterExpect`, `pageSumExpect`, `pageOptEta`, `pagePLEta`, `pageOraclePerStep`
-
-```lean
-theorem pageUpdate_error_var_exact {n b : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p) (hb : 1 ≤ b)
-    (grad : Fin n → E → E) (x x' g : E) :
-    let μ := empMean (fun i => grad i x') - empMean (fun i => grad i x)
-    batchExpect (b
-
-theorem page_nonconvex_stationary_rate {n b T : ℕ} {q : ℝ} {p : Fin n → ℝ}
-    (hp : IsProbVec p) (hb : 1 ≤ b) (hT : 1 ≤ T) (hq0 : 0 < q) (hq1 : q ≤ 1)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar η : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
-    (hlb : ∀ x : E, fStar ≤ f x)
-    (hη_pos : 0 < η) (hden_pos : 0 < L_f + Real.sqrt ((1 - q) / (q * (b : ℝ))) * leff n p L)
-    (hη_le : η ≤ pageOptEta L_f (leff n p L) q b) (x0 : E) :
-    let gFull := fun y => empMean (fun i => grad i y)
-    (T : ℝ)⁻¹ * pageSumExpect b q p grad η T (fun s => ‖gFull s.1‖ ^ 2) (x0, gFull x0) ≤
-      2 * (f x0 - fStar) / (η * (T : ℝ))
-
-theorem page_optimal_oracle_complexity {n : ℕ} (hn : 1 ≤ n) {p : Fin n → ℝ} (hp : IsProbVec p)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar ε : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
-    (hlb : ∀ x : E, fStar ≤ f x) (hLeff_pos : 0 < leff n p L) (hε : 0 < ε) (x0 : E)
-    (hgap_pos : 0 < f x0 - fStar) :
-    let b := Nat.ceil (Real.sqrt (n : ℝ))
-    let q := (b : ℝ) / ((n : ℝ) + (b : ℝ))
-    let L_eff := leff n p L
-    let η := 1 / (L_f + L_eff)
-    let T := Nat.ceil (2 * (L_f + L_eff) * (f x0 - fStar) / ε)
-    let gFull := fun y => empMean (fun i => grad i y)
-    1 ≤ b ∧ 0 < q ∧ q < 1 ∧ η ≤ pageOptEta L_f L_eff q b ∧
-    pageOraclePerStep n b q ≤ 3 * (Real.sqrt (n : ℝ) + 1) ∧
-    (T : ℝ)⁻¹ * pageSumExpect b q p grad η T (fun s => ‖gFull s.1‖ ^ 2) (x0, gFull x0) ≤ ε ∧
-    (n : ℝ) + (T : ℝ) * pageOraclePerStep n b q ≤
-      (n : ℝ) + 3 * (Real.sqrt (n : ℝ) + 1) * (2 * (L_f + L_eff) * (f x0 - fStar) / ε + 1)
-
-theorem page_nonconvex_pl_global_linear_conv {n b : ℕ} {q : ℝ} {p : Fin n → ℝ}
-    (hp : IsProbVec p) (hb : 1 ≤ b) (hq0 : 0 < q) (hq1 : q ≤ 1)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar η : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
-    (hPL : IsMuPL μ fStar f (fun x => empMean (fun i => grad i x)))
-    (hμ : 0 < μ) (hη_pos : 0 < η)
-    (hden_pos : 0 < L_f + Real.sqrt (2 * (1 - q) / (q * (b : ℝ))) * leff n p L)
-    (hη_le : η ≤ pagePLEta L_f (leff n p L) q b) (x0 : E) :
-    let gFull := fun y => empMean (fun i => grad i y)
-    let ρ := max (1 - η * μ) (1 - q / 2)
-    1 / 2 ≤ ρ ∧ ρ < 1 ∧
-    (∀ T : ℕ,
-      pageIterExpect b q p grad η T (fun s => f s.1 - fStar) (x0, gFull x0) ≤
-        ρ ^ T * (f x0 - fStar)) ∧
-    Tendsto (fun T : ℕ =>
-      pageIterExpect b q p grad η T (fun s => f s.1 - fStar) (x0, gFull x0)) atTop (𝓝 0)
-
-theorem page_pl_optimal_oracle_complexity {n : ℕ} (hn : 1 ≤ n) {p : Fin n → ℝ} (hp : IsProbVec p)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar ε : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
-    (hPL : IsMuPL μ fStar f (fun x => empMean (fun i => grad i x)))
-    (hμ : 0 < μ) (hLeff_pos : 0 < leff n p L) (hε : 0 < ε) (x0 : E)
-    (hε_lt : ε < f x0 - fStar) :
-    let b := Nat.ceil (Real.sqrt (n : ℝ))
-    let q := (b : ℝ) / ((n : ℝ) + (b : ℝ))
-    let L_eff := leff n p L
-    let η := 1 / (L_f + Real.sqrt 2 * L_eff)
-    let κ_eff := (L_f + Real.sqrt 2 * L_eff) / μ
-    let T := Nat.ceil ((κ_eff + 2 * Real.sqrt (n : ℝ) + 2) * Real.log ((f x0 - fStar) / ε))
-    let gFull := fun y => empMean (fun i => grad i y)
-    pageIterExpect b q p grad η T (fun s => f s.1 - fStar) (x0, gFull x0) ≤ ε ∧
-    (n : ℝ) + (T : ℝ) * pageOraclePerStep n b q ≤
-      (n : ℝ) + 3 * (Real.sqrt (n : ℝ) + 1) *
-        ((κ_eff + 2 * Real.sqrt (n : ℝ) + 2) * Real.log ((f x0 - fStar) / ε) + 1)
-
-theorem page_q_one_eq_gd {n b : ℕ} (p : Fin n → ℝ) (grad : Fin n → E → E)
-    (L_f L_eff η : ℝ) (φ : E × E → ℝ) (s : E × E) :
-    pageStepExpect b 1 p grad η φ s =
-      φ (s.1 - η • s.2, empMean (fun i => grad i (s.1 - η • s.2))) ∧
-    pageOptEta L_f L_eff 1 b = 1 / L_f ∧
-    pagePLEta L_f L_eff 1 b = 1 / L_f
-
-theorem page_optimal_importance_vs_uniform {n b : ℕ} (hn : 1 ≤ n) (hb : 1 ≤ b)
-    (L : Fin n → ℝ) (hL : ∀ i, 0 < L i) (hne : ∃ i j : Fin n, L i ≠ L j)
-    {L_f q : ℝ} (hLf : 0 ≤ L_f) (hq0 : 0 < q) (hq1 : q < 1) :
-    let pOpt := optProb L
-    let pUnif := unifProb n
-    leff n pOpt L < leff n pUnif L ∧
-    pageOptEta L_f (leff n pUnif L) q b < pageOptEta L_f (leff n pOpt L) q b ∧
-    pagePLEta L_f (leff n pUnif L) q b < pagePLEta L_f (leff n pOpt L) q b
-
-theorem page_vs_svrg_complexity_separation {κ : ℝ} (hκ : 0 < κ) :
-    (∀ n : ℕ, 2 ≤ n →
-      Real.sqrt (n : ℝ) * κ < (n : ℝ) ^ ((2 : ℝ) / 3) * κ ∧
-      ((n : ℝ) ^ ((2 : ℝ) / 3) * κ) / (Real.sqrt (n : ℝ) * κ) = (n : ℝ) ^ ((1 : ℝ) / 6)) ∧
-    (∀ C : ℝ, ∃ n : ℕ, 2 ≤ n ∧ C * (Real.sqrt (n : ℝ) * κ) < (n : ℝ) ^ ((2 : ℝ) / 3) * κ)
-
-theorem page_q_zero_nonconv_counterexample {η x0 : ℝ} (hη : 0 < η) (hx0 : x0 ≠ 0) :
-    let f : ℝ → ℝ := fun x => x ^ 2 / 2
-    let gComp : Fin 2 → ℝ → ℝ := ![fun x => 2 * x, fun _ => 0]
-    let p : Fin 2 → ℝ := unifProb 2
-    (∀ t : ℕ, η ^ 2 * x0 ^ 2 ≤
-      pageIterExpect 1 0 p gComp η (t + 1) (fun s => (s.2 - s.1) ^ 2) (x0, x0)) ∧
-    ¬ Tendsto (fun t : ℕ => pageIterExpect 1 0 p gComp η t (fun s => f s.1) (x0, x0))
-        atTop (𝓝 0)
-
-theorem o59_importance_page_witness :
-    let f : ℝ → ℝ := fun x => 5 * nonconvexPLObj x
-    let gComp : Fin 2 → ℝ → ℝ :=
-      ![fun x => 9 * nonconvexPLGrad x + 1, fun x => nonconvexPLGrad x - 1]
-    let Lnc : Fin 2 → ℝ := ![27, 3]
-    let pOpt : Fin 2 → ℝ := optProb Lnc
-    empVar (fun i => gComp i 0) = 1 ∧
-    leff 2 pOpt Lnc = 15 ∧
-    pagePLEta 15 (leff 2 (unifProb 2) Lnc) (1 / 2) 1 <
-      pagePLEta 15 (leff 2 pOpt Lnc) (1 / 2) 1 ∧
-    (∀ x0 : ℝ,
-      (∀ T : ℕ, pageIterExpect 1 (1 / 2) pOpt gComp (1 / 37) T (fun s => f s.1)
-          (x0, empMean (fun i => gComp i x0)) ≤ (994 / 999 : ℝ) ^ T * f x0) ∧
-      Tendsto (fun T : ℕ => pageIterExpect 1 (1 / 2) pOpt gComp (1 / 37) T (fun s => f s.1)
-          (x0, empMean (fun i => gComp i x0))) atTop (𝓝 0)) ∧
-    (∀ x0 : ℝ, ∀ T : ℕ,
-      pageIterExpect 1 1 pOpt gComp (1 / 15) T (fun s => f s.1)
-        (x0, empMean (fun i => gComp i x0)) ≤ (80 / 81 : ℝ) ^ T * f x0) ∧
-    (Real.sqrt (1000000 : ℝ) = 1000 ∧ (1000000 : ℝ) ^ ((2 : ℝ) / 3) = 10000 ∧
-      ((1000000 : ℝ) ^ ((2 : ℝ) / 3) * 1) / (Real.sqrt (1000000 : ℝ) * 1) = 10) ∧
-    ((∀ t : ℕ, (1 / 4 : ℝ) ≤
-        pageIterExpect 1 0 (unifProb 2) ![fun x => 2 * x, fun _ => 0] (1 / 2) (t + 1)
-          (fun s => (s.2 - s.1) ^ 2) (1, 1)) ∧
-      ¬ Tendsto (fun t : ℕ =>
-        pageIterExpect 1 0 (unifProb 2) ![fun x => 2 * x, fun _ => 0] (1 / 2) t
-          (fun s => s.1 ^ 2 / 2) (1, 1)) atTop (𝓝 0))
 
 ```

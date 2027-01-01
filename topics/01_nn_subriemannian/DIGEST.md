@@ -10092,3 +10092,21 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：4 条反号通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`negCondSel_all_eta_overshoot_and_bounce` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（反驳固定 `η > 0` 下离散 `s ≤ 0` 脊线不变性）；`condSel_crosses_threshold_of_le_optU` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`a55_swiglu_wall_and_crossing_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步登记 `A55` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`351` Lean 文件、`4,475` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮轮换支柱为 **`M`（`M48`：分解式归纳头亚阈值局部稳定 `iff`、2-分支马蹄/全极小周期混沌与 `C01` 严格不平衡衰减/爆炸）**。
+
+---
+
+## `M48` 分解式归纳头亚阈值稳定 `iff`、全 2-分支马蹄/全极小周期混沌与 `C01` 严格不平衡衰减/反号爆炸 (`M48FactoredDupChaosAndDecay.lean`, `🟢 VERIFIED`, 352 个 Lean 文件 / 8,097 个 Lake 任务)
+- **验证凭证**：commit `95351ca` · CI run `53174742421` / job `164664673799`（`4m41s`）· `lake build` **`8097/8097` 成功**（`M48FactoredDupChaosAndDecay` **`9.2s`**，`TheoryLab` **`4.1s`**，**0 errors, 0 warnings in `M48`, 0 `sorry`**）· `check_integrity.py` 通过（`352` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4483 declarations (visited 79827 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**8/8** 条 `M48FactoredChaos` 公开声明全部干净）。
+- **一句话白话**：正式补齐 `M47` 留下的分解式归纳头稳定边界、大步长混沌与严格不平衡衰减三块拼图：**（1）奇对称与亚阈值局部稳定 `iff`**：证出 `factoredBalStep p r η (-x) = -factoredBalStep p r η x`，且对所有 `0 < r < p` 与 `η > 0`，`|f'(√δ*)| < 1 ↔ η < η_c = 1/(δ* π(1-π))`（与 `M47` 的 period-2 分岔完美互补！），超吸引点 `η = 1/(2 δ* π(1-π))` 满足 `f'(√δ*) = 0`，且亚阈值内对任意 `|f'(√δ*)| < ρ < 1` 存在局部几何收缩 `|f^[t] x - √δ*| ≤ ρ^t |x - √δ*| → 0`；**（2）2-分支马蹄、全极小周期混沌与读出翻号**：复用 `D52.covers_of_endpoints / chain_pullback / exists_fixed_of_covers_self` 证明只要存在 `0 < x₀ < x_hi` 使 `f x₀ > x_hi` 且 `f x_hi < 0`，就能构造不相交闭区间 `I₀ = [0, a]` 与 `I₁ = [b, c]` 同时覆盖 `[0, x_hi]`，导出完整 2-分支符号编码、`∀ k ≥ 1` 严格正极小周期（含两两互异的 Period-3）及 `≥ b - a` 前缀分叉敏感依赖，且对**所有 `0 < r < p`** 都存在 `η_chaos > 0` 使一切 `η ≥ η_chaos` 触发读出翻号与全极小周期混沌；**（3）严格 `C01` 不平衡衰减与反号爆炸**：补齐 `M47` 的 `MINOR_DIFF`，在 `0 < c ≤ |η g_t| ≤ ρ < 1` 下证出 `|α_t² - w_t²| ≤ (1 - c²)^t |α₀² - w₀²| → 0`，并在 `(η g)² > 2` 时证出单步反号且严格放大。
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - `factoredBalStep_sub_threshold_attracting` 证出的是**局部**几何吸引（全局平衡收敛已在 `M46`）。
+  - `factoredDup_imbalance_geometric_decay` 是**条件定理**（需轨迹处于 `0 < c ≤ |η g_t| ≤ ρ < 1` 区间，适合刻画远离均衡点的瞬态收缩，而非 `g_t → 0` 的无限远渐近区间）。
+  - `factoredBalStep_large_eta_chaos` 导出了翻号、全极小周期与 Period-3；符号编码与分支发散合取项保留在通用判据 `factoredBalStep_horseshoe_of_endpoints` 中。模型仍为 `2` 参数秩-1 分解头，**`M-5` 诚实维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`m48_factored_chaos_and_decay_witness`, `p = 3, r = 1`）**：
+  - 超吸引步长 `η = 8/(3 log 3)`：`f'(√(log 3)) = 0`；
+  - 显式大步长 `η = 20`（`x₀ = 1/2, x_hi = 2`）：`f(1/2) > 2` 且 `f(2) < 0`，直接触发全 2-分支马蹄与两两互异 `0 < x ≤ 2` 的 Period-3 轨道；
+  - 超临界不平衡放大（`η = 10, α = 2, w = 0`）：`g = -1/4, (η g)² = 25/4 > 2`，不平衡量单步从 `+4` 翻号放大到 `-21`（`|-21| > 4`）。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`factoredBalStep_odd` = **`IDENTITY` / `EXACT_INSTANCE`**；4 条通用稳定/混沌/爆炸定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`factoredDup_imbalance_geometric_decay` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`m48_factored_chaos_and_decay_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步登记 `M48` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。
+  - **本轮 50 分钟运行总小结（`2027-01-01`）**：累计完成并全绿验真 **`O59`**（`O-4`, `8095/8095`, `25s`, 30/30 visible axioms clean, `MINOR_DIFF`）、**`A55`**（`A-4`, `8096/8096`, `12s`, `13/13` axioms clean, `MINOR_DIFF`）、**`M48`**（`M-5`, `8097/8097`, `9.2s`, **`0` warnings**, `8/8` axioms clean, `MINOR_DIFF`）！仓库推进至 **`352` Lean 文件、`4,483` 校验声明、`0 sorry`、`0` 自定义公理**。下轮按均匀轮换建议从 **`D` 支柱（`D55`：全 `K ≥ 1` 阶梯网络第一阶段二次下界障碍 `w_{i+1} ≥ w_i²/(2K+2)` 与双指数逃逸下界）** 继续推进！

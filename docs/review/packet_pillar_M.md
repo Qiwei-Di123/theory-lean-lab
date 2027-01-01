@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d57fbb7`, committed `2027-01-01 17:25:39 +0000`)
-- **Generated**: `2027-01-01 17:31 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 351 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `351` Lean files (`371,326` lines), **`2575`** public `theorem` declarations, **`1887`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=63 (Optimizers) | `D`=56 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `95351ca`, committed `2027-01-01 17:40:00 +0000`)
+- **Generated**: `2027-01-01 17:45 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 352 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `352` Lean files (`371,816` lines), **`2582`** public `theorem` declarations, **`1888`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=63 (Optimizers) | `D`=56 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=95
 
 ---
-## All 51 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 52 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -5302,5 +5302,87 @@ theorem m47_factored_period2_eos_witness :
       binEntropy (3 / 4) < dupLogitCE 3 1 (x₂ ^ 2)) ∧
     (¬ ∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧
       dupLogitGDStep 3 1 6 δ₁ = δ₂ ∧ dupLogitGDStep 3 1 6 δ₂ = δ₁)
+
+```
+
+### `M48` — M48 (`M-5` | `M46 × M47 × D-17 × C01`): — Factored Induction-Head Sub-Threshold Attraction `iff`, Full 2-Branch Horseshoe & — All-Minimal-Period Chaos, and Strict `C01` Imbalance G
+*File*: `TheoryLab/NNSubRiemannian/M48FactoredDupChaosAndDecay.lean` (490 lines | 7 theorems, 1 lemmas, 0 defs)
+
+```lean
+theorem factoredBalStep_odd (p r η x : ℝ) :
+    factoredBalStep p r η (-x) = -factoredBalStep p r η x
+
+theorem factoredBalStep_sub_threshold_attracting {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hη : 0 < η) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let xs := Real.sqrt δs
+    let ηc := 1 / (δs * (π * (1 - π)))
+    let lam := 1 - 2 * η * δs * (π * (1 - π))
+    let f := factoredBalStep p r η
+    (|lam| < 1 ↔ η < ηc) ∧
+    (lam = 0 ↔ η = 1 / (2 * δs * (π * (1 - π)))) ∧
+    (∀ ρ : ℝ, |lam| < ρ → ρ < 1 →
+      ∃ δ : ℝ, 0 < δ ∧ ∀ x : ℝ, |x - xs| < δ →
+        (∀ t : ℕ, |f^[t] x - xs| ≤ ρ ^ t * |x - xs|) ∧
+        Tendsto (fun t : ℕ => f^[t] x) atTop (𝓝 xs))
+
+theorem factoredBalStep_horseshoe_of_endpoints {p r η x₀ x_hi : ℝ}
+    (hx₀_pos : 0 < x₀) (hx₀_lt : x₀ < x_hi)
+    (hpeak : x_hi < factoredBalStep p r η x₀)
+    (hflip : factoredBalStep p r η x_hi < 0) :
+    let f := factoredBalStep p r η
+    ∃ a b c : ℝ,
+      0 < a ∧ a < x₀ ∧ x₀ < b ∧ b < c ∧ c < x_hi ∧
+      let I : Bool → ℝ × ℝ := fun s => if s then (b, c) else (0, a)
+      (∀ σ : ℕ → Bool, ∃ x ∈ Set.Icc (0 : ℝ) x_hi,
+        ∀ t : ℕ, f^[t] x ∈ Set.Icc (I (σ t)).1 (I (σ t)).2) ∧
+      (∀ k : ℕ, 1 ≤ k → ∃ x : ℝ, 0 < x ∧ x ≤ x_hi ∧ f^[k] x = x ∧
+        ∀ d : ℕ, 1 ≤ d → d < k → f^[d] x ≠ x) ∧
+      (∃ x : ℝ, 0 < x ∧ x ≤ x_hi ∧ f^[3] x = x ∧
+        f x ≠ x ∧ f (f x) ≠ x ∧ f x ≠ f (f x)) ∧
+      (∀ (σ : ℕ → Bool) (k : ℕ), ∃ x y : ℝ,
+        x ∈ Set.Icc (0 : ℝ) x_hi ∧ y ∈ Set.Icc (0 : ℝ) x_hi ∧
+        (∀ t < k, f^[t] x ∈ Set.Icc (I (σ t)).1 (I (σ t)).2 ∧
+          f^[t] y ∈ Set.Icc (I (σ t)).1 (I (σ t)).2) ∧
+        b - a ≤ |f^[k] x - f^[k] y|)
+
+theorem factoredBalStep_large_eta_chaos {p r : ℝ} (hr : 0 < r) (hrp : r < p) :
+    ∃ η_chaos : ℝ, 0 < η_chaos ∧ ∀ η : ℝ, η_chaos ≤ η →
+      let f := factoredBalStep p r η
+      (∃ x : ℝ, 0 < x ∧ f x < 0) ∧
+      (∀ k : ℕ, 1 ≤ k → ∃ x : ℝ, 0 < x ∧ f^[k] x = x ∧
+        ∀ d : ℕ, 1 ≤ d → d < k → f^[d] x ≠ x) ∧
+      (∃ x : ℝ, 0 < x ∧ f^[3] x = x ∧ f x ≠ x ∧ f (f x) ≠ x ∧ f x ≠ f (f x))
+
+theorem factoredDup_imbalance_geometric_decay {p r η c ρ : ℝ} (st₀ : ℝ × ℝ)
+    (hc : 0 < c) (hρ : ρ < 1)
+    (hband : ∀ t : ℕ,
+      let st := (factoredDupGDStep p r η)^[t] st₀
+      c ≤ |η * (selSigmoid (st.1 * st.2) - p / (p + r))| ∧
+      |η * (selSigmoid (st.1 * st.2) - p / (p + r))| ≤ ρ) :
+    let imb := fun t => ((factoredDupGDStep p r η)^[t] st₀).1 ^ 2 -
+      ((factoredDupGDStep p r η)^[t] st₀).2 ^ 2
+    (∀ t : ℕ, |imb t| ≤ (1 - c ^ 2) ^ t * |imb 0|) ∧
+    Tendsto (fun t : ℕ => |imb t|) atTop (𝓝 0)
+
+theorem factoredDup_imbalance_supercrit_blowup {p r η α w : ℝ}
+    (hne : α ^ 2 ≠ w ^ 2)
+    (hgt : 2 < (η * (selSigmoid (α * w) - p / (p + r))) ^ 2) :
+    let st' := factoredDupGDStep p r η (α, w)
+    let imb := α ^ 2 - w ^ 2
+    let imb' := st'.1 ^ 2 - st'.2 ^ 2
+    imb' * imb < 0 ∧ |imb| < |imb'|
+
+theorem m48_factored_chaos_and_decay_witness :
+    (1 - 2 * (8 / (3 * Real.log 3)) * Real.log 3 * ((3 / 4 : ℝ) * (1 - 3 / 4)) = 0) ∧
+    (2 < factoredBalStep 3 1 20 (1 / 2) ∧ factoredBalStep 3 1 20 2 < 0) ∧
+    (∃ x : ℝ, 0 < x ∧ x ≤ 2 ∧ (factoredBalStep 3 1 20)^[3] x = x ∧
+      factoredBalStep 3 1 20 x ≠ x ∧
+      factoredBalStep 3 1 20 (factoredBalStep 3 1 20 x) ≠ x ∧
+      factoredBalStep 3 1 20 x ≠ factoredBalStep 3 1 20 (factoredBalStep 3 1 20 x)) ∧
+    (let st' := factoredDupGDStep 3 1 10 (2, 0);
+      (st'.1 ^ 2 - st'.2 ^ 2) * ((2 : ℝ) ^ 2 - 0 ^ 2) < 0 ∧
+      |(2 : ℝ) ^ 2 - 0 ^ 2| < |st'.1 ^ 2 - st'.2 ^ 2|)
 
 ```
