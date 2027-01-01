@@ -206,7 +206,7 @@ lemma expProd_cond_eq_zero {Ω : Type*} [Fintype Ω] {T : ℕ} {p : Ω → ℝ}
     expProd p (fun ω => B ω (ω t)) = 0 := by
   rw [expProd_cond_eq_sum hp1 t B hB_ind]
   unfold expProd
-  exact Finset.sum_eq_zero fun ω _ => by rw [hB_zero ω, mul_zero]
+  exact Finset.sum_eq_zero fun ω _ => by dsimp only; rw [hB_zero ω, mul_zero]
 
 /-- Conditional upper bound under `expProd`. -/
 lemma expProd_cond_le {Ω : Type*} [Fintype Ω] {T : ℕ} {p : Ω → ℝ}
@@ -421,7 +421,7 @@ private lemma frobSmooth_implies_specSmooth {m n : ℕ} {γ L_F η : ℝ}
           simpa [dotProduct, Matrix.mulVec, Pi.single_apply, sq] using h
         have hi : (X i j) ^ 2 ≤ 0 :=
           (Finset.single_le_sum (fun r _ => sq_nonneg (X r j)) (Finset.mem_univ i)).trans hsum
-        nlinarith [sq_nonneg (X i j)]
+        exact sq_eq_zero_iff.mp (le_antisymm hi (sq_nonneg (X i j)))
       rw [hX0, frobNormSq_eq_sum]; simp
     · have hγ_pos : 0 < γ := lt_of_le_of_ne hX.1 (Ne.symm hγ)
       have hsc : SpecLe (γ⁻¹ • X) 1 := by
@@ -444,8 +444,13 @@ private lemma frobSmooth_implies_specSmooth {m n : ℕ} {γ L_F η : ℝ}
   have hq : (L_F / 2) * (η ^ 2 * frobNormSq X) ≤
       ((L_F * (min m n : ℝ)) / 2) * (η * γ) ^ 2 := by
     have hmul := mul_le_mul_of_nonneg_left hfn (mul_nonneg (div_nonneg hL_F (by norm_num)) (sq_nonneg η))
-    linarith
-  linarith [h1, hlin, hfn_sc, hq]
+    have hrew : ((L_F * (min m n : ℝ)) / 2) * (η * γ) ^ 2 =
+        (L_F / 2 * η ^ 2) * (γ ^ 2 * (min m n : ℝ)) := by ring
+    have hrew2 : (L_F / 2) * (η ^ 2 * frobNormSq X) =
+        (L_F / 2 * η ^ 2) * frobNormSq X := by ring
+    linarith [hmul, hrew, hrew2]
+  rw [hfn_sc, hlin] at h1
+  linarith [h1, hq]
 
 /-! ### 3. EMA Momentum Finite-`NS_k` Dynamics & Deterministic Convergence -/
 
@@ -542,6 +547,7 @@ theorem detMomNS_stationarity_rate {m n k T : ℕ} (hT : 0 < T)
     have hc := frobNormNS_cert_of_band hα.le hγ hband (run (t + 1)).M
     refine ⟨hc.1, ?_, hc.2.2⟩
     have hsq : frobNorm (frobNormNS a b c k (run (t + 1)).M) ^ 2 ≤ (γ * sr) ^ 2 := by
+      dsimp only [sr]
       rw [frobNorm_sq, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
       exact hc.2.1
     nlinarith [frobNorm_nonneg (frobNormNS a b c k (run (t + 1)).M), mul_nonneg hγ hsr_nn]
@@ -616,7 +622,7 @@ theorem detMomNS_stationarity_rate {m n k T : ℕ} (hT : 0 < T)
         rw [Finset.sum_range_succ, Finset.sum_range_succ, Nat.cast_succ]
         linarith [ih, hstep j]
     have h := hind T
-    have hf0 : (run 0).W = W₀ := rfl
+    have hf0 : f (run 0).W = f W₀ := rfl
     linarith [h, hΔ_ge, hf_lo (run T).W, hf0]
   have hMavg : (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, frobNorm (run (t + 1)).M ≤ momB := by
     have hηα : 0 < η * α * (T : ℝ) := by positivity
@@ -683,8 +689,8 @@ theorem detMomNS_sqrtT_rate {m n k T : ℕ} (hT : 0 < T)
     f grad W₀ M₀ hΔ_ge hf_lo hsmooth hlip
   have h1 : Δ / (α * (Real.sqrt (T : ℝ))⁻¹ * (T : ℝ)) = (Δ / α) / Real.sqrt (T : ℝ) := by
     have hsq2 : Real.sqrt (T : ℝ) ^ 2 = (T : ℝ) := Real.sq_sqrt hT_pos.le
-    field_simp [hα.ne', hsq_pos.ne', hT_pos.ne']
-    nlinarith [hsq2]
+    rw [← hsq2]
+    field_simp [hα.ne', hsq_pos.ne']
   have h2 : (L_s * γ ^ 2 / (2 * α)) * (Real.sqrt (T : ℝ))⁻¹ =
       (L_s * γ ^ 2 / (2 * α)) / Real.sqrt (T : ℝ) := div_eq_mul_inv _ _ |>.symm
   have h3 : frobNorm (M₀ - grad W₀) / (T : ℝ) ≤ frobNorm (M₀ - grad W₀) / Real.sqrt (T : ℝ) := by
@@ -752,7 +758,7 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
     (hlip : ∀ W₁ W₂, frobNorm (grad W₁ - grad W₂) ≤ L_F * frobNorm (W₁ - W₂))
     (hξ_zero : ∀ t < T, ∀ W, ∑ j : Ω, p j • ξ t W j = 0)
     (hξ_var : ∀ t < T, ∀ W, ∑ j : Ω, p j * frobNormSq (ξ t W j) ≤ σ ^ 2) :
-    let run := stochMomNSRun grad ξ a b c k β η W₀ M₀
+    let run := stochMomNSRun (T := T) grad ξ a b c k β η W₀ M₀
     let sr := Real.sqrt (min m n : ℝ)
     let errB := β * frobNorm (M₀ - grad W₀) / Real.sqrt ((1 - β) * (T : ℝ)) +
       Real.sqrt (1 - β) * σ + (β / (1 - β)) * L_F * γ * sr * η
@@ -776,6 +782,7 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
     have hc := frobNormNS_cert_of_band hα.le hγ hband (run ω (t + 1)).M
     refine ⟨hc.1, ?_, hc.2.2⟩
     have hsq : frobNorm (frobNormNS a b c k (run ω (t + 1)).M) ^ 2 ≤ (γ * sr) ^ 2 := by
+      dsimp only [sr]
       rw [frobNorm_sq, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
       exact hc.2.1
     nlinarith [frobNorm_nonneg (frobNormNS a b c k (run ω (t + 1)).M), mul_nonneg hγ hsr_nn]
@@ -872,7 +879,7 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
         2 * β * (1 - β) * frobInner (U ω) (ξ (t + 1) (run ω (t + 1)).W (ω tf))) = 0 := by
       refine expProd_cond_eq_zero hp1 tf
         (fun ω j => 2 * β * (1 - β) * frobInner (U ω) (ξ (t + 1) (run ω (t + 1)).W j))
-        (fun ω j j' => by rw [hU_ind ω j, hW_ind ω j]) (fun ω => ?_)
+        (fun ω j j' => by dsimp only; rw [hU_ind ω j, hW_ind ω j]) (fun ω => ?_)
       rw [show (∑ j : Ω, p j *
             (2 * β * (1 - β) * frobInner (U ω) (ξ (t + 1) (run ω (t + 1)).W j))) =
           (2 * β * (1 - β)) *
@@ -884,7 +891,7 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
         (1 - β) ^ 2 * σ ^ 2 := by
       refine expProd_cond_le hp0 hp1 tf
         (fun ω j => (1 - β) ^ 2 * frobNormSq (ξ (t + 1) (run ω (t + 1)).W j))
-        (fun ω j j' => by rw [hW_ind ω j]) (fun ω => ?_)
+        (fun ω j j' => by dsimp only; rw [hW_ind ω j]) (fun ω => ?_)
       rw [show (∑ j : Ω, p j * ((1 - β) ^ 2 * frobNormSq (ξ (t + 1) (run ω (t + 1)).W j))) =
           (1 - β) ^ 2 * ∑ j : Ω, p j * frobNormSq (ξ (t + 1) (run ω (t + 1)).W j) by
         rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ => by ring]
@@ -894,8 +901,9 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
           β * frobNormSq (D t ω) + (β ^ 2 / (1 - β)) * (L_F * γ * sr * η) ^ 2 := fun ω => by
       have hconv := frobNormSq_add_le_convex hβ0 hβ1 (D t ω) (grad (run ω t).W - grad (run ω (t + 1)).W)
       have hstepW : (run ω (t + 1)).W = (run ω t).W - η • frobNormNS a b c k (run ω (t + 1)).M := by
-        change (run ω (t + 1)).W = (run ω t).W - η • frobNormNS a b c k (run ω (t + 1)).M
-        conv_lhs => simp only [run, stochMomNSRun, ht, dite_true, momNSStep]
+        have hst : run ω (t + 1) = momNSStep grad a b c k β η (run ω t) (ξ t (run ω t).W (ω ⟨t, ht⟩)) := by
+          simp only [run, stochMomNSRun, ht, dite_true]
+        rw [hst]; rfl
       have hdiffG : frobNorm (grad (run ω t).W - grad (run ω (t + 1)).W) ≤ L_F * γ * sr * η := by
         calc frobNorm (grad (run ω t).W - grad (run ω (t + 1)).W)
             ≤ L_F * frobNorm ((run ω t).W - (run ω (t + 1)).W) := hlip _ _
@@ -910,7 +918,7 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
           _ = L_F * γ * sr * η := by ring
       have hsqG : frobNormSq (grad (run ω t).W - grad (run ω (t + 1)).W) ≤
           (L_F * γ * sr * η) ^ 2 := by
-        rw [← frobNorm_sq]
+        unfold frobNormSq; rw [← frobNorm_sq]
         exact pow_le_pow_left₀ (frobNorm_nonneg _) hdiffG 2
       have hcoef : 0 ≤ β ^ 2 / (1 - β) := div_nonneg (sq_nonneg β) h1mβ.le
       exact hconv.trans (by nlinarith [mul_le_mul_of_nonneg_left hsqG hcoef])
@@ -940,7 +948,10 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
           (1 - β) ^ 2 * σ ^ 2 * (T : ℝ) +
           (β ^ 2 / (1 - β)) * (L_F * γ * sr * η) ^ 2 * (T : ℝ) := by
       have hnn : 0 ≤ (β ^ 2 / (1 - β)) * (L_F * γ * sr * η) ^ 2 := by positivity
-      nlinarith
+      have hsig_eq : (1 - β) ^ 2 * σ ^ 2 + (1 - β) ^ 2 * σ ^ 2 * ((T - 1 : ℕ) : ℝ) =
+          (1 - β) ^ 2 * σ ^ 2 * (T : ℝ) := by
+        rw [← hT_eq]; ring
+      nlinarith [hsig_eq, htm1, hnn]
     have h1 : ∑ t ∈ Finset.range T, d t ≤
         (β ^ 2 * frobNormSq (M₀ - grad W₀) + (1 - β) ^ 2 * σ ^ 2 * (T : ℝ) +
           (β ^ 2 / (1 - β)) * (L_F * γ * sr * η) ^ 2 * (T : ℝ)) / (1 - β) :=
@@ -951,13 +962,19 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
   have hsqrt_add3 : ∀ x y z : ℝ, 0 ≤ x → 0 ≤ y → 0 ≤ z →
       Real.sqrt (x + y + z) ≤ Real.sqrt x + Real.sqrt y + Real.sqrt z := fun x y z hx hy hz => by
     have hsq : (Real.sqrt x + Real.sqrt y + Real.sqrt z) ^ 2 =
-        x + y + z + 2 * Real.sqrt x * Real.sqrt y + 2 * Real.sqrt x * Real.sqrt z +
-          2 * Real.sqrt y * Real.sqrt z := by
-      nlinarith [Real.sq_sqrt hx, Real.sq_sqrt hy, Real.sq_sqrt hz]
+        x + y + z + 2 * (Real.sqrt x * Real.sqrt y + Real.sqrt x * Real.sqrt z +
+          Real.sqrt y * Real.sqrt z) := by
+      have hx' := Real.sq_sqrt hx
+      have hy' := Real.sq_sqrt hy
+      have hz' := Real.sq_sqrt hz
+      linarith [show (Real.sqrt x + Real.sqrt y + Real.sqrt z) ^ 2 =
+        Real.sqrt x ^ 2 + Real.sqrt y ^ 2 + Real.sqrt z ^ 2 +
+        2 * (Real.sqrt x * Real.sqrt y + Real.sqrt x * Real.sqrt z +
+          Real.sqrt y * Real.sqrt z) by ring]
     exact Real.sqrt_le_iff.mpr ⟨by positivity, by
-      nlinarith [mul_nonneg (Real.sqrt_nonneg x) (Real.sqrt_nonneg y),
-        mul_nonneg (Real.sqrt_nonneg x) (Real.sqrt_nonneg z),
-        mul_nonneg (Real.sqrt_nonneg y) (Real.sqrt_nonneg z)]⟩
+      have hnn : 0 ≤ Real.sqrt x * Real.sqrt y + Real.sqrt x * Real.sqrt z +
+          Real.sqrt y * Real.sqrt z := by positivity
+      linarith⟩
   have hDavg : (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, expProd p (fun ω => frobNorm (D t ω)) ≤ errB := by
     set avgD := (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, expProd p (fun ω => frobNorm (D t ω))
     have havgD_nn : 0 ≤ avgD := mul_nonneg (inv_nonneg.mpr hT_pos.le)
@@ -1124,7 +1141,7 @@ theorem stochMomNS_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (hT : 0 
     let s := Real.sqrt (Real.sqrt (T : ℝ))
     let β := 1 - (s ^ 2)⁻¹
     let η := (s ^ 3)⁻¹
-    let run := stochMomNSRun grad ξ a b c k β η W₀ M₀
+    let run := stochMomNSRun (T := T) grad ξ a b c k β η W₀ M₀
     let sr := Real.sqrt (min m n : ℝ)
     let C := Δ / α + L_s * γ ^ 2 / (2 * α) +
       (1 + γ * sr / α) * (L_F * γ * sr + frobNorm (M₀ - grad W₀) + σ)
@@ -1234,7 +1251,7 @@ theorem stochMomNS_cubic_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (h
     (hξ_zero : ∀ t < T, ∀ W, ∑ j : Ω, p j • ξ t W j = 0)
     (hξ_var : ∀ t < T, ∀ W, ∑ j : Ω, p j * frobNormSq (ξ t W j) ≤ σ ^ 2) :
     let s := Real.sqrt (Real.sqrt (T : ℝ))
-    let run := stochMomNSRun grad ξ (3 / 2) (-1 / 2) 0 k (1 - (s ^ 2)⁻¹) (s ^ 3)⁻¹ W₀ M₀
+    let run := stochMomNSRun (T := T) grad ξ (3 / 2) (-1 / 2) 0 k (1 - (s ^ 2)⁻¹) (s ^ 3)⁻¹ W₀ M₀
     let sr := Real.sqrt (min m n : ℝ)
     let C := Δ + L_s / 2 + (1 + sr) * (L_F * sr + frobNorm (M₀ - grad W₀) + σ)
     ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
@@ -1271,7 +1288,7 @@ theorem stochMomNS_jordan_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
     (hξ_zero : ∀ t < T, ∀ W, ∑ j : Ω, p j • ξ t W j = 0)
     (hξ_var : ∀ t < T, ∀ W, ∑ j : Ω, p j * frobNormSq (ξ t W j) ≤ σ ^ 2) :
     let s := Real.sqrt (Real.sqrt (T : ℝ))
-    let run := stochMomNSRun grad ξ (6889 / 2000) (-191 / 40) (4063 / 2000) k
+    let run := stochMomNSRun (T := T) grad ξ (6889 / 2000) (-191 / 40) (4063 / 2000) k
       (1 - (s ^ 2)⁻¹) (s ^ 3)⁻¹ W₀ M₀
     let sr := Real.sqrt (min m n : ℝ)
     let C := Δ / (17 / 25) + L_s * (121 / 100) ^ 2 / (2 * (17 / 25)) +
@@ -1303,7 +1320,7 @@ theorem stochMomNS_of_frobSmooth_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintyp
     (hξ_zero : ∀ t < T, ∀ W, ∑ j : Ω, p j • ξ t W j = 0)
     (hξ_var : ∀ t < T, ∀ W, ∑ j : Ω, p j * frobNormSq (ξ t W j) ≤ σ ^ 2) :
     let s := Real.sqrt (Real.sqrt (T : ℝ))
-    let run := stochMomNSRun grad ξ a b c k (1 - (s ^ 2)⁻¹) (s ^ 3)⁻¹ W₀ M₀
+    let run := stochMomNSRun (T := T) grad ξ a b c k (1 - (s ^ 2)⁻¹) (s ^ 3)⁻¹ W₀ M₀
     let sr := Real.sqrt (min m n : ℝ)
     let C := Δ / α + (L_F * (min m n : ℝ)) * γ ^ 2 / (2 * α) +
       (1 + γ * sr / α) * (L_F * γ * sr + frobNorm (M₀ - grad W₀) + σ)
@@ -1319,7 +1336,7 @@ theorem stochMomNS_of_frobSmooth_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintyp
 /-! ### 5. Sharp `β = 0` Stochastic Non-Convergence Counterexample -/
 
 /-- Asymmetric zero-mean probability weights `[3/4, 1/4]`. -/
-def asymNoiseProb : Fin 2 → ℝ := ![3 / 4, 1 / 4]
+noncomputable def asymNoiseProb : Fin 2 → ℝ := ![3 / 4, 1 / 4]
 
 /-- Asymmetric noise matrix oracle `ξ(0) = +1`, `ξ(1) = -3` (mean `0`, variance `3`). -/
 def asymNoiseMat (_t : ℕ) (_W : Matrix (Fin 1) (Fin 1) ℝ) (j : Fin 2) :
@@ -1347,7 +1364,7 @@ private lemma zeroMom_step_entry (a b c : ℝ) (k : ℕ) (η : ℝ) (x : ℝ) (j
         else if 0 < x + (if j = 0 then 1 else -3) then (nsScalar a b c)^[k] 1
         else -(nsScalar a b c)^[k] 1) := by
   have hM : ((0 : ℝ) • (0 : Matrix (Fin 1) (Fin 1) ℝ) +
-      (1 - (0 : ℝ)) • ((fun _ _ => x) + asymNoiseMat 0 0 j)) 0 0 =
+      (1 - (0 : ℝ)) • (((fun _ _ => x) : Matrix (Fin 1) (Fin 1) ℝ) + asymNoiseMat 0 0 j)) 0 0 =
       x + (if j = 0 then 1 else -3) := by
     simp [asymNoiseMat]
   change x - η * frobNormNS a b c k
@@ -1376,14 +1393,15 @@ private lemma zeroMom_lyap_one_step {ηe : ℝ} (hηe : 0 < ηe) (x : ℝ) :
       (div_le_div_of_nonneg_right (by linarith) hηe.le)
   have hV_neg1_add : V (-1 + ηe) = 2 := by
     dsimp only [V]
-    have : (-1 + ηe + 1) / ηe = 1 := by field_simp [hηe.ne']
+    have : (-1 + ηe + 1) / ηe = 1 := by field_simp [hηe.ne']; ring
     rw [this, Real.rpow_one]
+  have h1ne0 : (1 : Fin 2) ≠ 0 := by decide
   by_cases hx1 : x < -1
   · have hs0 : step 0 = x + ηe := by
       dsimp only [step]; simp only [↓reduceIte, show x + 1 ≠ 0 by linarith,
         show ¬(0 < x + 1) by linarith]; ring
     have hs1 : step 1 = x + ηe := by
-      dsimp only [step]; simp only [Fin.one_eq_zero_iff, OfNat.ofNat_ne_zero, ↓reduceIte,
+      dsimp only [step]; simp only [h1ne0, ↓reduceIte,
         show x + -3 ≠ 0 by linarith, show ¬(0 < x + -3) by linarith]; ring
     rw [hs0, hs1]
     have hle : V (x + ηe) ≤ 2 := by
@@ -1392,9 +1410,9 @@ private lemma zeroMom_lyap_one_step {ηe : ℝ} (hηe : 0 < ηe) (x : ℝ) :
   · push_neg at hx1
     by_cases hx1e : x = -1
     · have hs0 : step 0 = -1 := by
-        dsimp only [step]; subst hx1e; simp
+        dsimp only [step]; subst hx1e; norm_num
       have hs1 : step 1 = -1 + ηe := by
-        dsimp only [step]; subst hx1e; simp; ring
+        dsimp only [step]; subst hx1e; simp only [h1ne0, ↓reduceIte]; norm_num
       rw [hs0, hs1, hV_neg1_add]
       have hV1 : V (-1) = 1 := by dsimp only [V]; norm_num
       rw [hV1]; linarith
@@ -1404,22 +1422,22 @@ private lemma zeroMom_lyap_one_step {ηe : ℝ} (hηe : 0 < ηe) (x : ℝ) :
           dsimp only [step]; simp only [↓reduceIte, show x + 1 ≠ 0 by linarith,
             show 0 < x + 1 by linarith]; ring
         have hs1 : step 1 = x + ηe := by
-          dsimp only [step]; simp only [Fin.one_eq_zero_iff, OfNat.ofNat_ne_zero, ↓reduceIte,
+          dsimp only [step]; simp only [h1ne0, ↓reduceIte,
             show x + -3 ≠ 0 by linarith, show ¬(0 < x + -3) by linarith]; ring
         rw [hs0, hs1, hV_sub, hV_add]; linarith
       · push_neg at hx3
         by_cases hx3e : x = 3
         · have hs0 : step 0 = x - ηe := by
-            dsimp only [step]; subst hx3e; simp; ring
+            dsimp only [step]; subst hx3e; norm_num
           have hs1 : step 1 = x := by
-            dsimp only [step]; subst hx3e; simp
+            dsimp only [step]; subst hx3e; simp only [h1ne0, ↓reduceIte]; norm_num
           rw [hs0, hs1, hV_sub]; linarith
         · have hx3_gt : 3 < x := lt_of_le_of_ne hx3 (Ne.symm hx3e)
           have hs0 : step 0 = x - ηe := by
             dsimp only [step]; simp only [↓reduceIte, show x + 1 ≠ 0 by linarith,
               show 0 < x + 1 by linarith]; ring
           have hs1 : step 1 = x - ηe := by
-            dsimp only [step]; simp only [Fin.one_eq_zero_iff, OfNat.ofNat_ne_zero, ↓reduceIte,
+            dsimp only [step]; simp only [h1ne0, ↓reduceIte,
               show x + -3 ≠ 0 by linarith, show 0 < x + -3 by linarith]; ring
           rw [hs0, hs1, hV_sub]; linarith
 
@@ -1428,7 +1446,7 @@ under asymmetric zero-mean noise `p = ![3/4, 1/4], ξ = ![1, -3]`. -/
 theorem zeroMom_ns_lyapunov_bound {T : ℕ} {a b c : ℝ} {k : ℕ} {η x₀ : ℝ}
     (hck : 0 < (nsScalar a b c)^[k] 1) (hη : 0 < η) :
     let ηe := (nsScalar a b c)^[k] 1 * η
-    let run := stochMomNSRun (fun W : Matrix (Fin 1) (Fin 1) ℝ => W) asymNoiseMat
+    let run := stochMomNSRun (T := T) (fun W : Matrix (Fin 1) (Fin 1) ℝ => W) asymNoiseMat
       a b c k 0 η (fun _ _ => x₀) 0
     ∀ t ≤ T,
       expProd asymNoiseProb (fun ω => (2 : ℝ) ^ (((run ω t).W 0 0 + 1) / ηe)) ≤
@@ -1463,9 +1481,10 @@ theorem zeroMom_ns_lyapunov_bound {T : ℕ} {a b c : ℝ} {k : ℕ} {η x₀ : �
         rw [zeroMom_step_entry]
         dsimp only [ηe]; split_ifs <;> ring
       have hl := zeroMom_lyap_one_step hηe x
+      dsimp only at hl
       simp only [Fin.sum_univ_two, asymNoiseProb, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, B, hstep_eq]
-      linarith
+        B, hstep_eq]
+      linarith [hl]
     have hcond := expProd_cond_le hp0 hp1 tf B hB_ind hB_le
     have hstep_id : ∀ ω : Fin T → Fin 2,
         (run ω (t + 1)).W 0 0 =
@@ -1504,7 +1523,7 @@ theorem zeroMom_ns_persistent_bias {T t : ℕ} {a b c : ℝ} {k : ℕ} {η : ℝ
     (hck : 0 < (nsScalar a b c)^[k] 1) (hη : 0 < η)
     (hη_small : (nsScalar a b c)^[k] 1 * η ≤ 1 / 16)
     (ht_lo : 8 / ((nsScalar a b c)^[k] 1 * η) ≤ (t : ℝ)) (ht_hi : t ≤ T) :
-    let run := stochMomNSRun (fun W : Matrix (Fin 1) (Fin 1) ℝ => W) asymNoiseMat
+    let run := stochMomNSRun (T := T) (fun W : Matrix (Fin 1) (Fin 1) ℝ => W) asymNoiseMat
       a b c k 0 η 0 0
     ((7 : ℝ) / 16 ≤ expProd asymNoiseProb (fun ω => frobNorm (run ω t).W)) ∧
     ((7 : ℝ) / 64 ≤ expProd asymNoiseProb (fun ω => (1 / 2 : ℝ) * frobNormSq (run ω t).W)) := by
@@ -1671,8 +1690,8 @@ theorem o61_momentum_vs_zeroMom_separation_witness (k : ℕ) :
       fun t ht => (zeroMom_ns_persistent_bias (T := T1) (t := t) (k := k)
         (a := 3 / 2) (b := -1 / 2) (c := 0) (η := (32768 : ℝ)⁻¹)
         (by rw [hck_eq]; norm_num) (by norm_num) (by rw [hck_eq]; norm_num)
-        (by rw [hck_eq]; have : (262144 : ℝ) ≤ (t : ℝ) := by exact_mod_cast (Finset.mem_Ico.mp ht).1
-            norm_num; linarith)
+        (by rw [hck_eq]; have ht_ge : (262144 : ℝ) ≤ (t : ℝ) := by exact_mod_cast (Finset.mem_Ico.mp ht).1
+            exact le_trans (by norm_num) ht_ge)
         (Finset.mem_Ico.mp ht).2.le).1
     have hsub : Finset.Ico 262144 T1 ⊆ Finset.range T1 := fun t ht =>
       Finset.mem_range.mpr (Finset.mem_Ico.mp ht).2
@@ -1734,7 +1753,7 @@ theorem o61_momentum_vs_zeroMom_separation_witness (k : ℕ) :
         (7 / 16 : ℝ) ≤ expProd asymNoiseProb (fun ω => frobNorm (grad (runJ_0 ω t).W)) :=
       fun t ht => (zeroMom_ns_persistent_bias (T := T2) (t := t) (k := 5)
         (a := 6889 / 2000) (b := -191 / 40) (c := 4063 / 2000) (η := (262144 : ℝ)⁻¹)
-        hc5_pos (by norm_num) (by linarith)
+        hc5_pos (by norm_num) (by change c5 * (262144 : ℝ)⁻¹ ≤ 1 / 16; linarith [hc5_hi])
         (by
           rw [div_le_iff₀ (mul_pos hc5_pos (by norm_num))]
           have ht_ge : (4194304 : ℝ) ≤ (t : ℝ) := by exact_mod_cast (Finset.mem_Ico.mp ht).1
@@ -1773,14 +1792,15 @@ theorem o61_det_2x2_jordan_witness {T : ℕ} (hT : 0 < T) :
       f (W + δ) ≤ f W + frobInner (grad W) δ + ((4 : ℝ) / 2) * frobNormSq δ := fun W δ => by
     have hsym : frobInner δ (W * A) = frobInner (W * A) δ := frobInner_comm_o61 _ _
     have hWδ : frobInner W (δ * A) = frobInner (W * A) δ := by
-      simp [frobInner_eq_sum, A, Matrix.mul_apply, Fin.sum_univ_two]; ring
+      simp [frobInner_eq_sum, Fintype.sum_prod_type, A, Matrix.mul_apply, Fin.sum_univ_two]; ring
     have hexp : f (W + δ) = f W + frobInner (grad W) δ + (1 / 2) * frobInner δ (δ * A) := by
       dsimp only [f, grad]
       rw [Matrix.add_mul, frobInner_add_left, frobInner_add_right_o61, frobInner_add_right_o61,
         hWδ, hsym]
       ring
     have hq : frobInner δ (δ * A) ≤ 4 * frobNormSq δ := by
-      simp [frobInner_eq_sum, frobNormSq_eq_sum, A, Matrix.mul_apply, Fin.sum_univ_two]
+      unfold frobNormSq
+      simp [frobInner_eq_sum, Fintype.sum_prod_type, A, Matrix.mul_apply, Fin.sum_univ_two]
       nlinarith [sq_nonneg (δ 0 0), sq_nonneg (δ 0 1), sq_nonneg (δ 1 0), sq_nonneg (δ 1 1)]
     linarith
   have hlip : ∀ W₁ W₂ : Matrix (Fin 2) (Fin 2) ℝ,
@@ -1795,11 +1815,11 @@ theorem o61_det_2x2_jordan_witness {T : ℕ} (hT : 0 < T) :
     nlinarith [frobNorm_nonneg (grad W₁ - grad W₂), frobNorm_nonneg (W₁ - W₂)]
   have hf_lo : ∀ W : Matrix (Fin 2) (Fin 2) ℝ, (0 : ℝ) ≤ f W := fun W => by
     dsimp only [f]
-    simp [frobInner_eq_sum, A, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [frobInner_eq_sum, Fintype.sum_prod_type, A, Matrix.mul_apply, Fin.sum_univ_two]
     nlinarith [sq_nonneg (W 0 0), sq_nonneg (W 0 1), sq_nonneg (W 1 0), sq_nonneg (W 1 1)]
   have hf0 : f W₀ - 0 ≤ 3 := by
     dsimp only [f, W₀, A]
-    norm_num [frobInner_eq_sum, Matrix.mul_apply, Fin.sum_univ_two]
+    norm_num [frobInner_eq_sum, Fintype.sum_prod_type, Matrix.mul_apply, Fin.sum_univ_two]
   have hdet := detMomNS_sqrtT_rate (m := 2) (n := 2) (k := 5) (T := T)
     (a := 6889 / 2000) (b := -191 / 40) (c := 4063 / 2000)
     (α := 17 / 25) (γ := 121 / 100) (β := 1 / 2) (L_s := 8) (L_F := 4) (Δ := 3) (fStar := 0)
@@ -1817,14 +1837,16 @@ theorem o61_det_2x2_jordan_witness {T : ℕ} (hT : 0 < T) :
       dsimp only [grad, W₀, A]
       norm_num [frobNormSq_eq_sum, Matrix.mul_apply, Fin.sum_univ_two]
     have h1 : frobNorm ((0 : Matrix (Fin 2) (Fin 2) ℝ) - grad W₀) ^ 2 ≤ 25 := by
-      rw [frobNorm_sq, hsq]; norm_num
+      rw [frobNorm_sq]
+      change frobNormSq ((0 : Matrix (Fin 2) (Fin 2) ℝ) - grad W₀) ≤ 25
+      rw [hsq]; norm_num
     nlinarith [frobNorm_nonneg ((0 : Matrix (Fin 2) (Fin 2) ℝ) - grad W₀)]
   have hC_le :
       (3 : ℝ) / (17 / 25) + 8 * (121 / 100) ^ 2 / (2 * (17 / 25)) +
         (1 + (121 / 100) * Real.sqrt (min 2 2 : ℝ) / (17 / 25)) * ((1 / 2) / (1 - 1 / 2)) *
           (4 * (121 / 100) * Real.sqrt (min 2 2 : ℝ) +
             frobNorm ((0 : Matrix (Fin 2) (Fin 2) ℝ) - grad W₀)) ≤ 100 := by
-    simp only [min_self, Nat.cast_ofNat]
+    simp only [min_self]
     nlinarith [Real.sqrt_nonneg 2, hsr_lt, hg0]
   rcases hdet.2 with ⟨t, ht, hgt⟩
   exact ⟨hnc, t, ht, hgt.trans (div_le_div_of_nonneg_right hC_le (Real.sqrt_nonneg _))⟩
