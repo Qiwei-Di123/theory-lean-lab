@@ -333,18 +333,18 @@ lemma pageStepExpect_add {n b : ℕ} (q : ℝ) (p : Fin n → ℝ) (grad : Fin n
     (φ₁ φ₂ : E × E → ℝ) (s : E × E) :
     pageStepExpect b q p grad η (fun z => φ₁ z + φ₂ z) s =
       pageStepExpect b q p grad η φ₁ s + pageStepExpect b q p grad η φ₂ s := by
-  unfold pageStepExpect; rw [batchExpect_add]; ring
+  unfold pageStepExpect; dsimp only; rw [batchExpect_add]; ring
 
 lemma pageStepExpect_const_mul {n b : ℕ} (q : ℝ) (p : Fin n → ℝ) (grad : Fin n → E → E) (η : ℝ)
     (c : ℝ) (φ : E × E → ℝ) (s : E × E) :
     pageStepExpect b q p grad η (fun z => c * φ z) s =
       c * pageStepExpect b q p grad η φ s := by
-  unfold pageStepExpect; rw [batchExpect_const_mul]; ring
+  unfold pageStepExpect; dsimp only; rw [batchExpect_const_mul]; ring
 
 lemma pageStepExpect_fst {n b : ℕ} (q : ℝ) {p : Fin n → ℝ} (hp : IsProbVec p)
     (grad : Fin n → E → E) (η : ℝ) (ψ : E → ℝ) (s : E × E) :
     pageStepExpect b q p grad η (fun z => ψ z.1) s = ψ (s.1 - η • s.2) := by
-  unfold pageStepExpect
+  unfold pageStepExpect; dsimp only
   rw [batchExpect_const (b := b) hp]
   ring
 
@@ -361,8 +361,8 @@ lemma pageIterExpect_nonneg {n b : ℕ} {q : ℝ} {p : Fin n → ℝ} (grad : Fi
     ∀ T s, 0 ≤ pageIterExpect b q p grad η T φ s
   | 0, s => h s
   | T + 1, s => by
-      have ih := pageIterExpect_nonneg grad η hq0 hq1 hp h T
-      unfold pageIterExpect pageStepExpect
+      have ih := pageIterExpect_nonneg (b := b) grad η hq0 hq1 hp h T
+      unfold pageIterExpect pageStepExpect; dsimp only
       have h1 : 0 ≤ q * pageIterExpect b q p grad η T φ
           (s.1 - η • s.2, empMean (fun i => grad i (s.1 - η • s.2))) :=
         mul_nonneg hq0 (ih _)
@@ -413,7 +413,7 @@ lemma pageDiff_unbiased {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
     wExpectVec p (pageDiff p grad x x') =
       empMean (fun i => grad i x') - empMean (fun i => grad i x) := by
   have h := importance_estimator_unbiased (fun i => (hp.1 i).ne') (fun i => grad i x' - grad i x)
-  rw [h]
+  unfold pageDiff; rw [h]
   unfold empMean
   rw [← smul_sub, Finset.sum_sub_distrib]
 
@@ -435,6 +435,7 @@ lemma pageDiff_var_le {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
       = ∑ i : Fin n, p i * (((n : ℝ) * p i)⁻¹ ^ 2 * ‖grad i x' - grad i x‖ ^ 2) := by
           unfold wExpect pageDiff
           refine Finset.sum_congr rfl fun i _ => ?_
+          dsimp only
           have hnn : 0 ≤ ((n : ℝ) * p i)⁻¹ := inv_nonneg.mpr (mul_nonneg (Nat.cast_nonneg n) (hp.1 i).le)
           rw [norm_smul, Real.norm_of_nonneg hnn, mul_pow]
     _ = (n : ℝ)⁻¹ ^ 2 * ∑ i : Fin n, ‖grad i x' - grad i x‖ ^ 2 / p i := by
@@ -526,7 +527,7 @@ lemma page_step_error_var_le {n b : ℕ} {q : ℝ} {p : Fin n → ℝ} (hp : IsP
       (1 - q) * ‖g - empMean (fun i => grad i x)‖ ^ 2 +
         ((1 - q) / (b : ℝ)) * leffSq n p L * ‖x' - x‖ ^ 2 := by
   intro x'
-  unfold pageStepExpect
+  unfold pageStepExpect; dsimp only
   have h0 : ‖empMean (fun i => grad i x') - empMean (fun i => grad i x')‖ ^ 2 = 0 := by
     simp
   rw [show q * ‖empMean (fun i => grad i x') - empMean (fun i => grad i x')‖ ^ 2 = 0 by
@@ -584,7 +585,8 @@ lemma page_onestep_lyapunov {n b : ℕ} {q : ℝ} {p : Fin n → ℝ} (hp : IsPr
   have hvar := page_step_error_var_le hp hb hq0.le hq1 grad L hL hLip η x g
   have hvar_mul := mul_le_mul_of_nonneg_left hvar (by positivity : 0 ≤ η / (2 * q))
   have hA : 0 ≤ L_f := hLf
-  have hB_nn : 0 ≤ Real.sqrt ((1 - q) / (q * (b : ℝ))) * leff n p L := by positivity
+  have hB_nn : 0 ≤ Real.sqrt ((1 - q) / (q * (b : ℝ))) * leff n p L :=
+    mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
   have hquad : L_f * η + (Real.sqrt ((1 - q) / (q * (b : ℝ))) * leff n p L) ^ 2 * η ^ 2 ≤ 1 :=
     page_stepsize_quad_le hA hB_nn hden_pos hη_pos hη_le
   have hBsq : (Real.sqrt ((1 - q) / (q * (b : ℝ))) * leff n p L) ^ 2 =
@@ -637,7 +639,7 @@ theorem page_nonconvex_stationary_rate {n b T : ℕ} {q : ℝ} {p : Fin n → �
     | zero => intro s; simp [pageSumExpect, pageIterExpect]
     | succ t ih =>
         intro s
-        have hstep := pageStepExpect_mono grad η hq0.le hq1 (fun i => (hp.1 i).le) ih s
+        have hstep := pageStepExpect_mono (b := b) grad η hq0.le hq1 (fun i => (hp.1 i).le) ih s
         rw [pageStepExpect_add, pageStepExpect_const_mul] at hstep
         have hone := page_onestep_lyapunov (fStar := fStar) hp hb hq0 hq1 hL hLip hLf hSmooth
           hη_pos hden_pos hη_le s.1 s.2
@@ -699,8 +701,8 @@ theorem page_optimal_oracle_complexity {n : ℕ} (hn : 1 ≤ n) {p : Fin n → �
     rw [hratio, div_le_one (by positivity)]
     have := pow_le_pow_left₀ (Real.sqrt_nonneg _) hsqn_le_b 2
     rw [Real.sq_sqrt hn_pos.le] at this; exact this
-  have hsqrt_le1 : Real.sqrt ((1 - q) / (q * (b : ℝ))) ≤ 1 := by
-    rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hratio_le1
+  have hsqrt_le1 : Real.sqrt ((1 - q) / (q * (b : ℝ))) ≤ 1 :=
+    (Real.sqrt_le_sqrt hratio_le1).trans_eq Real.sqrt_one
   have hden_pos : 0 < L_f + Real.sqrt ((1 - q) / (q * (b : ℝ))) * L_eff := by
     have h1q : 0 < 1 - q := sub_pos.mpr hq1
     have : 0 < Real.sqrt ((1 - q) / (q * (b : ℝ))) := Real.sqrt_pos.mpr (by positivity)
@@ -772,7 +774,8 @@ lemma page_nonconvex_pl_onestep_contraction {n b : ℕ} {q : ℝ} {p : Fin n →
   have hpl_x := hPL.2 x
   have hvar := page_step_error_var_le hp hb hq0.le hq1 grad L hL hLip η x g
   have hvar_mul := mul_le_mul_of_nonneg_left hvar (by positivity : 0 ≤ η / q)
-  have hB_nn : 0 ≤ Real.sqrt (2 * (1 - q) / (q * (b : ℝ))) * leff n p L := by positivity
+  have hB_nn : 0 ≤ Real.sqrt (2 * (1 - q) / (q * (b : ℝ))) * leff n p L :=
+    mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
   have hquad : L_f * η + (Real.sqrt (2 * (1 - q) / (q * (b : ℝ))) * leff n p L) ^ 2 * η ^ 2 ≤ 1 :=
     page_stepsize_quad_le hLf hB_nn hden_pos hη_pos hη_le
   have hBsq : (Real.sqrt (2 * (1 - q) / (q * (b : ℝ))) * leff n p L) ^ 2 =
@@ -845,7 +848,7 @@ theorem page_nonconvex_pl_global_linear_conv {n b : ℕ} {q : ℝ} {p : Fin n �
     | zero => intro s; simp [pageIterExpect]
     | succ T ih =>
         intro s
-        have h1 := pageIterExpect_mono grad η hq0.le hq1 (fun i => (hp.1 i).le)
+        have h1 := pageIterExpect_mono (b := b) grad η hq0.le hq1 (fun i => (hp.1 i).le)
           (fun z => (hone z.1 z.2).2.2) T s
         rw [pageIterExpect_step_comp, pageIterExpect_const_mul] at h1
         have h2 := mul_le_mul_of_nonneg_left (ih s) (by linarith : 0 ≤ ρ)
@@ -1115,7 +1118,7 @@ theorem page_q_zero_nonconv_counterexample {η x0 : ℝ} (hη : 0 < η) (hx0 : x
           left_inv := fun _ => rfl
           right_inv := fun S => funext fun j => by fin_cases j; rfl }
       rw [← e.sum_comp, Fin.sum_univ_two]
-      simp [e, gComp, Fin.prod_univ_one, Fin.sum_univ_one, smul_eq_mul]
+      simp [e, gComp, smul_eq_mul]
       ring
     simpa only [zero_mul, zero_add, sub_zero, one_mul] using heq
   have hmono_err : ∀ s : ℝ × ℝ,
@@ -1129,7 +1132,7 @@ theorem page_q_zero_nonconv_counterexample {η x0 : ℝ} (hη : 0 < η) (hx0 : x
         change η ^ 2 * x0 ^ 2 ≤ pageStepExpect 1 0 p gComp η (fun z => (z.2 - z.1) ^ 2) (x0, x0)
         rw [hstep_err (x0, x0)]; ring_nf; rfl
     | succ t ih =>
-        have hstep := pageIterExpect_mono gComp η le_rfl (by norm_num) (fun i => (hp.1 i).le)
+        have hstep := pageIterExpect_mono (b := 1) gComp η le_rfl (by norm_num) (fun i => (hp.1 i).le)
           hmono_err (t + 1) (x0, x0)
         rw [pageIterExpect_step_comp] at hstep
         linarith
@@ -1153,7 +1156,7 @@ theorem page_q_zero_nonconv_counterexample {η x0 : ℝ} (hη : 0 < η) (hx0 : x
   have hsum_bd : ∀ t : ℕ, η ^ 2 * x0 ^ 2 ≤
       (4 * (1 - η) ^ 2 / η ^ 2) * pageIterExpect 1 0 p gComp η (t + 1) (fun s => f s.1) (x0, x0) +
         (4 / η ^ 2) * pageIterExpect 1 0 p gComp η (t + 2) (fun s => f s.1) (x0, x0) := fun t => by
-    have h1 := pageIterExpect_mono gComp η le_rfl (by norm_num) (fun i => (hp.1 i).le)
+    have h1 := pageIterExpect_mono (b := 1) gComp η le_rfl (by norm_num) (fun i => (hp.1 i).le)
       hpt_bd (t + 1) (x0, x0)
     rw [pageIterExpect_add, pageIterExpect_const_mul, pageIterExpect_const_mul,
       pageIterExpect_step_comp] at h1
@@ -1290,7 +1293,7 @@ theorem o59_importance_page_witness :
     have h := page_nonconvex_pl_global_linear_conv (b := 1) (q := 1) (η := 1 / 15)
       hopt.1 (by norm_num) (by norm_num) le_rfl (fun i => (hLnc_pos i).le) hLip
       (by norm_num : (0 : ℝ) ≤ 15) hSmooth hPL (by norm_num : (0 : ℝ) < 5 / 27)
-      (by norm_num) (by simp; norm_num) (by simp [pagePLEta]) x0
+      (by norm_num) (by simp) (by simp [pagePLEta]) x0
     have hρ : max (1 - (1 / 15 : ℝ) * (5 / 27)) (1 - (1 : ℝ) / 2) = 80 / 81 := by norm_num
     simpa only [sub_zero, hρ] using h.2.2.1 T
   have h10x : Real.sqrt (1000000 : ℝ) = 1000 ∧ (1000000 : ℝ) ^ ((2 : ℝ) / 3) = 10000 ∧
