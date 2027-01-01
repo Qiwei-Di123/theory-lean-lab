@@ -9612,3 +9612,18 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：`denseSO3_mem_SO3`、`bilinearVec_eos_u_exact_step` = **`IDENTITY` / `EXACT_INSTANCE`**；一般旋转充分性/必要条件/Frobenius 判据/分块 `iff`/`u ≤ 0` 不变性/无条件自稳定/精确 2-周期 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`bilinear_super_eos_no_nonzero_conv`、`noncyclic_geom_mean_not_sufficient_witness` = **`COUNTEREXAMPLE`**（分别为 `FULL_TARGET` 与 `CONCRETE_INSTANCE`）；其余 witness = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-2`** 同步补充 `O52` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**。
   - 下一步按 `A → O → M → D` 轮转立即推进 **`M41`**（`M-1`：`D48 × M39-R` 随机 Wishart 极分解收缩集中，已修复 namespace 与 `dp_mulVec_transpose`）及 **`D49`**（`D-4`：随机标签噪声 `n⁻¹ Xᵀ ε → 0` 与端到端噪声岭回归超额风险）。
+
+---
+
+## `M41` 随机批次高斯 Wishart 极分解收缩集中与纯总体指数定位 (`M41RandomWishartPolarShrinkage.lean`, `🟢 VERIFIED`, 325 个 Lean 文件 / 8,070 个 Lake 任务)
+- **验证凭证**：commit `525d548` · CI run `53081722741` / job `164372795629`（`4m46s`）· `lake build` **`8070/8070` 成功**（`M41RandomWishartPolarShrinkage` **`10s`**，`TheoryLab` **`3.9s`**，**0 errors, 0 warnings, 0 `sorry`**）· `check_integrity.py` 通过（`325` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4077 declarations (visited 78766 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**7/7** 条 `M41WishartPolar` 公理检查全部干净）。
+- **一句话白话**：正式打通 **`D48 × M39-R`**，补齐 **`M-1`** 头号缺口（随机 Wishart 数据矩阵 `X` 分布积分）——在真实高斯密度 `stdGaussMeasure (N * n)` 上用「中值定理（MVT）无间隙夹逼 + `D48` 算子范数集中」证明：以至少 **`1 - 2 e^{-s}`** 概率，随机样本协方差 `S_N(z)` 自动正定且非标量，且任意实步长 `h > 0` 下的同批次极分解最优指数 `a*` 全部落入**只依赖总体协方差谱 `[λ_min, λ_max]`** 的精确区间 `((λ_min - η)/(λ_min - η + δ_N), (λ_max + η)/(λ_max + η + δ_N))`（宽矩阵 `b > 0` 时严格小于 `b + (λ_max + η)/(λ_max + η + δ_N)`）。
+- **成立前提（与 Lean 当场抓出的量词陷阱 / 隐藏假设披露）**：
+  - **Lean 抓出的关键量词 bug**：原草稿写 `∀ h > 0` 未标注 `: ℝ`，Lean 默认将 `h` 推断为自然数 `ℕ`（只覆盖整数步长 `1, 2, 3, ...`）；已全部修正为 `∀ h : ℝ, h > 0 →`，锁死全部正实数步长！
+  - **透明边界披露（`MINOR_DIFF`）**：(a) `Good` 事件导出了谱带、非标量性与纯总体最优指数区间（未在 `Good` 中重复导出 `M39-R` 的 `f_N > 0` 与 `StrictMonoOn`/`StrictAntiOn` 合取项）；(b) 要求总体协方差非标量 `λ_min < λ_max` 且样本量 `N` 足够大以满足 `η = L_Σ ε < min(λ_min, (λ_max - λ_min)/2)`；(c) 仍为单步同批次线性/高斯极分解更新，多步耦合极分解轨迹与非线性神经网络迁移仍开放。
+- **极简具体例子**：
+  - 取 **`n = 2, N = 70000, s = 2, Σ = diag(4, 1), σ_w = σ_ε = 1, m = 2, b = 1/2`**：`x = 2 log 9 + 2 < 7`，`η = 4 ε < 1/2`，`δ_N = 1/70000`，于是对任意 `1/2 ≤ s₁ < s₂ ≤ 9/2` 必有 **`35000/35001 < pairShrinkSlope < 1`**，且在真实 `stdGaussMeasure 140000` 上以至少 **`1 - 2 e^{-2}`** 概率成立 `1/2 + (1 - η)/(1 - η + 1/70000) < a* < 1/2 + (4 + η)/(4 + η + 1/70000)`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`m39_sampleCov_transpose_eq_d48` = **`IDENTITY` / `EXACT_INSTANCE`**；`pairShrinkSlope_mvt_bounds`、`pMin_pMax_in_band`、`eigs_in_band_and_nonscalar_of_opNorm`、`m41_random_wishart_tall_polar_hp`、`m41_random_wishart_wide_polar_hp` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`m41_random_wishart_polar_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`M-1`** 同步补充 `M41` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（多步耦合极分解与非线性网络迁移仍开放）。
+  - 下一步按 `A → O → M → D` 轮转立即推进 **`D49`**（`D-4`：随机标签噪声 `n⁻¹ Xᵀ ε → 0`、端到端噪声岭回归超额风险与精确极小极大方差 `p/n`；草稿已在 `docs/drafts/D49RandomDesignRidgeNoise.lean`），随后推进 **`A49`**（`A-4`：`SwiGLU` 条件选择 Phase-0 逃逸与错号无限范数线性坍缩陷阱 `L > 1/8` 永久捕获）。

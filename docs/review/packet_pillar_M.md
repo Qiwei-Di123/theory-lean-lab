@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `263f20f`, committed `2027-01-01 03:10:48 +0000`)
-- **Generated**: `2027-01-01 03:17 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 324 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `324` Lean files (`344,207` lines), **`2344`** public `theorem` declarations, **`1718`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=56 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `525d548`, committed `2027-01-01 03:22:57 +0000`)
+- **Generated**: `2027-01-01 03:28 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 325 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `325` Lean files (`344,749` lines), **`2350`** public `theorem` declarations, **`1719`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=56 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
 
 ---
-## All 44 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 45 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -4668,5 +4668,160 @@ theorem m40_multilag_factored_dup_witness :
     (dupCE (3 / 4) (1 / 4) (3 / 4) (1 / 4) = binEntropy (3 / 4) ∧
       binEntropy (3 / 4) < dupCE (3 / 4) (1 / 4) (1 / 2) (1 / 2) ∧
       (1 / 2 : ℝ) < (3 / 4 : ℝ) / (3 / 4 + 1 / 4) ∧ (1 / 4 : ℝ) / (3 / 4 + 1 / 4) < 1 / 2)
+
+```
+
+### `M41` — M41 (`M-1` | `D48 × M39-R`): — Random-Batch Gaussian Wishart Polar Shrinkage Concentration, — Unconditional High-Probability Exponent Localization & `O(1/N)` Asymptotic Law
+*File*: `TheoryLab/NNSubRiemannian/M41RandomWishartPolarShrinkage.lean` (542 lines | 6 theorems, 1 lemmas, 0 defs)
+
+```lean
+theorem pairShrinkSlope_mvt_bounds {s₁ s₂ δ : ℝ}
+    (hs₁ : 0 < s₁) (h12 : s₁ < s₂) (hδ : 0 < δ) :
+    s₁ / (s₁ + δ) < pairShrinkSlope s₁ s₂ δ ∧
+    pairShrinkSlope s₁ s₂ δ < s₂ / (s₂ + δ)
+
+theorem pMin_pMax_in_band {n : ℕ} {s : Fin n → ℝ} {δ sLo sHi : ℝ}
+    (hsLo : 0 < sLo) (hδ : 0 < δ) (hns : ∃ i j : Fin n, s i < s j)
+    (hband : ∀ j : Fin n, sLo ≤ s j ∧ s j ≤ sHi) :
+    sLo / (sLo + δ) < pMinEig s δ hns ∧
+    pMaxEig s δ hns < sHi / (sHi + δ)
+
+theorem eigs_in_band_and_nonscalar_of_opNorm {n : ℕ}
+    {S Sig Q : Matrix (Fin n) (Fin n) ℝ} {s : Fin n → ℝ}
+    {lamMin lamMax η : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hS : S = orthDiag Q s)
+    (hOp : OpNormLe (S - Sig) η)
+    (hRay : ∀ v : Fin n → ℝ, euclNormSq v = 1 →
+      lamMin ≤ dotProduct v (Sig.mulVec v) ∧ dotProduct v (Sig.mulVec v) ≤ lamMax)
+    (uMin uMax : Fin n → ℝ) (huMin : euclNormSq uMin = 1) (huMax : euclNormSq uMax = 1)
+    (hAtMin : dotProduct uMin (Sig.mulVec uMin) = lamMin)
+    (hAtMax : dotProduct uMax (Sig.mulVec uMax) = lamMax)
+    (hη_pos : η < lamMin) (hη_gap : 2 * η < lamMax - lamMin) :
+    (∀ j : Fin n, 0 < s j ∧ lamMin - η ≤ s j ∧ s j ≤ lamMax + η) ∧
+    (∃ i j : Fin n, s i < s j)
+
+theorem m41_random_wishart_tall_polar_hp {m n N : ℕ}
+    (hn : 1 ≤ n) (hnm : n ≤ m) (hN : 1 ≤ N)
+    {Sig : Matrix (Fin n) (Fin n) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L lamMin lamMax s σ_w σ_ε : ℝ}
+    (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hs : 0 ≤ s)
+    (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (hRay : ∀ v : Fin n → ℝ, euclNormSq v = 1 →
+      lamMin ≤ dotProduct v (Sig.mulVec v) ∧ dotProduct v (Sig.mulVec v) ≤ lamMax)
+    (uMin uMax : Fin n → ℝ) (huMin : euclNormSq uMin = 1) (huMax : euclNormSq uMax = 1)
+    (hAtMin : dotProduct uMin (Sig.mulVec uMin) = lamMin)
+    (hAtMax : dotProduct uMax (Sig.mulVec uMax) = lamMax)
+    (hsmall :
+      let x : ℝ := (n : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (N : ℝ)) + 2 * x / (N : ℝ))
+      L * ε < lamMin ∧ 2 * (L * ε) < lamMax - lamMin)
+    (b : ℝ) :
+    ∃ B : Matrix (Fin n) (Fin n) ℝ,
+      B.IsSymm ∧ B * B = Sig ∧
+      let x : ℝ := (n : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (N : ℝ)) + 2 * x / (N : ℝ))
+      let η : ℝ := L * ε
+      let δ : ℝ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+      let Xof : (Fin (N * n) → ℝ) → Matrix (Fin n) (Fin N) ℝ := fun z => (matOfVec N n z * B)ᵀ
+      let Good : Set (Fin (N * n) → ℝ) := {z |
+        ∃ (Q : Matrix (Fin n) (Fin n) ℝ) (ev : Fin n → ℝ),
+          Q * Qᵀ = 1 ∧ Qᵀ * Q = 1 ∧
+          (∀ j, 0 < ev j ∧ lamMin - η ≤ ev j ∧ ev j ≤ lamMax + η) ∧
+          (∃ i j, ev i < ev j) ∧
+          M39SampleBatchPolar.sampleCov (Xof z) = orthDiag Q ev ∧
+          (∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
+            (∀ a : ℝ,
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                h • (tallPolarOp Q ev (aStar + 1 / 2)
+                  (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                  orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N)) ≤
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                h • (tallPolarOp Q ev (a + 1 / 2)
+                  (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                  orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N))) →
+            b + (lamMin - η) / (lamMin - η + δ) < aStar ∧
+            aStar < b + (lamMax + η) / (lamMax + η + δ))}
+      stdGaussMeasure (N * n) Goodᶜ ≤ ENNReal.ofReal (2 * Real.exp (-s))
+
+theorem m41_random_wishart_wide_polar_hp {m n N : ℕ}
+    (hm : 1 ≤ m) (hmn : m < n) (hN : 1 ≤ N)
+    {Sig : Matrix (Fin n) (Fin n) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L lamMin lamMax s σ_w σ_ε : ℝ}
+    (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hs : 0 ≤ s)
+    (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (hRay : ∀ v : Fin n → ℝ, euclNormSq v = 1 →
+      lamMin ≤ dotProduct v (Sig.mulVec v) ∧ dotProduct v (Sig.mulVec v) ≤ lamMax)
+    (uMin uMax : Fin n → ℝ) (huMin : euclNormSq uMin = 1) (huMax : euclNormSq uMax = 1)
+    (hAtMin : dotProduct uMin (Sig.mulVec uMin) = lamMin)
+    (hAtMax : dotProduct uMax (Sig.mulVec uMax) = lamMax)
+    (hsmall :
+      let x : ℝ := (n : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (N : ℝ)) + 2 * x / (N : ℝ))
+      L * ε < lamMin ∧ 2 * (L * ε) < lamMax - lamMin)
+    (b : ℝ) (hb : 0 ≤ b) :
+    ∃ B : Matrix (Fin n) (Fin n) ℝ,
+      B.IsSymm ∧ B * B = Sig ∧
+      let x : ℝ := (n : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (N : ℝ)) + 2 * x / (N : ℝ))
+      let η : ℝ := L * ε
+      let δ : ℝ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+      let Xof : (Fin (N * n) → ℝ) → Matrix (Fin n) (Fin N) ℝ := fun z => (matOfVec N n z * B)ᵀ
+      let Good : Set (Fin (N * n) → ℝ) := {z |
+        ∃ (Q : Matrix (Fin n) (Fin n) ℝ) (ev : Fin n → ℝ),
+          Q * Qᵀ = 1 ∧ Qᵀ * Q = 1 ∧
+          (∀ j, 0 < ev j ∧ lamMin - η ≤ ev j ∧ ev j ≤ lamMax + η) ∧
+          (∃ i j, ev i < ev j) ∧
+          M39SampleBatchPolar.sampleCov (Xof z) = orthDiag Q ev ∧
+          (b = 0 → ∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
+            (∀ a : ℝ,
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                h • (widePolarOp Q ev (aStar + 1 / 2)
+                  (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                  orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N)) ≤
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                h • (widePolarOp Q ev (a + 1 / 2)
+                  (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                  orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N))) →
+            (lamMin - η) / (lamMin - η + δ) < aStar ∧
+            aStar < (lamMax + η) / (lamMax + η + δ)) ∧
+          (0 < b →
+            (∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
+              (∀ a : ℝ,
+                ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                  h • (widePolarOp Q ev (aStar + 1 / 2)
+                    (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                    orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N)) ≤
+                ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                  h • (widePolarOp Q ev (a + 1 / 2)
+                    (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                    orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N))) →
+              aStar < b + (lamMax + η) / (lamMax + η + δ)) ∧
+            (∀ aStar : ℝ,
+              (∀ a : ℝ,
+                (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) -
+                  (1 / 2 : ℝ) * (sameBatchFWide (m
+
+theorem m41_random_wishart_polar_witness :
+    let Sig : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 1]
+    let x : ℝ := 2 * Real.log 9 + 2
+    let ε : ℝ := 2 * (2 * Real.sqrt (x / 70000) + 2 * x / 70000)
+    let η : ℝ := 4 * ε
+    η < 1 / 2 ∧
+    (∀ (s₁ s₂ : ℝ), 1 / 2 ≤ s₁ → s₁ < s₂ → s₂ ≤ 9 / 2 →
+      (35000 / 35001 : ℝ) < pairShrinkSlope s₁ s₂ (1 / 70000) ∧
+      pairShrinkSlope s₁ s₂ (1 / 70000) < 1) ∧
+    (∃ B : Matrix (Fin 2) (Fin 2) ℝ, B.IsSymm ∧ B * B = Sig ∧
+      let Xof : (Fin (70000 * 2) → ℝ) → Matrix (Fin 2) (Fin 70000) ℝ :=
+        fun z => (matOfVec 70000 2 z * B)ᵀ
+      stdGaussMeasure (70000 * 2) {z |
+        ∃ (Q : Matrix (Fin 2) (Fin 2) ℝ) (ev : Fin 2 → ℝ),
+          Q * Qᵀ = 1 ∧ Qᵀ * Q = 1 ∧
+          (∀ j, 0 < ev j ∧ 1 - η ≤ ev j ∧ ev j ≤ 4 + η) ∧
+          (∃ i j, ev i < ev j) ∧
+          M39SampleBatchPolar.sampleCov (Xof z) = orthDiag Q ev ∧
+          (∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
+            (∀ a : ℝ,
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE (m
 
 ```

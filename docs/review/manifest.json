@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "263f20f",
-  "commit_date": "2027-01-01 03:10:48 +0000",
-  "generated_at": "2027-01-01 03:17 UTC",
+  "commit_sha": "525d548",
+  "commit_date": "2027-01-01 03:22:57 +0000",
+  "generated_at": "2027-01-01 03:28 UTC",
   "integrity_passed": true,
-  "total_lean_files": 324,
-  "total_lines": 344207,
-  "total_theorems": 2344,
-  "total_lemmas": 1718,
+  "total_lean_files": 325,
+  "total_lines": 344749,
+  "total_theorems": 2350,
+  "total_lemmas": 1719,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 48,
     "O": 56,
     "D": 50,
-    "M": 44
+    "M": 45
   },
   "recent_modules": [
+    {
+      "id": "M41",
+      "title": "M41 (`M-1` | `D48 × M39-R`): — Random-Batch Gaussian Wishart Polar Shrinkage Concentration, — Unconditional High-Probability Exponent Localization & `O(1/N)` Asymptotic Law",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/M41RandomWishartPolarShrinkage.lean"
+    },
     {
       "id": "O52",
       "title": "O52 (`O-2` | `O03 × O39 × O43`): — General Non-Cyclic `O(d)` Rotating-Eigenspace EoS Bounds, — Unconditional `z > 0` Super-EoS Self-Stabilization (`u = η S - 2 - 2 η² z r`), — and ",
@@ -71,26 +77,20 @@
       "title": "O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean"
-    },
-    {
-      "id": "A46",
-      "title": "A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction, — Universal `2 / sinh(2t)` Hilbert-Cone Collapse & Sharp Small-`t` Fa",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/A46PostNormGeneralDContraction.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 216.3,
-      "est_tokens": 61614
+      "size_kb": 216.8,
+      "est_tokens": 61735
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 48.2,
-      "est_tokens": 13446
+      "size_kb": 50.8,
+      "est_tokens": 14123
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 262.8,
-      "est_tokens": 71382
+      "size_kb": 271.2,
+      "est_tokens": 73703
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1351.9,
-      "est_tokens": 368707
+      "size_kb": 1360.3,
+      "est_tokens": 371029
     }
   }
 }

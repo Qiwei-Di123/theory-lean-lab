@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `263f20f`, committed `2027-01-01 03:10:48 +0000`)
-- **Generated**: `2027-01-01 03:17 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 324 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `324` Lean files (`344,207` lines), **`2344`** public `theorem` declarations, **`1718`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=56 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `525d548`, committed `2027-01-01 03:22:57 +0000`)
+- **Generated**: `2027-01-01 03:28 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 325 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `325` Lean files (`344,749` lines), **`2350`** public `theorem` declarations, **`1719`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=56 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -396,7 +396,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D47`** (14 thms): D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separa…
 - **`D48`** (11 thms): D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (44 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (45 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -441,6 +441,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M39`** (4 thms): M39-R (`M-1` | `M39 × M37-R × O46` | Motivated by `P01`): — Unconditional General `(m, n)` Same-Batch Covarian…
 - **`M39`** (14 thms): M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Brea…
 - **`M40`** (14 thms): M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & —…
+- **`M41`** (6 thms): M41 (`M-1` | `D48 × M39-R`): — Random-Batch Gaussian Wishart Polar Shrinkage Concentration, — Unconditional Hi…
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (46 unnumbered Support + 25 sealed `E` modules)
 - `TheoryLab/Support/` (46 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
@@ -2026,6 +2027,161 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `M41` — M41 (`M-1` | `D48 × M39-R`): — Random-Batch Gaussian Wishart Polar Shrinkage Concentration, — Unconditional High-Probability Exponent Localization & `O(1/N)` Asymptotic Law
+*File*: `TheoryLab/NNSubRiemannian/M41RandomWishartPolarShrinkage.lean` (542 lines | 6 theorems, 1 lemmas, 0 defs)
+
+```lean
+theorem pairShrinkSlope_mvt_bounds {s₁ s₂ δ : ℝ}
+    (hs₁ : 0 < s₁) (h12 : s₁ < s₂) (hδ : 0 < δ) :
+    s₁ / (s₁ + δ) < pairShrinkSlope s₁ s₂ δ ∧
+    pairShrinkSlope s₁ s₂ δ < s₂ / (s₂ + δ)
+
+theorem pMin_pMax_in_band {n : ℕ} {s : Fin n → ℝ} {δ sLo sHi : ℝ}
+    (hsLo : 0 < sLo) (hδ : 0 < δ) (hns : ∃ i j : Fin n, s i < s j)
+    (hband : ∀ j : Fin n, sLo ≤ s j ∧ s j ≤ sHi) :
+    sLo / (sLo + δ) < pMinEig s δ hns ∧
+    pMaxEig s δ hns < sHi / (sHi + δ)
+
+theorem eigs_in_band_and_nonscalar_of_opNorm {n : ℕ}
+    {S Sig Q : Matrix (Fin n) (Fin n) ℝ} {s : Fin n → ℝ}
+    {lamMin lamMax η : ℝ}
+    (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
+    (hS : S = orthDiag Q s)
+    (hOp : OpNormLe (S - Sig) η)
+    (hRay : ∀ v : Fin n → ℝ, euclNormSq v = 1 →
+      lamMin ≤ dotProduct v (Sig.mulVec v) ∧ dotProduct v (Sig.mulVec v) ≤ lamMax)
+    (uMin uMax : Fin n → ℝ) (huMin : euclNormSq uMin = 1) (huMax : euclNormSq uMax = 1)
+    (hAtMin : dotProduct uMin (Sig.mulVec uMin) = lamMin)
+    (hAtMax : dotProduct uMax (Sig.mulVec uMax) = lamMax)
+    (hη_pos : η < lamMin) (hη_gap : 2 * η < lamMax - lamMin) :
+    (∀ j : Fin n, 0 < s j ∧ lamMin - η ≤ s j ∧ s j ≤ lamMax + η) ∧
+    (∃ i j : Fin n, s i < s j)
+
+theorem m41_random_wishart_tall_polar_hp {m n N : ℕ}
+    (hn : 1 ≤ n) (hnm : n ≤ m) (hN : 1 ≤ N)
+    {Sig : Matrix (Fin n) (Fin n) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L lamMin lamMax s σ_w σ_ε : ℝ}
+    (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hs : 0 ≤ s)
+    (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (hRay : ∀ v : Fin n → ℝ, euclNormSq v = 1 →
+      lamMin ≤ dotProduct v (Sig.mulVec v) ∧ dotProduct v (Sig.mulVec v) ≤ lamMax)
+    (uMin uMax : Fin n → ℝ) (huMin : euclNormSq uMin = 1) (huMax : euclNormSq uMax = 1)
+    (hAtMin : dotProduct uMin (Sig.mulVec uMin) = lamMin)
+    (hAtMax : dotProduct uMax (Sig.mulVec uMax) = lamMax)
+    (hsmall :
+      let x : ℝ := (n : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (N : ℝ)) + 2 * x / (N : ℝ))
+      L * ε < lamMin ∧ 2 * (L * ε) < lamMax - lamMin)
+    (b : ℝ) :
+    ∃ B : Matrix (Fin n) (Fin n) ℝ,
+      B.IsSymm ∧ B * B = Sig ∧
+      let x : ℝ := (n : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (N : ℝ)) + 2 * x / (N : ℝ))
+      let η : ℝ := L * ε
+      let δ : ℝ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+      let Xof : (Fin (N * n) → ℝ) → Matrix (Fin n) (Fin N) ℝ := fun z => (matOfVec N n z * B)ᵀ
+      let Good : Set (Fin (N * n) → ℝ) := {z |
+        ∃ (Q : Matrix (Fin n) (Fin n) ℝ) (ev : Fin n → ℝ),
+          Q * Qᵀ = 1 ∧ Qᵀ * Q = 1 ∧
+          (∀ j, 0 < ev j ∧ lamMin - η ≤ ev j ∧ ev j ≤ lamMax + η) ∧
+          (∃ i j, ev i < ev j) ∧
+          M39SampleBatchPolar.sampleCov (Xof z) = orthDiag Q ev ∧
+          (∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
+            (∀ a : ℝ,
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                h • (tallPolarOp Q ev (aStar + 1 / 2)
+                  (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                  orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N)) ≤
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                h • (tallPolarOp Q ev (a + 1 / 2)
+                  (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                  orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N))) →
+            b + (lamMin - η) / (lamMin - η + δ) < aStar ∧
+            aStar < b + (lamMax + η) / (lamMax + η + δ))}
+      stdGaussMeasure (N * n) Goodᶜ ≤ ENNReal.ofReal (2 * Real.exp (-s))
+
+theorem m41_random_wishart_wide_polar_hp {m n N : ℕ}
+    (hm : 1 ≤ m) (hmn : m < n) (hN : 1 ≤ N)
+    {Sig : Matrix (Fin n) (Fin n) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L lamMin lamMax s σ_w σ_ε : ℝ}
+    (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hs : 0 ≤ s)
+    (hσw : 0 < σ_w) (hσε : 0 < σ_ε)
+    (hRay : ∀ v : Fin n → ℝ, euclNormSq v = 1 →
+      lamMin ≤ dotProduct v (Sig.mulVec v) ∧ dotProduct v (Sig.mulVec v) ≤ lamMax)
+    (uMin uMax : Fin n → ℝ) (huMin : euclNormSq uMin = 1) (huMax : euclNormSq uMax = 1)
+    (hAtMin : dotProduct uMin (Sig.mulVec uMin) = lamMin)
+    (hAtMax : dotProduct uMax (Sig.mulVec uMax) = lamMax)
+    (hsmall :
+      let x : ℝ := (n : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (N : ℝ)) + 2 * x / (N : ℝ))
+      L * ε < lamMin ∧ 2 * (L * ε) < lamMax - lamMin)
+    (b : ℝ) (hb : 0 ≤ b) :
+    ∃ B : Matrix (Fin n) (Fin n) ℝ,
+      B.IsSymm ∧ B * B = Sig ∧
+      let x : ℝ := (n : ℝ) * Real.log 9 + s
+      let ε : ℝ := 2 * (2 * Real.sqrt (x / (N : ℝ)) + 2 * x / (N : ℝ))
+      let η : ℝ := L * ε
+      let δ : ℝ := σ_ε ^ 2 / ((N : ℝ) * σ_w ^ 2)
+      let Xof : (Fin (N * n) → ℝ) → Matrix (Fin n) (Fin N) ℝ := fun z => (matOfVec N n z * B)ᵀ
+      let Good : Set (Fin (N * n) → ℝ) := {z |
+        ∃ (Q : Matrix (Fin n) (Fin n) ℝ) (ev : Fin n → ℝ),
+          Q * Qᵀ = 1 ∧ Qᵀ * Q = 1 ∧
+          (∀ j, 0 < ev j ∧ lamMin - η ≤ ev j ∧ ev j ≤ lamMax + η) ∧
+          (∃ i j, ev i < ev j) ∧
+          M39SampleBatchPolar.sampleCov (Xof z) = orthDiag Q ev ∧
+          (b = 0 → ∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
+            (∀ a : ℝ,
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                h • (widePolarOp Q ev (aStar + 1 / 2)
+                  (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                  orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N)) ≤
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                h • (widePolarOp Q ev (a + 1 / 2)
+                  (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                  orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N))) →
+            (lamMin - η) / (lamMin - η + δ) < aStar ∧
+            aStar < (lamMax + η) / (lamMax + η + δ)) ∧
+          (0 < b →
+            (∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
+              (∀ a : ℝ,
+                ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                  h • (widePolarOp Q ev (aStar + 1 / 2)
+                    (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                    orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N)) ≤
+                ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE σ_w w -
+                  h • (widePolarOp Q ev (a + 1 / 2)
+                    (fun r c => sameBatchG (Xof z) σ_w σ_ε w r c) *
+                    orthDiag Q (fun j => ev j ^ (-b)))) ^ 2 ∂(stdGaussMeasure (m * n + m * N))) →
+              aStar < b + (lamMax + η) / (lamMax + η + δ)) ∧
+            (∀ aStar : ℝ,
+              (∀ a : ℝ,
+                (1 / 2 : ℝ) * ((m * n : ℝ) * σ_w ^ 2) -
+                  (1 / 2 : ℝ) * (sameBatchFWide (m
+
+theorem m41_random_wishart_polar_witness :
+    let Sig : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 1]
+    let x : ℝ := 2 * Real.log 9 + 2
+    let ε : ℝ := 2 * (2 * Real.sqrt (x / 70000) + 2 * x / 70000)
+    let η : ℝ := 4 * ε
+    η < 1 / 2 ∧
+    (∀ (s₁ s₂ : ℝ), 1 / 2 ≤ s₁ → s₁ < s₂ → s₂ ≤ 9 / 2 →
+      (35000 / 35001 : ℝ) < pairShrinkSlope s₁ s₂ (1 / 70000) ∧
+      pairShrinkSlope s₁ s₂ (1 / 70000) < 1) ∧
+    (∃ B : Matrix (Fin 2) (Fin 2) ℝ, B.IsSymm ∧ B * B = Sig ∧
+      let Xof : (Fin (70000 * 2) → ℝ) → Matrix (Fin 2) (Fin 70000) ℝ :=
+        fun z => (matOfVec 70000 2 z * B)ᵀ
+      stdGaussMeasure (70000 * 2) {z |
+        ∃ (Q : Matrix (Fin 2) (Fin 2) ℝ) (ev : Fin 2 → ℝ),
+          Q * Qᵀ = 1 ∧ Qᵀ * Q = 1 ∧
+          (∀ j, 0 < ev j ∧ 1 - η ≤ ev j ∧ ev j ≤ 4 + η) ∧
+          (∃ i j, ev i < ev j) ∧
+          M39SampleBatchPolar.sampleCov (Xof z) = orthDiag Q ev ∧
+          (∀ h : ℝ, h > 0 → ∀ aStar : ℝ,
+            (∀ a : ℝ,
+              ∫ w, (1 / 2 : ℝ) * frobNorm (gaussE (m
+
+```
+
 ### `O52` — O52 (`O-2` | `O03 × O39 × O43`): — General Non-Cyclic `O(d)` Rotating-Eigenspace EoS Bounds, — Unconditional `z > 0` Super-EoS Self-Stabilization (`u = η S - 2 - 2 η² z r`), — and 
 *File*: `TheoryLab/NNSubRiemannian/O52GeneralRotAndBilinearEoS.lean` (1207 lines | 12 theorems, 1 lemmas, 3 defs)
 
@@ -2162,160 +2318,5 @@ theorem o52_general_rot_and_bilinear_eos_witness :
       bilinearVecStep 3 (13 / 36) (![1 / 2, 0], ![1 / 2, 0]) = (![2 / 3, 0], ![2 / 3, 0]) ∧
       9 - 2 * ((3 : ℝ) * (13 / 36) + 1) ^ 2 = 23 / 72 ∧
       (1 - ((4 / 3 : ℝ) - 13 / 12) ^ 2) ^ 2 * (1 - ((3 / 4 : ℝ) - 13 / 12) ^ 2) ^ 2 = 25 / 36)
-
-```
-
-### `A48` — A48 (`A-4` | `A38 × D-1 × O-2`): — Unpaired SwiGLU Conditional Feature Selection, Norm-vs-Leakage Separation, — Global Gradient-Flow Convergence & Late-Stage Curvature Growth (EoS)
-*File*: `TheoryLab/NNSubRiemannian/A48SwiGLUGatedSelectionAndMultiFeature.lean` (1558 lines | 23 theorems, 24 lemmas, 12 defs)
-
-**Definitions**: `swigluNet`, `swigluEmpLoss`, `bilinLoss`, `sgnR`, `condSelLoss`, `condSelGradC`, `condSelGradS`, `condSelOptU`, `condSelHessCC`, `multiCondSelTarget`, `multiCondSelPred`, `multiCondSelLoss`
-
-```lean
-theorem silu_neg_eq_neg_exp_mul_silu (s : ℝ) :
-    silu (-s) = -Real.exp (-s) * silu s
-
-theorem hasDerivAt_swigluEmpLoss_a {m d N : ℕ} (lam : ℝ)
-    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
-    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) :
-    HasDerivAt (fun t : ℝ => swigluEmpLoss lam x y (Function.update a j t) g v)
-      ((1 / (N : ℝ)) * ∑ i : Fin N,
-          (swigluNet a g v (x i) - y i) * swiglu (vdot (g j) (x i)) (vdot (v j) (x i)) +
-        lam * a j) (a j)
-
-theorem hasDerivAt_swigluEmpLoss_g {m d N : ℕ} (lam : ℝ)
-    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
-    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) (k : Fin d) :
-    HasDerivAt (fun t : ℝ => swigluEmpLoss lam x y a (Function.update g j (Function.update (g j) k t)) v)
-      ((1 / (N : ℝ)) * ∑ i : Fin N,
-          (swigluNet a g v (x i) - y i) * a j * siluDeriv (vdot (g j) (x i)) * vdot (v j) (x i) * x i k +
-        lam * g j k) (g j k)
-
-theorem hasDerivAt_swigluEmpLoss_v {m d N : ℕ} (lam : ℝ)
-    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
-    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) (k : Fin d) :
-    HasDerivAt (fun t : ℝ => swigluEmpLoss lam x y a g (Function.update v j (Function.update (v j) k t)))
-      ((1 / (N : ℝ)) * ∑ i : Fin N,
-          (swigluNet a g v (x i) - y i) * a j * silu (vdot (g j) (x i)) * x i k +
-        lam * v j k) (v j k)
-
-theorem swiglu_emp_readout_value_balance_identity {m d N : ℕ} (lam : ℝ)
-    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
-    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) :
-    let gA : ℝ := (1 / (N : ℝ)) * ∑ i : Fin N,
-      (swigluNet a g v (x i) - y i) * swiglu (vdot (g j) (x i)) (vdot (v j) (x i)) + lam * a j
-    let gV : Fin d → ℝ := fun k => (1 / (N : ℝ)) * ∑ i : Fin N,
-      (swigluNet a g v (x i) - y i) * a j * silu (vdot (g j) (x i)) * x i k + lam * v j k
-    (∑ k : Fin d, v j k * gV k) - a j * gA =
-      lam * ((∑ k : Fin d, v j k ^ 2) - a j ^ 2)
-
-theorem swiglu_bilin_odd_even_decomp (s t x1 x2 : ℝ) (hx2 : x2 = 1 ∨ x2 = -1) :
-    swiglu (s * x2) (t * x1) =
-      (s * t / 2) * (x1 * x2) + s * t * (sigmoid s - 1 / 2) * x1
-
-theorem swiglu_bilin_opt_floor (a s t : ℝ) :
-    let α : ℝ := sigmoid s - 1 / 2
-    2 * α ^ 2 / (1 + 4 * α ^ 2) ≤ bilinLoss a s t
-
-theorem swiglu_bilin_wd_strict_pos_floor {lam : ℝ} (hlam : 0 < lam) :
-    ∃ c : ℝ, 0 < c ∧
-      ∀ a s t : ℝ, c ≤ bilinLoss a s t + (lam / 2) * (a ^ 2 + s ^ 2 + t ^ 2)
-
-theorem a38_antipodal_zero_loss_norm_six :
-    ∀ x1 x2 : ℝ,
-      1 * swiglu (1 * x2) (1 * x1) + 1 * swiglu ((-1) * x2) ((-1) * x1) = x1 * x2 ∧
-      (1 : ℝ) ^ 2 + 1 ^ 2 + 1 ^ 2 + 1 ^ 2 + (-1) ^ 2 + (-1) ^ 2 = 6
-
-theorem linear_mse_ge_eighth_condSel {d : ℕ} (hd : 2 ≤ d) (b : ℝ) (w : Fin d → ℝ) :
-    let i0 : Fin d := ⟨0, by omega⟩
-    let i1 : Fin d := ⟨1, by omega⟩
-    let mse := (1 / (2 : ℝ) ^ d) * ∑ x : Fin d → Bool,
-      (1 / 2 : ℝ) * ((b + ∑ k : Fin d, w k * sgnR (x k)) -
-        sgnR (x i0) * (if x i1 then 1 else 0)) ^ 2
-    1 / 8 ≤ mse
-
-theorem linear_raw_mse_ge_quarter_condSel {d : ℕ} (hd : 2 ≤ d) (b : ℝ) (w : Fin d → ℝ) :
-    let i0 : Fin d := ⟨0, by omega⟩
-    let i1 : Fin d := ⟨1, by omega⟩
-    let rawMse := (1 / (2 : ℝ) ^ d) * ∑ x : Fin d → Bool,
-      ((b + ∑ k : Fin d, w k * sgnR (x k)) - sgnR (x i0) * (if x i1 then 1 else 0)) ^ 2
-    1 / 4 ≤ rawMse
-
-theorem swiglu_condSel_nuisance_grad_zero {d : ℕ} (hd : 2 ≤ d) (a s t : ℝ) :
-    let i0 : Fin d := ⟨0, by omega⟩
-    let i1 : Fin d := ⟨1, by omega⟩
-    let g : Fin d → ℝ := Pi.single i1 s
-    let v : Fin d → ℝ := Pi.single i0 t
-    let r : (Fin d → Bool) → ℝ := fun x =>
-      a * swiglu (vdot g (fun k => sgnR (x k))) (vdot v (fun k => sgnR (x k))) -
-        sgnR (x i0) * (if x i1 then 1 else 0)
-    (∀ k : Fin d, k ≠ i1 →
-      ∑ x : Fin d → Bool, r x * a * siluDeriv (vdot g (fun l => sgnR (x l))) *
-        vdot v (fun l => sgnR (x l)) * sgnR (x k) = 0) ∧
-    (∀ k : Fin d, k ≠ i0 →
-      ∑ x : Fin d → Bool, r x * a * silu (vdot g (fun l => sgnR (x l))) * sgnR (x k) = 0) ∧
-    ((a = 0 ∨ t = 0) →
-      ∀ k : Fin d,
-        ∑ x : Fin d → Bool, r x * a * siluDeriv (vdot g (fun l => sgnR (x l))) *
-          vdot v (fun l => sgnR (x l)) * sgnR (x k) = 0)
-
-theorem condSelLoss_ge_quarter_of_nonpos {c s : ℝ} (hs : s ≤ 0) :
-    1 / 4 ≤ condSelLoss c s
-
-theorem condSelLoss_lower_sigma (c s : ℝ) :
-    (1 / 4 : ℝ) * sigmoid (-2 * s) ≤ condSelLoss c s
-
-theorem condSelGradS_at_opt {c s : ℝ} (hs : 0 < s) (hc : c ^ 2 = condSelOptU s) :
-    condSelGradS c s = -(1 / 2 : ℝ) * sigmoid (-2 * s) * sigmoid (2 * s)
-
-theorem condSelGradS_neg_of_u_le_opt {c s : ℝ} (hs : 0 < s) (hc : 0 < c)
-    (hle : c ^ 2 ≤ condSelOptU s) :
-    condSelGradS c s < 0
-
-theorem condSel_no_critical_point {c s : ℝ} (hc : 0 < c) :
-    ¬ (condSelGradC c s = 0 ∧ condSelGradS c s = 0)
-
-theorem swiglu_condSel_gf_global_conv {c s : ℝ → ℝ}
-    (hc0 : 0 < c 0) (hL0 : condSelLoss (c 0) (s 0) < 1 / 8)
-    (hc_ode : ∀ t : ℝ, 0 ≤ t → HasDerivAt c (-condSelGradC (c t) (s t)) t)
-    (hs_ode : ∀ t : ℝ, 0 ≤ t → HasDerivAt s (-condSelGradS (c t) (s t)) t) :
-    (∀ t : ℝ, 0 ≤ t → condSelLoss (c t) (s t) ≤ condSelLoss (c 0) (s 0)) ∧
-    (∀ t : ℝ, 0 ≤ t → 0 < c t ∧ 0 < s t) ∧
-    Tendsto s atTop atTop ∧
-    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
-
-theorem condSel_eos_curvature_growth {s : ℝ} (hs : 2 ≤ s) :
-    s ≤ condSelHessCC (Real.sqrt (condSelOptU s)) s
-
-theorem multiCondSel_loss_eq_sum {k : ℕ} (w c s : Fin k → ℝ) :
-    multiCondSelLoss w c s = ∑ r : Fin k, w r ^ 2 * condSelLoss (c r) (s r)
-
-theorem multiCondSel_linear_floor {k : ℕ} (w : Fin k → ℝ) (b : ℝ) (u v : Fin k → ℝ) :
-    (1 / 8 : ℝ) * ∑ r : Fin k, w r ^ 2 ≤
-      (1 / (4 : ℝ) ^ k) * ∑ x : Fin k → Bool × Bool,
-        (1 / 2 : ℝ) * ((b + ∑ r : Fin k, (u r * sgnR (x r).1 + v r * sgnR (x r).2)) -
-          multiCondSelTarget w x) ^ 2
-
-theorem multiCondSel_gf_global_conv {k : ℕ} {w : Fin k → ℝ} (hw : ∀ r, w r ≠ 0)
-    {c s : Fin k → ℝ → ℝ}
-    (hc0 : ∀ r, 0 < c r 0) (hL0 : ∀ r, condSelLoss (c r 0) (s r 0) < 1 / 8)
-    (hc_ode : ∀ r t, 0 ≤ t → HasDerivAt (c r) (-(w r ^ 2 * condSelGradC (c r t) (s r t))) t)
-    (hs_ode : ∀ r t, 0 ≤ t → HasDerivAt (s r) (-(w r ^ 2 * condSelGradS (c r t) (s r t))) t) :
-    (∀ r, Tendsto (s r) atTop atTop) ∧
-    Tendsto (fun t => multiCondSelLoss w (fun r => c r t) (fun r => s r t)) atTop (nhds 0)
-
-theorem a48_swiglu_witness :
-    (∀ b : ℝ, ∀ w : Fin 2 → ℝ,
-      1 / 8 ≤ (1 / (2 : ℝ) ^ 2) * ∑ x : Fin 2 → Bool,
-        (1 / 2 : ℝ) * ((b + ∑ k : Fin 2, w k * sgnR (x k)) -
-          sgnR (x ⟨0, by norm_num⟩) * (if x ⟨1, by norm_num⟩ then 1 else 0)) ^ 2) ∧
-    (∀ b : ℝ, ∀ w : Fin 2 → ℝ,
-      1 / 4 ≤ (1 / (2 : ℝ) ^ 2) * ∑ x : Fin 2 → Bool,
-        ((b + ∑ k : Fin 2, w k * sgnR (x k)) -
-          sgnR (x ⟨0, by norm_num⟩) * (if x ⟨1, by norm_num⟩ then 1 else 0)) ^ 2) ∧
-    (∃ c : ℝ, 0 < c ∧ ∀ a s t : ℝ, c ≤ bilinLoss a s t + (1 / 2 : ℝ) * (a ^ 2 + s ^ 2 + t ^ 2)) ∧
-    condSelLoss (Real.sqrt (condSelOptU 3)) 3 < 1 / 400 ∧
-    4 ≤ condSelHessCC (Real.sqrt (condSelOptU 4)) 4 ∧
-    (∀ c s : Fin 2 → ℝ, multiCondSelLoss ![2, 1] c s =
-      4 * condSelLoss (c 0) (s 0) + condSelLoss (c 1) (s 1))
 
 ```
