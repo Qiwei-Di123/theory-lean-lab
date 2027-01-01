@@ -158,7 +158,8 @@ lemma softMoeSwitchLoss_symm (β d : ℝ) :
       (1 / 2 : ℝ) * (d - gateT β) ^ 2 + (1 / 2 : ℝ) * (1 - gateT β ^ 2) := by
   have h := softMoeSwitchLoss_sd_eq 0 β 0 d
   dsimp only at h
-  rw [show (0 : ℝ) + β = β by ring, show (0 : ℝ) - β = -β by ring, gateT_neg] at h
+  rw [show (0 : ℝ) + β = β by ring, show (0 : ℝ) - β = -β by ring,
+      show (0 : ℝ) + d = d by ring, show (0 : ℝ) - d = -d by ring, gateT_neg] at h
   rw [h]; ring
 
 /-- Exact partial derivative functions for all 4 parameters `(r₀, β, w₀, w₁)`. -/
@@ -640,8 +641,11 @@ theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
     have hexp : β (k + 1) - β k ≤ Real.exp (β (k + 1) - β k) - 1 := by
       linarith [Real.add_one_le_exp (β (k + 1) - β k)]
     have hΔ_lo : (η / 4) * u k ≤ β (k + 1) - β k := by
-      have := (hΔβ_bounds k).1
-      nlinarith [hd_half k hk, (hu_bounds k).1, hη0]
+      calc (η / 4) * u k = (η / 2) * (1 / 2) * u k := by ring
+        _ ≤ (η / 2) * d k * u k :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left (hd_half k hk) (by linarith)) (hu_bounds k).1.le
+        _ ≤ β (k + 1) - β k := (hΔβ_bounds k).1
     calc η / 8 = (a k / 2) * ((η / 4) * (a k)⁻¹) := by field_simp [(by linarith [ha_ge1 k] : a k ≠ 0)]; ring
       _ = (a k / 2) * ((η / 4) * u k) := by rw [hu_eq k]
       _ ≤ (Real.exp (β k) / 2) * (Real.exp (β (k + 1) - β k) - 1) :=
