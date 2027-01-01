@@ -624,6 +624,7 @@ theorem chinchilla_optimal_allocation_exact {E A B α β C : ℝ}
       have hr : (Nstar ^ (α + β)) ^ (1 / (α + β)) = Nstar := by
         rw [← Real.rpow_mul hNpos.le]; have : (α + β) * (1 / (α + β)) = 1 := by field_simp [hsum.ne']
         rw [this, Real.rpow_one]
+      dsimp only at h
       rwa [hl, hr] at h
     exact ⟨hN_eq, by dsimp only [Dstar]; rw [← hN_eq]; field_simp [hN.ne']; linarith⟩
   · rintro ⟨rfl, rfl⟩; exact hstar_eq
@@ -875,8 +876,10 @@ theorem heaviside_ntk_exact_eig {N : ℕ} (k : Fin N) :
         have ht := htrig i.val
         by_cases hi0 : i.val = 0
         · simp only [hi0, ↓reduceIte, Nat.cast_zero, zero_mul, Real.sin_zero, sub_zero] at ht ⊢
-          dsimp only [v]; rw [hnx_c, hnx_c2]; simp only [hi0, Nat.cast_zero]; linarith
-        · simp only [hi0, ↓reduceIte]; dsimp only [v]; rw [hnx_c, hnx_c2]; linarith
+          dsimp only [v]; rw [hnx_c, show (i.val : ℝ) + 1 + 1 = (i.val : ℝ) + 2 by ring]
+          simp only [hi0, Nat.cast_zero]; linarith
+        · simp only [hi0, ↓reduceIte]; dsimp only [v]
+          rw [hnx_c, show (i.val : ℝ) + 1 + 1 = (i.val : ℝ) + 2 by ring]; linarith
       · intro j _ ⟨hji, hjn⟩
         have hno : ¬ (i.val + 1 = j.val) := fun h => hjn (Fin.ext (by dsimp only [inxt]; omega))
         simp [diffMat, hji, hno]
@@ -1010,7 +1013,7 @@ theorem m42_multidim_chinchilla_relu_ntk_witness :
   have hD2 : ((24 : ℝ) / 6) / 2 = 2 := by norm_num
   have hL1 : (0 : ℝ) + (1 + 1) * (1 / 1 : ℝ) ^ (1 / (1 + 1 : ℝ)) * (1 / 1 : ℝ) ^ (1 / (1 + 1 : ℝ)) *
       (24 / 6 : ℝ) ^ (-(1 * 1 / (1 + 1 : ℝ))) = 1 := by
-    rw [show (1 / 1 : ℝ) = 1 by norm_num, Real.one_rpow, Real.one_rpow,
+    rw [show (1 / 1 : ℝ) = 1 by norm_num, Real.one_rpow,
       show (24 / 6 : ℝ) = 4 by norm_num,
       show (-(1 * 1 / (1 + 1 : ℝ))) = -(1 / 2 : ℝ) by norm_num,
       Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 4), ← Real.sqrt_eq_rpow, hsqrt4]
@@ -1018,7 +1021,7 @@ theorem m42_multidim_chinchilla_relu_ntk_witness :
   rw [hN2, hD2, hL1] at hc
   refine ⟨⟨curse_of_dim_exponent_drop (by decide : 2 < 3) (by norm_num),
            curse_of_dim_exponent_drop (by decide : 1 < 2) (by norm_num)⟩,
-    ⟨hc.2.2.2.2.1, by simp [chinchillaLoss]; norm_num, hc.2.2.2.2.2⟩,
+    ⟨hc.2.2.2.2.1, by simp [chinchillaLoss, Real.rpow_neg_one]; norm_num, hc.2.2.2.2.2⟩,
     ⟨by simpa using heaviside_ntk_eq_min 3 1 2, (diffMat_sq_mul_reluMat 3).1, (diffMat_sq_mul_reluMat 3).2⟩⟩
 
 end TheoryLab.NNSubRiemannian.M42ScalingAndNTK
