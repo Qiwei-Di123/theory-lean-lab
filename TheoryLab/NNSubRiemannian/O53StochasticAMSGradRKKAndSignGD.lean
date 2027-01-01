@@ -1119,6 +1119,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
     simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum] at hsum
     have hm_scaled := mul_le_mul_of_nonneg_left hm_le hcoeff_m
     have hd_scaled := mul_le_mul_of_nonneg_left htel_p hcoeff_d
+    simp only [Finset.sum_sub_distrib] at hd_scaled
     linarith [hsum, hm_scaled, hd_scaled]
   -- Pointwise lower bound on `⟨∇f, p_t ∇f⟩ ≥ pLo ‖∇f‖₂²` and upper bound on `𝔼[‖g_t‖₂²]`!
   let cG : ℝ := L * η ^ 2 * pHi ^ 2 + L ^ 2 * α ^ 2 * η ^ 3 * pHi ^ 4 / (2 * pLo)
