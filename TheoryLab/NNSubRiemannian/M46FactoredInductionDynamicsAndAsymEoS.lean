@@ -116,7 +116,7 @@ private lemma hasDerivAt_posPartSq (x : ℝ) :
     rw [max_eq_left hx.le, mul_zero]
     exact (hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq hev
   · rw [hasDerivAt_iff_isLittleO_nhds_zero, max_self, mul_zero]
-    simp only [zero_add, sub_zero, max_self, zero_mul, zero_pow (by norm_num : 2 ≠ 0)]
+    simp only [zero_add, sub_zero, zero_pow (by norm_num : 2 ≠ 0)]
     rw [Asymptotics.isLittleO_iff]
     intro c hc
     filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hc] with h hh
@@ -232,9 +232,10 @@ lemma logit_diff_gt_secant {π t : ℝ} (hπ0 : 0 < π) (hπ1 : π < 1)
     have h1m : 0 < 1 - π := by linarith
     have hp2 : 0 < π ^ 2 - s ^ 2 := by nlinarith [hsm.1, hsm.2, htπ]
     have hq2 : 0 < (1 - π) ^ 2 - s ^ 2 := by nlinarith [hsm.1, hsm.2, ht1π]
+    have hs0 : 0 < s := hsm.1
     positivity
   have hpos : 0 < φ t := by
-    have h0 : φ 0 = 0 := by dsimp only [φ]; ring
+    have h0 : φ 0 = 0 := by dsimp only [φ]; simp
     rw [← h0]
     exact hstrict (Set.left_mem_Icc.mpr ht0.le) (Set.right_mem_Icc.mpr ht0.le) ht0
   dsimp only [φ] at hpos
@@ -793,11 +794,11 @@ theorem factoredDup_balanced_log_escape {p r r₀ : ℝ} (hr : 0 < r) (hrp : r <
           ((hasDerivAt_const s δs).sub (hδ_ode s))).differentiableAt.differentiableWithinAt)
         fun s hs => by
           have hs0 : 0 ≤ s := interior_subset hs
+          have hsub : HasDerivAt (fun u => δs - δ u) (-(2 * δ s * (π - selSigmoid (δ s)))) s :=
+            ((hasDerivAt_const s δs).sub (hδ_ode_nn s hs0)).congr_deriv (by ring)
           have hψd : HasDerivAt ψ
               (Real.exp ((δs / 2) * s) * ((δs / 2) * (δs - δ s) - 2 * δ s * (π - selSigmoid (δ s)))) s :=
-            ((hasDerivAt_exp_mul (δs / 2) s).mul
-              (((hasDerivAt_const s δs).sub (hδ_ode_nn s hs0)).congr_deriv (by ring))).congr_deriv
-              (by simp only [Pi.sub_apply]; ring)
+            ((hasDerivAt_exp_mul (δs / 2) s).mul hsub).congr_deriv (by ring)
           rw [hψd.deriv]
           have hlo : 0 ≤ δ s := le_trans (sq_nonneg r₀) (hδ_pos_ge s hs0)
           have hhi : δ s ≤ δs := hδ_le_s s hs0
