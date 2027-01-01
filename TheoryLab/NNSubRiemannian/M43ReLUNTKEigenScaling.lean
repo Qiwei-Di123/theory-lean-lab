@@ -60,7 +60,7 @@ lemma diff_norm_sq_eq_trans_add_boundary {N : ℕ} (hN : 1 ≤ N) (y : Fin N →
     · simp only [hi0, ↓reduceDIte]
       rw [Finset.sum_eq_single i]
       · simp
-      · intro j _ hji; simp [hji.symm, hi0]
+      · intro j _ hji; simp [hji.symm]
       · intro h; exact absurd (Finset.mem_univ _) h
     · simp only [hi0, ↓reduceDIte]
       let ip : Fin N := ⟨i.val - 1, by omega⟩
@@ -70,7 +70,7 @@ lemma diff_norm_sq_eq_trans_add_boundary {N : ℕ} (hN : 1 ≤ N) (y : Fin N →
       · simp [hne, hEq, ip]; ring
       · intro j _ ⟨hji, hjip⟩
         have hno : ¬ (j.val + 1 = i.val) := fun h => hjip (Fin.ext (by dsimp only [ip]; omega))
-        simp [hji.symm, hno]
+        rw [if_neg hji, if_neg hno, zero_mul]
       · intro h; exact absurd (Finset.mem_univ _) h
       · intro h; exact absurd (Finset.mem_univ _) h
   have hDtv : ∀ i : Fin N, ((diffMat N)ᵀ).mulVec y i =
@@ -82,7 +82,7 @@ lemma diff_norm_sq_eq_trans_add_boundary {N : ℕ} (hN : 1 ≤ N) (y : Fin N →
       · simp
       · intro j _ hji
         have hno : ¬ (i.val + 1 = j.val) := by omega
-        simp [hji.symm, hno]
+        rw [if_neg hji, if_neg hno, zero_mul]
       · intro h; exact absurd (Finset.mem_univ _) h
     · simp only [hl, ↓reduceDIte]
       let inx : Fin N := ⟨i.val + 1, by omega⟩
@@ -153,7 +153,7 @@ lemma diffMat_norm_sq_le_four {N : ℕ} (x : Fin N → ℝ) :
     · simp only [hi0, lt_self_iff_false, ↓reduceDIte, add_zero]
       rw [Finset.sum_eq_single i]
       · simp; nlinarith [sq_nonneg (x i)]
-      · intro j _ hji; simp [hji.symm, hi0]
+      · intro j _ hji; simp [hji.symm]
       · intro h; exact absurd (Finset.mem_univ _) h
     · have hipos : 0 < i.val := by omega
       simp only [hipos, ↓reduceDIte]
@@ -164,7 +164,7 @@ lemma diffMat_norm_sq_le_four {N : ℕ} (x : Fin N → ℝ) :
       · simp [hne, hEq, ip]; nlinarith [sq_nonneg (x i + x ip)]
       · intro j _ ⟨hji, hjip⟩
         have hno : ¬ (j.val + 1 = i.val) := fun h => hjip (Fin.ext (by dsimp only [ip]; omega))
-        simp [hji.symm, hno]
+        rw [if_neg hji, if_neg hno, zero_mul]
       · intro h; exact absurd (Finset.mem_univ _) h
       · intro h; exact absurd (Finset.mem_univ _) h
   have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin N))) fun i _ => hterm i
@@ -351,7 +351,7 @@ lemma courant_fischer_le {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · rw [horth i.val i.val]; simp [sq]
-    · intro j _ hji; rw [horth i.val j.val]; simp [fun h => hji (Subtype.ext h.symm)]
+    · intro j _ hji; rw [horth j.val i.val]; simp [fun h => hji (Subtype.ext h)]
     · intro h; exact absurd (Finset.mem_univ _) h
   have hxAx : dotProduct x (A.mulVec x) = ∑ i : idx, σ i.val * (c i) ^ 2 := by
     rw [hx_eq, Matrix.mulVec_sum]
@@ -360,7 +360,7 @@ lemma courant_fischer_le {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · rw [horth i.val i.val]; simp [sq]; ring
-    · intro j _ hji; rw [horth i.val j.val]; simp [fun h => hji (Subtype.ext h.symm)]
+    · intro j _ hji; rw [horth j.val i.val]; simp [fun h => hji (Subtype.ext h)]
     · intro h; exact absurd (Finset.mem_univ _) h
   have hlow : σ k * dotProduct x x ≤ dotProduct x (A.mulVec x) := by
     rw [hxx, hxAx, Finset.mul_sum]
@@ -412,7 +412,7 @@ lemma courant_fischer_ge {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · rw [horth i.val i.val]; simp [sq]
-    · intro j _ hji; rw [horth i.val j.val]; simp [fun h => hji (Subtype.ext h.symm)]
+    · intro j _ hji; rw [horth j.val i.val]; simp [fun h => hji (Subtype.ext h)]
     · intro h; exact absurd (Finset.mem_univ _) h
   have hxAx : dotProduct x (A.mulVec x) = ∑ i : idx, σ i.val * (c i) ^ 2 := by
     rw [hx_eq, Matrix.mulVec_sum]
@@ -421,7 +421,7 @@ lemma courant_fischer_ge {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · rw [horth i.val i.val]; simp [sq]; ring
-    · intro j _ hji; rw [horth i.val j.val]; simp [fun h => hji (Subtype.ext h.symm)]
+    · intro j _ hji; rw [horth j.val i.val]; simp [fun h => hji (Subtype.ext h)]
     · intro h; exact absurd (Finset.mem_univ _) h
   have hhi : dotProduct x (A.mulVec x) ≤ σ k * dotProduct x x := by
     rw [hxx, hxAx, Finset.mul_sum]
@@ -650,7 +650,7 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
       rw [Finset.sum_eq_single i]
       · ring
       · intro j _ hji
-        rw [hvH_orth i.val j.val (fun h => hji (Subtype.ext h.symm))]; ring
+        rw [hvH_orth j.val i.val (fun h => hji (Subtype.ext h))]; ring
       · intro h; exact absurd (Finset.mem_univ _) h
     · rw [hA_eq_lap x hx0 hx1, hx_eq, Matrix.mulVec_sum]
       simp only [Matrix.mulVec_smul, hvH_eig, smul_smul, dotProduct_sum, sum_dotProduct,
@@ -659,7 +659,7 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
       rw [Finset.sum_eq_single i]
       · ring
       · intro j _ hji
-        rw [hvH_orth i.val j.val (fun h => hji (Subtype.ext h.symm))]; ring
+        rw [hvH_orth j.val i.val (fun h => hji (Subtype.ext h))]; ring
       · intro h; exact absurd (Finset.mem_univ _) h
   -- Upper bound on `σ k`: `σ k ≤ 10000 π⁴ (k + 1)⁴ / (2 N + 1)⁴`!
   have hσ_hi : ∀ k : Fin N, σ k ≤ 10000 * Real.pi ^ 4 * ((k.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by
@@ -677,10 +677,10 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
         rw [hW_eq, finrank_span_eq_card hliW, Fintype.card_coe]
         have hcard : idx.card = (Finset.range (k.val + 3)).card :=
           Finset.card_bij (fun j _ => j.val)
-            (fun j hj => Finset.mem_range.mpr (by have := (Finset.mem_filter.mp hj).2; omega))
+            (fun j hj => Finset.mem_range.mpr (by dsimp only; have := (Finset.mem_filter.mp hj).2; omega))
             (fun _ _ _ _ h => Fin.ext h)
             (fun r hr => ⟨⟨r, by have := Finset.mem_range.mp hr; omega⟩,
-              Finset.mem_filter.mpr ⟨Finset.mem_univ _, by have := Finset.mem_range.mp hr; omega⟩, rfl⟩)
+              Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp only; have := Finset.mem_range.mp hr; omega⟩, rfl⟩)
         simpa using hcard
       have hdimInf : k.val + 1 ≤ Module.finrank ℝ (W ⊓ V0 : Submodule ℝ (Fin N → ℝ)) := by
         have hloss := finrank_inf_clamped_ge hN W
@@ -707,7 +707,7 @@ theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
         have hsq := pow_le_pow_left₀ (hμH_pos k2).le hμ_hi 2
         have hrew : (Real.pi ^ 2 * (2 * (k2.val : ℝ) + 1) ^ 2 / (2 * (N : ℝ) + 1) ^ 2) ^ 2 =
             Real.pi ^ 4 * (2 * (k2.val : ℝ) + 1) ^ 4 / (2 * (N : ℝ) + 1) ^ 4 := by
-          rw [div_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul]; norm_num
+          rw [div_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul]
         rwa [hrew] at hsq
       have hlin : 2 * (k2.val : ℝ) + 1 ≤ 5 * ((k.val : ℝ) + 1) := by
         have : 2 * k2.val + 1 ≤ 5 * (k.val + 1) := by dsimp only [k2]; omega
