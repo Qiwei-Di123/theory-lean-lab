@@ -461,7 +461,7 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
   have hL_lt_of_s2_vmid : ∀ t > 0, 2 ≤ s t → 1 / 2 ≤ v t → v t ≤ 1 →
       condSelLoss (c t) (s t) < 1 / 8 := fun t ht hs2 hv1 hv2 => by
     have h1 := (condSelLoss_le_quarter_iff_v_bounds (c := c t) (hs_pos t ht)).1
-    dsimp only at h1; rw [show c t ^ 2 * silu (s t) * (1 + Real.exp (-2 * s t)) = v t from rfl] at h1
+    rw [show c t ^ 2 * silu (s t) * (1 + Real.exp (-2 * s t)) = v t from rfl] at h1
     rw [h1]
     have hexp_le : Real.exp (-2 * s t) ≤ 1 / 4 := by
       have h4 : (4 : ℝ) ≤ Real.exp (2 * s t) := by linarith [Real.add_one_le_exp (2 * s t)]
