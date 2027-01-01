@@ -642,7 +642,7 @@ theorem detMomNS_stationarity_rate {m n k T : ℕ} (hT : 0 < T)
         field_simp [hη.ne', hα.ne', hT_pos.ne']
       linarith
     have hscale : 0 ≤ γ * sr / α := by positivity
-    exact hdiv.trans (by dsimp only [momB]; exact add_le_add_left (mul_le_mul_of_nonneg_left hDavg hscale) _)
+    exact hdiv.trans (by dsimp only [momB]; exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hDavg hscale))
   have hGavg : (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, frobNorm (grad (run t).W) ≤ momB + errB := by
     have hpw : ∀ t ∈ Finset.range T,
         frobNorm (grad (run t).W) ≤ frobNorm (run (t + 1)).M + frobNorm (D t) := fun t _ => by
@@ -1035,7 +1035,7 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
     have hW : (run ω (t + 1)).W = (run ω t).W - η • X := by
       have hst : run ω (t + 1) = momNSStep grad a b c k β η (run ω t) (ξ t (run ω t).W (ω ⟨t, ht⟩)) := by
         simp only [run, stochMomNSRun, ht, dite_true]
-      rw [hst]; rfl
+      dsimp only [X]; rw [hst]; rfl
     have hsm := hsmooth (run ω t).W X (hcert t ω).2.2
     rw [← hW] at hsm
     have hGeq : grad (run ω t).W = (run ω (t + 1)).M - D t ω := by
@@ -1096,7 +1096,7 @@ theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (
         field_simp [hη.ne', hα.ne', hT_pos.ne']
       linarith
     have hscale : 0 ≤ γ * sr / α := by positivity
-    exact hdiv.trans (by dsimp only [momB]; exact add_le_add_left (mul_le_mul_of_nonneg_left hDavg hscale) _)
+    exact hdiv.trans (by dsimp only [momB]; exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hDavg hscale))
   have hGavg : (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T,
       expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤ momB + errB := by
     have hpw : ∀ t ∈ Finset.range T,
@@ -1333,10 +1333,13 @@ theorem stochMomNS_of_frobSmooth_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintyp
       C / (T : ℝ) ^ ((1 : ℝ) / 4)) ∧
     (∃ t < T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
       C / (T : ℝ) ^ ((1 : ℝ) / 4)) :=
-  stochMomNS_tuned_rate hT hp0 hp1 hα hγ hband (mul_nonneg hLF (Nat.cast_nonneg _)) hLF hσ
+  stochMomNS_tuned_rate (m := m) (n := n) (k := k) (T := T)
+    (a := a) (b := b) (c := c) (α := α) (γ := γ)
+    (L_s := L_F * (min m n : ℝ)) (L_F := L_F) (σ := σ) (Δ := Δ) (fStar := fStar)
+    hT hp0 hp1 hα hγ hband (mul_nonneg hLF (by positivity)) hLF hσ
     f grad ξ W₀ M₀ hΔ_ge hf_lo
-    (fun W X hX => frobSmooth_implies_specSmooth (η := ((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹)
-      f grad hLF hfrob_smooth W X hX)
+    (fun W X hX => frobSmooth_implies_specSmooth (m := m) (n := n) (γ := γ) (L_F := L_F)
+      (η := ((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹) f grad hLF hfrob_smooth W X hX)
     hlip hξ_zero hξ_var
 
 /-! ### 5. Sharp `β = 0` Stochastic Non-Convergence Counterexample -/
@@ -1489,9 +1492,12 @@ theorem zeroMom_ns_lyapunov_bound {T : ℕ} {a b c : ℝ} {k : ℕ} {η x₀ : �
       dsimp only at hl
       have h0 := hstep_eq 0
       have h1 := hstep_eq 1
+      have h1ne0 : (1 : Fin 2) ≠ 0 := by decide
       have hs0 : (if (0 : Fin 2) = 0 then (1 : ℝ) else -3) = 1 := rfl
-      have hs1 : (if (1 : Fin 2) = 0 then (1 : ℝ) else -3) = -3 := by decide
+      have hs1 : (if (1 : Fin 2) = 0 then (1 : ℝ) else -3) = -3 := by
+        simp only [h1ne0, ↓reduceIte]
       rw [hs0] at h0; rw [hs1] at h1
+      simp only [↓reduceIte, h1ne0] at hl
       simp only [Fin.sum_univ_two, asymNoiseProb, Matrix.cons_val_zero, Matrix.cons_val_one, B]
       rw [show (run ω t).W 0 0 = x from rfl, h0, h1]
       linarith [hl]
