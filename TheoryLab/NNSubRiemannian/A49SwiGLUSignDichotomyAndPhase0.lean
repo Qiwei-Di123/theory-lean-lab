@@ -111,7 +111,7 @@ theorem signedCondSel_min_over_p (p : ℝ) {s : ℝ} (hs : s ≠ 0) :
     rw [show (1 / 4 : ℝ) * (Real.exp (-2 * s) * silu s ^ 2 / (silu s ^ 2 * (1 + Real.exp (-2 * s)))) =
       (1 / 4 : ℝ) * (Real.exp (-2 * s) / (1 + Real.exp (-2 * s))) by field_simp [h1, h4]]
     field_simp [h4, h5]
-    rw [mul_add, mul_one, h3, add_comm]
+    rw [mul_add, mul_one, show Real.exp (-(2 * s)) * Real.exp (2 * s) = 1 by rw [← Real.exp_add]; simp, add_comm]
   have hsq_id : signedCondSelLoss p s =
       (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) +
       (1 / 4 : ℝ) * (silu s ^ 2 + silu (-s) ^ 2) * (p - condSelOptU s) ^ 2 := by
@@ -465,7 +465,7 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
     rw [h1]
     have hexp_le : Real.exp (-2 * s t) ≤ 1 / 4 := by
       have h4 : (4 : ℝ) ≤ Real.exp (2 * s t) := by linarith [Real.add_one_le_exp (2 * s t)]
-      rw [Real.exp_neg]; exact (inv_le_comm₀ (by positivity) (by norm_num)).mpr (by linarith)
+      rw [show -2 * s t = -(2 * s t) by ring, Real.exp_neg]; exact (inv_le_comm₀ (by positivity) (by norm_num)).mpr (by linarith)
     have hv_sq : 3 / 4 ≤ 2 * v t - v t ^ 2 := by nlinarith
     have hfrac : 3 / 5 ≤ (2 * v t - v t ^ 2) / (1 + Real.exp (-2 * s t)) := by
       rw [le_div_iff₀ (by positivity)]; nlinarith [Real.exp_pos (-2 * s t)]
@@ -561,8 +561,7 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
                   have he_in : HasDerivAt (fun x => -(x - t₂) / 2) (-1 / 2) τ :=
                     (((hasDerivAt_id τ).sub_const t₂).neg.div_const 2).congr_deriv (by ring)
                   have he : HasDerivAt (fun x => Real.exp (-(x - t₂) / 2))
-                      (Real.exp (-(τ - t₂) / 2) * (-1 / 2)) τ :=
-                    (Real.hasDerivAt_exp (-(τ - t₂) / 2)).comp τ he_in
+                      (Real.exp (-(τ - t₂) / 2) * (-1 / 2)) τ := he_in.exp
                   have hce : HasDerivAt q ((-condSelGradC (c τ) (s τ) - c τ / 2) *
                       Real.exp (-(τ - t₂) / 2)) τ := ((hc_ode τ).mul he).congr_deriv (by ring)
                   rw [hce.deriv]
