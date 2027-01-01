@@ -348,3 +348,4 @@ import TheoryLab.NNSubRiemannian.A53SwiGLUDiscreteGDAndEoS
 import TheoryLab.NNSubRiemannian.M46FactoredInductionDynamicsAndAsymEoS
 import TheoryLab.NNSubRiemannian.D53AllKStaircaseUnconditional
 import TheoryLab.NNSubRiemannian.O58BilinearHorseshoeAndBlowup
+import TheoryLab.NNSubRiemannian.A54SwiGLUCoupled2DGDEoSAndHorseshoe
