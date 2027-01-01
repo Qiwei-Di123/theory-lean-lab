@@ -149,7 +149,7 @@ private lemma symm_spectral_decomp {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (h
 private lemma symm_eigvec {n : ℕ} {A Q : Matrix (Fin n) (Fin n) ℝ} {μ : Fin n → ℝ}
     (hQ2 : Qᵀ * Q = 1) (hspec : A = Q * Matrix.diagonal μ * Qᵀ) (i : Fin n) :
     A.mulVec (Q.mulVec (Pi.single i 1)) = μ i • Q.mulVec (Pi.single i 1) := by
-  have hd : (Matrix.diagonal μ).mulVec (Pi.single i (1 : ℝ)) = μ i • Pi.single i (1 : ℝ) := by
+  have hd : (Matrix.diagonal μ).mulVec (Pi.single i (1 : ℝ)) = μ i • (Pi.single i (1 : ℝ) : Fin n → ℝ) := by
     ext r; simp only [Matrix.mulVec_diagonal, Pi.single_apply, Pi.smul_apply, smul_eq_mul,
       mul_ite, mul_one, mul_zero]; split_ifs with hr; exact congrArg μ hr; rfl
   calc A.mulVec (Q.mulVec (Pi.single i 1))
@@ -447,7 +447,8 @@ private lemma vec_gauss_mat_mul_tail {n q : ℕ} (u : Fin q → ℝ) {s : ℝ} (
       refine Finset.sum_congr rfl fun j₁ _ => ?_
       rw [Fintype.sum_prod_type]
       simp_rw [ite_mul, zero_mul, mul_ite, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero,
-        Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+        Finset.sum_ite_eq]
+      simp only [Finset.mem_univ, ↓reduceIte]
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun j₂ _ => by ring
     rw [hsplit]; simp only [euclNormSq, dotProduct, Matrix.mulVec, matOfVec]
@@ -503,7 +504,8 @@ private lemma vec_gauss_mat_transpose_mul_tail {n k : ℕ} (v : Fin n → ℝ) {
       refine Finset.sum_congr rfl fun i₁ _ => ?_
       rw [Fintype.sum_prod_type_right]
       simp_rw [ite_mul, zero_mul, mul_ite, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero,
-        Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+        Finset.sum_ite_eq]
+      simp only [Finset.mem_univ, ↓reduceIte]
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun i₂ _ => by ring
     rw [hsplit]; simp only [euclNormSq, dotProduct, Matrix.mulVec, Matrix.transpose_apply, matOfVec]
@@ -649,7 +651,8 @@ theorem blt_tail_signal_deterministic_bound {n k q : ℕ} (hn : 1 ≤ n)
           hD₁_sq]; simp only [Matrix.mul_assoc]
       rw [hX1X1]; dsimp only [G]
       simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
-    rw [hG_term, Matrix.mulVec_mulVec (Z₁ᵀ) A⁻¹, ← Matrix.add_mulVec]
+    have hz1 : Z₁ᵀ.mulVec (A⁻¹.mulVec r) = (Z₁ᵀ * A⁻¹).mulVec r := Matrix.mulVec_mulVec _ _ _
+    rw [hG_term, hz1, ← Matrix.add_mulVec]
     have hfactor : Z₁ᵀ * A₂⁻¹ * (X₁ * X₁ᵀ) * A⁻¹ + Z₁ᵀ * A⁻¹ = Z₁ᵀ * A₂⁻¹ := by
       calc Z₁ᵀ * A₂⁻¹ * (X₁ * X₁ᵀ) * A⁻¹ + Z₁ᵀ * A⁻¹
           = Z₁ᵀ * A₂⁻¹ * (X₁ * X₁ᵀ) * A⁻¹ + Z₁ᵀ * (A₂⁻¹ * A₂) * A⁻¹ := by
@@ -1014,8 +1017,9 @@ theorem blt_full_signal_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 1 
     have hEsp_meas : MeasurableSet E_sp := by
       have hm_lhs : Measurable fun ω : (Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ) =>
           M * (k : ℝ) * euclNormSq (((matOfVec n q ω.2.1 * D₂) * (matOfVec n q ω.2.1 * D₂)ᵀ)⁻¹.mulVec
-            ((matOfVec n q ω.2.1 * D₂).mulVec β₂)) :=
-        measurable_const.mul (Finset.measurable_sum _ fun i _ => (hM_v i).mul (hM_v i))
+            ((matOfVec n q ω.2.1 * D₂).mulVec β₂)) := by
+        dsimp only [euclNormSq, dotProduct]
+        exact measurable_const.mul (Finset.measurable_sum _ fun i _ => (hM_v i).mul (hM_v i))
       have hm_rhs : Measurable fun ω : (Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ) =>
           euclNormSq ((matOfVec n k ω.1)ᵀ.mulVec
             (((matOfVec n q ω.2.1 * D₂) * (matOfVec n q ω.2.1 * D₂)ᵀ)⁻¹.mulVec
@@ -1038,13 +1042,23 @@ theorem blt_full_signal_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 1 
       exact hEsp_meas.preimage (measurable_fst.prodMk (measurable_snd.prodMk (measurable_const (a := (0 : Fin n → ℝ)))))
     have hm : μ E_sp = (stdGaussMeasure (n * k)).prod (stdGaussMeasure (n * q)) Ssp := by
       dsimp only [μ]
-      rw [Measure.prod_apply_symm hEsp_meas, Measure.prod_apply_symm hSsp_meas,
-        lintegral_prod _ (MeasureTheory.measurable_measure_prodMk_right hEsp_meas).aemeasurable]
-      refine lintegral_congr fun z₂ => ?_
-      have heq_f : (fun ε : Fin n → ℝ => stdGaussMeasure (n * k) {z₁ | (z₁, (z₂, ε)) ∈ E_sp}) =
-          fun _ => stdGaussMeasure (n * k) {z₁ | (z₁, z₂) ∈ Ssp} := by
-        funext ε; congr 1; ext z₁; simp only [E_sp, Ssp, Set.mem_setOf_eq]
-      rw [heq_f, lintegral_const, measure_univ, mul_one]
+      rw [Measure.prod_apply hEsp_meas, Measure.prod_apply hSsp_meas]
+      refine lintegral_congr fun z₁ => ?_
+      have hsec_m : MeasurableSet ((fun p : (Fin (n * q) → ℝ) × (Fin n → ℝ) => (z₁, p)) ⁻¹' E_sp) :=
+        hEsp_meas.preimage (measurable_const.prodMk measurable_id)
+      rw [Measure.prod_apply hsec_m]
+      have hcongr : ∀ z₂ : Fin (n * q) → ℝ,
+          stdGaussMeasure n ((Prod.mk z₂) ⁻¹' ((fun p => (z₁, p)) ⁻¹' E_sp)) =
+            ((Prod.mk z₁) ⁻¹' Ssp).indicator (fun _ => (1 : ENNReal)) z₂ := fun z₂ => by
+        by_cases h : (z₁, z₂) ∈ Ssp
+        · rw [Set.indicator_of_mem h, show (Prod.mk z₂) ⁻¹' ((fun p => (z₁, p)) ⁻¹' E_sp) = Set.univ by
+            ext ε; simp only [Set.mem_preimage, Set.mem_univ, iff_true, E_sp, Ssp, Set.mem_setOf_eq] at h ⊢; exact h,
+            measure_univ]
+        · rw [Set.indicator_of_notMem h, show (Prod.mk z₂) ⁻¹' ((fun p => (z₁, p)) ⁻¹' E_sp) = ∅ by
+            ext ε; simp only [Set.mem_preimage, Set.mem_empty_iff_false, iff_false, E_sp, Ssp, Set.mem_setOf_eq] at h ⊢; exact h,
+            measure_empty]
+      simp_rw [hcongr]
+      exact lintegral_indicator_one (hSsp_meas.preimage (measurable_const.prodMk measurable_id))
     rw [hm, Measure.prod_apply_symm hSsp_meas]
     calc ∫⁻ z₂, stdGaussMeasure (n * k) {z₁ | (z₁, z₂) ∈ Ssp} ∂stdGaussMeasure (n * q)
         ≤ ∫⁻ _z₂, ENNReal.ofReal (Real.exp (-sε)) ∂stdGaussMeasure (n * q) := by
@@ -1088,7 +1102,7 @@ theorem blt_full_signal_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 1 
     have hfit_r : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec r)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec r)) = r := by
       have : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec r)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec r)) =
           A.mulVec (A⁻¹.mulVec r) := by
-        dsimp only [A]; rw [Matrix.add_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, add_comm]
+        dsimp only [A]; rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, add_comm]
       rw [this, Matrix.mulVec_mulVec, hA_r, Matrix.one_mulVec]
     have hfit : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y := by
       have : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) =
@@ -1099,25 +1113,25 @@ theorem blt_full_signal_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 1 
     have hsplit_s1 : ∑ j : Fin k, s₁ j * (X₁ᵀ.mulVec (A⁻¹.mulVec y) j - β₁ j) ^ 2 ≤
         2 * ∑ j : Fin k, s₁ j * (X₁ᵀ.mulVec (A⁻¹.mulVec y₁) j - β₁ j) ^ 2 +
         2 * ∑ j : Fin k, s₁ j * (X₁ᵀ.mulVec (A⁻¹.mulVec r) j) ^ 2 := by
-      have h := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin k))) fun j _ => by
-        have heq : X₁ᵀ.mulVec (A⁻¹.mulVec y) j - β₁ j =
-            (X₁ᵀ.mulVec (A⁻¹.mulVec y₁) j - β₁ j) + X₁ᵀ.mulVec (A⁻¹.mulVec r) j := by
-          dsimp only [y]; simp only [Matrix.mulVec_add, Pi.add_apply]; ring
-        rw [heq]; nlinarith [hs₁ j, sq_nonneg ((X₁ᵀ.mulVec (A⁻¹.mulVec y₁) j - β₁ j) - X₁ᵀ.mulVec (A⁻¹.mulVec r) j)]
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at h; exact h
+      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_le_sum fun j _ => ?_
+      have heq : X₁ᵀ.mulVec (A⁻¹.mulVec y) j - β₁ j =
+          (X₁ᵀ.mulVec (A⁻¹.mulVec y₁) j - β₁ j) + X₁ᵀ.mulVec (A⁻¹.mulVec r) j := by
+        dsimp only [y]; simp only [Matrix.mulVec_add, Pi.add_apply]; ring
+      rw [heq]; nlinarith [hs₁ j, sq_nonneg ((X₁ᵀ.mulVec (A⁻¹.mulVec y₁) j - β₁ j) - X₁ᵀ.mulVec (A⁻¹.mulVec r) j)]
     have hsplit_s2 : ∑ j : Fin q, s₂ j * (X₂ᵀ.mulVec (A⁻¹.mulVec y) j - β₂ j) ^ 2 ≤
         2 * ∑ j : Fin q, s₂ j * (X₂ᵀ.mulVec (A⁻¹.mulVec y₁) j) ^ 2 +
         2 * ∑ j : Fin q, s₂ j * (X₂ᵀ.mulVec (A⁻¹.mulVec r) j - β₂ j) ^ 2 := by
-      have h := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin q))) fun j _ => by
-        have heq : X₂ᵀ.mulVec (A⁻¹.mulVec y) j - β₂ j =
-            X₂ᵀ.mulVec (A⁻¹.mulVec y₁) j + (X₂ᵀ.mulVec (A⁻¹.mulVec r) j - β₂ j) := by
-          dsimp only [y]; simp only [Matrix.mulVec_add, Pi.add_apply]; ring
-        rw [heq]; nlinarith [hs₂ j, sq_nonneg (X₂ᵀ.mulVec (A⁻¹.mulVec y₁) j - (X₂ᵀ.mulVec (A⁻¹.mulVec r) j - β₂ j))]
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at h; exact h
+      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_le_sum fun j _ => ?_
+      have heq : X₂ᵀ.mulVec (A⁻¹.mulVec y) j - β₂ j =
+          X₂ᵀ.mulVec (A⁻¹.mulVec y₁) j + (X₂ᵀ.mulVec (A⁻¹.mulVec r) j - β₂ j) := by
+        dsimp only [y]; simp only [Matrix.mulVec_add, Pi.add_apply]; ring
+      rw [heq]; nlinarith [hs₂ j, sq_nonneg (X₂ᵀ.mulVec (A⁻¹.mulVec y₁) j - (X₂ᵀ.mulVec (A⁻¹.mulVec r) j - β₂ j))]
     exact hω ⟨hg1.1, hy_eq.symm ▸ hfit, by
       change ∑ j : Fin k, s₁ j * (X₁ᵀ.mulVec (A⁻¹.mulVec (X₁.mulVec β₁ + X₂.mulVec β₂ + σ • ω.2.2)) j - β₁ j) ^ 2 +
         ∑ j : Fin q, s₂ j * (X₂ᵀ.mulVec (A⁻¹.mulVec (X₁.mulVec β₁ + X₂.mulVec β₂ + σ • ω.2.2)) j - β₂ j) ^ 2 ≤ _
-      rw [hy_eq]; linarith [hg1.2.2, htail]⟩
+      rw [hy_eq]; linarith [hg1.2.2, htail, hsplit_s1, hsplit_s2]⟩
   have hbad : μ Goodᶜ ≤ ENNReal.ofReal (4 * Real.exp (-s₁t) + 5 * Real.exp (-s₂t) + 4 * Real.exp (-sε)) := by
     calc μ Goodᶜ
         ≤ μ (Good₁ᶜ ∪ E1 ∪ E2a ∪ E_r ∪ E_sp) := measure_mono hsub
@@ -1449,7 +1463,8 @@ theorem blt_tail_trace_lower_bound {n k q : ℕ} (hn : 1 ≤ n)
         _ = X₂ * ((Matrix.diagonal s₂)ᵀ * X₂ᵀ) := by rw [Matrix.transpose_transpose, Matrix.transpose_mul]
         _ = X₂ * Matrix.diagonal s₂ * X₂ᵀ := by rw [hDs, ← Matrix.mul_assoc]
     dsimp only [C]; change (A⁻¹ * M₂ * A⁻¹)ᵀ = _
-    rw [Matrix.transpose_mul, Matrix.transpose_mul, hAinv_symm.eq, hM2_symm.eq, Matrix.mul_assoc]
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, hAinv_symm.eq, hM2_symm.eq]
+    dsimp only [M₂]; simp only [Matrix.mul_assoc]
   have hC_psd : ∀ v : Fin n → ℝ, 0 ≤ dotProduct v (C.mulVec v) := fun v => by
     have heq : dotProduct v (C.mulVec v) =
         dotProduct (X₂ᵀ.mulVec (A⁻¹.mulVec v)) ((Matrix.diagonal s₂).mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec v))) := by
