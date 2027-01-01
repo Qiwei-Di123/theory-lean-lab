@@ -159,7 +159,9 @@ private lemma neg_jointSelGradAlpha_le {T : ℕ} (hT : 1 ≤ T) {α w : ℝ}
       unfold selDistVar
       exact mul_nonneg (div_nonneg (by linarith) h1p_pos.le)
         (by linarith [pow_le_one₀ hp0.le hp1.le (n := 2 * T)])
-    nlinarith [sq_nonneg u]
+    have h2 : u ^ 2 * (p / (1 + p)) * selDistVar T p ≤ u ^ 2 * (5 / 13 : ℝ) * selDistVar T p :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfrac (sq_nonneg u)) hd_nn
+    linarith only [h2]
   have hterm3 : u ^ 2 * ((1 - p) ^ 2 / (1 + p)) * ((T : ℝ) * p ^ (2 * T)) ≤
       u * ((T : ℝ) + 1) * B := by
     have hu2 : u ^ 2 ≤ u := by nlinarith
@@ -173,6 +175,7 @@ private lemma neg_jointSelGradAlpha_le {T : ℕ} (hT : 1 ≤ T) {α w : ℝ}
       nlinarith [show 0 ≤ B by dsimp only [B]; positivity]
     have hl : u ^ 2 * ((1 - p) ^ 2 / (1 + p)) ≤ u := by
       have := mul_le_mul hu2 hfrac (by positivity) hu0; linarith
+    rw [mul_assoc]
     exact mul_le_mul hl hT_le (by positivity) hu0
   linarith
 
@@ -461,7 +464,7 @@ theorem jointSel_from_unit_init_full_plateau {T : ℕ} (hT : 35 ≤ T) {η : ℝ
       1 + (7 / 96 : ℝ) * η * (k : ℝ) ≤ (sk.2.1 ^ 2)⁻¹ := by
     intro k
     induction k with
-    | zero => intro _; simp [Φ]
+    | zero => intro _; simp [Φ]; norm_num
     | succ m ih =>
         intro hall
         have hm := ih (fun j hj => hall j (Nat.lt_succ_of_lt hj))
@@ -542,13 +545,13 @@ theorem jointSel_from_unit_init_full_plateau {T : ℕ} (hT : 35 ≤ T) {η : ℝ
           pow_le_pow_left₀ hp0.le hp_hi (T + 1)
         have hA_lo : 1 / 6 ≤ A42MoESSM.selSigmoid sm.1 ^ (2 * T + 2) +
             selDistVar T (A42MoESSM.selSigmoid sm.1) := by
-          have := selDistVar_ge_one_sixth_a50 (by omega) hp0 hp_hi
-          linarith [pow_nonneg hp0.le (2 * T + 2)]
+          have hd := selDistVar_ge_one_sixth_a50 (T := T) (Nat.le_trans (by decide : 4 ≤ 35) hT) hp0 hp_hi
+          linarith only [hd, pow_nonneg hp0.le (2 * T + 2)]
         have hA_hi : A42MoESSM.selSigmoid sm.1 ^ (2 * T + 2) +
             selDistVar T (A42MoESSM.selSigmoid sm.1) ≤ 2 := by
           have h1 : A42MoESSM.selSigmoid sm.1 ^ (2 * T + 2) ≤ 1 := pow_le_one₀ hp0.le hp1.le
           have h2 : selDistVar T (A42MoESSM.selSigmoid sm.1) ≤ 1 := selDistVar_le_one_a50 hp0 hp1
-          linarith
+          linarith only [h1, h2]
         set gU := jointSelGradU T sm.1 (sm.2.1 * sm.2.2)
         have hgU_eq : gU = sm.2.1 ^ 2 * (A42MoESSM.selSigmoid sm.1 ^ (2 * T + 2) +
             selDistVar T (A42MoESSM.selSigmoid sm.1)) - A42MoESSM.selSigmoid sm.1 ^ (T + 1) := by
@@ -561,20 +564,51 @@ theorem jointSel_from_unit_init_full_plateau {T : ℕ} (hT : 35 ≤ T) {η : ℝ
           dsimp only [jointSelStep, gU]; rw [← hbc]
           exact Prod.ext rfl (Prod.ext (by ring) (by ring))
         rw [hstep_eq]
-        have hgU_hi : gU ≤ 2 := by rw [hgU_eq]; nlinarith [pow_nonneg hp0.le (T + 1), hB_le, hb_hi]
-        have hfac_nn : 0 ≤ 1 - η * gU := by nlinarith
+        have hgU_hi : gU ≤ 2 := by
+          rw [hgU_eq]
+          have hprod_hi : sm.2.1 ^ 2 * (A42MoESSM.selSigmoid sm.1 ^ (2 * T + 2) +
+              selDistVar T (A42MoESSM.selSigmoid sm.1)) ≤ (8 * B) * 2 :=
+            mul_le_mul hb_hi hA_hi (by linarith only [hA_lo]) (by positivity)
+          linarith only [hprod_hi, hB_le, pow_nonneg hp0.le (T + 1)]
+        have hηg_hi : η * gU ≤ 1 / 4 := by
+          rcases le_or_gt 0 gU with hg0 | hg_neg
+          · have := mul_le_mul hη_hi hgU_hi hg0 (by norm_num); linarith only [this]
+          · have : η * gU < 0 := mul_neg_of_pos_of_neg hη0 hg_neg; linarith only [this]
+        have hfac_nn : 0 ≤ 1 - η * gU := by linarith only [hηg_hi]
         have hb'_hi : (sm.2.1 * (1 - η * gU)) ^ 2 ≤ 8 * B := by
           rcases le_or_gt (6 * B) (sm.2.1 ^ 2) with hbig | hsmall
-          · have hgU_nn : 0 ≤ gU := by rw [hgU_eq]; nlinarith
-            have hsq1 : (1 - η * gU) ^ 2 ≤ 1 := by nlinarith
-            rw [mul_pow]; nlinarith
-          · have hgU_lo : -B ≤ gU := by rw [hgU_eq]; nlinarith
-            have hsq2 : (1 - η * gU) ^ 2 ≤ (21 / 20 : ℝ) ^ 2 := by nlinarith [hB_le]
-            rw [mul_pow]; nlinarith
+          · have hgU_nn : 0 ≤ gU := by
+              rw [hgU_eq]
+              have hm : (6 * B) * (1 / 6) ≤ sm.2.1 ^ 2 * (A42MoESSM.selSigmoid sm.1 ^ (2 * T + 2) +
+                  selDistVar T (A42MoESSM.selSigmoid sm.1)) :=
+                mul_le_mul hbig hA_lo (by norm_num) (sq_nonneg _)
+              linarith only [hm, hB_cur]
+            have hηg_nn : 0 ≤ η * gU := mul_nonneg hη0.le hgU_nn
+            have hsq1 : (1 - η * gU) ^ 2 ≤ 1 := by nlinarith only [hfac_nn, hηg_nn]
+            rw [mul_pow]
+            calc sm.2.1 ^ 2 * (1 - η * gU) ^ 2 ≤ sm.2.1 ^ 2 * 1 :=
+                  mul_le_mul_of_nonneg_left hsq1 (sq_nonneg _)
+              _ ≤ 8 * B := by linarith only [hb_hi]
+          · have hgU_lo : -B ≤ gU := by
+              rw [hgU_eq]
+              have hm : 0 ≤ sm.2.1 ^ 2 * (A42MoESSM.selSigmoid sm.1 ^ (2 * T + 2) +
+                  selDistVar T (A42MoESSM.selSigmoid sm.1)) :=
+                mul_nonneg (sq_nonneg _) (by linarith only [hA_lo])
+              linarith only [hm, hB_cur]
+            have hηg_lo : -(1 / 80 : ℝ) ≤ η * gU := by
+              have hm1 : η * (-B) ≤ η * gU := mul_le_mul_of_nonneg_left hgU_lo hη0.le
+              have hm2 : η * B ≤ (1 / 8 : ℝ) * (1 / 10) := mul_le_mul hη_hi hB_le hB_pos.le (by norm_num)
+              linarith only [hm1, hm2]
+            have hsq2 : (1 - η * gU) ^ 2 ≤ (21 / 20 : ℝ) ^ 2 := by nlinarith only [hfac_nn, hηg_lo]
+            rw [mul_pow]
+            calc sm.2.1 ^ 2 * (1 - η * gU) ^ 2 ≤ (6 * B) * (21 / 20 : ℝ) ^ 2 :=
+                  mul_le_mul hsmall.le hsq2 (sq_nonneg _) (by positivity)
+              _ ≤ 8 * B := by linarith only [hB_pos]
         have hα'_hi : sm.1 - η * jointSelGradAlpha T sm.1 sm.2.1 sm.2.2 ≤
             9 / 20 + η * ((m + 1 : ℕ) : ℝ) * M := by
-          have habs : -jointSelGradAlpha T sm.1 sm.2.1 sm.2.2 ≤ M := by linarith [(abs_le.mp hg_abs).1]
-          push_cast; nlinarith
+          have habs : -jointSelGradAlpha T sm.1 sm.2.1 sm.2.2 ≤ M := by linarith only [(abs_le.mp hg_abs).1]
+          have hm := mul_le_mul_of_nonneg_left habs hη0.le
+          push_cast; linarith only [hα_hi, hm]
         exact ⟨rfl, mul_nonneg hb0 hfac_nn, hb'_hi, hα'_hi⟩
   have hloss_ge : ∀ (α w : ℝ), α ≤ 1 / 2 → w ^ 2 ≤ 1 → 1 / 3 ≤ jointSelLoss T α w w := by
     intro α w hα hw1
@@ -582,14 +616,18 @@ theorem jointSel_from_unit_init_full_plateau {T : ℕ} (hT : 35 ≤ T) {η : ℝ
     have hp_hi : A42MoESSM.selSigmoid α ≤ 5 / 8 := selSigmoid_le_five_eighths_a50 hα
     have hprod : w * w * A42MoESSM.selSigmoid α ^ (T + 1) ≤ 1 / 10 := by
       have hpB : A42MoESSM.selSigmoid α ^ (T + 1) ≤ B := pow_le_pow_left₀ hp0.le hp_hi (T + 1)
-      have : w * w = w ^ 2 := by ring
-      rw [this]; nlinarith [pow_nonneg hp0.le (T + 1), sq_nonneg w, hB_le]
+      calc w * w * A42MoESSM.selSigmoid α ^ (T + 1)
+          = w ^ 2 * A42MoESSM.selSigmoid α ^ (T + 1) := by ring
+        _ ≤ 1 * B := mul_le_mul hw1 hpB (pow_nonneg hp0.le _) (by norm_num)
+        _ ≤ 1 / 10 := by linarith only [hB_le]
     have hd_nn : 0 ≤ (1 / 2 : ℝ) * (w * w) ^ 2 * selDistVar T (A42MoESSM.selSigmoid α) := by
       unfold selDistVar
       exact mul_nonneg (by positivity)
-        (mul_nonneg (div_nonneg (by linarith) (by linarith))
-          (by linarith [pow_le_one₀ hp0.le hp1.le (n := 2 * T)]))
-    unfold jointSelLoss; nlinarith
+        (mul_nonneg (div_nonneg (by linarith only [hp1]) (by linarith only [hp0]))
+          (by linarith only [pow_le_one₀ hp0.le hp1.le (n := 2 * T)]))
+    unfold jointSelLoss
+    have hlo : 9 / 10 ≤ 1 - w * w * A42MoESSM.selSigmoid α ^ (T + 1) := by linarith only [hprod]
+    nlinarith only [hlo, hd_nn]
   have hp0_all : ∀ t : ℕ, t ≤ t₀ →
       let s := (jointSelStep T η)^[t] (0, 1, 1)
       s.2.1 = s.2.2 ∧ 0 ≤ s.2.1 ∧ s.2.1 ^ 2 ≤ 1 ∧ s.1 ≤ 9 / 20 := fun t ht => by
@@ -643,64 +681,88 @@ lemma top1Load0_cases {s β : ℝ} (hβ : 0 < β) :
     (-β ≤ s ∧ s < β → top1Load0 s β = 1 / 2) ∧
     (s < -β → top1Load0 s β = 0) := by
   refine ⟨fun h => ?_, fun ⟨hlo, hhi⟩ => ?_, fun h => ?_⟩
-  · have h1 : 0 ≤ s + β := by linarith
-    have h2 : 0 ≤ s + -β := by linarith
-    unfold top1Load0
-    simp only [Fin.sum_univ_four, A42MoESSM.switchX, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, mul_one, mul_neg, h1, h2,
-      ↓reduceIte]
-    norm_num
-  · have h1 : 0 ≤ s + β := by linarith
-    have h2 : ¬ (0 ≤ s + -β) := by linarith
-    unfold top1Load0
-    simp only [Fin.sum_univ_four, A42MoESSM.switchX, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, mul_one, mul_neg, h1, h2,
-      ↓reduceIte]
-    norm_num
-  · have h1 : ¬ (0 ≤ s + β) := by linarith
-    have h2 : ¬ (0 ≤ s + -β) := by linarith
-    unfold top1Load0
-    simp only [Fin.sum_univ_four, A42MoESSM.switchX, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, mul_one, mul_neg, h1, h2,
-      ↓reduceIte]
-    norm_num
+  · have h1 : 0 ≤ s + β * 1 := by linarith
+    have h2 : 0 ≤ s + β * (-1) := by linarith
+    unfold top1Load0; rw [Fin.sum_univ_four]
+    change (1 / 4 : ℝ) * ((if 0 ≤ s + β * 1 then 1 else 0) + (if 0 ≤ s + β * 1 then 1 else 0) +
+      (if 0 ≤ s + β * (-1) then 1 else 0) + (if 0 ≤ s + β * (-1) then 1 else 0)) = 1
+    rw [if_pos h1, if_pos h2]; norm_num
+  · have h1 : 0 ≤ s + β * 1 := by linarith
+    have h2 : ¬ (0 ≤ s + β * (-1)) := by linarith
+    unfold top1Load0; rw [Fin.sum_univ_four]
+    change (1 / 4 : ℝ) * ((if 0 ≤ s + β * 1 then 1 else 0) + (if 0 ≤ s + β * 1 then 1 else 0) +
+      (if 0 ≤ s + β * (-1) then 1 else 0) + (if 0 ≤ s + β * (-1) then 1 else 0)) = 1 / 2
+    rw [if_pos h1, if_neg h2]; norm_num
+  · have h1 : ¬ (0 ≤ s + β * 1) := by linarith
+    have h2 : ¬ (0 ≤ s + β * (-1)) := by linarith
+    unfold top1Load0; rw [Fin.sum_univ_four]
+    change (1 / 4 : ℝ) * ((if 0 ≤ s + β * 1 then 1 else 0) + (if 0 ≤ s + β * 1 then 1 else 0) +
+      (if 0 ≤ s + β * (-1) then 1 else 0) + (if 0 ≤ s + β * (-1) then 1 else 0)) = 0
+    rw [if_neg h1, if_neg h2]; norm_num
 
 lemma deepseekMoEStep_collapse0 {r0 β γ η b w0 w1 : ℝ} (hβ : 0 < β) (h : β ≤ r0 + b) :
     deepseekMoEStep r0 β γ η (b, w0, w1) = (b - γ, w0 - η * w0, w1) := by
-  have h1 : 0 ≤ r0 + b + β := by linarith
-  have h2 : 0 ≤ r0 + b + -β := by linarith
+  have h1 : 0 ≤ r0 + b + β * 1 := by linarith
+  have h2 : 0 ≤ r0 + b + β * (-1) := by linarith
   have hl := (top1Load0_cases hβ).1 h
-  unfold deepseekMoEStep; dsimp only
-  rw [hl]
-  simp only [Fin.sum_univ_four, A42MoESSM.switchX, A42MoESSM.switchY, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, h1, h2,
-    mul_one, mul_neg, ↓reduceIte]
+  unfold deepseekMoEStep; dsimp only; rw [hl]
+  rw [Fin.sum_univ_four, Fin.sum_univ_four]
+  change (b + γ * (1 - 2 * 1),
+    w0 - η * ((1 / 4 : ℝ) * (
+      (if 0 ≤ r0 + b + β * 1 then (w0 * 1 - 1) * 1 else 0) +
+      (if 0 ≤ r0 + b + β * 1 then (w0 * (-1) - (-1)) * (-1) else 0) +
+      (if 0 ≤ r0 + b + β * (-1) then (w0 * 1 - (-1)) * 1 else 0) +
+      (if 0 ≤ r0 + b + β * (-1) then (w0 * (-1) - 1) * (-1) else 0))),
+    w1 - η * ((1 / 4 : ℝ) * (
+      (if 0 ≤ r0 + b + β * 1 then 0 else (w1 * 1 - 1) * 1) +
+      (if 0 ≤ r0 + b + β * 1 then 0 else (w1 * (-1) - (-1)) * (-1)) +
+      (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * 1 - (-1)) * 1) +
+      (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * (-1) - 1) * (-1))))) = _
+  rw [if_pos h1, if_pos h2]
   exact Prod.ext (by ring) (Prod.ext (by ring) (by ring))
 
 lemma deepseekMoEStep_collapse1 {r0 β γ η b w0 w1 : ℝ} (hβ : 0 < β) (h : r0 + b < -β) :
     deepseekMoEStep r0 β γ η (b, w0, w1) = (b + γ, w0, w1 - η * w1) := by
-  have h1 : ¬ (0 ≤ r0 + b + β) := by linarith
-  have h2 : ¬ (0 ≤ r0 + b + -β) := by linarith
+  have h1 : ¬ (0 ≤ r0 + b + β * 1) := by linarith
+  have h2 : ¬ (0 ≤ r0 + b + β * (-1)) := by linarith
   have hl := (top1Load0_cases hβ).2.2 h
-  unfold deepseekMoEStep; dsimp only
-  rw [hl]
-  simp only [Fin.sum_univ_four, A42MoESSM.switchX, A42MoESSM.switchY, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, h1, h2,
-    mul_one, mul_neg, ↓reduceIte]
+  unfold deepseekMoEStep; dsimp only; rw [hl]
+  rw [Fin.sum_univ_four, Fin.sum_univ_four]
+  change (b + γ * (1 - 2 * 0),
+    w0 - η * ((1 / 4 : ℝ) * (
+      (if 0 ≤ r0 + b + β * 1 then (w0 * 1 - 1) * 1 else 0) +
+      (if 0 ≤ r0 + b + β * 1 then (w0 * (-1) - (-1)) * (-1) else 0) +
+      (if 0 ≤ r0 + b + β * (-1) then (w0 * 1 - (-1)) * 1 else 0) +
+      (if 0 ≤ r0 + b + β * (-1) then (w0 * (-1) - 1) * (-1) else 0))),
+    w1 - η * ((1 / 4 : ℝ) * (
+      (if 0 ≤ r0 + b + β * 1 then 0 else (w1 * 1 - 1) * 1) +
+      (if 0 ≤ r0 + b + β * 1 then 0 else (w1 * (-1) - (-1)) * (-1)) +
+      (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * 1 - (-1)) * 1) +
+      (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * (-1) - 1) * (-1))))) = _
+  rw [if_neg h1, if_neg h2]
   exact Prod.ext (by ring) (Prod.ext (by ring) (by ring))
 
 lemma deepseekMoEStep_active {r0 β γ η b w0 w1 : ℝ} (hβ : 0 < β)
     (hlo : -β ≤ r0 + b) (hhi : r0 + b < β) :
     deepseekMoEStep r0 β γ η (b, w0, w1) =
       (b, w0 - η * ((w0 - 1) / 2), w1 - η * ((w1 + 1) / 2)) := by
-  have h1 : 0 ≤ r0 + b + β := by linarith
-  have h2 : ¬ (0 ≤ r0 + b + -β) := by linarith
+  have h1 : 0 ≤ r0 + b + β * 1 := by linarith
+  have h2 : ¬ (0 ≤ r0 + b + β * (-1)) := by linarith
   have hl := (top1Load0_cases hβ).2.1 ⟨hlo, hhi⟩
-  unfold deepseekMoEStep; dsimp only
-  rw [hl]
-  simp only [Fin.sum_univ_four, A42MoESSM.switchX, A42MoESSM.switchY, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, h1, h2,
-    mul_one, mul_neg, ↓reduceIte]
+  unfold deepseekMoEStep; dsimp only; rw [hl]
+  rw [Fin.sum_univ_four, Fin.sum_univ_four]
+  change (b + γ * (1 - 2 * (1 / 2)),
+    w0 - η * ((1 / 4 : ℝ) * (
+      (if 0 ≤ r0 + b + β * 1 then (w0 * 1 - 1) * 1 else 0) +
+      (if 0 ≤ r0 + b + β * 1 then (w0 * (-1) - (-1)) * (-1) else 0) +
+      (if 0 ≤ r0 + b + β * (-1) then (w0 * 1 - (-1)) * 1 else 0) +
+      (if 0 ≤ r0 + b + β * (-1) then (w0 * (-1) - 1) * (-1) else 0))),
+    w1 - η * ((1 / 4 : ℝ) * (
+      (if 0 ≤ r0 + b + β * 1 then 0 else (w1 * 1 - 1) * 1) +
+      (if 0 ≤ r0 + b + β * 1 then 0 else (w1 * (-1) - (-1)) * (-1)) +
+      (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * 1 - (-1)) * 1) +
+      (if 0 ≤ r0 + b + β * (-1) then 0 else (w1 * (-1) - 1) * (-1))))) = _
+  rw [if_pos h1, if_neg h2]
   exact Prod.ext (by ring) (Prod.ext (by ring) (by ring))
 
 /-- **A50 Theorem 2a (DeepSeek-V3 Auxiliary-Loss-Free Bias Balancing Global Escape & Convergence)**:
@@ -742,7 +804,7 @@ theorem deepseek_bias_bal_top1_moe_global_conv {r0 β γ η b0 w0 w1 : ℝ}
               rw [Function.iterate_succ_apply']
               rcases h : (deepseekMoEStep r0 β γ η)^[m] (b0, w0, w1) with ⟨bm, um0, um1⟩
               rw [h] at hm; dsimp only at hm
-              have hge : β ≤ r0 + bm := by rw [hm]; exact hall m (Nat.lt_succ_self m)
+              have hge : β ≤ r0 + bm := by rw [hm]; linarith [hall m (Nat.lt_succ_self m)]
               rw [deepseekMoEStep_collapse0 hβ hge, hm]; dsimp only; push_cast; ring
         have hex_lt : ∃ k : ℕ, r0 + b0 - γ * (k : ℝ) < β := by
           refine ⟨Nat.ceil ((r0 + b0 - β) / γ) + 1, ?_⟩
@@ -777,7 +839,7 @@ theorem deepseek_bias_bal_top1_moe_global_conv {r0 β γ η b0 w0 w1 : ℝ}
             rw [Function.iterate_succ_apply']
             rcases h : (deepseekMoEStep r0 β γ η)^[m] (b0, w0, w1) with ⟨bm, um0, um1⟩
             rw [h] at hm; dsimp only at hm
-            have hcol : r0 + bm < -β := by rw [hm]; exact hall m (Nat.lt_succ_self m)
+            have hcol : r0 + bm < -β := by rw [hm]; linarith [hall m (Nat.lt_succ_self m)]
             rw [deepseekMoEStep_collapse1 hβ hcol, hm]; dsimp only; push_cast; ring
       have hex_ge : ∃ k : ℕ, -β ≤ r0 + b0 + γ * (k : ℝ) := by
         refine ⟨Nat.ceil ((-β - (r0 + b0)) / γ) + 1, ?_⟩
