@@ -360,4 +360,5 @@ import TheoryLab.NNSubRiemannian.A56SwiGLUCoupledEoSCycle
 import TheoryLab.NNSubRiemannian.M49FactoredUnbalancedEoSAndBalancing
 import TheoryLab.NNSubRiemannian.D56AllKStaircaseGlobalWellPosed
 import TheoryLab.NNSubRiemannian.O61MomentumFiniteNSMuon
+import TheoryLab.NNSubRiemannian.A57SwiGLUUncondEoSCrossing
 
