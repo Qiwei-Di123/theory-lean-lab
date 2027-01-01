@@ -447,7 +447,6 @@ theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
       change adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 1 + 1) = _
       rw [adam1DNd]; dsimp only
       rw [hg1, show adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 1) = tr (3 * k + 1) from rfl, hstep1]
-      dsimp only
       rw [show (1 / 4 : ℝ) * vA + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB by dsimp only [vB]; ring]
     have hstep3 : tr (3 * (k + 1)) =
         ((tr (3 * k + 2)).1 - η * (-1) / (Real.sqrt (vB / 4 + 3 / 4) + ε),
@@ -456,7 +455,6 @@ theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
       rw [this]; change adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 2 + 1) = _
       rw [adam1DNd]; dsimp only
       rw [hg2, show adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 2) = tr (3 * k + 2) from rfl, hstep2]
-      dsimp only
       rw [show (1 / 4 : ℝ) * vB + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB / 4 + 3 / 4 by ring]
     set vC := vB / 4 + 3 / 4
     have hvC_lo : 1 ≤ vC := by dsimp only [vC]; linarith
@@ -559,7 +557,6 @@ theorem rkk_amsgrad_rescue {ε η x₀ v₀ : ℝ}
       change amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 1 + 1) = _
       rw [amsgrad1D]; dsimp only
       rw [hg1, show amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 1) = tr (3 * k + 1) from rfl, hstep1]
-      dsimp only
       have h2 : (1 / 4 : ℝ) * vA + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB := by dsimp only [vB]; ring
       rw [h2, hvhB]
     have hstep3 : tr (3 * (k + 1)) =
@@ -568,7 +565,6 @@ theorem rkk_amsgrad_rescue {ε η x₀ v₀ : ℝ}
       rw [this]; change amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 2 + 1) = _
       rw [amsgrad1D]; dsimp only
       rw [hg2, show amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 2) = tr (3 * k + 2) from rfl, hstep2]
-      dsimp only
       have h3 : (1 / 4 : ℝ) * vB + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vC := by dsimp only [vC]; ring
       rw [h3, hvhC]
     refine ⟨by rw [hstep3]; exact ⟨hvC_lo, hvC_hi, hvhA_hi⟩, ?_⟩
@@ -780,7 +776,7 @@ lemma amsState_invariants {d n T : ℕ} {g : Fin n → (Fin d → ℝ) → (Fin 
             have hab := hGb (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i
             calc _ = |g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i| ^ 2 := (sq_abs _).symm
               _ ≤ G ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hab 2
-          have hv'le : β₂ * (amsRun g β₁ β₂ ε η x₀ ω k).v i + (1 - β₂) * g (ω ⟨k, hk⟩) _ i ^ 2 ≤ G ^ 2 := by
+          have hv'le : β₂ * (amsRun g β₁ β₂ ε η x₀ ω k).v i + (1 - β₂) * g (ω ⟨k, hk⟩) (amsRun g β₁ β₂ ε η x₀ ω k).x i ^ 2 ≤ G ^ 2 := by
             linarith [mul_le_mul_of_nonneg_left (hv i).2 hβ2_0, mul_le_mul_of_nonneg_left hgsq (by linarith : 0 ≤ 1 - β₂)]
           exact ⟨le_trans (hvh i).1 (le_max_left _ _), max_le (hvh i).2 hv'le⟩
       · exact ih
@@ -853,6 +849,7 @@ lemma amsgrad_m_sum_le_g_sum {d n T : ℕ} (g : Fin n → (Fin d → ℝ) → (F
 For ANY lower-bounded `L`-smooth (possibly non-convex!) loss `f` and ANY finite-sum unbiased oracle `g`
 with `|g_j(x)_i| ≤ G` and variance `≤ σ²`, causal delayed-`AMSGrad` achieves the exact non-asymptotic
 `O(1 / (η T) + η σ²)` stationarity rate! -/
+set_option maxHeartbeats 400000 in
 theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
     (hn : 0 < n) (hT : 0 < T)
     (f : (Fin d → ℝ) → ℝ) (gradF : (Fin d → ℝ) → (Fin d → ℝ))
@@ -942,10 +939,12 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
       ext i
       have ht_lt : t.val < T := t.isLt
       simp only [Pi.sub_apply, Pi.add_apply, zOf, pPrev, vhPrev, pOf, gt, pt, dpt, zt, st]
-      simp only [amsRun, ht_lt, dite_true, amsStep, α]
-      cases t.val
-      · simp only [amsRun, Pi.zero_apply]; field_simp [h1mβ_pos.ne']; ring
-      · field_simp [h1mβ_pos.ne']; ring
+      by_cases ht0 : t.val = 0
+      · rw [ht0]; simp only [amsRun, show (0 : ℕ) < T by omega, dite_true, amsStep, Pi.zero_apply, α]
+        field_simp [h1mβ_pos.ne']; ring
+      · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero ht0
+        rw [hk]; simp only [amsRun, show k + 1 < T by omega, dite_true, amsStep, α]
+        field_simp [h1mβ_pos.ne']; ring
     have hdesc := hL_desc zt (zOf ω (t.val + 1))
     rw [hdz] at hdesc
     have hsplit1 : vdot (gradF zt) ((fun i => -η * (pt i * gt i)) + (fun i => α * η * (dpt i * st.m i))) =
@@ -1041,21 +1040,24 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
       have h1 := sqNorm_add_le (fun i => -η * (pt i * gt i)) (fun i => α * η * (dpt i * st.m i))
       have h2 : sqNorm (fun i => -η * (pt i * gt i)) ≤ η ^ 2 * pHi ^ 2 * sqNorm gt := by
         unfold sqNorm; rw [Finset.mul_sum]; refine Finset.sum_le_sum fun i _ => ?_
-        have hp2 : pt i ^ 2 ≤ pHi ^ 2 := by nlinarith [(hp_b i).1, (hp_b i).2]
+        have hp2 : pt i ^ 2 ≤ pHi ^ 2 := pow_le_pow_left₀ (le_trans hpLo_pos.le (hp_b i).1) (hp_b i).2 2
         calc (-η * (pt i * gt i)) ^ 2 = η ^ 2 * pt i ^ 2 * gt i ^ 2 := by ring
           _ ≤ η ^ 2 * pHi ^ 2 * gt i ^ 2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hp2 (sq_nonneg η)) (sq_nonneg _)
       have h3 : sqNorm (fun i => α * η * (dpt i * st.m i)) ≤
           α ^ 2 * η ^ 2 * pHi * G ^ 2 * ∑ i : Fin d, dpt i := by
         unfold sqNorm; rw [Finset.mul_sum]; refine Finset.sum_le_sum fun i _ => ?_
-        have hdsq : dpt i ^ 2 ≤ pHi * dpt i := by nlinarith [hdpt_nn i, hdpt_le i]
-        have hmsq : st.m i ^ 2 ≤ G ^ 2 := by nlinarith [sq_abs (st.m i), hinv.1 i]
+        have hdsq : dpt i ^ 2 ≤ pHi * dpt i := by rw [sq]; exact mul_le_mul_of_nonneg_right (hdpt_le i) (hdpt_nn i)
+        have hmsq : st.m i ^ 2 ≤ G ^ 2 := by
+          calc st.m i ^ 2 = |st.m i| ^ 2 := (sq_abs _).symm
+            _ ≤ G ^ 2 := pow_le_pow_left₀ (abs_nonneg _) (hinv.1 i) 2
         have : (α * η * (dpt i * st.m i)) ^ 2 = α ^ 2 * η ^ 2 * (dpt i ^ 2 * st.m i ^ 2) := by ring
         rw [this]
         have hprod : dpt i ^ 2 * st.m i ^ 2 ≤ pHi * dpt i * G ^ 2 :=
           mul_le_mul hdsq hmsq (sq_nonneg _) (by positivity)
         have := mul_le_mul_of_nonneg_left hprod (mul_nonneg (sq_nonneg α) (sq_nonneg η))
         linarith
-      nlinarith
+      have hL2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ L / 2)
+      linarith [mul_le_mul_of_nonneg_left h2 hL_nn, mul_le_mul_of_nonneg_left h3 hL_nn]
     linarith [hdesc, hsplit1, hA, hB, hC1, hD1, hD2, hquad]
   -- Telescoping sum over `t : Fin T` for each `ω`!
   have hsum_ω : ∀ ω : Fin T → Fin n,
@@ -1362,8 +1364,8 @@ theorem amsgrad_delayed_deterministic_conv {d T : ℕ} (hT : 0 < T)
     (fun x i => by simp) (fun _ => hGb) (fun x => by simp [sqNorm]) hη_L1 hη_L2 x₀
   have hsing : ∀ t : Fin T,
       expFinNT (fun ω : Fin T → Fin 1 =>
-        sqNorm (gradF (amsRun (fun (_ : Fin 1) => gradF) β₁ β₂ ε η x₀ ω t.val).x)) =
-      sqNorm (gradF (amsRun (fun (_ : Fin 1) => gradF) β₁ β₂ ε η x₀ (fun _ => 0) t.val).x) := fun t => by
+        sqNorm (gradF (amsRun (T := T) (fun (_ : Fin 1) => gradF) β₁ β₂ ε η x₀ ω t.val).x)) =
+      sqNorm (gradF (amsRun (T := T) (fun (_ : Fin 1) => gradF) β₁ β₂ ε η x₀ (fun _ => 0) t.val).x) := fun t => by
     unfold expFinNT
     have huniq : (Finset.univ : Finset (Fin T → Fin 1)) = {fun _ => 0} := by
       ext ω; simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
@@ -1382,7 +1384,7 @@ private lemma one_sub_cos_descent (x y : ℝ) :
     have h1 := ((hasDerivAt_id t).sub_const x).const_mul (Real.sin x)
     have h2 := (((hasDerivAt_id t).sub_const x).pow 2).const_mul (1 / 2 : ℝ)
     have h3 := (Real.hasDerivAt_cos t).const_sub 1
-    exact (((h1.const_add (1 - Real.cos x)).add h2).sub h3).congr_deriv (by dsimp only [g']; push_cast; ring)
+    exact (((h1.const_add (1 - Real.cos x)).add h2).sub h3).congr_deriv (by dsimp only [g', id]; push_cast; ring)
   have hg'_d : ∀ t, HasDerivAt g' (1 - Real.cos t) t := fun t => by
     have h1 := ((hasDerivAt_id t).sub_const x).const_add (Real.sin x)
     exact (h1.sub (Real.hasDerivAt_sin t)).congr_deriv (by ring)
@@ -1460,21 +1462,24 @@ theorem o53_stoch_adam_rkk_signgd_witness :
     (fun x => by dsimp only [f]; linarith [Real.cos_le_one (x 0), Real.cos_le_one (x 1)])
     (fun x y => by
       dsimp only [f, gradF, vdot, sqNorm]
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Pi.sub_apply]
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.sub_apply]
       linarith [one_sub_cos_descent (x 0) (y 0), one_sub_cos_descent (x 1) (y 1)])
     (fun x y => by
       dsimp only [gradF, sqNorm]
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Pi.sub_apply]
-      have h0 : |Real.sin (y 0) - Real.sin (x 0)| ≤ |y 0 - x 0| := abs_sin_sub_sin_le' _ _
-      have h1' : |Real.sin (y 1) - Real.sin (x 1)| ≤ |y 1 - x 1| := abs_sin_sub_sin_le' _ _
-      nlinarith [sq_abs (Real.sin (y 0) - Real.sin (x 0)), sq_abs (y 0 - x 0),
-        sq_abs (Real.sin (y 1) - Real.sin (x 1)), sq_abs (y 1 - x 1)])
-    (fun x i => by fin_cases i <;> (simp [g, gradF, Fin.sum_univ_two]; ring))
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.sub_apply]
+      have hs0 : (Real.sin (y 0) - Real.sin (x 0)) ^ 2 ≤ (y 0 - x 0) ^ 2 := by
+        rw [← sq_abs (Real.sin (y 0) - Real.sin (x 0)), ← sq_abs (y 0 - x 0)]
+        exact pow_le_pow_left₀ (abs_nonneg _) (abs_sin_sub_sin_le' _ _) 2
+      have hs1 : (Real.sin (y 1) - Real.sin (x 1)) ^ 2 ≤ (y 1 - x 1) ^ 2 := by
+        rw [← sq_abs (Real.sin (y 1) - Real.sin (x 1)), ← sq_abs (y 1 - x 1)]
+        exact pow_le_pow_left₀ (abs_nonneg _) (abs_sin_sub_sin_le' _ _) 2
+      linarith)
+    (fun x i => by fin_cases i; · simp [g, gradF, Fin.sum_univ_two]; ring; · simp [g, gradF, Fin.sum_univ_two])
     (fun j x i => by
       fin_cases j <;> fin_cases i <;> simp [g]
-      · linarith [abs_le.mp (Real.abs_sin_le_one (x 0))]
+      · rw [abs_le]; exact ⟨by linarith [Real.neg_one_le_sin (x 0)], by linarith [Real.sin_le_one (x 0)]⟩
       · exact le_trans (Real.abs_sin_le_one (x 1)) (by norm_num)
-      · linarith [abs_le.mp (Real.abs_sin_le_one (x 0))]
+      · rw [abs_le]; exact ⟨by linarith [Real.neg_one_le_sin (x 0)], by linarith [Real.sin_le_one (x 0)]⟩
       · exact le_trans (Real.abs_sin_le_one (x 1)) (by norm_num))
     (fun x => by simp [g, gradF, sqNorm, Fin.sum_univ_two]; norm_num)
     (by norm_num) (by norm_num) x0
