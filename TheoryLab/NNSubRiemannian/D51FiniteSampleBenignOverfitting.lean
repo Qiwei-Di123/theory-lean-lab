@@ -45,9 +45,9 @@ upgrading `D47`'s Silverstein effective-rank bounds to a **100% finite-sample, n
      `O(σ² (k/n + n/R_k(Σ)))`)!
 
 5. **Concrete Quantitative Witness (`d51_benign_overfitting_witness`)**:
-   - `k = 1, n = 1000, q = 10⁶, s₁ = ![1], s₂ = fun _ => 10⁻⁶, β₁ = ![1], σ = 1`:
-     exact `S_k = 1, L₂ = Q_k = 10⁻⁶, r_k = R_k = 10⁶`, `λ = 0` exact interpolation of `1000`
-     noisy labels in `1,000,001` dimensions with strictly positive probability `≥ 1 - 7 e^{-2} > 0`!
+   - `k = 1, n = 2000, q = 2,000,000, s₁ = ![1], s₂ = fun _ => 1/(2×10⁶), β₁ = ![1], σ = 1`:
+     exact `S_k = 1, L₂ = Q_k = 5×10⁻⁷, r_k = R_k = 2×10⁶`, `λ = 0` exact interpolation of `2000`
+     noisy labels in `2,000,001` dimensions with excess risk `≤ 1` and probability `≥ 1 - 7 e^{-2} > 0`!
 -/
 
 open scoped BigOperators Matrix ENNReal
@@ -1188,7 +1188,9 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
       exact mul_le_of_le_one_left hnn hfrac
     have hB1' : ∑ j : Fin k, s₁ j * ((1 + M)⁻¹.mulVec β₁) j ^ 2 ≤
         9 * (S_k ^ 2 / (n : ℝ) ^ 2) * ∑ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2 := by
-      convert hB1 using 2; ext j; simp [b₁_sig]
+      have heq_b1 : ∑ j : Fin k, s₁ j * ((1 + M)⁻¹.mulVec β₁) j ^ 2 = ∑ j : Fin k, s₁ j * b₁_sig j ^ 2 :=
+        Finset.sum_congr rfl fun j _ => by simp [b₁_sig]
+      rwa [heq_b1]
     calc ∑ j : Fin q, s₂ j * b₂_sig j ^ 2
         ≤ L₂ * dotProduct u (A₂.mulVec u) := hsum_eq ▸ hle_L₂
       _ ≤ L₂ * ((3 * S_k / 2) * euclNormSq u) := mul_le_mul_of_nonneg_left (hX₂_sw u).2 hL₂
