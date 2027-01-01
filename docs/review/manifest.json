@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "32b5cab",
-  "commit_date": "2027-01-01 10:15:09 +0000",
-  "generated_at": "2027-01-01 10:21 UTC",
+  "commit_sha": "6dbf482",
+  "commit_date": "2027-01-01 10:32:58 +0000",
+  "generated_at": "2027-01-01 10:38 UTC",
   "integrity_passed": true,
-  "total_lean_files": 335,
-  "total_lines": 354576,
-  "total_theorems": 2423,
-  "total_lemmas": 1792,
+  "total_lean_files": 336,
+  "total_lines": 355118,
+  "total_theorems": 2433,
+  "total_lemmas": 1794,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 51,
     "O": 59,
     "D": 52,
-    "M": 47
+    "M": 48
   },
   "recent_modules": [
+    {
+      "id": "M44",
+      "title": "M44 (`M-5` | `M40 × C01 × A04 × O03`): — Dynamic Duplicate-Token Conflicting-Target Induction-Head GD: — Finite Bayes Equilibrium `δ* = log(p/r)`, Sharp `η = 8` Period-2 EoS Cycle,",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/M44DynamicDuplicateTokenAndEoS.lean"
+    },
     {
       "id": "A51",
       "title": "A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Discrete-GD Convergence (Incl. `β₀ = 0` & `w₀ = w₁ = 0` Escape), — Exact",
@@ -71,26 +77,20 @@
       "title": "A49 (`A-4` | `A48`): — `SwiGLU` Conditional-Selection Sign-Asymmetry Dichotomy, — Phase-0 Escape from `s₀ = 0` (`∀ c₀ > 0, s₀ ≥ 0`), and Wrong-Sign `L > 1/8` Linear-Collapse Trap",
       "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/A49SwiGLUSignDichotomyAndPhase0.lean"
-    },
-    {
-      "id": "D49",
-      "title": "D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy Ridge Regression Excess Risk & Exact Minimax `p / n` Variance",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/D49RandomDesignRidgeNoise.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 210.1,
-      "est_tokens": 59898
+      "size_kb": 209.8,
+      "est_tokens": 59812
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 27.5,
-      "est_tokens": 7676
+      "size_kb": 26.9,
+      "est_tokens": 7541
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 279.6,
-      "est_tokens": 76004
+      "size_kb": 283.3,
+      "est_tokens": 77023
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1404.3,
-      "est_tokens": 383152
+      "size_kb": 1408.0,
+      "est_tokens": 384172
     }
   }
 }

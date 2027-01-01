@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `32b5cab`, committed `2027-01-01 10:15:09 +0000`)
-- **Generated**: `2027-01-01 10:21 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 335 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `335` Lean files (`354,576` lines), **`2423`** public `theorem` declarations, **`1792`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=59 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6dbf482`, committed `2027-01-01 10:32:58 +0000`)
+- **Generated**: `2027-01-01 10:38 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 336 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `336` Lean files (`355,118` lines), **`2433`** public `theorem` declarations, **`1794`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=59 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
 
 ---
-## All 242 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 243 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -20404,7 +20404,7 @@ theorem d50_all_k_staircase_witness :
 
 ```
 
-## === Pillar `M` (47 modules) ===
+## === Pillar `M` (48 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -25359,5 +25359,76 @@ theorem m43_relu_ntk_eigen_scaling_witness :
       1 / (2560000 * Real.pi ^ 4) ≤ lam 4 ∧ lam 4 ≤ 1 / 16) ∧
     (((5 : ℝ) - 1) / 4 = 1 ∧ ((5 : ℝ) - 1) / 2 = 2 ∧
       (1 : ℝ) < 2 ∧ (2 : ℝ) ^ (-(2 : ℝ)) < (2 : ℝ) ^ (-(1 : ℝ)))
+
+```
+
+### `M44` — M44 (`M-5` | `M40 × C01 × A04 × O03`): — Dynamic Duplicate-Token Conflicting-Target Induction-Head GD: — Finite Bayes Equilibrium `δ* = log(p/r)`, Sharp `η = 8` Period-2 EoS Cycle,
+*File*: `TheoryLab/NNSubRiemannian/M44DynamicDuplicateTokenAndEoS.lean` (542 lines | 10 theorems, 2 lemmas, 4 defs)
+
+```lean
+theorem dupLogitCE_eq_entropy_add_kl {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
+    let π := p / (p + r)
+    binEntropy π ≤ dupLogitCE p r δ ∧
+    (dupLogitCE p r δ = binEntropy π ↔ δ = Real.log (p / r))
+
+theorem hasDerivAt_dupLogitCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
+    let π := p / (p + r)
+    HasDerivAt (dupLogitCE p r) (selSigmoid δ - π) δ ∧
+    HasDerivAt (fun x => selSigmoid x - π) (selSigmoid δ * (1 - selSigmoid δ)) δ ∧
+    0 < selSigmoid δ * (1 - selSigmoid δ) ∧
+    selSigmoid δ * (1 - selSigmoid δ) ≤ 1 / 4
+
+theorem dupLogitCE_gd_global_conv {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
+    (hη0 : 0 < η) (hη8 : η < 8) (δ₀ : ℝ) :
+    let π := p / (p + r)
+    let δ := fun t : ℕ => (dupLogitGDStep p r η)^[t] δ₀
+    (∀ t : ℕ, dupLogitCE p r (δ (t + 1)) ≤ dupLogitCE p r (δ t) -
+      η * (1 - η / 8) * (selSigmoid (δ t) - π) ^ 2) ∧
+    Tendsto δ atTop (nhds (Real.log (p / r))) ∧
+    Tendsto (fun t => dupLogitCE p r (δ t)) atTop (nhds (binEntropy π)) ∧
+    (r < p → ∃ T : ℕ, ∀ t ≥ T, 0 < δ t)
+
+theorem dupLogitCE_eos_period2_counterexample {η : ℝ} (hη : 8 < η) :
+    ∃ δp > 0,
+      dupLogitGDStep 1 1 η δp = -δp ∧
+      dupLogitGDStep 1 1 η (-δp) = δp ∧
+      (∀ t : ℕ, (dupLogitGDStep 1 1 η)^[t] δp = if t % 2 = 0 then δp else -δp) ∧
+      (∀ t : ℕ, binEntropy (1 / 2) < dupLogitCE 1 1 ((dupLogitGDStep 1 1 η)^[t] δp))
+
+theorem hasDerivAt_factoredDupCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w : ℝ) :
+    let π := p / (p + r)
+    HasDerivAt (fun a => dupLogitCE p r (w * a)) (w * (selSigmoid (w * α) - π)) α ∧
+    HasDerivAt (fun u => dupLogitCE p r (u * α)) (α * (selSigmoid (w * α) - π)) w
+
+theorem factoredDup_imbalance_const {p r : ℝ} (α w : ℝ → ℝ)
+    (hα : ∀ t, HasDerivAt α (-w t * (selSigmoid (w t * α t) - p / (p + r))) t)
+    (hw : ∀ t, HasDerivAt w (-α t * (selSigmoid (w t * α t) - p / (p + r))) t) (t : ℝ) :
+    α t ^ 2 - w t ^ 2 = α 0 ^ 2 - w 0 ^ 2
+
+theorem dupDistractorCE_decomp {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 ≤ M) (a₁ a₂ : ℝ) :
+    dupDistractorCE p r M a₁ a₂ =
+      dupLogitCE p r (a₁ - a₂) + Real.log (1 + M / (Real.exp a₁ + Real.exp a₂))
+
+theorem dupDistractorCE_no_finite_min {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 < M) (a₁ a₂ : ℝ) :
+    binEntropy (p / (p + r)) < dupDistractorCE p r M a₁ a₂
+
+theorem dupDistractorCE_common_mode_inv_t {M η : ℝ} (hM : 0 < M) (hη0 : 0 < η) :
+    let a := fun t : ℕ => (dupDistractorSymStep M η)^[t] 0
+    Tendsto a atTop atTop ∧
+    (∀ t : ℕ, Real.log (1 + M / (2 * Real.exp (a t))) ≤
+      max (M / 2) ((2 + M) / η) / ((t : ℝ) + 1))
+
+theorem m44_dynamic_dup_token_witness :
+    (let δ := fun t : ℕ => (dupLogitGDStep 3 1 2)^[t] (-2)
+     (∃ T : ℕ, ∀ t ≥ T, 0 < δ t) ∧
+     Tendsto δ atTop (nhds (Real.log 3)) ∧
+     Tendsto (fun t => dupLogitCE 3 1 (δ t)) atTop (nhds (binEntropy (3 / 4)))) ∧
+    (∃ δp > 0,
+      dupLogitGDStep 1 1 10 δp = -δp ∧
+      dupLogitGDStep 1 1 10 (-δp) = δp ∧
+      ∀ t : ℕ, binEntropy (1 / 2) < dupLogitCE 1 1 ((dupLogitGDStep 1 1 10)^[t] δp)) ∧
+    (let a := fun t : ℕ => (dupDistractorSymStep 2 1)^[t] 0
+     Tendsto a atTop atTop ∧
+     ∀ t : ℕ, Real.log (1 + 2 / (2 * Real.exp (a t))) ≤ 4 / ((t : ℝ) + 1))
 
 ```

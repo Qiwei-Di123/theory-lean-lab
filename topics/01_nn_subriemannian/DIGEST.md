@@ -9801,3 +9801,20 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`gateT_*`、`one_sub_gateT*`、`hasDerivAt_gateT`、`tendsto_gateT_atTop`、`softMoeSwitchLoss_eq_sig`、`softMoeSwitchLoss_sd_eq`、`softMoeSwitchLoss_symm`、`hasDerivAt_softMoe_all4`、`softMoeGDStep_symm`、`softMoeGDStep_symm_invariance` = **`IDENTITY` / `EXACT_INSTANCE`**；`softMoe_beta_grad_strict_neg_all_bias`、`softMoe_bias_self_corrects`、`softMoe_saddle_curvature`、`softMoe_gd_global_conv`、`softMoe_gd_two_sided_inv_k_rate` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`a51_coupled_soft_moe_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步更新 `A51` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（流形外非对称软门控 GD、多专家 `E ≥ 3` / Top-`k`、高维特征 `d ≥ 2` 及多通道 Phase-0 仍开放）。
+
+---
+
+## `M44` 重复 token 冲突目标动态 GD、`δ* = log(p/r)`、尖锐 `η = 8` 周期-2 EoS 震荡、因子化 `(α, w)` `C01` 双曲线守恒与 `M > 0` 干扰项 `O(1/t)` 抑制 (`M44DynamicDuplicateTokenAndEoS.lean`, `🟢 VERIFIED`, 336 个 Lean 文件 / 8,081 个 Lake 任务)
+- **验证凭证**：commit `6dbf482` · CI run `53126168320`（`4m34s`）· `lake build` **`8081/8081` 成功**（`M44DynamicDuplicateTokenAndEoS` **`10s`**，`TheoryLab` **`3.7s`**，**0 errors, 0 warnings, 0 info, 0 `sorry`**）· `check_integrity.py` 通过（`336` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4235 declarations (visited 79308 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**12/12** 条 `M44DynamicDupToken` 公理检查全部干净）。
+- **一句话白话**：在 `M40` 静态重复 token 冲突目标（目标概率 `π = p/(p+r)`）上接通完整动态 GD：**（1）对所有 `p, r > 0`、所有 `0 < η < 8` 和任意起点 `δ₀`（哪怕起步站错多数派 `δ₀ < 0`！），logit 离散 GD 单调下降并全局收敛到有限贝叶斯均衡 `δ* = log(p/r)`（`p > r` 时有限步翻转 Top-1）；（2）在平衡点 `p = r = 1`，只要 `η > 8` 就存在永久 `δ_p ↔ -δ_p` 周期-2 EoS 震荡且损失严格高于 `log 2`；（3）有 `M > 0` 干扰 token 质量时无有限极小值，损失正交拆分为“相对边际 KL + 干扰抑制项”，对称共模 `a₁ = a₂` 对任意 `η > 0` 都以 `O(1/t)` 压掉干扰项！**
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - 文件头注释提到的 `factoredDup_zero_init_saddle` 未作为单独定理导出（可由 `hasDerivAt_factoredDupCE` 在 `(0, 0)` 处直接推出）；`factoredDup_imbalance_const` 条件假设存在 `C¹` 梯度流轨线。
+  - `dupDistractorCE_common_mode_inv_t` 覆盖对称共模 `a₁ = a₂ = a`（且实证范围更强：对**所有 `η > 0`** 成立，无需注释写的 `η ≤ 1`），但 `p ≠ r` 的耦合双变量 `(a₁, a₂)` 干扰 GD 轨线仍开放。
+  - 尖锐周期-2 EoS 反例 `dupLogitCE_eos_period2_counterexample` 在 `p = r = 1` 处证明（一般 `p ≠ r` 周期-2 阈值未展开）。
+- **极简具体例子**：
+  - **错多数派纠偏**：`p = 3, r = 1, η = 2, δ₀ = -2` → 有限步翻转到 `δ_t > 0`，收敛到 **`log 3`**，损失收敛到 **`binEntropy (3/4)`**；
+  - **尖锐 EoS 周期-2**：`p = 1, r = 1, η = 10 > 8` → 存在 `δ_p > 0` 永久在 `δ_p ↔ -δ_p` 来回震荡；
+  - **干扰抑制**：`M = 2, η = 1, a₀ = 0` → `a_t → +∞` 且 **`log(1 + 2 / (2 e^{a_t})) ≤ 4 / (t + 1)`**。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`dupLogitCE_eq_lse`、`dupLogitCE_eq_entropy_add_kl`、`hasDerivAt_dupLogitCE`、`dupLogitCE_smooth_step`、`hasDerivAt_factoredDupCE`、`dupDistractorCE_decomp`、`dupDistractorCE_no_finite_min` = **`IDENTITY` / `EXACT_INSTANCE`**；`dupLogitCE_gd_global_conv`、`dupDistractorCE_common_mode_inv_t` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`dupLogitCE_eos_period2_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`factoredDup_imbalance_const` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`m44_dynamic_dup_token_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步更新 `M44` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（全秩随机矩阵初始化 `(W_Q, W_K, W_V, W_O)`、非对称双变量干扰 GD 与新 prompt 非线性回归仍开放）。

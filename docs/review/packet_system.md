@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `32b5cab`, committed `2027-01-01 10:15:09 +0000`)
-- **Generated**: `2027-01-01 10:21 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 335 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `335` Lean files (`354,576` lines), **`2423`** public `theorem` declarations, **`1792`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=59 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `6dbf482`, committed `2027-01-01 10:32:58 +0000`)
+- **Generated**: `2027-01-01 10:38 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 336 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `336` Lean files (`355,118` lines), **`2433`** public `theorem` declarations, **`1794`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=59 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -148,7 +148,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31, M36` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction, `M31` dynamic WD control, AND **`M36`** coercive energy bounds, exact cross-pattern imba… |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID conditional + 1 witness (🟡 PROTOTYPE architecture transfer) | `M03, M07, O37, D46` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking discharged on a 3-parameter learned-rotation witness, AND `… |
 | **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13, M32, M42, M43` — scaling laws from prescribed spectra, `M32` 1D Haar/Sobolev emergence + systems overhead, **`M42` (`329` files, `4,145` decls, CI `53098636089`, `0` warnings)**: constructiv… |
-| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29, M34, M38, M40` — constructed ICL circuits, static depth separations, `M29` shared-prompt linear-attention meta-GD (`iclPopRisk < d/4 < d/2`), `M34` (`280` files, `3,077` decls) fresh-prompt… |
+| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29, M34, M38, M40, M44` — constructed ICL circuits, static depth separations, `M29` shared-prompt linear-attention meta-GD (`iclPopRisk < d/4 < d/2`), `M34` (`280` files, `3,077` decls) fresh-pr… |
 
 ### 6.2 Level 2+ Deep & Unexplored Frontiers (Open-Ended — Freely Extensible to `X-10+`!)
 
@@ -404,7 +404,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D49`** (6 thms): D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy R…
 - **`D50`** (8 thms): D50 (`D-1` | `D38 × D40 × D41`): — Universal `K`-Independent Staircase Balance-PL Inequality, — All-`K` Front-…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (47 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (48 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -452,6 +452,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M41`** (6 thms): M41 (`M-1` | `D48 × M39-R`): — Random-Batch Gaussian Wishart Polar Shrinkage Concentration, — Unconditional Hi…
 - **`M42`** (12 thms): M42 (`M-4` | `M32 × M04`): — `d`-Dimensional Periodic Sobolev/Matérn Scaling (`(2s - d)/(2α)` Curse of Dimensi…
 - **`M43`** (4 thms): M43 (`M-4` | `M32 × M42`): — Exact Discrete 1D ReLU Neural-Net NTK `a = 4` Eigenvalue Law (`Θ(m^{-4})` via Cou…
+- **`M44`** (10 thms): M44 (`M-5` | `M40 × C01 × A04 × O03`): — Dynamic Duplicate-Token Conflicting-Target Induction-Head GD: — Finit…
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (46 unnumbered Support + 25 sealed `E` modules)
 - `TheoryLab/Support/` (46 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
@@ -2037,6 +2038,79 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `M44` — M44 (`M-5` | `M40 × C01 × A04 × O03`): — Dynamic Duplicate-Token Conflicting-Target Induction-Head GD: — Finite Bayes Equilibrium `δ* = log(p/r)`, Sharp `η = 8` Period-2 EoS Cycle,
+*File*: `TheoryLab/NNSubRiemannian/M44DynamicDuplicateTokenAndEoS.lean` (542 lines | 10 theorems, 2 lemmas, 4 defs)
+
+**Definitions**: `dupLogitCE`, `dupLogitGDStep`, `dupDistractorCE`, `dupDistractorSymStep`
+
+```lean
+theorem dupLogitCE_eq_entropy_add_kl {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
+    let π := p / (p + r)
+    binEntropy π ≤ dupLogitCE p r δ ∧
+    (dupLogitCE p r δ = binEntropy π ↔ δ = Real.log (p / r))
+
+theorem hasDerivAt_dupLogitCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
+    let π := p / (p + r)
+    HasDerivAt (dupLogitCE p r) (selSigmoid δ - π) δ ∧
+    HasDerivAt (fun x => selSigmoid x - π) (selSigmoid δ * (1 - selSigmoid δ)) δ ∧
+    0 < selSigmoid δ * (1 - selSigmoid δ) ∧
+    selSigmoid δ * (1 - selSigmoid δ) ≤ 1 / 4
+
+theorem dupLogitCE_gd_global_conv {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
+    (hη0 : 0 < η) (hη8 : η < 8) (δ₀ : ℝ) :
+    let π := p / (p + r)
+    let δ := fun t : ℕ => (dupLogitGDStep p r η)^[t] δ₀
+    (∀ t : ℕ, dupLogitCE p r (δ (t + 1)) ≤ dupLogitCE p r (δ t) -
+      η * (1 - η / 8) * (selSigmoid (δ t) - π) ^ 2) ∧
+    Tendsto δ atTop (nhds (Real.log (p / r))) ∧
+    Tendsto (fun t => dupLogitCE p r (δ t)) atTop (nhds (binEntropy π)) ∧
+    (r < p → ∃ T : ℕ, ∀ t ≥ T, 0 < δ t)
+
+theorem dupLogitCE_eos_period2_counterexample {η : ℝ} (hη : 8 < η) :
+    ∃ δp > 0,
+      dupLogitGDStep 1 1 η δp = -δp ∧
+      dupLogitGDStep 1 1 η (-δp) = δp ∧
+      (∀ t : ℕ, (dupLogitGDStep 1 1 η)^[t] δp = if t % 2 = 0 then δp else -δp) ∧
+      (∀ t : ℕ, binEntropy (1 / 2) < dupLogitCE 1 1 ((dupLogitGDStep 1 1 η)^[t] δp))
+
+theorem hasDerivAt_factoredDupCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w : ℝ) :
+    let π := p / (p + r)
+    HasDerivAt (fun a => dupLogitCE p r (w * a)) (w * (selSigmoid (w * α) - π)) α ∧
+    HasDerivAt (fun u => dupLogitCE p r (u * α)) (α * (selSigmoid (w * α) - π)) w
+
+theorem factoredDup_imbalance_const {p r : ℝ} (α w : ℝ → ℝ)
+    (hα : ∀ t, HasDerivAt α (-w t * (selSigmoid (w t * α t) - p / (p + r))) t)
+    (hw : ∀ t, HasDerivAt w (-α t * (selSigmoid (w t * α t) - p / (p + r))) t) (t : ℝ) :
+    α t ^ 2 - w t ^ 2 = α 0 ^ 2 - w 0 ^ 2
+
+theorem dupDistractorCE_decomp {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 ≤ M) (a₁ a₂ : ℝ) :
+    dupDistractorCE p r M a₁ a₂ =
+      dupLogitCE p r (a₁ - a₂) + Real.log (1 + M / (Real.exp a₁ + Real.exp a₂))
+
+theorem dupDistractorCE_no_finite_min {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 < M) (a₁ a₂ : ℝ) :
+    binEntropy (p / (p + r)) < dupDistractorCE p r M a₁ a₂
+
+theorem dupDistractorCE_common_mode_inv_t {M η : ℝ} (hM : 0 < M) (hη0 : 0 < η) :
+    let a := fun t : ℕ => (dupDistractorSymStep M η)^[t] 0
+    Tendsto a atTop atTop ∧
+    (∀ t : ℕ, Real.log (1 + M / (2 * Real.exp (a t))) ≤
+      max (M / 2) ((2 + M) / η) / ((t : ℝ) + 1))
+
+theorem m44_dynamic_dup_token_witness :
+    (let δ := fun t : ℕ => (dupLogitGDStep 3 1 2)^[t] (-2)
+     (∃ T : ℕ, ∀ t ≥ T, 0 < δ t) ∧
+     Tendsto δ atTop (nhds (Real.log 3)) ∧
+     Tendsto (fun t => dupLogitCE 3 1 (δ t)) atTop (nhds (binEntropy (3 / 4)))) ∧
+    (∃ δp > 0,
+      dupLogitGDStep 1 1 10 δp = -δp ∧
+      dupLogitGDStep 1 1 10 (-δp) = δp ∧
+      ∀ t : ℕ, binEntropy (1 / 2) < dupLogitCE 1 1 ((dupLogitGDStep 1 1 10)^[t] δp)) ∧
+    (let a := fun t : ℕ => (dupDistractorSymStep 2 1)^[t] 0
+     Tendsto a atTop atTop ∧
+     ∀ t : ℕ, Real.log (1 + 2 / (2 * Real.exp (a t))) ≤ 4 / ((t : ℝ) + 1))
+
+```
+
 ### `A51` — A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Discrete-GD Convergence (Incl. `β₀ = 0` & `w₀ = w₁ = 0` Escape), — Exact
 *File*: `TheoryLab/NNSubRiemannian/A51CoupledSoftGateMoEAndRate.lean` (820 lines | 9 theorems, 15 lemmas, 7 defs)
 
@@ -2112,86 +2186,5 @@ theorem a51_coupled_soft_moe_witness :
      Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
      Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)) ∧
     (0 < softMoeGradR 100 1 (1 / 2) (-(1 / 2)) ∧ softMoeGradB 100 1 (1 / 2) (-(1 / 2)) < 0)
-
-```
-
-### `O55` — O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀ < 4`), — Exact `A' B' = (1 - R²)² A B` Unbalanced Lyapunov Law, and `
-*File*: `TheoryLab/NNSubRiemannian/O55BilinearCriticalAndUnbalanced.lean` (1106 lines | 8 theorems, 6 lemmas, 1 defs)
-
-**Definitions**: `balG`
-
-```lean
-theorem balanced_two_step_factor (ζ x : ℝ) :
-    let u := 1 + ζ - x
-    balG ζ (balG ζ x) = (u * (1 + ζ - balG ζ x)) ^ 2 * x ∧
-    u * (1 + ζ - balG ζ x) - 1 = (u - 1) * (u + 1) * (u ^ 2 - (1 + ζ) * u + 1)
-
-theorem balG_at_peak_gt_third {ζ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 : ζ ≤ 1) :
-    (1 + ζ) / 3 < balG ζ ((4 / 27 : ℝ) * (1 + ζ) ^ 3)
-
-theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 : ζ ≤ 1)
-    (hx0 : 0 < x₀) (hx1 : x₀ < 1 + ζ) :
-    Tendsto (fun t => (balG ζ)^[t] x₀) atTop (nhds ζ)
-
-theorem bilinear_balanced_global_conv_one {d : ℕ} {η z : ℝ}
-    (hη : 0 < η) (hz : 0 < z) (hμ1 : η * z ≤ 1)
-    (a₀ : Fin d → ℝ)
-    (hx0 : 0 < η * dotProduct a₀ a₀) (hx1 : η * dotProduct a₀ a₀ < 1 + η * z) :
-    let traj := bilinearVecIter η z a₀ a₀
-    Tendsto (fun t => η * dotProduct (traj t).1 (traj t).1) atTop (nhds (η * z)) ∧
-    Tendsto (fun t => bilinearRes z (traj t).1 (traj t).2) atTop (nhds 0) ∧
-    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop (nhds 0) ∧
-    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop (nhds (2 * z))
-
-theorem bilinearVec_AB_prod_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
-    let A := bilinA η a b
-    let B := bilinB η a b
-    let R := η * bilinearRes z a b
-    let p' := bilinearVecStep η z (a, b)
-    bilinA η p'.1 p'.2 * bilinB η p'.1 p'.2 = (1 - R ^ 2) ^ 2 * (A * B)
-
-theorem bilinear_unbalanced_conv_of_pos_lim {d : ℕ} {η z c : ℝ}
-    (hη : 0 < η) (_hc_nn : 0 ≤ c) (hc_lt : c ^ 2 < 2)
-    (a₀ b₀ : Fin d → ℝ)
-    (hR_bd : ∀ t : ℕ, |η * bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
-      (bilinearVecIter η z a₀ b₀ t).2| ≤ c)
-    (hpos : ∃ δ > 0, ∀ t : ℕ,
-      δ ≤ bilinA η (bilinearVecIter η z a₀ b₀ t).1 (bilinearVecIter η z a₀ b₀ t).2 *
-          bilinB η (bilinearVecIter η z a₀ b₀ t).1 (bilinearVecIter η z a₀ b₀ t).2) :
-    Tendsto (fun t => bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
-      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds 0) ∧
-    Tendsto (fun t => bilinearVecLoss z (bilinearVecIter η z a₀ b₀ t).1
-      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds 0)
-
-theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
-    (hη : 0 < η) (hz : 0 < z) (hμ1 : η * z < 1)
-    (a₀ b₀ : Fin d → ℝ)
-    (hA0_pos : 0 < bilinA η a₀ b₀)
-    (hA0_hi : bilinA η a₀ b₀ ≤ (1 / 54 : ℝ) * (3 + η * z) ^ 3)
-    (hB0_lo : 0 ≤ bilinB η a₀ b₀)
-    (hB0_hi : bilinB η a₀ b₀ ≤ (1 - η * z) / 2)
-    (hP0_hi : bilinA η a₀ b₀ * bilinB η a₀ b₀ ≤
-      ((1 - η * z) / 2) * ((1 - ((1 / 54 : ℝ) * (3 + η * z) ^ 3 - η * z)) ^ 2 * (η * z))) :
-    let traj := bilinearVecIter η z a₀ b₀
-    (∀ t : ℕ, |η * bilinearRes z (traj t).1 (traj t).2| < 1) ∧
-    Tendsto (fun t => bilinearRes z (traj t).1 (traj t).2) atTop (nhds 0) ∧
-    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop (nhds 0)
-
-theorem o55_bilinear_critical_and_unbalanced_witness :
-    (let a₀ : Fin 2 → ℝ := ![Real.sqrt (19 / 10), 0]
-     let traj := bilinearVecIter 1 1 a₀ a₀
-     bilinearSharp a₀ a₀ = 19 / 5 ∧
-     Tendsto (fun t => bilinearRes 1 (traj t).1 (traj t).2) atTop (nhds 0) ∧
-     Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop (nhds 2)) ∧
-    (let s := Real.sqrt (27 / 25)
-     let a₀ : Fin 2 → ℝ := ![s + 1 / 10, 1 / 10]
-     let b₀ : Fin 2 → ℝ := ![s - 1 / 10, -(1 / 10)]
-     let traj := bilinearVecIter 1 (9 / 10) a₀ b₀
-     0 < bilinB 1 a₀ b₀ ∧
-     bilinearImb a₀ b₀ ≠ 0 ∧
-     bilinearSharp a₀ b₀ = 11 / 5 ∧
-     (∀ t : ℕ, |bilinearRes (9 / 10) (traj t).1 (traj t).2| < 1) ∧
-     Tendsto (fun t => bilinearRes (9 / 10) (traj t).1 (traj t).2) atTop (nhds 0) ∧
-     Tendsto (fun t => bilinearVecLoss (9 / 10) (traj t).1 (traj t).2) atTop (nhds 0))
 
 ```
