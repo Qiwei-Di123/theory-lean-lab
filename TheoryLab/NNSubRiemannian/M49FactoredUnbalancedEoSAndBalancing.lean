@@ -108,10 +108,11 @@ private lemma dupLogitCE_ge_zero_of_nonpos_asym {p r δ : ℝ} (hr : 0 < r) (hrp
     have hpos : 0 < Real.exp (δ / 2) + Real.exp (-δ / 2) := by positivity
     have ham : 2 ≤ Real.exp (δ / 2) + Real.exp (-δ / 2) := by
       have hm : Real.exp (δ / 2) * Real.exp (-δ / 2) = 1 := by
-        rw [← Real.exp_add]; norm_num
+        rw [← Real.exp_add, show δ / 2 + -δ / 2 = 0 by ring, Real.exp_zero]
       nlinarith [sq_nonneg (Real.exp (δ / 2) - Real.exp (-δ / 2))]
     have hfac : 1 + Real.exp δ = Real.exp (δ / 2) * (Real.exp (δ / 2) + Real.exp (-δ / 2)) := by
-      rw [mul_add, ← Real.exp_add, ← Real.exp_add]; congr 1 <;> ring_nf
+      rw [mul_add, ← Real.exp_add, ← Real.exp_add,
+        show δ / 2 + δ / 2 = δ by ring, show δ / 2 + -δ / 2 = 0 by ring, Real.exp_zero, add_comm]
     rw [hfac, Real.log_mul (Real.exp_pos _).ne' hpos.ne', Real.log_exp]
     linarith [Real.log_le_log (by norm_num : (0 : ℝ) < 2) ham]
   have hπ_gt : (1 / 2 : ℝ) < p / (p + r) := by
@@ -207,8 +208,8 @@ theorem factoredDup_uv_decoupling (p r η : ℝ) (st : ℝ × ℝ) :
   intro uv
   refine ⟨?_, by dsimp only [uv, toUV]; ring, by dsimp only [uv, toUV]; ring,
     by dsimp only [uv, toUV]; ring⟩
-  have hprod : (uv.1 ^ 2 - uv.2 ^ 2) / 4 = st.1 * st.2 := by dsimp only [uv, toUV]; ring
-  ext <;> dsimp only [uv, toUV, factoredDupGDStep, factoredUVStep] <;> rw [hprod] <;> ring
+  ext <;> dsimp only [uv, toUV, factoredDupGDStep, factoredUVStep] <;>
+    rw [show ((st.1 + st.2) ^ 2 - (st.1 - st.2) ^ 2) / 4 = st.1 * st.2 by ring] <;> ring
 
 lemma toUV_iterate (p r η : ℝ) (t : ℕ) (st : ℝ × ℝ) :
     toUV ((factoredDupGDStep p r η)^[t] st) = (factoredUVStep p r η)^[t] (toUV st) := by
@@ -377,7 +378,7 @@ theorem factoredDup_periodic_must_be_balanced {p r η : ℝ} {k : ℕ} (hk : 0 <
       Finset.prod_nonneg fun _ _ => abs_nonneg _
     nlinarith [abs_nonneg (fac t₀)]
   have himb0 : imb 0 = 0 := by
-    have hper_imb : imb k = imb 0 := by dsimp only [imb]; rw [hper]
+    have hper_imb : imb k = imb 0 := by dsimp only [imb]; rw [hper, Function.iterate_zero_apply]
     have heq := hiter k; rw [hper_imb] at heq
     by_contra hne
     have hpos : 0 < |imb 0| := abs_pos.mpr hne
@@ -409,10 +410,13 @@ lemma hasFDerivAt_factoredDupGDStep (p r η : ℝ) (st : ℝ × ℝ) :
     (p / (p + r))
   have hf1 := hfst.sub ((hsnd.mul hg).const_mul η)
   have hf2 := hsnd.sub ((hfst.mul hg).const_mul η)
-  refine (hf1.prodMk hf2).congr_fderiv (ContinuousLinearMap.ext fun ⟨u, v⟩ => ?_)
+  refine ((hf1.prodMk hf2).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun x => by
+      ext <;> dsimp only [factoredDupGDStep, Pi.sub_apply, Pi.mul_apply, Function.comp_apply] <;> ring)).congr_fderiv
+    (ContinuousLinearMap.ext fun ⟨u, v⟩ => ?_)
   simp only [L, g, sd, ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
     ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_fst',
-    ContinuousLinearMap.coe_snd', smul_eq_mul]
+    ContinuousLinearMap.coe_snd', Function.comp_apply, Pi.mul_apply, smul_eq_mul]
   ext <;> ring
 
 /-- **Exact Unbalanced Hyperbola EoS Threshold (`E12` Arcsinh Geometry)**:
@@ -488,7 +492,11 @@ theorem factoredDup_hyperbola_eos_threshold {p r η α w : ℝ} (hr : 0 < r) (hr
         (-η * (π * (1 - π)) * α * w) • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
        ((-η * (π * (1 - π)) * α * w) • ContinuousLinearMap.fst ℝ ℝ ℝ +
         (1 - η * (π * (1 - π)) * α ^ 2) • ContinuousLinearMap.snd ℝ ℝ ℝ)) := by
-    rw [hsig]; change _ = _; simp only [π, sub_self, mul_zero, zero_sub]
+    refine ContinuousLinearMap.ext fun ⟨u, v⟩ => by
+      simp only [hsig, π, ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
+        ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+        smul_eq_mul]
+      ext <;> ring
   have hiff : |lamPerp| < 1 ↔ 0 < η ∧ η < ηc c := by
     dsimp only [lamPerp, ηc]
     have hden : 0 < normFactor * (π * (1 - π)) := mul_pos hnf_pos hπp
@@ -509,14 +517,15 @@ theorem factoredDup_hyperbola_eos_threshold {p r η α w : ℝ} (hr : 0 < r) (hr
       rw [Real.norm_eq_abs, abs_of_pos hpos]
       dsimp only [ηc]
       have hle : imb ≤ Real.sqrt (imb ^ 2 + 4 * δs ^ 2) := by
-        rw [← Real.sqrt_sq himb.le]; exact Real.sqrt_le_sqrt (by nlinarith)
+        rw [← Real.sqrt_sq himb.le]; exact Real.sqrt_le_sqrt (by linarith [sq_nonneg δs])
       exact div_le_div_of_nonneg_left (by norm_num) (mul_pos himb hπp)
         (mul_le_mul_of_nonneg_right hle hπp.le)
     · have : (fun imb : ℝ => 2 / (imb * (π * (1 - π)))) =
-          fun imb => (2 / (π * (1 - π))) * imb⁻¹ := funext fun imb => by ring
+          fun imb => (2 / (π * (1 - π))) * imb⁻¹ := funext fun imb => by
+        rw [div_eq_mul_inv, mul_inv_rev, div_eq_mul_inv]; ring
       rw [this]
       simpa using tendsto_inv_atTop_zero.const_mul (2 / (π * (1 - π)))
-  exact ⟨hfix, ⟨_, by rwa [hL_match] at hfd, htan, hnorm_eig⟩, hiff, hlower, htend⟩
+  exact ⟨hfix, ⟨_, hfd.congr_fderiv hL_match, htan, hnorm_eig⟩, hiff, hlower, htend⟩
 
 /-! ### 4. Exact Transverse Multiplier Along Balanced Period-2 Orbits -/
 
@@ -537,20 +546,20 @@ lemma hasFDerivAt_factoredUVStep (p r η : ℝ) (uv : ℝ × ℝ) :
   have hsnd : HasFDerivAt (Prod.snd : ℝ × ℝ → ℝ) (ContinuousLinearMap.snd ℝ ℝ ℝ) uv :=
     hasFDerivAt_snd
   have hd_fd := ((hfst.pow 2).sub (hsnd.pow 2)).mul_const (1 / 4 : ℝ)
-  have hg_fd := ((hasDerivAt_selSigmoid d).comp_hasFDerivAt uv hd_fd).sub_const (p / (p + r))
+  have hg_fd := ((hasDerivAt_selSigmoid ((uv.1 ^ 2 - uv.2 ^ 2) * (1 / 4))).comp_hasFDerivAt uv hd_fd).sub_const (p / (p + r))
   have hf1 := ((hasFDerivAt_const (1 : ℝ) uv).sub (hg_fd.const_mul η)).mul hfst
   have hf2 := ((hasFDerivAt_const (1 : ℝ) uv).add (hg_fd.const_mul η)).mul hsnd
-  have heq : factoredUVStep p r η = fun z : ℝ × ℝ =>
-      ((1 - η * (selSigmoid ((z.1 ^ 2 - z.2 ^ 2) * (1 / 4)) - p / (p + r))) * z.1,
-       (1 + η * (selSigmoid ((z.1 ^ 2 - z.2 ^ 2) * (1 / 4)) - p / (p + r))) * z.2) := by
-    ext z <;> dsimp only [factoredUVStep] <;> ring_nf
-  rw [heq]
-  refine (hf1.prodMk hf2).congr_fderiv (ContinuousLinearMap.ext fun ⟨a, b⟩ => ?_)
-  simp only [L, d, g, sd, ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
+  refine ((hf1.prodMk hf2).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun z => by
+      ext <;> dsimp only [factoredUVStep, Pi.mul_apply, Pi.add_apply, Pi.sub_apply,
+        Pi.pow_apply, Function.comp_apply] <;> ring_nf)).congr_fderiv
+    (ContinuousLinearMap.ext fun ⟨a, b⟩ => ?_)
+  have hd_eq : (uv.1 ^ 2 - uv.2 ^ 2) * (1 / 4 : ℝ) = d := by dsimp only [d]; ring
+  simp only [L, g, sd, ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
     ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_fst',
     ContinuousLinearMap.coe_snd', ContinuousLinearMap.zero_apply,
     Function.comp_apply, Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.pow_apply,
-    smul_eq_mul, div_eq_mul_inv]
+    hd_eq, smul_eq_mul, div_eq_mul_inv]
   ext <;> ring
 
 /-- **Exact Diagonal Jacobian & Transverse Multiplier Identity on Balanced Period-2 Orbits**:
@@ -580,7 +589,7 @@ theorem factoredDup_period2_transverse_multiplier {p r η x₁ x₂ : ℝ}
   have hprod1 : (1 - η * g₁) * (1 - η * g₂) = 1 := by
     have h1 : (1 - η * g₁) * x₁ = x₂ := by dsimp only [g₁, factoredBalStep] at hf1 ⊢; linarith
     have h2 : (1 - η * g₂) * x₂ = x₁ := by dsimp only [g₂, factoredBalStep] at hf2 ⊢; linarith
-    exact mul_right_cancel₀ hx₁ (by rw [mul_assoc, h1, h2, one_mul])
+    exact mul_right_cancel₀ hx₁ (by rw [mul_assoc, h2, h1, one_mul])
   have hlamV_eq1 : lamV = (1 - (η * g₁) ^ 2) * (1 - (η * g₂) ^ 2) := by
     dsimp only [lamV]
     calc (1 + η * g₁) * (1 + η * g₂)
@@ -612,8 +621,12 @@ theorem factoredDup_period2_transverse_multiplier {p r η x₁ x₂ : ℝ}
     ext <;> ring
   refine ⟨hlamV_eq1, hlamV_eq2, hfd2, fun hneg hgt => ?_, fun hlt => by linarith⟩
   rw [hlamV_eq2, abs_lt]
-  have hη2 : 0 ≤ η ^ 2 := sq_nonneg η
-  exact ⟨by linarith, by nlinarith⟩
+  have hη_ne : η ≠ 0 := by
+    intro h0; subst h0
+    have hx_eq : x₁ = x₂ := by dsimp only [factoredBalStep] at hf1; linarith
+    dsimp only [g₁, g₂] at hneg; rw [← hx_eq] at hneg
+    nlinarith [sq_nonneg (selSigmoid (x₁ ^ 2) - p / (p + r))]
+  exact ⟨by linarith, by nlinarith [sq_pos_of_ne_zero hη_ne]⟩
 
 /-! ### 5. Unconditional 2D Attracting Period-2 Cycle (`p = 3, r = 1, η = 11/2`) -/
 
@@ -621,7 +634,8 @@ private lemma p3_uv_center_disp :
     let uc : ℝ := 155873 / 100000
     dist ((factoredUVStep 3 1 (11 / 2))^[2] (uc, 0)) (uc, 0) ≤ 2 / 1000 := by
   intro uc
-  have hd0_eq : (uc ^ 2 - (0 : ℝ) ^ 2) / 4 = (155873 / 100000 : ℝ) ^ 2 / 4 := rfl
+  have hd0_eq : (uc ^ 2 - (0 : ℝ) ^ 2) / 4 = (155873 / 100000 : ℝ) ^ 2 / 4 := by
+    dsimp only [uc]; ring
   have he0 := exp_neg_enclosure (d := uc ^ 2 / 4) (lo := uc ^ 2 / 4) (hi := uc ^ 2 / 4) 1
     le_rfl le_rfl (by dsimp only [uc]; norm_num) (by dsimp only [uc]; norm_num)
   norm_num at he0
@@ -691,15 +705,19 @@ private lemma p3_uv_box_jac_bound {z : ℝ × ℝ}
   have hs0 := selSigmoid_enclosure_of_exp (d := d0)
     (el := 54051 / 100000) (eh := 54903 / 100000) (sLo := 6455 / 10000) (sHi := 6492 / 10000)
     (by linarith [he0.1]) (by linarith [he0.2]) (by norm_num) (by norm_num) (by norm_num)
+  clear he0
   have hsd0 := selSigmoid_deriv_Icc_of_ge_half (by norm_num) hs0.1 hs0.2
+  have h34 : (3 : ℝ) / (3 + 1) = 3 / 4 := by norm_num
   have hu1_lo : (2407 / 1000 : ℝ) ≤ z1.1 := by
-    dsimp only [z1, T, factoredUVStep]; change (2407 / 1000 : ℝ) ≤ (1 - 11 / 2 * (selSigmoid d0 - 3 / 4)) * z.1
-    norm_num; nlinarith [hu0_lo, hs0.2]
+    dsimp only [z1, T, factoredUVStep]; rw [h34]
+    change (2407 / 1000 : ℝ) ≤ (1 - 11 / 2 * (selSigmoid d0 - 3 / 4)) * z.1
+    nlinarith [hu0_lo, hs0.2]
   have hu1_hi : z1.1 ≤ 2471 / 1000 := by
-    dsimp only [z1, T, factoredUVStep]; change (1 - 11 / 2 * (selSigmoid d0 - 3 / 4)) * z.1 ≤ 2471 / 1000
-    norm_num; nlinarith [hu0_hi, hs0.1]
+    dsimp only [z1, T, factoredUVStep]; rw [h34]
+    change (1 - 11 / 2 * (selSigmoid d0 - 3 / 4)) * z.1 ≤ 2471 / 1000
+    nlinarith [hu0_hi, hs0.1]
   have hv1_abs : |z1.2| ≤ 45 / 10000 := by
-    dsimp only [z1, T, factoredUVStep]
+    dsimp only [z1, T, factoredUVStep]; rw [h34]
     change |(1 + 11 / 2 * (selSigmoid d0 - 3 / 4)) * z.2| ≤ 45 / 10000
     rw [abs_mul]
     have hfac_nn : 0 ≤ 1 + (11 / 2 : ℝ) * (selSigmoid d0 - 3 / 4) := by linarith [hs0.1]
@@ -715,8 +733,8 @@ private lemma p3_uv_box_jac_bound {z : ℝ × ℝ}
   have hs1 := selSigmoid_enclosure_of_exp (d := d1)
     (el := 21728 / 100000) (eh := 23495 / 100000) (sLo := 8097 / 10000) (sHi := 8216 / 10000)
     (by linarith [he1.1]) (by linarith [he1.2]) (by norm_num) (by norm_num) (by norm_num)
+  clear he1
   have hsd1 := selSigmoid_deriv_Icc_of_ge_half (by norm_num) hs1.1 hs1.2
-  -- Entry bounds matching our exact Python check:
   have ha0_lo : (0 : ℝ) ≤ a0 := by
     dsimp only [a0, g0, sd0]
     have h1 : selSigmoid d0 * (1 - selSigmoid d0) * z.1 ^ 2 ≤ (6455 / 10000 * (1 - 6455 / 10000)) * (156873 / 100000) ^ 2 :=
@@ -728,7 +746,7 @@ private lemma p3_uv_box_jac_bound {z : ℝ × ℝ}
       mul_le_mul hsd0.1 (pow_le_pow_left₀ (by norm_num) hu0_lo 2) (by norm_num) (by nlinarith [hs0.1, hs0.2])
     linarith [hs0.1]
   have hb0_abs : |b0| ≤ 1 / 100 := by
-    dsimp only [b0, sd0]; rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_mul, abs_mul,
+    dsimp only [b0, sd0]; rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_mul, abs_mul, abs_mul,
       abs_of_pos (by norm_num : (0 : ℝ) < 11 / 2),
       abs_of_nonneg (show 0 ≤ selSigmoid d0 * (1 - selSigmoid d0) by nlinarith [hs0.1, hs0.2]),
       abs_of_nonneg (by linarith : 0 ≤ z.1)]
@@ -742,9 +760,8 @@ private lemma p3_uv_box_jac_bound {z : ℝ × ℝ}
     linarith [hs0.1]
   have hc0_hi : c0 ≤ 45 / 100 := by
     dsimp only [c0, g0, sd0]
-    have hnn : 0 ≤ (11 / 2 : ℝ) * (selSigmoid d0 * (1 - selSigmoid d0)) * z.2 ^ 2 / 2 := by
-      have : 0 ≤ selSigmoid d0 * (1 - selSigmoid d0) := by nlinarith [hs0.1, hs0.2]
-      positivity
+    have hnn : 0 ≤ (11 / 2 : ℝ) * (selSigmoid d0 * (1 - selSigmoid d0)) * z.2 ^ 2 / 2 :=
+      div_nonneg (mul_nonneg (mul_nonneg (by norm_num) (by nlinarith [hs0.1, hs0.2])) (sq_nonneg _)) (by norm_num)
     linarith [hs0.2]
   have ha1_lo : (-2 : ℝ) ≤ a1 := by
     dsimp only [a1, g1, sd1]
@@ -757,7 +774,7 @@ private lemma p3_uv_box_jac_bound {z : ℝ × ℝ}
       mul_le_mul hsd1.1 (pow_le_pow_left₀ (by norm_num) hu1_lo 2) (by norm_num) (by nlinarith [hs1.1, hs1.2])
     linarith [hs1.1]
   have hb1_abs : |b1| ≤ 5 / 1000 := by
-    dsimp only [b1, sd1]; rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_mul, abs_mul,
+    dsimp only [b1, sd1]; rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_mul, abs_mul, abs_mul,
       abs_of_pos (by norm_num : (0 : ℝ) < 11 / 2),
       abs_of_nonneg (show 0 ≤ selSigmoid d1 * (1 - selSigmoid d1) by nlinarith [hs1.1, hs1.2]),
       abs_of_nonneg (by linarith : 0 ≤ z1.1)]
@@ -771,9 +788,8 @@ private lemma p3_uv_box_jac_bound {z : ℝ × ℝ}
     linarith [hs1.1]
   have hc1_hi : c1 ≤ 140 / 100 := by
     dsimp only [c1, g1, sd1]
-    have hnn : 0 ≤ (11 / 2 : ℝ) * (selSigmoid d1 * (1 - selSigmoid d1)) * z1.2 ^ 2 / 2 := by
-      have : 0 ≤ selSigmoid d1 * (1 - selSigmoid d1) := by nlinarith [hs1.1, hs1.2]
-      positivity
+    have hnn : 0 ≤ (11 / 2 : ℝ) * (selSigmoid d1 * (1 - selSigmoid d1)) * z1.2 ^ 2 / 2 :=
+      div_nonneg (mul_nonneg (mul_nonneg (by norm_num) (by nlinarith [hs1.1, hs1.2])) (sq_nonneg _)) (by norm_num)
     linarith [hs1.2]
   have h1 : |a1 * a0 + b1 * b0| ≤ |a1| * |a0| + |b1| * |b0| := by
     calc |a1 * a0 + b1 * b0| ≤ |a1 * a0| + |b1 * b0| := abs_add_le _ _
@@ -879,11 +895,12 @@ theorem m49_factored_2d_period2_attractor :
       let D2 := (b1 * a0 + c1 * b0) * (p.1 - q.1) + (b1 * b0 + c1 * c0) * (p.2 - q.2)
       have hF_eq : HasDerivAt (fun u => F (γ u)) (D1, D2) t :=
         hF_d.congr_deriv (by
-          simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
-            ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
-            ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul,
-            Prod.fst_sub, Prod.snd_sub, D1, D2, a0, b0, c0, a1, b1, c1, d0, g0, sd0, d1', g1, sd1]
-          norm_num; ext <;> ring)
+          refine Prod.ext ?_ ?_ <;>
+          · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
+              ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+              ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul,
+              Prod.fst_sub, Prod.snd_sub, D1, D2, a0, b0, c0, a1, b1, c1, d0, g0, sd0, d1', g1, sd1]
+            norm_num; ring)
       have hdx1 : |p.1 - q.1| ≤ dist p q := by rw [Prod.dist_eq, Real.dist_eq]; exact le_max_left _ _
       have hdx2 : |p.2 - q.2| ≤ dist p q := by rw [Prod.dist_eq, Real.dist_eq]; exact le_max_right _ _
       refine ⟨D1, D2, hF_eq.fst, hF_eq.snd, ?_, ?_⟩
@@ -959,7 +976,7 @@ theorem m49_factored_2d_period2_attractor :
     rw [huv_eq] at h
     have := congr_arg fromUV h
     rw [fromUV_toUV] at this
-    rw [this]; ext <;> dsimp only [fromUV, α₁] <;> linarith
+    dsimp only [T]; rw [this]; ext <;> dsimp only [fromUV, α₁] <;> linarith
   have hT2_fix : T^[2] (αs, αs) = (αs, αs) := by
     have h := toUV_iterate 3 1 (11 / 2) 2 (αs, αs)
     rw [huv_eq] at h
@@ -976,9 +993,11 @@ theorem m49_factored_2d_period2_attractor :
       rw [hbal_uv]; nlinarith
     have he := exp_neg_enclosure 1 hd hd' (by norm_num) (by norm_num)
     norm_num at he
-    have hs := selSigmoid_enclosure_of_exp (el := 54051 / 100000) (eh := 54903 / 100000)
+    have hs := selSigmoid_enclosure_of_exp (d := (uvStar.1 ^ 2 - uvStar.2 ^ 2) / 4)
+      (el := 54051 / 100000) (eh := 54903 / 100000)
       (sLo := 6455 / 10000) (sHi := 6492 / 10000)
       (by linarith [he.1]) (by linarith [he.2]) (by norm_num) (by norm_num) (by norm_num)
+    clear he
     dsimp only [Tuv, factoredUVStep]; norm_num; nlinarith [hs.2, hαs_bd.1]
   have hlog3_lo : (109 / 100 : ℝ) < Real.log 3 := by
     have h1 : Real.exp (109 / 100 : ℝ) < 3 := by
@@ -989,7 +1008,11 @@ theorem m49_factored_2d_period2_attractor :
       simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial,
         pow_zero, pow_one, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat] at h2
       norm_num at h2
-      nlinarith [Real.exp_one_lt_d9, (abs_le.mp h2).2]
+      have h_e1 : Real.exp 1 < 272 / 100 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+      have h_e2 : Real.exp (9 / 100 : ℝ) < 110 / 100 := by linarith [(abs_le.mp h2).2]
+      calc Real.exp 1 * Real.exp (9 / 100 : ℝ)
+          < (272 / 100) * (110 / 100) := mul_lt_mul'' h_e1 h_e2 (Real.exp_pos _).le (Real.exp_pos _).le
+        _ < 3 := by norm_num
     have := Real.log_lt_log (Real.exp_pos _) h1; rwa [Real.log_exp] at this
   have hlog3_hi : Real.log 3 < (110 / 100 : ℝ) := by
     have h1 : (3 : ℝ) < Real.exp (110 / 100 : ℝ) := by
@@ -1000,7 +1023,10 @@ theorem m49_factored_2d_period2_attractor :
       simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial,
         pow_zero, pow_one, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat] at h2
       norm_num at h2
-      nlinarith [Real.exp_one_gt_d9, (abs_le.mp h2).1]
+      have h_e1 : (2718 / 1000 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
+      have h_e2 : (1105 / 1000 : ℝ) < Real.exp (10 / 100 : ℝ) := by linarith [(abs_le.mp h2).1]
+      calc (3 : ℝ) < (2718 / 1000) * (1105 / 1000) := by norm_num
+        _ < Real.exp 1 * Real.exp (10 / 100 : ℝ) := mul_lt_mul'' h_e1 h_e2 (by norm_num) (by norm_num)
     have := Real.log_lt_log (by norm_num) h1; rwa [Real.log_exp] at this
   have hL0 : binEntropy (3 / 4) < dupLogitCE 3 1 (αs * αs) := by
     have := dupLogitCE_gt_entropy_of_ne (p := 3) (r := 1) (δ := αs * αs) (by norm_num) (by norm_num)
@@ -1097,15 +1123,16 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
       let y := f x
       (226 / 100 : ℝ) ≤ y ∧ y ≤ 242 / 100 ∧
       (6200 / 10000 : ℝ) ≤ selSigmoid (x ^ 2) ∧ selSigmoid (x ^ 2) ≤ 6311 / 10000 ∧
-      (9940 / 10000 : ℝ) ≤ selSigmoid (y ^ 2) ∧ selSigmoid (y ^ 2) ≤ 9972 / 10000 := by
+      (9939 / 10000 : ℝ) ≤ selSigmoid (y ^ 2) ∧ selSigmoid (y ^ 2) ≤ 9972 / 10000 := by
     intro x hx0 hx1 y
     have hx2_lo : (49 / 100 : ℝ) ≤ x ^ 2 := by nlinarith
     have hx2_hi : x ^ 2 ≤ 5329 / 10000 := by nlinarith
     have hex := exp_neg_enclosure 1 hx2_lo hx2_hi (by norm_num) (by norm_num)
     norm_num at hex
-    have hsx := selSigmoid_enclosure_of_exp (el := 58688 / 100000) (eh := 61263 / 100000)
+    have hsx := selSigmoid_enclosure_of_exp (d := x ^ 2) (el := 58688 / 100000) (eh := 61263 / 100000)
       (sLo := 6200 / 10000) (sHi := 6311 / 10000)
       (by linarith [hex.1]) (by linarith [hex.2]) (by norm_num) (by norm_num) (by norm_num)
+    clear hex
     have hy_lo : (226 / 100 : ℝ) ≤ y := by
       dsimp only [y, f, factoredBalStep]; rw [hpi]; nlinarith [hsx.2, hx0]
     have hy_hi : y ≤ 242 / 100 := by
@@ -1114,9 +1141,10 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
     have hy2_hi : y ^ 2 ≤ 586 / 100 := by nlinarith
     have hey := exp_neg_enclosure 5 hy2_lo hy2_hi (by norm_num) (by norm_num)
     norm_num at hey
-    have hsy := selSigmoid_enclosure_of_exp (el := 284 / 100000) (eh := 610 / 100000)
+    have hsy := selSigmoid_enclosure_of_exp (d := y ^ 2) (el := 284 / 100000) (eh := 610 / 100000)
       (sLo := 9939 / 10000) (sHi := 9972 / 10000)
       (by linarith [hey.1]) (by linarith [hey.2]) (by norm_num) (by norm_num) (by norm_num)
+    clear hey
     exact ⟨hy_lo, hy_hi, hsx.1, hsx.2, hsy.1, hsy.2⟩
   -- Endpoint 0.70: f(f(0.70)) > 0.70
   have hF_lo : (0 : ℝ) < f (f (7 / 10)) - 7 / 10 := by
@@ -1126,6 +1154,7 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
     have hs0 := selSigmoid_enclosure_of_exp (d := (7 / 10 : ℝ) ^ 2)
       (el := 61260 / 100000) (eh := 61263 / 100000) (sLo := 6200 / 10000) (sHi := 6202 / 10000)
       (by linarith [he0.1]) (by linarith [he0.2]) (by norm_num) (by norm_num) (by norm_num)
+    clear he0
     have hy_lo : (2317 / 1000 : ℝ) ≤ f (7 / 10) := by
       dsimp only [f, factoredBalStep]; rw [hpi]; norm_num; linarith [hs0.2]
     have hy_hi : f (7 / 10) ≤ 2319 / 1000 := by
@@ -1134,9 +1163,10 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
     have hy2_hi : (f (7 / 10)) ^ 2 ≤ (2319 / 1000 : ℝ) ^ 2 := by nlinarith
     have hey := exp_neg_enclosure 5 hy2_lo hy2_hi (by norm_num) (by norm_num)
     norm_num at hey
-    have hsy := selSigmoid_enclosure_of_exp (el := 461 / 100000) (eh := 467 / 100000)
+    have hsy := selSigmoid_enclosure_of_exp (d := (f (7 / 10)) ^ 2) (el := 461 / 100000) (eh := 467 / 100000)
       (sLo := 9953 / 10000) (sHi := 9955 / 10000)
       (by linarith [hey.1]) (by linarith [hey.2]) (by norm_num) (by norm_num) (by norm_num)
+    clear hey
     dsimp only [f, factoredBalStep]; rw [hpi]; norm_num; nlinarith [hy_lo, hsy.2]
   -- Endpoint 0.73: f(f(0.73)) < 0.73
   have hF_hi : f (f (73 / 100)) - 73 / 100 < 0 := by
@@ -1146,6 +1176,7 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
     have hs0 := selSigmoid_enclosure_of_exp (d := (73 / 100 : ℝ) ^ 2)
       (el := 58688 / 100000) (eh := 58691 / 100000) (sLo := 6300 / 10000) (sHi := 6303 / 10000)
       (by linarith [he0.1]) (by linarith [he0.2]) (by norm_num) (by norm_num) (by norm_num)
+    clear he0
     have hy_lo : (2357 / 1000 : ℝ) ≤ f (73 / 100) := by
       dsimp only [f, factoredBalStep]; rw [hpi]; norm_num; linarith [hs0.2]
     have hy_hi : f (73 / 100) ≤ 2360 / 1000 := by
@@ -1154,9 +1185,10 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
     have hy2_hi : (f (73 / 100)) ^ 2 ≤ (2360 / 1000 : ℝ) ^ 2 := by nlinarith
     have hey := exp_neg_enclosure 5 hy2_lo hy2_hi (by norm_num) (by norm_num)
     norm_num at hey
-    have hsy := selSigmoid_enclosure_of_exp (el := 381 / 100000) (eh := 387 / 100000)
+    have hsy := selSigmoid_enclosure_of_exp (d := (f (73 / 100)) ^ 2) (el := 381 / 100000) (eh := 387 / 100000)
       (sLo := 9961 / 10000) (sHi := 9963 / 10000)
       (by linarith [hey.1]) (by linarith [hey.2]) (by norm_num) (by norm_num) (by norm_num)
+    clear hey
     dsimp only [f, factoredBalStep]; rw [hpi]; norm_num; nlinarith [hy_hi, hsy.1]
   have hcontF : ContinuousOn (fun x => f (f x) - x) (Set.Icc (7 / 10) (73 / 100)) :=
     (((continuous_factoredBal 10 1 8).comp (continuous_factoredBal 10 1 8)).sub continuous_id).continuousOn
@@ -1233,7 +1265,11 @@ theorem m49_factored_unbalanced_eos_witness :
         simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial,
           pow_zero, pow_one, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat] at h2
         norm_num at h2
-        nlinarith [Real.exp_one_lt_d9, (abs_le.mp h2).2]
+        have h_e1 : Real.exp 1 < 272 / 100 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+        have h_e2 : Real.exp (9 / 100 : ℝ) < 110 / 100 := by linarith [(abs_le.mp h2).2]
+        calc Real.exp 1 * Real.exp (9 / 100 : ℝ)
+            < (272 / 100) * (110 / 100) := mul_lt_mul'' h_e1 h_e2 (Real.exp_pos _).le (Real.exp_pos _).le
+          _ < 3 := by norm_num
       have := Real.log_lt_log (Real.exp_pos _) h1; rwa [Real.log_exp] at this
     have hlog3_hi : Real.log 3 < (110 / 100 : ℝ) := by
       have h1 : (3 : ℝ) < Real.exp (110 / 100 : ℝ) := by
@@ -1244,8 +1280,12 @@ theorem m49_factored_unbalanced_eos_witness :
         simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial,
           pow_zero, pow_one, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat] at h2
         norm_num at h2
-        nlinarith [Real.exp_one_gt_d9, (abs_le.mp h2).1]
+        have h_e1 : (2718 / 1000 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
+        have h_e2 : (1105 / 1000 : ℝ) < Real.exp (10 / 100 : ℝ) := by linarith [(abs_le.mp h2).1]
+        calc (3 : ℝ) < (2718 / 1000) * (1105 / 1000) := by norm_num
+          _ < Real.exp 1 * Real.exp (10 / 100 : ℝ) := mul_lt_mul'' h_e1 h_e2 (by norm_num) (by norm_num)
       have := Real.log_lt_log (by norm_num) h1; rwa [Real.log_exp] at this
+    dsimp only
     constructor
     · rw [show Real.sqrt (0 ^ 2 + 4 * Real.log 3 ^ 2) = 2 * Real.log 3 by
         rw [show 0 ^ 2 + 4 * Real.log 3 ^ 2 = (2 * Real.log 3) ^ 2 by ring]
