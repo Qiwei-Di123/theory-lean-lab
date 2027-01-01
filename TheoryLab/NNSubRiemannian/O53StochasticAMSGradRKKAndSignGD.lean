@@ -1111,7 +1111,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
             have hpT : pLo ≤ pOf ω (T - 1) i :=
               (amsPrec_bounds hε hG_nn (fun j => (hinv.2.2.1 j).1) (fun j => (hinv.2.2.1 j).2) i).1
             linarith
-        _ = (d : ℝ) * (pHi - pLo) := by simp [Finset.sum_const, nsmul_eq_mul]
+        _ = (d : ℝ) * (pHi - pLo) := by simp [Finset.sum_const, Fintype.card_fin, nsmul_eq_mul]
     have hm_le := amsgrad_m_sum_le_g_sum g hβ1_0 hβ1_1 x₀ ω
     rw [htel_f] at hsum
     have hcoeff_m : 0 ≤ L ^ 2 * α ^ 2 * η ^ 3 * pHi ^ 4 / (2 * pLo) := by positivity
@@ -1177,7 +1177,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
           gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i))) = 0 := fun t =>
     expFinNT_cond_zero hn t _ fun ω => by
       have hsame : ∀ j, amsRun g β₁ β₂ ε η x₀ (Function.update ω t j) t.val =
-          amsRun g β₁ β₂ ε η x₀ ω t.val := fun j => amsRun_update_of_le _ _ _ _ _ _ _ _ _ le_rfl
+          amsRun g β₁ β₂ ε η x₀ ω t.val := fun j => amsRun_update_of_le g β₁ β₂ ε η x₀ ω t j t.val le_rfl
       simp_rw [show ∀ j, pOf (Function.update ω t j) t.val = pOf ω t.val from
         fun j => by simp only [pOf, hsame j], hsame, Function.update_self]
       unfold vdot; rw [Finset.sum_comm]
@@ -1199,11 +1199,11 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
           gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i)))) = 0 := fun t =>
     expFinNT_cond_zero hn t _ fun ω => by
       have hsame : ∀ j, amsRun g β₁ β₂ ε η x₀ (Function.update ω t j) t.val =
-          amsRun g β₁ β₂ ε η x₀ ω t.val := fun j => amsRun_update_of_le _ _ _ _ _ _ _ _ _ le_rfl
+          amsRun g β₁ β₂ ε η x₀ ω t.val := fun j => amsRun_update_of_le g β₁ β₂ ε η x₀ ω t j t.val le_rfl
       have hsame_p : ∀ j, vhPrev (Function.update ω t j) t.val = vhPrev ω t.val := fun j => by
         dsimp only [vhPrev]; cases ht : t.val
         · rfl
-        · rename_i k; exact congr_arg AMSState.vh (amsRun_update_of_le _ _ _ _ _ _ _ _ k (by omega))
+        · rename_i k; exact congr_arg AMSState.vh (amsRun_update_of_le g β₁ β₂ ε η x₀ ω t j k (by omega))
       simp_rw [show ∀ j, pOf (Function.update ω t j) t.val = pOf ω t.val from
         fun j => by simp only [pOf, hsame j],
         show ∀ j, zOf (Function.update ω t j) t.val = zOf ω t.val from
@@ -1227,7 +1227,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
           gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) = 0 := fun t =>
     expFinNT_cond_zero hn t _ fun ω => by
       have hsame : ∀ j, amsRun g β₁ β₂ ε η x₀ (Function.update ω t j) t.val =
-          amsRun g β₁ β₂ ε η x₀ ω t.val := fun j => amsRun_update_of_le _ _ _ _ _ _ _ _ _ le_rfl
+          amsRun g β₁ β₂ ε η x₀ ω t.val := fun j => amsRun_update_of_le g β₁ β₂ ε η x₀ ω t j t.val le_rfl
       simp_rw [hsame, Function.update_self]
       unfold vdot; rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun i _ => ?_
@@ -1247,7 +1247,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
         gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤ σ ^ 2 := fun t =>
     expFinNT_cond_le hn t _ (σ ^ 2) fun ω => by
       have hsame : ∀ j, amsRun g β₁ β₂ ε η x₀ (Function.update ω t j) t.val =
-          amsRun g β₁ β₂ ε η x₀ ω t.val := fun j => amsRun_update_of_le _ _ _ _ _ _ _ _ _ le_rfl
+          amsRun g β₁ β₂ ε η x₀ ω t.val := fun j => amsRun_update_of_le g β₁ β₂ ε η x₀ ω t j t.val le_rfl
       simp_rw [hsame, Function.update_self]
       exact hvar (amsRun g β₁ β₂ ε η x₀ ω t.val).x
   -- Sum `hmain_ω` over all `ω : Fin T → Fin n` and divide by `n^T`!
