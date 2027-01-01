@@ -145,7 +145,7 @@ lemma balG_two_step_sign {ζ x : ℝ} (hζ0 : 0 < ζ) (hζ1 : ζ ≤ 1)
   · intro hgt
     have hu_lt : u < 1 := by dsimp only [u]; linarith
     have hqp := hquad_pos (ne_of_lt hu_lt)
-    have hneg_p : (u - 1) * (u + 1) * (u ^ 2 - (1 + ζ) * u + 1) < 0 := by nlinarith
+    have hneg_p : (u - 1) * (u + 1) * (u ^ 2 - (1 + ζ) * u + 1) < 0 := mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by linarith) (by linarith)) hqp
     have hsq_lt : (u * (1 + ζ - balG ζ x)) ^ 2 < 1 := by nlinarith
     rw [hgg]; nlinarith
 
@@ -210,11 +210,11 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
     have hgz : balG ζ ζ = ζ := by unfold balG; ring
     constructor
     · intro hle
-      exact ⟨by rw [← hgz]; exact balG_antitone_on (by linarith) hle (by linarith),
+      exact ⟨by rw [← hgz]; exact balG_antitone_on (ζ := ζ) (by linarith) hle (by linarith),
              balG_le_peak (by linarith) (by linarith)⟩
     · intro hge
       exact ⟨balG_antitone_on (by linarith) h2 (by linarith),
-             by rw [← hgz]; exact balG_antitone_on (by linarith) hge (by linarith)⟩
+             by rw [← hgz]; exact balG_antitone_on (ζ := ζ) (by linarith) hge (by linarith)⟩
   -- Helper: from ANY `y ∈ [gmin, gmax]`, `(balG ζ)^[t] y → ζ`!
   have hconv_from_box : ∀ y, gmin ≤ y → y ≤ gmax →
       Tendsto (fun t => (balG ζ)^[t] y) atTop (nhds ζ) := fun y hy1 hy2 => by
@@ -321,7 +321,7 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
       have h1 := (continuous_balG ζ).continuousAt.tendsto.comp hev
       have hgz : balG ζ ζ = ζ := by unfold balG; ring
       rw [hgz] at h1
-      refine h1.congr fun k => by change balG ζ ((balG ζ)^[2 * k] y) = _; rw [← Function.iterate_succ_apply']
+      refine h1.congr fun k => (Function.iterate_succ_apply' (balG ζ) (2 * k) y).symm
     rw [Metric.tendsto_atTop] at hev hodd ⊢
     intro ε hε
     obtain ⟨N₁, hN₁⟩ := hev ε hε
@@ -363,11 +363,12 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
       exact absurd (hhi t ht) (not_le_of_gt (hnever t hge))
     have hmono : Monotone fun k => (balG ζ)^[k + 1] x₀ := by
       refine monotone_nat_of_le_succ fun k => ?_
-      rw [show k + 1 + 1 = (k + 1) + 1 from rfl, Function.iterate_succ_apply']
+      rw [Function.iterate_succ_apply' (balG ζ) (k + 1) x₀]
       have hk := hlow (k + 1) (by omega)
       have h1 : 1 < (1 - ((balG ζ)^[k + 1] x₀ - ζ)) ^ 2 := by nlinarith [hgmin_lt_ζ, hk.2]
-      change (balG ζ)^[k + 1] x₀ ≤ (1 - ((balG ζ)^[k + 1] x₀ - ζ)) ^ 2 * (balG ζ)^[k + 1] x₀
-      nlinarith [hk.1]
+      unfold balG at *
+      have hmul := mul_lt_mul_of_pos_right h1 hk.1
+      linarith
     have hbdd : BddAbove (Set.range fun k => (balG ζ)^[k + 1] x₀) :=
       ⟨gmin, by rintro _ ⟨k, rfl⟩; exact (hlow (k + 1) (by omega)).2.le⟩
     set L := ⨆ k, (balG ζ)^[k + 1] x₀
@@ -503,7 +504,7 @@ theorem bilinearVec_AB_prod_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
 /-- Conditional convergence from the product Lyapunov law: whenever `|R_t| ≤ c < √2` and
 `inf_t A_t * B_t > 0`, `R_t → 0` and `L_t → 0` immediately! -/
 theorem bilinear_unbalanced_conv_of_pos_lim {d : ℕ} {η z c : ℝ}
-    (hη : 0 < η) (hc_nn : 0 ≤ c) (hc_lt : c ^ 2 < 2)
+    (hη : 0 < η) (_hc_nn : 0 ≤ c) (hc_lt : c ^ 2 < 2)
     (a₀ b₀ : Fin d → ℝ)
     (hR_bd : ∀ t : ℕ, |η * bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
       (bilinearVecIter η z a₀ b₀ t).2| ≤ c)
@@ -568,6 +569,7 @@ theorem bilinear_unbalanced_conv_of_pos_lim {d : ℕ} {η z c : ℝ}
 
 /-! ### 3. Complete `0 < η z < 1` Unbalanced Self-Stabilization -/
 
+set_option maxHeartbeats 800000 in
 /-- **O55 Main Theorem 2 (`FULL_TARGET` — `0 < η z < 1` Unbalanced Self-Stabilization)**:
 Closes `O54`'s `1/2 < η z < 1` unbalanced gap completely! For ALL `d : ℕ, η > 0, z > 0` with
 `0 < μ = η z < 1`, setting `b = (1 - μ)/2`, `A_hi = (1/54)(3 + μ)³`, `A_floor = (1 - (A_hi - μ))² μ`,
@@ -575,7 +577,6 @@ and `p = b * A_floor`:
 EVERY (possibly unbalanced `C₀ ≠ 0`, non-collinear `a₀ ∦ b₀`) start with
 `0 < A₀ ≤ A_hi`, `0 ≤ B₀ ≤ b`, `A₀ * B₀ ≤ p` stays trapped in `{0 < A_t ≤ A_hi, 0 ≤ B_t ≤ b,
 A_t B_t ≤ p}` with `|R_t| < 1` and converges to **`r_t → 0, L_t → 0`**! -/
-set_option maxHeartbeats 800000 in
 theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
     (hη : 0 < η) (hz : 0 < z) (hμ1 : η * z < 1)
     (a₀ b₀ : Fin d → ℝ)
@@ -667,27 +668,30 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
           have hpk : A t * (1 + μ + B t - A t) ^ 2 ≤ (4 / 27 : ℝ) * (1 + μ + B t) ^ 3 := by
             have := balG_le_peak (ζ := μ + B t) hA_p.le (by linarith)
             rw [show A t * (1 + μ + B t - A t) ^ 2 = balG (μ + B t) (A t) by unfold balG; ring]
-            exact this
+            rwa [← add_assoc] at this
           have hmono : (4 / 27 : ℝ) * (1 + μ + B t) ^ 3 ≤ (4 / 27 : ℝ) * (1 + μ + b) ^ 3 :=
             mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith) (by linarith) 3) (by norm_num)
           linarith [hAhi_eq]
         have hB1_hi : B (t + 1) ≤ b := by
           rw [hBt1]
-          have h1 : (1 + R t) ^ 2 ≤ 1 := by nlinarith [(abs_lt.mp hR_abs).1]
-          nlinarith
+          have h1 : (1 + R t) ^ 2 ≤ 1 := (sq_le_one_iff₀ (by linarith [(abs_lt.mp hR_abs).1])).mpr (by linarith)
+          exact (mul_le_of_le_one_left hB_l h1).trans hB_h
         exact ⟨hA1_pos, hA1_hi, hB1_nn, hB1_hi, hP1_le⟩
       · push_neg at hneg
         have hA_gt : μ < A t := by linarith
         have hA1_hi : A (t + 1) ≤ Ahi := by
-          rw [hAt1]; have : (1 - R t) ^ 2 ≤ 1 := by nlinarith [(abs_lt.mp hR_abs).2]
-          nlinarith
+          rw [hAt1]
+          have h1 : (1 - R t) ^ 2 ≤ 1 := (sq_le_one_iff₀ (by linarith [(abs_lt.mp hR_abs).2])).mpr (by linarith)
+          exact (mul_le_of_le_one_left hA_p.le h1).trans hA_h
         have hA1_fl : Afloor ≤ A (t + 1) := by
           rw [hAt1]; dsimp only [Afloor]
-          have h1 : (1 - Rhi) ^ 2 ≤ (1 - R t) ^ 2 := by nlinarith
-          nlinarith
+          have h1 : (1 - Rhi) ^ 2 ≤ (1 - R t) ^ 2 := pow_le_pow_left₀ (by linarith) (by linarith) 2
+          exact mul_le_mul h1 hA_gt.le hμ0.le (sq_nonneg _)
         have hB1_hi : B (t + 1) ≤ b := by
-          have : Afloor * B (t + 1) ≤ p := le_trans (mul_le_mul_of_nonneg_right hA1_fl hB1_nn) hP1_le
-          dsimp only [p] at this; nlinarith [hAfloor_pos]
+          have hle : Afloor * B (t + 1) ≤ Afloor * b := by
+            have := le_trans (mul_le_mul_of_nonneg_right hA1_fl hB1_nn) hP1_le
+            rwa [show p = Afloor * b by dsimp only [p]; ring] at this
+          exact le_of_mul_le_mul_left hle hAfloor_pos
         exact ⟨hA1_pos, hA1_hi, hB1_nn, hB1_hi, hP1_le⟩
   have hR_bd : ∀ t : ℕ, |R t| ≤ c := fun t => by
     obtain ⟨_, hA_h, hB_l, hB_h, _⟩ := hinv t
@@ -700,9 +704,11 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
   -- Case split on `L = inf_t (A_t * B_t)`: `L > 0` (product Lyapunov!) vs `L = 0` (`B_t → 0` + 2-step factor!)
   have hP_anti : Antitone fun t => A t * B t := antitone_nat_of_succ_le fun t => by
     rw [(hstep t).2.2.2]
-    have hsq : R t ^ 2 ≤ c ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hR_bd t) 2
-    have h1 : (1 - R t ^ 2) ^ 2 ≤ 1 := by nlinarith [sq_nonneg (R t), sq_nonneg c]
-    nlinarith [(hinv t).1, (hinv t).2.2.1]
+    have hsq : R t ^ 2 ≤ c ^ 2 := by rw [← sq_abs (R t)]; exact pow_le_pow_left₀ (abs_nonneg _) (hR_bd t) 2
+    have hclt1 : c ^ 2 < 1 := by nlinarith [hc_nn, hc_lt1]
+    have h1 : (1 - R t ^ 2) ^ 2 ≤ 1 :=
+      (sq_le_one_iff₀ (by linarith)).mpr (by linarith [sq_nonneg (R t)])
+    exact mul_le_of_le_one_left (mul_nonneg (hinv t).1.le (hinv t).2.2.1) h1
   have hP_bdd : BddBelow (Set.range fun t => A t * B t) :=
     ⟨0, by rintro _ ⟨t, rfl⟩; exact mul_nonneg (hinv t).1.le (hinv t).2.2.1⟩
   set L := ⨅ t, A t * B t
@@ -1053,7 +1059,7 @@ theorem o55_bilinear_critical_and_unbalanced_witness :
   constructor
   · intro a₀ traj
     have hdot : dotProduct a₀ a₀ = 19 / 10 := by
-      simp only [a₀, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, mul_zero, add_zero, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 19 / 10)]
+      simp only [a₀, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, add_zero, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 19 / 10)]
     have hS0 : bilinearSharp a₀ a₀ = 19 / 5 := by
       unfold bilinearSharp; rw [hdot]; norm_num
     have h := bilinear_balanced_global_conv_one (d := 2) (η := 1) (z := 1)
