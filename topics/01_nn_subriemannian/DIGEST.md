@@ -9907,3 +9907,20 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   2. **`M45`（`M-5`）**：commit `dc8977b` / docs `360c901` · CI `53138047601`（`8085/8085`、`37s`、`1` 无害 unused simp 警告、`11/11` 公理干净、`MINOR_DIFF`）· Drive `1LzcSDcdPPi531wWrEuz7kiWI12c2hinT`
   3. **`D52`（`D-1`）**：commit `936c624` · CI `53140034690`（`8086/8086`、`8.3s`、**0 warnings**、`9/9` 公理干净、`MINOR_DIFF`）
 - **仓库状态**：`341` Lean 文件、`4,318` 校验声明、`0 sorry`、`0` 自定义公理，`docs/drafts/` 三份交接草案全部转正毕业，下轮按均匀轮换从 **`O` 支柱**（如 `O-2`/`O-3`/`O-4`/`O-5`）继续推进！
+
+---
+
+## `O57` 非平衡双线性 EoS 完整相图：普适 `S_∞ ≤ 2/η` 天花板、临界 `ηz=1` 自发配平、超 EoS 不变 `p`-盒与倍周期/反平衡失控 (`O57BilinearUnbalancedPhaseDiagram.lean`, `🟢 VERIFIED`, 342 个 Lean 文件 / 8,087 个 Lake 任务)
+- **验证凭证**：commit `499ea1d` · CI run `53145384920` / job `164572286115` · `lake build` **`8087/8087` 成功**（`O57BilinearUnbalancedPhaseDiagram` **`20s`**，`TheoryLab` **`3.6s`**，**0 errors, 0 `sorry`**, 3 条无害 unused-variable 警告 `hsp_hi, hp_nn, hr_hi`）· `check_integrity.py` 通过（`342` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4332 declarations (visited 79517 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**14/14** 条 `O57BilinearPhase` 公理检查全部干净）。
+- **一句话白话**：在 `O52`/`O54`/`O55` 的双线性矩阵分解 `L(a,b) = ½(⟨a,b⟩ - z)²` 上补齐非平衡（`a ≠ b`）与临界/超临界（`ηz ≥ 1`）的相图核心定理：**（1）精确残差乘子 `R' = R(1 - 2(A+B) + R(A-B))` 锁死零损流形 `M_μ = {(μ+B, B)}` 的横向线性稳定性充要条件：`B < (1-μ)/2 ↔ ηS* < 2`；（2）任何不永远踩在 `r_t = 0` 上的收敛轨迹（任意 `d, η > 0, z ∈ ℝ`）必然满足普适尖锐度上限 `S_∞ ≤ 2/η`，临界 `ηz = 1` 时被强行“自发配平”（`B_t → 0, A_t → 1, C_t → 0, S_t → 2/η`），超临界 `ηz > 1` 时彻底无法收敛到任何零损点；（3）构建比 `O55` 更强的 2 段式不变 `p`-盒 `{a_lo ≤ A ≤ a_hi, 0 ≤ B, AB ≤ p}`，允许初始点严格位于 EoS 线之上（`B₀ > (1-μ)/2, ηS₀ > 2`）仍全局收敛至 `r_t → 0, L_t → 0`（利用 `liminf/limsup` + `O55` 解决 `0 < μ ≤ 1` 扰动 `balG`）；（4）算出 `μ > 1` 2-周期轨道的精确横向 `B`-乘子 `(3 - 2μ)²`（`μ = 3/2` 超吸引 `0`，`μ > 2` 失稳）与 `μ > √5 - 1` 倍周期失稳，并证明反平衡 `a₀ = -b₀` 在 `B₀ > max(0, 2 - ηz)` 时几何发散至 `+∞`。**
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - **Lean 现场抓到的真缺口**：`bilinear_antibalanced_runaway` 原先只写了 `2 - ηz < B₀`，但当 `ηz > 2` 时 `2 - ηz < 0`，零初值 `a₀ = 0` 满足不等式却永远停在 `0`！因此显式补上了 `hB0_pos : 0 < bilinB η a₀ (-a₀)`。
+  - **其他透明边界**：`bilinear_antibalanced_runaway` 头文件注释写了“双指数发散”，实际定理严格证出的是几何发散 `γ^t B₀ ≤ B_t`（`γ > 1`）并推出 `B_t, L_t, S_t → +∞`；`bilinear_eos_ceiling_necessary` / `bilinear_critical_forced_balancing` 需排除恒落零损流形的平凡轨道（`∀ T, ∃ t ≥ T, r_t ≠ 0`）；`bilinear_unbalanced_pbox_conv` 仍需显式验证不变 `p`-盒条件（未覆盖任意大 `B₀` 盒外区域及非平衡 `ηz > 1` 全局吸引子），内部使用了 `set_option maxHeartbeats 600000` 并有 3 条无害 unused-var 警告；`bilinear_period2_doubling_and_transverse_B` 只证局部乘子失稳，未证 4-周期轨道存在性。
+- **极简具体例子（`d = 2, η = 1` 四个全实证见证）**：
+  - **临界 `η = z = 1` 自发配平**：初值 `A₀ = 53/50, B₀ = 1/20 > 0, S₀ = 2.22 > 2, C₀ > 0`；在 `p`-盒 `{2/5 ≤ A ≤ 29/20, AB ≤ 3/50}` 上用代数不等式直接证出乘子 `≤ -1/25 < 0`，**零额外假设**自动锁定 `∀ t, r_t ≠ 0`，最终强制 **`B_t → 0, A_t → 1, C_t → 0, S_t → 2`**！
+  - **亚临界 `η = 1, z = 9/10` 越过 EoS 自稳定**：初值 `A₀ = 6/5, B₀ = 7/100 > 1/20 = (1-μ)/2, S₀ = 2.54 > 2, C₀ > 0`；手动区间验证 4 步后 `A₄ B₄ < 19/400 = (1 - μ²)/4`，**无需 `hRne` 假设**直接锁死 `B_∞ < 1/20` 与 `S_∞ < 2`！
+  - **倍周期与横向乘子**：`μ = 5/4 > √5 - 1` 时 `gd₁ gd₂ = -9/8 < -1` 且 `B`-乘子 `= 1/4`；`μ = 3/2` 时 `B`-乘子 `= 0`（超吸引）；`μ = 5/2` 时 `B`-乘子 `= 4 > 1`。
+  - **反平衡失控**：`z = 1/2, a₀ = ![√2, 0], b₀ = ![-√2, 0]`（`B₀ = 2 > 3/2`）→ `L_t, S_t → +∞`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`bilinearR_exact_step`、`abStep_R_eq`、`zero_loss_manifold_linear_stability_iff` = **`IDENTITY` / `EXACT_INSTANCE`**；其余 10 条通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**（限于双线性模型或显式不变 `p`-盒）；`o57_bilinear_unbalanced_phase_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`O-2`** 同步更新 `O57` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（任意大 `B₀` 盒外区域、非平衡 `ηz > 1` 全局动力学、及一般非循环 `O(d)` 旋转曲率精确谱半径 `iff` 仍开放）。

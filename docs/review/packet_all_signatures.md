@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `936c624`, committed `2027-01-01 12:42:25 +0000`)
-- **Generated**: `2027-01-01 12:47 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 341 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `341` Lean files (`360,564` lines), **`2472`** public `theorem` declarations, **`1835`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `499ea1d`, committed `2027-01-01 13:30:54 +0000`)
+- **Generated**: `2027-01-01 13:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 342 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `342` Lean files (`361,821` lines), **`2483`** public `theorem` declarations, **`1838`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=61 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
 
 ---
-## All 248 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 249 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -9919,7 +9919,7 @@ theorem a52_role_swap_and_witness :
 
 ```
 
-## === Pillar `O` (60 modules) ===
+## === Pillar `O` (61 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -16171,6 +16171,177 @@ theorem o56_importance_svrg_witness :
         (1 / 2 : ℝ) ^ R * f x0) ∧
       Tendsto (fun R : ℕ => svrgRestartExp pOpt (svrgStep (1 / 120) pOpt gComp) 1 1296 R f x0)
         atTop (𝓝 0))
+
+```
+
+### `O57` — O57 (`O-2` | `O52 × O54 × O55`): — Unbalanced Bilinear EoS Sharp Phase Diagram: — Universal `S_∞ ≤ 2 / η` Ceiling, Critical `η z = 1` Spontaneous Balancing, — Self-Stabilizing `p`-
+*File*: `TheoryLab/NNSubRiemannian/O57BilinearUnbalancedPhaseDiagram.lean` (1257 lines | 11 theorems, 3 lemmas, 0 defs)
+
+```lean
+theorem bilinearR_exact_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
+    let A := bilinA η a b
+    let B := bilinB η a b
+    let R := η * bilinearRes z a b
+    let p' := bilinearVecStep η z (a, b)
+    η * bilinearRes z p'.1 p'.2 = R * (1 - 2 * (A + B) + R * (A - B))
+
+theorem zero_loss_manifold_linear_stability_iff {μ B : ℝ} (hpos : 0 < μ + 2 * B) :
+    let mult := 1 - 2 * (μ + 2 * B)
+    (|mult| < 1 ↔ B < (1 - μ) / 2) ∧
+    (mult = -1 ↔ B = (1 - μ) / 2) ∧
+    (mult < -1 ↔ (1 - μ) / 2 < B)
+
+theorem bilinear_eos_ceiling_necessary {d : ℕ} {η z A_inf B_inf : ℝ} (hη : 0 < η)
+    (a₀ b₀ : Fin d → ℝ)
+    (hA : Tendsto (fun t => bilinA η (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds A_inf))
+    (hB : Tendsto (fun t => bilinB η (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds B_inf))
+    (hR : Tendsto (fun t => bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds 0))
+    (hRne : ∀ T : ℕ, ∃ t ≥ T, bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2 ≠ 0) :
+    A_inf = η * z + B_inf ∧
+    B_inf ≤ (1 - η * z) / 2 ∧
+    Tendsto (fun t => bilinearSharp (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds (2 * (A_inf + B_inf) / η)) ∧
+    2 * (A_inf + B_inf) / η ≤ 2 / η
+
+theorem bilinear_critical_forced_balancing {d : ℕ} {η z A_inf B_inf : ℝ}
+    (hη : 0 < η) (hcrit : η * z = 1) (a₀ b₀ : Fin d → ℝ)
+    (hA : Tendsto (fun t => bilinA η (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds A_inf))
+    (hB : Tendsto (fun t => bilinB η (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds B_inf))
+    (hR : Tendsto (fun t => bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds 0))
+    (hRne : ∀ T : ℕ, ∃ t ≥ T, bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2 ≠ 0) :
+    B_inf = 0 ∧ A_inf = 1 ∧
+    Tendsto (fun t => dotProduct ((bilinearVecIter η z a₀ b₀ t).1 - (bilinearVecIter η z a₀ b₀ t).2)
+      ((bilinearVecIter η z a₀ b₀ t).1 - (bilinearVecIter η z a₀ b₀ t).2)) atTop (nhds 0) ∧
+    Tendsto (fun t => bilinearImb (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds 0) ∧
+    Tendsto (fun t => bilinearSharp (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds (2 / η))
+
+theorem bilinear_supercritical_no_zero_loss_conv {d : ℕ} {η z A_inf B_inf : ℝ}
+    (hη : 0 < η) (hsuper : 1 < η * z) (a₀ b₀ : Fin d → ℝ)
+    (hA : Tendsto (fun t => bilinA η (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds A_inf))
+    (hB : Tendsto (fun t => bilinB η (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds B_inf))
+    (hR : Tendsto (fun t => bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds 0))
+    (hRne : ∀ T : ℕ, ∃ t ≥ T, bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2 ≠ 0) : False
+
+theorem perturbed_balG_tendsto_mu {μ a_lo a_hi : ℝ} {A B : ℕ → ℝ}
+    (hμ0 : 0 < μ) (hμ1 : μ ≤ 1) (ha_lo_pos : 0 < a_lo) (ha_hi_lt : a_hi < 1 + μ)
+    (hA_lo : ∀ t, a_lo ≤ A t) (hA_hi : ∀ t, A t ≤ a_hi)
+    (hB_nn : ∀ t, 0 ≤ B t) (hB_lim : Tendsto B atTop (nhds 0))
+    (hstep : ∀ t, A (t + 1) = (1 + μ + B t - A t) ^ 2 * A t) :
+    Tendsto A atTop (nhds μ)
+
+theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
+    (hη : 0 < η) (hμ0 : 0 < η * z) (hμ1 : η * z ≤ 1)
+    (ha_lo_pos : 0 < a_lo) (hsp_lo : a_lo ≤ a_sp) (hsp_hi : a_sp ≤ a_hi)
+    (ha_hi_lt : a_hi < 1 + η * z) (hp_nn : 0 ≤ p)
+    (hhi1 : (if a_sp ≥ (1 + η * z + p / a_lo) / 3
+      then (4 / 27) * (1 + η * z + p / a_lo) ^ 3
+      else (1 + η * z + p / a_lo - a_sp) ^ 2 * a_sp) ≤ a_hi)
+    (hhi2 : (4 / 27) * (1 + η * z + p / a_sp) ^ 3 ≤ a_hi)
+    (hg_lo : a_lo ≤ balG (η * z) a_lo)
+    (hg_hi : a_lo ≤ balG (η * z) a_hi)
+    (hr_lo1 : -1 < a_lo - p / a_lo - η * z)
+    (hr_lo2 : -1 < a_sp - p / a_sp - η * z)
+    (hr_hi : a_hi - η * z < 1)
+    (a₀ b₀ : Fin d → ℝ)
+    (hA0_lo : a_lo ≤ bilinA η a₀ b₀) (hA0_hi : bilinA η a₀ b₀ ≤ a_hi)
+    (hB0_nn : 0 ≤ bilinB η a₀ b₀) (hP0 : bilinA η a₀ b₀ * bilinB η a₀ b₀ ≤ p) :
+    let At := fun t => bilinA η (bilinearVecIter η z a₀ b₀ t).1 (bilinearVecIter η z a₀ b₀ t).2
+    let Bt := fun t => bilinB η (bilinearVecIter η z a₀ b₀ t).1 (bilinearVecIter η z a₀ b₀ t).2
+    let rt := fun t => bilinearRes z (bilinearVecIter η z a₀ b₀ t).1 (bilinearVecIter η z a₀ b₀ t).2
+    (∀ t, a_lo ≤ At t ∧ At t ≤ a_hi ∧ 0 ≤ Bt t ∧ At t * Bt t ≤ p ∧ |η * rt t| < 1) ∧
+    Tendsto rt atTop (nhds 0) ∧
+    Tendsto (fun t => bilinearVecLoss z (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds 0) ∧
+    ∃ B_inf : ℝ, 0 ≤ B_inf ∧ Tendsto Bt atTop (nhds B_inf) ∧
+      Tendsto At atTop (nhds (η * z + B_inf)) ∧
+      Tendsto (fun t => bilinearSharp (bilinearVecIter η z a₀ b₀ t).1
+        (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds (2 * (η * z + 2 * B_inf) / η)) ∧
+      ((∀ T : ℕ, ∃ t ≥ T, rt t ≠ 0) →
+        B_inf ≤ (1 - η * z) / 2 ∧ 2 * (η * z + 2 * B_inf) / η ≤ 2 / η)
+
+theorem bilinear_unbalanced_below_eos_of_finite_drop {d : ℕ} {η z B_inf : ℝ} (hη : 0 < η)
+    (a₀ b₀ : Fin d → ℝ)
+    (hR_lt : ∀ t, |η * bilinearRes z (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2| ≤ 1)
+    (hA_lim : Tendsto (fun t => bilinA η (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds (η * z + B_inf)))
+    (hB_lim : Tendsto (fun t => bilinB η (bilinearVecIter η z a₀ b₀ t).1
+      (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds B_inf))
+    (_hB_nn : 0 ≤ B_inf)
+    (T : ℕ) (hdrop : bilinA η (bilinearVecIter η z a₀ b₀ T).1 (bilinearVecIter η z a₀ b₀ T).2 *
+      bilinB η (bilinearVecIter η z a₀ b₀ T).1 (bilinearVecIter η z a₀ b₀ T).2 <
+      (1 - (η * z) ^ 2) / 4) :
+    B_inf < (1 - η * z) / 2 ∧ 2 * (η * z + 2 * B_inf) / η < 2 / η
+
+theorem bilinear_period2_doubling_and_transverse_B {μ : ℝ} (hμ1 : 1 < μ) :
+    let Δ := Real.sqrt ((μ - 1) * (μ + 3))
+    let u₁ := (μ + 1 + Δ) / 2
+    let u₂ := (μ + 1 - Δ) / 2
+    let gd := fun u : ℝ => (1 + μ - u) * (1 + μ - 3 * u)
+    (1 + (u₁ - μ)) ^ 2 * (1 + (u₂ - μ)) ^ 2 = (3 - 2 * μ) ^ 2 ∧
+    ((1 + (u₁ - μ)) ^ 2 * (1 + (u₂ - μ)) ^ 2 < 1 ↔ μ < 2) ∧
+    (μ = 3 / 2 → (1 + (u₁ - μ)) ^ 2 * (1 + (u₂ - μ)) ^ 2 = 0) ∧
+    (Real.sqrt 5 - 1 < μ → gd u₁ * gd u₂ < -1) ∧
+    (μ = Real.sqrt 5 - 1 → gd u₁ * gd u₂ = -1)
+
+theorem bilinear_antibalanced_runaway {d : ℕ} {η z : ℝ} (hη : 0 < η) (_hμ_nn : 0 ≤ η * z)
+    (a₀ : Fin d → ℝ) (hB0_pos : 0 < bilinB η a₀ (-a₀)) (hB0 : 2 - η * z < bilinB η a₀ (-a₀)) :
+    let Bt := fun t => bilinB η (bilinearVecIter η z a₀ (-a₀) t).1
+      (bilinearVecIter η z a₀ (-a₀) t).2
+    (∀ t, bilinA η (bilinearVecIter η z a₀ (-a₀) t).1 (bilinearVecIter η z a₀ (-a₀) t).2 = 0) ∧
+    (∀ t, Bt (t + 1) = (1 - Bt t - η * z) ^ 2 * Bt t) ∧
+    Tendsto Bt atTop atTop ∧
+    Tendsto (fun t => bilinearVecLoss z (bilinearVecIter η z a₀ (-a₀) t).1
+      (bilinearVecIter η z a₀ (-a₀) t).2) atTop atTop ∧
+    Tendsto (fun t => bilinearSharp (bilinearVecIter η z a₀ (-a₀) t).1
+      (bilinearVecIter η z a₀ (-a₀) t).2) atTop atTop
+
+theorem o57_bilinear_unbalanced_phase_witness :
+    (∃ a₀ b₀ : Fin 2 → ℝ,
+      bilinA 1 a₀ b₀ = 53 / 50 ∧ bilinB 1 a₀ b₀ = 1 / 20 ∧
+      bilinearSharp a₀ b₀ = 111 / 50 ∧ 0 < bilinearImb a₀ b₀ ∧
+      (∀ t, bilinearRes 1 (bilinearVecIter 1 1 a₀ b₀ t).1
+        (bilinearVecIter 1 1 a₀ b₀ t).2 ≠ 0) ∧
+      Tendsto (fun t => bilinB 1 (bilinearVecIter 1 1 a₀ b₀ t).1
+        (bilinearVecIter 1 1 a₀ b₀ t).2) atTop (nhds 0) ∧
+      Tendsto (fun t => bilinA 1 (bilinearVecIter 1 1 a₀ b₀ t).1
+        (bilinearVecIter 1 1 a₀ b₀ t).2) atTop (nhds 1) ∧
+      Tendsto (fun t => bilinearImb (bilinearVecIter 1 1 a₀ b₀ t).1
+        (bilinearVecIter 1 1 a₀ b₀ t).2) atTop (nhds 0) ∧
+      Tendsto (fun t => bilinearSharp (bilinearVecIter 1 1 a₀ b₀ t).1
+        (bilinearVecIter 1 1 a₀ b₀ t).2) atTop (nhds 2)) ∧
+    (∃ a₀ b₀ : Fin 2 → ℝ,
+      bilinA 1 a₀ b₀ = 6 / 5 ∧ bilinB 1 a₀ b₀ = 7 / 100 ∧
+      bilinearSharp a₀ b₀ = 127 / 50 ∧ 0 < bilinearImb a₀ b₀ ∧
+      ∃ B_inf : ℝ, 0 ≤ B_inf ∧ B_inf < 1 / 20 ∧
+        Tendsto (fun t => bilinB 1 (bilinearVecIter 1 (9 / 10) a₀ b₀ t).1
+          (bilinearVecIter 1 (9 / 10) a₀ b₀ t).2) atTop (nhds B_inf) ∧
+        Tendsto (fun t => bilinearSharp (bilinearVecIter 1 (9 / 10) a₀ b₀ t).1
+          (bilinearVecIter 1 (9 / 10) a₀ b₀ t).2) atTop (nhds (2 * (9 / 10 + 2 * B_inf))) ∧
+        2 * (9 / 10 + 2 * B_inf) < 2) ∧
+    ((3 - 2 * ((5 : ℝ) / 4)) ^ 2 = 1 / 4 ∧
+     9 - 2 * ((5 : ℝ) / 4 + 1) ^ 2 = -9 / 8 ∧
+     (3 - 2 * ((3 : ℝ) / 2)) ^ 2 = 0 ∧
+     (3 - 2 * ((5 : ℝ) / 2)) ^ 2 = 4) ∧
+    (∃ a₀ : Fin 2 → ℝ, bilinB 1 a₀ (-a₀) = 2 ∧
+      Tendsto (fun t => bilinearVecLoss (1 / 2) (bilinearVecIter 1 (1 / 2) a₀ (-a₀) t).1
+        (bilinearVecIter 1 (1 / 2) a₀ (-a₀) t).2) atTop atTop ∧
+      Tendsto (fun t => bilinearSharp (bilinearVecIter 1 (1 / 2) a₀ (-a₀) t).1
+        (bilinearVecIter 1 (1 / 2) a₀ (-a₀) t).2) atTop atTop)
 
 ```
 
