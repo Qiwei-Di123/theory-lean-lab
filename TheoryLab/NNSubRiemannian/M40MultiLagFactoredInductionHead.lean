@@ -175,7 +175,10 @@ lemma hasDerivAt_mlSVal_a {m : ℕ} (a : Fin m → ℝ) (Δ u k : Fin m) :
           (if k.val - u.val = Δ.val then Real.exp (a Δ) else 0) (a Δ) := by
         by_cases heq : k.val - u.val = Δ.val
         · have hf : (⟨k.val - u.val, by omega⟩ : Fin m) = Δ := Fin.ext heq
-          simp only [heq, ↓reduceIte, hf, Function.update_self]
+          have heq_fn : (fun x => Real.exp (Function.update a Δ x ⟨k.val - u.val, by omega⟩)) =
+              Real.exp := by funext x; rw [hf, Function.update_self]
+          simp only [heq, ↓reduceIte]
+          rw [heq_fn]
           exact Real.hasDerivAt_exp (a Δ)
         · have hf : (⟨k.val - u.val, by omega⟩ : Fin m) ≠ Δ := fun h => heq (congrArg Fin.val h)
           simp only [heq, ↓reduceIte, Function.update_of_ne hf]
@@ -186,7 +189,10 @@ lemma hasDerivAt_mlSVal_a {m : ℕ} (a : Fin m → ℝ) (Δ u k : Fin m) :
         have ht_lt : t.val ≤ k.val := Nat.lt_succ_iff.mp t.isLt
         by_cases heq : t.val = k.val - Δ.val
         · have hf : (⟨k.val - t.val, by omega⟩ : Fin m) = Δ := Fin.ext (by dsimp only; omega)
-          simp only [heq, ↓reduceIte, hf, Function.update_self]
+          have heq_fn : (fun x => Real.exp (Function.update a Δ x ⟨k.val - t.val, by omega⟩)) =
+              Real.exp := by funext x; rw [hf, Function.update_self]
+          simp only [heq, ↓reduceIte]
+          rw [heq_fn]
           exact Real.hasDerivAt_exp (a Δ)
         · have hf : (⟨k.val - t.val, by omega⟩ : Fin m) ≠ Δ := fun h => by
             have hv : k.val - t.val = Δ.val := congrArg Fin.val h
@@ -223,7 +229,8 @@ lemma hasDerivAt_mlSVal_a {m : ℕ} (a : Fin m → ℝ) (Δ u k : Fin m) :
       rw [hZdef]
       by_cases heq : k.val - u.val = Δ.val
       · have hf : (⟨k.val - u.val, by omega⟩ : Fin m) = Δ := Fin.ext heq
-        simp only [heq, ↓reduceIte, hf]
+        simp only [heq, ↓reduceIte]
+        rw [hf]
         field_simp [hZ_pos.ne']
       · simp only [heq, ↓reduceIte]
         field_simp [hZ_pos.ne']; ring
@@ -438,7 +445,7 @@ private lemma hasDerivAt_mlLossAt_of_sVal {m d : ℕ} (hm : 0 < m) (hmd : m < d)
     have hsum_simp : ∑ j : Fin m, (Real.exp (β * s t₀ j) / Zp) * ds j =
         (∑ j : Fin m, Real.exp (β * s t₀ j) * ds j) / Zp := by
       rw [Finset.sum_div]; exact Finset.sum_congr rfl fun j _ => by ring
-    rw [hfact, hsum_simp]; field_simp [hZp_ne]; ring
+    rw [hfact, hsum_simp]; field_simp [hZp_ne]; dsimp only [Function.comp_apply]; ring
   have hZ_d : HasDerivAt
       (fun t => ((d : ℝ) - (m : ℝ)) +
         ∑ k : Fin m, Real.exp (w * (Real.exp (β * s t k) /
@@ -691,7 +698,7 @@ private lemma ml_dLds_diag_neg_any {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d) {a :
   clear hdom hβ
   unfold mlDelta; nlinarith
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 2400000 in
 /-- **M40 Theorem 2a (`mlPopCE_grad_signs_and_lag1_dominance`)**:
 For ALL `m ≥ 2`, `d > m`, lag profile `a` with `∀ Δ, a Δ ≤ a 0`, and `β, w ≥ 0`:
 1. `mlGradW < 0` unconditionally (even at `β = w = 0`!);
@@ -1350,8 +1357,8 @@ theorem mlGradA_distractor_negative_counterexample :
             mlDelta 3 4 a 2 4 u) *
           (match u.val with | 0 => 11 / 144 | 1 => -10 / 144 | _ => -1 / 144) := fun u => by
       rw [Finset.sum_eq_single ⟨2, by omega⟩]
-      · simp [hsd]
-      · intro k _ hk; simp [hsd, hk]
+      · rw [hsd u ⟨2, by omega⟩, if_pos rfl]
+      · intro k _ hk; rw [hsd u k, if_neg hk, mul_zero]
       · intro h; exact absurd (Finset.mem_univ _) h
     rw [hrow 0, hrow 1, hrow 2]
     change mlAttn2 a 2 ⟨0, _⟩ ⟨2, _⟩ * ((mlOutQ 3 4 a 2 4 ⟨0, _⟩ ⟨2, _⟩ - 0) + mlDelta 3 4 a 2 4 ⟨0, _⟩) * (11 / 144) + mlAttn2 a 2 ⟨1, _⟩ ⟨2, _⟩ * ((mlOutQ 3 4 a 2 4 ⟨1, _⟩ ⟨2, _⟩ - 0) + mlDelta 3 4 a 2 4 ⟨1, _⟩) * (-10 / 144) + mlAttn2 a 2 ⟨2, _⟩ ⟨2, _⟩ * ((mlOutQ 3 4 a 2 4 ⟨2, _⟩ ⟨2, _⟩ - 1) + mlDelta 3 4 a 2 4 ⟨2, _⟩) * (-1 / 144) = _
@@ -1538,6 +1545,7 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
       have hpos : 0 < η * ((tr 1).2.1 * (-mlGradB m d (tr 1).1 ((tr 1).2.1 * (tr 1).2.2.1)
           ((tr 1).2.2.2.1 * (tr 1).2.2.2.2))) :=
         mul_pos hη (mul_pos hq1_p (neg_pos.mpr hgb1))
+      rw [mul_neg, mul_neg] at hpos
       linarith [(hinv 1).2.2.1]
     have ha2 : (tr 2).1 = fun _ => 0 := by
       ext Δ; change (tr 1).1 Δ - η * mlGradA m d (tr 1).1 ((tr 1).2.1 * (tr 1).2.2.1) _ Δ = 0
@@ -1578,7 +1586,7 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
     | base =>
       have hsg2 := mlPopCE_grad_signs_and_lag1_dominance hm hmd (hinv 2).1 hst2.1.le
         (hst1.1.le.trans (hw_ge1 2 (by norm_num)))
-      have hgap := hsg2.2.2.2.2 hst2.1 (lt_of_lt_of_le hst1.1 (hw_ge1 2 (by norm_num))) Δ hΔ
+      have hgap := hsg2.2.2.2.2.2 hst2.1 (lt_of_lt_of_le hst1.1 (hw_ge1 2 (by norm_num))) Δ hΔ
       change (tr 2).1 Δ - η * mlGradA m d (tr 2).1 _ _ Δ <
         (tr 2).1 ⟨0, hm_pos⟩ - η * mlGradA m d (tr 2).1 _ _ ⟨0, hm_pos⟩
       have h20 : (tr 2).1 Δ = 0 := congrFun hst2.2 Δ
@@ -1643,7 +1651,8 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
         linarith
       have hpt : ∀ u : Fin m, cW ≤ mlDelta m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1)
             ((tr t).2.2.2.1 * (tr t).2.2.2.2) u := fun u => by
-        have h1 := (mlDelta_lower_and_pos hm_pos hmd (hinv t).1 hβ_nn u).1
+        have h1 := (mlDelta_lower_and_pos (w := (tr t).2.2.2.1 * (tr t).2.2.2.2)
+          hm_pos hmd (hinv t).1 hβ_nn u).1
         have hp_lo := mlAttn2_diag_ge_inv_m hm_pos (hinv t).1 hβ_nn u
         have hq_lo : Real.exp (-W) / (d : ℝ) ≤
             mlOutQOff m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1)
@@ -1654,14 +1663,16 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
             _ ≤ 1 / mlOutZ m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1)
                   ((tr t).2.2.2.1 * (tr t).2.2.2.2) u :=
                 div_le_div_of_nonneg_left zero_le_one (mlOutZ_pos hm_pos hmd _ _ _ u) (hZ_le u)
-        calc cW = (1 / (m : ℝ)) * ((d : ℝ) - (m : ℝ)) * (Real.exp (-W) / (d : ℝ)) := by
-              dsimp only [cW]; ring
-          _ ≤ mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u * ((d : ℝ) - (m : ℝ)) *
-                mlOutQOff m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1)
-                  ((tr t).2.2.2.1 * (tr t).2.2.2.2) u :=
-              mul_le_mul (mul_le_mul_of_nonneg_right hp_lo hdm_pos.le) hq_lo (by positivity)
-                (mul_nonneg (mlAttn2_pos hm_pos _ _ u u).le hdm_pos.le)
-          _ ≤ _ := h1
+        have hmid : (1 / (m : ℝ)) * ((d : ℝ) - (m : ℝ)) * (Real.exp (-W) / (d : ℝ)) ≤
+            mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u * ((d : ℝ) - (m : ℝ)) *
+              mlOutQOff m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1)
+                ((tr t).2.2.2.1 * (tr t).2.2.2.2) u :=
+          mul_le_mul (mul_le_mul_of_nonneg_right hp_lo hdm_pos.le) hq_lo (by positivity)
+            (mul_nonneg (mlAttn2_pos hm_pos _ _ u u).le hdm_pos.le)
+        have hcW_eq : cW = (1 / (m : ℝ)) * ((d : ℝ) - (m : ℝ)) * (Real.exp (-W) / (d : ℝ)) := by
+          dsimp only [cW]; ring
+        rw [hcW_eq]
+        exact hmid.trans h1
       unfold mlGradW; rw [← mul_neg, ← Finset.sum_neg_distrib]; simp_rw [neg_neg]
       calc cW = (1 / (m : ℝ)) * ∑ _u : Fin m, cW := by
             simp [Finset.sum_const, nsmul_eq_mul]; field_simp [hm_r.ne']
@@ -1696,7 +1707,7 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
     have hβ₂_pos : 0 < β₂ := hst2.1
     -- Uniform strictly positive lag-1 margin `δ₃ = min_{Δ ≠ 0} (a₃ 0 - a₃ Δ) > 0` for all `t ≥ 3`!
     have hne_off : (Finset.univ.erase (⟨0, hm_pos⟩ : Fin m)).Nonempty :=
-      ⟨⟨1, by omega⟩, Finset.mem_erase.mpr ⟨fun h => by have := congrArg Fin.val h; omega, Finset.mem_univ _⟩⟩
+      ⟨⟨1, by omega⟩, Finset.mem_erase.mpr ⟨fun h => absurd (congrArg Fin.val h) Nat.one_ne_zero, Finset.mem_univ _⟩⟩
     set δ₃ : ℝ := (Finset.univ.erase (⟨0, hm_pos⟩ : Fin m)).inf' hne_off
       (fun Δ => (tr 3).1 ⟨0, hm_pos⟩ - (tr 3).1 Δ)
     have hδ₃_pos : 0 < δ₃ := by
