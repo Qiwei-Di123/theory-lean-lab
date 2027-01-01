@@ -717,15 +717,15 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
   have havg_sum : ∀ (F : Fin T → (Fin T → Fin n) → ℝ),
       expFinNT (fun ω => ∑ t : Fin T, F t ω) = ∑ t : Fin T, expFinNT (F t) := fun F => by
     unfold expFinNT; rw [Finset.sum_comm, Finset.mul_sum]
-  have havg_le : expFinNT (fun ω =>
+  have havg_le : expFinNT (fun ω : Fin T → Fin n =>
       (η * pLo / 4) * ∑ t : Fin T, sqNorm (gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
       (f x₀ - fMin)
       + ((1 + α) * η * G ^ 2 + 3 * L * (1 + α ^ 2) * η ^ 2 * pHi * G ^ 2) * ((d : ℝ) * (pHi - pLo))
       + (η * pHi * G ^ 2 * (d : ℝ) + 3 * L * η ^ 2 * pHi ^ 2 * G ^ 2 * (d : ℝ)) * α
       + cG * ((T : ℝ) * σ ^ 2) := by
-    have h1 : expFinNT (fun ω =>
+    have h1 : expFinNT (fun ω : Fin T → Fin n =>
         (η * pLo / 4) * ∑ t : Fin T, sqNorm (gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
-        expFinNT (fun ω =>
+        expFinNT (fun ω : Fin T → Fin n =>
           (f x₀ - fMin)
           + ((1 + α) * η * G ^ 2 + 3 * L * (1 + α ^ 2) * η ^ 2 * pHi * G ^ 2) * ((d : ℝ) * (pHi - pLo))
           + (η * pHi * G ^ 2 * (d : ℝ) + 3 * L * η ^ 2 * pHi ^ 2 * G ^ 2 * (d : ℝ)) * α
@@ -744,7 +744,7 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
     rw [havg_add, havg_add, havg_add, havg_add, havg_const,
       havg_mul, havg_sum, havg_sum, havg_mul, havg_sum, havg_mul, havg_sum] at h1
     simp_rw [hzero1, hzero2, hzero3, Finset.sum_const_zero, mul_zero, add_zero] at h1
-    have hvs : ∑ t : Fin T, expFinNT (fun ω =>
+    have hvs : ∑ t : Fin T, expFinNT (fun ω : Fin T → Fin n =>
         sqNorm (g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x -
           gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤ (T : ℝ) * σ ^ 2 :=
       le_trans (Finset.sum_le_sum fun t _ => hvar_e t) (by simp)
