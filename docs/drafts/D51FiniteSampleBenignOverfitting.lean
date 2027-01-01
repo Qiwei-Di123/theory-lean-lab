@@ -1854,7 +1854,7 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
                     Matrix.transpose_mul X₂ (Matrix.diagonal s₂),
                     Matrix.transpose_transpose X₂]
                   have hDs : (Matrix.diagonal s₂)ᵀ = Matrix.diagonal s₂ := by
-                    ext i j; by_cases h : i = j <;> simp [Matrix.diagonal_apply, h, eq_comm]
+                    ext i j; by_cases h : i = j <;> simp [h, eq_comm]
                   rw [hDs]; simp only [Matrix.mul_assoc]
                 have hB_psd : ∀ v, 0 ≤ dotProduct v (B.mulVec v) := fun v => by
                   have h1_eq : dotProduct v (B.mulVec v) =
@@ -1881,17 +1881,15 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
   let E2b : Set ((Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ)) := (Prod.fst ∘ Prod.snd) ⁻¹' G2bᶜ
   have hE1_m : μ E1 ≤ ENNReal.ofReal (2 * Real.exp (-s₁t)) := by
     have hm : μ E1 = stdGaussMeasure (n * k) G1ᶜ := by
-      dsimp only [μ, E1]; rw [Measure.prod_apply_symm (hG1_meas.compl.preimage measurable_fst)]
-      simp [measure_univ]
+      dsimp only [μ]
+      rw [show E1 = G1ᶜ ×ˢ (Set.univ : Set ((Fin (n * q) → ℝ) × (Fin n → ℝ))) by ext ω; simp [E1],
+        Measure.prod_prod, measure_univ, mul_one]
     exact hm ▸ hE1_bd
   have hE2a_m : μ E2a ≤ ENNReal.ofReal (2 * Real.exp (-s₂t)) := by
     have hm : μ E2a = stdGaussMeasure (n * q) G2aᶜ := by
-      dsimp only [μ, E2a]; rw [Measure.prod_apply (hG2a_meas.compl.preimage (measurable_fst.comp measurable_snd))]
-      have hmid : ((stdGaussMeasure (n * q)).prod (stdGaussMeasure n)) (Prod.fst ⁻¹' G2aᶜ) =
-          stdGaussMeasure (n * q) G2aᶜ := by
-        rw [Measure.prod_apply_symm (hG2a_meas.compl.preimage measurable_fst)]
-        simp [measure_univ]
-      simp [hmid, measure_univ]
+      dsimp only [μ]
+      rw [show E2a = (Set.univ : Set (Fin (n * k) → ℝ)) ×ˢ (G2aᶜ ×ˢ (Set.univ : Set (Fin n → ℝ))) by ext ω; simp [E2a],
+        Measure.prod_prod, Measure.prod_prod, measure_univ, one_mul, mul_one]
     exact hm ▸ hE2a_bd
   have hG2b_meas : MeasurableSet G2b :=
     measurableSet_le (Finset.measurable_sum _ fun i _ =>
@@ -1899,12 +1897,9 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
         measurable_const.mul ((hM_Z₂ i j).pow_const 2)) measurable_const
   have hE2b_m : μ E2b ≤ ENNReal.ofReal (Real.exp (-s₂t)) := by
     have hm : μ E2b = stdGaussMeasure (n * q) G2bᶜ := by
-      dsimp only [μ, E2b]; rw [Measure.prod_apply (hG2b_meas.compl.preimage (measurable_fst.comp measurable_snd))]
-      have hmid : ((stdGaussMeasure (n * q)).prod (stdGaussMeasure n)) (Prod.fst ⁻¹' G2bᶜ) =
-          stdGaussMeasure (n * q) G2bᶜ := by
-        rw [Measure.prod_apply_symm (hG2b_meas.compl.preimage measurable_fst)]
-        simp [measure_univ]
-      simp [hmid, measure_univ]
+      dsimp only [μ]
+      rw [show E2b = (Set.univ : Set (Fin (n * k) → ℝ)) ×ˢ (G2bᶜ ×ˢ (Set.univ : Set (Fin n → ℝ))) by ext ω; simp [E2b],
+        Measure.prod_prod, Measure.prod_prod, measure_univ, one_mul, mul_one]
     exact hm ▸ hE2b_bd
   let Good : Set ((Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ)) :=
     {ω | let Z₁ := matOfVec n k ω.1; let Z₂ := matOfVec n q ω.2.1; let ε := ω.2.2
@@ -1931,7 +1926,7 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
         let A := X₂ * X₂ᵀ + (matOfVec n k ω.1 * D₁) * (matOfVec n k ω.1 * D₁)ᵀ
         let B := A⁻¹ * (X₂ * Matrix.diagonal s₂ * X₂ᵀ) * A⁻¹
         dotProduct ω.2.2 (B.mulVec ω.2.2) ≤ (1 + 2 * Real.sqrt sε + 2 * sε) * Matrix.trace B := by
-      by_contra hgt; push_neg at hgt; exact htl ⟨h1, h2a, hgt⟩
+      by_contra hgt; exact htl ⟨h1, h2a, not_le.mp hgt⟩
     have hdet := blt_deterministic_excess_risk s₁ hs₁ s₂ hs₂ hL₂ hs₂L
       (matOfVec n k ω.1) (matOfVec n q ω.2.1) β₁ ω.2.2 hσ hs₂t hsε hn
       (fun v => (h1 v).1) (fun v => (h1 v).2) h2a hrk hS_pos hsp' h2b htl'
