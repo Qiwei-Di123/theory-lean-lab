@@ -155,6 +155,7 @@ lemma bilinearVecIter_AB_eq {d : ℕ} (η z : ℝ) (a₀ b₀ : Fin d → ℝ) (
 
 /-! ### 2. Full `2d`-Dimensional Nonlinear Period-2 Local Attraction Basin (`1 < η z < √5 - 1`) -/
 
+set_option maxHeartbeats 800000 in
 /-- Exact 1-step map `abStep μ` polynomial expansion around `(u₁, 0)` to `(u₂, 0)` and back. -/
 private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < Real.sqrt 5 - 1) :
     let Δ := Real.sqrt ((μ - 1) * (μ + 3))
@@ -309,11 +310,13 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
       have hR : |R| ≤ 6 := by
         calc |A - b - μ| ≤ |A - b| + |μ| := abs_sub _ _
           _ ≤ (|A| + |b|) + |μ| := add_le_add (abs_sub _ _) le_rfl
-          _ ≤ 6 := by linarith
-      have h1mR : |1 - R| ≤ 7 := (abs_sub _ _).trans (by norm_num; linarith)
-      have h1pR : |1 + R| ≤ 7 := (abs_add_le _ _).trans (by norm_num; linarith)
-      have h1mR_sq : (1 - R) ^ 2 ≤ 49 := by nlinarith [sq_abs (1 - R), abs_nonneg (1 - R)]
-      have h1pR_sq : (1 + R) ^ 2 ≤ 49 := by nlinarith [sq_abs (1 + R), abs_nonneg (1 + R)]
+          _ ≤ 6 := by linarith only [hA3, hb1, hμ2']
+      have h1mR : |1 - R| ≤ 7 := (abs_sub _ _).trans (by rw [abs_one]; linarith only [hR])
+      have h1pR : |1 + R| ≤ 7 := (abs_add_le _ _).trans (by rw [abs_one]; linarith only [hR])
+      have h1mR_sq : (1 - R) ^ 2 ≤ 49 := by
+        rw [← sq_abs (1 - R)]; exact (pow_le_pow_left₀ (abs_nonneg _) h1mR 2).trans (by norm_num)
+      have h1pR_sq : (1 + R) ^ 2 ≤ 49 := by
+        rw [← sq_abs (1 + R)]; exact (pow_le_pow_left₀ (abs_nonneg _) h1pR 2).trans (by norm_num)
       have hA1 : |A1| ≤ 147 := by
         rw [abs_mul, abs_pow, sq_abs]
         exact (mul_le_mul h1mR_sq hA3 (abs_nonneg A) (by norm_num)).trans (by norm_num)
@@ -323,9 +326,10 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
       have hR1 : |R1| ≤ 198 := by
         calc |A1 - B1 - μ| ≤ |A1 - B1| + |μ| := abs_sub _ _
           _ ≤ (|A1| + |B1|) + |μ| := add_le_add (abs_sub _ _) le_rfl
-          _ ≤ 198 := by linarith
-      have h1mR1 : |1 - R1| ≤ 199 := (abs_sub _ _).trans (by norm_num; linarith)
-      have h1mR1_sq : (1 - R1) ^ 2 ≤ 39601 := by nlinarith [sq_abs (1 - R1), abs_nonneg (1 - R1)]
+          _ ≤ 198 := by linarith only [hA1, hB1, hμ2']
+      have h1mR1 : |1 - R1| ≤ 199 := (abs_sub _ _).trans (by rw [abs_one]; linarith only [hR1])
+      have h1mR1_sq : (1 - R1) ^ 2 ≤ 39601 := by
+        rw [← sq_abs (1 - R1)]; exact (pow_le_pow_left₀ (abs_nonneg _) h1mR1 2).trans (by norm_num)
       have hdA1 : |dA1| ≤ 42 := by
         calc |2 * (1 - R) * A| = 2 * |1 - R| * |A| := by rw [abs_mul, abs_mul, abs_of_pos (by norm_num)]
           _ ≤ 2 * 7 * 3 := mul_le_mul (mul_le_mul_of_nonneg_left h1mR (by norm_num)) hA3 (abs_nonneg A) (by norm_num)
@@ -338,7 +342,7 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
           _ ≤ 2 * 7 * 1 + 49 :=
               add_le_add (mul_le_mul (mul_le_mul_of_nonneg_left h1pR (by norm_num)) hb1 (abs_nonneg b) (by norm_num)) h1pR_sq
           _ = 63 := by norm_num
-      have hdR1 : |dR1| ≤ 105 := (abs_sub _ _).trans (by linarith)
+      have hdR1 : |dR1| ≤ 105 := (abs_sub _ _).trans (by linarith only [hdA1, hdB1])
       change |2 * (1 - R1) * (-dR1) * A1 + (1 - R1) ^ 2 * dA1| ≤ 10000000
       have ht1 : |2 * (1 - R1) * (-dR1) * A1| ≤ 2 * 199 * 105 * 147 := by
         calc |2 * (1 - R1) * (-dR1) * A1|
@@ -350,7 +354,7 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
       have ht2 : |(1 - R1) ^ 2 * dA1| ≤ 39601 * 42 := by
         rw [abs_mul, abs_of_nonneg (sq_nonneg _)]
         exact mul_le_mul h1mR1_sq hdA1 (abs_nonneg _) (by norm_num)
-      exact (abs_add_le _ _).trans (by linarith)
+      exact (abs_add_le _ _).trans (by linarith only [ht1, ht2])
     have h := (convex_Icc (-1 : ℝ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
       (f := fun b => F A b) (f' := fun b => dFPoly A b)
       (C := 10000000)
