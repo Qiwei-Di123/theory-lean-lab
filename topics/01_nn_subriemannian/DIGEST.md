@@ -10194,3 +10194,21 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - **仓库里程碑**：`D56` 编译 **0 警告**，推进至 **`357` 个已跟踪 Lean 文件、`4,540` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`D-1`** 同步登记 `D56` 并诚实标注对 `D53`/`D55` 的双边空前提修正（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`O` 支柱（`O61`：本地草稿 `O61MomentumFiniteNSMuon.lean` 已备妥待合入 `TheoryLab.lean` 与 CI 编译，随后推进 `A57`）**。
 
 
+
+---
+
+## `O61` 随机 `O(T^{-1/4})` 与确定性 `O(1/√T)` EMA 动量有限步 `NS_k` 非凸 Muon 收敛及 `β = 0` 持久偏置反例 (`O61MomentumFiniteNSMuon.lean`, `🟢 VERIFIED`, 358 个 Lean 文件 / 8,103 个 Lake 任务)
+- **验证凭证**：commit `7a213b3` · CI run `53208984549` / job `164773176246`（`5m32s`）· `lake build` **`8103/8103` 成功**（`O61MomentumFiniteNSMuon` **`35s`**，**0 errors, 0 `sorry`**，4 条无害 unused-variable 警告：`hLs` × 2、`f` × 2，缓存已保存）· `check_integrity.py` 通过（CI `358` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4570 declarations (visited 80470 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**30/30** 条 `O61MomFiniteNS` 公开声明全部干净）。
+- **一句话白话**：正式补上 **`O-1`** 悬空的“动量 + 随机 + 有限步 Newton–Schulz (`NS_k`) Muon”拼图！不再假设精确极分解（`O44`）或最小奇异值下界 `σ_min > 0`，而是直接用实用版 Frobenius 归一化 `frobNormNS` 与 EMA 动量 `M_{t+1} = β M_t + (1 - β)(∇f(W_t) + ξ_t)`：**（1）确定性非凸收敛**（`detMomNS_stationarity_rate`、`detMomNS_sqrtT_rate`）：对一切 `m, n, k : ℕ`、`T ≥ 1`、`0 ≤ β < 1`、`η = 1/√T` 达到 `O(1/√T)` 梯度 Frobenius 范数平稳性；**（2）随机单环非凸最优 `O(T^{-1/4})` 收敛**（`stochMomNS_stationarity_rate`、`stochMomNS_tuned_rate`）：在任意有限积概率空间 `(Ω, p)^⊗T` 和任意（可依赖状态 `W_t` 的）条件零均值、方差 `≤ σ²` 噪声下，通过跟踪 `D_t = M_{t+1} - G_t` 的零交叉项递推，取闭式调度 `β = 1 - T^{-1/2}, η = T^{-3/4}` 对一切 `m, n, k, T ≥ 1`（含 `nsCubic` 与 Keller Jordan `NS_5`！）无条件给出 `𝔼[‖G_t‖_F] = O(T^{-1/4})`；**（3）`β = 0` 无动量失败反例**（`zeroMom_ns_persistent_bias`）：在严格凸、全局 `1`-光滑的 `1×1` 二次函数 `f(W) = ½‖W‖_F²` 上，从精确最优解 `W₀ = 0` 出发配非对称零均值、方差 `3` 的噪声（`+1` 概率 `3/4`、`-3` 概率 `1/4`），用指数 Lyapunov 函数 `V(x) = 2^{(x+1)/η_e}` 证出 `β = 0` 对一切满足 `c_k = φ_k(1) > 0` 的奇多项式 `NS_k`、一切 `0 < η_e = c_k η ≤ 1/16` 与一切 `t ≥ 8/η_e` 都被永久推偏，**`𝔼[‖G_t‖_F] ≥ 7/16`、`𝔼[f(W_t)] ≥ 7/64`**，步长再小也不收敛！
+- **成立前提与被 Lean 显式锁死的边界（`MINOR_DIFF`）**：
+  - 通用收敛定理采用与 `O44`/`O60` 一致的黑盒梯度平滑接口（`hsmooth`/`hfrob_smooth` 与 `hlip`），未在通用定理内由 `HasFDerivAt` 推导出平滑常数（两个具体见证则完整证出了平滑性与 Lipschitz 条件）；随机期望基于有限支撑积概率律 `(Ω, p)^⊗T`（尚未涵盖连续高斯噪声）；输出指标为 Frobenius 范数 `‖G_t‖_F`（而非核范数 `‖G_t‖_* ≤ √r ‖G_t‖_F`）。
+  - `stochMomNS_stationarity_rate` 与 `stochMomNS_of_frobSmooth_tuned_rate` 使用了 `set_option maxHeartbeats 400000`；`hLs`（2 处）与见证 `let f`（2 处）存在无害未使用变量警告。
+  - `O-1` 仍余多层神经网络 `HasFDerivAt` 平滑验证、连续噪声及 `1×n` (`k ≥ 5`) / 混合 `det` `2×2` / 一般 `n ≥ 3` 矩阵周期环未闭，故 **`O-1` 诚实维持 `✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer)`**。
+- **极简具体例子（`o61_momentum_vs_zeroMom_separation_witness`、`o61_det_2x2_jordan_witness`）**：
+  - **同一 `1×1` 二次问题对比**（`f(W) = ½‖W‖_F²`, `W₀ = M₀ = 0`, 噪声 `+1` prob `3/4` / `-3` prob `1/4`, 均值 `0`, 方差 `3`）：
+    - **Cubic `NS_k`（一切 `k : ℕ`, `T = 2²⁰ = 1,048,576`, `η = 2⁻¹⁵`）**：带动量 `β = 1 - 2⁻¹⁰` 的时间平均 `𝔼[‖G_t‖_F] ≤ 3/16`；而 `β = 0` 在所有 `t ≥ T/4` 时 `𝔼[‖G_t‖_F] ≥ 7/16`，整体平均 `≥ 21/64 > 3/16`！
+    - **Keller Jordan `NS_5`（`T = 2²⁴ = 16,777,216`, `η = 2⁻¹⁸`）**：带动量 `β = 1 - 2⁻¹²` 平均 `≤ 5/32`；而 `β = 0` 平均 `≥ 21/64 > 5/32`（逾 2 倍严格分离）！
+  - **非交换 `2×2` Jordan `NS_5` 见证**：`A = diag(4, 1)`、`W₀ = [[1, 1], [0, 1]]`（`W₀ A ≠ A W₀`）、`M₀ = 0, β = 1/2` 对一切 `T ≥ 1` 满足 `∃ t < T, ‖G_t‖_F ≤ 100 / √T`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`prodProb_*`/`expProd_*`/`frobInner_le_frobNorm_mul`/`frobNorm_sub_le_o61`/`frobNormSq_add_le_convex`/`frobNormNS_one_by_one`/`stochMomNSRun_update_of_le`/`asymNoise_props` = **`IDENTITY` / `EXACT_INSTANCE`**；`detMomNS_*` 与 `stochMomNS_*` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`zeroMom_ns_lyapunov_bound` 与 `zeroMom_ns_persistent_bias` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（反驳“无动量 `β = 0` 的有限步 `NS_k` Muon 在光滑凸函数与零均值有限方差噪声下必收敛”的经验猜测）；两个见证 = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **仓库里程碑**：推进至 **`358` 个已跟踪 Lean 文件、`4,570` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮按均匀轮换进入 **`A` 支柱（`A57`：无条件耦合 2D `SwiGLU` Phase-0 到 EoS 渐进尖锐化 / 释放 `A55` 的 `c_t² ≤ optU s_t` 轨迹假设）**。

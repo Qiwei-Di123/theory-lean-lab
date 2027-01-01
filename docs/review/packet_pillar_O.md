@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `aca9255`, committed `2027-01-01 21:39:37 +0000`)
-- **Generated**: `2027-01-01 21:46 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 357 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `357` Lean files (`379,257` lines), **`2618`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=64 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a213b3`, committed `2027-01-01 22:24:31 +0000`)
+- **Generated**: `2027-01-01 22:31 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 358 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `358` Lean files (`381,127` lines), **`2629`** public `theorem` declarations, **`1928`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=65 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
 
 ---
-## All 64 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 65 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -6854,5 +6854,239 @@ theorem o60_bc_amsgrad_witness :
         expFinNT (fun ω : Fin T → Fin 2 =>
           sqNorm (gradF (bcAmsRun g (1 / 2) (1 / 2) 1 (1 / 50) x0 ω t.val).x)) ≤
         1120 / T + 1 / 10)
+
+```
+
+### `O61` — O61 (`O-1` | `O44 × O51` upgrade): — Stochastic & Deterministic Momentum Finite-`NS_k` Non-Convex `Muon` Convergence (`O(T^{-1/4})`) — and Sharp `β = 0` Persistent-Bias Non-Converg
+*File*: `TheoryLab/NNSubRiemannian/O61MomentumFiniteNSMuon.lean` (1870 lines | 11 theorems, 19 lemmas, 8 defs)
+
+```lean
+theorem detMomNS_stationarity_rate {m n k T : ℕ} (hT : 0 < T)
+    {a b c α γ β η L_s L_F Δ fStar : ℝ}
+    (hα : 0 < α) (hγ : 0 ≤ γ)
+    (hband : ∀ s : ℝ, 0 ≤ s → s ≤ 1 →
+      α * s ≤ (nsScalar a b c)^[k] s ∧ (nsScalar a b c)^[k] s ≤ γ)
+    (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hη : 0 < η) (hLs : 0 ≤ L_s) (hLF : 0 ≤ L_F)
+    (f : Matrix (Fin m) (Fin n) ℝ → ℝ)
+    (grad : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (W₀ M₀ : Matrix (Fin m) (Fin n) ℝ)
+    (hΔ_ge : f W₀ - fStar ≤ Δ) (hf_lo : ∀ W, fStar ≤ f W)
+    (hsmooth : ∀ W X, SpecLe X γ →
+      f (W - η • X) ≤ f W - η * frobInner (grad W) X + (L_s / 2) * (η * γ) ^ 2)
+    (hlip : ∀ W₁ W₂, frobNorm (grad W₁ - grad W₂) ≤ L_F * frobNorm (W₁ - W₂)) :
+    let run := detMomNSRun grad a b c k β η W₀ M₀
+    let sr := Real.sqrt (min m n : ℝ)
+    let errB := (β / (1 - β)) * (L_F * γ * sr * η + frobNorm (M₀ - grad W₀) / (T : ℝ))
+    let momB := Δ / (α * η * (T : ℝ)) + (L_s * γ ^ 2 / (2 * α)) * η + (γ * sr / α) * errB
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, frobNorm (run (t + 1)).M ≤ momB) ∧
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, frobNorm (grad (run t).W) ≤ momB + errB) ∧
+    (∃ t < T, frobNorm (grad (run t).W) ≤ momB + errB)
+
+theorem detMomNS_sqrtT_rate {m n k T : ℕ} (hT : 0 < T)
+    {a b c α γ β L_s L_F Δ fStar : ℝ}
+    (hα : 0 < α) (hγ : 0 ≤ γ)
+    (hband : ∀ s : ℝ, 0 ≤ s → s ≤ 1 →
+      α * s ≤ (nsScalar a b c)^[k] s ∧ (nsScalar a b c)^[k] s ≤ γ)
+    (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hLs : 0 ≤ L_s) (hLF : 0 ≤ L_F)
+    (f : Matrix (Fin m) (Fin n) ℝ → ℝ)
+    (grad : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (W₀ M₀ : Matrix (Fin m) (Fin n) ℝ)
+    (hΔ_ge : f W₀ - fStar ≤ Δ) (hf_lo : ∀ W, fStar ≤ f W)
+    (hsmooth : ∀ W X, SpecLe X γ →
+      f (W - (Real.sqrt (T : ℝ))⁻¹ • X) ≤
+        f W - (Real.sqrt (T : ℝ))⁻¹ * frobInner (grad W) X +
+          (L_s / 2) * ((Real.sqrt (T : ℝ))⁻¹ * γ) ^ 2)
+    (hlip : ∀ W₁ W₂, frobNorm (grad W₁ - grad W₂) ≤ L_F * frobNorm (W₁ - W₂)) :
+    let run := detMomNSRun grad a b c k β (Real.sqrt (T : ℝ))⁻¹ W₀ M₀
+    let sr := Real.sqrt (min m n : ℝ)
+    let C := Δ / α + L_s * γ ^ 2 / (2 * α) +
+      (1 + γ * sr / α) * (β / (1 - β)) * (L_F * γ * sr + frobNorm (M₀ - grad W₀))
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, frobNorm (grad (run t).W) ≤ C / Real.sqrt (T : ℝ)) ∧
+    (∃ t < T, frobNorm (grad (run t).W) ≤ C / Real.sqrt (T : ℝ))
+
+theorem stochMomNS_stationarity_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (hT : 0 < T)
+    {p : Ω → ℝ} (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑ j : Ω, p j = 1)
+    {a b c α γ β η L_s L_F σ Δ fStar : ℝ}
+    (hα : 0 < α) (hγ : 0 ≤ γ)
+    (hband : ∀ s : ℝ, 0 ≤ s → s ≤ 1 →
+      α * s ≤ (nsScalar a b c)^[k] s ∧ (nsScalar a b c)^[k] s ≤ γ)
+    (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hη : 0 < η)
+    (hLs : 0 ≤ L_s) (hLF : 0 ≤ L_F) (hσ : 0 ≤ σ)
+    (f : Matrix (Fin m) (Fin n) ℝ → ℝ)
+    (grad : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (ξ : ℕ → Matrix (Fin m) (Fin n) ℝ → Ω → Matrix (Fin m) (Fin n) ℝ)
+    (W₀ M₀ : Matrix (Fin m) (Fin n) ℝ)
+    (hΔ_ge : f W₀ - fStar ≤ Δ) (hf_lo : ∀ W, fStar ≤ f W)
+    (hsmooth : ∀ W X, SpecLe X γ →
+      f (W - η • X) ≤ f W - η * frobInner (grad W) X + (L_s / 2) * (η * γ) ^ 2)
+    (hlip : ∀ W₁ W₂, frobNorm (grad W₁ - grad W₂) ≤ L_F * frobNorm (W₁ - W₂))
+    (hξ_zero : ∀ t < T, ∀ W, ∑ j : Ω, p j • ξ t W j = 0)
+    (hξ_var : ∀ t < T, ∀ W, ∑ j : Ω, p j * frobNormSq (ξ t W j) ≤ σ ^ 2) :
+    let run := stochMomNSRun (T := T) grad ξ a b c k β η W₀ M₀
+    let sr := Real.sqrt (min m n : ℝ)
+    let errB := β * frobNorm (M₀ - grad W₀) / Real.sqrt ((1 - β) * (T : ℝ)) +
+      Real.sqrt (1 - β) * σ + (β / (1 - β)) * L_F * γ * sr * η
+    let momB := Δ / (α * η * (T : ℝ)) + (L_s * γ ^ 2 / (2 * α)) * η + (γ * sr / α) * errB
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, expProd p (fun ω => frobNorm (run ω (t + 1)).M) ≤ momB) ∧
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
+      momB + errB) ∧
+    (∃ t < T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤ momB + errB)
+
+theorem stochMomNS_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (hT : 0 < T)
+    {p : Ω → ℝ} (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑ j : Ω, p j = 1)
+    {a b c α γ L_s L_F σ Δ fStar : ℝ}
+    (hα : 0 < α) (hγ : 0 ≤ γ)
+    (hband : ∀ s : ℝ, 0 ≤ s → s ≤ 1 →
+      α * s ≤ (nsScalar a b c)^[k] s ∧ (nsScalar a b c)^[k] s ≤ γ)
+    (hLs : 0 ≤ L_s) (hLF : 0 ≤ L_F) (hσ : 0 ≤ σ)
+    (f : Matrix (Fin m) (Fin n) ℝ → ℝ)
+    (grad : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (ξ : ℕ → Matrix (Fin m) (Fin n) ℝ → Ω → Matrix (Fin m) (Fin n) ℝ)
+    (W₀ M₀ : Matrix (Fin m) (Fin n) ℝ)
+    (hΔ_ge : f W₀ - fStar ≤ Δ) (hf_lo : ∀ W, fStar ≤ f W)
+    (hsmooth : ∀ W X, SpecLe X γ →
+      f (W - ((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹ • X) ≤
+        f W - ((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹ * frobInner (grad W) X +
+          (L_s / 2) * (((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹ * γ) ^ 2)
+    (hlip : ∀ W₁ W₂, frobNorm (grad W₁ - grad W₂) ≤ L_F * frobNorm (W₁ - W₂))
+    (hξ_zero : ∀ t < T, ∀ W, ∑ j : Ω, p j • ξ t W j = 0)
+    (hξ_var : ∀ t < T, ∀ W, ∑ j : Ω, p j * frobNormSq (ξ t W j) ≤ σ ^ 2) :
+    let s := Real.sqrt (Real.sqrt (T : ℝ))
+    let β := 1 - (s ^ 2)⁻¹
+    let η := (s ^ 3)⁻¹
+    let run := stochMomNSRun (T := T) grad ξ a b c k β η W₀ M₀
+    let sr := Real.sqrt (min m n : ℝ)
+    let C := Δ / α + L_s * γ ^ 2 / (2 * α) +
+      (1 + γ * sr / α) * (L_F * γ * sr + frobNorm (M₀ - grad W₀) + σ)
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
+      C / (T : ℝ) ^ ((1 : ℝ) / 4)) ∧
+    (∃ t < T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
+      C / (T : ℝ) ^ ((1 : ℝ) / 4))
+
+theorem stochMomNS_cubic_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (hT : 0 < T)
+    {p : Ω → ℝ} (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑ j : Ω, p j = 1)
+    {L_s L_F σ Δ fStar : ℝ} (hLs : 0 ≤ L_s) (hLF : 0 ≤ L_F) (hσ : 0 ≤ σ)
+    (f : Matrix (Fin m) (Fin n) ℝ → ℝ)
+    (grad : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (ξ : ℕ → Matrix (Fin m) (Fin n) ℝ → Ω → Matrix (Fin m) (Fin n) ℝ)
+    (W₀ M₀ : Matrix (Fin m) (Fin n) ℝ)
+    (hΔ_ge : f W₀ - fStar ≤ Δ) (hf_lo : ∀ W, fStar ≤ f W)
+    (hsmooth : ∀ W X, SpecLe X 1 →
+      f (W - ((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹ • X) ≤
+        f W - ((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹ * frobInner (grad W) X +
+          (L_s / 2) * ((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹ ^ 2)
+    (hlip : ∀ W₁ W₂, frobNorm (grad W₁ - grad W₂) ≤ L_F * frobNorm (W₁ - W₂))
+    (hξ_zero : ∀ t < T, ∀ W, ∑ j : Ω, p j • ξ t W j = 0)
+    (hξ_var : ∀ t < T, ∀ W, ∑ j : Ω, p j * frobNormSq (ξ t W j) ≤ σ ^ 2) :
+    let s := Real.sqrt (Real.sqrt (T : ℝ))
+    let run := stochMomNSRun (T := T) grad ξ (3 / 2) (-1 / 2) 0 k (1 - (s ^ 2)⁻¹) (s ^ 3)⁻¹ W₀ M₀
+    let sr := Real.sqrt (min m n : ℝ)
+    let C := Δ + L_s / 2 + (1 + sr) * (L_F * sr + frobNorm (M₀ - grad W₀) + σ)
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
+      C / (T : ℝ) ^ ((1 : ℝ) / 4)) ∧
+    (∃ t < T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
+      C / (T : ℝ) ^ ((1 : ℝ) / 4))
+
+theorem stochMomNS_jordan_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (hT : 0 < T)
+    {p : Ω → ℝ} (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑ j : Ω, p j = 1)
+    {L_s L_F σ Δ fStar : ℝ} (hLs : 0 ≤ L_s) (hLF : 0 ≤ L_F) (hσ : 0 ≤ σ)
+    (f : Matrix (Fin m) (Fin n) ℝ → ℝ)
+    (grad : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (ξ : ℕ → Matrix (Fin m) (Fin n) ℝ → Ω → Matrix (Fin m) (Fin n) ℝ)
+    (W₀ M₀ : Matrix (Fin m) (Fin n) ℝ)
+    (hΔ_ge : f W₀ - fStar ≤ Δ) (hf_lo : ∀ W, fStar ≤ f W)
+    (hsmooth : ∀ W X, SpecLe X (121 / 100) →
+      f (W - ((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹ • X) ≤
+        f W - ((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹ * frobInner (grad W) X +
+          (L_s / 2) * (((Real.sqrt (Real.sqrt (T : ℝ))) ^ 3)⁻¹ * (121 / 100)) ^ 2)
+    (hlip : ∀ W₁ W₂, frobNorm (grad W₁ - grad W₂) ≤ L_F * frobNorm (W₁ - W₂))
+    (hξ_zero : ∀ t < T, ∀ W, ∑ j : Ω, p j • ξ t W j = 0)
+    (hξ_var : ∀ t < T, ∀ W, ∑ j : Ω, p j * frobNormSq (ξ t W j) ≤ σ ^ 2) :
+    let s := Real.sqrt (Real.sqrt (T : ℝ))
+    let run := stochMomNSRun (T := T) grad ξ (6889 / 2000) (-191 / 40) (4063 / 2000) k
+      (1 - (s ^ 2)⁻¹) (s ^ 3)⁻¹ W₀ M₀
+    let sr := Real.sqrt (min m n : ℝ)
+    let C := Δ / (17 / 25) + L_s * (121 / 100) ^ 2 / (2 * (17 / 25)) +
+      (1 + (121 / 100) * sr / (17 / 25)) * (L_F * (121 / 100) * sr + frobNorm (M₀ - grad W₀) + σ)
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
+      C / (T : ℝ) ^ ((1 : ℝ) / 4)) ∧
+    (∃ t < T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
+      C / (T : ℝ) ^ ((1 : ℝ) / 4))
+
+theorem stochMomNS_of_frobSmooth_tuned_rate {m n k T : ℕ} {Ω : Type*} [Fintype Ω] (hT : 0 < T)
+    {p : Ω → ℝ} (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑ j : Ω, p j = 1)
+    {a b c α γ L_F σ Δ fStar : ℝ}
+    (hα : 0 < α) (hγ : 0 ≤ γ)
+    (hband : ∀ s : ℝ, 0 ≤ s → s ≤ 1 →
+      α * s ≤ (nsScalar a b c)^[k] s ∧ (nsScalar a b c)^[k] s ≤ γ)
+    (hLF : 0 ≤ L_F) (hσ : 0 ≤ σ)
+    (f : Matrix (Fin m) (Fin n) ℝ → ℝ)
+    (grad : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (ξ : ℕ → Matrix (Fin m) (Fin n) ℝ → Ω → Matrix (Fin m) (Fin n) ℝ)
+    (W₀ M₀ : Matrix (Fin m) (Fin n) ℝ)
+    (hΔ_ge : f W₀ - fStar ≤ Δ) (hf_lo : ∀ W, fStar ≤ f W)
+    (hfrob_smooth : ∀ W δ, f (W + δ) ≤ f W + frobInner (grad W) δ + (L_F / 2) * frobNormSq δ)
+    (hlip : ∀ W₁ W₂, frobNorm (grad W₁ - grad W₂) ≤ L_F * frobNorm (W₁ - W₂))
+    (hξ_zero : ∀ t < T, ∀ W, ∑ j : Ω, p j • ξ t W j = 0)
+    (hξ_var : ∀ t < T, ∀ W, ∑ j : Ω, p j * frobNormSq (ξ t W j) ≤ σ ^ 2) :
+    let s := Real.sqrt (Real.sqrt (T : ℝ))
+    let run := stochMomNSRun (T := T) grad ξ a b c k (1 - (s ^ 2)⁻¹) (s ^ 3)⁻¹ W₀ M₀
+    let sr := Real.sqrt (min m n : ℝ)
+    let C := Δ / α + (L_F * (min m n : ℝ)) * γ ^ 2 / (2 * α) +
+      (1 + γ * sr / α) * (L_F * γ * sr + frobNorm (M₀ - grad W₀) + σ)
+    ((T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
+      C / (T : ℝ) ^ ((1 : ℝ) / 4)) ∧
+    (∃ t < T, expProd p (fun ω => frobNorm (grad (run ω t).W)) ≤
+      C / (T : ℝ) ^ ((1 : ℝ) / 4))
+
+theorem zeroMom_ns_lyapunov_bound {T : ℕ} {a b c : ℝ} {k : ℕ} {η x₀ : ℝ}
+    (hck : 0 < (nsScalar a b c)^[k] 1) (hη : 0 < η) :
+    let ηe := (nsScalar a b c)^[k] 1 * η
+    let run := stochMomNSRun (T := T) (fun W : Matrix (Fin 1) (Fin 1) ℝ => W) asymNoiseMat
+      a b c k 0 η (fun _ _ => x₀) 0
+    ∀ t ≤ T,
+      expProd asymNoiseProb (fun ω => (2 : ℝ) ^ (((run ω t).W 0 0 + 1) / ηe)) ≤
+        (7 / 8 : ℝ) ^ t * (2 : ℝ) ^ ((x₀ + 1) / ηe) + 16
+
+theorem zeroMom_ns_persistent_bias {T t : ℕ} {a b c : ℝ} {k : ℕ} {η : ℝ}
+    (hck : 0 < (nsScalar a b c)^[k] 1) (hη : 0 < η)
+    (hη_small : (nsScalar a b c)^[k] 1 * η ≤ 1 / 16)
+    (ht_lo : 8 / ((nsScalar a b c)^[k] 1 * η) ≤ (t : ℝ)) (ht_hi : t ≤ T) :
+    let run := stochMomNSRun (T := T) (fun W : Matrix (Fin 1) (Fin 1) ℝ => W) asymNoiseMat
+      a b c k 0 η 0 0
+    ((7 : ℝ) / 16 ≤ expProd asymNoiseProb (fun ω => frobNorm (run ω t).W)) ∧
+    ((7 : ℝ) / 64 ≤ expProd asymNoiseProb (fun ω => (1 / 2 : ℝ) * frobNormSq (run ω t).W))
+
+theorem o61_momentum_vs_zeroMom_separation_witness (k : ℕ) :
+    let f : Matrix (Fin 1) (Fin 1) ℝ → ℝ := fun W => (1 / 2 : ℝ) * frobNormSq W
+    let grad : Matrix (Fin 1) (Fin 1) ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun W => W
+    let T1 : ℕ := 1048576
+    let T2 : ℕ := 16777216
+    let runC_m := stochMomNSRun (T := T1) grad asymNoiseMat (3 / 2) (-1 / 2) 0 k
+      (1 - (1024 : ℝ)⁻¹) (32768 : ℝ)⁻¹ 0 0
+    let runC_0 := stochMomNSRun (T := T1) grad asymNoiseMat (3 / 2) (-1 / 2) 0 k
+      0 (32768 : ℝ)⁻¹ 0 0
+    let runJ_m := stochMomNSRun (T := T2) grad asymNoiseMat (6889 / 2000) (-191 / 40) (4063 / 2000) 5
+      (1 - (4096 : ℝ)⁻¹) (262144 : ℝ)⁻¹ 0 0
+    let runJ_0 := stochMomNSRun (T := T2) grad asymNoiseMat (6889 / 2000) (-191 / 40) (4063 / 2000) 5
+      0 (262144 : ℝ)⁻¹ 0 0
+    ((T1 : ℝ)⁻¹ * ∑ t ∈ Finset.range T1, expProd asymNoiseProb (fun ω => frobNorm (grad (runC_m ω t).W)) ≤
+      3 / 16) ∧
+    ((21 : ℝ) / 64 ≤
+      (T1 : ℝ)⁻¹ * ∑ t ∈ Finset.range T1, expProd asymNoiseProb (fun ω => frobNorm (grad (runC_0 ω t).W))) ∧
+    ((T2 : ℝ)⁻¹ * ∑ t ∈ Finset.range T2, expProd asymNoiseProb (fun ω => frobNorm (grad (runJ_m ω t).W)) ≤
+      5 / 32) ∧
+    ((21 : ℝ) / 64 ≤
+      (T2 : ℝ)⁻¹ * ∑ t ∈ Finset.range T2, expProd asymNoiseProb (fun ω => frobNorm (grad (runJ_0 ω t).W)))
+
+theorem o61_det_2x2_jordan_witness {T : ℕ} (hT : 0 < T) :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := ![![4, 0], ![0, 1]]
+    let W₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![0, 1]]
+    let f : Matrix (Fin 2) (Fin 2) ℝ → ℝ := fun W => (1 / 2 : ℝ) * frobInner W (W * A)
+    let grad : Matrix (Fin 2) (Fin 2) ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun W => W * A
+    let run := detMomNSRun grad (6889 / 2000) (-191 / 40) (4063 / 2000) 5 (1 / 2)
+      (Real.sqrt (T : ℝ))⁻¹ W₀ 0
+    (W₀ * A ≠ A * W₀) ∧
+    (∃ t < T, frobNorm (grad (run t).W) ≤ 100 / Real.sqrt (T : ℝ))
 
 ```
