@@ -719,6 +719,19 @@ private lemma mlCoef_sum_zero {m d : ℕ} (hm_pos : 0 < m) (a : Fin m → ℝ) (
     · intro h; exact absurd (Finset.mem_univ u) h
   rw [hsplit, mlAttn2_sum_one hm_pos a β u, one_mul, hiu]; ring
 
+private lemma mlAttn1_lag_le_lag0 {m : ℕ} (hm_pos : 0 < m) {a : Fin m → ℝ}
+    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm_pos⟩) (k Δ : Fin m) (hΔk : Δ.val ≤ k.val) :
+    mlAttn1 a k ⟨k.val - Δ.val, by omega⟩ ≤ mlAttn1 a k ⟨k.val, by omega⟩ := by
+  unfold mlAttn1
+  refine div_le_div_of_nonneg_right (Real.exp_le_exp.mpr ?_) (mlAttn1_Z_pos a k).le
+  have h1 : (⟨k.val - (k.val - Δ.val), by omega⟩ : Fin m) = Δ :=
+    Fin.ext (by dsimp only; omega)
+  have h2 : (⟨k.val - k.val, by omega⟩ : Fin m) = ⟨0, hm_pos⟩ :=
+    Fin.ext (by dsimp only; omega)
+  have ha1 : a ⟨k.val - (k.val - Δ.val), by omega⟩ = a Δ := congrArg a h1
+  have ha2 : a ⟨k.val - k.val, by omega⟩ = a ⟨0, hm_pos⟩ := congrArg a h2
+  linarith [hdom Δ]
+
 private lemma mlA0_term_neg {m d : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ} {β w : ℝ}
     {c : Fin m → Fin m → ℝ}
     (hc_diag_neg : ∀ u : Fin m, c u u < 0)
@@ -750,9 +763,9 @@ private lemma mlA0_term_neg {m d : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ} {β w
       ∃ k ∈ Finset.univ.erase u, c u k * mlSValDeriv a ⟨0, hm_pos⟩ u k < 0 := by
     by_cases hu0 : u.val = 0
     · right
-      refine ⟨⟨1, by omega⟩, Finset.mem_erase.mpr
-        ⟨fun h => by have := congrArg Fin.val h; omega, Finset.mem_univ _⟩, ?_⟩
-      have hne : (⟨1, by omega⟩ : Fin m) ≠ u := fun h => by have := congrArg Fin.val h; omega
+      have hne : (⟨1, by omega⟩ : Fin m) ≠ u := fun h => by
+        have hv : (1 : ℕ) = u.val := congrArg Fin.val h; omega
+      refine ⟨⟨1, by omega⟩, Finset.mem_erase.mpr ⟨hne, Finset.mem_univ _⟩, ?_⟩
       have hd_neg : mlSValDeriv a ⟨0, hm_pos⟩ u ⟨1, by omega⟩ < 0 := by
         unfold mlSValDeriv
         simp only [hu0, Nat.zero_le, ↓reduceDIte, Nat.sub_zero, one_ne_zero, ↓reduceIte,
@@ -766,10 +779,10 @@ private lemma mlA0_term_neg {m d : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ} {β w
           Nat.sub_zero, ↓reduceIte]
         have hp_lt : mlAttn1 a u ⟨u.val, by omega⟩ < 1 := by
           have hsum := mlAttn1_sum_one a u
+          have hne : (⟨u.val, by omega⟩ : Fin (u.val + 1)) ≠ ⟨0, by omega⟩ := fun h => by
+            have hv : u.val = 0 := congrArg Fin.val h; omega
           have hle : mlAttn1 a u ⟨u.val, by omega⟩ + mlAttn1 a u ⟨0, by omega⟩ ≤
               ∑ j : Fin (u.val + 1), mlAttn1 a u j := by
-            have hne : (⟨u.val, by omega⟩ : Fin (u.val + 1)) ≠ ⟨0, by omega⟩ :=
-              fun h => by have := congrArg Fin.val h; omega
             calc mlAttn1 a u ⟨u.val, by omega⟩ + mlAttn1 a u ⟨0, by omega⟩
                 = ∑ j ∈ ({⟨u.val, by omega⟩, ⟨0, by omega⟩} : Finset (Fin (u.val + 1))),
                     mlAttn1 a u j := (Finset.sum_pair hne).symm
@@ -794,71 +807,84 @@ private lemma mlAdiff_term_neg {m : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ}
   have hterm_le : ∀ k : Fin m,
       c u k * (mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k) ≤ 0 := fun k => by
     by_cases hk : k = u
-    · subst hk
-      have hd_ge : 0 ≤ mlSValDeriv a ⟨0, hm_pos⟩ u u - mlSValDeriv a Δ u u := by
+    · rw [hk]
+      have h0_eq : mlSValDeriv a ⟨0, hm_pos⟩ u u =
+          mlAttn1 a u ⟨u.val, by omega⟩ * (1 - mlAttn1 a u ⟨u.val, by omega⟩) := by
         unfold mlSValDeriv
         simp only [le_refl, Nat.zero_le, ↓reduceDIte, Nat.sub_self, Nat.sub_zero, ↓reduceIte]
-        split_ifs with hΔu
-        · have hsub_ne : (0 : ℕ) ≠ Δ.val := hΔ_pos.ne
-          simp only [hsub_ne, ↓reduceIte, zero_sub, mul_neg, sub_neg_eq_add]
-          exact add_nonneg (mul_nonneg (mlAttn1_pos a u _).le
-            (sub_nonneg.mpr (mlAttn1_le_one a u _)))
-            (mul_nonneg (mlAttn1_pos a u _).le (mlAttn1_pos a u _).le)
-        · simp only [sub_zero]
-          exact mul_nonneg (mlAttn1_pos a u _).le (sub_nonneg.mpr (mlAttn1_le_one a u _))
-      exact mul_nonpos_of_nonpos_of_nonneg (hc_diag_neg u).le hd_ge
-    · have hd_le : mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k ≤ 0 := by
+      have h0_nn : 0 ≤ mlSValDeriv a ⟨0, hm_pos⟩ u u := by
+        rw [h0_eq]
+        exact mul_nonneg (mlAttn1_pos a u _).le (sub_nonneg.mpr (mlAttn1_le_one a u _))
+      have hΔ_np : mlSValDeriv a Δ u u ≤ 0 := by
         unfold mlSValDeriv
+        by_cases hΔu : Δ.val ≤ u.val
+        · have hne0 : (0 : ℕ) ≠ Δ.val := hΔ_pos.ne
+          simp only [le_refl, hΔu, ↓reduceDIte, Nat.sub_self, hne0, ↓reduceIte, zero_sub, mul_neg]
+          exact neg_nonpos.mpr (mul_nonneg (mlAttn1_pos a u _).le (mlAttn1_pos a u _).le)
+        · simp only [le_refl, hΔu, ↓reduceDIte]; exact le_rfl
+      exact mul_nonpos_of_nonpos_of_nonneg (hc_diag_neg u).le (sub_nonneg.mpr (hΔ_np.trans h0_nn))
+    · have hd_le : mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k ≤ 0 := by
         by_cases huk : u.val ≤ k.val
         · have hsub_ne0 : k.val - u.val ≠ 0 := by
             have : k.val ≠ u.val := fun h => hk (Fin.ext h); omega
-          simp only [huk, Nat.zero_le, ↓reduceDIte, hsub_ne0, ↓reduceIte, zero_sub,
-            Nat.sub_zero]
-          split_ifs with hΔk
+          have h0_eq : mlSValDeriv a ⟨0, hm_pos⟩ u k =
+              mlAttn1 a k ⟨u.val, by omega⟩ * (0 - mlAttn1 a k ⟨k.val, by omega⟩) := by
+            unfold mlSValDeriv
+            simp only [huk, Nat.zero_le, ↓reduceDIte, hsub_ne0, ↓reduceIte, Nat.sub_zero]
+          by_cases hΔk : Δ.val ≤ k.val
           · have hp_le : mlAttn1 a k ⟨k.val - Δ.val, by omega⟩ ≤
-                mlAttn1 a k ⟨k.val, by omega⟩ := by
-              unfold mlAttn1
-              refine div_le_div_of_nonneg_right (Real.exp_le_exp.mpr ?_) (mlAttn1_Z_pos a k).le
-              have h1 : (⟨k.val - (k.val - Δ.val), by omega⟩ : Fin m) = Δ := Fin.ext (by omega)
-              have h2 : (⟨k.val - k.val, by omega⟩ : Fin m) = ⟨0, hm_pos⟩ := Fin.ext (by omega)
-              rw [h1, h2]; exact hdom Δ
-            have hfac : mlAttn1 a k ⟨u.val, by omega⟩ * (-mlAttn1 a k ⟨k.val, by omega⟩) -
+                mlAttn1 a k ⟨k.val, by omega⟩ :=
+              mlAttn1_lag_le_lag0 hm_pos hdom k Δ hΔk
+            have hΔ_eq : mlSValDeriv a Δ u k =
                 mlAttn1 a k ⟨u.val, by omega⟩ *
                   ((if k.val - u.val = Δ.val then (1 : ℝ) else 0) -
-                    mlAttn1 a k ⟨k.val - Δ.val, by omega⟩) =
-                mlAttn1 a k ⟨u.val, by omega⟩ *
-                  ((mlAttn1 a k ⟨k.val - Δ.val, by omega⟩ - mlAttn1 a k ⟨k.val, by omega⟩) -
-                    (if k.val - u.val = Δ.val then (1 : ℝ) else 0)) := by ring
-            rw [hfac]
-            refine mul_nonpos_of_nonneg_of_nonpos (mlAttn1_pos a k _).le ?_
-            have hif : 0 ≤ (if k.val - u.val = Δ.val then (1 : ℝ) else 0) := by split_ifs <;> norm_num
-            linarith
-          · simp only [sub_zero, mul_neg]
-            exact neg_nonpos.mpr (mul_nonneg (mlAttn1_pos a k _).le (mlAttn1_pos a k _).le)
-        · simp [huk]
+                    mlAttn1 a k ⟨k.val - Δ.val, by omega⟩) := by
+              unfold mlSValDeriv; simp only [huk, hΔk, ↓reduceDIte]
+            rw [h0_eq, hΔ_eq]
+            have hif : 0 ≤ (if k.val - u.val = Δ.val then (1 : ℝ) else 0) := by
+              split_ifs <;> norm_num
+            have hpu : 0 ≤ mlAttn1 a k ⟨u.val, by omega⟩ := (mlAttn1_pos a k _).le
+            nlinarith
+          · have hΔ_eq : mlSValDeriv a Δ u k = 0 := by
+              unfold mlSValDeriv; simp only [huk, hΔk, ↓reduceDIte]
+            rw [h0_eq, hΔ_eq, sub_zero]
+            have hpu : 0 ≤ mlAttn1 a k ⟨u.val, by omega⟩ := (mlAttn1_pos a k _).le
+            have hpk : 0 ≤ mlAttn1 a k ⟨k.val, by omega⟩ := (mlAttn1_pos a k _).le
+            nlinarith
+        · simp [mlSValDeriv, huk]
       exact mul_nonpos_of_nonneg_of_nonpos (hc_off_pos u k hk).le hd_le
   have hex_lt : ∃ k : Fin m,
       c u k * (mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k) < 0 := by
     by_cases hu0 : u.val = 0
     · refine ⟨⟨1, by omega⟩, ?_⟩
-      have hne : (⟨1, by omega⟩ : Fin m) ≠ u := fun h => by have := congrArg Fin.val h; omega
+      have hne : (⟨1, by omega⟩ : Fin m) ≠ u := fun h => by
+        have hv : (1 : ℕ) = u.val := congrArg Fin.val h; omega
+      have h0_eq : mlSValDeriv a ⟨0, hm_pos⟩ u ⟨1, by omega⟩ =
+          mlAttn1 a ⟨1, by omega⟩ ⟨0, by omega⟩ * (0 - mlAttn1 a ⟨1, by omega⟩ ⟨1, by omega⟩) := by
+        unfold mlSValDeriv
+        simp only [hu0, Nat.zero_le, ↓reduceDIte, Nat.sub_zero, one_ne_zero, ↓reduceIte]
       have hd_neg : mlSValDeriv a ⟨0, hm_pos⟩ u ⟨1, by omega⟩ -
           mlSValDeriv a Δ u ⟨1, by omega⟩ < 0 := by
-        unfold mlSValDeriv
-        simp only [hu0, Nat.zero_le, ↓reduceDIte, Nat.sub_zero, one_ne_zero, ↓reduceIte,
-          zero_sub]
         by_cases hΔ1 : Δ.val ≤ 1
         · have hΔ_eq : Δ.val = 1 := by omega
-          simp only [hΔ1, ↓reduceDIte, hΔ_eq, Nat.sub_self, ↓reduceIte]
+          have hΔ_val : mlSValDeriv a Δ u ⟨1, by omega⟩ =
+              mlAttn1 a ⟨1, by omega⟩ ⟨0, by omega⟩ *
+                (1 - mlAttn1 a ⟨1, by omega⟩ ⟨0, by omega⟩) := by
+            unfold mlSValDeriv
+            simp only [hu0, Nat.zero_le, hΔ1, ↓reduceDIte, hΔ_eq, Nat.sub_zero, Nat.sub_self,
+              ↓reduceIte]
           have hp_le : mlAttn1 a ⟨1, by omega⟩ ⟨0, by omega⟩ ≤
               mlAttn1 a ⟨1, by omega⟩ ⟨1, by omega⟩ := by
-            unfold mlAttn1
-            refine div_le_div_of_nonneg_right (Real.exp_le_exp.mpr ?_) (mlAttn1_Z_pos a _).le
-            have h1 : (⟨1 - 0, by omega⟩ : Fin m) = Δ := Fin.ext (by omega)
-            have h2 : (⟨1 - 1, by omega⟩ : Fin m) = ⟨0, hm_pos⟩ := Fin.ext (by omega)
-            rw [h1, h2]; exact hdom Δ
-          nlinarith [mlAttn1_pos a ⟨1, by omega⟩ ⟨0, by omega⟩]
-        · simp only [hΔ1, ↓reduceDIte, sub_zero, mul_neg]
+            have hraw := mlAttn1_lag_le_lag0 hm_pos hdom ⟨1, by omega⟩ Δ hΔ1
+            have hidx : (⟨1 - Δ.val, by omega⟩ : Fin ((⟨1, by omega⟩ : Fin m).val + 1)) =
+                ⟨0, by omega⟩ := Fin.ext (by dsimp only; omega)
+            rwa [hidx] at hraw
+          rw [h0_eq, hΔ_val]
+          have hp0 : 0 < mlAttn1 a ⟨1, by omega⟩ ⟨0, by omega⟩ := mlAttn1_pos a ⟨1, by omega⟩ _
+          nlinarith
+        · have hΔ_val : mlSValDeriv a Δ u ⟨1, by omega⟩ = 0 := by
+            unfold mlSValDeriv; simp only [hu0, Nat.zero_le, hΔ1, ↓reduceDIte]
+          rw [h0_eq, hΔ_val, sub_zero, zero_sub, mul_neg]
           exact neg_neg_of_pos (mul_pos (mlAttn1_pos a ⟨1, by omega⟩ _)
             (mlAttn1_pos a ⟨1, by omega⟩ _))
       exact mul_neg_of_pos_of_neg (hc_off_pos u _ hne) hd_neg
@@ -866,8 +892,8 @@ private lemma mlAdiff_term_neg {m : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ}
       have hd_pos : 0 < mlSValDeriv a ⟨0, hm_pos⟩ u u - mlSValDeriv a Δ u u := by
         have hp_lt : mlAttn1 a u ⟨u.val, by omega⟩ < 1 := by
           have hsum := mlAttn1_sum_one a u
-          have hne : (⟨u.val, by omega⟩ : Fin (u.val + 1)) ≠ ⟨0, by omega⟩ :=
-            fun h => by have := congrArg Fin.val h; omega
+          have hne : (⟨u.val, by omega⟩ : Fin (u.val + 1)) ≠ ⟨0, by omega⟩ := fun h => by
+            have hv : u.val = 0 := congrArg Fin.val h; omega
           have hle : mlAttn1 a u ⟨u.val, by omega⟩ + mlAttn1 a u ⟨0, by omega⟩ ≤
               ∑ j : Fin (u.val + 1), mlAttn1 a u j := by
             calc mlAttn1 a u ⟨u.val, by omega⟩ + mlAttn1 a u ⟨0, by omega⟩
@@ -881,11 +907,12 @@ private lemma mlAdiff_term_neg {m : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ}
             Nat.sub_zero, ↓reduceIte]
           exact mul_pos (mlAttn1_pos a u _) (sub_pos.mpr hp_lt)
         have hΔn : mlSValDeriv a Δ u u ≤ 0 := by
-          unfold mlSValDeriv; simp only [le_refl, Nat.zero_le, ↓reduceDIte, Nat.sub_self]
-          split_ifs with hΔu
-          · simp only [show (0 : ℕ) ≠ Δ.val from hΔ_pos.ne, ↓reduceIte, zero_sub, mul_neg]
+          unfold mlSValDeriv
+          by_cases hΔu : Δ.val ≤ u.val
+          · have hne0 : (0 : ℕ) ≠ Δ.val := hΔ_pos.ne
+            simp only [le_refl, hΔu, ↓reduceDIte, Nat.sub_self, hne0, ↓reduceIte, zero_sub, mul_neg]
             exact neg_nonpos.mpr (mul_nonneg (mlAttn1_pos a u _).le (mlAttn1_pos a u _).le)
-          · exact le_rfl
+          · simp only [le_refl, hΔu, ↓reduceDIte]; exact le_rfl
         linarith
       exact mul_neg_of_neg_of_pos (hc_diag_neg u) hd_pos
   rcases hex_lt with ⟨k, hk⟩
@@ -1615,7 +1642,7 @@ theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd
     | base =>
       have hsg2 := mlPopCE_grad_signs_and_lag1_dominance hm hmd (hinv 2).1 hst2.1.le
         (hst1.1.le.trans (hw_ge1 2 (by norm_num)))
-      have hgap := hsg2.2.2.2.2 hst2.1 (lt_of_lt_of_le hst1.1 (hw_ge1 2 (by norm_num))) Δ hΔ
+      have hgap := hsg2.2.2.2.2.2 hst2.1 (lt_of_lt_of_le hst1.1 (hw_ge1 2 (by norm_num))) Δ hΔ
       have h3Δ : (tr 3).1 Δ = (tr 2).1 Δ - η * mlGradA m d (tr 2).1
           ((tr 2).2.1 * (tr 2).2.2.1) ((tr 2).2.2.2.1 * (tr 2).2.2.2.2) Δ := rfl
       have h30 : (tr 3).1 ⟨0, hm_pos⟩ = (tr 2).1 ⟨0, hm_pos⟩ - η * mlGradA m d (tr 2).1
