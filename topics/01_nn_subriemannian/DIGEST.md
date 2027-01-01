@@ -9708,3 +9708,23 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`prodExcept_nonneg_of_nonneg`、`prefixProdW_nonneg_of_nonneg`、`hasDerivAt_staircaseLoss_comp`、`staircase_all_K_sublevel_box` = **`IDENTITY` / `EXACT_INSTANCE`**；`staircase_balance_pl_all_K`、`staircase_K_indep_pl_of_floor`、`staircase_K_indep_pl_pos`、`staircase_prefix_front_lower`、`staircase_all_K_gf_balance_ordering` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`staircase_all_K_global_gf_exp_conv` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`d50_all_k_staircase_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`D-1`** 同步补充 `D50` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（`hbound`/`htail` 轨迹自闭合与 `K ≥ 4` 离散 GD 仍开放）。
+
+---
+
+## `A50` 无条件 `w₀ = 1` Selective-SSM Phase-0 收缩平台与 DeepSeek-V3 无辅助损失偏置均衡 MoE 轨迹 (`A50SelSSMPhase0AndBiasBalMoE.lean`, `🟢 VERIFIED`, 331 个 Lean 文件 / 8,076 个 Lake 任务)
+- **验证凭证**：commit `fffe73a` · CI run `53102874358` / job `164439551606`（`5m26s`）· `lake build` **`8076/8076` 成功**（`A50SelSSMPhase0AndBiasBalMoE` **`61s`**，`TheoryLab` **`3.7s`**，**0 errors, 0 warnings, 0 `sorry`**，仅 1 条无害 `info` 提示）· `check_integrity.py` 通过（`331` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4166 declarations (visited 79115 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**10/10** 条 `A50SelSSMAndMoE` 公理检查全部干净）。
+- **一句话白话**：一次填平 **`A47`** 在 **`A-5`** 留下的两块核心缺口：(1) 对所有 `T ≥ 35, 0 < η ≤ 1/8`，证明 Selective-SSM 从精确单位初值 `(0, 1, 1)` 出发（无需预假设 `w₀² ≤ 8 B`！），必先经 **Phase-0 维纳收缩**在 `t₀ ≤ 12/(7 η B) + 1` 步内压入 `{w² ≤ 8 B}` 且 `α ≤ 9/20`，再无缝衔接长达 `Ω((8/5)^{2T}/(η T))` 步的指数饥饿平台，**全程每一步损失 `≥ 1/3`**；(2) 完整刻画 **DeepSeek-V3 无辅助损失偏置均衡 Top-1 MoE**（`b' = b + γ(load₁ - load₀)`）：对尖锐窗口 `0 < γ ≤ 2 β`、`0 < η < 4` 与**全空间 `(r₀, b₀, w₀, w₁) ∈ ℝ⁴`** 全局逃逸坍缩并指数收敛 `L_t → 0`，一旦超过 **`γ > 2 β`** 则陷入 **`3/2 ↔ -3/2`** 乒乓震荡、`L_t ≥ 1/2` 永不收敛！另给出软门控 MoE 富者愈富偏置坍缩与耦合分工四阶偏导公式。
+- **成立前提（与预审抓出的 bug / 边界披露）**：
+  - **预审抓出的真 bug**：修正了 `softMoe_coupled_specialization_derivs` 中 `∂L/∂w₁ = -(1/2)(w - (2p - 1))` 的符号及 `hdw1` 链式法则遗漏的常数项 `(1 - p)(w + 1)²`。
+  - **透明边界披露（`MINOR_DIFF`）**：(a) `jointSel_from_unit_init_full_plateau` 针对标量对称初值 `(0, 1, 1)`（`T ≥ 35, 0 < η ≤ 1/8`），多通道 `d ≥ 2` Phase-0 与平台后逃逸仍开放；(b) `deepseek_bias_bal_top1_moe_global_conv` 固定路由参数 `(r₀, β)`、`E = 2` 专家与 `0 ≤` 决平规则（非对称均衡窗 `-β ≤ r₀ + b < β`）；(c) `softMoe_*` 给出精确耦合瞬时偏导（多步耦合 `(r₀, β, w₀, w₁)` 完整轨迹仍开放）。
+- **极简具体例子**：
+  - **Selective-SSM `T = 35, η = 1/8`**：从 `(α, b, c) = (0, 1, 1)` 出发，跨越 Phase-0 并在 `t₀` 后继续超过 **`10,000,000` 步**，每一步损失始终 **`≥ 1/3`**！
+  - **DeepSeek-V3 MoE 尖锐阈值 (`β = 1`)**：取 **`γ = 1/2 ≤ 2, r₀ = 5/2, b₀ = 0, η = 1`** 必逃离专家 0 坍缩并 `L_t → 0`；而取 **`γ = 3 > 2, r₀ = 3/2, b₀ = 0`** 时，偏置永久在 `0 ↔ -3` 来回跳变（总分 `3/2 ↔ -3/2`），损失**永久 `≥ 1/2`**。
+  - **软门控 MoE**：`w₀ = 1/2, w₁ = 0`（专家 0 更强）时 **`∂L/∂r₀ = -3/32 < 0`**（富者愈富）；`β = 0, w₀ = 1/2, w₁ = -1/2` 时 **`∂L/∂β = -1/4 < 0, ∂L/∂r₀ = 0`**。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`top1Load0_cases`、`deepseekMoEStep_collapse0`、`deepseekMoEStep_collapse1`、`deepseekMoEStep_active`、`softMoe_coupled_specialization_derivs` = **`IDENTITY` / `EXACT_INSTANCE`**；`jointSel_from_unit_init_full_plateau`、`deepseek_bias_bal_top1_moe_global_conv`、`softMoe_router_bias_collapse` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`deepseek_bias_bal_overshoot_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`a50_selssm_phase0_and_moe_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步补充 `A50` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（多通道 Phase-0 与联合 `(R, W)` 软门控/Top-k 轨迹仍开放）。
+  - **交接备注（会话 50 分钟上限干净收口）**：本轮会话完成 **`M42` + `D50` + `A50`** 三连全绿验证（`auto-explore` 当前处于 100% 全绿状态：`331` 文件 / `8076/8076` jobs / `4,166` 条声明干净）！两份 **0 `sorry`** 已预审完稿草稿已安全留存于 `docs/drafts/`，下一小时触发可按 `O → M` 顺序直接晋升：
+    1. **`docs/drafts/O54BilinearEoSBasinAndBalancedGlobal.lean`**（`O-2`：精确 2 变量 `(A, B)` 约化、全 `2d` 维非线性超 EoS 周期-2 局部吸引盆与 `0 < η z ≤ 4/5` 平衡自稳定全局收敛，含盆内非平衡非共线 witness，已修三次式与 `τ` 消元）；
+    2. **`docs/drafts/M43ReLUNTKEigenScaling.lean`**（`M-4`：补全两处 `sorry` 后的完整 0-sorry 版，Courant–Fischer 推出离散 1D ReLU NTK `Θ(m^{-4})` 全 `N`/全 `m` 精确谱带、接入 `M32` 得 `a = 4` 标度律及与 `M42` Heaviside 的 `2×` 分离）。
+

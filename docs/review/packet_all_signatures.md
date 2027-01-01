@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `77365c8`, committed `2027-01-01 06:24:42 +0000`)
-- **Generated**: `2027-01-01 06:29 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 330 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `330` Lean files (`349,680` lines), **`2391`** public `theorem` declarations, **`1757`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=57 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `fffe73a`, committed `2027-01-01 06:49:14 +0000`)
+- **Generated**: `2027-01-01 06:55 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 331 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `331` Lean files (`350,800` lines), **`2397`** public `theorem` declarations, **`1761`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=57 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=95
 
 ---
-## All 237 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 238 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (49 modules) ===
+## === Pillar `A` (50 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -9702,6 +9702,81 @@ theorem a49_swiglu_phase0_witness :
     signedCondSelGradS ((1 / 2 : ℝ) * (-(1 / 2))) 0 = 1 / 16 ∧
     (∀ s : ℝ, signedCondSelGradP (0 * 0) s * 0 = 0 ∧ signedCondSelGradS (0 * 0) s = 0) ∧
     (∀ p : ℝ, (1 / 5 : ℝ) < signedCondSelLoss p (-1))
+
+```
+
+### `A50` — A50 (`A-5` | `A42 × A47`): — Unconditional `w₀ = 1` Selective-SSM Phase-0 Wiener Shrinkage Into the `Ω((8/5)^{2T}/(η T))` — Starvation Plateau & Coupled DeepSeek-V3 Bias-Balanced /
+*File*: `TheoryLab/NNSubRiemannian/A50SelSSMPhase0AndBiasBalMoE.lean` (1120 lines | 6 theorems, 4 lemmas, 4 defs)
+
+```lean
+theorem jointSel_from_unit_init_full_plateau {T : ℕ} (hT : 35 ≤ T) {η : ℝ}
+    (hη0 : 0 < η) (hη_hi : η ≤ 1 / 8) :
+    let B : ℝ := (5 / 8 : ℝ) ^ (T + 1)
+    let M : ℝ := 200 * ((T : ℝ) + 1) * (5 / 8 : ℝ) ^ (2 * T + 2)
+    ∃ t₀ : ℕ,
+      (t₀ : ℝ) ≤ 12 / (7 * η * B) + 1 ∧
+      (∀ t : ℕ, t ≤ t₀ →
+        let s := (jointSelStep T η)^[t] (0, 1, 1)
+        s.2.1 = s.2.2 ∧ 0 ≤ s.2.1 ∧ s.2.1 ^ 2 ≤ 1 ∧ s.1 ≤ 9 / 20) ∧
+      ((jointSelStep T η)^[t₀] (0, 1, 1)).2.1 ^ 2 ≤ 8 * B ∧
+      (∀ t : ℕ, t₀ ≤ t → η * ((t - t₀ : ℕ) : ℝ) * M ≤ 1 / 20 →
+        let s := (jointSelStep T η)^[t] (0, 1, 1)
+        s.2.1 = s.2.2 ∧ 0 ≤ s.2.1 ∧ s.2.1 ^ 2 ≤ 8 * B ∧ s.1 ≤ 1 / 2 ∧
+        |jointSelGradAlpha T s.1 s.2.1 s.2.2| ≤ M ∧
+        1 / 3 ≤ jointSelLoss T s.1 s.2.1 s.2.2) ∧
+      (∀ t : ℕ, (t ≤ t₀ ∨ η * ((t - t₀ : ℕ) : ℝ) * M ≤ 1 / 20) →
+        let s := (jointSelStep T η)^[t] (0, 1, 1)
+        1 / 3 ≤ jointSelLoss T s.1 s.2.1 s.2.2)
+
+theorem deepseek_bias_bal_top1_moe_global_conv {r0 β γ η b0 w0 w1 : ℝ}
+    (hβ : 0 < β) (hγ0 : 0 < γ) (hγ_le : γ ≤ 2 * β) (hη0 : 0 < η) (hη4 : η < 4) :
+    ∃ Tesc : ℕ,
+      let stT := (deepseekMoEStep r0 β γ η)^[Tesc] (b0, w0, w1)
+      (-β ≤ r0 + stT.1 ∧ r0 + stT.1 < β) ∧
+      (∀ t : ℕ,
+        let st := (deepseekMoEStep r0 β γ η)^[Tesc + t] (b0, w0, w1)
+        st.1 = stT.1 ∧ top1Load0 (r0 + st.1) β = 1 / 2 ∧
+        top1MoeTaskLoss (r0 + st.1) β st.2.1 st.2.2 =
+          (1 - η / 2) ^ (2 * t) * top1MoeTaskLoss (r0 + stT.1) β stT.2.1 stT.2.2) ∧
+      Tendsto (fun t =>
+        let st := (deepseekMoEStep r0 β γ η)^[Tesc + t] (b0, w0, w1)
+        top1MoeTaskLoss (r0 + st.1) β st.2.1 st.2.2) atTop (nhds 0)
+
+theorem deepseek_bias_bal_overshoot_counterexample (η w0 w1 : ℝ) :
+    ∀ t : ℕ,
+      let st := (deepseekMoEStep (3 / 2) 1 3 η)^[t] (0, w0, w1)
+      (st.1 = if Even t then 0 else -3) ∧
+      1 / 2 ≤ top1MoeTaskLoss ((3 / 2 : ℝ) + st.1) 1 st.2.1 st.2.2
+
+theorem softMoe_router_bias_collapse (r0 w0 w1 : ℝ)
+    (hwin : (w0 - 1) ^ 2 < (w1 - 1) ^ 2) :
+    let p := A42MoESSM.selSigmoid r0
+    let dr := (1 / 2 : ℝ) * ((w0 - 1) ^ 2 - (w1 - 1) ^ 2) * (p * (1 - p))
+    HasDerivAt (fun r => softMoeUniformLoss r w0 w1) dr r0 ∧ dr < 0
+
+theorem softMoe_coupled_specialization_derivs (β w : ℝ) :
+    let p := A42MoESSM.selSigmoid β
+    HasDerivAt (fun b => softMoeSwitchLoss 0 b w (-w)) (-2 * w * p * (1 - p)) β ∧
+    HasDerivAt (fun r => softMoeSwitchLoss r β w (-w)) 0 0 ∧
+    HasDerivAt (fun u => softMoeSwitchLoss 0 β u (-w)) ((1 / 2 : ℝ) * (w - (2 * p - 1))) w ∧
+    HasDerivAt (fun v => softMoeSwitchLoss 0 β w v) (-(1 / 2 : ℝ) * (w - (2 * p - 1))) (-w)
+
+theorem a50_selssm_phase0_and_moe_witness :
+    (∃ t₀ : ℕ, ∀ t : ℕ, t ≤ t₀ + 10000000 →
+      let s := (jointSelStep 35 (1 / 8))^[t] (0, 1, 1)
+      1 / 3 ≤ jointSelLoss 35 s.1 s.2.1 s.2.2) ∧
+    (∃ Tesc : ℕ,
+      let stT := (deepseekMoEStep (5 / 2) 1 (1 / 2) 1)^[Tesc] (0, 0, 0)
+      (-1 ≤ (5 / 2 : ℝ) + stT.1 ∧ (5 / 2 : ℝ) + stT.1 < 1) ∧
+      Tendsto (fun t =>
+        let st := (deepseekMoEStep (5 / 2) 1 (1 / 2) 1)^[Tesc + t] (0, 0, 0)
+        top1MoeTaskLoss ((5 / 2 : ℝ) + st.1) 1 st.2.1 st.2.2) atTop (nhds 0)) ∧
+    (∀ t : ℕ,
+      let st := (deepseekMoEStep (3 / 2) 1 3 1)^[t] (0, 0, 0)
+      1 / 2 ≤ top1MoeTaskLoss ((3 / 2 : ℝ) + st.1) 1 st.2.1 st.2.2) ∧
+    (HasDerivAt (fun r => softMoeUniformLoss r (1 / 2) 0) (-3 / 32) 0) ∧
+    (HasDerivAt (fun b => softMoeSwitchLoss 0 b (1 / 2) (-1 / 2)) (-1 / 4) 0 ∧
+     HasDerivAt (fun r => softMoeSwitchLoss r 0 (1 / 2) (-1 / 2)) 0 0)
 
 ```
 
