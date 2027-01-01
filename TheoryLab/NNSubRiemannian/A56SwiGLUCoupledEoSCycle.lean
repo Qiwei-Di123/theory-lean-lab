@@ -106,7 +106,7 @@ private lemma condSelAlphaDeriv_mul_sub (s : ℝ) :
       calc 2 * (s * sigmoid s) * Real.exp (-s) ^ 2
           = 2 * s * sigmoid s * 1 * Real.exp (-s) ^ 2 := by ring
         _ = 2 * s * sigmoid s * ((1 + Real.exp (-s)) * sigmoid s) * Real.exp (-s) ^ 2 := by
-            rw [← h1]
+            rw [h1]
         _ = 2 * s * sigmoid s ^ 2 * (1 + Real.exp (-s)) * Real.exp (-s) ^ 2 := by ring
     rw [this]; ring
   rw [hrew]; ring
@@ -128,7 +128,7 @@ theorem condSelAlphaDeriv_pos {s : ℝ} (hs : 0 < s) : 0 < condSelAlphaDeriv s :
     calc s * sigmoid s * (1 + Real.exp (-s) ^ 2)
         = s * sigmoid s * 1 * (1 + Real.exp (-s) ^ 2) := by ring
       _ = s * sigmoid s * ((1 + Real.exp (-s)) * sigmoid s) * (1 + Real.exp (-s) ^ 2) := by
-          rw [← h1]
+          rw [h1]
       _ = s * sigmoid s ^ 2 * (1 + Real.exp (-s)) * (1 + Real.exp (-s) ^ 2) := by ring
   have hdiff := condSelAlphaDeriv_mul_sub s
   have hnum_pos : 0 < s * condSelAlphaDeriv s := by
@@ -355,10 +355,13 @@ lemma hasDerivAt_condSelGradS_c (c s : ℝ) :
     simpa using hasDerivAt_pow 2 c
   have h1 := ((hc2.mul_const (silu s)).sub_const 1).mul_const (siluDeriv s)
   have h2 := (hc2.mul_const (silu (-s))).mul_const (siluDeriv (-s))
-  have hraw := ((hc2.const_mul (1 / 2 : ℝ)).mul (h1.sub h2)).congr_deriv (by
-    dsimp only [Pi.sub_apply]; ring)
-  exact hraw.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => by
-    dsimp only [Pi.mul_apply, Pi.sub_apply]; ring)
+  have hraw := (hc2.const_mul (1 / 2 : ℝ)).mul (h1.sub h2)
+  have heq : (fun x : ℝ => x ^ 2 / 2 * ((x ^ 2 * silu s - 1) * siluDeriv s - x ^ 2 * silu (-s) * siluDeriv (-s))) =
+      ((fun x : ℝ => (1 / 2 : ℝ) * x ^ 2) *
+        ((fun y : ℝ => (y ^ 2 * silu s - 1) * siluDeriv s) - fun y : ℝ => y ^ 2 * silu (-s) * siluDeriv (-s))) := by
+    ext x; dsimp only [Pi.mul_apply, Pi.sub_apply]; ring
+  rw [heq]
+  exact hraw.congr_deriv (by dsimp only [Pi.sub_apply]; ring)
 
 lemma hasDerivAt_condSelGradS_s (c s : ℝ) :
     HasDerivAt (fun x => condSelGradS c x) (condSelHessSS c s) s := by
@@ -369,8 +372,7 @@ lemma hasDerivAt_condSelGradS_s (c s : ℝ) :
   have hdm := hasDerivAt_siluDeriv_neg s
   have h1 := ((hp.const_mul (c ^ 2)).sub_const 1).mul hdp
   have h2 := (hm.const_mul (c ^ 2)).mul hdm
-  exact ((h1.sub h2).const_mul (c ^ 2 / 2)).congr_deriv (by
-    dsimp only [Pi.sub_apply, Pi.mul_apply]; ring)
+  exact ((h1.sub h2).const_mul (c ^ 2 / 2)).congr_deriv (by ring)
 
 /-- Exact mixed Hessian on the ridge `c* = √(condSelOptU s)`:
 `H_cs(c*, s) = c* * silu s * (α'(s) / α(s)) > 0` for ALL `s > 0`. -/
@@ -469,7 +471,7 @@ lemma exp_ge_cubic {d : ℝ} (hd : 0 ≤ d) :
     1 + d + d ^ 2 / 2 + d ^ 3 / 6 ≤ Real.exp d := by
   have h := Real.sum_le_exp_of_nonneg hd 4
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial,
-    pow_zero, pow_one, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat] at h
+    pow_zero, pow_one, Nat.cast_one, Nat.cast_mul] at h
   norm_num at h
   linarith
 
@@ -503,8 +505,8 @@ lemma exp_le_cubic_quarter {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1 / 4) :
   have hderiv1 : ∀ x, HasDerivAt f1 (f2 x) x := fun x => by
     have hA : HasDerivAt (fun u : ℝ => 1 + u + 3 / 4 * u ^ 2) (1 + 3 / 2 * x) x :=
       ((((hasDerivAt_id x).const_add 1).add ((hasDerivAt_pow 2 x).const_mul (3 / 4 : ℝ)))).congr_deriv
-        (by norm_num)
-    exact (hA.sub (Real.hasDerivAt_exp x)).congr_deriv (by dsimp only [f2]; ring)
+        (by norm_num; ring)
+    exact (hA.sub (Real.hasDerivAt_exp x)).congr_deriv (by dsimp only [f2])
   have hf1_mono : MonotoneOn f1 (Set.Icc 0 (1 / 4)) :=
     monotoneOn_of_deriv_nonneg (convex_Icc 0 (1 / 4))
       (fun x _ => (hderiv1 x).continuousAt.continuousWithinAt)
@@ -516,14 +518,14 @@ lemma exp_le_cubic_quarter {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1 / 4) :
     have h0 : f1 0 = 0 := by simp [f1]
     linarith
   have hderiv0 : ∀ x, HasDerivAt f0 (f1 x) x := fun x => by
-    have hA : HasDerivAt (fun u : ℝ => 1 + u + u ^ 2 / 2 + u ^ 3 / 4)
+    have hA : HasDerivAt (fun u : ℝ => 1 + u + (1 / 2 : ℝ) * u ^ 2 + (1 / 4 : ℝ) * u ^ 3)
         (1 + x + 3 / 4 * x ^ 2) x :=
       (((((hasDerivAt_id x).const_add 1).add ((hasDerivAt_pow 2 x).const_mul (1 / 2 : ℝ))).add
-        ((hasDerivAt_pow 3 x).const_mul (1 / 4 : ℝ)))).congr_deriv (by ring)
+        ((hasDerivAt_pow 3 x).const_mul (1 / 4 : ℝ)))).congr_deriv (by norm_num; ring)
     have hf0_eq : f0 = fun u => (1 + u + (1 / 2 : ℝ) * u ^ 2 + (1 / 4 : ℝ) * u ^ 3) - Real.exp u := by
       ext u; dsimp only [f0]; ring
     rw [hf0_eq]
-    exact (hA.sub (Real.hasDerivAt_exp x)).congr_deriv (by dsimp only [f1]; ring)
+    exact (hA.sub (Real.hasDerivAt_exp x)).congr_deriv (by dsimp only [f1])
   have hf0_mono : MonotoneOn f0 (Set.Icc 0 (1 / 4)) :=
     monotoneOn_of_deriv_nonneg (convex_Icc 0 (1 / 4))
       (fun x _ => (hderiv0 x).continuousAt.continuousWithinAt)
@@ -532,7 +534,7 @@ lemma exp_le_cubic_quarter {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1 / 4) :
   have h := hf0_mono ⟨le_rfl, by norm_num⟩ ⟨hd0, hd1⟩ hd0
   change f0 0 ≤ f0 d at h
   have h0 : f0 0 = 0 := by simp [f0]
-  dsimp only [f0] at h; linarith
+  rw [h0] at h; dsimp only [f0] at h; linarith
 
 /-- Two-sided bound on `exp (-s)` for `s ∈ [sLo, sHi] ⊆ [7/4, 2]`. -/
 lemma exp_neg_Icc_bounds {s sLo sHi : ℝ} (hlo : sLo ≤ s) (hhi : s ≤ sHi)
@@ -725,31 +727,36 @@ theorem condSel_2d_hess_exceeds_1d_eos_s2 :
     dsimp only [b, condSelHessCS]
     have hp_lo : (981 / 1000 : ℝ) ≤ cStar ^ 2 * silu 2 :=
       le_trans (by norm_num) (mul_le_mul hc2_lo hsp_lo (by norm_num) (sq_nonneg _))
-    have h1 : (104 / 100 : ℝ) ≤ (2 * cStar ^ 2 * silu 2 - 1) * siluDeriv 2 :=
-      le_trans (by norm_num) (mul_le_mul (by linarith) hsdp_lo (by norm_num) (by linarith))
+    have h1 : (1049 / 1000 : ℝ) ≤ (2 * cStar ^ 2 * silu 2 - 1) * siluDeriv 2 := by
+      have hm := mul_le_mul (show 2 * (981 / 1000 : ℝ) - 1 ≤ 2 * cStar ^ 2 * silu 2 - 1 by linarith)
+        hsdp_lo (by norm_num) (by linarith)
+      linarith
     have hm_pos : silu (-2) * siluDeriv (-2) ≤ (23842 / 100000) * (908 / 10000) := by
-      have : (-silu (-2)) * (-siluDeriv (-2)) ≤ (23842 / 100000) * (908 / 10000) :=
-        mul_le_mul (by linarith) (by linarith) (by linarith) (by norm_num)
+      have hm := mul_le_mul (show -silu (-2) ≤ 23842 / 100000 by linarith)
+        (show -siluDeriv (-2) ≤ 908 / 10000 by linarith)
+        (by linarith) (by norm_num)
       linarith
     have h2 : 2 * cStar ^ 2 * silu (-2) * siluDeriv (-2) ≤ 25 / 1000 := by
       have hpos : 0 ≤ silu (-2) * siluDeriv (-2) :=
         mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
-      have := mul_le_mul (show 2 * cStar ^ 2 ≤ 2 * (558 / 1000) by linarith) hm_pos hpos (by norm_num)
+      have hm := mul_le_mul (show 2 * cStar ^ 2 ≤ 2 * (558 / 1000) by linarith) hm_pos hpos (by norm_num)
+      rw [mul_assoc]
       linarith
-    have hbr : (1015 / 1000 : ℝ) ≤ (2 * cStar ^ 2 * silu 2 - 1) * siluDeriv 2 -
+    have hbr : (1024 / 1000 : ℝ) ≤ (2 * cStar ^ 2 * silu 2 - 1) * siluDeriv 2 -
         2 * cStar ^ 2 * silu (-2) * siluDeriv (-2) := by linarith
-    have := mul_le_mul hc_lo hbr (by norm_num) (Real.sqrt_nonneg _)
+    have hm := mul_le_mul hc_lo hbr (by norm_num) (Real.sqrt_nonneg _)
     linarith
   have hd_hi : d ≤ (20 / 100 : ℝ) := by
     dsimp only [d, condSelHessSS]; rw [hsddm_eq]
     have h1a : siluDeriv 2 ^ 2 ≤ (10909 / 10000 : ℝ) ^ 2 :=
       pow_le_pow_left₀ (by linarith) hsdp_hi 2
     have h1b : siluDeriv (-2) ^ 2 ≤ (908 / 10000 : ℝ) ^ 2 := by
-      have : (-siluDeriv (-2)) ^ 2 ≤ (908 / 10000 : ℝ) ^ 2 :=
-        pow_le_pow_left₀ (by linarith) (by linarith) 2
-      linarith
+      have h := pow_le_pow_left₀ (by linarith : 0 ≤ -siluDeriv (-2)) (by linarith : -siluDeriv (-2) ≤ 908 / 10000) 2
+      rwa [neg_sq] at h
+    have h1sum : siluDeriv 2 ^ 2 + siluDeriv (-2) ^ 2 ≤ 120 / 100 := by
+      norm_num at h1a h1b; linarith
     have h1 : cStar ^ 2 * (siluDeriv 2 ^ 2 + siluDeriv (-2) ^ 2) ≤ (558 / 1000) * (120 / 100) :=
-      mul_le_mul hc2_hi (by linarith) (by positivity) (by norm_num)
+      mul_le_mul hc2_hi h1sum (add_nonneg (sq_nonneg _) (sq_nonneg _)) (by norm_num)
     have hcs_hi : cStar ^ 2 * silu 2 ≤ (558 / 1000) * (176160 / 100000) :=
       mul_le_mul hc2_hi hsp_hi (by linarith) (by norm_num)
     have h2 : (cStar ^ 2 * silu 2 - 1) * siluDeriv2 2 ≤ 0 :=
@@ -761,7 +768,7 @@ theorem condSel_2d_hess_exceeds_1d_eos_s2 :
       linarith
     calc (cStar ^ 2 / 2) * (cStar ^ 2 * (siluDeriv 2 ^ 2 + siluDeriv (-2) ^ 2) +
           (cStar ^ 2 * silu 2 - 1) * siluDeriv2 2 + cStar ^ 2 * silu (-2) * siluDeriv2 2)
-        ≤ (cStar ^ 2 / 2) * (70 / 100) := mul_le_mul_of_nonneg_left hsum (by positivity)
+        ≤ (cStar ^ 2 / 2) * (70 / 100) := mul_le_mul_of_nonneg_left hsum (div_nonneg (sq_nonneg _) (by norm_num))
       _ ≤ 20 / 100 := by linarith
   have h1d_stab : |1 - (11 / 20 : ℝ) * a| < 1 := abs_lt.mpr ⟨by linarith, by linarith⟩
   have h2d_inst : 1 - (11 / 20 : ℝ) * lmax < -1 := by
@@ -802,8 +809,7 @@ lemma hasFDerivAt_condSelGDStep (η : ℝ) (p : ℝ × ℝ) :
       (condSelHessCC p.1 p.2 • ContinuousLinearMap.fst ℝ ℝ ℝ +
        condSelHessCS p.1 p.2 • ContinuousLinearMap.snd ℝ ℝ ℝ) p := by
     have hraw := hfst.mul ((((hc2.mul hsp).sub_const 1).mul hsp).add ((hc2.mul hsm).mul hsm))
-    refine hraw.congr_fderiv ?_
-    ext ⟨u, v⟩
+    refine hraw.congr_fderiv (ContinuousLinearMap.ext fun ⟨u, v⟩ => ?_)
     simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
       ContinuousLinearMap.zero_apply, ContinuousLinearMap.comp_apply,
@@ -820,8 +826,7 @@ lemma hasFDerivAt_condSelGDStep (η : ℝ) (p : ℝ × ℝ) :
           ((q.1 ^ 2 * silu q.2 - 1) * siluDeriv q.2 - q.1 ^ 2 * silu (-q.2) * siluDeriv (-q.2))) := by
       ext q; unfold condSelGradS; ring
     rw [hfun]
-    refine hraw.congr_fderiv ?_
-    ext ⟨u, v⟩
+    refine hraw.congr_fderiv (ContinuousLinearMap.ext fun ⟨u, v⟩ => ?_)
     simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
       ContinuousLinearMap.zero_apply, ContinuousLinearMap.comp_apply,
@@ -830,10 +835,11 @@ lemma hasFDerivAt_condSelGDStep (η : ℝ) (p : ℝ × ℝ) :
     ring
   have hf1 := hfst.sub (hgc.const_mul η)
   have hf2 := hsnd.sub (hgs.const_mul η)
-  refine (hf1.prodMk hf2).congr_fderiv ?_
-  ext ⟨u, v⟩ <;> simp only [L, J00, J01, J10, J11, ContinuousLinearMap.prod_apply,
+  refine (hf1.prodMk hf2).congr_fderiv (ContinuousLinearMap.ext fun ⟨u, v⟩ => ?_)
+  simp only [L, J00, J01, J10, J11, ContinuousLinearMap.prod_apply,
     ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul] <;> ring
+    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
+  ext <;> ring
 
 /-- Universal sign-safe interval bounds for `a * b` when `0 ≤ bLo ≤ b ≤ bHi`. -/
 private lemma mul_Icc_bounds {a aLo aHi b bLo bHi : ℝ}
@@ -854,6 +860,7 @@ private lemma mul_Icc_bounds {a aLo aHi b bLo bHi : ℝ}
 private lemma step_and_jac_bounds {c s cLo cHi sLo sHi spLo spHi smLo smHi
     sdpLo sdpHi sdmLo sdmHi sddLo sddHi : ℝ}
     (hc0 : cLo ≤ c) (hc1 : c ≤ cHi) (hcLo_nn : 0 ≤ cLo)
+    (hs0 : sLo ≤ s) (hs1 : s ≤ sHi)
     (hsp0 : spLo ≤ silu s) (hsp1 : silu s ≤ spHi)
     (hsm0 : smLo ≤ silu (-s)) (hsm1 : silu (-s) ≤ smHi)
     (hsdp0 : sdpLo ≤ siluDeriv s) (hsdp1 : siluDeriv s ≤ sdpHi)
@@ -1070,9 +1077,9 @@ private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
   have hf0 := silu_family_enclosure hs0 hs1 (by norm_num)
     (emLo := 142765 / 1000000) (emHi := 143341 / 1000000)
     (by linarith [hem0.1]) (by linarith [hem0.2]) (by norm_num)
-    (gLo := 87462 / 100000) (gHi := 87507 / 100000)
+    (gLo := 87462 / 100000) (gHi := 87508 / 100000)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have hb0 := step_and_jac_bounds (c := p.1) (s := p.2) hc0 hc1 (by norm_num)
+  have hb0 := step_and_jac_bounds (c := p.1) (s := p.2) hc0 hc1 (by norm_num) hs0 hs1
     (spLo := 1699 / 1000) (spHi := 1704 / 1000)
     (smLo := -245 / 1000) (smHi := -242 / 1000)
     (sdpLo := 1086 / 1000) (sdpHi := 1089 / 1000)
@@ -1096,7 +1103,7 @@ private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
     (by linarith [hem1.1]) (by linarith [hem1.2]) (by norm_num)
     (gLo := 87910 / 100000) (gHi := 87990 / 100000)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have hb1 := step_and_jac_bounds (c := p₁.1) (s := p₁.2) hp1_c0 hp1_c1 (by norm_num)
+  have hb1 := step_and_jac_bounds (c := p₁.1) (s := p₁.2) hp1_c0 hp1_c1 (by norm_num) hp1_s0 hp1_s1
     (spLo := 1744 / 1000) (spHi := 1752 / 1000)
     (smLo := -241 / 1000) (smHi := -238 / 1000)
     (sdpLo := 1088 / 1000) (sdpHi := 1092 / 1000)
@@ -1150,62 +1157,60 @@ private lemma center_disp_le :
   have hf1 := silu_family_enclosure hp1_s.1 hp1_s.2 (by norm_num)
     (emLo := 137088 / 1000000) (emHi := 137090 / 1000000)
     (by linarith [hem1.1]) (by linarith [hem1.2]) (by norm_num)
-    (gLo := 879438 / 1000000) (gHi := 879441 / 1000000)
+    (gLo := 879437 / 1000000) (gHi := 879441 / 1000000)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   norm_num at hf1
+  have hp1c2_lo : (82961 / 100000 : ℝ) ^ 2 ≤ p1.1 ^ 2 := pow_le_pow_left₀ (by norm_num) hp1_c.1 2
+  have hp1c2_hi : p1.1 ^ 2 ≤ (82962 / 100000 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith) hp1_c.2 2
+  have hsp := hf1.2.2.1; have hsp' := hf1.2.2.2.1
+  have hsm := hf1.2.2.2.2.1; have hsm' := hf1.2.2.2.2.2.1
+  have hsdp := hf1.2.2.2.2.2.2.1; have hsdp' := hf1.2.2.2.2.2.2.2.1
+  have hsdm := hf1.2.2.2.2.2.2.2.2.1; have hsdm' := hf1.2.2.2.2.2.2.2.2.2.1
+  have hcs_lo : (82961 / 100000 : ℝ) ^ 2 * (198712 / 100000 * (879437 / 1000000)) - 1 ≤ p1.1 ^ 2 * silu p1.2 - 1 := by
+    linarith [mul_le_mul hp1c2_lo hsp (by norm_num) (sq_nonneg _)]
+  have hcs_hi : p1.1 ^ 2 * silu p1.2 - 1 ≤ (82962 / 100000 : ℝ) ^ 2 * (198713 / 100000 * (879441 / 1000000)) - 1 := by
+    linarith [mul_le_mul hp1c2_hi hsp' (by linarith) (by norm_num)]
+  norm_num at hcs_lo hcs_hi
   have hp2_c : |((condSelGDStep (3 / 5) p1).1 - pc.1)| ≤ 1 / 10000 := by
     dsimp only [condSelGDStep, condSelGradC]
-    have hsp := hf1.2.2.1; have hsp' := hf1.2.2.2.1
-    have hsm := hf1.2.2.2.2.1; have hsm' := hf1.2.2.2.2.2.1
-    have hA := mul_Icc_bounds
-      (show (82961 / 100000 : ℝ) ^ 2 * (198712 / 100000 * (879438 / 1000000)) - 1 ≤ p1.1 ^ 2 * silu p1.2 - 1 by nlinarith only [hp1_c.1, hsp])
-      (show p1.1 ^ 2 * silu p1.2 - 1 ≤ (82962 / 100000 : ℝ) ^ 2 * (198713 / 100000 * (879441 / 1000000)) - 1 by nlinarith only [hp1_c.2, hsp'])
-      (by norm_num) hsp hsp'
+    have hA := mul_Icc_bounds hcs_lo hcs_hi (by norm_num) hsp hsp'
     have hB_lo : (82961 / 100000 : ℝ) ^ 2 * (198712 / 100000 * (1 - 879441 / 1000000)) ^ 2 ≤ p1.1 ^ 2 * silu (-p1.2) ^ 2 := by
-      have h1 : (82961 / 100000 : ℝ) ^ 2 ≤ p1.1 ^ 2 := pow_le_pow_left₀ (by norm_num) hp1_c.1 2
-      have h2 : (198712 / 100000 * (1 - 879441 / 1000000) : ℝ) ^ 2 ≤ silu (-p1.2) ^ 2 := by
-        have := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 198712 / 100000 * (1 - 879441 / 1000000)) (by linarith) 2
-        linarith
-      exact mul_le_mul h1 h2 (by positivity) (sq_nonneg _)
-    have hB_hi : p1.1 ^ 2 * silu (-p1.2) ^ 2 ≤ (82962 / 100000 : ℝ) ^ 2 * (198713 / 100000 * (1 - 879438 / 1000000)) ^ 2 := by
-      have h1 : p1.1 ^ 2 ≤ (82962 / 100000 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith) hp1_c.2 2
-      have h2 : silu (-p1.2) ^ 2 ≤ (198713 / 100000 * (1 - 879438 / 1000000) : ℝ) ^ 2 := by
-        have := pow_le_pow_left₀ (by linarith : 0 ≤ -silu (-p1.2)) (by linarith) 2
-        linarith
-      exact mul_le_mul h1 h2 (sq_nonneg _) (by norm_num)
+      have h2 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 198712 / 100000 * (1 - 879441 / 1000000))
+        (show 198712 / 100000 * (1 - 879441 / 1000000) ≤ -silu (-p1.2) by linarith) 2
+      rw [neg_sq] at h2
+      exact mul_le_mul hp1c2_lo h2 (by positivity) (sq_nonneg _)
+    have hB_hi : p1.1 ^ 2 * silu (-p1.2) ^ 2 ≤ (82962 / 100000 : ℝ) ^ 2 * (198713 / 100000 * (1 - 879437 / 1000000)) ^ 2 := by
+      have h2 := pow_le_pow_left₀ (by linarith : 0 ≤ -silu (-p1.2))
+        (show -silu (-p1.2) ≤ 198713 / 100000 * (1 - 879437 / 1000000) by linarith) 2
+      rw [neg_sq] at h2
+      exact mul_le_mul hp1c2_hi h2 (sq_nonneg _) (by norm_num)
     norm_num at hA hB_lo hB_hi
     have hsq_eq : p1.1 ^ 2 * silu (-p1.2) * silu (-p1.2) = p1.1 ^ 2 * silu (-p1.2) ^ 2 := by ring
-    rw [hsq_eq, abs_le]; constructor <;> nlinarith only [hp1_c.1, hp1_c.2, hA.1, hA.2, hB_lo, hB_hi]
+    rw [hsq_eq, abs_le]
+    constructor <;> nlinarith only [hp1_c.1, hp1_c.2, hA.1, hA.2, hB_lo, hB_hi]
   have hp2_s : |((condSelGDStep (3 / 5) p1).2 - pc.2)| ≤ 1 / 10000 := by
     dsimp only [condSelGDStep, condSelGradS]
-    have hsp := hf1.2.2.1; have hsp' := hf1.2.2.2.1
-    have hsm := hf1.2.2.2.2.1; have hsm' := hf1.2.2.2.2.2.1
-    have hsdp := hf1.2.2.2.2.2.2.1; have hsdp' := hf1.2.2.2.2.2.2.2.1
-    have hsdm := hf1.2.2.2.2.2.2.2.2.1; have hsdm' := hf1.2.2.2.2.2.2.2.2.2.1
-    have hA := mul_Icc_bounds
-      (show (82961 / 100000 : ℝ) ^ 2 * (198712 / 100000 * (879438 / 1000000)) - 1 ≤ p1.1 ^ 2 * silu p1.2 - 1 by nlinarith only [hp1_c.1, hsp])
-      (show p1.1 ^ 2 * silu p1.2 - 1 ≤ (82962 / 100000 : ℝ) ^ 2 * (198713 / 100000 * (879441 / 1000000)) - 1 by nlinarith only [hp1_c.2, hsp'])
-      (by norm_num) hsdp hsdp'
+    have hA := mul_Icc_bounds hcs_lo hcs_hi (by norm_num) hsdp hsdp'
     have hprod_lo : (198712 / 100000 * (1 - 879441 / 1000000)) *
-        ((1 - 879438 / 1000000) * (198712 / 100000 * (879438 / 1000000) - 1)) ≤ silu (-p1.2) * siluDeriv (-p1.2) := by
-      have := mul_le_mul (show 198712 / 100000 * (1 - 879441 / 1000000) ≤ -silu (-p1.2) by linarith)
-        (show (1 - 879438 / 1000000) * (198712 / 100000 * (879438 / 1000000) - 1) ≤ -siluDeriv (-p1.2) by linarith)
-        (by norm_num) (by linarith); linarith
-    have hprod_hi : silu (-p1.2) * siluDeriv (-p1.2) ≤ (198713 / 100000 * (1 - 879438 / 1000000)) *
+        ((1 - 879437 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1)) ≤ silu (-p1.2) * siluDeriv (-p1.2) := by
+      have hm := mul_le_mul (show 198712 / 100000 * (1 - 879441 / 1000000) ≤ -silu (-p1.2) by linarith)
+        (show (1 - 879437 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1) ≤ -siluDeriv (-p1.2) by linarith)
+        (by norm_num) (by linarith)
+      linarith
+    have hprod_hi : silu (-p1.2) * siluDeriv (-p1.2) ≤ (198713 / 100000 * (1 - 879437 / 1000000)) *
         ((1 - 879441 / 1000000) * (198713 / 100000 * (879441 / 1000000) - 1)) := by
-      have := mul_le_mul (show -silu (-p1.2) ≤ 198713 / 100000 * (1 - 879438 / 1000000) by linarith)
+      have hm := mul_le_mul (show -silu (-p1.2) ≤ 198713 / 100000 * (1 - 879437 / 1000000) by linarith)
         (show -siluDeriv (-p1.2) ≤ (1 - 879441 / 1000000) * (198713 / 100000 * (879441 / 1000000) - 1) by linarith)
-        (by linarith) (by norm_num); linarith
+        (by linarith) (by norm_num)
+      linarith
     have hB_lo : (82961 / 100000 : ℝ) ^ 2 * ((198712 / 100000 * (1 - 879441 / 1000000)) *
-        ((1 - 879438 / 1000000) * (198712 / 100000 * (879438 / 1000000) - 1))) ≤ p1.1 ^ 2 * silu (-p1.2) * siluDeriv (-p1.2) := by
-      rw [mul_assoc]; exact mul_le_mul (pow_le_pow_left₀ (by norm_num) hp1_c.1 2) hprod_lo (by norm_num) (sq_nonneg _)
+        ((1 - 879437 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1))) ≤ p1.1 ^ 2 * silu (-p1.2) * siluDeriv (-p1.2) := by
+      rw [mul_assoc]; exact mul_le_mul hp1c2_lo hprod_lo (by norm_num) (sq_nonneg _)
     have hB_hi : p1.1 ^ 2 * silu (-p1.2) * siluDeriv (-p1.2) ≤ (82962 / 100000 : ℝ) ^ 2 *
-        ((198713 / 100000 * (1 - 879438 / 1000000)) *
+        ((198713 / 100000 * (1 - 879437 / 1000000)) *
         ((1 - 879441 / 1000000) * (198713 / 100000 * (879441 / 1000000) - 1))) := by
-      rw [mul_assoc]; exact mul_le_mul (pow_le_pow_left₀ (by linarith) hp1_c.2 2) hprod_hi (by linarith) (by norm_num)
+      rw [mul_assoc]; exact mul_le_mul hp1c2_hi hprod_hi (by linarith) (by norm_num)
     norm_num at hA hB_lo hB_hi
-    have hp1c2_lo : (82961 / 100000 : ℝ) ^ 2 ≤ p1.1 ^ 2 := pow_le_pow_left₀ (by norm_num) hp1_c.1 2
-    have hp1c2_hi : p1.1 ^ 2 ≤ (82962 / 100000 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith) hp1_c.2 2
     rw [abs_le]; constructor <;> nlinarith only [hp1_s.1, hp1_s.2, hp1c2_lo, hp1c2_hi, hA.1, hA.2, hB_lo, hB_hi]
   change dist (condSelGDStep (3 / 5) p1) pc ≤ 1 / 10000
   rw [Prod.dist_eq, max_le_iff, Real.dist_eq, Real.dist_eq]
@@ -1290,7 +1295,7 @@ theorem condSel_coupled_2d_period2_eos_attractor :
           simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
             ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
             ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul,
-            D1, D2, a0, b0, d0, a1, b1, d1]
+            Prod.fst_sub, Prod.snd_sub, D1, D2, a0, b0, d0, a1, b1, d1]
           ext <;> ring)
       have hdx1 : |p.1 - q.1| ≤ dist p q := by rw [Prod.dist_eq, Real.dist_eq]; exact le_max_left _ _
       have hdx2 : |p.2 - q.2| ≤ dist p q := by rw [Prod.dist_eq, Real.dist_eq]; exact le_max_right _ _
@@ -1341,11 +1346,12 @@ theorem condSel_coupled_2d_period2_eos_attractor :
     exact ⟨hmv1, hmv2⟩
   have hpc_mem : pc ∈ B₀ := Metric.mem_closedBall_self (by norm_num)
   have hmaps : Set.MapsTo F B₀ B₀ := fun p hp => by
-    rw [Metric.mem_closedBall] at hp ⊢
+    rw [Metric.mem_closedBall]
     calc dist (F p) pc ≤ dist (F p) (F pc) + dist (F pc) pc := dist_triangle _ _ _
       _ ≤ (97 / 100 : ℝ) * dist p pc + 1 / 10000 :=
           add_le_add (hF_lip p hp pc hpc_mem) center_disp_le
-      _ ≤ (97 / 100 : ℝ) * (1 / 500) + 1 / 10000 := by linarith
+      _ ≤ (97 / 100 : ℝ) * (1 / 500) + 1 / 10000 := by
+          linarith [Metric.mem_closedBall.mp hp]
       _ ≤ 1 / 500 := by norm_num
   haveI : CompleteSpace B₀ := (Metric.isClosed_closedBall (x := pc) (ε := (1 / 500 : ℝ))).completeSpace_coe
   haveI : Nonempty B₀ := ⟨⟨pc, hpc_mem⟩⟩
@@ -1377,7 +1383,7 @@ theorem condSel_coupled_2d_period2_eos_attractor :
   have hf0 := silu_family_enclosure hp_coord.2.2.1 hp_coord.2.2.2 (by norm_num)
     (emLo := 142765 / 1000000) (emHi := 143341 / 1000000)
     (by linarith [hem0.1]) (by linarith [hem0.2]) (by norm_num)
-    (gLo := 87462 / 100000) (gHi := 87507 / 100000)
+    (gLo := 87462 / 100000) (gHi := 87508 / 100000)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hem1 := exp_neg_Icc_bounds hjb.2.2.1 hjb.2.2.2.1 (by norm_num) (by norm_num)
   dsimp only at hem1
