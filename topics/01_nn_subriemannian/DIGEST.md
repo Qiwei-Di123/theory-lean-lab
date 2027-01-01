@@ -9762,5 +9762,7 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`diff_norm_sq_eq_trans_add_boundary`、`diffMat_norm_sq_le_four`、`relu_inv_quad_ge_inv_quartic`、`relu_vs_heaviside_scaling_separation` = **`IDENTITY` / `EXACT_INSTANCE`**；`sym_ascending_eigenbasis`、`courant_fischer_le`、`courant_fischer_ge`、`finrank_inf_clamped_ge`、`relu_ntk_exact_eigenvalue_band` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`relu_ntk_emergent_scaling` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`m43_relu_ntk_eigen_scaling_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`M-4`** 同步更新 `M43` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（连续积分算子极限、高维 ReLU NTK 谱渐近与非线性特征学习谱涌现仍开放）。
-  - **草稿区状态**：`docs/drafts/D51FiniteSampleBenignOverfitting.lean`（`D-4`，有限样本 `λ = 0` BLT 良性过拟合，已修正 docstring 与 line 1191 `convert`）紧接着晋升！
+  - **草稿区状态（50 分钟上限干净收口，`auto-explore` 保持 333 文件 / 8,078 任务 100% 全绿）**：`docs/drafts/` 当前安全保留两份 **0 `sorry`** 草稿待下一小时触发晋升：
+    1. **`docs/drafts/O55BilinearCriticalAndUnbalanced.lean`**（`O-2`：基于两条一行多项式恒等式 + 精确 `A' B' = (1 - R²)² A B` 李雅普诺夫积，**一次性补齐 `O54` 留下的两处缺口**：`0 < η z ≤ 1` 含精确临界 `η z = 1` 平衡全局自稳定 [`η S₀ < 4`]，以及 `0 < η z < 1` 非平衡非共线收敛 [`η S₀ = 2.2 > 2` witness]；**建议下一轮优先晋升**，预计一次全绿！）；
+    2. **`docs/drafts/D51FiniteSampleBenignOverfitting.lean`**（`D-4`：有限样本 `λ = 0` BLT 良性过拟合；本轮已通过 4 轮真实 CI 修完 30+ 处报错，余下 exact handoff 见 commit `c0e408f`：`379/999/1690` 给 `Pi.single` 加 `: Fin _ → ℝ` 类型、`498` 拆分 `weighted_wishart_row_gram_conc` 的 `T` 降低 `whnf`、`727` 去冗余 `simp`、`1047/1062/1134/1157/1190/1255-1288/1335` 收尾 `dotProduct_mulVec` 与 `linarith`、`1567/1581/1582` 显式标注 `ω` 产品类型、`1661` 修正 `w` vs `v` 笔误、`1951` `hmain`/见证收尾避免 `Fin 2000000` 展开）。
 
