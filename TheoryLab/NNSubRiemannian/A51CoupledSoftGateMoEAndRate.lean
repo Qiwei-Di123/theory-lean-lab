@@ -138,8 +138,7 @@ lemma softMoeSwitchLoss_eq_sig (r0 β w0 w1 : ℝ) :
         selSigmoid (r0 - β) * (w0 + 1) ^ 2 +
         (1 - selSigmoid (r0 - β)) * (w1 + 1) ^ 2) := by
   unfold softMoeSwitchLoss
-  simp only [Fin.sum_univ_four, switchX, switchY, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, mul_one, mul_neg, add_zero, sub_zero, zero_add]
+  simp [Fin.sum_univ_four, switchX, switchY]
   ring
 
 /-- **Exact 4-Parameter `(r₀, β, s, d)` Orthogonal Decomposition**:
@@ -293,7 +292,7 @@ theorem softMoe_saddle_curvature :
       1 / 2 < softMoeSwitchLoss 0 (-ε) (gateT ε) (-gateT ε) := by
   refine ⟨by rw [softMoeSwitchLoss_symm, gateT_zero]; norm_num,
     by simp [softMoeGradR, gateT_zero], by simp [softMoeGradB, gateT_zero],
-    by simp [softMoeGradW0, selSigmoid], by simp [softMoeGradW1, selSigmoid], ?_⟩
+    by norm_num [softMoeGradW0, selSigmoid], by norm_num [softMoeGradW1, selSigmoid], ?_⟩
   intro ε hε0
   have ht_pos : 0 < gateT ε := gateT_pos_of_pos hε0
   constructor
