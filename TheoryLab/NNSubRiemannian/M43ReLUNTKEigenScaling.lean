@@ -81,7 +81,7 @@ lemma diff_norm_sq_eq_trans_add_boundary {N : ℕ} (hN : 1 ≤ N) (y : Fin N →
       rw [Finset.sum_eq_single i]
       · simp
       · intro j _ hji
-        have hno : ¬ (i.val + 1 = j.val) := by omega
+        have hno : ¬ (N = j.val) := by have := j.isLt; omega
         rw [if_neg hji, if_neg hno, zero_mul]
       · intro h; exact absurd (Finset.mem_univ _) h
     · simp only [hl, ↓reduceDIte]
@@ -351,7 +351,7 @@ lemma courant_fischer_le {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · rw [horth i.val i.val]; simp [sq]
-    · intro j _ hji; rw [horth j.val i.val]; simp [fun h => hji (Subtype.ext h)]
+    · intro j _ hji; rw [horth j.val i.val]; simp [hji]
     · intro h; exact absurd (Finset.mem_univ _) h
   have hxAx : dotProduct x (A.mulVec x) = ∑ i : idx, σ i.val * (c i) ^ 2 := by
     rw [hx_eq, Matrix.mulVec_sum]
@@ -360,7 +360,7 @@ lemma courant_fischer_le {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · rw [horth i.val i.val]; simp [sq]; ring
-    · intro j _ hji; rw [horth j.val i.val]; simp [fun h => hji (Subtype.ext h)]
+    · intro j _ hji; rw [horth j.val i.val]; simp [hji]
     · intro h; exact absurd (Finset.mem_univ _) h
   have hlow : σ k * dotProduct x x ≤ dotProduct x (A.mulVec x) := by
     rw [hxx, hxAx, Finset.mul_sum]
@@ -412,7 +412,7 @@ lemma courant_fischer_ge {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · rw [horth i.val i.val]; simp [sq]
-    · intro j _ hji; rw [horth j.val i.val]; simp [fun h => hji (Subtype.ext h)]
+    · intro j _ hji; rw [horth j.val i.val]; simp [hji]
     · intro h; exact absurd (Finset.mem_univ _) h
   have hxAx : dotProduct x (A.mulVec x) = ∑ i : idx, σ i.val * (c i) ^ 2 := by
     rw [hx_eq, Matrix.mulVec_sum]
@@ -421,7 +421,7 @@ lemma courant_fischer_ge {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {σ : Fin N 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_eq_single i]
     · rw [horth i.val i.val]; simp [sq]; ring
-    · intro j _ hji; rw [horth j.val i.val]; simp [fun h => hji (Subtype.ext h)]
+    · intro j _ hji; rw [horth j.val i.val]; simp [hji]
     · intro h; exact absurd (Finset.mem_univ _) h
   have hhi : dotProduct x (A.mulVec x) ≤ σ k * dotProduct x x := by
     rw [hxx, hxAx, Finset.mul_sum]
