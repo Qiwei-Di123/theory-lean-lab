@@ -517,7 +517,7 @@ theorem factoredDup_hyperbola_eos_threshold {p r η α w : ℝ} (hr : 0 < r) (hr
       rw [Real.norm_eq_abs, abs_of_pos hpos]
       dsimp only [ηc]
       have hle : imb ≤ Real.sqrt (imb ^ 2 + 4 * δs ^ 2) := by
-        rw [← Real.sqrt_sq himb.le]; exact Real.sqrt_le_sqrt (by linarith [sq_nonneg δs])
+        rw [← Real.sqrt_sq himb.le]; exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (by positivity))
       exact div_le_div_of_nonneg_left (by norm_num) (mul_pos himb hπp)
         (mul_le_mul_of_nonneg_right hle hπp.le)
     · have : (fun imb : ℝ => 2 / (imb * (π * (1 - π)))) =
@@ -554,13 +554,16 @@ lemma hasFDerivAt_factoredUVStep (p r η : ℝ) (uv : ℝ × ℝ) :
       ext <;> dsimp only [factoredUVStep, Pi.mul_apply, Pi.add_apply, Pi.sub_apply,
         Pi.pow_apply, Function.comp_apply] <;> ring_nf)).congr_fderiv
     (ContinuousLinearMap.ext fun ⟨a, b⟩ => ?_)
-  have hd_eq : (uv.1 ^ 2 - uv.2 ^ 2) * (1 / 4 : ℝ) = d := by dsimp only [d]; ring
-  simp only [L, g, sd, ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_fst',
-    ContinuousLinearMap.coe_snd', ContinuousLinearMap.zero_apply,
-    Function.comp_apply, Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.pow_apply,
-    hd_eq, smul_eq_mul, div_eq_mul_inv]
-  ext <;> ring
+  have hd_eq : uv.1 ^ 2 * (1 / 4 : ℝ) + uv.2 ^ 2 * (-1 / 4 : ℝ) = d := by dsimp only [d]; ring
+  have hd_eq2 : (uv.1 ^ 2 - uv.2 ^ 2) * (1 / 4 : ℝ) = d := by dsimp only [d]; ring
+  refine Prod.ext ?_ ?_ <;>
+  · simp only [L, g, sd, ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
+      ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_fst',
+      ContinuousLinearMap.coe_snd', ContinuousLinearMap.zero_apply,
+      Function.comp_apply, Pi.add_apply, Pi.sub_apply, smul_eq_mul, div_eq_mul_inv]
+    try rw [hd_eq]
+    try rw [hd_eq2]
+    ring
 
 /-- **Exact Diagonal Jacobian & Transverse Multiplier Identity on Balanced Period-2 Orbits**:
 Along ANY nonzero balanced period-2 orbit `x₁, x₂ ≠ 0` of `factoredBalStep p r η`, the 2D Jacobian
@@ -589,7 +592,12 @@ theorem factoredDup_period2_transverse_multiplier {p r η x₁ x₂ : ℝ}
   have hprod1 : (1 - η * g₁) * (1 - η * g₂) = 1 := by
     have h1 : (1 - η * g₁) * x₁ = x₂ := by dsimp only [g₁, factoredBalStep] at hf1 ⊢; linarith
     have h2 : (1 - η * g₂) * x₂ = x₁ := by dsimp only [g₂, factoredBalStep] at hf2 ⊢; linarith
-    exact mul_right_cancel₀ hx₁ (by rw [mul_assoc, h2, h1, one_mul])
+    refine mul_right_cancel₀ hx₁ ?_
+    calc (1 - η * g₁) * (1 - η * g₂) * x₁
+        = (1 - η * g₂) * ((1 - η * g₁) * x₁) := by ring
+      _ = (1 - η * g₂) * x₂ := by rw [h1]
+      _ = x₁ := h2
+      _ = 1 * x₁ := (one_mul _).symm
   have hlamV_eq1 : lamV = (1 - (η * g₁) ^ 2) * (1 - (η * g₂) ^ 2) := by
     dsimp only [lamV]
     calc (1 + η * g₁) * (1 + η * g₂)
@@ -616,7 +624,6 @@ theorem factoredDup_period2_transverse_multiplier {p r η x₁ x₂ : ℝ}
       ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul,
       zero_pow (by norm_num : 2 ≠ 0), sub_zero, mul_zero, zero_div, zero_mul,
       show (2 * x₁) ^ 2 / 4 = x₁ ^ 2 by ring, show (2 * x₂) ^ 2 / 4 = x₂ ^ 2 by ring,
-      show (2 * x₁) ^ 2 / 2 = 2 * x₁ ^ 2 by ring, show (2 * x₂) ^ 2 / 2 = 2 * x₂ ^ 2 by ring,
       lamU, lamV, df, g₁, g₂]
     ext <;> ring
   refine ⟨hlamV_eq1, hlamV_eq2, hfd2, fun hneg hgt => ?_, fun hlt => by linarith⟩
@@ -672,6 +679,7 @@ private lemma p3_uv_center_disp :
   rw [Prod.dist_eq, max_le_iff, Real.dist_eq, Real.dist_eq, hv2_eq, sub_zero, abs_zero]
   exact ⟨abs_le.mpr ⟨by dsimp only [uc]; linarith, by dsimp only [uc]; linarith⟩, by norm_num⟩
 
+set_option maxHeartbeats 800000 in
 private lemma p3_uv_box_jac_bound {z : ℝ × ℝ}
     (hz : z ∈ Metric.closedBall ((155873 / 100000 : ℝ), (0 : ℝ)) (1 / 100)) :
     let T := factoredUVStep 3 1 (11 / 2)
@@ -817,6 +825,7 @@ private lemma p3_uv_box_jac_bound {z : ℝ × ℝ}
   exact ⟨by linarith only [h1, h2, hm1, hm2, hm3, hm4],
     by linarith only [h3, h4, hm5, hm6, hm2, hm7]⟩
 
+set_option maxHeartbeats 800000 in
 /-- **2D Banach-Attracting Balanced Period-2 EoS Limit Cycle (`p = 3, r = 1, η = 11/2`)**:
 Strictly inside `M47`'s factored-vs-unfactored EoS separation window (`1 / (log 3 · 3/16) < 11/2 ≤ 32/3`),
 on the explicit 2D `(u, v)` box `B₀ = closedBall (155873/100000, 0) (1/100)`:
@@ -1102,6 +1111,7 @@ theorem m49_factored_2d_period2_attractor :
 
 /-! ### 6. Transverse Symmetry-Breaking Saddle & Unified Witness -/
 
+set_option maxHeartbeats 800000 in
 /-- **Transverse Symmetry-Breaking Counterexample (`p = 10, r = 1, η = 8`, `COUNTEREXAMPLE`)**:
 Refutes the naive claim that 1D balanced period-2 stability (`|f'(x₁) f'(x₂)| < 1`) implies 2D
 parameter-space stability: exhibits an exact balanced period-2 EoS cycle `(x₁, x₂)` with
@@ -1134,9 +1144,18 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
       (by linarith [hex.1]) (by linarith [hex.2]) (by norm_num) (by norm_num) (by norm_num)
     clear hex
     have hy_lo : (226 / 100 : ℝ) ≤ y := by
-      dsimp only [y, f, factoredBalStep]; rw [hpi]; nlinarith [hsx.2, hx0]
+      dsimp only [y, f, factoredBalStep]; rw [hpi]
+      calc (226 / 100 : ℝ) ≤ (1 - 8 * (6311 / 10000 - 10 / 11)) * (7 / 10) := by norm_num
+        _ ≤ (1 - 8 * (selSigmoid (x ^ 2) - 10 / 11)) * x :=
+            mul_le_mul (by linarith [hsx.2]) hx0 (by norm_num) (by linarith [hsx.2])
+        _ = x - 8 * x * (selSigmoid (x ^ 2) - 10 / 11) := by ring
     have hy_hi : y ≤ 242 / 100 := by
-      dsimp only [y, f, factoredBalStep]; rw [hpi]; nlinarith [hsx.1, hx1]
+      dsimp only [y, f, factoredBalStep]; rw [hpi]
+      calc x - 8 * x * (selSigmoid (x ^ 2) - 10 / 11)
+          = (1 - 8 * (selSigmoid (x ^ 2) - 10 / 11)) * x := by ring
+        _ ≤ (1 - 8 * (6200 / 10000 - 10 / 11)) * (73 / 100) :=
+            mul_le_mul (by linarith [hsx.1]) hx1 (by linarith) (by norm_num)
+        _ ≤ 242 / 100 := by norm_num
     have hy2_lo : (510 / 100 : ℝ) ≤ y ^ 2 := by nlinarith
     have hy2_hi : y ^ 2 ≤ 586 / 100 := by nlinarith
     have hey := exp_neg_enclosure 5 hy2_lo hy2_hi (by norm_num) (by norm_num)
@@ -1167,7 +1186,13 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
       (sLo := 9953 / 10000) (sHi := 9955 / 10000)
       (by linarith [hey.1]) (by linarith [hey.2]) (by norm_num) (by norm_num) (by norm_num)
     clear hey
-    dsimp only [f, factoredBalStep]; rw [hpi]; norm_num; nlinarith [hy_lo, hsy.2]
+    have hff_lo : (7 / 10 : ℝ) < f (f (7 / 10)) := by
+      dsimp only [f, factoredBalStep]; rw [hpi]
+      calc (7 / 10 : ℝ) < (1 - 8 * (9955 / 10000 - 10 / 11)) * (2317 / 1000) := by norm_num
+        _ ≤ (1 - 8 * (selSigmoid ((f (7 / 10)) ^ 2) - 10 / 11)) * f (7 / 10) :=
+            mul_le_mul (by linarith [hsy.2]) hy_lo (by norm_num) (by linarith [hsy.2])
+        _ = f (7 / 10) - 8 * f (7 / 10) * (selSigmoid ((f (7 / 10)) ^ 2) - 10 / 11) := by ring
+    linarith
   -- Endpoint 0.73: f(f(0.73)) < 0.73
   have hF_hi : f (f (73 / 100)) - 73 / 100 < 0 := by
     have he0 := exp_neg_enclosure (d := (73 / 100 : ℝ) ^ 2) (lo := 5329 / 10000) (hi := 5329 / 10000) 1
@@ -1189,7 +1214,14 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
       (sLo := 9961 / 10000) (sHi := 9963 / 10000)
       (by linarith [hey.1]) (by linarith [hey.2]) (by norm_num) (by norm_num) (by norm_num)
     clear hey
-    dsimp only [f, factoredBalStep]; rw [hpi]; norm_num; nlinarith [hy_hi, hsy.1]
+    have hff_hi : f (f (73 / 100)) < 73 / 100 := by
+      dsimp only [f, factoredBalStep]; rw [hpi]
+      calc f (73 / 100) - 8 * f (73 / 100) * (selSigmoid ((f (73 / 100)) ^ 2) - 10 / 11)
+          = (1 - 8 * (selSigmoid ((f (73 / 100)) ^ 2) - 10 / 11)) * f (73 / 100) := by ring
+        _ ≤ (1 - 8 * (9961 / 10000 - 10 / 11)) * (2360 / 1000) :=
+            mul_le_mul (by linarith [hsy.1]) hy_hi (by linarith) (by norm_num)
+        _ < 73 / 100 := by norm_num
+    linarith
   have hcontF : ContinuousOn (fun x => f (f x) - x) (Set.Icc (7 / 10) (73 / 100)) :=
     (((continuous_factoredBal 10 1 8).comp (continuous_factoredBal 10 1 8)).sub continuous_id).continuousOn
   obtain ⟨x₁, hx₁_mem, hx₁_eq⟩ := intermediate_value_Icc' (by norm_num : (7 / 10 : ℝ) ≤ 73 / 100)
