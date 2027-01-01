@@ -9568,6 +9568,23 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：全部 χ² 尾界、单位二次型尾界、`1/4`-网打包、各向同性/各向异性 Wishart 算子范数集中及端到端岭回归稳定性 = **`FULL_TARGET` / `EXACT_INSTANCE`**；对称/PSD/Householder/平方根/4 阶矩/`p=1` 方差 = **`IDENTITY` / `EXACT_INSTANCE`**；综合 witness = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`D-4`** 同步补充 `D48` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（随机标签噪声 `n⁻¹ Xᵀ ε → 0`、`λ = 0` MP 谱分布收敛及非线性神经网络迁移仍开放）。
-  - 下一轮按 `A → O → M → D` 轮转推进 **`A48`**（`A-4`：无配对 `SwiGLU` 条件特征选择 `y = x₁ · 1_{x₂=+1}`、双线性 `y = x₁ x₂` 范数-泄漏权衡、梯度流全局收敛与晚期曲率增长 EoS 连接；零 `sorry` 草稿已备好在 `docs/drafts/A48SwiGLUGatedSelectionAndMultiFeature.lean`）。
+---
 
-- **接力草稿更新（`df810ad` 首轮 CI 预检完毕，已暂存回 `docs/drafts/A48SwiGLUGatedSelectionAndMultiFeature.lean`，`0 sorry`，不放入 `TheoryLab/` 以保持 `auto-explore` 维持 `D48` `322` 文件 / `8067/8067` 全绿）**：首轮编译已定位全部纯机械修复点（补 `ExponentialBounds`、若干 `Finset.add_sum_erase` 显式参数、`swiglu_condSel_gf_global_conv` 拆分 `nlinarith`/`maxHeartbeats`、及 `multiCondSel_gf_global_conv` 的 `field_simp [hw r]`），下一轮预计 1–2 次 CI 即可转绿。
+## `A48` 无配对 `SwiGLU` 条件特征选择、双线性范数-泄漏权衡、梯度流全局收敛与晚期曲率增长 (`A48SwiGLUGatedSelectionAndMultiFeature.lean`, `🟢 VERIFIED`, 323 个 Lean 文件 / 8,068 个 Lake 任务)
+- **验证凭证**：commit `70bc352` · CI run `53075353966` / job `164352297922` · `lake build` **`8068/8068` 成功**（`A48SwiGLUGatedSelectionAndMultiFeature` **`19s`**，`TheoryLab` **`3.6s`**，**0 errors, 0 `sorry`**，6 条无害 unused `simp` 提示）· `check_integrity.py` 通过（`323` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4057 declarations (visited 78706 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**47/47** 条 `A48SwiGLU` 公理检查全部干净）。
+- **一句话白话**：把 **`A-4`** 从 `A38` 的对称配对神经元推进到**真正无配对**的 `SwiGLU`（`f(x) = ∑_j a_j · SiLU(⟨g_j, x⟩) · ⟨v_j, x⟩`）：
+  1. 在纯双线性目标 `y = x₁ x₂` 上，只要加任意正权重衰减 `λ > 0`，单个无配对 `SwiGLU` 神经元必然卡在正下界 `c(λ) > 0`（反衬 `A38` 反向配对在范数² = `6` 处零损失）；
+  2. 在条件特征选择 `y = x₁ · 1_{x₂=+1}` 上（所有 `d ≥ 2`），所有线性/仿射模型半 MSE ≥ `1/8`（原始 MSE ≥ `1/4`），而平衡无配对 `SwiGLU` 在 `{c > 0}` 内**零有限临界点**，任意从 `L(0) < 1/8` 出发的连续时间梯度流都全局推动门控强度 `s(t) → +∞`、`L(t) → 0`（同时 `k` 对正交特征完全解耦同步收敛）；
+  3. 并且沿最优读出曲线 `c*(s)`，曲率 `∂²L/∂c² ≥ s → +∞`，揭示了未归一化定步长 `SwiGLU` 训练晚期必然触发 `2/η` 边缘稳定性（EoS）的架构机制！
+- **成立前提（与 Lean 当场抓出的 2 个真实 Bug / 隐藏假设披露）**：
+  - **Lean 抓出的真实数学 Bug**：(i) 原草稿在 `y = x₁ · 1_{x₂=+1}` 的**半 MSE `(1/2)(ŷ - y)²`** 上误写了 `≥ 1/4`（`multiCondSel_linear_floor` 同错），实际上最优仿射半 MSE 是 **`1/8`**（原始 MSE 才是 **`1/4`**，在 `b = 0, w = (1/2) e₀` 取到），已诚实更名为 `linear_mse_ge_eighth_condSel` 并补全 `linear_raw_mse_ge_quarter_condSel`（与收敛吸引盆 `L < 1/8` 严丝合缝对齐！）；(ii) `condSelGradS_at_opt` 中间步骤曾有一处符号笔误（`+` → `-`），最终恒等式不受影响。
+  - **透明边界披露（`MINOR_DIFF`）**：(a) `swiglu_condSel_gf_global_conv` 与 `multiCondSel_gf_global_conv` 处理的是平衡对齐不变子流形（`a = t = c > 0`、`λ = 0`、连续时间 `C¹` 梯度流、已进入 `L < 1/8` 吸引盆），尚未覆盖从 `a = 0 ∨ v = 0` 死锁鞍点出发的随机初始化逃逸及离散定步长轨迹；(b) `condSel_eos_curvature_growth` 刻画沿 `c*(s)` 的 Hessian 发散，未耦合至离散 EoS 迭代；(c) 使用 `maxHeartbeats 400000` 并余 6 条无害 unused `simp` 提示。
+- **极简具体例子（`d = 2, k = 2`）**：
+  - 线性下界：任何 `b + w₀ x₀ + w₁ x₁` 拟合 `x₀ · 1_{x₁=+1}` 时，半 MSE `≥ 1/8`、原始 MSE `≥ 1/4`；
+  - 纯双线性 `λ = 1`：单神经元无配对 `L_bilin + (1/2)(a² + s² + t²) ≥ c > 0`（而 `A38` 反向配对在 norm² = `6` 处精确 `L = 0`）；
+  - 条件特征选择：`s = 3` 最优读出 `c*(3)` 处损失 **`L < 1/400 < 1/8`**；`s = 4` 处曲率 **`L_cc ≥ 4`**；两对正交特征取权重 `w = ![2, 1]` 时总损失精确等于 `4 L(c₀, s₀) + L(c₁, s₁)`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：反射/梯度/平衡/分解/Hessian 恒等式 = **`IDENTITY` / `EXACT_INSTANCE`**；下界/无临界点/全局收敛/曲率增长/多特征 = **`FULL_TARGET` / `EXACT_INSTANCE`**（`swiglu_bilin_wd_strict_pos_floor` 兼具 **`COUNTEREXAMPLE`** 角色）；`a38_antipodal_zero_loss_norm_six`、`a48_swiglu_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步补充 `A48` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（随机初始化逃逸及离散定步长多神经元无约束 `SwiGLU` 仍开放）。
+  - 下一轮按 `A → O → M → D` 轮转推进 **`O52`**（`O-2`：非循环 `O(d)` 旋转曲率 EoS 边界、`u = η S - 2 - 2 η² z r` 无条件 `z > 0` 自稳定吸引盆及 `1 < η z < √5 - 1` 精确 2-周期；草稿已在 `docs/drafts/O52GeneralRotAndBilinearEoS.lean`），随后推进 **`M41`**（`M-1`：`D48 × M39-R` 随机 Wishart 极分解收缩集中；草稿已在 `docs/drafts/M41RandomWishartPolarShrinkage.lean`）。
+

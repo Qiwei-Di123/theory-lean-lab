@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "7a86100",
-  "commit_date": "2027-01-01 01:30:47 +0000",
-  "generated_at": "2027-01-01 01:37 UTC",
+  "commit_sha": "70bc352",
+  "commit_date": "2027-01-01 02:22:55 +0000",
+  "generated_at": "2027-01-01 02:28 UTC",
   "integrity_passed": true,
-  "total_lean_files": 322,
-  "total_lines": 341442,
-  "total_theorems": 2309,
-  "total_lemmas": 1693,
+  "total_lean_files": 323,
+  "total_lines": 343000,
+  "total_theorems": 2332,
+  "total_lemmas": 1717,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 47,
+    "A": 48,
     "O": 55,
     "D": 50,
     "M": 44
   },
   "recent_modules": [
+    {
+      "id": "A48",
+      "title": "A48 (`A-4` | `A38 × D-1 × O-2`): — Unpaired SwiGLU Conditional Feature Selection, Norm-vs-Leakage Separation, — Global Gradient-Flow Convergence & Late-Stage Curvature Growth (EoS)",
+      "theorems": 23,
+      "file": "TheoryLab/NNSubRiemannian/A48SwiGLUGatedSelectionAndMultiFeature.lean"
+    },
     {
       "id": "D48",
       "title": "D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End-to-End Sample-Covariance Ridge Excess-Risk Stability",
@@ -71,26 +77,20 @@
       "title": "D45 Stage 2 (`D-5` | `D43 × D45 Stage 1`): — Autonomous End-to-End 3-Phase Grokking Closure on the Full `(N + 2)`-Parameter — Softmax-Attention vs. Lookup-Memorizer System",
       "theorems": 3,
       "file": "TheoryLab/NNSubRiemannian/D45AttnGrokFullGrokking.lean"
-    },
-    {
-      "id": "M37",
-      "title": "M37 Full-Target Generalization (`M37WidePolarGeneralTarget.lean` | Reuses Immutable ID `M37`): — General `1 ≤ m < n` Wide-Matrix & `1 ≤ n ≤ m` Tall/Square-Matrix — `stdGaussMeasure",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M37WidePolarGeneralTarget.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 210.7,
-      "est_tokens": 60015
+      "size_kb": 212.6,
+      "est_tokens": 60601
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 45.4,
-      "est_tokens": 12622
+      "size_kb": 48.5,
+      "est_tokens": 13526
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 274.9,
-      "est_tokens": 74389
+      "size_kb": 282.7,
+      "est_tokens": 76568
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1336.4,
-      "est_tokens": 364378
+      "size_kb": 1344.1,
+      "est_tokens": 366556
     }
   }
 }

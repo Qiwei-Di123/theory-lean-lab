@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a86100`, committed `2027-01-01 01:30:47 +0000`)
-- **Generated**: `2027-01-01 01:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 322 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `322` Lean files (`341,442` lines), **`2309`** public `theorem` declarations, **`1693`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70bc352`, committed `2027-01-01 02:22:55 +0000`)
+- **Generated**: `2027-01-01 02:28 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 323 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `323` Lean files (`343,000` lines), **`2332`** public `theorem` declarations, **`1717`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=55 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -132,7 +132,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-1`** | `A` | Softmax, Cross-Entropy & QK-Norm Attention Geometry | ✅ SOLID primitive (🟡 PROTOTYPE trained behavior) | `A01, A04, A08, A11, A43` — Fisher-Rao, sharp `1/2` CE smoothness, sharp constant-`1` softmax `ℓ₁` Lipschitz (`A43`), QK-Norm bounds, label smoothing vs. margin growth, FlashAttention monoid, Gemma-2 soft-capping; traine… |
 | **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID algebra (🟡 PROTOTYPE behavioral) | `A05, A09, A12, A13` — `SO(2)^F` invariance, QK-Norm position-uniform (non-`T`-uniform) floor, arithmetic-frequency Dirichlet decay, conformal breaking for bilinear forms *between* rotations `qᵀ R_mᵀ M R_n k` (standard p… |
 | **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36, A39, A41, A43, A44, A45, A46` — deterministic envelopes, `A36` linear ResNet GD, `A39`/`A41` `tanh` + `RMSNorm_ε` finite-step GD, `A43` multi-token self-attention perturbation bounds, `A… |
-| **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), & `A38` antipodal `… |
+| **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38, A48` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), `A38` antipoda… |
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40, A42` — structural equivalences, LTI SSM identities, `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE, `A40` coupled task+aux MoE joint training, AND `A42` (`285` files, **`3,181` decls**, **`0` warnings**!) general `(N, E, d)` multi-token input-dependent MoE gradients & Switch bounds, `y = s·c` separation (linear `≥ 1/2` vs auto-balanced `L_aux ≡ 1`, zero-WD exp conv & expert-WD emergent hard routing `p_0(+1) ≥ 1 - (e^{2β₀} + η lamW t/4)⁻¹ → 1`), and copy-with-distractors SSM separation (all stable LTI `|a| ≤ 1` collapse `≥ T/(T+1)`, unstable `|a|>1` blowup `2|a|^T` vs BIBO-stable `|h_T| ≤ 1` gated selective-SSM zero-saddle `O(t^{-1/2})` GD convergence for all `η > 0`); AND **`A47` (`319` files, `3,938` decls, `8064/8064` jobs, `27s` build, CI `53050829317`, `0` errors, `0` `sorry`, `14/14` axioms clean)**: matrix-valued multi-channel selective-SSM (`multiSelGradC`/`B`, shared-gate `C01` balance conservation vs. `d = 2` per-channel `-73/256` breaking), joint `(α, b, c)` Wiener-shrinkage `Ω((8/5)^{2T}/(η T))` exponential gate-starvation plateau (`L_t ≥ 1/3` for `t ≤ 10,000` at `T = 20` vs. `A42` frozen `≥ 1/9`), and Top-1 MoE open dead-expert zero-gradient trap (`|β| < r₀`, `L ≥ 1/2`) vs. active `(2, 2)` exp conv (`(1 - η/2)^{2t}`) & bias-augmented `switchXAug` Switch aux escape; open: coupled straight-through Top-k `(R, W)` trajectories & Phase-0 shrinkage from `w₀ = 1`. |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O46, O47, O48, A45, O51` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` Pauli sp… |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω| ` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exa… |
@@ -236,7 +236,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (47 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (48 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -284,6 +284,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A45`** (6 thms): A45 (`A-ATTN-TRUE-PL` | `A43 × A39 × C04 × O07 × O45`): — Aggregate Token-Frame Conditioning & Finite-Step Asy…
 - **`A46`** (6 thms): A46 (`A-3` | `A39 × A41 × A43 × A44`): — Arbitrary-Dimension Large-Logit Post-Norm Self-Attention Contraction,…
 - **`A47`** (14 thms): A47 (`A-5` | `C01 × A07 × A42`): — Coupled Multi-Channel Matrix Selective-SSM `(α, W_B, W_C)` & Sparse Top-1 M…
+- **`A48`** (23 thms): A48 (`A-4` | `A38 × D-1 × O-2`): — Unpaired SwiGLU Conditional Feature Selection, Norm-vs-Leakage Separation, …
 
 #### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (55 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -2024,6 +2025,161 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `A48` — A48 (`A-4` | `A38 × D-1 × O-2`): — Unpaired SwiGLU Conditional Feature Selection, Norm-vs-Leakage Separation, — Global Gradient-Flow Convergence & Late-Stage Curvature Growth (EoS)
+*File*: `TheoryLab/NNSubRiemannian/A48SwiGLUGatedSelectionAndMultiFeature.lean` (1558 lines | 23 theorems, 24 lemmas, 12 defs)
+
+**Definitions**: `swigluNet`, `swigluEmpLoss`, `bilinLoss`, `sgnR`, `condSelLoss`, `condSelGradC`, `condSelGradS`, `condSelOptU`, `condSelHessCC`, `multiCondSelTarget`, `multiCondSelPred`, `multiCondSelLoss`
+
+```lean
+theorem silu_neg_eq_neg_exp_mul_silu (s : ℝ) :
+    silu (-s) = -Real.exp (-s) * silu s
+
+theorem hasDerivAt_swigluEmpLoss_a {m d N : ℕ} (lam : ℝ)
+    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
+    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) :
+    HasDerivAt (fun t : ℝ => swigluEmpLoss lam x y (Function.update a j t) g v)
+      ((1 / (N : ℝ)) * ∑ i : Fin N,
+          (swigluNet a g v (x i) - y i) * swiglu (vdot (g j) (x i)) (vdot (v j) (x i)) +
+        lam * a j) (a j)
+
+theorem hasDerivAt_swigluEmpLoss_g {m d N : ℕ} (lam : ℝ)
+    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
+    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) (k : Fin d) :
+    HasDerivAt (fun t : ℝ => swigluEmpLoss lam x y a (Function.update g j (Function.update (g j) k t)) v)
+      ((1 / (N : ℝ)) * ∑ i : Fin N,
+          (swigluNet a g v (x i) - y i) * a j * siluDeriv (vdot (g j) (x i)) * vdot (v j) (x i) * x i k +
+        lam * g j k) (g j k)
+
+theorem hasDerivAt_swigluEmpLoss_v {m d N : ℕ} (lam : ℝ)
+    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
+    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) (k : Fin d) :
+    HasDerivAt (fun t : ℝ => swigluEmpLoss lam x y a g (Function.update v j (Function.update (v j) k t)))
+      ((1 / (N : ℝ)) * ∑ i : Fin N,
+          (swigluNet a g v (x i) - y i) * a j * silu (vdot (g j) (x i)) * x i k +
+        lam * v j k) (v j k)
+
+theorem swiglu_emp_readout_value_balance_identity {m d N : ℕ} (lam : ℝ)
+    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
+    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) :
+    let gA : ℝ := (1 / (N : ℝ)) * ∑ i : Fin N,
+      (swigluNet a g v (x i) - y i) * swiglu (vdot (g j) (x i)) (vdot (v j) (x i)) + lam * a j
+    let gV : Fin d → ℝ := fun k => (1 / (N : ℝ)) * ∑ i : Fin N,
+      (swigluNet a g v (x i) - y i) * a j * silu (vdot (g j) (x i)) * x i k + lam * v j k
+    (∑ k : Fin d, v j k * gV k) - a j * gA =
+      lam * ((∑ k : Fin d, v j k ^ 2) - a j ^ 2)
+
+theorem swiglu_bilin_odd_even_decomp (s t x1 x2 : ℝ) (hx2 : x2 = 1 ∨ x2 = -1) :
+    swiglu (s * x2) (t * x1) =
+      (s * t / 2) * (x1 * x2) + s * t * (sigmoid s - 1 / 2) * x1
+
+theorem swiglu_bilin_opt_floor (a s t : ℝ) :
+    let α : ℝ := sigmoid s - 1 / 2
+    2 * α ^ 2 / (1 + 4 * α ^ 2) ≤ bilinLoss a s t
+
+theorem swiglu_bilin_wd_strict_pos_floor {lam : ℝ} (hlam : 0 < lam) :
+    ∃ c : ℝ, 0 < c ∧
+      ∀ a s t : ℝ, c ≤ bilinLoss a s t + (lam / 2) * (a ^ 2 + s ^ 2 + t ^ 2)
+
+theorem a38_antipodal_zero_loss_norm_six :
+    ∀ x1 x2 : ℝ,
+      1 * swiglu (1 * x2) (1 * x1) + 1 * swiglu ((-1) * x2) ((-1) * x1) = x1 * x2 ∧
+      (1 : ℝ) ^ 2 + 1 ^ 2 + 1 ^ 2 + 1 ^ 2 + (-1) ^ 2 + (-1) ^ 2 = 6
+
+theorem linear_mse_ge_eighth_condSel {d : ℕ} (hd : 2 ≤ d) (b : ℝ) (w : Fin d → ℝ) :
+    let i0 : Fin d := ⟨0, by omega⟩
+    let i1 : Fin d := ⟨1, by omega⟩
+    let mse := (1 / (2 : ℝ) ^ d) * ∑ x : Fin d → Bool,
+      (1 / 2 : ℝ) * ((b + ∑ k : Fin d, w k * sgnR (x k)) -
+        sgnR (x i0) * (if x i1 then 1 else 0)) ^ 2
+    1 / 8 ≤ mse
+
+theorem linear_raw_mse_ge_quarter_condSel {d : ℕ} (hd : 2 ≤ d) (b : ℝ) (w : Fin d → ℝ) :
+    let i0 : Fin d := ⟨0, by omega⟩
+    let i1 : Fin d := ⟨1, by omega⟩
+    let rawMse := (1 / (2 : ℝ) ^ d) * ∑ x : Fin d → Bool,
+      ((b + ∑ k : Fin d, w k * sgnR (x k)) - sgnR (x i0) * (if x i1 then 1 else 0)) ^ 2
+    1 / 4 ≤ rawMse
+
+theorem swiglu_condSel_nuisance_grad_zero {d : ℕ} (hd : 2 ≤ d) (a s t : ℝ) :
+    let i0 : Fin d := ⟨0, by omega⟩
+    let i1 : Fin d := ⟨1, by omega⟩
+    let g : Fin d → ℝ := Pi.single i1 s
+    let v : Fin d → ℝ := Pi.single i0 t
+    let r : (Fin d → Bool) → ℝ := fun x =>
+      a * swiglu (vdot g (fun k => sgnR (x k))) (vdot v (fun k => sgnR (x k))) -
+        sgnR (x i0) * (if x i1 then 1 else 0)
+    (∀ k : Fin d, k ≠ i1 →
+      ∑ x : Fin d → Bool, r x * a * siluDeriv (vdot g (fun l => sgnR (x l))) *
+        vdot v (fun l => sgnR (x l)) * sgnR (x k) = 0) ∧
+    (∀ k : Fin d, k ≠ i0 →
+      ∑ x : Fin d → Bool, r x * a * silu (vdot g (fun l => sgnR (x l))) * sgnR (x k) = 0) ∧
+    ((a = 0 ∨ t = 0) →
+      ∀ k : Fin d,
+        ∑ x : Fin d → Bool, r x * a * siluDeriv (vdot g (fun l => sgnR (x l))) *
+          vdot v (fun l => sgnR (x l)) * sgnR (x k) = 0)
+
+theorem condSelLoss_ge_quarter_of_nonpos {c s : ℝ} (hs : s ≤ 0) :
+    1 / 4 ≤ condSelLoss c s
+
+theorem condSelLoss_lower_sigma (c s : ℝ) :
+    (1 / 4 : ℝ) * sigmoid (-2 * s) ≤ condSelLoss c s
+
+theorem condSelGradS_at_opt {c s : ℝ} (hs : 0 < s) (hc : c ^ 2 = condSelOptU s) :
+    condSelGradS c s = -(1 / 2 : ℝ) * sigmoid (-2 * s) * sigmoid (2 * s)
+
+theorem condSelGradS_neg_of_u_le_opt {c s : ℝ} (hs : 0 < s) (hc : 0 < c)
+    (hle : c ^ 2 ≤ condSelOptU s) :
+    condSelGradS c s < 0
+
+theorem condSel_no_critical_point {c s : ℝ} (hc : 0 < c) :
+    ¬ (condSelGradC c s = 0 ∧ condSelGradS c s = 0)
+
+theorem swiglu_condSel_gf_global_conv {c s : ℝ → ℝ}
+    (hc0 : 0 < c 0) (hL0 : condSelLoss (c 0) (s 0) < 1 / 8)
+    (hc_ode : ∀ t : ℝ, 0 ≤ t → HasDerivAt c (-condSelGradC (c t) (s t)) t)
+    (hs_ode : ∀ t : ℝ, 0 ≤ t → HasDerivAt s (-condSelGradS (c t) (s t)) t) :
+    (∀ t : ℝ, 0 ≤ t → condSelLoss (c t) (s t) ≤ condSelLoss (c 0) (s 0)) ∧
+    (∀ t : ℝ, 0 ≤ t → 0 < c t ∧ 0 < s t) ∧
+    Tendsto s atTop atTop ∧
+    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
+
+theorem condSel_eos_curvature_growth {s : ℝ} (hs : 2 ≤ s) :
+    s ≤ condSelHessCC (Real.sqrt (condSelOptU s)) s
+
+theorem multiCondSel_loss_eq_sum {k : ℕ} (w c s : Fin k → ℝ) :
+    multiCondSelLoss w c s = ∑ r : Fin k, w r ^ 2 * condSelLoss (c r) (s r)
+
+theorem multiCondSel_linear_floor {k : ℕ} (w : Fin k → ℝ) (b : ℝ) (u v : Fin k → ℝ) :
+    (1 / 8 : ℝ) * ∑ r : Fin k, w r ^ 2 ≤
+      (1 / (4 : ℝ) ^ k) * ∑ x : Fin k → Bool × Bool,
+        (1 / 2 : ℝ) * ((b + ∑ r : Fin k, (u r * sgnR (x r).1 + v r * sgnR (x r).2)) -
+          multiCondSelTarget w x) ^ 2
+
+theorem multiCondSel_gf_global_conv {k : ℕ} {w : Fin k → ℝ} (hw : ∀ r, w r ≠ 0)
+    {c s : Fin k → ℝ → ℝ}
+    (hc0 : ∀ r, 0 < c r 0) (hL0 : ∀ r, condSelLoss (c r 0) (s r 0) < 1 / 8)
+    (hc_ode : ∀ r t, 0 ≤ t → HasDerivAt (c r) (-(w r ^ 2 * condSelGradC (c r t) (s r t))) t)
+    (hs_ode : ∀ r t, 0 ≤ t → HasDerivAt (s r) (-(w r ^ 2 * condSelGradS (c r t) (s r t))) t) :
+    (∀ r, Tendsto (s r) atTop atTop) ∧
+    Tendsto (fun t => multiCondSelLoss w (fun r => c r t) (fun r => s r t)) atTop (nhds 0)
+
+theorem a48_swiglu_witness :
+    (∀ b : ℝ, ∀ w : Fin 2 → ℝ,
+      1 / 8 ≤ (1 / (2 : ℝ) ^ 2) * ∑ x : Fin 2 → Bool,
+        (1 / 2 : ℝ) * ((b + ∑ k : Fin 2, w k * sgnR (x k)) -
+          sgnR (x ⟨0, by norm_num⟩) * (if x ⟨1, by norm_num⟩ then 1 else 0)) ^ 2) ∧
+    (∀ b : ℝ, ∀ w : Fin 2 → ℝ,
+      1 / 4 ≤ (1 / (2 : ℝ) ^ 2) * ∑ x : Fin 2 → Bool,
+        ((b + ∑ k : Fin 2, w k * sgnR (x k)) -
+          sgnR (x ⟨0, by norm_num⟩) * (if x ⟨1, by norm_num⟩ then 1 else 0)) ^ 2) ∧
+    (∃ c : ℝ, 0 < c ∧ ∀ a s t : ℝ, c ≤ bilinLoss a s t + (1 / 2 : ℝ) * (a ^ 2 + s ^ 2 + t ^ 2)) ∧
+    condSelLoss (Real.sqrt (condSelOptU 3)) 3 < 1 / 400 ∧
+    4 ≤ condSelHessCC (Real.sqrt (condSelOptU 4)) 4 ∧
+    (∀ c s : Fin 2 → ℝ, multiCondSelLoss ![2, 1] c s =
+      4 * condSelLoss (c 0) (s 0) + condSelLoss (c 1) (s 1))
+
+```
+
 ### `D48` — D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End-to-End Sample-Covariance Ridge Excess-Risk Stability
 *File*: `TheoryLab/NNSubRiemannian/D48WishartConcentrationAndRidgeStability.lean` (1400 lines | 11 theorems, 5 lemmas, 2 defs)
 
@@ -2117,116 +2273,5 @@ theorem d48_wishart_ridge_witness :
             (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
             (sampleCov 1000 2 (matOfVec 1000 2 z * B) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
             euclNorm (βhat - β) ≤ 2}
-
-```
-
-### `M40` — M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & — Asymmetric Escape, and Duplicate-Token Conflicting-Target Bayes Floor
-*File*: `TheoryLab/NNSubRiemannian/M40MultiLagFactoredInductionHead.lean` (2113 lines | 14 theorems, 19 lemmas, 16 defs)
-
-**Definitions**: `mlAttn1`, `mlSVal`, `mlSValDeriv`, `mlAttn2`, `mlOutZ`, `mlOutQ`, `mlOutQOff`, `mlLossAt`, `mlPopCE`, `mlDelta`, `mlGradW`, `mlGradB`, `mlGradA`, `factIndGD`, `binEntropy`, `dupCE`
-
-```lean
-theorem mlSVal_diag_gt_off {m : ℕ} (hm : 0 < m) {a : Fin m → ℝ}
-    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm⟩) {u k : Fin m} (hk : k ≠ u) :
-    mlSVal a u k < mlSVal a u u
-
-theorem mlDelta_lower_and_pos {m d : ℕ} (hm : 0 < m) (hmd : m < d) {a : Fin m → ℝ}
-    {β w : ℝ} (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm⟩) (hβ : 0 ≤ β) (u : Fin m) :
-    mlAttn2 a β u u * ((d : ℝ) - (m : ℝ)) * mlOutQOff m d a β w u ≤ mlDelta m d a β w u ∧
-    0 < mlDelta m d a β w u
-
-theorem hasDerivAt_mlPopCE_a {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    (a : Fin m → ℝ) (β w : ℝ) (Δ : Fin m) :
-    HasDerivAt (fun x => mlPopCE m d (Function.update a Δ x) β w) (mlGradA m d a β w Δ) (a Δ)
-
-theorem hasDerivAt_mlPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    (a : Fin m → ℝ) (β w : ℝ) :
-    HasDerivAt (fun b => mlPopCE m d a b w) (mlGradB m d a β w) β
-
-theorem hasDerivAt_mlPopCE_w {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    (a : Fin m → ℝ) (β w : ℝ) :
-    HasDerivAt (fun v => mlPopCE m d a β v) (mlGradW m d a β w) w
-
-theorem mlGradA_sum_zero {m d : ℕ} (a : Fin m → ℝ) (β w : ℝ) :
-    ∑ Δ : Fin m, mlGradA m d a β w Δ = 0
-
-theorem mlPopCE_grad_signs_and_lag1_dominance {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
-    {a : Fin m → ℝ} {β w : ℝ}
-    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, by omega⟩) (hβ : 0 ≤ β) (hw : 0 ≤ w) :
-    mlGradW m d a β w < 0 ∧
-    mlGradB m d a β w ≤ 0 ∧
-    (0 < w → mlGradB m d a β w < 0) ∧
-    mlGradA m d a β w ⟨0, by omega⟩ ≤ 0 ∧
-    (0 < β → 0 < w → mlGradA m d a β w ⟨0, by omega⟩ < 0) ∧
-    (0 < β → 0 < w → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
-      mlGradA m d a β w ⟨0, by omega⟩ < mlGradA m d a β w Δ)
-
-theorem mlGradA_distractor_negative_counterexample :
-    let a : Fin 3 → ℝ := ![0, Real.log 10, 0]
-    mlGradA 3 4 a 2 4 ⟨2, by omega⟩ < 0
-
-theorem factored_ind_imbalance_const
-    {d rB rW : Type*} [Fintype d] [Fintype rB] [Fintype rW]
-    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
-    (W₁B : ℝ → Matrix rB d ℝ) (W₂B : ℝ → Matrix d rB ℝ) (UB : ℝ → Matrix d d ℝ)
-    (W₁W : ℝ → Matrix rW d ℝ) (W₂W : ℝ → Matrix d rW ℝ) (UW : ℝ → Matrix d d ℝ)
-    (h1B : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁B τ i j) (horizStep1 (W₂B t) (UB t) i j) t)
-    (h2B : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂B τ i j) (horizStep2 (W₁B t) (UB t) i j) t)
-    (h1W : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁W τ i j) (horizStep1 (W₂W t) (UW t) i j) t)
-    (h2W : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂W τ i j) (horizStep2 (W₁W t) (UW t) i j) t)
-    {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ s) (ht₂ : t₂ ∈ s) :
-    imbalance (W₁B t₁) (W₂B t₁) = imbalance (W₁B t₂) (W₂B t₂) ∧
-    imbalance (W₁W t₁) (W₂W t₁) = imbalance (W₁W t₂) (W₂W t₂)
-
-theorem factored_zero_init_saddle {m d : ℕ} (hm : 0 < m) (hmd : m < d) (η : ℝ) :
-    ∀ t : ℕ,
-      factIndGD m d η 0 0 0 0 t = (fun _ => 0, 0, 0, 0, 0) ∧
-      mlPopCE m d (factIndGD m d η 0 0 0 0 t).1 0 0 = Real.log (d : ℝ)
-
-theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
-    {η q₀ u₀ : ℝ} (hη : 0 < η) (hq₀ : 0 < q₀) (hu₀ : 0 < u₀) :
-    let tr := factIndGD m d η q₀ 0 u₀ 0
-    (0 < (tr 1).2.2.2.1 * (tr 1).2.2.2.2 ∧ (tr 1).2.1 * (tr 1).2.2.1 = 0 ∧
-      (tr 1).1 = fun _ => 0) ∧
-    (0 < (tr 2).2.1 * (tr 2).2.2.1 ∧ (tr 2).1 = fun _ => 0) ∧
-    (∀ t : ℕ, 3 ≤ t → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
-      (tr t).1 Δ < (tr t).1 ⟨0, by omega⟩) ∧
-    (∀ t : ℕ, 2 ≤ t → ∀ u k : Fin m, k ≠ u →
-      mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k <
-        mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u) ∧
-    Filter.Tendsto (fun t => (tr t).2.2.2.1 * (tr t).2.2.2.2) Filter.atTop Filter.atTop ∧
-    Filter.Tendsto (fun t =>
-      mlPopCE m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1) ((tr t).2.2.2.1 * (tr t).2.2.2.2))
-      Filter.atTop (nhds 0)
-
-theorem dupToken_ce_eq_entropy_add_kl {p r q₁ q₂ : ℝ}
-    (hp : 0 < p) (hr : 0 < r) (hq₁ : 0 < q₁) (hq₂ : 0 < q₂) (hsum : q₁ + q₂ ≤ 1) :
-    let π := p / (p + r)
-    let kl := π * Real.log (π / q₁) + (1 - π) * Real.log ((1 - π) / q₂)
-    dupCE p r q₁ q₂ = binEntropy π + kl ∧
-    binEntropy π ≤ dupCE p r q₁ q₂ ∧
-    (dupCE p r q₁ q₂ = binEntropy π ↔ q₁ = π ∧ q₂ = 1 - π)
-
-theorem dupToken_top1_phase_transition {p r : ℝ} (hp : 0 < p) (hr : 0 < r) :
-    (p > r → 1 / 2 < p / (p + r) ∧ r / (p + r) < 1 / 2) ∧
-    (p = r → p / (p + r) = 1 / 2 ∧ r / (p + r) = 1 / 2) ∧
-    (p < r → p / (p + r) < 1 / 2 ∧ 1 / 2 < r / (p + r))
-
-theorem m40_multilag_factored_dup_witness :
-    (∀ t : ℕ, mlPopCE 3 4 (factIndGD 3 4 1 0 0 0 0 t).1 0 0 = Real.log 4) ∧
-    (let tr := factIndGD 3 4 1 1 0 1 0
-     0 < (tr 1).2.2.2.1 * (tr 1).2.2.2.2 ∧
-     0 < (tr 2).2.1 * (tr 2).2.2.1 ∧
-     (∀ Δ : Fin 3, Δ ≠ ⟨0, by omega⟩ → (tr 3).1 Δ < (tr 3).1 ⟨0, by omega⟩) ∧
-     (∀ t : ℕ, 2 ≤ t → ∀ u k : Fin 3, k ≠ u →
-       mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k <
-         mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u) ∧
-     Filter.Tendsto (fun t =>
-       mlPopCE 3 4 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) ((tr t).2.2.2.1 * (tr t).2.2.2.2))
-       Filter.atTop (nhds 0)) ∧
-    (mlGradA 3 4 ![0, Real.log 10, 0] 2 4 ⟨2, by omega⟩ < 0) ∧
-    (dupCE (3 / 4) (1 / 4) (3 / 4) (1 / 4) = binEntropy (3 / 4) ∧
-      binEntropy (3 / 4) < dupCE (3 / 4) (1 / 4) (1 / 2) (1 / 2) ∧
-      (1 / 2 : ℝ) < (3 / 4 : ℝ) / (3 / 4 + 1 / 4) ∧ (1 / 4 : ℝ) / (3 / 4 + 1 / 4) < 1 / 2)
 
 ```

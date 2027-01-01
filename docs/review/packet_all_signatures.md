@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7a86100`, committed `2027-01-01 01:30:47 +0000`)
-- **Generated**: `2027-01-01 01:37 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 322 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `322` Lean files (`341,442` lines), **`2309`** public `theorem` declarations, **`1693`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=47 (Architecture) | `O`=55 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70bc352`, committed `2027-01-01 02:22:55 +0000`)
+- **Generated**: `2027-01-01 02:28 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 323 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `323` Lean files (`343,000` lines), **`2332`** public `theorem` declarations, **`1717`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=55 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=44 (Macro Effective Theory) | Base=95
 
 ---
-## All 229 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 230 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (47 modules) ===
+## === Pillar `A` (48 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -9491,6 +9491,159 @@ theorem a47_multichannel_selssm_and_top1_moe_witness :
       let p := (fun (u0, u1) => (u0 - (u0 - 1) / 2, u1 - (u1 + 1) / 2))^[t] (0, 0)
       top1MoeTaskLoss 0 1 p.1 p.2 = (1 / 2 : ℝ) ^ (2 * t + 1)) ∧
     1 < A42MoESSM.mtMoeBatchAuxLoss ![![(1 : ℝ) / 2, 0, 0], ![-1 / 2, 0, 0]] switchXAug
+
+```
+
+### `A48` — A48 (`A-4` | `A38 × D-1 × O-2`): — Unpaired SwiGLU Conditional Feature Selection, Norm-vs-Leakage Separation, — Global Gradient-Flow Convergence & Late-Stage Curvature Growth (EoS)
+*File*: `TheoryLab/NNSubRiemannian/A48SwiGLUGatedSelectionAndMultiFeature.lean` (1558 lines | 23 theorems, 24 lemmas, 12 defs)
+
+```lean
+theorem silu_neg_eq_neg_exp_mul_silu (s : ℝ) :
+    silu (-s) = -Real.exp (-s) * silu s
+
+theorem hasDerivAt_swigluEmpLoss_a {m d N : ℕ} (lam : ℝ)
+    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
+    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) :
+    HasDerivAt (fun t : ℝ => swigluEmpLoss lam x y (Function.update a j t) g v)
+      ((1 / (N : ℝ)) * ∑ i : Fin N,
+          (swigluNet a g v (x i) - y i) * swiglu (vdot (g j) (x i)) (vdot (v j) (x i)) +
+        lam * a j) (a j)
+
+theorem hasDerivAt_swigluEmpLoss_g {m d N : ℕ} (lam : ℝ)
+    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
+    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) (k : Fin d) :
+    HasDerivAt (fun t : ℝ => swigluEmpLoss lam x y a (Function.update g j (Function.update (g j) k t)) v)
+      ((1 / (N : ℝ)) * ∑ i : Fin N,
+          (swigluNet a g v (x i) - y i) * a j * siluDeriv (vdot (g j) (x i)) * vdot (v j) (x i) * x i k +
+        lam * g j k) (g j k)
+
+theorem hasDerivAt_swigluEmpLoss_v {m d N : ℕ} (lam : ℝ)
+    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
+    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) (k : Fin d) :
+    HasDerivAt (fun t : ℝ => swigluEmpLoss lam x y a g (Function.update v j (Function.update (v j) k t)))
+      ((1 / (N : ℝ)) * ∑ i : Fin N,
+          (swigluNet a g v (x i) - y i) * a j * silu (vdot (g j) (x i)) * x i k +
+        lam * v j k) (v j k)
+
+theorem swiglu_emp_readout_value_balance_identity {m d N : ℕ} (lam : ℝ)
+    (x : Fin N → Fin d → ℝ) (y : Fin N → ℝ)
+    (a : Fin m → ℝ) (g v : Fin m → Fin d → ℝ) (j : Fin m) :
+    let gA : ℝ := (1 / (N : ℝ)) * ∑ i : Fin N,
+      (swigluNet a g v (x i) - y i) * swiglu (vdot (g j) (x i)) (vdot (v j) (x i)) + lam * a j
+    let gV : Fin d → ℝ := fun k => (1 / (N : ℝ)) * ∑ i : Fin N,
+      (swigluNet a g v (x i) - y i) * a j * silu (vdot (g j) (x i)) * x i k + lam * v j k
+    (∑ k : Fin d, v j k * gV k) - a j * gA =
+      lam * ((∑ k : Fin d, v j k ^ 2) - a j ^ 2)
+
+theorem swiglu_bilin_odd_even_decomp (s t x1 x2 : ℝ) (hx2 : x2 = 1 ∨ x2 = -1) :
+    swiglu (s * x2) (t * x1) =
+      (s * t / 2) * (x1 * x2) + s * t * (sigmoid s - 1 / 2) * x1
+
+theorem swiglu_bilin_opt_floor (a s t : ℝ) :
+    let α : ℝ := sigmoid s - 1 / 2
+    2 * α ^ 2 / (1 + 4 * α ^ 2) ≤ bilinLoss a s t
+
+theorem swiglu_bilin_wd_strict_pos_floor {lam : ℝ} (hlam : 0 < lam) :
+    ∃ c : ℝ, 0 < c ∧
+      ∀ a s t : ℝ, c ≤ bilinLoss a s t + (lam / 2) * (a ^ 2 + s ^ 2 + t ^ 2)
+
+theorem a38_antipodal_zero_loss_norm_six :
+    ∀ x1 x2 : ℝ,
+      1 * swiglu (1 * x2) (1 * x1) + 1 * swiglu ((-1) * x2) ((-1) * x1) = x1 * x2 ∧
+      (1 : ℝ) ^ 2 + 1 ^ 2 + 1 ^ 2 + 1 ^ 2 + (-1) ^ 2 + (-1) ^ 2 = 6
+
+theorem linear_mse_ge_eighth_condSel {d : ℕ} (hd : 2 ≤ d) (b : ℝ) (w : Fin d → ℝ) :
+    let i0 : Fin d := ⟨0, by omega⟩
+    let i1 : Fin d := ⟨1, by omega⟩
+    let mse := (1 / (2 : ℝ) ^ d) * ∑ x : Fin d → Bool,
+      (1 / 2 : ℝ) * ((b + ∑ k : Fin d, w k * sgnR (x k)) -
+        sgnR (x i0) * (if x i1 then 1 else 0)) ^ 2
+    1 / 8 ≤ mse
+
+theorem linear_raw_mse_ge_quarter_condSel {d : ℕ} (hd : 2 ≤ d) (b : ℝ) (w : Fin d → ℝ) :
+    let i0 : Fin d := ⟨0, by omega⟩
+    let i1 : Fin d := ⟨1, by omega⟩
+    let rawMse := (1 / (2 : ℝ) ^ d) * ∑ x : Fin d → Bool,
+      ((b + ∑ k : Fin d, w k * sgnR (x k)) - sgnR (x i0) * (if x i1 then 1 else 0)) ^ 2
+    1 / 4 ≤ rawMse
+
+theorem swiglu_condSel_nuisance_grad_zero {d : ℕ} (hd : 2 ≤ d) (a s t : ℝ) :
+    let i0 : Fin d := ⟨0, by omega⟩
+    let i1 : Fin d := ⟨1, by omega⟩
+    let g : Fin d → ℝ := Pi.single i1 s
+    let v : Fin d → ℝ := Pi.single i0 t
+    let r : (Fin d → Bool) → ℝ := fun x =>
+      a * swiglu (vdot g (fun k => sgnR (x k))) (vdot v (fun k => sgnR (x k))) -
+        sgnR (x i0) * (if x i1 then 1 else 0)
+    (∀ k : Fin d, k ≠ i1 →
+      ∑ x : Fin d → Bool, r x * a * siluDeriv (vdot g (fun l => sgnR (x l))) *
+        vdot v (fun l => sgnR (x l)) * sgnR (x k) = 0) ∧
+    (∀ k : Fin d, k ≠ i0 →
+      ∑ x : Fin d → Bool, r x * a * silu (vdot g (fun l => sgnR (x l))) * sgnR (x k) = 0) ∧
+    ((a = 0 ∨ t = 0) →
+      ∀ k : Fin d,
+        ∑ x : Fin d → Bool, r x * a * siluDeriv (vdot g (fun l => sgnR (x l))) *
+          vdot v (fun l => sgnR (x l)) * sgnR (x k) = 0)
+
+theorem condSelLoss_ge_quarter_of_nonpos {c s : ℝ} (hs : s ≤ 0) :
+    1 / 4 ≤ condSelLoss c s
+
+theorem condSelLoss_lower_sigma (c s : ℝ) :
+    (1 / 4 : ℝ) * sigmoid (-2 * s) ≤ condSelLoss c s
+
+theorem condSelGradS_at_opt {c s : ℝ} (hs : 0 < s) (hc : c ^ 2 = condSelOptU s) :
+    condSelGradS c s = -(1 / 2 : ℝ) * sigmoid (-2 * s) * sigmoid (2 * s)
+
+theorem condSelGradS_neg_of_u_le_opt {c s : ℝ} (hs : 0 < s) (hc : 0 < c)
+    (hle : c ^ 2 ≤ condSelOptU s) :
+    condSelGradS c s < 0
+
+theorem condSel_no_critical_point {c s : ℝ} (hc : 0 < c) :
+    ¬ (condSelGradC c s = 0 ∧ condSelGradS c s = 0)
+
+theorem swiglu_condSel_gf_global_conv {c s : ℝ → ℝ}
+    (hc0 : 0 < c 0) (hL0 : condSelLoss (c 0) (s 0) < 1 / 8)
+    (hc_ode : ∀ t : ℝ, 0 ≤ t → HasDerivAt c (-condSelGradC (c t) (s t)) t)
+    (hs_ode : ∀ t : ℝ, 0 ≤ t → HasDerivAt s (-condSelGradS (c t) (s t)) t) :
+    (∀ t : ℝ, 0 ≤ t → condSelLoss (c t) (s t) ≤ condSelLoss (c 0) (s 0)) ∧
+    (∀ t : ℝ, 0 ≤ t → 0 < c t ∧ 0 < s t) ∧
+    Tendsto s atTop atTop ∧
+    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
+
+theorem condSel_eos_curvature_growth {s : ℝ} (hs : 2 ≤ s) :
+    s ≤ condSelHessCC (Real.sqrt (condSelOptU s)) s
+
+theorem multiCondSel_loss_eq_sum {k : ℕ} (w c s : Fin k → ℝ) :
+    multiCondSelLoss w c s = ∑ r : Fin k, w r ^ 2 * condSelLoss (c r) (s r)
+
+theorem multiCondSel_linear_floor {k : ℕ} (w : Fin k → ℝ) (b : ℝ) (u v : Fin k → ℝ) :
+    (1 / 8 : ℝ) * ∑ r : Fin k, w r ^ 2 ≤
+      (1 / (4 : ℝ) ^ k) * ∑ x : Fin k → Bool × Bool,
+        (1 / 2 : ℝ) * ((b + ∑ r : Fin k, (u r * sgnR (x r).1 + v r * sgnR (x r).2)) -
+          multiCondSelTarget w x) ^ 2
+
+theorem multiCondSel_gf_global_conv {k : ℕ} {w : Fin k → ℝ} (hw : ∀ r, w r ≠ 0)
+    {c s : Fin k → ℝ → ℝ}
+    (hc0 : ∀ r, 0 < c r 0) (hL0 : ∀ r, condSelLoss (c r 0) (s r 0) < 1 / 8)
+    (hc_ode : ∀ r t, 0 ≤ t → HasDerivAt (c r) (-(w r ^ 2 * condSelGradC (c r t) (s r t))) t)
+    (hs_ode : ∀ r t, 0 ≤ t → HasDerivAt (s r) (-(w r ^ 2 * condSelGradS (c r t) (s r t))) t) :
+    (∀ r, Tendsto (s r) atTop atTop) ∧
+    Tendsto (fun t => multiCondSelLoss w (fun r => c r t) (fun r => s r t)) atTop (nhds 0)
+
+theorem a48_swiglu_witness :
+    (∀ b : ℝ, ∀ w : Fin 2 → ℝ,
+      1 / 8 ≤ (1 / (2 : ℝ) ^ 2) * ∑ x : Fin 2 → Bool,
+        (1 / 2 : ℝ) * ((b + ∑ k : Fin 2, w k * sgnR (x k)) -
+          sgnR (x ⟨0, by norm_num⟩) * (if x ⟨1, by norm_num⟩ then 1 else 0)) ^ 2) ∧
+    (∀ b : ℝ, ∀ w : Fin 2 → ℝ,
+      1 / 4 ≤ (1 / (2 : ℝ) ^ 2) * ∑ x : Fin 2 → Bool,
+        ((b + ∑ k : Fin 2, w k * sgnR (x k)) -
+          sgnR (x ⟨0, by norm_num⟩) * (if x ⟨1, by norm_num⟩ then 1 else 0)) ^ 2) ∧
+    (∃ c : ℝ, 0 < c ∧ ∀ a s t : ℝ, c ≤ bilinLoss a s t + (1 / 2 : ℝ) * (a ^ 2 + s ^ 2 + t ^ 2)) ∧
+    condSelLoss (Real.sqrt (condSelOptU 3)) 3 < 1 / 400 ∧
+    4 ≤ condSelHessCC (Real.sqrt (condSelOptU 4)) 4 ∧
+    (∀ c s : Fin 2 → ℝ, multiCondSelLoss ![2, 1] c s =
+      4 * condSelLoss (c 0) (s 0) + condSelLoss (c 1) (s 1))
 
 ```
 
