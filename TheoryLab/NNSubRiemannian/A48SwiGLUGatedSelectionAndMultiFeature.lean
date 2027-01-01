@@ -554,17 +554,8 @@ theorem linear_mse_ge_eighth_condSel {d : ℕ} (hd : 2 ≤ d) (b : ℝ) (w : Fin
           4 * (u0 - 1 / 2) ^ 2 + 4 * v0 ^ 2 + 4 * c0 ^ 2 + 1 := by ring
       linarith [sq_nonneg (u0 - 1 / 2), sq_nonneg v0, sq_nonneg c0]
     cases x i0 <;> cases x i1 <;>
-      simp only [Bool.not_true, Bool.not_false, sgnR, ↓reduceIte, Bool.false_eq_true]
-    · have : (-u0 - v0 + c0) ^ 2 + (u0 - v0 + c0) ^ 2 + (-u0 + v0 + c0 + 1) ^ 2 + (u0 + v0 + c0 - 1) ^ 2 =
-          (u0 + v0 + c0 - 1) ^ 2 + (u0 - v0 + c0) ^ 2 + (-u0 + v0 + c0 + 1) ^ 2 + (-u0 - v0 + c0) ^ 2 := by ring
-      linarith [show ∀ a b : ℝ, a * -1 = -a by intros; ring]
-    · have : (-u0 + v0 + c0 + 1) ^ 2 + (u0 + v0 + c0 - 1) ^ 2 + (-u0 - v0 + c0) ^ 2 + (u0 - v0 + c0) ^ 2 =
-          (u0 + v0 + c0 - 1) ^ 2 + (u0 - v0 + c0) ^ 2 + (-u0 + v0 + c0 + 1) ^ 2 + (-u0 - v0 + c0) ^ 2 := by ring
-      linarith [show ∀ a : ℝ, a * -1 = -a by intros; ring]
-    · have : (u0 - v0 + c0) ^ 2 + (-u0 - v0 + c0) ^ 2 + (u0 + v0 + c0 - 1) ^ 2 + (-u0 + v0 + c0 + 1) ^ 2 =
-          (u0 + v0 + c0 - 1) ^ 2 + (u0 - v0 + c0) ^ 2 + (-u0 + v0 + c0 + 1) ^ 2 + (-u0 - v0 + c0) ^ 2 := by ring
-      linarith [show ∀ a : ℝ, a * -1 = -a by intros; ring]
-    · linarith
+      simp only [Bool.not_true, Bool.not_false, sgnR, ↓reduceIte, Bool.false_eq_true, mul_one, mul_neg, sub_eq_add_neg] <;>
+      (refine h4.trans_eq ?_; dsimp only [u0, v0, c0]; ring)
   let f0 : (Fin d → Bool) ≃ (Fin d → Bool) :=
     { toFun := fun x => Function.update x i0 (!(x i0))
       invFun := fun x => Function.update x i0 (!(x i0))
@@ -743,7 +734,7 @@ lemma hasDerivAt_condSelLoss_comp {c s : ℝ → ℝ} {c' s' t : ℝ}
   have h1 := (hcs.mul hsi).sub_const 1
   have h2 := hcs.mul hsni
   have htot := ((h1.pow 2).add (h2.pow 2)).const_mul (1 / 4 : ℝ)
-  exact htot.congr_deriv (by simp only [Pi.mul_apply, Pi.pow_apply]; push_cast; ring)
+  exact htot.congr_deriv (by simp only [Pi.mul_apply, Pi.pow_apply, Pi.sub_apply]; push_cast; ring)
 
 /-- Coercive barrier: `L(c, s) ≥ 1/4` for ALL `s ≤ 0` and ALL `c : ℝ`. -/
 theorem condSelLoss_ge_quarter_of_nonpos {c s : ℝ} (hs : s ≤ 0) :
@@ -1477,13 +1468,15 @@ theorem multiCondSel_gf_global_conv {k : ℕ} {w : Fin k → ℝ} (hw : ∀ r, w
         ((hasDerivAt_id τ).div_const (w r ^ 2))
       exact hd.congr_deriv (by
         simp only [cr, sr, id_eq]
-        field_simp [hwr.ne'])
+        rw [neg_mul, mul_assoc, mul_comm (condSelGradC _ _), ← mul_assoc,
+            show w r ^ 2 * (1 / w r ^ 2) = 1 by field_simp [hwr.ne'], one_mul])
     have hsr_ode : ∀ τ : ℝ, 0 ≤ τ → HasDerivAt sr (-condSelGradS (cr τ) (sr τ)) τ := fun τ hτ => by
       have hd := (hs_ode r (τ / w r ^ 2) (div_nonneg hτ hwr.le)).comp τ
         ((hasDerivAt_id τ).div_const (w r ^ 2))
       exact hd.congr_deriv (by
         simp only [cr, sr, id_eq]
-        field_simp [hwr.ne'])
+        rw [neg_mul, mul_assoc, mul_comm (condSelGradS _ _), ← mul_assoc,
+            show w r ^ 2 * (1 / w r ^ 2) = 1 by field_simp [hwr.ne'], one_mul])
     have hconv := swiglu_condSel_gf_global_conv
       (by simpa [cr] using hc0 r) (by simpa [cr, sr] using hL0 r) hcr_ode hsr_ode
     have hscale : Tendsto (fun t : ℝ => w r ^ 2 * t) atTop atTop :=
