@@ -9627,3 +9627,18 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：`m39_sampleCov_transpose_eq_d48` = **`IDENTITY` / `EXACT_INSTANCE`**；`pairShrinkSlope_mvt_bounds`、`pMin_pMax_in_band`、`eigs_in_band_and_nonscalar_of_opNorm`、`m41_random_wishart_tall_polar_hp`、`m41_random_wishart_wide_polar_hp` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`m41_random_wishart_polar_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`M-1`** 同步补充 `M41` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（多步耦合极分解与非线性网络迁移仍开放）。
   - 下一步按 `A → O → M → D` 轮转立即推进 **`D49`**（`D-4`：随机标签噪声 `n⁻¹ Xᵀ ε → 0`、端到端噪声岭回归超额风险与精确极小极大方差 `p/n`；草稿已在 `docs/drafts/D49RandomDesignRidgeNoise.lean`），随后推进 **`A49`**（`A-4`：`SwiGLU` 条件选择 Phase-0 逃逸与错号无限范数线性坍缩陷阱 `L > 1/8` 永久捕获）。
+
+---
+
+## `D49` 随机设计高斯标签噪声交叉项集中、端到端噪声岭回归超额风险与精确极小极大方差 `p/n` (`D49RandomDesignRidgeNoise.lean`, `🟢 VERIFIED`, 326 个 Lean 文件 / 8,071 个 Lake 任务)
+- **验证凭证**：commit `8fb5d9b` · CI run `53083719003` / job `164379156942`（`4m42s`）· `lake build` **`8071/8071` 成功**（`D49RandomDesignRidgeNoise` **`15s`**，`TheoryLab` **`3.6s`**，**0 errors, 0 warnings, 0 `sorry`**）· `check_integrity.py` 通过（`326` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4084 declarations (visited 78838 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**7/7** 条 `D49RandomRidge` 公理检查全部干净）。
+- **一句话白话**：正式补齐 **`D-4`** 标注的「随机标签噪声 `n⁻¹ Xᵀ ε → 0`」缺口——在真实乘积高斯密度 `(stdGaussMeasure (n * p)).prod (stdGaussMeasure n)` 上，无需 `1/4`-网损失，直接用谱定理 + 秩界 `|{k | μ_k > 0}| ≤ p` + 正交不变性锁死固定设计尖锐尾界 `√(M(p + 2√(p s) + 2 s)/n)`，再用 Tonelli 定理与 `D48` Wishart 算子范数集中合流，证明以至少 **`1 - 2 e^{-sX} - e^{-sε}`** 概率同时存在唯一 `βPop, βHat` 并满足 `O(√(p/n))` 估计误差与总体预测超额风险界；同时证明各向同性方差恒等于 **`p / n`**，确认速率不可改进！
+- **成立前提（与透明边界披露）**：
+  - 适用于所有 `n, p ≥ 1`、对称半正定 `Σ`（`OpNormLe Σ L`）、固定正则 `λ > 0`、噪声强度 `σ ≥ 0`、`sX, sε ≥ 0`、任意真参数 `β* ∈ ℝ^p`。
+  - **透明边界披露（`MINOR_DIFF`）**：(a) `random_design_ridge_full_hp` 构造对称平方根 `∃ B`（`B * B = Σ`，与 `D48` 对齐）而非对任意分解参数化；(b) 最终高概率误差与超额风险界为简洁起见用 `‖β* - βPop‖₂ ≤ ‖β*‖₂` 放大（更紧的 `‖β* - βPop‖₂` 形式已由 `ridge_random_noise_decomp` 单独导出）；(c) 仍为固定 `λ > 0` 的高斯线性设计，`λ = 0` Marchenko–Pastur 谱体收敛与非线性神经网络迁移仍开放。
+- **极简具体例子**：
+  - 取 **`p = 2, n = 1000, Σ = diag(4, 1), λ = 1, σ = 1, β* = (1, 0), sX = sε = 2`**：在真实乘积高斯测度 `stdGaussMeasure 2000 × stdGaussMeasure 1000` 上，各向同性交叉项均方误差**精确等于 `2 / 1000 = 1 / 500`**；且以至少 **`1 - 3 e^{-2}`** 概率同时满足 `‖n⁻¹ Xᵀ ε‖₂ ≤ 1/4` 与 **`‖βHat - βPop‖₂ ≤ 9/4`**（且 `βPop, βHat` 均存在唯一）。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`lintegral_exp_chiSq_subset`、`isotropic_cross_term_variance_exact` = **`IDENTITY` / `EXACT_INSTANCE`**；`stdGaussMeasure_chiSq_subset_upper_tail`、`fixed_design_noise_tail`、`ridge_random_noise_decomp`、`random_design_ridge_full_hp` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`d49_random_design_ridge_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`D-4`** 同步补充 `D49` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（`λ = 0` MP 谱体收敛与非线性网络迁移仍开放）。
+  - **交接备注（会话 50 分钟上限）**：已完成 **`O52` + `M41` + `D49`** 三连全绿验证！下一轮按 `A → O → M → D` 轮转直接晋升已预审修复（`0 sorry`、`interior_Icc`/`interior_Ici`/`slope_def_field`/`swiglu_condSel_gf_global_conv` 参数与元组投影已修、docstring 与 `v(0) ≤ 1` 对齐、已清理 4 个冗余引理）的草稿 **`docs/drafts/A49SwiGLUSignDichotomyAndPhase0.lean`**，保持 `auto-explore` 永远处于全绿状态。

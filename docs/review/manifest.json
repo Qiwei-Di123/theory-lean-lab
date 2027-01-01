@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "525d548",
-  "commit_date": "2027-01-01 03:22:57 +0000",
-  "generated_at": "2027-01-01 03:28 UTC",
+  "commit_sha": "8fb5d9b",
+  "commit_date": "2027-01-01 03:41:53 +0000",
+  "generated_at": "2027-01-01 03:47 UTC",
   "integrity_passed": true,
-  "total_lean_files": 325,
-  "total_lines": 344749,
-  "total_theorems": 2350,
-  "total_lemmas": 1719,
+  "total_lean_files": 326,
+  "total_lines": 345800,
+  "total_theorems": 2356,
+  "total_lemmas": 1720,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 48,
     "O": 56,
-    "D": 50,
+    "D": 51,
     "M": 45
   },
   "recent_modules": [
+    {
+      "id": "D49",
+      "title": "D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy Ridge Regression Excess Risk & Exact Minimax `p / n` Variance",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/D49RandomDesignRidgeNoise.lean"
+    },
     {
       "id": "M41",
       "title": "M41 (`M-1` | `D48 × M39-R`): — Random-Batch Gaussian Wishart Polar Shrinkage Concentration, — Unconditional High-Probability Exponent Localization & `O(1/N)` Asymptotic Law",
@@ -71,26 +77,20 @@
       "title": "M39-R (`M-1` | `M39 × M37-R × O46` | Motivated by `P01`): — Unconditional General `(m, n)` Same-Batch Covariance Posterior Polar `FULL_TARGET`",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M39SameBatchGeneralTarget.lean"
-    },
-    {
-      "id": "O50",
-      "title": "O50 (`O-4` | `O49 × D04 × O37`): — Stateful Random-Reshuffling (RR) Epochs: Exact Permutation-Prefix Variance, — Mishchenko–Khaled–Richtárik Non-Convex `μ`-PL `Õ(1/(K² n))` Converg",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/O50RandomReshufflingEpochs.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 216.8,
-      "est_tokens": 61735
+      "size_kb": 215.1,
+      "est_tokens": 61244
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 50.8,
-      "est_tokens": 14123
+      "size_kb": 44.7,
+      "est_tokens": 12427
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 242.5,
-      "est_tokens": 66063
+      "size_kb": 248.5,
+      "est_tokens": 67701
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1360.3,
-      "est_tokens": 371029
+      "size_kb": 1366.3,
+      "est_tokens": 372667
     }
   }
 }

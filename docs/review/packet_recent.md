@@ -20,14 +20,105 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `525d548`, committed `2027-01-01 03:22:57 +0000`)
-- **Generated**: `2027-01-01 03:28 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 325 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `325` Lean files (`344,749` lines), **`2350`** public `theorem` declarations, **`1719`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=56 (Optimizers) | `D`=50 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8fb5d9b`, committed `2027-01-01 03:41:53 +0000`)
+- **Generated**: `2027-01-01 03:47 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 326 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `326` Lean files (`345,800` lines), **`2356`** public `theorem` declarations, **`1720`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=56 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D49` — D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy Ridge Regression Excess Risk & Exact Minimax `p / n` Variance
+*File*: `TheoryLab/NNSubRiemannian/D49RandomDesignRidgeNoise.lean` (1051 lines | 6 theorems, 1 lemmas, 0 defs)
+
+```lean
+theorem stdGaussMeasure_chiSq_subset_upper_tail {n p : ℕ} (S : Finset (Fin n))
+    (hcard : S.card ≤ p) {s : ℝ} (hs : 0 ≤ s) :
+    stdGaussMeasure n {z : Fin n → ℝ |
+      (p : ℝ) + 2 * Real.sqrt ((p : ℝ) * s) + 2 * s ≤ ∑ i ∈ S, z i ^ 2} ≤
+      ENNReal.ofReal (Real.exp (-s))
+
+theorem fixed_design_noise_tail {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p)
+    (X : Matrix (Fin n) (Fin p) ℝ) {M s : ℝ} (hM : 0 ≤ M)
+    (hOp : OpNormLe (sampleCov n p X) M) (hs : 0 ≤ s) :
+    stdGaussMeasure n {ε : Fin n → ℝ |
+      Real.sqrt (M * ((p : ℝ) + 2 * Real.sqrt ((p : ℝ) * s) + 2 * s) / (n : ℝ)) <
+        euclNorm ((n : ℝ)⁻¹ • Xᵀ.mulVec ε)} ≤ ENNReal.ofReal (Real.exp (-s))
+
+theorem ridge_random_noise_decomp {n p : ℕ}
+    {Sig : Matrix (Fin p) (Fin p) ℝ} (hPSD : IsMatrixPSD Sig)
+    (X : Matrix (Fin n) (Fin p) ℝ)
+    {L L_Δ lam σ : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hLΔ : 0 ≤ L_Δ)
+    (hDiff : OpNormLe (sampleCov n p X - Sig) L_Δ) (hlam : 0 < lam) (hσ : 0 ≤ σ)
+    (βStar βPop βHat : Fin p → ℝ) (ε : Fin n → ℝ)
+    (hPop : (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βPop = Sig.mulVec βStar)
+    (hHat : (sampleCov n p X + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βHat =
+      (n : ℝ)⁻¹ • Xᵀ.mulVec (X.mulVec βStar + σ • ε)) :
+    euclNorm (βStar - βPop) ≤ euclNorm βStar ∧
+    euclNorm (βHat - βPop) ≤
+      lam⁻¹ * (L_Δ * euclNorm (βStar - βPop) + σ * euclNorm ((n : ℝ)⁻¹ • Xᵀ.mulVec ε)) ∧
+    0 ≤ dotProduct (βHat - βPop) (Sig.mulVec (βHat - βPop)) ∧
+    dotProduct (βHat - βPop) (Sig.mulVec (βHat - βPop)) ≤
+      L * (lam⁻¹ * (L_Δ * euclNorm βStar + σ * euclNorm ((n : ℝ)⁻¹ • Xᵀ.mulVec ε))) ^ 2
+
+theorem random_design_ridge_full_hp {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
+    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L lam σ sX sε : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hlam : 0 < lam) (hσ : 0 ≤ σ)
+    (hsX : 0 ≤ sX) (hsε : 0 ≤ sε) (βStar : Fin p → ℝ) :
+    ∃ B : Matrix (Fin p) (Fin p) ℝ,
+      B.IsSymm ∧ B * B = Sig ∧
+      let x : ℝ := (p : ℝ) * Real.log 9 + sX
+      let εX : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
+      let ηX : ℝ := L * εX
+      let δEps : ℝ := Real.sqrt (L * (1 + εX) * ((p : ℝ) + 2 * Real.sqrt ((p : ℝ) * sε) + 2 * sε) / (n : ℝ))
+      let Xof : (Fin (n * p) → ℝ) → Matrix (Fin n) (Fin p) ℝ := fun z => matOfVec n p z * B
+      let μ := (stdGaussMeasure (n * p)).prod (stdGaussMeasure n)
+      ENNReal.ofReal (1 - 2 * Real.exp (-sX) - Real.exp (-sε)) ≤
+        μ {pair : (Fin (n * p) → ℝ) × (Fin n → ℝ) |
+          OpNormLe (sampleCov n p (Xof pair.1) - Sig) ηX ∧
+          euclNorm ((n : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec pair.2) ≤ δEps ∧
+          (∃! βPop : Fin p → ℝ,
+            (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βPop = Sig.mulVec βStar) ∧
+          (∃! βHat : Fin p → ℝ,
+            (sampleCov n p (Xof pair.1) + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βHat =
+              (n : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec ((Xof pair.1).mulVec βStar + σ • pair.2)) ∧
+          (∀ βPop βHat : Fin p → ℝ,
+            (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βPop = Sig.mulVec βStar →
+            (sampleCov n p (Xof pair.1) + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βHat =
+              (n : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec ((Xof pair.1).mulVec βStar + σ • pair.2) →
+            euclNorm (βHat - βPop) ≤ lam⁻¹ * (ηX * euclNorm βStar + σ * δEps) ∧
+            0 ≤ dotProduct (βHat - βPop) (Sig.mulVec (βHat - βPop)) ∧
+            dotProduct (βHat - βPop) (Sig.mulVec (βHat - βPop)) ≤
+              L * (lam⁻¹ * (ηX * euclNorm βStar + σ * δEps)) ^ 2)}
+
+theorem isotropic_cross_term_variance_exact {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p) :
+    ∫ pair : (Fin (n * p) → ℝ) × (Fin n → ℝ),
+      euclNormSq ((n : ℝ)⁻¹ • (matOfVec n p pair.1)ᵀ.mulVec pair.2)
+      ∂((stdGaussMeasure (n * p)).prod (stdGaussMeasure n)) = (p : ℝ) / (n : ℝ)
+
+theorem d49_random_design_ridge_witness :
+    let Sig : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 1]
+    (∫ pair : (Fin (1000 * 2) → ℝ) × (Fin 1000 → ℝ),
+      euclNormSq ((1000 : ℝ)⁻¹ • (matOfVec 1000 2 pair.1)ᵀ.mulVec pair.2)
+      ∂((stdGaussMeasure (1000 * 2)).prod (stdGaussMeasure 1000)) = 1 / 500) ∧
+    (∃ B : Matrix (Fin 2) (Fin 2) ℝ, B.IsSymm ∧ B * B = Sig ∧
+      let Xof : (Fin (1000 * 2) → ℝ) → Matrix (Fin 1000) (Fin 2) ℝ := fun z => matOfVec 1000 2 z * B
+      ENNReal.ofReal (1 - 3 * Real.exp (-2)) ≤
+        ((stdGaussMeasure (1000 * 2)).prod (stdGaussMeasure 1000)) {pair |
+          euclNorm ((1000 : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec pair.2) ≤ 1 / 4 ∧
+          (∃! βPop : Fin 2 → ℝ,
+            (Sig + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βPop = Sig.mulVec ![1, 0]) ∧
+          (∃! βHat : Fin 2 → ℝ,
+            (sampleCov 1000 2 (Xof pair.1) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βHat =
+              (1000 : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec ((Xof pair.1).mulVec ![1, 0] + (1 : ℝ) • pair.2)) ∧
+          (∀ βPop βHat : Fin 2 → ℝ,
+            (Sig + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βPop = Sig.mulVec ![1, 0] →
+            (sampleCov 1000 2 (Xof pair.1) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βHat =
+              (1000 : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec ((Xof pair.1).mulVec ![1, 0] + (1 : ℝ) • pair.2) →
+            euclNorm (βHat - βPop) ≤ 9 / 4)})
+
+```
 
 ### `M41` — M41 (`M-1` | `D48 × M39-R`): — Random-Batch Gaussian Wishart Polar Shrinkage Concentration, — Unconditional High-Probability Exponent Localization & `O(1/N)` Asymptotic Law
 *File*: `TheoryLab/NNSubRiemannian/M41RandomWishartPolarShrinkage.lean` (542 lines | 6 theorems, 1 lemmas, 0 defs)
@@ -682,229 +773,5 @@ theorem m40_multilag_factored_dup_witness :
     (dupCE (3 / 4) (1 / 4) (3 / 4) (1 / 4) = binEntropy (3 / 4) ∧
       binEntropy (3 / 4) < dupCE (3 / 4) (1 / 4) (1 / 2) (1 / 2) ∧
       (1 / 2 : ℝ) < (3 / 4 : ℝ) / (3 / 4 + 1 / 4) ∧ (1 / 4 : ℝ) / (3 / 4 + 1 / 4) < 1 / 2)
-
-```
-
-### `O51` — O51 (`O-1` | `O04 × O07 × E08 × O44 × O45 × O47`): — Finite-Iteration Newton–Schulz Non-Commuting Asymmetric Muon Convergence, — Universal Period-3 / Minimal Period-4 Cycle Impossi
-*File*: `TheoryLab/NNSubRiemannian/O51FiniteNSAndAsymPolarCycles.lean` (1959 lines | 21 theorems, 2 lemmas, 1 defs)
-
-**Definitions**: `frobNormNS`
-
-```lean
-theorem nsCubic_ratio_and_band {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) (k : ℕ) :
-    s ≤ nsCubic^[k] s ∧ nsCubic^[k] s ≤ 1
-
-theorem nsFlat5_ratio_and_band {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) (k : ℕ) :
-    s ≤ nsFlat5^[k] s ∧ nsFlat5^[k] s ≤ 1
-
-theorem nsJordan_exceeds_six_fifths : (6 : ℝ) / 5 < nsJordan (11 / 20)
-
-theorem nsJordan_maps_half_121 {s : ℝ} (hlo : 1 / 2 ≤ s) (hhi : s ≤ 121 / 100) :
-    17 / 25 ≤ nsJordan s ∧ nsJordan s ≤ 121 / 100
-
-theorem nsJordan_ratio_and_band {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) (k : ℕ) :
-    (17 / 25 : ℝ) * s ≤ nsJordan^[k] s ∧ nsJordan^[k] s ≤ 121 / 100
-
-theorem frobNormNS_cert_of_band {m n : ℕ} {a b c α β : ℝ} {k : ℕ}
-    (hα : 0 ≤ α) (hβ : 0 ≤ β)
-    (hband : ∀ s : ℝ, 0 ≤ s → s ≤ 1 →
-      α * s ≤ (nsScalar a b c)^[k] s ∧ (nsScalar a b c)^[k] s ≤ β)
-    (G : Matrix (Fin m) (Fin n) ℝ) :
-    α * frobNorm G ≤ frobInner G (frobNormNS a b c k G) ∧
-    frobNormSq (frobNormNS a b c k G) ≤ β ^ 2 * (min m n : ℝ) ∧
-    SpecLe (frobNormNS a b c k G) β
-
-theorem frobNormNS_jordan_cert {m n : ℕ} (k : ℕ) (G : Matrix (Fin m) (Fin n) ℝ) :
-    (17 / 25 : ℝ) * frobNorm G ≤ frobInner G (frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) k G) ∧
-    frobNormSq (frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) k G) ≤
-      (121 / 100 : ℝ) ^ 2 * (min m n : ℝ) ∧
-    SpecLe (frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) k G) (121 / 100)
-
-theorem frobNormNS_cubic_cert {m n : ℕ} (k : ℕ) (G : Matrix (Fin m) (Fin n) ℝ) :
-    frobNorm G ≤ frobInner G (frobNormNS (3 / 2) (-1 / 2) 0 k G) ∧
-    frobNormSq (frobNormNS (3 / 2) (-1 / 2) 0 k G) ≤ (min m n : ℝ) ∧
-    SpecLe (frobNormNS (3 / 2) (-1 / 2) 0 k G) 1
-
-theorem frobNormNS_flat5_cert {m n : ℕ} (k : ℕ) (G : Matrix (Fin m) (Fin n) ℝ) :
-    frobNorm G ≤ frobInner G (frobNormNS (15 / 8) (-5 / 4) (3 / 8) k G) ∧
-    frobNormSq (frobNormNS (15 / 8) (-5 / 4) (3 / 8) k G) ≤ (min m n : ℝ) ∧
-    SpecLe (frobNormNS (15 / 8) (-5 / 4) (3 / 8) k G) 1
-
-theorem finiteNS_asym_lyapunov_one_step {m n : ℕ}
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
-    (R X : Matrix (Fin m) (Fin n) ℝ) {a b η : ℝ}
-    (hQ2 : Qᵀ * Q = 1) (hc : ∀ i, 0 < c i) :
-    asymLyap Q c a b (R - η • (X * orthDiag Q (fun i => c i ^ (-b)))) - asymLyap Q c a b R =
-      -η * frobInner (R * orthDiag Q (fun i => c i ^ (1 - a))) X +
-      (η ^ 2 / 2) * frobInner X (X * orthDiag Q (fun i => c i ^ (1 - (a + b))))
-
-theorem finiteNS_asym_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
-    {a b c_lo c_hi α β : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
-    (hc_lo : 0 < c_lo) (hlo : ∀ i, c_lo ≤ c i) (hhi : ∀ i, c i ≤ c_hi)
-    (hα_pos : 0 < α) (hβ_pos : 0 < β) (hα_le_β : α ≤ β)
-    (R X : ℕ → Matrix (Fin m) (Fin n) ℝ)
-    (hinner : ∀ t, α * frobNorm (R t * orthDiag Q (fun i => c i ^ (1 - a))) ≤
-      frobInner (R t * orthDiag Q (fun i => c i ^ (1 - a))) (X t))
-    (hfn : ∀ t, frobNormSq (X t) ≤ β ^ 2 * (min m n : ℝ))
-    (hstep : ∀ t,
-      let κ := c_hi / c_lo
-      let rMin : ℝ := (min m n : ℝ)
-      let α_eff : ℝ := (α / β) ^ 2 / (rMin * κ ^ |1 - (a + b)|)
-      let q : ℝ := Real.sqrt (1 - α_eff / 4)
-      let w_min : ℝ := min (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
-      let w_max : ℝ := max (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
-      let η := (α * Real.sqrt (2 * w_min * asymLyap Q c a b (R 0)) /
-        (2 * β ^ 2 * w_max * rMin)) * q ^ t
-      R (t + 1) = R t - η • (X t * orthDiag Q (fun i => c i ^ (-b)))) :
-    let κ := c_hi / c_lo
-    let rMin : ℝ := (min m n : ℝ)
-    let α_eff : ℝ := (α / β) ^ 2 / (rMin * κ ^ |1 - (a + b)|)
-    ∀ t : ℕ,
-      asymLyap Q c a b (R t) ≤ (1 - α_eff / 4) ^ t * asymLyap Q c a b (R 0) ∧
-      trueLoss Q c (R t) ≤ κ ^ |a - b| * (1 - α_eff / 4) ^ t * trueLoss Q c (R 0)
-
-theorem finiteNS_asym_jordan_global_exp_conv {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (k : ℕ)
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
-    {a b c_lo c_hi : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
-    (hc_lo : 0 < c_lo) (hlo : ∀ i, c_lo ≤ c i) (hhi : ∀ i, c i ≤ c_hi)
-    (R : ℕ → Matrix (Fin m) (Fin n) ℝ)
-    (hstep : ∀ t,
-      let κ := c_hi / c_lo
-      let rMin : ℝ := (min m n : ℝ)
-      let α_eff : ℝ := ((17 / 25 : ℝ) / (121 / 100)) ^ 2 / (rMin * κ ^ |1 - (a + b)|)
-      let q : ℝ := Real.sqrt (1 - α_eff / 4)
-      let w_min : ℝ := min (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
-      let w_max : ℝ := max (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
-      let η := ((17 / 25 : ℝ) * Real.sqrt (2 * w_min * asymLyap Q c a b (R 0)) /
-        (2 * (121 / 100) ^ 2 * w_max * rMin)) * q ^ t
-      let X := frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) k
-        (R t * orthDiag Q (fun i => c i ^ (1 - a)))
-      R (t + 1) = R t - η • (X * orthDiag Q (fun i => c i ^ (-b)))) :
-    let κ := c_hi / c_lo
-    let rMin : ℝ := (min m n : ℝ)
-    let α_eff : ℝ := ((17 / 25 : ℝ) / (121 / 100)) ^ 2 / (rMin * κ ^ |1 - (a + b)|)
-    ∀ t : ℕ,
-      asymLyap Q c a b (R t) ≤ (1 - α_eff / 4) ^ t * asymLyap Q c a b (R 0) ∧
-      trueLoss Q c (R t) ≤ κ ^ |a - b| * (1 - α_eff / 4) ^ t * trueLoss Q c (R 0)
-
-theorem finiteNS_fixed_step_absorbing_ball {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ)
-    {a b c_lo c_hi α β η : ℝ} (hQ1 : Q * Qᵀ = 1) (hQ2 : Qᵀ * Q = 1)
-    (hc_lo : 0 < c_lo) (hlo : ∀ i, c_lo ≤ c i) (hhi : ∀ i, c i ≤ c_hi)
-    (hα_pos : 0 < α) (hβ_pos : 0 < β) (hη : 0 < η)
-    (R X : ℕ → Matrix (Fin m) (Fin n) ℝ)
-    (hinner : ∀ t, α * frobNorm (R t * orthDiag Q (fun i => c i ^ (1 - a))) ≤
-      frobInner (R t * orthDiag Q (fun i => c i ^ (1 - a))) (X t))
-    (hfn : ∀ t, frobNormSq (X t) ≤ β ^ 2 * (min m n : ℝ))
-    (hstep : ∀ t, R (t + 1) = R t - η • (X t * orthDiag Q (fun i => c i ^ (-b)))) :
-    let rMin : ℝ := (min m n : ℝ)
-    let w_min : ℝ := min (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
-    let w_max : ℝ := max (c_lo ^ (1 - (a + b))) (c_hi ^ (1 - (a + b)))
-    let B_abs : ℝ := (η ^ 2 * β ^ 2 * rMin / 2) *
-      (β ^ 2 * rMin * w_max ^ 2 / (α ^ 2 * w_min) + w_max)
-    (∃ T : ℕ, asymLyap Q c a b (R T) ≤ B_abs) ∧
-    (∀ t : ℕ, asymLyap Q c a b (R t) ≤ B_abs → asymLyap Q c a b (R (t + 1)) ≤ B_abs)
-
-theorem finiteNS_wd_spec_envelope {m n : ℕ}
-    (W X : ℕ → Matrix (Fin m) (Fin n) ℝ)
-    {η lam s₀ β : ℝ} (hη : 0 < η) (hlam : 0 < lam) (hηlam : η * lam ≤ 1)
-    (_hβ : 0 ≤ β) (hW0 : SpecLe (W 0) s₀) (hX : ∀ t, SpecLe (X t) β)
-    (hstep : ∀ t, W (t + 1) = (1 - η * lam) • W t - η • X t) (t : ℕ) :
-    SpecLe (W t) (β / lam + (1 - η * lam) ^ t * (s₀ - β / lam))
-
-theorem asymPolar_no_period3_cycle {n : ℕ}
-    (A : Matrix (Fin n) (Fin n) ℝ) (hA_sym : Aᵀ = A)
-    {η : ℝ} (hη : 0 < η)
-    (x u : Fin 3 → (Fin n → ℝ)) (r : Fin 3 → ℝ)
-    (hr : ∀ t, 0 < r t)
-    (hu_unit : ∀ t, dotProduct (u t) (u t) = 1)
-    (hAx : ∀ t, A.mulVec (x t) = r t • u t)
-    (hstep : ∀ t : Fin 3, x (t + 1) = x t - η • u t) : False
-
-theorem asymPolar_no_minimal_period4_cycle {n : ℕ}
-    (A : Matrix (Fin n) (Fin n) ℝ) (hA_sym : Aᵀ = A)
-    {η : ℝ} (hη : 0 < η)
-    (x u : Fin 4 → (Fin n → ℝ)) (r : Fin 4 → ℝ)
-    (hr : ∀ t, 0 < r t)
-    (hu_unit : ∀ t, dotProduct (u t) (u t) = 1)
-    (hAx : ∀ t, A.mulVec (x t) = r t • u t)
-    (hstep : ∀ t : Fin 4, x (t + 1) = x t - η • u t) :
-    x 2 = x 0 ∧ x 3 = x 1 ∧ u 1 = -u 0
-
-theorem asymPolar_metric_no_period3_or_min4 {n : ℕ}
-    (Q : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) (a b η : ℝ) (hη : 0 < η) :
-    let A := orthDiag Q (fun i => c i ^ (1 - (a + b)))
-    (∀ (x u : Fin 3 → (Fin n → ℝ)) (r : Fin 3 → ℝ),
-      (∀ t, 0 < r t) → (∀ t, dotProduct (u t) (u t) = 1) →
-      (∀ t, A.mulVec (x t) = r t • u t) →
-      (∀ t, x (t + 1) = x t - η • u t) → False) ∧
-    (∀ (x u : Fin 4 → (Fin n → ℝ)) (r : Fin 4 → ℝ),
-      (∀ t, 0 < r t) → (∀ t, dotProduct (u t) (u t) = 1) →
-      (∀ t, A.mulVec (x t) = r t • u t) →
-      (∀ t, x (t + 1) = x t - η • u t) →
-      x 2 = x 0 ∧ x 3 = x 1 ∧ u 1 = -u 0)
-
-theorem asymPolar_mat2_det_pos_no_period_ge_3 {k : ℕ} [NeZero k]
-    {c₀ c₁ a b η : ℝ} (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) (hη : 0 < η)
-    (R : Fin k → Matrix (Fin 2) (Fin 2) ℝ)
-    (hdet : ∀ t, 0 < R t 0 0 * R t 1 1 - R t 0 1 * R t 1 0)
-    (hstep : ∀ t : Fin k,
-      let G := R t * Matrix.diagonal ![c₀ ^ (1 - (a + b)), c₁ ^ (1 - (a + b))]
-      R (t + 1) = R t - η • ((rPlus G)⁻¹ • rotPart G)) :
-    ∀ t : Fin k, R (t + 2) = R t
-
-theorem asymPolar_mat2_det_pos_open_period2_trap
-    {c₀ c₁ a b η : ℝ} (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) (hη : 0 < η)
-    (R₀ : Matrix (Fin 2) (Fin 2) ℝ)
-    (hdet0 : 0 < R₀ 0 0 * R₀ 1 1 - R₀ 0 1 * R₀ 1 0)
-    (hsmall : rPlus (R₀ * Matrix.diagonal ![c₀ ^ (1 - (a + b)), c₁ ^ (1 - (a + b))]) <
-      η * (c₀ ^ (1 - (a + b)) + c₁ ^ (1 - (a + b))) / 2) :
-    let G₀ := R₀ * Matrix.diagonal ![c₀ ^ (1 - (a + b)), c₁ ^ (1 - (a + b))]
-    let P₀ := (rPlus G₀)⁻¹ • rotPart G₀
-    let R₁ := R₀ - η • P₀
-    let G₁ := R₁ * Matrix.diagonal ![c₀ ^ (1 - (a + b)), c₁ ^ (1 - (a + b))]
-    let P₁ := (rPlus G₁)⁻¹ • rotPart G₁
-    P₁ = -P₀ ∧ R₁ - η • P₁ = R₀ ∧ R₁ ≠ R₀
-
-theorem nonsym_coercive_period3_counterexample {η : ℝ} (hη : 0 < η) :
-    let A : Matrix (Fin 2) (Fin 2) ℝ := ![![Real.sqrt 3 / 2, 1 / 2], ![-1 / 2, Real.sqrt 3 / 2]]
-    let x : Fin 3 → (Fin 2 → ℝ) := ![
-      ![η / Real.sqrt 3, 0],
-      ![-η / (2 * Real.sqrt 3), η / 2],
-      ![-η / (2 * Real.sqrt 3), -η / 2]]
-    let u : Fin 3 → (Fin 2 → ℝ) := ![
-      ![Real.sqrt 3 / 2, -1 / 2],
-      ![0, 1],
-      ![-Real.sqrt 3 / 2, -1 / 2]]
-    let r : Fin 3 → ℝ := fun _ => η / Real.sqrt 3
-    Aᵀ ≠ A ∧ Aᵀ * A = 1 ∧
-    (∀ v : Fin 2 → ℝ, dotProduct v (A.mulVec v) = (Real.sqrt 3 / 2) * dotProduct v v) ∧
-    (∀ t, 0 < r t) ∧ (∀ t, dotProduct (u t) (u t) = 1) ∧
-    (∀ t, A.mulVec (x t) = r t • u t) ∧
-    (∀ t : Fin 3, x (t + 1) = x t - η • u t)
-
-theorem o51_finite_ns_and_asym_cycles_witness :
-    ((6 : ℝ) / 5 < nsJordan (11 / 20)) ∧
-    (∀ s : ℝ, 0 ≤ s → s ≤ 1 → (17 / 25 : ℝ) * s ≤ nsJordan^[5] s ∧ nsJordan^[5] s ≤ 121 / 100) ∧
-    (let C : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 1]
-     let R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 15, -2 / 15], ![8 / 15, 8 / 15]]
-     let G₀ := R₀ * Matrix.diagonal ![(4 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0)), (1 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0))]
-     let P₀ := (rPlus G₀)⁻¹ • rotPart G₀
-     let R₁ := R₀ - (1 : ℝ) • P₀
-     let G₁ := R₁ * Matrix.diagonal ![(4 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0)), (1 : ℝ) ^ (1 - ((1 / 2 : ℝ) + 0))]
-     let P₁ := (rPlus G₁)⁻¹ • rotPart G₁
-     R₀ * C ≠ C * R₀ ∧ R₀ᵀ ≠ R₀ ∧
-     R₀ 0 0 * R₀ 1 1 - R₀ 0 1 * R₀ 1 0 = 16 / 45 ∧
-     P₁ = -P₀ ∧ R₁ - (1 : ℝ) • P₁ = R₀ ∧ R₁ ≠ R₀) ∧
-    (let R₀ : Matrix (Fin 2) (Fin 2) ℝ := ![![8 / 15, -2 / 15], ![8 / 15, 8 / 15]]
-     SpecLe ((1 - (1 : ℝ) * (1 / 2)) • R₀ -
-       (1 : ℝ) • frobNormNS (6889 / 2000) (-191 / 40) (4063 / 2000) 5 R₀)
-       (121 / 50 + (1 / 2) * (1 - 121 / 50))) ∧
-    (∃ (A : Matrix (Fin 2) (Fin 2) ℝ) (x u : Fin 3 → (Fin 2 → ℝ)) (r : Fin 3 → ℝ),
-      Aᵀ ≠ A ∧ Aᵀ * A = 1 ∧
-      (∀ t, 0 < r t) ∧ (∀ t, dotProduct (u t) (u t) = 1) ∧
-      (∀ t, A.mulVec (x t) = r t • u t) ∧
-      (∀ t : Fin 3, x (t + 1) = x t - (1 : ℝ) • u t))
 
 ```
