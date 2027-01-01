@@ -87,7 +87,7 @@ lemma exists_first_exit_deriv_nonneg {f f' : ℝ → ℝ} {B t : ℝ}
   have hderiv_nn : 0 ≤ f' t0 := by
     by_contra hneg; push_neg at hneg
     have hmem_ev := (hf t0).tendsto_slope_zero_left.eventually (Iio_mem_nhds hneg)
-    rw [Metric.mem_nhdsWithin_iff] at hmem_ev
+    rw [Filter.Eventually, Metric.mem_nhdsWithin_iff] at hmem_ev
     obtain ⟨δ, hδ, hmem⟩ := hmem_ev
     set ε := min (δ / 2) (t0 / 2)
     have hε_pos : 0 < ε := lt_min (by linarith) (by linarith)
@@ -273,9 +273,9 @@ theorem staircase_all_K_gf_w0_ceiling {K : ℕ} (hK : 0 < K)
       simp only [Nat.zero_le, ↓reduceIte]
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ⟨0, hK⟩), hp0]; ring
     rw [hsplit]
-    have hrest : ∑ m ∈ Finset.univ.erase ⟨0, hK⟩,
+    have hrest : ∑ m ∈ Finset.univ.erase (⟨0, hK⟩ : Fin K),
         (1 - prefixProdW (w t0) m.val) * prefixProdW (w t0) m.val ≤ ((K : ℝ) - 1) / 4 := by
-      calc _ ≤ ∑ _m ∈ Finset.univ.erase ⟨0, hK⟩, (1 / 4 : ℝ) :=
+      calc _ ≤ ∑ _m ∈ Finset.univ.erase (⟨0, hK⟩ : Fin K), (1 / 4 : ℝ) :=
               Finset.sum_le_sum fun m _ => by nlinarith [sq_nonneg (prefixProdW (w t0) m.val - 1 / 2)]
         _ = ((Finset.univ.erase (⟨0, hK⟩ : Fin K)).card : ℝ) * (1 / 4 : ℝ) := by simp [nsmul_eq_mul]
         _ = ((K : ℝ) - 1) / 4 := by
@@ -488,10 +488,10 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
   have htail : ∀ t ≥ 0, ∀ r : Fin 2, prefixProdW (w t) r.val < 1 / 2 →
       ∀ m : Fin 2, r.val ≤ m.val → prefixProdW (w t) m.val ≤ 1 := fun t ht r hr m hrm => by
     fin_cases m
-    · dsimp only at hrm ⊢; rw [Fin.val_zero] at hrm ⊢
+    · change r.val ≤ 0 at hrm; change prefixProdW (w t) 0 ≤ 1
       have hr0 : r = 0 := Fin.ext (by change r.val = 0; omega)
-      subst hr0; rw [Fin.val_zero] at hr; exact hr.le.trans (by norm_num)
-    · dsimp only; rw [Fin.val_one, (k2_grad_exact (w t)).2.2.2]; exact hp1_ub t ht
+      subst hr0; change prefixProdW (w t) 0 < 1 / 2 at hr; linarith
+    · change prefixProdW (w t) 1 ≤ 1; rw [(k2_grad_exact (w t)).2.2.2]; exact hp1_ub t ht
   have hd50 := staircase_all_K_global_gf_exp_conv (K := 2) (by norm_num) (B := 5 / 4) (by norm_num)
     hode hbound htail
   have hL0 : L 0 = 1 := by
@@ -499,7 +499,7 @@ theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
     rw [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, (k2_grad_exact _).2.2.1, (k2_grad_exact _).2.2.2, hw0 0, hw0 1]; norm_num
   obtain ⟨T, hT0, hTbd, hLT, hdec, hLlim, hwlim⟩ := hd50.2
   refine ⟨fun t ht => ⟨hx_ub t ht, hy_ub t ht, by rw [(k2_grad_exact (w t)).2.2.2]; exact hp1_ub t ht⟩,
-    T, hT0, by dsimp only [L] at hL0; rw [hL0] at hTbd; norm_num at hTbd; exact hTbd, hLT,
+    T, hT0, by dsimp only [L] at hL0; dsimp only at hTbd; rw [hL0] at hTbd; norm_num at hTbd; exact hTbd, hLT,
     fun t ht => by simpa [show (t - T) / (8 * ((5 / 4 : ℝ) ^ 2)) = (2 * (t - T)) / 25 by ring] using hdec t ht,
     hLlim, hwlim⟩
 
