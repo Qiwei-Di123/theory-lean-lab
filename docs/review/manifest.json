@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "0fb32ac",
-  "commit_date": "2027-01-01 04:19:50 +0000",
-  "generated_at": "2027-01-01 04:24 UTC",
+  "commit_sha": "20537f3",
+  "commit_date": "2027-01-01 05:28:52 +0000",
+  "generated_at": "2027-01-01 05:35 UTC",
   "integrity_passed": true,
-  "total_lean_files": 327,
-  "total_lines": 346529,
-  "total_theorems": 2363,
-  "total_lemmas": 1722,
+  "total_lean_files": 328,
+  "total_lines": 348053,
+  "total_theorems": 2371,
+  "total_lemmas": 1752,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 49,
-    "O": 56,
+    "O": 57,
     "D": 51,
     "M": 45
   },
   "recent_modules": [
+    {
+      "id": "O53",
+      "title": "O53 (`O-3` | `O42 × O38`): — `ε = 0` SignGD Non-Commuting Absorbing Ball & Period-2 Cycle, — Reddi–Kale–Kumar (2018) Non-Delayed Adam Failure vs. `AMSGrad` Rescue, — and Global Non",
+      "theorems": 8,
+      "file": "TheoryLab/NNSubRiemannian/O53StochasticAMSGradRKKAndSignGD.lean"
+    },
     {
       "id": "A49",
       "title": "A49 (`A-4` | `A48`): — `SwiGLU` Conditional-Selection Sign-Asymmetry Dichotomy, — Phase-0 Escape from `s₀ = 0` (`∀ c₀ > 0, s₀ ≥ 0`), and Wrong-Sign `L > 1/8` Linear-Collapse Trap",
@@ -71,26 +77,20 @@
       "title": "A47 (`A-5` | `C01 × A07 × A42`): — Coupled Multi-Channel Matrix Selective-SSM `(α, W_B, W_C)` & Sparse Top-1 MoE `(R, W)`",
       "theorems": 14,
       "file": "TheoryLab/NNSubRiemannian/A47MultiChannelSelSSMAndTop1MoE.lean"
-    },
-    {
-      "id": "D47",
-      "title": "D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separation, — Non-Asymptotic Effective-Rank Benign Overfitting & PSD Resolve",
-      "theorems": 14,
-      "file": "TheoryLab/NNSubRiemannian/D47AnisotropicSignalPriorAndEffRank.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 209.7,
-      "est_tokens": 59773
+      "size_kb": 209.9,
+      "est_tokens": 59795
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 41.3,
-      "est_tokens": 11545
+      "size_kb": 42.2,
+      "est_tokens": 11750
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 329.3,
-      "est_tokens": 89482
+      "size_kb": 335.1,
+      "est_tokens": 91042
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1369.0,
-      "est_tokens": 373437
+      "size_kb": 1374.8,
+      "est_tokens": 374997
     }
   }
 }

@@ -9658,3 +9658,20 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - `FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步补充 `A49` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（离散 GD 与无约束随机初始化多特征 `SwiGLU` 仍开放）。
   - 下一步按 `A → O → M → D` 轮转立即推进 **`O53`**（`O-3`：`ε = 0` SignGD 非交换吸收球与周期-2 环、RKK 非延迟 Adam 反向漂移反例 vs `AMSGrad` 挽救、以及全局非凸随机延迟 `AMSGrad` 收敛）。
 
+
+---
+
+## `O53` `ε = 0` SignGD 非交换吸收球与周期-2 环、RKK 反向漂移反例 vs `AMSGrad` 挽救、及全局非凸随机延迟 `AMSGrad` 收敛 (`O53StochasticAMSGradRKKAndSignGD.lean`, `🟢 VERIFIED`, 328 个 Lean 文件 / 8,073 个 Lake 任务)
+- **验证凭证**：commit `20537f3` · CI run `53094622444` / job `164413726126`（`5m24s`）· `lake build` **`8073/8073` 成功**（`O53StochasticAMSGradRKKAndSignGD` **`49s`**，`TheoryLab` **`3.8s`**，**0 errors, 0 `sorry`**，仅 2 条无害未使用变量 `hlo` 提示）· `check_integrity.py` 通过（`328` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4131 declarations (visited 78948 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**38/38** 条 `O53StochAdam` 公理检查全部干净）。
+- **一句话白话**：一次打通 **`O-3`** 三道关键缺口：(1) `ε = 0` 的 `SignGD` 在**任意非交换正定二次型**与**任意大步长 `η > 0`**（完全没有 `2/L` 限制！）下必在有限步内落入 `O(η²)` 吸收球，但会卡在非零损失的周期-2 极限环；(2) 重现 Reddi–Kale–Kumar (ICLR 2018) 经典反例——非延迟 `Adam` 在平均梯度为正（`+1/3`）时竟然稳定向右反向发散到 `+∞`，而加上 `v̂_{t+1} = max(v̂_t, v_{t+1})` 的 `AMSGrad` 立即扭转方向奔向正确极小点 `-∞`（在 `[-1, 1]` 投影下钉死 `-1`）；(3) 用完全零测度论的有限和条件期望引理 `sum_eq_avg_update`，首次证明**任意维度、任意样本量、任意非凸 `L`-光滑有限和目标**下，因果延迟 `AMSGrad` 严格满足 **`O(1/(η T)) + O(η σ²)`** 平稳点收敛率！
+- **成立前提（与透明边界披露）**：
+  - **`SignGD`**：要求对称正定二次型 `μ I ⪯ H ⪯ L I`（不含一般非凸目标）；吸收球半径 `R = (L/(2μ²)) η² B₁² + (η²/2) B₁`，对所有 `η > 0` 成立。
+  - **RKK 反例与挽救**：在 `rkkSeq = (3, -1, -1, ...)`、`β₁ = 0, β₂ = 1/4`、`v₀ ∈ [1, 2]` 上，`Adam` 反例要求 `ε ∈ [0, 1/10]`，`AMSGrad` 挽救对**所有 `ε ≥ 0`** 成立；`rkk_adam_beta2_zero_all_C` 覆盖所有 `C ≥ 3, 0 ≤ ε < C(C - 2)`（证明单块净位移，因 `β₂ = 0` 每块完全相同）。
+  - **非凸随机延迟 `AMSGrad`（`MINOR_DIFF`）**：(a) 使用**因果延迟**预条件子 `p_t = 1/(√v̂_t + ε)`（无 Kingma–Ba 偏差修正 `1 - β^t`），在有限和均匀采样 `(Fin T → Fin n)` 上成立；(b) 明确要求协调有界 `|g_j(x)_i| ≤ G`、方差 `≤ σ²`、显式 `L`-光滑假设 `hL_desc, hL_lip` 及小步长条件 `hη_L1, hη_L2`；(c) 非延迟随机 `AMSGrad` 与无界梯度非凸 `Adam` 仍开放。
+- **极简具体例子**：
+  - **`H₅ = ![![3, 2], ![2, 3]]`（特征值 `1, 5`）+ `η = 10`（静态 EoS `2/5` 的 `50×`！）**：从 `x₀ = (5, -5)` 出发，`SignGD` 永远在 `(5, -5) ↔ (-5, 5)` 之间来回震荡，损失**永久锁死在 `25`**（绝不爆炸也不收敛到 `0`）。
+  - **RKK `ε = 1/10, η = 1, v₀ = 1`**：`Adam` 每 3 步至少向右误漂 `+1/5`（`x_{3k} ≥ k/5 → +∞`），`AMSGrad` 每 3 步至少向左纠偏 `-10/31`（`x_{3k} ≤ -10k/31 → -∞`）。
+  - **非凸 `d = 2, n = 2` 随机目标 `f(x) = 2 - cos x₀ - cos x₁`**：从 `x₀ = (π/2, π/2)`（`f = 2`）出发，oracle `g_j(x) = (sin x₀ ± 1/2, sin x₁)`（`G = 3/2, σ = 1/2, L = 1, ε = 1, η = 1/50`），对**所有 `T ≥ 1`** 保证 `(1/T) ∑ 𝔼[‖∇f(x_t)‖₂²] ≤ 1082/T + 1/10`！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`quadLoss_signGD_step`、`rkkSeq_mean_pos`、`sum_eq_avg_update`、`amsRun_update_of_le` = **`IDENTITY` / `EXACT_INSTANCE`**；`signGD_noncommuting_absorbing_ball`、`rkk_amsgrad_rescue`、`amsgrad_delayed_stochastic_nonconvex_conv`、`amsgrad_delayed_deterministic_conv` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`signGD_noncommuting_period2_cycle`、`rkk_adam_nondelayed_wrong_way_drift`、`rkk_adam_beta2_zero_all_C` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`o53_stoch_adam_rkk_signgd_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`O-3`** 同步补充 `O53` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（非延迟随机 `AMSGrad` 与无界梯度非线性 `Adam` 仍开放）。

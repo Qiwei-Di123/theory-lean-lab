@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0fb32ac`, committed `2027-01-01 04:19:50 +0000`)
-- **Generated**: `2027-01-01 04:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 327 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `327` Lean files (`346,529` lines), **`2363`** public `theorem` declarations, **`1722`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=56 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `20537f3`, committed `2027-01-01 05:28:52 +0000`)
+- **Generated**: `2027-01-01 05:35 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 328 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `328` Lean files (`348,053` lines), **`2371`** public `theorem` declarations, **`1752`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=57 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
 
 ---
-## All 234 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 235 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -9705,7 +9705,7 @@ theorem a49_swiglu_phase0_witness :
 
 ```
 
-## === Pillar `O` (56 modules) ===
+## === Pillar `O` (57 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -15542,6 +15542,115 @@ theorem o52_general_rot_and_bilinear_eos_witness :
       bilinearVecStep 3 (13 / 36) (![1 / 2, 0], ![1 / 2, 0]) = (![2 / 3, 0], ![2 / 3, 0]) ∧
       9 - 2 * ((3 : ℝ) * (13 / 36) + 1) ^ 2 = 23 / 72 ∧
       (1 - ((4 / 3 : ℝ) - 13 / 12) ^ 2) ^ 2 * (1 - ((3 / 4 : ℝ) - 13 / 12) ^ 2) ^ 2 = 25 / 36)
+
+```
+
+### `O53` — O53 (`O-3` | `O42 × O38`): — `ε = 0` SignGD Non-Commuting Absorbing Ball & Period-2 Cycle, — Reddi–Kale–Kumar (2018) Non-Delayed Adam Failure vs. `AMSGrad` Rescue, — and Global Non
+*File*: `TheoryLab/NNSubRiemannian/O53StochasticAMSGradRKKAndSignGD.lean` (1524 lines | 8 theorems, 30 lemmas, 17 defs)
+
+```lean
+theorem signGD_noncommuting_absorbing_ball {d : ℕ} (hd : 0 < d)
+    {H : Matrix (Fin d) (Fin d) ℝ} (hSym : Hᵀ = H)
+    {μ L η : ℝ} (hμ : 0 < μ) (hL : μ ≤ L) (hη : 0 < η)
+    (hlo : ∀ x, μ * sqNorm x ≤ vdot x (H.mulVec x))
+    (hhi : ∀ x, vdot x (H.mulVec x) ≤ L * sqNorm x)
+    (x₀ : Fin d → ℝ) :
+    let B := matL1 H
+    let R := (L / (2 * μ ^ 2)) * η ^ 2 * B ^ 2 + (η ^ 2 / 2) * B
+    (∀ x, quadLoss H x ≤ R → quadLoss H (signGDVecStep H η x) ≤ R) ∧
+    (∃ T : ℕ, ∀ t ≥ T, quadLoss H (signGDVecIter H η x₀ t) ≤ R)
+
+theorem signGD_noncommuting_period2_cycle {η : ℝ} (hη : 0 < η) :
+    let x0 : Fin 2 → ℝ := ![η / 2, -(η / 2)]
+    let x1 : Fin 2 → ℝ := ![-(η / 2), η / 2]
+    H5ᵀ = H5 ∧
+    (∀ k : ℕ, signGDVecIter H5 η x0 (2 * k) = x0 ∧
+      signGDVecIter H5 η x0 (2 * k + 1) = x1) ∧
+    (∀ t : ℕ, quadLoss H5 (signGDVecIter H5 η x0 t) = η ^ 2 / 4)
+
+theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 10) (hη : 0 < η) (hv1 : 1 ≤ v₀) (hv2 : v₀ ≤ 2) :
+    let tr := adam1DNd rkkSeq (1 / 4) ε η x₀ v₀
+    (∀ k : ℕ, 1 ≤ (tr (3 * k)).2 ∧ (tr (3 * k)).2 ≤ 2) ∧
+    (∀ k : ℕ, η / 5 ≤ (tr (3 * (k + 1))).1 - (tr (3 * k)).1) ∧
+    (∀ k : ℕ, x₀ + (η / 5) * (k : ℝ) ≤ (tr (3 * k)).1) ∧
+    Tendsto (fun k : ℕ => (tr (3 * k)).1) atTop atTop
+
+theorem rkk_adam_beta2_zero_all_C {C : ℕ} (hC : 3 ≤ C) {η ε : ℝ}
+    (hη : 0 < η) (hε : 0 ≤ ε) (hε_hi : ε < (C : ℝ) * ((C : ℝ) - 2)) :
+    let net := ((C : ℝ) - 1) * (η * (1 / (1 + ε))) - η * ((C : ℝ) / ((C : ℝ) + ε))
+    0 < net
+
+theorem rkk_amsgrad_rescue {ε η x₀ v₀ : ℝ}
+    (hε0 : 0 ≤ ε) (hη : 0 < η) (hv1 : 1 ≤ v₀) (hv2 : v₀ ≤ 2) :
+    let tr := amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀
+    (∀ k : ℕ, 1 ≤ (tr (3 * k)).2.1 ∧ (tr (3 * k)).2.1 ≤ 2) ∧
+    (∀ k : ℕ, (tr (3 * (k + 1))).1 - (tr (3 * k)).1 ≤ -(η / (3 + ε))) ∧
+    (∀ k : ℕ, (tr (3 * k)).1 ≤ x₀ - (η / (3 + ε)) * (k : ℝ)) ∧
+    Tendsto (fun k : ℕ => (tr (3 * k)).1) atTop atBot
+
+theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
+    (hn : 0 < n) (hT : 0 < T)
+    (f : (Fin d → ℝ) → ℝ) (gradF : (Fin d → ℝ) → (Fin d → ℝ))
+    (g : Fin n → (Fin d → ℝ) → (Fin d → ℝ))
+    {fMin L G σ β₁ β₂ ε η : ℝ}
+    (hL_nn : 0 ≤ L) (hG_nn : 0 ≤ G)
+    (hβ1_0 : 0 ≤ β₁) (hβ1_1 : β₁ < 1)
+    (hβ2_0 : 0 ≤ β₂) (hβ2_1 : β₂ < 1)
+    (hε : 0 < ε) (hη : 0 < η)
+    (hf_lo : ∀ x, fMin ≤ f x)
+    (hL_desc : ∀ x y, f y ≤ f x + vdot (gradF x) (y - x) + (L / 2) * sqNorm (y - x))
+    (hL_lip : ∀ x y, sqNorm (gradF y - gradF x) ≤ L ^ 2 * sqNorm (y - x))
+    (hunbias : ∀ x i, ∑ j : Fin n, g j x i = (n : ℝ) * gradF x i)
+    (hGb : ∀ j x i, |g j x i| ≤ G)
+    (hvar : ∀ x, ∑ j : Fin n, sqNorm (g j x - gradF x) ≤ (n : ℝ) * σ ^ 2)
+    (hη_L1 : L * η * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 8)
+    (hη_L2 : L * (β₁ / (1 - β₁)) * η * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 2)
+    (x₀ : Fin d → ℝ) :
+    let pLo := 1 / (G + ε)
+    let pHi := 1 / ε
+    let α := β₁ / (1 - β₁)
+    (1 / (T : ℝ)) * ∑ t : Fin T,
+      expFinNT (fun ω : Fin T → Fin n => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
+      4 * (f x₀ - fMin) / (η * pLo * T) +
+      4 * (d : ℝ) * (pHi - pLo) * (3 * α * G ^ 2 + L * α ^ 2 * η * pHi * G ^ 2) / (pLo * T) +
+      4 * η * (L * pHi ^ 2 + L ^ 2 * α ^ 2 * η * pHi ^ 4 / (2 * pLo)) / pLo * σ ^ 2
+
+theorem amsgrad_delayed_deterministic_conv {d T : ℕ} (hT : 0 < T)
+    (f : (Fin d → ℝ) → ℝ) (gradF : (Fin d → ℝ) → (Fin d → ℝ))
+    {fMin L G β₁ β₂ ε η : ℝ}
+    (hL_nn : 0 ≤ L) (hG_nn : 0 ≤ G)
+    (hβ1_0 : 0 ≤ β₁) (hβ1_1 : β₁ < 1)
+    (hβ2_0 : 0 ≤ β₂) (hβ2_1 : β₂ < 1)
+    (hε : 0 < ε) (hη : 0 < η)
+    (hf_lo : ∀ x, fMin ≤ f x)
+    (hL_desc : ∀ x y, f y ≤ f x + vdot (gradF x) (y - x) + (L / 2) * sqNorm (y - x))
+    (hL_lip : ∀ x y, sqNorm (gradF y - gradF x) ≤ L ^ 2 * sqNorm (y - x))
+    (hGb : ∀ x i, |gradF x i| ≤ G)
+    (hη_L1 : L * η * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 8)
+    (hη_L2 : L * (β₁ / (1 - β₁)) * η * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 2)
+    (x₀ : Fin d → ℝ) :
+    let pLo := 1 / (G + ε)
+    let pHi := 1 / ε
+    let α := β₁ / (1 - β₁)
+    (1 / (T : ℝ)) * ∑ t : Fin T,
+      sqNorm (gradF (amsRun (T
+
+theorem o53_stoch_adam_rkk_signgd_witness :
+    (∀ t : ℕ, quadLoss H5 (signGDVecIter H5 10 ![5, -5] t) = 25) ∧
+    (∀ k : ℕ, (k : ℝ) / 5 ≤ (adam1DNd rkkSeq (1 / 4) (1 / 10) 1 0 1 (3 * k)).1) ∧
+    (∀ k : ℕ, (amsgrad1D rkkSeq (1 / 4) (1 / 10) 1 0 1 1 (3 * k)).1 ≤ -(10 / 31 : ℝ) * k) ∧
+    (0 < (3 - 1 : ℝ) * (1 * (1 / (1 + 1 / 10))) - 1 * (3 / (3 + 1 / 10))) ∧
+    (∀ T : ℕ, 0 < T →
+      let f : (Fin 2 → ℝ) → ℝ := fun x => 2 - Real.cos (x 0) - Real.cos (x 1)
+      let gradF : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun x => ![Real.sin (x 0), Real.sin (x 1)]
+      let g : Fin 2 → (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun j x =>
+        ![Real.sin (x 0) + (if j = 0 then (1 / 2 : ℝ) else -1 / 2), Real.sin (x 1)]
+      let x0 : Fin 2 → ℝ := ![Real.pi / 2, Real.pi / 2]
+      f x0 = 2 ∧
+      (1 / (T : ℝ)) * ∑ t : Fin T,
+        expFinNT (fun ω : Fin T → Fin 2 => sqNorm (gradF (amsRun g (1 / 2) (1 / 2) 1 (1 / 50) x0 ω t.val).x)) ≤
+        1082 / T + 1 / 10)
 
 ```
 

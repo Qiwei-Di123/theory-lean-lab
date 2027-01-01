@@ -20,14 +20,125 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0fb32ac`, committed `2027-01-01 04:19:50 +0000`)
-- **Generated**: `2027-01-01 04:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 327 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `327` Lean files (`346,529` lines), **`2363`** public `theorem` declarations, **`1722`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=56 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `20537f3`, committed `2027-01-01 05:28:52 +0000`)
+- **Generated**: `2027-01-01 05:35 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 328 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `328` Lean files (`348,053` lines), **`2371`** public `theorem` declarations, **`1752`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=57 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O53` — O53 (`O-3` | `O42 × O38`): — `ε = 0` SignGD Non-Commuting Absorbing Ball & Period-2 Cycle, — Reddi–Kale–Kumar (2018) Non-Delayed Adam Failure vs. `AMSGrad` Rescue, — and Global Non
+*File*: `TheoryLab/NNSubRiemannian/O53StochasticAMSGradRKKAndSignGD.lean` (1524 lines | 8 theorems, 30 lemmas, 17 defs)
+
+**Definitions**: `vdot`, `sqNorm`, `l1Norm`, `quadLoss`, `matL1`, `sgnR`, `signGDVecStep`, `signGDVecIter`, `H5`, `rkkSeq`, `adam1DNd`, `amsgrad1D`, `expFinNT`, `AMSState`, `amsPrec`, `amsStep`, `amsRun`
+
+```lean
+theorem signGD_noncommuting_absorbing_ball {d : ℕ} (hd : 0 < d)
+    {H : Matrix (Fin d) (Fin d) ℝ} (hSym : Hᵀ = H)
+    {μ L η : ℝ} (hμ : 0 < μ) (hL : μ ≤ L) (hη : 0 < η)
+    (hlo : ∀ x, μ * sqNorm x ≤ vdot x (H.mulVec x))
+    (hhi : ∀ x, vdot x (H.mulVec x) ≤ L * sqNorm x)
+    (x₀ : Fin d → ℝ) :
+    let B := matL1 H
+    let R := (L / (2 * μ ^ 2)) * η ^ 2 * B ^ 2 + (η ^ 2 / 2) * B
+    (∀ x, quadLoss H x ≤ R → quadLoss H (signGDVecStep H η x) ≤ R) ∧
+    (∃ T : ℕ, ∀ t ≥ T, quadLoss H (signGDVecIter H η x₀ t) ≤ R)
+
+theorem signGD_noncommuting_period2_cycle {η : ℝ} (hη : 0 < η) :
+    let x0 : Fin 2 → ℝ := ![η / 2, -(η / 2)]
+    let x1 : Fin 2 → ℝ := ![-(η / 2), η / 2]
+    H5ᵀ = H5 ∧
+    (∀ k : ℕ, signGDVecIter H5 η x0 (2 * k) = x0 ∧
+      signGDVecIter H5 η x0 (2 * k + 1) = x1) ∧
+    (∀ t : ℕ, quadLoss H5 (signGDVecIter H5 η x0 t) = η ^ 2 / 4)
+
+theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 10) (hη : 0 < η) (hv1 : 1 ≤ v₀) (hv2 : v₀ ≤ 2) :
+    let tr := adam1DNd rkkSeq (1 / 4) ε η x₀ v₀
+    (∀ k : ℕ, 1 ≤ (tr (3 * k)).2 ∧ (tr (3 * k)).2 ≤ 2) ∧
+    (∀ k : ℕ, η / 5 ≤ (tr (3 * (k + 1))).1 - (tr (3 * k)).1) ∧
+    (∀ k : ℕ, x₀ + (η / 5) * (k : ℝ) ≤ (tr (3 * k)).1) ∧
+    Tendsto (fun k : ℕ => (tr (3 * k)).1) atTop atTop
+
+theorem rkk_adam_beta2_zero_all_C {C : ℕ} (hC : 3 ≤ C) {η ε : ℝ}
+    (hη : 0 < η) (hε : 0 ≤ ε) (hε_hi : ε < (C : ℝ) * ((C : ℝ) - 2)) :
+    let net := ((C : ℝ) - 1) * (η * (1 / (1 + ε))) - η * ((C : ℝ) / ((C : ℝ) + ε))
+    0 < net
+
+theorem rkk_amsgrad_rescue {ε η x₀ v₀ : ℝ}
+    (hε0 : 0 ≤ ε) (hη : 0 < η) (hv1 : 1 ≤ v₀) (hv2 : v₀ ≤ 2) :
+    let tr := amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀
+    (∀ k : ℕ, 1 ≤ (tr (3 * k)).2.1 ∧ (tr (3 * k)).2.1 ≤ 2) ∧
+    (∀ k : ℕ, (tr (3 * (k + 1))).1 - (tr (3 * k)).1 ≤ -(η / (3 + ε))) ∧
+    (∀ k : ℕ, (tr (3 * k)).1 ≤ x₀ - (η / (3 + ε)) * (k : ℝ)) ∧
+    Tendsto (fun k : ℕ => (tr (3 * k)).1) atTop atBot
+
+theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
+    (hn : 0 < n) (hT : 0 < T)
+    (f : (Fin d → ℝ) → ℝ) (gradF : (Fin d → ℝ) → (Fin d → ℝ))
+    (g : Fin n → (Fin d → ℝ) → (Fin d → ℝ))
+    {fMin L G σ β₁ β₂ ε η : ℝ}
+    (hL_nn : 0 ≤ L) (hG_nn : 0 ≤ G)
+    (hβ1_0 : 0 ≤ β₁) (hβ1_1 : β₁ < 1)
+    (hβ2_0 : 0 ≤ β₂) (hβ2_1 : β₂ < 1)
+    (hε : 0 < ε) (hη : 0 < η)
+    (hf_lo : ∀ x, fMin ≤ f x)
+    (hL_desc : ∀ x y, f y ≤ f x + vdot (gradF x) (y - x) + (L / 2) * sqNorm (y - x))
+    (hL_lip : ∀ x y, sqNorm (gradF y - gradF x) ≤ L ^ 2 * sqNorm (y - x))
+    (hunbias : ∀ x i, ∑ j : Fin n, g j x i = (n : ℝ) * gradF x i)
+    (hGb : ∀ j x i, |g j x i| ≤ G)
+    (hvar : ∀ x, ∑ j : Fin n, sqNorm (g j x - gradF x) ≤ (n : ℝ) * σ ^ 2)
+    (hη_L1 : L * η * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 8)
+    (hη_L2 : L * (β₁ / (1 - β₁)) * η * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 2)
+    (x₀ : Fin d → ℝ) :
+    let pLo := 1 / (G + ε)
+    let pHi := 1 / ε
+    let α := β₁ / (1 - β₁)
+    (1 / (T : ℝ)) * ∑ t : Fin T,
+      expFinNT (fun ω : Fin T → Fin n => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
+      4 * (f x₀ - fMin) / (η * pLo * T) +
+      4 * (d : ℝ) * (pHi - pLo) * (3 * α * G ^ 2 + L * α ^ 2 * η * pHi * G ^ 2) / (pLo * T) +
+      4 * η * (L * pHi ^ 2 + L ^ 2 * α ^ 2 * η * pHi ^ 4 / (2 * pLo)) / pLo * σ ^ 2
+
+theorem amsgrad_delayed_deterministic_conv {d T : ℕ} (hT : 0 < T)
+    (f : (Fin d → ℝ) → ℝ) (gradF : (Fin d → ℝ) → (Fin d → ℝ))
+    {fMin L G β₁ β₂ ε η : ℝ}
+    (hL_nn : 0 ≤ L) (hG_nn : 0 ≤ G)
+    (hβ1_0 : 0 ≤ β₁) (hβ1_1 : β₁ < 1)
+    (hβ2_0 : 0 ≤ β₂) (hβ2_1 : β₂ < 1)
+    (hε : 0 < ε) (hη : 0 < η)
+    (hf_lo : ∀ x, fMin ≤ f x)
+    (hL_desc : ∀ x y, f y ≤ f x + vdot (gradF x) (y - x) + (L / 2) * sqNorm (y - x))
+    (hL_lip : ∀ x y, sqNorm (gradF y - gradF x) ≤ L ^ 2 * sqNorm (y - x))
+    (hGb : ∀ x i, |gradF x i| ≤ G)
+    (hη_L1 : L * η * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 8)
+    (hη_L2 : L * (β₁ / (1 - β₁)) * η * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 2)
+    (x₀ : Fin d → ℝ) :
+    let pLo := 1 / (G + ε)
+    let pHi := 1 / ε
+    let α := β₁ / (1 - β₁)
+    (1 / (T : ℝ)) * ∑ t : Fin T,
+      sqNorm (gradF (amsRun (T
+
+theorem o53_stoch_adam_rkk_signgd_witness :
+    (∀ t : ℕ, quadLoss H5 (signGDVecIter H5 10 ![5, -5] t) = 25) ∧
+    (∀ k : ℕ, (k : ℝ) / 5 ≤ (adam1DNd rkkSeq (1 / 4) (1 / 10) 1 0 1 (3 * k)).1) ∧
+    (∀ k : ℕ, (amsgrad1D rkkSeq (1 / 4) (1 / 10) 1 0 1 1 (3 * k)).1 ≤ -(10 / 31 : ℝ) * k) ∧
+    (0 < (3 - 1 : ℝ) * (1 * (1 / (1 + 1 / 10))) - 1 * (3 / (3 + 1 / 10))) ∧
+    (∀ T : ℕ, 0 < T →
+      let f : (Fin 2 → ℝ) → ℝ := fun x => 2 - Real.cos (x 0) - Real.cos (x 1)
+      let gradF : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun x => ![Real.sin (x 0), Real.sin (x 1)]
+      let g : Fin 2 → (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun j x =>
+        ![Real.sin (x 0) + (if j = 0 then (1 / 2 : ℝ) else -1 / 2), Real.sin (x 1)]
+      let x0 : Fin 2 → ℝ := ![Real.pi / 2, Real.pi / 2]
+      f x0 = 2 ∧
+      (1 / (T : ℝ)) * ∑ t : Fin T,
+        expFinNT (fun ω : Fin T → Fin 2 => sqNorm (gradF (amsRun g (1 / 2) (1 / 2) 1 (1 / 50) x0 ω t.val).x)) ≤
+        1082 / T + 1 / 10)
+
+```
 
 ### `A49` — A49 (`A-4` | `A48`): — `SwiGLU` Conditional-Selection Sign-Asymmetry Dichotomy, — Phase-0 Escape from `s₀ = 0` (`∀ c₀ > 0, s₀ ≥ 0`), and Wrong-Sign `L > 1/8` Linear-Collapse Trap
 *File*: `TheoryLab/NNSubRiemannian/A49SwiGLUSignDichotomyAndPhase0.lean` (729 lines | 7 theorems, 2 lemmas, 6 defs)
@@ -626,101 +737,5 @@ theorem a48_swiglu_witness :
     4 ≤ condSelHessCC (Real.sqrt (condSelOptU 4)) 4 ∧
     (∀ c s : Fin 2 → ℝ, multiCondSelLoss ![2, 1] c s =
       4 * condSelLoss (c 0) (s 0) + condSelLoss (c 1) (s 1))
-
-```
-
-### `D48` — D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End-to-End Sample-Covariance Ridge Excess-Risk Stability
-*File*: `TheoryLab/NNSubRiemannian/D48WishartConcentrationAndRidgeStability.lean` (1400 lines | 11 theorems, 5 lemmas, 2 defs)
-
-**Definitions**: `matOfVec`, `sampleCov`
-
-```lean
-theorem lintegral_exp_chiSq_stdGaussMeasure (n : ℕ) {t : ℝ} (ht : t < 1 / 2) :
-    ∫⁻ z : Fin n → ℝ, ENNReal.ofReal (Real.exp (t * sqNormVec z)) ∂stdGaussMeasure n =
-      ENNReal.ofReal (Real.exp (-((n : ℝ) / 2) * Real.log (1 - 2 * t)))
-
-theorem stdGaussMeasure_chiSq_upper_tail (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
-    stdGaussMeasure n {z : Fin n → ℝ |
-      2 * Real.sqrt ((n : ℝ) * x) + 2 * x ≤ sqNormVec z - (n : ℝ)} ≤
-      ENNReal.ofReal (Real.exp (-x))
-
-theorem stdGaussMeasure_chiSq_lower_tail {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 ≤ x) :
-    stdGaussMeasure n {z : Fin n → ℝ |
-      sqNormVec z - (n : ℝ) ≤ -2 * Real.sqrt ((n : ℝ) * x)} ≤
-      ENNReal.ofReal (Real.exp (-x))
-
-theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {u : Fin p → ℝ} (hu : sqNormVec u = 1) {x : ℝ} (hx : 0 ≤ x) :
-    let t : ℝ := 2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ)
-    stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
-      t < |dotProduct u ((sampleCov n p (matOfVec n p z) - 1).mulVec u)|} ≤
-      ENNReal.ofReal (2 * Real.exp (-x))
-
-theorem exists_sphere_quarter_net (p : ℕ) :
-    ∃ N : Finset (Fin p → ℝ),
-      (∀ u ∈ N, euclNorm u = 1) ∧
-      (∀ v : Fin p → ℝ, euclNorm v = 1 → ∃ u ∈ N, euclNorm (v - u) ≤ 1 / 4) ∧
-      (N.card : ℝ) ≤ 9 ^ p
-
-theorem opNormLe_of_quarter_net {p : ℕ} {M : Matrix (Fin p) (Fin p) ℝ}
-    (hM : M.IsSymm) {N : Finset (Fin p → ℝ)}
-    (hNu : ∀ u ∈ N, euclNorm u = 1)
-    (hcov : ∀ v : Fin p → ℝ, euclNorm v = 1 → ∃ u ∈ N, euclNorm (v - u) ≤ 1 / 4)
-    {η : ℝ} (hη : 0 ≤ η) (hnet : ∀ u ∈ N, |dotProduct u (M.mulVec u)| ≤ η) :
-    OpNormLe M (2 * η)
-
-theorem wishart_isotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {s : ℝ} (hs : 0 ≤ s) :
-    let x : ℝ := (p : ℝ) * Real.log 9 + s
-    let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
-    stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
-      ¬ OpNormLe (sampleCov n p (matOfVec n p z) - 1) ε} ≤
-      ENNReal.ofReal (2 * Real.exp (-s))
-
-theorem wishart_anisotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
-    {L : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) {s : ℝ} (hs : 0 ≤ s) :
-    ∃ B : Matrix (Fin p) (Fin p) ℝ,
-      B.IsSymm ∧ B * B = Sig ∧
-      let x : ℝ := (p : ℝ) * Real.log 9 + s
-      let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
-      stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
-        ¬ OpNormLe (sampleCov n p (matOfVec n p z * B) - Sig) (L * ε)} ≤
-        ENNReal.ofReal (2 * Real.exp (-s))
-
-theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
-    {L lam s : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hlam : 0 < lam) (hs : 0 ≤ s)
-    (w : Fin p → ℝ) :
-    ∃ B : Matrix (Fin p) (Fin p) ℝ,
-      B.IsSymm ∧ B * B = Sig ∧
-      let x : ℝ := (p : ℝ) * Real.log 9 + s
-      let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
-      ENNReal.ofReal (1 - 2 * Real.exp (-s)) ≤
-        stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
-          ∃ β βhat : Fin p → ℝ,
-            (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
-            (sampleCov n p (matOfVec n p z * B) + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βhat = w ∧
-            euclNorm (βhat - β) ≤ ((L * ε) / lam ^ 2) * euclNorm w ∧
-            0 ≤ dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ∧
-            dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ≤
-              L ^ 3 * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2}
-
-theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
-    ∫ z : Fin n → ℝ, (sqNormVec z / (n : ℝ) - 1) ^ 2 ∂stdGaussMeasure n = 2 / (n : ℝ)
-
-theorem d48_wishart_ridge_witness :
-    let x : ℝ := (2 : ℝ) * Real.log 9 + 2
-    let ε : ℝ := 2 * (2 * Real.sqrt (x / 1000) + 2 * x / 1000)
-    ε < 1 / 2 ∧
-    (∫ z : Fin 1000 → ℝ, (sqNormVec z / 1000 - 1) ^ 2 ∂stdGaussMeasure 1000 = 1 / 500) ∧
-    ∃ B : Matrix (Fin 2) (Fin 2) ℝ,
-      B.IsSymm ∧ B * B = Matrix.diagonal ![4, 1] ∧
-      ENNReal.ofReal (1 - 2 * Real.exp (-2)) ≤
-        stdGaussMeasure (1000 * 2) {z : Fin (1000 * 2) → ℝ |
-          ∃ β βhat : Fin 2 → ℝ,
-            (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
-            (sampleCov 1000 2 (matOfVec 1000 2 z * B) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
-            euclNorm (βhat - β) ≤ 2}
 
 ```
