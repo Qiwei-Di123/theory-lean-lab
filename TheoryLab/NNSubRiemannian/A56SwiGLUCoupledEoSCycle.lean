@@ -754,7 +754,8 @@ theorem condSel_2d_hess_exceeds_1d_eos_s2 :
       have h := pow_le_pow_left₀ (by linarith : 0 ≤ -siluDeriv (-2)) (by linarith : -siluDeriv (-2) ≤ 908 / 10000) 2
       rwa [neg_sq] at h
     have h1sum : siluDeriv 2 ^ 2 + siluDeriv (-2) ^ 2 ≤ 120 / 100 := by
-      norm_num at h1a h1b; linarith
+      have ha' : (10909 / 10000 : ℝ) ^ 2 + (908 / 10000 : ℝ) ^ 2 ≤ 120 / 100 := by norm_num
+      linarith [h1a, h1b, ha']
     have h1 : cStar ^ 2 * (siluDeriv 2 ^ 2 + siluDeriv (-2) ^ 2) ≤ (558 / 1000) * (120 / 100) :=
       mul_le_mul hc2_hi h1sum (add_nonneg (sq_nonneg _) (sq_nonneg _)) (by norm_num)
     have hcs_hi : cStar ^ 2 * silu 2 ≤ (558 / 1000) * (176160 / 100000) :=
@@ -811,10 +812,9 @@ lemma hasFDerivAt_condSelGDStep (η : ℝ) (p : ℝ × ℝ) :
     have hraw := hfst.mul ((((hc2.mul hsp).sub_const 1).mul hsp).add ((hc2.mul hsm).mul hsm))
     refine hraw.congr_fderiv (ContinuousLinearMap.ext fun ⟨u, v⟩ => ?_)
     simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-      ContinuousLinearMap.zero_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.smulRight_apply, smul_eq_mul, condSelHessCC, condSelHessCS,
-      Nat.cast_ofNat, pow_one]
+      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+      Function.comp_apply, Pi.mul_apply, Pi.add_apply, Pi.sub_apply,
+      smul_eq_mul, condSelHessCC, condSelHessCS, Nat.cast_ofNat, pow_one]
     ring
   have hgs : HasFDerivAt (fun q : ℝ × ℝ => condSelGradS q.1 q.2)
       (condSelHessCS p.1 p.2 • ContinuousLinearMap.fst ℝ ℝ ℝ +
@@ -829,9 +829,8 @@ lemma hasFDerivAt_condSelGDStep (η : ℝ) (p : ℝ × ℝ) :
     refine hraw.congr_fderiv (ContinuousLinearMap.ext fun ⟨u, v⟩ => ?_)
     simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-      ContinuousLinearMap.zero_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.smulRight_apply, smul_eq_mul, condSelHessCS, condSelHessSS,
-      Nat.cast_ofNat, pow_one]
+      Function.comp_apply, Pi.mul_apply, Pi.sub_apply,
+      smul_eq_mul, condSelHessCS, condSelHessSS, Nat.cast_ofNat, pow_one]
     ring
   have hf1 := hfst.sub (hgc.const_mul η)
   have hf2 := hsnd.sub (hgs.const_mul η)
@@ -1079,11 +1078,12 @@ private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
     (by linarith [hem0.1]) (by linarith [hem0.2]) (by norm_num)
     (gLo := 87462 / 100000) (gHi := 87508 / 100000)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  norm_num at hf0
   have hb0 := step_and_jac_bounds (c := p.1) (s := p.2) hc0 hc1 (by norm_num) hs0 hs1
-    (spLo := 1699 / 1000) (spHi := 1704 / 1000)
+    (spLo := 16989 / 10000) (spHi := 1704 / 1000)
     (smLo := -245 / 1000) (smHi := -242 / 1000)
     (sdpLo := 1086 / 1000) (sdpHi := 1089 / 1000)
-    (sdmLo := -89 / 1000) (sdmHi := -87 / 1000)
+    (sdmLo := -89 / 1000) (sdmHi := -86 / 1000)
     (sddLo := 58 / 1000) (sddHi := 60 / 1000)
     (by linarith [hf0.2.2.1]) (by linarith [hf0.2.2.2.1])
     (by linarith [hf0.2.2.2.2.1]) (by linarith [hf0.2.2.2.2.2.1])
@@ -1103,11 +1103,12 @@ private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
     (by linarith [hem1.1]) (by linarith [hem1.2]) (by norm_num)
     (gLo := 87910 / 100000) (gHi := 87990 / 100000)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  norm_num at hf1
   have hb1 := step_and_jac_bounds (c := p₁.1) (s := p₁.2) hp1_c0 hp1_c1 (by norm_num) hp1_s0 hp1_s1
     (spLo := 1744 / 1000) (spHi := 1752 / 1000)
     (smLo := -241 / 1000) (smHi := -238 / 1000)
     (sdpLo := 1088 / 1000) (sdpHi := 1092 / 1000)
-    (sdmLo := -91 / 1000) (sdmHi := -89 / 1000)
+    (sdmLo := -92 / 1000) (sdmHi := -88 / 1000)
     (sddLo := 51 / 1000) (sddHi := 53 / 1000)
     (by linarith [hf1.2.2.1]) (by linarith [hf1.2.2.2.1])
     (by linarith [hf1.2.2.2.2.1]) (by linarith [hf1.2.2.2.2.2.1])
@@ -1120,7 +1121,7 @@ private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
   · have h_a0 := hb0.2.2.1; have h_b0 := hb0.2.2.2.1; have h_d0 := hb0.2.2.2.2
     have h_a1 := hb1.2.2.1; have h_b1 := hb1.2.2.2.1; have h_d1 := hb1.2.2.2.2
     have h1 : |a1 * a0 + b1 * b0| ≤ 37 / 100 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
-    have h2 : |a1 * b0 + b1 * d0| ≤ 50 / 100 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+    have h2 : |a1 * b0 + b1 * d0| ≤ 51 / 100 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
     linarith
   · have h_a0 := hb0.2.2.1; have h_b0 := hb0.2.2.2.1; have h_d0 := hb0.2.2.2.2
     have h_a1 := hb1.2.2.1; have h_b1 := hb1.2.2.2.1; have h_d1 := hb1.2.2.2.2
@@ -1128,10 +1129,10 @@ private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
     have h2 : |b1 * b0 + d1 * d0| ≤ 91 / 100 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
     linarith
 
-/-- Center check: `dist (T^[2] p_c) p_c ≤ 1 / 10000` at `p_c = (63356/100000, 194455/100000)`. -/
+/-- Center check: `dist (T^[2] p_c) p_c ≤ 5 / 100000` at `p_c = (63356/100000, 194455/100000)`. -/
 private lemma center_disp_le :
     let pc : ℝ × ℝ := (63356 / 100000, 194455 / 100000)
-    dist ((condSelGDStep (3 / 5))^[2] pc) pc ≤ 1 / 10000 := by
+    dist ((condSelGDStep (3 / 5))^[2] pc) pc ≤ 5 / 100000 := by
   intro pc
   have hem0 := exp_neg_Icc_bounds (s := pc.2) (sLo := pc.2) (sHi := pc.2) le_rfl le_rfl (by norm_num) (by norm_num)
   dsimp only at hem0
@@ -1170,10 +1171,9 @@ private lemma center_disp_le :
     linarith [mul_le_mul hp1c2_lo hsp (by norm_num) (sq_nonneg _)]
   have hcs_hi : p1.1 ^ 2 * silu p1.2 - 1 ≤ (82962 / 100000 : ℝ) ^ 2 * (198713 / 100000 * (879441 / 1000000)) - 1 := by
     linarith [mul_le_mul hp1c2_hi hsp' (by linarith) (by norm_num)]
-  norm_num at hcs_lo hcs_hi
-  have hp2_c : |((condSelGDStep (3 / 5) p1).1 - pc.1)| ≤ 1 / 10000 := by
+  have hp2_c : |((condSelGDStep (3 / 5) p1).1 - pc.1)| ≤ 5 / 100000 := by
     dsimp only [condSelGDStep, condSelGradC]
-    have hA := mul_Icc_bounds hcs_lo hcs_hi (by norm_num) hsp hsp'
+    have hA := mul_Icc_bounds (a := p1.1 ^ 2 * silu p1.2 - 1) hcs_lo hcs_hi (by norm_num) hsp hsp'
     have hB_lo : (82961 / 100000 : ℝ) ^ 2 * (198712 / 100000 * (1 - 879441 / 1000000)) ^ 2 ≤ p1.1 ^ 2 * silu (-p1.2) ^ 2 := by
       have h2 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 198712 / 100000 * (1 - 879441 / 1000000))
         (show 198712 / 100000 * (1 - 879441 / 1000000) ≤ -silu (-p1.2) by linarith) 2
@@ -1188,9 +1188,9 @@ private lemma center_disp_le :
     have hsq_eq : p1.1 ^ 2 * silu (-p1.2) * silu (-p1.2) = p1.1 ^ 2 * silu (-p1.2) ^ 2 := by ring
     rw [hsq_eq, abs_le]
     constructor <;> nlinarith only [hp1_c.1, hp1_c.2, hA.1, hA.2, hB_lo, hB_hi]
-  have hp2_s : |((condSelGDStep (3 / 5) p1).2 - pc.2)| ≤ 1 / 10000 := by
+  have hp2_s : |((condSelGDStep (3 / 5) p1).2 - pc.2)| ≤ 5 / 100000 := by
     dsimp only [condSelGDStep, condSelGradS]
-    have hA := mul_Icc_bounds hcs_lo hcs_hi (by norm_num) hsdp hsdp'
+    have hA := mul_Icc_bounds (a := p1.1 ^ 2 * silu p1.2 - 1) hcs_lo hcs_hi (by norm_num) hsdp hsdp'
     have hprod_lo : (198712 / 100000 * (1 - 879441 / 1000000)) *
         ((1 - 879437 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1)) ≤ silu (-p1.2) * siluDeriv (-p1.2) := by
       have hm := mul_le_mul (show 198712 / 100000 * (1 - 879441 / 1000000) ≤ -silu (-p1.2) by linarith)
@@ -1212,7 +1212,7 @@ private lemma center_disp_le :
       rw [mul_assoc]; exact mul_le_mul hp1c2_hi hprod_hi (by linarith) (by norm_num)
     norm_num at hA hB_lo hB_hi
     rw [abs_le]; constructor <;> nlinarith only [hp1_s.1, hp1_s.2, hp1c2_lo, hp1c2_hi, hA.1, hA.2, hB_lo, hB_hi]
-  change dist (condSelGDStep (3 / 5) p1) pc ≤ 1 / 10000
+  change dist (condSelGDStep (3 / 5) p1) pc ≤ 5 / 100000
   rw [Prod.dist_eq, max_le_iff, Real.dist_eq, Real.dist_eq]
   exact ⟨hp2_c, hp2_s⟩
 
@@ -1348,9 +1348,9 @@ theorem condSel_coupled_2d_period2_eos_attractor :
   have hmaps : Set.MapsTo F B₀ B₀ := fun p hp => by
     rw [Metric.mem_closedBall]
     calc dist (F p) pc ≤ dist (F p) (F pc) + dist (F pc) pc := dist_triangle _ _ _
-      _ ≤ (97 / 100 : ℝ) * dist p pc + 1 / 10000 :=
+      _ ≤ (97 / 100 : ℝ) * dist p pc + 5 / 100000 :=
           add_le_add (hF_lip p hp pc hpc_mem) center_disp_le
-      _ ≤ (97 / 100 : ℝ) * (1 / 500) + 1 / 10000 := by
+      _ ≤ (97 / 100 : ℝ) * (1 / 500) + 5 / 100000 := by
           linarith [Metric.mem_closedBall.mp hp]
       _ ≤ 1 / 500 := by norm_num
   haveI : CompleteSpace B₀ := (Metric.isClosed_closedBall (x := pc) (ε := (1 / 500 : ℝ))).completeSpace_coe
