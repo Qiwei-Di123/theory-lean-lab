@@ -267,7 +267,7 @@ private lemma dupLogitGDStep_two_step_neg {p r η : ℝ} (hp : 0 < p) (hr : 0 < 
       simpa using tendsto_const_nhds (x := (1 : ℝ)) |>.add h1
     have h3 : Tendsto (fun x : ℝ => (1 + Real.exp (-x))⁻¹) atTop (𝓝 1) := by
       simpa using h2.inv₀ (by norm_num : (1 : ℝ) ≠ 0)
-    exact h3.congr (fun x => by unfold selSigmoid; simp [one_div])
+    exact h3.congr (fun x => by unfold selSigmoid; simp)
   obtain ⟨M, hM⟩ := Filter.eventually_atTop.mp (hlim.eventually (Ioi_mem_nhds (by linarith : π + (1 - π) / 2 < 1)))
   set R : ℝ := max (max (Real.log (p / r) + 1) (M + 1)) (M + η + 1)
   have hR_gt : Real.log (p / r) < R :=
@@ -297,7 +297,7 @@ private lemma dupLogitGDStep_two_step_pos {p r η : ℝ} (hp : 0 < p) (hr : 0 < 
       tendsto_atTop_add_const_left atBot 1 h1
     have h3 : Tendsto (fun x : ℝ => (1 + Real.exp (-x))⁻¹) atBot (𝓝 0) :=
       tendsto_inv_atTop_zero.comp h2
-    exact h3.congr (fun x => by unfold selSigmoid; simp [one_div])
+    exact h3.congr (fun x => by unfold selSigmoid; simp)
   obtain ⟨M, hM⟩ := Filter.eventually_atBot.mp (hlim.eventually (Iio_mem_nhds (by linarith : 0 < π / 2)))
   set L : ℝ := min (min (Real.log (p / r) - 1) (M - 1)) (M - η - 1)
   have hL_lt : L < Real.log (p / r) :=
@@ -357,7 +357,7 @@ theorem dupLogitCE_asym_period2_iff {p r η : ℝ} (hp : 0 < p) (hr : 0 < r) (h�
       have hsub_t : Tendsto (fun x => x - δs) (𝓝[>] δs) (𝓝[>] 0) :=
         tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
           ((continuous_id.sub continuous_const).continuousAt.tendsto.mono_left nhdsWithin_le_nhds |>.trans (by simp))
-          (Filter.eventually_of_mem self_mem_nhdsWithin fun x hx => sub_pos.mpr hx)
+          (Filter.eventually_of_mem self_mem_nhdsWithin fun x hx => Set.mem_Ioi.mpr (sub_pos.mpr hx))
       exact (ht0.comp hsub_t).congr fun x => by
         simp only [Function.comp_apply, smul_eq_mul, add_sub_cancel, div_eq_inv_mul]
     obtain ⟨R, hR_gt, hR_neg⟩ := dupLogitGDStep_two_step_neg hp hr hη
@@ -403,6 +403,7 @@ theorem dupLogitCE_asym_period2_iff {p r η : ℝ} (hp : 0 < p) (hr : 0 < r) (h�
     have heq2 : a = b - η * (selSigmoid b - π) := hba_eq.symm
     set t : ℝ := (selSigmoid b - selSigmoid a) / 2
     have ht0 : 0 < t := by dsimp only [t]; linarith [selSigmoid_strictMono hab]
+    have hsum : selSigmoid a + selSigmoid b = 2 * π := by nlinarith
     have hsa : selSigmoid a = π - t := by dsimp only [t]; linarith
     have hsb : selSigmoid b = π + t := by dsimp only [t]; linarith
     have ht_hi : t < min π (1 - π) :=
@@ -411,7 +412,9 @@ theorem dupLogitCE_asym_period2_iff {p r η : ℝ} (hp : 0 < p) (hr : 0 < r) (h�
     have hlog_b : Real.log ((π + t) / (1 - π - t)) = b := by
       have := log_sig_ratio b; rw [hsb] at this; simpa [sub_sub] using this
     have hlog_a : Real.log ((π - t) / (1 - π + t)) = a := by
-      have := log_sig_ratio a; rw [hsa] at this; simpa [sub_sub] using this
+      have := log_sig_ratio a; rw [hsa] at this
+      have heq : 1 - (π - t) = 1 - π + t := by ring
+      rwa [heq] at this
     have hdiff : b - a = η * t := by dsimp only [t]; linarith
     rw [hlog_b, hlog_a, hdiff] at hsec
     have : 2 / (π * (1 - π)) * t < η * t := by simpa [mul_div_right_comm] using hsec
@@ -509,7 +512,7 @@ private lemma factoredDup_delta_band {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w
     let φ : ℝ → ℝ := fun s => (max 0 (A - δ s)) ^ 2
     have hφd : ∀ s : ℝ, HasDerivAt φ
         (2 * max 0 (A - δ s) * (Real.sqrt (c ^ 2 + 4 * δ s ^ 2) * (selSigmoid (δ s) - π))) s :=
-      fun s => (hasDerivAt_posPartSq_comp ((hasDerivAt_const s A).sub (hδ_ode' s))).congr_deriv (by ring)
+      fun s => (hasDerivAt_posPartSq_comp ((hasDerivAt_const s A).sub (hδ_ode' s))).congr_deriv (by simp only [Pi.sub_apply]; ring)
     have hanti : AntitoneOn φ (Set.Ici 0) :=
       antitoneOn_of_deriv_nonpos (convex_Ici 0)
         (fun s _ => (hφd s).continuousAt.continuousWithinAt)
@@ -558,6 +561,7 @@ private lemma factoredDup_delta_band {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w
     have hmax0 : max 0 (δ t - B) = 0 := sq_eq_zero_iff.mp (le_antisymm hle (sq_nonneg _))
     linarith [le_max_right 0 (δ t - B)]
 
+set_option maxHeartbeats 400000 in
 /-- **Global Factored Induction-Head Gradient-Flow Convergence (`C01 × E12` Hyperbola Law)**:
 For ALL `0 < r < p` (`δ* = log(p / r) > 0`), ALL nonnegative nonzero starts
 `α(0) ≥ 0, w(0) ≥ 0, (α(0), w(0)) ≠ (0, 0)` (including `w(0) = 0` or `α(0) = 0`!), and ANY
@@ -566,7 +570,6 @@ gradient-flow trajectory `(α, w)` on `ℝ`:
 2. `(δ(t) - δ*)² ≤ (δ(0) - δ*)² exp(-2 κ m_B t)` with explicit `κ, m_B > 0`;
 3. `δ(t) → δ*`, `L(α(t), w(t)) → binEntropy π`, and `(α(t), w(t)) → (α*, w*)` (unique nonnegative
    intersection of `α² - w² = c` and `α w = δ*`). -/
-set_option maxHeartbeats 400000 in
 theorem factoredDup_gf_global_conv {p r : ℝ} (hr : 0 < r) (hrp : r < p) (α w : ℝ → ℝ)
     (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
     (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
@@ -794,7 +797,7 @@ theorem factoredDup_balanced_log_escape {p r r₀ : ℝ} (hr : 0 < r) (hrp : r <
               (Real.exp ((δs / 2) * s) * ((δs / 2) * (δs - δ s) - 2 * δ s * (π - selSigmoid (δ s)))) s :=
             ((hasDerivAt_exp_mul (δs / 2) s).mul
               (((hasDerivAt_const s δs).sub (hδ_ode_nn s hs0)).congr_deriv (by ring))).congr_deriv
-              (by ring)
+              (by simp only [Pi.sub_apply]; ring)
           rw [hψd.deriv]
           have hlo : 0 ≤ δ s := le_trans (sq_nonneg r₀) (hδ_pos_ge s hs0)
           have hhi : δ s ≤ δs := hδ_le_s s hs0
@@ -1081,6 +1084,7 @@ theorem factoredDup_balanced_eos_instability {p r η : ℝ} (hr : 0 < r) (hrp : 
      fun h => by linarith [(div_lt_iff₀ (mul_pos hδs_pos hπp)).mp h]⟩,
     by dsimp only [ηc_fact, ηc_unfact]; field_simp [hδs_pos.ne', hπ0.ne', h1π.ne']⟩
 
+set_option maxHeartbeats 400000 in
 /-- **Global Balanced Factored Discrete-GD Convergence (All `r₀ > 0`, Both Below & Above `√δ*`)**:
 For ALL `0 < r < p` (`δ* = log(p / r) > 0`), ALL `r₀ > 0`, and ALL
 `0 < η ≤ 1 / (1 + max δ* (r₀²) / 2)`, proves `r_t → √δ*`, `r_t² → δ*`, and
@@ -1179,7 +1183,13 @@ theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hr
               nlinarith [sq_nonneg (selSigmoid (x ^ 2) - 1 / 2)]
             have h1 : η * (1 + r₀ ^ 2 / 2) ≤ 1 := by nlinarith [le_max_right δs (r₀ ^ 2)]
             have h2 : η * (selSigmoid (x ^ 2) - p / (p + r)) ≤ η * 1 := mul_le_mul_of_nonneg_left hs_bd hη0.le
-            have h3 : 2 * η * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2))) ≤ η * (r₀ ^ 2 / 2) := by nlinarith
+            have hsd_nn : 0 ≤ selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)) :=
+              mul_nonneg (selSigmoid_bounds (x ^ 2)).1.le (by linarith [(selSigmoid_bounds (x ^ 2)).2])
+            have h3 : 2 * η * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2))) ≤ η * (r₀ ^ 2 / 2) := by
+              have hprod : x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2))) ≤ r₀ ^ 2 * (1 / 4) :=
+                mul_le_mul hx_sq hsd hsd_nn (sq_nonneg r₀)
+              have hm := mul_le_mul_of_nonneg_left hprod (by linarith : 0 ≤ 2 * η)
+              linarith
             linarith
       have hstep : ∀ t : ℕ, xs ≤ seq t ∧ seq t ≤ r₀ ∧ seq (t + 1) ≤ seq t := by
         intro t; induction t with
