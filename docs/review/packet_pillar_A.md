@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d02c7d6`, committed `2027-01-01 11:43:10 +0000`)
-- **Generated**: `2027-01-01 11:48 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 338 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `338` Lean files (`358,333` lines), **`2457`** public `theorem` declarations, **`1815`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4c3601f`, committed `2027-01-01 12:07:42 +0000`)
+- **Generated**: `2027-01-01 12:13 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 339 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `339` Lean files (`359,232` lines), **`2462`** public `theorem` declarations, **`1825`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
 
 ---
-## All 51 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 52 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -5140,5 +5140,68 @@ theorem a51_coupled_soft_moe_witness :
      Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
      Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)) ∧
     (0 < softMoeGradR 100 1 (1 / 2) (-(1 / 2)) ∧ softMoeGradB 100 1 (1 / 2) (-(1 / 2)) < 0)
+
+```
+
+### `A52` — A52 (`A-5` | `A51`): — Off-Manifold Asymmetric Coupled Soft-Gate MoE (`r₀ ∈ ℝ, w₀ + w₁ ≠ 0`): — Global Discrete-GD Convergence, Exact Two-Sided `Θ(1/k)` Rate, and Role-Swap Counter
+*File*: `TheoryLab/NNSubRiemannian/A52OffManifoldSoftGateMoE.lean` (899 lines | 5 theorems, 10 lemmas, 0 defs)
+
+```lean
+theorem softMoeGDStep_uv (η r β w0 w1 : ℝ) :
+    let st' := softMoeGDStep η (r, β, w0, w1)
+    let u := r + β; let v := r - β
+    let s := (w0 + w1) / 2; let d := (w0 - w1) / 2
+    st'.1 + st'.2.1 = u + (η / 2) * d * (1 - s) * (1 - gateT u ^ 2) ∧
+    st'.1 - st'.2.1 = v - (η / 2) * d * (1 + s) * (1 - gateT v ^ 2) ∧
+    st'.2.2.1 = (1 - (η / 2) * (selSigmoid u + selSigmoid v)) * w0 +
+      (η / 2) * (selSigmoid u - selSigmoid v) ∧
+    st'.2.2.2 = (1 - (η / 2) * (2 - selSigmoid u - selSigmoid v)) * w1 -
+      (η / 2) * (selSigmoid u - selSigmoid v)
+
+theorem softMoeGDStep_box_invariant {η r β w0 w1 : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1) (hβ : 0 < β)
+    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
+    let st' := softMoeGDStep η (r, β, w0, w1)
+    0 < st'.2.2.1 ∧ st'.2.2.1 < 1 ∧ -1 < st'.2.2.2 ∧ st'.2.2.2 < 0 ∧
+    β ≤ st'.2.1 ∧ r + β ≤ st'.1 + st'.2.1 ∧ st'.1 - st'.2.1 ≤ r - β ∧
+    (w1 < w0 → β < st'.2.1 ∧ r + β < st'.1 + st'.2.1 ∧ st'.1 - st'.2.1 < r - β)
+
+theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1) (hβ0 : 0 < β0)
+    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
+    let st := softMoeGDIter η (r0, β0, w0, w1)
+    let u := fun k => (st k).1 + (st k).2.1
+    let v := fun k => (st k).1 - (st k).2.1
+    let W0 := fun k => (st k).2.2.1
+    let W1 := fun k => (st k).2.2.2
+    let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (W0 k) (W1 k)
+    (∀ k : ℕ, 0 ≤ W0 k ∧ W0 k ≤ 1 ∧ -1 ≤ W1 k ∧ W1 k ≤ 0 ∧ 0 < (st k).2.1 ∧
+      u k ≤ u (k + 1) ∧ v (k + 1) ≤ v k) ∧
+    Tendsto u atTop atTop ∧ Tendsto v atTop atBot ∧
+    Tendsto (fun k => (st k).2.1) atTop atTop ∧
+    Tendsto (fun k => (st k).2.1 - |(st k).1|) atTop atTop ∧
+    Tendsto W0 atTop (𝓝 1) ∧ Tendsto W1 atTop (𝓝 (-1)) ∧
+    Tendsto L atTop (𝓝 0)
+
+theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hβ0 : 0 < β0)
+    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
+    let st := softMoeGDIter η (r0, β0, w0, w1)
+    let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (st k).2.2.1 (st k).2.2.2
+    (∀ k : ℕ, 1 / (4 * (1 + Real.exp (r0 + β0) + 8 * η * (k : ℝ))) ≤ L k) ∧
+    (∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, L k ≤ C / ((k : ℝ) + 1))
+
+theorem a52_role_swap_and_witness :
+    (∀ η : ℝ, 0 < η →
+      let st1 := softMoeGDStep η (10, 1, 1, 1)
+      st1.2.2.1 < st1.2.2.2) ∧
+    (let st := softMoeGDIter (1 / 4) (100, 1, 1 / 2, 0)
+     let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (st k).2.2.1 (st k).2.2.2
+     Tendsto (fun k => (st k).2.1 - |(st k).1|) atTop atTop ∧
+     Tendsto (fun k => (st k).2.2.1) atTop (𝓝 1) ∧
+     Tendsto (fun k => (st k).2.2.2) atTop (𝓝 (-1)) ∧
+     Tendsto L atTop (𝓝 0) ∧
+     (∀ k : ℕ, 1 / (4 * (1 + Real.exp 101 + 2 * (k : ℝ))) ≤ L k) ∧
+     (∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, L k ≤ C / ((k : ℝ) + 1)))
 
 ```

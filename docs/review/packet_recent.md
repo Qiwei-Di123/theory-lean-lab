@@ -20,14 +20,77 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d02c7d6`, committed `2027-01-01 11:43:10 +0000`)
-- **Generated**: `2027-01-01 11:48 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 338 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `338` Lean files (`358,333` lines), **`2457`** public `theorem` declarations, **`1815`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4c3601f`, committed `2027-01-01 12:07:42 +0000`)
+- **Generated**: `2027-01-01 12:13 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 339 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `339` Lean files (`359,232` lines), **`2462`** public `theorem` declarations, **`1825`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A52` — A52 (`A-5` | `A51`): — Off-Manifold Asymmetric Coupled Soft-Gate MoE (`r₀ ∈ ℝ, w₀ + w₁ ≠ 0`): — Global Discrete-GD Convergence, Exact Two-Sided `Θ(1/k)` Rate, and Role-Swap Counter
+*File*: `TheoryLab/NNSubRiemannian/A52OffManifoldSoftGateMoE.lean` (899 lines | 5 theorems, 10 lemmas, 0 defs)
+
+```lean
+theorem softMoeGDStep_uv (η r β w0 w1 : ℝ) :
+    let st' := softMoeGDStep η (r, β, w0, w1)
+    let u := r + β; let v := r - β
+    let s := (w0 + w1) / 2; let d := (w0 - w1) / 2
+    st'.1 + st'.2.1 = u + (η / 2) * d * (1 - s) * (1 - gateT u ^ 2) ∧
+    st'.1 - st'.2.1 = v - (η / 2) * d * (1 + s) * (1 - gateT v ^ 2) ∧
+    st'.2.2.1 = (1 - (η / 2) * (selSigmoid u + selSigmoid v)) * w0 +
+      (η / 2) * (selSigmoid u - selSigmoid v) ∧
+    st'.2.2.2 = (1 - (η / 2) * (2 - selSigmoid u - selSigmoid v)) * w1 -
+      (η / 2) * (selSigmoid u - selSigmoid v)
+
+theorem softMoeGDStep_box_invariant {η r β w0 w1 : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1) (hβ : 0 < β)
+    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
+    let st' := softMoeGDStep η (r, β, w0, w1)
+    0 < st'.2.2.1 ∧ st'.2.2.1 < 1 ∧ -1 < st'.2.2.2 ∧ st'.2.2.2 < 0 ∧
+    β ≤ st'.2.1 ∧ r + β ≤ st'.1 + st'.2.1 ∧ st'.1 - st'.2.1 ≤ r - β ∧
+    (w1 < w0 → β < st'.2.1 ∧ r + β < st'.1 + st'.2.1 ∧ st'.1 - st'.2.1 < r - β)
+
+theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1) (hβ0 : 0 < β0)
+    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
+    let st := softMoeGDIter η (r0, β0, w0, w1)
+    let u := fun k => (st k).1 + (st k).2.1
+    let v := fun k => (st k).1 - (st k).2.1
+    let W0 := fun k => (st k).2.2.1
+    let W1 := fun k => (st k).2.2.2
+    let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (W0 k) (W1 k)
+    (∀ k : ℕ, 0 ≤ W0 k ∧ W0 k ≤ 1 ∧ -1 ≤ W1 k ∧ W1 k ≤ 0 ∧ 0 < (st k).2.1 ∧
+      u k ≤ u (k + 1) ∧ v (k + 1) ≤ v k) ∧
+    Tendsto u atTop atTop ∧ Tendsto v atTop atBot ∧
+    Tendsto (fun k => (st k).2.1) atTop atTop ∧
+    Tendsto (fun k => (st k).2.1 - |(st k).1|) atTop atTop ∧
+    Tendsto W0 atTop (𝓝 1) ∧ Tendsto W1 atTop (𝓝 (-1)) ∧
+    Tendsto L atTop (𝓝 0)
+
+theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hβ0 : 0 < β0)
+    (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
+    let st := softMoeGDIter η (r0, β0, w0, w1)
+    let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (st k).2.2.1 (st k).2.2.2
+    (∀ k : ℕ, 1 / (4 * (1 + Real.exp (r0 + β0) + 8 * η * (k : ℝ))) ≤ L k) ∧
+    (∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, L k ≤ C / ((k : ℝ) + 1))
+
+theorem a52_role_swap_and_witness :
+    (∀ η : ℝ, 0 < η →
+      let st1 := softMoeGDStep η (10, 1, 1, 1)
+      st1.2.2.1 < st1.2.2.2) ∧
+    (let st := softMoeGDIter (1 / 4) (100, 1, 1 / 2, 0)
+     let L := fun k => softMoeSwitchLoss (st k).1 (st k).2.1 (st k).2.2.1 (st k).2.2.2
+     Tendsto (fun k => (st k).2.1 - |(st k).1|) atTop atTop ∧
+     Tendsto (fun k => (st k).2.2.1) atTop (𝓝 1) ∧
+     Tendsto (fun k => (st k).2.2.2) atTop (𝓝 (-1)) ∧
+     Tendsto L atTop (𝓝 0) ∧
+     (∀ k : ℕ, 1 / (4 * (1 + Real.exp 101 + 2 * (k : ℝ))) ≤ L k) ∧
+     (∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, L k ≤ C / ((k : ℝ) + 1)))
+
+```
 
 ### `O56` — O56 (`O-4` | `O49 × O50`): — Optimal Importance Sampling & Non-Convex `μ`-PL `SVRG` Global Linear Convergence — (Exact Finite-Sum Variance Minimization, Zero Noise Floor & `O(n + n
 *File*: `TheoryLab/NNSubRiemannian/O56ImportanceSamplingSVRG.lean` (1136 lines | 13 theorems, 21 lemmas, 16 defs)
@@ -575,57 +638,5 @@ theorem o55_bilinear_critical_and_unbalanced_witness :
      (∀ t : ℕ, |bilinearRes (9 / 10) (traj t).1 (traj t).2| < 1) ∧
      Tendsto (fun t => bilinearRes (9 / 10) (traj t).1 (traj t).2) atTop (nhds 0) ∧
      Tendsto (fun t => bilinearVecLoss (9 / 10) (traj t).1 (traj t).2) atTop (nhds 0))
-
-```
-
-### `M43` — M43 (`M-4` | `M32 × M42`): — Exact Discrete 1D ReLU Neural-Net NTK `a = 4` Eigenvalue Law (`Θ(m^{-4})` via Courant–Fischer), — First-Principles `Θ(t^{-(b-1)/4})` Scaling Law & 2× H
-*File*: `TheoryLab/NNSubRiemannian/M43ReLUNTKEigenScaling.lean` (969 lines | 4 theorems, 9 lemmas, 0 defs)
-
-```lean
-theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
-    ∃ (lam : ℕ → ℝ) (u : Fin N → (Fin N → ℝ)),
-      (∀ i j, dotProduct (u i) (u j) = if i = j then 1 else 0) ∧
-      (∀ k : Fin N, (reluMat N * (reluMat N)ᵀ).mulVec (u k) =
-        ((2 * (N : ℝ) + 1) ^ 4 * lam (k.val + 1)) • u k) ∧
-      (∀ k₁ k₂ : Fin N, k₁ ≤ k₂ → lam (k₂.val + 1) ≤ lam (k₁.val + 1)) ∧
-      (∀ m ∈ Finset.Icc 1 N,
-        (1 / (10000 * Real.pi ^ 4)) * (m : ℝ) ^ (-(4 : ℝ)) ≤ lam m ∧
-        lam m ≤ 16 * (m : ℝ) ^ (-(4 : ℝ)))
-
-theorem relu_ntk_emergent_scaling {N : ℕ} {b : ℝ} (hN : 1 ≤ N) (hb : 1 < b) :
-    ∃ (lam : ℕ → ℝ) (u : Fin N → (Fin N → ℝ)),
-      (∀ i j, dotProduct (u i) (u j) = if i = j then 1 else 0) ∧
-      (∀ k : Fin N, (reluMat N * (reluMat N)ᵀ).mulVec (u k) =
-        ((2 * (N : ℝ) + 1) ^ 4 * lam (k.val + 1)) • u k) ∧
-      let cSq : ℕ → ℝ := fun m => (m : ℝ) ^ (-b)
-      let γ : ℝ := (b - 1) / 4
-      let p : ℕ := Nat.ceil (b / 4)
-      let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
-      let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * 4 - b + 1) +
-          (1 + 1 / (b - 1))
-      let κ_lo : ℝ := 1 / (10000 * Real.pi ^ 4)
-      let κ_hi : ℝ := 16
-      (∀ m ∈ Finset.Icc 1 N, κ_lo * (m : ℝ) ^ (-(4 : ℝ)) ≤ lam m ∧ lam m ≤ κ_hi * (m : ℝ) ^ (-(4 : ℝ))) ∧
-      (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_lo * t →
-        generalSpectralLoss lam cSq N t ≤ c_hi * (κ_lo * t) ^ (-γ)) ∧
-      (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_hi * t → 2 * Nat.ceil ((κ_hi * t) ^ (1 / (4 : ℝ))) ≤ N →
-        c_lo * (κ_hi * t) ^ (-γ) ≤ generalSpectralLoss lam cSq N t)
-
-theorem relu_vs_heaviside_scaling_separation {b t : ℝ} (hb : 1 < b) (ht : 1 < t) :
-    let γ_relu : ℝ := (b - 1) / 4
-    let γ_heav : ℝ := (b - 1) / 2
-    0 < γ_relu ∧ γ_relu = γ_heav / 2 ∧ γ_relu < γ_heav ∧
-      t ^ (-γ_heav) < t ^ (-γ_relu)
-
-theorem m43_relu_ntk_eigen_scaling_witness :
-    (dotProduct ((diffMat 4).mulVec (![0, 1, 2, 0] : Fin 4 → ℝ))
-      ((diffMat 4).mulVec (![0, 1, 2, 0] : Fin 4 → ℝ)) =
-      dotProduct (((diffMat 4)ᵀ).mulVec (![0, 1, 2, 0] : Fin 4 → ℝ))
-        (((diffMat 4)ᵀ).mulVec (![0, 1, 2, 0] : Fin 4 → ℝ))) ∧
-    (∃ lam : ℕ → ℝ,
-      1 / (10000 * Real.pi ^ 4) ≤ lam 1 ∧ lam 1 ≤ 16 ∧
-      1 / (2560000 * Real.pi ^ 4) ≤ lam 4 ∧ lam 4 ≤ 1 / 16) ∧
-    (((5 : ℝ) - 1) / 4 = 1 ∧ ((5 : ℝ) - 1) / 2 = 2 ∧
-      (1 : ℝ) < 2 ∧ (2 : ℝ) ^ (-(2 : ℝ)) < (2 : ℝ) ^ (-(1 : ℝ)))
 
 ```

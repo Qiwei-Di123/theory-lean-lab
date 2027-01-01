@@ -9852,12 +9852,16 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 ---
 
-## ⏳ 交接便签（`2027-01-01 11:48 UTC` — 本轮 50 分钟优雅收尾，库保持 100% 绿灯状态）
-- **本轮已完成并 100% 验真、审计、入盘、记表（2 个旗舰模块）**：
-  1. **`D51`（`D-4`）**：commit `8a758db` · CI `53129789900`（`8082/8082`、`337` 文件、`4246` 声明、`11/11` 公理干净、`MINOR_DIFF`）· Drive `10td6JWjKTU7pdUaxpBKL4TvALQlu6OXz`
-  2. **`O56`（`O-4`）**：commit `f714213` · CI `53131621463`（`8083/8083`、`338` 文件、`4283` 声明、`37/37` 公理干净、`MINOR_DIFF`）· Drive `1MWp0VeQ66IhjzvHkR_VeN2MAFTbXXQW8`
-- **已预写并停放在 `docs/drafts/` 的 3 份零 `sorry` / 零 `admit` / 零 `axiom` 草案（下一轮直接按 `A52 → M45 → D52` 顺序迁入 `TheoryLab/NNSubRiemannian/` 即可）**：
-  1. **`docs/drafts/A52OffManifoldSoftGateMoE.lean`（`A-5`）**：已通过 3 轮真实 Lean CI 调试至**零类型错误、零 `unsolved goals`、零 `linarith failed`**！最后一轮（CI `53133623502`）仅剩 `200000` 心跳上限与 `Nat.add_zero` 未使用 simp 参数，**已在草案中预修复**（为 `softMoe_off_manifold_global_conv` 与 `softMoe_off_manifold_two_sided_inv_k_rate` 加 `set_option maxHeartbeats 800000 in`、移除 `Nat.add_zero`、收紧 `linarith only`）。迁入 `TheoryLab/NNSubRiemannian/` 并加 `import` 即可一轮绿！
-  2. **`docs/drafts/M45CoupledDistractorAndAsymEoS.lean`（`M-5`）**：已预修 `affine_inv_t_general` 的 `push_cast`（`↑k + 1 + 1` → `↑k + 2`）与 `hcoeff_nn`/`hcoeff_ub` 显式 `mul_le_mul`。
-  3. **`docs/drafts/D52AllKStaircaseDiscreteAndOvershoot.lean`（`D-1`）**：完整零 `sorry` 草案（全 `K` 离散 GD 顺序解锁 + 全 `K` 无条件 `w₀ ≤ (1 + √K)/2` + 零假设 `K = 2` 排出 `D50`）。
-- **仓库状态**：`TheoryLab.lean` 已撤回 `A52` 的 import，`TheoryLab/` 与 `O56` 绿灯提交 `c09ac87` **完全字节一致**（`338` Lean 文件、`2,457` 定理、`0 sorry`、`0` 自定义公理）。
+## `A52` 偏流形非对称耦合软门控 MoE（`r₀ ∈ ℝ, w₀ + w₁ ≠ 0`）：全局离散 GD 收敛、精确双侧 `Θ(1/k)` 速率与专家角色互换反例 (`A52OffManifoldSoftGateMoE.lean`, `🟢 VERIFIED`, 339 个 Lean 文件 / 8,084 个 Lake 任务)
+- **验证凭证**：commit `4c3601f` · CI run `53136213731` / job `164543527977`（`4m57s`）· `lake build` **`8084/8084` 成功**（`A52OffManifoldSoftGateMoE` **`38s`**，`TheoryLab` **`3.7s`**，**0 errors, 0 `sorry`, 0 warnings**!）· `check_integrity.py` 通过（`339` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4298 declarations (visited 79447 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**15/15** 条 `A52OffManifoldMoE` 公理检查全部干净）。
+- **一句话白话**：正式补齐 `A51` 留下的 `A-5` 头号缺口（不再局限于 `r₀ = 0, w₀ + w₁ = 0` 对称流形）：通过 45° 旋转坐标 `(u, v) = (r₀ + β, r₀ - β)`，两个输入门控 logit 在符号上完全解耦；对**任意**极大坍缩偏置 `r₀ ∈ ℝ`、任意 `β₀ > 0` 及盒子 `(w₀, w₁) ∈ [0, 1] × [-1, 0]`（含 `w₀ = w₁ = 0` 与任意 `w₀ + w₁ ≠ 0`）：**（1）`0 < η ≤ 1` 时一步严格进入盒子内点并永久保持，`u_k → +∞, v_k → -∞, β_k - |r_k| → +∞, w₀ → +1, w₁ → -1, L_k → 0`；（2）`0 < η ≤ 1/4` 时满足全局双侧精确速率 `1 / (4 (1 + e^{r₀ + β₀} + 8 η k)) ≤ L_k ≤ C / (k + 1)`；（3）盒子条件 `w₁ ≤ 0` 不可去掉——一旦违反（`w₀ = w₁ = 1`），任意 `η > 0` 一步就触发角色反转 `w₀(1) < w₁(1)`！**
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - 沿用 `A51` 的双专家 1D 二元切换软门控 MoE 模型（真实梯度 `HasDerivAt` 已在 `A51` 锁定）；不包含 `E ≥ 3` / Top-`k` 或高维 `d ≥ 2`。
+  - 盒子前提 `β₀ > 0, w₀ ∈ [0, 1], w₁ ∈ [-1, 0]` 已被 `(10, 1, 1, 1)` 反例证实不可随意删去 `w₁ ≤ 0`。
+  - 全局收敛支持 `0 < η ≤ 1`，双侧 `Θ(1/k)` 速率支持 `0 < η ≤ 1/4`；两个主定理使用 `set_option maxHeartbeats 800000`，辅助引理中 `_hq0`/`_hCb` 为未使用的带下划线参数。
+- **极简具体例子**：
+  - **极端偏置坍缩初值（`r₀ = 100, β₀ = 1, w₀ = 1/2, w₁ = 0, η = 1/4`）**：均值 `w₀ + w₁ = 1/2 ≠ 0` 且路由器极端偏向专家 0（`r₀ = 100`），依然保持 `β_k - |r_k| → +∞`、`w₀ → +1, w₁ → -1, L_k → 0`，并满足 `1 / (4 (1 + e^{101} + 2 k)) ≤ L_k ≤ C / (k + 1)`。
+  - **角色互换反例（`r₀ = 10, β = 1, w₀ = 1, w₁ = 1`）**：虽然 `β > 0, |w_i| ≤ 1, w₁ ≤ w₀`，因违反 `w₁ ≤ 0`，对**所有** `η > 0` 一步更新后必有 `w₀(1) < w₁(1)`（专家 0 失去 `+1` 角色开始与专家 1 互换）。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`selSigmoid_strictMono`、`one_sub_selSigmoid_eq`、`selSigmoid_eq_exp_div`、`selSigmoid_neg_eq`、`tendsto_selSigmoid_atTop`、`tendsto_selSigmoid_atBot`、`softMoeGDStep_uv`、`softMoeGDIter_succ` = **`IDENTITY` / `EXACT_INSTANCE`**；`exp_le_one_add_two_mul`、`affine_contraction_bound`、`affine_inv_k_bound`、`softMoeGDStep_box_invariant`、`softMoe_off_manifold_global_conv`、`softMoe_off_manifold_two_sided_inv_k_rate` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`a52_role_swap_and_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**（第 1 项为针对内部朴素假设 `w₁ ≤ w₀` 免除 `w₁ ≤ 0` 的 **`COUNTEREXAMPLE`**）。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步更新 `A52` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（`E ≥ 3`/Top-`k`、高维 `d ≥ 2` 与多通道 Phase-0 仍开放）。
