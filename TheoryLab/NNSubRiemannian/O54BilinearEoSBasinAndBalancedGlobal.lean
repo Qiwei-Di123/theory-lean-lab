@@ -156,7 +156,6 @@ lemma bilinearVecIter_AB_eq {d : ℕ} (η z : ℝ) (a₀ b₀ : Fin d → ℝ) (
 /-! ### 2. Full `2d`-Dimensional Nonlinear Period-2 Local Attraction Basin (`1 < η z < √5 - 1`) -/
 
 /-- Exact 1-step map `abStep μ` polynomial expansion around `(u₁, 0)` to `(u₂, 0)` and back. -/
-set_option maxHeartbeats 800000 in
 private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < Real.sqrt 5 - 1) :
     let Δ := Real.sqrt ((μ - 1) * (μ + 3))
     let u₁ := (μ + 1 + Δ) / 2
@@ -285,20 +284,76 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
           (2 * (1 - (A - B - μ)) * A - (-2 * (1 + (A - B - μ)) * B + (1 + (A - B - μ)) ^ 2)) B :=
         (hA1.sub hB1).sub_const μ
       exact (((hR1.const_sub 1).pow 2).mul hA1).congr_deriv (by dsimp only [dFPoly]; norm_num)
-    have hcont_d : Continuous (fun p : ℝ × ℝ => |dFPoly p.1 p.2|) := by
-      dsimp only [dFPoly]; fun_prop
-    let box : Set (ℝ × ℝ) := Set.Icc (u₁ - 1) (u₁ + 1) ×ˢ Set.Icc (-1) 1
-    have hcomp : IsCompact box := isCompact_Icc.prod isCompact_Icc
-    have hne : box.Nonempty := ⟨(u₁, 0), ⟨⟨by linarith, by linarith⟩, ⟨by norm_num, by norm_num⟩⟩⟩
-    obtain ⟨pmax, _, hpmax⟩ := hcomp.exists_isMaxOn hne hcont_d.continuousOn
-    refine ⟨|dFPoly pmax.1 pmax.2|, abs_nonneg _, fun A B hA hB => ?_⟩
-    have hmem : ∀ b ∈ Set.Icc (-1 : ℝ) 1, (A, b) ∈ box := fun b hb =>
-      ⟨⟨by linarith [(abs_le.mp hA).1], by linarith [(abs_le.mp hA).2]⟩, hb⟩
-    have hbd : ∀ b ∈ Set.Icc (-1 : ℝ) 1, ‖dFPoly A b‖ ≤ |dFPoly pmax.1 pmax.2| := fun b hb => by
-      rw [Real.norm_eq_abs]; exact hpmax (hmem b hb)
+    have hμ_lt32 : μ < 3 / 2 := by
+      have hs5 : Real.sqrt 5 < 5 / 2 := by
+        have hsq : Real.sqrt (25 / 4 : ℝ) = 5 / 2 := by rw [Real.sqrt_eq_iff_eq_sq] <;> norm_num
+        rw [← hsq]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+      linarith
+    have hΔ_lt32 : Δ < 3 / 2 := by
+      have hsq : Δ ^ 2 < (3 / 2 : ℝ) ^ 2 := by rw [hΔ_sq]; nlinarith
+      nlinarith [Real.sqrt_nonneg ((μ - 1) * (μ + 3))]
+    have hu₁_lt2 : u₁ < 2 := by dsimp only [u₁]; linarith
+    refine ⟨10000000, by norm_num, fun A B hA hB => ?_⟩
+    have hA3 : |A| ≤ 3 := abs_le.mpr ⟨by linarith [(abs_le.mp hA).1], by linarith [(abs_le.mp hA).2]⟩
+    have hbd : ∀ b ∈ Set.Icc (-1 : ℝ) 1, ‖dFPoly A b‖ ≤ 10000000 := fun b hb => by
+      rw [Real.norm_eq_abs]
+      have hb1 : |b| ≤ 1 := abs_le.mpr hb
+      have hμ2' : |μ| ≤ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+      set R : ℝ := A - b - μ
+      set A1 : ℝ := (1 - R) ^ 2 * A
+      set B1 : ℝ := (1 + R) ^ 2 * b
+      set R1 : ℝ := A1 - B1 - μ
+      set dA1 : ℝ := 2 * (1 - R) * A
+      set dB1 : ℝ := -2 * (1 + R) * b + (1 + R) ^ 2
+      set dR1 : ℝ := dA1 - dB1
+      have hR : |R| ≤ 6 := by
+        calc |A - b - μ| ≤ |A - b| + |μ| := abs_sub _ _
+          _ ≤ (|A| + |b|) + |μ| := add_le_add (abs_sub _ _) le_rfl
+          _ ≤ 6 := by linarith
+      have h1mR : |1 - R| ≤ 7 := (abs_sub _ _).trans (by norm_num; linarith)
+      have h1pR : |1 + R| ≤ 7 := (abs_add_le _ _).trans (by norm_num; linarith)
+      have h1mR_sq : (1 - R) ^ 2 ≤ 49 := by nlinarith [sq_abs (1 - R), abs_nonneg (1 - R)]
+      have h1pR_sq : (1 + R) ^ 2 ≤ 49 := by nlinarith [sq_abs (1 + R), abs_nonneg (1 + R)]
+      have hA1 : |A1| ≤ 147 := by
+        rw [abs_mul, abs_pow, sq_abs]
+        exact (mul_le_mul h1mR_sq hA3 (abs_nonneg A) (by norm_num)).trans (by norm_num)
+      have hB1 : |B1| ≤ 49 := by
+        rw [abs_mul, abs_pow, sq_abs]
+        exact (mul_le_mul h1pR_sq hb1 (abs_nonneg b) (by norm_num)).trans (by norm_num)
+      have hR1 : |R1| ≤ 198 := by
+        calc |A1 - B1 - μ| ≤ |A1 - B1| + |μ| := abs_sub _ _
+          _ ≤ (|A1| + |B1|) + |μ| := add_le_add (abs_sub _ _) le_rfl
+          _ ≤ 198 := by linarith
+      have h1mR1 : |1 - R1| ≤ 199 := (abs_sub _ _).trans (by norm_num; linarith)
+      have h1mR1_sq : (1 - R1) ^ 2 ≤ 39601 := by nlinarith [sq_abs (1 - R1), abs_nonneg (1 - R1)]
+      have hdA1 : |dA1| ≤ 42 := by
+        calc |2 * (1 - R) * A| = 2 * |1 - R| * |A| := by rw [abs_mul, abs_mul, abs_of_pos (by norm_num)]
+          _ ≤ 2 * 7 * 3 := mul_le_mul (mul_le_mul_of_nonneg_left h1mR (by norm_num)) hA3 (abs_nonneg A) (by norm_num)
+          _ = 42 := by norm_num
+      have hdB1 : |dB1| ≤ 63 := by
+        calc |-2 * (1 + R) * b + (1 + R) ^ 2|
+            ≤ |-2 * (1 + R) * b| + |(1 + R) ^ 2| := abs_add_le _ _
+          _ = 2 * |1 + R| * |b| + (1 + R) ^ 2 := by
+              rw [abs_mul, abs_mul, abs_of_neg (by norm_num : (-2 : ℝ) < 0), abs_of_nonneg (sq_nonneg _)]; ring
+          _ ≤ 2 * 7 * 1 + 49 :=
+              add_le_add (mul_le_mul (mul_le_mul_of_nonneg_left h1pR (by norm_num)) hb1 (abs_nonneg b) (by norm_num)) h1pR_sq
+          _ = 63 := by norm_num
+      have hdR1 : |dR1| ≤ 105 := (abs_sub _ _).trans (by linarith)
+      change |2 * (1 - R1) * (-dR1) * A1 + (1 - R1) ^ 2 * dA1| ≤ 10000000
+      have ht1 : |2 * (1 - R1) * (-dR1) * A1| ≤ 2 * 199 * 105 * 147 := by
+        calc |2 * (1 - R1) * (-dR1) * A1|
+            = 2 * |1 - R1| * |dR1| * |A1| := by
+                rw [abs_mul, abs_mul, abs_mul, abs_neg, abs_of_pos (by norm_num)]
+          _ ≤ 2 * 199 * 105 * 147 :=
+              mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left h1mR1 (by norm_num)) hdR1 (abs_nonneg _) (by norm_num))
+                hA1 (abs_nonneg _) (by norm_num)
+      have ht2 : |(1 - R1) ^ 2 * dA1| ≤ 39601 * 42 := by
+        rw [abs_mul, abs_of_nonneg (sq_nonneg _)]
+        exact mul_le_mul h1mR1_sq hdA1 (abs_nonneg _) (by norm_num)
+      exact (abs_add_le _ _).trans (by linarith)
     have h := (convex_Icc (-1 : ℝ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
       (f := fun b => F A b) (f' := fun b => dFPoly A b)
-      (C := |dFPoly pmax.1 pmax.2|)
+      (C := 10000000)
       (fun b _ => (hcl A b).hasDerivWithinAt)
       hbd
       (⟨by norm_num, by norm_num⟩ : (0 : ℝ) ∈ Set.Icc (-1) 1)
