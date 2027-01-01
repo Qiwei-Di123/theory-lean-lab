@@ -1261,13 +1261,10 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
   -- Sum `hmain_ω` over all `ω : Fin T → Fin n` and divide by `n^T`!
   have hpow : 0 < (n : ℝ) ^ T := by positivity
   have hexp_all : (η * pLo / 4) * ∑ t : Fin T,
-      expFinNT (fun ω => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
+      expFinNT (fun ω : Fin T → Fin n => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
       (f x₀ - fMin)
       + (3 * α * η * G ^ 2 + L * α ^ 2 * η ^ 2 * pHi * G ^ 2) * ((d : ℝ) * (pHi - pLo))
       + cG * (T : ℝ) * σ ^ 2 := by
-    have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin T → Fin n))) fun ω _ => hmain_ω ω
-    have hmul := mul_le_mul_of_nonneg_left hsum (inv_nonneg.mpr hpow.le)
-    simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hmul
     have hconst : ∀ c : ℝ, (((n : ℝ) ^ T)⁻¹) * ∑ _ω : Fin T → Fin n, c = c := fun c => by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
         nsmul_eq_mul, Nat.cast_pow]
@@ -1278,28 +1275,13 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
       rw [Finset.sum_comm, Finset.mul_sum]; rfl
     have hlhs : (((n : ℝ) ^ T)⁻¹) * ((η * pLo / 4) *
         ∑ ω : Fin T → Fin n, ∑ t : Fin T, sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) =
-        (η * pLo / 4) * ∑ t : Fin T, expFinNT (fun ω => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) := by
+        (η * pLo / 4) * ∑ t : Fin T,
+          expFinNT (fun ω : Fin T → Fin n => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) := by
       rw [← mul_assoc, mul_comm (((n : ℝ) ^ T)⁻¹), mul_assoc, hswap]
     have hc_part : (((n : ℝ) ^ T)⁻¹) * ∑ _ω : Fin T → Fin n,
         (f x₀ - fMin + (3 * α * η * G ^ 2 + L * α ^ 2 * η ^ 2 * pHi * G ^ 2) * ((d : ℝ) * (pHi - pLo))) =
         f x₀ - fMin + (3 * α * η * G ^ 2 + L * α ^ 2 * η ^ 2 * pHi * G ^ 2) * ((d : ℝ) * (pHi - pLo)) :=
       hconst _
-    have hz1 : ∑ t : Fin T, expFinNT (fun ω => vdot (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)
-        (fun i => pOf ω t.val i * (g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x i -
-          gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i))) = 0 :=
-      Finset.sum_eq_zero fun t _ => hzero1 t
-    have hz2 : ∑ t : Fin T, expFinNT (fun ω => vdot (gradF (zOf ω t.val) - gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)
-        (fun i => -η * (pOf ω t.val i * (g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x i -
-          gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i)))) = 0 :=
-      Finset.sum_eq_zero fun t _ => hzero2 t
-    have hz3 : ∑ t : Fin T, expFinNT (fun ω => vdot (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)
-        (g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x -
-          gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) = 0 :=
-      Finset.sum_eq_zero fun t _ => hzero3 t
-    have hvt : ∑ t : Fin T, expFinNT (fun ω => sqNorm (g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x -
-        gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤ (T : ℝ) * σ ^ 2 := by
-      calc _ ≤ ∑ _t : Fin T, σ ^ 2 := Finset.sum_le_sum fun t _ => hvar_t t
-        _ = (T : ℝ) * σ ^ 2 := by simp
     let T1 : Fin T → (Fin T → Fin n) → ℝ := fun t ω =>
       vdot (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)
         (fun i => pOf ω t.val i * (g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x i -
@@ -1315,6 +1297,12 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
       vdot (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)
         (g (ω t) (amsRun g β₁ β₂ ε η x₀ ω t.val).x -
           gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)
+    have hz1 : ∑ t : Fin T, expFinNT (T1 t) = 0 := Finset.sum_eq_zero fun t _ => hzero1 t
+    have hz2 : ∑ t : Fin T, expFinNT (T2 t) = 0 := Finset.sum_eq_zero fun t _ => hzero2 t
+    have hz3 : ∑ t : Fin T, expFinNT (T3 t) = 0 := Finset.sum_eq_zero fun t _ => hzero3 t
+    have hvt : ∑ t : Fin T, expFinNT (TV t) ≤ (T : ℝ) * σ ^ 2 := by
+      calc _ ≤ ∑ _t : Fin T, σ ^ 2 := Finset.sum_le_sum fun t _ => hvar_t t
+        _ = (T : ℝ) * σ ^ 2 := by simp
     have hmul' :
         (((n : ℝ) ^ T)⁻¹) * ((η * pLo / 4) *
           ∑ ω : Fin T → Fin n, ∑ t : Fin T, sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
@@ -1329,22 +1317,24 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
       refine le_trans (le_of_eq (by rw [← Finset.mul_sum]; ring)) (le_trans hm (le_of_eq ?_))
       rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
         Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum]
+      dsimp only [T1, T2, TV, T3]
       ring
     rw [hlhs, hc_part, hswap T1, hswap T2, hswap TV, hswap T3, hz1, hz2, hz3] at hmul'
     have hcG_nn : 0 ≤ cG := by dsimp only [cG]; positivity
-    nlinarith
+    have hvt_s := mul_le_mul_of_nonneg_left hvt hcG_nn
+    linarith [hmul', hvt_s]
   have hT_pos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
   have hden : 0 < η * pLo * T := by positivity
   calc (1 / (T : ℝ)) * ∑ t : Fin T,
-          expFinNT (fun ω => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x))
+          expFinNT (fun ω : Fin T → Fin n => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x))
       ≤ (4 / (η * pLo * T)) *
           ((f x₀ - fMin)
           + (3 * α * η * G ^ 2 + L * α ^ 2 * η ^ 2 * pHi * G ^ 2) * ((d : ℝ) * (pHi - pLo))
           + cG * (T : ℝ) * σ ^ 2) := by
         have h := mul_le_mul_of_nonneg_left hexp_all (by positivity : 0 ≤ 4 / (η * pLo * T))
         have hl : (4 / (η * pLo * T)) * ((η * pLo / 4) *
-            ∑ t : Fin T, expFinNT (fun ω => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x))) =
-            (1 / (T : ℝ)) * ∑ t : Fin T, expFinNT (fun ω => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) := by
+            ∑ t : Fin T, expFinNT (fun ω : Fin T → Fin n => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x))) =
+            (1 / (T : ℝ)) * ∑ t : Fin T, expFinNT (fun ω : Fin T → Fin n => sqNorm (gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x)) := by
           field_simp [hη.ne', hpLo_pos.ne', hT_pos.ne']
         rwa [hl] at h
     _ = 4 * (f x₀ - fMin) / (η * pLo * T) +
