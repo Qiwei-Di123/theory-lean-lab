@@ -117,7 +117,8 @@ lemma bcAmsState_invariants {d n T : ℕ} {g : Fin n → (Fin d → ℝ) → (Fi
   | succ t ih =>
     have hstep_vh : ∀ i, (bcAmsRun g β₁ β₂ ε η x₀ ω (t + 1)).vh i ≤
         (bcAmsRun g β₁ β₂ ε η x₀ ω (t + 2)).vh i := fun i => by
-      rw [bcAmsRun]; split_ifs with h1
+      conv_rhs => rw [bcAmsRun]
+      split_ifs with h1
       · simp only [bcAmsStep]; exact le_max_left _ _
       · exact le_rfl
     by_cases ht : t < T
@@ -135,7 +136,7 @@ lemma bcAmsState_invariants {d n T : ℕ} {g : Fin n → (Fin d → ℝ) → (Fi
               |(1 - β₁) * g (ω ⟨t, ht⟩) (bcAmsRun g β₁ β₂ ε η x₀ ω t).x i| := abs_add_le _ _
           _ = β₁ * |(bcAmsRun g β₁ β₂ ε η x₀ ω t).m i| +
               (1 - β₁) * |g (ω ⟨t, ht⟩) (bcAmsRun g β₁ β₂ ε η x₀ ω t).x i| := by
-              rw [abs_mul, abs_mul, abs_of_nonneg hβ1_0, abs_of_nonneg (by linarith)]
+              rw [abs_mul β₁, abs_mul (1 - β₁), abs_of_nonneg hβ1_0, abs_of_nonneg (by linarith)]
           _ ≤ β₁ * ((1 - β₁ ^ t) * G) + (1 - β₁) * G :=
               add_le_add (mul_le_mul_of_nonneg_left hm hβ1_0)
                 (mul_le_mul_of_nonneg_left hg (by linarith))
@@ -191,12 +192,14 @@ lemma bcAms_m_sum_le_g_sum {d n T : ℕ} (g : Fin n → (Fin d → ℝ) → (Fin
       (1 - β₁) * sqNorm (g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x) := fun t => by
     have hrun : bcAmsRun g β₁ β₂ ε η x₀ ω (t.val + 1) =
         bcAmsStep g β₁ β₂ ε η t.val (bcAmsRun g β₁ β₂ ε η x₀ ω t.val) (ω t) := by
-      rw [bcAmsRun]; simp only [t.isLt, dite_true]; rfl
+      rw [bcAmsRun]; simp only [t.isLt, dite_true]
     rw [hrun]; dsimp only [bcAmsStep, sqNorm]
     simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun i _ => ?_
-    nlinarith [sq_nonneg ((bcAmsRun g β₁ β₂ ε η x₀ ω t.val).m i -
-      g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x i)]
+    have hdiff : 0 ≤ β₁ * (1 - β₁) * ((bcAmsRun g β₁ β₂ ε η x₀ ω t.val).m i -
+        g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x i) ^ 2 :=
+      mul_nonneg (mul_nonneg hβ1_0 (by linarith)) (sq_nonneg _)
+    nlinarith
   have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin T))) fun t _ => hstep t
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
   have hshift : ∑ t : Fin T, sqNorm (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).m ≤
@@ -413,7 +416,7 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
     have hD : vdot (gradF zt) bVec ≤
         (1 + α) * η * G ^ 2 * ∑ i : Fin d, dpt i +
         η * pHi * G ^ 2 * (d : ℝ) * β₁ ^ (t.val + 1) := by
-      unfold vdot; simp only [bVec, Finset.mul_sum]
+      unfold vdot; simp only [bVec]
       calc ∑ i : Fin d, gradF zt i * (η * (dpt i * gt i) + α * η * (dpt i * st.m i) -
               η * (pOf ω (t.val + 1) i * eBias i))
           ≤ ∑ i : Fin d, ((1 + α) * η * G ^ 2 * dpt i + η * pHi * G ^ 2 * β₁ ^ (t.val + 1)) := by
@@ -702,7 +705,8 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
   have hcard : (Fintype.card (Fin T → Fin n) : ℝ) = (n : ℝ) ^ T := by simp
   have hposN : 0 < (n : ℝ) ^ T := by positivity
   have havg_const : ∀ c : ℝ, expFinNT (fun _ : Fin T → Fin n => c) = c := fun c => by
-    unfold expFinNT; simp [hcard]; field_simp [hposN.ne']
+    unfold expFinNT; simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard]
+    field_simp [hposN.ne']
   have havg_add : ∀ F₁ F₂ : (Fin T → Fin n) → ℝ,
       expFinNT (fun ω => F₁ ω + F₂ ω) = expFinNT F₁ + expFinNT F₂ := fun F₁ F₂ => by
     unfold expFinNT; rw [Finset.sum_add_distrib, add_div]
@@ -828,8 +832,10 @@ theorem bc_amsgrad_sqrt_T_rate {d n T : ℕ}
       _ ≤ (max (1 / ηMax) 1 * Real.sqrt (T : ℝ)) / T :=
           div_le_div_of_nonneg_right (le_trans hη_inv hmax_le) hT_pos.le
       _ = max (1 / ηMax) 1 / Real.sqrt (T : ℝ) := by
-          have : (T : ℝ) = Real.sqrt (T : ℝ) * Real.sqrt (T : ℝ) := (Real.mul_self_sqrt hT_pos.le).symm
-          rw [this]; field_simp [hsT_pos.ne']
+          have hT_eq : (max (1 / ηMax) 1 * Real.sqrt (T : ℝ)) / (T : ℝ) =
+              (max (1 / ηMax) 1 * Real.sqrt (T : ℝ)) / (Real.sqrt (T : ℝ) * Real.sqrt (T : ℝ)) := by
+            congr 1; exact (Real.mul_self_sqrt hT_pos.le).symm
+          rw [hT_eq]; field_simp [hsT_pos.ne']
   have ht1 : 4 * (f x₀ - fMin) / (η * pLo * T) ≤
       (4 * (f x₀ - fMin) * max (1 / ηMax) 1 / pLo) / Real.sqrt (T : ℝ) := by
     have hf_nn : 0 ≤ f x₀ - fMin := sub_nonneg.mpr (hf_lo x₀)
@@ -853,7 +859,7 @@ theorem bc_amsgrad_sqrt_T_rate {d n T : ℕ}
     calc _ = (4 * (d : ℝ) * (pHi - pLo) * ((1 + α) * G ^ 2 + 3 * L * (1 + α ^ 2) * η * pHi * G ^ 2) / pLo) / T := by ring
       _ ≤ (4 * (d : ℝ) * (pHi - pLo) * ((1 + α) * G ^ 2 + 3 * L * (1 + α ^ 2) * ηMax * pHi * G ^ 2) / pLo) / T :=
           div_le_div_of_nonneg_right hc_le hT_pos.le
-      _ ≤ _ := h1_le_sT _ (by positivity)
+      _ ≤ _ := div_le_div_of_nonneg_left (by positivity) hsT_pos hsT_le_T
   have ht3 : 4 * (d : ℝ) * pHi * G ^ 2 * (α + 3 * L * η * pHi * α) / (pLo * T) ≤
       (4 * (d : ℝ) * pHi * G ^ 2 * (α + 3 * L * ηMax * pHi * α) / pLo) / Real.sqrt (T : ℝ) := by
     have hc_le : 4 * (d : ℝ) * pHi * G ^ 2 * (α + 3 * L * η * pHi * α) / pLo ≤
@@ -864,7 +870,7 @@ theorem bc_amsgrad_sqrt_T_rate {d n T : ℕ}
     calc _ = (4 * (d : ℝ) * pHi * G ^ 2 * (α + 3 * L * η * pHi * α) / pLo) / T := by ring
       _ ≤ (4 * (d : ℝ) * pHi * G ^ 2 * (α + 3 * L * ηMax * pHi * α) / pLo) / T :=
           div_le_div_of_nonneg_right hc_le hT_pos.le
-      _ ≤ _ := h1_le_sT _ (by positivity)
+      _ ≤ _ := div_le_div_of_nonneg_left (by positivity) hsT_pos hsT_le_T
   have ht4 : 4 * η * (L * pHi ^ 2 + L ^ 2 * α ^ 2 * η * pHi ^ 4 / (2 * pLo)) / pLo * σ ^ 2 ≤
       (4 * (L * pHi ^ 2 + L ^ 2 * α ^ 2 * ηMax * pHi ^ 4 / (2 * pLo)) / pLo * σ ^ 2) / Real.sqrt (T : ℝ) := by
     have hc_le : 4 * (L * pHi ^ 2 + L ^ 2 * α ^ 2 * η * pHi ^ 4 / (2 * pLo)) / pLo * σ ^ 2 ≤
@@ -924,7 +930,7 @@ private lemma bcAdam1D_v_bounds (t : ℕ) :
     have hg := rkkSeq_sq_le_nine t
     constructor
     · nlinarith [sq_nonneg (rkkSeq t)]
-    · rw [pow_succ]; linarith
+    · rw [pow_succ (1 / 4 : ℝ) t]; linarith
 
 /-- **Kingma–Ba Bias Correction Does NOT Fix Reddi–Kale–Kumar (`COUNTEREXAMPLE`)**:
 Even starting from exact zero `(x₀, v₀) = (0, 0)` with full bias correction
@@ -947,9 +953,34 @@ theorem rkk_bc_adam_wrong_way_drift :
     have hx_step : (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * (k + 1))).1 =
         p0.1 - 3 / (Real.sqrt vt1 + 1 / 10) + 1 / (Real.sqrt vt2 + 1 / 10) +
           1 / (Real.sqrt vt3 + 1 / 10) := by
-      have heq : 3 * (k + 1) = 3 * k + 1 + 1 + 1 := by omega
-      rw [heq]; simp only [bcAdam1D, hm.1, hm.2.1, hm.2.2, one_mul]
-      dsimp only [p0, v1, vt1, v2, vt2, v3, vt3]; ring
+      have hv1_eq : (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 1)).2 = v1 := rfl
+      have hv2_eq : (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 2)).2 = v2 := by
+        change (1 / 4 : ℝ) * (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 1)).2 +
+          (1 - 1 / 4) * rkkSeq (3 * k + 1) ^ 2 = v2
+        rw [hv1_eq]
+      have h3 : (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * (k + 1))).1 =
+          (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 2)).1 -
+            rkkSeq (3 * k + 2) / (Real.sqrt vt3 + 1 / 10) := by
+        rw [show 3 * (k + 1) = (3 * k + 2) + 1 by omega]
+        change (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 2)).1 -
+            1 * (rkkSeq (3 * k + 2) /
+              (Real.sqrt (((1 / 4 : ℝ) * (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 2)).2 +
+                (1 - 1 / 4) * rkkSeq (3 * k + 2) ^ 2) / (1 - (1 / 4 : ℝ) ^ (3 * k + 3))) + 1 / 10)) = _
+        rw [hv2_eq, one_mul]
+      have h2 : (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 2)).1 =
+          (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 1)).1 -
+            rkkSeq (3 * k + 1) / (Real.sqrt vt2 + 1 / 10) := by
+        rw [show 3 * k + 2 = (3 * k + 1) + 1 by omega]
+        change (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 1)).1 -
+            1 * (rkkSeq (3 * k + 1) /
+              (Real.sqrt (((1 / 4 : ℝ) * (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 1)).2 +
+                (1 - 1 / 4) * rkkSeq (3 * k + 1) ^ 2) / (1 - (1 / 4 : ℝ) ^ (3 * k + 2))) + 1 / 10)) = _
+        rw [hv1_eq, one_mul]
+      have h1 : (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k + 1)).1 =
+          p0.1 - rkkSeq (3 * k) / (Real.sqrt vt1 + 1 / 10) := by
+        change p0.1 - 1 * (rkkSeq (3 * k) / (Real.sqrt vt1 + 1 / 10)) = _
+        rw [one_mul]
+      rw [h3, h2, h1, hm.1, hm.2.1, hm.2.2]; ring
     have hv0_b := bcAdam1D_v_bounds (3 * k)
     have hpow_pos : ∀ m : ℕ, 0 < (1 / 4 : ℝ) ^ m := fun m => by positivity
     -- Bound 1: `3 / (√vt1 + 1/10) ≤ 10 / 9` for ALL `k : ℕ`!
@@ -961,9 +992,11 @@ theorem rkk_bc_adam_wrong_way_drift :
         | succ m =>
           have hv0_ge : 3 / 4 ≤ p0.2 := by
             have h3k : 3 * (m + 1) = (3 * m + 2) + 1 := by omega
-            dsimp only [p0]; rw [h3k]; simp only [bcAdam1D]
             have hm_prev := bcAdam1D_v_bounds (3 * m + 2)
-            rw [(rkkSeq_mod m).2.2]; linarith [hm_prev.1]
+            have hv_eq : p0.2 = (1 / 4 : ℝ) * (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * m + 2)).2 +
+                (1 - 1 / 4) * rkkSeq (3 * m + 2) ^ 2 := by
+              dsimp only [p0]; rw [h3k]; rfl
+            rw [hv_eq, (rkkSeq_mod m).2.2]; linarith [hm_prev.1]
           have hv1_ge : 111 / 16 ≤ v1 := by dsimp only [v1]; rw [hm.1]; linarith
           have hd_pos : 0 < 1 - (1 / 4 : ℝ) ^ (3 * (m + 1) + 1) := by
             have := pow_lt_one₀ (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) (Nat.succ_ne_zero _)
@@ -1011,14 +1044,15 @@ private lemma bcAms1D_v_eq_and_vh (t : ℕ) :
   | succ t ih =>
     have hg := rkkSeq_sq_le_nine t
     have hv_le : (bcAms1D rkkSeq (1 / 4) (1 / 10) 1 (t + 1)).2.1 ≤ 9 * (1 - (1 / 4 : ℝ) ^ (t + 1)) := by
-      simp only [bcAms1D]; rw [pow_succ]; linarith [ih.1]
+      dsimp only [bcAms1D]; rw [pow_succ (1 / 4 : ℝ) t]; linarith [ih.1]
     refine ⟨hv_le, fun _ => ?_⟩
     cases t with
     | zero => simp [bcAms1D, rkkSeq]; norm_num
     | succ m =>
       have hvh_prev : (bcAms1D rkkSeq (1 / 4) (1 / 10) 1 (m + 1)).2.2 = 9 := ih.2 (by omega)
       have hden : 0 < 1 - (1 / 4 : ℝ) ^ (m + 2) := by
-        have := pow_lt_one₀ (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) (Nat.succ_ne_zero (m + 1))
+        have : (1 / 4 : ℝ) ^ (m + 2) < 1 :=
+          pow_lt_one₀ (by norm_num) (by norm_num) (by omega)
         linarith
       have hvt_le : (bcAms1D rkkSeq (1 / 4) (1 / 10) 1 (m + 2)).2.1 / (1 - (1 / 4 : ℝ) ^ (m + 2)) ≤ 9 := by
         rw [div_le_iff₀ hden]; linarith
@@ -1083,7 +1117,9 @@ private lemma one_sub_cos_descent_o60 (a b : ℝ) :
       antitoneOn_of_deriv_nonpos (convex_Iic a)
         (fun u _ => (hφd u).continuousAt.continuousWithinAt)
         (fun u _ => (hφd u).differentiableAt.differentiableWithinAt) fun u hu => by
-          rw [(hφd u).deriv]; have := hψ_mono (interior_subset hu); simpa using this
+          rw [(hφd u).deriv]
+          have hu_le : u ≤ a := interior_subset hu
+          have := hψ_mono hu_le; simpa using this
     have hle := hm hba Set.right_mem_Iic hba; dsimp only [φ] at hle; linarith
 
 /-- **Concrete Non-Convex Witness (`CONCRETE_INSTANCE`)**:
@@ -1126,8 +1162,20 @@ theorem o60_bc_amsgrad_witness :
       dsimp only [gradF, sqNorm]
       simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.sub_apply]
       have hs : ∀ a b : ℝ, (Real.sin b - Real.sin a) ^ 2 ≤ (b - a) ^ 2 := fun a b => by
+        have hmono1 : Monotone (fun u : ℝ => u - Real.sin u) :=
+          monotone_of_deriv_nonneg (fun u => ((hasDerivAt_id u).fun_sub (Real.hasDerivAt_sin u)).differentiableAt)
+            fun u => by rw [((hasDerivAt_id u).fun_sub (Real.hasDerivAt_sin u)).deriv]; linarith [Real.cos_le_one u]
+        have hmono2 : Monotone (fun u : ℝ => u + Real.sin u) :=
+          monotone_of_deriv_nonneg (fun u => ((hasDerivAt_id u).fun_add (Real.hasDerivAt_sin u)).differentiableAt)
+            fun u => by rw [((hasDerivAt_id u).fun_add (Real.hasDerivAt_sin u)).deriv]; linarith [Real.neg_one_le_cos u]
+        have habs : |Real.sin b - Real.sin a| ≤ |b - a| := by
+          rcases le_total a b with h | h
+          · have h1 := hmono1 h; have h2 := hmono2 h
+            rw [abs_of_nonneg (by linarith)]; exact abs_le.mpr ⟨by linarith, by linarith⟩
+          · have h1 := hmono1 h; have h2 := hmono2 h
+            rw [abs_of_nonpos (by linarith)]; exact abs_le.mpr ⟨by linarith, by linarith⟩
         rw [← sq_abs (Real.sin b - Real.sin a), ← sq_abs (b - a)]
-        exact pow_le_pow_left₀ (abs_nonneg _) (Real.abs_sin_sub_sin_le b a) 2
+        exact pow_le_pow_left₀ (abs_nonneg _) habs 2
       linarith [hs (x 0) (y 0), hs (x 1) (y 1)])
     (fun x i => by
       fin_cases i
@@ -1171,7 +1219,7 @@ theorem o60_bc_amsgrad_witness :
           (1 / 2 / (1 - 1 / 2) + 3 * 1 * (1 / 50) * (1 / 1) * (1 / 2 / (1 - 1 / 2))) /
           (1 / (3 / 2 + 1))) / T := by
     field_simp [hT_pos.ne']
-  rw [hdiv] at hmain
+  dsimp only at hmain; simp only [Nat.cast_ofNat] at hmain; rw [hdiv] at hmain
   linarith [div_le_div_of_nonneg_right hcoeff hT_pos.le]
 
 end TheoryLab.NNSubRiemannian.O60BCAMSGrad
