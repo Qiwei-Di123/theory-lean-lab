@@ -110,9 +110,14 @@ theorem bilinearVec_AB_exact_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
       rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun _ _ => by ring
     rw [← Finset.mul_sum, Finset.sum_add_distrib] at this; linarith
   have hR : η * bilinearRes z a b = A - B - η * z := by
-    dsimp only [A, B, bilinA, bilinB, bilinearRes]; linarith
+    dsimp only [A, B, bilinA, bilinB, bilinearRes]
+    calc η * (dotProduct a b - z)
+        = (η / 2) * (2 * dotProduct a b) - η * z := by ring
+      _ = (η / 2) * (bilinearAlpha a b - bilinearBeta a b) - η * z := by rw [← hαβ_sub]
+      _ = η / 2 * bilinearAlpha a b - η / 2 * bilinearBeta a b - η * z := by ring
   have hS : η * bilinearSharp a b = 2 * (A + B) := by
-    dsimp only [A, B, bilinA, bilinB]; linarith
+    dsimp only [A, B, bilinA, bilinB]
+    rw [← hαβ_add]; ring
   have hC : η ^ 2 * bilinearImb a b ^ 2 ≤ 16 * A * B := by
     have hC_eq : bilinearImb a b = dotProduct (a + b) (a - b) := by
       unfold bilinearImb; simp only [dotProduct, Pi.add_apply, Pi.sub_apply]
@@ -173,15 +178,15 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
   have hu₂_pos : 0 < u₂ := by nlinarith
   have hu₂_lt_1 : u₂ < 1 := by nlinarith
   have h5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  have hλ1_lt : |9 - 2 * (μ + 1) ^ 2| < 1 := by
+  have hl1_lt : |9 - 2 * (μ + 1) ^ 2| < 1 := by
     rw [abs_lt]; constructor <;> nlinarith [Real.sqrt_nonneg 5]
   have hμ_lt2 : μ < 2 := by
     have : Real.sqrt 5 < 3 := by
       have hsq : Real.sqrt (9 : ℝ) = 3 := by rw [Real.sqrt_eq_iff_eq_sq] <;> norm_num
       rw [← hsq]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
     linarith
-  have hλ2_lt : (3 - 2 * μ) ^ 2 < 1 := by nlinarith
-  have hλ2_pos : 0 < (3 - 2 * μ) ^ 2 := sq_pos_of_ne_zero (by
+  have hl2_lt : (3 - 2 * μ) ^ 2 < 1 := by nlinarith
+  have hl2_pos : 0 < (3 - 2 * μ) ^ 2 := sq_pos_of_ne_zero (by
     have hs5 : Real.sqrt 5 < 5 / 2 := by
       have hsq : Real.sqrt (25 / 4 : ℝ) = 5 / 2 := by rw [Real.sqrt_eq_iff_eq_sq] <;> norm_num
       rw [← hsq]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
@@ -453,7 +458,7 @@ theorem bilinear_super_eos_period2_local_basin {d : ℕ} {η z : ℝ}
     have heq : (fun k => A (2 * k + 1)) = fun k => (1 - (A (2 * k) - B (2 * k) - μ)) ^ 2 * A (2 * k) := by
       ext k; exact congr_arg Prod.fst (hstep_AB (2 * k))
     rw [heq]
-    have hlim := (((tendsto_const_nhds.sub ((hA_even.sub hB_even).sub_const μ)).pow 2).mul hA_even)
+    have hlim := (((tendsto_const_nhds (x := (1 : ℝ))).sub ((hA_even.sub hB_even).sub_const μ)).pow 2).mul hA_even
     have hval : (1 - (u₁ - 0 - μ)) ^ 2 * u₁ = u₂ := by
       rw [show 1 - (u₁ - 0 - μ) = u₂ by linarith]; nlinarith [hprod]
     rwa [hval] at hlim
@@ -461,7 +466,7 @@ theorem bilinear_super_eos_period2_local_basin {d : ℕ} {η z : ℝ}
     have heq : (fun k => B (2 * k + 1)) = fun k => (1 + (A (2 * k) - B (2 * k) - μ)) ^ 2 * B (2 * k) := by
       ext k; exact congr_arg Prod.snd (hstep_AB (2 * k))
     rw [heq]
-    simpa using (((tendsto_const_nhds.add ((hA_even.sub hB_even).sub_const μ)).pow 2).mul hB_even)
+    simpa using (((tendsto_const_nhds (x := (1 : ℝ))).add ((hA_even.sub hB_even).sub_const μ)).pow 2).mul hB_even
   have hB_tend : Tendsto B atTop (nhds 0) := by
     refine Metric.tendsto_atTop.mpr fun ε hε => ?_
     obtain ⟨K1, hK1'⟩ := Metric.tendsto_atTop.mp hB_even ε hε
@@ -507,11 +512,11 @@ theorem bilinear_super_eos_period2_local_basin {d : ℕ} {η z : ℝ}
       rcases Nat.even_or_odd' t with ⟨k, rfl | rfl⟩
       · exact hK1' k (by omega)
       · exact hK2' k (by omega)
+    have hC2_le : ∀ t, C t ^ 2 ≤ 16 * (A t * B t) / η ^ 2 := fun t => by
+      have h := (bilinearVec_AB_exact_step η z (traj t).1 (traj t).2).2.2.2.2.1
+      rw [le_div_iff₀ (sq_pos_of_pos hη)]; linarith
     have hC2 : Tendsto (fun t => C t ^ 2) atTop (nhds 0) :=
-      squeeze_zero (fun _ => sq_nonneg _) (fun t => by
-        have h := (bilinearVec_AB_exact_step η z (traj t).1 (traj t).2).2.2.2.2.1
-        rw [le_div_iff₀ (sq_pos_of_pos hη)]
-        linarith) (by simpa using (hA_bdd.const_mul 16).div_const (η ^ 2))
+      squeeze_zero (fun _ => sq_nonneg _) hC2_le (by simpa using (hA_bdd.const_mul 16).div_const (η ^ 2))
     have habs : Tendsto (fun t => |C t|) atTop (nhds 0) := by
       simpa [Function.comp_def, Real.sqrt_sq_eq_abs] using
         Real.continuous_sqrt.continuousAt.tendsto.comp hC2
@@ -551,7 +556,7 @@ theorem balanced_map_strict_lyapunov_four_fifths {ζ x : ℝ}
         dsimp only [g, d]; ring
       constructor
       · have hdiff : (g - ζ) + d = d * (ζ - d) * (2 + d) := by rw [hg_sub]; ring
-        have hpos : 0 < d * (ζ - d) * (2 + d) := by positivity
+        have hpos : 0 < d * (ζ - d) * (2 + d) := mul_pos (mul_pos hd_pos (by linarith)) (by linarith)
         linarith
       · have hdiff : d - (g - ζ) = d * (2 * (1 - ζ) + (2 - ζ) * d + d ^ 2) := by rw [hg_sub]; ring
         have hpos : 0 < d * (2 * (1 - ζ) + (2 - ζ) * d + d ^ 2) := by nlinarith [sq_nonneg d]
@@ -629,7 +634,7 @@ theorem bilinear_balanced_global_conv_four_fifths {d : ℕ} {η z : ℝ}
   have hanti : Antitone (fun t => |x t - ζ|) := antitone_nat_of_succ_le fun t => by
     rw [hx_step t]
     by_cases heq : x t = ζ
-    · rw [heq]; simp [show ζ * (1 + ζ - ζ) ^ 2 = ζ by ring]
+    · rw [heq]; simp
     · exact (balanced_map_strict_lyapunov_four_fifths hζ0 hηz (hinv t).1 (hinv t).2 heq).2.2.le
   -- Compact trapping inside `[x_lo, 1 + ζ]` after step 1 (`|x 1 - ζ| < ζ` strictly!)
   have hx_tend : Tendsto x atTop (nhds ζ) := by
@@ -802,7 +807,7 @@ theorem o54_bilinear_eos_basin_and_four_fifths_witness :
       simp [bilinearSharp, dotProduct, Fin.sum_univ_two]; norm_num
     have hb := bilinear_balanced_global_conv_four_fifths (d := 2) (η := 1) (z := 4 / 5)
       one_pos (by norm_num) (by norm_num) (a₀ := ![6 / 5, 0])
-      (by simp [dotProduct, Fin.sum_univ_two]; norm_num)
+      (by simp [dotProduct, Fin.sum_univ_two])
       (by simp [dotProduct, Fin.sum_univ_two]; norm_num)
     exact ⟨hS0, hb.2.2.1, by simpa [show (2 : ℝ) * (4 / 5) = 8 / 5 by norm_num] using hb.2.2.2.2⟩
 
