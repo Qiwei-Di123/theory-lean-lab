@@ -443,7 +443,7 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
   -- Helper: at any `t > 0`, `v t = 1` gives `L(t) = (1/4)/(1 + e^{2 s(t)}) < 1/8`!
   have hL_lt_of_v_one : ∀ t > 0, v t = 1 → condSelLoss (c t) (s t) < 1 / 8 := fun t ht hv1 => by
     have hsp : 0 < s t := hs_pos t ht
-    have h1 := (condSelLoss_le_quarter_iff_v_bounds hsp).1
+    have h1 := (condSelLoss_le_quarter_iff_v_bounds (c := c t) hsp).1
     dsimp only at h1; rw [show c t ^ 2 * silu (s t) * (1 + Real.exp (-2 * s t)) = v t from rfl, hv1] at h1
     rw [h1]
     have hexp_gt : 1 < Real.exp (2 * s t) := Real.one_lt_exp_iff.mpr (by linarith)
@@ -458,7 +458,7 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
   -- Helper: at any `t > 0`, `s t ≥ 2` and `v t ∈ [1/2, 1]` gives `L(t) < 1/8`!
   have hL_lt_of_s2_vmid : ∀ t > 0, 2 ≤ s t → 1 / 2 ≤ v t → v t ≤ 1 →
       condSelLoss (c t) (s t) < 1 / 8 := fun t ht hs2 hv1 hv2 => by
-    have h1 := (condSelLoss_le_quarter_iff_v_bounds (hs_pos t ht)).1
+    have h1 := (condSelLoss_le_quarter_iff_v_bounds (c := c t) (hs_pos t ht)).1
     dsimp only at h1; rw [show c t ^ 2 * silu (s t) * (1 + Real.exp (-2 * s t)) = v t from rfl] at h1
     rw [h1]
     have hexp_le : Real.exp (-2 * s t) ≤ 1 / 4 := by
@@ -480,7 +480,7 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
         · exfalso; dsimp only [v] at hv_eq; rw [hs0_eq, silu_zero'] at hv_eq; norm_num at hv_eq
         · have hs0_pos : 0 < s 0 := lt_of_le_of_ne hs0 (Ne.symm hs0_eq)
           refine ⟨0, le_rfl, ?_⟩
-          have h1 := (condSelLoss_le_quarter_iff_v_bounds hs0_pos).1
+          have h1 := (condSelLoss_le_quarter_iff_v_bounds (c := c 0) hs0_pos).1
           dsimp only at h1
           rw [show c 0 ^ 2 * silu (s 0) * (1 + Real.exp (-2 * s 0)) = v 0 from rfl, hv_eq] at h1
           rw [h1]
@@ -498,7 +498,7 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
           · exfalso; dsimp only [v] at ht1_eq; rw [hs0_eq, silu_zero'] at ht1_eq; norm_num at ht1_eq
           · have hs0_pos : 0 < s 0 := lt_of_le_of_ne hs0 (Ne.symm hs0_eq)
             refine ⟨0, le_rfl, ?_⟩
-            have h1 := (condSelLoss_le_quarter_iff_v_bounds hs0_pos).1
+            have h1 := (condSelLoss_le_quarter_iff_v_bounds (c := c 0) hs0_pos).1
             dsimp only at h1
             rw [show c 0 ^ 2 * silu (s 0) * (1 + Real.exp (-2 * s 0)) = v 0 from rfl, ht1_eq] at h1
             rw [h1]
@@ -520,7 +520,7 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
             rw [(hc_ode t).deriv]
             rcases eq_or_lt_of_le (hs_ge t ht.le) with h0 | hp
             · rw [← h0]; unfold condSelGradC; rw [neg_zero, silu_zero']; simp
-            · have hg := (condSelLoss_le_quarter_iff_v_bounds hp).2
+            · have hg := (condSelLoss_le_quarter_iff_v_bounds (c := c t) hp).2
               rw [hg]; have hlt1 : v t < 1 := hhit1 t ht.le
               dsimp only [v] at hlt1
               nlinarith [hc_pos t ht.le, silu_pos_of_pos hp])
@@ -561,12 +561,12 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
                     (((hasDerivAt_id τ).sub_const t₂).neg.div_const 2).congr_deriv (by ring)
                   have he := (Real.hasDerivAt_exp (-(τ - t₂) / 2)).comp τ he_in
                   have hce : HasDerivAt q ((-condSelGradC (c τ) (s τ) - c τ / 2) *
-                      Real.exp (-(τ - t₂) / 2)) τ := ((hc_ode τ).mul he).congr_deriv (by ring)
+                      Real.exp (-(τ - t₂) / 2)) τ := ((hc_ode τ).mul he).congr_deriv (by dsimp only; ring)
                   rw [hce.deriv]
                   have hsτ : 2 ≤ s τ := le_trans hs₂ (hs_mono (Set.mem_Ici.mpr (by linarith))
                     (Set.mem_Ici.mpr (by linarith)) hτ_le)
                   have hvτ : v τ < 1 / 2 := hreach τ (by linarith) hsτ
-                  have hg := (condSelLoss_le_quarter_iff_v_bounds (by linarith : 0 < s τ)).2
+                  have hg := (condSelLoss_le_quarter_iff_v_bounds (c := c τ) (by linarith : 0 < s τ)).2
                   have hsilu_ge : 1 ≤ silu (s τ) := by linarith [silu_ge_half_of_nonneg (by linarith : 0 ≤ s τ)]
                   have hbr : c τ / 2 ≤ -condSelGradC (c τ) (s τ) := by
                     rw [hg]; dsimp only [v] at hvτ; nlinarith [hc_pos τ (by linarith)]
@@ -623,7 +623,8 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
               have h2 : c t ^ 2 * silu (s 1) ≤ c t ^ 2 * silu (s t) := mul_le_mul_of_nonneg_left hsm (sq_nonneg _)
               have h3 : c t ^ 2 * silu (s t) ≤ c t ^ 2 * silu (s t) * (1 + Real.exp (-2 * s t)) := by
                 have hst_nn : 0 ≤ silu (s t) := le_trans hsilu1.le hsm
-                nlinarith [Real.exp_pos (-2 * s t), sq_nonneg (c t)]
+                have hcs : 0 ≤ c t ^ 2 * silu (s t) := mul_nonneg (sq_nonneg (c t)) hst_nn
+                nlinarith [Real.exp_pos (-2 * s t)]
               linarith
             have hsq : c t ^ 2 ≤ 1 / silu (s 1) := (le_div_iff₀ hsilu1).mpr hvlt
             rw [← Real.sqrt_sq (hc_pos t (by linarith)).le]
@@ -651,12 +652,16 @@ theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
                   have hhd : HasDerivAt h (-(condSelGradC (c t) (s t) ^ 2 + condSelGradS (c t) (s t) ^ 2) + δ) t :=
                     ((hL_deriv t).add (((hasDerivAt_id t).sub_const 1).const_mul δ)).congr_deriv (by ring)
                   rw [hhd.deriv]
+                  have ht_le : 1 ≤ t := le_of_lt (Set.mem_Ioi.mp ht)
                   have hmem : (c t, s t) ∈ K :=
-                    ⟨⟨hc_mono (Set.mem_Ici.mpr zero_le_one) (Set.mem_Ici.mpr (by linarith [ht.le])) ht.le,
-                      hc_le t ht.le⟩,
-                     ⟨hs_mono (Set.mem_Ici.mpr zero_le_one) (Set.mem_Ici.mpr (by linarith [ht.le])) ht.le,
-                      (hreach2 t ht.le).le⟩⟩
-                  have := hmin hmem; dsimp only [gnorm] at this; linarith)
+                    ⟨⟨hc_mono (Set.mem_Ici.mpr zero_le_one) (Set.mem_Ici.mpr (by linarith)) ht_le,
+                      hc_le t ht_le⟩,
+                     ⟨hs_mono (Set.mem_Ici.mpr zero_le_one) (Set.mem_Ici.mpr (by linarith)) ht_le,
+                      (hreach2 t ht_le).le⟩⟩
+                  have hle := hmin hmem
+                  change condSelGradC pm.1 pm.2 ^ 2 + condSelGradS pm.1 pm.2 ^ 2 ≤
+                    condSelGradC (c t) (s t) ^ 2 + condSelGradS (c t) (s t) ^ 2 at hle
+                  dsimp only [δ, gnorm]; linarith)
             intro T hT
             have hle := hh_anti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hT) hT
             dsimp only [h] at hle; linarith
