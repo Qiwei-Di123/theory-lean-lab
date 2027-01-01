@@ -100,7 +100,7 @@ theorem dupLogitCE_eq_entropy_add_kl {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ :
   · rintro ⟨heq, _⟩
     have hlog : selSigmoid δ / (1 - selSigmoid δ) = p / r := by
       have hpr : 0 < p + r := by linarith
-      rw [heq]; dsimp only [π]
+      rw [heq]
       have h1m : 1 - p / (p + r) = r / (p + r) := by field_simp [hpr.ne']; ring
       rw [h1m]; field_simp [hpr.ne', hr.ne']
     have hexp : selSigmoid δ / (1 - selSigmoid δ) = Real.exp δ := by
@@ -114,7 +114,7 @@ theorem dupLogitCE_eq_entropy_add_kl {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ :
     have heq : selSigmoid δ = π := by
       rw [hδ]; unfold selSigmoid; dsimp only [π]
       rw [Real.exp_neg, Real.exp_log (div_pos hp hr)]
-      field_simp [hp.ne', hr.ne', (by linarith : p + r ≠ 0)]; ring
+      field_simp [hp.ne', hr.ne', (by linarith : p + r ≠ 0)]
     exact ⟨heq, by rw [heq]⟩
 
 /-- Exact first and second derivatives: `L'(δ) = σ(δ) - π` and `L''(δ) = σ(δ)(1 - σ(δ)) ∈ (0, 1/4]`. -/
@@ -354,8 +354,13 @@ theorem hasDerivAt_factoredDupCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w : �
   have hd := (hasDerivAt_dupLogitCE hp hr (w * α)).1
   have h1 : HasDerivAt (fun a => w * a) w α := by simpa using (hasDerivAt_id α).const_mul w
   have h2 : HasDerivAt (fun u => u * α) α w := by simpa using (hasDerivAt_id w).mul_const α
-  exact ⟨(hd.comp α h1).congr_deriv (by ring),
-         (hd.comp w h2).congr_deriv (by ring)⟩
+  constructor
+  · have hc : HasDerivAt (dupLogitCE p r ∘ fun a => w * a) ((selSigmoid (w * α) - π) * w) α :=
+      HasDerivAt.comp α hd h1
+    exact hc.congr_deriv (by ring)
+  · have hc : HasDerivAt (dupLogitCE p r ∘ fun u => u * α) ((selSigmoid (w * α) - π) * α) w :=
+      HasDerivAt.comp w hd h2
+    exact hc.congr_deriv (by ring)
 
 /-- **Exact `C01` Hyperbola Conservation**: along ANY `C¹` gradient-flow trajectory of
 `L(α, w) = dupLogitCE p r (w * α)`, **`α(t)² - w(t)² = α(0)² - w(0)²`** for ALL `t ∈ ℝ`! -/
