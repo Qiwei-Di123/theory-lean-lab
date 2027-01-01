@@ -94,7 +94,7 @@ lemma condSelAlpha_pos {s : ℝ} (hs : 0 < s) : 0 < condSelAlpha s := by
   unfold condSelAlpha
   exact mul_pos (silu_pos_aux hs) (by linarith [Real.exp_pos (-2 * s)])
 
-lemma condSelAlpha_eq_inv_optU {s : ℝ} (hs : 0 < s) :
+lemma condSelAlpha_eq_inv_optU {s : ℝ} (_hs : 0 < s) :
     condSelAlpha s = (condSelOptU s)⁻¹ := by
   unfold condSelAlpha condSelOptU; rw [one_div, inv_inv]
 
@@ -339,8 +339,9 @@ theorem condSel_fixed_s_no_opt_conv {η s c₀ : ℝ}
   have hstep_e : ∀ t, et (t + 1) = et t * (1 - 2 * ζ + ζ * (ζ - 2) * et t + ζ ^ 2 * (et t) ^ 2) := by
     intro t
     have hct : ct (t + 1) = ct t * (1 - ζ * et t) := by
-      dsimp only [ct]; rw [Function.iterate_succ_apply']
-      unfold condSelReadoutStep; rw [condSelGradC_exact_factor]
+      have h0 : ct (t + 1) = condSelReadoutStep η s (ct t) :=
+        Function.iterate_succ_apply' (condSelReadoutStep η s) t c₀
+      rw [h0]; unfold condSelReadoutStep; rw [condSelGradC_exact_factor]
       dsimp only [ζ, α, et]; ring
     dsimp only [et]
     rw [hct]
@@ -469,7 +470,7 @@ theorem condSel_fixed_s_exact_period2_eos {η s : ℝ}
 /-! ### 4. Exact 2D Discrete-GD Phase-0 Sign Dichotomy from `s₀ = 0` -/
 
 private lemma silu_zero_eq : silu 0 = 0 := by unfold silu; simp
-private lemma siluDeriv_zero_eq : TheoryLab.NNSubRiemannian.A48SwiGLU.siluDeriv 0 = 1 / 2 :=
+private lemma siluDeriv_zero_eq : TheoryLab.NNSubRiemannian.A38.siluDeriv 0 = 1 / 2 :=
   TheoryLab.NNSubRiemannian.A48SwiGLU.siluDeriv_zero
 
 /-- Right-sign 1-step 2D discrete GD from exact `s₀ = 0` (`L₀ = 1/4`) strictly enters `{s > 0}`
