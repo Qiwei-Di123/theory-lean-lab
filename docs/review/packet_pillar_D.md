@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9d79003`, committed `2027-01-01 06:08:53 +0000`)
-- **Generated**: `2027-01-01 06:14 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 329 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `329` Lean files (`349,082` lines), **`2383`** public `theorem` declarations, **`1754`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=57 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `77365c8`, committed `2027-01-01 06:24:42 +0000`)
+- **Generated**: `2027-01-01 06:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 330 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `330` Lean files (`349,680` lines), **`2391`** public `theorem` declarations, **`1757`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=57 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=95
 
 ---
-## All 51 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 52 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -4392,5 +4392,76 @@ theorem d49_random_design_ridge_witness :
             (sampleCov 1000 2 (Xof pair.1) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βHat =
               (1000 : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec ((Xof pair.1).mulVec ![1, 0] + (1 : ℝ) • pair.2) →
             euclNorm (βHat - βPop) ≤ 9 / 4)})
+
+```
+
+### `D50` — D50 (`D-1` | `D38 × D40 × D41`): — Universal `K`-Independent Staircase Balance-PL Inequality, — All-`K` Front-Advancement & `O(K)`-Time Global Exponential Gradient-Flow Convergence
+*File*: `TheoryLab/NNSubRiemannian/D50AllKStaircaseBalancePLAndEscape.lean` (598 lines | 8 theorems, 3 lemmas, 0 defs)
+
+```lean
+theorem staircase_balance_pl_all_K {K : ℕ} (α w : Fin K → ℝ) {B : ℝ} (hB : 0 ≤ B)
+    (hw : ∀ i : Fin K, |w i| ≤ B) :
+    ∑ m : Fin K, (α m - prefixProdW w m.val) ^ 2 * prefixProdW w m.val ^ 2 ≤
+      4 * B ^ 2 * ∑ i : Fin K, stairNegGrad α w i ^ 2
+
+theorem staircase_K_indep_pl_of_floor {K : ℕ} (α w : Fin K → ℝ) {B c : ℝ}
+    (hB : 0 ≤ B) (hc : 0 < c)
+    (hw : ∀ i : Fin K, |w i| ≤ B)
+    (hp : ∀ m : Fin K, c ≤ |prefixProdW w m.val|) :
+    c ^ 2 / (2 * B ^ 2) * staircaseLoss α w ≤ ∑ i : Fin K, stairNegGrad α w i ^ 2 ∨ B = 0
+
+theorem staircase_K_indep_pl_pos {K : ℕ} (α w : Fin K → ℝ) {B c : ℝ}
+    (hB : 0 < B) (hc : 0 < c)
+    (hw : ∀ i : Fin K, |w i| ≤ B)
+    (hp : ∀ m : Fin K, c ≤ |prefixProdW w m.val|) :
+    c ^ 2 / (2 * B ^ 2) * staircaseLoss α w ≤ ∑ i : Fin K, stairNegGrad α w i ^ 2
+
+theorem staircase_prefix_front_lower {K : ℕ} {w : Fin K → ℝ} {c : ℝ}
+    (hc0 : 0 < c) (hc1 : c < 1) (hw : ∀ i : Fin K, 0 ≤ w i)
+    (r : Fin K)
+    (hprev : ∀ m : Fin K, m.val < r.val → c ≤ prefixProdW w m.val)
+    (htail : ∀ m : Fin K, r.val ≤ m.val → prefixProdW w m.val ≤ 1)
+    (hr_lt : prefixProdW w r.val < c) :
+    c * (1 - c) ≤ stairNegGrad (fun _ => 1) w r ∧
+    c ^ 2 * (1 - c) ^ 2 ≤ ∑ i : Fin K, stairNegGrad (fun _ => 1) w i ^ 2
+
+theorem staircase_all_K_global_gf_exp_conv {K : ℕ} (hK : 0 < K) {B : ℝ} (hB : 1 ≤ B)
+    {w : ℝ → Fin K → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hbound : ∀ t ≥ 0, ∀ i : Fin K, 0 ≤ w t i ∧ w t i ≤ B)
+    (htail : ∀ t ≥ 0, ∀ r : Fin K, prefixProdW (w t) r.val < 1 / 2 →
+      ∀ m : Fin K, r.val ≤ m.val → prefixProdW (w t) m.val ≤ 1) :
+    let L : ℝ → ℝ := fun t => staircaseLoss (fun _ => 1) (w t)
+    AntitoneOn L (Set.Ici 0) ∧
+    (∃ T : ℝ, 0 ≤ T ∧ T ≤ 64 * B ^ 2 * L 0 ∧
+      L T ≤ 1 / 8 ∧
+      (∀ t ≥ T, L t ≤ (1 / 8 : ℝ) * Real.exp (-((t - T) / (8 * B ^ 2)))) ∧
+      Tendsto L atTop (nhds 0) ∧
+      (∀ i : Fin K, Tendsto (fun t => w t i) atTop (nhds 1)))
+
+theorem staircase_all_K_gf_balance_ordering {K : ℕ} {w : ℝ → Fin K → ℝ}
+    (h0 : w 0 = 0)
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) :
+    (∀ t ≥ 0, staircaseLoss (fun _ => 1) (w t) ≤ (K : ℝ) / 2 ∧
+      ∀ m : Fin K, |prefixProdW (w t) m.val| ≤ 1 + Real.sqrt K) ∧
+    (∀ (T : ℝ) (i : Fin K) (hnext : i.val + 1 < K),
+      (∀ τ ∈ Set.Icc 0 T, 0 ≤ prefixProdW (w τ) i.val ∧ prefixProdW (w τ) i.val ≤ 1) →
+      ∀ t ∈ Set.Icc 0 T, w t ⟨i.val + 1, hnext⟩ ^ 2 ≤ w t i ^ 2)
+
+theorem staircase_all_K_sublevel_box {K : ℕ} {δ : ℝ} (hδ : 0 ≤ δ) (w : Fin K → ℝ)
+    (hL : staircaseLoss (fun _ => 1) w ≤ δ ^ 2 / 2) (m : Fin K) :
+    1 - δ ≤ prefixProdW w m.val ∧ prefixProdW w m.val ≤ 1 + δ
+
+theorem d50_all_k_staircase_witness :
+    (∀ (w4 : Fin 4 → ℝ), (∀ i, |w4 i| ≤ 6 / 5) → (∀ m : Fin 4, 1 / 2 ≤ |prefixProdW w4 m.val|) →
+      (25 / 288 : ℝ) * staircaseLoss (fun _ => 1) w4 ≤ ∑ i : Fin 4, stairNegGrad (fun _ => 1) w4 i ^ 2) ∧
+    (∀ (w8 : Fin 8 → ℝ), (∀ i, |w8 i| ≤ 6 / 5) → (∀ m : Fin 8, 1 / 2 ≤ |prefixProdW w8 m.val|) →
+      (25 / 288 : ℝ) * staircaseLoss (fun _ => 1) w8 ≤ ∑ i : Fin 8, stairNegGrad (fun _ => 1) w8 i ^ 2) ∧
+    (∀ (w20 : Fin 20 → ℝ), (∀ i, |w20 i| ≤ 6 / 5) → (∀ m : Fin 20, 1 / 2 ≤ |prefixProdW w20 m.val|) →
+      (25 / 288 : ℝ) * staircaseLoss (fun _ => 1) w20 ≤ ∑ i : Fin 20, stairNegGrad (fun _ => 1) w20 i ^ 2) ∧
+    ((1 / 4 : ℝ) ≤ stairNegGrad (fun _ => 1) (![1, 1, 0, 0] : Fin 4 → ℝ) 2 ∧
+     (1 / 16 : ℝ) ≤ ∑ i : Fin 4, stairNegGrad (fun _ => 1) (![1, 1, 0, 0] : Fin 4 → ℝ) i ^ 2) ∧
+    (∀ (w4 : Fin 4 → ℝ), staircaseLoss (fun _ => 1) w4 ≤ 1 / 8 →
+      ∀ m : Fin 4, 1 / 2 ≤ prefixProdW w4 m.val ∧ prefixProdW w4 m.val ≤ 3 / 2)
 
 ```

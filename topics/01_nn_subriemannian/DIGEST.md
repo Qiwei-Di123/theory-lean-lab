@@ -9694,3 +9694,17 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：`torusLapEig_two_sided`、`curse_of_dim_exponent_drop`、`heaviside_ntk_eq_min`、`diffMat_mul_heavisideMat`、`diffMat_mul_reluMat`、`diffMat_sq_mul_reluMat` = **`IDENTITY` / `EXACT_INSTANCE`**；`card_posCube`、`exists_shell_ordered_enum`、`multidim_torus_matern_emergent_scaling`、`chinchilla_optimal_allocation_exact`、`chinchilla_suboptimal_exponent_gap`、`heaviside_ntk_exact_eig`、`heaviside_ntk_emergent_scaling` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`m42_multidim_chinchilla_relu_ntk_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`M-4`** 同步补充 `M42` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（ReLU `a = 4` 谱渐近、非线性特征学习谱涌现与真实计算曲线仍开放）。
 
+---
+
+## `D50` 全 `K` 阶梯学习 `K` 无关平衡-PL 不等式、`O(K)` 全局指数梯度流收敛与积分平衡因果序 (`D50AllKStaircaseBalancePLAndEscape.lean`, `🟢 VERIFIED`, 330 个 Lean 文件 / 8,075 个 Lake 任务)
+- **验证凭证**：commit `77365c8` · CI run `53100279780` / job `164431525684`（`4m0s`）· `lake build` **`8075/8075` 成功**（`D50AllKStaircaseBalancePLAndEscape` **`8.0s`**，`TheoryLab` **`3.7s`**，**0 errors, 0 `sorry`**，仅 4 条无害风格提示）· `check_integrity.py` 通过（`330` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4156 declarations (visited 79072 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**11/11** 条 `D50AllKStaircase` 公理检查全部干净）。
+- **一句话白话**：将 **`D41`** 的 `K = 3` 阶梯学习推到**任意深度 `K ≥ 1`**：由相邻平衡差恒等式直接导出**完全不依赖 `K`** 的全局平衡-PL 不等式 `L_α ≤ (2 B²/c²) ‖∇L_α‖₂²`；并证明在有界及弱尾条件下的任意 `C¹` 梯度流，必在**线性时间 `T ≤ 64 B² L(0)`**（从零出发为 `32 B² K`）捕获进 `{L ≤ 1/8}`，随后锁死 `1/2 ≤ p_m ≤ 3/2` 并以 **`K` 无关速率 `e^{-(t-T)/(8 B²)}`** 指数收敛到 `w_i → 1`；此外从零出发的积分平衡律给出全 `K` 因果序 **`w_{i+1}² ≤ w_i²`** 与全局前缀上界 `|p_m| ≤ 1 + √K`。
+- **成立前提（与透明边界披露）**：
+  - **无条件成立**：`staircase_balance_pl_all_K`（∀ `K : ℕ`, `|w_i| ≤ B`）、`staircase_K_indep_pl_pos`（∀ `m, c ≤ |p_m|`）、`staircase_prefix_front_lower`（活跃前沿 `r` 处 `g_r ≥ c(1 - c)`）与 `staircase_all_K_gf_balance_ordering`（`w(0) = 0` 下全局 `|p_m| ≤ 1 + √K` 及 `0 ≤ p_i ≤ 1` 时 `w_{i+1}² ≤ w_i²`）。
+  - **条件性假设（`CONDITIONAL` / `MINOR_DIFF`）**：`staircase_all_K_global_gf_exp_conv` 明确假设轨迹有界 `hbound : ∀ t ≥ 0, ∀ i, 0 ≤ w t i ≤ B` 与弱尾条件 `htail : ∀ t ≥ 0, ∀ r, p_r < 1/2 → ∀ m ≥ r, p_m ≤ 1`（尚未从 `w(0) = 0` 全自动闭合掉这两个假设）；且为连续时间 `C¹` 梯度流（`K ≥ 4` 从精确零点出发的离散固定步长 GD 仍开放）。
+- **极简具体例子**：
+  - **跨深度 `K` 不变常数**：取 `B = 6/5, c = 1/2`，无论 **`K = 4`、`K = 8` 还是 `K = 20`**，PL 常数**完全相同**，精确等于 **`μ = (1/2)² / (2 · (6/5)²) = 25/288`**！
+  - **`K = 4` 活跃前沿速度**：在 `w = (1, 1, 0, 0)`（前两阶已就绪、第 3 阶刚启动）处，第 3 个坐标梯度精确满足 **`g₂ ≥ 1/4`、`‖∇L₁‖₂² ≥ 1/16`**；且一旦 `L₁ ≤ 1/8`，全部 4 个前缀乘积必被锁在 **`[1/2, 3/2]`** 内。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`prodExcept_nonneg_of_nonneg`、`prefixProdW_nonneg_of_nonneg`、`hasDerivAt_staircaseLoss_comp`、`staircase_all_K_sublevel_box` = **`IDENTITY` / `EXACT_INSTANCE`**；`staircase_balance_pl_all_K`、`staircase_K_indep_pl_of_floor`、`staircase_K_indep_pl_pos`、`staircase_prefix_front_lower`、`staircase_all_K_gf_balance_ordering` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`staircase_all_K_global_gf_exp_conv` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`d50_all_k_staircase_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`D-1`** 同步补充 `D50` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（`hbound`/`htail` 轨迹自闭合与 `K ≥ 4` 离散 GD 仍开放）。

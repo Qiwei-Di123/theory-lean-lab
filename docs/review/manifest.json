@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9d79003",
-  "commit_date": "2027-01-01 06:08:53 +0000",
-  "generated_at": "2027-01-01 06:14 UTC",
+  "commit_sha": "77365c8",
+  "commit_date": "2027-01-01 06:24:42 +0000",
+  "generated_at": "2027-01-01 06:29 UTC",
   "integrity_passed": true,
-  "total_lean_files": 329,
-  "total_lines": 349082,
-  "total_theorems": 2383,
-  "total_lemmas": 1754,
+  "total_lean_files": 330,
+  "total_lines": 349680,
+  "total_theorems": 2391,
+  "total_lemmas": 1757,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 49,
     "O": 57,
-    "D": 51,
+    "D": 52,
     "M": 46
   },
   "recent_modules": [
+    {
+      "id": "D50",
+      "title": "D50 (`D-1` | `D38 × D40 × D41`): — Universal `K`-Independent Staircase Balance-PL Inequality, — All-`K` Front-Advancement & `O(K)`-Time Global Exponential Gradient-Flow Convergence",
+      "theorems": 8,
+      "file": "TheoryLab/NNSubRiemannian/D50AllKStaircaseBalancePLAndEscape.lean"
+    },
     {
       "id": "M42",
       "title": "M42 (`M-4` | `M32 × M04`): — `d`-Dimensional Periodic Sobolev/Matérn Scaling (`(2s - d)/(2α)` Curse of Dimensionality), — Exact Chinchilla Optimal `(N, D)` Compute-Allocation Front",
@@ -71,26 +77,20 @@
       "title": "M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & — Asymmetric Escape, and Duplicate-Token Conflicting-Target Bayes Floor",
       "theorems": 14,
       "file": "TheoryLab/NNSubRiemannian/M40MultiLagFactoredInductionHead.lean"
-    },
-    {
-      "id": "O51",
-      "title": "O51 (`O-1` | `O04 × O07 × E08 × O44 × O45 × O47`): — Finite-Iteration Newton–Schulz Non-Commuting Asymmetric Muon Convergence, — Universal Period-3 / Minimal Period-4 Cycle Impossi",
-      "theorems": 21,
-      "file": "TheoryLab/NNSubRiemannian/O51FiniteNSAndAsymPolarCycles.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 212.8,
-      "est_tokens": 60572
+      "size_kb": 212.1,
+      "est_tokens": 60430
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 39.9,
-      "est_tokens": 11059
+      "size_kb": 36.4,
+      "est_tokens": 10072
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 248.5,
-      "est_tokens": 67701
+      "size_kb": 252.8,
+      "est_tokens": 68882
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1380.3,
-      "est_tokens": 376513
+      "size_kb": 1384.7,
+      "est_tokens": 377694
     }
   }
 }
