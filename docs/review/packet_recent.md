@@ -20,14 +20,103 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `b604830`, committed `2027-01-01 18:16:58 +0000`)
-- **Generated**: `2027-01-01 18:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 353 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `353` Lean files (`372,851` lines), **`2588`** public `theorem` declarations, **`1888`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=63 (Optimizers) | `D`=57 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `93c15da`, committed `2027-01-01 19:06:04 +0000`)
+- **Generated**: `2027-01-01 19:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 354 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `354` Lean files (`374,097` lines), **`2593`** public `theorem` declarations, **`1892`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=64 (Optimizers) | `D`=57 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O60` — O60 (`O-3` | `O53` upgrade): — Non-Delayed Bias-Corrected Stochastic `AMSGrad` Global Non-Convex Convergence, — `O(1/√T)` Tuned Rate, and Exact Bias-Corrected RKK 3-Cycle Separatio
+*File*: `TheoryLab/NNSubRiemannian/O60BiasCorrectedAMSGrad.lean` (1246 lines | 5 theorems, 4 lemmas, 5 defs)
+
+**Definitions**: `BCAmsState`, `bcAmsStep`, `bcAmsRun`, `bcAdam1D`, `bcAms1D`
+
+```lean
+theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
+    (hn : 0 < n) (hT : 0 < T)
+    (f : (Fin d → ℝ) → ℝ) (gradF : (Fin d → ℝ) → (Fin d → ℝ))
+    (g : Fin n → (Fin d → ℝ) → (Fin d → ℝ))
+    {fMin L G σ β₁ β₂ ε η : ℝ}
+    (hL_nn : 0 ≤ L) (hG_nn : 0 ≤ G)
+    (hβ1_0 : 0 ≤ β₁) (hβ1_1 : β₁ < 1)
+    (hβ2_0 : 0 ≤ β₂) (hβ2_1 : β₂ < 1)
+    (hε : 0 < ε) (hη : 0 < η)
+    (hf_lo : ∀ x, fMin ≤ f x)
+    (hL_desc : ∀ x y, f y ≤ f x + vdot (gradF x) (y - x) + (L / 2) * sqNorm (y - x))
+    (hL_lip : ∀ x y, sqNorm (gradF y - gradF x) ≤ L ^ 2 * sqNorm (y - x))
+    (hunbias : ∀ x i, ∑ j : Fin n, g j x i = (n : ℝ) * gradF x i)
+    (hGb : ∀ j x i, |g j x i| ≤ G)
+    (hvar : ∀ x, ∑ j : Fin n, sqNorm (g j x - gradF x) ≤ (n : ℝ) * σ ^ 2)
+    (hη_L1 : L * η * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 8)
+    (hη_L2 : L * (β₁ / (1 - β₁)) * η * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 2)
+    (x₀ : Fin d → ℝ) :
+    let pLo := 1 / (G + ε)
+    let pHi := 1 / ε
+    let α := β₁ / (1 - β₁)
+    (1 / (T : ℝ)) * ∑ t : Fin T,
+      expFinNT (fun ω : Fin T → Fin n => sqNorm (gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
+      4 * (f x₀ - fMin) / (η * pLo * T) +
+      4 * (d : ℝ) * (pHi - pLo) * ((1 + α) * G ^ 2 + 3 * L * (1 + α ^ 2) * η * pHi * G ^ 2) / (pLo * T) +
+      4 * (d : ℝ) * pHi * G ^ 2 * (α + 3 * L * η * pHi * α) / (pLo * T) +
+      4 * η * (L * pHi ^ 2 + L ^ 2 * α ^ 2 * η * pHi ^ 4 / (2 * pLo)) / pLo * σ ^ 2
+
+theorem bc_amsgrad_sqrt_T_rate {d n T : ℕ}
+    (hn : 0 < n) (hT : 0 < T)
+    (f : (Fin d → ℝ) → ℝ) (gradF : (Fin d → ℝ) → (Fin d → ℝ))
+    (g : Fin n → (Fin d → ℝ) → (Fin d → ℝ))
+    {fMin L G σ β₁ β₂ ε ηMax : ℝ}
+    (hL_nn : 0 ≤ L) (hG_nn : 0 ≤ G)
+    (hβ1_0 : 0 ≤ β₁) (hβ1_1 : β₁ < 1)
+    (hβ2_0 : 0 ≤ β₂) (hβ2_1 : β₂ < 1)
+    (hε : 0 < ε) (hηMax : 0 < ηMax)
+    (hf_lo : ∀ x, fMin ≤ f x)
+    (hL_desc : ∀ x y, f y ≤ f x + vdot (gradF x) (y - x) + (L / 2) * sqNorm (y - x))
+    (hL_lip : ∀ x y, sqNorm (gradF y - gradF x) ≤ L ^ 2 * sqNorm (y - x))
+    (hunbias : ∀ x i, ∑ j : Fin n, g j x i = (n : ℝ) * gradF x i)
+    (hGb : ∀ j x i, |g j x i| ≤ G)
+    (hvar : ∀ x, ∑ j : Fin n, sqNorm (g j x - gradF x) ≤ (n : ℝ) * σ ^ 2)
+    (hη_L1 : L * ηMax * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 8)
+    (hη_L2 : L * (β₁ / (1 - β₁)) * ηMax * (1 / ε) ^ 2 ≤ (1 / (G + ε)) / 2)
+    (x₀ : Fin d → ℝ) :
+    let pLo := 1 / (G + ε)
+    let pHi := 1 / ε
+    let α := β₁ / (1 - β₁)
+    let η := min ηMax (1 / Real.sqrt (T : ℝ))
+    (1 / (T : ℝ)) * ∑ t : Fin T,
+      expFinNT (fun ω : Fin T → Fin n => sqNorm (gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
+      (4 * (f x₀ - fMin) * max (1 / ηMax) 1 / pLo +
+       4 * (d : ℝ) * (pHi - pLo) * ((1 + α) * G ^ 2 + 3 * L * (1 + α ^ 2) * ηMax * pHi * G ^ 2) / pLo +
+       4 * (d : ℝ) * pHi * G ^ 2 * (α + 3 * L * ηMax * pHi * α) / pLo +
+       4 * (L * pHi ^ 2 + L ^ 2 * α ^ 2 * ηMax * pHi ^ 4 / (2 * pLo)) / pLo * σ ^ 2) /
+      Real.sqrt (T : ℝ)
+
+theorem rkk_bc_adam_wrong_way_drift :
+    ∀ k : ℕ, (k : ℝ) / 10 ≤ (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k)).1
+
+theorem rkk_bc_amsgrad_rescue :
+    (∀ t ≥ 1, (bcAms1D rkkSeq (1 / 4) (1 / 10) 1 t).2.2 = 9) ∧
+    (∀ k : ℕ, (bcAms1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k)).1 = -(10 / 31 : ℝ) * k)
+
+theorem o60_bc_amsgrad_witness :
+    (∀ k : ℕ, (k : ℝ) / 10 ≤ (bcAdam1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k)).1) ∧
+    (∀ t ≥ 1, (bcAms1D rkkSeq (1 / 4) (1 / 10) 1 t).2.2 = 9) ∧
+    (∀ k : ℕ, (bcAms1D rkkSeq (1 / 4) (1 / 10) 1 (3 * k)).1 = -(10 / 31 : ℝ) * k) ∧
+    (∀ T : ℕ, 0 < T →
+      let f : (Fin 2 → ℝ) → ℝ := fun x => 2 - Real.cos (x 0) - Real.cos (x 1)
+      let gradF : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun x => ![Real.sin (x 0), Real.sin (x 1)]
+      let g : Fin 2 → (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun j x =>
+        ![Real.sin (x 0) + (if j = 0 then (1 / 2 : ℝ) else -1 / 2), Real.sin (x 1)]
+      let x0 : Fin 2 → ℝ := ![Real.pi / 2, Real.pi / 2]
+      f x0 = 2 ∧
+      (1 / (T : ℝ)) * ∑ t : Fin T,
+        expFinNT (fun ω : Fin T → Fin 2 =>
+          sqNorm (gradF (bcAmsRun g (1 / 2) (1 / 2) 1 (1 / 50) x0 ω t.val).x)) ≤
+        1120 / T + 1 / 10)
+
+```
 
 ### `D55` — D55 (`D-1` | `D40 × D41 × D50 × D52 × D53`): — All-`K` Zero-Hypothesis Global Staircase Gradient-Flow Convergence, — Uniform Two-Sided Bounds, `K`-Independent Quadratic Lower Barri
 *File*: `TheoryLab/NNSubRiemannian/D55AllKStaircaseGlobalGF.lean` (1035 lines | 6 theorems, 0 lemmas, 1 defs)
@@ -577,55 +666,5 @@ theorem d54_full_signal_and_two_sided_blt_witness :
            let b₂ := X₂ᵀ.mulVec (A⁻¹.mulVec ((1 : ℝ) • ε))
            ∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ∂stdGaussMeasure n} ≥
       ENNReal.ofReal (1 - 5 * Real.exp (-2))
-
-```
-
-### `M47` — M47 (`M-5` | `M46 × C01 × O-2`): — Global Period-2 EoS Limit Cycle Existence for Factored Conflicting-Target Induction Heads — (`η > 1 / (δ* π (1 - π))`), Exact Factored-vs-Unfacto
-*File*: `TheoryLab/NNSubRiemannian/M47FactoredDupPeriod2EoS.lean` (297 lines | 4 theorems, 0 lemmas, 0 defs)
-
-```lean
-theorem factoredDup_balanced_period2_of_gt {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
-    (hη_gt : 1 / (Real.log (p / r) * ((p / (p + r)) * (1 - p / (p + r)))) < η) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    let xs := Real.sqrt δs
-    let f := factoredBalStep p r η
-    ∃ x₁ x₂ : ℝ, 0 < x₁ ∧ x₁ < xs ∧ xs < x₂ ∧ f x₁ = x₂ ∧ f x₂ = x₁ ∧
-      binEntropy π < dupLogitCE p r (x₁ ^ 2) ∧
-      binEntropy π < dupLogitCE p r (x₂ ^ 2)
-
-theorem factoredDup_vs_unfactored_eos_window {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
-    (hδ_half : Real.exp (1 / 2) < p / r)
-    (hη_lo : 1 / (Real.log (p / r) * ((p / (p + r)) * (1 - p / (p + r)))) < η)
-    (hη_hi : η ≤ 2 / ((p / (p + r)) * (1 - p / (p + r)))) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    let xs := Real.sqrt δs
-    (1 / (δs * (π * (1 - π))) < 2 / (π * (1 - π))) ∧
-    (∃ x₁ x₂ : ℝ, 0 < x₁ ∧ x₁ < xs ∧ xs < x₂ ∧
-      factoredBalStep p r η x₁ = x₂ ∧ factoredBalStep p r η x₂ = x₁) ∧
-    (¬ ∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧
-      dupLogitGDStep p r η δ₁ = δ₂ ∧ dupLogitGDStep p r η δ₂ = δ₁)
-
-theorem factoredDup_discrete_imbalance_envelope {p r η ρ : ℝ}
-    (st₀ : ℝ × ℝ) (hρ1 : ρ < 1)
-    (hstep_bd : ∀ t : ℕ,
-      let st := (factoredDupGDStep p r η)^[t] st₀
-      |η * (selSigmoid (st.1 * st.2) - p / (p + r))| ≤ ρ) :
-    let imb := fun t => ((factoredDupGDStep p r η)^[t] st₀).1 ^ 2 -
-      ((factoredDupGDStep p r η)^[t] st₀).2 ^ 2
-    (∀ t, |imb (t + 1)| ≤ |imb t|) ∧
-    (∀ t, |imb t| ≤ |imb 0|) ∧
-    (st₀.1 = st₀.2 → ∀ t, ((factoredDupGDStep p r η)^[t] st₀).1 =
-      ((factoredDupGDStep p r η)^[t] st₀).2)
-
-theorem m47_factored_period2_eos_witness :
-    (1 / (Real.log 3 * ((3 / 4 : ℝ) * (1 - 3 / 4))) < 6) ∧
-    (∃ x₁ x₂ : ℝ, 0 < x₁ ∧ x₁ < Real.sqrt (Real.log 3) ∧ Real.sqrt (Real.log 3) < x₂ ∧
-      factoredBalStep 3 1 6 x₁ = x₂ ∧ factoredBalStep 3 1 6 x₂ = x₁ ∧
-      binEntropy (3 / 4) < dupLogitCE 3 1 (x₁ ^ 2) ∧
-      binEntropy (3 / 4) < dupLogitCE 3 1 (x₂ ^ 2)) ∧
-    (¬ ∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧
-      dupLogitGDStep 3 1 6 δ₁ = δ₂ ∧ dupLogitGDStep 3 1 6 δ₂ = δ₁)
 
 ```

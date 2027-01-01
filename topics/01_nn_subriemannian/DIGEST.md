@@ -10125,3 +10125,19 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：5 条通用连续梯度流定理 = **`CONDITIONAL` / `EXACT_INSTANCE`**；`d55_all_k_staircase_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`D-1`** 同步登记 `D55` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`353` Lean 文件、`4,489` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮轮换支柱为 **`O`（`O60`：非延迟带偏差修正随机 `AMSGrad` 非凸全局收敛与 RKK 3-周期分离）**。
+
+---
+
+## `O60` 非延迟带偏差修正随机 `AMSGrad` 非凸全局收敛、`O(1/√T)` 调参率与带偏差修正 RKK 3-周期分离 (`O60BiasCorrectedAMSGrad.lean`, `🟢 VERIFIED`, 354 个 Lean 文件 / 8,099 个 Lake 任务)
+- **验证凭证**：commit `93c15da` · CI run `53185229992` / job `164697832883`（`5m2s`）· `lake build` **`8099/8099` 成功**（`O60BiasCorrectedAMSGrad` **`53s`**，`TheoryLab` **`3.4s`**，**0 errors, 0 warnings in `O60`, 0 `sorry`**）· `check_integrity.py` 通过（`354` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4498 declarations (visited 79928 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**9/9** 条 `O60BCAMSGrad` 公开声明全部干净）。
+- **一句话白话**：正式补齐 `O53` 留下的头号缺口——**去掉“延迟一拍预条件子”并完整加上 Kingma–Ba 偏差修正 `1 - β^(t+1)`**：（1）在**任意**维度 `d`、样本数 `n`、步数 `T ≥ 1` 与任意下有界 `L`-光滑非凸函数及有界方差无偏随机梯度下，用 `z_{t+1} - z_t = -η p_t g_t + η(p_t - p_{t+1}) g_t + α η(p_t - p_{t+1}) m_t - η p_{t+1} e_t` 将所有随机交叉项锁在严格可测的 `p_t` 上精确抵消，非延迟与偏差修正只产生纯 `O(1/T)` 瞬态项、**零额外 `σ²` 噪声惩罚**，得到精确 `O(1/(ηT) + η σ²)` 以及取 `η = min(η_max, 1/√T)` 时的显式 **`O(1/√T)`** 预期驻点率；（2）同时证明即使从 `(0, 0)` 出发并开启完整 `1 - β₂^{t+1}` 偏差修正，非延迟 `Adam` 在 Reddi–Kale–Kumar 3-周期序列上**依然反方向发散（`x_{3k} ≥ k/10 → +∞`）**，而带偏差修正非延迟 `AMSGrad` 在 `t ≥ 1` 时立刻锁死 `vh_t = 9` 并精确左移（`x_{3k} = -10k/31 → -∞`）。
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - `f` 与 `gradF` 通过全局下降不等式 `hL_desc` 与 `L`-Lipschitz 梯度 `hL_lip` 关联（而非显式 `HasFDerivAt f`）；沿用标准一致有界随机梯度 `|g_j(x)_i| ≤ G`、有限方差 `≤ σ²` 与与 `T` 无关的小步长条件 `hη_L1, hη_L2`；`O(1/T)` 瞬态项带显式 `d` 与 `1/ε` 常数，但 `σ²` 噪声项不含 `d`。
+  - 期望 `expFinNT` 是全体 `n^T` 条样本序列上的**精确均匀平均**（无代理近似）。
+  - 无界梯度非线性 `Adam`、`ε = 0` 以及偏差修正 `AdamW` 末次迭代收敛仍开放，因此 **`O-3` 诚实维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`o60_bc_amsgrad_witness`）**：
+  - 1D RKK 3-周期序列 `3, -1, -1, ...`（`β₁ = 0, β₂ = 1/4, ε = 1/10, η = 1`）：从 `(0, 0)` 起步，完整偏差修正 `Adam` 满足 `x_{3k} ≥ k/10 → +∞`（逆平均梯度方向狂奔！），而 `AMSGrad` 锁死 `vh_t = 9` 得 `x_{3k} = -(10/31) k → -∞`；
+  - 2D 非凸非插值目标 `f(x) = 2 - cos x₀ - cos x₁`（`d = 2, n = 2, σ² = 1/4 > 0, β₁ = β₂ = 1/2, ε = 1, η = 1/50`, `x₀ = (π/2, π/2)`）：对**所有 `T ≥ 1`** 满足平均预期梯度平方 `≤ 1120/T + 1/10`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`bc_amsgrad_stochastic_nonconvex_conv` 与 `bc_amsgrad_sqrt_T_rate` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`rkk_bc_adam_wrong_way_drift` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（反驳“仅加 Kingma–Ba 偏差修正即可消除非延迟 `Adam` 在 RKK 3-周期上的反向漂移”）；`rkk_bc_amsgrad_rescue` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`o60_bc_amsgrad_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`O-3`** 同步登记 `O60` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`354` Lean 文件、`4,498` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮按均匀轮换进入 **`A` 支柱（`A56`：耦合 2D `SwiGLU` 周期-2 门控漂移反转 Vieta 恒等式、非对角 Hessian `H_cs` 提前失稳与 `η = 3/5` 严格 `ℓ_∞` 吸引周期-2 EoS 极限环）**！

@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "b604830",
-  "commit_date": "2027-01-01 18:16:58 +0000",
-  "generated_at": "2027-01-01 18:24 UTC",
+  "commit_sha": "93c15da",
+  "commit_date": "2027-01-01 19:06:04 +0000",
+  "generated_at": "2027-01-01 19:11 UTC",
   "integrity_passed": true,
-  "total_lean_files": 353,
-  "total_lines": 372851,
-  "total_theorems": 2588,
-  "total_lemmas": 1888,
+  "total_lean_files": 354,
+  "total_lines": 374097,
+  "total_theorems": 2593,
+  "total_lemmas": 1892,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 55,
-    "O": 63,
+    "O": 64,
     "D": 57,
     "M": 52
   },
   "recent_modules": [
+    {
+      "id": "O60",
+      "title": "O60 (`O-3` | `O53` upgrade): — Non-Delayed Bias-Corrected Stochastic `AMSGrad` Global Non-Convex Convergence, — `O(1/√T)` Tuned Rate, and Exact Bias-Corrected RKK 3-Cycle Separatio",
+      "theorems": 5,
+      "file": "TheoryLab/NNSubRiemannian/O60BiasCorrectedAMSGrad.lean"
+    },
     {
       "id": "D55",
       "title": "D55 (`D-1` | `D40 × D41 × D50 × D52 × D53`): — All-`K` Zero-Hypothesis Global Staircase Gradient-Flow Convergence, — Uniform Two-Sided Bounds, `K`-Independent Quadratic Lower Barri",
@@ -71,26 +77,20 @@
       "title": "D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Exponential Convergence, — Unconditional `K = 2` & `K = 3` Global GF Conver",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/D53AllKStaircaseUnconditional.lean"
-    },
-    {
-      "id": "M46",
-      "title": "M46 (`M-5` | `M44 × M45 × C01 × E12 × O-2`): — Factored Conflicting-Target Induction-Head Dynamics (`C01` Hyperbola, `E12` Arcsinh ODE, — `Θ(log(1/r₀))` Balanced Saddle Delay vs. `",
-      "theorems": 12,
-      "file": "TheoryLab/NNSubRiemannian/M46FactoredInductionDynamicsAndAsymEoS.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 222.1,
-      "est_tokens": 63256
+      "size_kb": 222.9,
+      "est_tokens": 63475
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 37.6,
-      "est_tokens": 10208
+      "size_kb": 39.8,
+      "est_tokens": 10806
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 380.3,
-      "est_tokens": 103463
+      "size_kb": 385.0,
+      "est_tokens": 104734
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1512.1,
-      "est_tokens": 412356
+      "size_kb": 1516.8,
+      "est_tokens": 413627
     }
   }
 }
