@@ -603,7 +603,7 @@ theorem weighted_wishart_row_gram_conc {n q : ℕ} (hn : 1 ≤ n)
       rw [hsub_q]; congr 1
       have h1 : dotProduct u ((X₂ * X₂ᵀ).mulVec u) = dotProduct (X₂ᵀ.mulVec u) (X₂ᵀ.mulVec u) := by
         rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-        congr 1; ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+        congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
       rw [h1]
       have hrow : ∀ j : Fin q, (X₂ᵀ.mulVec u) j = Real.sqrt (s₂ j) * matOfVec n q (T z) ⟨0, hn⟩ j := fun j => by
         dsimp only [X₂, T, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, Tfun, matOfVec]
@@ -874,7 +874,7 @@ private lemma woodbury_split {n k : ℕ} {A₂ : Matrix (Fin n) (Fin n) ℝ}
     have hnn : 0 ≤ dotProduct v ((X₁ * X₁ᵀ).mulVec v) := by
       have : dotProduct v ((X₁ * X₁ᵀ).mulVec v) = euclNormSq (X₁ᵀ.mulVec v) := by
         rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-        congr 1; ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+        congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
       rw [this]; exact euclNormSq_nonneg _
     rw [Matrix.add_mulVec, dotProduct_add]; linarith [hA₂_pd v]
   obtain ⟨_, _, hA_r, hA_l, _, _⟩ := pd_matrix_inv_exists hA_symm hc₂ hA_pd
@@ -1086,7 +1086,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
         set d := D₁.mulVec v
         have : dotProduct v (D₁.mulVec (G.mulVec d)) = dotProduct d (G.mulVec d) := by
           rw [Matrix.dotProduct_mulVec]; congr 1; ext j
-          simp [D₁, Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.diagonal_apply]
+          simp [D₁, Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.diagonal_apply, mul_comm]
         rw [this]; exact le_trans (mul_nonneg hcG_pos.le (euclNormSq_nonneg d)) (hG_lo d)
       rw [Matrix.add_mulVec, dotProduct_add, Matrix.one_mulVec, one_mul]; linarith
     exact (pd_matrix_inv_exists hIM_symm one_pos hIM_pd).2.2.1
@@ -1157,7 +1157,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
       have h1 : dotProduct u ((X₂ * Matrix.diagonal s₂ * X₂ᵀ).mulVec u) =
           dotProduct (X₂ᵀ.mulVec u) ((Matrix.diagonal s₂).mulVec (X₂ᵀ.mulVec u)) := by
         rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-        congr 1; ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+        congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
       rw [h1]; simp only [dotProduct, Matrix.mulVec_diagonal, b₂_sig, u]
       exact Finset.sum_congr rfl fun j _ => by ring
     have hle_L₂ : dotProduct u ((X₂ * Matrix.diagonal s₂ * X₂ᵀ).mulVec u) ≤
@@ -1190,7 +1190,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
         have hZ : euclNormSq (X₁.mulVec v) = dotProduct (D₁.mulVec v) ((Z₁ᵀ * Z₁).mulVec (D₁.mulVec v)) := by
           dsimp only [euclNormSq, X₁]
           rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-          congr 1; ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+          congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
         rw [hZ, ← hD₁v_sq]; exact hZ₁_hi (D₁.mulVec v)
       calc euclNormSq u ≤ (2 / S_k) ^ 2 * ((3 * (n : ℝ) / 2) * ∑ j : Fin k, s₁ j * v j ^ 2) :=
             h1.trans (mul_le_mul_of_nonneg_left h2 (sq_nonneg _))
@@ -1273,7 +1273,7 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
         have hstep1 : Matrix.vecMul ε A⁻¹ = A⁻¹.mulVec ε := by
           ext i; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, hAinv_symm.apply, mul_comm]
         rw [hstep1, Matrix.dotProduct_mulVec]
-        congr 1; ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+        congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
       rw [h1, Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => by simp [b₂_var, Matrix.mulVec_diagonal]; ring
     have htrB : Matrix.trace B ≤ (4 / S_k ^ 2) * ∑ i : Fin n, ∑ j : Fin q, s₂ j ^ 2 * (Z₂ i j) ^ 2 := by
@@ -1644,14 +1644,14 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
                   have h2_sq : euclNormSq (Z₁.mulVec v) ≤ (3 * (n : ℝ) / 2) * euclNormSq v := by
                     have : euclNormSq (Z₁.mulVec v) = dotProduct v ((Z₁ᵀ * Z₁).mulVec v) := by
                       dsimp only [euclNormSq]; rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-                      congr 1; ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+                      congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
                     rw [this]; exact (h1 v).2
                   have hsym_Y : (D48WishartRidge.sampleCov n k Y₁).IsSymm := sampleCov_isSymm Y₁
                   have hq : ∀ w, dotProduct w ((D48WishartRidge.sampleCov n k Y₁).mulVec w) ≤ (6 / S_k ^ 2) * euclNormSq w := fun w => by
                     rw [D48WishartRidge.sampleCov, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
                     have heq : dotProduct w ((Y₁ᵀ * Y₁).mulVec w) = euclNormSq (Y₁.mulVec w) := by
                       dsimp only [euclNormSq]; rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-                      congr 1; ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+                      congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
                     rw [heq]
                     have hs1 := pow_le_pow_left₀ (euclNorm_nonneg _) (h1_op.trans (le_refl _)) 2
                     rw [mul_pow, euclNorm_sq, euclNorm_sq] at hs1
@@ -1692,7 +1692,7 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
                       rw [D48WishartRidge.sampleCov, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
                       have : dotProduct e ((Y₁ᵀ * Y₁).mulVec e) = euclNormSq (Y₁.mulVec e) := by
                         dsimp only [euclNormSq]; rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-                        congr 1; ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+                        congr 1; ext j; simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
                       rw [this]; exact mul_nonneg (inv_nonneg.mpr hn_pos.le) (euclNormSq_nonneg _)
                     rw [hAe, dotProduct_smul, smul_eq_mul] at hlo
                     have he' : dotProduct e e = 1 := he
