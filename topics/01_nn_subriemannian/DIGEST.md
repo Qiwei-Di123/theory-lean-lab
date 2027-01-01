@@ -9833,3 +9833,19 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`lintegral_exp_weighted_chiSq`、`min_norm_interpolator_exists_unique` = **`IDENTITY` / `EXACT_INSTANCE`**；`stdGaussMeasure_weighted_chiSq_upper_tail`、`stdGaussMeasure_weighted_chiSq_lower_tail`、`psd_quadForm_upper_tail`、`weighted_wishart_row_gram_conc`、`weighted_wishart_row_gram_sandwich`、`woodbury_energy_bound` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`blt_deterministic_excess_risk` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`blt_finite_sample_benign_overfitting` = **`FULL_TARGET` / `CONDITIONAL_TRANSFER`**（对角协方差 + 尖峰支撑信号）；`d51_benign_overfitting_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`D-4`** 同步更新 `D51` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（任意尾巴信号 `β₂ ≠ 0`、BLT 匹配下界、`λ = 0` MP 体谱收敛与非线性网络迁移仍开放）。
+
+---
+
+## `O56` 最优重要性采样与非凸 `μ`-PL 重启 `SVRG` 全局线性收敛（零噪声地板） (`O56ImportanceSamplingSVRG.lean`, `🟢 VERIFIED`, 338 个 Lean 文件 / 8,083 个 Lake 任务)
+- **验证凭证**：commit `f714213` · CI run `53131621463` / job `164529210654`（`4m36s`）· `lake build` **`8083/8083` 成功**（`O56ImportanceSamplingSVRG` **`10s`**，`TheoryLab` **`3.8s`**，**0 errors, 0 `sorry`**, 1 条无害未使用变量警告 `hL`）· `check_integrity.py` 通过（`338` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4283 declarations (visited 79428 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**37/37** 条 `O56ImportanceSVRG` 公理检查全部干净）。
+- **一句话白话**：在任意实内积空间有限和 `f(x) = (1/n) ∑ f_i(x)` 上，正式补齐 `O49`/`O50` 的重要性采样与方差缩减缺口：**（1）光滑度采样 `p_i* = L_i / ∑ L_j` 与梯度范数采样 `p_i* = ‖g_i‖ / ∑ ‖g_j‖` 是唯一全局最优分布（`L_eff = L̄`，只要 `L_i` 不全相等就严格优于均匀采样 `L_rms`）；（2）重要性加权 `SVRG` 在全部 `(n^m)^K` 条随机轨迹上将方差绑到 `L_eff² ‖x - x̃‖²`（完全不含 `σ²`！），非凸平稳点速率为 `16 L_eff (f(x̃_0) - f_*) / (K k)`；（3）对任意非凸 `μ`-PL 目标（无需凸性、无需 `σ² = 0` 插值！），重启 `SVRG` 用常数步长 `η = 1 / (8 L_eff k²)` 实现全局几何收敛 `𝔼[f(x̃_R) - f_*] ≤ (1/2)^R (f(x̃_0) - f_*) → 0`，噪声地板严格归零！**
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - 文件头注释提到的 `svrg_optimal_importance_vs_uniform` 未单独导出为包装引理（直接将 `optimal_smoothness_importance_prob` 代入 `svrg_nonconvex_stationary_rate` 与 `svrg_nonconvex_pl_global_linear_conv` 即可得到）。
+  - `svrgGrad_var_le` 中 `hL : ∀ i, 0 ≤ L i` 未使用（1 条无害警告）。
+  - 一般定理使用抽象分量梯度 `grad : Fin n → E → E` 及 `L_f ≤ leff n p L`（对 `p* = L_i / ∑ L_j` 有 `L_eff = L̄`）；具体见证中显式校验了 `empMean gComp` 确为 `5 * nonconvexPLObj` 的真实导数。
+- **极简具体例子**：
+  - **三向重要性采样分离（`n = 2, L = [100, 1]`）**：最优 `p* = [100/101, 1/101]` 得 `L_eff² = 10201/4 = 2550.25`，严格优于均匀采样 `10001/2 = 5000.5`，并比反向错误采样 `p_inv = [1/101, 100/101]`（`101000101/400 ≈ 252500.25`）快 **`> 99×`**！
+  - **非凸非插值 `SVRG` 零噪声地板**：`f₀(x) = 9 nonconvexPLObj(x) + x`, `f₁(x) = nonconvexPLObj(x) - x`（总目标 `f = 5 nonconvexPLObj`，`f''(π/2) = -5 < 0`，`x* = 0` 处梯度方差 `σ² = 1 > 0`，`L = [27, 3]`），取 `p* = [9/10, 1/10]` 得 `L_eff = 15 < √369`，常数步长 `η = 1/120`、`k = 1, K = 1296` 对一切 `R : ℕ` 都有 **`𝔼[f(x̃_R)] ≤ (1/2)^R f(x̃_0) → 0`**。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`isProbVec_*`、`wExpect_*`、`leffSq_*`、`leff_sq`、`svrgInner*`、`svrgMultiEpoch*`、`svrgGrad_unbiased`、`importance_estimator_unbiased`、`importance_var_exact` = **`IDENTITY` / `EXACT_INSTANCE`**；`importance_sampling_cauchy_schwarz_opt`、`optimal_smoothness_importance_prob`、`optimal_grad_norm_importance_prob`、`isGradLip_empMean`、`isLSmooth_real_of_isGradLip`、`svrgGrad_var_le`、`svrgGrad_second_moment_le`、`svrgLyapC_linear_bound`、`svrg_onestep_lyapunov`、`svrg_inner_lyapunov_ind`、`svrg_nonconvex_stationary_rate`、`svrg_nonconvex_pl_super_epoch_contraction`、`svrg_nonconvex_pl_global_linear_conv` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`o56_importance_svrg_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`O-4`** 同步更新 `O56` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（高维多层神经网络 `SGC`/`PL` 校验与在线自适应采样调度仍开放）。

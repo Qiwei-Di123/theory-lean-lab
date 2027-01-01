@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8a758db`, committed `2027-01-01 11:07:29 +0000`)
-- **Generated**: `2027-01-01 11:13 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 337 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `337` Lean files (`357,197` lines), **`2444`** public `theorem` declarations, **`1794`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=59 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f714213`, committed `2027-01-01 11:24:24 +0000`)
+- **Generated**: `2027-01-01 11:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 338 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `338` Lean files (`358,333` lines), **`2457`** public `theorem` declarations, **`1815`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -137,7 +137,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O46, O47, O48, A45, O51` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` Pauli sp… |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43, O52, O54, O55` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω|` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exact `ℝ^d × ℝ^d` multi-step bilinear `L(a,b)=½(⟪a,b⟫-z)²` macro/hyperbolic closure (unconditional `z = 0, 0 < η S₀ < 4` self-stabilization `r_t → 0` & `S_∞ ≤ 2/η` if `∀ t, r_t ≠ 0`, sharp `4/η` boundary, and `z ≥ 0` hyperbolic EoS under `η² r_t² ≤ c < 2` with `z = 1` blowup counterexample), **`O52` (`324` files, `4,070` decls, `8069/8069` jobs, `60s` build, CI `53080433307`, `0` errors, `0` warnings, `0` `sorry`, `13/13` axioms clean)**: general non-cyclic `O(d)` rotating-curvature geometric-mean necessity (`∏ |1 - η λ_i| < 1`), `‖M^m‖_F² < 1` sufficiency, dense `SO(3)` super-EoS convergence (`941/1152 < 1`) vs `rot₁₂(π/2)` counterexample (`3/32 < 1` yet `(9/4)^k → ∞`), `u = η S - 2 - 2 η² z r` exact shifted-EoS identity & **100% uncondit… |
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42, O53` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam*… |
-| **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37, O49, O50` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a 3-parameter learned-rotation witness; **`O49`** (`302` fil… |
+| **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37, O49, O50, O56` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a 3-parameter learned-rotation witness; **`O49`** (`302… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40, O45, D43, D44, O46` — `ε = 0` scale invariance, `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage, `O45` fixed-geometry shaped-WD envelopes + operator-ball (`17/16`) & Frobenius-ball (`… |
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41, D50` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD, `D41` (`283` files, **`3,133` decls**!) exact all-`K` adjacent balance-difference law `w_i g_i - w_{i+1} g_{i+1} = (α_i - p_i) p_i` & end-to-end `K = 3` coupled discrete GD from exact zero `(0, 0, 0)`, AND **`D50` (`330` files, `4,156` decls, `8075/8075` jobs, `8.0s` build, CI `53100279780`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: universal `K`-independent balance-PL (`c²/(2 B²) L ≤ ‖∇L‖₂²`, identical `25/288` across `K = 4, 8, 20`), all-`K` active-front floor (`g_r ≥ c(1 - c)`), conditional all-`K` `C¹` GF `O(K)` capture (`T ≤ 64 B² L(0)`) & `K`-independent `e^{-(t-T)/(8 B²)}` decay → `w_i → 1` (assuming `0 ≤ w_i ≤ B` & weak tail `p_r < 1/2 ⇒ ∀ m ≥ r, p_m ≤ 1`), exact `w(0) = 0` causal ordering `w_{i+1}² ≤ w_i²` & `|p_m| ≤ 1 + √K`; open: discharging `hbound`/`htail` end-to-end from `w(0) = 0` & general `K ≥ 4` discrete fixed-step GD from exact zero. |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
@@ -289,7 +289,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A50`** (6 thms): A50 (`A-5` | `A42 × A47`): — Unconditional `w₀ = 1` Selective-SSM Phase-0 Wiener Shrinkage Into the `Ω((8/5)^{…
 - **`A51`** (9 thms): A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Di…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (59 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (60 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -349,6 +349,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O53`** (8 thms): O53 (`O-3` | `O42 × O38`): — `ε = 0` SignGD Non-Commuting Absorbing Ball & Period-2 Cycle, — Reddi–Kale–Kumar …
 - **`O54`** (5 thms): O54 (`O-2` | `O43 × O52`): — Full `2d`-Dimensional Nonlinear Period-2 Local Attraction Basin (`1 < η z < √5 - …
 - **`O55`** (8 thms): O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀…
+- **`O56`** (13 thms): O56 (`O-4` | `O49 × O50`): — Optimal Importance Sampling & Non-Convex `μ`-PL `SVRG` Global Linear Convergence …
 
 #### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (53 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
@@ -2039,6 +2040,154 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `O56` — O56 (`O-4` | `O49 × O50`): — Optimal Importance Sampling & Non-Convex `μ`-PL `SVRG` Global Linear Convergence — (Exact Finite-Sum Variance Minimization, Zero Noise Floor & `O(n + n
+*File*: `TheoryLab/NNSubRiemannian/O56ImportanceSamplingSVRG.lean` (1136 lines | 13 theorems, 21 lemmas, 16 defs)
+
+**Definitions**: `IsProbVec`, `wExpect`, `wExpectVec`, `unifProb`, `optProb`, `leffSq`, `leff`, `IsGradLip`, `svrgGrad`, `svrgStep`, `svrgInnerExp`, `svrgInnerSumExp`, `svrgMultiEpochSumExp`, `svrgMultiEpochEndExp`, `svrgRestartExp`, `svrgLyapC`
+
+```lean
+theorem importance_estimator_unbiased {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} {p : Fin n → ℝ} (hp : ∀ i, p i ≠ 0) (g : Fin n → E) :
+    wExpectVec p (fun i => ((n : ℝ) * p i)⁻¹ • g i) = empMean g
+
+theorem importance_var_exact {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p) (g : Fin n → E) :
+    wExpect p (fun i => ‖((n : ℝ) * p i)⁻¹ • g i - empMean g‖ ^ 2) =
+      (n : ℝ)⁻¹ ^ 2 * (∑ i : Fin n, ‖g i‖ ^ 2 / p i) - ‖empMean g‖ ^ 2
+
+theorem importance_sampling_cauchy_schwarz_opt {n : ℕ} (w p : Fin n → ℝ)
+    (hp : IsProbVec p) :
+    let S := ∑ i : Fin n, w i
+    S ^ 2 ≤ (∑ i : Fin n, w i ^ 2 / p i) ∧
+    ((∑ i : Fin n, w i ^ 2 / p i) = S ^ 2 ↔ ∀ i : Fin n, p i * S = w i)
+
+theorem optimal_smoothness_importance_prob {n : ℕ} (hn : 1 ≤ n)
+    (L : Fin n → ℝ) (hL : ∀ i, 0 < L i) :
+    let Lbar := (n : ℝ)⁻¹ * ∑ i : Fin n, L i
+    IsProbVec (optProb L) ∧
+    leffSq n (optProb L) L = Lbar ^ 2 ∧
+    leff n (optProb L) L = Lbar ∧
+    (∀ p : Fin n → ℝ, IsProbVec p →
+      Lbar ^ 2 ≤ leffSq n p L ∧ (leffSq n p L = Lbar ^ 2 ↔ p = optProb L)) ∧
+    leffSq n (optProb L) L ≤ leffSq n (unifProb n) L ∧
+    ((∃ i j : Fin n, L i ≠ L j) → leffSq n (optProb L) L < leffSq n (unifProb n) L)
+
+theorem optimal_grad_norm_importance_prob {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (hn : 1 ≤ n) (g : Fin n → E) (hg : ∀ i, g i ≠ 0) :
+    let w : Fin n → ℝ := fun i => ‖g i‖
+    IsProbVec (optProb w) ∧
+    ∀ p : Fin n → ℝ, IsProbVec p →
+      wExpect (optProb w) (fun i => ‖((n : ℝ) * optProb w i)⁻¹ • g i - empMean g‖ ^ 2) ≤
+      wExpect p (fun i => ‖((n : ℝ) * p i)⁻¹ • g i - empMean g‖ ^ 2) ∧
+      (wExpect p (fun i => ‖((n : ℝ) * p i)⁻¹ • g i - empMean g‖ ^ 2) =
+       wExpect (optProb w) (fun i => ‖((n : ℝ) * optProb w i)⁻¹ • g i - empMean g‖ ^ 2) ↔
+       p = optProb w)
+
+theorem svrgGrad_unbiased {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    (grad : Fin n → E → E) (x xTilde : E) :
+    wExpectVec p (svrgGrad p grad x xTilde) = empMean (fun j => grad j x)
+
+theorem svrgGrad_var_le {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    (grad : Fin n → E → E) (L : Fin n → ℝ) (hL : ∀ i, 0 ≤ L i)
+    (hLip : ∀ i, IsGradLip (L i) (grad i)) (x xTilde : E) :
+    wExpect p (fun i => ‖svrgGrad p grad x xTilde i - empMean (fun j => grad j x)‖ ^ 2) ≤
+      leffSq n p L * ‖x - xTilde‖ ^ 2
+
+theorem svrgGrad_second_moment_le {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    (grad : Fin n → E → E) (L : Fin n → ℝ) (hL : ∀ i, 0 ≤ L i)
+    (hLip : ∀ i, IsGradLip (L i) (grad i)) (x xTilde : E) :
+    wExpect p (fun i => ‖svrgGrad p grad x xTilde i‖ ^ 2) ≤
+      ‖empMean (fun j => grad j x)‖ ^ 2 + leffSq n p L * ‖x - xTilde‖ ^ 2
+
+theorem svrg_inner_lyapunov_ind {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar η β γ : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
+    (hη : 0 ≤ η) (hβ : 0 < β) :
+    ∀ r : ℕ,
+      (∀ t < r, γ ≤ η - L_f * η ^ 2 / 2 - svrgLyapC L_f (leffSq n p L) η β t * (η / β + η ^ 2)) →
+      ∀ x xTilde : E,
+        γ * svrgInnerSumExp p (svrgStep η p grad) xTilde r (fun y => ‖empMean (fun j => grad j y)‖ ^ 2) x +
+          svrgInnerExp p (svrgStep η p grad) xTilde r (fun y => f y - fStar) x ≤
+        (f x - fStar) + svrgLyapC L_f (leffSq n p L) η β r * ‖x - xTilde‖ ^ 2
+  | 0, _, x, _ => by simp [svrgInnerSumExp, svrgInnerExp, svrgLyapC]
+  | r + 1, hγ, x, xTilde => by
+      have hγ_sub : ∀ t < r, γ ≤ η - L_f * η ^ 2 / 2 -
+          svrgLyapC L_f (leffSq n p L) η β t * (η / β + η ^ 2)
+
+theorem svrg_nonconvex_stationary_rate {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
+    (hlb : ∀ x : E, fStar ≤ f x)
+    (hLeff_pos : 0 < leff n p L) (hLf_le : L_f ≤ leff n p L)
+    {k K : ℕ} (hk : 1 ≤ k) (hK : 1 ≤ K) :
+    let Leff := leff n p L
+    let η := 1 / (8 * Leff * (k : ℝ) ^ 2)
+    let m := k ^ 3
+    ∀ x0 : E,
+      ((K * m : ℕ) : ℝ)⁻¹ *
+        svrgMultiEpochSumExp p (svrgStep η p grad) m K
+          (fun y => ‖empMean (fun j => grad j y)‖ ^ 2) x0 ≤
+        16 * Leff * (f x0 - fStar) / ((K : ℝ) * (k : ℝ))
+
+theorem svrg_nonconvex_pl_super_epoch_contraction {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
+    (hPL : IsMuPL μ fStar f (fun x => empMean (fun j => grad j x)))
+    (hμ : 0 < μ) (hLeff_pos : 0 < leff n p L) (hLf_le : L_f ≤ leff n p L)
+    {k K : ℕ} (hk : 1 ≤ k) (hK : 1 ≤ K)
+    (hK_ge : 16 * leff n p L / (μ * (k : ℝ)) ≤ (K : ℝ)) (x0 : E) :
+    let Leff := leff n p L
+    let η := 1 / (8 * Leff * (k : ℝ) ^ 2)
+    let m := k ^ 3
+    ((K * m : ℕ) : ℝ)⁻¹ *
+      svrgMultiEpochSumExp p (svrgStep η p grad) m K (fun y => f y - fStar) x0 ≤
+      (1 / 2 : ℝ) * (f x0 - fStar)
+
+theorem svrg_nonconvex_pl_global_linear_conv {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
+    (hPL : IsMuPL μ fStar f (fun x => empMean (fun j => grad j x)))
+    (hμ : 0 < μ) (hLeff_pos : 0 < leff n p L) (hLf_le : L_f ≤ leff n p L)
+    {k K : ℕ} (hk : 1 ≤ k) (hK : 1 ≤ K)
+    (hK_ge : 16 * leff n p L / (μ * (k : ℝ)) ≤ (K : ℝ)) (x0 : E) :
+    let Leff := leff n p L
+    let η := 1 / (8 * Leff * (k : ℝ) ^ 2)
+    let m := k ^ 3
+    (∀ R : ℕ,
+      svrgRestartExp p (svrgStep η p grad) m K R (fun y => f y - fStar) x0 ≤
+        (1 / 2 : ℝ) ^ R * (f x0 - fStar)) ∧
+    Tendsto (fun R : ℕ =>
+      svrgRestartExp p (svrgStep η p grad) m K R (fun y => f y - fStar) x0) atTop (𝓝 0)
+
+theorem o56_importance_svrg_witness :
+    let Lsep : Fin 2 → ℝ := ![100, 1]
+    let pInv : Fin 2 → ℝ := ![1 / 101, 100 / 101]
+    IsProbVec (optProb Lsep) ∧ IsProbVec pInv ∧
+    leffSq 2 (optProb Lsep) Lsep = 10201 / 4 ∧
+    leffSq 2 (unifProb 2) Lsep = 10001 / 2 ∧
+    leffSq 2 pInv Lsep = 101000101 / 400 ∧
+    leffSq 2 (optProb Lsep) Lsep < leffSq 2 (unifProb 2) Lsep ∧
+    99 * leffSq 2 (optProb Lsep) Lsep < leffSq 2 pInv Lsep ∧
+    let f : ℝ → ℝ := fun x => 5 * nonconvexPLObj x
+    let gComp : Fin 2 → ℝ → ℝ := ![fun x => 9 * nonconvexPLGrad x + 1, fun x => nonconvexPLGrad x - 1]
+    let Lnc : Fin 2 → ℝ := ![27, 3]
+    let pOpt : Fin 2 → ℝ := optProb Lnc
+    deriv (deriv f) (Real.pi / 2) = -5 ∧
+    empVar (fun i => gComp i 0) = 1 ∧
+    leff 2 pOpt Lnc = 15 ∧
+    leffSq 2 pOpt Lnc < leffSq 2 (unifProb 2) Lnc ∧
+    (∀ x0 : ℝ,
+      (∀ R : ℕ, svrgRestartExp pOpt (svrgStep (1 / 120) pOpt gComp) 1 1296 R f x0 ≤
+        (1 / 2 : ℝ) ^ R * f x0) ∧
+      Tendsto (fun R : ℕ => svrgRestartExp pOpt (svrgStep (1 / 120) pOpt gComp) 1 1296 R f x0)
+        atTop (𝓝 0))
+
+```
+
 ### `D51` — D51 (`D-4` | `D47 × D48 × D49`): — Finite-Sample Bartlett–Long–Lugosi–Tsigler (2020) `λ = 0` Benign Overfitting — on Genuine Product Gaussian Laws
 *File*: `TheoryLab/NNSubRiemannian/D51FiniteSampleBenignOverfitting.lean` (2079 lines | 11 theorems, 0 lemmas, 0 defs)
 
@@ -2205,78 +2354,5 @@ theorem d51_benign_overfitting_witness :
       X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y ∧
       (∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ≤ 1} ≥
       ENNReal.ofReal (1 - 7 * Real.exp (-2))
-
-```
-
-### `M44` — M44 (`M-5` | `M40 × C01 × A04 × O03`): — Dynamic Duplicate-Token Conflicting-Target Induction-Head GD: — Finite Bayes Equilibrium `δ* = log(p/r)`, Sharp `η = 8` Period-2 EoS Cycle,
-*File*: `TheoryLab/NNSubRiemannian/M44DynamicDuplicateTokenAndEoS.lean` (542 lines | 10 theorems, 2 lemmas, 4 defs)
-
-**Definitions**: `dupLogitCE`, `dupLogitGDStep`, `dupDistractorCE`, `dupDistractorSymStep`
-
-```lean
-theorem dupLogitCE_eq_entropy_add_kl {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
-    let π := p / (p + r)
-    binEntropy π ≤ dupLogitCE p r δ ∧
-    (dupLogitCE p r δ = binEntropy π ↔ δ = Real.log (p / r))
-
-theorem hasDerivAt_dupLogitCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
-    let π := p / (p + r)
-    HasDerivAt (dupLogitCE p r) (selSigmoid δ - π) δ ∧
-    HasDerivAt (fun x => selSigmoid x - π) (selSigmoid δ * (1 - selSigmoid δ)) δ ∧
-    0 < selSigmoid δ * (1 - selSigmoid δ) ∧
-    selSigmoid δ * (1 - selSigmoid δ) ≤ 1 / 4
-
-theorem dupLogitCE_gd_global_conv {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
-    (hη0 : 0 < η) (hη8 : η < 8) (δ₀ : ℝ) :
-    let π := p / (p + r)
-    let δ := fun t : ℕ => (dupLogitGDStep p r η)^[t] δ₀
-    (∀ t : ℕ, dupLogitCE p r (δ (t + 1)) ≤ dupLogitCE p r (δ t) -
-      η * (1 - η / 8) * (selSigmoid (δ t) - π) ^ 2) ∧
-    Tendsto δ atTop (nhds (Real.log (p / r))) ∧
-    Tendsto (fun t => dupLogitCE p r (δ t)) atTop (nhds (binEntropy π)) ∧
-    (r < p → ∃ T : ℕ, ∀ t ≥ T, 0 < δ t)
-
-theorem dupLogitCE_eos_period2_counterexample {η : ℝ} (hη : 8 < η) :
-    ∃ δp > 0,
-      dupLogitGDStep 1 1 η δp = -δp ∧
-      dupLogitGDStep 1 1 η (-δp) = δp ∧
-      (∀ t : ℕ, (dupLogitGDStep 1 1 η)^[t] δp = if t % 2 = 0 then δp else -δp) ∧
-      (∀ t : ℕ, binEntropy (1 / 2) < dupLogitCE 1 1 ((dupLogitGDStep 1 1 η)^[t] δp))
-
-theorem hasDerivAt_factoredDupCE {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (α w : ℝ) :
-    let π := p / (p + r)
-    HasDerivAt (fun a => dupLogitCE p r (w * a)) (w * (selSigmoid (w * α) - π)) α ∧
-    HasDerivAt (fun u => dupLogitCE p r (u * α)) (α * (selSigmoid (w * α) - π)) w
-
-theorem factoredDup_imbalance_const {p r : ℝ} (α w : ℝ → ℝ)
-    (hα : ∀ t, HasDerivAt α (-w t * (selSigmoid (w t * α t) - p / (p + r))) t)
-    (hw : ∀ t, HasDerivAt w (-α t * (selSigmoid (w t * α t) - p / (p + r))) t) (t : ℝ) :
-    α t ^ 2 - w t ^ 2 = α 0 ^ 2 - w 0 ^ 2
-
-theorem dupDistractorCE_decomp {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 ≤ M) (a₁ a₂ : ℝ) :
-    dupDistractorCE p r M a₁ a₂ =
-      dupLogitCE p r (a₁ - a₂) + Real.log (1 + M / (Real.exp a₁ + Real.exp a₂))
-
-theorem dupDistractorCE_no_finite_min {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 < M) (a₁ a₂ : ℝ) :
-    binEntropy (p / (p + r)) < dupDistractorCE p r M a₁ a₂
-
-theorem dupDistractorCE_common_mode_inv_t {M η : ℝ} (hM : 0 < M) (hη0 : 0 < η) :
-    let a := fun t : ℕ => (dupDistractorSymStep M η)^[t] 0
-    Tendsto a atTop atTop ∧
-    (∀ t : ℕ, Real.log (1 + M / (2 * Real.exp (a t))) ≤
-      max (M / 2) ((2 + M) / η) / ((t : ℝ) + 1))
-
-theorem m44_dynamic_dup_token_witness :
-    (let δ := fun t : ℕ => (dupLogitGDStep 3 1 2)^[t] (-2)
-     (∃ T : ℕ, ∀ t ≥ T, 0 < δ t) ∧
-     Tendsto δ atTop (nhds (Real.log 3)) ∧
-     Tendsto (fun t => dupLogitCE 3 1 (δ t)) atTop (nhds (binEntropy (3 / 4)))) ∧
-    (∃ δp > 0,
-      dupLogitGDStep 1 1 10 δp = -δp ∧
-      dupLogitGDStep 1 1 10 (-δp) = δp ∧
-      ∀ t : ℕ, binEntropy (1 / 2) < dupLogitCE 1 1 ((dupLogitGDStep 1 1 10)^[t] δp)) ∧
-    (let a := fun t : ℕ => (dupDistractorSymStep 2 1)^[t] 0
-     Tendsto a atTop atTop ∧
-     ∀ t : ℕ, Real.log (1 + 2 / (2 * Real.exp (a t))) ≤ 4 / ((t : ℝ) + 1))
 
 ```

@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "8a758db",
-  "commit_date": "2027-01-01 11:07:29 +0000",
-  "generated_at": "2027-01-01 11:13 UTC",
+  "commit_sha": "f714213",
+  "commit_date": "2027-01-01 11:24:24 +0000",
+  "generated_at": "2027-01-01 11:29 UTC",
   "integrity_passed": true,
-  "total_lean_files": 337,
-  "total_lines": 357197,
-  "total_theorems": 2444,
-  "total_lemmas": 1794,
+  "total_lean_files": 338,
+  "total_lines": 358333,
+  "total_theorems": 2457,
+  "total_lemmas": 1815,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 51,
-    "O": 59,
+    "O": 60,
     "D": 53,
     "M": 48
   },
   "recent_modules": [
+    {
+      "id": "O56",
+      "title": "O56 (`O-4` | `O49 × O50`): — Optimal Importance Sampling & Non-Convex `μ`-PL `SVRG` Global Linear Convergence — (Exact Finite-Sum Variance Minimization, Zero Noise Floor & `O(n + n",
+      "theorems": 13,
+      "file": "TheoryLab/NNSubRiemannian/O56ImportanceSamplingSVRG.lean"
+    },
     {
       "id": "D51",
       "title": "D51 (`D-4` | `D47 × D48 × D49`): — Finite-Sample Bartlett–Long–Lugosi–Tsigler (2020) `λ = 0` Benign Overfitting — on Genuine Product Gaussian Laws",
@@ -71,26 +77,20 @@
       "title": "M42 (`M-4` | `M32 × M04`): — `d`-Dimensional Periodic Sobolev/Matérn Scaling (`(2s - d)/(2α)` Curse of Dimensionality), — Exact Chinchilla Optimal `(N, D)` Compute-Allocation Front",
       "theorems": 12,
       "file": "TheoryLab/NNSubRiemannian/M42MultiDimSobolevChinchillaAndReLUNTK.lean"
-    },
-    {
-      "id": "O53",
-      "title": "O53 (`O-3` | `O42 × O38`): — `ε = 0` SignGD Non-Commuting Absorbing Ball & Period-2 Cycle, — Reddi–Kale–Kumar (2018) Non-Delayed Adam Failure vs. `AMSGrad` Rescue, — and Global Non",
-      "theorems": 8,
-      "file": "TheoryLab/NNSubRiemannian/O53StochasticAMSGradRKKAndSignGD.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 215.8,
-      "est_tokens": 61336
+      "size_kb": 220.4,
+      "est_tokens": 62610
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 32.9,
-      "est_tokens": 9060
+      "size_kb": 36.5,
+      "est_tokens": 10084
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 343.8,
-      "est_tokens": 93451
+      "size_kb": 351.8,
+      "est_tokens": 95659
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1418.0,
-      "est_tokens": 386838
+      "size_kb": 1426.0,
+      "est_tokens": 389046
     }
   }
 }

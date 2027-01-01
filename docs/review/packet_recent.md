@@ -20,14 +20,162 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8a758db`, committed `2027-01-01 11:07:29 +0000`)
-- **Generated**: `2027-01-01 11:13 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 337 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `337` Lean files (`357,197` lines), **`2444`** public `theorem` declarations, **`1794`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=59 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f714213`, committed `2027-01-01 11:24:24 +0000`)
+- **Generated**: `2027-01-01 11:29 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 338 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `338` Lean files (`358,333` lines), **`2457`** public `theorem` declarations, **`1815`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=60 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O56` — O56 (`O-4` | `O49 × O50`): — Optimal Importance Sampling & Non-Convex `μ`-PL `SVRG` Global Linear Convergence — (Exact Finite-Sum Variance Minimization, Zero Noise Floor & `O(n + n
+*File*: `TheoryLab/NNSubRiemannian/O56ImportanceSamplingSVRG.lean` (1136 lines | 13 theorems, 21 lemmas, 16 defs)
+
+**Definitions**: `IsProbVec`, `wExpect`, `wExpectVec`, `unifProb`, `optProb`, `leffSq`, `leff`, `IsGradLip`, `svrgGrad`, `svrgStep`, `svrgInnerExp`, `svrgInnerSumExp`, `svrgMultiEpochSumExp`, `svrgMultiEpochEndExp`, `svrgRestartExp`, `svrgLyapC`
+
+```lean
+theorem importance_estimator_unbiased {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} {p : Fin n → ℝ} (hp : ∀ i, p i ≠ 0) (g : Fin n → E) :
+    wExpectVec p (fun i => ((n : ℝ) * p i)⁻¹ • g i) = empMean g
+
+theorem importance_var_exact {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p) (g : Fin n → E) :
+    wExpect p (fun i => ‖((n : ℝ) * p i)⁻¹ • g i - empMean g‖ ^ 2) =
+      (n : ℝ)⁻¹ ^ 2 * (∑ i : Fin n, ‖g i‖ ^ 2 / p i) - ‖empMean g‖ ^ 2
+
+theorem importance_sampling_cauchy_schwarz_opt {n : ℕ} (w p : Fin n → ℝ)
+    (hp : IsProbVec p) :
+    let S := ∑ i : Fin n, w i
+    S ^ 2 ≤ (∑ i : Fin n, w i ^ 2 / p i) ∧
+    ((∑ i : Fin n, w i ^ 2 / p i) = S ^ 2 ↔ ∀ i : Fin n, p i * S = w i)
+
+theorem optimal_smoothness_importance_prob {n : ℕ} (hn : 1 ≤ n)
+    (L : Fin n → ℝ) (hL : ∀ i, 0 < L i) :
+    let Lbar := (n : ℝ)⁻¹ * ∑ i : Fin n, L i
+    IsProbVec (optProb L) ∧
+    leffSq n (optProb L) L = Lbar ^ 2 ∧
+    leff n (optProb L) L = Lbar ∧
+    (∀ p : Fin n → ℝ, IsProbVec p →
+      Lbar ^ 2 ≤ leffSq n p L ∧ (leffSq n p L = Lbar ^ 2 ↔ p = optProb L)) ∧
+    leffSq n (optProb L) L ≤ leffSq n (unifProb n) L ∧
+    ((∃ i j : Fin n, L i ≠ L j) → leffSq n (optProb L) L < leffSq n (unifProb n) L)
+
+theorem optimal_grad_norm_importance_prob {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (hn : 1 ≤ n) (g : Fin n → E) (hg : ∀ i, g i ≠ 0) :
+    let w : Fin n → ℝ := fun i => ‖g i‖
+    IsProbVec (optProb w) ∧
+    ∀ p : Fin n → ℝ, IsProbVec p →
+      wExpect (optProb w) (fun i => ‖((n : ℝ) * optProb w i)⁻¹ • g i - empMean g‖ ^ 2) ≤
+      wExpect p (fun i => ‖((n : ℝ) * p i)⁻¹ • g i - empMean g‖ ^ 2) ∧
+      (wExpect p (fun i => ‖((n : ℝ) * p i)⁻¹ • g i - empMean g‖ ^ 2) =
+       wExpect (optProb w) (fun i => ‖((n : ℝ) * optProb w i)⁻¹ • g i - empMean g‖ ^ 2) ↔
+       p = optProb w)
+
+theorem svrgGrad_unbiased {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    (grad : Fin n → E → E) (x xTilde : E) :
+    wExpectVec p (svrgGrad p grad x xTilde) = empMean (fun j => grad j x)
+
+theorem svrgGrad_var_le {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    (grad : Fin n → E → E) (L : Fin n → ℝ) (hL : ∀ i, 0 ≤ L i)
+    (hLip : ∀ i, IsGradLip (L i) (grad i)) (x xTilde : E) :
+    wExpect p (fun i => ‖svrgGrad p grad x xTilde i - empMean (fun j => grad j x)‖ ^ 2) ≤
+      leffSq n p L * ‖x - xTilde‖ ^ 2
+
+theorem svrgGrad_second_moment_le {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    (grad : Fin n → E → E) (L : Fin n → ℝ) (hL : ∀ i, 0 ≤ L i)
+    (hLip : ∀ i, IsGradLip (L i) (grad i)) (x xTilde : E) :
+    wExpect p (fun i => ‖svrgGrad p grad x xTilde i‖ ^ 2) ≤
+      ‖empMean (fun j => grad j x)‖ ^ 2 + leffSq n p L * ‖x - xTilde‖ ^ 2
+
+theorem svrg_inner_lyapunov_ind {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar η β γ : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
+    (hη : 0 ≤ η) (hβ : 0 < β) :
+    ∀ r : ℕ,
+      (∀ t < r, γ ≤ η - L_f * η ^ 2 / 2 - svrgLyapC L_f (leffSq n p L) η β t * (η / β + η ^ 2)) →
+      ∀ x xTilde : E,
+        γ * svrgInnerSumExp p (svrgStep η p grad) xTilde r (fun y => ‖empMean (fun j => grad j y)‖ ^ 2) x +
+          svrgInnerExp p (svrgStep η p grad) xTilde r (fun y => f y - fStar) x ≤
+        (f x - fStar) + svrgLyapC L_f (leffSq n p L) η β r * ‖x - xTilde‖ ^ 2
+  | 0, _, x, _ => by simp [svrgInnerSumExp, svrgInnerExp, svrgLyapC]
+  | r + 1, hγ, x, xTilde => by
+      have hγ_sub : ∀ t < r, γ ≤ η - L_f * η ^ 2 / 2 -
+          svrgLyapC L_f (leffSq n p L) η β t * (η / β + η ^ 2)
+
+theorem svrg_nonconvex_stationary_rate {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
+    (hlb : ∀ x : E, fStar ≤ f x)
+    (hLeff_pos : 0 < leff n p L) (hLf_le : L_f ≤ leff n p L)
+    {k K : ℕ} (hk : 1 ≤ k) (hK : 1 ≤ K) :
+    let Leff := leff n p L
+    let η := 1 / (8 * Leff * (k : ℝ) ^ 2)
+    let m := k ^ 3
+    ∀ x0 : E,
+      ((K * m : ℕ) : ℝ)⁻¹ *
+        svrgMultiEpochSumExp p (svrgStep η p grad) m K
+          (fun y => ‖empMean (fun j => grad j y)‖ ^ 2) x0 ≤
+        16 * Leff * (f x0 - fStar) / ((K : ℝ) * (k : ℝ))
+
+theorem svrg_nonconvex_pl_super_epoch_contraction {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
+    (hPL : IsMuPL μ fStar f (fun x => empMean (fun j => grad j x)))
+    (hμ : 0 < μ) (hLeff_pos : 0 < leff n p L) (hLf_le : L_f ≤ leff n p L)
+    {k K : ℕ} (hk : 1 ≤ k) (hK : 1 ≤ K)
+    (hK_ge : 16 * leff n p L / (μ * (k : ℝ)) ≤ (K : ℝ)) (x0 : E) :
+    let Leff := leff n p L
+    let η := 1 / (8 * Leff * (k : ℝ) ^ 2)
+    let m := k ^ 3
+    ((K * m : ℕ) : ℝ)⁻¹ *
+      svrgMultiEpochSumExp p (svrgStep η p grad) m K (fun y => f y - fStar) x0 ≤
+      (1 / 2 : ℝ) * (f x0 - fStar)
+
+theorem svrg_nonconvex_pl_global_linear_conv {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
+    (hPL : IsMuPL μ fStar f (fun x => empMean (fun j => grad j x)))
+    (hμ : 0 < μ) (hLeff_pos : 0 < leff n p L) (hLf_le : L_f ≤ leff n p L)
+    {k K : ℕ} (hk : 1 ≤ k) (hK : 1 ≤ K)
+    (hK_ge : 16 * leff n p L / (μ * (k : ℝ)) ≤ (K : ℝ)) (x0 : E) :
+    let Leff := leff n p L
+    let η := 1 / (8 * Leff * (k : ℝ) ^ 2)
+    let m := k ^ 3
+    (∀ R : ℕ,
+      svrgRestartExp p (svrgStep η p grad) m K R (fun y => f y - fStar) x0 ≤
+        (1 / 2 : ℝ) ^ R * (f x0 - fStar)) ∧
+    Tendsto (fun R : ℕ =>
+      svrgRestartExp p (svrgStep η p grad) m K R (fun y => f y - fStar) x0) atTop (𝓝 0)
+
+theorem o56_importance_svrg_witness :
+    let Lsep : Fin 2 → ℝ := ![100, 1]
+    let pInv : Fin 2 → ℝ := ![1 / 101, 100 / 101]
+    IsProbVec (optProb Lsep) ∧ IsProbVec pInv ∧
+    leffSq 2 (optProb Lsep) Lsep = 10201 / 4 ∧
+    leffSq 2 (unifProb 2) Lsep = 10001 / 2 ∧
+    leffSq 2 pInv Lsep = 101000101 / 400 ∧
+    leffSq 2 (optProb Lsep) Lsep < leffSq 2 (unifProb 2) Lsep ∧
+    99 * leffSq 2 (optProb Lsep) Lsep < leffSq 2 pInv Lsep ∧
+    let f : ℝ → ℝ := fun x => 5 * nonconvexPLObj x
+    let gComp : Fin 2 → ℝ → ℝ := ![fun x => 9 * nonconvexPLGrad x + 1, fun x => nonconvexPLGrad x - 1]
+    let Lnc : Fin 2 → ℝ := ![27, 3]
+    let pOpt : Fin 2 → ℝ := optProb Lnc
+    deriv (deriv f) (Real.pi / 2) = -5 ∧
+    empVar (fun i => gComp i 0) = 1 ∧
+    leff 2 pOpt Lnc = 15 ∧
+    leffSq 2 pOpt Lnc < leffSq 2 (unifProb 2) Lnc ∧
+    (∀ x0 : ℝ,
+      (∀ R : ℕ, svrgRestartExp pOpt (svrgStep (1 / 120) pOpt gComp) 1 1296 R f x0 ≤
+        (1 / 2 : ℝ) ^ R * f x0) ∧
+      Tendsto (fun R : ℕ => svrgRestartExp pOpt (svrgStep (1 / 120) pOpt gComp) 1 1296 R f x0)
+        atTop (𝓝 0))
+
+```
 
 ### `D51` — D51 (`D-4` | `D47 × D48 × D49`): — Finite-Sample Bartlett–Long–Lugosi–Tsigler (2020) `λ = 0` Benign Overfitting — on Genuine Product Gaussian Laws
 *File*: `TheoryLab/NNSubRiemannian/D51FiniteSampleBenignOverfitting.lean` (2079 lines | 11 theorems, 0 lemmas, 0 defs)
@@ -479,88 +627,5 @@ theorem m43_relu_ntk_eigen_scaling_witness :
       1 / (2560000 * Real.pi ^ 4) ≤ lam 4 ∧ lam 4 ≤ 1 / 16) ∧
     (((5 : ℝ) - 1) / 4 = 1 ∧ ((5 : ℝ) - 1) / 2 = 2 ∧
       (1 : ℝ) < 2 ∧ (2 : ℝ) ^ (-(2 : ℝ)) < (2 : ℝ) ^ (-(1 : ℝ)))
-
-```
-
-### `O54` — O54 (`O-2` | `O43 × O52`): — Full `2d`-Dimensional Nonlinear Period-2 Local Attraction Basin (`1 < η z < √5 - 1`), — Exact `(A_t, B_t)` 2-Variable Bilinear Reduction, and Global Ba
-*File*: `TheoryLab/NNSubRiemannian/O54BilinearEoSBasinAndBalancedGlobal.lean` (881 lines | 5 theorems, 1 lemmas, 3 defs)
-
-**Definitions**: `bilinA`, `bilinB`, `abStep`
-
-```lean
-theorem bilinearVec_AB_exact_step {d : ℕ} (η z : ℝ) (a b : Fin d → ℝ) :
-    let A := bilinA η a b
-    let B := bilinB η a b
-    let p' := bilinearVecStep η z (a, b)
-    0 ≤ (if 0 ≤ η then A else -A) ∧
-    0 ≤ (if 0 ≤ η then B else -B) ∧
-    η * bilinearRes z a b = A - B - η * z ∧
-    η * bilinearSharp a b = 2 * (A + B) ∧
-    η ^ 2 * bilinearImb a b ^ 2 ≤ 16 * A * B ∧
-    (bilinA η p'.1 p'.2, bilinB η p'.1 p'.2) = abStep (η * z) (A, B)
-
-theorem bilinear_super_eos_period2_local_basin {d : ℕ} {η z : ℝ}
-    (hη : 0 < η) (hsuper : 1 < η * z) (hupper : η * z < Real.sqrt 5 - 1) :
-    let μ := η * z
-    let Δ := Real.sqrt ((μ - 1) * (μ + 3))
-    let u₁ := (μ + 1 + Δ) / 2
-    let u₂ := (μ + 1 - Δ) / 2
-    ∃ δ K ρ : ℝ, 0 < δ ∧ 1 ≤ K ∧ 0 < ρ ∧ ρ < 1 ∧
-      ∀ a₀ b₀ : Fin d → ℝ,
-        |bilinA η a₀ b₀ - u₁| + K * bilinB η a₀ b₀ ≤ δ →
-        let traj := bilinearVecIter η z a₀ b₀
-        let A := fun t => bilinA η (traj t).1 (traj t).2
-        let B := fun t => bilinB η (traj t).1 (traj t).2
-        let r := fun t => bilinearRes z (traj t).1 (traj t).2
-        let S := fun t => bilinearSharp (traj t).1 (traj t).2
-        let C := fun t => bilinearImb (traj t).1 (traj t).2
-        (∀ k : ℕ, |A (2 * k) - u₁| + K * B (2 * k) ≤ ρ ^ k * (|A 0 - u₁| + K * B 0)) ∧
-        Tendsto B atTop (nhds 0) ∧
-        Tendsto C atTop (nhds 0) ∧
-        Tendsto (fun k => A (2 * k)) atTop (nhds u₁) ∧
-        Tendsto (fun k => A (2 * k + 1)) atTop (nhds u₂) ∧
-        Tendsto (fun k => S (2 * k)) atTop (nhds (2 * u₁ / η)) ∧
-        Tendsto (fun k => S (2 * k + 1)) atTop (nhds (2 * u₂ / η)) ∧
-        Tendsto (fun k => r (2 * k)) atTop (nhds ((u₁ - μ) / η)) ∧
-        Tendsto (fun k => r (2 * k + 1)) atTop (nhds ((u₂ - μ) / η)) ∧
-        0 < (u₁ - μ) ^ 2 / (2 * η ^ 2) ∧ 0 < (u₂ - μ) ^ 2 / (2 * η ^ 2)
-
-theorem balanced_map_strict_lyapunov_four_fifths {ζ x : ℝ}
-    (hζ0 : 0 < ζ) (hζ_hi : ζ ≤ 4 / 5) (hx0 : 0 < x) (hx1 : x < 1 + ζ) (hne : x ≠ ζ) :
-    let g := x * (1 + ζ - x) ^ 2
-    0 < g ∧ g < 1 + ζ ∧ |g - ζ| < |x - ζ|
-
-theorem bilinear_balanced_global_conv_four_fifths {d : ℕ} {η z : ℝ}
-    (hη : 0 < η) (hz : 0 < z) (hηz : η * z ≤ 4 / 5)
-    {a₀ : Fin d → ℝ}
-    (hpos : 0 < η * dotProduct a₀ a₀)
-    (hhi : η * dotProduct a₀ a₀ < 1 + η * z) :
-    let traj := bilinearVecIter η z a₀ a₀
-    let x := fun t => bilinA η (traj t).1 (traj t).2
-    (∀ t, 0 < x t ∧ x t < 1 + η * z ∧ |x (t + 1) - η * z| ≤ |x t - η * z|) ∧
-    Tendsto x atTop (nhds (η * z)) ∧
-    Tendsto (fun t => bilinearRes z (traj t).1 (traj t).2) atTop (nhds 0) ∧
-    Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop (nhds 0) ∧
-    Tendsto (fun t => bilinearSharp (traj t).1 (traj t).2) atTop (nhds (2 * z))
-
-theorem o54_bilinear_eos_basin_and_four_fifths_witness :
-    (∃ δ K ρ : ℝ, 0 < δ ∧ 1 ≤ K ∧ 0 < ρ ∧ ρ < 1 ∧
-      (∃ a₀ b₀ : Fin 2 → ℝ,
-        bilinB 3 a₀ b₀ > 0 ∧ bilinearImb a₀ b₀ ≠ 0 ∧
-        |bilinA 3 a₀ b₀ - 4 / 3| + K * bilinB 3 a₀ b₀ ≤ δ) ∧
-      ∀ a₀ b₀ : Fin 2 → ℝ,
-        |bilinA 3 a₀ b₀ - 4 / 3| + K * bilinB 3 a₀ b₀ ≤ δ →
-        let traj := bilinearVecIter 3 (13 / 36) a₀ b₀
-        Tendsto (fun t => bilinB 3 (traj t).1 (traj t).2) atTop (nhds 0) ∧
-        Tendsto (fun t => bilinearImb (traj t).1 (traj t).2) atTop (nhds 0) ∧
-        Tendsto (fun k => bilinearSharp (traj (2 * k)).1 (traj (2 * k)).2) atTop (nhds (8 / 9)) ∧
-        Tendsto (fun k => bilinearSharp (traj (2 * k + 1)).1 (traj (2 * k + 1)).2) atTop (nhds (1 / 2))) ∧
-    (bilinearSharp (![6 / 5, 0] : Fin 2 → ℝ) (![6 / 5, 0] : Fin 2 → ℝ) = 72 / 25 ∧
-      Tendsto (fun t => bilinearRes (4 / 5)
-        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).1
-        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).2) atTop (nhds 0) ∧
-      Tendsto (fun t => bilinearSharp
-        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).1
-        (bilinearVecIter 1 (4 / 5) ![6 / 5, 0] ![6 / 5, 0] t).2) atTop (nhds (8 / 5)))
 
 ```
