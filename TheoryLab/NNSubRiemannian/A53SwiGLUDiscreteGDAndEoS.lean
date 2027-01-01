@@ -63,7 +63,7 @@ Bridges `FRAMEWORK.md` **`A-4`** (*"open: discrete fixed-step GD"*) directly to 
 open Filter Topology
 open TheoryLab.NNSubRiemannian
 open TheoryLab.NNSubRiemannian.A48SwiGLU
-open TheoryLab.NNSubRiemannian.A49SwiGLUPhase0
+open TheoryLab.NNSubRiemannian.A49SwiGLUDichotomy
 open TheoryLab.NNSubRiemannian.O55BilinearFull
 
 namespace TheoryLab.NNSubRiemannian.A53SwiGLUDiscrete
@@ -88,7 +88,7 @@ noncomputable def negCondSelGDStep (η : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
 
 private lemma silu_pos_aux {s : ℝ} (hs : 0 < s) : 0 < silu s := by
   unfold silu sigmoid
-  exact mul_pos hs (div_pos one_pos (by linarith [Real.exp_pos (-s)]))
+  exact mul_pos hs (inv_pos.mpr (by linarith [Real.exp_pos (-s)]))
 
 lemma condSelAlpha_pos {s : ℝ} (hs : 0 < s) : 0 < condSelAlpha s := by
   unfold condSelAlpha
@@ -208,7 +208,7 @@ theorem condSel_eos_exceeded_of_large_s {η s : ℝ} (hη : 0 < η) (hs : max 2 
   have hden : 0 < 1 + Real.exp (-s) := by linarith [Real.exp_pos (-s)]
   have hsilu_gt : s / 2 < silu s := by
     unfold silu sigmoid
-    rw [show s * (1 / (1 + Real.exp (-s))) = s / (1 + Real.exp (-s)) by ring]
+    rw [← div_eq_mul_inv]
     exact div_lt_div_of_pos_left hs_pos hden (by linarith)
   have : 1 / η ≤ s / 2 := by
     have : 2 ≤ η * s := (div_le_iff₀' hη).mp hs_eta
@@ -231,7 +231,7 @@ theorem condSel_eos_loss_floor {η c s : ℝ} (hη : 0 < η) (hs0 : 0 ≤ s) (hl
     have he1 : Real.exp (-s) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
     have hhalf : s / 2 ≤ silu s := by
       unfold silu sigmoid
-      rw [show s * (1 / (1 + Real.exp (-s))) = s / (1 + Real.exp (-s)) by ring]
+      rw [← div_eq_mul_inv]
       exact div_le_div_of_nonneg_left hs0 hden (by linarith)
     have : η * s ≤ 2 := by
       have h1 : s / 2 ≤ 1 / η := hhalf.trans hle
@@ -254,7 +254,7 @@ theorem condSel_eos_loss_floor {η c s : ℝ} (hη : 0 < η) (hs0 : 0 ≤ s) (hl
       exact (inv_le_comm₀ (Real.exp_pos s) (by norm_num)).mpr (by linarith)
     have h45 : (4 / 5 : ℝ) * s ≤ silu s := by
       unfold silu sigmoid
-      rw [show s * (1 / (1 + Real.exp (-s))) = s / (1 + Real.exp (-s)) by ring]
+      rw [← div_eq_mul_inv]
       calc (4 / 5 : ℝ) * s = s / (5 / 4) := by ring
         _ ≤ s / (1 + Real.exp (-s)) := div_le_div_of_nonneg_left hs0 hden (by linarith)
     have hs_le2 : s ≤ 5 / (4 * η) := by
@@ -300,7 +300,7 @@ theorem condSel_fixed_s_subcrit_global_conv {η s c₀ : ℝ}
   have h_loss : Tendsto (fun t => condSelLoss (ct t) s) atTop
       (nhds ((1 / 4 : ℝ) / (1 + Real.exp (2 * s)))) := by
     have he : Tendsto (fun t => ct t ^ 2 * α - 1) atTop (nhds 0) := by
-      have h := (h_c2.mul_const α).sub tendsto_const_nhds
+      have h := (h_c2.mul_const α).sub (tendsto_const_nhds (x := (1 : ℝ)))
       have h0 : condSelOptU s * α - 1 = 0 := by
         rw [show α = (condSelOptU s)⁻¹ from condSelAlpha_eq_inv_optU hs]
         have hsp := silu_pos_aux hs
@@ -339,7 +339,7 @@ theorem condSel_fixed_s_no_opt_conv {η s c₀ : ℝ}
   have hstep_e : ∀ t, et (t + 1) = et t * (1 - 2 * ζ + ζ * (ζ - 2) * et t + ζ ^ 2 * (et t) ^ 2) := by
     intro t
     have hct : ct (t + 1) = ct t * (1 - ζ * et t) := by
-      change condSelReadoutStep η s (ct t) = _
+      dsimp only [ct]; rw [Function.iterate_succ_apply']
       unfold condSelReadoutStep; rw [condSelGradC_exact_factor]
       dsimp only [ζ, α, et]; ring
     dsimp only [et]
@@ -370,16 +370,19 @@ theorem condSel_fixed_s_no_opt_conv {η s c₀ : ℝ}
             mul_le_mul_of_nonneg_left hgt1.le (abs_nonneg _)
           _ = |et (t₀ + m) * (1 - 2 * ζ + ζ * (ζ - 2) * et (t₀ + m) + ζ ^ 2 * (et (t₀ + m)) ^ 2)| :=
             (abs_mul _ _).symm
-          _ = |et (t₀ + (m + 1))| := by rw [← hstep_e (t₀ + m)]
-  rcases Filter.eventually_atTop.mp (he_zero.abs.eventually (gt_mem_nhds (by simpa using he0_pos)))
-    with ⟨T₁, hT₁⟩
+          _ = |et (t₀ + (m + 1))| := by rw [← hstep_e (t₀ + m), Nat.add_assoc]
+  have hmem : ∀ᶠ t in atTop, |et t| < |et t₀| := by
+    have habs : Tendsto (fun t => |et t|) atTop (nhds 0) := by
+      simpa [abs_zero] using he_zero.abs
+    exact habs.eventually (gt_mem_nhds he0_pos)
+  rcases Filter.eventually_atTop.mp hmem with ⟨T₁, hT₁⟩
   linarith [hgrow T₁, hT₁ (t₀ + T₁) (by omega)]
 
 /-- **Exact Closed-Form Period-2 EoS Limit Cycle of `SwiGLU` Readout GD (`∀ η > 0, s > 0, 1 < η silu s`)**:
 Explicitly constructs `0 < c₂ < c₁` swapping under `condSelReadoutStep η s`, both strictly above
 the optimal loss `(1/4) / (1 + exp (2 * s))`! -/
 theorem condSel_fixed_s_exact_period2_eos {η s : ℝ}
-    (hη : 0 < η) (hs : 0 < s) (hsuper : 1 < η * silu s) :
+    (_hη : 0 < η) (hs : 0 < s) (hsuper : 1 < η * silu s) :
     let ζ := η * silu s
     let α := condSelAlpha s
     let Δ := Real.sqrt ((ζ - 1) * (ζ + 3))
@@ -466,7 +469,8 @@ theorem condSel_fixed_s_exact_period2_eos {η s : ℝ}
 /-! ### 4. Exact 2D Discrete-GD Phase-0 Sign Dichotomy from `s₀ = 0` -/
 
 private lemma silu_zero_eq : silu 0 = 0 := by unfold silu; simp
-private lemma siluDeriv_zero_eq : siluDeriv 0 = 1 / 2 := by unfold siluDeriv sigmoid; simp; norm_num
+private lemma siluDeriv_zero_eq : TheoryLab.NNSubRiemannian.A48SwiGLU.siluDeriv 0 = 1 / 2 :=
+  TheoryLab.NNSubRiemannian.A48SwiGLU.siluDeriv_zero
 
 /-- Right-sign 1-step 2D discrete GD from exact `s₀ = 0` (`L₀ = 1/4`) strictly enters `{s > 0}`
 and strictly drops loss whenever `c₀² * condSelAlpha (η c₀² / 4) < 2`. -/
@@ -559,7 +563,7 @@ theorem a53_swiglu_discrete_eos_witness :
     have hinv : Real.exp (-2) < 1 / 7 := by
       rw [Real.exp_neg]; exact (inv_lt_comm₀ (Real.exp_pos 2) (by norm_num)).mpr (by linarith)
     have hden : 0 < 1 + Real.exp (-2) := by linarith [Real.exp_pos (-2)]
-    rw [show (2 : ℝ) * (1 / (1 + Real.exp (-2))) = 2 / (1 + Real.exp (-2)) by ring]
+    rw [← div_eq_mul_inv]
     calc (7 / 4 : ℝ) = 2 / (1 + 1 / 7) := by norm_num
       _ < 2 / (1 + Real.exp (-2)) := div_lt_div_of_pos_left (by norm_num) hden (by linarith)
   have hsilu2_hi : silu 2 < (16 / 9 : ℝ) := by
@@ -567,7 +571,7 @@ theorem a53_swiglu_discrete_eos_witness :
     have hinv : (1 / 8 : ℝ) < Real.exp (-2) := by
       rw [Real.exp_neg]; exact (lt_inv_comm₀ (by norm_num) (Real.exp_pos 2)).mpr (by linarith)
     have hden : 0 < 1 + Real.exp (-2) := by linarith [Real.exp_pos (-2)]
-    rw [show (2 : ℝ) * (1 / (1 + Real.exp (-2))) = 2 / (1 + Real.exp (-2)) by ring]
+    rw [← div_eq_mul_inv]
     calc 2 / (1 + Real.exp (-2)) < 2 / (1 + 1 / 8) :=
           div_lt_div_of_pos_left (by norm_num) (by norm_num) (by linarith)
       _ = 16 / 9 := by norm_num
@@ -584,7 +588,7 @@ theorem a53_swiglu_discrete_eos_witness :
         (Real.exp_le_exp.mpr (by norm_num : (2 : ℝ) ≤ 3) |> lt_of_lt_of_le he2_lo)
       have hinv : Real.exp (-3) < 1 / 2 := by
         rw [Real.exp_neg]; exact (inv_lt_comm₀ (Real.exp_pos 3) (by norm_num)).mpr (by linarith)
-      rw [show (3 : ℝ) * (1 / (1 + Real.exp (-3))) = 3 / (1 + Real.exp (-3)) by ring]
+      rw [← div_eq_mul_inv]
       calc (2 : ℝ) = 3 / (1 + 1 / 2) := by norm_num
         _ < 3 / (1 + Real.exp (-3)) :=
           div_lt_div_of_pos_left (by norm_num) (by linarith [Real.exp_pos (-3)]) (by linarith)
@@ -602,13 +606,13 @@ theorem a53_swiglu_discrete_eos_witness :
       rw [hs1]; unfold condSelAlpha silu sigmoid
       have he_neg1 : Real.exp (-(1 / 8 : ℝ)) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
       have he_neg2 : Real.exp (-2 * (1 / 8 : ℝ)) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
-      have hs_le : (1 / 8 : ℝ) * (1 / (1 + Real.exp (-(1 / 8 : ℝ)))) ≤ 1 / 8 := by
-        have hpos : (0 : ℝ) < Real.exp (-(1 / 8 : ℝ)) := Real.exp_pos _
-        calc (1 / 8 : ℝ) * (1 / (1 + Real.exp (-(1 / 8 : ℝ))))
+      have hpos : (0 : ℝ) < Real.exp (-(1 / 8 : ℝ)) := Real.exp_pos _
+      have hs_le : (1 / 8 : ℝ) * (1 + Real.exp (-(1 / 8 : ℝ)))⁻¹ ≤ 1 / 8 := by
+        calc (1 / 8 : ℝ) * (1 + Real.exp (-(1 / 8 : ℝ)))⁻¹
             ≤ (1 / 8 : ℝ) * 1 := mul_le_mul_of_nonneg_left
-              (div_le_one_of_le₀ (by linarith) (by linarith)) (by norm_num)
+              (inv_le_one_of_one_le₀ (by linarith)) (by norm_num)
           _ = 1 / 8 := mul_one _
-      have hs_nn : 0 ≤ (1 / 8 : ℝ) * (1 / (1 + Real.exp (-(1 / 8 : ℝ)))) := by positivity
+      have hs_nn : 0 ≤ (1 / 8 : ℝ) * (1 + Real.exp (-(1 / 8 : ℝ)))⁻¹ := by positivity
       nlinarith
     exact ⟨by linarith [hr.2.2.1], hr.2.2.2.2 hα_lt, by linarith [hw.2.2.1], hw.2.2.2.2⟩
 
