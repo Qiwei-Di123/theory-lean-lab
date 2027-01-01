@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "499ea1d",
-  "commit_date": "2027-01-01 13:30:54 +0000",
-  "generated_at": "2027-01-01 13:36 UTC",
+  "commit_sha": "be46824",
+  "commit_date": "2027-01-01 13:45:41 +0000",
+  "generated_at": "2027-01-01 13:51 UTC",
   "integrity_passed": true,
-  "total_lean_files": 342,
-  "total_lines": 361821,
-  "total_theorems": 2483,
-  "total_lemmas": 1838,
+  "total_lean_files": 343,
+  "total_lines": 362441,
+  "total_theorems": 2496,
+  "total_lemmas": 1841,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 52,
+    "A": 53,
     "O": 61,
     "D": 54,
     "M": 49
   },
   "recent_modules": [
+    {
+      "id": "A53",
+      "title": "A53 (`A-4` | `A48 × A49 × O52 × O55`): — Discrete-GD `SwiGLU` Exact `balG` Isomorphism, Exact `1 / η` Edge-of-Stability Threshold & — Loss Floors, Closed-Form Readout Period-2 EoS ",
+      "theorems": 13,
+      "file": "TheoryLab/NNSubRiemannian/A53SwiGLUDiscreteGDAndEoS.lean"
+    },
     {
       "id": "O57",
       "title": "O57 (`O-2` | `O52 × O54 × O55`): — Unbalanced Bilinear EoS Sharp Phase Diagram: — Universal `S_∞ ≤ 2 / η` Ceiling, Critical `η z = 1` Spontaneous Balancing, — Self-Stabilizing `p`-",
@@ -71,26 +77,20 @@
       "title": "O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀ < 4`), — Exact `A' B' = (1 - R²)² A B` Unbalanced Lyapunov Law, and `",
       "theorems": 8,
       "file": "TheoryLab/NNSubRiemannian/O55BilinearCriticalAndUnbalanced.lean"
-    },
-    {
-      "id": "M43",
-      "title": "M43 (`M-4` | `M32 × M42`): — Exact Discrete 1D ReLU Neural-Net NTK `a = 4` Eigenvalue Law (`Θ(m^{-4})` via Courant–Fischer), — First-Principles `Θ(t^{-(b-1)/4})` Scaling Law & 2× H",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M43ReLUNTKEigenScaling.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 215.5,
-      "est_tokens": 61310
+      "size_kb": 217.8,
+      "est_tokens": 61974
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 41.1,
-      "est_tokens": 11269
+      "size_kb": 35.7,
+      "est_tokens": 9905
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 296.9,
-      "est_tokens": 80548
+      "size_kb": 301.5,
+      "est_tokens": 81823
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1445.6,
-      "est_tokens": 394398
+      "size_kb": 1450.2,
+      "est_tokens": 395673
     }
   }
 }

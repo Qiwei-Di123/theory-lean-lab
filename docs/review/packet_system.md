@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `499ea1d`, committed `2027-01-01 13:30:54 +0000`)
-- **Generated**: `2027-01-01 13:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 342 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `342` Lean files (`361,821` lines), **`2483`** public `theorem` declarations, **`1838`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=61 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `be46824`, committed `2027-01-01 13:45:41 +0000`)
+- **Generated**: `2027-01-01 13:51 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 343 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `343` Lean files (`362,441` lines), **`2496`** public `theorem` declarations, **`1841`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -236,7 +236,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (52 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (53 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -289,6 +289,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A50`** (6 thms): A50 (`A-5` | `A42 × A47`): — Unconditional `w₀ = 1` Selective-SSM Phase-0 Wiener Shrinkage Into the `Ω((8/5)^{…
 - **`A51`** (9 thms): A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Di…
 - **`A52`** (5 thms): A52 (`A-5` | `A51`): — Off-Manifold Asymmetric Coupled Soft-Gate MoE (`r₀ ∈ ℝ, w₀ + w₁ ≠ 0`): — Global Discret…
+- **`A53`** (13 thms): A53 (`A-4` | `A48 × A49 × O52 × O55`): — Discrete-GD `SwiGLU` Exact `balG` Isomorphism, Exact `1 / η` Edge-of-…
 
 #### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (61 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -2044,6 +2045,100 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `A53` — A53 (`A-4` | `A48 × A49 × O52 × O55`): — Discrete-GD `SwiGLU` Exact `balG` Isomorphism, Exact `1 / η` Edge-of-Stability Threshold & — Loss Floors, Closed-Form Readout Period-2 EoS 
+*File*: `TheoryLab/NNSubRiemannian/A53SwiGLUDiscreteGDAndEoS.lean` (620 lines | 13 theorems, 3 lemmas, 4 defs)
+
+**Definitions**: `condSelAlpha`, `condSelGDStep`, `condSelReadoutStep`, `negCondSelGDStep`
+
+```lean
+theorem condSelGradC_exact_factor (c s : ℝ) :
+    condSelGradC c s = c * silu s * (c ^ 2 * condSelAlpha s - 1)
+
+theorem condSelLoss_eq_opt_add_sq (c s : ℝ) :
+    condSelLoss c s =
+      (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) +
+      (1 / 4 : ℝ) / (1 + Real.exp (-2 * s)) * (c ^ 2 * condSelAlpha s - 1) ^ 2
+
+theorem condSelHessCC_at_opt_eq {s : ℝ} (hs : 0 < s) :
+    condSelHessCC (Real.sqrt (condSelOptU s)) s = 2 * silu s
+
+theorem condSel_fixed_s_eq_balG (η s c : ℝ) :
+    let ζ := η * silu s
+    let α := condSelAlpha s
+    ζ * α * (condSelReadoutStep η s c) ^ 2 = balG ζ (ζ * α * c ^ 2)
+
+theorem condSel_eos_exact_threshold_iff {η s : ℝ} (hη : 0 < η) (hs : 0 < s) :
+    let mult := 1 - η * condSelHessCC (Real.sqrt (condSelOptU s)) s
+    (|mult| < 1 ↔ silu s < 1 / η) ∧
+    (mult = -1 ↔ silu s = 1 / η) ∧
+    (mult < -1 ↔ 1 / η < silu s)
+
+theorem condSel_eos_exceeded_of_large_s {η s : ℝ} (hη : 0 < η) (hs : max 2 (2 / η) ≤ s) :
+    1 - η * condSelHessCC (Real.sqrt (condSelOptU s)) s < -1
+
+theorem condSel_eos_loss_floor {η c s : ℝ} (hη : 0 < η) (hs0 : 0 ≤ s) (hle : silu s ≤ 1 / η) :
+    (s ≤ 2 / η ∧ (1 / 4 : ℝ) / (1 + Real.exp (4 / η)) ≤ condSelLoss c s) ∧
+    (2 ≤ s → s ≤ 5 / (4 * η) ∧ (1 / 4 : ℝ) / (1 + Real.exp (5 / (2 * η))) ≤ condSelLoss c s)
+
+theorem condSel_fixed_s_subcrit_global_conv {η s c₀ : ℝ}
+    (hη : 0 < η) (hs : 0 < s) (hlo : 1 / 2 < η * silu s) (hhi : η * silu s ≤ 1)
+    (hc0_pos : 0 < c₀) (hc0_hi : η * silu s * condSelAlpha s * c₀ ^ 2 < 1 + η * silu s) :
+    let ct := fun t => (condSelReadoutStep η s)^[t] c₀
+    Tendsto (fun t => ct t ^ 2) atTop (nhds (condSelOptU s)) ∧
+    Tendsto (fun t => condSelLoss (ct t) s) atTop (nhds ((1 / 4 : ℝ) / (1 + Real.exp (2 * s))))
+
+theorem condSel_fixed_s_no_opt_conv {η s c₀ : ℝ}
+    (hη : 0 < η) (hs : 0 < s) (hsuper : 1 / η < silu s)
+    (hne : ∀ T : ℕ, ∃ t ≥ T, ((condSelReadoutStep η s)^[t] c₀) ^ 2 * condSelAlpha s ≠ 1) :
+    ¬ Tendsto (fun t => condSelLoss ((condSelReadoutStep η s)^[t] c₀) s) atTop
+        (nhds ((1 / 4 : ℝ) / (1 + Real.exp (2 * s))))
+
+theorem condSel_fixed_s_exact_period2_eos {η s : ℝ}
+    (_hη : 0 < η) (hs : 0 < s) (hsuper : 1 < η * silu s) :
+    let ζ := η * silu s
+    let α := condSelAlpha s
+    let Δ := Real.sqrt ((ζ - 1) * (ζ + 3))
+    let u₁ := (ζ + 1 + Δ) / 2
+    let u₂ := (ζ + 1 - Δ) / 2
+    let c₁ := Real.sqrt (u₁ / (ζ * α))
+    let c₂ := Real.sqrt (u₂ / (ζ * α))
+    0 < c₂ ∧ c₂ < c₁ ∧
+    condSelReadoutStep η s c₁ = c₂ ∧
+    condSelReadoutStep η s c₂ = c₁ ∧
+    (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) < condSelLoss c₁ s ∧
+    (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) < condSelLoss c₂ s
+
+theorem swiglu_discrete_phase0_escape_one_step {η c₀ : ℝ} (hη : 0 < η) (hc0 : 0 < c₀) :
+    let p₁ := condSelGDStep η (c₀, 0)
+    condSelLoss c₀ 0 = 1 / 4 ∧
+    p₁.1 = c₀ ∧ p₁.2 = η * c₀ ^ 2 / 4 ∧ 0 < p₁.2 ∧
+    (c₀ ^ 2 * condSelAlpha p₁.2 < 2 → condSelLoss p₁.1 p₁.2 < 1 / 4)
+
+theorem swiglu_discrete_wrong_sign_one_step {η c₀ : ℝ} (hη : 0 < η) (hc0 : 0 < c₀) :
+    let p₁ := negCondSelGDStep η (c₀, 0)
+    negCondSelLoss c₀ 0 = 1 / 4 ∧
+    p₁.1 = c₀ ∧ p₁.2 = -(η * c₀ ^ 2 / 4) ∧ p₁.2 < 0 ∧
+    1 / 8 < negCondSelLoss p₁.1 p₁.2
+
+theorem a53_swiglu_discrete_eos_witness :
+    (1 / 2 < (1 / 2 : ℝ) * silu 2 ∧ (1 / 2 : ℝ) * silu 2 ≤ 1) ∧
+    (1 < (3 / 5 : ℝ) * silu 2 ∧
+      ∃ c₁ c₂ : ℝ, 0 < c₂ ∧ c₂ < c₁ ∧
+        condSelReadoutStep (3 / 5) 2 c₁ = c₂ ∧
+        condSelReadoutStep (3 / 5) 2 c₂ = c₁ ∧
+        (1 / 4 : ℝ) / (1 + Real.exp 4) < condSelLoss c₁ 2 ∧
+        (1 / 4 : ℝ) / (1 + Real.exp 4) < condSelLoss c₂ 2) ∧
+    (1 - (1 / 2 : ℝ) * condSelHessCC (Real.sqrt (condSelOptU 3)) 3 < -1 ∧
+      ∀ c : ℝ, (1 / 4 : ℝ) / (1 + Real.exp (5 / (2 * (1 / 2 : ℝ)))) ≤ condSelLoss c 2 ∨
+        1 / (1 / 2 : ℝ) < silu 2) ∧
+    ((condSelGDStep (1 / 2) (1, 0)).2 = 1 / 8 ∧
+      condSelLoss (condSelGDStep (1 / 2) (1, 0)).1 (condSelGDStep (1 / 2) (1, 0)).2 < 1 / 4 ∧
+      (negCondSelGDStep (1 / 2) (1, 0)).2 = -1 / 8 ∧
+      1 / 8 < negCondSelLoss (negCondSelGDStep (1 / 2) (1, 0)).1
+        (negCondSelGDStep (1 / 2) (1, 0)).2)
+
+```
+
 ### `O57` — O57 (`O-2` | `O52 × O54 × O55`): — Unbalanced Bilinear EoS Sharp Phase Diagram: — Universal `S_∞ ≤ 2 / η` Ceiling, Critical `η z = 1` Spontaneous Balancing, — Self-Stabilizing `p`-
 *File*: `TheoryLab/NNSubRiemannian/O57BilinearUnbalancedPhaseDiagram.lean` (1257 lines | 11 theorems, 3 lemmas, 0 defs)
 
@@ -2212,49 +2307,5 @@ theorem o57_bilinear_unbalanced_phase_witness :
         (bilinearVecIter 1 (1 / 2) a₀ (-a₀) t).2) atTop atTop ∧
       Tendsto (fun t => bilinearSharp (bilinearVecIter 1 (1 / 2) a₀ (-a₀) t).1
         (bilinearVecIter 1 (1 / 2) a₀ (-a₀) t).2) atTop atTop)
-
-```
-
-### `D52` — D52 (`D-1` | `D38 × D40 × D41 × D50`): — All-`K` Exact Sequential-Unlocking Discrete GD, Sharp `w₀ ≤ (1 + √K)/2` Ceiling, — and Complete Zero-Hypothesis `K = 2` Discharge of `D50` 
-*File*: `TheoryLab/NNSubRiemannian/D52AllKStaircaseDiscreteAndOvershoot.lean` (543 lines | 4 theorems, 5 lemmas, 0 defs)
-
-```lean
-theorem staircase_all_K_discrete_sequential_unlock {K : ℕ} (hK : 1 ≤ K) {η : ℝ}
-    (hη0 : 0 < η) (hηK : η < 1 / ((K : ℝ) ^ 2)) :
-    let w : ℕ → Fin K → ℝ := fun t => (stairGDStep (fun _ => 1) η)^[t] (fun _ => 0)
-    ∀ t : ℕ, t ≤ K →
-      (∀ k : Fin K, t ≤ k.val → w t k = 0) ∧
-      (∀ k : Fin K, k.val < t → 0 < w t k ∧ w t k ≤ (t : ℝ) * (η * (K : ℝ)) ∧ w t k < 1)
-
-theorem staircase_all_K_gf_w0_ceiling {K : ℕ} (hK : 0 < K)
-    {w : ℝ → Fin K → ℝ}
-    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
-    (hw0 : ∀ i : Fin K, w 0 i = 0) (t : ℝ) (ht : 0 ≤ t) :
-    w t ⟨0, hK⟩ ≤ (1 + Real.sqrt (K : ℝ)) / 2
-
-theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
-    (hode : ∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
-    (hw0 : ∀ i : Fin 2, w 0 i = 0)
-    (hnn : ∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) :
-    let L : ℝ → ℝ := fun t => staircaseLoss (fun _ => 1) (w t)
-    (∀ t ≥ 0, w t 0 ≤ 5 / 4 ∧ w t 1 ≤ 5 / 4 ∧ prefixProdW (w t) 1 ≤ 1) ∧
-    (∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ L T ≤ 1 / 8 ∧
-      (∀ t ≥ T, L t ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
-      Tendsto L atTop (𝓝 0) ∧
-      (∀ i : Fin 2, Tendsto (fun t => w t i) atTop (𝓝 1)))
-
-theorem d52_staircase_witness :
-    (let w : ℕ → Fin 4 → ℝ := fun t => (stairGDStep (fun _ => 1) (1 / 32))^[t] (fun _ => 0)
-     w 1 1 = 0 ∧ w 1 2 = 0 ∧ w 1 3 = 0 ∧ 0 < w 1 0 ∧ w 1 0 < 1 ∧
-     w 2 2 = 0 ∧ w 2 3 = 0 ∧ 0 < w 2 1 ∧ w 2 1 < 1 ∧
-     w 3 3 = 0 ∧ 0 < w 3 2 ∧ w 3 2 < 1 ∧
-     0 < w 4 3 ∧ w 4 3 < 1) ∧
-    (1 + Real.sqrt (4 : ℝ)) / 2 = 3 / 2 ∧
-    (∀ w : ℝ → Fin 2 → ℝ,
-      (∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
-      (∀ i : Fin 2, w 0 i = 0) →
-      (∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) →
-      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
-        ∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25)))
 
 ```

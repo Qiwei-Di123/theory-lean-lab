@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `499ea1d`, committed `2027-01-01 13:30:54 +0000`)
-- **Generated**: `2027-01-01 13:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 342 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `342` Lean files (`361,821` lines), **`2483`** public `theorem` declarations, **`1838`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=61 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `be46824`, committed `2027-01-01 13:45:41 +0000`)
+- **Generated**: `2027-01-01 13:51 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 343 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `343` Lean files (`362,441` lines), **`2496`** public `theorem` declarations, **`1841`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
 
 ---
-## All 52 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 53 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -5203,5 +5203,97 @@ theorem a52_role_swap_and_witness :
      Tendsto L atTop (𝓝 0) ∧
      (∀ k : ℕ, 1 / (4 * (1 + Real.exp 101 + 2 * (k : ℝ))) ≤ L k) ∧
      (∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, L k ≤ C / ((k : ℝ) + 1)))
+
+```
+
+### `A53` — A53 (`A-4` | `A48 × A49 × O52 × O55`): — Discrete-GD `SwiGLU` Exact `balG` Isomorphism, Exact `1 / η` Edge-of-Stability Threshold & — Loss Floors, Closed-Form Readout Period-2 EoS 
+*File*: `TheoryLab/NNSubRiemannian/A53SwiGLUDiscreteGDAndEoS.lean` (620 lines | 13 theorems, 3 lemmas, 4 defs)
+
+```lean
+theorem condSelGradC_exact_factor (c s : ℝ) :
+    condSelGradC c s = c * silu s * (c ^ 2 * condSelAlpha s - 1)
+
+theorem condSelLoss_eq_opt_add_sq (c s : ℝ) :
+    condSelLoss c s =
+      (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) +
+      (1 / 4 : ℝ) / (1 + Real.exp (-2 * s)) * (c ^ 2 * condSelAlpha s - 1) ^ 2
+
+theorem condSelHessCC_at_opt_eq {s : ℝ} (hs : 0 < s) :
+    condSelHessCC (Real.sqrt (condSelOptU s)) s = 2 * silu s
+
+theorem condSel_fixed_s_eq_balG (η s c : ℝ) :
+    let ζ := η * silu s
+    let α := condSelAlpha s
+    ζ * α * (condSelReadoutStep η s c) ^ 2 = balG ζ (ζ * α * c ^ 2)
+
+theorem condSel_eos_exact_threshold_iff {η s : ℝ} (hη : 0 < η) (hs : 0 < s) :
+    let mult := 1 - η * condSelHessCC (Real.sqrt (condSelOptU s)) s
+    (|mult| < 1 ↔ silu s < 1 / η) ∧
+    (mult = -1 ↔ silu s = 1 / η) ∧
+    (mult < -1 ↔ 1 / η < silu s)
+
+theorem condSel_eos_exceeded_of_large_s {η s : ℝ} (hη : 0 < η) (hs : max 2 (2 / η) ≤ s) :
+    1 - η * condSelHessCC (Real.sqrt (condSelOptU s)) s < -1
+
+theorem condSel_eos_loss_floor {η c s : ℝ} (hη : 0 < η) (hs0 : 0 ≤ s) (hle : silu s ≤ 1 / η) :
+    (s ≤ 2 / η ∧ (1 / 4 : ℝ) / (1 + Real.exp (4 / η)) ≤ condSelLoss c s) ∧
+    (2 ≤ s → s ≤ 5 / (4 * η) ∧ (1 / 4 : ℝ) / (1 + Real.exp (5 / (2 * η))) ≤ condSelLoss c s)
+
+theorem condSel_fixed_s_subcrit_global_conv {η s c₀ : ℝ}
+    (hη : 0 < η) (hs : 0 < s) (hlo : 1 / 2 < η * silu s) (hhi : η * silu s ≤ 1)
+    (hc0_pos : 0 < c₀) (hc0_hi : η * silu s * condSelAlpha s * c₀ ^ 2 < 1 + η * silu s) :
+    let ct := fun t => (condSelReadoutStep η s)^[t] c₀
+    Tendsto (fun t => ct t ^ 2) atTop (nhds (condSelOptU s)) ∧
+    Tendsto (fun t => condSelLoss (ct t) s) atTop (nhds ((1 / 4 : ℝ) / (1 + Real.exp (2 * s))))
+
+theorem condSel_fixed_s_no_opt_conv {η s c₀ : ℝ}
+    (hη : 0 < η) (hs : 0 < s) (hsuper : 1 / η < silu s)
+    (hne : ∀ T : ℕ, ∃ t ≥ T, ((condSelReadoutStep η s)^[t] c₀) ^ 2 * condSelAlpha s ≠ 1) :
+    ¬ Tendsto (fun t => condSelLoss ((condSelReadoutStep η s)^[t] c₀) s) atTop
+        (nhds ((1 / 4 : ℝ) / (1 + Real.exp (2 * s))))
+
+theorem condSel_fixed_s_exact_period2_eos {η s : ℝ}
+    (_hη : 0 < η) (hs : 0 < s) (hsuper : 1 < η * silu s) :
+    let ζ := η * silu s
+    let α := condSelAlpha s
+    let Δ := Real.sqrt ((ζ - 1) * (ζ + 3))
+    let u₁ := (ζ + 1 + Δ) / 2
+    let u₂ := (ζ + 1 - Δ) / 2
+    let c₁ := Real.sqrt (u₁ / (ζ * α))
+    let c₂ := Real.sqrt (u₂ / (ζ * α))
+    0 < c₂ ∧ c₂ < c₁ ∧
+    condSelReadoutStep η s c₁ = c₂ ∧
+    condSelReadoutStep η s c₂ = c₁ ∧
+    (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) < condSelLoss c₁ s ∧
+    (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) < condSelLoss c₂ s
+
+theorem swiglu_discrete_phase0_escape_one_step {η c₀ : ℝ} (hη : 0 < η) (hc0 : 0 < c₀) :
+    let p₁ := condSelGDStep η (c₀, 0)
+    condSelLoss c₀ 0 = 1 / 4 ∧
+    p₁.1 = c₀ ∧ p₁.2 = η * c₀ ^ 2 / 4 ∧ 0 < p₁.2 ∧
+    (c₀ ^ 2 * condSelAlpha p₁.2 < 2 → condSelLoss p₁.1 p₁.2 < 1 / 4)
+
+theorem swiglu_discrete_wrong_sign_one_step {η c₀ : ℝ} (hη : 0 < η) (hc0 : 0 < c₀) :
+    let p₁ := negCondSelGDStep η (c₀, 0)
+    negCondSelLoss c₀ 0 = 1 / 4 ∧
+    p₁.1 = c₀ ∧ p₁.2 = -(η * c₀ ^ 2 / 4) ∧ p₁.2 < 0 ∧
+    1 / 8 < negCondSelLoss p₁.1 p₁.2
+
+theorem a53_swiglu_discrete_eos_witness :
+    (1 / 2 < (1 / 2 : ℝ) * silu 2 ∧ (1 / 2 : ℝ) * silu 2 ≤ 1) ∧
+    (1 < (3 / 5 : ℝ) * silu 2 ∧
+      ∃ c₁ c₂ : ℝ, 0 < c₂ ∧ c₂ < c₁ ∧
+        condSelReadoutStep (3 / 5) 2 c₁ = c₂ ∧
+        condSelReadoutStep (3 / 5) 2 c₂ = c₁ ∧
+        (1 / 4 : ℝ) / (1 + Real.exp 4) < condSelLoss c₁ 2 ∧
+        (1 / 4 : ℝ) / (1 + Real.exp 4) < condSelLoss c₂ 2) ∧
+    (1 - (1 / 2 : ℝ) * condSelHessCC (Real.sqrt (condSelOptU 3)) 3 < -1 ∧
+      ∀ c : ℝ, (1 / 4 : ℝ) / (1 + Real.exp (5 / (2 * (1 / 2 : ℝ)))) ≤ condSelLoss c 2 ∨
+        1 / (1 / 2 : ℝ) < silu 2) ∧
+    ((condSelGDStep (1 / 2) (1, 0)).2 = 1 / 8 ∧
+      condSelLoss (condSelGDStep (1 / 2) (1, 0)).1 (condSelGDStep (1 / 2) (1, 0)).2 < 1 / 4 ∧
+      (negCondSelGDStep (1 / 2) (1, 0)).2 = -1 / 8 ∧
+      1 / 8 < negCondSelLoss (negCondSelGDStep (1 / 2) (1, 0)).1
+        (negCondSelGDStep (1 / 2) (1, 0)).2)
 
 ```

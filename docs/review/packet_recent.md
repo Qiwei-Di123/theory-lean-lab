@@ -20,14 +20,108 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `499ea1d`, committed `2027-01-01 13:30:54 +0000`)
-- **Generated**: `2027-01-01 13:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 342 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `342` Lean files (`361,821` lines), **`2483`** public `theorem` declarations, **`1838`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=52 (Architecture) | `O`=61 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `be46824`, committed `2027-01-01 13:45:41 +0000`)
+- **Generated**: `2027-01-01 13:51 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 343 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `343` Lean files (`362,441` lines), **`2496`** public `theorem` declarations, **`1841`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A53` — A53 (`A-4` | `A48 × A49 × O52 × O55`): — Discrete-GD `SwiGLU` Exact `balG` Isomorphism, Exact `1 / η` Edge-of-Stability Threshold & — Loss Floors, Closed-Form Readout Period-2 EoS 
+*File*: `TheoryLab/NNSubRiemannian/A53SwiGLUDiscreteGDAndEoS.lean` (620 lines | 13 theorems, 3 lemmas, 4 defs)
+
+**Definitions**: `condSelAlpha`, `condSelGDStep`, `condSelReadoutStep`, `negCondSelGDStep`
+
+```lean
+theorem condSelGradC_exact_factor (c s : ℝ) :
+    condSelGradC c s = c * silu s * (c ^ 2 * condSelAlpha s - 1)
+
+theorem condSelLoss_eq_opt_add_sq (c s : ℝ) :
+    condSelLoss c s =
+      (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) +
+      (1 / 4 : ℝ) / (1 + Real.exp (-2 * s)) * (c ^ 2 * condSelAlpha s - 1) ^ 2
+
+theorem condSelHessCC_at_opt_eq {s : ℝ} (hs : 0 < s) :
+    condSelHessCC (Real.sqrt (condSelOptU s)) s = 2 * silu s
+
+theorem condSel_fixed_s_eq_balG (η s c : ℝ) :
+    let ζ := η * silu s
+    let α := condSelAlpha s
+    ζ * α * (condSelReadoutStep η s c) ^ 2 = balG ζ (ζ * α * c ^ 2)
+
+theorem condSel_eos_exact_threshold_iff {η s : ℝ} (hη : 0 < η) (hs : 0 < s) :
+    let mult := 1 - η * condSelHessCC (Real.sqrt (condSelOptU s)) s
+    (|mult| < 1 ↔ silu s < 1 / η) ∧
+    (mult = -1 ↔ silu s = 1 / η) ∧
+    (mult < -1 ↔ 1 / η < silu s)
+
+theorem condSel_eos_exceeded_of_large_s {η s : ℝ} (hη : 0 < η) (hs : max 2 (2 / η) ≤ s) :
+    1 - η * condSelHessCC (Real.sqrt (condSelOptU s)) s < -1
+
+theorem condSel_eos_loss_floor {η c s : ℝ} (hη : 0 < η) (hs0 : 0 ≤ s) (hle : silu s ≤ 1 / η) :
+    (s ≤ 2 / η ∧ (1 / 4 : ℝ) / (1 + Real.exp (4 / η)) ≤ condSelLoss c s) ∧
+    (2 ≤ s → s ≤ 5 / (4 * η) ∧ (1 / 4 : ℝ) / (1 + Real.exp (5 / (2 * η))) ≤ condSelLoss c s)
+
+theorem condSel_fixed_s_subcrit_global_conv {η s c₀ : ℝ}
+    (hη : 0 < η) (hs : 0 < s) (hlo : 1 / 2 < η * silu s) (hhi : η * silu s ≤ 1)
+    (hc0_pos : 0 < c₀) (hc0_hi : η * silu s * condSelAlpha s * c₀ ^ 2 < 1 + η * silu s) :
+    let ct := fun t => (condSelReadoutStep η s)^[t] c₀
+    Tendsto (fun t => ct t ^ 2) atTop (nhds (condSelOptU s)) ∧
+    Tendsto (fun t => condSelLoss (ct t) s) atTop (nhds ((1 / 4 : ℝ) / (1 + Real.exp (2 * s))))
+
+theorem condSel_fixed_s_no_opt_conv {η s c₀ : ℝ}
+    (hη : 0 < η) (hs : 0 < s) (hsuper : 1 / η < silu s)
+    (hne : ∀ T : ℕ, ∃ t ≥ T, ((condSelReadoutStep η s)^[t] c₀) ^ 2 * condSelAlpha s ≠ 1) :
+    ¬ Tendsto (fun t => condSelLoss ((condSelReadoutStep η s)^[t] c₀) s) atTop
+        (nhds ((1 / 4 : ℝ) / (1 + Real.exp (2 * s))))
+
+theorem condSel_fixed_s_exact_period2_eos {η s : ℝ}
+    (_hη : 0 < η) (hs : 0 < s) (hsuper : 1 < η * silu s) :
+    let ζ := η * silu s
+    let α := condSelAlpha s
+    let Δ := Real.sqrt ((ζ - 1) * (ζ + 3))
+    let u₁ := (ζ + 1 + Δ) / 2
+    let u₂ := (ζ + 1 - Δ) / 2
+    let c₁ := Real.sqrt (u₁ / (ζ * α))
+    let c₂ := Real.sqrt (u₂ / (ζ * α))
+    0 < c₂ ∧ c₂ < c₁ ∧
+    condSelReadoutStep η s c₁ = c₂ ∧
+    condSelReadoutStep η s c₂ = c₁ ∧
+    (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) < condSelLoss c₁ s ∧
+    (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) < condSelLoss c₂ s
+
+theorem swiglu_discrete_phase0_escape_one_step {η c₀ : ℝ} (hη : 0 < η) (hc0 : 0 < c₀) :
+    let p₁ := condSelGDStep η (c₀, 0)
+    condSelLoss c₀ 0 = 1 / 4 ∧
+    p₁.1 = c₀ ∧ p₁.2 = η * c₀ ^ 2 / 4 ∧ 0 < p₁.2 ∧
+    (c₀ ^ 2 * condSelAlpha p₁.2 < 2 → condSelLoss p₁.1 p₁.2 < 1 / 4)
+
+theorem swiglu_discrete_wrong_sign_one_step {η c₀ : ℝ} (hη : 0 < η) (hc0 : 0 < c₀) :
+    let p₁ := negCondSelGDStep η (c₀, 0)
+    negCondSelLoss c₀ 0 = 1 / 4 ∧
+    p₁.1 = c₀ ∧ p₁.2 = -(η * c₀ ^ 2 / 4) ∧ p₁.2 < 0 ∧
+    1 / 8 < negCondSelLoss p₁.1 p₁.2
+
+theorem a53_swiglu_discrete_eos_witness :
+    (1 / 2 < (1 / 2 : ℝ) * silu 2 ∧ (1 / 2 : ℝ) * silu 2 ≤ 1) ∧
+    (1 < (3 / 5 : ℝ) * silu 2 ∧
+      ∃ c₁ c₂ : ℝ, 0 < c₂ ∧ c₂ < c₁ ∧
+        condSelReadoutStep (3 / 5) 2 c₁ = c₂ ∧
+        condSelReadoutStep (3 / 5) 2 c₂ = c₁ ∧
+        (1 / 4 : ℝ) / (1 + Real.exp 4) < condSelLoss c₁ 2 ∧
+        (1 / 4 : ℝ) / (1 + Real.exp 4) < condSelLoss c₂ 2) ∧
+    (1 - (1 / 2 : ℝ) * condSelHessCC (Real.sqrt (condSelOptU 3)) 3 < -1 ∧
+      ∀ c : ℝ, (1 / 4 : ℝ) / (1 + Real.exp (5 / (2 * (1 / 2 : ℝ)))) ≤ condSelLoss c 2 ∨
+        1 / (1 / 2 : ℝ) < silu 2) ∧
+    ((condSelGDStep (1 / 2) (1, 0)).2 = 1 / 8 ∧
+      condSelLoss (condSelGDStep (1 / 2) (1, 0)).1 (condSelGDStep (1 / 2) (1, 0)).2 < 1 / 4 ∧
+      (negCondSelGDStep (1 / 2) (1, 0)).2 = -1 / 8 ∧
+      1 / 8 < negCondSelLoss (negCondSelGDStep (1 / 2) (1, 0)).1
+        (negCondSelGDStep (1 / 2) (1, 0)).2)
+
+```
 
 ### `O57` — O57 (`O-2` | `O52 × O54 × O55`): — Unbalanced Bilinear EoS Sharp Phase Diagram: — Universal `S_∞ ≤ 2 / η` Ceiling, Critical `η z = 1` Spontaneous Balancing, — Self-Stabilizing `p`-
 *File*: `TheoryLab/NNSubRiemannian/O57BilinearUnbalancedPhaseDiagram.lean` (1257 lines | 11 theorems, 3 lemmas, 0 defs)
@@ -521,174 +615,5 @@ theorem o56_importance_svrg_witness :
         (1 / 2 : ℝ) ^ R * f x0) ∧
       Tendsto (fun R : ℕ => svrgRestartExp pOpt (svrgStep (1 / 120) pOpt gComp) 1 1296 R f x0)
         atTop (𝓝 0))
-
-```
-
-### `D51` — D51 (`D-4` | `D47 × D48 × D49`): — Finite-Sample Bartlett–Long–Lugosi–Tsigler (2020) `λ = 0` Benign Overfitting — on Genuine Product Gaussian Laws
-*File*: `TheoryLab/NNSubRiemannian/D51FiniteSampleBenignOverfitting.lean` (2079 lines | 11 theorems, 0 lemmas, 0 defs)
-
-```lean
-theorem lintegral_exp_weighted_chiSq {q : ℕ} (w : Fin q → ℝ) {t : ℝ}
-    (ht : ∀ j : Fin q, t * w j < 1 / 2) :
-    ∫⁻ z : Fin q → ℝ, ENNReal.ofReal (Real.exp (t * ∑ j : Fin q, w j * z j ^ 2)) ∂stdGaussMeasure q =
-      ENNReal.ofReal (Real.exp (-(1 / 2 : ℝ) * ∑ j : Fin q, Real.log (1 - 2 * t * w j)))
-
-theorem stdGaussMeasure_weighted_chiSq_upper_tail {q : ℕ} (w : Fin q → ℝ) {L x : ℝ}
-    (hL : 0 ≤ L) (hw0 : ∀ j, 0 ≤ w j) (hwL : ∀ j, w j ≤ L) (hx : 0 ≤ x) :
-    let S := ∑ j : Fin q, w j
-    let Q := ∑ j : Fin q, w j ^ 2
-    stdGaussMeasure q {z : Fin q → ℝ |
-      2 * Real.sqrt (Q * x) + 2 * L * x < (∑ j : Fin q, w j * z j ^ 2) - S} ≤
-      ENNReal.ofReal (Real.exp (-x))
-
-theorem stdGaussMeasure_weighted_chiSq_lower_tail {q : ℕ} (w : Fin q → ℝ) {x : ℝ}
-    (hw0 : ∀ j, 0 ≤ w j) (hx : 0 ≤ x) :
-    let S := ∑ j : Fin q, w j
-    let Q := ∑ j : Fin q, w j ^ 2
-    stdGaussMeasure q {z : Fin q → ℝ |
-      (∑ j : Fin q, w j * z j ^ 2) - S < -2 * Real.sqrt (Q * x)} ≤
-      ENNReal.ofReal (Real.exp (-x))
-
-theorem psd_quadForm_upper_tail {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
-    (hB_symm : B.IsSymm) (hB_psd : ∀ v : Fin n → ℝ, 0 ≤ dotProduct v (B.mulVec v))
-    {s : ℝ} (hs : 0 ≤ s) :
-    stdGaussMeasure n {ε : Fin n → ℝ |
-      (1 + 2 * Real.sqrt s + 2 * s) * Matrix.trace B < dotProduct ε (B.mulVec ε)} ≤
-      ENNReal.ofReal (Real.exp (-s))
-
-theorem weighted_wishart_row_gram_conc {n q : ℕ} (hn : 1 ≤ n)
-    (s₂ : Fin q → ℝ) {L₂ s : ℝ} (hL₂ : 0 ≤ L₂) (hs0 : ∀ j, 0 ≤ s₂ j) (hsL : ∀ j, s₂ j ≤ L₂)
-    (hs : 0 ≤ s) :
-    let S_k := ∑ j : Fin q, s₂ j
-    let Q_k := ∑ j : Fin q, s₂ j ^ 2
-    let x := (n : ℝ) * Real.log 9 + s
-    let ε := 2 * (2 * Real.sqrt (Q_k * x) + 2 * L₂ * x)
-    stdGaussMeasure (n * q) {z : Fin (n * q) → ℝ |
-      let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-      ¬ OpNormLe (X₂ * X₂ᵀ - S_k • (1 : Matrix (Fin n) (Fin n) ℝ)) ε} ≤
-      ENNReal.ofReal (2 * Real.exp (-s))
-
-theorem weighted_wishart_row_gram_sandwich {n q : ℕ} (hn : 1 ≤ n)
-    (s₂ : Fin q → ℝ) {L₂ s : ℝ} (hL₂ : 0 ≤ L₂) (hs0 : ∀ j, 0 ≤ s₂ j) (hsL : ∀ j, s₂ j ≤ L₂)
-    (hs : 0 ≤ s) (hrk : 256 * L₂ * ((n : ℝ) * Real.log 9 + s) ≤ ∑ j : Fin q, s₂ j) :
-    let S_k := ∑ j : Fin q, s₂ j
-    stdGaussMeasure (n * q) {z : Fin (n * q) → ℝ |
-      let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-      ¬ (∀ v : Fin n → ℝ,
-          (S_k / 2) * euclNormSq v ≤ dotProduct v ((X₂ * X₂ᵀ).mulVec v) ∧
-          dotProduct v ((X₂ * X₂ᵀ).mulVec v) ≤ (3 * S_k / 2) * euclNormSq v)} ≤
-      ENNReal.ofReal (2 * Real.exp (-s))
-
-theorem min_norm_interpolator_exists_unique {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
-    (y : Fin n → ℝ) {c : ℝ} (hc : 0 < c)
-    (hpd : ∀ v : Fin n → ℝ, c * euclNormSq v ≤ dotProduct v ((X * Xᵀ).mulVec v)) :
-    let βhat := Xᵀ.mulVec ((X * Xᵀ)⁻¹.mulVec y)
-    X.mulVec βhat = y ∧
-    ∀ β' : Fin p → ℝ, X.mulVec β' = y →
-      euclNormSq βhat ≤ euclNormSq β' ∧ (euclNormSq β' = euclNormSq βhat → β' = βhat)
-
-theorem woodbury_energy_bound {k : ℕ} (s₁ : Fin k → ℝ) (hs₁ : ∀ j, 0 < s₁ j)
-    {G : Matrix (Fin k) (Fin k) ℝ} {c : ℝ} (hc : 0 < c)
-    (hG : ∀ v : Fin k → ℝ, c * euclNormSq v ≤ dotProduct v (G.mulVec v))
-    (y w : Fin k → ℝ)
-    (heq : let D := Matrix.diagonal (fun j => Real.sqrt (s₁ j))
-           (1 + D * G * D).mulVec y = w) :
-    ∑ j : Fin k, s₁ j * y j ^ 2 ≤ c⁻¹ ^ 2 * ∑ j : Fin k, (s₁ j)⁻¹ * w j ^ 2
-
-theorem blt_deterministic_excess_risk {n k q : ℕ}
-    (s₁ : Fin k → ℝ) (hs₁ : ∀ j, 0 < s₁ j)
-    (s₂ : Fin q → ℝ) (hs₂ : ∀ j, 0 ≤ s₂ j) {L₂ : ℝ} (hL₂ : 0 ≤ L₂) (hs₂L : ∀ j, s₂ j ≤ L₂)
-    (Z₁ : Matrix (Fin n) (Fin k) ℝ) (Z₂ : Matrix (Fin n) (Fin q) ℝ)
-    (β₁ : Fin k → ℝ) (ε : Fin n → ℝ) {σ s₂t sε : ℝ}
-    (hσ : 0 ≤ σ) (hs₂t : 0 ≤ s₂t) (hsε : 0 ≤ sε)
-    (hn : 1 ≤ n)
-    (hZ₁_lo : ∀ v : Fin k → ℝ, ((n : ℝ) / 2) * euclNormSq v ≤ dotProduct v ((Z₁ᵀ * Z₁).mulVec v))
-    (hZ₁_hi : ∀ v : Fin k → ℝ, dotProduct v ((Z₁ᵀ * Z₁).mulVec v) ≤ (3 * (n : ℝ) / 2) * euclNormSq v)
-    (hX₂_sw : let X₂ := Z₂ * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-              let S_k := ∑ j : Fin q, s₂ j
-              ∀ v : Fin n → ℝ,
-                (S_k / 2) * euclNormSq v ≤ dotProduct v ((X₂ * X₂ᵀ).mulVec v) ∧
-                dotProduct v ((X₂ * X₂ᵀ).mulVec v) ≤ (3 * S_k / 2) * euclNormSq v)
-    (hrk : 256 * L₂ * ((n : ℝ) * Real.log 9 + s₂t) ≤ ∑ j : Fin q, s₂ j)
-    (hS_pos : 0 < ∑ j : Fin q, s₂ j)
-    (hspike_noise : let X₂ := Z₂ * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-                    let A₂ := X₂ * X₂ᵀ
-                    euclNormSq (Z₁ᵀ.mulVec (A₂⁻¹.mulVec ε)) ≤
-                      (6 * (n : ℝ) / (∑ j : Fin q, s₂ j) ^ 2) *
-                        ((k : ℝ) + 2 * Real.sqrt ((k : ℝ) * sε) + 2 * sε))
-    (htail_tr : ∑ i : Fin n, ∑ j : Fin q, s₂ j ^ 2 * (Z₂ i j) ^ 2 ≤
-                  2 * (n : ℝ) * (∑ j : Fin q, s₂ j ^ 2) + 3 * L₂ ^ 2 * s₂t)
-    (htail_noise : let X₂ := Z₂ * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-                   let A := X₂ * X₂ᵀ + (Z₁ * Matrix.diagonal (fun j => Real.sqrt (s₁ j))) *
-                              (Z₁ * Matrix.diagonal (fun j => Real.sqrt (s₁ j)))ᵀ
-                   let B := A⁻¹ * (X₂ * Matrix.diagonal s₂ * X₂ᵀ) * A⁻¹
-                   dotProduct ε (B.mulVec ε) ≤ (1 + 2 * Real.sqrt sε + 2 * sε) * Matrix.trace B) :
-    let S_k := ∑ j : Fin q, s₂ j
-    let Q_k := ∑ j : Fin q, s₂ j ^ 2
-    let D₁ := Matrix.diagonal (fun j => Real.sqrt (s₁ j))
-    let D₂ := Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-    let X₁ := Z₁ * D₁
-    let X₂ := Z₂ * D₂
-    let A := X₂ * X₂ᵀ + X₁ * X₁ᵀ
-    let y := X₁.mulVec β₁ + σ • ε
-    let b₁ := X₁ᵀ.mulVec (A⁻¹.mulVec y) - β₁
-    let b₂ := X₂ᵀ.mulVec (A⁻¹.mulVec y)
-    X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y ∧
-    (∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ≤
-      20 * (S_k ^ 2 / (n : ℝ) ^ 2) * (∑ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2) +
-      σ ^ 2 * (108 * ((k : ℝ) + 2 * Real.sqrt ((k : ℝ) * sε) + 2 * sε) / (n : ℝ) +
-        8 * (1 + 2 * Real.sqrt sε + 2 * sε) * (2 * (n : ℝ) * Q_k + 3 * L₂ ^ 2 * s₂t) / S_k ^ 2)
-
-theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
-    (s₁ : Fin k → ℝ) (hs₁ : ∀ j, 0 < s₁ j)
-    (s₂ : Fin q → ℝ) (hs₂ : ∀ j, 0 ≤ s₂ j) {L₂ : ℝ} (hL₂ : 0 ≤ L₂) (hs₂L : ∀ j, s₂ j ≤ L₂)
-    (β₁ : Fin k → ℝ) {σ s₁t s₂t sε : ℝ}
-    (hσ : 0 ≤ σ) (hs₁t : 0 ≤ s₁t) (hs₂t : 0 ≤ s₂t) (hsε : 0 ≤ sε)
-    (hn_spikes : 256 * ((k : ℝ) * Real.log 9 + s₁t) ≤ (n : ℝ))
-    (hrk : 256 * L₂ * ((n : ℝ) * Real.log 9 + s₂t) ≤ ∑ j : Fin q, s₂ j)
-    (hS_pos : 0 < ∑ j : Fin q, s₂ j) :
-    let μ := (stdGaussMeasure (n * k)).prod ((stdGaussMeasure (n * q)).prod (stdGaussMeasure n))
-    let S_k := ∑ j : Fin q, s₂ j
-    let Q_k := ∑ j : Fin q, s₂ j ^ 2
-    let D₁ := Matrix.diagonal (fun j => Real.sqrt (s₁ j))
-    let D₂ := Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-    μ {ω : (Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ) |
-      let Z₁ := matOfVec n k ω.1
-      let Z₂ := matOfVec n q ω.2.1
-      let ε := ω.2.2
-      let X₁ := Z₁ * D₁
-      let X₂ := Z₂ * D₂
-      let A := X₂ * X₂ᵀ + X₁ * X₁ᵀ
-      let y := X₁.mulVec β₁ + σ • ε
-      let b₁ := X₁ᵀ.mulVec (A⁻¹.mulVec y) - β₁
-      let b₂ := X₂ᵀ.mulVec (A⁻¹.mulVec y)
-      IsUnit A ∧
-      X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y ∧
-      (∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ≤
-        20 * (S_k ^ 2 / (n : ℝ) ^ 2) * (∑ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2) +
-        σ ^ 2 * (108 * ((k : ℝ) + 2 * Real.sqrt ((k : ℝ) * sε) + 2 * sε) / (n : ℝ) +
-          8 * (1 + 2 * Real.sqrt sε + 2 * sε) * (2 * (n : ℝ) * Q_k + 3 * L₂ ^ 2 * s₂t) / S_k ^ 2)} ≥
-      1 - ENNReal.ofReal (2 * Real.exp (-s₁t) + 3 * Real.exp (-s₂t) + 2 * Real.exp (-sε))
-
-theorem d51_benign_overfitting_witness :
-    let n : ℕ := 2000
-    let k : ℕ := 1
-    let q : ℕ := 2000000
-    let s₁ : Fin k → ℝ := fun _ => 1
-    let s₂ : Fin q → ℝ := fun _ => (1 : ℝ) / 2000000
-    let β₁ : Fin k → ℝ := fun _ => 1
-    let μ := (stdGaussMeasure (n * k)).prod ((stdGaussMeasure (n * q)).prod (stdGaussMeasure n))
-    let D₁ := Matrix.diagonal (fun j => Real.sqrt (s₁ j))
-    let D₂ := Matrix.diagonal (fun j => Real.sqrt (s₂ j))
-    (0 : ℝ) < 1 - 7 * Real.exp (-2) ∧
-    μ {ω : (Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ) |
-      let Z₁ := matOfVec n k ω.1; let Z₂ := matOfVec n q ω.2.1; let ε := ω.2.2
-      let X₁ := Z₁ * D₁; let X₂ := Z₂ * D₂; let A := X₂ * X₂ᵀ + X₁ * X₁ᵀ
-      let y := X₁.mulVec β₁ + (1 : ℝ) • ε
-      let b₁ := X₁ᵀ.mulVec (A⁻¹.mulVec y) - β₁; let b₂ := X₂ᵀ.mulVec (A⁻¹.mulVec y)
-      IsUnit A ∧
-      X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y ∧
-      (∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ≤ 1} ≥
-      ENNReal.ofReal (1 - 7 * Real.exp (-2))
 
 ```
