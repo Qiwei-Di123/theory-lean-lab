@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `dd34e88`, committed `2027-01-01 16:39:56 +0000`)
-- **Generated**: `2027-01-01 16:46 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 349 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `349` Lean files (`369,440` lines), **`2558`** public `theorem` declarations, **`1855`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=62 (Optimizers) | `D`=56 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `77e627a`, committed `2027-01-01 17:10:37 +0000`)
+- **Generated**: `2027-01-01 17:15 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 350 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `350` Lean files (`370,758` lines), **`2568`** public `theorem` declarations, **`1881`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=63 (Optimizers) | `D`=56 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=95
 
 ---
-## All 62 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 63 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -6631,5 +6631,141 @@ theorem o58_bilinear_horseshoe_and_blowup_witness :
        (bilinearVecIter 1 (1 / 2) a₀ b₀ t).2|) ∧
      Tendsto (fun t => bilinearVecLoss (1 / 2) (bilinearVecIter 1 (1 / 2) a₀ b₀ t).1
        (bilinearVecIter 1 (1 / 2) a₀ b₀ t).2) atTop atTop)
+
+```
+
+### `O59` — O59 (`O-4` | `O56 × O49`): — Optimal Importance-Sampling `PAGE` (`O(n + √n L̄ / ε)` Non-Convex Stationary & — Single-Loop `μ`-PL Linear Convergence, `n^{1/6}` Separation vs. `SVRG`
+*File*: `TheoryLab/NNSubRiemannian/O59ImportanceSamplingPAGE.lean` (1318 lines | 10 theorems, 26 lemmas, 11 defs)
+
+```lean
+theorem pageUpdate_error_var_exact {n b : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p) (hb : 1 ≤ b)
+    (grad : Fin n → E → E) (x x' g : E) :
+    let μ := empMean (fun i => grad i x') - empMean (fun i => grad i x)
+    batchExpect (b
+
+theorem page_nonconvex_stationary_rate {n b T : ℕ} {q : ℝ} {p : Fin n → ℝ}
+    (hp : IsProbVec p) (hb : 1 ≤ b) (hT : 1 ≤ T) (hq0 : 0 < q) (hq1 : q ≤ 1)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar η : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
+    (hlb : ∀ x : E, fStar ≤ f x)
+    (hη_pos : 0 < η) (hden_pos : 0 < L_f + Real.sqrt ((1 - q) / (q * (b : ℝ))) * leff n p L)
+    (hη_le : η ≤ pageOptEta L_f (leff n p L) q b) (x0 : E) :
+    let gFull := fun y => empMean (fun i => grad i y)
+    (T : ℝ)⁻¹ * pageSumExpect b q p grad η T (fun s => ‖gFull s.1‖ ^ 2) (x0, gFull x0) ≤
+      2 * (f x0 - fStar) / (η * (T : ℝ))
+
+theorem page_optimal_oracle_complexity {n : ℕ} (hn : 1 ≤ n) {p : Fin n → ℝ} (hp : IsProbVec p)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar ε : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
+    (hlb : ∀ x : E, fStar ≤ f x) (hLeff_pos : 0 < leff n p L) (hε : 0 < ε) (x0 : E)
+    (hgap_pos : 0 < f x0 - fStar) :
+    let b := Nat.ceil (Real.sqrt (n : ℝ))
+    let q := (b : ℝ) / ((n : ℝ) + (b : ℝ))
+    let L_eff := leff n p L
+    let η := 1 / (L_f + L_eff)
+    let T := Nat.ceil (2 * (L_f + L_eff) * (f x0 - fStar) / ε)
+    let gFull := fun y => empMean (fun i => grad i y)
+    1 ≤ b ∧ 0 < q ∧ q < 1 ∧ η ≤ pageOptEta L_f L_eff q b ∧
+    pageOraclePerStep n b q ≤ 3 * (Real.sqrt (n : ℝ) + 1) ∧
+    (T : ℝ)⁻¹ * pageSumExpect b q p grad η T (fun s => ‖gFull s.1‖ ^ 2) (x0, gFull x0) ≤ ε ∧
+    (n : ℝ) + (T : ℝ) * pageOraclePerStep n b q ≤
+      (n : ℝ) + 3 * (Real.sqrt (n : ℝ) + 1) * (2 * (L_f + L_eff) * (f x0 - fStar) / ε + 1)
+
+theorem page_nonconvex_pl_global_linear_conv {n b : ℕ} {q : ℝ} {p : Fin n → ℝ}
+    (hp : IsProbVec p) (hb : 1 ≤ b) (hq0 : 0 < q) (hq1 : q ≤ 1)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar η : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
+    (hPL : IsMuPL μ fStar f (fun x => empMean (fun i => grad i x)))
+    (hμ : 0 < μ) (hη_pos : 0 < η)
+    (hden_pos : 0 < L_f + Real.sqrt (2 * (1 - q) / (q * (b : ℝ))) * leff n p L)
+    (hη_le : η ≤ pagePLEta L_f (leff n p L) q b) (x0 : E) :
+    let gFull := fun y => empMean (fun i => grad i y)
+    let ρ := max (1 - η * μ) (1 - q / 2)
+    1 / 2 ≤ ρ ∧ ρ < 1 ∧
+    (∀ T : ℕ,
+      pageIterExpect b q p grad η T (fun s => f s.1 - fStar) (x0, gFull x0) ≤
+        ρ ^ T * (f x0 - fStar)) ∧
+    Tendsto (fun T : ℕ =>
+      pageIterExpect b q p grad η T (fun s => f s.1 - fStar) (x0, gFull x0)) atTop (𝓝 0)
+
+theorem page_pl_optimal_oracle_complexity {n : ℕ} (hn : 1 ≤ n) {p : Fin n → ℝ} (hp : IsProbVec p)
+    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar ε : ℝ}
+    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
+    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun i => grad i x)))
+    (hPL : IsMuPL μ fStar f (fun x => empMean (fun i => grad i x)))
+    (hμ : 0 < μ) (hLeff_pos : 0 < leff n p L) (hε : 0 < ε) (x0 : E)
+    (hε_lt : ε < f x0 - fStar) :
+    let b := Nat.ceil (Real.sqrt (n : ℝ))
+    let q := (b : ℝ) / ((n : ℝ) + (b : ℝ))
+    let L_eff := leff n p L
+    let η := 1 / (L_f + Real.sqrt 2 * L_eff)
+    let κ_eff := (L_f + Real.sqrt 2 * L_eff) / μ
+    let T := Nat.ceil ((κ_eff + 2 * Real.sqrt (n : ℝ) + 2) * Real.log ((f x0 - fStar) / ε))
+    let gFull := fun y => empMean (fun i => grad i y)
+    pageIterExpect b q p grad η T (fun s => f s.1 - fStar) (x0, gFull x0) ≤ ε ∧
+    (n : ℝ) + (T : ℝ) * pageOraclePerStep n b q ≤
+      (n : ℝ) + 3 * (Real.sqrt (n : ℝ) + 1) *
+        ((κ_eff + 2 * Real.sqrt (n : ℝ) + 2) * Real.log ((f x0 - fStar) / ε) + 1)
+
+theorem page_q_one_eq_gd {n b : ℕ} (p : Fin n → ℝ) (grad : Fin n → E → E)
+    (L_f L_eff η : ℝ) (φ : E × E → ℝ) (s : E × E) :
+    pageStepExpect b 1 p grad η φ s =
+      φ (s.1 - η • s.2, empMean (fun i => grad i (s.1 - η • s.2))) ∧
+    pageOptEta L_f L_eff 1 b = 1 / L_f ∧
+    pagePLEta L_f L_eff 1 b = 1 / L_f
+
+theorem page_optimal_importance_vs_uniform {n b : ℕ} (hn : 1 ≤ n) (hb : 1 ≤ b)
+    (L : Fin n → ℝ) (hL : ∀ i, 0 < L i) (hne : ∃ i j : Fin n, L i ≠ L j)
+    {L_f q : ℝ} (hLf : 0 ≤ L_f) (hq0 : 0 < q) (hq1 : q < 1) :
+    let pOpt := optProb L
+    let pUnif := unifProb n
+    leff n pOpt L < leff n pUnif L ∧
+    pageOptEta L_f (leff n pUnif L) q b < pageOptEta L_f (leff n pOpt L) q b ∧
+    pagePLEta L_f (leff n pUnif L) q b < pagePLEta L_f (leff n pOpt L) q b
+
+theorem page_vs_svrg_complexity_separation {κ : ℝ} (hκ : 0 < κ) :
+    (∀ n : ℕ, 2 ≤ n →
+      Real.sqrt (n : ℝ) * κ < (n : ℝ) ^ ((2 : ℝ) / 3) * κ ∧
+      ((n : ℝ) ^ ((2 : ℝ) / 3) * κ) / (Real.sqrt (n : ℝ) * κ) = (n : ℝ) ^ ((1 : ℝ) / 6)) ∧
+    (∀ C : ℝ, ∃ n : ℕ, 2 ≤ n ∧ C * (Real.sqrt (n : ℝ) * κ) < (n : ℝ) ^ ((2 : ℝ) / 3) * κ)
+
+theorem page_q_zero_nonconv_counterexample {η x0 : ℝ} (hη : 0 < η) (hx0 : x0 ≠ 0) :
+    let f : ℝ → ℝ := fun x => x ^ 2 / 2
+    let gComp : Fin 2 → ℝ → ℝ := ![fun x => 2 * x, fun _ => 0]
+    let p : Fin 2 → ℝ := unifProb 2
+    (∀ t : ℕ, η ^ 2 * x0 ^ 2 ≤
+      pageIterExpect 1 0 p gComp η (t + 1) (fun s => (s.2 - s.1) ^ 2) (x0, x0)) ∧
+    ¬ Tendsto (fun t : ℕ => pageIterExpect 1 0 p gComp η t (fun s => f s.1) (x0, x0))
+        atTop (𝓝 0)
+
+theorem o59_importance_page_witness :
+    let f : ℝ → ℝ := fun x => 5 * nonconvexPLObj x
+    let gComp : Fin 2 → ℝ → ℝ :=
+      ![fun x => 9 * nonconvexPLGrad x + 1, fun x => nonconvexPLGrad x - 1]
+    let Lnc : Fin 2 → ℝ := ![27, 3]
+    let pOpt : Fin 2 → ℝ := optProb Lnc
+    empVar (fun i => gComp i 0) = 1 ∧
+    leff 2 pOpt Lnc = 15 ∧
+    pagePLEta 15 (leff 2 (unifProb 2) Lnc) (1 / 2) 1 <
+      pagePLEta 15 (leff 2 pOpt Lnc) (1 / 2) 1 ∧
+    (∀ x0 : ℝ,
+      (∀ T : ℕ, pageIterExpect 1 (1 / 2) pOpt gComp (1 / 37) T (fun s => f s.1)
+          (x0, empMean (fun i => gComp i x0)) ≤ (994 / 999 : ℝ) ^ T * f x0) ∧
+      Tendsto (fun T : ℕ => pageIterExpect 1 (1 / 2) pOpt gComp (1 / 37) T (fun s => f s.1)
+          (x0, empMean (fun i => gComp i x0))) atTop (𝓝 0)) ∧
+    (∀ x0 : ℝ, ∀ T : ℕ,
+      pageIterExpect 1 1 pOpt gComp (1 / 15) T (fun s => f s.1)
+        (x0, empMean (fun i => gComp i x0)) ≤ (80 / 81 : ℝ) ^ T * f x0) ∧
+    (Real.sqrt (1000000 : ℝ) = 1000 ∧ (1000000 : ℝ) ^ ((2 : ℝ) / 3) = 10000 ∧
+      ((1000000 : ℝ) ^ ((2 : ℝ) / 3) * 1) / (Real.sqrt (1000000 : ℝ) * 1) = 10) ∧
+    ((∀ t : ℕ, (1 / 4 : ℝ) ≤
+        pageIterExpect 1 0 (unifProb 2) ![fun x => 2 * x, fun _ => 0] (1 / 2) (t + 1)
+          (fun s => (s.2 - s.1) ^ 2) (1, 1)) ∧
+      ¬ Tendsto (fun t : ℕ =>
+        pageIterExpect 1 0 (unifProb 2) ![fun x => 2 * x, fun _ => 0] (1 / 2) t
+          (fun s => s.1 ^ 2 / 2) (1, 1)) atTop (𝓝 0))
 
 ```

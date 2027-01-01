@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "dd34e88",
-  "commit_date": "2027-01-01 16:39:56 +0000",
-  "generated_at": "2027-01-01 16:46 UTC",
+  "commit_sha": "77e627a",
+  "commit_date": "2027-01-01 17:10:37 +0000",
+  "generated_at": "2027-01-01 17:15 UTC",
   "integrity_passed": true,
-  "total_lean_files": 349,
-  "total_lines": 369440,
-  "total_theorems": 2558,
-  "total_lemmas": 1855,
+  "total_lean_files": 350,
+  "total_lines": 370758,
+  "total_theorems": 2568,
+  "total_lemmas": 1881,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 54,
-    "O": 62,
+    "O": 63,
     "D": 56,
     "M": 51
   },
   "recent_modules": [
+    {
+      "id": "O59",
+      "title": "O59 (`O-4` | `O56 × O49`): — Optimal Importance-Sampling `PAGE` (`O(n + √n L̄ / ε)` Non-Convex Stationary & — Single-Loop `μ`-PL Linear Convergence, `n^{1/6}` Separation vs. `SVRG`",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/O59ImportanceSamplingPAGE.lean"
+    },
     {
       "id": "D54",
       "title": "D54 (`D-4` | `D47 × D48 × D49 × D51`): — Full-Signal (`β₂ ≠ 0`) Finite-Sample BLT Benign Overfitting & — Matching Two-Sided Expected Variance Lower Bound on Product Gaussian Laws",
@@ -71,26 +77,20 @@
       "title": "D52 (`D-1` | `D38 × D40 × D41 × D50`): — All-`K` Exact Sequential-Unlocking Discrete GD, Sharp `w₀ ≤ (1 + √K)/2` Ceiling, — and Complete Zero-Hypothesis `K = 2` Discharge of `D50` ",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/D52AllKStaircaseDiscreteAndOvershoot.lean"
-    },
-    {
-      "id": "M45",
-      "title": "M45 (`M-5` | `M44 × M40 × O03`): — Coupled 2-Variable `(a₁, a₂)` Asymmetric (`p ≠ r`) Distractor-Bearing Duplicate-Token GD, — Exact `O(1/t)` Excess-Risk Decay (`O(1/t²)` Margin KL",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/M45CoupledDistractorAndAsymEoS.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 225.1,
-      "est_tokens": 63875
+      "size_kb": 230.6,
+      "est_tokens": 65447
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 46.3,
-      "est_tokens": 12499
+      "size_kb": 47.0,
+      "est_tokens": 12740
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 372.6,
-      "est_tokens": 101290
+      "size_kb": 380.3,
+      "est_tokens": 103463
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1493.2,
-      "est_tokens": 407195
+      "size_kb": 1501.0,
+      "est_tokens": 409368
     }
   }
 }

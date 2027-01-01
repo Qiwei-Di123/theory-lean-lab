@@ -10060,3 +10060,20 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：`integral_stdGauss_quadForm` = **`IDENTITY` / `EXACT_INSTANCE`**；其余 7 条通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**（相对其各自陈述的非渐近界）；`d54_full_signal_and_two_sided_blt_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`D-4`** 同步登记 `D54` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`349` Lean 文件、`4,424` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮轮换支柱为 **`O`（`O59` 重要性采样 `PAGE` 草稿已本地就绪，待 CI 编译验真）**。
 
+
+---
+
+## `O59` 最优重要性采样 `PAGE`：`O(n + √n L̄ / ε)` 非凸驻点、单循环 `μ`-PL 线性收敛、`n^{1/6}` 超越 `SVRG` 与 `q = 0` 失败反例 (`O59ImportanceSamplingPAGE.lean`, `🟢 VERIFIED`, 350 个 Lean 文件 / 8,095 个 Lake 任务)
+- **验证凭证**：commit `77e627a` · CI run `53171131300` / job `164653284010`（`4m06s`）· `lake build` **`8095/8095` 成功**（`O59ImportanceSamplingPAGE` **`25s`**，`TheoryLab` **`4.6s`**，**0 errors, 0 `sorry`**，3 条无害 unused-variable 提示：`hp`, `hL`, `hq0`）· `check_integrity.py` 通过（`350` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`O59ImportancePAGE` 全部可见声明 `⊆ [propext, Quot.sound, Classical.choice]`，新增 `38` 条 `theorem/lemma`）。
+- **一句话白话**：将 `O56` 的重启版 `SVRG`（`O(n + n^{2/3} L̄ / ε)`）升级为**最优重要性采样 `PAGE`**（Li–Bao–Zhang–Richtárik ICML 2021 的概率梯度估计器）：**（1）精确乘积期望 `batchExpect`**：在任意实内积空间 `E`（无需有限维）和任意正概率分布 `p` 上，用 `Fin.insertNth` 坐标拆解证出无偏 `1/b` 方差律 `batchExpect_batchMean_norm_sq`；**（2）最优非凸驻点复杂度**：令 `b = ⌈√n⌉, q = b/(n+b)`，获得与 `n` 无关的恒定步长 `η = 1/(L_f + L_eff)`（甚至无需假设 `L_f ≤ L_eff`）以及非渐近梯度总量界 `≤ n + 3(√n + 1)(2(L_f + L_eff) Δ₀/ε + 1) = O(n + √n L̄ Δ₀/ε)`（相比 `O56` 省下 `n^{1/6}` 因子！）；**（3）单循环 `μ`-PL 线性收敛（无需重启、无需 `σ² = 0`）**：对所有 `T : ℕ` 直接证出 `𝔼[f(x_T) - f_*] ≤ max(1 - η μ, 1 - q/2)^T (f(x₀) - f_*) → 0` 与 `O((n + √n κ_eff) log(Δ₀/ε))` 复杂度，并在 `q = 1` 时精确退化为确定性 GD；**（4）`q = 0` 刷新必要性反例**：哪怕在最简单的 1D 强凸二次 `f(x) = x²/2`（`f₀ = x², f₁ = 0`）上从精确全梯度 `g₀ = ∇f(x₀)` 出发，只要不刷新（`q = 0`），就有 `𝔼[(g_t - x_t)²] ≥ η² x₀² > 0` 且对一切 `η > 0, x₀ ≠ 0` 都有 `𝔼[f(x_t)] ↛ 0`！
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - `page_vs_svrg_complexity_separation` 比较的是主导条件数阶 `√n κ` 与 `n^{2/3} κ`（精确比值 `n^{1/6}`），未纳入 `O56`/`O59` 中的具体常数倍系数与加性 `n` 项。
+  - `page_optimal_importance_vs_uniform` 严格证出 `p* = L_i / ∑ L_j` 降低 `L_eff` 并放大 `pageOptEta` 与 `pagePLEta`；当 `1 - q/2` 主导 `1 - η μ` 时，`ρ = max(1 - η μ, 1 - q/2)` 可能打平，故未额外强求全局严格 `ρ_opt < ρ_unif`。
+  - 采样采用带放回乘积分布 `p^⊗b`（非均匀无放回与在线自适应采样仍开放），`O-4` 诚实维持 **`🟡 PROTOTYPE`**。
+- **极简具体例子（`o59_importance_page_witness`）**：
+  - 复用 `O56` 的非凸、非插值（`σ² = 1 > 0`）、不等光滑度（`L = ![27, 3]`）有限和 `f(x) = 5 nonconvexPLObj x`（`L_f = 15, μ = 5/27`）：最优 `p* = ![9/10, 1/10]` 取得 `L_eff = 15 < L_rms` 并严格放大 `pagePLEta`；单循环 `IS-PAGE`（`b = 1, q = 1/2, η = 1/37`）无重启实现 `𝔼[f(x_T)] ≤ (994/999)^T f(x₀) → 0`（零噪声底！），`q = 1` 退化为 GD（`η = 1/15, ρ = 80/81`）。
+  - `n = 10⁶`（`b = 1000`）：`√n = 1000` vs `n^{2/3} = 10000`，精确 `10×` 加速比。
+  - `q = 0` 反例（`f(x) = x²/2, η = 1/2, x₀ = 1`）：`t ≥ 1` 恒有 `𝔼[(g_t - x_t)²] ≥ 1/4` 且 `𝔼[f(x_t)] ↛ 0`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`pageUpdate_error_var_exact`、`page_q_one_eq_gd` = **`IDENTITY` / `EXACT_INSTANCE`**；6 条核心收敛/复杂度/分离定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`page_q_zero_nonconv_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（反驳 `q = 0` 无刷新 `SARAH` 从精确全梯度出发收敛到零损失）；`o59_importance_page_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`O-4`** 同步登记 `O59` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`350` Lean 文件、约 `4,462` 条 `theorem/lemma` 声明、`0 sorry`、`0` 自定义公理**。下一轮轮换支柱为 **`A`（`A55`：`SwiGLU` 离散 `s = 0` 双侧反弹墙、全 `(c, s)` `L > 1/8` 屏障与有限时间穿越 EoS 门槛）**。
