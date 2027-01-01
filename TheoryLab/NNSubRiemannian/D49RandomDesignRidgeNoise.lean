@@ -227,7 +227,7 @@ theorem stdGaussMeasure_chiSq_subset_upper_tail {n p : ℕ} (S : Finset (Fin n))
           field_simp [(by linarith : 1 + 2 * u ≠ 0)]; rw [hs_eq]
         have htc : t * (2 * Real.sqrt ((p : ℝ) * s) + 2 * s) = s * (2 + 2 * u) / (1 + 2 * u) := by
           rw [hsqrt]; dsimp only [t]
-          field_simp [(by linarith : 1 + 2 * u ≠ 0)]; rw [hs_eq]
+          field_simp [(by linarith : 1 + 2 * u ≠ 0)]; rw [hs_eq]; ring
         have hcomb : s / (1 + 2 * u) - s * (2 + 2 * u) / (1 + 2 * u) = -s := by
           field_simp [(by linarith : 1 + 2 * u ≠ 0)]; ring
         have hcsplit : t * c = (p : ℝ) * t + t * (2 * Real.sqrt ((p : ℝ) * s) + 2 * s) := by
@@ -244,7 +244,7 @@ theorem stdGaussMeasure_chiSq_subset_upper_tail {n p : ℕ} (S : Finset (Fin n))
                 neg_add_cancel, Real.exp_zero, ENNReal.ofReal_one, one_mul]
         _ ≤ ENNReal.ofReal (Real.exp (-(t * c))) *
               ENNReal.ofReal (Real.exp (-((S.card : ℝ) / 2) * Real.log (1 - 2 * t))) :=
-            mul_le_mul_left' hmarkov _
+            mul_le_mul_right hmarkov _
         _ = ENNReal.ofReal (Real.exp (-((S.card : ℝ) / 2) * Real.log (1 - 2 * t) - t * c)) := by
             rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]; congr 2; ring
         _ ≤ ENNReal.ofReal (Real.exp (-s)) := ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr hexp_le)
@@ -289,14 +289,15 @@ theorem fixed_design_noise_tail {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p)
   have hq_norm : ∀ k : Fin n, euclNormSq (Q.mulVec (Pi.single k 1)) = 1 := fun k => by
     unfold euclNormSq
     rw [dp_mulVec_tr, Matrix.mulVec_mulVec, hQ2, Matrix.one_mulVec]
-    simp [dotProduct]
+    simp [dotProduct, Pi.single_apply]
   have hq_eig : ∀ k : Fin n, A.mulVec (Q.mulVec (Pi.single k 1)) = μ k • Q.mulVec (Pi.single k 1) :=
     fun k => by
       rw [hspec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
           show Qᵀ.mulVec (Q.mulVec (Pi.single k 1)) = Pi.single k 1 by
             rw [Matrix.mulVec_mulVec, hQ2, Matrix.one_mulVec]]
       ext i
-      simp [Matrix.mulVec, dotProduct, Matrix.mulVec_diagonal, Pi.single_apply, mul_comm]
+      simp [Matrix.mulVec, dotProduct, Matrix.mulVec_diagonal, Pi.single_apply]
+      ring
   have hμ_nn : ∀ k : Fin n, 0 ≤ μ k := fun k => by
     set q := Q.mulVec (Pi.single k 1)
     have hdp : dotProduct q (A.mulVec q) = μ k := by
@@ -320,7 +321,8 @@ theorem fixed_design_noise_tail {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p)
               mul_inv_cancel₀ hn_pos.ne', one_mul, ← Matrix.mulVec_mulVec, dp_mulVec_tr]
         have h2 : dotProduct q (A.mulVec q) = μ k := by
           rw [hq_eig k, dotProduct_smul, smul_eq_mul, show dotProduct q q = 1 from hq_norm k, mul_one]
-        unfold euclNormSq; linarith
+        change dotProduct v v = (n : ℝ) * μ k
+        rw [← h1, h2]
       have hv_pos : 0 < euclNormSq v := by rw [hv_norm]; positivity
       have hXv : X.mulVec v = ((n : ℝ) * μ k) • q := by
         have hAeq : X.mulVec v = (n : ℝ) • A.mulVec q := by
@@ -328,7 +330,7 @@ theorem fixed_design_noise_tail {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p)
           rw [Matrix.smul_mulVec, smul_smul, mul_inv_cancel₀ hn_pos.ne', one_smul, Matrix.mulVec_mulVec]
         rw [hAeq, hq_eig k, smul_smul]
       have hSv : (sampleCov n p X).mulVec v = μ k • v := by
-        unfold sampleCov
+        unfold D48WishartRidge.sampleCov
         rw [Matrix.smul_mulVec, ← Matrix.mulVec_mulVec, hXv, Matrix.mulVec_smul, smul_smul,
             inv_mul_cancel_left₀ hn_pos.ne']
       have hnorm_lhs : euclNorm ((sampleCov n p X).mulVec v) = μ k * euclNorm v := by
@@ -365,7 +367,7 @@ theorem fixed_design_noise_tail {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p)
       rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec]
       have hXX : (X * Xᵀ).mulVec (f k) = (n : ℝ) • A.mulVec (f k) := by
         dsimp only [A]; rw [Matrix.smul_mulVec, smul_smul, mul_inv_cancel₀ hn_pos.ne', one_smul]
-      rw [hXX, hq_eig k.1, smul_smul, smul_smul,
+      rw [hXX, hq_eig k.1, smul_smul, smul_smul, mul_assoc,
           inv_mul_cancel₀ (mul_pos hn_pos hk_pos).ne', one_smul]
     let spanS : Submodule ℝ (Fin n → ℝ) := Submodule.span ℝ (Set.range f)
     have hsub : spanS ≤ LinearMap.range X.mulVecLin :=
@@ -384,9 +386,12 @@ theorem fixed_design_noise_tail {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p)
       invFun := fun y => Q.mulVec y
       map_add' := fun u v => Matrix.mulVec_add _ u v
       map_smul' := fun r v => Matrix.mulVec_smul _ r v
-      left_inv := fun ε => by rw [Matrix.mulVec_mulVec, hQ1, Matrix.one_mulVec]
-      right_inv := fun y => by rw [Matrix.mulVec_mulVec, hQ2, Matrix.one_mulVec] }
+      left_inv := fun ε => by dsimp only; rw [Matrix.mulVec_mulVec, hQ1, Matrix.one_mulVec]
+      right_inv := fun y => by dsimp only; rw [Matrix.mulVec_mulVec, hQ2, Matrix.one_mulVec] }
   have hT_norm : ∀ ε : Fin n → ℝ, sqNormVec (T ε) = sqNormVec ε := fun ε => by
+    have heq : ∀ w : Fin n → ℝ, sqNormVec w = dotProduct w w := fun w => by
+      simp [sqNormVec, dotProduct, sq]
+    rw [heq, heq]
     change dotProduct (Qᵀ.mulVec ε) (Qᵀ.mulVec ε) = dotProduct ε ε
     rw [dp_mulVec_tr, Matrix.transpose_transpose, Matrix.mulVec_mulVec, hQ1, Matrix.one_mulVec]
   have hmp := orthEquiv_measurePreserving_stdGauss T hT_norm
@@ -406,7 +411,7 @@ theorem fixed_design_noise_tail {n p : ℕ} (hn : 1 ≤ n) (_hp : 1 ≤ p)
         rw [dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul,
             ← dp_mulVec_tr, Matrix.mulVec_mulVec]
         dsimp only [A]
-        rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]; ring
+        rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
       rw [h1]; congr 1
       rw [hspec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, dp_mulVec_tr, ← Matrix.mulVec_mulVec]
       simp only [dotProduct, Matrix.mulVec_diagonal, T, LinearEquiv.coe_mk, LinearMap.coe_mk,
@@ -489,16 +494,16 @@ theorem ridge_random_noise_decomp {n p : ℕ}
   have hrhs_eq : (n : ℝ)⁻¹ • Xᵀ.mulVec (X.mulVec βStar + σ • ε) =
       (sampleCov n p X).mulVec βStar + σ • ((n : ℝ)⁻¹ • Xᵀ.mulVec ε) := by
     rw [Matrix.mulVec_add, smul_add, Matrix.mulVec_smul, smul_comm]
-    congr 1; unfold sampleCov; rw [Matrix.smul_mulVec, Matrix.mulVec_mulVec]
+    congr 1; unfold D48WishartRidge.sampleCov; rw [Matrix.smul_mulVec, Matrix.mulVec_mulVec]
   have hres_eq : (sampleCov n p X + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec (βHat - βPop) =
       (sampleCov n p X - Sig).mulVec (βStar - βPop) + σ • ((n : ℝ)⁻¹ • Xᵀ.mulVec ε) := by
     rw [Matrix.mulVec_sub, hHat, hrhs_eq]
     have hsub_pop : (sampleCov n p X + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βPop =
         (sampleCov n p X - Sig).mulVec βPop + Sig.mulVec βStar := by
       rw [Matrix.sub_mulVec, ← hPop, Matrix.add_mulVec, Matrix.add_mulVec]
-      ext i; simp
+      ext i; simp only [Pi.add_apply, Pi.sub_apply]; ring
     rw [hsub_pop, Matrix.sub_mulVec]
-    ext i; simp only [Pi.add_apply, Pi.sub_apply]; ring
+    ext i; simp only [Pi.add_apply, Pi.sub_apply, Matrix.sub_mulVec]; ring
   have htri : ∀ u v : Fin p → ℝ, euclNorm (u + v) ≤ euclNorm u + euclNorm v := fun u v => by
     have hcs := abs_dotProduct_le_euclNorm_mul u v
     have hsq : euclNormSq (u + v) ≤ (euclNorm u + euclNorm v) ^ 2 := by
@@ -552,7 +557,8 @@ private lemma existsUnique_ridge_sol {p : ℕ} {A : Matrix (Fin p) (Fin p) ℝ}
     change lam * euclNorm (u - v) ≤ euclNorm (M.mulVec (u - v)) at hle
     rw [hzero, show euclNorm (0 : Fin p → ℝ) = 0 by simp [euclNorm, euclNormSq]] at hle
     have hnorm0 : euclNorm (u - v) = 0 := le_antisymm (by nlinarith) (euclNorm_nonneg _)
-    have hsq0 : euclNormSq (u - v) = 0 := by rw [← euclNorm_sq, hnorm0]; ring
+    have hsq0 : ∑ i : Fin p, (u - v) i * (u - v) i = 0 := by
+      change euclNormSq (u - v) = 0; rw [← euclNorm_sq, hnorm0]; ring
     ext i
     have hi : (u - v) i = 0 := by
       have hterm : (u - v) i * (u - v) i = 0 :=
@@ -623,12 +629,16 @@ theorem random_design_ridge_full_hp {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
       · intro h v
         by_contra hlt; push_neg at hlt
         set A := sampleCov n p (Xof z) - Sig
-        have hcontL : Continuous fun w : Fin p → ℝ => euclNorm (A.mulVec w) :=
-          Real.continuous_sqrt.comp (continuous_finset_sum _ fun i _ =>
-            (continuous_finset_sum _ fun j _ => continuous_const.mul (continuous_apply j)).mul
-              (continuous_finset_sum _ fun j _ => continuous_const.mul (continuous_apply j)))
-        have hcontR : Continuous fun w : Fin p → ℝ => ηX * euclNorm w :=
-          continuous_const.mul (Real.continuous_sqrt.comp
+        have hcontL : Continuous fun w : Fin p → ℝ => euclNorm (A.mulVec w) := by
+          unfold euclNorm euclNormSq dotProduct
+          refine Real.continuous_sqrt.comp (continuous_finset_sum _ fun i _ => ?_)
+          have hi : Continuous fun w : Fin p → ℝ => (A.mulVec w) i := by
+            simp only [Matrix.mulVec, dotProduct]
+            exact continuous_finset_sum _ fun j _ => continuous_const.mul (continuous_apply j)
+          exact hi.mul hi
+        have hcontR : Continuous fun w : Fin p → ℝ => ηX * euclNorm w := by
+          unfold euclNorm euclNormSq dotProduct
+          exact continuous_const.mul (Real.continuous_sqrt.comp
             (continuous_finset_sum _ fun i _ => (continuous_apply i).mul (continuous_apply i)))
         have hopen : IsOpen {w : Fin p → ℝ | ηX * euclNorm w < euclNorm (A.mulVec w)} :=
           isOpen_lt hcontR hcontL
@@ -652,8 +662,8 @@ theorem random_design_ridge_full_hp {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
     refine MeasurableSet.iInter fun v => measurableSet_le (Continuous.measurable ?_) measurable_const
     have hX_cont : ∀ i k : Fin p, Continuous fun z : Fin (n * p) → ℝ =>
         (sampleCov n p (Xof z) - Sig) i k := fun i k => by
-      simp only [sampleCov, Xof, matOfVec, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
-        Matrix.mul_apply, Matrix.transpose_apply]
+      simp only [D48WishartRidge.sampleCov, Xof, matOfVec, Matrix.sub_apply, Matrix.smul_apply,
+        smul_eq_mul, Matrix.mul_apply, Matrix.transpose_apply]
       refine (continuous_const.mul (continuous_finset_sum _ fun r _ => ?_)).sub continuous_const
       refine (continuous_finset_sum _ fun j _ => (continuous_apply (finProdFinEquiv (r, j))).mul continuous_const).mul ?_
       exact continuous_finset_sum _ fun j _ => (continuous_apply (finProdFinEquiv (r, j))).mul continuous_const
@@ -663,9 +673,8 @@ theorem random_design_ridge_full_hp {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
     exact continuous_finset_sum _ fun i _ =>
       (continuous_finset_sum _ fun k _ => (hX_cont i k).mul continuous_const).mul
         (continuous_finset_sum _ fun k _ => (hX_cont i k).mul continuous_const)
-  have hGood_meas : MeasurableSet Good := by
-    refine (hGX_meas.preimage measurable_fst).inter ?_
-    refine measurableSet_le (Continuous.measurable ?_) measurable_const
+  have hnoise_cont : Continuous fun pair : (Fin (n * p) → ℝ) × (Fin n → ℝ) =>
+      euclNorm ((n : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec pair.2) := by
     have hentry : ∀ i : Fin p, Continuous fun pair : (Fin (n * p) → ℝ) × (Fin n → ℝ) =>
         ((n : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec pair.2) i := fun i => by
       simp only [Pi.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
@@ -674,22 +683,17 @@ theorem random_design_ridge_full_hp {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
       refine (continuous_finset_sum _ fun j _ =>
         ((continuous_apply (finProdFinEquiv (r, j))).comp continuous_fst).mul continuous_const).mul ?_
       exact (continuous_apply r).comp continuous_snd
+    unfold euclNorm euclNormSq dotProduct
     exact Real.continuous_sqrt.comp (continuous_finset_sum _ fun i _ => (hentry i).mul (hentry i))
+  have hGood_meas : MeasurableSet Good :=
+    (hGX_meas.preimage measurable_fst).inter
+      (measurableSet_le hnoise_cont.measurable measurable_const)
   have hBad_le : μ Goodᶜ ≤ ENNReal.ofReal (2 * Real.exp (-sX) + Real.exp (-sε)) := by
     let BadNoise : Set ((Fin (n * p) → ℝ) × (Fin n → ℝ)) :=
       {pair | pair.1 ∈ GX ∧ δEps < euclNorm ((n : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec pair.2)}
     have hBadN_meas : MeasurableSet BadNoise :=
       (hGX_meas.preimage measurable_fst).inter
-        (isOpen_lt continuous_const (by
-          have hentry : ∀ i : Fin p, Continuous fun pair : (Fin (n * p) → ℝ) × (Fin n → ℝ) =>
-              ((n : ℝ)⁻¹ • (Xof pair.1)ᵀ.mulVec pair.2) i := fun i => by
-            simp only [Pi.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
-              Xof, matOfVec, Matrix.mul_apply]
-            refine continuous_const.mul (continuous_finset_sum _ fun r _ => ?_)
-            refine (continuous_finset_sum _ fun j _ =>
-              ((continuous_apply (finProdFinEquiv (r, j))).comp continuous_fst).mul continuous_const).mul ?_
-            exact (continuous_apply r).comp continuous_snd
-          exact Real.continuous_sqrt.comp (continuous_finset_sum _ fun i _ => (hentry i).mul (hentry i)))).measurableSet
+        (isOpen_lt continuous_const hnoise_cont).measurableSet
     have hcov : Goodᶜ ⊆ (Prod.fst ⁻¹' GXᶜ) ∪ BadNoise := by
       rintro ⟨z, ε⟩ h
       by_cases hz : z ∈ GX
@@ -775,9 +779,11 @@ theorem random_design_ridge_full_hp {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
     hd.2.1.trans (mul_le_mul_of_nonneg_left
       (by nlinarith [hd.1, hσ, hnoise, show 0 ≤ ηX by positivity]) (inv_nonneg.mpr hlam.le))
   have hrisk_le : dotProduct (βHat - βPop) (Sig.mulVec (βHat - βPop)) ≤
-      L * (lam⁻¹ * (ηX * euclNorm βStar + σ * δEps)) ^ 2 :=
-    hd.2.2.2.trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (by positivity) hmon 2) hL)
+      L * (lam⁻¹ * (ηX * euclNorm βStar + σ * δEps)) ^ 2 := by
+    have hnn_lhs : 0 ≤ lam⁻¹ * (ηX * euclNorm βStar + σ * euclNorm ((n : ℝ)⁻¹ • (Xof z)ᵀ.mulVec ε)) :=
+      mul_nonneg (inv_nonneg.mpr hlam.le)
+        (add_nonneg (mul_nonneg (by positivity) (euclNorm_nonneg _)) (mul_nonneg hσ (euclNorm_nonneg _)))
+    exact hd.2.2.2.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hnn_lhs hmon 2) hL)
   exact ⟨hstar_err, hd.2.2.1, hrisk_le⟩
 
 /-! ### 5. Exact Isotropic Minimax Variance `𝔼[‖n⁻¹ Zᵀ ε‖₂²] = p / n` & Witness -/
@@ -814,9 +820,9 @@ private lemma integral_coord_mul_stdGauss {k : ℕ} (i j : Fin k) :
         refine Finset.prod_congr rfl fun r _ => ?_
         dsimp only [f]
         by_cases hri : r = i
-        · subst hri; simp [hij]; ring
+        · subst hri; simp [hij]
         · by_cases hrj : r = j
-          · subst hrj; simp [hri]; ring
+          · subst hrj; simp [hri]
           · simp [hri, hrj]
       rw [this, Finset.prod_ite_eq' Finset.univ i (fun r => z r),
           Finset.prod_ite_eq' Finset.univ j (fun r => z r)]
@@ -826,7 +832,12 @@ private lemma integral_coord_mul_stdGauss {k : ℕ} (i j : Fin k) :
   have hint : Integrable (fun z : Fin k → ℝ => z i * z j) (stdGaussMeasure k) := by
     rw [stdGaussMeasure, integrable_withDensity_iff hmeas_d
       (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-    simpa [ENNReal.toReal_ofReal (stdGaussDensity_pos k _).le, mul_comm, hrew] using hp.1
+    have hfun : (fun z : Fin k → ℝ => z i * z j * (ENNReal.ofReal (stdGaussDensity k z)).toReal) =
+        fun z => ∏ r : Fin k, f r (z r) := by
+      funext z
+      rw [ENNReal.toReal_ofReal (stdGaussDensity_pos k z).le, mul_comm]
+      exact congrFun hrew z
+    exact hp.1.congr (ae_of_all _ fun z => (congrFun hfun z).symm)
   have hval : ∫ z : Fin k → ℝ, z i * z j ∂(stdGaussMeasure k) = if i = j then 1 else 0 := by
     rw [stdGaussMeasure, integral_withDensity_eq_integral_toReal_smul hmeas_d
       (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
@@ -836,11 +847,9 @@ private lemma integral_coord_mul_stdGauss {k : ℕ} (i j : Fin k) :
     · subst hij
       simp only [↓reduceIte]
       have : ∀ r : Fin k, ∫ x : ℝ, f r x = 1 := fun r => by
-        dsimp only [f]; split_ifs
-        · exact integral_stdGaussPdf1_mul_sq
-        · exact integral_stdGaussPdf1_mul_self
-        · exact integral_stdGaussPdf1_mul_self
-        · exact integral_stdGaussPdf1
+        by_cases hr : r = i
+        · simp [f, hr, integral_stdGaussPdf1_mul_sq]
+        · simp [f, hr, integral_stdGaussPdf1]
       simp [this]
     · simp only [hij, ↓reduceIte]
       refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
@@ -989,7 +998,8 @@ theorem d49_random_design_ridge_witness :
       have := Real.sqrt_le_sqrt hsq
       rwa [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 16), h16] at this
     obtain ⟨B, hB_symm, hB_sq, hmain⟩ := random_design_ridge_full_hp (n := 1000) (p := 2)
-      (by norm_num) (by norm_num) hSym hPSD (by norm_num) hOp one_pos one_pos
+      (L := 4) (lam := 1) (σ := 1) (sX := 2) (sε := 2)
+      (by norm_num) (by norm_num) hSym hPSD (by norm_num) hOp one_pos zero_le_one
       (by norm_num : (0 : ℝ) ≤ 2) (by norm_num : (0 : ℝ) ≤ 2) ![1, 0]
     refine ⟨B, hB_symm, hB_sq, ?_⟩
     set x : ℝ := (2 : ℝ) * Real.log 9 + 2
