@@ -359,4 +359,5 @@ import TheoryLab.NNSubRiemannian.O60BiasCorrectedAMSGrad
 import TheoryLab.NNSubRiemannian.A56SwiGLUCoupledEoSCycle
 import TheoryLab.NNSubRiemannian.M49FactoredUnbalancedEoSAndBalancing
 import TheoryLab.NNSubRiemannian.D56AllKStaircaseGlobalWellPosed
+import TheoryLab.NNSubRiemannian.O61MomentumFiniteNSMuon
 
