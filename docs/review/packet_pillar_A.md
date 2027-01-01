@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `93c15da`, committed `2027-01-01 19:06:04 +0000`)
-- **Generated**: `2027-01-01 19:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 354 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `354` Lean files (`374,097` lines), **`2593`** public `theorem` declarations, **`1892`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=64 (Optimizers) | `D`=57 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2d4b2f9`, committed `2027-01-01 20:11:02 +0000`)
+- **Generated**: `2027-01-01 20:17 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 356 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `356` Lean files (`376,977` lines), **`2611`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=64 (Optimizers) | `D`=57 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
 
 ---
-## All 55 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 56 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -5458,5 +5458,104 @@ theorem a55_swiglu_wall_and_crossing_witness :
         condSelOptU (((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).2)) →
       (∃ T : ℕ, 2 < silu (((condSelGDStep (1 / 2))^[T] (1, 1 / 8)).2)) ∧
       (∃ T' : ℕ, 4 < silu (((condSelGDStep (1 / 2))^[T'] (1, 1 / 8)).2)))
+
+```
+
+### `A56` — A56 (`A-4` | `A48 × A53 × A54 × A55`): — Coupled 2D `SwiGLU` Period-2 Vieta Gate-Drift Reversal, Off-Diagonal Hessian EoS Shift, — and Strictly Attracting Coupled 2D Period-2 EoS L
+*File*: `TheoryLab/NNSubRiemannian/A56SwiGLUCoupledEoSCycle.lean` (1618 lines | 9 theorems, 12 lemmas, 4 defs)
+
+```lean
+theorem condSelAlphaDeriv_pos {s : ℝ} (hs : 0 < s) : 0 < condSelAlphaDeriv s
+
+theorem condSelAlphaDeriv_div_gt_inv {s : ℝ} (hs : 1 ≤ s) :
+    1 / s < condSelAlphaDeriv s / condSelAlpha s
+
+theorem condSelGradS_eq_of_y (c s : ℝ) (hs : 0 < s) :
+    let y := c ^ 2 * condSelAlpha s
+    condSelGradS c s =
+      (1 / 2 : ℝ) * (Real.exp (2 * s) / (1 + Real.exp (2 * s)) ^ 2 * ((y - 1) ^ 2 - 1) +
+        1 / (1 + Real.exp (-2 * s)) * y * (y - 1) * (condSelAlphaDeriv s / condSelAlpha s))
+
+theorem condSel_period2_vieta_and_gate_reversal {η s : ℝ}
+    (hη : 0 < η) (hs : 0 < s) (hsuper : 1 < η * silu s) :
+    let ζ := η * silu s
+    let α := condSelAlpha s
+    let Δ := Real.sqrt ((ζ - 1) * (ζ + 3))
+    let c₁ := Real.sqrt (((ζ + 1 + Δ) / 2) / (ζ * α))
+    let c₂ := Real.sqrt (((ζ + 1 - Δ) / 2) / (ζ * α))
+    let y₁ := c₁ ^ 2 * α
+    let y₂ := c₂ ^ 2 * α
+    condSelReadoutStep η s c₁ = c₂ ∧
+    condSelReadoutStep η s c₂ = c₁ ∧
+    y₁ + y₂ = 1 + 1 / ζ ∧
+    y₁ * y₂ = 1 / ζ ^ 2 ∧
+    y₁ * (y₁ - 1) + y₂ * (y₂ - 1) = (ζ - 1) / ζ ^ 2 ∧
+    0 < (ζ - 1) / ζ ^ 2 ∧
+    (1 ≤ s → 2 * s * Real.exp (-2 * s) ≤ (ζ - 1) / ζ ^ 2 →
+      0 < condSelGradS c₁ s + condSelGradS c₂ s)
+
+theorem condSelHessCS_at_opt_eq {s : ℝ} (hs : 0 < s) :
+    let cStar := Real.sqrt (condSelOptU s)
+    condSelHessCS cStar s = cStar * silu s * (condSelAlphaDeriv s / condSelAlpha s) ∧
+    0 < condSelHessCS cStar s
+
+theorem condSel_2d_hess_max_gt_Hcc {s : ℝ} (hs : 0 < s) :
+    let cStar := Real.sqrt (condSelOptU s)
+    let a := condSelHessCC cStar s
+    let b := condSelHessCS cStar s
+    let d := condSelHessSS cStar s
+    let lmax := (a + d + Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2)) / 2
+    a = 2 * silu s ∧
+    0 < b ∧
+    a < lmax ∧
+    (∃ v₁ v₂ : ℝ, v₁ ^ 2 + v₂ ^ 2 = 1 ∧
+      a * v₁ ^ 2 + 2 * b * v₁ * v₂ + d * v₂ ^ 2 = lmax) ∧
+    (∀ η : ℝ, 2 / lmax < η → η < 2 / a →
+      |1 - η * a| < 1 ∧ 1 - η * lmax < -1)
+
+theorem condSel_2d_hess_exceeds_1d_eos_s2 :
+    let cStar := Real.sqrt (condSelOptU 2)
+    let a := condSelHessCC cStar 2
+    let b := condSelHessCS cStar 2
+    let d := condSelHessSS cStar 2
+    let lmax := (a + d + Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2)) / 2
+    |1 - (11 / 20 : ℝ) * a| < 1 ∧ 1 - (11 / 20 : ℝ) * lmax < -1
+
+theorem condSel_coupled_2d_period2_eos_attractor :
+    let T := condSelGDStep (3 / 5)
+    let pc : ℝ × ℝ := (63356 / 100000, 194455 / 100000)
+    let B₀ : Set (ℝ × ℝ) := Metric.closedBall pc (1 / 500)
+    ∃ pStar : ℝ × ℝ,
+      pStar ∈ B₀ ∧
+      T^[2] pStar = pStar ∧
+      (∀ q ∈ B₀, T^[2] q = q → q = pStar) ∧
+      let p₁ := T pStar
+      pStar.1 < 7 / 10 ∧ 4 / 5 < p₁.1 ∧ pStar.2 < p₁.2 ∧
+      1 < (3 / 5 : ℝ) * silu pStar.2 ∧ 1 < (3 / 5 : ℝ) * silu p₁.2 ∧
+      1 / 100 < condSelLoss pStar.1 pStar.2 ∧ 1 / 100 < condSelLoss p₁.1 p₁.2 ∧
+      (∀ p ∈ B₀,
+        (∀ k : ℕ, dist (T^[2 * k] p) pStar ≤ (97 / 100 : ℝ) ^ k * dist p pStar) ∧
+        Tendsto (fun k => T^[2 * k] p) atTop (nhds pStar) ∧
+        Tendsto (fun k => T^[2 * k + 1] p) atTop (nhds p₁))
+
+theorem a56_swiglu_coupled_eos_witness :
+    (let cStar := Real.sqrt (condSelOptU 2)
+     let a := condSelHessCC cStar 2
+     let b := condSelHessCS cStar 2
+     let d := condSelHessSS cStar 2
+     let lmax := (a + d + Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2)) / 2
+     |1 - (11 / 20 : ℝ) * a| < 1 ∧ 1 - (11 / 20 : ℝ) * lmax < -1) ∧
+    (let ζ := (1 / 2 : ℝ) * silu 3
+     let α := condSelAlpha 3
+     let Δ := Real.sqrt ((ζ - 1) * (ζ + 3))
+     let c₁ := Real.sqrt (((ζ + 1 + Δ) / 2) / (ζ * α))
+     let c₂ := Real.sqrt (((ζ + 1 - Δ) / 2) / (ζ * α))
+     1 < ζ ∧
+     (c₁ ^ 2 * α) * (c₁ ^ 2 * α - 1) + (c₂ ^ 2 * α) * (c₂ ^ 2 * α - 1) = (ζ - 1) / ζ ^ 2 ∧
+     0 < condSelGradS c₁ 3 + condSelGradS c₂ 3) ∧
+    (∃ pStar ∈ Metric.closedBall ((63356 / 100000 : ℝ), (194455 / 100000 : ℝ)) (1 / 500),
+      (condSelGDStep (3 / 5))^[2] pStar = pStar ∧
+      1 < (3 / 5 : ℝ) * silu pStar.2 ∧
+      1 / 100 < condSelLoss pStar.1 pStar.2)
 
 ```

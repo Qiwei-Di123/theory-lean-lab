@@ -10141,3 +10141,21 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`bc_amsgrad_stochastic_nonconvex_conv` 与 `bc_amsgrad_sqrt_T_rate` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`rkk_bc_adam_wrong_way_drift` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（反驳“仅加 Kingma–Ba 偏差修正即可消除非延迟 `Adam` 在 RKK 3-周期上的反向漂移”）；`rkk_bc_amsgrad_rescue` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`o60_bc_amsgrad_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-3`** 同步登记 `O60` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`354` Lean 文件、`4,498` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮按均匀轮换进入 **`A` 支柱（`A56`：耦合 2D `SwiGLU` 周期-2 门控漂移反转 Vieta 恒等式、非对角 Hessian `H_cs` 提前失稳与 `η = 3/5` 严格 `ℓ_∞` 吸引周期-2 EoS 极限环）**！
+
+---
+
+## `A56` 耦合 2D `SwiGLU` 周期-2 门控漂移反转、非对角 Hessian `H_cs` 提前失稳与严格吸引周期-2 EoS 极限环 (`A56SwiGLUCoupledEoSCycle.lean`, `🟢 VERIFIED`, 355 个 Lean 文件 / 8,100 个 Lake 任务)
+- **验证凭证**：commit `2d4b2f9` · CI run `53193048814` / job `164722617250`（`5m32s`）· `lake build` **`8100/8100` 成功**（`A56SwiGLUCoupledEoSCycle` **`104s`**，`TheoryLab` **`4.7s`**，**0 errors, 0 `sorry`**，1 条无害 unused simp arg 提示 `Pi.pow_apply`）· `check_integrity.py` 通过（`355` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4519 declarations (visited 79998 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**21/21** 条 `A56SwiGLUCoupledEoS` 公开声明全部干净）。
+- **一句话白话**：把 `A53–A55` 的一维读出震荡真正推向**耦合二维 `(c, s)` 离散梯度下降**，证明三件核心现象：**（1）周期-2 Vieta 门控漂移反转**：在 `A53` 的固定门控周期-2 轨道 `(c₁, c₂)`（`ζ = η silu(s) > 1`）上，精确有 `y₁ + y₂ = 1 + 1/ζ`、`y₁ y₂ = 1/ζ²` 和 `y₁(y₁-1) + y₂(y₂-1) = (ζ-1)/ζ² > 0`；一旦 `s ≥ 1` 且 `2 s e^{-2s} ≤ (ζ-1)/ζ²`，整周期平均门控梯度就会从负变正（`∂L/∂s > 0`），自动把 `s` 往回拽向稳定边缘 `η silu(s) ≈ 1`！**（2）非对角耦合 `H_cs` 提前引爆 EoS**：在最优读出脊线 `(c*, s)` 上，`H_cs = c* silu(s) α'(s)/α(s) > 0` 严格为正，把 2D Hessian 最大特征值 `λ_max` 严格顶到 1D 锐度 `H_cc = 2 silu(s)` 之上，劈出 `2/λ_max < η < 2/H_cc` 的提前失稳窗口；**（3）严格吸引的真 2D 周期-2 EoS 极限环**：在 `η = 3/5` 时，直接用 Banach 不动点定理在 `ℓ_∞` 闭球 `B₀ = closedBall (0.63356, 1.94455) (1/500)` 上锁死 `‖DT²‖_∞ ≤ 0.97` 与 `T²(B₀) ⊆ B₀`，证出存在**唯一**周期-2 点 `p* ∈ B₀`（`p₁ = T p* ≠ p*`），两点均停在 `η silu(s) > 1` 的严格 EoS 悬停区且损失 `> 1/100`，球内**所有**初值均以 `0.97^k` 指数收敛到该极限环！
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - 文件头注释第 18 行简写为“对一切 `s > 0` 有 `α'(s)/α(s) > 1/s > 0`”，但防作弊审查确认 Lean 定理 `condSelAlphaDeriv_div_gt_inv` 诚实要求 **`1 ≤ s`**（精确门槛是 `e^{-s} < √2 - 1`，即 `s > 0.8814`），而 `condSelAlphaDeriv_pos` 对一切 `s > 0` 成立。
+  - 文件头注释第 42 行写作 `ContractingWith.exists_fixedPoint`，实际证明调用 `hcontr.fixedPoint` / `fixedPoint_isFixedPt` / `fixedPoint_unique`（数学等价）。
+  - `condSel_coupled_2d_period2_eos_attractor` 证出的是 **`η = 3/5` 局部闭球 `B₀`（半径 `1/500`）** 内的存在唯一与指数吸引（诚实标为 `CONCRETE_INSTANCE`），全局吸引域、一般步长区间及多特征深层 `SwiGLU` 仍开放，故 **`A-4` 维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`a56_swiglu_coupled_eos_witness`）**：
+  - **1D 锐度误判反例**（`s = 2, η = 11/20`）：`|1 - η H_cc| < 1` 看似稳定，但非对角耦合把 `λ_max` 推高，导致 `1 - η λ_max < -1` 已经失稳！
+  - **Vieta 反转**（`s = 3, η = 1/2`）：`ζ = (1/2) silu 3 > 1`，两步平均 `condSelGradS c₁ 3 + condSelGradS c₂ 3 > 0`，明确把门控往回拉。
+  - **真 2D 极限环**（`η = 3/5`）：`c` 在 `< 0.7` 与 `> 0.8` 之间往返，`s` 在 `≈ 1.945` 与 `≈ 1.987` 之间同步往返，全程 `η silu(s) > 1`、`L > 1/100`，邻域内 `0.97^k` 指数吸入！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`condSelGradS_eq_of_y`、`condSelHessCS_at_opt_eq`、`hasFDerivAt_condSelGDStep` 等导数/代数恒等式 = **`IDENTITY` / `EXACT_INSTANCE`**；4 条通用反转与 2D 特征值定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`condSel_2d_hess_exceeds_1d_eos_s2` = **`CONCRETE_INSTANCE` / `COUNTEREXAMPLE`**（反驳 `A53` 朴素 1D 锐度稳定性判据）；`condSel_coupled_2d_period2_eos_attractor` 与 `a56_swiglu_coupled_eos_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步登记 `A56` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`355` Lean 文件、`4,519` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮按均匀轮换进入 **`M` 支柱（`M49`：无约束非平衡 2D 分解式归纳头 `(u, v)` 解耦、全 `η ≠ 0` 无非平衡周期-2、双曲线 EoS 门槛降低 `η_c(c) < η_c(0)` 与 2D 吸引周期-2 vs. 横向对称破缺鞍点）**！
+

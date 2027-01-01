@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "93c15da",
-  "commit_date": "2027-01-01 19:06:04 +0000",
-  "generated_at": "2027-01-01 19:11 UTC",
+  "commit_sha": "2d4b2f9",
+  "commit_date": "2027-01-01 20:11:02 +0000",
+  "generated_at": "2027-01-01 20:17 UTC",
   "integrity_passed": true,
-  "total_lean_files": 354,
-  "total_lines": 374097,
-  "total_theorems": 2593,
-  "total_lemmas": 1892,
+  "total_lean_files": 356,
+  "total_lines": 376977,
+  "total_theorems": 2611,
+  "total_lemmas": 1909,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 55,
+    "A": 56,
     "O": 64,
     "D": 57,
-    "M": 52
+    "M": 53
   },
   "recent_modules": [
+    {
+      "id": "A56",
+      "title": "A56 (`A-4` | `A48 × A53 × A54 × A55`): — Coupled 2D `SwiGLU` Period-2 Vieta Gate-Drift Reversal, Off-Diagonal Hessian EoS Shift, — and Strictly Attracting Coupled 2D Period-2 EoS L",
+      "theorems": 9,
+      "file": "TheoryLab/NNSubRiemannian/A56SwiGLUCoupledEoSCycle.lean"
+    },
     {
       "id": "O60",
       "title": "O60 (`O-3` | `O53` upgrade): — Non-Delayed Bias-Corrected Stochastic `AMSGrad` Global Non-Convex Convergence, — `O(1/√T)` Tuned Rate, and Exact Bias-Corrected RKK 3-Cycle Separatio",
@@ -71,26 +77,20 @@
       "title": "O58 (`O-2` | `O52 × O54 × O55 × O57`): — Bilinear EoS Global Escape Threshold (`η z = 2`), Full 3-Branch Horseshoe, — Sub-Escape Period-3 Chaos, and 2D Unbalanced Triple-Exponentia",
       "theorems": 18,
       "file": "TheoryLab/NNSubRiemannian/O58BilinearHorseshoeAndBlowup.lean"
-    },
-    {
-      "id": "D53",
-      "title": "D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Exponential Convergence, — Unconditional `K = 2` & `K = 3` Global GF Conver",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/D53AllKStaircaseUnconditional.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 222.9,
-      "est_tokens": 63475
+      "size_kb": 223.7,
+      "est_tokens": 63741
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 39.8,
-      "est_tokens": 10806
+      "size_kb": 31.5,
+      "est_tokens": 8737
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 310.1,
-      "est_tokens": 84153
+      "size_kb": 314.5,
+      "est_tokens": 85392
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 300.7,
-      "est_tokens": 81750
+      "size_kb": 306.5,
+      "est_tokens": 83327
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1516.8,
-      "est_tokens": 413627
+      "size_kb": 1527.0,
+      "est_tokens": 416444
     }
   }
 }

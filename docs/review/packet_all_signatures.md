@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `93c15da`, committed `2027-01-01 19:06:04 +0000`)
-- **Generated**: `2027-01-01 19:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 354 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `354` Lean files (`374,097` lines), **`2593`** public `theorem` declarations, **`1892`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=64 (Optimizers) | `D`=57 (Dynamics & Generalization) | `M`=52 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2d4b2f9`, committed `2027-01-01 20:11:02 +0000`)
+- **Generated**: `2027-01-01 20:17 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 356 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `356` Lean files (`376,977` lines), **`2611`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=64 (Optimizers) | `D`=57 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
 
 ---
-## All 261 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 263 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (55 modules) ===
+## === Pillar `A` (56 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -10171,6 +10171,105 @@ theorem a55_swiglu_wall_and_crossing_witness :
         condSelOptU (((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).2)) →
       (∃ T : ℕ, 2 < silu (((condSelGDStep (1 / 2))^[T] (1, 1 / 8)).2)) ∧
       (∃ T' : ℕ, 4 < silu (((condSelGDStep (1 / 2))^[T'] (1, 1 / 8)).2)))
+
+```
+
+### `A56` — A56 (`A-4` | `A48 × A53 × A54 × A55`): — Coupled 2D `SwiGLU` Period-2 Vieta Gate-Drift Reversal, Off-Diagonal Hessian EoS Shift, — and Strictly Attracting Coupled 2D Period-2 EoS L
+*File*: `TheoryLab/NNSubRiemannian/A56SwiGLUCoupledEoSCycle.lean` (1618 lines | 9 theorems, 12 lemmas, 4 defs)
+
+```lean
+theorem condSelAlphaDeriv_pos {s : ℝ} (hs : 0 < s) : 0 < condSelAlphaDeriv s
+
+theorem condSelAlphaDeriv_div_gt_inv {s : ℝ} (hs : 1 ≤ s) :
+    1 / s < condSelAlphaDeriv s / condSelAlpha s
+
+theorem condSelGradS_eq_of_y (c s : ℝ) (hs : 0 < s) :
+    let y := c ^ 2 * condSelAlpha s
+    condSelGradS c s =
+      (1 / 2 : ℝ) * (Real.exp (2 * s) / (1 + Real.exp (2 * s)) ^ 2 * ((y - 1) ^ 2 - 1) +
+        1 / (1 + Real.exp (-2 * s)) * y * (y - 1) * (condSelAlphaDeriv s / condSelAlpha s))
+
+theorem condSel_period2_vieta_and_gate_reversal {η s : ℝ}
+    (hη : 0 < η) (hs : 0 < s) (hsuper : 1 < η * silu s) :
+    let ζ := η * silu s
+    let α := condSelAlpha s
+    let Δ := Real.sqrt ((ζ - 1) * (ζ + 3))
+    let c₁ := Real.sqrt (((ζ + 1 + Δ) / 2) / (ζ * α))
+    let c₂ := Real.sqrt (((ζ + 1 - Δ) / 2) / (ζ * α))
+    let y₁ := c₁ ^ 2 * α
+    let y₂ := c₂ ^ 2 * α
+    condSelReadoutStep η s c₁ = c₂ ∧
+    condSelReadoutStep η s c₂ = c₁ ∧
+    y₁ + y₂ = 1 + 1 / ζ ∧
+    y₁ * y₂ = 1 / ζ ^ 2 ∧
+    y₁ * (y₁ - 1) + y₂ * (y₂ - 1) = (ζ - 1) / ζ ^ 2 ∧
+    0 < (ζ - 1) / ζ ^ 2 ∧
+    (1 ≤ s → 2 * s * Real.exp (-2 * s) ≤ (ζ - 1) / ζ ^ 2 →
+      0 < condSelGradS c₁ s + condSelGradS c₂ s)
+
+theorem condSelHessCS_at_opt_eq {s : ℝ} (hs : 0 < s) :
+    let cStar := Real.sqrt (condSelOptU s)
+    condSelHessCS cStar s = cStar * silu s * (condSelAlphaDeriv s / condSelAlpha s) ∧
+    0 < condSelHessCS cStar s
+
+theorem condSel_2d_hess_max_gt_Hcc {s : ℝ} (hs : 0 < s) :
+    let cStar := Real.sqrt (condSelOptU s)
+    let a := condSelHessCC cStar s
+    let b := condSelHessCS cStar s
+    let d := condSelHessSS cStar s
+    let lmax := (a + d + Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2)) / 2
+    a = 2 * silu s ∧
+    0 < b ∧
+    a < lmax ∧
+    (∃ v₁ v₂ : ℝ, v₁ ^ 2 + v₂ ^ 2 = 1 ∧
+      a * v₁ ^ 2 + 2 * b * v₁ * v₂ + d * v₂ ^ 2 = lmax) ∧
+    (∀ η : ℝ, 2 / lmax < η → η < 2 / a →
+      |1 - η * a| < 1 ∧ 1 - η * lmax < -1)
+
+theorem condSel_2d_hess_exceeds_1d_eos_s2 :
+    let cStar := Real.sqrt (condSelOptU 2)
+    let a := condSelHessCC cStar 2
+    let b := condSelHessCS cStar 2
+    let d := condSelHessSS cStar 2
+    let lmax := (a + d + Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2)) / 2
+    |1 - (11 / 20 : ℝ) * a| < 1 ∧ 1 - (11 / 20 : ℝ) * lmax < -1
+
+theorem condSel_coupled_2d_period2_eos_attractor :
+    let T := condSelGDStep (3 / 5)
+    let pc : ℝ × ℝ := (63356 / 100000, 194455 / 100000)
+    let B₀ : Set (ℝ × ℝ) := Metric.closedBall pc (1 / 500)
+    ∃ pStar : ℝ × ℝ,
+      pStar ∈ B₀ ∧
+      T^[2] pStar = pStar ∧
+      (∀ q ∈ B₀, T^[2] q = q → q = pStar) ∧
+      let p₁ := T pStar
+      pStar.1 < 7 / 10 ∧ 4 / 5 < p₁.1 ∧ pStar.2 < p₁.2 ∧
+      1 < (3 / 5 : ℝ) * silu pStar.2 ∧ 1 < (3 / 5 : ℝ) * silu p₁.2 ∧
+      1 / 100 < condSelLoss pStar.1 pStar.2 ∧ 1 / 100 < condSelLoss p₁.1 p₁.2 ∧
+      (∀ p ∈ B₀,
+        (∀ k : ℕ, dist (T^[2 * k] p) pStar ≤ (97 / 100 : ℝ) ^ k * dist p pStar) ∧
+        Tendsto (fun k => T^[2 * k] p) atTop (nhds pStar) ∧
+        Tendsto (fun k => T^[2 * k + 1] p) atTop (nhds p₁))
+
+theorem a56_swiglu_coupled_eos_witness :
+    (let cStar := Real.sqrt (condSelOptU 2)
+     let a := condSelHessCC cStar 2
+     let b := condSelHessCS cStar 2
+     let d := condSelHessSS cStar 2
+     let lmax := (a + d + Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2)) / 2
+     |1 - (11 / 20 : ℝ) * a| < 1 ∧ 1 - (11 / 20 : ℝ) * lmax < -1) ∧
+    (let ζ := (1 / 2 : ℝ) * silu 3
+     let α := condSelAlpha 3
+     let Δ := Real.sqrt ((ζ - 1) * (ζ + 3))
+     let c₁ := Real.sqrt (((ζ + 1 + Δ) / 2) / (ζ * α))
+     let c₂ := Real.sqrt (((ζ + 1 - Δ) / 2) / (ζ * α))
+     1 < ζ ∧
+     (c₁ ^ 2 * α) * (c₁ ^ 2 * α - 1) + (c₂ ^ 2 * α) * (c₂ ^ 2 * α - 1) = (ζ - 1) / ζ ^ 2 ∧
+     0 < condSelGradS c₁ 3 + condSelGradS c₂ 3) ∧
+    (∃ pStar ∈ Metric.closedBall ((63356 / 100000 : ℝ), (194455 / 100000 : ℝ)) (1 / 500),
+      (condSelGDStep (3 / 5))^[2] pStar = pStar ∧
+      1 < (3 / 5 : ℝ) * silu pStar.2 ∧
+      1 / 100 < condSelLoss pStar.1 pStar.2)
 
 ```
 
@@ -21998,7 +22097,7 @@ theorem d55_all_k_staircase_witness :
 
 ```
 
-## === Pillar `M` (52 modules) ===
+## === Pillar `M` (53 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -27355,5 +27454,121 @@ theorem m48_factored_chaos_and_decay_witness :
     (let st' := factoredDupGDStep 3 1 10 (2, 0);
       (st'.1 ^ 2 - st'.2 ^ 2) * ((2 : ℝ) ^ 2 - 0 ^ 2) < 0 ∧
       |(2 : ℝ) ^ 2 - 0 ^ 2| < |st'.1 ^ 2 - st'.2 ^ 2|)
+
+```
+
+### `M49` — M49 (`M-5` | `M46 × M47 × M48 × C01 × E12 × O-2`): — Exact 2D Unbalanced Factored Induction-Head Dynamics: 45° `(u, v)` Decoupling, — Universal Period-2 Balancing, Hyperbola EoS Lo
+*File*: `TheoryLab/NNSubRiemannian/M49FactoredUnbalancedEoSAndBalancing.lean` (1262 lines | 9 theorems, 5 lemmas, 3 defs)
+
+```lean
+theorem factoredDup_uv_decoupling (p r η : ℝ) (st : ℝ × ℝ) :
+    let uv := toUV st
+    toUV (factoredDupGDStep p r η st) = factoredUVStep p r η uv ∧
+    st.1 * st.2 = (uv.1 ^ 2 - uv.2 ^ 2) / 4 ∧
+    st.1 ^ 2 - st.2 ^ 2 = uv.1 * uv.2 ∧
+    st.1 ^ 2 + st.2 ^ 2 = (uv.1 ^ 2 + uv.2 ^ 2) / 2
+
+theorem factoredDup_antibalanced_trap {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hη0 : 0 < η) (hη_hi : η < 2 / (p / (p + r))) (α₀ : ℝ) :
+    let π := p / (p + r)
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] (α₀, -α₀)
+    (∀ t : ℕ, (st t).1 = -(st t).2) ∧
+    Tendsto st atTop (𝓝 (0, 0)) ∧
+    (∀ t : ℕ, dupLogitCE p r 0 ≤ dupLogitCE p r ((st t).1 * (st t).2)) ∧
+    binEntropy π < dupLogitCE p r 0
+
+theorem factoredDup_no_unbalanced_period2_all_eta {p r η : ℝ} (hη : η ≠ 0) (st₀ : ℝ × ℝ)
+    (hper : (factoredDupGDStep p r η)^[2] st₀ = st₀) (hunbal : st₀.1 ^ 2 ≠ st₀.2 ^ 2) :
+    factoredDupGDStep p r η st₀ = st₀
+
+theorem factoredDup_periodic_must_be_balanced {p r η : ℝ} {k : ℕ} (hk : 0 < k) (st₀ : ℝ × ℝ)
+    (hper : (factoredDupGDStep p r η)^[k] st₀ = st₀)
+    (hbd : ∀ t < k,
+      let st := (factoredDupGDStep p r η)^[t] st₀
+      (η * (selSigmoid (st.1 * st.2) - p / (p + r))) ^ 2 < 2)
+    (hnonstat : ∃ t < k,
+      let st := (factoredDupGDStep p r η)^[t] st₀
+      η * (selSigmoid (st.1 * st.2) - p / (p + r)) ≠ 0) :
+    ∀ t : ℕ,
+      let st := (factoredDupGDStep p r η)^[t] st₀
+      st.1 ^ 2 = st.2 ^ 2
+
+theorem factoredDup_hyperbola_eos_threshold {p r η α w : ℝ} (hr : 0 < r) (hrp : r < p)
+    (heq : α * w = Real.log (p / r)) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let c := α ^ 2 - w ^ 2
+    let normFactor := Real.sqrt (c ^ 2 + 4 * δs ^ 2)
+    let ηc := fun imb : ℝ => 2 / (Real.sqrt (imb ^ 2 + 4 * δs ^ 2) * (π * (1 - π)))
+    let lamPerp := 1 - η * normFactor * (π * (1 - π))
+    factoredDupGDStep p r η (α, w) = (α, w) ∧
+    (∃ L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ),
+      HasFDerivAt (factoredDupGDStep p r η) L (α, w) ∧
+      L (α, -w) = (α, -w) ∧
+      L (w, α) = lamPerp • (w, α)) ∧
+    (|lamPerp| < 1 ↔ 0 < η ∧ η < ηc c) ∧
+    (c ≠ 0 → ηc c < ηc 0) ∧
+    Tendsto ηc atTop (𝓝 0)
+
+theorem factoredDup_period2_transverse_multiplier {p r η x₁ x₂ : ℝ}
+    (hx₁ : x₁ ≠ 0) (hf1 : factoredBalStep p r η x₁ = x₂)
+    (hf2 : factoredBalStep p r η x₂ = x₁) :
+    let g₁ := selSigmoid (x₁ ^ 2) - p / (p + r)
+    let g₂ := selSigmoid (x₂ ^ 2) - p / (p + r)
+    let df := fun x : ℝ => 1 - η * (selSigmoid (x ^ 2) - p / (p + r)) -
+      2 * η * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)))
+    let lamU := df x₁ * df x₂
+    let lamV := (1 + η * g₁) * (1 + η * g₂)
+    lamV = (1 - (η * g₁) ^ 2) * (1 - (η * g₂) ^ 2) ∧
+    lamV = 1 + 2 * η ^ 2 * (g₁ * g₂) ∧
+    HasFDerivAt ((factoredUVStep p r η)^[2])
+      ((lamU • ContinuousLinearMap.fst ℝ ℝ ℝ).prod (lamV • ContinuousLinearMap.snd ℝ ℝ ℝ))
+      (2 * x₁, 0) ∧
+    (g₁ * g₂ < 0 → -1 < η ^ 2 * (g₁ * g₂) → |lamV| < 1) ∧
+    (η ^ 2 * (g₁ * g₂) < -1 → lamV < -1)
+
+theorem m49_factored_2d_period2_attractor :
+    let T := factoredDupGDStep 3 1 (11 / 2)
+    let Tuv := factoredUVStep 3 1 (11 / 2)
+    let B₀ : Set (ℝ × ℝ) := Metric.closedBall ((155873 / 100000 : ℝ), (0 : ℝ)) (1 / 100)
+    ∃ αs α₁ : ℝ,
+      toUV (αs, αs) ∈ B₀ ∧
+      αs < α₁ ∧
+      T^[2] (αs, αs) = (αs, αs) ∧
+      T (αs, αs) = (α₁, α₁) ∧
+      binEntropy (3 / 4) < dupLogitCE 3 1 (αs * αs) ∧
+      binEntropy (3 / 4) < dupLogitCE 3 1 (α₁ * α₁) ∧
+      (∀ st₀ : ℝ × ℝ, toUV st₀ ∈ B₀ →
+        (∀ k : ℕ, dist (Tuv^[2 * k] (toUV st₀)) (toUV (αs, αs)) ≤
+          (7 / 10 : ℝ) ^ k * dist (toUV st₀) (toUV (αs, αs))) ∧
+        Tendsto (fun k => T^[2 * k] st₀) atTop (𝓝 (αs, αs)) ∧
+        Tendsto (fun k => T^[2 * k + 1] st₀) atTop (𝓝 (α₁, α₁)) ∧
+        Tendsto (fun t => (T^[t] st₀).1 - (T^[t] st₀).2) atTop (𝓝 0))
+
+theorem m49_factored_transverse_symmetry_breaking_witness :
+    let f := factoredBalStep 10 1 8
+    let g := fun x : ℝ => selSigmoid (x ^ 2) - 10 / 11
+    let df := fun x : ℝ => 1 - 8 * (selSigmoid (x ^ 2) - 10 / 11) -
+      16 * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)))
+    ∃ x₁ x₂ : ℝ,
+      7 / 10 < x₁ ∧ x₁ < 73 / 100 ∧
+      f x₁ = x₂ ∧ f x₂ = x₁ ∧
+      |df x₁ * df x₂| < 1 / 2 ∧
+      (1 + 8 * g x₁) * (1 + 8 * g x₂) < -3 / 2
+
+theorem m49_factored_unbalanced_eos_witness :
+    (∃ αs α₁ : ℝ, αs < α₁ ∧ (factoredDupGDStep 3 1 (11 / 2))^[2] (αs, αs) = (αs, αs) ∧
+      factoredDupGDStep 3 1 (11 / 2) (αs, αs) = (α₁, α₁)) ∧
+    (∃ x₁ x₂ : ℝ, 7 / 10 < x₁ ∧ x₁ < 73 / 100 ∧
+      factoredBalStep 10 1 8 x₁ = x₂ ∧ factoredBalStep 10 1 8 x₂ = x₁ ∧
+      (1 + 8 * (selSigmoid (x₁ ^ 2) - 10 / 11)) *
+        (1 + 8 * (selSigmoid (x₂ ^ 2) - 10 / 11)) < -3 / 2) ∧
+    (let ηc := fun c : ℝ =>
+      2 / (Real.sqrt (c ^ 2 + 4 * Real.log 3 ^ 2) * ((3 / 4 : ℝ) * (1 - 3 / 4)))
+     (4 : ℝ) < ηc 0 ∧ ηc (4 - Real.log 3 ^ 2 / 4) < 4) ∧
+    (Tendsto (fun t => (factoredDupGDStep 3 1 1)^[t] (1, -1)) atTop (𝓝 (0, 0)) ∧
+     ∀ t, dupLogitCE 3 1 0 ≤
+       dupLogitCE 3 1 (((factoredDupGDStep 3 1 1)^[t] (1, -1)).1 *
+         ((factoredDupGDStep 3 1 1)^[t] (1, -1)).2))
 
 ```
