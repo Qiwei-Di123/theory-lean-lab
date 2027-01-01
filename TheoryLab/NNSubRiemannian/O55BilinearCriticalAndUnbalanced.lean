@@ -569,7 +569,7 @@ theorem bilinear_unbalanced_conv_of_pos_lim {d : ℕ} {η z c : ℝ}
 
 /-! ### 3. Complete `0 < η z < 1` Unbalanced Self-Stabilization -/
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 1600000 in
 /-- **O55 Main Theorem 2 (`FULL_TARGET` — `0 < η z < 1` Unbalanced Self-Stabilization)**:
 Closes `O54`'s `1/2 < η z < 1` unbalanced gap completely! For ALL `d : ℕ, η > 0, z > 0` with
 `0 < μ = η z < 1`, setting `b = (1 - μ)/2`, `A_hi = (1/54)(3 + μ)³`, `A_floor = (1 - (A_hi - μ))² μ`,
@@ -746,8 +746,6 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
       rw [show Alo⁻¹ * (A t * B t) = (A t * B t) / Alo by ring, le_div_iff₀ hAlo_pos]; linarith
     -- Show `A_t → μ` from `B_t → 0` using `balG` tracking + `balG_two_step_sign`!
     have hA_conv : Tendsto A atTop (nhds μ) := by
-      have hbdA_lo : BddBelow (Set.range fun t => A t) := ⟨Alo, by rintro _ ⟨t, rfl⟩; exact hA_lo t⟩
-      have hbdA_hi : BddAbove (Set.range fun t => A t) := ⟨Ahi, by rintro _ ⟨t, rfl⟩; exact (hinv t).2.1⟩
       have hsup_bdd : ∀ n, BddAbove (Set.range fun k => A (n + k)) := fun n =>
         ⟨Ahi, by rintro _ ⟨k, rfl⟩; exact (hinv (n + k)).2.1⟩
       have hinf_bdd : ∀ n, BddBelow (Set.range fun k => A (n + k)) := fun n =>
@@ -764,12 +762,16 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
           rw [this]; exact ciInf_le (hinf_bdd n) (k + 1)
       set aSup : ℝ := ⨅ n, uSeq n
       set aInf : ℝ := ⨆ n, lSeq n
-      have hu_lim : Tendsto uSeq atTop (nhds aSup) :=
-        tendsto_atTop_ciInf hu_anti ⟨Alo, by rintro _ ⟨n, rfl⟩; exact (hA_lo n).trans (le_ciSup (hsup_bdd n) 0)⟩
-      have hl_lim : Tendsto lSeq atTop (nhds aInf) :=
-        tendsto_atTop_ciSup hl_mono ⟨Ahi, by rintro _ ⟨n, rfl⟩; exact (ciInf_le (hinf_bdd n) 0).trans (hinv n).2.1⟩
-      have haInf_lo : Alo ≤ aInf := le_trans (le_ciInf fun k => hA_lo (0 + k)) (le_ciSup ⟨Ahi, by rintro _ ⟨n, rfl⟩; exact (ciInf_le (hinf_bdd n) 0).trans (hinv n).2.1⟩ 0)
-      have haSup_hi : aSup ≤ Ahi := le_trans (ciInf_le ⟨Alo, by rintro _ ⟨n, rfl⟩; exact (hA_lo n).trans (le_ciSup (hsup_bdd n) 0)⟩ 0) (ciSup_le fun k => (hinv k).2.1)
+      have hBddU : BddBelow (Set.range uSeq) :=
+        ⟨Alo, by rintro _ ⟨n, rfl⟩; exact (hA_lo n).trans (le_ciSup (hsup_bdd n) 0)⟩
+      have hBddL : BddAbove (Set.range lSeq) :=
+        ⟨Ahi, by rintro _ ⟨n, rfl⟩; exact (ciInf_le (hinf_bdd n) 0).trans (hinv n).2.1⟩
+      have hu_lim : Tendsto uSeq atTop (nhds aSup) := tendsto_atTop_ciInf hu_anti hBddU
+      have hl_lim : Tendsto lSeq atTop (nhds aInf) := tendsto_atTop_ciSup hl_mono hBddL
+      have haInf_lo : Alo ≤ aInf :=
+        le_trans (le_ciInf fun k => hA_lo (0 + k)) (le_ciSup hBddL 0)
+      have haSup_hi : aSup ≤ Ahi :=
+        le_trans (ciInf_le hBddU 0) (ciSup_le fun k => (hinv (0 + k)).2.1)
       have hle_inf_sup : aInf ≤ aSup := le_of_tendsto_of_tendsto' hl_lim hu_lim fun n =>
         le_trans (ciInf_le (hinf_bdd n) 0) (le_ciSup (hsup_bdd n) 0)
       have hA_err : Tendsto (fun t => A (t + 1) - balG μ (A t)) atTop (nhds 0) := by
@@ -809,14 +811,14 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
       have hinf_eq_sup : aInf = μ ∧ aSup = μ := by
         -- Exact image bound: for any sequence `x_k ∈ [aInf - δ, aSup + δ]` hitting `aInf` and `aSup` arbitrarily closely:
         have hhit_sup : ∀ δ > 0, ∀ N : ℕ, ∃ t ≥ N, aSup - δ < A (t + 1) := fun δ hδ N => by
-          have hge : aSup ≤ uSeq (N + 1) := ciInf_le ⟨Alo, by rintro _ ⟨m, rfl⟩; exact (hA_lo m).trans (le_ciSup (hsup_bdd m) 0)⟩ (N + 1)
+          have hge : aSup ≤ uSeq (N + 1) := ciInf_le hBddU (N + 1)
           have hlt : aSup - δ < ⨆ k, A (N + 1 + k) := by linarith
           obtain ⟨k, hk⟩ := exists_lt_of_lt_ciSup hlt
           refine ⟨N + k, by omega, ?_⟩
           have : N + k + 1 = N + 1 + k := by omega
           rwa [this]
         have hhit_inf : ∀ δ > 0, ∀ N : ℕ, ∃ t ≥ N, A (t + 1) < aInf + δ := fun δ hδ N => by
-          have hle : lSeq (N + 1) ≤ aInf := le_ciSup ⟨Ahi, by rintro _ ⟨m, rfl⟩; exact (ciInf_le (hinf_bdd m) 0).trans (hinv m).2.1⟩ (N + 1)
+          have hle : lSeq (N + 1) ≤ aInf := le_ciSup hBddL (N + 1)
           have hlt : ⨅ k, A (N + 1 + k) < aInf + δ := by linarith
           obtain ⟨k, hk⟩ := exists_lt_of_ciInf_lt hlt
           refine ⟨N + k, by omega, ?_⟩
@@ -1025,7 +1027,9 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
       exact ⟨by linarith [hinf_eq_sup.1], by linarith [hinf_eq_sup.2]⟩
     have hR_zero : Tendsto R atTop (nhds 0) := by
       have hfun : R = fun t => A t - B t - μ := funext fun t => (hstep t).1
-      rw [hfun]; simpa using (hA_conv.sub hB_zero).sub (tendsto_const_nhds (x := μ))
+      rw [hfun]
+      have h1 : Tendsto (fun t => A t - B t) atTop (nhds μ) := by simpa using hA_conv.sub hB_zero
+      simpa using h1.sub (tendsto_const_nhds (x := μ))
     have hr_zero : Tendsto (fun t => bilinearRes z (traj t).1 (traj t).2) atTop (nhds 0) := by
       have : (fun t => bilinearRes z (traj t).1 (traj t).2) = fun t => η⁻¹ * R t := by
         funext t; dsimp only [R]; field_simp [hη.ne']
