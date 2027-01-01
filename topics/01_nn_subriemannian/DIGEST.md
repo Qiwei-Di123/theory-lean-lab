@@ -9948,3 +9948,22 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   1. **`O57`（`O-2`）**：commit `499ea1d` / docs `28080fd` · CI `53145384920`（`8087/8087`、`20s`、`14/14` 公理干净、`MINOR_DIFF`）· Drive `1DsFsb0sMuZSBBj5Rf3P4INzhF4DqqFHG`
   2. **`A53`（`A-4 × O-2`）**：commit `be46824` · CI `53147028389`（`8088/8088`、`13s`、`16/16` 公理干净、`MINOR_DIFF`）
 - **仓库状态**：`343` Lean 文件、`4,348` 校验声明、`0 sorry`、`0` 自定义公理。下轮按均匀轮换从 **`M` 支柱** / **`D` 支柱** 继续推进！
+
+---
+
+## `M46` 分解式重复词元归纳头动力学（`C01` 双曲线、`E12` Arcsinh ODE、平衡 `Θ(log(1/r₀))` 逃逸延迟 vs 非平衡 `O(1/|c|)` 零鞍逃逸）、`O(1/(t+1)²)` 间隔 KL 速率与非对称 `p ≠ r` 2-周期 EoS 充要条件 (`M46FactoredInductionDynamicsAndAsymEoS.lean`, `🟢 VERIFIED`, 344 个 Lean 文件 / 8,089 个 Lake 任务)
+- **验证凭证**：commit `0614854` · CI run `53151472038` / job `164591411504`（`5m44s`）· `lake build` **`8089/8089` 成功**（`M46FactoredInductionDynamicsAndAsymEoS` **`40s`**，`TheoryLab` **`4.4s`**，**0 errors, 0 `sorry`**, 1 条无害 unused-var 警告 `hπ1`）· `check_integrity.py` 通过（`344` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4361 declarations (visited 79577 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**13/13** 条 `M46FactoredInd` 公理检查全部干净）。
+- **一句话白话**：把 `M44`/`M45` 遗留的 4 个核心缺口一口气全部打通：**（1）显式导出 `M45` 未导出的 `O(1/(t+1)²)` 相对间隔 KL 衰减速率；（2）用 5 行严格凸割线不等式彻底证出任意 `p, r > 0`（`π = p/(p+r)`）的全球 2-周期 EoS 充要条件：`dupLogitGDStep p r η` 存在非平凡 2-周期轨道 ⟺ `η > 2/(π(1-π))`（`p = r` 时精确退回 `η = 8`！），且 `η ≤ 2/(π(1-π))` 时 2 步迭代恒把所有点拉回 `δ* = log(p/r)`；（3）把 `C01` 双曲线不变量 `α² - w² = c` 代入分解式归纳头 `L(α, w) = dupLogitCE p r (α w)`，精确导出 `E12` arcsinh 镜像下降 ODE `δ' = -√(c² + 4 δ²)(σ(δ) - π)`，证明非负象限不变与全局指数收敛 `(α, w) → (α*, w*)`，并锁死尖锐逃逸二分：平衡 `c = 0` 有双侧 `Θ(log(1/r₀))` 鞍点延迟，而非平衡 `c ≠ 0`（哪怕 `w₀ = 0`！）在 `O(1/|c|)` 时间内零鞍逃逸；（4）证明离散 GD 精确交叉项消去 `(α')² - (w')² = (1 - (η g)²)(α² - w²)`、平衡全球收敛与分解版 EoS 阈值 `η_c^factored = 1/(δ* π(1-π))`（相对未分解版精确缩放 `1/(2 δ*)`）。**
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - `factoredDup_gf_global_conv` / `factoredDup_balanced_log_escape` / `factoredDup_unbalanced_const_escape` 假设全局 `C¹` 梯度流轨道存在（未调用 Picard–Lindelöf 构造解）；模型为 2 参数秩-1 重复词元头，而非全秩矩阵 `(W_Q, W_K, W_V, W_O)` Transformer。
+  - `factoredDup_balanced_gd_global_conv` 涵盖平衡离散 GD（`α₀ = w₀ = r₀ > 0`，`0 < η ≤ 1/(1 + max δ* r₀²/2)`）；非平衡 2D 离散 GD 全程收敛与 `η > η_c^factored` 处全局 2-周期轨道存在性仍开放。
+  - `dupLogitCE_no_period2_two_step_toward_star` 在 `0 < η ≤ 2/(π(1-π))` 上排除了一切 2-周期轨道，未解决极端 `π → 1` 时 `8 ≤ η ≤ 2/(π(1-π))` 区间是否存在 3-周期或全局收敛。
+  - `logit_diff_gt_secant` 含 1 条无害 unused-var 警告 `hπ1`（第 191 行）；两个主收敛定理使用 `set_option maxHeartbeats 400000`。
+- **极简具体例子（`m46_factored_induction_and_asym_eos_witness`，`p = 3, r = 1, π = 3/4, η_c = 32/3`）**：
+  - **2-周期 EoS 充要边界**：`η = 11 > 32/3` 必存在 `δ₁ < log 3 < δ₂` 的精确 2-周期振荡（两点损失均严格高于 `binEntropy(3/4)`）；仅调小至 `η = 10 < 32/3` 即可严格证明全实轴 `ℝ` 上**不存在任何非平凡 2-周期轨道**！
+  - **分解版 EoS 提前失稳**：`η = 6` 远低于未分解版 `32/3`，但已满足 `1 - 2·6·log(3)·(3/16) < -1`，在分解式归纳头上提前进入 EoS 失稳；而 `r₀ = 1/2, η = 1/4` 单调收敛至 `(√log 3, √log 3)`。
+  - **离散不平衡收缩**：`α₀ = 2, w₀ = 1, η = 1` 一步后 `|C₁| < |C₀| = 3`（精确系数 `1 - g² ∈ (0, 1)`）。
+  - **导出的 `O(1/(t+1)²)` KL 速率**：`M = 2, η = 1, a⁰ = (-2, 0)` 直接给出 `dupLogitCE 3 1 (a₁ t - a₂ t) - binEntropy(3/4) ≤ C/(t+1)²`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`dupLogitCE_sub_entropy_le_sq`、`logit_diff_gt_secant`、`factoredDup_delta_ode`、`factoredDup_discrete_imbalance_step`、`factoredDup_balanced_eos_instability` = **`IDENTITY` / `EXACT_INSTANCE`**；其余 7 条通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`m46_factored_induction_and_asym_eos_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步更新 `M46` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（全秩随机矩阵 `(W_Q, W_K, W_V, W_O)` 归纳头、非平衡 2D 离散 GD 与新提示词非线性回归仍开放）。

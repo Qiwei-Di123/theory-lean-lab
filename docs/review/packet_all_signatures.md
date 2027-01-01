@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `cf178bd`, committed `2027-01-01 13:51:05 +0000`)
-- **Generated**: `2027-01-01 13:51 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 343 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `343` Lean files (`362,441` lines), **`2496`** public `theorem` declarations, **`1841`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0614854`, committed `2027-01-01 14:24:55 +0000`)
+- **Generated**: `2027-01-01 14:31 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 345 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `345` Lean files (`364,892` lines), **`2514`** public `theorem` declarations, **`1842`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
 
 ---
-## All 250 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 252 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -16437,7 +16437,7 @@ theorem o57_bilinear_unbalanced_phase_witness :
 
 ```
 
-## === Pillar `D` (54 modules) ===
+## === Pillar `D` (55 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -21089,7 +21089,77 @@ theorem d52_staircase_witness :
 
 ```
 
-## === Pillar `M` (49 modules) ===
+### `D53` — D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Exponential Convergence, — Unconditional `K = 2` & `K = 3` Global GF Conver
+*File*: `TheoryLab/NNSubRiemannian/D53AllKStaircaseUnconditional.lean` (1148 lines | 6 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem staircase_all_K_gf_nonneg {K : ℕ} {w : ℝ → Fin K → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin K, 0 ≤ w 0 i) :
+    ∀ t ≥ 0, ∀ i : Fin K, 0 ≤ w t i
+
+theorem staircase_all_K_gf_phase1_ordering {K : ℕ} {w : ℝ → Fin K → ℝ} {T : ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin K, w 0 i = 0) (hT : 0 ≤ T)
+    (hw0_le1 : ∀ s ∈ Set.Icc (0 : ℝ) T, ∀ hK : 0 < K, w s ⟨0, hK⟩ ≤ 1) :
+    ∀ s ∈ Set.Icc (0 : ℝ) T,
+      (∀ i : Fin K, 0 ≤ w s i ∧ w s i ≤ 1) ∧
+      (∀ i j : Fin K, i.val ≤ j.val → w s j ≤ w s i) ∧
+      (∀ m : ℕ, 0 ≤ prefixProdW (w s) m ∧ prefixProdW (w s) m ≤ 1)
+
+theorem staircase_all_K_sublevel_global_exp_conv {K : ℕ} {w : ℝ → Fin K → ℝ} {δ T₀ : ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hL_init : staircaseLoss (fun _ => 1) (w T₀) ≤ δ ^ 2 / 2)
+    (hw_nn0 : ∀ i : Fin K, 0 ≤ w T₀ i) :
+    let μ : ℝ := (1 - δ) ^ 4 / (4 * (1 + δ) ^ 2)
+    0 < μ ∧
+    (∀ t ≥ T₀, ∀ m : Fin K, 1 - δ ≤ prefixProdW (w t) m.val ∧ prefixProdW (w t) m.val ≤ 1 + δ) ∧
+    (∀ t ≥ T₀, ∀ i : Fin K, 0 < w t i ∧ w t i ≤ (1 + δ) / (1 - δ)) ∧
+    (∀ t ≥ T₀, staircaseLoss (fun _ => 1) (w t) ≤
+      staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-(2 * μ * (t - T₀)))) ∧
+    Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+    (∀ i : Fin K, Tendsto (fun t => w t i) atTop (𝓝 1))
+
+theorem staircase_k2_gf_unconditional_d50 {w : ℝ → Fin 2 → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin 2, w 0 i = 0) :
+    (∀ t ≥ 0, 0 ≤ w t 0 ∧ w t 0 ≤ 5 / 4 ∧ 0 ≤ w t 1 ∧ w t 1 ≤ 5 / 4 ∧
+      prefixProdW (w t) 1 ≤ 1) ∧
+    (∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧
+      staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
+      (∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
+      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin 2, Tendsto (fun t => w t i) atTop (𝓝 1)))
+
+theorem staircase_k3_gf_unconditional {w : ℝ → Fin 3 → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin 3, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin 3, w 0 i = 0) :
+    let δ : ℝ := 19 / 20
+    let μ : ℝ := (1 - δ) ^ 4 / (4 * (1 + δ) ^ 2)
+    ∃ T : ℝ, 0 ≤ T ∧ T ≤ 120 ∧
+      staircaseLoss (fun _ => 1) (w T) ≤ δ ^ 2 / 2 ∧
+      (∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤
+        staircaseLoss (fun _ => 1) (w T) * Real.exp (-(2 * μ * (t - T)))) ∧
+      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin 3, Tendsto (fun t => w t i) atTop (𝓝 1))
+
+theorem d53_staircase_unconditional_witness :
+    (∀ w : ℝ → Fin 2 → ℝ,
+      (∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
+      (∀ i : Fin 2, w 0 i = 0) →
+      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
+        ∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
+    (∀ w : ℝ → Fin 3 → ℝ,
+      (∀ t : ℝ, ∀ i : Fin 3, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
+      (∀ i : Fin 3, w 0 i = 0) →
+      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 120 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 361 / 800 ∧
+        Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+        (∀ i : Fin 3, Tendsto (fun t => w t i) atTop (𝓝 1))) ∧
+    ((1 - (1 / 2 : ℝ)) ^ 4 / (4 * (1 + (1 / 2 : ℝ)) ^ 2) = 1 / 144)
+
+```
+
+## === Pillar `M` (50 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -26182,5 +26252,137 @@ theorem m45_coupled_distractor_witness :
      HasDerivAt g (-(17 / 16 : ℝ)) (Real.log 3) ∧
      -(17 / 16 : ℝ) < -1) ∧
     dupLogitCE 3 1 (0 * 0) = Real.log 2
+
+```
+
+### `M46` — M46 (`M-5` | `M44 × M45 × C01 × E12 × O-2`): — Factored Conflicting-Target Induction-Head Dynamics (`C01` Hyperbola, `E12` Arcsinh ODE, — `Θ(log(1/r₀))` Balanced Saddle Delay vs. `
+*File*: `TheoryLab/NNSubRiemannian/M46FactoredInductionDynamicsAndAsymEoS.lean` (1303 lines | 12 theorems, 1 lemmas, 2 defs)
+
+```lean
+theorem dupLogitCE_sub_entropy_le_sq {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    dupLogitCE p r δ - binEntropy π ≤ (1 / 8 : ℝ) * (δ - δs) ^ 2
+
+theorem dupDistractor2D_gd_margin_kl_inv_t_sq {p r M η : ℝ}
+    (hp : 0 < p) (hr : 0 < r) (hM : 0 < M) (hη0 : 0 < η) (hη2 : η ≤ 2) (a₁₀ a₂₀ : ℝ) :
+    let π := p / (p + r)
+    let st := fun t : ℕ => (dupDist2DStep p r M η)^[t] (a₁₀, a₂₀)
+    ∃ C : ℝ, 0 < C ∧ ∀ t : ℕ,
+      dupLogitCE p r ((st t).1 - (st t).2) - binEntropy π ≤ C / ((t : ℝ) + 1) ^ 2
+
+theorem dupLogitCE_asym_period2_iff {p r η : ℝ} (hp : 0 < p) (hr : 0 < r) (hη : 0 < η) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let g := dupLogitGDStep p r η
+    ((∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧ g δ₁ = δ₂ ∧ g δ₂ = δ₁) ↔ 2 / (π * (1 - π)) < η) ∧
+    (2 / (π * (1 - π)) < η → ∃ δ₁ δ₂ : ℝ, δ₁ < δs ∧ δs < δ₂ ∧ g δ₁ = δ₂ ∧ g δ₂ = δ₁ ∧
+      binEntropy π < dupLogitCE p r δ₁ ∧ binEntropy π < dupLogitCE p r δ₂)
+
+theorem dupLogitCE_no_period2_two_step_toward_star {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
+    (hη0 : 0 < η) (hη_le : η ≤ 2 / ((p / (p + r)) * (1 - p / (p + r)))) :
+    let δs := Real.log (p / r)
+    let g := dupLogitGDStep p r η
+    (∀ δ : ℝ, δs < δ → g (g δ) < δ) ∧ (∀ δ : ℝ, δ < δs → δ < g (g δ))
+
+theorem factoredDup_delta_ode {p r : ℝ} (α w : ℝ → ℝ)
+    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t) :
+    let c := α 0 ^ 2 - w 0 ^ 2
+    let δ := fun t => α t * w t
+    (∀ t : ℝ, α t ^ 2 - w t ^ 2 = c) ∧
+    (∀ t : ℝ, α t ^ 2 + w t ^ 2 = Real.sqrt (c ^ 2 + 4 * δ t ^ 2)) ∧
+    (∀ t : ℝ, HasDerivAt δ (-(Real.sqrt (c ^ 2 + 4 * δ t ^ 2) * (selSigmoid (δ t) - p / (p + r)))) t)
+
+theorem factoredDup_gf_global_conv {p r : ℝ} (hr : 0 < r) (hrp : r < p) (α w : ℝ → ℝ)
+    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hα0 : 0 ≤ α 0) (hw0 : 0 ≤ w 0) (hnz : α 0 ≠ 0 ∨ w 0 ≠ 0) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let c := α 0 ^ 2 - w 0 ^ 2
+    let δ := fun t => α t * w t
+    let κ := Real.sqrt (c ^ 2 + 4 * (min (δ 0) δs) ^ 2)
+    let B := max (δ 0) δs
+    let mB := selSigmoid B * (1 - selSigmoid B)
+    let αs := Real.sqrt ((Real.sqrt (c ^ 2 + 4 * δs ^ 2) + c) / 2)
+    let ws := Real.sqrt ((Real.sqrt (c ^ 2 + 4 * δs ^ 2) - c) / 2)
+    0 < κ ∧ 0 < mB ∧
+    (∀ t ≥ 0, 0 ≤ α t ∧ 0 ≤ w t) ∧
+    (∀ t ≥ 0, (δ t - δs) ^ 2 ≤ (δ 0 - δs) ^ 2 * Real.exp (-(2 * κ * mB * t))) ∧
+    Tendsto δ atTop (𝓝 δs) ∧
+    Tendsto α atTop (𝓝 αs) ∧
+    Tendsto w atTop (𝓝 ws) ∧
+    Tendsto (fun t => dupLogitCE p r (δ t)) atTop (𝓝 (binEntropy π))
+
+theorem factoredDup_balanced_log_escape {p r r₀ : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hr₀ : 0 < r₀) (hsmall : r₀ ^ 2 < Real.log (p / r) / 2) (α w : ℝ → ℝ)
+    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hα0 : α 0 = r₀) (hw0 : w 0 = r₀) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let δ := fun t => α t * w t
+    let T_hi := (1 / (2 * π * (1 - π) * δs)) * Real.log ((δs - r₀ ^ 2) / r₀ ^ 2)
+    (∀ t ≥ 0, δs / 2 ≤ δ t → (2 / δs) * Real.log ((δs - r₀ ^ 2) / r₀ ^ 2) ≤ t) ∧
+    (0 < T_hi ∧ δs / 2 ≤ δ T_hi)
+
+theorem factoredDup_unbalanced_const_escape {p r : ℝ} (hr : 0 < r) (hrp : r < p) (α w : ℝ → ℝ)
+    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hα0 : 0 ≤ α 0) (hw0 : 0 ≤ w 0) (hc_ne : α 0 ^ 2 - w 0 ^ 2 ≠ 0)
+    (hsmall : α 0 * w 0 < Real.log (p / r) / 2) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let c := α 0 ^ 2 - w 0 ^ 2
+    let δ := fun t => α t * w t
+    let T_esc := δs / (2 * |c| * (π - selSigmoid (δs / 2)))
+    0 < T_esc ∧
+    δs / 2 ≤ δ T_esc ∧
+    (∀ t ≥ 0, δs - δ t ≤ (δs - δ 0) * Real.exp (-(|c| * π * (1 - π) * t)))
+
+theorem factoredDup_discrete_imbalance_step (p r η α w : ℝ) :
+    let st' := factoredDupGDStep p r η (α, w)
+    let g := selSigmoid (α * w) - p / (p + r)
+    st'.1 ^ 2 - st'.2 ^ 2 = (1 - (η * g) ^ 2) * (α ^ 2 - w ^ 2) ∧
+    (α = w → st'.1 = st'.2) ∧
+    (α ^ 2 ≠ w ^ 2 → 0 < |η * g| → |η * g| < 1 →
+      |st'.1 ^ 2 - st'.2 ^ 2| < |α ^ 2 - w ^ 2|)
+
+theorem factoredDup_balanced_eos_instability {p r η : ℝ} (hr : 0 < r) (hrp : r < p) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let xs := Real.sqrt δs
+    let ηc_fact := 1 / (δs * (π * (1 - π)))
+    let ηc_unfact := 2 / (π * (1 - π))
+    factoredBalStep p r η xs = xs ∧
+    HasDerivAt (factoredBalStep p r η) (1 - 2 * η * δs * (π * (1 - π))) xs ∧
+    (1 - 2 * η * δs * (π * (1 - π)) < -1 ↔ ηc_fact < η) ∧
+    ηc_fact / ηc_unfact = 1 / (2 * δs)
+
+theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hr₀ : 0 < r₀) (hη0 : 0 < η) (hη_hi : η ≤ 1 / (1 + max (Real.log (p / r)) (r₀ ^ 2) / 2)) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let xs := Real.sqrt δs
+    let seq := fun t : ℕ => (factoredBalStep p r η)^[t] r₀
+    Tendsto seq atTop (𝓝 xs) ∧
+    Tendsto (fun t => (seq t) ^ 2) atTop (𝓝 δs) ∧
+    Tendsto (fun t => dupLogitCE p r ((seq t) ^ 2)) atTop (𝓝 (binEntropy π))
+
+theorem m46_factored_induction_and_asym_eos_witness :
+    (let st := fun t : ℕ => (dupDist2DStep 3 1 2 1)^[t] (-2, 0)
+     ∃ C : ℝ, 0 < C ∧ ∀ t : ℕ,
+       dupLogitCE 3 1 ((st t).1 - (st t).2) - binEntropy (3 / 4) ≤ C / ((t : ℝ) + 1) ^ 2) ∧
+    (∃ δ₁ δ₂ : ℝ, δ₁ < Real.log 3 ∧ Real.log 3 < δ₂ ∧
+      dupLogitGDStep 3 1 11 δ₁ = δ₂ ∧ dupLogitGDStep 3 1 11 δ₂ = δ₁ ∧
+      binEntropy (3 / 4) < dupLogitCE 3 1 δ₁ ∧ binEntropy (3 / 4) < dupLogitCE 3 1 δ₂) ∧
+    (¬ ∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧
+      dupLogitGDStep 3 1 10 δ₁ = δ₂ ∧ dupLogitGDStep 3 1 10 δ₂ = δ₁) ∧
+    (Tendsto (fun t : ℕ => (factoredBalStep 3 1 (1 / 4))^[t] (1 / 2)) atTop (𝓝 (Real.sqrt (Real.log 3))) ∧
+     Tendsto (fun t : ℕ => dupLogitCE 3 1 (((factoredBalStep 3 1 (1 / 4))^[t] (1 / 2)) ^ 2))
+       atTop (𝓝 (binEntropy (3 / 4)))) ∧
+    (1 - 2 * (6 : ℝ) * Real.log 3 * ((3 / 4) * (1 - 3 / 4)) < -1 ∧ (6 : ℝ) < 32 / 3) ∧
+    (|(factoredDupGDStep 3 1 1 (2, 1)).1 ^ 2 - (factoredDupGDStep 3 1 1 (2, 1)).2 ^ 2| < 3)
 
 ```

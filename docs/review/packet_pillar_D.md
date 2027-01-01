@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `cf178bd`, committed `2027-01-01 13:51:05 +0000`)
-- **Generated**: `2027-01-01 13:51 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 343 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `343` Lean files (`362,441` lines), **`2496`** public `theorem` declarations, **`1841`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0614854`, committed `2027-01-01 14:24:55 +0000`)
+- **Generated**: `2027-01-01 14:31 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 345 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `345` Lean files (`364,892` lines), **`2514`** public `theorem` declarations, **`1842`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
 
 ---
-## All 54 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 55 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -4676,5 +4676,75 @@ theorem d52_staircase_witness :
       (∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) →
       ∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
         ∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25)))
+
+```
+
+### `D53` — D53 (`D-1` | `D40 × D50 × D52`): — Truly Zero-Hypothesis All-`K` Nonnegativity, `K`-Independent Sublevel Exponential Convergence, — Unconditional `K = 2` & `K = 3` Global GF Conver
+*File*: `TheoryLab/NNSubRiemannian/D53AllKStaircaseUnconditional.lean` (1148 lines | 6 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem staircase_all_K_gf_nonneg {K : ℕ} {w : ℝ → Fin K → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin K, 0 ≤ w 0 i) :
+    ∀ t ≥ 0, ∀ i : Fin K, 0 ≤ w t i
+
+theorem staircase_all_K_gf_phase1_ordering {K : ℕ} {w : ℝ → Fin K → ℝ} {T : ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin K, w 0 i = 0) (hT : 0 ≤ T)
+    (hw0_le1 : ∀ s ∈ Set.Icc (0 : ℝ) T, ∀ hK : 0 < K, w s ⟨0, hK⟩ ≤ 1) :
+    ∀ s ∈ Set.Icc (0 : ℝ) T,
+      (∀ i : Fin K, 0 ≤ w s i ∧ w s i ≤ 1) ∧
+      (∀ i j : Fin K, i.val ≤ j.val → w s j ≤ w s i) ∧
+      (∀ m : ℕ, 0 ≤ prefixProdW (w s) m ∧ prefixProdW (w s) m ≤ 1)
+
+theorem staircase_all_K_sublevel_global_exp_conv {K : ℕ} {w : ℝ → Fin K → ℝ} {δ T₀ : ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hL_init : staircaseLoss (fun _ => 1) (w T₀) ≤ δ ^ 2 / 2)
+    (hw_nn0 : ∀ i : Fin K, 0 ≤ w T₀ i) :
+    let μ : ℝ := (1 - δ) ^ 4 / (4 * (1 + δ) ^ 2)
+    0 < μ ∧
+    (∀ t ≥ T₀, ∀ m : Fin K, 1 - δ ≤ prefixProdW (w t) m.val ∧ prefixProdW (w t) m.val ≤ 1 + δ) ∧
+    (∀ t ≥ T₀, ∀ i : Fin K, 0 < w t i ∧ w t i ≤ (1 + δ) / (1 - δ)) ∧
+    (∀ t ≥ T₀, staircaseLoss (fun _ => 1) (w t) ≤
+      staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-(2 * μ * (t - T₀)))) ∧
+    Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+    (∀ i : Fin K, Tendsto (fun t => w t i) atTop (𝓝 1))
+
+theorem staircase_k2_gf_unconditional_d50 {w : ℝ → Fin 2 → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin 2, w 0 i = 0) :
+    (∀ t ≥ 0, 0 ≤ w t 0 ∧ w t 0 ≤ 5 / 4 ∧ 0 ≤ w t 1 ∧ w t 1 ≤ 5 / 4 ∧
+      prefixProdW (w t) 1 ≤ 1) ∧
+    (∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧
+      staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
+      (∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
+      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin 2, Tendsto (fun t => w t i) atTop (𝓝 1)))
+
+theorem staircase_k3_gf_unconditional {w : ℝ → Fin 3 → ℝ}
+    (hode : ∀ t : ℝ, ∀ i : Fin 3, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
+    (hw0 : ∀ i : Fin 3, w 0 i = 0) :
+    let δ : ℝ := 19 / 20
+    let μ : ℝ := (1 - δ) ^ 4 / (4 * (1 + δ) ^ 2)
+    ∃ T : ℝ, 0 ≤ T ∧ T ≤ 120 ∧
+      staircaseLoss (fun _ => 1) (w T) ≤ δ ^ 2 / 2 ∧
+      (∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤
+        staircaseLoss (fun _ => 1) (w T) * Real.exp (-(2 * μ * (t - T)))) ∧
+      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin 3, Tendsto (fun t => w t i) atTop (𝓝 1))
+
+theorem d53_staircase_unconditional_witness :
+    (∀ w : ℝ → Fin 2 → ℝ,
+      (∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
+      (∀ i : Fin 2, w 0 i = 0) →
+      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
+        ∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
+    (∀ w : ℝ → Fin 3 → ℝ,
+      (∀ t : ℝ, ∀ i : Fin 3, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
+      (∀ i : Fin 3, w 0 i = 0) →
+      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 120 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 361 / 800 ∧
+        Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+        (∀ i : Fin 3, Tendsto (fun t => w t i) atTop (𝓝 1))) ∧
+    ((1 - (1 / 2 : ℝ)) ^ 4 / (4 * (1 + (1 / 2 : ℝ)) ^ 2) = 1 / 144)
 
 ```

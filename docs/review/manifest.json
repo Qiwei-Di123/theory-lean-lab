@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "cf178bd",
-  "commit_date": "2027-01-01 13:51:05 +0000",
-  "generated_at": "2027-01-01 13:51 UTC",
+  "commit_sha": "0614854",
+  "commit_date": "2027-01-01 14:24:55 +0000",
+  "generated_at": "2027-01-01 14:31 UTC",
   "integrity_passed": true,
-  "total_lean_files": 343,
-  "total_lines": 362441,
-  "total_theorems": 2496,
-  "total_lemmas": 1841,
+  "total_lean_files": 345,
+  "total_lines": 364892,
+  "total_theorems": 2514,
+  "total_lemmas": 1842,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 53,
     "O": 61,
-    "D": 54,
-    "M": 49
+    "D": 55,
+    "M": 50
   },
   "recent_modules": [
+    {
+      "id": "M46",
+      "title": "M46 (`M-5` | `M44 × M45 × C01 × E12 × O-2`): — Factored Conflicting-Target Induction-Head Dynamics (`C01` Hyperbola, `E12` Arcsinh ODE, — `Θ(log(1/r₀))` Balanced Saddle Delay vs. `",
+      "theorems": 12,
+      "file": "TheoryLab/NNSubRiemannian/M46FactoredInductionDynamicsAndAsymEoS.lean"
+    },
     {
       "id": "A53",
       "title": "A53 (`A-4` | `A48 × A49 × O52 × O55`): — Discrete-GD `SwiGLU` Exact `balG` Isomorphism, Exact `1 / η` Edge-of-Stability Threshold & — Loss Floors, Closed-Form Readout Period-2 EoS ",
@@ -71,26 +77,20 @@
       "title": "A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Discrete-GD Convergence (Incl. `β₀ = 0` & `w₀ = w₁ = 0` Escape), — Exact",
       "theorems": 9,
       "file": "TheoryLab/NNSubRiemannian/A51CoupledSoftGateMoEAndRate.lean"
-    },
-    {
-      "id": "O55",
-      "title": "O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀ < 4`), — Exact `A' B' = (1 - R²)² A B` Unbalanced Lyapunov Law, and `",
-      "theorems": 8,
-      "file": "TheoryLab/NNSubRiemannian/O55BilinearCriticalAndUnbalanced.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 217.8,
-      "est_tokens": 61974
+      "size_kb": 217.5,
+      "est_tokens": 61928
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 35.7,
-      "est_tokens": 9905
+      "size_kb": 34.8,
+      "est_tokens": 9611
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,14 +113,14 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 265.4,
-      "est_tokens": 72226
+      "size_kb": 269.7,
+      "est_tokens": 73376
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 286.7,
-      "est_tokens": 77970
+      "size_kb": 294.0,
+      "est_tokens": 79940
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1450.2,
-      "est_tokens": 395673
+      "size_kb": 1461.7,
+      "est_tokens": 398793
     }
   }
 }

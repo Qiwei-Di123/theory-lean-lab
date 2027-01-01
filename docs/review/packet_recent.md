@@ -20,14 +20,148 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `cf178bd`, committed `2027-01-01 13:51:05 +0000`)
-- **Generated**: `2027-01-01 13:51 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 343 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `343` Lean files (`362,441` lines), **`2496`** public `theorem` declarations, **`1841`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=54 (Dynamics & Generalization) | `M`=49 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0614854`, committed `2027-01-01 14:24:55 +0000`)
+- **Generated**: `2027-01-01 14:31 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 345 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `345` Lean files (`364,892` lines), **`2514`** public `theorem` declarations, **`1842`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=61 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M46` — M46 (`M-5` | `M44 × M45 × C01 × E12 × O-2`): — Factored Conflicting-Target Induction-Head Dynamics (`C01` Hyperbola, `E12` Arcsinh ODE, — `Θ(log(1/r₀))` Balanced Saddle Delay vs. `
+*File*: `TheoryLab/NNSubRiemannian/M46FactoredInductionDynamicsAndAsymEoS.lean` (1303 lines | 12 theorems, 1 lemmas, 2 defs)
+
+**Definitions**: `factoredDupGDStep`, `factoredBalStep`
+
+```lean
+theorem dupLogitCE_sub_entropy_le_sq {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (δ : ℝ) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    dupLogitCE p r δ - binEntropy π ≤ (1 / 8 : ℝ) * (δ - δs) ^ 2
+
+theorem dupDistractor2D_gd_margin_kl_inv_t_sq {p r M η : ℝ}
+    (hp : 0 < p) (hr : 0 < r) (hM : 0 < M) (hη0 : 0 < η) (hη2 : η ≤ 2) (a₁₀ a₂₀ : ℝ) :
+    let π := p / (p + r)
+    let st := fun t : ℕ => (dupDist2DStep p r M η)^[t] (a₁₀, a₂₀)
+    ∃ C : ℝ, 0 < C ∧ ∀ t : ℕ,
+      dupLogitCE p r ((st t).1 - (st t).2) - binEntropy π ≤ C / ((t : ℝ) + 1) ^ 2
+
+theorem dupLogitCE_asym_period2_iff {p r η : ℝ} (hp : 0 < p) (hr : 0 < r) (hη : 0 < η) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let g := dupLogitGDStep p r η
+    ((∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧ g δ₁ = δ₂ ∧ g δ₂ = δ₁) ↔ 2 / (π * (1 - π)) < η) ∧
+    (2 / (π * (1 - π)) < η → ∃ δ₁ δ₂ : ℝ, δ₁ < δs ∧ δs < δ₂ ∧ g δ₁ = δ₂ ∧ g δ₂ = δ₁ ∧
+      binEntropy π < dupLogitCE p r δ₁ ∧ binEntropy π < dupLogitCE p r δ₂)
+
+theorem dupLogitCE_no_period2_two_step_toward_star {p r η : ℝ} (hp : 0 < p) (hr : 0 < r)
+    (hη0 : 0 < η) (hη_le : η ≤ 2 / ((p / (p + r)) * (1 - p / (p + r)))) :
+    let δs := Real.log (p / r)
+    let g := dupLogitGDStep p r η
+    (∀ δ : ℝ, δs < δ → g (g δ) < δ) ∧ (∀ δ : ℝ, δ < δs → δ < g (g δ))
+
+theorem factoredDup_delta_ode {p r : ℝ} (α w : ℝ → ℝ)
+    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t) :
+    let c := α 0 ^ 2 - w 0 ^ 2
+    let δ := fun t => α t * w t
+    (∀ t : ℝ, α t ^ 2 - w t ^ 2 = c) ∧
+    (∀ t : ℝ, α t ^ 2 + w t ^ 2 = Real.sqrt (c ^ 2 + 4 * δ t ^ 2)) ∧
+    (∀ t : ℝ, HasDerivAt δ (-(Real.sqrt (c ^ 2 + 4 * δ t ^ 2) * (selSigmoid (δ t) - p / (p + r)))) t)
+
+theorem factoredDup_gf_global_conv {p r : ℝ} (hr : 0 < r) (hrp : r < p) (α w : ℝ → ℝ)
+    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hα0 : 0 ≤ α 0) (hw0 : 0 ≤ w 0) (hnz : α 0 ≠ 0 ∨ w 0 ≠ 0) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let c := α 0 ^ 2 - w 0 ^ 2
+    let δ := fun t => α t * w t
+    let κ := Real.sqrt (c ^ 2 + 4 * (min (δ 0) δs) ^ 2)
+    let B := max (δ 0) δs
+    let mB := selSigmoid B * (1 - selSigmoid B)
+    let αs := Real.sqrt ((Real.sqrt (c ^ 2 + 4 * δs ^ 2) + c) / 2)
+    let ws := Real.sqrt ((Real.sqrt (c ^ 2 + 4 * δs ^ 2) - c) / 2)
+    0 < κ ∧ 0 < mB ∧
+    (∀ t ≥ 0, 0 ≤ α t ∧ 0 ≤ w t) ∧
+    (∀ t ≥ 0, (δ t - δs) ^ 2 ≤ (δ 0 - δs) ^ 2 * Real.exp (-(2 * κ * mB * t))) ∧
+    Tendsto δ atTop (𝓝 δs) ∧
+    Tendsto α atTop (𝓝 αs) ∧
+    Tendsto w atTop (𝓝 ws) ∧
+    Tendsto (fun t => dupLogitCE p r (δ t)) atTop (𝓝 (binEntropy π))
+
+theorem factoredDup_balanced_log_escape {p r r₀ : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hr₀ : 0 < r₀) (hsmall : r₀ ^ 2 < Real.log (p / r) / 2) (α w : ℝ → ℝ)
+    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hα0 : α 0 = r₀) (hw0 : w 0 = r₀) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let δ := fun t => α t * w t
+    let T_hi := (1 / (2 * π * (1 - π) * δs)) * Real.log ((δs - r₀ ^ 2) / r₀ ^ 2)
+    (∀ t ≥ 0, δs / 2 ≤ δ t → (2 / δs) * Real.log ((δs - r₀ ^ 2) / r₀ ^ 2) ≤ t) ∧
+    (0 < T_hi ∧ δs / 2 ≤ δ T_hi)
+
+theorem factoredDup_unbalanced_const_escape {p r : ℝ} (hr : 0 < r) (hrp : r < p) (α w : ℝ → ℝ)
+    (hα : ∀ t : ℝ, HasDerivAt α (-(w t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hw : ∀ t : ℝ, HasDerivAt w (-(α t * (selSigmoid (α t * w t) - p / (p + r)))) t)
+    (hα0 : 0 ≤ α 0) (hw0 : 0 ≤ w 0) (hc_ne : α 0 ^ 2 - w 0 ^ 2 ≠ 0)
+    (hsmall : α 0 * w 0 < Real.log (p / r) / 2) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let c := α 0 ^ 2 - w 0 ^ 2
+    let δ := fun t => α t * w t
+    let T_esc := δs / (2 * |c| * (π - selSigmoid (δs / 2)))
+    0 < T_esc ∧
+    δs / 2 ≤ δ T_esc ∧
+    (∀ t ≥ 0, δs - δ t ≤ (δs - δ 0) * Real.exp (-(|c| * π * (1 - π) * t)))
+
+theorem factoredDup_discrete_imbalance_step (p r η α w : ℝ) :
+    let st' := factoredDupGDStep p r η (α, w)
+    let g := selSigmoid (α * w) - p / (p + r)
+    st'.1 ^ 2 - st'.2 ^ 2 = (1 - (η * g) ^ 2) * (α ^ 2 - w ^ 2) ∧
+    (α = w → st'.1 = st'.2) ∧
+    (α ^ 2 ≠ w ^ 2 → 0 < |η * g| → |η * g| < 1 →
+      |st'.1 ^ 2 - st'.2 ^ 2| < |α ^ 2 - w ^ 2|)
+
+theorem factoredDup_balanced_eos_instability {p r η : ℝ} (hr : 0 < r) (hrp : r < p) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let xs := Real.sqrt δs
+    let ηc_fact := 1 / (δs * (π * (1 - π)))
+    let ηc_unfact := 2 / (π * (1 - π))
+    factoredBalStep p r η xs = xs ∧
+    HasDerivAt (factoredBalStep p r η) (1 - 2 * η * δs * (π * (1 - π))) xs ∧
+    (1 - 2 * η * δs * (π * (1 - π)) < -1 ↔ ηc_fact < η) ∧
+    ηc_fact / ηc_unfact = 1 / (2 * δs)
+
+theorem factoredDup_balanced_gd_global_conv {p r η r₀ : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hr₀ : 0 < r₀) (hη0 : 0 < η) (hη_hi : η ≤ 1 / (1 + max (Real.log (p / r)) (r₀ ^ 2) / 2)) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let xs := Real.sqrt δs
+    let seq := fun t : ℕ => (factoredBalStep p r η)^[t] r₀
+    Tendsto seq atTop (𝓝 xs) ∧
+    Tendsto (fun t => (seq t) ^ 2) atTop (𝓝 δs) ∧
+    Tendsto (fun t => dupLogitCE p r ((seq t) ^ 2)) atTop (𝓝 (binEntropy π))
+
+theorem m46_factored_induction_and_asym_eos_witness :
+    (let st := fun t : ℕ => (dupDist2DStep 3 1 2 1)^[t] (-2, 0)
+     ∃ C : ℝ, 0 < C ∧ ∀ t : ℕ,
+       dupLogitCE 3 1 ((st t).1 - (st t).2) - binEntropy (3 / 4) ≤ C / ((t : ℝ) + 1) ^ 2) ∧
+    (∃ δ₁ δ₂ : ℝ, δ₁ < Real.log 3 ∧ Real.log 3 < δ₂ ∧
+      dupLogitGDStep 3 1 11 δ₁ = δ₂ ∧ dupLogitGDStep 3 1 11 δ₂ = δ₁ ∧
+      binEntropy (3 / 4) < dupLogitCE 3 1 δ₁ ∧ binEntropy (3 / 4) < dupLogitCE 3 1 δ₂) ∧
+    (¬ ∃ δ₁ δ₂ : ℝ, δ₁ ≠ δ₂ ∧
+      dupLogitGDStep 3 1 10 δ₁ = δ₂ ∧ dupLogitGDStep 3 1 10 δ₂ = δ₁) ∧
+    (Tendsto (fun t : ℕ => (factoredBalStep 3 1 (1 / 4))^[t] (1 / 2)) atTop (𝓝 (Real.sqrt (Real.log 3))) ∧
+     Tendsto (fun t : ℕ => dupLogitCE 3 1 (((factoredBalStep 3 1 (1 / 4))^[t] (1 / 2)) ^ 2))
+       atTop (𝓝 (binEntropy (3 / 4)))) ∧
+    (1 - 2 * (6 : ℝ) * Real.log 3 * ((3 / 4) * (1 - 3 / 4)) < -1 ∧ (6 : ℝ) < 32 / 3) ∧
+    (|(factoredDupGDStep 3 1 1 (2, 1)).1 ^ 2 - (factoredDupGDStep 3 1 1 (2, 1)).2 ^ 2| < 3)
+
+```
 
 ### `A53` — A53 (`A-4` | `A48 × A49 × O52 × O55`): — Discrete-GD `SwiGLU` Exact `balG` Isomorphism, Exact `1 / η` Edge-of-Stability Threshold & — Loss Floors, Closed-Form Readout Period-2 EoS 
 *File*: `TheoryLab/NNSubRiemannian/A53SwiGLUDiscreteGDAndEoS.lean` (620 lines | 13 theorems, 3 lemmas, 4 defs)
@@ -467,153 +601,5 @@ theorem a52_role_swap_and_witness :
      Tendsto L atTop (𝓝 0) ∧
      (∀ k : ℕ, 1 / (4 * (1 + Real.exp 101 + 2 * (k : ℝ))) ≤ L k) ∧
      (∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, L k ≤ C / ((k : ℝ) + 1)))
-
-```
-
-### `O56` — O56 (`O-4` | `O49 × O50`): — Optimal Importance Sampling & Non-Convex `μ`-PL `SVRG` Global Linear Convergence — (Exact Finite-Sum Variance Minimization, Zero Noise Floor & `O(n + n
-*File*: `TheoryLab/NNSubRiemannian/O56ImportanceSamplingSVRG.lean` (1136 lines | 13 theorems, 21 lemmas, 16 defs)
-
-**Definitions**: `IsProbVec`, `wExpect`, `wExpectVec`, `unifProb`, `optProb`, `leffSq`, `leff`, `IsGradLip`, `svrgGrad`, `svrgStep`, `svrgInnerExp`, `svrgInnerSumExp`, `svrgMultiEpochSumExp`, `svrgMultiEpochEndExp`, `svrgRestartExp`, `svrgLyapC`
-
-```lean
-theorem importance_estimator_unbiased {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {n : ℕ} {p : Fin n → ℝ} (hp : ∀ i, p i ≠ 0) (g : Fin n → E) :
-    wExpectVec p (fun i => ((n : ℝ) * p i)⁻¹ • g i) = empMean g
-
-theorem importance_var_exact {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p) (g : Fin n → E) :
-    wExpect p (fun i => ‖((n : ℝ) * p i)⁻¹ • g i - empMean g‖ ^ 2) =
-      (n : ℝ)⁻¹ ^ 2 * (∑ i : Fin n, ‖g i‖ ^ 2 / p i) - ‖empMean g‖ ^ 2
-
-theorem importance_sampling_cauchy_schwarz_opt {n : ℕ} (w p : Fin n → ℝ)
-    (hp : IsProbVec p) :
-    let S := ∑ i : Fin n, w i
-    S ^ 2 ≤ (∑ i : Fin n, w i ^ 2 / p i) ∧
-    ((∑ i : Fin n, w i ^ 2 / p i) = S ^ 2 ↔ ∀ i : Fin n, p i * S = w i)
-
-theorem optimal_smoothness_importance_prob {n : ℕ} (hn : 1 ≤ n)
-    (L : Fin n → ℝ) (hL : ∀ i, 0 < L i) :
-    let Lbar := (n : ℝ)⁻¹ * ∑ i : Fin n, L i
-    IsProbVec (optProb L) ∧
-    leffSq n (optProb L) L = Lbar ^ 2 ∧
-    leff n (optProb L) L = Lbar ∧
-    (∀ p : Fin n → ℝ, IsProbVec p →
-      Lbar ^ 2 ≤ leffSq n p L ∧ (leffSq n p L = Lbar ^ 2 ↔ p = optProb L)) ∧
-    leffSq n (optProb L) L ≤ leffSq n (unifProb n) L ∧
-    ((∃ i j : Fin n, L i ≠ L j) → leffSq n (optProb L) L < leffSq n (unifProb n) L)
-
-theorem optimal_grad_norm_importance_prob {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {n : ℕ} (hn : 1 ≤ n) (g : Fin n → E) (hg : ∀ i, g i ≠ 0) :
-    let w : Fin n → ℝ := fun i => ‖g i‖
-    IsProbVec (optProb w) ∧
-    ∀ p : Fin n → ℝ, IsProbVec p →
-      wExpect (optProb w) (fun i => ‖((n : ℝ) * optProb w i)⁻¹ • g i - empMean g‖ ^ 2) ≤
-      wExpect p (fun i => ‖((n : ℝ) * p i)⁻¹ • g i - empMean g‖ ^ 2) ∧
-      (wExpect p (fun i => ‖((n : ℝ) * p i)⁻¹ • g i - empMean g‖ ^ 2) =
-       wExpect (optProb w) (fun i => ‖((n : ℝ) * optProb w i)⁻¹ • g i - empMean g‖ ^ 2) ↔
-       p = optProb w)
-
-theorem svrgGrad_unbiased {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
-    (grad : Fin n → E → E) (x xTilde : E) :
-    wExpectVec p (svrgGrad p grad x xTilde) = empMean (fun j => grad j x)
-
-theorem svrgGrad_var_le {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
-    (grad : Fin n → E → E) (L : Fin n → ℝ) (hL : ∀ i, 0 ≤ L i)
-    (hLip : ∀ i, IsGradLip (L i) (grad i)) (x xTilde : E) :
-    wExpect p (fun i => ‖svrgGrad p grad x xTilde i - empMean (fun j => grad j x)‖ ^ 2) ≤
-      leffSq n p L * ‖x - xTilde‖ ^ 2
-
-theorem svrgGrad_second_moment_le {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
-    (grad : Fin n → E → E) (L : Fin n → ℝ) (hL : ∀ i, 0 ≤ L i)
-    (hLip : ∀ i, IsGradLip (L i) (grad i)) (x xTilde : E) :
-    wExpect p (fun i => ‖svrgGrad p grad x xTilde i‖ ^ 2) ≤
-      ‖empMean (fun j => grad j x)‖ ^ 2 + leffSq n p L * ‖x - xTilde‖ ^ 2
-
-theorem svrg_inner_lyapunov_ind {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar η β γ : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
-    (hη : 0 ≤ η) (hβ : 0 < β) :
-    ∀ r : ℕ,
-      (∀ t < r, γ ≤ η - L_f * η ^ 2 / 2 - svrgLyapC L_f (leffSq n p L) η β t * (η / β + η ^ 2)) →
-      ∀ x xTilde : E,
-        γ * svrgInnerSumExp p (svrgStep η p grad) xTilde r (fun y => ‖empMean (fun j => grad j y)‖ ^ 2) x +
-          svrgInnerExp p (svrgStep η p grad) xTilde r (fun y => f y - fStar) x ≤
-        (f x - fStar) + svrgLyapC L_f (leffSq n p L) η β r * ‖x - xTilde‖ ^ 2
-  | 0, _, x, _ => by simp [svrgInnerSumExp, svrgInnerExp, svrgLyapC]
-  | r + 1, hγ, x, xTilde => by
-      have hγ_sub : ∀ t < r, γ ≤ η - L_f * η ^ 2 / 2 -
-          svrgLyapC L_f (leffSq n p L) η β t * (η / β + η ^ 2)
-
-theorem svrg_nonconvex_stationary_rate {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f fStar : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
-    (hlb : ∀ x : E, fStar ≤ f x)
-    (hLeff_pos : 0 < leff n p L) (hLf_le : L_f ≤ leff n p L)
-    {k K : ℕ} (hk : 1 ≤ k) (hK : 1 ≤ K) :
-    let Leff := leff n p L
-    let η := 1 / (8 * Leff * (k : ℝ) ^ 2)
-    let m := k ^ 3
-    ∀ x0 : E,
-      ((K * m : ℕ) : ℝ)⁻¹ *
-        svrgMultiEpochSumExp p (svrgStep η p grad) m K
-          (fun y => ‖empMean (fun j => grad j y)‖ ^ 2) x0 ≤
-        16 * Leff * (f x0 - fStar) / ((K : ℝ) * (k : ℝ))
-
-theorem svrg_nonconvex_pl_super_epoch_contraction {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
-    (hPL : IsMuPL μ fStar f (fun x => empMean (fun j => grad j x)))
-    (hμ : 0 < μ) (hLeff_pos : 0 < leff n p L) (hLf_le : L_f ≤ leff n p L)
-    {k K : ℕ} (hk : 1 ≤ k) (hK : 1 ≤ K)
-    (hK_ge : 16 * leff n p L / (μ * (k : ℝ)) ≤ (K : ℝ)) (x0 : E) :
-    let Leff := leff n p L
-    let η := 1 / (8 * Leff * (k : ℝ) ^ 2)
-    let m := k ^ 3
-    ((K * m : ℕ) : ℝ)⁻¹ *
-      svrgMultiEpochSumExp p (svrgStep η p grad) m K (fun y => f y - fStar) x0 ≤
-      (1 / 2 : ℝ) * (f x0 - fStar)
-
-theorem svrg_nonconvex_pl_global_linear_conv {n : ℕ} {p : Fin n → ℝ} (hp : IsProbVec p)
-    {f : E → ℝ} {grad : Fin n → E → E} {L : Fin n → ℝ} {L_f μ fStar : ℝ}
-    (hL : ∀ i, 0 ≤ L i) (hLip : ∀ i, IsGradLip (L i) (grad i))
-    (hLf : 0 ≤ L_f) (hSmooth : IsLSmooth L_f f (fun x => empMean (fun j => grad j x)))
-    (hPL : IsMuPL μ fStar f (fun x => empMean (fun j => grad j x)))
-    (hμ : 0 < μ) (hLeff_pos : 0 < leff n p L) (hLf_le : L_f ≤ leff n p L)
-    {k K : ℕ} (hk : 1 ≤ k) (hK : 1 ≤ K)
-    (hK_ge : 16 * leff n p L / (μ * (k : ℝ)) ≤ (K : ℝ)) (x0 : E) :
-    let Leff := leff n p L
-    let η := 1 / (8 * Leff * (k : ℝ) ^ 2)
-    let m := k ^ 3
-    (∀ R : ℕ,
-      svrgRestartExp p (svrgStep η p grad) m K R (fun y => f y - fStar) x0 ≤
-        (1 / 2 : ℝ) ^ R * (f x0 - fStar)) ∧
-    Tendsto (fun R : ℕ =>
-      svrgRestartExp p (svrgStep η p grad) m K R (fun y => f y - fStar) x0) atTop (𝓝 0)
-
-theorem o56_importance_svrg_witness :
-    let Lsep : Fin 2 → ℝ := ![100, 1]
-    let pInv : Fin 2 → ℝ := ![1 / 101, 100 / 101]
-    IsProbVec (optProb Lsep) ∧ IsProbVec pInv ∧
-    leffSq 2 (optProb Lsep) Lsep = 10201 / 4 ∧
-    leffSq 2 (unifProb 2) Lsep = 10001 / 2 ∧
-    leffSq 2 pInv Lsep = 101000101 / 400 ∧
-    leffSq 2 (optProb Lsep) Lsep < leffSq 2 (unifProb 2) Lsep ∧
-    99 * leffSq 2 (optProb Lsep) Lsep < leffSq 2 pInv Lsep ∧
-    let f : ℝ → ℝ := fun x => 5 * nonconvexPLObj x
-    let gComp : Fin 2 → ℝ → ℝ := ![fun x => 9 * nonconvexPLGrad x + 1, fun x => nonconvexPLGrad x - 1]
-    let Lnc : Fin 2 → ℝ := ![27, 3]
-    let pOpt : Fin 2 → ℝ := optProb Lnc
-    deriv (deriv f) (Real.pi / 2) = -5 ∧
-    empVar (fun i => gComp i 0) = 1 ∧
-    leff 2 pOpt Lnc = 15 ∧
-    leffSq 2 pOpt Lnc < leffSq 2 (unifProb 2) Lnc ∧
-    (∀ x0 : ℝ,
-      (∀ R : ℕ, svrgRestartExp pOpt (svrgStep (1 / 120) pOpt gComp) 1 1296 R f x0 ≤
-        (1 / 2 : ℝ) ^ R * f x0) ∧
-      Tendsto (fun R : ℕ => svrgRestartExp pOpt (svrgStep (1 / 120) pOpt gComp) 1 1296 R f x0)
-        atTop (𝓝 0))
 
 ```
