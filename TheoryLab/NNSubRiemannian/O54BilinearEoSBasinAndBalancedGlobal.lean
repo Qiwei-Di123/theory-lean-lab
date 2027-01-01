@@ -169,7 +169,9 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
   have hdisc_pos : 0 < (μ - 1) * (μ + 3) := mul_pos (by linarith) (by linarith)
   have hΔ_sq : Δ ^ 2 = (μ - 1) * (μ + 3) := Real.sq_sqrt hdisc_pos.le
   have hsum : u₁ + u₂ = μ + 1 := by dsimp only [u₁, u₂]; ring
-  have hprod : u₁ * u₂ = 1 := by dsimp only [u₁, u₂]; nlinarith [hΔ_sq]
+  have hprod : u₁ * u₂ = 1 := by
+    calc u₁ * u₂ = ((μ + 1) ^ 2 - Δ ^ 2) / 4 := by dsimp only [u₁, u₂]; ring
+      _ = 1 := by rw [hΔ_sq]; ring
   have hu₁_gt_1 : 1 < u₁ := by
     have h1 : μ - 1 < Δ := by
       have : (μ - 1) ^ 2 < Δ ^ 2 := by rw [hΔ_sq]; nlinarith
@@ -202,18 +204,27 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
   have hF_base : F u₁ 0 = u₁ := by
     dsimp only [F, abStep]
     have h1 : 1 - (u₁ - 0 - μ) = u₂ := by linarith
-    have h2 : u₂ ^ 2 * u₁ = u₂ := by nlinarith [hprod]
+    have h2 : u₂ ^ 2 * u₁ = u₂ := by
+      calc u₂ ^ 2 * u₁ = u₂ * (u₁ * u₂) := by ring
+        _ = u₂ := by rw [hprod]; ring
     have h3 : 1 - (u₂ - (1 + (u₁ - 0 - μ)) ^ 2 * 0 - μ) = u₁ := by linarith
-    rw [h1, h2, h3]; nlinarith [hprod]
+    rw [h1, h2, h3]
+    calc u₁ ^ 2 * u₂ = u₁ * (u₁ * u₂) := by ring
+      _ = u₁ := by rw [hprod]; ring
   have hM_base : M u₁ 0 = (3 - 2 * μ) ^ 2 := by
     dsimp only [M]
     have h1 : 1 - (u₁ - 0 - μ) = u₂ := by linarith
-    have h2 : u₂ ^ 2 * u₁ = u₂ := by nlinarith [hprod]
+    have h2 : u₂ ^ 2 * u₁ = u₂ := by
+      calc u₂ ^ 2 * u₁ = u₂ * (u₁ * u₂) := by ring
+        _ = u₂ := by rw [hprod]; ring
     have h3 : 1 + (u₁ - 0 - μ) = 2 - u₂ := by linarith
     have h4 : 1 + (u₂ - (2 - u₂) ^ 2 * 0 - μ) = 2 - u₁ := by linarith
     rw [h1, h2, h3, h4]
-    have : (2 - u₂) * (2 - u₁) = 3 - 2 * μ := by nlinarith [hsum, hprod]
-    rw [← mul_pow, this]
+    have hmul : (2 - u₂) * (2 - u₁) = 3 - 2 * μ := by
+      calc (2 - u₂) * (2 - u₁) = 4 - 2 * (u₁ + u₂) + u₁ * u₂ := by ring
+        _ = 4 - 2 * (μ + 1) + 1 := by rw [hsum, hprod]
+        _ = 3 - 2 * μ := by ring
+    rw [← mul_pow, hmul]
   have hF_deriv_A : HasDerivAt (fun x => F x 0) (9 - 2 * (μ + 1) ^ 2) u₁ := by
     let g : ℝ → ℝ := fun x => (1 + μ - x) ^ 2 * x
     have hg_eq : (fun x => F x 0) = fun x => g (g x) := by
@@ -223,7 +234,10 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
       have h1 := ((hasDerivAt_id x).const_sub (1 + μ)).pow 2
       refine (h1.mul (hasDerivAt_id x)).congr_deriv ?_
       dsimp only [id]; norm_num; ring
-    have hgu1 : g u₁ = u₂ := by dsimp only [g]; rw [show 1 + μ - u₁ = u₂ by linarith]; nlinarith [hprod]
+    have hgu1 : g u₁ = u₂ := by
+      dsimp only [g]; rw [show 1 + μ - u₁ = u₂ by linarith]
+      calc u₂ ^ 2 * u₁ = u₂ * (u₁ * u₂) := by ring
+        _ = u₂ := by rw [hprod]; ring
     refine ((hgd (g u₁)).comp u₁ (hgd u₁)).congr_deriv ?_
     rw [hgu1]
     have e1 : 1 + μ - u₁ = u₂ := by linarith
@@ -372,7 +386,7 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
       have := mul_le_mul_of_nonneg_right (le_max_right lam1 ((1 + lam2) / 2)) (mul_nonneg hKpos.le hB0)
       linarith
     have h3 : (LB + K * lam2) * B ≤ ((1 + lam2) / 2) * K * B := mul_le_mul_of_nonneg_right hK_ineq hB0
-    nlinarith
+    linarith [h1, h2, h3, hq1_bd, mul_le_mul_of_nonneg_left hq2_bd hKpos.le]
   exact ⟨hq2_nn, hsum_bd⟩
 
 /-- **O54 Theorem 1 (Full `2d`-Dimensional Nonlinear Super-EoS Period-2 Local Attraction Basin)**:
@@ -415,7 +429,9 @@ theorem bilinear_super_eos_period2_local_basin {d : ℕ} {η z : ℝ}
   have hdisc_pos : 0 < (μ - 1) * (μ + 3) := mul_pos (by linarith) (by linarith)
   have hΔ_sq : Δ ^ 2 = (μ - 1) * (μ + 3) := Real.sq_sqrt hdisc_pos.le
   have hsum : u₁ + u₂ = μ + 1 := by dsimp only [u₁, u₂]; ring
-  have hprod : u₁ * u₂ = 1 := by dsimp only [u₁, u₂]; nlinarith [hΔ_sq]
+  have hprod : u₁ * u₂ = 1 := by
+    calc u₁ * u₂ = ((μ + 1) ^ 2 - Δ ^ 2) / 4 := by dsimp only [u₁, u₂]; ring
+      _ = 1 := by rw [hΔ_sq]; ring
   have hu₁_gt_μ : μ < u₁ := by
     have : μ - 1 < Δ := by
       have : (μ - 1) ^ 2 < Δ ^ 2 := by rw [hΔ_sq]; nlinarith
@@ -460,7 +476,9 @@ theorem bilinear_super_eos_period2_local_basin {d : ℕ} {η z : ℝ}
     rw [heq]
     have hlim := (((tendsto_const_nhds (x := (1 : ℝ))).sub ((hA_even.sub hB_even).sub_const μ)).pow 2).mul hA_even
     have hval : (1 - (u₁ - 0 - μ)) ^ 2 * u₁ = u₂ := by
-      rw [show 1 - (u₁ - 0 - μ) = u₂ by linarith]; nlinarith [hprod]
+      rw [show 1 - (u₁ - 0 - μ) = u₂ by linarith]
+      calc u₂ ^ 2 * u₁ = u₂ * (u₁ * u₂) := by ring
+        _ = u₂ := by rw [hprod]; ring
     rwa [hval] at hlim
   have hB_odd : Tendsto (fun k => B (2 * k + 1)) atTop (nhds 0) := by
     have heq : (fun k => B (2 * k + 1)) = fun k => (1 + (A (2 * k) - B (2 * k) - μ)) ^ 2 * B (2 * k) := by
