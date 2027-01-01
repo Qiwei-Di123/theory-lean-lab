@@ -333,7 +333,7 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
   have hδ_pos : 0 < δ := div_pos (lt_min one_pos (lt_min hr1_pos hr2_pos)) (by norm_num)
   refine ⟨δ, K, ρ, hδ_pos, hK1, hρ_pos, hρ_lt1, fun A B hB0 hball => ?_⟩
   have hA_le : |A - u₁| ≤ δ := by nlinarith
-  have hB_le : B ≤ δ := by nlinarith
+  have hB_le : B ≤ δ := by nlinarith [abs_nonneg (A - u₁)]
   have hδ_lt : δ < min 1 (min r1 r2) := by dsimp only [δ]; linarith
   have hA_1 : |A - u₁| ≤ 1 := hA_le.trans (hδ_lt.le.trans (min_le_left _ _))
   have hB_1 : |B| ≤ 1 := by rw [abs_of_nonneg hB0]; exact hB_le.trans (hδ_lt.le.trans (min_le_left _ _))
@@ -511,7 +511,7 @@ theorem bilinear_super_eos_period2_local_basin {d : ℕ} {η z : ℝ}
       squeeze_zero (fun _ => sq_nonneg _) (fun t => by
         have h := (bilinearVec_AB_exact_step η z (traj t).1 (traj t).2).2.2.2.2.1
         rw [le_div_iff₀ (sq_pos_of_pos hη)]
-        linarith) (by simpa using hA_bdd.const_mul (16 / η ^ 2))
+        linarith) (by simpa using (hA_bdd.const_mul 16).div_const (η ^ 2))
     have habs : Tendsto (fun t => |C t|) atTop (nhds 0) := by
       simpa [Function.comp_def, Real.sqrt_sq_eq_abs] using
         Real.continuous_sqrt.continuousAt.tendsto.comp hC2
@@ -786,7 +786,7 @@ theorem o54_bilinear_eos_basin_and_four_fifths_witness :
       have hτ_sq : τ ^ 2 = δ / (24 * K) := by
         dsimp only [τ]; rw [div_pow, Real.sq_sqrt (div_nonneg hδ.le (by positivity))]; ring
       refine ⟨![2 / 3 + τ, τ], ![2 / 3 - τ, -τ], ?_, ?_, ?_⟩
-      · simp [bilinB, bilinearBeta, dotProduct, Fin.sum_univ_two]; ring_nf; nlinarith [hτ_pos]
+      · simp [bilinB, bilinearBeta, dotProduct, Fin.sum_univ_two]; ring_nf; linarith [sq_pos_of_pos hτ_pos]
       · simp [bilinearImb, dotProduct, Fin.sum_univ_two]; ring_nf; linarith
       · have hAeq : bilinA 3 (![2 / 3 + τ, τ] : Fin 2 → ℝ) (![2 / 3 - τ, -τ] : Fin 2 → ℝ) = 4 / 3 := by
           simp [bilinA, bilinearAlpha, dotProduct, Fin.sum_univ_two]; ring
