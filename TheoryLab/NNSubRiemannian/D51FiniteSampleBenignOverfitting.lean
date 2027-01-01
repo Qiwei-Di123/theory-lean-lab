@@ -1062,7 +1062,8 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
   have hfit : X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y := by
     calc X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y))
         = (X₁ * X₁ᵀ + X₂ * X₂ᵀ).mulVec (A⁻¹.mulVec y) := by
-            simp only [Matrix.add_mulVec, Matrix.mulVec_mulVec]
+            rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec (v := A⁻¹.mulVec y),
+              ← Matrix.mulVec_mulVec (v := A⁻¹.mulVec y)]
       _ = A.mulVec (A⁻¹.mulVec y) := by show (X₁ * X₁ᵀ + X₂ * X₂ᵀ).mulVec (A⁻¹.mulVec y) = (X₂ * X₂ᵀ + X₁ * X₁ᵀ).mulVec (A⁻¹.mulVec y); rw [add_comm]
       _ = y := by rw [Matrix.mulVec_mulVec, hA_r, Matrix.one_mulVec]
   -- Lower bound `G = Z₁ᵀ A₂⁻¹ Z₁ ⪰ (n / (3 S_k)) I_k`
@@ -1276,7 +1277,10 @@ theorem blt_deterministic_excess_risk {n k q : ℕ}
           mul_le_mul_of_nonneg_left hspike_noise (by positivity)
       _ = 54 * ((k : ℝ) + 2 * Real.sqrt ((k : ℝ) * sε) + 2 * sε) / (n : ℝ) := by
           have hsimp : (9 * S_k ^ 2 / (n : ℝ) ^ 2) * (6 * (n : ℝ) / S_k ^ 2) = 54 / (n : ℝ) := by
-            field_simp [hn_pos.ne', hS_pos.ne']; norm_num
+            calc (9 * S_k ^ 2 / (n : ℝ) ^ 2) * (6 * (n : ℝ) / S_k ^ 2)
+                = (54 / (n : ℝ)) * (S_k ^ 2 / S_k ^ 2) * ((n : ℝ) / (n : ℝ)) := by ring
+              _ = 54 / (n : ℝ) := by
+                  rw [div_self (pow_ne_zero 2 hS_pos.ne'), div_self hn_pos.ne']; ring
           rw [← mul_assoc, hsimp]; ring
   -- Bound 4: Tail variance via `htail_noise` + `tr(B) ≤ (4 / S_k²) tr(X₂ Σ₂ X₂ᵀ)` + `htail_tr`!
   have hV2 : ∑ j : Fin q, s₂ j * b₂_var j ^ 2 ≤
@@ -1516,7 +1520,7 @@ private lemma y1_sampleCov_opNormLe {n k : ℕ} (hn : 1 ≤ n) {S_k : ℝ} (hS_p
       rw [this]; exact mul_nonneg (inv_nonneg.mpr hn_pos.le) (euclNormSq_nonneg _)
     rw [hAe, dotProduct_smul, smul_eq_mul] at hlo
     have he' : dotProduct e e = 1 := he
-    rw [he', mul_one] at hlo hhi; exact ⟨hlo, hhi⟩
+    rw [he', mul_one] at hlo; rw [he', mul_one, he, mul_one] at hhi; exact ⟨hlo, hhi⟩
   have hsq_op : euclNormSq ((D48WishartRidge.sampleCov n k Y₁).mulVec v) ≤ (6 / S_k ^ 2) ^ 2 * euclNormSq v := by
     set g := Qᵀ.mulVec v
     have hg_sq : euclNormSq g = euclNormSq v := by
@@ -1872,9 +1876,9 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
       _ = ENNReal.ofReal (Real.exp (-sε)) := by
             simp [lintegral_const, measure_univ]
   -- Assemble union bound on `μ (Goodᶜ) ≤ 2 e^{-s₁t} + 3 e^{-s₂t} + 2 e^{-sε}`!
-  let E1 := Prod.fst ⁻¹' G1ᶜ
-  let E2a := (Prod.fst ∘ Prod.snd) ⁻¹' G2aᶜ
-  let E2b := (Prod.fst ∘ Prod.snd) ⁻¹' G2bᶜ
+  let E1 : Set ((Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ)) := Prod.fst ⁻¹' G1ᶜ
+  let E2a : Set ((Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ)) := (Prod.fst ∘ Prod.snd) ⁻¹' G2aᶜ
+  let E2b : Set ((Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ)) := (Prod.fst ∘ Prod.snd) ⁻¹' G2bᶜ
   have hE1_m : μ E1 ≤ ENNReal.ofReal (2 * Real.exp (-s₁t)) := by
     have hm : μ E1 = stdGaussMeasure (n * k) G1ᶜ := by
       dsimp only [μ, E1]; rw [Measure.prod_apply_symm (hG1_meas.compl.preimage measurable_fst)]
