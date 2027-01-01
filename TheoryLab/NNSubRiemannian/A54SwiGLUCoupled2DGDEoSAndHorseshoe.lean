@@ -293,7 +293,7 @@ theorem signedCondSelGradS_at_optU {s : ℝ} (hs : s ≠ 0) :
     have hA := (hp.mul hs1).sub_const 1
     have hB := hp.mul hs2
     exact (((hA.pow 2).add (hB.pow 2)).const_mul (1 / 4 : ℝ)).congr_deriv
-      (by simp only [Nat.cast_ofNat, pow_one]; ring)
+      (by simp only [Pi.mul_apply]; norm_num; ring)
   rw [signedCondSelGradP_at_optU hs, zero_mul, zero_add] at hcomp_deriv
   have hrhs_deriv : HasDerivAt (fun τ : ℝ => (1 / 4 : ℝ) / (1 + Real.exp (2 * τ)))
       (-(1 / 2 : ℝ) * Real.exp (2 * s) / (1 + Real.exp (2 * s)) ^ 2) s := by
