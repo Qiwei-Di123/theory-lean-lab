@@ -305,7 +305,11 @@ theorem factoredBalStep_large_eta_chaos {p r : ℝ} (hr : 0 < r) (hrp : r < p) :
   have hδs_pos : 0 < δs := Real.log_pos ((one_lt_div hr).mpr hrp)
   have hxs_pos : 0 < xs := Real.sqrt_pos.mpr hδs_pos
   have hxs_sq : xs ^ 2 = δs := Real.sq_sqrt hδs_pos.le
-  have hsig_eq : selSigmoid (xs ^ 2) = π := by rw [hxs_sq]; exact selSigmoid_eq_at_log hp hr
+  have hsig_eq : selSigmoid (xs ^ 2) = π := by
+    rw [hxs_sq]; unfold selSigmoid; dsimp only [δs, π]
+    rw [Real.exp_neg, Real.exp_log (div_pos hp hr)]
+    field_simp [hp.ne', hr.ne']
+    ring
   have hsig_strict : StrictMono selSigmoid := fun x y hxy => by
     unfold selSigmoid
     have hexp : Real.exp (-y) < Real.exp (-x) := Real.exp_lt_exp.mpr (by linarith)
@@ -405,13 +409,14 @@ theorem factoredDup_imbalance_supercrit_blowup {p r η α w : ℝ}
   intro st' imb imb'
   have hEq : imb' = (1 - (η * (selSigmoid (α * w) - p / (p + r))) ^ 2) * imb :=
     (factoredDup_discrete_imbalance_step p r η α w).1
-  have hcoeff : 1 - (η * (selSigmoid (α * w) - p / (p + r))) ^ 2 < -1 := by linarith
+  set c := 1 - (η * (selSigmoid (α * w) - p / (p + r))) ^ 2
+  have hcoeff : c < -1 := by dsimp only [c]; linarith
   have himb_ne : imb ≠ 0 := sub_ne_zero.mpr hne
   have himb_sq : 0 < imb ^ 2 := sq_pos_of_ne_zero himb_ne
-  refine ⟨by rw [hEq]; nlinarith, ?_⟩
-  rw [hEq, abs_mul, abs_of_neg (by linarith)]
+  refine ⟨by rw [hEq, show c * imb * imb = c * imb ^ 2 by ring]; nlinarith only [hcoeff, himb_sq], ?_⟩
+  rw [hEq, abs_mul, abs_of_neg (by linarith : c < 0)]
   have habs_pos : 0 < |imb| := abs_pos.mpr himb_ne
-  nlinarith
+  nlinarith only [hcoeff, habs_pos]
 
 /-! ### 4. Concrete Witness (`m48_factored_chaos_and_decay_witness`, `p = 3, r = 1`) -/
 
@@ -428,7 +433,7 @@ theorem m48_factored_chaos_and_decay_witness :
       factoredBalStep 3 1 20 x ≠ x ∧
       factoredBalStep 3 1 20 (factoredBalStep 3 1 20 x) ≠ x ∧
       factoredBalStep 3 1 20 x ≠ factoredBalStep 3 1 20 (factoredBalStep 3 1 20 x)) ∧
-    (let st' := factoredDupGDStep 3 1 10 (2, 0)
+    (let st' := factoredDupGDStep 3 1 10 (2, 0);
       (st'.1 ^ 2 - st'.2 ^ 2) * ((2 : ℝ) ^ 2 - 0 ^ 2) < 0 ∧
       |(2 : ℝ) ^ 2 - 0 ^ 2| < |st'.1 ^ 2 - st'.2 ^ 2|) := by
   have hlog3 : Real.log 3 ≠ 0 := (Real.log_pos (by norm_num : (1 : ℝ) < 3)).ne'
