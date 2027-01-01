@@ -136,7 +136,8 @@ lemma bcAmsState_invariants {d n T : ℕ} {g : Fin n → (Fin d → ℝ) → (Fi
               |(1 - β₁) * g (ω ⟨t, ht⟩) (bcAmsRun g β₁ β₂ ε η x₀ ω t).x i| := abs_add_le _ _
           _ = β₁ * |(bcAmsRun g β₁ β₂ ε η x₀ ω t).m i| +
               (1 - β₁) * |g (ω ⟨t, ht⟩) (bcAmsRun g β₁ β₂ ε η x₀ ω t).x i| := by
-              rw [abs_mul β₁, abs_of_nonneg hβ1_0, abs_mul (1 - β₁), abs_of_nonneg (by linarith)]
+              have h1mb : 0 ≤ 1 - β₁ := by linarith
+              rw [abs_mul β₁, abs_of_nonneg hβ1_0, abs_mul (1 - β₁), abs_of_nonneg h1mb]
           _ ≤ β₁ * ((1 - β₁ ^ t) * G) + (1 - β₁) * G :=
               add_le_add (mul_le_mul_of_nonneg_left hm hβ1_0)
                 (mul_le_mul_of_nonneg_left hg (by linarith))
@@ -235,7 +236,7 @@ lemma sum_pow_succ_le {β : ℝ} (h0 : 0 ≤ β) (h1 : β < 1) (T : ℕ) :
 
 /-! ### 2. Global Non-Convex Stochastic Bias-Corrected Non-Delayed `AMSGrad` -/
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 2000000 in
 /-- **Global Non-Convex Stochastic Bias-Corrected Non-Delayed `AMSGrad` (`FULL_TARGET`)**:
 For ALL `d, n, T ≥ 1`, `β₁, β₂ ∈ [0, 1)`, `ε > 0`, `η > 0`, ANY lower-bounded `L`-smooth
 (possibly non-convex) `f`, and ANY finite-sum unbiased oracle `g` with `|g_j(x)_i| ≤ G` and
@@ -997,7 +998,8 @@ theorem rkk_bc_adam_wrong_way_drift :
             rw [hv_eq, (rkkSeq_mod m).2.2]; linarith [hm_prev.1]
           have hv1_ge : 111 / 16 ≤ v1 := by dsimp only [v1]; rw [hm.1]; linarith
           have hd_pos : 0 < 1 - (1 / 4 : ℝ) ^ (3 * (m + 1) + 1) := by
-            have := pow_lt_one₀ (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) (Nat.succ_ne_zero (3 * (m + 1)))
+            have hlt : (1 / 4 : ℝ) ^ (3 * (m + 1) + 1) < 1 :=
+              pow_lt_one₀ (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) (by omega)
             linarith
           have hd_le : 1 - (1 / 4 : ℝ) ^ (3 * (m + 1) + 1) ≤ 1 := by linarith [hpow_pos (3 * (m + 1) + 1)]
           rw [show vt1 = v1 / (1 - (1 / 4 : ℝ) ^ (3 * (m + 1) + 1)) from rfl, le_div_iff₀ hd_pos]
