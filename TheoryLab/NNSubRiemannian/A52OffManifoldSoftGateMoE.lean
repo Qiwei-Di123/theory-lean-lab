@@ -240,13 +240,13 @@ lemma softMoeGDIter_succ (η : ℝ) (st₀ : ℝ × ℝ × ℝ × ℝ) (k : ℕ)
     softMoeGDIter η st₀ (k + 1) = softMoeGDStep η (softMoeGDIter η st₀ k) :=
   Function.iterate_succ_apply' (softMoeGDStep η) k st₀
 
+set_option maxHeartbeats 800000 in
 /-- **Global Off-Manifold Asymmetric Coupled Soft-Gate MoE Convergence**:
 For ALL `0 < η ≤ 1`, ALL `(r₀, β₀) ∈ ℝ × (0, ∞)` (arbitrary huge collapse bias `r₀`!),
 and ALL `(w₀, w₁) ∈ [0, 1] × [-1, 0]` (incl. `w₀ = w₁ = 0` and arbitrary `w₀ + w₁ ≠ 0`):
 - Box `{0 ≤ w₀ ≤ 1, -1 ≤ w₁ ≤ 0}` preserved ∀ `k` (strict interior ∀ `k ≥ 1`);
 - `u_k = r_k + β_k → +∞`, `v_k = r_k - β_k → -∞`, `β_k → +∞`, `β_k - |r_k| → +∞`;
 - `w₀(k) → +1`, `w₁(k) → -1`, and `softMoeSwitchLoss → 0`! -/
-set_option maxHeartbeats 800000 in
 theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
     (hη0 : 0 < η) (hη1 : η ≤ 1) (hβ0 : 0 < β0)
     (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
@@ -563,11 +563,11 @@ theorem softMoe_off_manifold_global_conv {η r0 β0 w0 w1 : ℝ}
 
 /-! ### 3. Exact Off-Manifold Two-Sided `Θ(1/k)` Rate (`0 < η ≤ 1/4`) -/
 
+set_option maxHeartbeats 800000 in
 /-- **Two-Sided Off-Manifold `Θ(1/k)` Softmax-Router Saturation Rate**:
 For ALL `0 < η ≤ 1/4`, ALL `(r₀, β₀) ∈ ℝ × (0, ∞)`, and ALL `(w₀, w₁) ∈ [0, 1] × [-1, 0]`:
 - Global lower bound: `∀ k, 1 / (4 * (1 + exp(r₀ + β₀) + 8 * η * k)) ≤ L_k`;
 - Global upper bound: `∃ C > 0, ∀ k, L_k ≤ C / (k + 1)`! -/
-set_option maxHeartbeats 800000 in
 theorem softMoe_off_manifold_two_sided_inv_k_rate {η r0 β0 w0 w1 : ℝ}
     (hη0 : 0 < η) (hη1 : η ≤ 1 / 4) (hβ0 : 0 < β0)
     (hw0_lo : 0 ≤ w0) (hw0_hi : w0 ≤ 1) (hw1_lo : -1 ≤ w1) (hw1_hi : w1 ≤ 0) :
