@@ -262,55 +262,44 @@ private lemma abStep2_local_contraction {μ : ℝ} (hμ1 : 1 < μ) (hμ2 : μ < 
   -- Step 1: On the compact box `|A - u₁| ≤ 1, |B| ≤ 1`, prove `|F A B - F A 0| ≤ L_B * |B|`!
   have hF_lipB : ∃ LB : ℝ, 0 ≤ LB ∧ ∀ A B : ℝ, |A - u₁| ≤ 1 → |B| ≤ 1 →
       |F A B - F A 0| ≤ LB * |B| := by
-    have hderiv_B : ∀ A B : ℝ, HasDerivAt (fun b => F A b) (deriv (fun b => F A b) B) B := fun A B => by
-      have hd : DifferentiableAt ℝ (fun b => F A b) B := by
-        dsimp only [F, abStep]; fun_prop
-      exact hd.hasDerivAt
-    have hcont_d : Continuous (fun p : ℝ × ℝ => deriv (fun b => F p.1 b) p.2) := by
-      have hcl : ∀ A B : ℝ, deriv (fun b => F A b) B =
-          let R := A - B - μ
-          let A1 := (1 - R) ^ 2 * A
-          let B1 := (1 + R) ^ 2 * B
-          let R1 := A1 - B1 - μ
-          let dA1 := 2 * (1 - R) * A
-          let dB1 := -2 * (1 + R) * B + (1 + R) ^ 2
-          let dR1 := dA1 - dB1
-          2 * (1 - R1) * (-dR1) * A1 + (1 - R1) ^ 2 * dA1 := fun A B => by
-        refine HasDerivAt.deriv ?_
-        have hR : HasDerivAt (fun b => A - b - μ) (-1) B := by
-          simpa using ((hasDerivAt_const B A).sub (hasDerivAt_id B)).sub_const μ
-        have hA1 : HasDerivAt (fun b => (1 - (A - b - μ)) ^ 2 * A) (2 * (1 - (A - B - μ)) * A) B := by
-          refine (((hR.const_sub 1).pow 2).mul_const A).congr_deriv ?_; norm_num; ring
-        have hB1 : HasDerivAt (fun b => (1 + (A - b - μ)) ^ 2 * b)
-            (-2 * (1 + (A - B - μ)) * B + (1 + (A - B - μ)) ^ 2) B := by
-          refine (((hR.const_add 1).pow 2).mul (hasDerivAt_id B)).congr_deriv ?_
-          dsimp only [id]; norm_num; ring
-        have hR1 : HasDerivAt (fun b => (1 - (A - b - μ)) ^ 2 * A - (1 + (A - b - μ)) ^ 2 * b - μ)
-            (2 * (1 - (A - B - μ)) * A - (-2 * (1 + (A - B - μ)) * B + (1 + (A - B - μ)) ^ 2)) B :=
-          (hA1.sub hB1).sub_const μ
-        exact (((hR1.const_sub 1).pow 2).mul hA1).congr_deriv (by norm_num; ring)
-      have heq : (fun p : ℝ × ℝ => deriv (fun b => F p.1 b) p.2) = fun p =>
-          let R := p.1 - p.2 - μ
-          let A1 := (1 - R) ^ 2 * p.1
-          let B1 := (1 + R) ^ 2 * p.2
-          let R1 := A1 - B1 - μ
-          let dA1 := 2 * (1 - R) * p.1
-          let dB1 := -2 * (1 + R) * p.2 + (1 + R) ^ 2
-          let dR1 := dA1 - dB1
-          2 * (1 - R1) * (-dR1) * A1 + (1 - R1) ^ 2 * dA1 := funext fun p => hcl p.1 p.2
-      rw [heq]; fun_prop
+    let dFPoly : ℝ → ℝ → ℝ := fun A B =>
+      let R := A - B - μ
+      let A1 := (1 - R) ^ 2 * A
+      let B1 := (1 + R) ^ 2 * B
+      let R1 := A1 - B1 - μ
+      let dA1 := 2 * (1 - R) * A
+      let dB1 := -2 * (1 + R) * B + (1 + R) ^ 2
+      let dR1 := dA1 - dB1
+      2 * (1 - R1) * (-dR1) * A1 + (1 - R1) ^ 2 * dA1
+    have hcl : ∀ A B : ℝ, HasDerivAt (fun b => F A b) (dFPoly A B) B := fun A B => by
+      have hR : HasDerivAt (fun b => A - b - μ) (-1) B := by
+        simpa using ((hasDerivAt_const B A).sub (hasDerivAt_id B)).sub_const μ
+      have hA1 : HasDerivAt (fun b => (1 - (A - b - μ)) ^ 2 * A) (2 * (1 - (A - B - μ)) * A) B := by
+        refine (((hR.const_sub 1).pow 2).mul_const A).congr_deriv ?_; norm_num
+      have hB1 : HasDerivAt (fun b => (1 + (A - b - μ)) ^ 2 * b)
+          (-2 * (1 + (A - B - μ)) * B + (1 + (A - B - μ)) ^ 2) B := by
+        refine (((hR.const_add 1).pow 2).mul (hasDerivAt_id B)).congr_deriv ?_
+        dsimp only [id]; norm_num
+      have hR1 : HasDerivAt (fun b => (1 - (A - b - μ)) ^ 2 * A - (1 + (A - b - μ)) ^ 2 * b - μ)
+          (2 * (1 - (A - B - μ)) * A - (-2 * (1 + (A - B - μ)) * B + (1 + (A - B - μ)) ^ 2)) B :=
+        (hA1.sub hB1).sub_const μ
+      exact (((hR1.const_sub 1).pow 2).mul hA1).congr_deriv (by dsimp only [dFPoly]; norm_num)
+    have hcont_d : Continuous (fun p : ℝ × ℝ => |dFPoly p.1 p.2|) := by
+      dsimp only [dFPoly]; fun_prop
     let box : Set (ℝ × ℝ) := Set.Icc (u₁ - 1) (u₁ + 1) ×ˢ Set.Icc (-1) 1
     have hcomp : IsCompact box := isCompact_Icc.prod isCompact_Icc
     have hne : box.Nonempty := ⟨(u₁, 0), ⟨⟨by linarith, by linarith⟩, ⟨by norm_num, by norm_num⟩⟩⟩
-    obtain ⟨pmax, _, hpmax⟩ := hcomp.exists_isMaxOn hne hcont_d.norm.continuousOn
-    refine ⟨‖deriv (fun b => F pmax.1 b) pmax.2‖, norm_nonneg _, fun A B hA hB => ?_⟩
+    obtain ⟨pmax, _, hpmax⟩ := hcomp.exists_isMaxOn hne hcont_d.continuousOn
+    refine ⟨|dFPoly pmax.1 pmax.2|, abs_nonneg _, fun A B hA hB => ?_⟩
     have hmem : ∀ b ∈ Set.Icc (-1 : ℝ) 1, (A, b) ∈ box := fun b hb =>
       ⟨⟨by linarith [(abs_le.mp hA).1], by linarith [(abs_le.mp hA).2]⟩, hb⟩
+    have hbd : ∀ b ∈ Set.Icc (-1 : ℝ) 1, ‖dFPoly A b‖ ≤ |dFPoly pmax.1 pmax.2| := fun b hb => by
+      rw [Real.norm_eq_abs]; exact hpmax (hmem b hb)
     have h := (convex_Icc (-1 : ℝ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f := fun b => F A b) (f' := fun b => deriv (fun b' => F A b') b)
-      (C := ‖deriv (fun b => F pmax.1 b) pmax.2‖)
-      (fun b _ => (hderiv_B A b).hasDerivWithinAt)
-      (fun b hb => hpmax (hmem b hb))
+      (f := fun b => F A b) (f' := fun b => dFPoly A b)
+      (C := |dFPoly pmax.1 pmax.2|)
+      (fun b _ => (hcl A b).hasDerivWithinAt)
+      hbd
       (⟨by norm_num, by norm_num⟩ : (0 : ℝ) ∈ Set.Icc (-1) 1)
       (⟨(abs_le.mp hB).1, (abs_le.mp hB).2⟩)
     simpa [Real.norm_eq_abs] using h
