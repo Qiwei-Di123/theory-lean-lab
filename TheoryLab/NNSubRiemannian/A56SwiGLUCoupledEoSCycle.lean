@@ -661,11 +661,11 @@ lemma silu_family_enclosure {s sLo sHi emLo emHi gLo gHi : ℝ}
 
 /-! ### 4. Integer `s = 2` 2D Hessian EoS Shift Witness -/
 
+set_option maxHeartbeats 1600000 in
 /-- **Concrete `s = 2, η = 11/20` Counterexample to Naive 1D `SwiGLU` EoS Criterion**:
 At `s = 2, c* = √(condSelOptU 2)`, `silu 2 < 20/11 = 1/η` (so `|1 - η H_cc| < 1`), yet
 the off-diagonal coupling `H_cs > 0` lifts the true 2D Hessian eigenvalue strictly past `2 / η`
 (`1 - η * λ_max(H) < -1`)! -/
-set_option maxHeartbeats 1600000 in
 theorem condSel_2d_hess_exceeds_1d_eos_s2 :
     let cStar := Real.sqrt (condSelOptU 2)
     let a := condSelHessCC cStar 2
@@ -772,11 +772,38 @@ theorem condSel_2d_hess_exceeds_1d_eos_s2 :
           (cStar ^ 2 * silu 2 - 1) * siluDeriv2 2 + cStar ^ 2 * silu (-2) * siluDeriv2 2)
         ≤ (cStar ^ 2 / 2) * (70 / 100) := mul_le_mul_of_nonneg_left hsum (div_nonneg (sq_nonneg _) (by norm_num))
       _ ≤ 20 / 100 := by linarith
+  have hd_nn : 0 ≤ d := by
+    dsimp only [d, condSelHessSS]; rw [hsddm_eq]
+    have h1a : (10907 / 10000 : ℝ) ^ 2 ≤ siluDeriv 2 ^ 2 :=
+      pow_le_pow_left₀ (by norm_num) hsdp_lo 2
+    have h1 : (557 / 1000 : ℝ) * (10907 / 10000) ^ 2 ≤ cStar ^ 2 * (siluDeriv 2 ^ 2 + siluDeriv (-2) ^ 2) :=
+      mul_le_mul hc2_lo (by linarith [sq_nonneg (siluDeriv (-2))]) (by positivity) (sq_nonneg _)
+    have hcs_lo : (981 / 1000 : ℝ) ≤ cStar ^ 2 * silu 2 :=
+      le_trans (by norm_num) (mul_le_mul hc2_lo hsp_lo (by norm_num) (sq_nonneg _))
+    have h2 : -(2 / 100 : ℝ) ≤ (cStar ^ 2 * silu 2 - 1) * siluDeriv2 2 := by
+      rcases le_or_gt 0 (cStar ^ 2 * silu 2 - 1) with hp | hn
+      · linarith [mul_nonneg hp (by linarith : 0 ≤ siluDeriv2 2)]
+      · have hm1 : (cStar ^ 2 * silu 2 - 1) * (51 / 1000) ≤ (cStar ^ 2 * silu 2 - 1) * siluDeriv2 2 :=
+          mul_le_mul_of_nonpos_left hsdd_hi hn.le
+        linarith
+    have h3 : -(1 / 100 : ℝ) ≤ cStar ^ 2 * silu (-2) * siluDeriv2 2 := by
+      have hpos : 0 ≤ -(cStar ^ 2 * silu (-2)) := by
+        have := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg cStar) (by linarith : silu (-2) ≤ 0); linarith
+      have hle : -(cStar ^ 2 * silu (-2)) ≤ (558 / 1000) * (23842 / 100000) := by
+        have hm := mul_le_mul hc2_hi (show -silu (-2) ≤ 23842 / 100000 by linarith) (by linarith) (by norm_num)
+        linarith
+      have hm := mul_le_mul hle hsdd_hi (by linarith) (by norm_num)
+      linarith
+    exact mul_nonneg (div_nonneg (sq_nonneg _) (by norm_num)) (by linarith)
   have h1d_stab : |1 - (11 / 20 : ℝ) * a| < 1 := abs_lt.mpr ⟨by linarith, by linarith⟩
   have h2d_inst : 1 - (11 / 20 : ℝ) * lmax < -1 := by
-    have hta : 0 < 40 / 11 - a := by linarith
-    have htd : 0 < 40 / 11 - d := by linarith
-    have hprod : (40 / 11 - a) * (40 / 11 - d) < b ^ 2 := by nlinarith
+    have hta : 0 < 40 / 11 - a := by linarith [ha_hi]
+    have htd : 0 < 40 / 11 - d := by linarith [hd_hi]
+    have hprod : (40 / 11 - a) * (40 / 11 - d) < b ^ 2 := by
+      have h1 : (40 / 11 - a) * (40 / 11 - d) ≤ (40 / 11 - 35231 / 10000) * (40 / 11) :=
+        mul_le_mul (by linarith [ha_lo]) (by linarith [hd_nn]) htd.le (by norm_num)
+      have h2 : (76 / 100 : ℝ) ^ 2 ≤ b ^ 2 := pow_le_pow_left₀ (by norm_num) hb_lo 2
+      linarith [show (40 / 11 - 35231 / 10000 : ℝ) * (40 / 11) < (76 / 100) ^ 2 by norm_num]
     have hsq_gt : (80 / 11 - (a + d)) ^ 2 < (a - d) ^ 2 + 4 * b ^ 2 := by nlinarith
     have hrt_gt : 80 / 11 - (a + d) < Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2) := by
       have hpos : 0 < 80 / 11 - (a + d) := by linarith
@@ -814,9 +841,9 @@ lemma hasFDerivAt_condSelGDStep (η : ℝ) (p : ℝ × ℝ) :
     refine hraw.congr_fderiv (ContinuousLinearMap.ext fun ⟨u, v⟩ => ?_)
     simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-      Function.comp_apply, Pi.mul_apply, Pi.sub_apply,
+      Function.comp_apply, Pi.mul_apply,
       smul_eq_mul, condSelHessCC, condSelHessCS]
-    ring
+    dsimp only; ring
   have hgs : HasFDerivAt (fun q : ℝ × ℝ => condSelGradS q.1 q.2)
       (condSelHessCS p.1 p.2 • ContinuousLinearMap.fst ℝ ℝ ℝ +
        condSelHessSS p.1 p.2 • ContinuousLinearMap.snd ℝ ℝ ℝ) p := by
@@ -1051,8 +1078,8 @@ private lemma step_and_jac_bounds {c s cLo cHi sLo sHi spLo spHi smLo smHi
           (c ^ 2 * silu s - 1) * siluDeriv2 s + c ^ 2 * silu (-s) * siluDeriv2 s ≤ hssHi by linarith [hA.2])
     linarith [hG.1]
 
-/-- Helper proving `‖J₂(p)‖_∞ ≤ 97/100` and `T(p) ∈ B₁` for every `p ∈ B₀` at `η = 3/5`. -/
 set_option maxHeartbeats 1600000 in
+/-- Helper proving `‖J₂(p)‖_∞ ≤ 97/100` and `T(p) ∈ B₁` for every `p ∈ B₀` at `η = 3/5`. -/
 private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
     (hp : p ∈ Metric.closedBall ((63356 / 100000 : ℝ), (194455 / 100000 : ℝ)) (1 / 500)) :
     let T := condSelGDStep (3 / 5)
@@ -1131,8 +1158,8 @@ private lemma b0_jac_and_step_bounds {p : ℝ × ℝ}
     have h2 : |b1 * b0 + d1 * d0| ≤ 91 / 100 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
     linarith
 
-/-- Center check: `dist (T^[2] p_c) p_c ≤ 5 / 100000` at `p_c = (63356/100000, 194455/100000)`. -/
 set_option maxHeartbeats 1600000 in
+/-- Center check: `dist (T^[2] p_c) p_c ≤ 5 / 100000` at `p_c = (63356/100000, 194455/100000)`. -/
 private lemma center_disp_le :
     let pc : ℝ × ℝ := (63356 / 100000, 194455 / 100000)
     dist ((condSelGDStep (3 / 5))^[2] pc) pc ≤ 5 / 100000 := by
@@ -1208,11 +1235,13 @@ private lemma center_disp_le :
       linarith
     have hB_lo : (82961 / 100000 : ℝ) ^ 2 * ((198712 / 100000 * (1 - 879441 / 1000000)) *
         ((1 - 879441 / 1000000) * (198712 / 100000 * (879437 / 1000000) - 1))) ≤ p1.1 ^ 2 * silu (-p1.2) * siluDeriv (-p1.2) := by
-      rw [mul_assoc]; exact mul_le_mul hp1c2_lo hprod_lo (by norm_num) (sq_nonneg _)
+      rw [mul_assoc (p1.1 ^ 2) (silu (-p1.2)) (siluDeriv (-p1.2))]
+      exact mul_le_mul hp1c2_lo hprod_lo (by norm_num) (sq_nonneg _)
     have hB_hi : p1.1 ^ 2 * silu (-p1.2) * siluDeriv (-p1.2) ≤ (82962 / 100000 : ℝ) ^ 2 *
         ((198713 / 100000 * (1 - 879437 / 1000000)) *
         ((1 - 879437 / 1000000) * (198713 / 100000 * (879441 / 1000000) - 1))) := by
-      rw [mul_assoc]; exact mul_le_mul hp1c2_hi hprod_hi (by linarith) (by norm_num)
+      rw [mul_assoc (p1.1 ^ 2) (silu (-p1.2)) (siluDeriv (-p1.2))]
+      exact mul_le_mul hp1c2_hi hprod_hi (by linarith) (by norm_num)
     norm_num at hA hB_lo hB_hi
     rw [abs_le]; constructor <;> nlinarith only [hp1_s.1, hp1_s.2, hp1c2_lo, hp1c2_hi, hA.1, hA.2, hB_lo, hB_hi]
   change dist (condSelGDStep (3 / 5) p1) pc ≤ 5 / 100000
