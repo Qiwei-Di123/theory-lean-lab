@@ -10005,3 +10005,22 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MATCHES`）**：
   - 双轴标签：8 条代数/投影/导数引理 = **`IDENTITY` / `EXACT_INSTANCE`**；16 条核心动力学定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`o58_bilinear_horseshoe_and_blowup_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-2`** 同步登记 `O58` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。
+
+---
+
+## `A54` `SwiGLU` 固定门控 `η silu(s) = 2` 三分支马蹄混沌与亚逃逸 3 周期、二维耦合离散 GD 无驻点与强制 EoS 过冲、两步逃逸及错号跨零反例 (`A54SwiGLUCoupled2DGDEoSAndHorseshoe.lean`, `🟢 VERIFIED`, 347 个 Lean 文件 / 8,092 个 Lake 任务)
+- **验证凭证**：commit `2c1f653` · CI run `53159201732` / job `164615664494`（`3m56s`）· `lake build` **`8092/8092` 成功**（`A54SwiGLUCoupled2DGDEoSAndHorseshoe` **`13s`**，`TheoryLab` **`4.7s`**，**0 errors, 0 warnings in `A54`, 0 `sorry`**）· `check_integrity.py` 通过（`347` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4411 declarations (visited 79675 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**14/14** 条 `A54SwiGLUCoupled` 公开声明全部干净）。
+- **一句话白话**：直接把 `O58` 的马蹄混沌与逃逸相图搬到真实 `SwiGLU` 门控网络上，并把 `A53` 的单步分析升级为二维耦合离散 GD 结构定理：**（1）对任意学习率 `η > 0` 和目标 `μ > 0`，总存在门控 `s > 0` 使 `η silu(s) = μ`，从而 `SwiGLU` 读出层 GD 在 `η silu(s) = 2` 处精确拥有完整三分支马蹄（一切无穷三元符号串与一切最小周期 `p ≥ 1`），在 `17/10` 处拥有亚逃逸最小 3 周期，在 `> 2` 处峰点一步爆破；（2）用 10 行链式法则证出最优读出曲线上的门控梯度恒为 `-(1/2) e^{2s}/(1+e^{2s})² < 0`，并由仿射性推出 `c² ≤ optU(s)` 时 `∂L/∂s < 0`——由此严格排除一切有限非零驻点与一切收敛到有限 `(c*, s*)` 的耦合二维离散 GD 轨迹，并证明任何正门控周期轨道必在某一步严格过冲 `c_t² > optU(s_t)`（精准解释了数值观测到的 `η = 1/2` 耦合二维 period-2 EoS 极限环 `(0.7570, 2.2635) ↔ (0.6114, 2.2376)`！）；（3）错号分支 `negCondSelLoss` 同样无任何非零有限驻点，且标准步长 `η = 1/2` 从 `(c₀, s₀) = (2, -1)` 出发仅 **1 步**就跨过 `s = 0`（打破了 `A49` 连续梯度流的永久陷阱！）；正号分支从 `(c₀, 0)`（`0 < c₀ ≤ 1, 0 < η ≤ 1`）出发保证两步持续上升 `0 < s₁ ≤ 1/4, L₁ < 1/4, s₁ < s₂`。**
+- **成立前提与透明边界披露（`MATCHES`）**：
+  - 三分支马蹄、亚逃逸 3 周期与 `η silu(s) = 2` 逃逸阈值严格属于固定门控 `s` 的读出层 GD（`condSelReadoutStep`）；二维耦合 `condSelGDStep` 的极限环存在性与吸引域、小步长错号离散陷阱阈值、以及多特征/深层 `SwiGLU` 仍开放。
+  - `condSel_readout_mu_two_horseshoe` 中无穷符号跟踪给出 `c₀ ≥ 0`（`0 ∈ I₀`），而所有最小周期 `p ≥ 1` 均严格给出 `c₀ > 0`（`p = 1` 时显式选用不动点 `4`）。
+- **极简具体例子（`a54_swiglu_coupled_2d_and_horseshoe_witness`, `η = 1`）**：
+  - `∃ s > 0, silu s = 2`：存在 `c₀ > 0` 生成最小 3 周期与最小 4 周期读出轨道。
+  - `∃ s > 0, silu s = 17/10`：存在 `c₀ > 0` 生成严格有序的 3 周期轨道 `u₀ < u₁ < u₂, u₃ = u₀`。
+  - `∃ s > 0, silu s = 5/2`：峰点 1 步冲出 `9/2` 并 `u_t → +∞`。
+  - 错号跨零反例：`negCondSelGDStep (1/2) (2, -1)` 仅 1 步即得 `s₁ > 0`（对比 `A49` 连续梯度流 `s(t) < 0` 永久被困）。
+  - 耦合二维不收敛：`condSelGDStep 1` 从 `(1/2, 0)` 出发绝不可能收敛到任何 `c* ≠ 0` 的有限点 `(c*, s*)`。
+- **审阅结论（防作弊审计：`MATCHES`）**：
+  - 双轴标签：`signedCondSelGradP_at_optU`、`signedCondSelGradS_at_optU` = **`IDENTITY` / `EXACT_INSTANCE`**；10 条通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`negCondSel_discrete_escape_past_zero` = **`CONCRETE_INSTANCE` / `COUNTEREXAMPLE`**（针对仓库内部 `A49.swiglu_wrong_sign_trap_gf` 的朴素离散化）；`a54_swiglu_coupled_2d_and_horseshoe_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步登记 `A54` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。
+  - **本轮 50 分钟运行小结（`2027-01-01`）**：连续完成并全绿验真 **`O58`**（`O-2`, `8091/8091`, `29/29` axioms clean, `0` warnings, `MATCHES`）与 **`A54`**（`A-4`, `8092/8092`, `14/14` axioms clean, `0` warnings, `MATCHES`）；仓库推进至 **`347` Lean 文件、`4,411` 校验声明、`0 sorry`、`0` 自定义公理**。下轮按均匀轮换建议从 **`M` 支柱（`M47`：`factoredDup` 非平衡二维离散 GD / 平衡 `η_c` 周期-2）→ `D` 支柱（`D54`）** 继续推进！

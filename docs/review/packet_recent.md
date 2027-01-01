@@ -20,14 +20,120 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `59840cf`, committed `2027-01-01 15:15:20 +0000`)
-- **Generated**: `2027-01-01 15:21 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 346 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `346` Lean files (`366,237` lines), **`2532`** public `theorem` declarations, **`1854`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=62 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2c1f653`, committed `2027-01-01 15:31:33 +0000`)
+- **Generated**: `2027-01-01 15:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 347 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `347` Lean files (`366,929` lines), **`2545`** public `theorem` declarations, **`1855`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=62 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A54` — A54 (`A-4` | `A48 × A49 × A53 × O58`): — `SwiGLU` `η silu(s) = 2` Full 3-Branch Horseshoe & Sub-Escape Period-3, — Coupled 2D Discrete-GD No-Stationary-Point Law, Forced EoS Oversh
+*File*: `TheoryLab/NNSubRiemannian/A54SwiGLUCoupled2DGDEoSAndHorseshoe.lean` (692 lines | 13 theorems, 1 lemmas, 0 defs)
+
+```lean
+theorem condSel_exists_s_for_target_mu {η μ : ℝ} (hη : 0 < η) (hμ : 0 < μ) :
+    ∃ s : ℝ, 0 < s ∧ η * silu s = μ
+
+theorem condSel_readout_escape_threshold_iff {η s : ℝ} (hη : 0 < η) (hs : 0 < s) :
+    let ζ := η * silu s
+    let α := condSelAlpha s
+    let u := fun c₀ t => ζ * α * ((condSelReadoutStep η s)^[t] c₀) ^ 2
+    (4 * (1 + ζ) ^ 3 - 27 * (2 + ζ) = (ζ - 2) * (2 * ζ + 5) ^ 2) ∧
+    (ζ ≤ 2 → ∀ c₀, 0 ≤ u c₀ 0 → u c₀ 0 ≤ 2 + ζ → ∀ t, 0 ≤ u c₀ t ∧ u c₀ t ≤ 2 + ζ) ∧
+    (∀ c₀, 2 + ζ < u c₀ 0 →
+      Tendsto (u c₀) atTop atTop ∧
+      Tendsto (fun t => condSelLoss ((condSelReadoutStep η s)^[t] c₀) s) atTop atTop) ∧
+    (2 < ζ → ∀ c₀, u c₀ 0 = (1 + ζ) / 3 →
+      2 + ζ < u c₀ 1 ∧ Tendsto (u c₀) atTop atTop)
+
+theorem condSel_readout_mu_two_horseshoe {η s : ℝ} (_hη : 0 < η) (hs : 0 < s)
+    (hμ2 : η * silu s = 2) :
+    let α := condSelAlpha s
+    let u := fun c₀ t => 2 * α * ((condSelReadoutStep η s)^[t] c₀) ^ 2
+    (∀ σ : ℕ → Fin 3, ∃ c₀ : ℝ, 0 ≤ c₀ ∧ ∀ t : ℕ, u c₀ t ∈ horseInt (σ t)) ∧
+    (∀ p : ℕ, 0 < p → ∃ c₀ : ℝ, 0 < c₀ ∧
+      u c₀ p = u c₀ 0 ∧ ∀ k : ℕ, 0 < k → k < p → u c₀ k ≠ u c₀ 0)
+
+theorem condSel_readout_subtwo_period3 {η s : ℝ} (_hη : 0 < η) (hs : 0 < s)
+    (hμ : η * silu s = 17 / 10) :
+    let α := condSelAlpha s
+    let u := fun c₀ t => (17 / 10) * α * ((condSelReadoutStep η s)^[t] c₀) ^ 2
+    ∃ c₀ : ℝ, 0 < c₀ ∧
+      u c₀ 0 ∈ Set.Ioo (1 / 5 : ℝ) (1 / 4) ∧
+      u c₀ 0 < u c₀ 1 ∧ u c₀ 1 < u c₀ 2 ∧ u c₀ 3 = u c₀ 0
+
+theorem signedCondSelGradS_at_optU {s : ℝ} (hs : s ≠ 0) :
+    signedCondSelGradS (condSelOptU s) s =
+      -(1 / 2 : ℝ) * Real.exp (2 * s) / (1 + Real.exp (2 * s)) ^ 2 ∧
+    signedCondSelGradS (condSelOptU s) s < 0
+
+theorem condSelGradS_neg_of_le_optU {c s : ℝ} (hc : c ≠ 0) (hs : 0 < s)
+    (hle : c ^ 2 ≤ condSelOptU s) :
+    condSelGradS c s < 0
+
+theorem condSel_no_finite_stationary_point {c s : ℝ} (hc : c ≠ 0) :
+    ¬ (condSelGradC c s = 0 ∧ condSelGradS c s = 0)
+
+theorem condSel_coupled_no_conv_finite {η c_star s_star : ℝ} (hη : 0 < η) (hc_star : c_star ≠ 0)
+    (p₀ : ℝ × ℝ)
+    (hlim : Tendsto (fun t => (condSelGDStep η)^[t] p₀) atTop (nhds (c_star, s_star))) :
+    False
+
+theorem condSel_coupled_periodic_must_overshoot {η : ℝ} (hη : 0 < η) {p : ℕ} (hp : 0 < p)
+    (p₀ : ℝ × ℝ)
+    (hper : (condSelGDStep η)^[p] p₀ = p₀)
+    (hc : ∀ t < p, ((condSelGDStep η)^[t] p₀).1 ≠ 0)
+    (hs : ∀ t < p, 0 < ((condSelGDStep η)^[t] p₀).2) :
+    (∑ t ∈ Finset.range p,
+      condSelGradS ((condSelGDStep η)^[t] p₀).1 ((condSelGDStep η)^[t] p₀).2 = 0) ∧
+    (∃ t < p, condSelOptU ((condSelGDStep η)^[t] p₀).2 <
+      ((condSelGDStep η)^[t] p₀).1 ^ 2)
+
+theorem negCondSel_no_finite_stationary_point {c s : ℝ} (hc : c ≠ 0) :
+    ¬ (negCondSelGradC c s = 0 ∧ negCondSelGradS c s = 0)
+
+theorem negCondSel_discrete_escape_past_zero :
+    let p₁ := negCondSelGDStep (1 / 2) (2, -1)
+    0 < p₁.2
+
+theorem condSel_coupled_phase0_two_step_escape {η c₀ : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1) (hc0 : 0 < c₀) (hc1 : c₀ ≤ 1) :
+    let p₁ := condSelGDStep η (c₀, 0)
+    let p₂ := condSelGDStep η p₁
+    p₁.1 = c₀ ∧ p₁.2 = η * c₀ ^ 2 / 4 ∧ 0 < p₁.2 ∧ p₁.2 ≤ 1 / 4 ∧
+    condSelLoss p₁.1 p₁.2 < 1 / 4 ∧ p₁.2 < p₂.2
+
+theorem a54_swiglu_coupled_2d_and_horseshoe_witness :
+    (∃ s > 0, silu s = 2 ∧
+      (∃ c₀ > 0,
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[3] c₀) ^ 2 = 2 * condSelAlpha s * c₀ ^ 2 ∧
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[1] c₀) ^ 2 ≠ 2 * condSelAlpha s * c₀ ^ 2 ∧
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[2] c₀) ^ 2 ≠ 2 * condSelAlpha s * c₀ ^ 2) ∧
+      (∃ c₀ > 0,
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[4] c₀) ^ 2 = 2 * condSelAlpha s * c₀ ^ 2 ∧
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[1] c₀) ^ 2 ≠ 2 * condSelAlpha s * c₀ ^ 2 ∧
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[2] c₀) ^ 2 ≠ 2 * condSelAlpha s * c₀ ^ 2 ∧
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[3] c₀) ^ 2 ≠ 2 * condSelAlpha s * c₀ ^ 2)) ∧
+    (∃ s > 0, silu s = 17 / 10 ∧
+      ∃ c₀ > 0,
+        (17 / 10) * condSelAlpha s * c₀ ^ 2 <
+          (17 / 10) * condSelAlpha s * ((condSelReadoutStep 1 s)^[1] c₀) ^ 2 ∧
+        (17 / 10) * condSelAlpha s * ((condSelReadoutStep 1 s)^[1] c₀) ^ 2 <
+          (17 / 10) * condSelAlpha s * ((condSelReadoutStep 1 s)^[2] c₀) ^ 2 ∧
+        (17 / 10) * condSelAlpha s * ((condSelReadoutStep 1 s)^[3] c₀) ^ 2 =
+          (17 / 10) * condSelAlpha s * c₀ ^ 2) ∧
+    (∃ s > 0, silu s = 5 / 2 ∧
+      ∃ c₀ : ℝ,
+        (9 / 2 : ℝ) < (5 / 2) * condSelAlpha s * ((condSelReadoutStep 1 s)^[1] c₀) ^ 2 ∧
+        Tendsto (fun t => (5 / 2) * condSelAlpha s * ((condSelReadoutStep 1 s)^[t] c₀) ^ 2)
+          atTop atTop) ∧
+    (0 < (negCondSelGDStep (1 / 2) (2, -1)).2) ∧
+    (∀ c_star s_star : ℝ, c_star ≠ 0 →
+      ¬ Tendsto (fun t => (condSelGDStep 1)^[t] (1 / 2, 0)) atTop (nhds (c_star, s_star)))
+
+```
 
 ### `O58` — O58 (`O-2` | `O52 × O54 × O55 × O57`): — Bilinear EoS Global Escape Threshold (`η z = 2`), Full 3-Branch Horseshoe, — Sub-Escape Period-3 Chaos, and 2D Unbalanced Triple-Exponentia
 *File*: `TheoryLab/NNSubRiemannian/O58BilinearHorseshoeAndBlowup.lean` (1216 lines | 18 theorems, 12 lemmas, 1 defs)
@@ -678,49 +784,5 @@ theorem o57_bilinear_unbalanced_phase_witness :
         (bilinearVecIter 1 (1 / 2) a₀ (-a₀) t).2) atTop atTop ∧
       Tendsto (fun t => bilinearSharp (bilinearVecIter 1 (1 / 2) a₀ (-a₀) t).1
         (bilinearVecIter 1 (1 / 2) a₀ (-a₀) t).2) atTop atTop)
-
-```
-
-### `D52` — D52 (`D-1` | `D38 × D40 × D41 × D50`): — All-`K` Exact Sequential-Unlocking Discrete GD, Sharp `w₀ ≤ (1 + √K)/2` Ceiling, — and Complete Zero-Hypothesis `K = 2` Discharge of `D50` 
-*File*: `TheoryLab/NNSubRiemannian/D52AllKStaircaseDiscreteAndOvershoot.lean` (543 lines | 4 theorems, 5 lemmas, 0 defs)
-
-```lean
-theorem staircase_all_K_discrete_sequential_unlock {K : ℕ} (hK : 1 ≤ K) {η : ℝ}
-    (hη0 : 0 < η) (hηK : η < 1 / ((K : ℝ) ^ 2)) :
-    let w : ℕ → Fin K → ℝ := fun t => (stairGDStep (fun _ => 1) η)^[t] (fun _ => 0)
-    ∀ t : ℕ, t ≤ K →
-      (∀ k : Fin K, t ≤ k.val → w t k = 0) ∧
-      (∀ k : Fin K, k.val < t → 0 < w t k ∧ w t k ≤ (t : ℝ) * (η * (K : ℝ)) ∧ w t k < 1)
-
-theorem staircase_all_K_gf_w0_ceiling {K : ℕ} (hK : 0 < K)
-    {w : ℝ → Fin K → ℝ}
-    (hode : ∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
-    (hw0 : ∀ i : Fin K, w 0 i = 0) (t : ℝ) (ht : 0 ≤ t) :
-    w t ⟨0, hK⟩ ≤ (1 + Real.sqrt (K : ℝ)) / 2
-
-theorem staircase_k2_gf_discharges_d50 {w : ℝ → Fin 2 → ℝ}
-    (hode : ∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t)
-    (hw0 : ∀ i : Fin 2, w 0 i = 0)
-    (hnn : ∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) :
-    let L : ℝ → ℝ := fun t => staircaseLoss (fun _ => 1) (w t)
-    (∀ t ≥ 0, w t 0 ≤ 5 / 4 ∧ w t 1 ≤ 5 / 4 ∧ prefixProdW (w t) 1 ≤ 1) ∧
-    (∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ L T ≤ 1 / 8 ∧
-      (∀ t ≥ T, L t ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25))) ∧
-      Tendsto L atTop (𝓝 0) ∧
-      (∀ i : Fin 2, Tendsto (fun t => w t i) atTop (𝓝 1)))
-
-theorem d52_staircase_witness :
-    (let w : ℕ → Fin 4 → ℝ := fun t => (stairGDStep (fun _ => 1) (1 / 32))^[t] (fun _ => 0)
-     w 1 1 = 0 ∧ w 1 2 = 0 ∧ w 1 3 = 0 ∧ 0 < w 1 0 ∧ w 1 0 < 1 ∧
-     w 2 2 = 0 ∧ w 2 3 = 0 ∧ 0 < w 2 1 ∧ w 2 1 < 1 ∧
-     w 3 3 = 0 ∧ 0 < w 3 2 ∧ w 3 2 < 1 ∧
-     0 < w 4 3 ∧ w 4 3 < 1) ∧
-    (1 + Real.sqrt (4 : ℝ)) / 2 = 3 / 2 ∧
-    (∀ w : ℝ → Fin 2 → ℝ,
-      (∀ t : ℝ, ∀ i : Fin 2, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
-      (∀ i : Fin 2, w 0 i = 0) →
-      (∀ t ≥ 0, ∀ i : Fin 2, 0 ≤ w t i) →
-      ∃ T : ℝ, 0 ≤ T ∧ T ≤ 100 ∧ staircaseLoss (fun _ => 1) (w T) ≤ 1 / 8 ∧
-        ∀ t ≥ T, staircaseLoss (fun _ => 1) (w t) ≤ (1 / 8 : ℝ) * Real.exp (-((2 * (t - T)) / 25)))
 
 ```

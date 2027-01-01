@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `59840cf`, committed `2027-01-01 15:15:20 +0000`)
-- **Generated**: `2027-01-01 15:21 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 346 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `346` Lean files (`366,237` lines), **`2532`** public `theorem` declarations, **`1854`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=53 (Architecture) | `O`=62 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2c1f653`, committed `2027-01-01 15:31:33 +0000`)
+- **Generated**: `2027-01-01 15:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 347 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `347` Lean files (`366,929` lines), **`2545`** public `theorem` declarations, **`1855`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=62 (Optimizers) | `D`=55 (Dynamics & Generalization) | `M`=50 (Macro Effective Theory) | Base=95
 
 ---
-## All 253 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 254 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (53 modules) ===
+## === Pillar `A` (54 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -10008,6 +10008,112 @@ theorem a53_swiglu_discrete_eos_witness :
       (negCondSelGDStep (1 / 2) (1, 0)).2 = -1 / 8 ∧
       1 / 8 < negCondSelLoss (negCondSelGDStep (1 / 2) (1, 0)).1
         (negCondSelGDStep (1 / 2) (1, 0)).2)
+
+```
+
+### `A54` — A54 (`A-4` | `A48 × A49 × A53 × O58`): — `SwiGLU` `η silu(s) = 2` Full 3-Branch Horseshoe & Sub-Escape Period-3, — Coupled 2D Discrete-GD No-Stationary-Point Law, Forced EoS Oversh
+*File*: `TheoryLab/NNSubRiemannian/A54SwiGLUCoupled2DGDEoSAndHorseshoe.lean` (692 lines | 13 theorems, 1 lemmas, 0 defs)
+
+```lean
+theorem condSel_exists_s_for_target_mu {η μ : ℝ} (hη : 0 < η) (hμ : 0 < μ) :
+    ∃ s : ℝ, 0 < s ∧ η * silu s = μ
+
+theorem condSel_readout_escape_threshold_iff {η s : ℝ} (hη : 0 < η) (hs : 0 < s) :
+    let ζ := η * silu s
+    let α := condSelAlpha s
+    let u := fun c₀ t => ζ * α * ((condSelReadoutStep η s)^[t] c₀) ^ 2
+    (4 * (1 + ζ) ^ 3 - 27 * (2 + ζ) = (ζ - 2) * (2 * ζ + 5) ^ 2) ∧
+    (ζ ≤ 2 → ∀ c₀, 0 ≤ u c₀ 0 → u c₀ 0 ≤ 2 + ζ → ∀ t, 0 ≤ u c₀ t ∧ u c₀ t ≤ 2 + ζ) ∧
+    (∀ c₀, 2 + ζ < u c₀ 0 →
+      Tendsto (u c₀) atTop atTop ∧
+      Tendsto (fun t => condSelLoss ((condSelReadoutStep η s)^[t] c₀) s) atTop atTop) ∧
+    (2 < ζ → ∀ c₀, u c₀ 0 = (1 + ζ) / 3 →
+      2 + ζ < u c₀ 1 ∧ Tendsto (u c₀) atTop atTop)
+
+theorem condSel_readout_mu_two_horseshoe {η s : ℝ} (_hη : 0 < η) (hs : 0 < s)
+    (hμ2 : η * silu s = 2) :
+    let α := condSelAlpha s
+    let u := fun c₀ t => 2 * α * ((condSelReadoutStep η s)^[t] c₀) ^ 2
+    (∀ σ : ℕ → Fin 3, ∃ c₀ : ℝ, 0 ≤ c₀ ∧ ∀ t : ℕ, u c₀ t ∈ horseInt (σ t)) ∧
+    (∀ p : ℕ, 0 < p → ∃ c₀ : ℝ, 0 < c₀ ∧
+      u c₀ p = u c₀ 0 ∧ ∀ k : ℕ, 0 < k → k < p → u c₀ k ≠ u c₀ 0)
+
+theorem condSel_readout_subtwo_period3 {η s : ℝ} (_hη : 0 < η) (hs : 0 < s)
+    (hμ : η * silu s = 17 / 10) :
+    let α := condSelAlpha s
+    let u := fun c₀ t => (17 / 10) * α * ((condSelReadoutStep η s)^[t] c₀) ^ 2
+    ∃ c₀ : ℝ, 0 < c₀ ∧
+      u c₀ 0 ∈ Set.Ioo (1 / 5 : ℝ) (1 / 4) ∧
+      u c₀ 0 < u c₀ 1 ∧ u c₀ 1 < u c₀ 2 ∧ u c₀ 3 = u c₀ 0
+
+theorem signedCondSelGradS_at_optU {s : ℝ} (hs : s ≠ 0) :
+    signedCondSelGradS (condSelOptU s) s =
+      -(1 / 2 : ℝ) * Real.exp (2 * s) / (1 + Real.exp (2 * s)) ^ 2 ∧
+    signedCondSelGradS (condSelOptU s) s < 0
+
+theorem condSelGradS_neg_of_le_optU {c s : ℝ} (hc : c ≠ 0) (hs : 0 < s)
+    (hle : c ^ 2 ≤ condSelOptU s) :
+    condSelGradS c s < 0
+
+theorem condSel_no_finite_stationary_point {c s : ℝ} (hc : c ≠ 0) :
+    ¬ (condSelGradC c s = 0 ∧ condSelGradS c s = 0)
+
+theorem condSel_coupled_no_conv_finite {η c_star s_star : ℝ} (hη : 0 < η) (hc_star : c_star ≠ 0)
+    (p₀ : ℝ × ℝ)
+    (hlim : Tendsto (fun t => (condSelGDStep η)^[t] p₀) atTop (nhds (c_star, s_star))) :
+    False
+
+theorem condSel_coupled_periodic_must_overshoot {η : ℝ} (hη : 0 < η) {p : ℕ} (hp : 0 < p)
+    (p₀ : ℝ × ℝ)
+    (hper : (condSelGDStep η)^[p] p₀ = p₀)
+    (hc : ∀ t < p, ((condSelGDStep η)^[t] p₀).1 ≠ 0)
+    (hs : ∀ t < p, 0 < ((condSelGDStep η)^[t] p₀).2) :
+    (∑ t ∈ Finset.range p,
+      condSelGradS ((condSelGDStep η)^[t] p₀).1 ((condSelGDStep η)^[t] p₀).2 = 0) ∧
+    (∃ t < p, condSelOptU ((condSelGDStep η)^[t] p₀).2 <
+      ((condSelGDStep η)^[t] p₀).1 ^ 2)
+
+theorem negCondSel_no_finite_stationary_point {c s : ℝ} (hc : c ≠ 0) :
+    ¬ (negCondSelGradC c s = 0 ∧ negCondSelGradS c s = 0)
+
+theorem negCondSel_discrete_escape_past_zero :
+    let p₁ := negCondSelGDStep (1 / 2) (2, -1)
+    0 < p₁.2
+
+theorem condSel_coupled_phase0_two_step_escape {η c₀ : ℝ}
+    (hη0 : 0 < η) (hη1 : η ≤ 1) (hc0 : 0 < c₀) (hc1 : c₀ ≤ 1) :
+    let p₁ := condSelGDStep η (c₀, 0)
+    let p₂ := condSelGDStep η p₁
+    p₁.1 = c₀ ∧ p₁.2 = η * c₀ ^ 2 / 4 ∧ 0 < p₁.2 ∧ p₁.2 ≤ 1 / 4 ∧
+    condSelLoss p₁.1 p₁.2 < 1 / 4 ∧ p₁.2 < p₂.2
+
+theorem a54_swiglu_coupled_2d_and_horseshoe_witness :
+    (∃ s > 0, silu s = 2 ∧
+      (∃ c₀ > 0,
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[3] c₀) ^ 2 = 2 * condSelAlpha s * c₀ ^ 2 ∧
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[1] c₀) ^ 2 ≠ 2 * condSelAlpha s * c₀ ^ 2 ∧
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[2] c₀) ^ 2 ≠ 2 * condSelAlpha s * c₀ ^ 2) ∧
+      (∃ c₀ > 0,
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[4] c₀) ^ 2 = 2 * condSelAlpha s * c₀ ^ 2 ∧
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[1] c₀) ^ 2 ≠ 2 * condSelAlpha s * c₀ ^ 2 ∧
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[2] c₀) ^ 2 ≠ 2 * condSelAlpha s * c₀ ^ 2 ∧
+        2 * condSelAlpha s * ((condSelReadoutStep 1 s)^[3] c₀) ^ 2 ≠ 2 * condSelAlpha s * c₀ ^ 2)) ∧
+    (∃ s > 0, silu s = 17 / 10 ∧
+      ∃ c₀ > 0,
+        (17 / 10) * condSelAlpha s * c₀ ^ 2 <
+          (17 / 10) * condSelAlpha s * ((condSelReadoutStep 1 s)^[1] c₀) ^ 2 ∧
+        (17 / 10) * condSelAlpha s * ((condSelReadoutStep 1 s)^[1] c₀) ^ 2 <
+          (17 / 10) * condSelAlpha s * ((condSelReadoutStep 1 s)^[2] c₀) ^ 2 ∧
+        (17 / 10) * condSelAlpha s * ((condSelReadoutStep 1 s)^[3] c₀) ^ 2 =
+          (17 / 10) * condSelAlpha s * c₀ ^ 2) ∧
+    (∃ s > 0, silu s = 5 / 2 ∧
+      ∃ c₀ : ℝ,
+        (9 / 2 : ℝ) < (5 / 2) * condSelAlpha s * ((condSelReadoutStep 1 s)^[1] c₀) ^ 2 ∧
+        Tendsto (fun t => (5 / 2) * condSelAlpha s * ((condSelReadoutStep 1 s)^[t] c₀) ^ 2)
+          atTop atTop) ∧
+    (0 < (negCondSelGDStep (1 / 2) (2, -1)).2) ∧
+    (∀ c_star s_star : ℝ, c_star ≠ 0 →
+      ¬ Tendsto (fun t => (condSelGDStep 1)^[t] (1 / 2, 0)) atTop (nhds (c_star, s_star)))
 
 ```
 
