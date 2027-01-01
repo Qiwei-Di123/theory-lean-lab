@@ -445,7 +445,7 @@ theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
     have hstep2 : tr (3 * k + 2) =
         ((tr (3 * k + 1)).1 - η * (-1) / (Real.sqrt vB + ε), vB) := by
       change adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 1 + 1) = _
-      rw [adam1DNd]; dsimp only
+      rw [adam1DNd]
       rw [hg1, show adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 1) = tr (3 * k + 1) from rfl, hstep1]
       rw [show (1 / 4 : ℝ) * vA + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB by dsimp only [vB]; ring]
     have hstep3 : tr (3 * (k + 1)) =
@@ -453,7 +453,7 @@ theorem rkk_adam_nondelayed_wrong_way_drift {ε η x₀ v₀ : ℝ}
           vB / 4 + 3 / 4) := by
       have : 3 * (k + 1) = 3 * k + 2 + 1 := by omega
       rw [this]; change adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 2 + 1) = _
-      rw [adam1DNd]; dsimp only
+      rw [adam1DNd]
       rw [hg2, show adam1DNd rkkSeq (1 / 4) ε η x₀ v₀ (3 * k + 2) = tr (3 * k + 2) from rfl, hstep2]
       rw [show (1 / 4 : ℝ) * vB + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB / 4 + 3 / 4 by ring]
     set vC := vB / 4 + 3 / 4
@@ -555,7 +555,7 @@ theorem rkk_amsgrad_rescue {ε η x₀ v₀ : ℝ}
     have hstep2 : tr (3 * k + 2) =
         ((tr (3 * k + 1)).1 - η * (-1) / (Real.sqrt vhA + ε), vB, vhA) := by
       change amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 1 + 1) = _
-      rw [amsgrad1D]; dsimp only
+      rw [amsgrad1D]
       rw [hg1, show amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 1) = tr (3 * k + 1) from rfl, hstep1]
       have h2 : (1 / 4 : ℝ) * vA + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vB := by dsimp only [vB]; ring
       rw [h2, hvhB]
@@ -563,7 +563,7 @@ theorem rkk_amsgrad_rescue {ε η x₀ v₀ : ℝ}
         ((tr (3 * k + 2)).1 - η * (-1) / (Real.sqrt vhA + ε), vC, vhA) := by
       have : 3 * (k + 1) = 3 * k + 2 + 1 := by omega
       rw [this]; change amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 2 + 1) = _
-      rw [amsgrad1D]; dsimp only
+      rw [amsgrad1D]
       rw [hg2, show amsgrad1D rkkSeq (1 / 4) ε η x₀ v₀ v₀ (3 * k + 2) = tr (3 * k + 2) from rfl, hstep2]
       have h3 : (1 / 4 : ℝ) * vB + (1 - 1 / 4) * (-1 : ℝ) ^ 2 = vC := by dsimp only [vC]; ring
       rw [h3, hvhC]
@@ -845,11 +845,11 @@ lemma amsgrad_m_sum_le_g_sum {d n T : ℕ} (g : Fin n → (Fin d → ℝ) → (F
       ← Fin.sum_univ_eq_sum_range (fun t => sqNorm (amsRun g β₁ β₂ ε η x₀ ω (t + 1)).m) T] at h1
   nlinarith
 
+set_option maxHeartbeats 800000 in
 /-- **Global Non-Convex Stochastic Delayed-`AMSGrad` Convergence (`∀ d, n, T ≥ 1, β₁, β₂ ∈ [0, 1), ε > 0`)**:
 For ANY lower-bounded `L`-smooth (possibly non-convex!) loss `f` and ANY finite-sum unbiased oracle `g`
 with `|g_j(x)_i| ≤ G` and variance `≤ σ²`, causal delayed-`AMSGrad` achieves the exact non-asymptotic
 `O(1 / (η T) + η σ²)` stationarity rate! -/
-set_option maxHeartbeats 400000 in
 theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
     (hn : 0 < n) (hT : 0 < T)
     (f : (Fin d → ℝ) → ℝ) (gradF : (Fin d → ℝ) → (Fin d → ℝ))
@@ -937,14 +937,19 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
     have hdz : zOf ω (t.val + 1) - zt =
         (fun i => -η * (pt i * gt i)) + (fun i => α * η * (dpt i * st.m i)) := by
       ext i
-      have ht_lt : t.val < T := t.isLt
-      simp only [Pi.sub_apply, Pi.add_apply, zOf, pPrev, vhPrev, pOf, gt, pt, dpt, zt, st]
-      by_cases ht0 : t.val = 0
-      · rw [ht0]; simp only [amsRun, show (0 : ℕ) < T by omega, dite_true, amsStep, Pi.zero_apply, α]
-        field_simp [h1mβ_pos.ne']; ring
-      · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero ht0
-        rw [hk]; simp only [amsRun, show k + 1 < T by omega, dite_true, amsStep, α]
-        field_simp [h1mβ_pos.ne']; ring
+      have hstep : amsRun g β₁ β₂ ε η x₀ ω (t.val + 1) = amsStep g β₁ β₂ ε η st (ω t) := by
+        rw [amsRun]; simp only [t.isLt, dite_true]; rfl
+      have hpp1 : pPrev ω (t.val + 1) i = pt i := rfl
+      show (amsRun g β₁ β₂ ε η x₀ ω (t.val + 1)).x i -
+          α * η * (pPrev ω (t.val + 1) i * (amsRun g β₁ β₂ ε η x₀ ω (t.val + 1)).m i) -
+          (st.x i - α * η * (pPrev ω t.val i * st.m i)) =
+          -η * (pt i * gt i) + α * η * ((pPrev ω t.val i - pt i) * st.m i)
+      rw [hstep, hpp1]
+      change (st.x i - η * (pt i * (β₁ * st.m i + (1 - β₁) * gt i))) -
+          α * η * (pt i * (β₁ * st.m i + (1 - β₁) * gt i)) -
+          (st.x i - α * η * (pPrev ω t.val i * st.m i)) =
+          -η * (pt i * gt i) + α * η * ((pPrev ω t.val i - pt i) * st.m i)
+      dsimp only [α]; field_simp [h1mβ_pos.ne']; ring
     have hdesc := hL_desc zt (zOf ω (t.val + 1))
     rw [hdz] at hdesc
     have hsplit1 : vdot (gradF zt) ((fun i => -η * (pt i * gt i)) + (fun i => α * η * (dpt i * st.m i))) =
@@ -1053,7 +1058,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
         have : (α * η * (dpt i * st.m i)) ^ 2 = α ^ 2 * η ^ 2 * (dpt i ^ 2 * st.m i ^ 2) := by ring
         rw [this]
         have hprod : dpt i ^ 2 * st.m i ^ 2 ≤ pHi * dpt i * G ^ 2 :=
-          mul_le_mul hdsq hmsq (sq_nonneg _) (by positivity)
+          mul_le_mul hdsq hmsq (sq_nonneg _) (mul_nonneg hpHi_pos.le (hdpt_nn i))
         have := mul_le_mul_of_nonneg_left hprod (mul_nonneg (sq_nonneg α) (sq_nonneg η))
         linarith
       have hL2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ L / 2)
@@ -1106,7 +1111,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
             have hpT : pLo ≤ pOf ω (T - 1) i :=
               (amsPrec_bounds hε hG_nn (fun j => (hinv.2.2.1 j).1) (fun j => (hinv.2.2.1 j).2) i).1
             linarith
-        _ = (d : ℝ) * (pHi - pLo) := by simp
+        _ = (d : ℝ) * (pHi - pLo) := by simp [Finset.sum_const, nsmul_eq_mul]
     have hm_le := amsgrad_m_sum_le_g_sum g hβ1_0 hβ1_1 x₀ ω
     rw [htel_f] at hsum
     have hcoeff_m : 0 ≤ L ^ 2 * α ^ 2 * η ^ 3 * pHi ^ 4 / (2 * pLo) := by positivity
@@ -1371,7 +1376,9 @@ theorem amsgrad_delayed_deterministic_conv {d T : ℕ} (hT : 0 < T)
       ext ω; simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
       funext k; exact Fin.eq_zero (ω k)
     rw [huniq]; simp
-  simp_rw [hsing, sq, mul_zero, add_zero] at h
+  simp_rw [hsing] at h
+  have h0 : (0 : ℝ) ^ 2 = 0 := by norm_num
+  rw [h0, mul_zero, add_zero] at h
   exact h
 
 /-! ### Part 4: Concrete Non-Commuting, RKK & Non-Convex Stochastic Witnesses -/
@@ -1474,7 +1481,10 @@ theorem o53_stoch_adam_rkk_signgd_witness :
         rw [← sq_abs (Real.sin (y 1) - Real.sin (x 1)), ← sq_abs (y 1 - x 1)]
         exact pow_le_pow_left₀ (abs_nonneg _) (abs_sin_sub_sin_le' _ _) 2
       linarith)
-    (fun x i => by fin_cases i; · simp [g, gradF, Fin.sum_univ_two]; ring; · simp [g, gradF, Fin.sum_univ_two])
+    (fun x i => by
+      fin_cases i
+      · simp [g, gradF, Fin.sum_univ_two]; ring
+      · simp [g, gradF, Fin.sum_univ_two])
     (fun j x i => by
       fin_cases j <;> fin_cases i <;> simp [g]
       · rw [abs_le]; exact ⟨by linarith [Real.neg_one_le_sin (x 0)], by linarith [Real.sin_le_one (x 0)]⟩
