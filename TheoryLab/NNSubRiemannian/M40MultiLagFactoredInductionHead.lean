@@ -918,7 +918,92 @@ private lemma mlAdiff_term_neg {m : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ}
   rcases hex_lt with ⟨k, hk⟩
   exact sum_neg_of_nonpos (Finset.mem_univ k) hk (fun j _ => hterm_le j)
 
-set_option maxHeartbeats 1200000 in
+private lemma mlGradB_eq_mlCoef (m d : ℕ) (a : Fin m → ℝ) (β w : ℝ) :
+    mlGradB m d a β w =
+      (w / (m : ℝ)) * ∑ u : Fin m, ∑ k : Fin m, mlCoef m d a β w u k * mlSVal a u k := by
+  unfold mlGradB mlCoef; rfl
+
+private lemma mlGradA_eq_mlCoef (m d : ℕ) (a : Fin m → ℝ) (β w : ℝ) (Δ : Fin m) :
+    mlGradA m d a β w Δ =
+      (w * β / (m : ℝ)) * ∑ u : Fin m, ∑ k : Fin m,
+        mlCoef m d a β w u k * mlSValDeriv a Δ u k := by
+  unfold mlGradA mlCoef; rfl
+
+private lemma mlB_term_neg {m : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ}
+    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, by omega⟩) {c : Fin m → Fin m → ℝ}
+    (hc_sum_zero : ∀ u : Fin m, ∑ k : Fin m, c u k = 0)
+    (hc_off_pos : ∀ u k : Fin m, k ≠ u → 0 < c u k) (u : Fin m) :
+    ∑ k : Fin m, c u k * mlSVal a u k < 0 := by
+  have hm_pos : 0 < m := by omega
+  have hshift : ∑ k : Fin m, c u k * mlSVal a u k =
+      ∑ k : Fin m, c u k * (mlSVal a u k - mlSVal a u u) := by
+    have : ∑ k : Fin m, c u k * (mlSVal a u k - mlSVal a u u) =
+        (∑ k : Fin m, c u k * mlSVal a u k) - (∑ k : Fin m, c u k) * mlSVal a u u := by
+      rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun k _ => by ring
+    rw [this, hc_sum_zero u, zero_mul, sub_zero]
+  rw [hshift, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ u), sub_self, mul_zero,
+    zero_add]
+  have hne : (Finset.univ.erase u).Nonempty := by
+    by_cases h0 : u.val = 0
+    · exact ⟨⟨1, by omega⟩, Finset.mem_erase.mpr
+        ⟨fun h => by have hv : (1 : ℕ) = u.val := congrArg Fin.val h; omega, Finset.mem_univ _⟩⟩
+    · exact ⟨⟨0, hm_pos⟩, Finset.mem_erase.mpr
+        ⟨fun h => by have hv : (0 : ℕ) = u.val := congrArg Fin.val h; omega, Finset.mem_univ _⟩⟩
+  rcases hne with ⟨k₀, hk₀⟩
+  exact sum_neg_of_nonpos hk₀
+    (mul_neg_of_pos_of_neg (hc_off_pos u k₀ (Finset.ne_of_mem_erase hk₀))
+      (sub_neg.mpr (mlSVal_diag_gt_off hm_pos hdom (Finset.ne_of_mem_erase hk₀))))
+    (fun k hk => (mul_neg_of_pos_of_neg (hc_off_pos u k (Finset.ne_of_mem_erase hk))
+      (sub_neg.mpr (mlSVal_diag_gt_off hm_pos hdom (Finset.ne_of_mem_erase hk)))).le)
+
+private lemma mlPopCE_grad_signs_of_coef {m d : ℕ} (hm : 2 ≤ m) {a : Fin m → ℝ} {β w : ℝ}
+    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, by omega⟩) (hβ : 0 ≤ β) (hw : 0 ≤ w)
+    (c : Fin m → Fin m → ℝ)
+    (hc_sum_zero : ∀ u : Fin m, ∑ k : Fin m, c u k = 0)
+    (hc_diag_neg : ∀ u : Fin m, c u u < 0)
+    (hc_off_pos : ∀ u k : Fin m, k ≠ u → 0 < c u k) :
+    ((w / (m : ℝ)) * ∑ u : Fin m, ∑ k : Fin m, c u k * mlSVal a u k) ≤ 0 ∧
+    (0 < w → (w / (m : ℝ)) * ∑ u : Fin m, ∑ k : Fin m, c u k * mlSVal a u k < 0) ∧
+    ((w * β / (m : ℝ)) * ∑ u : Fin m, ∑ k : Fin m,
+      c u k * mlSValDeriv a ⟨0, by omega⟩ u k) ≤ 0 ∧
+    (0 < β → 0 < w → (w * β / (m : ℝ)) * ∑ u : Fin m, ∑ k : Fin m,
+      c u k * mlSValDeriv a ⟨0, by omega⟩ u k < 0) ∧
+    (0 < β → 0 < w → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
+      (w * β / (m : ℝ)) * ∑ u : Fin m, ∑ k : Fin m,
+        c u k * mlSValDeriv a ⟨0, by omega⟩ u k <
+      (w * β / (m : ℝ)) * ∑ u : Fin m, ∑ k : Fin m,
+        c u k * mlSValDeriv a Δ u k) := by
+  have hm_pos : 0 < m := by omega
+  have hm_r : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm_pos
+  have hB_t : ∀ u, ∑ k : Fin m, c u k * mlSVal a u k < 0 :=
+    mlB_term_neg hm hdom hc_sum_zero hc_off_pos
+  have hB_s : ∑ u : Fin m, ∑ k : Fin m, c u k * mlSVal a u k < 0 :=
+    sum_neg_of_nonpos (Finset.mem_univ ⟨0, hm_pos⟩) (hB_t ⟨0, hm_pos⟩) (fun u _ => (hB_t u).le)
+  have hA0_t : ∀ u, ∑ k : Fin m, c u k * mlSValDeriv a ⟨0, hm_pos⟩ u k < 0 :=
+    mlA0_term_neg (d := d) (β := β) (w := w) hm hc_diag_neg hc_off_pos
+  have hA0_s : ∑ u : Fin m, ∑ k : Fin m, c u k * mlSValDeriv a ⟨0, hm_pos⟩ u k < 0 :=
+    sum_neg_of_nonpos (Finset.mem_univ ⟨0, hm_pos⟩) (hA0_t ⟨0, hm_pos⟩) (fun u _ => (hA0_t u).le)
+  refine ⟨mul_nonpos_of_nonneg_of_nonpos (by positivity) hB_s.le,
+    fun hwp => mul_neg_of_pos_of_neg (by positivity) hB_s,
+    mul_nonpos_of_nonneg_of_nonpos (by positivity) hA0_s.le,
+    fun hβp hwp => mul_neg_of_pos_of_neg (by positivity) hA0_s,
+    fun hβp hwp Δ hΔ_ne => ?_⟩
+  have hdt : ∀ u, ∑ k : Fin m, c u k * (mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k) < 0 :=
+    mlAdiff_term_neg hm hdom hc_diag_neg hc_off_pos hΔ_ne
+  have hds : ∑ u : Fin m, ∑ k : Fin m,
+      c u k * (mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k) < 0 :=
+    sum_neg_of_nonpos (Finset.mem_univ ⟨0, hm_pos⟩) (hdt ⟨0, hm_pos⟩) (fun u _ => (hdt u).le)
+  have hsub : (w * β / (m : ℝ)) * (∑ u, ∑ k, c u k * mlSValDeriv a ⟨0, hm_pos⟩ u k) -
+      (w * β / (m : ℝ)) * (∑ u, ∑ k, c u k * mlSValDeriv a Δ u k) =
+      (w * β / (m : ℝ)) * ∑ u, ∑ k,
+        c u k * (mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k) := by
+    rw [← mul_sub, ← Finset.sum_sub_distrib]
+    congr 1; refine Finset.sum_congr rfl fun u _ => ?_
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  linarith [mul_neg_of_pos_of_neg (by positivity : 0 < w * β / (m : ℝ)) hds]
+
 /-- **M40 Theorem 2a (`mlPopCE_grad_signs_and_lag1_dominance`)**:
 For ALL `m ≥ 2`, `d > m`, lag profile `a` with `∀ Δ, a Δ ≤ a 0`, and `β, w ≥ 0`:
 1. `mlGradW < 0` unconditionally (even at `β = w = 0`!);
@@ -938,88 +1023,30 @@ theorem mlPopCE_grad_signs_and_lag1_dominance {m d : ℕ} (hm : 2 ≤ m) (hmd : 
   have hm_pos : 0 < m := by omega
   have hm_r : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm_pos
   have hΔp : ∀ u, 0 < mlDelta m d a β w u := fun u => (mlDelta_lower_and_pos hm_pos hmd hdom hβ u).2
-  have hc_sum_zero : ∀ u : Fin m, ∑ k : Fin m, mlCoef m d a β w u k = 0 :=
-    fun u => mlCoef_sum_zero hm_pos a β w u
-  have hc_diag_neg : ∀ u : Fin m, mlCoef m d a β w u u < 0 := fun u => by
-    unfold mlCoef; simp only [↓reduceIte]
-    exact mul_neg_of_pos_of_neg (mlAttn2_pos hm_pos a β u u) (ml_dLds_diag_neg_any hm hmd hdom hβ u)
-  have hc_off_pos : ∀ u k : Fin m, k ≠ u → 0 < mlCoef m d a β w u k := fun u k hk => by
-    unfold mlCoef; simp only [hk, ↓reduceIte]
-    exact mul_pos (mlAttn2_pos hm_pos a β u k)
-      (by linarith [mlOutQ_pos hm_pos hmd a β w u k, hΔp u])
   have hgW : mlGradW m d a β w < 0 := by
     unfold mlGradW
     have hs : ∑ u : Fin m, (-mlDelta m d a β w u) < 0 :=
       sum_neg_of_nonpos (Finset.mem_univ ⟨0, hm_pos⟩) (neg_neg_of_pos (hΔp ⟨0, hm_pos⟩))
         (fun u _ => (neg_neg_of_pos (hΔp u)).le)
     exact mul_neg_of_pos_of_neg (by positivity) hs
-  have hB_term_neg : ∀ u : Fin m, ∑ k : Fin m, mlCoef m d a β w u k * mlSVal a u k < 0 := fun u => by
-    have hshift : ∑ k : Fin m, mlCoef m d a β w u k * mlSVal a u k =
-        ∑ k : Fin m, mlCoef m d a β w u k * (mlSVal a u k - mlSVal a u u) := by
-      have : ∑ k : Fin m, mlCoef m d a β w u k * (mlSVal a u k - mlSVal a u u) =
-          (∑ k : Fin m, mlCoef m d a β w u k * mlSVal a u k) -
-          (∑ k : Fin m, mlCoef m d a β w u k) * mlSVal a u u := by
-        rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
-        exact Finset.sum_congr rfl fun k _ => by ring
-      rw [this, hc_sum_zero u, zero_mul, sub_zero]
-    rw [hshift, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ u), sub_self, mul_zero,
-      zero_add]
-    have hne : (Finset.univ.erase u).Nonempty := by
-      by_cases h0 : u.val = 0
-      · exact ⟨⟨1, by omega⟩, Finset.mem_erase.mpr
-          ⟨fun h => by have hv : (1 : ℕ) = u.val := congrArg Fin.val h; omega, Finset.mem_univ _⟩⟩
-      · exact ⟨⟨0, hm_pos⟩, Finset.mem_erase.mpr
-          ⟨fun h => by have hv : (0 : ℕ) = u.val := congrArg Fin.val h; omega, Finset.mem_univ _⟩⟩
-    rcases hne with ⟨k₀, hk₀⟩
-    exact sum_neg_of_nonpos hk₀
-      (mul_neg_of_pos_of_neg (hc_off_pos u k₀ (Finset.ne_of_mem_erase hk₀))
-        (sub_neg.mpr (mlSVal_diag_gt_off hm_pos hdom (Finset.ne_of_mem_erase hk₀))))
-      (fun k hk => (mul_neg_of_pos_of_neg (hc_off_pos u k (Finset.ne_of_mem_erase hk))
-        (sub_neg.mpr (mlSVal_diag_gt_off hm_pos hdom (Finset.ne_of_mem_erase hk)))).le)
-  have hB_sum_neg : ∑ u : Fin m, ∑ k : Fin m, mlCoef m d a β w u k * mlSVal a u k < 0 :=
-    sum_neg_of_nonpos (Finset.mem_univ ⟨0, hm_pos⟩) (hB_term_neg ⟨0, hm_pos⟩)
-      (fun u _ => (hB_term_neg u).le)
-  have hgB_pos : 0 < w → mlGradB m d a β w < 0 := fun hwp => by
-    change (w / (m : ℝ)) * ∑ u, ∑ k, mlCoef m d a β w u k * mlSVal a u k < 0
-    exact mul_neg_of_pos_of_neg (by positivity) hB_sum_neg
-  have hgB_nn : mlGradB m d a β w ≤ 0 := by
-    change (w / (m : ℝ)) * ∑ u, ∑ k, mlCoef m d a β w u k * mlSVal a u k ≤ 0
-    exact mul_nonpos_of_nonneg_of_nonpos (by positivity) hB_sum_neg.le
-  have hA0_term_neg : ∀ u : Fin m,
-      ∑ k : Fin m, mlCoef m d a β w u k * mlSValDeriv a ⟨0, hm_pos⟩ u k < 0 :=
-    mlA0_term_neg (d := d) (β := β) (w := w) hm hc_diag_neg hc_off_pos
-  have hA0_sum_neg : ∑ u : Fin m, ∑ k : Fin m,
-      mlCoef m d a β w u k * mlSValDeriv a ⟨0, hm_pos⟩ u k < 0 :=
-    sum_neg_of_nonpos (Finset.mem_univ ⟨0, hm_pos⟩) (hA0_term_neg ⟨0, hm_pos⟩)
-      (fun u _ => (hA0_term_neg u).le)
-  have hgA0_pos : 0 < β → 0 < w → mlGradA m d a β w ⟨0, hm_pos⟩ < 0 := fun hβp hwp => by
-    change (w * β / (m : ℝ)) * ∑ u, ∑ k, mlCoef m d a β w u k * mlSValDeriv a ⟨0, hm_pos⟩ u k < 0
-    exact mul_neg_of_pos_of_neg (by positivity) hA0_sum_neg
-  have hgA0_nn : mlGradA m d a β w ⟨0, hm_pos⟩ ≤ 0 := by
-    change (w * β / (m : ℝ)) * ∑ u, ∑ k, mlCoef m d a β w u k * mlSValDeriv a ⟨0, hm_pos⟩ u k ≤ 0
-    exact mul_nonpos_of_nonneg_of_nonpos (by positivity) hA0_sum_neg.le
-  have hgap : 0 < β → 0 < w → ∀ Δ : Fin m, Δ ≠ ⟨0, hm_pos⟩ →
-      mlGradA m d a β w ⟨0, hm_pos⟩ < mlGradA m d a β w Δ := fun hβp hwp Δ hΔ_ne => by
-    have hdiff_term_neg : ∀ u : Fin m, ∑ k : Fin m,
-        mlCoef m d a β w u k * (mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k) < 0 :=
-      mlAdiff_term_neg hm hdom hc_diag_neg hc_off_pos hΔ_ne
-    have hdiff_neg : ∑ u : Fin m, ∑ k : Fin m,
-        mlCoef m d a β w u k * (mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k) < 0 :=
-      sum_neg_of_nonpos (Finset.mem_univ ⟨0, hm_pos⟩) (hdiff_term_neg ⟨0, hm_pos⟩)
-        (fun u _ => (hdiff_term_neg u).le)
-    have heq : mlGradA m d a β w ⟨0, hm_pos⟩ - mlGradA m d a β w Δ =
-        (w * β / (m : ℝ)) * ∑ u : Fin m, ∑ k : Fin m,
-          mlCoef m d a β w u k * (mlSValDeriv a ⟨0, hm_pos⟩ u k - mlSValDeriv a Δ u k) := by
-      change (w * β / (m : ℝ)) * (∑ u, ∑ k, mlCoef m d a β w u k * mlSValDeriv a ⟨0, hm_pos⟩ u k) -
-        (w * β / (m : ℝ)) * (∑ u, ∑ k, mlCoef m d a β w u k * mlSValDeriv a Δ u k) = _
-      rw [← mul_sub, ← Finset.sum_sub_distrib]
-      congr 1; refine Finset.sum_congr rfl fun u _ => ?_
-      rw [← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun k _ => by ring
-    have hlt : mlGradA m d a β w ⟨0, hm_pos⟩ - mlGradA m d a β w Δ < 0 := by
-      rw [heq]; exact mul_neg_of_pos_of_neg (by positivity) hdiff_neg
-    linarith
-  exact ⟨hgW, hgB_nn, hgB_pos, hgA0_nn, hgA0_pos, hgap⟩
+  have hcore := mlPopCE_grad_signs_of_coef (d := d) hm hdom hβ hw (mlCoef m d a β w)
+    (fun u => mlCoef_sum_zero hm_pos a β w u)
+    (fun u => by
+      unfold mlCoef; simp only [↓reduceIte]
+      exact mul_neg_of_pos_of_neg (mlAttn2_pos hm_pos a β u u)
+        (ml_dLds_diag_neg_any hm hmd hdom hβ u))
+    (fun u k hk => by
+      unfold mlCoef; simp only [hk, ↓reduceIte]
+      exact mul_pos (mlAttn2_pos hm_pos a β u k)
+        (by linarith [mlOutQ_pos hm_pos hmd a β w u k, hΔp u]))
+  refine ⟨hgW, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [mlGradB_eq_mlCoef]; exact hcore.1
+  · intro hwp; rw [mlGradB_eq_mlCoef]; exact hcore.2.1 hwp
+  · rw [mlGradA_eq_mlCoef]; exact hcore.2.2.1
+  · intro hβp hwp; rw [mlGradA_eq_mlCoef]; exact hcore.2.2.2.1 hβp hwp
+  · intro hβp hwp Δ hΔ_ne
+    rw [mlGradA_eq_mlCoef, mlGradA_eq_mlCoef]
+    exact hcore.2.2.2.2 hβp hwp Δ hΔ_ne
 
 private lemma exp_le_quad_unit {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) :
     Real.exp x ≤ 1 + x + x ^ 2 := by
