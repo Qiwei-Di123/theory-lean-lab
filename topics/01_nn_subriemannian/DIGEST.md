@@ -9924,3 +9924,27 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`bilinearR_exact_step`、`abStep_R_eq`、`zero_loss_manifold_linear_stability_iff` = **`IDENTITY` / `EXACT_INSTANCE`**；其余 10 条通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**（限于双线性模型或显式不变 `p`-盒）；`o57_bilinear_unbalanced_phase_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-2`** 同步更新 `O57` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（任意大 `B₀` 盒外区域、非平衡 `ηz > 1` 全局动力学、及一般非循环 `O(d)` 旋转曲率精确谱半径 `iff` 仍开放）。
+
+---
+
+## `A53` 离散 GD `SwiGLU` 精确 `O55.balG` 同构、`1/η` EoS 阈值与损失下界、闭式 2-周期振荡与 Phase-0 符号二分 (`A53SwiGLUDiscreteGDAndEoS.lean`, `🟢 VERIFIED`, 343 个 Lean 文件 / 8,088 个 Lake 任务)
+- **验证凭证**：commit `be46824` · CI run `53147028389` / job `164577481865` · `lake build` **`8088/8088` 成功**（`A53SwiGLUDiscreteGDAndEoS` **`13s`**，`TheoryLab` **`4.2s`**，**0 errors, 0 `sorry`**, 1 条无害 unused-var 警告 `hs`）· `check_integrity.py` 通过（`343` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4348 declarations (visited 79543 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**16/16** 条 `A53SwiGLUDiscrete` 公理检查全部干净）。
+- **一句话白话**：直接打通 **`A-4`（`SwiGLU`）× `O-2`（`O55.balG` EoS 理论）**：在 `A48`/`A49` 的非配对平衡 `SwiGLU` 条件选择任务上，**（1）把读出梯度精确分解为 `∂L/∂c = c·silu(s)·(c²α(s) - 1)` 并把 `c*(s)` 处二阶曲率精确锁死为 `2 silu(s)`，进而发现固定 `s` 读出 GD 在变量代换 `u_t = η silu(s) α(s) c_t²` 下与双线性映射 `O55.balG(η silu(s))` 100% 恒等同构；（2）算出精确 EoS 阈值 `silu(s) = 1/η`（所有 `s ≥ max(2, 2/η)` 必超阈）以及停在阈下的损失硬下界 `(1/4)/(1+e^{5/(2η)})`（`s ≥ 2`）；（3）直接迁入 `O55` 证明 `1/2 < η silu(s) ≤ 1` 全局收敛，在 `1 < η silu(s)` 时证明无法收敛至最优解并显式构造带正超额损失的闭式 2-周期 EoS 极限环；（4）补齐精确 `s₀ = 0` 的 2D 离散 GD 单步 Phase-0 逃逸（`s₁ = ηc₀²/4 > 0, L₁ < 1/4`）与错符号陷阱（`s₁ = -ηc₀²/4 < 0, L₁ > 1/8`）。**
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - 精确 `balG` 同构、全局收敛与 2-周期极限环结论针对**固定 `s` 的 1D 读出 GD**（`c_{t+1} = c_t - η ∂L/∂c`），完整耦合多步 2D `(c_t, s_t)` 离散 GD 的全程轨迹与随机初始化多特征 `SwiGLU` 仍开放。
+  - `condSel_fixed_s_exact_period2_eos` 证了所有 `η silu(s) > 1` 的精确 2-周期轨道存在性（稳定性区间 `< √5 - 1` 由 `O52` 决定）；Phase-0 与错符号结论覆盖精确 `s₀ = 0` 的第 1 步。
+  - `condSel_fixed_s_no_opt_conv` 含 1 条无害 unused-var 警告 `hs`；`condSelAlpha_eq_inv_optU` 实际甚至不需要 `s > 0`。
+- **极简具体例子**：
+  - **同一点 `s = 2` 跨越 EoS 分界**：`η = 1/2` 时 `1/2 < (1/2) silu 2 < 1`（`O55` 全局收敛至最优解）；仅把步长微调到 `η = 3/5` 时 `(3/5) silu 2 > 1`，立刻出现精确闭式 2-周期振荡 `c₁ ↔ c₂` 且两点损失均严格高于 `(1/4)/(1+e⁴)`！
+  - **`s = 3, η = 1/2`**：`silu 3 > 2 = 1/η`，严格越过 EoS（`1 - η H_cc* < -1`）；`c₀ = 1, η = 1/2, s₀ = 0`：正符号第 1 步跳至 `s₁ = 1/8, L₁ < 1/4`，错符号跳至 `s₁ = -1/8, L₁ > 1/8`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：前 8 条恒等/阈值定理 = **`IDENTITY` / `EXACT_INSTANCE`**；其余 7 条通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**（限于平衡/反对齐 `SwiGLU` 模型与固定 `s` 读出或单步 Phase-0）；`a53_swiglu_discrete_eos_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步更新 `A53` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（耦合多步 2D `(c_t, s_t)` 离散 GD 全程收敛与深度随机初始化多特征 `SwiGLU` 仍开放）。
+
+---
+
+## ✅ 本轮 50 分钟会话收尾总览（`2027-01-01 13:01–13:51 UTC` — 双连冠全绿！`O-2` + `A-4 × O-2`！）
+- **本轮已完成并 100% 验真、审计、入盘、上传 Drive、记表的 2 个旗舰模块**：
+  1. **`O57`（`O-2`）**：commit `499ea1d` / docs `28080fd` · CI `53145384920`（`8087/8087`、`20s`、`14/14` 公理干净、`MINOR_DIFF`）· Drive `1DsFsb0sMuZSBBj5Rf3P4INzhF4DqqFHG`
+  2. **`A53`（`A-4 × O-2`）**：commit `be46824` · CI `53147028389`（`8088/8088`、`13s`、`16/16` 公理干净、`MINOR_DIFF`）
+- **仓库状态**：`343` Lean 文件、`4,348` 校验声明、`0 sorry`、`0` 自定义公理。下轮按均匀轮换从 **`M` 支柱** / **`D` 支柱** 继续推进！
