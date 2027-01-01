@@ -1889,7 +1889,7 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
     have hm : μ E2a = stdGaussMeasure (n * q) G2aᶜ := by
       dsimp only [μ]
       rw [show E2a = (Set.univ : Set (Fin (n * k) → ℝ)) ×ˢ (G2aᶜ ×ˢ (Set.univ : Set (Fin n → ℝ))) by ext ω; simp [E2a],
-        Measure.prod_prod, Measure.prod_prod, measure_univ, one_mul, mul_one]
+        Measure.prod_prod, Measure.prod_prod, measure_univ, measure_univ, one_mul, mul_one]
     exact hm ▸ hE2a_bd
   have hG2b_meas : MeasurableSet G2b :=
     measurableSet_le (Finset.measurable_sum _ fun i _ =>
@@ -1899,7 +1899,7 @@ theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 
     have hm : μ E2b = stdGaussMeasure (n * q) G2bᶜ := by
       dsimp only [μ]
       rw [show E2b = (Set.univ : Set (Fin (n * k) → ℝ)) ×ˢ (G2bᶜ ×ˢ (Set.univ : Set (Fin n → ℝ))) by ext ω; simp [E2b],
-        Measure.prod_prod, Measure.prod_prod, measure_univ, one_mul, mul_one]
+        Measure.prod_prod, Measure.prod_prod, measure_univ, measure_univ, one_mul, mul_one]
     exact hm ▸ hE2b_bd
   let Good : Set ((Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ)) :=
     {ω | let Z₁ := matOfVec n k ω.1; let Z₂ := matOfVec n q ω.2.1; let ε := ω.2.2
