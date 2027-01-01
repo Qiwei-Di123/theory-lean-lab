@@ -139,7 +139,8 @@ lemma siluDeriv_ge_half_of_nonneg {s : ℝ} (hs : 0 ≤ s) : 1 / 2 ≤ siluDeriv
     exact inv_anti₀ (by positivity) (by linarith)
   have hsig1 : sigmoid s < 1 := sigmoid_lt_one' s
   unfold siluDeriv
-  nlinarith only [hs, hsig_ge, hsig1, sigmoid_pos' s]
+  have hterm : 0 ≤ s * (1 - sigmoid s) := mul_nonneg hs (sub_pos.mpr hsig1).le
+  nlinarith only [hsig_ge, hterm]
 
 /-- On `s ∈ [0, 1]`, the wrong-sign gate gradient satisfies `c² / 4 ≤ negCondSelGradS c s`. -/
 lemma negCondSelGradS_ge_quarter_sq (c : ℝ) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
@@ -313,8 +314,8 @@ theorem negCondSel_jump_threshold_iff_2_m1 :
       rw [inv_mul_cancel₀ hng_pos.ne'] at this
       linarith
   · dsimp only [negCondSelGDStep, η_c]
-    rw [show -((-negCondSelGradS 2 (-1))⁻¹ * negCondSelGradS 2 (-1)) =
-      (-negCondSelGradS 2 (-1))⁻¹ * (-negCondSelGradS 2 (-1)) by ring,
+    rw [show -1 - (-negCondSelGradS 2 (-1))⁻¹ * negCondSelGradS 2 (-1) =
+      -1 + (-negCondSelGradS 2 (-1))⁻¹ * (-negCondSelGradS 2 (-1)) by ring,
       inv_mul_cancel₀ hng_pos.ne']
     ring
   · intro η _hη hlt
@@ -327,7 +328,7 @@ theorem negCondSel_jump_threshold_iff_2_m1 :
 for ALL `δ > 0` and `B ≥ 0`, with `M = B² (B² + 1) / δ + B⁴`, every step size `0 < η < 1 / M`
 (or any `η > 0` when `B = 0`) preserves `s₁ < 0` uniformly over ALL `|c| ≤ B` and `s ∈ (-∞, -δ]`! -/
 theorem negCondSel_small_eta_stays_neg {δ B c s η : ℝ}
-    (hδ : 0 < δ) (hB : 0 ≤ B) (hc : |c| ≤ B) (hs : s ≤ -δ)
+    (hδ : 0 < δ) (_hB : 0 ≤ B) (hc : |c| ≤ B) (hs : s ≤ -δ)
     (hη_pos : 0 < η) (hη_lt : η * (B ^ 2 * (B ^ 2 + 1) / δ + B ^ 4) < 1) :
     (negCondSelGDStep η (c, s)).2 < 0 := by
   have hc2 : c ^ 2 ≤ B ^ 2 := by
@@ -481,11 +482,11 @@ theorem condSel_crosses_threshold_of_le_optU {η M c₀ s₀ : ℝ}
   have hcont_sig : Continuous sigmoid := by
     unfold sigmoid
     exact (continuous_const.add (Real.continuous_exp.comp continuous_neg)).inv₀
-      (fun x => by positivity)
+      (fun x => (add_pos one_pos (Real.exp_pos (-x))).ne')
   have hcont_silu : Continuous silu := continuous_id.mul hcont_sig
   have hcont_sd : Continuous siluDeriv := by
     unfold siluDeriv
-    exact hcont_sig.add (continuous_id.mul (hcont_sig.mul (continuous_const.sub hcont_sig)))
+    exact hcont_sig.mul (continuous_const.add (continuous_id.mul (continuous_const.sub hcont_sig)))
   have hopt_lim : cStar ^ 2 ≤ condSelOptU sStar := by
     have hden_ne : silu sStar * (1 + Real.exp (-2 * sStar)) ≠ 0 :=
       (mul_pos (silu_pos_of_pos hsStar_pos) (by positivity)).ne'
@@ -499,7 +500,7 @@ theorem condSel_crosses_threshold_of_le_optU {η M c₀ s₀ : ℝ}
     exact le_of_tendsto_of_tendsto (hc_lim.pow 2) (hcont_opt.tendsto.comp hs_lim)
       (Eventually.of_forall hopt)
   have hgs_cont : Continuous (fun p : ℝ × ℝ => condSelGradS p.1 p.2) := by
-    unfold condSelGradS signedCondSelGradS
+    unfold condSelGradS
     exact ((continuous_fst.pow 2).div_const 2).mul
       ((((continuous_fst.pow 2).mul (hcont_silu.comp continuous_snd)).sub continuous_const |>.mul
           (hcont_sd.comp continuous_snd)).sub
@@ -519,7 +520,7 @@ theorem condSel_crosses_threshold_of_le_optU {η M c₀ s₀ : ℝ}
   have hzero : -η * condSelGradS cStar sStar = 0 := tendsto_nhds_unique hrhs_lim hdiff_lim
   have hgs_neg : condSelGradS cStar sStar < 0 :=
     condSelGradS_neg_of_le_optU hcStar_pos.ne' hsStar_pos hopt_lim
-  linarith [mul_neg_of_neg_of_neg (by linarith : -η < 0) hgs_neg]
+  linarith [mul_pos_of_neg_of_neg (by linarith : -η < 0) hgs_neg]
 
 /-! ### 5. Concrete Witness (`a55_swiglu_wall_and_crossing_witness`) -/
 
@@ -539,7 +540,7 @@ theorem a55_swiglu_wall_and_crossing_witness :
       1 / 4 < negCondSelLoss (negCondSelGDStep (1 / 100) (c₀, s₀)).1
         (negCondSelGDStep (1 / 100) (c₀, s₀)).2 ∧
       (negCondSelGDStep (1 / 100) (negCondSelGDStep (1 / 100) (c₀, s₀))).2 < 0) ∧
-    (let η_c := (-negCondSelGradS 2 (-1))⁻¹
+    (let η_c := (-negCondSelGradS 2 (-1))⁻¹;
       0 < η_c ∧ η_c < 1 / 2 ∧
       (negCondSelGDStep η_c (2, -1)).2 = 0 ∧
       (negCondSelGDStep (η_c / 2) (2, -1)).2 < 0 ∧
