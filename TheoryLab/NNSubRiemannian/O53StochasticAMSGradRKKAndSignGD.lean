@@ -1314,7 +1314,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
         + 2 * cG * ((((n : ℝ) ^ T)⁻¹) * ∑ ω : Fin T → Fin n, ∑ t : Fin T, T3 t ω) := by
       have hsub := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin T → Fin n))) fun ω _ => hmain_ω ω
       have hm := mul_le_mul_of_nonneg_left hsub (inv_nonneg.mpr hpow.le)
-      refine le_trans (le_of_eq (by rw [← Finset.mul_sum]; ring)) (le_trans hm (le_of_eq ?_))
+      refine le_trans (le_of_eq (by rw [← Finset.mul_sum])) (le_trans hm (le_of_eq ?_))
       rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
         Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum]
       dsimp only [T1, T2, TV, T3]
@@ -1340,7 +1340,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
     _ = 4 * (f x₀ - fMin) / (η * pLo * T) +
         4 * (d : ℝ) * (pHi - pLo) * (3 * α * G ^ 2 + L * α ^ 2 * η * pHi * G ^ 2) / (pLo * T) +
         4 * η * (L * pHi ^ 2 + L ^ 2 * α ^ 2 * η * pHi ^ 4 / (2 * pLo)) / pLo * σ ^ 2 := by
-        dsimp only [cG]; field_simp [hη.ne', hpLo_pos.ne', hT_pos.ne']; ring
+        dsimp only [cG]; field_simp [hη.ne', hpLo_pos.ne', hT_pos.ne']
 
 /-- **Deterministic `O(1 / T)` Corollary (`σ = 0`, Non-Convex Delayed-`AMSGrad`)**. -/
 theorem amsgrad_delayed_deterministic_conv {d T : ℕ} (hT : 0 < T)
