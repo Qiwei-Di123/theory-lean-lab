@@ -136,7 +136,7 @@ lemma bcAmsState_invariants {d n T : ℕ} {g : Fin n → (Fin d → ℝ) → (Fi
               |(1 - β₁) * g (ω ⟨t, ht⟩) (bcAmsRun g β₁ β₂ ε η x₀ ω t).x i| := abs_add_le _ _
           _ = β₁ * |(bcAmsRun g β₁ β₂ ε η x₀ ω t).m i| +
               (1 - β₁) * |g (ω ⟨t, ht⟩) (bcAmsRun g β₁ β₂ ε η x₀ ω t).x i| := by
-              rw [abs_mul β₁, abs_mul (1 - β₁), abs_of_nonneg hβ1_0, abs_of_nonneg (by linarith)]
+              rw [abs_mul β₁, abs_of_nonneg hβ1_0, abs_mul (1 - β₁), abs_of_nonneg (by linarith)]
           _ ≤ β₁ * ((1 - β₁ ^ t) * G) + (1 - β₁) * G :=
               add_le_add (mul_le_mul_of_nonneg_left hm hβ1_0)
                 (mul_le_mul_of_nonneg_left hg (by linarith))
@@ -709,13 +709,13 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
     field_simp [hposN.ne']
   have havg_add : ∀ F₁ F₂ : (Fin T → Fin n) → ℝ,
       expFinNT (fun ω => F₁ ω + F₂ ω) = expFinNT F₁ + expFinNT F₂ := fun F₁ F₂ => by
-    unfold expFinNT; rw [Finset.sum_add_distrib, add_div]
+    unfold expFinNT; rw [Finset.sum_add_distrib, mul_add]
   have havg_mul : ∀ (c : ℝ) (F : (Fin T → Fin n) → ℝ),
       expFinNT (fun ω => c * F ω) = c * expFinNT F := fun c F => by
     unfold expFinNT; rw [← Finset.mul_sum]; ring
   have havg_sum : ∀ (F : Fin T → (Fin T → Fin n) → ℝ),
       expFinNT (fun ω => ∑ t : Fin T, F t ω) = ∑ t : Fin T, expFinNT (F t) := fun F => by
-    unfold expFinNT; rw [Finset.sum_comm, Finset.sum_div]
+    unfold expFinNT; rw [Finset.sum_comm, Finset.mul_sum]
   have havg_le : expFinNT (fun ω =>
       (η * pLo / 4) * ∑ t : Fin T, sqNorm (gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) ≤
       (f x₀ - fMin)
@@ -739,7 +739,7 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
           + 2 * cG * ∑ t : Fin T, vdot (gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)
               (g (ω t) (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x -
                 gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x)) :=
-      div_le_div_of_nonneg_right (Finset.sum_le_sum fun ω _ => hmain_ω ω) hposN.le
+      mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun ω _ => hmain_ω ω) (inv_nonneg.mpr hposN.le)
     rw [havg_add, havg_add, havg_add, havg_add, havg_const,
       havg_mul, havg_sum, havg_sum, havg_mul, havg_sum, havg_mul, havg_sum] at h1
     simp_rw [hzero1, hzero2, hzero3, Finset.sum_const_zero, mul_zero, add_zero] at h1
@@ -751,7 +751,6 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
     linarith [mul_le_mul_of_nonneg_left hvs hcG_nn]
   rw [havg_mul, havg_sum] at havg_le
   have hT_pos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
-  have hden_pos : 0 < η * pLo * T := by positivity
   calc (1 / (T : ℝ)) * ∑ t : Fin T,
           expFinNT (fun ω => sqNorm (gradF (bcAmsRun g β₁ β₂ ε η x₀ ω t.val).x))
       = 4 / (η * pLo * T) * ((η * pLo / 4) * ∑ t : Fin T,
@@ -770,6 +769,7 @@ theorem bc_amsgrad_stochastic_nonconvex_conv {d n T : ℕ}
 
 /-! ### 3. Explicit `O(1 / √T)` Tuned Corollary -/
 
+set_option maxHeartbeats 800000 in
 /-- **`O(1 / √T)` Non-Convex Rate for Bias-Corrected Non-Delayed `AMSGrad` (`FULL_TARGET`)**:
 Choosing `η = min η_max (1 / √T)` yields an explicit `C / √T` expected stationarity bound for
 ALL `T ≥ 1`. -/
@@ -844,8 +844,6 @@ theorem bc_amsgrad_sqrt_T_rate {d n T : ℕ}
         = (4 * (f x₀ - fMin) / pLo) * (1 / (η * T)) := by ring
       _ ≤ (4 * (f x₀ - fMin) / pLo) * (max (1 / ηMax) 1 / Real.sqrt (T : ℝ)) := h
       _ = (4 * (f x₀ - fMin) * max (1 / ηMax) 1 / pLo) / Real.sqrt (T : ℝ) := by ring
-  have h1_le_sT : ∀ c : ℝ, 0 ≤ c → c / T ≤ c / Real.sqrt (T : ℝ) :=
-    fun c hc => div_le_div_of_nonneg_left hc hsT_pos hsT_le_T
   have ht2 : 4 * (d : ℝ) * (pHi - pLo) * ((1 + α) * G ^ 2 + 3 * L * (1 + α ^ 2) * η * pHi * G ^ 2) / (pLo * T) ≤
       (4 * (d : ℝ) * (pHi - pLo) * ((1 + α) * G ^ 2 + 3 * L * (1 + α ^ 2) * ηMax * pHi * G ^ 2) / pLo) /
         Real.sqrt (T : ℝ) := by
@@ -999,7 +997,7 @@ theorem rkk_bc_adam_wrong_way_drift :
             rw [hv_eq, (rkkSeq_mod m).2.2]; linarith [hm_prev.1]
           have hv1_ge : 111 / 16 ≤ v1 := by dsimp only [v1]; rw [hm.1]; linarith
           have hd_pos : 0 < 1 - (1 / 4 : ℝ) ^ (3 * (m + 1) + 1) := by
-            have := pow_lt_one₀ (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) (Nat.succ_ne_zero _)
+            have := pow_lt_one₀ (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) (Nat.succ_ne_zero (3 * (m + 1)))
             linarith
           have hd_le : 1 - (1 / 4 : ℝ) ^ (3 * (m + 1) + 1) ≤ 1 := by linarith [hpow_pos (3 * (m + 1) + 1)]
           rw [show vt1 = v1 / (1 - (1 / 4 : ℝ) ^ (3 * (m + 1) + 1)) from rfl, le_div_iff₀ hd_pos]
@@ -1111,14 +1109,16 @@ private lemma one_sub_cos_descent_o60 (a b : ℝ) :
       monotoneOn_of_deriv_nonneg (convex_Ici a)
         (fun u _ => (hφd u).continuousAt.continuousWithinAt)
         (fun u _ => (hφd u).differentiableAt.differentiableWithinAt) fun u hu => by
-          rw [(hφd u).deriv]; have := hψ_mono (interior_subset hu); simpa using this
+          rw [(hφd u).deriv]
+          have hu_ge : a ≤ u := Set.mem_Ici.mp (interior_subset (s := Set.Ici a) hu)
+          have := hψ_mono hu_ge; simpa using this
     have hle := hm Set.left_mem_Ici hab hab; dsimp only [φ] at hle; linarith
   · have hm : AntitoneOn φ (Set.Iic a) :=
       antitoneOn_of_deriv_nonpos (convex_Iic a)
         (fun u _ => (hφd u).continuousAt.continuousWithinAt)
         (fun u _ => (hφd u).differentiableAt.differentiableWithinAt) fun u hu => by
           rw [(hφd u).deriv]
-          have hu_le : u ≤ a := interior_subset hu
+          have hu_le : u ≤ a := Set.mem_Iic.mp (interior_subset (s := Set.Iic a) hu)
           have := hψ_mono hu_le; simpa using this
     have hle := hm hba Set.right_mem_Iic hba; dsimp only [φ] at hle; linarith
 
@@ -1163,17 +1163,19 @@ theorem o60_bc_amsgrad_witness :
       simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.sub_apply]
       have hs : ∀ a b : ℝ, (Real.sin b - Real.sin a) ^ 2 ≤ (b - a) ^ 2 := fun a b => by
         have hmono1 : Monotone (fun u : ℝ => u - Real.sin u) :=
-          monotone_of_deriv_nonneg (fun u => ((hasDerivAt_id u).fun_sub (Real.hasDerivAt_sin u)).differentiableAt)
-            fun u => by rw [((hasDerivAt_id u).fun_sub (Real.hasDerivAt_sin u)).deriv]; linarith [Real.cos_le_one u]
+          monotone_of_deriv_nonneg (fun u => ((hasDerivAt_id' u).fun_sub (Real.hasDerivAt_sin u)).differentiableAt)
+            fun u => by rw [((hasDerivAt_id' u).fun_sub (Real.hasDerivAt_sin u)).deriv]; linarith [Real.cos_le_one u]
         have hmono2 : Monotone (fun u : ℝ => u + Real.sin u) :=
-          monotone_of_deriv_nonneg (fun u => ((hasDerivAt_id u).fun_add (Real.hasDerivAt_sin u)).differentiableAt)
-            fun u => by rw [((hasDerivAt_id u).fun_add (Real.hasDerivAt_sin u)).deriv]; linarith [Real.neg_one_le_cos u]
+          monotone_of_deriv_nonneg (fun u => ((hasDerivAt_id' u).fun_add (Real.hasDerivAt_sin u)).differentiableAt)
+            fun u => by rw [((hasDerivAt_id' u).fun_add (Real.hasDerivAt_sin u)).deriv]; linarith [Real.neg_one_le_cos u]
         have habs : |Real.sin b - Real.sin a| ≤ |b - a| := by
           rcases le_total a b with h | h
-          · have h1 := hmono1 h; have h2 := hmono2 h
-            rw [abs_of_nonneg (by linarith)]; exact abs_le.mpr ⟨by linarith, by linarith⟩
-          · have h1 := hmono1 h; have h2 := hmono2 h
-            rw [abs_of_nonpos (by linarith)]; exact abs_le.mpr ⟨by linarith, by linarith⟩
+          · have h1 : a - Real.sin a ≤ b - Real.sin b := hmono1 h
+            have h2 : a + Real.sin a ≤ b + Real.sin b := hmono2 h
+            rw [abs_of_nonneg (sub_nonneg.mpr h)]; exact abs_le.mpr ⟨by linarith, by linarith⟩
+          · have h1 : b - Real.sin b ≤ a - Real.sin a := hmono1 h
+            have h2 : b + Real.sin b ≤ a + Real.sin a := hmono2 h
+            rw [abs_of_nonpos (sub_nonpos.mpr h)]; exact abs_le.mpr ⟨by linarith, by linarith⟩
         rw [← sq_abs (Real.sin b - Real.sin a), ← sq_abs (b - a)]
         exact pow_le_pow_left₀ (abs_nonneg _) habs 2
       linarith [hs (x 0) (y 0), hs (x 1) (y 1)])
