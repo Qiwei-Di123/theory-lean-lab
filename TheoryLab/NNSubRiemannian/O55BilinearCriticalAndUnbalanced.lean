@@ -785,7 +785,8 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
           have h2 : A t ≤ Ahi := (hinv t).2.1
           have h3 : 0 ≤ B t := (hinv t).2.2.1
           have h4 : B t ≤ b := (hinv t).2.2.2.1
-          rw [abs_le]; constructor <;> linarith [hAhi_lt]
+          dsimp only [b] at h4
+          rw [abs_le]; constructor <;> linarith [hAhi_lt, hμ1]
         calc B t * A t * |2 * (1 - (A t - μ)) + B t|
             ≤ B t * Ahi * 4 := mul_le_mul
               (mul_le_mul_of_nonneg_left (hinv t).2.1 (hinv t).2.2.1)
@@ -845,15 +846,19 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
             refine ⟨η', hη'_p, fun z hz1 hz2 => ?_⟩
             set z0 := max aInf (min aSup z)
             have hz0 : z0 ∈ Set.Icc aInf aSup := ⟨le_max_left _ _, max_le hle_inf_sup (min_le_left _ _)⟩
+            have hη'_r : η' ≤ min aInf (1 + μ - aSup) / 2 :=
+              div_le_div_of_nonneg_right (min_le_right η1 (min aInf (1 + μ - aSup))) (by norm_num)
             have hz_mem : z ∈ Set.Icc (0 : ℝ) (1 + μ) := ⟨by
-              have : η' ≤ aInf := by have := min_le_right η1 (min aInf (1 + μ - aSup)); have := min_le_left aInf (1 + μ - aSup); linarith
-              linarith, by
-              have : η' ≤ 1 + μ - aSup := by have := min_le_right η1 (min aInf (1 + μ - aSup)); have := min_le_right aInf (1 + μ - aSup); linarith
-              linarith⟩
+              have h1 := min_le_left aInf (1 + μ - aSup)
+              linarith [hη'_r, h1, haInf_lo, hAlo_pos], by
+              have h1 := min_le_right aInf (1 + μ - aSup)
+              linarith [hη'_r, h1, haSup_hi, hAhi_lt]⟩
             have hz0_mem : z0 ∈ Set.Icc (0 : ℝ) (1 + μ) := ⟨by linarith [haInf_lo, hAlo_pos, hz0.1], by linarith [haSup_hi, hAhi_lt, hz0.2]⟩
             have hdist : dist z z0 < η1 := by
               rw [Real.dist_eq]
-              have hη'_l : η' < η1 := by have := min_le_left η1 (min aInf (1 + μ - aSup)); linarith
+              have hη'_l : η' < η1 := by
+                have h1 : η' ≤ η1 / 2 := div_le_div_of_nonneg_right (min_le_left η1 (min aInf (1 + μ - aSup))) (by norm_num)
+                linarith
               by_cases h1 : z < aInf
               · have : z0 = aInf := by dsimp only [z0]; rw [min_eq_right (h1.le.trans hle_inf_sup), max_eq_left h1.le]
                 rw [this, abs_of_neg (by linarith)]; linarith
@@ -864,7 +869,8 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
                   rw [this, sub_self, abs_zero]; exact hη1
             have := hbd z hz_mem z0 hz0_mem hdist
             rw [Real.dist_eq, abs_lt] at this
-            linarith [hmax hz0]
+            have hz0_le : balG μ z0 ≤ balG μ x := hmax hz0
+            linarith
           obtain ⟨N₁, hN₁⟩ := hclose_int η' hη'_pos
           obtain ⟨N₂, hN₂⟩ := (Metric.tendsto_atTop.mp hA_err) δ hδ
           obtain ⟨t, ht, hgt⟩ := hhit_sup δ hδ (max N₁ N₂)
@@ -891,15 +897,19 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
             refine ⟨η', hη'_p, fun z hz1 hz2 => ?_⟩
             set z0 := max aInf (min aSup z)
             have hz0 : z0 ∈ Set.Icc aInf aSup := ⟨le_max_left _ _, max_le hle_inf_sup (min_le_left _ _)⟩
+            have hη'_r : η' ≤ min aInf (1 + μ - aSup) / 2 :=
+              div_le_div_of_nonneg_right (min_le_right η1 (min aInf (1 + μ - aSup))) (by norm_num)
             have hz_mem : z ∈ Set.Icc (0 : ℝ) (1 + μ) := ⟨by
-              have : η' ≤ aInf := by have := min_le_right η1 (min aInf (1 + μ - aSup)); have := min_le_left aInf (1 + μ - aSup); linarith
-              linarith, by
-              have : η' ≤ 1 + μ - aSup := by have := min_le_right η1 (min aInf (1 + μ - aSup)); have := min_le_right aInf (1 + μ - aSup); linarith
-              linarith⟩
+              have h1 := min_le_left aInf (1 + μ - aSup)
+              linarith [hη'_r, h1, haInf_lo, hAlo_pos], by
+              have h1 := min_le_right aInf (1 + μ - aSup)
+              linarith [hη'_r, h1, haSup_hi, hAhi_lt]⟩
             have hz0_mem : z0 ∈ Set.Icc (0 : ℝ) (1 + μ) := ⟨by linarith [haInf_lo, hAlo_pos, hz0.1], by linarith [haSup_hi, hAhi_lt, hz0.2]⟩
             have hdist : dist z z0 < η1 := by
               rw [Real.dist_eq]
-              have hη'_l : η' < η1 := by have := min_le_left η1 (min aInf (1 + μ - aSup)); linarith
+              have hη'_l : η' < η1 := by
+                have h1 : η' ≤ η1 / 2 := div_le_div_of_nonneg_right (min_le_left η1 (min aInf (1 + μ - aSup))) (by norm_num)
+                linarith
               by_cases h1 : z < aInf
               · have : z0 = aInf := by dsimp only [z0]; rw [min_eq_right (h1.le.trans hle_inf_sup), max_eq_left h1.le]
                 rw [this, abs_of_neg (by linarith)]; linarith
@@ -910,7 +920,8 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
                   rw [this, sub_self, abs_zero]; exact hη1
             have := hbd z hz_mem z0 hz0_mem hdist
             rw [Real.dist_eq, abs_lt] at this
-            linarith [hmin hz0]
+            have hz0_ge : balG μ y ≤ balG μ z0 := hmin hz0
+            linarith
           obtain ⟨N₁, hN₁⟩ := hclose_int η' hη'_pos
           obtain ⟨N₂, hN₂⟩ := (Metric.tendsto_atTop.mp hA_err) δ hδ
           obtain ⟨t, ht, hlt⟩ := hhit_inf δ hδ (max N₁ N₂)
@@ -929,7 +940,7 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
             have hM_pos : 0 < max |aInf - μ| |aSup - μ| := lt_of_le_of_ne (le_max_of_le_left (abs_nonneg _)) (Ne.symm hne)
             have hbd_x : |balG μ x - μ| < max |aInf - μ| |aSup - μ| := by
               by_cases hxμ : x = μ
-              · simp [hxμ, balG]; exact hM_pos
+              · simpa [hxμ, balG] using hM_pos
               · have hst := (balanced_map_strict_lyapunov_four_fifths hμ0 (by linarith) (lt_of_lt_of_le hAlo_pos (haInf_lo.trans hx1)) (lt_of_le_of_lt (hx2.trans haSup_hi) hAhi_lt) hxμ).2.2
                 rw [show x * (1 + μ - x) ^ 2 = balG μ x by unfold balG; ring] at hst
                 have hxM : |x - μ| ≤ max |aInf - μ| |aSup - μ| := by
@@ -940,7 +951,7 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
                 exact lt_of_lt_of_le hst hxM
             have hbd_y : |balG μ y - μ| < max |aInf - μ| |aSup - μ| := by
               by_cases hyμ : y = μ
-              · simp [hyμ, balG]; exact hM_pos
+              · simpa [hyμ, balG] using hM_pos
               · have hst := (balanced_map_strict_lyapunov_four_fifths hμ0 (by linarith) (lt_of_lt_of_le hAlo_pos (haInf_lo.trans hy1)) (lt_of_le_of_lt (hy2.trans haSup_hi) hAhi_lt) hyμ).2.2
                 rw [show y * (1 + μ - y) ^ 2 = balG μ y by unfold balG; ring] at hst
                 have hyM : |y - μ| ≤ max |aInf - μ| |aSup - μ| := by
@@ -951,12 +962,12 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
                 exact lt_of_lt_of_le hst hyM
             have h1 : |aSup - μ| ≤ max |balG μ x - μ| |balG μ y - μ| := by
               rcases le_or_gt μ aSup with hs | hs
-              · exact (le_max_left _ _).trans (by rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]; linarith)
-              · exact (le_max_right _ _).trans (by rw [abs_of_neg (by linarith), abs_of_neg (by linarith)]; linarith)
+              · exact le_trans (by rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]; linarith) (le_max_left _ _)
+              · exact le_trans (by rw [abs_of_neg (by linarith), abs_of_neg (by linarith)]; linarith) (le_max_right _ _)
             have h2 : |aInf - μ| ≤ max |balG μ x - μ| |balG μ y - μ| := by
               rcases le_or_gt μ aInf with hs | hs
-              · exact (le_max_left _ _).trans (by rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]; linarith)
-              · exact (le_max_right _ _).trans (by rw [abs_of_neg (by linarith), abs_of_neg (by linarith)]; linarith)
+              · exact le_trans (by rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]; linarith) (le_max_left _ _)
+              · exact le_trans (by rw [abs_of_neg (by linarith), abs_of_neg (by linarith)]; linarith) (le_max_right _ _)
             have h3 := max_le h2 h1
             have h4 := max_lt hbd_x hbd_y
             linarith
