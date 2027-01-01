@@ -1117,7 +1117,6 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
     have hcoeff_m : 0 ≤ L ^ 2 * α ^ 2 * η ^ 3 * pHi ^ 4 / (2 * pLo) := by positivity
     have hcoeff_d : 0 ≤ 3 * α * η * G ^ 2 + L * α ^ 2 * η ^ 2 * pHi * G ^ 2 := by positivity
     simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum] at hsum
-    dsimp only at hsum
     have hm_scaled := mul_le_mul_of_nonneg_left hm_le hcoeff_m
     have hd_scaled := mul_le_mul_of_nonneg_left htel_p hcoeff_d
     linarith [hsum, hm_scaled, hd_scaled]
