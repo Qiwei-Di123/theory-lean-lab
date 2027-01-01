@@ -181,7 +181,7 @@ theorem balG_peak_vs_right_fixed (μ : ℝ) :
     · intro h; nlinarith
 
 /-- For ALL `0 < μ ≤ 2`, `[0, 2 + μ]` is globally positively invariant under `balG μ`. -/
-theorem balG_invariant_Icc_of_le_two {μ x : ℝ} (hμ0 : 0 < μ) (hμ2 : μ ≤ 2)
+theorem balG_invariant_Icc_of_le_two {μ x : ℝ} (_hμ0 : 0 < μ) (hμ2 : μ ≤ 2)
     (hx0 : 0 ≤ x) (hx2 : x ≤ 2 + μ) :
     0 ≤ balG μ x ∧ balG μ x ≤ 2 + μ := by
   constructor
@@ -698,7 +698,7 @@ theorem bilinear_balanced_subtwo_period3 {d : ℕ} (hd : 0 < d) {η z : ℝ}
       bilinA η (traj 1).1 (traj 1).2 < bilinA η (traj 2).1 (traj 2).2 ∧
       bilinA η (traj 3).1 (traj 3).2 = bilinA η (traj 0).1 (traj 0).2 := by
   obtain ⟨_, x₀, hx₀, hf3_eq, h01, h12, _, _, _⟩ := balG_subtwo_period3
-  obtain ⟨a₀, ha₀⟩ := exists_balanced_vec_of_nonneg hd hη (by linarith [hx₀.1])
+  obtain ⟨a₀, ha₀⟩ := exists_balanced_vec_of_nonneg hd hη (x₀ := x₀) (by linarith [hx₀.1])
   have hA_at : ∀ t, bilinA η (bilinearVecIter η z a₀ a₀ t).1 (bilinearVecIter η z a₀ a₀ t).2 =
       (balG (17 / 10))^[t] x₀ := fun t => by
     rw [(balanced_loss_and_sharp hη a₀ t).1, hμ, ha₀]
