@@ -517,7 +517,8 @@ theorem factoredDup_hyperbola_eos_threshold {p r η α w : ℝ} (hr : 0 < r) (hr
       rw [Real.norm_eq_abs, abs_of_pos hpos]
       dsimp only [ηc]
       have hle : imb ≤ Real.sqrt (imb ^ 2 + 4 * δs ^ 2) := by
-        rw [← Real.sqrt_sq himb.le]; exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (by positivity))
+        rw [← Real.sqrt_sq himb.le]
+        exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (mul_nonneg (by norm_num) (sq_nonneg δs)))
       exact div_le_div_of_nonneg_left (by norm_num) (mul_pos himb hπp)
         (mul_le_mul_of_nonneg_right hle hπp.le)
     · have : (fun imb : ℝ => 2 / (imb * (π * (1 - π)))) =
@@ -545,24 +546,40 @@ lemma hasFDerivAt_factoredUVStep (p r η : ℝ) (uv : ℝ × ℝ) :
     hasFDerivAt_fst
   have hsnd : HasFDerivAt (Prod.snd : ℝ × ℝ → ℝ) (ContinuousLinearMap.snd ℝ ℝ ℝ) uv :=
     hasFDerivAt_snd
-  have hd_fd := ((hfst.pow 2).sub (hsnd.pow 2)).mul_const (1 / 4 : ℝ)
-  have hg_fd := ((hasDerivAt_selSigmoid ((uv.1 ^ 2 - uv.2 ^ 2) * (1 / 4))).comp_hasFDerivAt uv hd_fd).sub_const (p / (p + r))
-  have hf1 := ((hasFDerivAt_const (1 : ℝ) uv).sub (hg_fd.const_mul η)).mul hfst
-  have hf2 := ((hasFDerivAt_const (1 : ℝ) uv).add (hg_fd.const_mul η)).mul hsnd
-  refine ((hf1.prodMk hf2).congr_of_eventuallyEq
-    (Filter.Eventually.of_forall fun z => by
-      ext <;> dsimp only [factoredUVStep, Pi.mul_apply, Pi.add_apply, Pi.sub_apply,
-        Pi.pow_apply, Function.comp_apply] <;> ring_nf)).congr_fderiv
-    (ContinuousLinearMap.ext fun ⟨a, b⟩ => ?_)
-  have hd_eq : uv.1 ^ 2 * (1 / 4 : ℝ) + uv.2 ^ 2 * (-1 / 4 : ℝ) = d := by dsimp only [d]; ring
-  have hd_eq2 : (uv.1 ^ 2 - uv.2 ^ 2) * (1 / 4 : ℝ) = d := by dsimp only [d]; ring
-  refine Prod.ext ?_ ?_ <;>
+  have hd_fd : HasFDerivAt (fun z : ℝ × ℝ => (z.1 ^ 2 - z.2 ^ 2) / 4)
+      (((uv.1 / 2) • ContinuousLinearMap.fst ℝ ℝ ℝ) - ((uv.2 / 2) • ContinuousLinearMap.snd ℝ ℝ ℝ)) uv := by
+    have h1 := ((hfst.pow 2).sub (hsnd.pow 2)).mul_const (1 / 4 : ℝ)
+    refine (h1.congr_of_eventuallyEq (Filter.Eventually.of_forall fun z => by
+      dsimp only [Pi.sub_apply, Pi.pow_apply]; ring)).congr_fderiv
+      (ContinuousLinearMap.ext fun ⟨a, b⟩ => by
+        simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+          ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+          smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
+  have hg_fd : HasFDerivAt (fun z : ℝ × ℝ => selSigmoid ((z.1 ^ 2 - z.2 ^ 2) / 4) - p / (p + r))
+      (sd • (((uv.1 / 2) • ContinuousLinearMap.fst ℝ ℝ ℝ) - ((uv.2 / 2) • ContinuousLinearMap.snd ℝ ℝ ℝ))) uv :=
+    ((hasDerivAt_selSigmoid d).comp_hasFDerivAt uv hd_fd).sub_const (p / (p + r))
+  have hf1 : HasFDerivAt (fun z : ℝ × ℝ => (1 - η * (selSigmoid ((z.1 ^ 2 - z.2 ^ 2) / 4) - p / (p + r))) * z.1)
+      (((1 - η * g) • ContinuousLinearMap.fst ℝ ℝ ℝ) +
+       uv.1 • (-(η • (sd • (((uv.1 / 2) • ContinuousLinearMap.fst ℝ ℝ ℝ) -
+         ((uv.2 / 2) • ContinuousLinearMap.snd ℝ ℝ ℝ)))))) uv :=
+    (((hasFDerivAt_const (1 : ℝ) uv).sub (hg_fd.const_mul η)).mul hfst).congr_fderiv
+      (ContinuousLinearMap.ext fun ⟨a, b⟩ => by
+        simp only [g, sd, ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply,
+          ContinuousLinearMap.neg_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.zero_apply,
+          ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]; ring)
+  have hf2 : HasFDerivAt (fun z : ℝ × ℝ => (1 + η * (selSigmoid ((z.1 ^ 2 - z.2 ^ 2) / 4) - p / (p + r))) * z.2)
+      (((1 + η * g) • ContinuousLinearMap.snd ℝ ℝ ℝ) +
+       uv.2 • (η • (sd • (((uv.1 / 2) • ContinuousLinearMap.fst ℝ ℝ ℝ) -
+         ((uv.2 / 2) • ContinuousLinearMap.snd ℝ ℝ ℝ))))) uv :=
+    (((hasFDerivAt_const (1 : ℝ) uv).add (hg_fd.const_mul η)).mul hsnd).congr_fderiv
+      (ContinuousLinearMap.ext fun ⟨a, b⟩ => by
+        simp only [g, sd, ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply,
+          ContinuousLinearMap.smul_apply, ContinuousLinearMap.zero_apply,
+          ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]; ring)
+  refine (hf1.prodMk hf2).congr_fderiv (ContinuousLinearMap.ext fun ⟨a, b⟩ => Prod.ext ?_ ?_) <;>
   · simp only [L, g, sd, ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_fst',
-      ContinuousLinearMap.coe_snd', ContinuousLinearMap.zero_apply,
-      Function.comp_apply, Pi.add_apply, Pi.sub_apply, smul_eq_mul, div_eq_mul_inv]
-    try rw [hd_eq]
-    try rw [hd_eq2]
+      ContinuousLinearMap.sub_apply, ContinuousLinearMap.neg_apply, ContinuousLinearMap.smul_apply,
+      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
     ring
 
 /-- **Exact Diagonal Jacobian & Transverse Multiplier Identity on Balanced Period-2 Orbits**:
@@ -1140,12 +1157,12 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
     have hex := exp_neg_enclosure 1 hx2_lo hx2_hi (by norm_num) (by norm_num)
     norm_num at hex
     have hsx := selSigmoid_enclosure_of_exp (d := x ^ 2) (el := 58688 / 100000) (eh := 61263 / 100000)
-      (sLo := 6200 / 10000) (sHi := 6311 / 10000)
+      (sLo := 6200 / 10000) (sHi := 6302 / 10000)
       (by linarith [hex.1]) (by linarith [hex.2]) (by norm_num) (by norm_num) (by norm_num)
     clear hex
     have hy_lo : (226 / 100 : ℝ) ≤ y := by
       dsimp only [y, f, factoredBalStep]; rw [hpi]
-      calc (226 / 100 : ℝ) ≤ (1 - 8 * (6311 / 10000 - 10 / 11)) * (7 / 10) := by norm_num
+      calc (226 / 100 : ℝ) ≤ (1 - 8 * (6302 / 10000 - 10 / 11)) * (7 / 10) := by norm_num
         _ ≤ (1 - 8 * (selSigmoid (x ^ 2) - 10 / 11)) * x :=
             mul_le_mul (by linarith [hsx.2]) hx0 (by norm_num) (by linarith [hsx.2])
         _ = x - 8 * x * (selSigmoid (x ^ 2) - 10 / 11) := by ring
@@ -1164,7 +1181,7 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
       (sLo := 9939 / 10000) (sHi := 9972 / 10000)
       (by linarith [hey.1]) (by linarith [hey.2]) (by norm_num) (by norm_num) (by norm_num)
     clear hey
-    exact ⟨hy_lo, hy_hi, hsx.1, hsx.2, hsy.1, hsy.2⟩
+    exact ⟨hy_lo, hy_hi, hsx.1, le_trans hsx.2 (by norm_num), hsy.1, hsy.2⟩
   -- Endpoint 0.70: f(f(0.70)) > 0.70
   have hF_lo : (0 : ℝ) < f (f (7 / 10)) - 7 / 10 := by
     have he0 := exp_neg_enclosure (d := (7 / 10 : ℝ) ^ 2) (lo := 49 / 100) (hi := 49 / 100) 1
@@ -1187,11 +1204,12 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
       (by linarith [hey.1]) (by linarith [hey.2]) (by norm_num) (by norm_num) (by norm_num)
     clear hey
     have hff_lo : (7 / 10 : ℝ) < f (f (7 / 10)) := by
+      set y0 := f (7 / 10)
       dsimp only [f, factoredBalStep]; rw [hpi]
       calc (7 / 10 : ℝ) < (1 - 8 * (9955 / 10000 - 10 / 11)) * (2317 / 1000) := by norm_num
-        _ ≤ (1 - 8 * (selSigmoid ((f (7 / 10)) ^ 2) - 10 / 11)) * f (7 / 10) :=
+        _ ≤ (1 - 8 * (selSigmoid (y0 ^ 2) - 10 / 11)) * y0 :=
             mul_le_mul (by linarith [hsy.2]) hy_lo (by norm_num) (by linarith [hsy.2])
-        _ = f (7 / 10) - 8 * f (7 / 10) * (selSigmoid ((f (7 / 10)) ^ 2) - 10 / 11) := by ring
+        _ = y0 - 8 * y0 * (selSigmoid (y0 ^ 2) - 10 / 11) := by ring
     linarith
   -- Endpoint 0.73: f(f(0.73)) < 0.73
   have hF_hi : f (f (73 / 100)) - 73 / 100 < 0 := by
@@ -1215,9 +1233,10 @@ theorem m49_factored_transverse_symmetry_breaking_witness :
       (by linarith [hey.1]) (by linarith [hey.2]) (by norm_num) (by norm_num) (by norm_num)
     clear hey
     have hff_hi : f (f (73 / 100)) < 73 / 100 := by
+      set y0 := f (73 / 100)
       dsimp only [f, factoredBalStep]; rw [hpi]
-      calc f (73 / 100) - 8 * f (73 / 100) * (selSigmoid ((f (73 / 100)) ^ 2) - 10 / 11)
-          = (1 - 8 * (selSigmoid ((f (73 / 100)) ^ 2) - 10 / 11)) * f (73 / 100) := by ring
+      calc y0 - 8 * y0 * (selSigmoid (y0 ^ 2) - 10 / 11)
+          = (1 - 8 * (selSigmoid (y0 ^ 2) - 10 / 11)) * y0 := by ring
         _ ≤ (1 - 8 * (9961 / 10000 - 10 / 11)) * (2360 / 1000) :=
             mul_le_mul (by linarith [hsy.1]) hy_hi (by linarith) (by norm_num)
         _ < 73 / 100 := by norm_num
