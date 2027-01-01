@@ -307,6 +307,7 @@ lemma balG_monotoneOn_left {μ x y : ℝ} (hx0 : 0 ≤ x) (hxy : x ≤ y) (hy : 
     have hd : HasDerivAt (balG μ) ((1 + μ - z) * (1 + μ - 3 * z)) z := by
       have h1 : HasDerivAt (fun t => 1 - (t - μ)) (-1) z := by
         simpa using (hasDerivAt_const z (1 : ℝ)).sub ((hasDerivAt_id z).sub_const μ)
+      change HasDerivAt (fun t => (1 - (t - μ)) ^ 2 * t) ((1 + μ - z) * (1 + μ - 3 * z)) z
       exact ((h1.pow 2).mul (hasDerivAt_id z)).congr_deriv (by ring)
     rw [hd.deriv]
     exact mul_nonneg (by linarith [hz.1, hz.2]) (by linarith [hz.2])
@@ -317,15 +318,13 @@ lemma balG_monotoneOn_left {μ x y : ℝ} (hx0 : 0 ≤ x) (hxy : x ≤ y) (hy : 
       have hd : HasDerivAt (balG μ) ((1 + μ - z) * (1 + μ - 3 * z)) z := by
         have h1 : HasDerivAt (fun t => 1 - (t - μ)) (-1) z := by
           simpa using (hasDerivAt_const z (1 : ℝ)).sub ((hasDerivAt_id z).sub_const μ)
+        change HasDerivAt (fun t => (1 - (t - μ)) ^ 2 * t) ((1 + μ - z) * (1 + μ - 3 * z)) z
         exact ((h1.pow 2).mul (hasDerivAt_id z)).congr_deriv (by ring)
       exact hd.differentiableAt.differentiableWithinAt
     · intro z hz
       exact hderiv z (interior_subset hz)
   exact hmono ⟨hx0, hxy.trans hy⟩ ⟨hx0.trans hxy, hy⟩ hxy
 
-/-- **Perturbed `balG` Global Convergence (`0 < μ ≤ 1`)**:
-Whenever `A_t ∈ [a_lo, a_hi] ⊂ (0, 1 + μ)`, `0 ≤ B_t → 0`, and
-`A_{t+1} = (1 + μ + B_t - A_t)² A_t`, we have `A_t → μ`! -/
 /-- Self-contained subsequence extraction from frequent `ε`-closeness. -/
 private lemma exists_strictMono_tendsto_of_freq {f : ℕ → ℝ} {y : ℝ}
     (hf : ∀ ε > 0, ∃ᶠ t in atTop, |f t - y| < ε) :
@@ -350,6 +349,9 @@ private lemma exists_strictMono_tendsto_of_freq {f : ℕ → ℝ} {y : ℝ}
     _ ≤ 1 / (N + 1 : ℝ) := by gcongr
     _ < ε := hN
 
+/-- **Perturbed `balG` Global Convergence (`0 < μ ≤ 1`)**:
+Whenever `A_t ∈ [a_lo, a_hi] ⊂ (0, 1 + μ)`, `0 ≤ B_t → 0`, and
+`A_{t+1} = (1 + μ + B_t - A_t)² A_t`, we have `A_t → μ`! -/
 theorem perturbed_balG_tendsto_mu {μ a_lo a_hi : ℝ} {A B : ℕ → ℝ}
     (hμ0 : 0 < μ) (hμ1 : μ ≤ 1) (ha_lo_pos : 0 < a_lo) (ha_hi_lt : a_hi < 1 + μ)
     (hA_lo : ∀ t, a_lo ≤ A t) (hA_hi : ∀ t, A t ≤ a_hi)
@@ -399,21 +401,21 @@ theorem perturbed_balG_tendsto_mu {μ a_lo a_hi : ℝ} {A B : ℕ → ℝ}
     have hx_ge_α : α ≤ x := by
       apply le_of_forall_pos_lt_add
       intro ε hε
-      have h1 : ∀ᶠ t in atTop, α - ε < A t :=
-        eventually_lt_of_lt_liminf (by linarith : α - ε < α) hBdd_below
-      have h1' : ∀ᶠ k in atTop, α - ε < A (φ (ψ k)) :=
+      have h1 : ∀ᶠ t in atTop, α - ε / 2 < A t :=
+        eventually_lt_of_lt_liminf (by linarith : α - ε / 2 < α) hBdd_below
+      have h1' : ∀ᶠ k in atTop, α - ε / 2 < A (φ (ψ k)) :=
         hφψ_mono.tendsto_atTop.eventually h1
-      have h2 := hψ_lim.eventually (gt_mem_nhds (by linarith : x < x + ε))
+      have h2 := hψ_lim.eventually (gt_mem_nhds (by linarith : x < x + ε / 2))
       rcases (h1'.and h2).exists with ⟨k, hk1, hk2⟩
       linarith
     have hx_le_β : x ≤ β := by
       apply le_of_forall_pos_le_add
       intro ε hε
-      have h1 : ∀ᶠ t in atTop, A t < β + ε :=
-        eventually_lt_of_limsup_lt (by linarith : β < β + ε) hBdd_above
-      have h1' : ∀ᶠ k in atTop, A (φ (ψ k)) < β + ε :=
+      have h1 : ∀ᶠ t in atTop, A t < β + ε / 2 :=
+        eventually_lt_of_limsup_lt (by linarith : β < β + ε / 2) hBdd_above
+      have h1' : ∀ᶠ k in atTop, A (φ (ψ k)) < β + ε / 2 :=
         hφψ_mono.tendsto_atTop.eventually h1
-      have h2 := hψ_lim.eventually (lt_mem_nhds (by linarith : x - ε < x))
+      have h2 := hψ_lim.eventually (lt_mem_nhds (by linarith : x - ε / 2 < x))
       rcases (h1'.and h2).exists with ⟨k, hk1, hk2⟩
       linarith
     have hBψ : Tendsto (fun k => B (φ (ψ k))) atTop (nhds 0) :=
@@ -461,19 +463,19 @@ theorem perturbed_balG_tendsto_mu {μ a_lo a_hi : ℝ} {A B : ℕ → ℝ}
     have hlo : α ≤ balG μ y := by
       apply le_of_forall_pos_lt_add
       intro ε hε
-      have h1 : ∀ᶠ t in atTop, α - ε < A t :=
-        eventually_lt_of_lt_liminf (by linarith : α - ε < α) hBdd_below
-      have h2 := hsucc.eventually (gt_mem_nhds (by linarith : balG μ y < balG μ y + ε))
-      have h1' : ∀ᶠ k in atTop, α - ε < A (φ k + 1) :=
+      have h1 : ∀ᶠ t in atTop, α - ε / 2 < A t :=
+        eventually_lt_of_lt_liminf (by linarith : α - ε / 2 < α) hBdd_below
+      have h2 := hsucc.eventually (gt_mem_nhds (by linarith : balG μ y < balG μ y + ε / 2))
+      have h1' : ∀ᶠ k in atTop, α - ε / 2 < A (φ k + 1) :=
         ((tendsto_add_atTop_nat 1).comp hφ_mono.tendsto_atTop).eventually h1
       rcases (h1'.and h2).exists with ⟨k, hk1, hk2⟩; linarith
     have hhi : balG μ y ≤ β := by
       apply le_of_forall_pos_le_add
       intro ε hε
-      have h1 : ∀ᶠ t in atTop, A t < β + ε :=
-        eventually_lt_of_limsup_lt (by linarith : β < β + ε) hBdd_above
-      have h2 := hsucc.eventually (lt_mem_nhds (by linarith : balG μ y - ε < balG μ y))
-      have h1' : ∀ᶠ k in atTop, A (φ k + 1) < β + ε :=
+      have h1 : ∀ᶠ t in atTop, A t < β + ε / 2 :=
+        eventually_lt_of_limsup_lt (by linarith : β < β + ε / 2) hBdd_above
+      have h2 := hsucc.eventually (lt_mem_nhds (by linarith : balG μ y - ε / 2 < balG μ y))
+      have h1' : ∀ᶠ k in atTop, A (φ k + 1) < β + ε / 2 :=
         ((tendsto_add_atTop_nat 1).comp hφ_mono.tendsto_atTop).eventually h1
       rcases (h1'.and h2).exists with ⟨k, hk1, hk2⟩; linarith
     exact ⟨hlo, hhi⟩
@@ -601,12 +603,14 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
     have hhi : A - B - μ ≤ a_hi - μ := by linarith
     have hlo : -max (μ + p / a_lo - a_lo) (μ + p / a_sp - a_sp) ≤ A - B - μ := by
       by_cases hA_sp : A ≤ a_sp
-      · have hB : B ≤ p / a_lo := (le_div_iff₀ ha_lo_pos).mpr (by nlinarith)
+      · have hB : B ≤ p / a_lo :=
+          (le_div_iff₀ ha_lo_pos).mpr (by linarith [mul_le_mul_of_nonneg_right hAlo hBnn])
         have : μ + p / a_lo - a_lo ≤ max (μ + p / a_lo - a_lo) (μ + p / a_sp - a_sp) :=
           le_max_left _ _
         linarith
       · push_neg at hA_sp
-        have hB : B ≤ p / a_sp := (le_div_iff₀ hsp_pos).mpr (by nlinarith)
+        have hB : B ≤ p / a_sp :=
+          (le_div_iff₀ hsp_pos).mpr (by linarith [mul_le_mul_of_nonneg_right hA_sp.le hBnn])
         have : μ + p / a_sp - a_sp ≤ max (μ + p / a_lo - a_lo) (μ + p / a_sp - a_sp) :=
           le_max_right _ _
         linarith
@@ -644,7 +648,8 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
       exact hbal_ge_lo.trans hge_bal
     · -- Upper bound: 2-piece split at a_sp
       by_cases hA_sp : A ≤ a_sp
-      · have hB : B ≤ p / a_lo := (le_div_iff₀ ha_lo_pos).mpr (by nlinarith)
+      · have hB : B ≤ p / a_lo :=
+          (le_div_iff₀ ha_lo_pos).mpr (by linarith [mul_le_mul_of_nonneg_right hAlo hBnn])
         set c1 := 1 + μ + p / a_lo
         have h1 : (1 - (A - B - μ)) ^ 2 * A ≤ (c1 - A) ^ 2 * A := by
           have hnn : 0 ≤ 1 - (A - B - μ) := by linarith
@@ -662,20 +667,24 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
             exact hmono.trans hhi1
         exact h1.trans h2
       · push_neg at hA_sp
-        have hB : B ≤ p / a_sp := (le_div_iff₀ hsp_pos).mpr (by nlinarith)
-        set c2 := 1 + μ + p / a_sp
-        have h1 : (1 - (A - B - μ)) ^ 2 * A ≤ (c2 - A) ^ 2 * A := by
+        have hB : B ≤ p / a_sp :=
+          (le_div_iff₀ hsp_pos).mpr (by linarith [mul_le_mul_of_nonneg_right hA_sp.le hBnn])
+        have h1 : (1 - (A - B - μ)) ^ 2 * A ≤ (1 + μ + p / a_sp - A) ^ 2 * A := by
           have hnn : 0 ≤ 1 - (A - B - μ) := by linarith
-          have hle : 1 - (A - B - μ) ≤ c2 - A := by dsimp only [c2]; linarith
+          have hle : 1 - (A - B - μ) ≤ 1 + μ + p / a_sp - A := by linarith
           exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hnn hle 2) hA_pos.le
-        exact h1.trans ((cubic_amgm_le hA_pos.le (by dsimp only [c2]; linarith)).trans hhi2)
+        have hcu : (1 + μ + p / a_sp - A) ^ 2 * A ≤ (4 / 27) * (1 + μ + p / a_sp) ^ 3 :=
+          cubic_amgm_le hA_pos.le (by linarith)
+        exact h1.trans (hcu.trans (by simpa [μ] using hhi2))
     · exact mul_nonneg (sq_nonneg _) hBnn
     · have hprod : (1 - (A - B - μ)) ^ 2 * A * ((1 + (A - B - μ)) ^ 2 * B) =
           (1 - (A - B - μ) ^ 2) ^ 2 * (A * B) := by ring
       rw [hprod]
       have hfac : (1 - (A - B - μ) ^ 2) ^ 2 ≤ 1 := by
         have hs : 0 ≤ (A - B - μ) ^ 2 := sq_nonneg _
-        have hs1 : (A - B - μ) ^ 2 ≤ 1 := by nlinarith
+        have hs1 : (A - B - μ) ^ 2 ≤ 1 := by
+          have := pow_le_pow_left₀ (abs_nonneg _) hR_lt1.le 2
+          rwa [sq_abs, one_pow] at this
         nlinarith
       calc (1 - (A - B - μ) ^ 2) ^ 2 * (A * B) ≤ 1 * (A * B) :=
             mul_le_mul_of_nonneg_right hfac (mul_nonneg hA_pos.le hBnn)
@@ -823,7 +832,7 @@ theorem bilinear_unbalanced_below_eos_of_finite_drop {d : ℕ} {η z B_inf : ℝ
       (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds (η * z + B_inf)))
     (hB_lim : Tendsto (fun t => bilinB η (bilinearVecIter η z a₀ b₀ t).1
       (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds B_inf))
-    (hB_nn : 0 ≤ B_inf)
+    (_hB_nn : 0 ≤ B_inf)
     (T : ℕ) (hdrop : bilinA η (bilinearVecIter η z a₀ b₀ T).1 (bilinearVecIter η z a₀ b₀ T).2 *
       bilinB η (bilinearVecIter η z a₀ b₀ T).1 (bilinearVecIter η z a₀ b₀ T).2 <
       (1 - (η * z) ^ 2) / 4) :
@@ -887,7 +896,7 @@ theorem bilinear_period2_doubling_and_transverse_B {μ : ℝ} (hμ1 : 1 < μ) :
       rw [hsum, hprod] at this; linarith
     have hexp : gd u₁ * gd u₂ =
         (1 + μ) ^ 4 - 4 * (1 + μ) ^ 3 * (u₁ + u₂) + 3 * (1 + μ) ^ 2 * (u₁ ^ 2 + u₂ ^ 2) +
-          10 * (1 + μ) ^ 2 * (u₁ * u₂) - 12 * (1 + μ) * (u₁ + u₂) * (u₁ * u₂) +
+          16 * (1 + μ) ^ 2 * (u₁ * u₂) - 12 * (1 + μ) * (u₁ + u₂) * (u₁ * u₂) +
           9 * (u₁ * u₂) ^ 2 := by dsimp only [gd]; ring
     rw [hexp, hsum, hs, hprod]; ring
   refine ⟨hBmult, ?_, ?_, ?_, ?_⟩
@@ -904,7 +913,7 @@ theorem bilinear_period2_doubling_and_transverse_B {μ : ℝ} (hμ1 : 1 < μ) :
 /-- **Anti-Balanced (`a₀ = -b₀`) Global Double-Exponential Runaway (`∀ d, η > 0, z > 0`)**:
 For `B₀ = η ‖a₀‖₂² > 2 - η z` (i.e. `R₀ < -2`), `a_t = -b_t` forever and
 `B_t → +∞`, `L_t → +∞`, `S_t → +∞`! -/
-theorem bilinear_antibalanced_runaway {d : ℕ} {η z : ℝ} (hη : 0 < η) (hμ_nn : 0 ≤ η * z)
+theorem bilinear_antibalanced_runaway {d : ℕ} {η z : ℝ} (hη : 0 < η) (_hμ_nn : 0 ≤ η * z)
     (a₀ : Fin d → ℝ) (hB0_pos : 0 < bilinB η a₀ (-a₀)) (hB0 : 2 - η * z < bilinB η a₀ (-a₀)) :
     let Bt := fun t => bilinB η (bilinearVecIter η z a₀ (-a₀) t).1
       (bilinearVecIter η z a₀ (-a₀) t).2
@@ -1012,19 +1021,22 @@ private lemma exists_d2_vec_of_AB {A₀ B₀ : ℝ} (hA₀ : 0 < A₀) (hB₀ : 
     bilinA 1 a₀ b₀ = A₀ ∧ bilinB 1 a₀ b₀ = B₀ ∧ 0 < bilinearImb a₀ b₀ := by
   intro a₀ b₀
   have hAsq : Real.sqrt A₀ * Real.sqrt A₀ = A₀ := Real.mul_self_sqrt hA₀.le
-  have hBsq : Real.sqrt (B₀ / 2) * Real.sqrt (B₀ / 2) = B₀ / 2 := Real.mul_self_sqrt (by linarith)
   refine ⟨?_, ?_, ?_⟩
   · unfold bilinA bilinearAlpha dotProduct
     simp [Fin.sum_univ_two, a₀, b₀]; nlinarith [hAsq]
   · unfold bilinB bilinearBeta dotProduct
-    have h2 : (Real.sqrt (B₀ / 2)) ^ 2 = B₀ / 2 := Real.sq_sqrt (by linarith)
-    simp [Fin.sum_univ_two, a₀, b₀]; nlinarith [h2, hBsq]
+    simp [Fin.sum_univ_two, a₀, b₀]
+    ring_nf
+    rw [show Real.sqrt B₀ ^ 2 = B₀ from Real.sq_sqrt hB₀.le,
+        show Real.sqrt 2 ^ 2 = 2 from Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    linarith
   · unfold bilinearImb dotProduct
     simp [Fin.sum_univ_two, a₀, b₀]
     have h1 : 0 < Real.sqrt A₀ := Real.sqrt_pos.mpr hA₀
-    have h2 : 0 < Real.sqrt (B₀ / 2) := Real.sqrt_pos.mpr (show 0 < B₀ / 2 by linarith)
-    have hprod : 0 < Real.sqrt A₀ * Real.sqrt (B₀ / 2) := mul_pos h1 h2
-    linarith
+    have h2 : 0 < Real.sqrt B₀ / Real.sqrt 2 :=
+      div_pos (Real.sqrt_pos.mpr hB₀) (Real.sqrt_pos.mpr (by norm_num))
+    have hprod : 0 < Real.sqrt A₀ * (Real.sqrt B₀ / Real.sqrt 2) := mul_pos h1 h2
+    nlinarith
 
 /-- **Concrete `d = 2` Unbalanced Bilinear EoS Witnesses**:
 1. Critical `η z = 1` spontaneous balancing (`A₀ = 53/50, B₀ = 1/20, S₀ = 111/50 > 2, C₀ > 0`):
