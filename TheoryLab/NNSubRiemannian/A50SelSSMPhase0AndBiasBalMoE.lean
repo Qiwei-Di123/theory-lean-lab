@@ -947,7 +947,7 @@ theorem softMoe_coupled_specialization_derivs (β w : ℝ) :
     rw [hfn]
     have hd1 := (((hasDerivAt_id (-w)).sub_const 1).pow 2).const_mul (1 - p)
     have hd2 := (((hasDerivAt_id (-w)).add_const 1).pow 2).const_mul p
-    refine (((hd1.const_add _).add hd2).const_mul (1 / 4 : ℝ)).congr_deriv ?_
+    refine ((((hd1.const_add (p * (w - 1) ^ 2)).add_const ((1 - p) * (w + 1) ^ 2)).add hd2).const_mul (1 / 4 : ℝ)).congr_deriv ?_
     dsimp only [id]; norm_num; ring
   exact ⟨hdb, hdr, hdw0, hdw1⟩
 
@@ -996,7 +996,7 @@ theorem a50_selssm_phase0_and_moe_witness :
     exact ⟨Tesc, hwin, htend⟩
   · intro t; exact (deepseek_bias_bal_overshoot_counterexample 1 0 0 t).2
   · have h := (softMoe_router_bias_collapse 0 (1 / 2) 0 (by norm_num)).1
-    simpa [hs0] using h.congr_deriv (by rw [hs0]; norm_num)
+    exact h.congr_deriv (by dsimp only; rw [hs0]; norm_num)
   · have h := softMoe_coupled_specialization_derivs 0 (1 / 2)
     exact ⟨h.1.congr_deriv (by rw [hs0]; norm_num), h.2.1⟩
 
