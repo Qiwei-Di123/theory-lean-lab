@@ -51,7 +51,7 @@ random-matrix spectral convergence `n⁻¹ X Xᵀ → Σ`"*), directly reusing:
      quantitative bound (`ε < 1/2`, `ℙ ≥ 1 - 2 e^{-2}`).
 -/
 
-open scoped BigOperators Matrix ENNReal
+open scoped BigOperators Matrix ENNReal Pointwise
 open MeasureTheory Filter Topology
 open TheoryLab.NNSubRiemannian
 open TheoryLab.NNSubRiemannian.M39SampleBatchPolar
@@ -153,11 +153,11 @@ theorem stdGaussMeasure_chiSq_upper_tail (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     by_cases hx0 : x = 0
     · subst hx0; simpa using prob_le_one (μ := stdGaussMeasure 0)
     · have hx_pos : 0 < x := lt_of_le_of_ne hx (Ne.symm hx0)
-      have hempty : {z : Fin 0 → ℝ | 2 * Real.sqrt ((0 : ℝ) * x) + 2 * x ≤ sqNormVec z - 0} = ∅ := by
+      have hempty : {z : Fin 0 → ℝ | 2 * Real.sqrt (((0 : ℕ) : ℝ) * x) + 2 * x ≤ sqNormVec z - ((0 : ℕ) : ℝ)} = ∅ := by
         ext z; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_le, sqNormVec,
-          Finset.univ_eq_empty, Finset.sum_empty, zero_mul, Real.sqrt_zero, mul_zero, zero_add, sub_zero]
+          Finset.univ_eq_empty, Finset.sum_empty, Nat.cast_zero, zero_mul, Real.sqrt_zero, mul_zero, zero_add, sub_zero]
         linarith
-      simp [hempty]
+      rw [hempty, measure_empty]; exact zero_le _
   · by_cases hx0 : x = 0
     · subst hx0; simpa using prob_le_one (μ := stdGaussMeasure n)
     · have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
@@ -174,7 +174,7 @@ theorem stdGaussMeasure_chiSq_upper_tail (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
       have hsub : {z : Fin n → ℝ | 2 * Real.sqrt ((n : ℝ) * x) + 2 * x ≤ sqNormVec z - (n : ℝ)} ⊆
           {z : Fin n → ℝ | ENNReal.ofReal (Real.exp (t * c)) ≤
             ENNReal.ofReal (Real.exp (t * sqNormVec z))} := fun z hz =>
-        ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (by linarith) ht_pos.le))
+        ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (by dsimp only [c]; linarith [Set.mem_setOf.mp hz]) ht_pos.le))
       have hmeas_e : AEMeasurable (fun z : Fin n → ℝ => ENNReal.ofReal (Real.exp (t * sqNormVec z)))
           (stdGaussMeasure n) :=
         (ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp
@@ -191,12 +191,12 @@ theorem stdGaussMeasure_chiSq_upper_tail (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
         have ht2 : (n : ℝ) * t ^ 2 / (1 - 2 * t) = x / (1 + 2 * u) := by
           rw [h1m]; dsimp only [t]
           have hne : 1 + 2 * u ≠ 0 := by linarith
-          field_simp [hne]; rw [show x = (n : ℝ) * u ^ 2 by rw [hu_sq]; field_simp [hn_pos.ne']]; ring
+          field_simp [hne]; rw [show x = (n : ℝ) * u ^ 2 by rw [hu_sq]; field_simp [hn_pos.ne']]
         have htc : t * (2 * Real.sqrt ((n : ℝ) * x) + 2 * x) = x * (2 + 2 * u) / (1 + 2 * u) := by
           rw [hsqrt]; dsimp only [t]
           have hne : 1 + 2 * u ≠ 0 := by linarith
           have hx_eq : x = (n : ℝ) * u ^ 2 := by rw [hu_sq]; field_simp [hn_pos.ne']
-          rw [hx_eq]; field_simp [hne]; ring
+          rw [hx_eq]; field_simp [hne]
         have hcgf' : -((n : ℝ) / 2) * Real.log (1 - 2 * t) - (n : ℝ) * t ≤ x / (1 + 2 * u) := by
           linarith [hcgf, ht2]
         have hneg_div : -(n : ℝ) / 2 = -((n : ℝ) / 2) := by ring
@@ -216,7 +216,7 @@ theorem stdGaussMeasure_chiSq_upper_tail (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
                 neg_add_cancel, Real.exp_zero, ENNReal.ofReal_one, one_mul]
         _ ≤ ENNReal.ofReal (Real.exp (-(t * c))) *
               ENNReal.ofReal (Real.exp (-((n : ℝ) / 2) * Real.log (1 - 2 * t))) :=
-            mul_le_mul_left' hmarkov _
+            mul_le_mul_right hmarkov _
         _ = ENNReal.ofReal (Real.exp (-(n : ℝ) / 2 * Real.log (1 - 2 * t) - t * c)) := by
             rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]; congr 2; ring
         _ ≤ ENNReal.ofReal (Real.exp (-x)) := ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr hexp_le)
@@ -268,7 +268,7 @@ theorem stdGaussMeasure_chiSq_lower_tail {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx 
               neg_add_cancel, Real.exp_zero, ENNReal.ofReal_one, one_mul]
       _ ≤ ENNReal.ofReal (Real.exp (-(t * c))) *
             ENNReal.ofReal (Real.exp (-((n : ℝ) / 2) * Real.log (1 - 2 * (-t)))) :=
-          mul_le_mul_left' hmarkov _
+          mul_le_mul_right hmarkov _
       _ = ENNReal.ofReal (Real.exp (-((n : ℝ) / 2) * Real.log (1 + 2 * t) - t * c)) := by
           rw [h1p, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]; congr 2; ring
       _ ≤ ENNReal.ofReal (Real.exp (-x)) := ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr hexp_le)
@@ -291,7 +291,7 @@ lemma sampleCov_isSymm {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) :
 lemma sampleCov_isPSD {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) :
     IsMatrixPSD (sampleCov n p X) := fun v => by
   unfold sampleCov
-  rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, Matrix.mulVec_mulVec,
+  rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, ← Matrix.mulVec_mulVec,
       Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
   exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg n)) (euclNormSq_nonneg _)
 
@@ -338,13 +338,12 @@ lemma exists_orth_map_e0_to_unit {p : ℕ} (hp : 1 ≤ p) {u : Fin p → ℝ} (h
           sqNormVec v • Matrix.vecMulVec v v := by
         ext i j; simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.smul_apply,
           smul_eq_mul, sqNormVec]
-        calc ∑ k : Fin p, v i * v k * (v k * v j)
-            = (∑ k : Fin p, v k ^ 2) * (v i * v j) := by
-              rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun k _ => by ring
+        rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun k _ => by ring
       rw [sub_mul, mul_sub, mul_sub, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul,
           Matrix.smul_mul, Matrix.mul_smul, hvv, smul_smul, smul_smul]
       have hcoef : (2 / sqNormVec v) * ((2 / sqNormVec v) * sqNormVec v) =
-          2 / sqNormVec v + 2 / sqNormVec v := by field_simp [hv_pos.ne']; ring
+          2 / sqNormVec v + 2 / sqNormVec v := by
+        rw [div_mul_cancel₀ _ hv_pos.ne']; ring
       rw [hcoef, add_smul]; abel
     have hQe0 : Q.mulVec e0 = u := by
       ext i
@@ -361,80 +360,114 @@ lemma exists_orth_map_e0_to_unit {p : ℕ} (hp : 1 ≤ p) {u : Fin p → ℝ} (h
       rw [hcancel]; dsimp only [v]; ring
     exact ⟨Q, by rw [hQ_symm]; exact hQQ, by rw [hQ_symm]; exact hQQ, hQe0⟩
 
+private lemma stdGaussMeasure_dropCoord {k : ℕ} (c : Fin (k + 1))
+    {A : Set (Fin k → ℝ)} (hA : MeasurableSet A) :
+    stdGaussMeasure (k + 1) ((fun (z : Fin (k + 1) → ℝ) (i : Fin k) => z (c.succAbove i)) ⁻¹' A) =
+      stdGaussMeasure k A := by
+  let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) c
+  have hmp := volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) c
+  have hpre : (fun (z : Fin (k + 1) → ℝ) (i : Fin k) => z (c.succAbove i)) ⁻¹' A =
+      e ⁻¹' (Set.univ ×ˢ A) := by
+    ext z; simp [e, MeasurableEquiv.piFinSuccAbove]
+  rw [hpre, stdGaussMeasure, stdGaussMeasure,
+      withDensity_apply _ (e.measurable (MeasurableSet.univ.prod hA)),
+      withDensity_apply _ hA]
+  have hdens : ∀ z : Fin (k + 1) → ℝ,
+      ENNReal.ofReal (stdGaussDensity (k + 1) z) =
+        ENNReal.ofReal (stdGaussPdf1 (e z).1) *
+          ENNReal.ofReal (stdGaussDensity k (e z).2) := fun z => by
+    unfold stdGaussDensity
+    rw [Fin.prod_univ_succAbove (fun j => stdGaussPdf1 (z j)) c,
+        ENNReal.ofReal_mul (stdGaussPdf1_pos _).le]
+    rfl
+  have h1 := hmp.setLIntegral_comp_preimage_emb e.measurableEmbedding
+    (fun p : ℝ × (Fin k → ℝ) =>
+      ENNReal.ofReal (stdGaussPdf1 p.1) * ENNReal.ofReal (stdGaussDensity k p.2))
+    (Set.univ ×ˢ A)
+  calc ∫⁻ z in e ⁻¹' (Set.univ ×ˢ A), ENNReal.ofReal (stdGaussDensity (k + 1) z)
+      = ∫⁻ z in e ⁻¹' (Set.univ ×ˢ A),
+          ENNReal.ofReal (stdGaussPdf1 (e z).1) * ENNReal.ofReal (stdGaussDensity k (e z).2) :=
+        lintegral_congr hdens
+    _ = ∫⁻ p in Set.univ ×ˢ A,
+          ENNReal.ofReal (stdGaussPdf1 p.1) * ENNReal.ofReal (stdGaussDensity k p.2)
+            ∂(volume.prod volume) := h1
+    _ = ∫⁻ p : ℝ × (Fin k → ℝ),
+          ENNReal.ofReal (stdGaussPdf1 p.1) *
+            A.indicator (fun y => ENNReal.ofReal (stdGaussDensity k y)) p.2
+            ∂(volume.prod volume) := by
+        rw [← lintegral_indicator (MeasurableSet.univ.prod hA)]
+        refine lintegral_congr fun p => ?_
+        by_cases hpA : p.2 ∈ A <;> simp [Set.indicator, hpA]
+    _ = (∫⁻ x : ℝ, ENNReal.ofReal (stdGaussPdf1 x)) *
+          (∫⁻ y : Fin k → ℝ, A.indicator (fun y => ENNReal.ofReal (stdGaussDensity k y)) y) :=
+        lintegral_prod_mul
+          (ENNReal.measurable_ofReal.comp stdGaussPdf1_measurable).aemeasurable
+          ((ENNReal.measurable_ofReal.comp (stdGaussDensity_measurable k)).indicator hA).aemeasurable
+    _ = 1 * ∫⁻ y in A, ENNReal.ofReal (stdGaussDensity k y) := by
+        rw [← ofReal_integral_eq_lintegral_ofReal integrable_stdGaussPdf1
+              (ae_of_all _ fun x => (stdGaussPdf1_pos x).le),
+            integral_stdGaussPdf1, ENNReal.ofReal_one, lintegral_indicator hA]
+    _ = ∫⁻ y in A, ENNReal.ofReal (stdGaussDensity k y) := one_mul _
+
+private lemma stdGaussMeasure_margin_inj :
+    ∀ {k n : ℕ} (f : Fin n ↪ Fin k) {S : Set (Fin n → ℝ)}, MeasurableSet S →
+      stdGaussMeasure k ((fun (z : Fin k → ℝ) (i : Fin n) => z (f i)) ⁻¹' S) =
+        stdGaussMeasure n S
+  | 0, n, f, S, _ => by
+    have hn0 : n = 0 := by
+      by_contra h
+      exact (f ⟨0, Nat.pos_of_ne_zero h⟩).elim0
+    subst hn0
+    by_cases hmem : (Fin.elim0 : Fin 0 → ℝ) ∈ S
+    · have hS1 : S = Set.univ := Set.eq_univ_of_forall fun y => by
+        convert hmem; exact Subsingleton.elim y _
+      subst hS1; simp [measure_univ]
+    · have hS0 : S = ∅ := Set.eq_empty_of_forall_notMem fun y hy => by
+        apply hmem; convert hy; exact Subsingleton.elim _ y
+      subst hS0; simp
+  | k + 1, n, f, S, hS => by
+    by_cases hmiss : ∃ c : Fin (k + 1), ∀ i : Fin n, f i ≠ c
+    · obtain ⟨c, hc⟩ := hmiss
+      choose g hg using fun i : Fin n => Fin.exists_succAbove_eq (hc i)
+      have hg_inj : Function.Injective g := fun i j hij =>
+        f.injective (by rw [← hg i, ← hg j, hij])
+      let gEmb : Fin n ↪ Fin k := ⟨g, hg_inj⟩
+      have hcomp : ((fun (z : Fin (k + 1) → ℝ) (i : Fin n) => z (f i)) ⁻¹' S) =
+          (fun (z : Fin (k + 1) → ℝ) (j : Fin k) => z (c.succAbove j)) ⁻¹'
+            ((fun (y : Fin k → ℝ) (i : Fin n) => y (gEmb i)) ⁻¹' S) := by
+        ext z; simp only [Set.mem_preimage]
+        congr 1; funext i; exact congrArg z (hg i).symm
+      have hpre_meas : MeasurableSet ((fun (y : Fin k → ℝ) (i : Fin n) => y (gEmb i)) ⁻¹' S) :=
+        (measurable_pi_lambda _ fun i => measurable_pi_apply (gEmb i)) hS
+      rw [hcomp, stdGaussMeasure_dropCoord c hpre_meas]
+      exact stdGaussMeasure_margin_inj gEmb hS
+    · push_neg at hmiss
+      have hsurj : Function.Surjective f := fun c => hmiss c
+      let e : Fin n ≃ Fin (k + 1) := Equiv.ofBijective f ⟨f.injective, hsurj⟩
+      have hnk : n = k + 1 := by simpa using Fintype.card_congr e
+      subst hnk
+      let T : (Fin (k + 1) → ℝ) ≃ₗ[ℝ] (Fin (k + 1) → ℝ) :=
+        { toFun := fun z i => z (e i)
+          invFun := fun y j => y (e.symm j)
+          map_add' := fun _ _ => rfl
+          map_smul' := fun _ _ => rfl
+          left_inv := fun z => by funext i; simp
+          right_inv := fun y => by funext j; simp }
+      have hT_norm : ∀ z : Fin (k + 1) → ℝ, sqNormVec (T z) = sqNormVec z := fun z => by
+        unfold sqNormVec
+        exact Fintype.sum_equiv e (fun i => (z (e i)) ^ 2) (fun j => (z j) ^ 2) (fun _ => rfl)
+      have hmp := orthEquiv_measurePreserving_stdGauss T hT_norm
+      exact hmp.measure_preimage hS.nullMeasurableSet
+
 /-- Marginalization of the first `n` coordinates of `stdGaussMeasure (n * p)` gives `stdGaussMeasure n`. -/
 private lemma stdGaussMeasure_first_col_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
     {S : Set (Fin n → ℝ)} (hS : MeasurableSet S) :
     stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
       (fun i : Fin n => matOfVec n p z i ⟨0, by omega⟩) ∈ S} = stdGaussMeasure n S := by
-  let col0 : (Fin (n * p) → ℝ) → (Fin n → ℝ) := fun z i => matOfVec n p z i ⟨0, by omega⟩
-  have hcol0_meas : Measurable col0 :=
-    measurable_pi_lambda _ fun i => measurable_pi_apply _
-  suffices hmap : (stdGaussMeasure (n * p)).map col0 = stdGaussMeasure n by
-    change stdGaussMeasure (n * p) (col0 ⁻¹' S) = stdGaussMeasure n S
-    rw [← Measure.map_apply hcol0_meas hS, hmap]
-  ext A hA
-  rw [Measure.map_apply hcol0_meas hA]
-  -- Split `Fin (n * p)` into first column (`j = 0`) and remaining columns (`j ≠ 0`) via `Equiv`!
-  let eCol : Fin p ≃ Fin 1 ⊕ Fin (p - 1) :=
-    (Equiv.finCongr (by omega : p = 1 + (p - 1))).trans finSumFinEquiv.symm
-  let eSplit : Fin (n * p) ≃ Fin n ⊕ Fin (n * (p - 1)) :=
-    (finProdFinEquiv.symm).trans <|
-      ((Equiv.prodCongr (Equiv.refl (Fin n)) eCol).trans
-        ((Equiv.prodSumDistrib _ _ _).trans
-          (Equiv.sumCongr (Equiv.prodUnique (Fin n) (Fin 1)) finProdFinEquiv)))
-  let splitVec : (Fin (n * p) → ℝ) ≃ᵐ ((Fin n → ℝ) × (Fin (n * (p - 1)) → ℝ)) :=
-    (MeasurableEquiv.piCongrLeft' (fun _ => ℝ) eSplit).trans
-      (MeasurableEquiv.sumArrowEquivProdArrow (Fin n) (Fin (n * (p - 1))) ℝ)
-  have hmp_vol : MeasurePreserving splitVec volume (volume.prod volume) := by
-    have h1 := volume_preserving_piCongrLeft' (fun _ : Fin (n * p) => ℝ) eSplit
-    have h2 : MeasurePreserving
-        (MeasurableEquiv.sumArrowEquivProdArrow (Fin n) (Fin (n * (p - 1))) ℝ)
-        volume (volume.prod volume) :=
-      volume_preserving_sumArrowEquivProdArrow (Fin n) (Fin (n * (p - 1))) ℝ
-    exact h2.comp h1
-  have hdens_split : ∀ z : Fin (n * p) → ℝ,
-      stdGaussDensity (n * p) z =
-        stdGaussDensity n (splitVec z).1 * stdGaussDensity (n * (p - 1)) (splitVec z).2 := fun z => by
-    unfold stdGaussDensity
-    rw [← Fintype.prod_equiv eSplit (fun k => stdGaussPdf1 (z k))
-          (fun s => stdGaussPdf1 (z (eSplit.symm s))) (fun k => by simp),
-        Fintype.prod_sum_type]
-    rfl
-  have hcol_eq : ∀ z : Fin (n * p) → ℝ, col0 z = (splitVec z).1 := fun z => by
-    funext i
-    have hsym : eSplit.symm (Sum.inl i) = finProdFinEquiv (i, ⟨0, by omega⟩) := by
-      apply eSplit.injective
-      rw [Equiv.apply_symm_apply]
-      dsimp only [eSplit, eCol, Equiv.trans_apply, Equiv.prodCongr_apply, Equiv.refl_apply,
-        Equiv.prodSumDistrib_apply, Equiv.sumCongr_apply, Equiv.prodUnique_apply]
-      have h0 : finSumFinEquiv.symm (Equiv.finCongr (by omega : p = 1 + (p - 1)) ⟨0, by omega⟩) =
-          Sum.inl (0 : Fin 1) := by
-        apply finSumFinEquiv.injective
-        rw [Equiv.apply_symm_apply]; ext; simp
-      rw [h0]; rfl
-    change z (finProdFinEquiv (i, ⟨0, by omega⟩)) = z (eSplit.symm (Sum.inl i))
-    rw [hsym]
-  have hpre : col0 ⁻¹' A = splitVec ⁻¹' (A ×ˢ Set.univ) := by
-    ext z; simp [hcol_eq z]
-  rw [hpre, stdGaussMeasure, stdGaussMeasure,
-      withDensity_apply _ (splitVec.measurable (hA.prod MeasurableSet.univ)),
-      withDensity_apply _ hA]
-  have hmp_inv := hmp_vol.setLIntegral_comp_preimage_emb splitVec.measurableEmbedding
-    (fun pq : (Fin n → ℝ) × (Fin (n * (p - 1)) → ℝ) =>
-      ENNReal.ofReal (stdGaussDensity n pq.1) *
-        ENNReal.ofReal (stdGaussDensity (n * (p - 1)) pq.2))
-    (A ×ˢ Set.univ)
-  have hrewrite : ∫⁻ z in splitVec ⁻¹' (A ×ˢ Set.univ),
-      ENNReal.ofReal (stdGaussDensity (n * p) z) =
-      ∫⁻ z in splitVec ⁻¹' (A ×ˢ Set.univ),
-        ENNReal.ofReal (stdGaussDensity n (splitVec z).1) *
-          ENNReal.ofReal (stdGaussDensity (n * (p - 1)) (splitVec z).2) := by
-    refine lintegral_congr fun z => ?_
-    rw [hdens_split z, ENNReal.ofReal_mul (stdGaussDensity_pos n _).le]
-  rw [hrewrite, hmp_inv, setLIntegral_prod_mul
-    (ENNReal.measurable_ofReal.comp (stdGaussDensity_measurable n)).aemeasurable
-    (ENNReal.measurable_ofReal.comp (stdGaussDensity_measurable (n * (p - 1)))).aemeasurable,
-    setLIntegral_univ, lintegral_stdGaussDensity (n * (p - 1)), mul_one]
+  let f : Fin n ↪ Fin (n * p) :=
+    ⟨fun i => finProdFinEquiv (i, ⟨0, by omega⟩),
+     fun i j h => (Prod.mk.inj (finProdFinEquiv.injective h)).1⟩
+  exact stdGaussMeasure_margin_inj f hS
 
 /-- Exact finite-sample tail of `uᵀ ((1/n) Zᵀ Z - I_p) u` for ANY unit vector `u ∈ S^{p-1}`. -/
 theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
@@ -460,7 +493,10 @@ theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
     { toFun := Tfun
       invFun := Tinv
       map_add' := fun z₁ z₂ => by simpa using hT_lin 1 z₁ z₂
-      map_smul' := fun c z => by simpa using hT_lin c z 0
+      map_smul' := fun c z => by
+        have h0 : Tfun 0 = 0 := by
+          funext k; dsimp only [Tfun, matOfVec, Pi.zero_apply, Matrix.mul_apply]; simp
+        simpa [h0] using hT_lin c z 0
       left_inv := fun z => by
         funext k; dsimp only [Tinv, Tfun]
         have hmat : matOfVec n p (fun k' =>
@@ -468,7 +504,7 @@ theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
             matOfVec n p z * Q := by
           ext i j; simp [matOfVec]
         rw [hmat, Matrix.mul_assoc, hQQt, Matrix.mul_one]
-        simp [matOfVec]
+        dsimp only [matOfVec]; rw [finProdFinEquiv.apply_symm_apply]
       right_inv := fun z => by
         funext k; dsimp only [Tinv, Tfun]
         have hmat : matOfVec n p (fun k' =>
@@ -476,22 +512,23 @@ theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
             matOfVec n p z * Qᵀ := by
           ext i j; simp [matOfVec]
         rw [hmat, Matrix.mul_assoc, hQtQ, Matrix.mul_one]
-        simp [matOfVec] }
+        dsimp only [matOfVec]; rw [finProdFinEquiv.apply_symm_apply] }
   have hT_norm : ∀ z, sqNormVec (T z) = sqNormVec z := fun z => by
     unfold sqNormVec
     have hlhs : ∑ k : Fin (n * p), (T z k) ^ 2 =
         Matrix.trace ((matOfVec n p z * Q)ᵀ * (matOfVec n p z * Q)) := by
-      rw [← Fintype.sum_equiv finProdFinEquiv.symm
+      rw [Fintype.sum_equiv finProdFinEquiv.symm
         (fun k => (T z k) ^ 2)
         (fun ij : Fin n × Fin p => ((matOfVec n p z * Q) ij.1 ij.2) ^ 2)
-        (fun k => rfl), Fintype.sum_prod_type_right]
+        (fun _ => rfl), Fintype.sum_prod_type_right]
       simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, sq]
     have hrhs : ∑ k : Fin (n * p), (z k) ^ 2 =
         Matrix.trace ((matOfVec n p z)ᵀ * matOfVec n p z) := by
-      rw [← Fintype.sum_equiv finProdFinEquiv.symm
+      rw [Fintype.sum_equiv finProdFinEquiv.symm
         (fun k => (z k) ^ 2)
         (fun ij : Fin n × Fin p => (matOfVec n p z ij.1 ij.2) ^ 2)
-        (fun k => by simp [matOfVec]), Fintype.sum_prod_type_right]
+        (fun k => by dsimp only [matOfVec]; rw [finProdFinEquiv.apply_symm_apply]),
+        Fintype.sum_prod_type_right]
       simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, sq]
     rw [hlhs, hrhs, Matrix.transpose_mul, Matrix.mul_assoc,
         ← Matrix.mul_assoc (matOfVec n p z)ᵀ,
@@ -504,17 +541,20 @@ theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
         (matOfVec n p z).mulVec u := by
       funext i
       have h1 : matOfVec n p (T z) i ⟨0, by omega⟩ =
-          (matOfVec n p z * Q) i ⟨0, by omega⟩ := by simp [matOfVec, T, Tfun]
-      rw [h1, ← hQe0, Matrix.mulVec, Matrix.mulVec]
-      simp only [Matrix.mul_apply, dotProduct, Pi.single_apply]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      congr 1; simp [Finset.sum_ite_eq']
+          (matOfVec n p z * Q) i ⟨0, by omega⟩ := by
+        dsimp only [matOfVec, T, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, Tfun]
+        rw [finProdFinEquiv.symm_apply_apply]
+      rw [h1, ← hQe0, Matrix.mulVec_mulVec]
+      simp [Matrix.mulVec, dotProduct, Pi.single_apply]
+    have hdot_uu : dotProduct u u = 1 := by simpa [sqNormVec, dotProduct, sq] using hu
     rw [hcol, Matrix.sub_mulVec, dotProduct_sub, Matrix.one_mulVec,
-        show dotProduct u u = 1 from hu, sampleCov, Matrix.smul_mulVec,
-        dotProduct_smul, smul_eq_mul, Matrix.mulVec_mulVec,
+        hdot_uu, sampleCov, Matrix.smul_mulVec,
+        dotProduct_smul, smul_eq_mul, ← Matrix.mulVec_mulVec,
         Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
-    change (n : ℝ)⁻¹ * sqNormVec _ - 1 = _
-    rw [inv_mul_eq_div]
+    have hsq_eq : dotProduct ((matOfVec n p z).mulVec u) ((matOfVec n p z).mulVec u) =
+        sqNormVec ((matOfVec n p z).mulVec u) := by
+      simp [sqNormVec, dotProduct, sq]
+    rw [hsq_eq, inv_mul_eq_div]
   let S : Set (Fin n → ℝ) := {y : Fin n → ℝ | t < |sqNormVec y / (n : ℝ) - 1|}
   have hS_meas : MeasurableSet S :=
     measurableSet_lt measurable_const (Continuous.measurable <| by
@@ -528,8 +568,10 @@ theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
     have hsqrt_eq : (n : ℝ) * t = 2 * Real.sqrt ((n : ℝ) * x) + 2 * x := by
       dsimp only [t]
       have hs : (n : ℝ) * Real.sqrt (x / (n : ℝ)) = Real.sqrt ((n : ℝ) * x) := by
-        rw [← Real.sqrt_sq hn_pos.le, ← Real.sqrt_mul (sq_nonneg _)]
-        congr 1; field_simp [hn_pos.ne']
+        calc (n : ℝ) * Real.sqrt (x / (n : ℝ))
+            = Real.sqrt ((n : ℝ) ^ 2) * Real.sqrt (x / (n : ℝ)) := by rw [Real.sqrt_sq hn_pos.le]
+          _ = Real.sqrt ((n : ℝ) ^ 2 * (x / (n : ℝ))) := (Real.sqrt_mul (sq_nonneg _) _).symm
+          _ = Real.sqrt ((n : ℝ) * x) := by congr 1; field_simp [hn_pos.ne']
       rw [mul_add, ← mul_assoc, mul_comm (n : ℝ) 2, mul_assoc, hs]; field_simp [hn_pos.ne']
     have hsub : S ⊆
         {y : Fin n → ℝ | 2 * Real.sqrt ((n : ℝ) * x) + 2 * x ≤ sqNormVec y - (n : ℝ)} ∪
@@ -543,7 +585,7 @@ theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
         rw [heq]; exact mul_lt_mul_of_pos_left hy hn_pos
       rcases lt_abs.mp hnt with h1 | h2
       · exact Or.inl h1.le
-      · exact Or.inr (by linarith)
+      · exact Or.inr (by linarith [h2, hx])
     calc stdGaussMeasure n S
         ≤ stdGaussMeasure n _ + stdGaussMeasure n _ := (measure_mono hsub).trans (measure_union_le _ _)
       _ ≤ ENNReal.ofReal (Real.exp (-x)) + ENNReal.ofReal (Real.exp (-x)) :=
@@ -551,9 +593,11 @@ theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
             (stdGaussMeasure_chiSq_lower_tail hn hx)
       _ = ENNReal.ofReal (2 * Real.exp (-x)) := by
           rw [← ENNReal.ofReal_add (Real.exp_pos _).le (Real.exp_pos _).le]; ring_nf
-  rw [hS_pre, hmp.measure_preimage
-    (((measurable_pi_lambda _ fun i => measurable_pi_apply _) hS_meas).nullMeasurableSet),
-    stdGaussMeasure_first_col_tail hn hp hS_meas]
+  have hS_pre_meas : MeasurableSet {z : Fin (n * p) → ℝ |
+      (fun i : Fin n => matOfVec n p z i ⟨0, by omega⟩) ∈ S} :=
+    (measurable_pi_lambda _ fun i => measurable_pi_apply (finProdFinEquiv (i, ⟨0, by omega⟩))) hS_meas
+  rw [hS_pre, hmp.measure_preimage hS_pre_meas.nullMeasurableSet,
+      stdGaussMeasure_first_col_tail hn hp hS_meas]
   exact hS_bound
 
 /-! ### 3. Volumetric Sphere `1/4`-Net (`|N| ≤ 9^p`) & Quadratic-to-Operator-Norm -/
@@ -668,7 +712,7 @@ theorem exists_sphere_quarter_net (p : ℕ) :
     congr 1; exact Finset.sum_congr rfl fun i _ => by rw [Real.norm_eq_abs, sq_abs, sq]
   refine ⟨P.image (fun u : E => (fun i => u i)), ?_, ?_, ?_⟩
   · intro u hu; rcases Finset.mem_image.mp hu with ⟨w, hwP, rfl⟩
-    rw [← hnorm_eq w]; simpa [S, Metric.mem_sphere] using hPS w hwP
+    rw [← hnorm_eq w]; simpa [S, Metric.mem_sphere, dist_zero_right] using hPS w hwP
   · intro v hv
     let vE : E := WithLp.equiv 2 (Fin p → ℝ) |>.symm v
     have hvS : vE ∈ S := by
@@ -720,14 +764,19 @@ theorem opNormLe_of_quarter_net {p : ℕ} {M : Matrix (Fin p) (Fin p) ℝ}
         simp only [star_trivial]
         have hdot : dotProduct (M.mulVec v) (fun i => B k i) =
             dotProduct v (M.mulVec (fun i => B k i)) := by
-          rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose, hsym.eq, dotProduct_comm]
+          calc dotProduct (M.mulVec v) (fun i => B k i)
+              = dotProduct (fun i => B k i) (Mᵀ.mulVec v) := by rw [dotProduct_comm, hsym.eq]
+            _ = dotProduct ((fun i => B k i) ᵥ* Mᵀ) v := Matrix.dotProduct_mulVec _ _ _
+            _ = dotProduct (M.mulVec (fun i => B k i)) v := by rw [Matrix.vecMul_transpose]
+            _ = dotProduct v (M.mulVec (fun i => B k i)) := dotProduct_comm _ _
         change dotProduct (M.mulVec v) (fun i => B k i) = _
         rw [hdot, hH.mulVec_eigenvectorBasis k, dotProduct_smul, smul_eq_mul]
         congr 1; rw [B.repr_apply_apply, EuclideanSpace.inner_eq_star_dotProduct]
-        simp [dotProduct_comm]
+        simp only [star_trivial]; rw [dotProduct_comm]; rfl
       have hsq : euclNorm (M.mulVec v) ^ 2 ≤ (s * euclNorm v) ^ 2 := by
         rw [euclNorm_sq, mul_pow, euclNorm_sq,
-            show euclNormSq (M.mulVec v) = _ from hparse _,
+            show euclNormSq (M.mulVec v) = _ from
+              hparse ((WithLp.equiv 2 (Fin p → ℝ)).symm (M.mulVec v)),
             show euclNormSq v = _ from hparse vE, Finset.mul_sum]
         refine Finset.sum_le_sum fun k _ => ?_
         rw [hMv_eq k, mul_pow]
@@ -744,7 +793,7 @@ theorem opNormLe_of_quarter_net {p : ℕ} {M : Matrix (Fin p) (Fin p) ℝ}
       rw [← h2, h1]
     have hquad_v0 : |dotProduct v0 (M.mulVec v0)| = s := by
       rw [hH.mulVec_eigenvectorBasis k₀, dotProduct_smul, smul_eq_mul,
-          show dotProduct v0 v0 = 1 by rw [← euclNorm_sq v0, hv0_norm]; norm_num, mul_one]
+          show dotProduct v0 v0 = 1 by change euclNormSq v0 = 1; rw [← euclNorm_sq v0, hv0_norm]; norm_num, mul_one]
     obtain ⟨u, huN, hdist⟩ := hcov v0 hv0_norm
     have hu_norm : euclNorm u = 1 := hNu u huN
     have hdiff_bd : |dotProduct v0 (M.mulVec v0) - dotProduct u (M.mulVec u)| ≤ (1 / 2 : ℝ) * s := by
@@ -752,7 +801,11 @@ theorem opNormLe_of_quarter_net {p : ℕ} {M : Matrix (Fin p) (Fin p) ℝ}
           dotProduct (v0 - u) (M.mulVec v0) + dotProduct u (M.mulVec (v0 - u)) := by
         rw [sub_dotProduct, Matrix.mulVec_sub, dotProduct_sub]
         have hsym : dotProduct u (M.mulVec v0) = dotProduct v0 (M.mulVec u) := by
-          rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose, hM.eq, dotProduct_comm]
+          calc dotProduct u (M.mulVec v0)
+              = dotProduct u (Mᵀ.mulVec v0) := by rw [hM.eq]
+            _ = dotProduct (u ᵥ* Mᵀ) v0 := Matrix.dotProduct_mulVec _ _ _
+            _ = dotProduct (M.mulVec u) v0 := by rw [Matrix.vecMul_transpose]
+            _ = dotProduct v0 (M.mulVec u) := dotProduct_comm _ _
         linarith
       rw [hsplit]
       have h1 : |dotProduct (v0 - u) (M.mulVec v0)| ≤ (1 / 4 : ℝ) * s := by
@@ -814,7 +867,7 @@ theorem wishart_isotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 
         measure_biUnion_finset_le N _
     _ ≤ ∑ _u ∈ N, ENNReal.ofReal (2 * Real.exp (-x)) :=
         Finset.sum_le_sum fun u hu => wishart_unit_quad_tail hn hp
-          (by rw [← euclNorm_sq u, hNu u hu]; norm_num) hx
+          (by rw [show sqNormVec u = euclNormSq u by simp [sqNormVec, euclNormSq, dotProduct, sq], ← euclNorm_sq u, hNu u hu]; norm_num) hx
     _ = ENNReal.ofReal ((N.card : ℝ) * (2 * Real.exp (-x))) := by
         rw [Finset.sum_const, nsmul_eq_mul, ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
     _ ≤ ENNReal.ofReal (2 * Real.exp (-s)) := by
@@ -823,7 +876,7 @@ theorem wishart_isotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 
           dsimp only [x]
           rw [neg_add, Real.exp_add, ← mul_assoc,
               show (9 : ℝ) ^ p = Real.exp ((p : ℝ) * Real.log 9) by
-                rw [Real.exp_mul, Real.exp_log (by norm_num : (0 : ℝ) < 9), Real.rpow_natCast],
+                rw [mul_comm (p : ℝ), Real.exp_mul, Real.exp_log (by norm_num : (0 : ℝ) < 9), Real.rpow_natCast],
               ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
         calc (N.card : ℝ) * (2 * Real.exp (-x))
             ≤ (9 : ℝ) ^ p * (2 * Real.exp (-x)) := mul_le_mul_of_nonneg_right hNcard (by positivity)
@@ -831,20 +884,20 @@ theorem wishart_isotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 
           _ = 2 * Real.exp (-s) := by rw [h9]
 
 /-- Symmetric PSD square root `B = Σ^{1/2}` with `Bᵀ = B`, `B * B = Σ`, and `OpNormLe B √L_Σ`. -/
-lemma exists_psd_sqrt {p : ℕ} {Σ : Matrix (Fin p) (Fin p) ℝ}
-    (hSym : Σ.IsSymm) (hPSD : IsMatrixPSD Σ) {L : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Σ L) :
+lemma exists_psd_sqrt {p : ℕ} {Sig : Matrix (Fin p) (Fin p) ℝ}
+    (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig) {L : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) :
     ∃ B : Matrix (Fin p) (Fin p) ℝ,
-      B.IsSymm ∧ B * B = Σ ∧ OpNormLe B (Real.sqrt L) := by
-  have hH : Σ.IsHermitian := by
+      B.IsSymm ∧ B * B = Sig ∧ OpNormLe B (Real.sqrt L) := by
+  have hH : Sig.IsHermitian := by
     simpa [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] using hSym
   let U : Matrix (Fin p) (Fin p) ℝ := (hH.eigenvectorUnitary : Matrix (Fin p) (Fin p) ℝ)
   have hUt_mul : Uᵀ * U = 1 := by
     have h := (Matrix.mem_unitaryGroup_iff').mp hH.eigenvectorUnitary.2
     simpa [U, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] using h
-  have hspec : Σ = U * Matrix.diagonal hH.eigenvalues * Uᵀ := by
+  have hspec : Sig = U * Matrix.diagonal hH.eigenvalues * Uᵀ := by
     have hs := hH.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at hs
-    change Σ = U * Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) * Uᴴ at hs
+    change Sig = U * Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) * Uᴴ at hs
     simpa [Matrix.conjTranspose_eq_transpose_of_trivial, Function.comp_def,
       RCLike.ofReal_real_eq_id, Matrix.mul_assoc] using hs
   have heig_nn : ∀ k : Fin p, 0 ≤ hH.eigenvalues k := fun k => by
@@ -865,7 +918,7 @@ lemma exists_psd_sqrt {p : ℕ} {Σ : Matrix (Fin p) (Fin p) ℝ}
     dsimp only [B]
     rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
         Matrix.diagonal_transpose, Matrix.mul_assoc]
-  have hB_sq : B * B = Σ := by
+  have hB_sq : B * B = Sig := by
     dsimp only [B]
     calc U * Matrix.diagonal (fun k => Real.sqrt (hH.eigenvalues k)) * Uᵀ *
             (U * Matrix.diagonal (fun k => Real.sqrt (hH.eigenvalues k)) * Uᵀ)
@@ -879,15 +932,17 @@ lemma exists_psd_sqrt {p : ℕ} {Σ : Matrix (Fin p) (Fin p) ℝ}
           rw [Matrix.diagonal_mul_diagonal]
           congr 2; ext k
           exact Real.mul_self_sqrt (heig_nn k)
-      _ = Σ := hspec.symm
+      _ = Sig := hspec.symm
   have hB_op : OpNormLe B (Real.sqrt L) := fun v => by
     have hsq : euclNorm (B.mulVec v) ^ 2 ≤ (Real.sqrt L * euclNorm v) ^ 2 := by
       rw [euclNorm_sq, mul_pow, Real.sq_sqrt hL, euclNorm_sq]
-      unfold euclNormSq
-      rw [← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec, hB_symm.eq,
-          Matrix.mulVec_mulVec, hB_sq]
+      calc euclNormSq (B.mulVec v)
+          = dotProduct (v ᵥ* Bᵀ) (B.mulVec v) := by unfold euclNormSq; rw [Matrix.vecMul_transpose]
+        _ = dotProduct v (Bᵀ.mulVec (B.mulVec v)) := (Matrix.dotProduct_mulVec _ _ _).symm
+        _ = dotProduct v ((B * B).mulVec v) := by rw [hB_symm.eq, Matrix.mulVec_mulVec]
+        _ = dotProduct v (Sig.mulVec v) := by rw [hB_sq]
       exact (le_abs_self _).trans
-        ((abs_dotProduct_le_euclNorm_mul v (Σ.mulVec v)).trans
+        ((abs_dotProduct_le_euclNorm_mul v (Sig.mulVec v)).trans
           (by rw [show euclNormSq v = euclNorm v ^ 2 from (euclNorm_sq v).symm]; nlinarith [hOp v, euclNorm_nonneg v]))
     nlinarith [euclNorm_nonneg (B.mulVec v), mul_nonneg (Real.sqrt_nonneg L) (euclNorm_nonneg v)]
   exact ⟨B, hB_symm, hB_sq, hB_op⟩
@@ -896,30 +951,30 @@ lemma exists_psd_sqrt {p : ℕ} {Σ : Matrix (Fin p) (Fin p) ℝ}
 For ANY real symmetric PSD `Σ` with `OpNormLe Σ L_Σ`, `X = Z * Σ^{1/2}` satisfies
 `ℙ(‖(1/n) Xᵀ X - Σ‖_op > L_Σ ε) ≤ 2 e^{-s}` under `stdGaussMeasure (n * p)`. -/
 theorem wishart_anisotropic_opNorm_concentration {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {Σ : Matrix (Fin p) (Fin p) ℝ} (hSym : Σ.IsSymm) (hPSD : IsMatrixPSD Σ)
-    {L : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Σ L) {s : ℝ} (hs : 0 ≤ s) :
+    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) {s : ℝ} (hs : 0 ≤ s) :
     ∃ B : Matrix (Fin p) (Fin p) ℝ,
-      B.IsSymm ∧ B * B = Σ ∧
+      B.IsSymm ∧ B * B = Sig ∧
       let x : ℝ := (p : ℝ) * Real.log 9 + s
       let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
       stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
-        ¬ OpNormLe (sampleCov n p (matOfVec n p z * B) - Σ) (L * ε)} ≤
+        ¬ OpNormLe (sampleCov n p (matOfVec n p z * B) - Sig) (L * ε)} ≤
         ENNReal.ofReal (2 * Real.exp (-s)) := by
   obtain ⟨B, hB_symm, hB_sq, hB_op⟩ := exists_psd_sqrt hSym hPSD hL hOp
   refine ⟨B, hB_symm, hB_sq, ?_⟩
   intro x ε
   have hsub : {z : Fin (n * p) → ℝ |
-      ¬ OpNormLe (sampleCov n p (matOfVec n p z * B) - Σ) (L * ε)} ⊆
+      ¬ OpNormLe (sampleCov n p (matOfVec n p z * B) - Sig) (L * ε)} ⊆
       {z : Fin (n * p) → ℝ | ¬ OpNormLe (sampleCov n p (matOfVec n p z) - 1) ε} := by
     intro z hz hgood
     apply hz; intro v
-    have hfac : sampleCov n p (matOfVec n p z * B) - Σ =
+    have hfac : sampleCov n p (matOfVec n p z * B) - Sig =
         B * ((sampleCov n p (matOfVec n p z) - 1) * B) := by
       unfold sampleCov
       rw [Matrix.transpose_mul, hB_symm.eq, Matrix.sub_mul, Matrix.mul_sub,
-          Matrix.one_mul, Matrix.mul_one, hB_sq, Matrix.smul_mul, Matrix.mul_smul]
+          Matrix.one_mul, hB_sq, Matrix.smul_mul, Matrix.mul_smul]
       simp only [Matrix.mul_assoc]
-    rw [hfac, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+    rw [hfac, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     have hε_nn : 0 ≤ ε := by positivity
     calc euclNorm (B.mulVec ((sampleCov n p (matOfVec n p z) - 1).mulVec (B.mulVec v)))
         ≤ Real.sqrt L * euclNorm ((sampleCov n p (matOfVec n p z) - 1).mulVec (B.mulVec v)) :=
@@ -938,21 +993,21 @@ for ANY `λ > 0`, `s ≥ 0`, `w : Fin p → ℝ`, with probability at least `1 -
 unique ridge solutions `β, βhat` exist and obey
 `‖βhat - β‖₂ ≤ (L ε / λ²) ‖w‖₂` and `0 ≤ (βhat - β)ᵀ Σ (βhat - β) ≤ L³ (ε / λ²)² ‖w‖₂²`. -/
 theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
-    {Σ : Matrix (Fin p) (Fin p) ℝ} (hSym : Σ.IsSymm) (hPSD : IsMatrixPSD Σ)
-    {L lam s : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Σ L) (hlam : 0 < lam) (hs : 0 ≤ s)
+    {Sig : Matrix (Fin p) (Fin p) ℝ} (hSym : Sig.IsSymm) (hPSD : IsMatrixPSD Sig)
+    {L lam s : ℝ} (hL : 0 ≤ L) (hOp : OpNormLe Sig L) (hlam : 0 < lam) (hs : 0 ≤ s)
     (w : Fin p → ℝ) :
     ∃ B : Matrix (Fin p) (Fin p) ℝ,
-      B.IsSymm ∧ B * B = Σ ∧
+      B.IsSymm ∧ B * B = Sig ∧
       let x : ℝ := (p : ℝ) * Real.log 9 + s
       let ε : ℝ := 2 * (2 * Real.sqrt (x / (n : ℝ)) + 2 * x / (n : ℝ))
       ENNReal.ofReal (1 - 2 * Real.exp (-s)) ≤
         stdGaussMeasure (n * p) {z : Fin (n * p) → ℝ |
           ∃ β βhat : Fin p → ℝ,
-            (Σ + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
+            (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
             (sampleCov n p (matOfVec n p z * B) + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βhat = w ∧
             euclNorm (βhat - β) ≤ ((L * ε) / lam ^ 2) * euclNorm w ∧
-            0 ≤ dotProduct (βhat - β) (Σ.mulVec (βhat - β)) ∧
-            dotProduct (βhat - β) (Σ.mulVec (βhat - β)) ≤
+            0 ≤ dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ∧
+            dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ≤
               L ^ 3 * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2} := by
   obtain ⟨B, hB_symm, hB_sq, hB_op⟩ := exists_psd_sqrt hSym hPSD hL hOp
   refine ⟨B, hB_symm, hB_sq, ?_⟩
@@ -967,11 +1022,16 @@ theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp :
   have hG_meas : MeasurableSet G := MeasurableSet.biInter N.countable_toSet fun u _ =>
     measurableSet_le (Continuous.measurable <| by
       refine Continuous.abs ?_
+      have hcont_mat : ∀ i j : Fin p,
+          Continuous fun z : Fin (n * p) → ℝ => (sampleCov n p (matOfVec n p z) - 1) i j := fun i j => by
+        simp only [sampleCov, matOfVec, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+          Matrix.mul_apply, Matrix.transpose_apply]
+        exact (continuous_const.mul (continuous_finset_sum _ fun k _ =>
+          (continuous_apply _).mul (continuous_apply _))).sub continuous_const
       change Continuous fun z : Fin (n * p) → ℝ =>
-        dotProduct u ((sampleCov n p (matOfVec n p z) - 1).mulVec u)
-      unfold dotProduct sampleCov matOfVec Matrix.mulVec Matrix.sub_apply Matrix.smul_apply
-        Matrix.mul_apply Matrix.transpose_apply
-      fun_prop) measurable_const
+        ∑ i : Fin p, u i * ∑ j : Fin p, (sampleCov n p (matOfVec n p z) - 1) i j * u j
+      exact continuous_finset_sum _ fun i _ => continuous_const.mul
+        (continuous_finset_sum _ fun j _ => (hcont_mat i j).mul continuous_const)) measurable_const
   have hGc_le : stdGaussMeasure (n * p) Gᶜ ≤ ENNReal.ofReal (2 * Real.exp (-s)) := by
     have hrew : Gᶜ = ⋃ u ∈ N, {z : Fin (n * p) → ℝ |
         t < |dotProduct u ((sampleCov n p (matOfVec n p z) - 1).mulVec u)|} := by
@@ -983,7 +1043,7 @@ theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp :
           measure_biUnion_finset_le N _
       _ ≤ ∑ _u ∈ N, ENNReal.ofReal (2 * Real.exp (-x)) :=
           Finset.sum_le_sum fun u hu => wishart_unit_quad_tail hn hp
-            (by rw [← euclNorm_sq u, hNu u hu]; norm_num) hx
+            (by rw [show sqNormVec u = euclNormSq u by simp [sqNormVec, euclNormSq, dotProduct, sq], ← euclNorm_sq u, hNu u hu]; norm_num) hx
       _ = ENNReal.ofReal ((N.card : ℝ) * (2 * Real.exp (-x))) := by
           rw [Finset.sum_const, nsmul_eq_mul, ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
       _ ≤ ENNReal.ofReal (2 * Real.exp (-s)) := by
@@ -992,7 +1052,7 @@ theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp :
             dsimp only [x]
             rw [neg_add, Real.exp_add, ← mul_assoc,
                 show (9 : ℝ) ^ p = Real.exp ((p : ℝ) * Real.log 9) by
-                  rw [Real.exp_mul, Real.exp_log (by norm_num : (0 : ℝ) < 9), Real.rpow_natCast],
+                  rw [mul_comm (p : ℝ), Real.exp_mul, Real.exp_log (by norm_num : (0 : ℝ) < 9), Real.rpow_natCast],
                 ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
           calc (N.card : ℝ) * (2 * Real.exp (-x))
               ≤ (9 : ℝ) ^ p * (2 * Real.exp (-x)) := mul_le_mul_of_nonneg_right hNcard (by positivity)
@@ -1000,29 +1060,29 @@ theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp :
             _ = 2 * Real.exp (-s) := by rw [h9]
   have hG_sub : G ⊆ {z : Fin (n * p) → ℝ |
       ∃ β βhat : Fin p → ℝ,
-        (Σ + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
+        (Sig + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec β = w ∧
         (sampleCov n p (matOfVec n p z * B) + lam • (1 : Matrix (Fin p) (Fin p) ℝ)).mulVec βhat = w ∧
         euclNorm (βhat - β) ≤ ((L * ε) / lam ^ 2) * euclNorm w ∧
-        0 ≤ dotProduct (βhat - β) (Σ.mulVec (βhat - β)) ∧
-        dotProduct (βhat - β) (Σ.mulVec (βhat - β)) ≤
+        0 ≤ dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ∧
+        dotProduct (βhat - β) (Sig.mulVec (βhat - β)) ≤
           L ^ 3 * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2} := by
     intro z hz
     have hnet : ∀ u ∈ N, |dotProduct u ((sampleCov n p (matOfVec n p z) - 1).mulVec u)| ≤ t :=
       fun u hu => Set.mem_iInter₂.mp hz u hu
     have hgood : OpNormLe (sampleCov n p (matOfVec n p z) - 1) ε :=
       opNormLe_of_quarter_net ((sampleCov_isSymm _).sub Matrix.isSymm_one) hNu hNcov ht_nn hnet
-    have hdiff : OpNormLe (Σ - sampleCov n p (matOfVec n p z * B)) (L * ε) := fun v => by
-      have hfac : Σ - sampleCov n p (matOfVec n p z * B) =
+    have hdiff : OpNormLe (Sig - sampleCov n p (matOfVec n p z * B)) (L * ε) := fun v => by
+      have hfac : Sig - sampleCov n p (matOfVec n p z * B) =
           -(B * ((sampleCov n p (matOfVec n p z) - 1) * B)) := by
         unfold sampleCov
         rw [Matrix.transpose_mul, hB_symm.eq, Matrix.sub_mul, Matrix.mul_sub,
-            Matrix.one_mul, Matrix.mul_one, hB_sq, Matrix.smul_mul, Matrix.mul_smul]
+            Matrix.one_mul, hB_sq, Matrix.smul_mul, Matrix.mul_smul]
         simp only [Matrix.mul_assoc]; abel
       rw [hfac, Matrix.neg_mulVec,
           show euclNorm (-(B * ((sampleCov n p (matOfVec n p z) - 1) * B)).mulVec v) =
             euclNorm ((B * ((sampleCov n p (matOfVec n p z) - 1) * B)).mulVec v) by
             unfold euclNorm euclNormSq dotProduct; simp,
-          Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+          ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
       have hε_nn : 0 ≤ ε := by positivity
       calc euclNorm (B.mulVec ((sampleCov n p (matOfVec n p z) - 1).mulVec (B.mulVec v)))
           ≤ Real.sqrt L * euclNorm ((sampleCov n p (matOfVec n p z) - 1).mulVec (B.mulVec v)) := hB_op _
@@ -1035,7 +1095,7 @@ theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp :
     obtain ⟨β, βhat, hβ, hβhat, hnorm, hpsd, hrisk⟩ :=
       ridge_estimator_and_risk_stability hPSD (sampleCov_isPSD _) (by positivity) hL hlam hdiff hOp w
     exact ⟨β, βhat, hβ, hβhat, hnorm, hpsd, by
-      calc dotProduct (βhat - β) (Σ.mulVec (βhat - β))
+      calc dotProduct (βhat - β) (Sig.mulVec (βhat - β))
           ≤ L * (L * ε / lam ^ 2) ^ 2 * euclNorm w ^ 2 := hrisk
         _ = L ^ 3 * (ε / lam ^ 2) ^ 2 * euclNorm w ^ 2 := by ring⟩
   have hG_ge : ENNReal.ofReal (1 - 2 * Real.exp (-s)) ≤ stdGaussMeasure (n * p) G := by
@@ -1046,7 +1106,7 @@ theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp :
     · push_neg at h1
       have hne_top : ENNReal.ofReal (2 * Real.exp (-s)) ≠ ⊤ := ENNReal.ofReal_ne_top
       exact ENNReal.le_of_add_le_add_right hne_top
-        ((by rw [← ENNReal.ofReal_add h1.le (by positivity)]; norm_num : _ = (1 : ENNReal)).trans_le
+        ((by rw [← ENNReal.ofReal_add h1.le (by positivity), sub_add_cancel, ENNReal.ofReal_one] : _ = (1 : ENNReal)).trans_le
           (hsum.symm.trans_le (add_le_add_left hGc_le _)))
   exact hG_ge.trans (measure_mono hG_sub)
 
@@ -1068,20 +1128,23 @@ lemma integral_stdGaussPdf1_mul_pow4 : ∫ x : ℝ, x ^ 4 * stdGaussPdf1 x = 3 :
         Nat.factorial_zero, Nat.factorial_one, Nat.factorial_two, Nat.cast_one, Nat.cast_ofNat,
         pow_zero, pow_one, div_one] at this
       linarith [sq_nonneg x]
-    have h4 : x ^ 4 ≤ 64 * Real.exp (x ^ 2 / 4) := by linarith
+    have h4 : x ^ 4 ≤ 64 * Real.exp (x ^ 2 / 4) := by nlinarith [h2, sq_nonneg x, Real.exp_pos (x ^ 2 / 4)]
     calc x ^ 4 * ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-x ^ 2 / 2))
         = (Real.sqrt (2 * Real.pi))⁻¹ * (x ^ 4 * Real.exp (-x ^ 2 / 2)) := by ring
       _ ≤ (Real.sqrt (2 * Real.pi))⁻¹ * ((64 * Real.exp (x ^ 2 / 4)) * Real.exp (-x ^ 2 / 2)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h4 (Real.exp_pos _).le) (by positivity)
       _ = (64 * (Real.sqrt (2 * Real.pi))⁻¹) * Real.exp (-(1 / 4 : ℝ) * x ^ 2) := by
-          rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+          rw [show (Real.sqrt (2 * Real.pi))⁻¹ * (64 * Real.exp (x ^ 2 / 4) * Real.exp (-x ^ 2 / 2)) =
+                (64 * (Real.sqrt (2 * Real.pi))⁻¹) * (Real.exp (x ^ 2 / 4) * Real.exp (-x ^ 2 / 2)) by ring,
+              ← Real.exp_add]
+          congr 2; ring
   have hderiv : ∀ x : ℝ, HasDerivAt (fun y => -(y ^ 3 * stdGaussPdf1 y))
       (x ^ 4 * stdGaussPdf1 x - 3 * x ^ 2 * stdGaussPdf1 x) x := fun x => by
     unfold stdGaussPdf1
     have hd_e : HasDerivAt (fun y : ℝ => Real.exp (-y ^ 2 / 2))
         ((-x) * Real.exp (-x ^ 2 / 2)) x := by
       have h1 : HasDerivAt (fun y : ℝ => -y ^ 2 / 2) (-x) x := by
-        simpa using (hasDerivAt_pow 2 x).neg.div_const 2
+        convert (hasDerivAt_pow 2 x).neg.div_const 2 using 1; ring
       simpa [mul_comm] using (Real.hasDerivAt_exp _).comp x h1
     have hd_p := (hasDerivAt_pow 3 x).mul (hd_e.const_mul (Real.sqrt (2 * Real.pi))⁻¹)
     convert hd_p.neg using 1; ring
@@ -1102,13 +1165,17 @@ lemma integral_stdGaussPdf1_mul_pow4 : ∫ x : ℝ, x ^ 4 * stdGaussPdf1 x = 3 :
           by_cases hx1 : x ≤ 1
           · nlinarith [sq_nonneg x, sq_nonneg (x ^ 2)]
           · push_neg at hx1; nlinarith [sq_nonneg x, pow_nonneg hx 3]
-        linarith [Real.exp_pos (x ^ 2 / 4)]
+        have he1 : 1 ≤ Real.exp (x ^ 2 / 4) := Real.one_le_exp (by positivity)
+        nlinarith [h2, sq_nonneg x, he1]
       calc x ^ 3 * ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-x ^ 2 / 2))
           = (Real.sqrt (2 * Real.pi))⁻¹ * (x ^ 3 * Real.exp (-x ^ 2 / 2)) := by ring
         _ ≤ (Real.sqrt (2 * Real.pi))⁻¹ * ((64 * Real.exp (x ^ 2 / 4)) * Real.exp (-x ^ 2 / 2)) :=
             mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h3 (Real.exp_pos _).le) (by positivity)
         _ = (64 * (Real.sqrt (2 * Real.pi))⁻¹) * Real.exp (-(1 / 4 : ℝ) * x ^ 2) := by
-            rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+            rw [show (Real.sqrt (2 * Real.pi))⁻¹ * (64 * Real.exp (x ^ 2 / 4) * Real.exp (-x ^ 2 / 2)) =
+                  (64 * (Real.sqrt (2 * Real.pi))⁻¹) * (Real.exp (x ^ 2 / 4) * Real.exp (-x ^ 2 / 2)) by ring,
+                ← Real.exp_add]
+            congr 2; ring
     have ht0 : Tendsto (fun x : ℝ =>
         (64 * (Real.sqrt (2 * Real.pi))⁻¹) * Real.exp (-(1 / 4 : ℝ) * x ^ 2)) atTop (nhds 0) := by
       have hp : Tendsto (fun x : ℝ => -(1 / 4 : ℝ) * x ^ 2) atTop atBot :=
@@ -1116,12 +1183,14 @@ lemma integral_stdGaussPdf1_mul_pow4 : ∫ x : ℝ, x ^ 4 * stdGaussPdf1 x = 3 :
           (tendsto_pow_atTop (by norm_num : 2 ≠ 0))
       simpa using (Real.tendsto_exp_atBot.comp hp).const_mul (64 * (Real.sqrt (2 * Real.pi))⁻¹)
     exact tendsto_zero_iff_norm_tendsto_zero.mpr
-      (squeeze_zero' (ae_of_all _ fun _ => norm_nonneg _) (eventually_atTop.mpr ⟨0, hdom'⟩) ht0)
+      (squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) (eventually_atTop.mpr ⟨0, hdom'⟩) ht0)
   have hlim_bot : Tendsto (fun x : ℝ => -(x ^ 3 * stdGaussPdf1 x)) atBot (nhds 0) := by
-    have hcomp := (hlim_top.comp tendsto_neg_atBot_atTop).neg
+    have hcomp : Tendsto (fun x : ℝ => -(-((-x) ^ 3 * stdGaussPdf1 (-x)))) atBot (nhds (-0)) :=
+      (hlim_top.comp tendsto_neg_atBot_atTop).neg
     have hrew : (fun x : ℝ => -(-((-x) ^ 3 * stdGaussPdf1 (-x)))) =
-        fun x => -(x ^ 3 * stdGaussPdf1 x) := by funext x; unfold stdGaussPdf1; simp [neg_sq]
-    simpa [hrew] using hcomp
+        fun x => -(x ^ 3 * stdGaussPdf1 x) := by
+      funext x; unfold stdGaussPdf1; rw [show -(-x) ^ 2 / 2 = -x ^ 2 / 2 by ring]; ring
+    rw [hrew, neg_zero] at hcomp; exact hcomp
   have hzero : ∫ x : ℝ, (x ^ 4 * stdGaussPdf1 x - 3 * x ^ 2 * stdGaussPdf1 x) = 0 - 0 :=
     integral_of_hasDerivAt_of_tendsto hderiv
       (hint4.sub (by simpa [mul_assoc] using integrable_stdGaussPdf1_mul_sq.const_mul 3))
@@ -1153,13 +1222,16 @@ theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
         Nat.factorial_zero, Nat.factorial_one, Nat.factorial_two, Nat.cast_one, Nat.cast_ofNat,
         pow_zero, pow_one, div_one] at this
       linarith [sq_nonneg x]
-    have h4 : x ^ 4 ≤ 64 * Real.exp (x ^ 2 / 4) := by linarith
+    have h4 : x ^ 4 ≤ 64 * Real.exp (x ^ 2 / 4) := by nlinarith [h2, sq_nonneg x, Real.exp_pos (x ^ 2 / 4)]
     calc x ^ 4 * ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-x ^ 2 / 2))
         = (Real.sqrt (2 * Real.pi))⁻¹ * (x ^ 4 * Real.exp (-x ^ 2 / 2)) := by ring
       _ ≤ (Real.sqrt (2 * Real.pi))⁻¹ * ((64 * Real.exp (x ^ 2 / 4)) * Real.exp (-x ^ 2 / 2)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h4 (Real.exp_pos _).le) (by positivity)
       _ = (64 * (Real.sqrt (2 * Real.pi))⁻¹) * Real.exp (-(1 / 4 : ℝ) * x ^ 2) := by
-          rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+          rw [show (Real.sqrt (2 * Real.pi))⁻¹ * (64 * Real.exp (x ^ 2 / 4) * Real.exp (-x ^ 2 / 2)) =
+                (64 * (Real.sqrt (2 * Real.pi))⁻¹) * (Real.exp (x ^ 2 / 4) * Real.exp (-x ^ 2 / 2)) by ring,
+              ← Real.exp_add]
+          congr 2; ring
   have hpair : ∀ i j : Fin n,
       Integrable (fun z : Fin n → ℝ => (z i ^ 2 - 1) * (z j ^ 2 - 1) * stdGaussDensity n z) volume ∧
       ∫ z : Fin n → ℝ, (z i ^ 2 - 1) * (z j ^ 2 - 1) * stdGaussDensity n z =
@@ -1177,8 +1249,8 @@ theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
       have hrew : (fun z : Fin n → ℝ => (z i ^ 2 - 1) * (z i ^ 2 - 1) * stdGaussDensity n z) =
           fun z => ∏ k : Fin n, f k (z k) := by
         funext z; unfold stdGaussDensity
-        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i),
-            ← Finset.mul_prod_erase Finset.univ (fun k => stdGaussPdf1 (z k)) (Finset.mem_univ i)]
+        rw [← Finset.mul_prod_erase Finset.univ (fun k => stdGaussPdf1 (z k)) (Finset.mem_univ i),
+            ← Finset.mul_prod_erase Finset.univ (fun k => f k (z k)) (Finset.mem_univ i)]
         have hr : ∏ k ∈ Finset.univ.erase i, f k (z k) =
             ∏ k ∈ Finset.univ.erase i, stdGaussPdf1 (z k) :=
           Finset.prod_congr rfl fun k hk => by simp [f, Finset.ne_of_mem_erase hk]
@@ -1190,7 +1262,9 @@ theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
         have : (fun x : ℝ => (x ^ 2 - 1) ^ 2 * stdGaussPdf1 x) =
             fun x => x ^ 4 * stdGaussPdf1 x - 2 * (x ^ 2 * stdGaussPdf1 x) + stdGaussPdf1 x := by
           funext x; ring
-        rw [this, integral_add (h4_int.sub (h2_int.const_mul 2)) h1_int,
+        have hsub_int : Integrable (fun x : ℝ => x ^ 4 * stdGaussPdf1 x - 2 * (x ^ 2 * stdGaussPdf1 x)) volume :=
+          h4_int.sub (h2_int.const_mul 2)
+        rw [this, integral_add hsub_int h1_int,
             integral_sub h4_int (h2_int.const_mul 2), integral_const_mul,
             integral_stdGaussPdf1_mul_pow4, integral_stdGaussPdf1_mul_sq, integral_stdGaussPdf1]
         norm_num
@@ -1207,10 +1281,11 @@ theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
       have hrew : (fun z : Fin n → ℝ => (z i ^ 2 - 1) * (z j ^ 2 - 1) * stdGaussDensity n z) =
           fun z => ∏ k : Fin n, f k (z k) := by
         funext z; unfold stdGaussDensity
-        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i),
-            ← Finset.mul_prod_erase Finset.univ (fun k => stdGaussPdf1 (z k)) (Finset.mem_univ i),
-            ← Finset.mul_prod_erase (Finset.univ.erase i) _ (Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩),
+        rw [← Finset.mul_prod_erase Finset.univ (fun k => stdGaussPdf1 (z k)) (Finset.mem_univ i),
+            ← Finset.mul_prod_erase Finset.univ (fun k => f k (z k)) (Finset.mem_univ i),
             ← Finset.mul_prod_erase (Finset.univ.erase i) (fun k => stdGaussPdf1 (z k))
+                (Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩),
+            ← Finset.mul_prod_erase (Finset.univ.erase i) (fun k => f k (z k))
                 (Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩)]
         have hr : ∏ k ∈ (Finset.univ.erase i).erase j, f k (z k) =
             ∏ k ∈ (Finset.univ.erase i).erase j, stdGaussPdf1 (z k) :=
@@ -1228,6 +1303,7 @@ theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
           fun x => x ^ 2 * stdGaussPdf1 x - stdGaussPdf1 x := by funext x; ring
       rw [this, integral_sub h2_int h1_int, integral_stdGaussPdf1_mul_sq, integral_stdGaussPdf1, sub_self]
   rw [stdGaussMeasure, integral_withDensity_eq_integral_toReal_smul
+    (f := fun z : Fin n → ℝ => ENNReal.ofReal (stdGaussDensity n z))
     (ENNReal.measurable_ofReal.comp (stdGaussDensity_measurable n))
     (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
   have htoReal : (fun z : Fin n → ℝ =>
@@ -1295,13 +1371,13 @@ theorem d48_wishart_ridge_witness :
   have hSym : (Matrix.diagonal ![(4 : ℝ), 1]).IsSymm := Matrix.isSymm_diagonal _
   have hPSD : IsMatrixPSD (Matrix.diagonal ![(4 : ℝ), 1]) := fun v => by
     simp only [dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons]
+      Matrix.cons_val_one]
     nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
   have hOp : OpNormLe (Matrix.diagonal ![(4 : ℝ), 1]) 4 := fun v => by
     have hsq : euclNorm ((Matrix.diagonal ![(4 : ℝ), 1]).mulVec v) ^ 2 ≤ (4 * euclNorm v) ^ 2 := by
       rw [euclNorm_sq, mul_pow, euclNorm_sq]
       simp only [euclNormSq, dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_two,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+        Matrix.cons_val_zero, Matrix.cons_val_one]
       nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
     nlinarith [euclNorm_nonneg ((Matrix.diagonal ![(4 : ℝ), 1]).mulVec v), euclNorm_nonneg v]
   obtain ⟨B, hBs, hB2, hprob⟩ := wishart_end_to_end_ridge_risk_stability (n := 1000) (p := 2)
