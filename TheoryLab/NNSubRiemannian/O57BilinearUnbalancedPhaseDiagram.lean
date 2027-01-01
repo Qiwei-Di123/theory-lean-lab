@@ -737,8 +737,9 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
       Tendsto At atTop (nhds (μ + B_inf)) ∧ Tendsto rt atTop (nhds 0) := by
     by_cases hp_pos : 0 < p_inf
     · have hpos : ∃ δ > 0, ∀ t, δ ≤ Pt t := ⟨p_inf, hp_pos, fun t => ciInf_le hP_bdd t⟩
-      have hrcap_sq : r_cap ^ 2 < 2 :=
-        lt_trans (by simpa using pow_lt_pow_left₀ hrcap_lt1 hrcap_nn (by norm_num : 2 ≠ 0)) (by norm_num)
+      have hrcap_sq : r_cap ^ 2 < 2 := by
+        have h := pow_lt_pow_left₀ hrcap_lt1 hrcap_nn (by norm_num : 2 ≠ 0)
+        rw [one_pow] at h; linarith
       have hr0 := (bilinear_unbalanced_conv_of_pos_lim hη hrcap_nn hrcap_sq a₀ b₀ hR_all hpos).1
       -- Solve A - B → μ and A * B → p_inf ⇒ B → (-μ + √(μ² + 4 p_inf))/2
       let B_inf := (-μ + Real.sqrt (μ ^ 2 + 4 * p_inf)) / 2
@@ -793,6 +794,8 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
           (bilinearVecIter η z a₀ b₀ t).2).2.2.2.2.2
         have hA' := congr_arg Prod.fst hAB_step
         unfold abStep at hA'; dsimp only at hA'
+        change bilinA η (bilinearVecStep η z (bilinearVecIter η z a₀ b₀ t)).1
+          (bilinearVecStep η z (bilinearVecIter η z a₀ b₀ t)).2 = _
         rw [hA']; ring
       have hA_lim : Tendsto At atTop (nhds μ) :=
         perturbed_balG_tendsto_mu hμ0 hμ1 ha_lo_pos ha_hi_lt
@@ -810,7 +813,7 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
       (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds 0) := by
     have hEq : ∀ t, bilinearVecLoss z (bilinearVecIter η z a₀ b₀ t).1
         (bilinearVecIter η z a₀ b₀ t).2 = (rt t) ^ 2 / 2 := fun t => by
-      unfold bilinearVecLoss bilinearRes rt; ring
+      dsimp only [rt]; unfold bilinearVecLoss bilinearRes; ring
     simpa using ((hr0.pow 2).div_const 2).congr fun t => (hEq t).symm
   have hS_lim : Tendsto (fun t => bilinearSharp (bilinearVecIter η z a₀ b₀ t).1
       (bilinearVecIter η z a₀ b₀ t).2) atTop (nhds (2 * (μ + 2 * B_inf) / η)) := by
@@ -819,7 +822,8 @@ theorem bilinear_unbalanced_pbox_conv {d : ℕ} {η z a_lo a_hi a_sp p : ℝ}
       have := (bilinearVec_AB_exact_step η z (bilinearVecIter η z a₀ b₀ t).1
         (bilinearVecIter η z a₀ b₀ t).2).2.2.2.1
       field_simp [hη.ne']; linarith
-    exact (((hA_lim.add hB_lim).const_mul 2).div_const η).congr fun t => (hEq t).symm
+    have h := (((hA_lim.add hB_lim).const_mul 2).div_const η).congr fun t => (hEq t).symm
+    rwa [show 2 * (μ + B_inf + B_inf) / η = 2 * (μ + 2 * B_inf) / η by ring] at h
   refine ⟨fun t => ⟨(hinv t).1, (hinv t).2.1, (hinv t).2.2.1, (hinv t).2.2.2,
     lt_of_le_of_lt (hR_all t) hrcap_lt1⟩, hr0, hL0, B_inf, hB_inf_nn, hB_lim, hA_lim, hS_lim, ?_⟩
   intro hRne
