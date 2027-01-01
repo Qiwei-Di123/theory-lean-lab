@@ -1112,7 +1112,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
               (amsPrec_bounds hε hG_nn (fun j => (hinv.2.2.1 j).1) (fun j => (hinv.2.2.1 j).2) i).1
             linarith
         _ = (d : ℝ) * (pHi - pLo) := by simp [Finset.sum_const, Fintype.card_fin, nsmul_eq_mul]; ring
-    have hm_le := amsgrad_m_sum_le_g_sum g hβ1_0 hβ1_1 x₀ ω
+    have hm_le := amsgrad_m_sum_le_g_sum g (β₂ := β₂) (ε := ε) (η := η) hβ1_0 hβ1_1 x₀ ω
     rw [htel_f] at hsum
     have hcoeff_m : 0 ≤ L ^ 2 * α ^ 2 * η ^ 3 * pHi ^ 4 / (2 * pLo) := by positivity
     have hcoeff_d : 0 ≤ 3 * α * η * G ^ 2 + L * α ^ 2 * η ^ 2 * pHi * G ^ 2 := by positivity
@@ -1247,9 +1247,7 @@ theorem amsgrad_delayed_stochastic_nonconvex_conv {d n T : ℕ}
               (n : ℝ) * gradF (amsRun g β₁ β₂ ε η x₀ ω t.val).x i) := by
         simp only [mul_sub, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
           nsmul_eq_mul, Finset.mul_sum]
-        congr 1
-        · exact Finset.sum_congr rfl fun _ _ => by ring
-        · ring
+        congr 1; ring
       simp only [Pi.sub_apply]
       rw [heq, hu, sub_self, mul_zero]
   have hvar_t : ∀ t : Fin T,
