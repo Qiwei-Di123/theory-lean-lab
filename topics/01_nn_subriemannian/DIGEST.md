@@ -9780,4 +9780,7 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`balanced_two_step_factor`、`balG_at_peak_gt_third`、`bilinearVec_AB_prod_step` 等 9 条 = **`IDENTITY` / `EXACT_INSTANCE`**；`balG_global_conv_half_to_one`、`bilinear_balanced_global_conv_one`、`bilinear_unbalanced_global_conv_subcrit` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`bilinear_unbalanced_conv_of_pos_lim` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`o55_bilinear_critical_and_unbalanced_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-2`** 同步更新 `O55` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（盒外大 `B₀` 非平衡、`η z ≥ 1` 非平衡、一般非循环 `O(d)` 精确谱半径 `iff` 仍开放）。
-
+  - **草稿区状态（50 分钟上限干净收口，`auto-explore` 保持 334 文件 / 8,079 任务 100% 全绿）**：`docs/drafts/` 当前安全保留三份 **0 `sorry`** 草稿待下一小时触发晋升：
+    1. **`docs/drafts/A51CoupledSoftGateMoEAndRate.lean`**（`A-5`：完整 4 参数耦合软门控 MoE `(r₀, β, w₀, w₁)` 离散 GD 全局收敛 [`0 < η < 2`，含 `β₀ = 0` 与 `w₀ = w₁ = 0` 逃逸]、严格鞍点曲率、双边 **`Θ(1/k)`** softmax 饱和率与 `r₀ = 100` 偏置自纠偏；**建议下一轮优先晋升**，体量小、无重型 `whnf`！）；
+    2. **`docs/drafts/M44DynamicDuplicateTokenAndEoS.lean`**（`M-5`：重复 token 冲突目标动态 GD、`δ* = log(p/r)`、尖锐 **`η = 8`** 周期-2 EoS 震荡、因子化 `(α, w)` `C01` 双曲线守恒与 `M > 0` 干扰项 **`O(1/t)`** 抑制；同样轻巧干净，建议紧随 `A51` 晋升！）；
+    3. **`docs/drafts/D51FiniteSampleBenignOverfitting.lean`**（`D-4`：有限样本 `λ = 0` BLT 良性过拟合。本轮已修完 `9c31a5c` 全部 12 处 tactic 报错，但 `5bb562f` 的 CI run `53120800683` 在 `lake build` 停留 >10 分钟已手动取消并退回草稿区以防阻塞下轮。**下轮续修关键提示**：把 `weighted_wishart_row_gram_conc` 拆成更小的 `private lemma` 降回默认 `200000` heartbeats、把 `hM_rhs` / `hBtl_bd` 抽成独立引理，并在 `d51_benign_overfitting_witness` 中避免对 `q = 2000000` 调用 `simp`）。
