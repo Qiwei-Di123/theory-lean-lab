@@ -680,7 +680,8 @@ theorem staircase_all_K_gf_zero_hyp_global_conv {K : ℕ} {w : ℝ → Fin K →
       (hgn_cont.tendsto wStar).comp hwStar_lim
     have hgn_lim2 : Tendsto (fun k => ∑ i : Fin K, (stairNegGrad (fun _ => 1) (w (tseq (φ k))) i) ^ 2)
         atTop (𝓝 0) := by
-      refine squeeze_zero (fun _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (fun k => ?_) ?_
+      refine squeeze_zero (g := fun k : ℕ => 2 * L0 / ((k : ℝ) + 1))
+        (fun _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (fun k => ?_) ?_
       · exact le_trans (htseq_grad (φ k)) (by
           have hk_le : (k : ℝ) ≤ (φ k : ℝ) := by exact_mod_cast hφ_mono.id_le k
           exact div_le_div_of_nonneg_left (by linarith) (by positivity) (by linarith))
