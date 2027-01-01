@@ -210,11 +210,11 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
     have hgz : balG ζ ζ = ζ := by unfold balG; ring
     constructor
     · intro hle
-      exact ⟨by rw [← hgz]; exact balG_antitone_on (ζ := ζ) (by linarith) hle (by linarith),
+      exact ⟨hgz.symm.le.trans (balG_antitone_on (ζ := ζ) (by linarith) hle (by linarith)),
              balG_le_peak (by linarith) (by linarith)⟩
     · intro hge
-      exact ⟨balG_antitone_on (by linarith) h2 (by linarith),
-             by rw [← hgz]; exact balG_antitone_on (ζ := ζ) (by linarith) hge (by linarith)⟩
+      exact ⟨balG_antitone_on (ζ := ζ) (by linarith) h2 (by linarith),
+             (balG_antitone_on (ζ := ζ) (by linarith) hge (by linarith)).trans hgz.le⟩
   -- Helper: from ANY `y ∈ [gmin, gmax]`, `(balG ζ)^[t] y → ζ`!
   have hconv_from_box : ∀ y, gmin ≤ y → y ≤ gmax →
       Tendsto (fun t => (balG ζ)^[t] y) atTop (nhds ζ) := fun y hy1 hy2 => by
@@ -736,7 +736,8 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
           have hA_gt : μ < A t := by linarith [(hinv t).2.2.1]
           have hR_hi : R t ≤ Rhi := by dsimp only [Rhi]; linarith [(hinv t).2.1, (hinv t).2.2.1]
           have hfl : Afloor ≤ A (t + 1) := by
-            rw [hAt1]; dsimp only [Afloor]; nlinarith
+            rw [hAt1]; dsimp only [Afloor]
+            exact mul_le_mul (pow_le_pow_left₀ (by linarith) (by linarith) 2) hA_gt.le hμ0.le (sq_nonneg _)
           exact (min_le_right _ _).trans hfl
     have hB_zero : Tendsto B atTop (nhds 0) := by
       refine squeeze_zero (fun t => (hinv t).2.2.1) (fun t => ?_)
@@ -767,7 +768,7 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
         tendsto_atTop_ciInf hu_anti ⟨Alo, by rintro _ ⟨n, rfl⟩; exact (hA_lo n).trans (le_ciSup (hsup_bdd n) 0)⟩
       have hl_lim : Tendsto lSeq atTop (nhds aInf) :=
         tendsto_atTop_ciSup hl_mono ⟨Ahi, by rintro _ ⟨n, rfl⟩; exact (ciInf_le (hinf_bdd n) 0).trans (hinv n).2.1⟩
-      have haInf_lo : Alo ≤ aInf := le_trans (le_ciInf fun k => hA_lo k) (le_ciSup ⟨Ahi, by rintro _ ⟨n, rfl⟩; exact (ciInf_le (hinf_bdd n) 0).trans (hinv n).2.1⟩ 0)
+      have haInf_lo : Alo ≤ aInf := le_trans (le_ciInf fun k => hA_lo (0 + k)) (le_ciSup ⟨Ahi, by rintro _ ⟨n, rfl⟩; exact (ciInf_le (hinf_bdd n) 0).trans (hinv n).2.1⟩ 0)
       have haSup_hi : aSup ≤ Ahi := le_trans (ciInf_le ⟨Alo, by rintro _ ⟨n, rfl⟩; exact (hA_lo n).trans (le_ciSup (hsup_bdd n) 0)⟩ 0) (ciSup_le fun k => (hinv k).2.1)
       have hle_inf_sup : aInf ≤ aSup := le_of_tendsto_of_tendsto' hl_lim hu_lim fun n =>
         le_trans (ciInf_le (hinf_bdd n) 0) (le_ciSup (hsup_bdd n) 0)
@@ -1024,7 +1025,7 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
       exact ⟨by linarith [hinf_eq_sup.1], by linarith [hinf_eq_sup.2]⟩
     have hR_zero : Tendsto R atTop (nhds 0) := by
       have hfun : R = fun t => A t - B t - μ := funext fun t => (hstep t).1
-      rw [hfun]; simpa using (hA_conv.sub hB_zero).sub tendsto_const_nhds
+      rw [hfun]; simpa using (hA_conv.sub hB_zero).sub (tendsto_const_nhds (x := μ))
     have hr_zero : Tendsto (fun t => bilinearRes z (traj t).1 (traj t).2) atTop (nhds 0) := by
       have : (fun t => bilinearRes z (traj t).1 (traj t).2) = fun t => η⁻¹ * R t := by
         funext t; dsimp only [R]; field_simp [hη.ne']
