@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "1149551",
-  "commit_date": "2027-01-01 20:47:05 +0000",
-  "generated_at": "2027-01-01 20:54 UTC",
+  "commit_sha": "aca9255",
+  "commit_date": "2027-01-01 21:39:37 +0000",
+  "generated_at": "2027-01-01 21:46 UTC",
   "integrity_passed": true,
-  "total_lean_files": 356,
-  "total_lines": 377075,
-  "total_theorems": 2611,
+  "total_lean_files": 357,
+  "total_lines": 379257,
+  "total_theorems": 2618,
   "total_lemmas": 1909,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 56,
     "O": 64,
-    "D": 57,
+    "D": 58,
     "M": 53
   },
   "recent_modules": [
+    {
+      "id": "D56",
+      "title": "D56 (`D-1` | `D40 × D41 × D50 × D53 × D55`): — Unconditional All-`K` Staircase Global Forward-Time Picard–Lindelöf Well-Posedness, — `FULL_TARGET` Global Convergence from Zero, and",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/D56AllKStaircaseGlobalWellPosed.lean"
+    },
     {
       "id": "M49",
       "title": "M49 (`M-5` | `M46 × M47 × M48 × C01 × E12 × O-2`): — Exact 2D Unbalanced Factored Induction-Head Dynamics: 45° `(u, v)` Decoupling, — Universal Period-2 Balancing, Hyperbola EoS Lo",
@@ -71,26 +77,20 @@
       "title": "M47 (`M-5` | `M46 × C01 × O-2`): — Global Period-2 EoS Limit Cycle Existence for Factored Conflicting-Target Induction Heads — (`η > 1 / (δ* π (1 - π))`), Exact Factored-vs-Unfacto",
       "theorems": 4,
       "file": "TheoryLab/NNSubRiemannian/M47FactoredDupPeriod2EoS.lean"
-    },
-    {
-      "id": "A54",
-      "title": "A54 (`A-4` | `A48 × A49 × A53 × O58`): — `SwiGLU` `η silu(s) = 2` Full 3-Branch Horseshoe & Sub-Escape Period-3, — Coupled 2D Discrete-GD No-Stationary-Point Law, Forced EoS Oversh",
-      "theorems": 13,
-      "file": "TheoryLab/NNSubRiemannian/A54SwiGLUCoupled2DGDEoSAndHorseshoe.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 225.6,
-      "est_tokens": 64270
+      "size_kb": 226.4,
+      "est_tokens": 64416
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 29.4,
-      "est_tokens": 8102
+      "size_kb": 31.6,
+      "est_tokens": 8665
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 286.4,
-      "est_tokens": 77777
+      "size_kb": 291.6,
+      "est_tokens": 79127
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1527.0,
-      "est_tokens": 416444
+      "size_kb": 1532.1,
+      "est_tokens": 417794
     }
   }
 }

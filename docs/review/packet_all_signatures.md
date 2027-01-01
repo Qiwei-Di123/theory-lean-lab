@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1149551`, committed `2027-01-01 20:47:05 +0000`)
-- **Generated**: `2027-01-01 20:54 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 356 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `356` Lean files (`377,075` lines), **`2611`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=64 (Optimizers) | `D`=57 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `aca9255`, committed `2027-01-01 21:39:37 +0000`)
+- **Generated**: `2027-01-01 21:46 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 357 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `357` Lean files (`379,257` lines), **`2618`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=64 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
 
 ---
-## All 263 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 264 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -17103,7 +17103,7 @@ theorem o60_bc_amsgrad_witness :
 
 ```
 
-## === Pillar `D` (57 modules) ===
+## === Pillar `D` (58 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -22093,6 +22093,94 @@ theorem d55_all_k_staircase_witness :
     (∀ {w : ℝ → Fin 5 → ℝ},
       (∀ t : ℝ, ∀ i : Fin 5, HasDerivAt (fun τ => w τ i) (stairNegGrad (fun _ => 1) (w t) i) t) →
       (∀ i : Fin 5, w 0 i = 0) →
+      w (1 / 10) 4 ≤ 1 / 1048576)
+
+```
+
+### `D56` — D56 (`D-1` | `D40 × D41 × D50 × D53 × D55`): — Unconditional All-`K` Staircase Global Forward-Time Picard–Lindelöf Well-Posedness, — `FULL_TARGET` Global Convergence from Zero, and
+*File*: `TheoryLab/NNSubRiemannian/D56AllKStaircaseGlobalWellPosed.lean` (2182 lines | 7 theorems, 0 lemmas, 3 defs)
+
+```lean
+theorem stairField_norm_le_closedBall {K : ℕ} {R : ℝ} (hR : 1 ≤ R)
+    {w : Fin K → ℝ} (hw : w ∈ closedBall (0 : Fin K → ℝ) R) :
+    ‖stairField K w‖ ≤ stairFieldBound K R
+
+theorem stairField_lipschitzOnWith_closedBall {K : ℕ} {R : ℝ} (hR : 1 ≤ R) :
+    LipschitzOnWith ⟨stairFieldLip K R, by unfold stairFieldLip; positivity⟩
+      (stairField K) (closedBall (0 : Fin K → ℝ) R)
+
+theorem staircase_k1_global_twosided_exists :
+    ∃ w : ℝ → Fin 1 → ℝ,
+      (∀ i : Fin 1, w 0 i = 0) ∧
+      (∀ t : ℝ, ∀ i : Fin 1, HasDerivAt (fun τ => w τ i) (stairField 1 (w t) i) t)
+
+theorem staircase_all_K_ge2_no_global_twosided_ode_from_zero {K : ℕ} (hK : 2 ≤ K) :
+    ¬ ∃ w : ℝ → Fin K → ℝ,
+      (∀ i : Fin K, w 0 i = 0) ∧
+      (∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairField K (w t) i) t)
+
+theorem staircase_all_K_gf_exists_unique_forward (K : ℕ) :
+    ∃ w : ℝ → Fin K → ℝ,
+      (∀ i : Fin K, w 0 i = 0) ∧
+      (∀ t ≥ 0, HasDerivWithinAt w (stairField K (w t)) (Ici 0) t) ∧
+      (∀ t > 0, HasDerivAt w (stairField K (w t)) t) ∧
+      (∀ t ≥ 0, ∀ i : Fin K,
+        0 ≤ w t i ∧ w t i ≤ Real.sqrt ((i.val + 1 : ℕ) : ℝ) * (1 + Real.sqrt (K : ℝ))) ∧
+      (∀ u : ℝ → Fin K → ℝ, (∀ i : Fin K, u 0 i = 0) →
+        (∀ t ≥ 0, ∀ i : Fin K, HasDerivWithinAt (fun τ => u τ i) (stairField K (u t) i) (Ici 0) t) →
+        ∀ t ≥ 0, u t = w t)
+
+theorem staircase_all_K_gf_full_target (K : ℕ) :
+    let B : ℝ := Real.sqrt (K : ℝ) * (1 + Real.sqrt (K : ℝ))
+    let ε : ℝ := 1 / (2 * B ^ K)
+    ∃ w : ℝ → Fin K → ℝ,
+      (∀ i : Fin K, w 0 i = 0) ∧
+      (∀ t ≥ 0, HasDerivWithinAt w (stairField K (w t)) (Ici 0) t) ∧
+      (∀ t > 0, HasDerivAt w (stairField K (w t)) t) ∧
+      (∀ u : ℝ → Fin K → ℝ, (∀ i : Fin K, u 0 i = 0) →
+        (∀ t ≥ 0, ∀ i : Fin K, HasDerivWithinAt (fun τ => u τ i) (stairField K (u t) i) (Ici 0) t) →
+        ∀ t ≥ 0, u t = w t) ∧
+      (∀ t ≥ 0, ∀ i : Fin K,
+        0 ≤ w t i ∧ w t i ≤ Real.sqrt ((i.val + 1 : ℕ) : ℝ) * (1 + Real.sqrt (K : ℝ))) ∧
+      (∀ (_ : 0 < K), 0 < ε ∧ 1 ≤ B ∧
+        ∀ t ≥ stairLowerTime ε (K - 1), ∀ i : Fin K, ε ≤ w t i ∧ w t i ≤ B) ∧
+      (∃ T₀ : ℝ, 0 ≤ T₀ ∧ staircaseLoss (fun _ => 1) (w T₀) ≤ 1 / 8 ∧
+        ∀ t ≥ T₀, staircaseLoss (fun _ => 1) (w t) ≤
+          staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-((t - T₀) / 72))) ∧
+      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin K, Tendsto (fun t => w t i) atTop (𝓝 1)) ∧
+      (∀ T ≥ 0, (∀ s ∈ Icc (0 : ℝ) T, ∀ hK : 0 < K, w s ⟨0, hK⟩ ≤ 1) →
+        ∀ s ∈ Icc (0 : ℝ) T,
+          (∀ (i : Fin K) (hs : i.val + 1 < K), w s i ^ 2 / 3 ≤ w s ⟨i.val + 1, hs⟩) ∧
+          (∀ (i : Fin K) (hK : 0 < K), 3 * (w s ⟨0, hK⟩ / 3) ^ (2 ^ i.val) ≤ w s i)) ∧
+      (∀ hK : 0 < K, ∀ t ∈ Icc (0 : ℝ) (1 / (K : ℝ)),
+        w t ⟨0, hK⟩ ≤ 1 ∧
+        ∀ i : Fin K, 0 ≤ w t i ∧ w t i ≤ ((K : ℝ) * t) ^ (2 ^ i.val) / (2 : ℝ) ^ i.val)
+
+theorem d56_all_k_staircase_full_target_witness :
+    (∃ w : ℝ → Fin 1 → ℝ, (∀ i, w 0 i = 0) ∧
+      ∀ t : ℝ, ∀ i, HasDerivAt (fun τ => w τ i) (stairField 1 (w t) i) t) ∧
+    (¬ ∃ w : ℝ → Fin 2 → ℝ, (∀ i, w 0 i = 0) ∧
+      ∀ t : ℝ, ∀ i, HasDerivAt (fun τ => w τ i) (stairField 2 (w t) i) t) ∧
+    (¬ ∃ w : ℝ → Fin 3 → ℝ, (∀ i, w 0 i = 0) ∧
+      ∀ t : ℝ, ∀ i, HasDerivAt (fun τ => w τ i) (stairField 3 (w t) i) t) ∧
+    (¬ ∃ w : ℝ → Fin 4 → ℝ, (∀ i, w 0 i = 0) ∧
+      ∀ t : ℝ, ∀ i, HasDerivAt (fun τ => w τ i) (stairField 4 (w t) i) t) ∧
+    (∃ w : ℝ → Fin 4 → ℝ,
+      (∀ i, w 0 i = 0) ∧
+      (∀ t ≥ 0, HasDerivWithinAt w (stairField 4 (w t)) (Ici 0) t) ∧
+      (∀ t ≥ 0, ∀ i : Fin 4, 0 ≤ w t i ∧ w t i ≤ 6) ∧
+      (∀ t ≥ stairLowerTime (1 / 2592) 3, ∀ i : Fin 4, (1 / 2592 : ℝ) ≤ w t i ∧ w t i ≤ 6) ∧
+      (∃ T₀ : ℝ, 0 ≤ T₀ ∧ staircaseLoss (fun _ => 1) (w T₀) ≤ 1 / 8 ∧
+        ∀ t ≥ T₀, staircaseLoss (fun _ => 1) (w t) ≤
+          staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-((t - T₀) / 72))) ∧
+      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin 4, Tendsto (fun t => w t i) atTop (𝓝 1)) ∧
+      (∀ T ≥ 0, (∀ s ∈ Icc (0 : ℝ) T, w s 0 ≤ 1) →
+        ∀ s ∈ Icc (0 : ℝ) T, 3 * (w s 0 / 3) ^ 8 ≤ w s 3)) ∧
+    (∃ w : ℝ → Fin 5 → ℝ,
+      (∀ i, w 0 i = 0) ∧
+      (∀ t ≥ 0, HasDerivWithinAt w (stairField 5 (w t)) (Ici 0) t) ∧
       w (1 / 10) 4 ≤ 1 / 1048576)
 
 ```

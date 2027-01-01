@@ -20,14 +20,104 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `1149551`, committed `2027-01-01 20:47:05 +0000`)
-- **Generated**: `2027-01-01 20:54 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 356 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `356` Lean files (`377,075` lines), **`2611`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=64 (Optimizers) | `D`=57 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `aca9255`, committed `2027-01-01 21:39:37 +0000`)
+- **Generated**: `2027-01-01 21:46 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 357 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `357` Lean files (`379,257` lines), **`2618`** public `theorem` declarations, **`1909`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=56 (Architecture) | `O`=64 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D56` — D56 (`D-1` | `D40 × D41 × D50 × D53 × D55`): — Unconditional All-`K` Staircase Global Forward-Time Picard–Lindelöf Well-Posedness, — `FULL_TARGET` Global Convergence from Zero, and
+*File*: `TheoryLab/NNSubRiemannian/D56AllKStaircaseGlobalWellPosed.lean` (2182 lines | 7 theorems, 0 lemmas, 3 defs)
+
+**Definitions**: `stairField`, `stairFieldBound`, `stairFieldLip`
+
+```lean
+theorem stairField_norm_le_closedBall {K : ℕ} {R : ℝ} (hR : 1 ≤ R)
+    {w : Fin K → ℝ} (hw : w ∈ closedBall (0 : Fin K → ℝ) R) :
+    ‖stairField K w‖ ≤ stairFieldBound K R
+
+theorem stairField_lipschitzOnWith_closedBall {K : ℕ} {R : ℝ} (hR : 1 ≤ R) :
+    LipschitzOnWith ⟨stairFieldLip K R, by unfold stairFieldLip; positivity⟩
+      (stairField K) (closedBall (0 : Fin K → ℝ) R)
+
+theorem staircase_k1_global_twosided_exists :
+    ∃ w : ℝ → Fin 1 → ℝ,
+      (∀ i : Fin 1, w 0 i = 0) ∧
+      (∀ t : ℝ, ∀ i : Fin 1, HasDerivAt (fun τ => w τ i) (stairField 1 (w t) i) t)
+
+theorem staircase_all_K_ge2_no_global_twosided_ode_from_zero {K : ℕ} (hK : 2 ≤ K) :
+    ¬ ∃ w : ℝ → Fin K → ℝ,
+      (∀ i : Fin K, w 0 i = 0) ∧
+      (∀ t : ℝ, ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairField K (w t) i) t)
+
+theorem staircase_all_K_gf_exists_unique_forward (K : ℕ) :
+    ∃ w : ℝ → Fin K → ℝ,
+      (∀ i : Fin K, w 0 i = 0) ∧
+      (∀ t ≥ 0, HasDerivWithinAt w (stairField K (w t)) (Ici 0) t) ∧
+      (∀ t > 0, HasDerivAt w (stairField K (w t)) t) ∧
+      (∀ t ≥ 0, ∀ i : Fin K,
+        0 ≤ w t i ∧ w t i ≤ Real.sqrt ((i.val + 1 : ℕ) : ℝ) * (1 + Real.sqrt (K : ℝ))) ∧
+      (∀ u : ℝ → Fin K → ℝ, (∀ i : Fin K, u 0 i = 0) →
+        (∀ t ≥ 0, ∀ i : Fin K, HasDerivWithinAt (fun τ => u τ i) (stairField K (u t) i) (Ici 0) t) →
+        ∀ t ≥ 0, u t = w t)
+
+theorem staircase_all_K_gf_full_target (K : ℕ) :
+    let B : ℝ := Real.sqrt (K : ℝ) * (1 + Real.sqrt (K : ℝ))
+    let ε : ℝ := 1 / (2 * B ^ K)
+    ∃ w : ℝ → Fin K → ℝ,
+      (∀ i : Fin K, w 0 i = 0) ∧
+      (∀ t ≥ 0, HasDerivWithinAt w (stairField K (w t)) (Ici 0) t) ∧
+      (∀ t > 0, HasDerivAt w (stairField K (w t)) t) ∧
+      (∀ u : ℝ → Fin K → ℝ, (∀ i : Fin K, u 0 i = 0) →
+        (∀ t ≥ 0, ∀ i : Fin K, HasDerivWithinAt (fun τ => u τ i) (stairField K (u t) i) (Ici 0) t) →
+        ∀ t ≥ 0, u t = w t) ∧
+      (∀ t ≥ 0, ∀ i : Fin K,
+        0 ≤ w t i ∧ w t i ≤ Real.sqrt ((i.val + 1 : ℕ) : ℝ) * (1 + Real.sqrt (K : ℝ))) ∧
+      (∀ (_ : 0 < K), 0 < ε ∧ 1 ≤ B ∧
+        ∀ t ≥ stairLowerTime ε (K - 1), ∀ i : Fin K, ε ≤ w t i ∧ w t i ≤ B) ∧
+      (∃ T₀ : ℝ, 0 ≤ T₀ ∧ staircaseLoss (fun _ => 1) (w T₀) ≤ 1 / 8 ∧
+        ∀ t ≥ T₀, staircaseLoss (fun _ => 1) (w t) ≤
+          staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-((t - T₀) / 72))) ∧
+      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin K, Tendsto (fun t => w t i) atTop (𝓝 1)) ∧
+      (∀ T ≥ 0, (∀ s ∈ Icc (0 : ℝ) T, ∀ hK : 0 < K, w s ⟨0, hK⟩ ≤ 1) →
+        ∀ s ∈ Icc (0 : ℝ) T,
+          (∀ (i : Fin K) (hs : i.val + 1 < K), w s i ^ 2 / 3 ≤ w s ⟨i.val + 1, hs⟩) ∧
+          (∀ (i : Fin K) (hK : 0 < K), 3 * (w s ⟨0, hK⟩ / 3) ^ (2 ^ i.val) ≤ w s i)) ∧
+      (∀ hK : 0 < K, ∀ t ∈ Icc (0 : ℝ) (1 / (K : ℝ)),
+        w t ⟨0, hK⟩ ≤ 1 ∧
+        ∀ i : Fin K, 0 ≤ w t i ∧ w t i ≤ ((K : ℝ) * t) ^ (2 ^ i.val) / (2 : ℝ) ^ i.val)
+
+theorem d56_all_k_staircase_full_target_witness :
+    (∃ w : ℝ → Fin 1 → ℝ, (∀ i, w 0 i = 0) ∧
+      ∀ t : ℝ, ∀ i, HasDerivAt (fun τ => w τ i) (stairField 1 (w t) i) t) ∧
+    (¬ ∃ w : ℝ → Fin 2 → ℝ, (∀ i, w 0 i = 0) ∧
+      ∀ t : ℝ, ∀ i, HasDerivAt (fun τ => w τ i) (stairField 2 (w t) i) t) ∧
+    (¬ ∃ w : ℝ → Fin 3 → ℝ, (∀ i, w 0 i = 0) ∧
+      ∀ t : ℝ, ∀ i, HasDerivAt (fun τ => w τ i) (stairField 3 (w t) i) t) ∧
+    (¬ ∃ w : ℝ → Fin 4 → ℝ, (∀ i, w 0 i = 0) ∧
+      ∀ t : ℝ, ∀ i, HasDerivAt (fun τ => w τ i) (stairField 4 (w t) i) t) ∧
+    (∃ w : ℝ → Fin 4 → ℝ,
+      (∀ i, w 0 i = 0) ∧
+      (∀ t ≥ 0, HasDerivWithinAt w (stairField 4 (w t)) (Ici 0) t) ∧
+      (∀ t ≥ 0, ∀ i : Fin 4, 0 ≤ w t i ∧ w t i ≤ 6) ∧
+      (∀ t ≥ stairLowerTime (1 / 2592) 3, ∀ i : Fin 4, (1 / 2592 : ℝ) ≤ w t i ∧ w t i ≤ 6) ∧
+      (∃ T₀ : ℝ, 0 ≤ T₀ ∧ staircaseLoss (fun _ => 1) (w T₀) ≤ 1 / 8 ∧
+        ∀ t ≥ T₀, staircaseLoss (fun _ => 1) (w t) ≤
+          staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-((t - T₀) / 72))) ∧
+      Tendsto (fun t => staircaseLoss (fun _ => 1) (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin 4, Tendsto (fun t => w t i) atTop (𝓝 1)) ∧
+      (∀ T ≥ 0, (∀ s ∈ Icc (0 : ℝ) T, w s 0 ≤ 1) →
+        ∀ s ∈ Icc (0 : ℝ) T, 3 * (w s 0 / 3) ^ 8 ≤ w s 3)) ∧
+    (∃ w : ℝ → Fin 5 → ℝ,
+      (∀ i, w 0 i = 0) ∧
+      (∀ t ≥ 0, HasDerivWithinAt w (stairField 5 (w t)) (Ici 0) t) ∧
+      w (1 / 10) 4 ≤ 1 / 1048576)
+
+```
 
 ### `M49` — M49 (`M-5` | `M46 × M47 × M48 × C01 × E12 × O-2`): — Exact 2D Unbalanced Factored Induction-Head Dynamics: 45° `(u, v)` Decoupling, — Universal Period-2 Balancing, Hyperbola EoS Lo
 *File*: `TheoryLab/NNSubRiemannian/M49FactoredUnbalancedEoSAndBalancing.lean` (1360 lines | 9 theorems, 5 lemmas, 3 defs)
@@ -483,62 +573,5 @@ theorem m48_factored_chaos_and_decay_witness :
     (let st' := factoredDupGDStep 3 1 10 (2, 0);
       (st'.1 ^ 2 - st'.2 ^ 2) * ((2 : ℝ) ^ 2 - 0 ^ 2) < 0 ∧
       |(2 : ℝ) ^ 2 - 0 ^ 2| < |st'.1 ^ 2 - st'.2 ^ 2|)
-
-```
-
-### `A55` — A55 (`A-4` | `A48 × A49 × A53 × A54`): — Wrong-Sign `SwiGLU` Universal `1/8` Barrier, All-`η` Discrete `s = 0` Bounce Wall, — Sharp Jump Threshold, Small-`η` Trapping Region, and R
-*File*: `TheoryLab/NNSubRiemannian/A55SwiGLUPostPhase0AndWrongSignWall.lean` (568 lines | 7 theorems, 6 lemmas, 0 defs)
-
-```lean
-theorem negCondSelLoss_ge_quarter_of_nonneg (c : ℝ) {s : ℝ} (hs : 0 ≤ s) :
-    1 / 4 ≤ negCondSelLoss c s ∧ (c ≠ 0 → 0 < s → 1 / 4 < negCondSelLoss c s)
-
-theorem negCondSelLoss_gt_eighth_all (c s : ℝ) :
-    1 / 8 < negCondSelLoss c s
-
-theorem negCondSel_all_eta_overshoot_and_bounce {η : ℝ} (hη : 0 < η) :
-    ∃ c₀ s₀ : ℝ,
-      0 < c₀ ∧ s₀ < 0 ∧ c₀ ^ 2 = -condSelOptU s₀ ∧
-      let p₁ := negCondSelGDStep η (c₀, s₀)
-      let p₂ := negCondSelGDStep η p₁
-      p₁.1 = c₀ ∧ 0 < p₁.2 ∧ 1 / 4 < negCondSelLoss p₁.1 p₁.2 ∧
-      (η ≤ 8 → p₁.2 ≤ 1 ∧ 0 < negCondSelGradS p₁.1 p₁.2 ∧ p₂.2 < 0)
-
-theorem negCondSel_jump_threshold_iff_2_m1 :
-    let η_c := (-negCondSelGradS 2 (-1))⁻¹
-    0 < η_c ∧ η_c < 1 / 2 ∧
-    (∀ η : ℝ, 0 < (negCondSelGDStep η (2, -1)).2 ↔ η_c < η) ∧
-    (negCondSelGDStep η_c (2, -1)).2 = 0 ∧
-    (∀ η : ℝ, 0 < η → η < η_c → (negCondSelGDStep η (2, -1)).2 < 0)
-
-theorem negCondSel_small_eta_stays_neg {δ B c s η : ℝ}
-    (hδ : 0 < δ) (_hB : 0 ≤ B) (hc : |c| ≤ B) (hs : s ≤ -δ)
-    (hη_pos : 0 < η) (hη_lt : η * (B ^ 2 * (B ^ 2 + 1) / δ + B ^ 4) < 1) :
-    (negCondSelGDStep η (c, s)).2 < 0
-
-theorem condSel_crosses_threshold_of_le_optU {η M c₀ s₀ : ℝ}
-    (hη : 0 < η) (hM : 0 < M) (hc₀ : 0 < c₀) (hs₀ : 0 < s₀)
-    (hopt : ∀ t : ℕ, ((condSelGDStep η)^[t] (c₀, s₀)).1 ^ 2 ≤
-      condSelOptU (((condSelGDStep η)^[t] (c₀, s₀)).2)) :
-    ∃ T : ℕ, M < silu (((condSelGDStep η)^[T] (c₀, s₀)).2)
-
-theorem a55_swiglu_wall_and_crossing_witness :
-    (∀ c s : ℝ, 1 / 8 < negCondSelLoss c s) ∧
-    (∀ c : ℝ, 1 / 4 ≤ negCondSelLoss c 0) ∧
-    (∃ c₀ s₀ : ℝ, 0 < c₀ ∧ s₀ < 0 ∧ c₀ ^ 2 = -condSelOptU s₀ ∧
-      0 < (negCondSelGDStep (1 / 100) (c₀, s₀)).2 ∧
-      (negCondSelGDStep (1 / 100) (c₀, s₀)).2 ≤ 1 ∧
-      1 / 4 < negCondSelLoss (negCondSelGDStep (1 / 100) (c₀, s₀)).1
-        (negCondSelGDStep (1 / 100) (c₀, s₀)).2 ∧
-      (negCondSelGDStep (1 / 100) (negCondSelGDStep (1 / 100) (c₀, s₀))).2 < 0) ∧
-    (let η_c := (-negCondSelGradS 2 (-1))⁻¹;
-      0 < η_c ∧ η_c < 1 / 2 ∧
-      (negCondSelGDStep η_c (2, -1)).2 = 0 ∧
-      (negCondSelGDStep (η_c / 2) (2, -1)).2 < 0 ∧
-      0 < (negCondSelGDStep (1 / 2) (2, -1)).2) ∧
-    ((∀ t : ℕ, ((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).1 ^ 2 ≤
-        condSelOptU (((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).2)) →
-      (∃ T : ℕ, 2 < silu (((condSelGDStep (1 / 2))^[T] (1, 1 / 8)).2)) ∧
-      (∃ T' : ℕ, 4 < silu (((condSelGDStep (1 / 2))^[T'] (1, 1 / 8)).2)))
 
 ```
