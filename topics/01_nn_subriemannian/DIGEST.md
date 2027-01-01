@@ -9642,3 +9642,19 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：`lintegral_exp_chiSq_subset`、`isotropic_cross_term_variance_exact` = **`IDENTITY` / `EXACT_INSTANCE`**；`stdGaussMeasure_chiSq_subset_upper_tail`、`fixed_design_noise_tail`、`ridge_random_noise_decomp`、`random_design_ridge_full_hp` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`d49_random_design_ridge_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`D-4`** 同步补充 `D49` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（`λ = 0` MP 谱体收敛与非线性网络迁移仍开放）。
   - **交接备注（会话 50 分钟上限）**：已完成 **`O52` + `M41` + `D49`** 三连全绿验证！下一轮按 `A → O → M → D` 轮转直接晋升已预审修复（`0 sorry`、`interior_Icc`/`interior_Ici`/`slope_def_field`/`swiglu_condSel_gf_global_conv` 参数与元组投影已修、docstring 与 `v(0) ≤ 1` 对齐、已清理 4 个冗余引理）的草稿 **`docs/drafts/A49SwiGLUSignDichotomyAndPhase0.lean`**，保持 `auto-explore` 永远处于全绿状态。
+
+---
+
+## `A49` `SwiGLU` 条件选择符号不对称二分、Phase-0 逃逸与错号线性坍缩陷阱 (`A49SwiGLUSignDichotomyAndPhase0.lean`, `🟢 VERIFIED`, 327 个 Lean 文件 / 8,072 个 Lake 任务)
+- **验证凭证**：commit `0fb32ac` · CI run `53087620336` / job `164391568032`（`4m23s`）· `lake build` **`8072/8072` 成功**（`A49SwiGLUSignDichotomyAndPhase0` **`13s`**，`TheoryLab` **`3.6s`**，**0 errors, 0 `sorry`**，仅 1 条无害未使用变量 `hs` 提示）· `check_integrity.py` 通过（`327` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4093 declarations (visited 78857 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**9/9** 条 `A49SwiGLUDichotomy` 公理检查全部干净）。
+- **一句话白话**：彻底移除了 **`A48`** 中 `L(0) < 1/8` 的局部吸引盆限制，证明 **`SwiGLU`** 在条件选择任务 `y = x₁ · 1_{x₂ = +1}` 上存在**由 `SiLU` 非对称尾部导致的尖锐符号二分**：**正号初始化**（`a = t = c₀ > 0, s₀ = 0, L₀ = 1/4 > 1/8`）必经 Phase-0 逃逸进入 `{L < 1/8}` 并全局收敛到 **`s(t) → +∞, L(t) → 0`**；而**错号初始化**（`a = -t = c₀ > 0, s₀ ≤ 0`）会被严格推向 `s(t) < 0` 并**永久卡死在 `L(t) > 1/8`**（连线性预测器 `(1/2) x₁` 都永远打不过！）。
+- **成立前提（与预审抓出的隐藏假设 / bug 披露）**：
+  - **预审抓出的真 bug**：草稿 witness 中误写 `signedCondSelGradP 0 s = 0`（对 `s ≠ 0` 为假，真实 `∂L/∂p = -½ silu(s)`）；已修正为真正的死神经元参数梯度 `∂L/∂a = ∂L/∂t = ∂L/∂s = 0`！
+  - **透明边界披露（`MINOR_DIFF`）**：(a) `negCondSelGradC = 2 ∂L/∂a` 是约化 2 参数 `(c, s)` 梯度流（相对完整 3 参数 `(a, t, s)` GF 在 `c` 方向快 `2×`；因 `a' + t' = 0`，`a = -t = c` 本身在完整 3 参数 GF 下不变）；(b) 右号全局收敛定理要求 `v(0) = c(0)² silu(s(0))(1 + e^{-2 s(0)}) ≤ 1`（自动包含**全部**精确 `s(0) = 0, c(0) > 0`），且仍为平衡对齐不变流形上的连续时间 `C¹` GF（离散固定步长 GD 与随机初始化多特征 `SwiGLU` 仍开放）。
+- **极简具体例子**：
+  - 在 **`s = 0`** 处（`L = 1/4 > 1/8`）：正号 `(a, t) = (1/2, 1/2)` 得 **`∂L/∂s = -1/16 < 0`**（推向 `s > 0` 并最终 `L → 0`）；错号 `(a, t) = (1/2, -1/2)` 得 **`∂L/∂s = +1/16 > 0`**（推向 `s < 0` 永久陷落）；死神经元 `a = t = 0` 全梯度恒 `0`；且在 **`s = -1`** 处，无论 `p ∈ ℝ` 多大，`L(p, -1) > 1/5 > 1/8`！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`signedCondSelLoss_eq_condSelLoss`、`silu_sq_add_neg_sq`、`signedCondSel_s_zero_grads` = **`IDENTITY` / `EXACT_INSTANCE`**；`signedCondSel_min_over_p`、`signedCondSel_strict_gt_eighth_of_nonpos`、`swiglu_right_sign_escape_and_global_conv`、`swiglu_phase0_s_zero_global_conv` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`swiglu_wrong_sign_trap_gf` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（反驳从 `s(0) ≤ 0` 无条件收敛）；`a49_swiglu_phase0_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步补充 `A49` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（离散 GD 与无约束随机初始化多特征 `SwiGLU` 仍开放）。
+  - 下一步按 `A → O → M → D` 轮转立即推进 **`O53`**（`O-3`：`ε = 0` SignGD 非交换吸收球与周期-2 环、RKK 非延迟 Adam 反向漂移反例 vs `AMSGrad` 挽救、以及全局非凸随机延迟 `AMSGrad` 收敛）。
+

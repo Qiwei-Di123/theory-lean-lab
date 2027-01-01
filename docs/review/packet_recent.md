@@ -20,14 +20,74 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8fb5d9b`, committed `2027-01-01 03:41:53 +0000`)
-- **Generated**: `2027-01-01 03:47 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 326 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `326` Lean files (`345,800` lines), **`2356`** public `theorem` declarations, **`1720`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=56 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0fb32ac`, committed `2027-01-01 04:19:50 +0000`)
+- **Generated**: `2027-01-01 04:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 327 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `327` Lean files (`346,529` lines), **`2363`** public `theorem` declarations, **`1722`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=56 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A49` — A49 (`A-4` | `A48`): — `SwiGLU` Conditional-Selection Sign-Asymmetry Dichotomy, — Phase-0 Escape from `s₀ = 0` (`∀ c₀ > 0, s₀ ≥ 0`), and Wrong-Sign `L > 1/8` Linear-Collapse Trap
+*File*: `TheoryLab/NNSubRiemannian/A49SwiGLUSignDichotomyAndPhase0.lean` (729 lines | 7 theorems, 2 lemmas, 6 defs)
+
+**Definitions**: `signedCondSelLoss`, `signedCondSelGradP`, `signedCondSelGradS`, `negCondSelLoss`, `negCondSelGradC`, `negCondSelGradS`
+
+```lean
+theorem signedCondSel_min_over_p (p : ℝ) {s : ℝ} (hs : s ≠ 0) :
+    signedCondSelLoss p s ≥ (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) ∧
+    (signedCondSelLoss p s = (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) ↔ p = condSelOptU s)
+
+theorem signedCondSel_strict_gt_eighth_of_nonpos (p : ℝ) {s : ℝ} (hs : s ≤ 0) :
+    1 / 8 < signedCondSelLoss p s
+
+theorem signedCondSel_s_zero_grads (a t : ℝ) :
+    signedCondSelLoss (a * t) 0 = 1 / 4 ∧
+    signedCondSelGradP (a * t) 0 * t = 0 ∧
+    signedCondSelGradP (a * t) 0 * a = 0 ∧
+    signedCondSelGradS (a * t) 0 = -(a * t) / 4 ∧
+    (a = 0 → t = 0 → ∀ s : ℝ,
+      signedCondSelLoss (a * t) s = 1 / 4 ∧
+      signedCondSelGradP (a * t) s * t = 0 ∧
+      signedCondSelGradP (a * t) s * a = 0 ∧
+      signedCondSelGradS (a * t) s = 0)
+
+theorem swiglu_wrong_sign_trap_gf {c s : ℝ → ℝ}
+    (hc0 : 0 < c 0) (hs0 : s 0 ≤ 0)
+    (hc_ode : ∀ t, HasDerivAt c (-negCondSelGradC (c t) (s t)) t)
+    (hs_ode : ∀ t, HasDerivAt s (-negCondSelGradS (c t) (s t)) t) :
+    (∀ t ≥ 0, 0 < c t) ∧
+    (∀ t > 0, s t < 0) ∧
+    (∀ t ≥ 0, 1 / 8 < negCondSelLoss (c t) (s t))
+
+theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
+    (hc0 : 0 < c 0) (hs0 : 0 ≤ s 0)
+    (hv0 : c 0 ^ 2 * silu (s 0) * (1 + Real.exp (-2 * s 0)) ≤ 1)
+    (hc_ode : ∀ t, HasDerivAt c (-condSelGradC (c t) (s t)) t)
+    (hs_ode : ∀ t, HasDerivAt s (-condSelGradS (c t) (s t)) t) :
+    (∀ t ≥ 0, 0 < c t) ∧
+    (∀ t > 0, 0 < s t) ∧
+    AntitoneOn (fun t => condSelLoss (c t) (s t)) (Set.Ici 0) ∧
+    Tendsto s atTop atTop ∧
+    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
+
+theorem swiglu_phase0_s_zero_global_conv {c s : ℝ → ℝ}
+    (hc0 : 0 < c 0) (hs0 : s 0 = 0)
+    (hc_ode : ∀ t, HasDerivAt c (-condSelGradC (c t) (s t)) t)
+    (hs_ode : ∀ t, HasDerivAt s (-condSelGradS (c t) (s t)) t) :
+    (∀ t ≥ 0, 0 < c t) ∧ (∀ t > 0, 0 < s t) ∧
+    Tendsto s atTop atTop ∧
+    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
+
+theorem a49_swiglu_phase0_witness :
+    signedCondSelLoss ((1 / 2 : ℝ) * (1 / 2)) 0 = 1 / 4 ∧
+    signedCondSelGradS ((1 / 2 : ℝ) * (1 / 2)) 0 = -1 / 16 ∧
+    signedCondSelGradS ((1 / 2 : ℝ) * (-(1 / 2))) 0 = 1 / 16 ∧
+    (∀ s : ℝ, signedCondSelGradP (0 * 0) s * 0 = 0 ∧ signedCondSelGradS (0 * 0) s = 0) ∧
+    (∀ p : ℝ, (1 / 5 : ℝ) < signedCondSelLoss p (-1))
+
+```
 
 ### `D49` — D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy Ridge Regression Excess Risk & Exact Minimax `p / n` Variance
 *File*: `TheoryLab/NNSubRiemannian/D49RandomDesignRidgeNoise.lean` (1051 lines | 6 theorems, 1 lemmas, 0 defs)
@@ -662,116 +722,5 @@ theorem d48_wishart_ridge_witness :
             (Matrix.diagonal ![4, 1] + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec β = ![1, 0] ∧
             (sampleCov 1000 2 (matOfVec 1000 2 z * B) + (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).mulVec βhat = ![1, 0] ∧
             euclNorm (βhat - β) ≤ 2}
-
-```
-
-### `M40` — M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & — Asymmetric Escape, and Duplicate-Token Conflicting-Target Bayes Floor
-*File*: `TheoryLab/NNSubRiemannian/M40MultiLagFactoredInductionHead.lean` (2113 lines | 14 theorems, 19 lemmas, 16 defs)
-
-**Definitions**: `mlAttn1`, `mlSVal`, `mlSValDeriv`, `mlAttn2`, `mlOutZ`, `mlOutQ`, `mlOutQOff`, `mlLossAt`, `mlPopCE`, `mlDelta`, `mlGradW`, `mlGradB`, `mlGradA`, `factIndGD`, `binEntropy`, `dupCE`
-
-```lean
-theorem mlSVal_diag_gt_off {m : ℕ} (hm : 0 < m) {a : Fin m → ℝ}
-    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm⟩) {u k : Fin m} (hk : k ≠ u) :
-    mlSVal a u k < mlSVal a u u
-
-theorem mlDelta_lower_and_pos {m d : ℕ} (hm : 0 < m) (hmd : m < d) {a : Fin m → ℝ}
-    {β w : ℝ} (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, hm⟩) (hβ : 0 ≤ β) (u : Fin m) :
-    mlAttn2 a β u u * ((d : ℝ) - (m : ℝ)) * mlOutQOff m d a β w u ≤ mlDelta m d a β w u ∧
-    0 < mlDelta m d a β w u
-
-theorem hasDerivAt_mlPopCE_a {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    (a : Fin m → ℝ) (β w : ℝ) (Δ : Fin m) :
-    HasDerivAt (fun x => mlPopCE m d (Function.update a Δ x) β w) (mlGradA m d a β w Δ) (a Δ)
-
-theorem hasDerivAt_mlPopCE_beta {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    (a : Fin m → ℝ) (β w : ℝ) :
-    HasDerivAt (fun b => mlPopCE m d a b w) (mlGradB m d a β w) β
-
-theorem hasDerivAt_mlPopCE_w {m d : ℕ} (hm : 0 < m) (hmd : m < d)
-    (a : Fin m → ℝ) (β w : ℝ) :
-    HasDerivAt (fun v => mlPopCE m d a β v) (mlGradW m d a β w) w
-
-theorem mlGradA_sum_zero {m d : ℕ} (a : Fin m → ℝ) (β w : ℝ) :
-    ∑ Δ : Fin m, mlGradA m d a β w Δ = 0
-
-theorem mlPopCE_grad_signs_and_lag1_dominance {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
-    {a : Fin m → ℝ} {β w : ℝ}
-    (hdom : ∀ Δ : Fin m, a Δ ≤ a ⟨0, by omega⟩) (hβ : 0 ≤ β) (hw : 0 ≤ w) :
-    mlGradW m d a β w < 0 ∧
-    mlGradB m d a β w ≤ 0 ∧
-    (0 < w → mlGradB m d a β w < 0) ∧
-    mlGradA m d a β w ⟨0, by omega⟩ ≤ 0 ∧
-    (0 < β → 0 < w → mlGradA m d a β w ⟨0, by omega⟩ < 0) ∧
-    (0 < β → 0 < w → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
-      mlGradA m d a β w ⟨0, by omega⟩ < mlGradA m d a β w Δ)
-
-theorem mlGradA_distractor_negative_counterexample :
-    let a : Fin 3 → ℝ := ![0, Real.log 10, 0]
-    mlGradA 3 4 a 2 4 ⟨2, by omega⟩ < 0
-
-theorem factored_ind_imbalance_const
-    {d rB rW : Type*} [Fintype d] [Fintype rB] [Fintype rW]
-    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
-    (W₁B : ℝ → Matrix rB d ℝ) (W₂B : ℝ → Matrix d rB ℝ) (UB : ℝ → Matrix d d ℝ)
-    (W₁W : ℝ → Matrix rW d ℝ) (W₂W : ℝ → Matrix d rW ℝ) (UW : ℝ → Matrix d d ℝ)
-    (h1B : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁B τ i j) (horizStep1 (W₂B t) (UB t) i j) t)
-    (h2B : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂B τ i j) (horizStep2 (W₁B t) (UB t) i j) t)
-    (h1W : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₁W τ i j) (horizStep1 (W₂W t) (UW t) i j) t)
-    (h2W : ∀ t ∈ s, ∀ i j, HasDerivAt (fun τ => W₂W τ i j) (horizStep2 (W₁W t) (UW t) i j) t)
-    {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ s) (ht₂ : t₂ ∈ s) :
-    imbalance (W₁B t₁) (W₂B t₁) = imbalance (W₁B t₂) (W₂B t₂) ∧
-    imbalance (W₁W t₁) (W₂W t₁) = imbalance (W₁W t₂) (W₂W t₂)
-
-theorem factored_zero_init_saddle {m d : ℕ} (hm : 0 < m) (hmd : m < d) (η : ℝ) :
-    ∀ t : ℕ,
-      factIndGD m d η 0 0 0 0 t = (fun _ => 0, 0, 0, 0, 0) ∧
-      mlPopCE m d (factIndGD m d η 0 0 0 0 t).1 0 0 = Real.log (d : ℝ)
-
-theorem factored_multiLag_3stage_and_global_conv {m d : ℕ} (hm : 2 ≤ m) (hmd : m < d)
-    {η q₀ u₀ : ℝ} (hη : 0 < η) (hq₀ : 0 < q₀) (hu₀ : 0 < u₀) :
-    let tr := factIndGD m d η q₀ 0 u₀ 0
-    (0 < (tr 1).2.2.2.1 * (tr 1).2.2.2.2 ∧ (tr 1).2.1 * (tr 1).2.2.1 = 0 ∧
-      (tr 1).1 = fun _ => 0) ∧
-    (0 < (tr 2).2.1 * (tr 2).2.2.1 ∧ (tr 2).1 = fun _ => 0) ∧
-    (∀ t : ℕ, 3 ≤ t → ∀ Δ : Fin m, Δ ≠ ⟨0, by omega⟩ →
-      (tr t).1 Δ < (tr t).1 ⟨0, by omega⟩) ∧
-    (∀ t : ℕ, 2 ≤ t → ∀ u k : Fin m, k ≠ u →
-      mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k <
-        mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u) ∧
-    Filter.Tendsto (fun t => (tr t).2.2.2.1 * (tr t).2.2.2.2) Filter.atTop Filter.atTop ∧
-    Filter.Tendsto (fun t =>
-      mlPopCE m d (tr t).1 ((tr t).2.1 * (tr t).2.2.1) ((tr t).2.2.2.1 * (tr t).2.2.2.2))
-      Filter.atTop (nhds 0)
-
-theorem dupToken_ce_eq_entropy_add_kl {p r q₁ q₂ : ℝ}
-    (hp : 0 < p) (hr : 0 < r) (hq₁ : 0 < q₁) (hq₂ : 0 < q₂) (hsum : q₁ + q₂ ≤ 1) :
-    let π := p / (p + r)
-    let kl := π * Real.log (π / q₁) + (1 - π) * Real.log ((1 - π) / q₂)
-    dupCE p r q₁ q₂ = binEntropy π + kl ∧
-    binEntropy π ≤ dupCE p r q₁ q₂ ∧
-    (dupCE p r q₁ q₂ = binEntropy π ↔ q₁ = π ∧ q₂ = 1 - π)
-
-theorem dupToken_top1_phase_transition {p r : ℝ} (hp : 0 < p) (hr : 0 < r) :
-    (p > r → 1 / 2 < p / (p + r) ∧ r / (p + r) < 1 / 2) ∧
-    (p = r → p / (p + r) = 1 / 2 ∧ r / (p + r) = 1 / 2) ∧
-    (p < r → p / (p + r) < 1 / 2 ∧ 1 / 2 < r / (p + r))
-
-theorem m40_multilag_factored_dup_witness :
-    (∀ t : ℕ, mlPopCE 3 4 (factIndGD 3 4 1 0 0 0 0 t).1 0 0 = Real.log 4) ∧
-    (let tr := factIndGD 3 4 1 1 0 1 0
-     0 < (tr 1).2.2.2.1 * (tr 1).2.2.2.2 ∧
-     0 < (tr 2).2.1 * (tr 2).2.2.1 ∧
-     (∀ Δ : Fin 3, Δ ≠ ⟨0, by omega⟩ → (tr 3).1 Δ < (tr 3).1 ⟨0, by omega⟩) ∧
-     (∀ t : ℕ, 2 ≤ t → ∀ u k : Fin 3, k ≠ u →
-       mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u k <
-         mlAttn2 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) u u) ∧
-     Filter.Tendsto (fun t =>
-       mlPopCE 3 4 (tr t).1 ((tr t).2.1 * (tr t).2.2.1) ((tr t).2.2.2.1 * (tr t).2.2.2.2))
-       Filter.atTop (nhds 0)) ∧
-    (mlGradA 3 4 ![0, Real.log 10, 0] 2 4 ⟨2, by omega⟩ < 0) ∧
-    (dupCE (3 / 4) (1 / 4) (3 / 4) (1 / 4) = binEntropy (3 / 4) ∧
-      binEntropy (3 / 4) < dupCE (3 / 4) (1 / 4) (1 / 2) (1 / 2) ∧
-      (1 / 2 : ℝ) < (3 / 4 : ℝ) / (3 / 4 + 1 / 4) ∧ (1 / 4 : ℝ) / (3 / 4 + 1 / 4) < 1 / 2)
 
 ```

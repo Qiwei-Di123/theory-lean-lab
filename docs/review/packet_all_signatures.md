@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8fb5d9b`, committed `2027-01-01 03:41:53 +0000`)
-- **Generated**: `2027-01-01 03:47 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 326 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `326` Lean files (`345,800` lines), **`2356`** public `theorem` declarations, **`1720`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=48 (Architecture) | `O`=56 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0fb32ac`, committed `2027-01-01 04:19:50 +0000`)
+- **Generated**: `2027-01-01 04:24 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 327 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `327` Lean files (`346,529` lines), **`2363`** public `theorem` declarations, **`1722`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=56 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
 
 ---
-## All 233 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 234 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (48 modules) ===
+## === Pillar `A` (49 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -9644,6 +9644,64 @@ theorem a48_swiglu_witness :
     4 ≤ condSelHessCC (Real.sqrt (condSelOptU 4)) 4 ∧
     (∀ c s : Fin 2 → ℝ, multiCondSelLoss ![2, 1] c s =
       4 * condSelLoss (c 0) (s 0) + condSelLoss (c 1) (s 1))
+
+```
+
+### `A49` — A49 (`A-4` | `A48`): — `SwiGLU` Conditional-Selection Sign-Asymmetry Dichotomy, — Phase-0 Escape from `s₀ = 0` (`∀ c₀ > 0, s₀ ≥ 0`), and Wrong-Sign `L > 1/8` Linear-Collapse Trap
+*File*: `TheoryLab/NNSubRiemannian/A49SwiGLUSignDichotomyAndPhase0.lean` (729 lines | 7 theorems, 2 lemmas, 6 defs)
+
+```lean
+theorem signedCondSel_min_over_p (p : ℝ) {s : ℝ} (hs : s ≠ 0) :
+    signedCondSelLoss p s ≥ (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) ∧
+    (signedCondSelLoss p s = (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) ↔ p = condSelOptU s)
+
+theorem signedCondSel_strict_gt_eighth_of_nonpos (p : ℝ) {s : ℝ} (hs : s ≤ 0) :
+    1 / 8 < signedCondSelLoss p s
+
+theorem signedCondSel_s_zero_grads (a t : ℝ) :
+    signedCondSelLoss (a * t) 0 = 1 / 4 ∧
+    signedCondSelGradP (a * t) 0 * t = 0 ∧
+    signedCondSelGradP (a * t) 0 * a = 0 ∧
+    signedCondSelGradS (a * t) 0 = -(a * t) / 4 ∧
+    (a = 0 → t = 0 → ∀ s : ℝ,
+      signedCondSelLoss (a * t) s = 1 / 4 ∧
+      signedCondSelGradP (a * t) s * t = 0 ∧
+      signedCondSelGradP (a * t) s * a = 0 ∧
+      signedCondSelGradS (a * t) s = 0)
+
+theorem swiglu_wrong_sign_trap_gf {c s : ℝ → ℝ}
+    (hc0 : 0 < c 0) (hs0 : s 0 ≤ 0)
+    (hc_ode : ∀ t, HasDerivAt c (-negCondSelGradC (c t) (s t)) t)
+    (hs_ode : ∀ t, HasDerivAt s (-negCondSelGradS (c t) (s t)) t) :
+    (∀ t ≥ 0, 0 < c t) ∧
+    (∀ t > 0, s t < 0) ∧
+    (∀ t ≥ 0, 1 / 8 < negCondSelLoss (c t) (s t))
+
+theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
+    (hc0 : 0 < c 0) (hs0 : 0 ≤ s 0)
+    (hv0 : c 0 ^ 2 * silu (s 0) * (1 + Real.exp (-2 * s 0)) ≤ 1)
+    (hc_ode : ∀ t, HasDerivAt c (-condSelGradC (c t) (s t)) t)
+    (hs_ode : ∀ t, HasDerivAt s (-condSelGradS (c t) (s t)) t) :
+    (∀ t ≥ 0, 0 < c t) ∧
+    (∀ t > 0, 0 < s t) ∧
+    AntitoneOn (fun t => condSelLoss (c t) (s t)) (Set.Ici 0) ∧
+    Tendsto s atTop atTop ∧
+    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
+
+theorem swiglu_phase0_s_zero_global_conv {c s : ℝ → ℝ}
+    (hc0 : 0 < c 0) (hs0 : s 0 = 0)
+    (hc_ode : ∀ t, HasDerivAt c (-condSelGradC (c t) (s t)) t)
+    (hs_ode : ∀ t, HasDerivAt s (-condSelGradS (c t) (s t)) t) :
+    (∀ t ≥ 0, 0 < c t) ∧ (∀ t > 0, 0 < s t) ∧
+    Tendsto s atTop atTop ∧
+    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
+
+theorem a49_swiglu_phase0_witness :
+    signedCondSelLoss ((1 / 2 : ℝ) * (1 / 2)) 0 = 1 / 4 ∧
+    signedCondSelGradS ((1 / 2 : ℝ) * (1 / 2)) 0 = -1 / 16 ∧
+    signedCondSelGradS ((1 / 2 : ℝ) * (-(1 / 2))) 0 = 1 / 16 ∧
+    (∀ s : ℝ, signedCondSelGradP (0 * 0) s * 0 = 0 ∧ signedCondSelGradS (0 * 0) s = 0) ∧
+    (∀ p : ℝ, (1 / 5 : ℝ) < signedCondSelLoss p (-1))
 
 ```
 

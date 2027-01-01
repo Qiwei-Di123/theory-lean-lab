@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "8fb5d9b",
-  "commit_date": "2027-01-01 03:41:53 +0000",
-  "generated_at": "2027-01-01 03:47 UTC",
+  "commit_sha": "0fb32ac",
+  "commit_date": "2027-01-01 04:19:50 +0000",
+  "generated_at": "2027-01-01 04:24 UTC",
   "integrity_passed": true,
-  "total_lean_files": 326,
-  "total_lines": 345800,
-  "total_theorems": 2356,
-  "total_lemmas": 1720,
+  "total_lean_files": 327,
+  "total_lines": 346529,
+  "total_theorems": 2363,
+  "total_lemmas": 1722,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 48,
+    "A": 49,
     "O": 56,
     "D": 51,
     "M": 45
   },
   "recent_modules": [
+    {
+      "id": "A49",
+      "title": "A49 (`A-4` | `A48`): — `SwiGLU` Conditional-Selection Sign-Asymmetry Dichotomy, — Phase-0 Escape from `s₀ = 0` (`∀ c₀ > 0, s₀ ≥ 0`), and Wrong-Sign `L > 1/8` Linear-Collapse Trap",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/A49SwiGLUSignDichotomyAndPhase0.lean"
+    },
     {
       "id": "D49",
       "title": "D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy Ridge Regression Excess Risk & Exact Minimax `p / n` Variance",
@@ -71,26 +77,20 @@
       "title": "D47 (`D-4` | `D42 × D39`): — General Anisotropic Signal-Prior Double Descent, Exact Optimal-Ridge Phase Separation, — Non-Asymptotic Effective-Rank Benign Overfitting & PSD Resolve",
       "theorems": 14,
       "file": "TheoryLab/NNSubRiemannian/D47AnisotropicSignalPriorAndEffRank.lean"
-    },
-    {
-      "id": "M39",
-      "title": "M39-R (`M-1` | `M39 × M37-R × O46` | Motivated by `P01`): — Unconditional General `(m, n)` Same-Batch Covariance Posterior Polar `FULL_TARGET`",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/M39SameBatchGeneralTarget.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 215.1,
-      "est_tokens": 61244
+      "size_kb": 209.7,
+      "est_tokens": 59773
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 44.7,
-      "est_tokens": 12427
+      "size_kb": 41.3,
+      "est_tokens": 11545
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 282.7,
-      "est_tokens": 76568
+      "size_kb": 285.4,
+      "est_tokens": 77338
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1366.3,
-      "est_tokens": 372667
+      "size_kb": 1369.0,
+      "est_tokens": 373437
     }
   }
 }
