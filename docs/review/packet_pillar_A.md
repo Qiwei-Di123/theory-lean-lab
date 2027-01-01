@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5bb562f`, committed `2027-01-01 09:41:52 +0000`)
-- **Generated**: `2027-01-01 09:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 334 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `334` Lean files (`353,756` lines), **`2414`** public `theorem` declarations, **`1777`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=59 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `32b5cab`, committed `2027-01-01 10:15:09 +0000`)
+- **Generated**: `2027-01-01 10:21 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 335 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `335` Lean files (`354,576` lines), **`2423`** public `theorem` declarations, **`1792`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=59 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=95
 
 ---
-## All 50 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 51 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -5064,5 +5064,81 @@ theorem a50_selssm_phase0_and_moe_witness :
     (HasDerivAt (fun r => softMoeUniformLoss r (1 / 2) 0) (-3 / 32) 0) ∧
     (HasDerivAt (fun b => softMoeSwitchLoss 0 b (1 / 2) (-1 / 2)) (-1 / 4) 0 ∧
      HasDerivAt (fun r => softMoeSwitchLoss r 0 (1 / 2) (-1 / 2)) 0 0)
+
+```
+
+### `A51` — A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Discrete-GD Convergence (Incl. `β₀ = 0` & `w₀ = w₁ = 0` Escape), — Exact
+*File*: `TheoryLab/NNSubRiemannian/A51CoupledSoftGateMoEAndRate.lean` (820 lines | 9 theorems, 15 lemmas, 7 defs)
+
+```lean
+theorem softMoeSwitchLoss_sd_eq (r0 β s d : ℝ) :
+    let tp := gateT (r0 + β)
+    let tm := gateT (r0 - β)
+    softMoeSwitchLoss r0 β (s + d) (s - d) =
+      (1 / 4 : ℝ) * (s + d * tp - 1) ^ 2 +
+      (1 / 4 : ℝ) * (s + d * tm + 1) ^ 2 +
+      (1 / 4 : ℝ) * d ^ 2 * ((1 - tp ^ 2) + (1 - tm ^ 2))
+
+theorem hasDerivAt_softMoe_all4 (r0 β w0 w1 : ℝ) :
+    HasDerivAt (fun r => softMoeSwitchLoss r β w0 w1) (softMoeGradR r0 β w0 w1) r0 ∧
+    HasDerivAt (fun b => softMoeSwitchLoss r0 b w0 w1) (softMoeGradB r0 β w0 w1) β ∧
+    HasDerivAt (fun u => softMoeSwitchLoss r0 β u w1) (softMoeGradW0 r0 β w0 w1) w0 ∧
+    HasDerivAt (fun v => softMoeSwitchLoss r0 β w0 v) (softMoeGradW1 r0 β w0 w1) w1
+
+theorem softMoe_beta_grad_strict_neg_all_bias (r0 β w0 w1 : ℝ)
+    (hd : w1 < w0) (hs : |w0 + w1| < 2) :
+    softMoeGradB r0 β w0 w1 < 0
+
+theorem softMoe_bias_self_corrects {r0 β w : ℝ} (hr : 0 < r0) (hβ : 0 < β) (hw : 0 < w) :
+    0 < softMoeGradR r0 β w (-w) ∧ softMoeGradB r0 β w (-w) < 0
+
+theorem softMoe_saddle_curvature :
+    softMoeSwitchLoss 0 0 0 0 = 1 / 2 ∧
+    softMoeGradR 0 0 0 0 = 0 ∧ softMoeGradB 0 0 0 0 = 0 ∧
+    softMoeGradW0 0 0 0 0 = 0 ∧ softMoeGradW1 0 0 0 0 = 0 ∧
+    ∀ ε : ℝ, 0 < ε →
+      softMoeSwitchLoss 0 ε (gateT ε) (-gateT ε) < 1 / 2 ∧
+      1 / 2 < softMoeSwitchLoss 0 (-ε) (gateT ε) (-gateT ε)
+
+theorem softMoeGDStep_symm_invariance (η β₀ d₀ : ℝ) (k : ℕ) :
+    let st := softMoeGDIter η (0, β₀, d₀, -d₀) k
+    st.1 = 0 ∧ st.2.2.2 = -st.2.2.1
+
+theorem softMoe_gd_global_conv {η β₀ d₀ : ℝ}
+    (hη0 : 0 < η) (hη2 : η < 2) (hβ0 : 0 ≤ β₀) (hd0 : 0 ≤ d₀) (hne : β₀ ≠ 0 ∨ d₀ ≠ 0) :
+    let traj := softMoeGDIter η (0, β₀, d₀, -d₀)
+    (∀ k, (traj k).1 = 0 ∧ (traj k).2.2.2 = -(traj k).2.2.1) ∧
+    (∀ k, 0 ≤ (traj k).2.1 ∧ 0 ≤ (traj k).2.2.1) ∧
+    Monotone (fun k => (traj k).2.1) ∧
+    Tendsto (fun k => (traj k).2.1) atTop atTop ∧
+    Tendsto (fun k => gateT (traj k).2.1) atTop (nhds 1) ∧
+    Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
+    Tendsto (fun k => (traj k).2.2.2) atTop (nhds (-1)) ∧
+    Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)
+
+theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
+    (hη0 : 0 < η) (hηh : η ≤ 1 / 2) (hβ0 : 0 ≤ β₀) (hd0 : 0 ≤ d₀) (hd1 : d₀ ≤ 1)
+    (hne : β₀ ≠ 0 ∨ d₀ ≠ 0) :
+    let traj := softMoeGDIter η (0, β₀, d₀, -d₀)
+    let a₀ := (1 + Real.exp β₀) / 2
+    (∀ k : ℕ, 1 / (a₀ + 2 * η * (k : ℝ)) ≤ 1 - gateT (traj k).2.1 ∧
+      1 / (2 * (a₀ + 2 * η * (k : ℝ))) ≤
+        softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) ∧
+    (∃ C > 0, ∀ k : ℕ,
+      1 - gateT (traj k).2.1 ≤ C / ((k : ℝ) + 1) ∧
+      softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2 ≤ C / ((k : ℝ) + 1))
+
+theorem a51_coupled_soft_moe_witness :
+    (let traj := softMoeGDIter (1 / 2) (0, 0, 1 / 2, -(1 / 2))
+     Tendsto (fun k => (traj k).2.1) atTop atTop ∧
+     Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0) ∧
+     (∀ k : ℕ, 1 / (2 + 2 * (k : ℝ)) ≤
+       softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) ∧
+     (∃ C > 0, ∀ k : ℕ,
+       softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2 ≤ C / ((k : ℝ) + 1))) ∧
+    (let traj := softMoeGDIter 1 (0, 1, 0, 0)
+     Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
+     Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)) ∧
+    (0 < softMoeGradR 100 1 (1 / 2) (-(1 / 2)) ∧ softMoeGradB 100 1 (1 / 2) (-(1 / 2)) < 0)
 
 ```

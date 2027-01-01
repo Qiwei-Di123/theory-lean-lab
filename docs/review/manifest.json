@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "5bb562f",
-  "commit_date": "2027-01-01 09:41:52 +0000",
-  "generated_at": "2027-01-01 09:52 UTC",
+  "commit_sha": "32b5cab",
+  "commit_date": "2027-01-01 10:15:09 +0000",
+  "generated_at": "2027-01-01 10:21 UTC",
   "integrity_passed": true,
-  "total_lean_files": 334,
-  "total_lines": 353756,
-  "total_theorems": 2414,
-  "total_lemmas": 1777,
+  "total_lean_files": 335,
+  "total_lines": 354576,
+  "total_theorems": 2423,
+  "total_lemmas": 1792,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 50,
+    "A": 51,
     "O": 59,
     "D": 52,
     "M": 47
   },
   "recent_modules": [
+    {
+      "id": "A51",
+      "title": "A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Discrete-GD Convergence (Incl. `β₀ = 0` & `w₀ = w₁ = 0` Escape), — Exact",
+      "theorems": 9,
+      "file": "TheoryLab/NNSubRiemannian/A51CoupledSoftGateMoEAndRate.lean"
+    },
     {
       "id": "O55",
       "title": "O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀ < 4`), — Exact `A' B' = (1 - R²)² A B` Unbalanced Lyapunov Law, and `",
@@ -71,26 +77,20 @@
       "title": "D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy Ridge Regression Excess Risk & Exact Minimax `p / n` Variance",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/D49RandomDesignRidgeNoise.lean"
-    },
-    {
-      "id": "M41",
-      "title": "M41 (`M-1` | `D48 × M39-R`): — Random-Batch Gaussian Wishart Polar Shrinkage Concentration, — Unconditional High-Probability Exponent Localization & `O(1/N)` Asymptotic Law",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/M41RandomWishartPolarShrinkage.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 208.7,
-      "est_tokens": 59462
+      "size_kb": 210.1,
+      "est_tokens": 59898
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 28.9,
-      "est_tokens": 8043
+      "size_kb": 27.5,
+      "est_tokens": 7676
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 289.4,
-      "est_tokens": 78458
+      "size_kb": 293.5,
+      "est_tokens": 79603
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1400.2,
-      "est_tokens": 382008
+      "size_kb": 1404.3,
+      "est_tokens": 383152
     }
   }
 }

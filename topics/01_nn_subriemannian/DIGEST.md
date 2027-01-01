@@ -9784,3 +9784,20 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
     1. **`docs/drafts/A51CoupledSoftGateMoEAndRate.lean`**（`A-5`：完整 4 参数耦合软门控 MoE `(r₀, β, w₀, w₁)` 离散 GD 全局收敛 [`0 < η < 2`，含 `β₀ = 0` 与 `w₀ = w₁ = 0` 逃逸]、严格鞍点曲率、双边 **`Θ(1/k)`** softmax 饱和率与 `r₀ = 100` 偏置自纠偏；**建议下一轮优先晋升**，体量小、无重型 `whnf`！）；
     2. **`docs/drafts/M44DynamicDuplicateTokenAndEoS.lean`**（`M-5`：重复 token 冲突目标动态 GD、`δ* = log(p/r)`、尖锐 **`η = 8`** 周期-2 EoS 震荡、因子化 `(α, w)` `C01` 双曲线守恒与 `M > 0` 干扰项 **`O(1/t)`** 抑制；同样轻巧干净，建议紧随 `A51` 晋升！）；
     3. **`docs/drafts/D51FiniteSampleBenignOverfitting.lean`**（`D-4`：有限样本 `λ = 0` BLT 良性过拟合。本轮已修完 `9c31a5c` 全部 12 处 tactic 报错，但 `5bb562f` 的 CI run `53120800683` 在 `lake build` 停留 >10 分钟已手动取消并退回草稿区以防阻塞下轮。**下轮续修关键提示**：把 `weighted_wishart_row_gram_conc` 拆成更小的 `private lemma` 降回默认 `200000` heartbeats、把 `hM_rhs` / `hBtl_bd` 抽成独立引理，并在 `d51_benign_overfitting_witness` 中避免对 `q = 2000000` 调用 `simp`）。
+
+---
+
+## `A51` 4 参数耦合软门控 MoE `(r₀, β, w₀, w₁)` 离散 GD 全局收敛（`0 < η < 2`）、双边 `Θ(1/k)` 饱和率与 `r₀ = 100` 偏置自纠偏 (`A51CoupledSoftGateMoEAndRate.lean`, `🟢 VERIFIED`, 335 个 Lean 文件 / 8,080 个 Lake 任务)
+- **验证凭证**：commit `32b5cab` · CI run `53124286300`（`5m30s`）· `lake build` **`8080/8080` 成功**（`A51CoupledSoftGateMoEAndRate` **`27s`**，`TheoryLab` **`5.7s`**，**0 errors, 0 warnings, 0 `sorry`**，1 条无害 `ring_nf` info）· `check_integrity.py` 通过（`335` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4223 declarations (visited 79289 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**24/24** 条 `A51CoupledSoftMoE` 公理检查全部干净）。
+- **一句话白话**：在 `A50` 的双专家 XOR 软门控 MoE 上，把路由器 `(r₀, β)` 和专家 `(w₀, w₁)` 四个参数**同时用离散梯度下降联合更新**：**（1）只要两个专家不完全重合（`w₁ < w₀` 且平均输出 `|w₀ + w₁| < 2`），即使路由偏置塌缩到 `r₀ = 100`（99.9999% 只走一个专家），路由斜率梯度 `∂L/∂β` 仍严格 `< 0`，且 `∂L/∂r₀ > 0`（当 `β > 0, w₀ = -w₁ > 0`）把塌缩偏置往回拉；（2）在对称不变流形 `(r₀ = 0, w₀ = -w₁ = d₀)` 上，对所有 `0 < η < 2`、`β₀, d₀ ≥ 0` 且 `(β₀, d₀) ≠ (0, 0)`（包含 `β₀ = 0` 自发分裂和 `w₀ = w₁ = 0` 零专家启动！），离散 GD 必然全局收敛到 `β_k → +∞, w₀ → +1, w₁ → -1, L_k → 0`；（3）对 `0 < η ≤ 1/2, 0 ≤ d₀ ≤ 1`，softmax 门控饱和误差与损失严格满足双边 `Θ(1/k)` 速率！**
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - 全局收敛定理 `softMoe_gd_global_conv` 与双边速率 `softMoe_gd_two_sided_inv_k_rate` 限定在精确对称不变流形 `(r₀ = 0, w₀ = -w₁ = d₀)`（`β₀, d₀ ≥ 0, (β₀, d₀) ≠ (0, 0)`）上；**流形外一般非对称初值 `(r₀ ≠ 0, w₀ + w₁ ≠ 0)` 的离散 GD 全局收敛仍开放**（仅证明了全域梯度符号 `softMoe_beta_grad_strict_neg_all_bias` 与 `softMoe_bias_self_corrects`）。
+  - 双边 `Θ(1/k)` 速率要求 **`0 < η ≤ 1/2`** 与 **`0 ≤ d₀ ≤ 1`**；`softMoe_bias_self_corrects` 要求严格 **`0 < β`**（文件头注释误写 `β ≥ 0`；`β = 0` 时由对称性 `∂L/∂r₀ = 0`）。
+  - `softMoe_saddle_curvature` 导出严格不等式 `< 1/2` 与 `> 1/2`（未在结论中重复写死系数 `1/2` 和 `3/2`）。
+- **极简具体例子**：
+  - **自发分裂与 `Θ(1/k)` 速率**（`η = 1/2`，初值 `(r₀, β, w₀, w₁) = (0, 0, 1/2, -1/2)`）：虽然路由初始完全平坦（`β₀ = 0`），仍自动打开 `β_k → +∞` 并满足 **`1 / (2 + 2 k) ≤ L_k ≤ C / (k + 1)`**；
+  - **零专家启动**（`η = 1`，初值 `(0, 1, 0, 0)`）：自动分化出 `w₀(k) → +1, w₁(k) → -1, L_k → 0`；
+  - **极端塌缩自纠偏**（`r₀ = 100, β = 1, w₀ = 1/2, w₁ = -1/2`）：`∂L/∂r₀ > 0` 且 `∂L/∂β < 0`，GD 同时拉回偏置 `r₀` 并拉大斜率 `β`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`gateT_*`、`one_sub_gateT*`、`hasDerivAt_gateT`、`tendsto_gateT_atTop`、`softMoeSwitchLoss_eq_sig`、`softMoeSwitchLoss_sd_eq`、`softMoeSwitchLoss_symm`、`hasDerivAt_softMoe_all4`、`softMoeGDStep_symm`、`softMoeGDStep_symm_invariance` = **`IDENTITY` / `EXACT_INSTANCE`**；`softMoe_beta_grad_strict_neg_all_bias`、`softMoe_bias_self_corrects`、`softMoe_saddle_curvature`、`softMoe_gd_global_conv`、`softMoe_gd_two_sided_inv_k_rate` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`a51_coupled_soft_moe_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步更新 `A51` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**（流形外非对称软门控 GD、多专家 `E ≥ 3` / Top-`k`、高维特征 `d ≥ 2` 及多通道 Phase-0 仍开放）。

@@ -20,14 +20,92 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `5bb562f`, committed `2027-01-01 09:41:52 +0000`)
-- **Generated**: `2027-01-01 09:52 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 334 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `334` Lean files (`353,756` lines), **`2414`** public `theorem` declarations, **`1777`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=59 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `32b5cab`, committed `2027-01-01 10:15:09 +0000`)
+- **Generated**: `2027-01-01 10:21 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 335 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `335` Lean files (`354,576` lines), **`2423`** public `theorem` declarations, **`1792`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=59 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A51` — A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Discrete-GD Convergence (Incl. `β₀ = 0` & `w₀ = w₁ = 0` Escape), — Exact
+*File*: `TheoryLab/NNSubRiemannian/A51CoupledSoftGateMoEAndRate.lean` (820 lines | 9 theorems, 15 lemmas, 7 defs)
+
+**Definitions**: `gateT`, `softMoeGradR`, `softMoeGradB`, `softMoeGradW0`, `softMoeGradW1`, `softMoeGDStep`, `softMoeGDIter`
+
+```lean
+theorem softMoeSwitchLoss_sd_eq (r0 β s d : ℝ) :
+    let tp := gateT (r0 + β)
+    let tm := gateT (r0 - β)
+    softMoeSwitchLoss r0 β (s + d) (s - d) =
+      (1 / 4 : ℝ) * (s + d * tp - 1) ^ 2 +
+      (1 / 4 : ℝ) * (s + d * tm + 1) ^ 2 +
+      (1 / 4 : ℝ) * d ^ 2 * ((1 - tp ^ 2) + (1 - tm ^ 2))
+
+theorem hasDerivAt_softMoe_all4 (r0 β w0 w1 : ℝ) :
+    HasDerivAt (fun r => softMoeSwitchLoss r β w0 w1) (softMoeGradR r0 β w0 w1) r0 ∧
+    HasDerivAt (fun b => softMoeSwitchLoss r0 b w0 w1) (softMoeGradB r0 β w0 w1) β ∧
+    HasDerivAt (fun u => softMoeSwitchLoss r0 β u w1) (softMoeGradW0 r0 β w0 w1) w0 ∧
+    HasDerivAt (fun v => softMoeSwitchLoss r0 β w0 v) (softMoeGradW1 r0 β w0 w1) w1
+
+theorem softMoe_beta_grad_strict_neg_all_bias (r0 β w0 w1 : ℝ)
+    (hd : w1 < w0) (hs : |w0 + w1| < 2) :
+    softMoeGradB r0 β w0 w1 < 0
+
+theorem softMoe_bias_self_corrects {r0 β w : ℝ} (hr : 0 < r0) (hβ : 0 < β) (hw : 0 < w) :
+    0 < softMoeGradR r0 β w (-w) ∧ softMoeGradB r0 β w (-w) < 0
+
+theorem softMoe_saddle_curvature :
+    softMoeSwitchLoss 0 0 0 0 = 1 / 2 ∧
+    softMoeGradR 0 0 0 0 = 0 ∧ softMoeGradB 0 0 0 0 = 0 ∧
+    softMoeGradW0 0 0 0 0 = 0 ∧ softMoeGradW1 0 0 0 0 = 0 ∧
+    ∀ ε : ℝ, 0 < ε →
+      softMoeSwitchLoss 0 ε (gateT ε) (-gateT ε) < 1 / 2 ∧
+      1 / 2 < softMoeSwitchLoss 0 (-ε) (gateT ε) (-gateT ε)
+
+theorem softMoeGDStep_symm_invariance (η β₀ d₀ : ℝ) (k : ℕ) :
+    let st := softMoeGDIter η (0, β₀, d₀, -d₀) k
+    st.1 = 0 ∧ st.2.2.2 = -st.2.2.1
+
+theorem softMoe_gd_global_conv {η β₀ d₀ : ℝ}
+    (hη0 : 0 < η) (hη2 : η < 2) (hβ0 : 0 ≤ β₀) (hd0 : 0 ≤ d₀) (hne : β₀ ≠ 0 ∨ d₀ ≠ 0) :
+    let traj := softMoeGDIter η (0, β₀, d₀, -d₀)
+    (∀ k, (traj k).1 = 0 ∧ (traj k).2.2.2 = -(traj k).2.2.1) ∧
+    (∀ k, 0 ≤ (traj k).2.1 ∧ 0 ≤ (traj k).2.2.1) ∧
+    Monotone (fun k => (traj k).2.1) ∧
+    Tendsto (fun k => (traj k).2.1) atTop atTop ∧
+    Tendsto (fun k => gateT (traj k).2.1) atTop (nhds 1) ∧
+    Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
+    Tendsto (fun k => (traj k).2.2.2) atTop (nhds (-1)) ∧
+    Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)
+
+theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
+    (hη0 : 0 < η) (hηh : η ≤ 1 / 2) (hβ0 : 0 ≤ β₀) (hd0 : 0 ≤ d₀) (hd1 : d₀ ≤ 1)
+    (hne : β₀ ≠ 0 ∨ d₀ ≠ 0) :
+    let traj := softMoeGDIter η (0, β₀, d₀, -d₀)
+    let a₀ := (1 + Real.exp β₀) / 2
+    (∀ k : ℕ, 1 / (a₀ + 2 * η * (k : ℝ)) ≤ 1 - gateT (traj k).2.1 ∧
+      1 / (2 * (a₀ + 2 * η * (k : ℝ))) ≤
+        softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) ∧
+    (∃ C > 0, ∀ k : ℕ,
+      1 - gateT (traj k).2.1 ≤ C / ((k : ℝ) + 1) ∧
+      softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2 ≤ C / ((k : ℝ) + 1))
+
+theorem a51_coupled_soft_moe_witness :
+    (let traj := softMoeGDIter (1 / 2) (0, 0, 1 / 2, -(1 / 2))
+     Tendsto (fun k => (traj k).2.1) atTop atTop ∧
+     Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0) ∧
+     (∀ k : ℕ, 1 / (2 + 2 * (k : ℝ)) ≤
+       softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) ∧
+     (∃ C > 0, ∀ k : ℕ,
+       softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2 ≤ C / ((k : ℝ) + 1))) ∧
+    (let traj := softMoeGDIter 1 (0, 1, 0, 0)
+     Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
+     Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)) ∧
+    (0 < softMoeGradR 100 1 (1 / 2) (-(1 / 2)) ∧ softMoeGradB 100 1 (1 / 2) (-(1 / 2)) < 0)
+
+```
 
 ### `O55` — O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀ < 4`), — Exact `A' B' = (1 - R²)² A B` Unbalanced Lyapunov Law, and `
 *File*: `TheoryLab/NNSubRiemannian/O55BilinearCriticalAndUnbalanced.lean` (1106 lines | 8 theorems, 6 lemmas, 1 defs)
@@ -390,114 +468,5 @@ theorem d50_all_k_staircase_witness :
      (1 / 16 : ℝ) ≤ ∑ i : Fin 4, stairNegGrad (fun _ => 1) (![1, 1, 0, 0] : Fin 4 → ℝ) i ^ 2) ∧
     (∀ (w4 : Fin 4 → ℝ), staircaseLoss (fun _ => 1) w4 ≤ 1 / 8 →
       ∀ m : Fin 4, 1 / 2 ≤ prefixProdW w4 m.val ∧ prefixProdW w4 m.val ≤ 3 / 2)
-
-```
-
-### `M42` — M42 (`M-4` | `M32 × M04`): — `d`-Dimensional Periodic Sobolev/Matérn Scaling (`(2s - d)/(2α)` Curse of Dimensionality), — Exact Chinchilla Optimal `(N, D)` Compute-Allocation Front
-*File*: `TheoryLab/NNSubRiemannian/M42MultiDimSobolevChinchillaAndReLUNTK.lean` (1029 lines | 12 theorems, 2 lemmas, 7 defs)
-
-**Definitions**: `torusLapEig`, `shellRad`, `posCube`, `chinchillaLoss`, `heavisideMat`, `reluMat`, `diffMat`
-
-```lean
-theorem exists_shell_ordered_enum {d : ℕ} (hd : 0 < d) (R : ℕ) :
-    ∃ e : Fin ((R + 1) ^ d - 1) ≃ posCube hd R,
-      ∀ i : Fin ((R + 1) ^ d - 1),
-        let r := shellRad hd (e i).val
-        r ^ d ≤ i.val + 1 ∧ i.val + 1 ≤ (r + 1) ^ d - 1
-
-theorem multidim_torus_matern_emergent_scaling {d N R : ℕ} {α s : ℝ}
-    (hd : 0 < d) (hN : 2 ≤ N) (hR : R ≤ N / 2)
-    (hα : 0 < α) (hs : (d : ℝ) / 2 < s) :
-    let M : ℕ := (R + 1) ^ d - 1
-    let a : ℝ := 2 * α / (d : ℝ)
-    let b : ℝ := 2 * s / (d : ℝ)
-    let γ : ℝ := (2 * s - (d : ℝ)) / (2 * α)
-    ∃ (lam cSq : ℕ → ℝ),
-      (∃ e : Fin M ≃ posCube hd R, ∀ i : Fin M,
-        lam (i.val + 1) = ((N : ℝ) ^ 2 * torusLapEig N (e i).val) ^ (-α) ∧
-        cSq (i.val + 1) = ((N : ℝ) ^ 2 * torusLapEig N (e i).val) ^ (-s)) ∧
-      (0 < γ) ∧
-      (let p : ℕ := Nat.ceil (b / a)
-       let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
-       let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * a - b + 1) +
-           (1 + 1 / (b - 1))
-       let κ_lo : ℝ := (4 * Real.pi ^ 2 * (d : ℝ)) ^ (-α)
-       let κ_hi : ℝ := (4 : ℝ) ^ (-α)
-       let μ_lo : ℝ := (4 * Real.pi ^ 2 * (d : ℝ)) ^ (-s)
-       let μ_hi : ℝ := (4 : ℝ) ^ (-s)
-       (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_lo * t →
-         generalSpectralLoss lam cSq M t ≤ μ_hi * c_hi * (κ_lo * t) ^ (-γ)) ∧
-       (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_hi * t → 2 * Nat.ceil ((κ_hi * t) ^ (1 / a)) ≤ M →
-         μ_lo * c_lo * (κ_hi * t) ^ (-γ) ≤ generalSpectralLoss lam cSq M t))
-
-theorem curse_of_dim_exponent_drop {d1 d2 : ℕ} {α s : ℝ}
-    (h12 : d1 < d2) (hα : 0 < α) :
-    (2 * s - (d2 : ℝ)) / (2 * α) < (2 * s - (d1 : ℝ)) / (2 * α)
-
-theorem chinchilla_optimal_allocation_exact {E A B α β C : ℝ}
-    (hA : 0 < A) (hB : 0 < B) (hα : 0 < α) (hβ : 0 < β) (hC : 0 < C) :
-    let Nstar := ((α * A / (β * B)) * (C / 6) ^ β) ^ (1 / (α + β))
-    let Dstar := (C / 6) / Nstar
-    let Lstar := E + (α + β) * (A / β) ^ (β / (α + β)) * (B / α) ^ (α / (α + β)) *
-        (C / 6) ^ (-(α * β / (α + β)))
-    0 < Nstar ∧ 0 < Dstar ∧ 6 * Nstar * Dstar = C ∧
-    α * A * Nstar ^ (-α) = β * B * Dstar ^ (-β) ∧
-    chinchillaLoss E A B α β Nstar Dstar = Lstar ∧
-    (∀ N D : ℝ, 0 < N → 0 < D → 6 * N * D = C →
-      Lstar ≤ chinchillaLoss E A B α β N D ∧
-      (chinchillaLoss E A B α β N D = Lstar ↔ N = Nstar ∧ D = Dstar))
-
-theorem chinchilla_suboptimal_exponent_gap {α β p : ℝ}
-    (hα : 0 < α) (hβ : 0 < β) (hne : p ≠ β / (α + β)) :
-    min (α * p) (β * (1 - p)) < α * β / (α + β)
-
-theorem heaviside_ntk_eq_min (N : ℕ) (i j : Fin N) :
-    (heavisideMat N * (heavisideMat N)ᵀ) i j = ((min i.val j.val + 1 : ℕ) : ℝ)
-
-theorem diffMat_mul_heavisideMat (N : ℕ) : diffMat N * heavisideMat N = 1
-
-theorem diffMat_mul_reluMat (N : ℕ) : diffMat N * reluMat N = heavisideMat N
-
-theorem diffMat_sq_mul_reluMat (N : ℕ) :
-    (diffMat N * diffMat N) * reluMat N = 1 ∧
-    (reluMat N * (reluMat N)ᵀ) * (((diffMat N * diffMat N)ᵀ) * (diffMat N * diffMat N)) = 1
-
-theorem heaviside_ntk_exact_eig {N : ℕ} (k : Fin N) :
-    let θ : ℝ := (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (N : ℝ) + 1)
-    let v : Fin N → ℝ := fun j => Real.sin (((j.val : ℝ) + 1) * θ)
-    let μ : ℝ := 4 * Real.sin (θ / 2) ^ 2
-    0 < μ ∧
-    ((diffMat N)ᵀ * diffMat N).mulVec v = μ • v ∧
-    (heavisideMat N * (heavisideMat N)ᵀ).mulVec v = μ⁻¹ • v
-
-theorem heaviside_ntk_emergent_scaling {N : ℕ} {b : ℝ} (hN : 1 ≤ N) (hb : 1 < b) :
-    let lam : ℕ → ℝ := fun m =>
-      if 1 ≤ m ∧ m ≤ N then
-        ((2 * (N : ℝ) + 1) ^ 2 * 4 *
-          Real.sin ((2 * ((m - 1 : ℕ) : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1))) ^ 2)⁻¹
-      else 0
-    let cSq : ℕ → ℝ := fun m => (m : ℝ) ^ (-b)
-    let γ : ℝ := (b - 1) / 2
-    let p : ℕ := Nat.ceil (b / 2)
-    let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
-    let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * 2 - b + 1) +
-        (1 + 1 / (b - 1))
-    let κ_lo : ℝ := 1 / (4 * Real.pi ^ 2)
-    (∀ m ∈ Finset.Icc 1 N, κ_lo * (m : ℝ) ^ (-(2 : ℝ)) ≤ lam m ∧ lam m ≤ 1 * (m : ℝ) ^ (-(2 : ℝ))) ∧
-    (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_lo * t →
-      generalSpectralLoss lam cSq N t ≤ c_hi * (κ_lo * t) ^ (-γ)) ∧
-    (∀ t : ℝ, 0 ≤ t → 1 ≤ t → 2 * Nat.ceil (t ^ (1 / (2 : ℝ))) ≤ N →
-      c_lo * t ^ (-γ) ≤ generalSpectralLoss lam cSq N t)
-
-theorem m42_multidim_chinchilla_relu_ntk_witness :
-    ((2 * (2 : ℝ) - 3) / (2 * 1) < (2 * (2 : ℝ) - 2) / (2 * 1) ∧
-     (2 * (2 : ℝ) - 2) / (2 * 1) < (2 * (2 : ℝ) - 1) / (2 * 1)) ∧
-    (chinchillaLoss 0 1 1 1 1 2 2 = 1 ∧ chinchillaLoss 0 1 1 1 1 4 1 = 5 / 4 ∧
-     ∀ N D : ℝ, 0 < N → 0 < D → 6 * N * D = 24 →
-       1 ≤ chinchillaLoss 0 1 1 1 1 N D ∧
-       (chinchillaLoss 0 1 1 1 1 N D = 1 ↔ N = 2 ∧ D = 2)) ∧
-    ((heavisideMat 3 * (heavisideMat 3)ᵀ) 1 2 = 2 ∧
-     (diffMat 3 * diffMat 3) * reluMat 3 = 1 ∧
-     (reluMat 3 * (reluMat 3)ᵀ) * (((diffMat 3 * diffMat 3)ᵀ) * (diffMat 3 * diffMat 3)) = 1)
 
 ```
