@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `20537f3`, committed `2027-01-01 05:28:52 +0000`)
-- **Generated**: `2027-01-01 05:35 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 328 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `328` Lean files (`348,053` lines), **`2371`** public `theorem` declarations, **`1752`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=57 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=45 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9d79003`, committed `2027-01-01 06:08:53 +0000`)
+- **Generated**: `2027-01-01 06:14 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 329 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `329` Lean files (`349,082` lines), **`2383`** public `theorem` declarations, **`1754`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=49 (Architecture) | `O`=57 (Optimizers) | `D`=51 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -147,7 +147,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30, M33, M35, M37, M37Mahalanobis, M37WidePolarGeneral, M39, M39-R` — dimensionally consistent modular bounds (`M01` isotropic-update scaling — note rank-1 `xxᵀ/n` gives `O(1)` feature change at unit Frobeniu… |
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31, M36` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction, `M31` dynamic WD control, AND **`M36`** coercive energy bounds, exact cross-pattern imba… |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID conditional + 1 witness (🟡 PROTOTYPE architecture transfer) | `M03, M07, O37, D46` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking discharged on a 3-parameter learned-rotation witness, AND `… |
-| **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13, M32` — scaling laws from prescribed spectra PLUS `M32` (`272` files, `2,903` decls): first-principles `2^L × 2^L` hierarchical-tree Haar & discrete 1D periodic Sobolev/Matérn emergence (`γ =… |
+| **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13, M32, M42` — scaling laws from prescribed spectra, `M32` 1D Haar/Sobolev emergence + systems overhead, AND **`M42` (`329` files, `4,145` decls, `8074/8074` jobs, `16s` build, CI `53098636089`… |
 | **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29, M34, M38, M40` — constructed ICL circuits, static depth separations, `M29` shared-prompt linear-attention meta-GD (`iclPopRisk < d/4 < d/2`), `M34` (`280` files, `3,077` decls) fresh-prompt… |
 
 ### 6.2 Level 2+ Deep & Unexplored Frontiers (Open-Ended — Freely Extensible to `X-10+`!)
@@ -399,7 +399,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D48`** (11 thms): D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End…
 - **`D49`** (6 thms): D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy R…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (45 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (46 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -445,6 +445,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M39`** (14 thms): M39 (`M-SAMPLE-POLAR` | `M37 × O45 × O07 × D42` | Motivated by `P01`): — Same-Batch Covariance Estimation Brea…
 - **`M40`** (14 thms): M40 (`M-5` | `M38 × C01`): — Multi-Lag Causal Induction Heads, Factored `(Q₂, K₂, W_O, W_V)` `C01` Balance & —…
 - **`M41`** (6 thms): M41 (`M-1` | `D48 × M39-R`): — Random-Batch Gaussian Wishart Polar Shrinkage Concentration, — Unconditional Hi…
+- **`M42`** (12 thms): M42 (`M-4` | `M32 × M04`): — `d`-Dimensional Periodic Sobolev/Matérn Scaling (`(2s - d)/(2α)` Curse of Dimensi…
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (46 unnumbered Support + 25 sealed `E` modules)
 - `TheoryLab/Support/` (46 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
@@ -2030,6 +2031,115 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `M42` — M42 (`M-4` | `M32 × M04`): — `d`-Dimensional Periodic Sobolev/Matérn Scaling (`(2s - d)/(2α)` Curse of Dimensionality), — Exact Chinchilla Optimal `(N, D)` Compute-Allocation Front
+*File*: `TheoryLab/NNSubRiemannian/M42MultiDimSobolevChinchillaAndReLUNTK.lean` (1029 lines | 12 theorems, 2 lemmas, 7 defs)
+
+**Definitions**: `torusLapEig`, `shellRad`, `posCube`, `chinchillaLoss`, `heavisideMat`, `reluMat`, `diffMat`
+
+```lean
+theorem exists_shell_ordered_enum {d : ℕ} (hd : 0 < d) (R : ℕ) :
+    ∃ e : Fin ((R + 1) ^ d - 1) ≃ posCube hd R,
+      ∀ i : Fin ((R + 1) ^ d - 1),
+        let r := shellRad hd (e i).val
+        r ^ d ≤ i.val + 1 ∧ i.val + 1 ≤ (r + 1) ^ d - 1
+
+theorem multidim_torus_matern_emergent_scaling {d N R : ℕ} {α s : ℝ}
+    (hd : 0 < d) (hN : 2 ≤ N) (hR : R ≤ N / 2)
+    (hα : 0 < α) (hs : (d : ℝ) / 2 < s) :
+    let M : ℕ := (R + 1) ^ d - 1
+    let a : ℝ := 2 * α / (d : ℝ)
+    let b : ℝ := 2 * s / (d : ℝ)
+    let γ : ℝ := (2 * s - (d : ℝ)) / (2 * α)
+    ∃ (lam cSq : ℕ → ℝ),
+      (∃ e : Fin M ≃ posCube hd R, ∀ i : Fin M,
+        lam (i.val + 1) = ((N : ℝ) ^ 2 * torusLapEig N (e i).val) ^ (-α) ∧
+        cSq (i.val + 1) = ((N : ℝ) ^ 2 * torusLapEig N (e i).val) ^ (-s)) ∧
+      (0 < γ) ∧
+      (let p : ℕ := Nat.ceil (b / a)
+       let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
+       let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * a - b + 1) +
+           (1 + 1 / (b - 1))
+       let κ_lo : ℝ := (4 * Real.pi ^ 2 * (d : ℝ)) ^ (-α)
+       let κ_hi : ℝ := (4 : ℝ) ^ (-α)
+       let μ_lo : ℝ := (4 * Real.pi ^ 2 * (d : ℝ)) ^ (-s)
+       let μ_hi : ℝ := (4 : ℝ) ^ (-s)
+       (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_lo * t →
+         generalSpectralLoss lam cSq M t ≤ μ_hi * c_hi * (κ_lo * t) ^ (-γ)) ∧
+       (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_hi * t → 2 * Nat.ceil ((κ_hi * t) ^ (1 / a)) ≤ M →
+         μ_lo * c_lo * (κ_hi * t) ^ (-γ) ≤ generalSpectralLoss lam cSq M t))
+
+theorem curse_of_dim_exponent_drop {d1 d2 : ℕ} {α s : ℝ}
+    (h12 : d1 < d2) (hα : 0 < α) :
+    (2 * s - (d2 : ℝ)) / (2 * α) < (2 * s - (d1 : ℝ)) / (2 * α)
+
+theorem chinchilla_optimal_allocation_exact {E A B α β C : ℝ}
+    (hA : 0 < A) (hB : 0 < B) (hα : 0 < α) (hβ : 0 < β) (hC : 0 < C) :
+    let Nstar := ((α * A / (β * B)) * (C / 6) ^ β) ^ (1 / (α + β))
+    let Dstar := (C / 6) / Nstar
+    let Lstar := E + (α + β) * (A / β) ^ (β / (α + β)) * (B / α) ^ (α / (α + β)) *
+        (C / 6) ^ (-(α * β / (α + β)))
+    0 < Nstar ∧ 0 < Dstar ∧ 6 * Nstar * Dstar = C ∧
+    α * A * Nstar ^ (-α) = β * B * Dstar ^ (-β) ∧
+    chinchillaLoss E A B α β Nstar Dstar = Lstar ∧
+    (∀ N D : ℝ, 0 < N → 0 < D → 6 * N * D = C →
+      Lstar ≤ chinchillaLoss E A B α β N D ∧
+      (chinchillaLoss E A B α β N D = Lstar ↔ N = Nstar ∧ D = Dstar))
+
+theorem chinchilla_suboptimal_exponent_gap {α β p : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (hne : p ≠ β / (α + β)) :
+    min (α * p) (β * (1 - p)) < α * β / (α + β)
+
+theorem heaviside_ntk_eq_min (N : ℕ) (i j : Fin N) :
+    (heavisideMat N * (heavisideMat N)ᵀ) i j = ((min i.val j.val + 1 : ℕ) : ℝ)
+
+theorem diffMat_mul_heavisideMat (N : ℕ) : diffMat N * heavisideMat N = 1
+
+theorem diffMat_mul_reluMat (N : ℕ) : diffMat N * reluMat N = heavisideMat N
+
+theorem diffMat_sq_mul_reluMat (N : ℕ) :
+    (diffMat N * diffMat N) * reluMat N = 1 ∧
+    (reluMat N * (reluMat N)ᵀ) * (((diffMat N * diffMat N)ᵀ) * (diffMat N * diffMat N)) = 1
+
+theorem heaviside_ntk_exact_eig {N : ℕ} (k : Fin N) :
+    let θ : ℝ := (2 * (k.val : ℝ) + 1) * Real.pi / (2 * (N : ℝ) + 1)
+    let v : Fin N → ℝ := fun j => Real.sin (((j.val : ℝ) + 1) * θ)
+    let μ : ℝ := 4 * Real.sin (θ / 2) ^ 2
+    0 < μ ∧
+    ((diffMat N)ᵀ * diffMat N).mulVec v = μ • v ∧
+    (heavisideMat N * (heavisideMat N)ᵀ).mulVec v = μ⁻¹ • v
+
+theorem heaviside_ntk_emergent_scaling {N : ℕ} {b : ℝ} (hN : 1 ≤ N) (hb : 1 < b) :
+    let lam : ℕ → ℝ := fun m =>
+      if 1 ≤ m ∧ m ≤ N then
+        ((2 * (N : ℝ) + 1) ^ 2 * 4 *
+          Real.sin ((2 * ((m - 1 : ℕ) : ℝ) + 1) * Real.pi / (2 * (2 * (N : ℝ) + 1))) ^ 2)⁻¹
+      else 0
+    let cSq : ℕ → ℝ := fun m => (m : ℝ) ^ (-b)
+    let γ : ℝ := (b - 1) / 2
+    let p : ℕ := Nat.ceil (b / 2)
+    let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
+    let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * 2 - b + 1) +
+        (1 + 1 / (b - 1))
+    let κ_lo : ℝ := 1 / (4 * Real.pi ^ 2)
+    (∀ m ∈ Finset.Icc 1 N, κ_lo * (m : ℝ) ^ (-(2 : ℝ)) ≤ lam m ∧ lam m ≤ 1 * (m : ℝ) ^ (-(2 : ℝ))) ∧
+    (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_lo * t →
+      generalSpectralLoss lam cSq N t ≤ c_hi * (κ_lo * t) ^ (-γ)) ∧
+    (∀ t : ℝ, 0 ≤ t → 1 ≤ t → 2 * Nat.ceil (t ^ (1 / (2 : ℝ))) ≤ N →
+      c_lo * t ^ (-γ) ≤ generalSpectralLoss lam cSq N t)
+
+theorem m42_multidim_chinchilla_relu_ntk_witness :
+    ((2 * (2 : ℝ) - 3) / (2 * 1) < (2 * (2 : ℝ) - 2) / (2 * 1) ∧
+     (2 * (2 : ℝ) - 2) / (2 * 1) < (2 * (2 : ℝ) - 1) / (2 * 1)) ∧
+    (chinchillaLoss 0 1 1 1 1 2 2 = 1 ∧ chinchillaLoss 0 1 1 1 1 4 1 = 5 / 4 ∧
+     ∀ N D : ℝ, 0 < N → 0 < D → 6 * N * D = 24 →
+       1 ≤ chinchillaLoss 0 1 1 1 1 N D ∧
+       (chinchillaLoss 0 1 1 1 1 N D = 1 ↔ N = 2 ∧ D = 2)) ∧
+    ((heavisideMat 3 * (heavisideMat 3)ᵀ) 1 2 = 2 ∧
+     (diffMat 3 * diffMat 3) * reluMat 3 = 1 ∧
+     (reluMat 3 * (reluMat 3)ᵀ) * (((diffMat 3 * diffMat 3)ᵀ) * (diffMat 3 * diffMat 3)) = 1)
+
+```
+
 ### `O53` — O53 (`O-3` | `O42 × O38`): — `ε = 0` SignGD Non-Commuting Absorbing Ball & Period-2 Cycle, — Reddi–Kale–Kumar (2018) Non-Delayed Adam Failure vs. `AMSGrad` Rescue, — and Global Non
 *File*: `TheoryLab/NNSubRiemannian/O53StochasticAMSGradRKKAndSignGD.lean` (1524 lines | 8 theorems, 30 lemmas, 17 defs)
 
@@ -2138,65 +2248,5 @@ theorem o53_stoch_adam_rkk_signgd_witness :
       (1 / (T : ℝ)) * ∑ t : Fin T,
         expFinNT (fun ω : Fin T → Fin 2 => sqNorm (gradF (amsRun g (1 / 2) (1 / 2) 1 (1 / 50) x0 ω t.val).x)) ≤
         1082 / T + 1 / 10)
-
-```
-
-### `A49` — A49 (`A-4` | `A48`): — `SwiGLU` Conditional-Selection Sign-Asymmetry Dichotomy, — Phase-0 Escape from `s₀ = 0` (`∀ c₀ > 0, s₀ ≥ 0`), and Wrong-Sign `L > 1/8` Linear-Collapse Trap
-*File*: `TheoryLab/NNSubRiemannian/A49SwiGLUSignDichotomyAndPhase0.lean` (729 lines | 7 theorems, 2 lemmas, 6 defs)
-
-**Definitions**: `signedCondSelLoss`, `signedCondSelGradP`, `signedCondSelGradS`, `negCondSelLoss`, `negCondSelGradC`, `negCondSelGradS`
-
-```lean
-theorem signedCondSel_min_over_p (p : ℝ) {s : ℝ} (hs : s ≠ 0) :
-    signedCondSelLoss p s ≥ (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) ∧
-    (signedCondSelLoss p s = (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) ↔ p = condSelOptU s)
-
-theorem signedCondSel_strict_gt_eighth_of_nonpos (p : ℝ) {s : ℝ} (hs : s ≤ 0) :
-    1 / 8 < signedCondSelLoss p s
-
-theorem signedCondSel_s_zero_grads (a t : ℝ) :
-    signedCondSelLoss (a * t) 0 = 1 / 4 ∧
-    signedCondSelGradP (a * t) 0 * t = 0 ∧
-    signedCondSelGradP (a * t) 0 * a = 0 ∧
-    signedCondSelGradS (a * t) 0 = -(a * t) / 4 ∧
-    (a = 0 → t = 0 → ∀ s : ℝ,
-      signedCondSelLoss (a * t) s = 1 / 4 ∧
-      signedCondSelGradP (a * t) s * t = 0 ∧
-      signedCondSelGradP (a * t) s * a = 0 ∧
-      signedCondSelGradS (a * t) s = 0)
-
-theorem swiglu_wrong_sign_trap_gf {c s : ℝ → ℝ}
-    (hc0 : 0 < c 0) (hs0 : s 0 ≤ 0)
-    (hc_ode : ∀ t, HasDerivAt c (-negCondSelGradC (c t) (s t)) t)
-    (hs_ode : ∀ t, HasDerivAt s (-negCondSelGradS (c t) (s t)) t) :
-    (∀ t ≥ 0, 0 < c t) ∧
-    (∀ t > 0, s t < 0) ∧
-    (∀ t ≥ 0, 1 / 8 < negCondSelLoss (c t) (s t))
-
-theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
-    (hc0 : 0 < c 0) (hs0 : 0 ≤ s 0)
-    (hv0 : c 0 ^ 2 * silu (s 0) * (1 + Real.exp (-2 * s 0)) ≤ 1)
-    (hc_ode : ∀ t, HasDerivAt c (-condSelGradC (c t) (s t)) t)
-    (hs_ode : ∀ t, HasDerivAt s (-condSelGradS (c t) (s t)) t) :
-    (∀ t ≥ 0, 0 < c t) ∧
-    (∀ t > 0, 0 < s t) ∧
-    AntitoneOn (fun t => condSelLoss (c t) (s t)) (Set.Ici 0) ∧
-    Tendsto s atTop atTop ∧
-    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
-
-theorem swiglu_phase0_s_zero_global_conv {c s : ℝ → ℝ}
-    (hc0 : 0 < c 0) (hs0 : s 0 = 0)
-    (hc_ode : ∀ t, HasDerivAt c (-condSelGradC (c t) (s t)) t)
-    (hs_ode : ∀ t, HasDerivAt s (-condSelGradS (c t) (s t)) t) :
-    (∀ t ≥ 0, 0 < c t) ∧ (∀ t > 0, 0 < s t) ∧
-    Tendsto s atTop atTop ∧
-    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
-
-theorem a49_swiglu_phase0_witness :
-    signedCondSelLoss ((1 / 2 : ℝ) * (1 / 2)) 0 = 1 / 4 ∧
-    signedCondSelGradS ((1 / 2 : ℝ) * (1 / 2)) 0 = -1 / 16 ∧
-    signedCondSelGradS ((1 / 2 : ℝ) * (-(1 / 2))) 0 = 1 / 16 ∧
-    (∀ s : ℝ, signedCondSelGradP (0 * 0) s * 0 = 0 ∧ signedCondSelGradS (0 * 0) s = 0) ∧
-    (∀ p : ℝ, (1 / 5 : ℝ) < signedCondSelLoss p (-1))
 
 ```

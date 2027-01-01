@@ -9675,3 +9675,22 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`quadLoss_signGD_step`、`rkkSeq_mean_pos`、`sum_eq_avg_update`、`amsRun_update_of_le` = **`IDENTITY` / `EXACT_INSTANCE`**；`signGD_noncommuting_absorbing_ball`、`rkk_amsgrad_rescue`、`amsgrad_delayed_stochastic_nonconvex_conv`、`amsgrad_delayed_deterministic_conv` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`signGD_noncommuting_period2_cycle`、`rkk_adam_nondelayed_wrong_way_drift`、`rkk_adam_beta2_zero_all_C` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`o53_stoch_adam_rkk_signgd_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-3`** 同步补充 `O53` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（非延迟随机 `AMSGrad` 与无界梯度非线性 `Adam` 仍开放）。
+
+---
+
+## `M42` `d` 维周期 Sobolev/Matérn 维数灾难标度律、Chinchilla 精确最优 `(N, D)` 前沿与离散 1D Heaviside/ReLU NTK 谱涌现 (`M42MultiDimSobolevChinchillaAndReLUNTK.lean`, `🟢 VERIFIED`, 329 个 Lean 文件 / 8,074 个 Lake 任务)
+- **验证凭证**：commit `9d79003` · CI run `53098636089` / job `164426295126`（`4m39s`）· `lake build` **`8074/8074` 成功**（`M42MultiDimSobolevChinchillaAndReLUNTK` **`16s`**，**0 errors, 0 warnings, 0 `sorry`**）· `check_integrity.py` 通过（`329` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4145 declarations (visited 79045 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**14/14** 条 `M42ScalingAndNTK` 公理检查全部干净）。
+- **一句话白话**：将 **`M32`** 的 1D 谱涌现一口气推向三块核心宏观规律：(1) 构造任意 `d` 维环面正象限格点的壳层双射排序，首次从第一性原理推出带**维数灾难指数 `(2s - d)/(2α)`** 的神经网络标度律 `L_d(t) = Θ(t^{-(2s - d)/(2α)})`；(2) 用严格加权 AM-GM 彻底锁死 **Chinchilla（Hoffmann et al. 2022）** 算力约束 `6 N D = C` 下 `E + A N^{-α} + B D^{-β}` 的**唯一全局最优分配 `(N*, D*)`**（指数 `-(αβ)/(α+β)`）及任何 Kaplan 式失衡分配的严格指数惩罚；(3) 算清离散 1D Heaviside 神经网络 NTK `H Hᵀ = min(i,j)+1` 的**精确闭式特征系统**（直接推出 `a = 2` 标度律 `Θ(t^{-(b-1)/2})`）以及 ReLU NTK `R Rᵀ` 的**四阶差分 Green 逆 `(D²)ᵀ D²`**。
+- **成立前提（与被 Lean 显式锁死的边界）**：
+  - **`d` 维环面标度律**：需要有限截断立方体 `Q_d(R)`（`R ≤ N/2`）、`α > 0`、`s > d/2` 以及预设的谱权重 `cSq = (N² λ)^{-s}`（尚未覆盖无穷格点 `ℤ^d` 或非线性特征学习自涌现谱）。
+  - **Chinchilla 最优前沿**：仅需 `A, B, α, β, C > 0`（对不可约误差 `E` 无限制），在 `N, D > 0, 6 N D = C` 上取得**严格唯一**极小点；`chinchilla_suboptimal_exponent_gap` 直接锁定指数差距 `min(α p, β(1-p)) < αβ/(α+β)`。
+  - **Heaviside / ReLU NTK（`MINOR_DIFF`）**：`heaviside_ntk_emergent_scaling` 给出 `H Hᵀ` 归一化特征值的双边 `m^{-2}` 夹逼并接入 `M32`（需预设 `cSq = m^{-b}`、`b > 1`）；对于 `ReLU` 矩阵 `R Rᵀ`，本文件锁死精确四阶逆 `D² R = I_N` 与 `(R Rᵀ)((D²)ᵀ D²) = I_N`，但**尚未**显式推出 `ReLU` 特征值 `O(m^{-4})` 渐近界！
+  - **编译插曲修复**：最后一处 witness 的 `curse_of_dim_exponent_drop` 被 Lean 抓住 `Nat.cast_ofNat`（`↑2` 与 `(2 : ℝ)`）及隐式 `?m` 类型未定问题，已补齐显式 `(α := 1) (s := 2)` 与 `simpa only [Nat.cast_ofNat, Nat.cast_one]` 后实现**零警告一次全绿**。
+- **极简具体例子**：
+  - **维数灾难**（固定光滑度 `s = 2`、核阶 `α = 1`）：从 `d = 1` 升到 `d = 2` 再到 `d = 3`，损失衰减指数严格跌落 **`3/2 > 1 > 1/2`**！
+  - **Chinchilla**（`E = 0, A = B = α = β = 1, C = 24`）：约束 `6 N D = 24`（即 `N D = 4`）下，唯一最优是 **`N* = D* = 2`**（损失 `1/2 + 1/2 = 1`），严格打败失衡方案 `(N, D) = (4, 1)`（损失 `1/4 + 1 = 5/4 > 1`）。
+  - **离散 `N = 3` Heaviside / ReLU NTK**：`(H Hᵀ)_{1,2} = min(1, 2) + 1 = 2`；二阶后向差分矩阵精确满足 `D² R = I₃` 与 `(R Rᵀ)((D²)ᵀ D²) = I₃`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`torusLapEig_two_sided`、`curse_of_dim_exponent_drop`、`heaviside_ntk_eq_min`、`diffMat_mul_heavisideMat`、`diffMat_mul_reluMat`、`diffMat_sq_mul_reluMat` = **`IDENTITY` / `EXACT_INSTANCE`**；`card_posCube`、`exists_shell_ordered_enum`、`multidim_torus_matern_emergent_scaling`、`chinchilla_optimal_allocation_exact`、`chinchilla_suboptimal_exponent_gap`、`heaviside_ntk_exact_eig`、`heaviside_ntk_emergent_scaling` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`m42_multidim_chinchilla_relu_ntk_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`M-4`** 同步补充 `M42` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（ReLU `a = 4` 谱渐近、非线性特征学习谱涌现与真实计算曲线仍开放）。
+
