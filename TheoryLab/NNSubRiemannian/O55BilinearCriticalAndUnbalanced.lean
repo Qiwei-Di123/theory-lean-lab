@@ -111,7 +111,8 @@ theorem balG_at_peak_gt_third {ζ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 : ζ ≤ 1) :
   have hp1 : 0 < 3 * u - 1 := by linarith
   have hp2 : 0 < 2 - 3 * u := by linarith
   have hp3 : 0 < 9 * u * (1 - u) + 2 := by nlinarith
-  nlinarith
+  have hpos := mul_pos (mul_pos (mul_pos (by linarith : 0 < c / 12) hp1) hp2) hp3
+  linarith
 
 /-- Strict two-step separation on `(0, 1 + ζ)` for ALL `0 < ζ ≤ 1` (including exact `ζ = 1`!). -/
 lemma balG_two_step_sign {ζ x : ℝ} (hζ0 : 0 < ζ) (hζ1 : ζ ≤ 1)
@@ -129,7 +130,6 @@ lemma balG_two_step_sign {ζ x : ℝ} (hζ0 : 0 < ζ) (hζ1 : ζ ≤ 1)
       have : u ^ 2 - (1 + 1) * u + 1 = (u - 1) ^ 2 := by ring
       rw [this]; exact sq_pos_of_ne_zero (sub_ne_zero.mpr hne)
   obtain ⟨hgg, hfac⟩ := balanced_two_step_factor ζ x
-  dsimp only at hgg hfac
   have hgx_pos : 0 < balG ζ x := by
     unfold balG; exact mul_pos (sq_pos_of_pos (by linarith)) hx0
   have hgx_lt : balG ζ x < 1 + ζ :=
@@ -150,7 +150,7 @@ lemma balG_two_step_sign {ζ x : ℝ} (hζ0 : 0 < ζ) (hζ1 : ζ ≤ 1)
     rw [hgg]; nlinarith
 
 /-- On `[(1 + ζ)/3, 1 + ζ]`, `balG ζ` is antitone! -/
-lemma balG_antitone_on {ζ x y : ℝ} (hζ0 : 0 < ζ)
+lemma balG_antitone_on {ζ x y : ℝ}
     (hx : (1 + ζ) / 3 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1 + ζ) :
     balG ζ y ≤ balG ζ x := by
   set c : ℝ := 1 + ζ
@@ -194,14 +194,15 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
       have hd3 : 0 < c - gmax := by linarith
       have hd4 : 0 < c - (c - ζ) - (c - gmax) / 2 := by linarith
       have hd5 : 0 < c - (c - gmax) - (c - ζ) / 2 := by linarith
-      nlinarith
+      have hpos := mul_pos hd1 (add_pos (mul_pos hd2 hd4) (mul_pos hd3 hd5))
+      linarith
     have hgz : balG ζ ζ = ζ := by unfold balG; ring
     linarith
   have hggmin_le_gmax : balG ζ gmin ≤ gmax := by
     have h := balG_le_peak (by linarith : 0 ≤ gmin) (by linarith : gmin ≤ c)
     exact h
   have hmap_in : ∀ x, gmin ≤ x → x ≤ gmax → gmin ≤ balG ζ x ∧ balG ζ x ≤ gmax := fun x h1 h2 =>
-    ⟨balG_antitone_on hζ_pos (by linarith) h2 (by linarith),
+    ⟨balG_antitone_on (by linarith) h2 (by linarith),
      balG_le_peak (by linarith) (by linarith)⟩
   have hmap_swap : ∀ x, gmin ≤ x → x ≤ gmax →
       (x ≤ ζ → ζ ≤ balG ζ x ∧ balG ζ x ≤ gmax) ∧
@@ -209,11 +210,11 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
     have hgz : balG ζ ζ = ζ := by unfold balG; ring
     constructor
     · intro hle
-      exact ⟨hgz ▸ balG_antitone_on hζ_pos (by linarith) hle (by linarith),
+      exact ⟨by rw [← hgz]; exact balG_antitone_on (by linarith) hle (by linarith),
              balG_le_peak (by linarith) (by linarith)⟩
     · intro hge
-      exact ⟨balG_antitone_on hζ_pos (by linarith) h2 (by linarith),
-             hgz ▸ balG_antitone_on hζ_pos (by linarith) hge (by linarith)⟩
+      exact ⟨balG_antitone_on (by linarith) h2 (by linarith),
+             by rw [← hgz]; exact balG_antitone_on (by linarith) hge (by linarith)⟩
   -- Helper: from ANY `y ∈ [gmin, gmax]`, `(balG ζ)^[t] y → ζ`!
   have hconv_from_box : ∀ y, gmin ≤ y → y ≤ gmax →
       Tendsto (fun t => (balG ζ)^[t] y) atTop (nhds ζ) := fun y hy1 hy2 => by
@@ -320,7 +321,7 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
       have h1 := (continuous_balG ζ).continuousAt.tendsto.comp hev
       have hgz : balG ζ ζ = ζ := by unfold balG; ring
       rw [hgz] at h1
-      refine h1.congr fun k => by rw [Function.iterate_succ_apply']
+      refine h1.congr fun k => by change balG ζ ((balG ζ)^[2 * k] y) = _; rw [← Function.iterate_succ_apply']
     rw [Metric.tendsto_atTop] at hev hodd ⊢
     intro ε hε
     obtain ⟨N₁, hN₁⟩ := hev ε hε
@@ -342,7 +343,9 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
         | zero => exact ⟨hx0, hx1⟩
         | succ s ih =>
           rw [Function.iterate_succ_apply']
-          exact ⟨by unfold balG; exact mul_pos (sq_pos_of_pos (by linarith [ih.2])) ih.1,
+          exact ⟨by
+            have h1 : 0 < 1 - ((balG ζ)^[s] x₀ - ζ) := by dsimp only [c] at ih; linarith [ih.2]
+            exact mul_pos (sq_pos_of_pos h1) ih.1,
                  lt_of_le_of_lt (balG_le_peak ih.1.le ih.2.le) hgmax_lt_c⟩
       exact balG_le_peak (hpos_le k).1.le (hpos_le k).2.le
     have hlow : ∀ t ≥ 1, 0 < (balG ζ)^[t] x₀ ∧ (balG ζ)^[t] x₀ < gmin := fun t ht => by
@@ -351,7 +354,9 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
         | zero => exact ⟨hx0, hx1⟩
         | succ s ih =>
           rw [Function.iterate_succ_apply']
-          exact ⟨by unfold balG; exact mul_pos (sq_pos_of_pos (by linarith [ih.2])) ih.1,
+          exact ⟨by
+            have h1 : 0 < 1 - ((balG ζ)^[s] x₀ - ζ) := by dsimp only [c] at ih; linarith [ih.2]
+            exact mul_pos (sq_pos_of_pos h1) ih.1,
                  lt_of_le_of_lt (balG_le_peak ih.1.le ih.2.le) hgmax_lt_c⟩
       refine ⟨(hpos t).1, ?_⟩
       by_contra hge; push_neg at hge
@@ -360,8 +365,8 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
       refine monotone_nat_of_le_succ fun k => ?_
       rw [show k + 1 + 1 = (k + 1) + 1 from rfl, Function.iterate_succ_apply']
       have hk := hlow (k + 1) (by omega)
-      unfold balG
-      have h1 : 1 < (1 - ((balG ζ)^[k + 1] x₀ - ζ)) ^ 2 := by nlinarith [hgmin_lt_ζ]
+      have h1 : 1 < (1 - ((balG ζ)^[k + 1] x₀ - ζ)) ^ 2 := by nlinarith [hgmin_lt_ζ, hk.2]
+      change (balG ζ)^[k + 1] x₀ ≤ (1 - ((balG ζ)^[k + 1] x₀ - ζ)) ^ 2 * (balG ζ)^[k + 1] x₀
       nlinarith [hk.1]
     have hbdd : BddAbove (Set.range fun k => (balG ζ)^[k + 1] x₀) :=
       ⟨gmin, by rintro _ ⟨k, rfl⟩; exact (hlow (k + 1) (by omega)).2.le⟩
@@ -379,7 +384,8 @@ theorem balG_global_conv_half_to_one {ζ x₀ : ℝ} (hζ0 : 1 / 2 < ζ) (hζ1 :
         funext k; rw [show k + 2 = (k + 1) + 1 by omega, Function.iterate_succ_apply']
       exact tendsto_nhds_unique h2 (heq_f ▸ h1)
     have hgt : L < balG ζ L := by
-      unfold balG; nlinarith [hgmin_lt_ζ]
+      have hfac : balG ζ L - L = L * (ζ - L) * (2 + ζ - L) := by unfold balG; ring
+      linarith [mul_pos (mul_pos hL_pos (show 0 < ζ - L by linarith [hgmin_lt_ζ])) (show 0 < 2 + ζ - L by linarith [hgmin_lt_ζ])]
     linarith
   obtain ⟨T, hT1, hT2⟩ := henter
   have htail := hconv_from_box ((balG ζ)^[T] x₀) hT1 hT2
@@ -405,7 +411,7 @@ theorem bilinear_balanced_global_conv_one {d : ℕ} {η z : ℝ}
       bilinB η (traj t).1 (traj t).2 = 0 := by
     intro t; induction t with
     | zero =>
-      simp only [traj, bilinearVecIter, bilinA, bilinB,
+      simp only [traj, bilinearVecIter, Function.iterate_zero_apply, bilinA, bilinB,
         bilinearAlpha, bilinearBeta, sub_self, dotProduct_zero, zero_div, mul_zero, and_true]
       have hadd : dotProduct (a₀ + a₀) (a₀ + a₀) = 4 * dotProduct a₀ a₀ := by
         simp only [dotProduct, Pi.add_apply, Finset.mul_sum]
@@ -424,13 +430,12 @@ theorem bilinear_balanced_global_conv_one {d : ℕ} {η z : ℝ}
       · have := congr_arg Prod.fst heq; rw [Function.iterate_succ_apply']; simpa [balG] using this
       · have := congr_arg Prod.snd heq; simpa using this
   have hA_conv : Tendsto (fun t => bilinA η (traj t).1 (traj t).2) atTop (nhds (η * z)) := by
-    have hfun : (fun t => bilinA η (traj t).1 (traj t).2) = fun t => (balG (η * z))^[t] (η * dotProduct a₀ a₀) :=
-      funext fun t => (hproj t).1
-    rw [hfun]
     by_cases h45 : η * z ≤ 4 / 5
-    · have h := bilinear_balanced_global_conv_four_fifths hη hz h45 (a₀ := a₀) hx0 hx1
-      exact h.2.1.congr fun t => (hproj t).1
-    · exact balG_global_conv_half_to_one (by linarith) hμ1 hx0 hx1
+    · exact (bilinear_balanced_global_conv_four_fifths hη hz h45 (a₀ := a₀) hx0 hx1).2.1
+    · have hfun : (fun t => bilinA η (traj t).1 (traj t).2) = fun t => (balG (η * z))^[t] (η * dotProduct a₀ a₀) :=
+        funext fun t => (hproj t).1
+      rw [hfun]
+      exact balG_global_conv_half_to_one (by linarith) hμ1 hx0 hx1
   have hsym_all : ∀ t, (traj t).1 = (traj t).2 := fun t => by
     have hbb := (hproj t).2
     have h0 : bilinearBeta (traj t).1 (traj t).2 = 0 := by
@@ -440,7 +445,8 @@ theorem bilinear_balanced_global_conv_one {d : ℕ} {η z : ℝ}
     funext i
     have hle := Finset.single_le_sum (f := fun j : Fin d => ((traj t).1 j - (traj t).2 j) * ((traj t).1 j - (traj t).2 j))
       (fun _ _ => mul_self_nonneg _) (Finset.mem_univ i)
-    have hi := mul_self_eq_zero.mp (le_antisymm (by simp only [dotProduct, Pi.sub_apply] at hsum0; linarith) (mul_self_nonneg _))
+    have hsum0' : ∑ j : Fin d, ((traj t).1 j - (traj t).2 j) * ((traj t).1 j - (traj t).2 j) = 0 := hsum0
+    have hi := mul_self_eq_zero.mp (le_antisymm (hle.trans_eq hsum0') (mul_self_nonneg _))
     linarith
   have hx_eq : (fun t => η * dotProduct (traj t).1 (traj t).1) = fun t => bilinA η (traj t).1 (traj t).2 := by
     funext t; unfold bilinA bilinearAlpha; rw [← hsym_all t]
@@ -456,7 +462,7 @@ theorem bilinear_balanced_global_conv_one {d : ℕ} {η z : ℝ}
       rw [(hproj t).2, sub_zero] at hst
       field_simp [hη.ne']; linarith
     rw [hfun]
-    simpa using (hA_conv.sub tendsto_const_nhds).const_mul η⁻¹
+    simpa using (hA_conv.sub (tendsto_const_nhds (x := η * z))).const_mul η⁻¹
   have hL_conv : Tendsto (fun t => bilinearVecLoss z (traj t).1 (traj t).2) atTop (nhds 0) := by
     have hfun : (fun t => bilinearVecLoss z (traj t).1 (traj t).2) =
         fun t => (1 / 2 : ℝ) * bilinearRes z (traj t).1 (traj t).2 ^ 2 := by
@@ -549,7 +555,7 @@ theorem bilinear_unbalanced_conv_of_pos_lim {d : ℕ} {η z c : ℝ}
       rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hR_bd t) 2
     have hRsq_ge : min 1 (ε ^ 2) ≤ R t ^ 2 := by
       refine (min_le_right _ _).trans ?_
-      rw [← sq_abs]; exact pow_le_pow_left₀ hε.le hbig 2
+      rw [← sq_abs (R t)]; exact pow_le_pow_left₀ hε.le hbig 2
     have hdiff : m' ≤ 1 - (1 - R t ^ 2) ^ 2 := by
       have : 1 - (1 - R t ^ 2) ^ 2 = R t ^ 2 * (2 - R t ^ 2) := by ring
       rw [this]; nlinarith
@@ -569,6 +575,7 @@ and `p = b * A_floor`:
 EVERY (possibly unbalanced `C₀ ≠ 0`, non-collinear `a₀ ∦ b₀`) start with
 `0 < A₀ ≤ A_hi`, `0 ≤ B₀ ≤ b`, `A₀ * B₀ ≤ p` stays trapped in `{0 < A_t ≤ A_hi, 0 ≤ B_t ≤ b,
 A_t B_t ≤ p}` with `|R_t| < 1` and converges to **`r_t → 0, L_t → 0`**! -/
+set_option maxHeartbeats 800000 in
 theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
     (hη : 0 < η) (hz : 0 < z) (hμ1 : η * z < 1)
     (a₀ b₀ : Fin d → ℝ)
@@ -647,10 +654,13 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
         rw [hBt1]; exact mul_nonneg (sq_nonneg _) hB_l
       have hP1_le : A (t + 1) * B (t + 1) ≤ p := by
         rw [hPt1]
+        have hsq_lt : R t ^ 2 < 1 := by
+          rw [← sq_abs (R t)]; nlinarith [abs_nonneg (R t), hR_abs]
         have hf : (1 - R t ^ 2) ^ 2 ≤ 1 := by
-          have : R t ^ 2 < 1 := by rw [← sq_abs]; nlinarith [abs_nonneg (R t), hR_abs]
-          nlinarith [sq_nonneg (R t)]
-        nlinarith [mul_nonneg hA_p.le hB_l]
+          have h0 : 0 ≤ 1 - R t ^ 2 := by linarith
+          have h1 : 1 - R t ^ 2 ≤ 1 := by linarith [sq_nonneg (R t)]
+          exact (sq_le_one_iff₀ h0).mpr h1
+        exact (mul_le_of_le_one_left (mul_nonneg hA_p.le hB_l) hf).trans hP_h
       by_cases hneg : R t ≤ 0
       · have hA1_hi : A (t + 1) ≤ Ahi := by
           have h1 : A (t + 1) = A t * (1 + μ + B t - A t) ^ 2 := by rw [hAt1, hRt]; ring
@@ -952,7 +962,7 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
           have haInf_gt_third : (1 + μ) / 3 < aInf ∨ y < (1 + μ) / 3 := by
             by_contra hbad; push_neg at hbad
             have h1 : (1 + μ) / 3 < balG μ y := by
-              have hanti := balG_antitone_on hμ0 hbad.2 (hy2.trans haSup_le_peak)
+              have hanti := balG_antitone_on hbad.2 (hy2.trans haSup_le_peak)
                 (peak_lt_one_add hμ0 hμ1.le).le
               exact lt_of_lt_of_le (balG_at_peak_gt_third hhalf hμ1.le) hanti
             linarith
@@ -967,16 +977,16 @@ theorem bilinear_unbalanced_global_conv_subcrit {d : ℕ} {η z : ℝ}
                 linarith [mul_pos (mul_pos hy_pos hmy) (show 0 < 2 + μ - y by linarith)]
               linarith
           have hanti_y : balG μ aSup ≤ balG μ y :=
-            balG_antitone_on hμ0 (hy_ge_third.trans hy1) hy2 (haSup_hi.trans hAhi_lt.le)
+            balG_antitone_on (hy_ge_third.trans hy1) hy2 (haSup_hi.trans hAhi_lt.le)
           have hinf_ge_gsup : balG μ aSup ≤ aInf := hanti_y.trans hgy
           have hsup_le_ginf : aSup ≤ balG μ aInf :=
-            hgx.trans (balG_antitone_on hμ0 hy_ge_third hx1 (hx2.trans (haSup_hi.trans hAhi_lt.le)))
+            hgx.trans (balG_antitone_on hy_ge_third hx1 (hx2.trans (haSup_hi.trans hAhi_lt.le)))
           -- Now `balG μ aSup ∈ [gmin, aInf] ⊆ [(1+μ)/3, 1+μ]`, so apply `balG_antitone_on` again!
           have haSup_le_g : aSup ≤ balG μ (balG μ aSup) := by
             have h1 : (1 + μ) / 3 ≤ balG μ aSup :=
               (balG_at_peak_gt_third hhalf hμ1.le).le.trans
-                (balG_antitone_on hμ0 (hy_ge_third.trans hle_inf_sup) haSup_le_peak (peak_lt_one_add hμ0 hμ1.le).le)
-            exact hsup_le_ginf.trans (balG_antitone_on hμ0 h1 hinf_ge_gsup ((hle_inf_sup.trans haSup_hi).trans hAhi_lt.le))
+                (balG_antitone_on (hy_ge_third.trans hle_inf_sup) haSup_le_peak (peak_lt_one_add hμ0 hμ1.le).le)
+            exact hsup_le_ginf.trans (balG_antitone_on h1 hinf_ge_gsup ((hle_inf_sup.trans haSup_hi).trans hAhi_lt.le))
           have haSup_le_μ : aSup ≤ μ := by
             by_contra hgt; push_neg at hgt
             have hlt := (balG_two_step_sign hμ0 hμ1.le (by linarith [haInf_lo, hAlo_pos]) (by linarith [haSup_hi, hAhi_lt])).2 hgt
@@ -1043,7 +1053,7 @@ theorem o55_bilinear_critical_and_unbalanced_witness :
   constructor
   · intro a₀ traj
     have hdot : dotProduct a₀ a₀ = 19 / 10 := by
-      simp [a₀, dotProduct, Fin.sum_univ_two, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 19 / 10)]
+      simp only [a₀, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, mul_zero, add_zero, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 19 / 10)]
     have hS0 : bilinearSharp a₀ a₀ = 19 / 5 := by
       unfold bilinearSharp; rw [hdot]; norm_num
     have h := bilinear_balanced_global_conv_one (d := 2) (η := 1) (z := 1)
