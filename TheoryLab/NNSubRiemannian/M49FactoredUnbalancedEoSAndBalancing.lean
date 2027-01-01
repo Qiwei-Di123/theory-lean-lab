@@ -516,9 +516,10 @@ theorem factoredDup_hyperbola_eos_threshold {p r η α w : ℝ} (hr : 0 < r) (hr
       have hpos : 0 < ηc imb := div_pos (by norm_num) (mul_pos (Real.sqrt_pos.mpr (by positivity)) hπp)
       rw [Real.norm_eq_abs, abs_of_pos hpos]
       dsimp only [ηc]
-      have hle : imb ≤ Real.sqrt (imb ^ 2 + 4 * δs ^ 2) := by
-        rw [← Real.sqrt_sq himb.le]
-        exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) (sq_nonneg δs)))
+      have hle : imb ≤ Real.sqrt (imb ^ 2 + 4 * δs ^ 2) :=
+        calc imb = Real.sqrt (imb ^ 2) := (Real.sqrt_sq himb.le).symm
+          _ ≤ Real.sqrt (imb ^ 2 + 4 * δs ^ 2) :=
+              Real.sqrt_le_sqrt (le_add_of_nonneg_right (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) (sq_nonneg δs)))
       exact div_le_div_of_nonneg_left (by norm_num) (mul_pos himb hπp)
         (mul_le_mul_of_nonneg_right hle hπp.le)
     · have : (fun imb : ℝ => 2 / (imb * (π * (1 - π)))) =
@@ -569,8 +570,7 @@ lemma hasFDerivAt_factoredUVStep (p r η : ℝ) (uv : ℝ × ℝ) :
           ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
         ring_nf
         try rw [show selSigmoid (uv.1 ^ 2 * (1 / 4 : ℝ) + uv.2 ^ 2 * (-1 / 4 : ℝ)) =
-          selSigmoid ((uv.1 ^ 2 - uv.2 ^ 2) / 4) from congr_arg selSigmoid (by ring)]
-        ring)
+          selSigmoid ((uv.1 ^ 2 - uv.2 ^ 2) / 4) from congr_arg selSigmoid (by ring)])
   have hf2 : HasFDerivAt (fun z : ℝ × ℝ => (1 + η * (selSigmoid ((z.1 ^ 2 - z.2 ^ 2) / 4) - p / (p + r))) * z.2)
       (((1 + η * g) • ContinuousLinearMap.snd ℝ ℝ ℝ) +
        uv.2 • (η • (sd • (((uv.1 / 2) • ContinuousLinearMap.fst ℝ ℝ ℝ) -
@@ -582,8 +582,7 @@ lemma hasFDerivAt_factoredUVStep (p r η : ℝ) (uv : ℝ × ℝ) :
           ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
         ring_nf
         try rw [show selSigmoid (uv.1 ^ 2 * (1 / 4 : ℝ) + uv.2 ^ 2 * (-1 / 4 : ℝ)) =
-          selSigmoid ((uv.1 ^ 2 - uv.2 ^ 2) / 4) from congr_arg selSigmoid (by ring)]
-        ring)
+          selSigmoid ((uv.1 ^ 2 - uv.2 ^ 2) / 4) from congr_arg selSigmoid (by ring)])
   refine (hf1.prodMk hf2).congr_fderiv (ContinuousLinearMap.ext fun ⟨a, b⟩ => Prod.ext ?_ ?_) <;>
   · simp only [L, g, sd, ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
       ContinuousLinearMap.sub_apply, ContinuousLinearMap.neg_apply, ContinuousLinearMap.smul_apply,
