@@ -194,7 +194,7 @@ theorem hasDerivAt_swigluEmpLoss_a {m d N : ℕ} (lam : ℝ)
     have hsq := (hasDerivAt_pow 2 (swigluNet (Function.update a j (a j)) g v (x i) - y i)).comp (a j) hnet
     simp only [Function.update_eq_self] at hsq
     exact hsq.congr_deriv (by ring)
-  have hloss := (HasDerivAt.sum fun i _ => hterm i).const_mul (1 / (2 * (N : ℝ)))
+  have hloss := (HasDerivAt.fun_sum (u := Finset.univ) fun i _ => hterm i).const_mul (1 / (2 * (N : ℝ)))
   have hreg : HasDerivAt (fun t : ℝ => (lam / 2) * ∑ l : Fin m,
       (Function.update a j t l ^ 2 + ∑ k : Fin d, (g l k ^ 2 + v l k ^ 2))) (lam * a j) (a j) := by
     have hrew : (fun t : ℝ => ∑ l : Fin m,
@@ -250,7 +250,7 @@ theorem hasDerivAt_swigluEmpLoss_g {m d N : ℕ} (lam : ℝ)
       (swigluNet a (Function.update g j (Function.update (g j) k (g j k))) v (x i) - y i)).comp (g j k) hnet
     simp only [Function.update_eq_self] at hsq
     exact hsq.congr_deriv (by ring)
-  have hloss := (HasDerivAt.sum fun i _ => hterm i).const_mul (1 / (2 * (N : ℝ)))
+  have hloss := (HasDerivAt.fun_sum (u := Finset.univ) fun i _ => hterm i).const_mul (1 / (2 * (N : ℝ)))
   have hreg : HasDerivAt (fun t : ℝ => (lam / 2) * ∑ l : Fin m,
       (a l ^ 2 + ∑ r : Fin d, (Function.update g j (Function.update (g j) k t) l r ^ 2 + v l r ^ 2)))
       (lam * g j k) (g j k) := by
@@ -307,7 +307,7 @@ theorem hasDerivAt_swigluEmpLoss_v {m d N : ℕ} (lam : ℝ)
       (swigluNet a g (Function.update v j (Function.update (v j) k (v j k))) (x i) - y i)).comp (v j k) hnet
     simp only [Function.update_eq_self] at hsq
     exact hsq.congr_deriv (by ring)
-  have hloss := (HasDerivAt.sum fun i _ => hterm i).const_mul (1 / (2 * (N : ℝ)))
+  have hloss := (HasDerivAt.fun_sum (u := Finset.univ) fun i _ => hterm i).const_mul (1 / (2 * (N : ℝ)))
   have hreg : HasDerivAt (fun t : ℝ => (lam / 2) * ∑ l : Fin m,
       (a l ^ 2 + ∑ r : Fin d, (g l r ^ 2 + Function.update v j (Function.update (v j) k t) l r ^ 2)))
       (lam * v j k) (v j k) := by
@@ -546,10 +546,13 @@ theorem linear_mse_ge_eighth_condSel {d : ℕ} (hd : 2 ≤ d) (b : ℝ) (w : Fin
     dsimp only [R]
     rw [hx, hx0, hx1, hx01]
     simp only [x0, x1, x01, Function.update_self, Function.update_of_ne hi01, Function.update_of_ne hi01.symm]
+    set c0 : ℝ := b + ∑ k ∈ (Finset.univ.erase i0).erase i1, w k * sgnR (x k)
+    have h4 : (w i0 + w i1 + c0 - 1) ^ 2 + (w i0 - w i1 + c0) ^ 2 +
+        (-w i0 + w i1 + c0 + 1) ^ 2 + (-w i0 - w i1 + c0) ^ 2 =
+        4 * (w i0 - 1 / 2) ^ 2 + 4 * w i1 ^ 2 + 4 * c0 ^ 2 + 1 := by ring
     cases x i0 <;> cases x i1 <;>
       simp only [Bool.not_true, Bool.not_false, sgnR, ↓reduceIte, Bool.false_eq_true] <;>
-      nlinarith [sq_nonneg (w i0 - 1 / 2), sq_nonneg (w i1),
-        sq_nonneg (b + ∑ k ∈ (Finset.univ.erase i0).erase i1, w k * sgnR (x k))]
+      nlinarith [h4, sq_nonneg (w i0 - 1 / 2), sq_nonneg (w i1), sq_nonneg c0]
   let f0 : (Fin d → Bool) ≃ (Fin d → Bool) :=
     { toFun := fun x => Function.update x i0 (!(x i0))
       invFun := fun x => Function.update x i0 (!(x i0))
@@ -727,7 +730,8 @@ lemma hasDerivAt_condSelLoss_comp {c s : ℝ → ℝ} {c' s' t : ℝ}
     exact hcomp.congr_deriv (by ring)
   have h1 := (hcs.mul hsi).sub_const 1
   have h2 := hcs.mul hsni
-  exact (((h1.pow 2).add (h2.pow 2)).const_mul (1 / 4 : ℝ)).congr_deriv (by ring)
+  have htot := ((h1.pow 2).add (h2.pow 2)).const_mul (1 / 4 : ℝ)
+  exact htot.congr_deriv (by push_cast; ring)
 
 /-- Coercive barrier: `L(c, s) ≥ 1/4` for ALL `s ≤ 0` and ALL `c : ℝ`. -/
 theorem condSelLoss_ge_quarter_of_nonpos {c s : ℝ} (hs : s ≤ 0) :
@@ -802,9 +806,9 @@ theorem condSelGradS_at_opt {c s : ℝ} (hs : 0 < s) (hc : c ^ 2 = condSelOptU s
   rw [hkill, zero_mul, zero_sub]
   have hsig1 : sigmoid (-2 * s) = Real.exp (-2 * s) / (1 + Real.exp (-2 * s)) := by
     unfold sigmoid; rw [show -(-2 * s) = 2 * s by ring]
-    have he : Real.exp (2 * s) * Real.exp (-2 * s) = 1 := by rw [← Real.exp_add]; simp
+    have he : Real.exp (-2 * s) * Real.exp (2 * s) = 1 := by rw [← Real.exp_add]; simp
     have h1 : 0 < 1 + Real.exp (2 * s) := by linarith [Real.exp_pos (2 * s)]
-    field_simp [h1.ne', hden_pos.ne']; linarith
+    field_simp [h1.ne', hden_pos.ne']; nlinarith [he]
   have hsig2 : sigmoid (2 * s) = 1 / (1 + Real.exp (-2 * s)) := by
     unfold sigmoid; rw [show -(2 * s) = -2 * s by ring, one_div]
   rw [hsig1, hsig2, hc]
@@ -884,7 +888,7 @@ theorem condSel_no_critical_point {c s : ℝ} (hc : 0 < c) :
 lemma continuous_sigmoid' : Continuous sigmoid := by
   unfold sigmoid
   exact (continuous_const.add (Real.continuous_exp.comp continuous_neg)).inv₀
-    fun x => ne_of_gt (by linarith [Real.exp_pos (-x)])
+    fun x => by dsimp only [Function.comp_apply]; exact ne_of_gt (by linarith [Real.exp_pos (-x)])
 
 lemma continuous_silu' : Continuous silu := by
   unfold silu; exact continuous_id.mul continuous_sigmoid'
@@ -898,7 +902,7 @@ lemma continuous_condSelLoss : Continuous fun p : ℝ × ℝ => condSelLoss p.1 
   unfold condSelLoss
   have hc : Continuous (Prod.fst : ℝ × ℝ → ℝ) := continuous_fst
   have hs : Continuous (Prod.snd : ℝ × ℝ → ℝ) := continuous_snd
-  have h1 := ((hc.pow 2).mul (continuous_silu'.comp hs)).sub continuous_const
+  have h1 := ((hc.pow 2).mul (continuous_silu'.comp hs)).sub (continuous_const (y := (1 : ℝ)))
   have h2 := (hc.pow 2).mul (continuous_silu'.comp hs.neg)
   exact continuous_const.mul ((h1.pow 2).add (h2.pow 2))
 
@@ -950,7 +954,10 @@ lemma condSel_sublevel_grad_floor {L1 S : ℝ} (hL1 : L1 < 1 / 8) :
       unfold sigmoid at h1
       rw [show -(-2 * s) = 2 * s by ring,
           inv_le_comm₀ (by linarith [Real.exp_pos (2 * s)]) hq_pos] at h1
-      have hexp : (1 - q) / q ≤ Real.exp (2 * s) := by rw [div_le_iff₀ hq_pos]; nlinarith [mul_inv_cancel₀ hq_pos.ne']
+      have hexp : (1 - q) / q ≤ Real.exp (2 * s) := by
+        rw [div_le_iff₀ hq_pos]
+        have hm := mul_le_mul_of_nonneg_left h1 hq_pos.le
+        rw [mul_inv_cancel₀ hq_pos.ne'] at hm; linarith
       have hlog : Real.log ((1 - q) / q) ≤ 2 * s := by
         rw [← Real.log_exp (2 * s)]; exact Real.log_le_log (div_pos (by linarith) hq_pos) hexp
       linarith
@@ -977,7 +984,10 @@ lemma condSel_sublevel_grad_floor {L1 S : ℝ} (hL1 : L1 < 1 / 8) :
         unfold sigmoid at h1
         rw [show -(-2 * s) = 2 * s by ring,
             inv_le_comm₀ (by linarith [Real.exp_pos (2 * s)]) hq_pos] at h1
-        have hexp : (1 - q) / q ≤ Real.exp (2 * s) := by rw [div_le_iff₀ hq_pos]; nlinarith [mul_inv_cancel₀ hq_pos.ne']
+        have hexp : (1 - q) / q ≤ Real.exp (2 * s) := by
+        rw [div_le_iff₀ hq_pos]
+        have hm := mul_le_mul_of_nonneg_left h1 hq_pos.le
+        rw [mul_inv_cancel₀ hq_pos.ne'] at hm; linarith
         have hlog : Real.log ((1 - q) / q) ≤ 2 * s := by
           rw [← Real.log_exp (2 * s)]; exact Real.log_le_log (div_pos (by linarith) hq_pos) hexp
         have hs_ge : smin ≤ s := by dsimp only [smin]; linarith
@@ -985,8 +995,8 @@ lemma condSel_sublevel_grad_floor {L1 S : ℝ} (hL1 : L1 < 1 / 8) :
         have hsilu_lo : smin / 2 ≤ silu s := (by linarith : smin / 2 ≤ s / 2).trans (silu_ge_half_of_nonneg hs_pos.le)
         have hsilu_hi : silu s ≤ S := by
           unfold silu
-          have := sigmoid_lt_one' s
-          nlinarith
+          have hm := mul_le_mul_of_nonneg_left (sigmoid_lt_one' s).le hs_pos.le
+          linarith
         have hsq_bd : (c ^ 2 * silu s - 1) ^ 2 ≤ 4 * L1 := by
           unfold condSelLoss at hle; nlinarith [sq_nonneg (c ^ 2 * silu (-s))]
         have habs : |c ^ 2 * silu s - 1| ≤ 2 * Real.sqrt L1 := by
@@ -1103,13 +1113,13 @@ private lemma condSel_large_s_gradC_sq_floor {L0 ε smin c s : ℝ}
   have hm := mul_le_mul hcs_sq hfac_sq (by linarith : 0 ≤ ε / 2) (sq_nonneg _)
   linarith
 
+set_option maxHeartbeats 400000 in
 /-- **Global Gradient-Flow Convergence Theorem (`A48`)**:
 For ANY `C¹` gradient-flow trajectory `(c(t), s(t))` of the balanced unpaired `SwiGLU` neuron
 entering the conditional-selection basin `{c(0) > 0, L(c(0), s(0)) < 1/8}`:
 1. `L(c(t), s(t))` is nonincreasing and `c(t) > 0, s(t) > 0` for all `t ≥ 0`;
 2. `s(t) → +∞` (`Tendsto s atTop atTop`);
 3. `L(c(t), s(t)) → 0` (`Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)`). -/
-set_option maxHeartbeats 400000 in
 theorem swiglu_condSel_gf_global_conv {c s : ℝ → ℝ}
     (hc0 : 0 < c 0) (hL0 : condSelLoss (c 0) (s 0) < 1 / 8)
     (hc_ode : ∀ t : ℝ, 0 ≤ t → HasDerivAt c (-condSelGradC (c t) (s t)) t)
@@ -1187,7 +1197,9 @@ theorem swiglu_condSel_gf_global_conv {c s : ℝ → ℝ}
             ((hasDerivAt_id τ).const_mul δ)).differentiableAt.differentiableWithinAt)
           (fun τ hτ => by
             have hτm : τ ∈ Set.Icc 0 T := interior_subset hτ
-            have hder := (hLd τ hτm.1).add ((hasDerivAt_id τ).const_mul δ)
+            have hder : HasDerivAt (fun x => L x + δ * x)
+                (-(condSelGradC (c τ) (s τ) ^ 2 + condSelGradS (c τ) (s τ) ^ 2) + δ) τ := by
+              simpa only [id_eq, mul_one] using (hLd τ hτm.1).add ((hasDerivAt_id τ).const_mul δ)
             rw [hder.deriv]
             have hgeτ : ε ≤ L τ := hge.trans (hL_anti τ T hτm.1 hτm.2)
             linarith [hgrad_all τ hτm.1 hgeτ])
@@ -1345,11 +1357,11 @@ theorem multiCondSel_loss_eq_sum {k : ℕ} (w c s : Fin k → ℝ) :
     · intro h; exact absurd (Finset.mem_univ r1) h
   rw [hsum_sq, show (1 / (4 : ℝ) ^ k) * ((1 / 2 : ℝ) * ∑ r : Fin k, (4 : ℝ) ^ (k - 1) * ∑ p : Bool × Bool, e r p ^ 2) =
       ∑ r : Fin k, (1 / (4 : ℝ) ^ k) * ((1 / 2 : ℝ) * ((4 : ℝ) ^ (k - 1) * ∑ p : Bool × Bool, e r p ^ 2)) by
-    rw [← Finset.mul_sum, ← Finset.mul_sum]]
+    rw [Finset.mul_sum, Finset.mul_sum]]
   refine Finset.sum_congr rfl fun r _ => ?_
   rw [← hsq_sum r]
   have hpow : (4 : ℝ) ^ k = (4 : ℝ) ^ (k - 1) * 4 := by
-    have hk : 1 ≤ k := Nat.succ_le_of_lt r.isLt
+    have hk : 1 ≤ k := by have := r.isLt; omega
     rw [← pow_succ, Nat.sub_add_cancel hk]
   rw [hpow, ← Finset.mul_sum]
   have h4p : (0 : ℝ) < (4 : ℝ) ^ (k - 1) := by positivity
@@ -1418,7 +1430,7 @@ theorem multiCondSel_linear_floor {k : ℕ} (w : Fin k → ℝ) (b : ℝ) (u v :
     have h4p : (0 : ℝ) < (4 : ℝ) ^ (k - 1) := by positivity
     calc (1 / 8 : ℝ) * ∑ r : Fin k, w r ^ 2
         = (1 / (4 : ℝ) ^ k) * ((1 / 2 : ℝ) * ∑ r : Fin k, (4 : ℝ) ^ (k - 1) * w r ^ 2) := by
-            rw [← Finset.mul_sum, hpow]; field_simp [h4p.ne']
+            rw [← Finset.mul_sum, hpow]; field_simp [h4p.ne']; ring
       _ ≤ (1 / (4 : ℝ) ^ k) * ((1 / 2 : ℝ) *
             ((4 : ℝ) ^ k * b ^ 2 + ∑ r : Fin k, (4 : ℝ) ^ (k - 1) * ∑ p : Bool × Bool, e r p ^ 2)) := by
             have hsum_le : ∑ r : Fin k, (4 : ℝ) ^ (k - 1) * w r ^ 2 ≤
@@ -1451,14 +1463,14 @@ theorem multiCondSel_gf_global_conv {k : ℕ} {w : Fin k → ℝ} (hw : ∀ r, w
       have hd := (hc_ode r (τ / w r ^ 2) (div_nonneg hτ hwr.le)).comp τ
         ((hasDerivAt_id τ).div_const (w r ^ 2))
       exact hd.congr_deriv (by
-        change -(w r ^ 2 * condSelGradC (cr τ) (sr τ)) * (1 / w r ^ 2) = -condSelGradC (cr τ) (sr τ)
-        rw [one_div]; field_simp [hwr.ne'])
+        dsimp only [cr, sr]
+        field_simp [hwr.ne']; ring)
     have hsr_ode : ∀ τ : ℝ, 0 ≤ τ → HasDerivAt sr (-condSelGradS (cr τ) (sr τ)) τ := fun τ hτ => by
       have hd := (hs_ode r (τ / w r ^ 2) (div_nonneg hτ hwr.le)).comp τ
         ((hasDerivAt_id τ).div_const (w r ^ 2))
       exact hd.congr_deriv (by
-        change -(w r ^ 2 * condSelGradS (cr τ) (sr τ)) * (1 / w r ^ 2) = -condSelGradS (cr τ) (sr τ)
-        rw [one_div]; field_simp [hwr.ne'])
+        dsimp only [cr, sr]
+        field_simp [hwr.ne']; ring)
     have hconv := swiglu_condSel_gf_global_conv
       (by simpa [cr] using hc0 r) (by simpa [cr, sr] using hL0 r) hcr_ode hsr_ode
     have hscale : Tendsto (fun t : ℝ => w r ^ 2 * t) atTop atTop :=
