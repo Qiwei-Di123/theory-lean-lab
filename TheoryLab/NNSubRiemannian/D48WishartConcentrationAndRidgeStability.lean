@@ -341,9 +341,9 @@ lemma exists_orth_map_e0_to_unit {p : ℕ} (hp : 1 ≤ p) {u : Fin p → ℝ} (h
         rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun k _ => by ring
       rw [sub_mul, mul_sub, mul_sub, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul,
           Matrix.smul_mul, Matrix.mul_smul, hvv, smul_smul, smul_smul]
-      have hcoef : (2 / sqNormVec v) * ((2 / sqNormVec v) * sqNormVec v) =
+      have hcoef : (2 / sqNormVec v) * (2 / sqNormVec v) * sqNormVec v =
           2 / sqNormVec v + 2 / sqNormVec v := by
-        rw [div_mul_cancel₀ _ hv_pos.ne']; ring
+        rw [mul_assoc, div_mul_cancel₀ _ hv_pos.ne']; ring
       rw [hcoef, add_smul]; abel
     have hQe0 : Q.mulVec e0 = u := by
       ext i
@@ -368,7 +368,7 @@ private lemma stdGaussMeasure_dropCoord {k : ℕ} (c : Fin (k + 1))
   have hmp := volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) c
   have hpre : (fun (z : Fin (k + 1) → ℝ) (i : Fin k) => z (c.succAbove i)) ⁻¹' A =
       e ⁻¹' (Set.univ ×ˢ A) := by
-    ext z; simp [e, MeasurableEquiv.piFinSuccAbove]
+    ext z; simp [e, MeasurableEquiv.piFinSuccAbove, Fin.removeNth]
   rw [hpre, stdGaussMeasure, stdGaussMeasure,
       withDensity_apply _ (e.measurable (MeasurableSet.univ.prod hA)),
       withDensity_apply _ hA]
@@ -420,10 +420,10 @@ private lemma stdGaussMeasure_margin_inj :
     subst hn0
     by_cases hmem : (Fin.elim0 : Fin 0 → ℝ) ∈ S
     · have hS1 : S = Set.univ := Set.eq_univ_of_forall fun y => by
-        convert hmem; exact Subsingleton.elim y _
-      subst hS1; simp [measure_univ]
+        convert hmem
+      subst hS1; simp
     · have hS0 : S = ∅ := Set.eq_empty_of_forall_notMem fun y hy => by
-        apply hmem; convert hy; exact Subsingleton.elim _ y
+        apply hmem; convert hy
       subst hS0; simp
   | k + 1, n, f, S, hS => by
     by_cases hmiss : ∃ c : Fin (k + 1), ∀ i : Fin n, f i ≠ c
@@ -436,7 +436,8 @@ private lemma stdGaussMeasure_margin_inj :
           (fun (z : Fin (k + 1) → ℝ) (j : Fin k) => z (c.succAbove j)) ⁻¹'
             ((fun (y : Fin k → ℝ) (i : Fin n) => y (gEmb i)) ⁻¹' S) := by
         ext z; simp only [Set.mem_preimage]
-        congr 1; funext i; exact congrArg z (hg i).symm
+        rw [show (fun i => z (f i)) = fun i => z (c.succAbove (gEmb i)) from
+          funext fun i => congrArg z (hg i).symm]
       have hpre_meas : MeasurableSet ((fun (y : Fin k → ℝ) (i : Fin n) => y (gEmb i)) ⁻¹' S) :=
         (measurable_pi_lambda _ fun i => measurable_pi_apply (gEmb i)) hS
       rw [hcomp, stdGaussMeasure_dropCoord c hpre_meas]
@@ -521,7 +522,11 @@ theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
         (fun k => (T z k) ^ 2)
         (fun ij : Fin n × Fin p => ((matOfVec n p z * Q) ij.1 ij.2) ^ 2)
         (fun _ => rfl), Fintype.sum_prod_type_right]
-      simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, sq]
+      unfold Matrix.trace Matrix.diag
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Matrix.mul_apply]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Matrix.transpose_apply, sq]
     have hrhs : ∑ k : Fin (n * p), (z k) ^ 2 =
         Matrix.trace ((matOfVec n p z)ᵀ * matOfVec n p z) := by
       rw [Fintype.sum_equiv finProdFinEquiv.symm
@@ -585,7 +590,7 @@ theorem wishart_unit_quad_tail {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p)
         rw [heq]; exact mul_lt_mul_of_pos_left hy hn_pos
       rcases lt_abs.mp hnt with h1 | h2
       · exact Or.inl h1.le
-      · exact Or.inr (by linarith [h2, hx])
+      · exact Or.inr (Set.mem_setOf.mpr (by linarith [h2, hx]))
     calc stdGaussMeasure n S
         ≤ stdGaussMeasure n _ + stdGaussMeasure n _ := (measure_mono hsub).trans (measure_union_le _ _)
       _ ≤ ENNReal.ofReal (Real.exp (-x)) + ENNReal.ofReal (Real.exp (-x)) :=
@@ -712,7 +717,7 @@ theorem exists_sphere_quarter_net (p : ℕ) :
     congr 1; exact Finset.sum_congr rfl fun i _ => by rw [Real.norm_eq_abs, sq_abs, sq]
   refine ⟨P.image (fun u : E => (fun i => u i)), ?_, ?_, ?_⟩
   · intro u hu; rcases Finset.mem_image.mp hu with ⟨w, hwP, rfl⟩
-    rw [← hnorm_eq w]; simpa [S, Metric.mem_sphere, dist_zero_right] using hPS w hwP
+    rw [← hnorm_eq w, ← dist_zero_right]; exact Metric.mem_sphere.mp (hPS w hwP)
   · intro v hv
     let vE : E := WithLp.equiv 2 (Fin p → ℝ) |>.symm v
     have hvS : vE ∈ S := by
@@ -772,7 +777,7 @@ theorem opNormLe_of_quarter_net {p : ℕ} {M : Matrix (Fin p) (Fin p) ℝ}
         change dotProduct (M.mulVec v) (fun i => B k i) = _
         rw [hdot, hH.mulVec_eigenvectorBasis k, dotProduct_smul, smul_eq_mul]
         congr 1; rw [B.repr_apply_apply, EuclideanSpace.inner_eq_star_dotProduct]
-        simp only [star_trivial]; rw [dotProduct_comm]; rfl
+        simp only [star_trivial]; rfl
       have hsq : euclNorm (M.mulVec v) ^ 2 ≤ (s * euclNorm v) ^ 2 := by
         rw [euclNorm_sq, mul_pow, euclNorm_sq,
             show euclNormSq (M.mulVec v) = _ from
@@ -930,8 +935,8 @@ lemma exists_psd_sqrt {p : ℕ} {Sig : Matrix (Fin p) (Fin p) ℝ}
           rw [hUt_mul, Matrix.mul_one]
       _ = U * Matrix.diagonal hH.eigenvalues * Uᵀ := by
           rw [Matrix.diagonal_mul_diagonal]
-          congr 2; ext k
-          exact Real.mul_self_sqrt (heig_nn k)
+          exact congrArg (fun M => U * M * Uᵀ)
+            (congrArg Matrix.diagonal (funext fun k => Real.mul_self_sqrt (heig_nn k)))
       _ = Sig := hspec.symm
   have hB_op : OpNormLe B (Real.sqrt L) := fun v => by
     have hsq : euclNorm (B.mulVec v) ^ 2 ≤ (Real.sqrt L * euclNorm v) ^ 2 := by
@@ -1027,7 +1032,8 @@ theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp :
         simp only [sampleCov, matOfVec, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
           Matrix.mul_apply, Matrix.transpose_apply]
         exact (continuous_const.mul (continuous_finset_sum _ fun k _ =>
-          (continuous_apply _).mul (continuous_apply _))).sub continuous_const
+          (continuous_apply (finProdFinEquiv (k, i))).mul
+            (continuous_apply (finProdFinEquiv (k, j))))).sub continuous_const
       change Continuous fun z : Fin (n * p) → ℝ =>
         ∑ i : Fin p, u i * ∑ j : Fin p, (sampleCov n p (matOfVec n p z) - 1) i j * u j
       exact continuous_finset_sum _ fun i _ => continuous_const.mul
@@ -1107,7 +1113,7 @@ theorem wishart_end_to_end_ridge_risk_stability {n p : ℕ} (hn : 1 ≤ n) (hp :
       have hne_top : ENNReal.ofReal (2 * Real.exp (-s)) ≠ ⊤ := ENNReal.ofReal_ne_top
       exact ENNReal.le_of_add_le_add_right hne_top
         ((by rw [← ENNReal.ofReal_add h1.le (by positivity), sub_add_cancel, ENNReal.ofReal_one] : _ = (1 : ENNReal)).trans_le
-          (hsum.symm.trans_le (add_le_add_left hGc_le _)))
+          (hsum.symm.trans_le (add_le_add_right hGc_le _)))
   exact hG_ge.trans (measure_mono hG_sub)
 
 /-! ### 5. Exact `p = 1` Second-Moment Sharpness & Quantitative Witness -/
@@ -1315,10 +1321,11 @@ theorem chiSq_sample_var_exact_p1 {n : ℕ} (hn : 1 ≤ n) :
     have hdiff : sqNormVec z / (n : ℝ) - 1 = (1 / (n : ℝ)) * ∑ i : Fin n, (z i ^ 2 - 1) := by
       unfold sqNormVec; rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
         Fintype.card_fin, nsmul_eq_mul, mul_one]; field_simp [hn_pos.ne']
-    rw [hdiff, mul_pow, show (1 / (n : ℝ)) ^ 2 = 1 / (n : ℝ) ^ 2 by ring, sq,
-        Finset.sum_mul, show stdGaussDensity n z * ((1 / (n : ℝ) ^ 2) * _) =
-          (1 / (n : ℝ) ^ 2) * (_ * stdGaussDensity n z) by ring]
-    congr 1; rw [Finset.sum_mul]
+    rw [hdiff, mul_pow, show (1 / (n : ℝ)) ^ 2 = 1 / (n : ℝ) ^ 2 by ring,
+        show stdGaussDensity n z * ((1 / (n : ℝ) ^ 2) * (∑ i : Fin n, (z i ^ 2 - 1)) ^ 2) =
+          (1 / (n : ℝ) ^ 2) * ((∑ i : Fin n, (z i ^ 2 - 1)) * (∑ i : Fin n, (z i ^ 2 - 1)) *
+            stdGaussDensity n z) by ring]
+    congr 1; rw [Finset.sum_mul, Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ => by
       rw [Finset.mul_sum, Finset.sum_mul]
       exact Finset.sum_congr rfl fun j _ => by ring
@@ -1386,6 +1393,10 @@ theorem d48_wishart_ridge_witness :
   have hw_norm : euclNorm ![(1 : ℝ), 0] = 1 := by
     unfold euclNorm euclNormSq dotProduct; simp [Fin.sum_univ_two]
   refine ⟨hε_lt, hvar', B, hBs, hB2, hprob.trans (measure_mono fun z ⟨β, βhat, hβ, hβhat, hnorm, _, _⟩ =>
-    ⟨β, βhat, hβ, hβhat, by rw [hw_norm] at hnorm; norm_num at hnorm; nlinarith [hε_lt]⟩)⟩
+    ⟨β, βhat, hβ, hβhat, by
+      calc euclNorm (βhat - β)
+          ≤ 4 * ε / 1 ^ 2 * euclNorm ![(1 : ℝ), 0] := by simpa only [x, ε, Nat.cast_ofNat] using hnorm
+        _ = 4 * ε := by rw [hw_norm]; ring
+        _ ≤ 2 := by linarith [hε_lt]⟩)⟩
 
 end TheoryLab.NNSubRiemannian.D48WishartRidge
