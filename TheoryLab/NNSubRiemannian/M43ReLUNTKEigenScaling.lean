@@ -70,7 +70,7 @@ lemma diff_norm_sq_eq_trans_add_boundary {N : ℕ} (hN : 1 ≤ N) (y : Fin N →
       · simp [hne, hEq, ip]; ring
       · intro j _ ⟨hji, hjip⟩
         have hno : ¬ (j.val + 1 = i.val) := fun h => hjip (Fin.ext (by dsimp only [ip]; omega))
-        rw [if_neg hji, if_neg hno, zero_mul]
+        rw [if_neg hji.symm, if_neg hno, zero_mul]
       · intro h; exact absurd (Finset.mem_univ _) h
       · intro h; exact absurd (Finset.mem_univ _) h
   have hDtv : ∀ i : Fin N, ((diffMat N)ᵀ).mulVec y i =
@@ -164,7 +164,7 @@ lemma diffMat_norm_sq_le_four {N : ℕ} (x : Fin N → ℝ) :
       · simp [hne, hEq, ip]; nlinarith [sq_nonneg (x i + x ip)]
       · intro j _ ⟨hji, hjip⟩
         have hno : ¬ (j.val + 1 = i.val) := fun h => hjip (Fin.ext (by dsimp only [ip]; omega))
-        rw [if_neg hji, if_neg hno, zero_mul]
+        rw [if_neg hji.symm, if_neg hno, zero_mul]
       · intro h; exact absurd (Finset.mem_univ _) h
       · intro h; exact absurd (Finset.mem_univ _) h
   have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin N))) fun i _ => hterm i
