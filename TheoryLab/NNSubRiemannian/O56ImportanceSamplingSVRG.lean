@@ -1108,7 +1108,7 @@ theorem o56_importance_svrg_witness :
     rw [hmean_eq]; intro x y
     have h := hbase.1 x y
     have h1 : inner ℝ (5 * nonconvexPLGrad x) (y - x) = 5 * inner ℝ (nonconvexPLGrad x) (y - x) := by
-      simp [mul_assoc, mul_comm]
+      simp only [RCLike.inner_apply, conj_trivial]; ring
     rw [h1]; dsimp only [f]; linarith
   have hPL_f : IsMuPL (5 / 27 : ℝ) 0 f (fun x => empMean (fun j => gComp j x)) := by
     rw [hmean_eq]
@@ -1126,7 +1126,9 @@ theorem o56_importance_svrg_witness :
       (by rw [hleff_nc]; norm_num) (by rw [hleff_nc])
       (k := 1) (K := 1296) (by norm_num) (by norm_num)
       (by rw [hleff_nc]; norm_num) x0
-    simpa only [hleff_nc, sub_zero, Nat.cast_one,
+    have hleff_nc' : leff 2 (optProb Lnc) Lnc = 15 := hleff_nc
+    dsimp only [pOpt]
+    simpa only [hleff_nc', sub_zero, Nat.cast_one,
       show (1 : ℝ) / (8 * 15 * (1 : ℝ) ^ 2) = 1 / 120 by norm_num,
       show (1 : ℕ) ^ 3 = 1 by norm_num] using h
   exact ⟨hf_d2, hvar0, hleff_nc, hstrict_nc, hconv⟩
