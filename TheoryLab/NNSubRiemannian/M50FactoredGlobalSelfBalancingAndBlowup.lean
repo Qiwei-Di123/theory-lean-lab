@@ -603,6 +603,7 @@ theorem factoredDup_global_invariant_bounds {p r η : ℝ} (hr : 0 < r) (hrp : r
 with `α₀ + w₀ ≠ 0`, `factoredDupGDStep` converges globally to a Bayes-optimal equilibrium
 `(α*, w*)` on the hyperbola `α* w* = log(p/r)` with `|α*² - w*²| ≤ |α₀² - w₀²|`,
 same imbalance sign, and `dupLogitCE p r (α_t w_t) → binEntropy π`. -/
+set_option maxHeartbeats 800000 in
 theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
     (hη0 : 0 < η) (hη_hi : η ≤ 1 / (p / (p + r))) (st₀ : ℝ × ℝ)
     (hu₀ : st₀.1 + st₀.2 ≠ 0) :
@@ -926,7 +927,10 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
                 (selSigmoid (z ^ 2) * (1 - selSigmoid (z ^ 2)) * (2 * z)) z := fun z => by
               have hp2 : HasDerivAt (fun w : ℝ => w ^ 2) (2 * z) z :=
                 (hasDerivAt_pow 2 z).congr_deriv (by norm_num)
-              exact HasDerivAt.comp (h := selSigmoid) z (hasDerivAt_selSigmoid (z ^ 2)) hp2
+              have hcomp : HasDerivAt (selSigmoid ∘ fun w : ℝ => w ^ 2)
+                  (selSigmoid (z ^ 2) * (1 - selSigmoid (z ^ 2)) * (2 * z)) z :=
+                (hasDerivAt_selSigmoid (z ^ 2)).comp z hp2
+              exact hcomp
             obtain ⟨ξ, hξ, hslope⟩ := exists_hasDerivAt_eq_slope (fun w : ℝ => selSigmoid (w ^ 2))
               (fun z => selSigmoid (z ^ 2) * (1 - selSigmoid (z ^ 2)) * (2 * z)) hlt
               (fun z _ => (hd z).continuousAt.continuousWithinAt)
@@ -1110,6 +1114,7 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
 trajectory that never lands strictly on the zero-gradient hyperbola (`∀ t, α_t w_t ≠ δ*`)
 MUST erase imbalance down into the `M49` stable band `η ≤ η_c(c*)`, i.e.,
 `c*² ≤ (2 / (η π (1 - π)))² - 4 δ*²`. -/
+set_option maxHeartbeats 400000 in
 theorem factoredDup_self_balancing_eos_cap {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
     (hη0 : 0 < η) (hη_hi : η ≤ 1 / (p / (p + r))) (st₀ : ℝ × ℝ)
     (hu₀ : st₀.1 + st₀.2 ≠ 0)
@@ -1258,7 +1263,8 @@ theorem factoredDup_self_balancing_eos_cap {p r η : ℝ} (hr : 0 < r) (hrp : r 
     have h0_pos : 0 < |δ T₀ - δs| := abs_pos.mpr (sub_ne_zero.mpr (hnever T₀))
     have hlim0 : Tendsto (fun k : ℕ => |δ (T₀ + k) - δs|) atTop (𝓝 0) := by
       have h1 : Tendsto (fun k : ℕ => δ (T₀ + k)) atTop (𝓝 δs) :=
-        (hδ_lim.comp (tendsto_add_atTop_nat T₀)).congr (fun k => by dsimp; congr 1; exact Nat.add_comm _ _)
+        (hδ_lim.comp (tendsto_add_atTop_nat T₀)).congr (fun k => by
+          change δ (k + T₀) = δ (T₀ + k); rw [Nat.add_comm])
       simpa only [sub_self, abs_zero] using (h1.sub_const δs).abs
     obtain ⟨K, hK⟩ := (Metric.tendsto_atTop.mp hlim0) |δ T₀ - δs| h0_pos
     have hK_lt : |δ (T₀ + K) - δs| < |δ T₀ - δs| := by
@@ -1324,6 +1330,7 @@ window `1 < r_a ≤ r_b < (1 + η_* π) / (η_* π - 1)`, there exists an explic
 such that EVERY `(u₀, v₀)` with `|u₀| ≥ U₀` and `r_a |u₀| ≤ |v₀| ≤ r_b |u₀|` preserves
 the ratio cone forever, grows geometrically at rate `((1 + γ) / 2)^k`, and drives
 `|c_{2k}| → +∞`, `δ_{2k} → -∞`, `δ_{2k+1} → +∞`, and `dupLogitCE p r (δ_{2k}) → +∞`. -/
+set_option maxHeartbeats 800000 in
 theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
     (hr : 0 < r) (hrp : r < p) (hπ_hi : (5 + Real.sqrt 5) / 10 < p / (p + r))
     (hra : 1 < ra) (hrab : ra ≤ rb)
@@ -1871,6 +1878,7 @@ private lemma log_three_bounds : (1.08 : ℝ) < Real.log 3 ∧ Real.log 3 < (1.1
   whereas unbalanced `(α₀, w₀) = (25, -5)` (`(u₀, v₀) = (20, 30)`) diverges globally with
   `|u_{2k}| ≥ 20 (11/10)^k`, `|v_{2k}| ≥ 28 (11/10)^k`, `|α_{2k}² - w_{2k}²| → +∞`,
   `δ_{2k} → -∞`, `δ_{2k+1} → +∞`, and `dupLogitCE 3 1 (α_{2k} w_{2k}) → +∞`. -/
+set_option maxHeartbeats 800000 in
 theorem m50_self_balancing_vs_blowup_witness :
     let δs := Real.log 3
     let ηs := 4 / Real.sqrt 3
@@ -2032,7 +2040,7 @@ theorem m50_self_balancing_vs_blowup_witness :
           rw [hfix] at hslope
           have h4 : (3 : ℝ) + 1 = 4 := by norm_num
           have hne : xs - y ≠ 0 := by linarith only [hlt]
-          rw [div_eq_iff hne] at hslope
+          rw [eq_div_iff hne] at hslope
           rw [h4] at hslope ⊢
           linarith only [hslope]
         rw [hfeq, hπ_eq, abs_mul]
@@ -2047,7 +2055,7 @@ theorem m50_self_balancing_vs_blowup_witness :
           rw [hfix] at hslope
           have h4 : (3 : ℝ) + 1 = 4 := by norm_num
           have hne : y - xs ≠ 0 := by linarith only [hgt]
-          rw [div_eq_iff hne] at hslope
+          rw [eq_div_iff hne] at hslope
           rw [h4] at hslope ⊢
           linarith only [hslope]
         rw [hfeq, hπ_eq, abs_mul]
@@ -2056,7 +2064,7 @@ theorem m50_self_balancing_vs_blowup_witness :
     let seq := fun t : ℕ => f^[t] 1
     have hseq_bd : ∀ t : ℕ, seq t ∈ Set.Icc (1 : ℝ) (1.1 : ℝ) ∧ |seq t - xs| ≤ (1 / 4 : ℝ) ^ t := by
       intro t; induction t with
-      | zero => exact ⟨⟨le_rfl, by norm_num⟩, by
+      | zero => exact ⟨⟨show (1 : ℝ) ≤ 1 from le_rfl, show (1 : ℝ) ≤ 1.1 by norm_num⟩, by
           show |1 - xs| ≤ (1 / 4 : ℝ) ^ 0
           rw [pow_zero, abs_of_neg (by linarith only [hxs_lo])]; linarith only [hxs_hi]⟩
       | succ t ih =>
@@ -2067,9 +2075,10 @@ theorem m50_self_balancing_vs_blowup_witness :
             rw [pow_succ]; linarith [mul_le_mul_of_nonneg_left ih.2 (by norm_num : (0 : ℝ) ≤ 1 / 4)]
           have hsmall : |seq (t + 1) - xs| ≤ (1 / 4 : ℝ) * (0.07 : ℝ) := by
             have h0 : |seq t - xs| ≤ 0.07 := by
-              rw [abs_le]; constructor <;> linarith [ih.1.1, ih.1.2]
-            linarith
-          exact ⟨⟨by linarith [(abs_le.mp hsmall).1], by linarith [(abs_le.mp hsmall).2]⟩, hdist⟩
+              rw [abs_le]; constructor <;> linarith only [ih.1.1, ih.1.2, hxs_lo, hxs_hi]
+            linarith only [hstep, h0]
+          exact ⟨⟨by linarith only [(abs_le.mp hsmall).1, hxs_lo],
+            by linarith only [(abs_le.mp hsmall).2, hxs_hi]⟩, hdist⟩
     have hseq_lim : Tendsto seq atTop (𝓝 xs) := by
       rw [tendsto_iff_norm_sub_tendsto_zero]
       exact squeeze_zero (fun _ => norm_nonneg _) (fun t => by
