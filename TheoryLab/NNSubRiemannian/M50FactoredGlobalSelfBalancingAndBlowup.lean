@@ -133,8 +133,8 @@ private lemma two_add_sq_le_exp_add_exp_neg (z : ℝ) : 2 + z ^ 2 ≤ Real.exp z
     have hd1 : HasDerivAt Real.exp (Real.exp x) x := Real.hasDerivAt_exp x
     have hd2 : HasDerivAt (fun y : ℝ => Real.exp (-y)) (-Real.exp (-x)) x := by
       simpa only [mul_neg, mul_one] using (Real.hasDerivAt_exp (-x)).comp x (hasDerivAt_neg x)
-    have hd3 : HasDerivAt (fun y : ℝ => y ^ 2) (2 * x) x := by
-      simpa only [Nat.cast_ofNat, pow_one, mul_one] using hasDerivAt_pow 2 x
+    have hd3 : HasDerivAt (fun y : ℝ => y ^ 2) (2 * x) x :=
+      (hasDerivAt_pow 2 x).congr_deriv (by norm_num)
     exact (((hd1.add hd2).sub_const 2).sub hd3).congr_deriv (by dsimp only [h']; ring)
   have hh'_mono : Monotone h' :=
     monotone_of_deriv_nonneg
@@ -163,7 +163,7 @@ private lemma two_add_sq_le_exp_add_exp_neg (z : ℝ) : 2 + z ^ 2 ≤ Real.exp z
           rw [← hh'_zero]; exact hh'_mono hx0)
     rw [← hh_zero]; exact hanti hz.le (Set.right_mem_Iic) hz.le
 
-private lemma mul_selSigmoid_deriv_le_quarter {z : ℝ} (hz : 0 ≤ z) :
+private lemma mul_selSigmoid_deriv_le_quarter {z : ℝ} (_hz : 0 ≤ z) :
     z * (selSigmoid z * (1 - selSigmoid z)) ≤ 1 / 4 := by
   rw [selSigmoid_deriv_eq_inv_cosh, mul_one_div]
   have hden : 0 < Real.exp z + 2 + Real.exp (-z) := by positivity
@@ -234,15 +234,15 @@ private lemma one_sub_selSigmoid_le_exp (d : ℝ) : 1 - selSigmoid d ≤ Real.ex
 private lemma sq_le_exp_of_nonneg {x : ℝ} (hx : 0 ≤ x) : x ^ 2 ≤ Real.exp x := by
   have hsum := Real.sum_le_exp_of_nonneg hx 4
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial,
-    pow_zero, pow_one, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat] at hsum
+    pow_zero, pow_one, Nat.cast_one, Nat.cast_mul] at hsum
   nlinarith [sq_nonneg (x - 3 / 2)]
 
 private lemma hasDerivAt_factoredBalStep' (p r η x : ℝ) :
     HasDerivAt (factoredBalStep p r η)
       (1 - η * (selSigmoid (x ^ 2) - p / (p + r)) -
         2 * η * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)))) x := by
-  have hp2 : HasDerivAt (fun u : ℝ => u ^ 2) (2 * x) x := by
-    simpa only [Nat.cast_ofNat, pow_one, mul_one] using hasDerivAt_pow 2 x
+  have hp2 : HasDerivAt (fun u : ℝ => u ^ 2) (2 * x) x :=
+    (hasDerivAt_pow 2 x).congr_deriv (by norm_num)
   have hs : HasDerivAt (fun u : ℝ => selSigmoid (u ^ 2) - p / (p + r))
       (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)) * (2 * x)) x :=
     ((hasDerivAt_selSigmoid (x ^ 2)).comp x hp2).sub_const (p / (p + r))
@@ -317,9 +317,13 @@ theorem factoredDup_zero_logit_escape {p r η : ℝ} {st : ℝ × ℝ}
   have hπ_gt : (1 / 2 : ℝ) < π := by
     dsimp only [π]; rw [div_lt_div_iff₀ (by norm_num) hpr]; linarith
   have heq : st'.1 * st'.2 = η * (π - 1 / 2) * (st.1 + st.2) ^ 2 := by
-    dsimp only [st', factoredDupGDStep, π]
-    rw [hδ0, selSigmoid_zero_eq']
-    nlinarith [hδ0]
+    have hπ_def : p / (p + r) = π := rfl
+    dsimp only [st', factoredDupGDStep]
+    rw [hδ0, selSigmoid_zero_eq', hπ_def]
+    calc (st.1 - η * (1 / 2 - π) * st.2) * (st.2 - η * (1 / 2 - π) * st.1)
+        = (1 + (η * (1 / 2 - π)) ^ 2) * (st.1 * st.2) + η * (π - 1 / 2) * (st.1 ^ 2 + st.2 ^ 2) := by ring
+      _ = η * (π - 1 / 2) * (st.1 ^ 2 + st.2 ^ 2 + 2 * (st.1 * st.2)) := by rw [hδ0]; ring
+      _ = η * (π - 1 / 2) * (st.1 + st.2) ^ 2 := by ring
   exact ⟨heq, by rw [heq]; exact mul_pos (mul_pos hη (by linarith)) (sq_pos_of_ne_zero hu0)⟩
 
 /-- Universal ordering of global self-balancing (`1/π`), critical imbalance blowup
@@ -361,7 +365,7 @@ theorem factoredDup_step_thresholds_lt_eos {p r : ℝ} (hr : 0 < r) (hrp : r < p
       have h1m : 1 - π = 1 / (1 + x) := by dsimp only [π, x]; field_simp [hr.ne', hpr.ne']; ring
       have hπ_eq : π = x / (1 + x) := by dsimp only [π, x]; field_simp [hr.ne', hpr.ne']; ring
       have hprod : π * (1 - π) = (Real.sqrt x / (1 + x)) ^ 2 := by
-        rw [hπ_eq, h1m, div_pow, Real.sq_sqrt hx0.le]; ring
+        rw [h1m, hπ_eq, div_pow, Real.sq_sqrt hx0.le]; ring
       rw [hprod, Real.sqrt_sq (by positivity)]
       have hlogx : δs ≤ 2 * (Real.sqrt x / Real.exp 1) := by
         have hsq : δs = 2 * Real.log (Real.sqrt x) := by
@@ -383,7 +387,9 @@ theorem factoredDup_step_thresholds_lt_eos {p r : ℝ} (hr : 0 < r) (hrp : r < p
     have hsq_eq : Real.sqrt (π * (1 - π)) * Real.sqrt (π * (1 - π)) = π * (1 - π) :=
       Real.mul_self_sqrt hπp.le
     calc δs * (π * (1 - π))
-        = (δs * Real.sqrt (π * (1 - π))) * Real.sqrt (π * (1 - π)) := by rw [← hsq_eq]; ring
+        = (δs * Real.sqrt (π * (1 - π))) * Real.sqrt (π * (1 - π)) := by
+          calc δs * (π * (1 - π)) = δs * (Real.sqrt (π * (1 - π)) * Real.sqrt (π * (1 - π))) := by rw [hsq_eq]
+            _ = _ := by ring
       _ < 1 * Real.sqrt (π * (1 - π)) := mul_lt_mul_of_pos_right hkey hsqrt_pos
       _ = Real.sqrt (π * (1 - π)) := one_mul _
   have hsqrt2_gt : (1 : ℝ) < Real.sqrt 2 := by
@@ -495,10 +501,10 @@ theorem factoredDup_global_invariant_bounds {p r η : ℝ} (hr : 0 < r) (hrp : r
         set δ := (st t).1 * (st t).2
         set g := selSigmoid δ - π
         have hδ_eq : δ = (u ^ 2 - v ^ 2) / 4 := by
-          rw [show u = (toUV (st t)).1 by rw [huv_eq t], show v = (toUV (st t)).2 by rw [huv_eq t]]
+          dsimp only [u, v]; rw [huv_eq t]
           exact (factoredDup_uv_decoupling p r η (st t)).2.1
         have hc_eq : c t = u * v := by
-          rw [show u = (toUV (st t)).1 by rw [huv_eq t], show v = (toUV (st t)).2 by rw [huv_eq t]]
+          dsimp only [u, v]; rw [huv_eq t]
           exact (factoredDup_uv_decoupling p r η (st t)).2.2.1
         obtain ⟨hs0, hs1⟩ := selSigmoid_bounds δ
         have hsig_star : selSigmoid δs = π := selSigmoid_at_log' hp hr
@@ -512,26 +518,31 @@ theorem factoredDup_global_invariant_bounds {p r η : ℝ} (hr : 0 < r) (hrp : r
           · have hg_nn : 0 ≤ g := by
               dsimp only [g]; rw [← hsig_star]
               linarith [selSigmoid_strictMono''.monotone hge]
-            calc (1 - η * g) * |u| ≤ 1 * |u| := by nlinarith [abs_nonneg u]
+            calc (1 - η * g) * |u| ≤ 1 * |u| := mul_le_mul_of_nonneg_right (by linarith [mul_nonneg hη0.le hg_nn]) (abs_nonneg u)
               _ = |u| := one_mul _
               _ ≤ Bu := hu_bd
           · have hu2_le : u ^ 2 ≤ 4 * δs + |c 0| := by
-              have hdiff : u ^ 2 - v ^ 2 < 4 * δs := by linarith [hδ_eq]
-              have hprod : u ^ 2 * (u ^ 2 - 4 * δs) ≤ (|c t|) ^ 2 := by
-                rw [sq_abs, hc_eq]; nlinarith [sq_nonneg u]
-              have hc_bd : |c t| ≤ |c 0| := hc_le0 t
+              have hdiff : u ^ 2 - 4 * δs ≤ v ^ 2 := by linarith [hδ_eq]
+              have hprod : u ^ 2 * (u ^ 2 - 4 * δs) ≤ |c t| ^ 2 := by
+                rw [sq_abs, hc_eq]
+                calc u ^ 2 * (u ^ 2 - 4 * δs) ≤ u ^ 2 * v ^ 2 :=
+                      mul_le_mul_of_nonneg_left hdiff (sq_nonneg u)
+                  _ = (u * v) ^ 2 := by ring
+              have h3 : |c t| ^ 2 ≤ |c 0| ^ 2 := pow_le_pow_left₀ (abs_nonneg _) (hc_le0 t) 2
               by_contra hgt
               push_neg at hgt
-              have h1 : 4 * δs + |c 0| < u ^ 2 := hgt
               have h2 : |c 0| < u ^ 2 - 4 * δs := by linarith
-              have h3 : (|c t|) ^ 2 ≤ (|c 0|) ^ 2 := by nlinarith [abs_nonneg (c t)]
-              nlinarith [abs_nonneg (c 0)]
+              have hlt1 : (4 * δs + |c 0|) * |c 0| < u ^ 2 * (u ^ 2 - 4 * δs) :=
+                mul_lt_mul'' hgt h2 (by positivity) (abs_nonneg (c 0))
+              have hge1 : |c 0| ^ 2 ≤ (4 * δs + |c 0|) * |c 0| := by
+                linarith [mul_nonneg (by positivity : 0 ≤ 4 * δs) (abs_nonneg (c 0))]
+              linarith
             have hu_le : |u| ≤ Real.sqrt (4 * δs + |c 0|) := by
               rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt hu2_le
-            have hfac_le : 1 - η * g ≤ 2 := by nlinarith
+            have hfac_le : 1 - η * g ≤ 2 := by linarith [(abs_lt.mp (hηg_lt t)).1]
             calc (1 - η * g) * |u|
-                ≤ 2 * Real.sqrt (4 * δs + |c 0|) := by
-                  nlinarith [Real.sqrt_nonneg (4 * δs + |c 0|), abs_nonneg u]
+                ≤ 2 * Real.sqrt (4 * δs + |c 0|) :=
+                  mul_le_mul hfac_le hu_le (abs_nonneg u) (by norm_num)
               _ ≤ Bu := le_max_right _ _
         · rw [hstep_v, abs_mul, abs_of_pos h1p_pos]
           rcases lt_or_ge δ 0 with hneg | hnn
@@ -573,7 +584,7 @@ theorem factoredDup_global_invariant_bounds {p r η : ℝ} (hr : 0 < r) (hrp : r
             _ = 1 * |u| := (one_mul _).symm
             _ ≤ (1 - η * g) * |u| := by nlinarith [abs_nonneg u]
         · have hδ_eq : δ = (u ^ 2 - v ^ 2) / 4 := by
-            rw [show u = (toUV (st t)).1 by rw [huv_eq t], show v = (toUV (st t)).2 by rw [huv_eq t]]
+            dsimp only [u, v]; rw [huv_eq t]
             exact (factoredDup_uv_decoupling p r η (st t)).2.1
           have hu2_gt : 4 * δs ≤ u ^ 2 := by nlinarith [sq_nonneg v]
           have hu_gt : Real.sqrt (4 * δs) ≤ |u| := by
@@ -719,7 +730,7 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
           have h1 : selSigmoid x = (1 + Real.exp (-x))⁻¹ := rfl
           have h2 : 1 - selSigmoid x = Real.exp (-x) / (1 + Real.exp (-x)) := by
             rw [h1]; field_simp [hpos.ne']; ring
-          rw [h1, h2]
+          rw [h2, h1]
           have hratio : (1 + Real.exp (-x))⁻¹ / (Real.exp (-x) / (1 + Real.exp (-x))) =
               Real.exp x := by
             rw [Real.exp_neg]; field_simp [hpos.ne', (Real.exp_pos x).ne']
@@ -742,7 +753,7 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
             · exact h
             · linarith [h 0]
           exact hc_abs_lim.congr (fun t => abs_of_nonneg (hnn t))
-        · exfalso; linarith [heq ▸ hcInf_le]
+        · exfalso; have hle := hcInf_le; rw [← heq, abs_zero] at hle; linarith
         · rw [show cStar = -cInf from if_neg (not_lt.mpr hneg.le)]
           have hnp : ∀ t, c t ≤ 0 := by
             rcases hc_sign with h | h
@@ -898,17 +909,20 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
             calc γlo * (xs - y)
                 = η * xmin * sdMax * (2 * xmin) * (xs - y) := by dsimp only [γlo]; ring
               _ ≤ η * y * (selSigmoid ζ * (1 - selSigmoid ζ)) * (xs + y) * (xs - y) := by
-                  have h1 : xmin ≤ y := hy.1
+                  have h12 : η * xmin * sdMax ≤ η * y * (selSigmoid ζ * (1 - selSigmoid ζ)) :=
+                    mul_le_mul (mul_le_mul_of_nonneg_left hy.1 hη0.le) hsd_ge
+                      hsdMax_pos.le (mul_nonneg hη0.le hy_pos.le)
                   have h2 : 2 * xmin ≤ xs + y := by linarith [hy.1, hxmin_le_xs]
-                  have h3 : 0 ≤ xs - y := by linarith
-                  nlinarith [mul_le_mul h1 hsd_ge hsdMax_pos.le hy_pos.le,
-                    mul_nonneg (mul_nonneg hη0.le hy_pos.le) (le_trans hsdMax_pos.le hsd_ge)]
+                  exact mul_le_mul_of_nonneg_right
+                    (mul_le_mul h12 h2 (by positivity)
+                      (mul_nonneg (mul_nonneg hη0.le hy_pos.le) (le_trans hsdMax_pos.le hsd_ge)))
+                    (by linarith)
               _ = η * y * (selSigmoid ζ * (1 - selSigmoid ζ) * (xs ^ 2 - y ^ 2)) := by ring
           have hhi_diff : η * y * (π - selSigmoid (y ^ 2)) ≤ xs - y := by
             have hd : ∀ z : ℝ, HasDerivAt (fun w : ℝ => selSigmoid (w ^ 2))
                 (selSigmoid (z ^ 2) * (1 - selSigmoid (z ^ 2)) * (2 * z)) z := fun z => by
-              have hp2 : HasDerivAt (fun w : ℝ => w ^ 2) (2 * z) z := by
-                simpa only [Nat.cast_ofNat, pow_one, mul_one] using hasDerivAt_pow 2 z
+              have hp2 : HasDerivAt (fun w : ℝ => w ^ 2) (2 * z) z :=
+                (hasDerivAt_pow 2 z).congr_deriv (by norm_num)
               exact (hasDerivAt_selSigmoid (z ^ 2)).comp z hp2
             obtain ⟨ξ, hξ, hslope⟩ := exists_hasDerivAt_eq_slope (fun w : ℝ => selSigmoid (w ^ 2))
               (fun z => selSigmoid (z ^ 2) * (1 - selSigmoid (z ^ 2)) * (2 * z)) hlt
@@ -923,16 +937,21 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
             have hsd0 : 0 ≤ selSigmoid (ξ ^ 2) * (1 - selSigmoid (ξ ^ 2)) := by
               obtain ⟨h0, h1⟩ := selSigmoid_bounds (ξ ^ 2); exact mul_nonneg h0.le (by linarith)
             have hq := mul_selSigmoid_deriv_le_quarter (sq_nonneg ξ)
-            have hη_lt2 : η < 2 := by nlinarith
+            have hη_lt2 : η < 2 := by
+              have h1 : 1 / π < 2 := by rw [div_lt_iff₀ hπ0]; linarith
+              linarith
             rw [hdiff]
+            have hle1 : y * ξ ≤ ξ ^ 2 := by
+              have := mul_le_mul_of_nonneg_right hξ.1.le hξ_pos.le; linarith
+            have hle2 : y * ξ * (selSigmoid (ξ ^ 2) * (1 - selSigmoid (ξ ^ 2))) ≤ 1 / 4 :=
+              le_trans (mul_le_mul_of_nonneg_right hle1 hsd0) hq
+            have hle3 : 2 * η * (y * ξ * (selSigmoid (ξ ^ 2) * (1 - selSigmoid (ξ ^ 2)))) ≤ 1 := by
+              have := mul_le_mul_of_nonneg_left hle2 (by positivity : 0 ≤ 2 * η); linarith
             calc η * y * (selSigmoid (ξ ^ 2) * (1 - selSigmoid (ξ ^ 2)) * (2 * ξ) * (xs - y))
                 = 2 * η * (y * ξ * (selSigmoid (ξ ^ 2) * (1 - selSigmoid (ξ ^ 2)))) * (xs - y) := by
                   ring
-              _ ≤ 2 * η * (ξ ^ 2 * (selSigmoid (ξ ^ 2) * (1 - selSigmoid (ξ ^ 2)))) * (xs - y) := by
-                  have hle : y * ξ ≤ ξ ^ 2 := by nlinarith [hξ.1]
-                  nlinarith
-              _ ≤ 2 * η * (1 / 4) * (xs - y) := by nlinarith
-              _ ≤ xs - y := by nlinarith
+              _ ≤ 1 * (xs - y) := mul_le_mul_of_nonneg_right hle3 (by linarith)
+              _ = xs - y := one_mul _
           have hfeq : factoredBalStep p r η y - xs =
               -(xs - y - η * y * (π - selSigmoid (y ^ 2))) := by
             dsimp only [factoredBalStep]; ring
@@ -965,11 +984,14 @@ theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp 
               calc γlo * (y - xs)
                   = η * xmin * sdMax * (2 * xmin) * (y - xs) := by dsimp only [γlo]; ring
                 _ ≤ η * y * (selSigmoid ζ * (1 - selSigmoid ζ)) * (y + xs) * (y - xs) := by
-                    have h1 : xmin ≤ y := hy.1
+                    have h12 : η * xmin * sdMax ≤ η * y * (selSigmoid ζ * (1 - selSigmoid ζ)) :=
+                      mul_le_mul (mul_le_mul_of_nonneg_left hy.1 hη0.le) hsd_ge
+                        hsdMax_pos.le (mul_nonneg hη0.le hy_pos.le)
                     have h2 : 2 * xmin ≤ y + xs := by linarith [hy.1, hxmin_le_xs]
-                    have h3 : 0 ≤ y - xs := by linarith
-                    nlinarith [mul_le_mul h1 hsd_ge hsdMax_pos.le hy_pos.le,
-                      mul_nonneg (mul_nonneg hη0.le hy_pos.le) (le_trans hsdMax_pos.le hsd_ge)]
+                    exact mul_le_mul_of_nonneg_right
+                      (mul_le_mul h12 h2 (by positivity)
+                        (mul_nonneg (mul_nonneg hη0.le hy_pos.le) (le_trans hsdMax_pos.le hsd_ge)))
+                      (by linarith)
                 _ = η * y * (selSigmoid ζ * (1 - selSigmoid ζ) * (y ^ 2 - xs ^ 2)) := by ring
             dsimp only [factoredBalStep]; linarith
           have hlower : -ρ * (y - xs) ≤ factoredBalStep p r η y - xs := by
@@ -1103,7 +1125,8 @@ theorem factoredDup_self_balancing_eos_cap {p r η : ℝ} (hr : 0 < r) (hrp : r 
   set SStar : ℝ := Real.sqrt (cStar ^ 2 + 4 * δs ^ 2)
   have hSStar_eq : SStar = αs ^ 2 + ws ^ 2 := by
     dsimp only [SStar, cStar]
-    rw [show (αs ^ 2 - ws ^ 2) ^ 2 + 4 * δs ^ 2 = (αs ^ 2 + ws ^ 2) ^ 2 by rw [← hαw]; ring]
+    rw [show (αs ^ 2 - ws ^ 2) ^ 2 + 4 * δs ^ 2 = (αs ^ 2 + ws ^ 2) ^ 2 by
+      have h : δs = αs * ws := hαw.symm; rw [h]; ring]
     exact Real.sqrt_sq (by positivity)
   have hSStar_pos : 0 < SStar := by
     dsimp only [SStar]; exact Real.sqrt_pos.mpr (by positivity)
@@ -1149,7 +1172,7 @@ theorem factoredDup_self_balancing_eos_cap {p r η : ℝ} (hr : 0 < r) (hrp : r 
     have hr_bd : 2 + γ ≤ η * rSd * rS := by
       have hθsq : θ ^ 2 = (2 + γ) / (η * SStar * (π * (1 - π))) := Real.sq_sqrt (by positivity)
       have heq : 2 + γ = θ ^ 2 * (η * SStar * (π * (1 - π))) := by
-        rw [hθsq]; field_simp [(by linarith : η * SStar * (π * (1 - π)) ≠ 0)]
+        rw [hθsq]; field_simp [hη0.ne', hSStar_pos.ne', hπ0.ne', (by linarith : 1 - π ≠ 0)]
       dsimp only [rSd, rS]; linarith
     have hsd_lt : rSd < π * (1 - π) := by dsimp only [rSd]; nlinarith
     have hS_lt : rS < SStar := by dsimp only [rS]; nlinarith
@@ -1198,10 +1221,11 @@ theorem factoredDup_self_balancing_eos_cap {p r η : ℝ} (hr : 0 < r) (hrp : r 
       have hfac_ge : 2 + γ ≤ η * (selSigmoid ξ * (1 - selSigmoid ξ)) * (S t - η * g t * δ t) := by
         have h1 : η * rSd ≤ η * (selSigmoid ξ * (1 - selSigmoid ξ)) :=
           mul_le_mul_of_nonneg_left hsd_ξ hη0.le
-        have h2 : 0 ≤ η * rSd := by nlinarith
+        have hsd_ξ_nn : 0 ≤ selSigmoid ξ * (1 - selSigmoid ξ) := by
+          obtain ⟨h0, h1s⟩ := selSigmoid_bounds ξ; exact mul_nonneg h0.le (by linarith)
         calc 2 + γ ≤ η * rSd * rS := hr_bd
           _ ≤ η * (selSigmoid ξ * (1 - selSigmoid ξ)) * (S t - η * g t * δ t) :=
-              mul_le_mul h1 hS_ge hrS_pos.le (by linarith)
+              mul_le_mul h1 hS_ge hrS_pos.le (mul_nonneg hη0.le hsd_ξ_nn)
       have hstep := (factoredDup_macro_identities p r η (st t)).2.2.2
       change δ (t + 1) - δ t = -(η * g t) * (S t - η * g t * δ t) at hstep
       have hrew : δ (t + 1) - δs =
@@ -1251,7 +1275,8 @@ theorem factoredDup_critical_imbalance_algebra {π : ℝ} (hπ0 : 0 < π) (hπ1 
   intro ηs γ
   have hπp : 0 < π * (1 - π) := mul_pos hπ0 (by linarith)
   have hsq : ηs ^ 2 * (π * (1 - π)) = 1 := by
-    dsimp only [ηs]; rw [div_pow, one_pow, Real.sq_sqrt hπp.le]; field_simp [hπp.ne']
+    dsimp only [ηs]; rw [div_pow, one_pow, Real.sq_sqrt hπp.le]
+    field_simp [hπ0.ne', (by linarith : 1 - π ≠ 0)]
   have h1 : (1 + ηs * π) * (1 - ηs * (1 - π)) = γ := by dsimp only [γ]; linarith [hsq]
   have h2 : (ηs * π - 1) * (1 + ηs * (1 - π)) = γ := by dsimp only [γ]; linarith [hsq]
   have h3 : (1 / 2 : ℝ) < π → 1 < ηs * π ∧ ηs * (1 - π) < 1 := fun hgt => by
@@ -1313,11 +1338,13 @@ theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
   have hπ0 : 0 < π := div_pos hp hpr
   have hπ1 : π < 1 := (div_lt_one hpr).mpr (by linarith)
   have hπ_gt : (1 / 2 : ℝ) < π := by
-    have : (5 : ℝ) < 10 * ((5 + Real.sqrt 5) / 10) := by linarith [Real.sqrt_nonneg 5]
+    have hs5 : (0 : ℝ) < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
     linarith
-  have hηs_pos : 0 < ηs := by positivity
-  obtain ⟨hηs_sq, ham_ap, hbm_bp, ⟨hηπ_gt1, hη1m_lt1⟩, hγ_gt1⟩ :=
+  have hηs_pos : 0 < ηs := by
+    dsimp only [ηs]; exact div_pos one_pos (Real.sqrt_pos.mpr (mul_pos hπ0 (by linarith)))
+  obtain ⟨_hηs_sq, ham_ap, hbm_bp, hpair_fn, hγ_gt1⟩ :=
     factoredDup_critical_imbalance_algebra hπ0 hπ1
+  obtain ⟨hηπ_gt1, hη1m_lt1⟩ := hpair_fn hπ_gt
   have hγ_gt : 1 < γ := hγ_gt1 hπ_hi
   have hηs_lt_eos : ηs < 1 / (Real.log (p / r) * (π * (1 - π))) :=
     (factoredDup_step_thresholds_lt_eos hr hrp).2.1
@@ -1771,12 +1798,12 @@ private lemma log_three_bounds : (1.08 : ℝ) < Real.log 3 ∧ Real.log 3 < (1.1
   have hb1 : Real.exp (0.08 : ℝ) ≤ 1 + 0.08 + 0.08 ^ 2 / 2 + 0.08 ^ 3 / 6 + |0.08| ^ 4 * (5 / 96) := by
     have h := Real.exp_bound (show |(0.08 : ℝ)| ≤ 1 by norm_num) (n := 4) (by decide)
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial,
-      pow_zero, pow_one, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat] at h
+      pow_zero, pow_one, Nat.cast_one, Nat.cast_mul] at h
     norm_num at h; linarith [(abs_le.mp h).2]
   have hb2 : 1 + 0.12 + 0.12 ^ 2 / 2 + 0.12 ^ 3 / 6 ≤ Real.exp (0.12 : ℝ) := by
     have h := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 0.12) 4
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial,
-      pow_zero, pow_one, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat] at h
+      pow_zero, pow_one, Nat.cast_one, Nat.cast_mul] at h
     norm_num at h; linarith
   have he108 : Real.exp (1.08 : ℝ) < 3 := by
     rw [show (1.08 : ℝ) = 1 + 0.08 by norm_num, Real.exp_add]
@@ -1846,7 +1873,9 @@ theorem m50_self_balancing_vs_blowup_witness :
     have hrad : (999999 : ℝ) ≤ Real.sqrt ((1000 ^ 2 - 1 ^ 2) ^ 2 + 4 * δs ^ 2) := by
       rw [show (999999 : ℝ) = Real.sqrt (999999 ^ 2) from (Real.sqrt_sq (by norm_num)).symm]
       exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg δs])
-    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
+    have hrad' : (999999 : ℝ) * (3 / 16) ≤ Real.sqrt ((1000 ^ 2 - 1 ^ 2) ^ 2 + 4 * δs ^ 2) * (3 / 4 * (1 / 4)) := by linarith
+    linarith
   have hpartA : ∃ αs ws : ℝ,
       αs * ws = δs ∧
       Tendsto stA atTop (𝓝 (αs, ws)) ∧
@@ -1894,10 +1923,10 @@ theorem m50_self_balancing_vs_blowup_witness :
       exact Real.sqrt_lt_sqrt (by norm_num) (by linarith)
     have hxs_hi : xs < (1.07 : ℝ) := by
       rw [show (1.07 : ℝ) = Real.sqrt (1.07 ^ 2) from (Real.sqrt_sq (by norm_num)).symm]
-      exact Real.sqrt_lt_sqrt (by norm_num) (by linarith)
+      exact Real.sqrt_lt_sqrt hδs_pos.le (by linarith)
     have hxs_sq : xs ^ 2 = δs := Real.sq_sqrt hδs_pos.le
     have hsig_1_lo : (0.731 : ℝ) ≤ selSigmoid 1 := by
-      have he1 : Real.exp 1 < (2.7182818286 : ℝ) := Real.exp_one_lt_d9
+      have he1 : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
       have hneg : Real.exp (-1) ≤ (1 : ℝ) / 2.718 := by
         rw [Real.exp_neg, one_div]; exact inv_anti₀ (by norm_num) (by linarith)
       unfold selSigmoid
@@ -1908,7 +1937,7 @@ theorem m50_self_balancing_vs_blowup_witness :
       have hb : Real.exp (0.21 : ℝ) ≤ 1 + 0.21 + 0.21 ^ 2 / 2 + 0.21 ^ 3 / 6 + |0.21| ^ 4 * (5 / 96) := by
         have h := Real.exp_bound (show |(0.21 : ℝ)| ≤ 1 by norm_num) (n := 4) (by decide)
         simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial,
-          pow_zero, pow_one, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat] at h
+          pow_zero, pow_one, Nat.cast_one, Nat.cast_mul] at h
         norm_num at h; linarith [(abs_le.mp h).2]
       have he121 : Real.exp (1.21 : ℝ) ≤ 3.359 := by
         rw [show (1.21 : ℝ) = 1 + 0.21 by norm_num, Real.exp_add]
@@ -1933,11 +1962,19 @@ theorem m50_self_balancing_vs_blowup_witness :
         le_trans hsig_1_lo (selSigmoid_strictMono''.monotone hz2_lo)
       have hs_hi : selSigmoid (z ^ 2) ≤ (0.7706 : ℝ) :=
         le_trans (selSigmoid_strictMono''.monotone hz2_hi) hsig_121_hi
-      have hsd_lo : (0.7706 : ℝ) * (1 - 0.7706) ≤ selSigmoid (z ^ 2) * (1 - selSigmoid (z ^ 2)) := by
-        nlinarith
-      have hsd_hi : selSigmoid (z ^ 2) * (1 - selSigmoid (z ^ 2)) ≤ (0.731 : ℝ) * (1 - 0.731) := by
-        nlinarith
-      rw [abs_le]; constructor <;> nlinarith
+      set s := selSigmoid (z ^ 2)
+      have hsd_lo : (0.7706 : ℝ) * (1 - 0.7706) ≤ s * (1 - s) := by nlinarith only [hs_lo, hs_hi]
+      have hsd_hi : s * (1 - s) ≤ (0.731 : ℝ) * (1 - 0.731) := by nlinarith only [hs_lo, hs_hi]
+      have hterm_lo : 2 * ηs * z ^ 2 * (s * (1 - s)) ≤ 2 * (2.31 : ℝ) * (1.21) * ((0.731) * (1 - 0.731)) := by
+        have h1 : 2 * ηs * z ^ 2 ≤ 2 * (2.31 : ℝ) * 1.21 :=
+          mul_le_mul (by linarith only [hηs_hi]) hz2_hi (by linarith only [hz2_lo]) (by norm_num)
+        exact mul_le_mul h1 hsd_hi (by nlinarith only [hs_lo, hs_hi]) (by norm_num)
+      have hterm_hi : 2 * (2.309 : ℝ) * 1 * ((0.7706) * (1 - 0.7706)) ≤ 2 * ηs * z ^ 2 * (s * (1 - s)) := by
+        have h1 : 2 * (2.309 : ℝ) * 1 ≤ 2 * ηs * z ^ 2 :=
+          mul_le_mul (by linarith only [hηs_lo]) hz2_lo (by norm_num) (by linarith only [hηs_lo])
+        exact mul_le_mul h1 hsd_lo (by norm_num) (by linarith only [h1])
+      rw [abs_le]
+      constructor <;> nlinarith only [hηs_lo, hηs_hi, hs_lo, hs_hi, hterm_lo, hterm_hi]
     have hcontract : ∀ y ∈ Set.Icc (1 : ℝ) (1.1 : ℝ), |f y - xs| ≤ (1 / 4 : ℝ) * |y - xs| := by
       intro y hy
       rcases lt_trichotomy y xs with hlt | rfl | hgt
@@ -2279,7 +2316,7 @@ theorem m50_exact_hyperbola_counterexample :
     (10 : ℝ) ^ 5 < c₀ ∧
     ηc < 1 := by
   intro δs st₀ c₀ ηc
-  have heq : st₀.1 * st₀.2 = Real.log ((3 : ℝ) / 1) := by dsimp only [st₀, δs]; norm_num
+  have heq : st₀.1 * st₀.2 = Real.log ((3 : ℝ) / 1) := by dsimp only [st₀, δs]; rw [div_one]; ring
   have hfix : factoredDupGDStep 3 1 1 st₀ = st₀ :=
     (factoredDup_hyperbola_eos_threshold (p := 3) (r := 1) (η := 1)
       (by norm_num) (by norm_num) heq).1
@@ -2292,9 +2329,9 @@ theorem m50_exact_hyperbola_counterexample :
   have hc0_gt : (10 : ℝ) ^ 5 < c₀ := by dsimp only [c₀, st₀]; nlinarith
   have hηc_lt : ηc < 1 := by
     dsimp only [ηc]
-    have hrad : c₀ ≤ Real.sqrt (c₀ ^ 2 + 4 * δs ^ 2) := by
-      rw [← Real.sqrt_sq (by linarith : 0 ≤ c₀)]
-      exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg δs])
+    have hrad : c₀ ≤ Real.sqrt (c₀ ^ 2 + 4 * δs ^ 2) :=
+      calc c₀ = Real.sqrt (c₀ ^ 2) := (Real.sqrt_sq (by linarith : 0 ≤ c₀)).symm
+        _ ≤ Real.sqrt (c₀ ^ 2 + 4 * δs ^ 2) := Real.sqrt_le_sqrt (by linarith [sq_nonneg δs])
     rw [div_lt_one (by positivity)]; nlinarith
   exact ⟨hiter, hc0_gt, hηc_lt⟩
 
