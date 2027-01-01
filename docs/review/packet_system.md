@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e0a915f`, committed `2027-01-01 10:50:01 +0000`)
-- **Generated**: `2027-01-01 10:54 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 336 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `336` Lean files (`355,118` lines), **`2433`** public `theorem` declarations, **`1794`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=59 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8a758db`, committed `2027-01-01 11:07:29 +0000`)
+- **Generated**: `2027-01-01 11:13 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 337 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `337` Lean files (`357,197` lines), **`2444`** public `theorem` declarations, **`1794`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=51 (Architecture) | `O`=59 (Optimizers) | `D`=53 (Dynamics & Generalization) | `M`=48 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -142,7 +142,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41, D50` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD, `D41` (`283` files, **`3,133` decls**!) exact all-`K` adjacent balance-difference law `w_i g_i - w_{i+1} g_{i+1} = (α_i - p_i) p_i` & end-to-end `K = 3` coupled discrete GD from exact zero `(0, 0, 0)`, AND **`D50` (`330` files, `4,156` decls, `8075/8075` jobs, `8.0s` build, CI `53100279780`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: universal `K`-independent balance-PL (`c²/(2 B²) L ≤ ‖∇L‖₂²`, identical `25/288` across `K = 4, 8, 20`), all-`K` active-front floor (`g_r ≥ c(1 - c)`), conditional all-`K` `C¹` GF `O(K)` capture (`T ≤ 64 B² L(0)`) & `K`-independent `e^{-(t-T)/(8 B²)}` decay → `w_i → 1` (assuming `0 ≤ w_i ≤ B` & weak tail `p_r < 1/2 ⇒ ∀ m ≥ r, p_m ≤ 1`), exact `w(0) = 0` causal ordering `w_{i+1}² ≤ w_i²` & `|p_m| ≤ 1 + √K`; open: discharging `hbound`/`htail` end-to-end from `w(0) = 0` & general `K ≥ 4` discrete fixed-step GD from exact zero. |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | 🟡 PROTOTYPE behavior (✅ SOLID recurrence library) | `D04, D08–D11, D13, D14` — conditional PL decay (assuming `L'(t) ≤ -2μ L(t)`), summable-step stagnation (under total normalized budget `< 1`), WSD noise floor & exact `O(1/n)` / linear cooldown variance recurrences; disc… |
-| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39, D42, D47, D48, D49` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, `D39` isotropic MP double… |
+| **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39, D42, D47, D48, D49, D51` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, `D39` isotropic MP d… |
 | **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37, D36, D43AttnGrok, D45, D46` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a 3-parameter learned-rotation witness (`S⁺ ≡ 0`, pure… |
 | **`M-1`** | `M` | Finite-Width Intrinsic Operator Geometry & Width/Depth Scaling (`μP`) | 🟡 PROTOTYPE | `M01, M11, M30, M33, M35, M37, M37Mahalanobis, M37WidePolarGeneral, M39, M39-R` — dimensionally consistent modular bounds (`M01` isotropic-update scaling — note rank-1 `xxᵀ/n` gives `O(1)` feature change at unit Frobeniu… |
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31, M36` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction, `M31` dynamic WD control, AND **`M36`** coercive energy bounds, exact cross-pattern imba… |
@@ -350,7 +350,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O54`** (5 thms): O54 (`O-2` | `O43 × O52`): — Full `2d`-Dimensional Nonlinear Period-2 Local Attraction Basin (`1 < η z < √5 - …
 - **`O55`** (8 thms): O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀…
 
-#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (52 core modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (53 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -403,6 +403,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D48`** (11 thms): D48 (`D-4` | `D47 × M37` | Reuses `M56`): — Finite-Sample Gaussian Wishart Operator-Norm Concentration & — End…
 - **`D49`** (6 thms): D49 (`D-4` | `D47 × D48`): — Random-Design Gaussian Label-Noise Cross-Term Concentration, — End-to-End Noisy R…
 - **`D50`** (8 thms): D50 (`D-1` | `D38 × D40 × D41`): — Universal `K`-Independent Staircase Balance-PL Inequality, — All-`K` Front-…
+- **`D51`** (11 thms): D51 (`D-4` | `D47 × D48 × D49`): — Finite-Sample Bartlett–Long–Lugosi–Tsigler (2020) `λ = 0` Benign Overfittin…
 
 #### Macro Layer (`M`) — Macroscopic Effective Theory (48 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -2038,6 +2039,175 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `D51` — D51 (`D-4` | `D47 × D48 × D49`): — Finite-Sample Bartlett–Long–Lugosi–Tsigler (2020) `λ = 0` Benign Overfitting — on Genuine Product Gaussian Laws
+*File*: `TheoryLab/NNSubRiemannian/D51FiniteSampleBenignOverfitting.lean` (2079 lines | 11 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem lintegral_exp_weighted_chiSq {q : ℕ} (w : Fin q → ℝ) {t : ℝ}
+    (ht : ∀ j : Fin q, t * w j < 1 / 2) :
+    ∫⁻ z : Fin q → ℝ, ENNReal.ofReal (Real.exp (t * ∑ j : Fin q, w j * z j ^ 2)) ∂stdGaussMeasure q =
+      ENNReal.ofReal (Real.exp (-(1 / 2 : ℝ) * ∑ j : Fin q, Real.log (1 - 2 * t * w j)))
+
+theorem stdGaussMeasure_weighted_chiSq_upper_tail {q : ℕ} (w : Fin q → ℝ) {L x : ℝ}
+    (hL : 0 ≤ L) (hw0 : ∀ j, 0 ≤ w j) (hwL : ∀ j, w j ≤ L) (hx : 0 ≤ x) :
+    let S := ∑ j : Fin q, w j
+    let Q := ∑ j : Fin q, w j ^ 2
+    stdGaussMeasure q {z : Fin q → ℝ |
+      2 * Real.sqrt (Q * x) + 2 * L * x < (∑ j : Fin q, w j * z j ^ 2) - S} ≤
+      ENNReal.ofReal (Real.exp (-x))
+
+theorem stdGaussMeasure_weighted_chiSq_lower_tail {q : ℕ} (w : Fin q → ℝ) {x : ℝ}
+    (hw0 : ∀ j, 0 ≤ w j) (hx : 0 ≤ x) :
+    let S := ∑ j : Fin q, w j
+    let Q := ∑ j : Fin q, w j ^ 2
+    stdGaussMeasure q {z : Fin q → ℝ |
+      (∑ j : Fin q, w j * z j ^ 2) - S < -2 * Real.sqrt (Q * x)} ≤
+      ENNReal.ofReal (Real.exp (-x))
+
+theorem psd_quadForm_upper_tail {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
+    (hB_symm : B.IsSymm) (hB_psd : ∀ v : Fin n → ℝ, 0 ≤ dotProduct v (B.mulVec v))
+    {s : ℝ} (hs : 0 ≤ s) :
+    stdGaussMeasure n {ε : Fin n → ℝ |
+      (1 + 2 * Real.sqrt s + 2 * s) * Matrix.trace B < dotProduct ε (B.mulVec ε)} ≤
+      ENNReal.ofReal (Real.exp (-s))
+
+theorem weighted_wishart_row_gram_conc {n q : ℕ} (hn : 1 ≤ n)
+    (s₂ : Fin q → ℝ) {L₂ s : ℝ} (hL₂ : 0 ≤ L₂) (hs0 : ∀ j, 0 ≤ s₂ j) (hsL : ∀ j, s₂ j ≤ L₂)
+    (hs : 0 ≤ s) :
+    let S_k := ∑ j : Fin q, s₂ j
+    let Q_k := ∑ j : Fin q, s₂ j ^ 2
+    let x := (n : ℝ) * Real.log 9 + s
+    let ε := 2 * (2 * Real.sqrt (Q_k * x) + 2 * L₂ * x)
+    stdGaussMeasure (n * q) {z : Fin (n * q) → ℝ |
+      let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+      ¬ OpNormLe (X₂ * X₂ᵀ - S_k • (1 : Matrix (Fin n) (Fin n) ℝ)) ε} ≤
+      ENNReal.ofReal (2 * Real.exp (-s))
+
+theorem weighted_wishart_row_gram_sandwich {n q : ℕ} (hn : 1 ≤ n)
+    (s₂ : Fin q → ℝ) {L₂ s : ℝ} (hL₂ : 0 ≤ L₂) (hs0 : ∀ j, 0 ≤ s₂ j) (hsL : ∀ j, s₂ j ≤ L₂)
+    (hs : 0 ≤ s) (hrk : 256 * L₂ * ((n : ℝ) * Real.log 9 + s) ≤ ∑ j : Fin q, s₂ j) :
+    let S_k := ∑ j : Fin q, s₂ j
+    stdGaussMeasure (n * q) {z : Fin (n * q) → ℝ |
+      let X₂ := matOfVec n q z * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+      ¬ (∀ v : Fin n → ℝ,
+          (S_k / 2) * euclNormSq v ≤ dotProduct v ((X₂ * X₂ᵀ).mulVec v) ∧
+          dotProduct v ((X₂ * X₂ᵀ).mulVec v) ≤ (3 * S_k / 2) * euclNormSq v)} ≤
+      ENNReal.ofReal (2 * Real.exp (-s))
+
+theorem min_norm_interpolator_exists_unique {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
+    (y : Fin n → ℝ) {c : ℝ} (hc : 0 < c)
+    (hpd : ∀ v : Fin n → ℝ, c * euclNormSq v ≤ dotProduct v ((X * Xᵀ).mulVec v)) :
+    let βhat := Xᵀ.mulVec ((X * Xᵀ)⁻¹.mulVec y)
+    X.mulVec βhat = y ∧
+    ∀ β' : Fin p → ℝ, X.mulVec β' = y →
+      euclNormSq βhat ≤ euclNormSq β' ∧ (euclNormSq β' = euclNormSq βhat → β' = βhat)
+
+theorem woodbury_energy_bound {k : ℕ} (s₁ : Fin k → ℝ) (hs₁ : ∀ j, 0 < s₁ j)
+    {G : Matrix (Fin k) (Fin k) ℝ} {c : ℝ} (hc : 0 < c)
+    (hG : ∀ v : Fin k → ℝ, c * euclNormSq v ≤ dotProduct v (G.mulVec v))
+    (y w : Fin k → ℝ)
+    (heq : let D := Matrix.diagonal (fun j => Real.sqrt (s₁ j))
+           (1 + D * G * D).mulVec y = w) :
+    ∑ j : Fin k, s₁ j * y j ^ 2 ≤ c⁻¹ ^ 2 * ∑ j : Fin k, (s₁ j)⁻¹ * w j ^ 2
+
+theorem blt_deterministic_excess_risk {n k q : ℕ}
+    (s₁ : Fin k → ℝ) (hs₁ : ∀ j, 0 < s₁ j)
+    (s₂ : Fin q → ℝ) (hs₂ : ∀ j, 0 ≤ s₂ j) {L₂ : ℝ} (hL₂ : 0 ≤ L₂) (hs₂L : ∀ j, s₂ j ≤ L₂)
+    (Z₁ : Matrix (Fin n) (Fin k) ℝ) (Z₂ : Matrix (Fin n) (Fin q) ℝ)
+    (β₁ : Fin k → ℝ) (ε : Fin n → ℝ) {σ s₂t sε : ℝ}
+    (hσ : 0 ≤ σ) (hs₂t : 0 ≤ s₂t) (hsε : 0 ≤ sε)
+    (hn : 1 ≤ n)
+    (hZ₁_lo : ∀ v : Fin k → ℝ, ((n : ℝ) / 2) * euclNormSq v ≤ dotProduct v ((Z₁ᵀ * Z₁).mulVec v))
+    (hZ₁_hi : ∀ v : Fin k → ℝ, dotProduct v ((Z₁ᵀ * Z₁).mulVec v) ≤ (3 * (n : ℝ) / 2) * euclNormSq v)
+    (hX₂_sw : let X₂ := Z₂ * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+              let S_k := ∑ j : Fin q, s₂ j
+              ∀ v : Fin n → ℝ,
+                (S_k / 2) * euclNormSq v ≤ dotProduct v ((X₂ * X₂ᵀ).mulVec v) ∧
+                dotProduct v ((X₂ * X₂ᵀ).mulVec v) ≤ (3 * S_k / 2) * euclNormSq v)
+    (hrk : 256 * L₂ * ((n : ℝ) * Real.log 9 + s₂t) ≤ ∑ j : Fin q, s₂ j)
+    (hS_pos : 0 < ∑ j : Fin q, s₂ j)
+    (hspike_noise : let X₂ := Z₂ * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+                    let A₂ := X₂ * X₂ᵀ
+                    euclNormSq (Z₁ᵀ.mulVec (A₂⁻¹.mulVec ε)) ≤
+                      (6 * (n : ℝ) / (∑ j : Fin q, s₂ j) ^ 2) *
+                        ((k : ℝ) + 2 * Real.sqrt ((k : ℝ) * sε) + 2 * sε))
+    (htail_tr : ∑ i : Fin n, ∑ j : Fin q, s₂ j ^ 2 * (Z₂ i j) ^ 2 ≤
+                  2 * (n : ℝ) * (∑ j : Fin q, s₂ j ^ 2) + 3 * L₂ ^ 2 * s₂t)
+    (htail_noise : let X₂ := Z₂ * Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+                   let A := X₂ * X₂ᵀ + (Z₁ * Matrix.diagonal (fun j => Real.sqrt (s₁ j))) *
+                              (Z₁ * Matrix.diagonal (fun j => Real.sqrt (s₁ j)))ᵀ
+                   let B := A⁻¹ * (X₂ * Matrix.diagonal s₂ * X₂ᵀ) * A⁻¹
+                   dotProduct ε (B.mulVec ε) ≤ (1 + 2 * Real.sqrt sε + 2 * sε) * Matrix.trace B) :
+    let S_k := ∑ j : Fin q, s₂ j
+    let Q_k := ∑ j : Fin q, s₂ j ^ 2
+    let D₁ := Matrix.diagonal (fun j => Real.sqrt (s₁ j))
+    let D₂ := Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+    let X₁ := Z₁ * D₁
+    let X₂ := Z₂ * D₂
+    let A := X₂ * X₂ᵀ + X₁ * X₁ᵀ
+    let y := X₁.mulVec β₁ + σ • ε
+    let b₁ := X₁ᵀ.mulVec (A⁻¹.mulVec y) - β₁
+    let b₂ := X₂ᵀ.mulVec (A⁻¹.mulVec y)
+    X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y ∧
+    (∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ≤
+      20 * (S_k ^ 2 / (n : ℝ) ^ 2) * (∑ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2) +
+      σ ^ 2 * (108 * ((k : ℝ) + 2 * Real.sqrt ((k : ℝ) * sε) + 2 * sε) / (n : ℝ) +
+        8 * (1 + 2 * Real.sqrt sε + 2 * sε) * (2 * (n : ℝ) * Q_k + 3 * L₂ ^ 2 * s₂t) / S_k ^ 2)
+
+theorem blt_finite_sample_benign_overfitting {n k q : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
+    (s₁ : Fin k → ℝ) (hs₁ : ∀ j, 0 < s₁ j)
+    (s₂ : Fin q → ℝ) (hs₂ : ∀ j, 0 ≤ s₂ j) {L₂ : ℝ} (hL₂ : 0 ≤ L₂) (hs₂L : ∀ j, s₂ j ≤ L₂)
+    (β₁ : Fin k → ℝ) {σ s₁t s₂t sε : ℝ}
+    (hσ : 0 ≤ σ) (hs₁t : 0 ≤ s₁t) (hs₂t : 0 ≤ s₂t) (hsε : 0 ≤ sε)
+    (hn_spikes : 256 * ((k : ℝ) * Real.log 9 + s₁t) ≤ (n : ℝ))
+    (hrk : 256 * L₂ * ((n : ℝ) * Real.log 9 + s₂t) ≤ ∑ j : Fin q, s₂ j)
+    (hS_pos : 0 < ∑ j : Fin q, s₂ j) :
+    let μ := (stdGaussMeasure (n * k)).prod ((stdGaussMeasure (n * q)).prod (stdGaussMeasure n))
+    let S_k := ∑ j : Fin q, s₂ j
+    let Q_k := ∑ j : Fin q, s₂ j ^ 2
+    let D₁ := Matrix.diagonal (fun j => Real.sqrt (s₁ j))
+    let D₂ := Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+    μ {ω : (Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ) |
+      let Z₁ := matOfVec n k ω.1
+      let Z₂ := matOfVec n q ω.2.1
+      let ε := ω.2.2
+      let X₁ := Z₁ * D₁
+      let X₂ := Z₂ * D₂
+      let A := X₂ * X₂ᵀ + X₁ * X₁ᵀ
+      let y := X₁.mulVec β₁ + σ • ε
+      let b₁ := X₁ᵀ.mulVec (A⁻¹.mulVec y) - β₁
+      let b₂ := X₂ᵀ.mulVec (A⁻¹.mulVec y)
+      IsUnit A ∧
+      X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y ∧
+      (∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ≤
+        20 * (S_k ^ 2 / (n : ℝ) ^ 2) * (∑ j : Fin k, (s₁ j)⁻¹ * β₁ j ^ 2) +
+        σ ^ 2 * (108 * ((k : ℝ) + 2 * Real.sqrt ((k : ℝ) * sε) + 2 * sε) / (n : ℝ) +
+          8 * (1 + 2 * Real.sqrt sε + 2 * sε) * (2 * (n : ℝ) * Q_k + 3 * L₂ ^ 2 * s₂t) / S_k ^ 2)} ≥
+      1 - ENNReal.ofReal (2 * Real.exp (-s₁t) + 3 * Real.exp (-s₂t) + 2 * Real.exp (-sε))
+
+theorem d51_benign_overfitting_witness :
+    let n : ℕ := 2000
+    let k : ℕ := 1
+    let q : ℕ := 2000000
+    let s₁ : Fin k → ℝ := fun _ => 1
+    let s₂ : Fin q → ℝ := fun _ => (1 : ℝ) / 2000000
+    let β₁ : Fin k → ℝ := fun _ => 1
+    let μ := (stdGaussMeasure (n * k)).prod ((stdGaussMeasure (n * q)).prod (stdGaussMeasure n))
+    let D₁ := Matrix.diagonal (fun j => Real.sqrt (s₁ j))
+    let D₂ := Matrix.diagonal (fun j => Real.sqrt (s₂ j))
+    (0 : ℝ) < 1 - 7 * Real.exp (-2) ∧
+    μ {ω : (Fin (n * k) → ℝ) × (Fin (n * q) → ℝ) × (Fin n → ℝ) |
+      let Z₁ := matOfVec n k ω.1; let Z₂ := matOfVec n q ω.2.1; let ε := ω.2.2
+      let X₁ := Z₁ * D₁; let X₂ := Z₂ * D₂; let A := X₂ * X₂ᵀ + X₁ * X₁ᵀ
+      let y := X₁.mulVec β₁ + (1 : ℝ) • ε
+      let b₁ := X₁ᵀ.mulVec (A⁻¹.mulVec y) - β₁; let b₂ := X₂ᵀ.mulVec (A⁻¹.mulVec y)
+      IsUnit A ∧
+      X₁.mulVec (X₁ᵀ.mulVec (A⁻¹.mulVec y)) + X₂.mulVec (X₂ᵀ.mulVec (A⁻¹.mulVec y)) = y ∧
+      (∑ j : Fin k, s₁ j * b₁ j ^ 2 + ∑ j : Fin q, s₂ j * b₂ j ^ 2) ≤ 1} ≥
+      ENNReal.ofReal (1 - 7 * Real.exp (-2))
+
+```
+
 ### `M44` — M44 (`M-5` | `M40 × C01 × A04 × O03`): — Dynamic Duplicate-Token Conflicting-Target Induction-Head GD: — Finite Bayes Equilibrium `δ* = log(p/r)`, Sharp `η = 8` Period-2 EoS Cycle,
 *File*: `TheoryLab/NNSubRiemannian/M44DynamicDuplicateTokenAndEoS.lean` (542 lines | 10 theorems, 2 lemmas, 4 defs)
 
@@ -2108,83 +2278,5 @@ theorem m44_dynamic_dup_token_witness :
     (let a := fun t : ℕ => (dupDistractorSymStep 2 1)^[t] 0
      Tendsto a atTop atTop ∧
      ∀ t : ℕ, Real.log (1 + 2 / (2 * Real.exp (a t))) ≤ 4 / ((t : ℝ) + 1))
-
-```
-
-### `A51` — A51 (`A-5` | `A42 × A50`): — Jointly Evolving 4-Parameter Coupled Soft-Gate MoE `(r₀, β, w₀, w₁)`, — Global Discrete-GD Convergence (Incl. `β₀ = 0` & `w₀ = w₁ = 0` Escape), — Exact
-*File*: `TheoryLab/NNSubRiemannian/A51CoupledSoftGateMoEAndRate.lean` (820 lines | 9 theorems, 15 lemmas, 7 defs)
-
-**Definitions**: `gateT`, `softMoeGradR`, `softMoeGradB`, `softMoeGradW0`, `softMoeGradW1`, `softMoeGDStep`, `softMoeGDIter`
-
-```lean
-theorem softMoeSwitchLoss_sd_eq (r0 β s d : ℝ) :
-    let tp := gateT (r0 + β)
-    let tm := gateT (r0 - β)
-    softMoeSwitchLoss r0 β (s + d) (s - d) =
-      (1 / 4 : ℝ) * (s + d * tp - 1) ^ 2 +
-      (1 / 4 : ℝ) * (s + d * tm + 1) ^ 2 +
-      (1 / 4 : ℝ) * d ^ 2 * ((1 - tp ^ 2) + (1 - tm ^ 2))
-
-theorem hasDerivAt_softMoe_all4 (r0 β w0 w1 : ℝ) :
-    HasDerivAt (fun r => softMoeSwitchLoss r β w0 w1) (softMoeGradR r0 β w0 w1) r0 ∧
-    HasDerivAt (fun b => softMoeSwitchLoss r0 b w0 w1) (softMoeGradB r0 β w0 w1) β ∧
-    HasDerivAt (fun u => softMoeSwitchLoss r0 β u w1) (softMoeGradW0 r0 β w0 w1) w0 ∧
-    HasDerivAt (fun v => softMoeSwitchLoss r0 β w0 v) (softMoeGradW1 r0 β w0 w1) w1
-
-theorem softMoe_beta_grad_strict_neg_all_bias (r0 β w0 w1 : ℝ)
-    (hd : w1 < w0) (hs : |w0 + w1| < 2) :
-    softMoeGradB r0 β w0 w1 < 0
-
-theorem softMoe_bias_self_corrects {r0 β w : ℝ} (hr : 0 < r0) (hβ : 0 < β) (hw : 0 < w) :
-    0 < softMoeGradR r0 β w (-w) ∧ softMoeGradB r0 β w (-w) < 0
-
-theorem softMoe_saddle_curvature :
-    softMoeSwitchLoss 0 0 0 0 = 1 / 2 ∧
-    softMoeGradR 0 0 0 0 = 0 ∧ softMoeGradB 0 0 0 0 = 0 ∧
-    softMoeGradW0 0 0 0 0 = 0 ∧ softMoeGradW1 0 0 0 0 = 0 ∧
-    ∀ ε : ℝ, 0 < ε →
-      softMoeSwitchLoss 0 ε (gateT ε) (-gateT ε) < 1 / 2 ∧
-      1 / 2 < softMoeSwitchLoss 0 (-ε) (gateT ε) (-gateT ε)
-
-theorem softMoeGDStep_symm_invariance (η β₀ d₀ : ℝ) (k : ℕ) :
-    let st := softMoeGDIter η (0, β₀, d₀, -d₀) k
-    st.1 = 0 ∧ st.2.2.2 = -st.2.2.1
-
-theorem softMoe_gd_global_conv {η β₀ d₀ : ℝ}
-    (hη0 : 0 < η) (hη2 : η < 2) (hβ0 : 0 ≤ β₀) (hd0 : 0 ≤ d₀) (hne : β₀ ≠ 0 ∨ d₀ ≠ 0) :
-    let traj := softMoeGDIter η (0, β₀, d₀, -d₀)
-    (∀ k, (traj k).1 = 0 ∧ (traj k).2.2.2 = -(traj k).2.2.1) ∧
-    (∀ k, 0 ≤ (traj k).2.1 ∧ 0 ≤ (traj k).2.2.1) ∧
-    Monotone (fun k => (traj k).2.1) ∧
-    Tendsto (fun k => (traj k).2.1) atTop atTop ∧
-    Tendsto (fun k => gateT (traj k).2.1) atTop (nhds 1) ∧
-    Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
-    Tendsto (fun k => (traj k).2.2.2) atTop (nhds (-1)) ∧
-    Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)
-
-theorem softMoe_gd_two_sided_inv_k_rate {η β₀ d₀ : ℝ}
-    (hη0 : 0 < η) (hηh : η ≤ 1 / 2) (hβ0 : 0 ≤ β₀) (hd0 : 0 ≤ d₀) (hd1 : d₀ ≤ 1)
-    (hne : β₀ ≠ 0 ∨ d₀ ≠ 0) :
-    let traj := softMoeGDIter η (0, β₀, d₀, -d₀)
-    let a₀ := (1 + Real.exp β₀) / 2
-    (∀ k : ℕ, 1 / (a₀ + 2 * η * (k : ℝ)) ≤ 1 - gateT (traj k).2.1 ∧
-      1 / (2 * (a₀ + 2 * η * (k : ℝ))) ≤
-        softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) ∧
-    (∃ C > 0, ∀ k : ℕ,
-      1 - gateT (traj k).2.1 ≤ C / ((k : ℝ) + 1) ∧
-      softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2 ≤ C / ((k : ℝ) + 1))
-
-theorem a51_coupled_soft_moe_witness :
-    (let traj := softMoeGDIter (1 / 2) (0, 0, 1 / 2, -(1 / 2))
-     Tendsto (fun k => (traj k).2.1) atTop atTop ∧
-     Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0) ∧
-     (∀ k : ℕ, 1 / (2 + 2 * (k : ℝ)) ≤
-       softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) ∧
-     (∃ C > 0, ∀ k : ℕ,
-       softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2 ≤ C / ((k : ℝ) + 1))) ∧
-    (let traj := softMoeGDIter 1 (0, 1, 0, 0)
-     Tendsto (fun k => (traj k).2.2.1) atTop (nhds 1) ∧
-     Tendsto (fun k => softMoeSwitchLoss (traj k).1 (traj k).2.1 (traj k).2.2.1 (traj k).2.2.2) atTop (nhds 0)) ∧
-    (0 < softMoeGradR 100 1 (1 / 2) (-(1 / 2)) ∧ softMoeGradB 100 1 (1 / 2) (-(1 / 2)) < 0)
 
 ```

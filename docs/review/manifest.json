@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "e0a915f",
-  "commit_date": "2027-01-01 10:50:01 +0000",
-  "generated_at": "2027-01-01 10:54 UTC",
+  "commit_sha": "8a758db",
+  "commit_date": "2027-01-01 11:07:29 +0000",
+  "generated_at": "2027-01-01 11:13 UTC",
   "integrity_passed": true,
-  "total_lean_files": 336,
-  "total_lines": 355118,
-  "total_theorems": 2433,
+  "total_lean_files": 337,
+  "total_lines": 357197,
+  "total_theorems": 2444,
   "total_lemmas": 1794,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 51,
     "O": 59,
-    "D": 52,
+    "D": 53,
     "M": 48
   },
   "recent_modules": [
+    {
+      "id": "D51",
+      "title": "D51 (`D-4` | `D47 × D48 × D49`): — Finite-Sample Bartlett–Long–Lugosi–Tsigler (2020) `λ = 0` Benign Overfitting — on Genuine Product Gaussian Laws",
+      "theorems": 11,
+      "file": "TheoryLab/NNSubRiemannian/D51FiniteSampleBenignOverfitting.lean"
+    },
     {
       "id": "M44",
       "title": "M44 (`M-5` | `M40 × C01 × A04 × O03`): — Dynamic Duplicate-Token Conflicting-Target Induction-Head GD: — Finite Bayes Equilibrium `δ* = log(p/r)`, Sharp `η = 8` Period-2 EoS Cycle,",
@@ -71,26 +77,20 @@
       "title": "O53 (`O-3` | `O42 × O38`): — `ε = 0` SignGD Non-Commuting Absorbing Ball & Period-2 Cycle, — Reddi–Kale–Kumar (2018) Non-Delayed Adam Failure vs. `AMSGrad` Rescue, — and Global Non",
       "theorems": 8,
       "file": "TheoryLab/NNSubRiemannian/O53StochasticAMSGradRKKAndSignGD.lean"
-    },
-    {
-      "id": "A49",
-      "title": "A49 (`A-4` | `A48`): — `SwiGLU` Conditional-Selection Sign-Asymmetry Dichotomy, — Phase-0 Escape from `s₀ = 0` (`∀ c₀ > 0, s₀ ≥ 0`), and Wrong-Sign `L > 1/8` Linear-Collapse Trap",
-      "theorems": 7,
-      "file": "TheoryLab/NNSubRiemannian/A49SwiGLUSignDichotomyAndPhase0.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 209.8,
-      "est_tokens": 59812
+      "size_kb": 215.8,
+      "est_tokens": 61336
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 26.9,
-      "est_tokens": 7541
+      "size_kb": 32.9,
+      "est_tokens": 9060
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 252.8,
-      "est_tokens": 68882
+      "size_kb": 262.9,
+      "est_tokens": 71548
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1408.0,
-      "est_tokens": 384172
+      "size_kb": 1418.0,
+      "est_tokens": 386838
     }
   }
 }
