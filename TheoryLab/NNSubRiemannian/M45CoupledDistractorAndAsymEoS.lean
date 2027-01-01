@@ -309,6 +309,7 @@ lemma affine_inv_t_general {a : ℕ → ℝ} {q C B : ℝ} {K0 : ℕ}
         have hqk : 2 ≤ q * (k : ℝ) := ((div_le_iff₀ hq0).mp hk_ceil).trans_eq (mul_comm _ _)
         nlinarith [hCa_pos, hq0]
 
+set_option maxHeartbeats 800000 in
 /-- **Global Coupled 2-Variable `(a₁, a₂)` Distractor GD Convergence & Exact `O(1/t)` Excess Risk**:
 For ALL `p, r, M > 0`, ALL **`0 < η ≤ 2`**, and ALL asymmetric initializations **`(a₁⁰, a₂⁰) ∈ ℝ²`**:
 1. Monotone loss descent `L_{t+1} ≤ L_t`;
@@ -362,7 +363,7 @@ theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
   have hδ_bdd : ∀ t : ℕ, |δ t| ≤ D := fun t => by
     have hdecomp := dupDistractorCE_decomp hp hr hM.le (st t).1 (st t).2
     have hpen_nn : 0 ≤ Real.log (1 + M / (Real.exp (st t).1 + Real.exp (st t).2)) :=
-      Real.log_nonneg (by positivity : 1 ≤ 1 + M / (Real.exp (st t).1 + Real.exp (st t).2))
+      Real.log_nonneg (by linarith [div_nonneg hM.le (by positivity : 0 ≤ Real.exp (st t).1 + Real.exp (st t).2)])
     have hco := dupLogitCE_coercive hp hr (δ t)
     have hbd : min π (1 - π) * |δ t| ≤ L 0 := by dsimp only [L] at hL_le0; linarith [hL_le0 t]
     exact (le_div_iff₀' hmin_pos).mpr hbd
@@ -767,5 +768,3 @@ theorem m45_coupled_distractor_witness :
   exact ⟨heos.1, heos.2.1.congr_deriv (by norm_num), by norm_num⟩
 
 end TheoryLab.NNSubRiemannian.M45CoupledDistractor
-
-

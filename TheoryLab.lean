@@ -341,3 +341,4 @@ import TheoryLab.NNSubRiemannian.M44DynamicDuplicateTokenAndEoS
 import TheoryLab.NNSubRiemannian.D51FiniteSampleBenignOverfitting
 import TheoryLab.NNSubRiemannian.O56ImportanceSamplingSVRG
 import TheoryLab.NNSubRiemannian.A52OffManifoldSoftGateMoE
+import TheoryLab.NNSubRiemannian.M45CoupledDistractorAndAsymEoS
