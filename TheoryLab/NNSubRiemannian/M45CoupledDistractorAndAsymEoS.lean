@@ -145,10 +145,7 @@ theorem dupDistractorCE_smooth_step {p r M η : ℝ} (hp : 0 < p) (hr : 0 < r) (
         simpa using ((hasDerivAt_id t).mul_const v₁).const_add a₁
       have hl2 : HasDerivAt (fun s : ℝ => a₂ + s * v₂) v₂ t := by
         simpa using ((hasDerivAt_id t).mul_const v₂).const_add a₂
-      have he1 : HasDerivAt (fun s : ℝ => Real.exp (a₁ + s * v₁)) (Real.exp (a₁ + t * v₁) * v₁) t :=
-        (Real.hasDerivAt_exp (a₁ + t * v₁)).comp t hl1
-      have he2 : HasDerivAt (fun s : ℝ => Real.exp (a₂ + s * v₂)) (Real.exp (a₂ + t * v₂) * v₂) t :=
-        (Real.hasDerivAt_exp (a₂ + t * v₂)).comp t hl2
+      have he1 := hl1.exp; have he2 := hl2.exp
       have hlog := ((he1.add he2).add_const M).log (hZ t).ne'
       refine ((hlog.sub (hl1.const_mul π)).sub (hl2.const_mul (1 - π))).congr_deriv ?_
       dsimp only [φ', q1t, q2t, distQ1, distQ2]
@@ -162,10 +159,7 @@ theorem dupDistractorCE_smooth_step {p r M η : ℝ} (hp : 0 < p) (hr : 0 < r) (
         simpa using ((hasDerivAt_id t).mul_const v₁).const_add a₁
       have hl2 : HasDerivAt (fun s : ℝ => a₂ + s * v₂) v₂ t := by
         simpa using ((hasDerivAt_id t).mul_const v₂).const_add a₂
-      have he1 : HasDerivAt (fun s : ℝ => Real.exp (a₁ + s * v₁)) (Real.exp (a₁ + t * v₁) * v₁) t :=
-        (Real.hasDerivAt_exp (a₁ + t * v₁)).comp t hl1
-      have he2 : HasDerivAt (fun s : ℝ => Real.exp (a₂ + s * v₂)) (Real.exp (a₂ + t * v₂) * v₂) t :=
-        (Real.hasDerivAt_exp (a₂ + t * v₂)).comp t hl2
+      have he1 := hl1.exp; have he2 := hl2.exp
       have hdZ := (he1.add he2).add_const M
       have hq1 : HasDerivAt q1t (q1t t * v₁ - q1t t * (q1t t * v₁ + q2t t * v₂)) t :=
         (he1.div hdZ (hZ t).ne').congr_deriv (by
@@ -173,7 +167,7 @@ theorem dupDistractorCE_smooth_step {p r M η : ℝ} (hp : 0 < p) (hr : 0 < r) (
           have halg : ∀ e1 e2 : ℝ, e1 + e2 + M ≠ 0 →
               (e1 * v₁ * (e1 + e2 + M) - e1 * (e1 * v₁ + e2 * v₂)) / (e1 + e2 + M) ^ 2 =
               e1 / (e1 + e2 + M) * v₁ - e1 / (e1 + e2 + M) * (e1 / (e1 + e2 + M) * v₁ + e2 / (e1 + e2 + M) * v₂) :=
-            fun e1 e2 h => by field_simp [h]; ring
+            fun e1 e2 h => by field_simp [h]
           exact halg _ _ (hZ t).ne')
       have hq2 : HasDerivAt q2t (q2t t * v₂ - q2t t * (q1t t * v₁ + q2t t * v₂)) t :=
         (he2.div hdZ (hZ t).ne').congr_deriv (by
@@ -181,7 +175,7 @@ theorem dupDistractorCE_smooth_step {p r M η : ℝ} (hp : 0 < p) (hr : 0 < r) (
           have halg : ∀ e1 e2 : ℝ, e1 + e2 + M ≠ 0 →
               (e2 * v₂ * (e1 + e2 + M) - e2 * (e1 * v₁ + e2 * v₂)) / (e1 + e2 + M) ^ 2 =
               e2 / (e1 + e2 + M) * v₂ - e2 / (e1 + e2 + M) * (e1 / (e1 + e2 + M) * v₁ + e2 / (e1 + e2 + M) * v₂) :=
-            fun e1 e2 h => by field_simp [h]; ring
+            fun e1 e2 h => by field_simp [h]
           exact halg _ _ (hZ t).ne')
       exact (((hq1.sub_const π).mul_const v₁).add ((hq2.sub_const (1 - π)).mul_const v₂)).congr_deriv
         (by dsimp only [φ'']; ring)
@@ -236,7 +230,7 @@ noncomputable def dupDist2DStep (p r M η : ℝ) (st : ℝ × ℝ) : ℝ × ℝ 
    st.2 - η * (distQ2 M st.1 st.2 - (1 - π)))
 
 /-- Exact sum/difference update equations for `s = a₁ + a₂` and `δ = a₁ - a₂`. -/
-lemma dupDist2DStep_sd {p r M : ℝ} (hp : 0 < p) (hr : 0 < r) (hM : 0 ≤ M) (η a₁ a₂ : ℝ) :
+lemma dupDist2DStep_sd {p r M : ℝ} (_hp : 0 < p) (_hr : 0 < r) (hM : 0 ≤ M) (η a₁ a₂ : ℝ) :
     let π := p / (p + r)
     let st' := dupDist2DStep p r M η (a₁, a₂)
     let qM := distQM M a₁ a₂
@@ -510,7 +504,10 @@ theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
       have h2 : M ≤ 2 * αs * Cq :=
         ((div_le_iff₀ (by positivity : 0 < 2 * αs)).mp ((le_max_right _ _).trans (le_max_right _ _))).trans_eq (by ring)
       have h3 : M * ((T0 : ℝ) + 1) ≤ 2 * Cq := by
-        linarith [(le_max_left (M * ((T0 : ℝ) + 1) / 2) (M / (2 * αs))).trans (le_max_right _ _)]
+        have hle : M * ((T0 : ℝ) + 1) / 2 ≤ Cq :=
+          (le_max_left (M * ((T0 : ℝ) + 1) / 2) (M / (2 * αs))).trans
+            (le_max_right (M / (2 * Real.exp (s 0 / 2)) * ((T0 : ℝ) + 1)) _)
+        linarith
       push_cast; nlinarith
   have hqM_ub : ∀ t : ℕ, distQM M (st t).1 (st t).2 ≤ Cq / ((t : ℝ) + 1) := fun t =>
     (div_le_div_of_nonneg_left hM.le (by positivity) (by linarith : Real.exp (st t).1 + Real.exp (st t).2 ≤
@@ -702,10 +699,11 @@ theorem dupDistractor2D_gd_global_conv_and_rate {p r M η : ℝ}
       linarith [(distQ_props hM.le (st t).1 (st t).2).2.2.2]
     rw [heq]; simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub hqM_lim).sub hq1_lim
   have hL_lim : Tendsto L atTop (𝓝 (binEntropy π)) := by
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (by simpa using (tendsto_const_nhds (x := binEntropy π)).add
-        ((tendsto_const_nhds (x := Ctot)).div_atTop
-          (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)))
+    have hhi : Tendsto (fun t : ℕ => binEntropy π + Ctot / ((t : ℝ) + 1)) atTop (𝓝 (binEntropy π)) := by
+      have h0 : Tendsto (fun t : ℕ => Ctot / ((t : ℝ) + 1)) atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+      simpa using h0.const_add (binEntropy π)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hhi
       (fun t => (dupDistractorCE_no_finite_min hp hr hM (st t).1 (st t).2).le)
       (fun t => by linarith [(hrate t).2])
   have hflip : r < p → ∃ T : ℕ, ∀ t ≥ T, (st t).2 < (st t).1 := fun hlt => by
