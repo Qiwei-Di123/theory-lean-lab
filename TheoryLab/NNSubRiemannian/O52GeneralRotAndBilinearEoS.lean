@@ -393,7 +393,7 @@ theorem noncyclic_geom_mean_not_sufficient_witness :
     | succ k ih =>
       rw [pow_succ', ← Matrix.mulVec_mulVec, ih]
       ext i; fin_cases i <;>
-        simp [M, genMonoMat, lam, R, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
+        simp [M, genMonoMat, lam, R, Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring
   have hnorm : ∀ k : ℕ, dotProduct ((M ^ k).mulVec ![1, 0, 0]) ((M ^ k).mulVec ![1, 0, 0]) =
       (9 / 4 : ℝ) ^ k := fun k => by
     rw [hmul k]; simp [dotProduct, Fin.sum_univ_three]; rw [← mul_pow]; norm_num
@@ -801,16 +801,14 @@ theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : �
     -- Find largest `k ≥ K` with `idx k ≤ t` (then `t = idx k` or `t = idx k + 1` with `|R t| ≤ 2 * x k`!)
     have hmem : ∀ s : ℕ, idx K ≤ s → ∃ k : ℕ, K ≤ k ∧ (s = idx k ∨ s = idx k + 1) := by
       intro s hs
-      classical
-      have hbd : ∃ n : ℕ, s < idx n := ⟨s + 1, by have := hidx_ge (s + 1); omega⟩
-      let m := Nat.find hbd
-      have hm_gt : s < idx m := Nat.find_spec hbd
+      obtain ⟨m, hm_gt, hm_min⟩ := (Nat.lt_wfRel.wf).has_min {n : ℕ | s < idx n}
+        ⟨s + 1, by have := hidx_ge (s + 1); omega⟩
       have hm_pos : 0 < m := by
         by_contra h0; push_neg at h0
         have : m = 0 := Nat.le_zero.mp h0
         rw [this] at hm_gt; dsimp only [idx] at hm_gt; omega
-      have hprev : idx (m - 1) ≤ s := by
-        have := Nat.find_min hbd (Nat.sub_lt hm_pos one_pos); omega
+      have hprev : idx (m - 1) ≤ s :=
+        not_lt.mp fun hlt => hm_min (m - 1) hlt (Nat.sub_lt hm_pos one_pos)
       have hKm : K ≤ m - 1 := by
         by_contra hlt; push_neg at hlt
         have hle1 : m ≤ K := by omega
@@ -931,7 +929,8 @@ theorem bilinear_super_eos_no_nonzero_conv {d : ℕ} {η z : ℝ}
         exact (mul_le_mul_of_nonneg_right hle (abs_nonneg _)).trans hr_δ
       have h1' : 2 * (η * z) - 2 * η * |bilinearRes z p.1 p.2| ≤ η * bilinearSharp p.1 p.2 := by
         linarith
-      dsimp only [δ]; linarith
+      have hδ_def : 4 * δ = η * z - 1 := by dsimp only [δ]; ring
+      linarith
     have hrem_bd : |η ^ 2 * bilinearRes z p.1 p.2 * (bilinearRes z p.1 p.2 + z)| ≤ δ := by
       have h1 : |bilinearRes z p.1 p.2 + z| ≤ 2 * z := by
         have := abs_le.mp hr_z; rw [abs_of_nonneg (by linarith)]; linarith
@@ -974,6 +973,7 @@ theorem bilinear_super_eos_no_nonzero_conv {d : ℕ} {η z : ℝ}
   obtain ⟨k, hk⟩ := (tendsto_atTop_atTop.mp htend) ε
   linarith [hk k le_rfl, habs_lt (T + k) (by omega), hgeom k]
 
+set_option maxHeartbeats 400000 in
 /-- **Exact Closed-Form Balanced Period-2 EoS Cycle (`∀ d ≥ 1, η z > 1`)**:
 For EVERY `μ = η z > 1`, the two roots `u₁, u₂` of `t² - (μ + 1) t + 1 = 0` (`u₁ + u₂ = μ + 1`,
 `u₁ u₂ = 1`, `u₁ > μ > 1 > u₂ > 0`) give an exact **balanced (`a = b`) period-2 cycle** on
@@ -1097,8 +1097,9 @@ theorem bilinear_super_eos_exact_period2_cycle {d : ℕ} {η z : ℝ}
     have hr2_eq : u₂ - μ = 1 - u₁ := by linarith
     have hμ_lt : μ < 3 / 2 := by
       have hs5 : Real.sqrt 5 < 5 / 2 := by
-        rw [show (5 / 2 : ℝ) = Real.sqrt (25 / 4) by
-          rw [Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)]; norm_num]
+        have hsq5 : Real.sqrt (25 / 4 : ℝ) = 5 / 2 := by
+          rw [Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)]; norm_num
+        rw [← hsq5]
         exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
       linarith
     have h1_lt : 0 < u₁ - μ := by linarith
@@ -1108,19 +1109,27 @@ theorem bilinear_super_eos_exact_period2_cycle {d : ℕ} {η z : ℝ}
       have hΔ_lt : Δ < 3 / 2 := by
         have hdsq : Δ ^ 2 < (3 / 2 : ℝ) ^ 2 := by
           rw [hΔ_sq]
-          have := mul_lt_mul (show μ - 1 < 1 / 2 by linarith) (show μ + 3 ≤ 9 / 2 by linarith)
-            (by linarith : 0 < μ + 3) (by norm_num)
-          linarith
+          calc (μ - 1) * (μ + 3)
+              < (1 / 2) * (μ + 3) := mul_lt_mul_of_pos_right (by linarith) (by linarith)
+            _ < (1 / 2) * (9 / 2) := by linarith
+            _ = (3 / 2) ^ 2 := by norm_num
         exact lt_of_sq_lt_sq hdsq (by norm_num)
       have hu1_lt2 : u₁ < 2 := by dsimp only [u₁]; linarith
       exact ⟨by linarith, by linarith⟩
     have hf1 : (1 - (u₁ - μ) ^ 2) ^ 2 < 1 := by
       have hs1_pos : 0 < (u₁ - μ) ^ 2 := sq_pos_of_pos h1_lt
       have hs1_lt : (u₁ - μ) ^ 2 < 1 := by
-        have := mul_lt_mul h1_hi h1_hi.le h1_lt zero_le_one; linarith
+        calc (u₁ - μ) ^ 2 = (u₁ - μ) * (u₁ - μ) := sq _
+          _ < (u₁ - μ) * 1 := mul_lt_mul_of_pos_left h1_hi h1_lt
+          _ = u₁ - μ := mul_one _
+          _ < 1 := h1_hi
       have ha : 0 < 1 - (u₁ - μ) ^ 2 := by linarith
       have hb : 1 - (u₁ - μ) ^ 2 < 1 := by linarith
-      have := mul_lt_mul hb hb.le ha zero_le_one; linarith
+      calc (1 - (u₁ - μ) ^ 2) ^ 2
+          = (1 - (u₁ - μ) ^ 2) * (1 - (u₁ - μ) ^ 2) := sq _
+        _ < (1 - (u₁ - μ) ^ 2) * 1 := mul_lt_mul_of_pos_left hb ha
+        _ = 1 - (u₁ - μ) ^ 2 := mul_one _
+        _ < 1 := hb
     have hf2 : (1 - (u₂ - μ) ^ 2) ^ 2 < 1 := by
       have hsq : (u₂ - μ) ^ 2 < 1 := by
         have := pow_lt_pow_left₀ h2_hi (abs_nonneg _) (by norm_num); rwa [sq_abs] at this
