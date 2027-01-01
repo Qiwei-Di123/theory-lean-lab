@@ -9766,3 +9766,18 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
     1. **`docs/drafts/O55BilinearCriticalAndUnbalanced.lean`**（`O-2`：基于两条一行多项式恒等式 + 精确 `A' B' = (1 - R²)² A B` 李雅普诺夫积，**一次性补齐 `O54` 留下的两处缺口**：`0 < η z ≤ 1` 含精确临界 `η z = 1` 平衡全局自稳定 [`η S₀ < 4`]，以及 `0 < η z < 1` 非平衡非共线收敛 [`η S₀ = 2.2 > 2` witness]；**建议下一轮优先晋升**，预计一次全绿！）；
     2. **`docs/drafts/D51FiniteSampleBenignOverfitting.lean`**（`D-4`：有限样本 `λ = 0` BLT 良性过拟合；本轮已通过 4 轮真实 CI 修完 30+ 处报错，余下 exact handoff 见 commit `c0e408f`：`379/999/1690` 给 `Pi.single` 加 `: Fin _ → ℝ` 类型、`498` 拆分 `weighted_wishart_row_gram_conc` 的 `T` 降低 `whnf`、`727` 去冗余 `simp`、`1047/1062/1134/1157/1190/1255-1288/1335` 收尾 `dotProduct_mulVec` 与 `linarith`、`1567/1581/1582` 显式标注 `ω` 产品类型、`1661` 修正 `w` vs `v` 笔误、`1951` `hmain`/见证收尾避免 `Fin 2000000` 展开）。
 
+---
+
+## `O55` 完整临界平衡自稳定（`0 < η z ≤ 1`, `η S₀ < 4`）、精确积李雅普诺夫律 `A' B' = (1 - R²)² A B` 与 `0 < η z < 1` 非平衡收敛 (`O55BilinearCriticalAndUnbalanced.lean`, `🟢 VERIFIED`, 334 个 Lean 文件 / 8,079 个 Lake 任务)
+- **验证凭证**：commit `1c114d3` · CI run `53119494750`（`6m22s`）· `lake build` **`8079/8079` 成功**（`O55BilinearCriticalAndUnbalanced` **`85s`**，`TheoryLab` **`4.2s`**，**0 errors, 0 warnings, 0 `sorry`**）· `check_integrity.py` 通过（`334` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4199 declarations (visited 79241 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**14/14** 条 `O55BilinearFull` 公理检查全部干净）。
+- **一句话白话**：直接靠两条一行多项式因式分解和精确守恒积公式 **`A' B' = (1 - R²)² A B`**，一次补齐 `O54` 留下的两大双线性 EoS 缺口：**（1）对所有 `0 < η z ≤ 1`（包含精确临界点 `η z = 1`！），只要平衡起点满足 `0 < η ‖a₀‖₂² < 1 + η z`（初始尖锐度最高接近 `4 = 2 × 静态 EoS`！），就必然自稳定收敛到 `r_t → 0, S_t → 2 z ≤ 2 / η`；（2）对所有 `0 < η z < 1`，在显式不变盒内的任意非平衡、非共线起点，都能保持 `|η r_t| < 1` 并收敛到 `r_t → 0, L_t → 0`！**
+- **成立前提（与透明边界披露）**：
+  - `bilinear_balanced_global_conv_one`：覆盖全部 `d : ℕ, η > 0, z > 0, 0 < η z ≤ 1`（`d = 0` 因 `a₀ = 0` 空真；非空见证见 `d = 2`），平衡初值 `a₀ = b₀` 且 `0 < η ‖a₀‖₂² < 1 + η z`。
+  - **透明边界披露（`MINOR_DIFF`）**：(a) `bilinear_unbalanced_global_conv_subcrit` 要求初值落在显式不变盒 `{0 < A₀ ≤ (1/54)(3 + μ)³, 0 ≤ B₀ ≤ (1 - μ)/2, A₀ B₀ ≤ b · A_floor}` 内（盒外超大 `B₀ > (1 - μ)/2` 与 `η z ≥ 1` 非平衡仍开放）；(b) 实际导出结论为 `|η r_t| < 1 ∧ r_t → 0 ∧ L_t → 0`（文件头注释提到的 `∃ B_∞` 尚未作为单独合取项导出；`bilinear_unbalanced_conv_of_pos_lim` 保留无害未使用参数 `_hc_nn`）；(c) 使用 `set_option maxHeartbeats 1600000`（实测 `85s` 零警告通过）。
+- **极简具体例子**：
+  - **精确临界平衡自稳定**（`d = 2, η = 1, z = 1, a₀ = b₀ = ![√(19/10), 0]`）：初始锐度 **`S₀ = 19/5 = 3.8`**（逼近静态 EoS `2` 的两倍！），仍自动收敛到 **`r_t → 0, S_t → 2`**；
+  - **非平衡非共线突破 `η z = 1/2`**（`d = 2, η = 1, z = 9/10`）：`a₀ = ![√(27/25) + 1/10, 1/10], b₀ = ![√(27/25) - 1/10, -1/10]`，初始 **`A₀ = 27/25, B₀ = 1/50 > 0, C₀ ≠ 0, S₀ = 11/5 = 2.2 > 2`**，全程保持 `|r_t| < 1` 并收敛到 **`r_t → 0, L_t → 0`**。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`balanced_two_step_factor`、`balG_at_peak_gt_third`、`bilinearVec_AB_prod_step` 等 9 条 = **`IDENTITY` / `EXACT_INSTANCE`**；`balG_global_conv_half_to_one`、`bilinear_balanced_global_conv_one`、`bilinear_unbalanced_global_conv_subcrit` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`bilinear_unbalanced_conv_of_pos_lim` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`o55_bilinear_critical_and_unbalanced_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`O-2`** 同步更新 `O55` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（盒外大 `B₀` 非平衡、`η z ≥ 1` 非平衡、一般非循环 `O(d)` 精确谱半径 `iff` 仍开放）。
+

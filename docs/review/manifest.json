@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "c0e408f",
-  "commit_date": "2027-01-01 08:40:40 +0000",
-  "generated_at": "2027-01-01 08:47 UTC",
+  "commit_sha": "1c114d3",
+  "commit_date": "2027-01-01 09:29:37 +0000",
+  "generated_at": "2027-01-01 09:36 UTC",
   "integrity_passed": true,
-  "total_lean_files": 333,
-  "total_lines": 352650,
-  "total_theorems": 2406,
-  "total_lemmas": 1771,
+  "total_lean_files": 334,
+  "total_lines": 353756,
+  "total_theorems": 2414,
+  "total_lemmas": 1777,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 50,
-    "O": 58,
+    "O": 59,
     "D": 52,
     "M": 47
   },
   "recent_modules": [
+    {
+      "id": "O55",
+      "title": "O55 (`O-2` | `O52 × O54`): — Complete Subcritical & Critical Balanced Self-Stabilization (`0 < η z ≤ 1`, `η S₀ < 4`), — Exact `A' B' = (1 - R²)² A B` Unbalanced Lyapunov Law, and `",
+      "theorems": 8,
+      "file": "TheoryLab/NNSubRiemannian/O55BilinearCriticalAndUnbalanced.lean"
+    },
     {
       "id": "M43",
       "title": "M43 (`M-4` | `M32 × M42`): — Exact Discrete 1D ReLU Neural-Net NTK `a = 4` Eigenvalue Law (`Θ(m^{-4})` via Courant–Fischer), — First-Principles `Θ(t^{-(b-1)/4})` Scaling Law & 2× H",
@@ -71,26 +77,20 @@
       "title": "M41 (`M-1` | `D48 × M39-R`): — Random-Batch Gaussian Wishart Polar Shrinkage Concentration, — Unconditional High-Probability Exponent Localization & `O(1/N)` Asymptotic Law",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/M41RandomWishartPolarShrinkage.lean"
-    },
-    {
-      "id": "O52",
-      "title": "O52 (`O-2` | `O03 × O39 × O43`): — General Non-Cyclic `O(d)` Rotating-Eigenspace EoS Bounds, — Unconditional `z > 0` Super-EoS Self-Stabilization (`u = η S - 2 - 2 η² z r`), — and ",
-      "theorems": 12,
-      "file": "TheoryLab/NNSubRiemannian/O52GeneralRotAndBilinearEoS.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 208.8,
-      "est_tokens": 59505
+      "size_kb": 208.7,
+      "est_tokens": 59462
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 30.6,
-      "est_tokens": 8490
+      "size_kb": 28.9,
+      "est_tokens": 8043
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 339.6,
-      "est_tokens": 92285
+      "size_kb": 343.8,
+      "est_tokens": 93451
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1396.0,
-      "est_tokens": 380842
+      "size_kb": 1400.2,
+      "est_tokens": 382008
     }
   }
 }
