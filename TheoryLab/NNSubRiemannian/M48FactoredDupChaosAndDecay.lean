@@ -309,7 +309,6 @@ theorem factoredBalStep_large_eta_chaos {p r : ℝ} (hr : 0 < r) (hrp : r < p) :
     rw [hxs_sq]; unfold selSigmoid; dsimp only [δs, π]
     rw [Real.exp_neg, Real.exp_log (div_pos hp hr)]
     field_simp [hp.ne', hr.ne']
-    ring
   have hsig_strict : StrictMono selSigmoid := fun x y hxy => by
     unfold selSigmoid
     have hexp : Real.exp (-y) < Real.exp (-x) := Real.exp_lt_exp.mpr (by linarith)
