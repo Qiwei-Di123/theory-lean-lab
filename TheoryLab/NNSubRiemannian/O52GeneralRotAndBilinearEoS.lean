@@ -92,7 +92,10 @@ private lemma orth_preserves_dotProduct {d : ℕ} {R : Matrix (Fin d) (Fin d) �
     dotProduct (R.mulVec x) (R.mulVec x) = dotProduct x x := by
   calc dotProduct (R.mulVec x) (R.mulVec x)
       = dotProduct (Rᵀ.mulVec (R.mulVec x)) x := by
-          rw [Matrix.dotProduct_mulVec, Matrix.vecMul_eq_mulVec_transpose]
+          rw [Matrix.dotProduct_mulVec]
+          have hv : (R.mulVec x) ᵥ* R = Rᵀ.mulVec (R.mulVec x) := by
+            ext i; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
+          rw [hv]
     _ = dotProduct ((Rᵀ * R).mulVec x) x := by rw [Matrix.mulVec_mulVec]
     _ = dotProduct x x := by rw [hR, Matrix.one_mulVec]
 
@@ -162,7 +165,7 @@ private lemma abs_det_orth {d : ℕ} {R : Matrix (Fin d) (Fin d) ℝ} (hR : Rᵀ
   nlinarith [abs_nonneg (Matrix.det R)]
 
 private lemma abs_det_le_factorial_mul_entry_pow {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
-    {B : ℝ} (hB : 0 ≤ B) (hA : ∀ i j, |A i j| ≤ B) :
+    {B : ℝ} (_hB : 0 ≤ B) (hA : ∀ i j, |A i j| ≤ B) :
     |Matrix.det A| ≤ (Nat.factorial d : ℝ) * B ^ d := by
   rw [Matrix.det_apply]
   calc |∑ σ : Equiv.Perm (Fin d), Equiv.Perm.sign σ • ∏ i : Fin d, A (σ i) i|
@@ -386,7 +389,7 @@ theorem noncyclic_geom_mean_not_sufficient_witness :
   have hmul : ∀ k : ℕ, (M ^ k).mulVec ![1, 0, 0] = ![( (-3 / 2 : ℝ) ^ k ), 0, 0] := by
     intro k
     induction k with
-    | zero => ext i; fin_cases i; simp
+    | zero => ext i; fin_cases i <;> simp
     | succ k ih =>
       rw [pow_succ', ← Matrix.mulVec_mulVec, ih]
       ext i; fin_cases i <;>
@@ -798,6 +801,7 @@ theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : �
     -- Find largest `k ≥ K` with `idx k ≤ t` (then `t = idx k` or `t = idx k + 1` with `|R t| ≤ 2 * x k`!)
     have hmem : ∀ s : ℕ, idx K ≤ s → ∃ k : ℕ, K ≤ k ∧ (s = idx k ∨ s = idx k + 1) := by
       intro s hs
+      classical
       have hbd : ∃ n : ℕ, s < idx n := ⟨s + 1, by have := hidx_ge (s + 1); omega⟩
       let m := Nat.find hbd
       have hm_gt : s < idx m := Nat.find_spec hbd
@@ -854,7 +858,9 @@ theorem bilinear_nonzero_target_unconditional_eos_self_stab {d : ℕ} {η z : �
   have hS_tend : Tendsto S atTop (nhds (2 * Real.sqrt (P_inf + z ^ 2))) := by
     have hSeq : S = fun t => 2 * Real.sqrt (P t + (r t + z) ^ 2) := funext fun t => by
       have hm := (bilinearVec_exact_macro_step η z (traj t).1 (traj t).2).2.2.2.2.2.2.2.2.1
-      have hS_nn : 0 ≤ S t := by linarith [(hinv t).2.2, hζ_pos]
+      have hS_nn : 0 ≤ S t := by
+        have h1 := (hinv t).2.2; dsimp only [Sn, ζ] at h1
+        exact le_of_mul_le_mul_left (by linarith [mul_pos hη hz]) hη
       have hsq : S t ^ 2 = (2 * Real.sqrt (P t + (r t + z) ^ 2)) ^ 2 := by
         rw [mul_pow, Real.sq_sqrt (by linarith [hP_nn_all t, sq_nonneg (r t + z)])]
         dsimp only [S, P, r]; linarith
@@ -920,7 +926,11 @@ theorem bilinear_super_eos_no_nonzero_conv {d : ℕ} {η z : ℝ}
     have hηS_sub : η * bilinearSharp p.1 p.2 - 1 ≥ 1 + 2 * δ := by
       have h1 : η * (2 * (z - |bilinearRes z p.1 p.2|)) ≤ η * bilinearSharp p.1 p.2 :=
         mul_le_mul_of_nonneg_left hS_ge hη.le
-      have h2 : 2 * η * |bilinearRes z p.1 p.2| ≤ δ := by nlinarith
+      have h2 : 2 * η * |bilinearRes z p.1 p.2| ≤ δ := by
+        have hle : 2 * η ≤ η * (1 + 2 * η * z) := by nlinarith [hη, hsuper]
+        exact (mul_le_mul_of_nonneg_right hle (abs_nonneg _)).trans hr_δ
+      have h1' : 2 * (η * z) - 2 * η * |bilinearRes z p.1 p.2| ≤ η * bilinearSharp p.1 p.2 := by
+        linarith
       dsimp only [δ]; linarith
     have hrem_bd : |η ^ 2 * bilinearRes z p.1 p.2 * (bilinearRes z p.1 p.2 + z)| ≤ δ := by
       have h1 : |bilinearRes z p.1 p.2 + z| ≤ 2 * z := by
@@ -1085,15 +1095,24 @@ theorem bilinear_super_eos_exact_period2_cycle {d : ℕ} {η z : ℝ}
     intro hlt
     have hr1_eq : u₁ - μ = 1 - u₂ := by linarith
     have hr2_eq : u₂ - μ = 1 - u₁ := by linarith
-    have h5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
     have hμ_lt : μ < 3 / 2 := by
-      have hs5 : Real.sqrt 5 < 5 / 2 := by nlinarith [Real.sqrt_nonneg 5, h5]
+      have hs5 : Real.sqrt 5 < 5 / 2 := by
+        rw [show (5 / 2 : ℝ) = Real.sqrt (25 / 4) by
+          rw [Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)]; norm_num]
+        exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
       linarith
     have h1_lt : 0 < u₁ - μ := by linarith
     have h1_hi : u₁ - μ < 1 := by linarith
     have h2_hi : |u₂ - μ| < 1 := by
       rw [hr2_eq, abs_lt]
-      have : u₁ < 2 := by nlinarith [hΔ_sq]
+      have hΔ_lt : Δ < 3 / 2 := by
+        have hdsq : Δ ^ 2 < (3 / 2 : ℝ) ^ 2 := by
+          rw [hΔ_sq]
+          have := mul_lt_mul (show μ - 1 < 1 / 2 by linarith) (show μ + 3 ≤ 9 / 2 by linarith)
+            (by linarith : 0 < μ + 3) (by norm_num)
+          linarith
+        exact lt_of_sq_lt_sq hdsq (by norm_num)
+      have hu1_lt2 : u₁ < 2 := by dsimp only [u₁]; linarith
       exact ⟨by linarith, by linarith⟩
     have hf1 : (1 - (u₁ - μ) ^ 2) ^ 2 < 1 := by
       have hs1_pos : 0 < (u₁ - μ) ^ 2 := sq_pos_of_pos h1_lt
