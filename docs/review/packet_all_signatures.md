@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `77e627a`, committed `2027-01-01 17:10:37 +0000`)
-- **Generated**: `2027-01-01 17:15 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 350 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `350` Lean files (`370,758` lines), **`2568`** public `theorem` declarations, **`1881`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=54 (Architecture) | `O`=63 (Optimizers) | `D`=56 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `d57fbb7`, committed `2027-01-01 17:25:39 +0000`)
+- **Generated**: `2027-01-01 17:31 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 351 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `351` Lean files (`371,326` lines), **`2575`** public `theorem` declarations, **`1887`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=55 (Architecture) | `O`=63 (Optimizers) | `D`=56 (Dynamics & Generalization) | `M`=51 (Macro Effective Theory) | Base=95
 
 ---
-## All 257 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 258 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (54 modules) ===
+## === Pillar `A` (55 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -10114,6 +10114,63 @@ theorem a54_swiglu_coupled_2d_and_horseshoe_witness :
     (0 < (negCondSelGDStep (1 / 2) (2, -1)).2) ∧
     (∀ c_star s_star : ℝ, c_star ≠ 0 →
       ¬ Tendsto (fun t => (condSelGDStep 1)^[t] (1 / 2, 0)) atTop (nhds (c_star, s_star)))
+
+```
+
+### `A55` — A55 (`A-4` | `A48 × A49 × A53 × A54`): — Wrong-Sign `SwiGLU` Universal `1/8` Barrier, All-`η` Discrete `s = 0` Bounce Wall, — Sharp Jump Threshold, Small-`η` Trapping Region, and R
+*File*: `TheoryLab/NNSubRiemannian/A55SwiGLUPostPhase0AndWrongSignWall.lean` (568 lines | 7 theorems, 6 lemmas, 0 defs)
+
+```lean
+theorem negCondSelLoss_ge_quarter_of_nonneg (c : ℝ) {s : ℝ} (hs : 0 ≤ s) :
+    1 / 4 ≤ negCondSelLoss c s ∧ (c ≠ 0 → 0 < s → 1 / 4 < negCondSelLoss c s)
+
+theorem negCondSelLoss_gt_eighth_all (c s : ℝ) :
+    1 / 8 < negCondSelLoss c s
+
+theorem negCondSel_all_eta_overshoot_and_bounce {η : ℝ} (hη : 0 < η) :
+    ∃ c₀ s₀ : ℝ,
+      0 < c₀ ∧ s₀ < 0 ∧ c₀ ^ 2 = -condSelOptU s₀ ∧
+      let p₁ := negCondSelGDStep η (c₀, s₀)
+      let p₂ := negCondSelGDStep η p₁
+      p₁.1 = c₀ ∧ 0 < p₁.2 ∧ 1 / 4 < negCondSelLoss p₁.1 p₁.2 ∧
+      (η ≤ 8 → p₁.2 ≤ 1 ∧ 0 < negCondSelGradS p₁.1 p₁.2 ∧ p₂.2 < 0)
+
+theorem negCondSel_jump_threshold_iff_2_m1 :
+    let η_c := (-negCondSelGradS 2 (-1))⁻¹
+    0 < η_c ∧ η_c < 1 / 2 ∧
+    (∀ η : ℝ, 0 < (negCondSelGDStep η (2, -1)).2 ↔ η_c < η) ∧
+    (negCondSelGDStep η_c (2, -1)).2 = 0 ∧
+    (∀ η : ℝ, 0 < η → η < η_c → (negCondSelGDStep η (2, -1)).2 < 0)
+
+theorem negCondSel_small_eta_stays_neg {δ B c s η : ℝ}
+    (hδ : 0 < δ) (_hB : 0 ≤ B) (hc : |c| ≤ B) (hs : s ≤ -δ)
+    (hη_pos : 0 < η) (hη_lt : η * (B ^ 2 * (B ^ 2 + 1) / δ + B ^ 4) < 1) :
+    (negCondSelGDStep η (c, s)).2 < 0
+
+theorem condSel_crosses_threshold_of_le_optU {η M c₀ s₀ : ℝ}
+    (hη : 0 < η) (hM : 0 < M) (hc₀ : 0 < c₀) (hs₀ : 0 < s₀)
+    (hopt : ∀ t : ℕ, ((condSelGDStep η)^[t] (c₀, s₀)).1 ^ 2 ≤
+      condSelOptU (((condSelGDStep η)^[t] (c₀, s₀)).2)) :
+    ∃ T : ℕ, M < silu (((condSelGDStep η)^[T] (c₀, s₀)).2)
+
+theorem a55_swiglu_wall_and_crossing_witness :
+    (∀ c s : ℝ, 1 / 8 < negCondSelLoss c s) ∧
+    (∀ c : ℝ, 1 / 4 ≤ negCondSelLoss c 0) ∧
+    (∃ c₀ s₀ : ℝ, 0 < c₀ ∧ s₀ < 0 ∧ c₀ ^ 2 = -condSelOptU s₀ ∧
+      0 < (negCondSelGDStep (1 / 100) (c₀, s₀)).2 ∧
+      (negCondSelGDStep (1 / 100) (c₀, s₀)).2 ≤ 1 ∧
+      1 / 4 < negCondSelLoss (negCondSelGDStep (1 / 100) (c₀, s₀)).1
+        (negCondSelGDStep (1 / 100) (c₀, s₀)).2 ∧
+      (negCondSelGDStep (1 / 100) (negCondSelGDStep (1 / 100) (c₀, s₀))).2 < 0) ∧
+    (let η_c := (-negCondSelGradS 2 (-1))⁻¹;
+      0 < η_c ∧ η_c < 1 / 2 ∧
+      (negCondSelGDStep η_c (2, -1)).2 = 0 ∧
+      (negCondSelGDStep (η_c / 2) (2, -1)).2 < 0 ∧
+      0 < (negCondSelGDStep (1 / 2) (2, -1)).2) ∧
+    ((∀ t : ℕ, ((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).1 ^ 2 ≤
+        condSelOptU (((condSelGDStep (1 / 2))^[t] (1, 1 / 8)).2)) →
+      (∃ T : ℕ, 2 < silu (((condSelGDStep (1 / 2))^[T] (1, 1 / 8)).2)) ∧
+      (∃ T' : ℕ, 4 < silu (((condSelGDStep (1 / 2))^[T'] (1, 1 / 8)).2)))
 
 ```
 

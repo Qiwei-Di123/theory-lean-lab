@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "77e627a",
-  "commit_date": "2027-01-01 17:10:37 +0000",
-  "generated_at": "2027-01-01 17:15 UTC",
+  "commit_sha": "d57fbb7",
+  "commit_date": "2027-01-01 17:25:39 +0000",
+  "generated_at": "2027-01-01 17:31 UTC",
   "integrity_passed": true,
-  "total_lean_files": 350,
-  "total_lines": 370758,
-  "total_theorems": 2568,
-  "total_lemmas": 1881,
+  "total_lean_files": 351,
+  "total_lines": 371326,
+  "total_theorems": 2575,
+  "total_lemmas": 1887,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 54,
+    "A": 55,
     "O": 63,
     "D": 56,
     "M": 51
   },
   "recent_modules": [
+    {
+      "id": "A55",
+      "title": "A55 (`A-4` | `A48 × A49 × A53 × A54`): — Wrong-Sign `SwiGLU` Universal `1/8` Barrier, All-`η` Discrete `s = 0` Bounce Wall, — Sharp Jump Threshold, Small-`η` Trapping Region, and R",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/A55SwiGLUPostPhase0AndWrongSignWall.lean"
+    },
     {
       "id": "O59",
       "title": "O59 (`O-4` | `O56 × O49`): — Optimal Importance-Sampling `PAGE` (`O(n + √n L̄ / ε)` Non-Convex Stationary & — Single-Loop `μ`-PL Linear Convergence, `n^{1/6}` Separation vs. `SVRG`",
@@ -71,26 +77,20 @@
       "title": "O57 (`O-2` | `O52 × O54 × O55`): — Unbalanced Bilinear EoS Sharp Phase Diagram: — Universal `S_∞ ≤ 2 / η` Ceiling, Critical `η z = 1` Spontaneous Balancing, — Self-Stabilizing `p`-",
       "theorems": 11,
       "file": "TheoryLab/NNSubRiemannian/O57BilinearUnbalancedPhaseDiagram.lean"
-    },
-    {
-      "id": "D52",
-      "title": "D52 (`D-1` | `D38 × D40 × D41 × D50`): — All-`K` Exact Sequential-Unlocking Discrete GD, Sharp `w₀ ≤ (1 + √K)/2` Ceiling, — and Complete Zero-Hypothesis `K = 2` Discharge of `D50` ",
-      "theorems": 4,
-      "file": "TheoryLab/NNSubRiemannian/D52AllKStaircaseDiscreteAndOvershoot.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 230.6,
-      "est_tokens": 65447
+      "size_kb": 224.0,
+      "est_tokens": 63833
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 47.0,
-      "est_tokens": 12740
+      "size_kb": 45.7,
+      "est_tokens": 12396
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 307.1,
-      "est_tokens": 83346
+      "size_kb": 310.1,
+      "est_tokens": 84153
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1501.0,
-      "est_tokens": 409368
+      "size_kb": 1504.0,
+      "est_tokens": 410174
     }
   }
 }

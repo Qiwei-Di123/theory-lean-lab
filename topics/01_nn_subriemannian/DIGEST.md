@@ -10077,3 +10077,18 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`pageUpdate_error_var_exact`、`page_q_one_eq_gd` = **`IDENTITY` / `EXACT_INSTANCE`**；6 条核心收敛/复杂度/分离定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`page_q_zero_nonconv_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（反驳 `q = 0` 无刷新 `SARAH` 从精确全梯度出发收敛到零损失）；`o59_importance_page_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - `FRAMEWORK.md` 前沿矩阵 **`O-4`** 同步登记 `O59` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`350` Lean 文件、约 `4,462` 条 `theorem/lemma` 声明、`0 sorry`、`0` 自定义公理**。下一轮轮换支柱为 **`A`（`A55`：`SwiGLU` 离散 `s = 0` 双侧反弹墙、全 `(c, s)` `L > 1/8` 屏障与有限时间穿越 EoS 门槛）**。
+
+---
+
+## `A55` 反号 `SwiGLU` 全平面 `L > 1/8` 屏障、任意 `η > 0` 离散 `s = 0` 双侧反弹墙、精确跳转阈值与右号条件穿越 EoS (`A55SwiGLUPostPhase0AndWrongSignWall.lean`, `🟢 VERIFIED`, 351 个 Lean 文件 / 8,096 个 Lake 任务)
+- **验证凭证**：commit `d57fbb7` · CI run `53172992120` / job `164659156096`（`5m26s`）· `lake build` **`8096/8096` 成功**（`A55SwiGLUPostPhase0AndWrongSignWall` **`12s`**，`TheoryLab` **`4.8s`**，**0 errors, 0 `sorry`**，1 条无害 unused-variable 提示 `hM`）· `check_integrity.py` 通过（`351` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4475 declarations (visited 79818 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**13/13** 条 `A55SwiGLUWall` 公开声明全部干净）。
+- **一句话白话**：正式补齐 `A49/A53/A54` 留下的反号 `SwiGLU` 离散动力学图景：**（1）全平面死锁屏障**：反号参数化 `a = -t = c` 在 **整个 `(c, s) ∈ ℝ²`** 上恒有 `negCondSelLoss c s > 1/8`（且在 `s ≥ 0` 上恒 `≥ 1/4`），任何优化器、任何大步长都无法突破；**（2）任意小步长也会越过 `s = 0` 并双侧反弹**：与连续梯度流（`A49`，`s ≤ 0` 永久不变）截然相反，对**任意固定 `η > 0`**（哪怕 `η = 10⁻¹⁰⁰`），最优读出脊线 `c₀² = -condSelOptU s₀`（`s₀ < 0`）上都存在点使一步离散 GD 保持 `c₁ = c₀` 却**严格跨过 `s = 0`（`s₁ > 0, L₁ > 1/4`）**，且只要 `0 < η ≤ 8`，下一步就会被 `c² / 4 ≤ ∂L/∂s` **立刻狠狠拍回 `s₂ < 0`**（双侧震荡墙！）；**（3）精确跳转阈值与无界小步长陷阱**：在 `(2, -1)` 处 `s₁ > 0 ↔ η > η_c = (-negCondSelGradS 2 (-1))⁻¹ ∈ (0, 1/2)`，且在任意无界区域 `|c| ≤ B, s ∈ (-∞, -δ]` 上只要 `η (B²(B²+1)/δ + B⁴) < 1` 就能保住 `s₁ < 0`；**（4）右号条件穿越门槛**：沿任何满足 `c_t² ≤ condSelOptU s_t` 的右号 2D 轨迹（`c₀ > 0, s₀ > 0`），用紧性证明必在有限步内越过任意 `silu s_T > M`（包括 EoS 门槛 `1/η` 与 `O58` 混沌门槛 `2/η`）。
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - `condSel_crosses_threshold_of_le_optU` 是**条件定理**：假设整条轨迹维持 `c_t² ≤ condSelOptU s_t`，未自动排除随着 `condSelOptU s` 下降可能出现的 `O(η)` 轻微超调；见证中的第 4 个合取项也以同样条件蕴含形式陈述。
+  - `A-4` 仍诚实维持 **`🟡 PROTOTYPE`**（耦合 2D 极限环存在/吸引、无条件右号全局穿越及高维随机初始化多特征 `SwiGLU` 仍开放）。
+- **极简具体例子（`a55_swiglu_wall_and_crossing_witness`）**：
+  - `η = 1/100`：在最优脊线 `c₀² = -condSelOptU s₀`（`s₀ < 0`）上，`s₀ < 0 → s₁ ∈ (0, 1]`（且 `L₁ > 1/4`）`→ s₂ < 0`（精确 2 步跨墙反弹！）；
+  - `(2, -1)`：`η = η_c` 恰好踩在 `s₁ = 0`，`η_c / 2` 留在 `s₁ < 0`，`1/2` 跨过 `s₁ > 0`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：4 条反号通用定理 = **`FULL_TARGET` / `EXACT_INSTANCE`**；`negCondSel_all_eta_overshoot_and_bounce` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（反驳固定 `η > 0` 下离散 `s ≤ 0` 脊线不变性）；`condSel_crosses_threshold_of_le_optU` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`a55_swiglu_wall_and_crossing_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步登记 `A55` **`🟢 VERIFIED`**，诚实维持 **`🟡 PROTOTYPE`**。仓库推进至 **`351` Lean 文件、`4,475` 校验声明、`0 sorry`、`0` 自定义公理**。下一轮轮换支柱为 **`M`（`M48`：分解式归纳头亚阈值局部稳定 `iff`、2-分支马蹄/全极小周期混沌与 `C01` 严格不平衡衰减/爆炸）**。
