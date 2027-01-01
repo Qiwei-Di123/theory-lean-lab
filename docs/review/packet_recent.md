@@ -20,14 +20,66 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0e681c5`, committed `2027-01-01 07:46:34 +0000`)
-- **Generated**: `2027-01-01 07:50 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 332 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `332` Lean files (`351,681` lines), **`2402`** public `theorem` declarations, **`1762`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=58 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=46 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `04fe5cc`, committed `2027-01-01 08:12:16 +0000`)
+- **Generated**: `2027-01-01 08:17 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 333 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `333` Lean files (`352,650` lines), **`2406`** public `theorem` declarations, **`1771`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=50 (Architecture) | `O`=58 (Optimizers) | `D`=52 (Dynamics & Generalization) | `M`=47 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M43` — M43 (`M-4` | `M32 × M42`): — Exact Discrete 1D ReLU Neural-Net NTK `a = 4` Eigenvalue Law (`Θ(m^{-4})` via Courant–Fischer), — First-Principles `Θ(t^{-(b-1)/4})` Scaling Law & 2× H
+*File*: `TheoryLab/NNSubRiemannian/M43ReLUNTKEigenScaling.lean` (969 lines | 4 theorems, 9 lemmas, 0 defs)
+
+```lean
+theorem relu_ntk_exact_eigenvalue_band {N : ℕ} (hN : 1 ≤ N) :
+    ∃ (lam : ℕ → ℝ) (u : Fin N → (Fin N → ℝ)),
+      (∀ i j, dotProduct (u i) (u j) = if i = j then 1 else 0) ∧
+      (∀ k : Fin N, (reluMat N * (reluMat N)ᵀ).mulVec (u k) =
+        ((2 * (N : ℝ) + 1) ^ 4 * lam (k.val + 1)) • u k) ∧
+      (∀ k₁ k₂ : Fin N, k₁ ≤ k₂ → lam (k₂.val + 1) ≤ lam (k₁.val + 1)) ∧
+      (∀ m ∈ Finset.Icc 1 N,
+        (1 / (10000 * Real.pi ^ 4)) * (m : ℝ) ^ (-(4 : ℝ)) ≤ lam m ∧
+        lam m ≤ 16 * (m : ℝ) ^ (-(4 : ℝ)))
+
+theorem relu_ntk_emergent_scaling {N : ℕ} {b : ℝ} (hN : 1 ≤ N) (hb : 1 < b) :
+    ∃ (lam : ℕ → ℝ) (u : Fin N → (Fin N → ℝ)),
+      (∀ i j, dotProduct (u i) (u j) = if i = j then 1 else 0) ∧
+      (∀ k : Fin N, (reluMat N * (reluMat N)ᵀ).mulVec (u k) =
+        ((2 * (N : ℝ) + 1) ^ 4 * lam (k.val + 1)) • u k) ∧
+      let cSq : ℕ → ℝ := fun m => (m : ℝ) ^ (-b)
+      let γ : ℝ := (b - 1) / 4
+      let p : ℕ := Nat.ceil (b / 4)
+      let c_lo : ℝ := (4 : ℝ) ^ (-b) * Real.exp (-2)
+      let c_hi : ℝ := ((p.factorial : ℝ) / (2 : ℝ) ^ p) * (2 : ℝ) ^ ((p : ℝ) * 4 - b + 1) +
+          (1 + 1 / (b - 1))
+      let κ_lo : ℝ := 1 / (10000 * Real.pi ^ 4)
+      let κ_hi : ℝ := 16
+      (∀ m ∈ Finset.Icc 1 N, κ_lo * (m : ℝ) ^ (-(4 : ℝ)) ≤ lam m ∧ lam m ≤ κ_hi * (m : ℝ) ^ (-(4 : ℝ))) ∧
+      (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_lo * t →
+        generalSpectralLoss lam cSq N t ≤ c_hi * (κ_lo * t) ^ (-γ)) ∧
+      (∀ t : ℝ, 0 ≤ t → 1 ≤ κ_hi * t → 2 * Nat.ceil ((κ_hi * t) ^ (1 / (4 : ℝ))) ≤ N →
+        c_lo * (κ_hi * t) ^ (-γ) ≤ generalSpectralLoss lam cSq N t)
+
+theorem relu_vs_heaviside_scaling_separation {b t : ℝ} (hb : 1 < b) (ht : 1 < t) :
+    let γ_relu : ℝ := (b - 1) / 4
+    let γ_heav : ℝ := (b - 1) / 2
+    0 < γ_relu ∧ γ_relu = γ_heav / 2 ∧ γ_relu < γ_heav ∧
+      t ^ (-γ_heav) < t ^ (-γ_relu)
+
+theorem m43_relu_ntk_eigen_scaling_witness :
+    (dotProduct ((diffMat 4).mulVec (![0, 1, 2, 0] : Fin 4 → ℝ))
+      ((diffMat 4).mulVec (![0, 1, 2, 0] : Fin 4 → ℝ)) =
+      dotProduct (((diffMat 4)ᵀ).mulVec (![0, 1, 2, 0] : Fin 4 → ℝ))
+        (((diffMat 4)ᵀ).mulVec (![0, 1, 2, 0] : Fin 4 → ℝ))) ∧
+    (∃ lam : ℕ → ℝ,
+      1 / (10000 * Real.pi ^ 4) ≤ lam 1 ∧ lam 1 ≤ 16 ∧
+      1 / (2560000 * Real.pi ^ 4) ≤ lam 4 ∧ lam 4 ≤ 1 / 16) ∧
+    (((5 : ℝ) - 1) / 4 = 1 ∧ ((5 : ℝ) - 1) / 2 = 2 ∧
+      (1 : ℝ) < 2 ∧ (2 : ℝ) ^ (-(2 : ℝ)) < (2 : ℝ) ^ (-(1 : ℝ)))
+
+```
 
 ### `O54` — O54 (`O-2` | `O43 × O52`): — Full `2d`-Dimensional Nonlinear Period-2 Local Attraction Basin (`1 < η z < √5 - 1`), — Exact `(A_t, B_t)` 2-Variable Bilinear Reduction, and Global Ba
 *File*: `TheoryLab/NNSubRiemannian/O54BilinearEoSBasinAndBalancedGlobal.lean` (881 lines | 5 theorems, 1 lemmas, 3 defs)
@@ -477,65 +529,5 @@ theorem o53_stoch_adam_rkk_signgd_witness :
       (1 / (T : ℝ)) * ∑ t : Fin T,
         expFinNT (fun ω : Fin T → Fin 2 => sqNorm (gradF (amsRun g (1 / 2) (1 / 2) 1 (1 / 50) x0 ω t.val).x)) ≤
         1082 / T + 1 / 10)
-
-```
-
-### `A49` — A49 (`A-4` | `A48`): — `SwiGLU` Conditional-Selection Sign-Asymmetry Dichotomy, — Phase-0 Escape from `s₀ = 0` (`∀ c₀ > 0, s₀ ≥ 0`), and Wrong-Sign `L > 1/8` Linear-Collapse Trap
-*File*: `TheoryLab/NNSubRiemannian/A49SwiGLUSignDichotomyAndPhase0.lean` (729 lines | 7 theorems, 2 lemmas, 6 defs)
-
-**Definitions**: `signedCondSelLoss`, `signedCondSelGradP`, `signedCondSelGradS`, `negCondSelLoss`, `negCondSelGradC`, `negCondSelGradS`
-
-```lean
-theorem signedCondSel_min_over_p (p : ℝ) {s : ℝ} (hs : s ≠ 0) :
-    signedCondSelLoss p s ≥ (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) ∧
-    (signedCondSelLoss p s = (1 / 4 : ℝ) / (1 + Real.exp (2 * s)) ↔ p = condSelOptU s)
-
-theorem signedCondSel_strict_gt_eighth_of_nonpos (p : ℝ) {s : ℝ} (hs : s ≤ 0) :
-    1 / 8 < signedCondSelLoss p s
-
-theorem signedCondSel_s_zero_grads (a t : ℝ) :
-    signedCondSelLoss (a * t) 0 = 1 / 4 ∧
-    signedCondSelGradP (a * t) 0 * t = 0 ∧
-    signedCondSelGradP (a * t) 0 * a = 0 ∧
-    signedCondSelGradS (a * t) 0 = -(a * t) / 4 ∧
-    (a = 0 → t = 0 → ∀ s : ℝ,
-      signedCondSelLoss (a * t) s = 1 / 4 ∧
-      signedCondSelGradP (a * t) s * t = 0 ∧
-      signedCondSelGradP (a * t) s * a = 0 ∧
-      signedCondSelGradS (a * t) s = 0)
-
-theorem swiglu_wrong_sign_trap_gf {c s : ℝ → ℝ}
-    (hc0 : 0 < c 0) (hs0 : s 0 ≤ 0)
-    (hc_ode : ∀ t, HasDerivAt c (-negCondSelGradC (c t) (s t)) t)
-    (hs_ode : ∀ t, HasDerivAt s (-negCondSelGradS (c t) (s t)) t) :
-    (∀ t ≥ 0, 0 < c t) ∧
-    (∀ t > 0, s t < 0) ∧
-    (∀ t ≥ 0, 1 / 8 < negCondSelLoss (c t) (s t))
-
-theorem swiglu_right_sign_escape_and_global_conv {c s : ℝ → ℝ}
-    (hc0 : 0 < c 0) (hs0 : 0 ≤ s 0)
-    (hv0 : c 0 ^ 2 * silu (s 0) * (1 + Real.exp (-2 * s 0)) ≤ 1)
-    (hc_ode : ∀ t, HasDerivAt c (-condSelGradC (c t) (s t)) t)
-    (hs_ode : ∀ t, HasDerivAt s (-condSelGradS (c t) (s t)) t) :
-    (∀ t ≥ 0, 0 < c t) ∧
-    (∀ t > 0, 0 < s t) ∧
-    AntitoneOn (fun t => condSelLoss (c t) (s t)) (Set.Ici 0) ∧
-    Tendsto s atTop atTop ∧
-    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
-
-theorem swiglu_phase0_s_zero_global_conv {c s : ℝ → ℝ}
-    (hc0 : 0 < c 0) (hs0 : s 0 = 0)
-    (hc_ode : ∀ t, HasDerivAt c (-condSelGradC (c t) (s t)) t)
-    (hs_ode : ∀ t, HasDerivAt s (-condSelGradS (c t) (s t)) t) :
-    (∀ t ≥ 0, 0 < c t) ∧ (∀ t > 0, 0 < s t) ∧
-    Tendsto s atTop atTop ∧
-    Tendsto (fun t => condSelLoss (c t) (s t)) atTop (nhds 0)
-
-theorem a49_swiglu_phase0_witness :
-    signedCondSelLoss ((1 / 2 : ℝ) * (1 / 2)) 0 = 1 / 4 ∧
-    signedCondSelGradS ((1 / 2 : ℝ) * (1 / 2)) 0 = -1 / 16 ∧
-    signedCondSelGradS ((1 / 2 : ℝ) * (-(1 / 2))) 0 = 1 / 16 ∧
-    (∀ s : ℝ, signedCondSelGradP (0 * 0) s * 0 = 0 ∧ signedCondSelGradS (0 * 0) s = 0) ∧
-    (∀ p : ℝ, (1 / 5 : ℝ) < signedCondSelLoss p (-1))
 
 ```

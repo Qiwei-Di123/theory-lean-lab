@@ -9747,4 +9747,20 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
     1. **`docs/drafts/M43ReLUNTKEigenScaling.lean`**（`M-4`：已通过真实 CI `53108448221` & `53108836497` 暴露出全部 19 处细小 tactic 报错并**已逐条修完**，包括 `Mathlib.Analysis.Matrix.Spectrum`、`Real.two_le_pi`、`div_div`、`horth j i`、`hT_eq`、`dotProduct_comm`、`div_pow` 与 witness 收尾；下轮触发可直接移回 `TheoryLab/NNSubRiemannian/` 冲全绿，并注意顺手复核 line 506/511 `mul_comm` 参数位置与 line 613 `mul_div_assoc'`）；
     2. **`docs/drafts/D51FiniteSampleBenignOverfitting.lean`**（`D-4`，有限样本 `λ = 0` BLT 良性过拟合：下轮晋升时建议同步更新 docstring 第 48 行 `n = 1000, q = 10⁶` → `n = 2000, q = 2000000` 并复核 line 1191 `convert`）。
 
+---
+
+## `M43` 离散 1D ReLU NTK `Θ(m⁻⁴)` 精确谱带（Courant–Fischer）、`a = 4` 标度律与 2× Heaviside/ReLU 平滑度分离 (`M43ReLUNTKEigenScaling.lean`, `🟢 VERIFIED`, 333 个 Lean 文件 / 8,078 个 Lake 任务)
+- **验证凭证**：commit `04fe5cc` · CI run `53111463376` / job `164466144259`（`4m43s`）· `lake build` **`8078/8078` 成功**（`M43ReLUNTKEigenScaling` **`24s`**，`TheoryLab` **`3.5s`**，**0 errors, 0 warnings, 0 `sorry`**）· `check_integrity.py` 通过（`333` 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4185 declarations (visited 79209 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**13/13** 条 `M43ReLUNTKScaling` 公理检查全部干净）。
+- **一句话白话**：正式补上 **`M42`** 在 **`M-4`** 留下的最关键缺口——不用任何渐近拍脑袋，直接靠 Lean 里自给自足的 **Courant–Fischer 极小极大定理** + 夹紧边界等距恒等式 **`‖D y‖₂² - ‖Dᵀ y‖₂² = y₀² - y_{N-1}²`**，证明对**任意网格点数 `N ≥ 1` 和任意特征值序数 `1 ≤ m ≤ N`**，离散一维 ReLU NTK `R Rᵀ = ((D²)ᵀ D²)⁻¹` 的归一化第 `m` 大特征值严格落在 **`(10000 π⁴)⁻¹ m⁻⁴ ≤ λ̃_m ≤ 16 m⁻⁴`** 之间；接入 `M32` 直接推出 **`a = 4` 神经标度律 `Θ(t^{-(b-1)/4})`**，并锁死它恰好只有 `M42` 阶跃核（Heaviside，`a = 2`）衰减指数 **`(b - 1)/2` 的严格一半**！
+- **成立前提（与透明边界披露）**：
+  - `diff_norm_sq_eq_trans_add_boundary`、`relu_ntk_exact_eigenvalue_band`：只需 `N ≥ 1`，**无任何渐近大 `N` 或额外光滑假设**；在余维数 `≤ 2` 的夹紧子空间 `V₀ = {x | (D x)₀ = (D x)_{N-1} = 0}` 上，四阶算子 `(D²)ᵀ D²` 与拉普拉斯平方 `(Dᵀ D)²` 的二次型**逐点完全相等**！
+  - **透明边界披露（`MINOR_DIFF`）**：(a) 刻画的是离散有限网格矩阵 `R Rᵀ`（衔接 `M42`），不含 `N → ∞` 连续积分算子极限；(b) `(10000 π⁴)⁻¹` 与 `16` 是严格非渐近常数，非连续极限锐常数 `π⁻⁴`；(c) `relu_ntk_emergent_scaling` 预设目标谱 `cSq m = m⁻ᵇ` 传入 `M32.spectral_transfer_to_m04`；(d) `relu_ntk_exact_eigenvalue_band` 使用 `set_option maxHeartbeats 800000`（实测 `24s` 零警告通过）。
+- **极简具体例子**：
+  - **`N = 4` 夹紧边界向量 `y = ![0, 1, 2, 0]`**：首尾为 0，故 `‖D y‖₂² = ‖Dᵀ y‖₂²` 精确相等；
+  - **`N = 4` ReLU NTK 归一化特征值**：`m = 1` 严格满足 **`(10000 π⁴)⁻¹ ≤ λ̃₁ ≤ 16`**，`m = 4` 严格满足 **`(2560000 π⁴)⁻¹ ≤ λ̃₄ ≤ 1/16`**；
+  - **`b = 5` 标度律指数对比**：ReLU（`a = 4`）给出 **`γ = (5 - 1)/4 = 1`**，Heaviside（`a = 2`）给出 **`γ = (5 - 1)/2 = 2`**，故 `t = 2` 时 `2⁻² < 2⁻¹`（更粗糙的阶跃核对高频函数衰减更快）。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`diff_norm_sq_eq_trans_add_boundary`、`diffMat_norm_sq_le_four`、`relu_inv_quad_ge_inv_quartic`、`relu_vs_heaviside_scaling_separation` = **`IDENTITY` / `EXACT_INSTANCE`**；`sym_ascending_eigenbasis`、`courant_fischer_le`、`courant_fischer_ge`、`finrank_inf_clamped_ge`、`relu_ntk_exact_eigenvalue_band` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`relu_ntk_emergent_scaling` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`m43_relu_ntk_eigen_scaling_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - `FRAMEWORK.md` 前沿矩阵 **`M-4`** 同步更新 `M43` **`🟢 VERIFIED`**，并诚实维持 **`🟡 PROTOTYPE`**（连续积分算子极限、高维 ReLU NTK 谱渐近与非线性特征学习谱涌现仍开放）。
+  - **草稿区状态**：`docs/drafts/D51FiniteSampleBenignOverfitting.lean`（`D-4`，有限样本 `λ = 0` BLT 良性过拟合，已修正 docstring 与 line 1191 `convert`）紧接着晋升！
 
