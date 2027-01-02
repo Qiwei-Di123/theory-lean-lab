@@ -1159,11 +1159,11 @@ private lemma stair_prod_line_derivs {K : ℕ} (w d : Fin K → ℝ) (m : Fin K)
           Finset.sum_congr rfl fun j hj => by
             dsimp only
             by_cases hcond : j.val ≤ m.val ∧ j ≠ i
-            · rw [if_pos hcond, smul_eq_mul]
+            · rw [if_pos hcond, if_pos hcond, smul_eq_mul]
               congr 1; apply Finset.prod_congr rfl; intro k hk
               have hkj : k ≠ j := Finset.ne_of_mem_erase hk
               simp [hkj]
-            · rw [if_neg hcond, smul_eq_mul, mul_zero]
+            · rw [if_neg hcond, if_neg hcond, smul_eq_mul, mul_zero]
       exact hd_pe'.mul_const (d i)
     · simpa [him] using hasDerivAt_const s (0 : ℝ)
   exact HasDerivAt.fun_sum fun i _ => hterm i
@@ -1566,8 +1566,9 @@ theorem staircase_unit_explicit_local_gd_conv {K : ℕ} (hK : 0 < K)
         (fun s _ => (((hφ''_d s).sub_const _).sub ((hasDerivAt_id s).const_mul M)).differentiableAt.differentiableWithinAt)
         (fun s hs => by
           have hsI := interior_subset hs
-          have h := ((hφ''_d s).sub_const (φ' 0)).sub (((hasDerivAt_id s).const_mul M).congr_deriv (mul_one M))
-          change deriv (fun s => φ' s - φ' 0 - M * s) s ≤ 0
+          have h : HasDerivAt (fun x => φ' x - φ' 0 - M * x) (φ'' s - M) s :=
+            ((hφ''_d s).sub_const (φ' 0)).sub (((hasDerivAt_id s).const_mul M).congr_deriv (mul_one M))
+          change deriv (fun x => φ' x - φ' 0 - M * x) s ≤ 0
           rw [h.deriv]; linarith [hφ''_bd s hsI])
     have hψ_anti : AntitoneOn ψ (Icc (0 : ℝ) 1) :=
       antitoneOn_of_deriv_nonpos (convex_Icc 0 1)
