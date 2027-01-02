@@ -462,7 +462,7 @@ theorem cluster_loadErr_normSq_le_misFrac {E : ℕ} (hE : 0 < E) (r : Fin E → 
       · simp only [h, ne_eq, not_true_eq_false, ↓reduceIte]
         exact Finset.sum_eq_zero fun e _ => by
           split_ifs with ha
-          · exact (ha.2 (h.symm.trans ha.1)).elim
+          · exact (ha.2 ha.1).elim
           · rfl
       · simp only [h, ne_eq, not_false_eq_true, ↓reduceIte]
         have : ∀ e : Fin E, (if r c = e ∧ c ≠ e then 1 else 0) =
@@ -958,27 +958,42 @@ theorem deepseek_sign_e3_two_cycle_counterexample (η : ℝ) (w₀ : Fin 3 → �
     · exact Finset.min'_le _ e0 (Finset.mem_filter.mpr ⟨Finset.mem_univ e0, hsup.symm⟩)
     · by_contra hnot; push_neg at hnot
       have hm := Finset.min'_mem _ hne
-      have heq := (Finset.mem_filter.mp hm).2
-      rw [hsup] at heq
+      have heq := (Finset.mem_filter.mp hm).2.trans hsup
       linarith [hlt _ hnot]
   have hrA : r bA = ![1, 1, 2] := by
     funext c
     fin_cases c
     · refine hcanon bA 0 1 (fun e => by fin_cases e <;> norm_num [clusterAff, bA])
-        (fun e he => by fin_cases e <;> first | norm_num [clusterAff, bA] | exact absurd he (by decide))
+        (fun e he => by
+          fin_cases e
+          · norm_num [clusterAff, bA]
+          · exact absurd he (by decide)
+          · exact absurd he (by decide))
     · refine hcanon bA 1 1 (fun e => by fin_cases e <;> norm_num [clusterAff, bA])
-        (fun e he => by fin_cases e <;> first | norm_num [clusterAff, bA] | exact absurd he (by decide))
+        (fun e he => by
+          fin_cases e
+          · norm_num [clusterAff, bA]
+          · exact absurd he (by decide)
+          · exact absurd he (by decide))
     · refine hcanon bA 2 2 (fun e => by fin_cases e <;> norm_num [clusterAff, bA])
-        (fun e he => by fin_cases e <;> first | norm_num [clusterAff, bA] | exact absurd he (by decide))
+        (fun e he => by
+          fin_cases e
+          · norm_num [clusterAff, bA]
+          · norm_num [clusterAff, bA]
+          · exact absurd he (by decide))
   have hrB : r bB = ![0, 0, 2] := by
     funext c
     fin_cases c
     · refine hcanon bB 0 0 (fun e => by fin_cases e <;> norm_num [clusterAff, bB])
-        (fun e he => absurd he (by decide))
+        (fun e he => absurd he (Fin.not_lt_zero e))
     · refine hcanon bB 1 0 (fun e => by fin_cases e <;> norm_num [clusterAff, bB])
-        (fun e he => absurd he (by decide))
+        (fun e he => absurd he (Fin.not_lt_zero e))
     · refine hcanon bB 2 2 (fun e => by fin_cases e <;> norm_num [clusterAff, bB])
-        (fun e he => by fin_cases e <;> first | norm_num [clusterAff, bB] | exact absurd he (by decide))
+        (fun e he => by
+          fin_cases e
+          · norm_num [clusterAff, bB]
+          · norm_num [clusterAff, bB]
+          · exact absurd he (by decide))
   have hrA0 : r bA 0 = 1 := by rw [hrA]; rfl
   have hrA1 : r bA 1 = 1 := by rw [hrA]; rfl
   have hrA2 : r bA 2 = 2 := by rw [hrA]; rfl
@@ -988,21 +1003,15 @@ theorem deepseek_sign_e3_two_cycle_counterexample (η : ℝ) (w₀ : Fin 3 → �
   have hAB : signBiasStep (3 / 2) (r bA) bA = bB := by
     funext e; unfold signBiasStep loadErr empLoad; rw [Fin.sum_univ_three]
     simp only [hrA0, hrA1, hrA2]
-    fin_cases e <;> simp only [Fin.ext_iff, bA, bB, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, Fin.val_zero, Fin.val_one,
-      Fin.val_two] <;> norm_num
+    fin_cases e <;> simp only [Fin.ext_iff, bA, bB, Fin.val_two] <;> norm_num
     · rw [Real.sign_of_neg (by norm_num)]; norm_num
     · rw [Real.sign_of_pos (by norm_num)]; norm_num
-    · rw [Real.sign_zero]; norm_num
   have hBA : signBiasStep (3 / 2) (r bB) bB = bA := by
     funext e; unfold signBiasStep loadErr empLoad; rw [Fin.sum_univ_three]
     simp only [hrB0, hrB1, hrB2]
-    fin_cases e <;> simp only [Fin.ext_iff, bA, bB, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, Fin.val_zero, Fin.val_one,
-      Fin.val_two] <;> norm_num
+    fin_cases e <;> simp only [Fin.ext_iff, bA, bB, Fin.val_two] <;> norm_num
     · rw [Real.sign_of_pos (by norm_num)]; norm_num
     · rw [Real.sign_of_neg (by norm_num)]; norm_num
-    · rw [Real.sign_zero]; norm_num
   have hLA : ∀ w : Fin 3 → ℝ, (1 / 3 : ℝ) ≤ clusterTaskLoss (r bA) w := fun w => by
     unfold clusterTaskLoss altTarget; rw [Fin.sum_univ_three]
     simp only [hrA0, hrA1, hrA2]
