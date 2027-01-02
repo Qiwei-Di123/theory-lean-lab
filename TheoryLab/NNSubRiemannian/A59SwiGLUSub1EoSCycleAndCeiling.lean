@@ -203,7 +203,7 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
         ((1 + e) * g ^ 2 / (s * (1 + e ^ 2))) * ((1 + s * e * g) ^ 2 - s * e ^ 2 * (2 + s * (1 - 2 * g))) := by
       have hs1 : s ≠ 0 := hs_pos.ne'
       have h1e : 1 + e ^ 2 ≠ 0 := by positivity
-      field_simp [hs1, h1e]; ring
+      field_simp [hs1, h1e]
     have hbr_pos : 0 < (1 + e) / (s * (1 + e ^ 2)) * ((g * (1 + s * e * g)) ^ 2 + siluDeriv (-s) ^ 2) -
         e * (1 + e) / (1 + e ^ 2) * (g ^ 2 * e * (2 + s * (1 - 2 * g))) := by
       have hnn : 0 ≤ (1 + e) / (s * (1 + e ^ 2)) * siluDeriv (-s) ^ 2 := by positivity
@@ -279,11 +279,16 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
   have hda_ub : (d / a) * s ^ 3 ≤ 178 / 343 := by
     have hsd_sq : siluDeriv s ^ 2 ≤ g ^ 2 * (1 + s * e) ^ 2 := by
       rw [hsdp_eq, mul_pow]
-      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by nlinarith [mul_nonneg hs_pos.le he_pos.le]) 2) (sq_nonneg g)
+      have hse : 0 ≤ s * e := mul_nonneg hs_pos.le he_pos.le
+      have hle : 1 + s * e * g ≤ 1 + s * e := by
+        linarith only [mul_le_mul_of_nonneg_left hg_le1 hse]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hle 2) (sq_nonneg g)
     have hsdm_sq : siluDeriv (-s) ^ 2 ≤ g ^ 2 * (s * e) ^ 2 := by
       rw [hsdm_eq]
       have habs : |1 - s * g| ≤ s := by
-        rw [abs_le]; constructor <;> nlinarith
+        rw [abs_le]
+        exact ⟨by linarith only [mul_le_mul_of_nonneg_left hg_le1 hs_pos.le],
+          by linarith only [mul_le_mul_of_nonneg_left hg_ge hs_pos.le, hs]⟩
       have hsq : (1 - s * g) ^ 2 ≤ s ^ 2 := by
         rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) habs 2
       have : (e * g * (1 - s * g)) ^ 2 = g ^ 2 * e ^ 2 * (1 - s * g) ^ 2 := by ring
@@ -294,21 +299,29 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
     have hsd2_neg : -(e * (1 + e) / (1 + e ^ 2)) * siluDeriv2 s ≤
         (e ^ 2 * (1 + e) / (1 + e ^ 2)) * g ^ 2 * (s - 2) := by
       rw [hsdd_eq]
-      have hneg_br : -(2 + s * (1 - 2 * g)) ≤ s - 2 := by nlinarith
+      have hneg_br : -(2 + s * (1 - 2 * g)) ≤ s - 2 := by
+        have h := mul_le_mul_of_nonneg_left (show 2 * g - 1 ≤ 1 by linarith only [hg_le1]) hs_pos.le
+        linarith only [h]
       have hmul := mul_le_mul_of_nonneg_left hneg_br (show 0 ≤ e ^ 2 * (1 + e) / (1 + e ^ 2) * g ^ 2 by positivity)
-      linarith
+      have hlhs : -(e * (1 + e) / (1 + e ^ 2)) * (g ^ 2 * e * (2 + s * (1 - 2 * g))) =
+          (e ^ 2 * (1 + e) / (1 + e ^ 2)) * g ^ 2 * (-(2 + s * (1 - 2 * g))) := by ring
+      linarith only [hmul, hlhs]
     have hsum_ub : (condSelAlpha s)⁻¹ * (siluDeriv s ^ 2 + siluDeriv (-s) ^ 2) -
         (e * (1 + e) / (1 + e ^ 2)) * siluDeriv2 s ≤
         g ^ 2 * (((1 + e) / s) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + e ^ 2 * (1 + e) * (s - 2)) := by
       have h1 : (condSelAlpha s)⁻¹ ≤ (1 + e) / s := by
-        rw [hα_inv_eq]; exact div_le_div_of_nonneg_left (by positivity) hs_pos (by nlinarith [sq_nonneg e])
+        rw [hα_inv_eq]; exact div_le_div_of_nonneg_left (by positivity) hs_pos
+          (by linarith only [mul_nonneg hs_pos.le (sq_nonneg e)])
       have h2 : e ^ 2 * (1 + e) / (1 + e ^ 2) ≤ e ^ 2 * (1 + e) :=
-        div_le_self (by positivity) (by nlinarith [sq_nonneg e])
+        div_le_self (by positivity) (by linarith only [sq_nonneg e])
       have hA := mul_le_mul h1 (add_le_add hsd_sq hsdm_sq) (by positivity) (by positivity)
       have hB : (e ^ 2 * (1 + e) / (1 + e ^ 2)) * g ^ 2 * (s - 2) ≤
           (e ^ 2 * (1 + e)) * g ^ 2 * (s - 2) :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h2 (sq_nonneg g)) (by linarith)
-      linarith [hsd2_neg, hA, hB]
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h2 (sq_nonneg g)) (by linarith only [hs])
+      have hdist : (1 + e) / s * (g ^ 2 * (1 + s * e) ^ 2 + g ^ 2 * (s * e) ^ 2) +
+          e ^ 2 * (1 + e) * g ^ 2 * (s - 2) =
+          g ^ 2 * (((1 + e) / s) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + e ^ 2 * (1 + e) * (s - 2)) := by ring
+      linarith only [hsd2_neg, hA, hB, hdist]
     have hda_eq : d / a = (1 / (4 * s ^ 2 * g ^ 2 * (1 + e ^ 2))) *
         ((condSelAlpha s)⁻¹ * (siluDeriv s ^ 2 + siluDeriv (-s) ^ 2) -
           (e * (1 + e) / (1 + e ^ 2)) * siluDeriv2 s) := by
@@ -326,27 +339,29 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
           (1 / (4 * (1 + e ^ 2))) * ((1 + e) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + s * (s - 2) * e ^ 2 * (1 + e)) := by
         field_simp [hs_pos.ne', hg_pos.ne', (show 1 + e ^ 2 ≠ 0 by positivity)]; ring
       rw [hsimpl]
-      have hss2 : s * (s - 2) * e ^ 2 ≤ (s * e) ^ 2 := by nlinarith [sq_nonneg e]
+      have hss2 : s * (s - 2) * e ^ 2 ≤ (s * e) ^ 2 := by
+        have hdiff : (s * e) ^ 2 - s * (s - 2) * e ^ 2 = 2 * s * e ^ 2 := by ring
+        linarith only [hdiff, mul_nonneg (show 0 ≤ 2 * s by positivity) (sq_nonneg e)]
       have hfac : 1 / (4 * (1 + e ^ 2)) ≤ (1 / 4 : ℝ) := by
-        rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith [sq_nonneg e]
+        rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith only [sq_nonneg e]
       have hbr_le : (1 + e) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + s * (s - 2) * e ^ 2 * (1 + e) ≤
           (1 + e) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + (s * e) ^ 2 * (1 + e) := by
-        nlinarith [mul_le_mul_of_nonneg_right hss2 (show 0 ≤ 1 + e by positivity)]
+        linarith only [mul_le_mul_of_nonneg_right hss2 (show 0 ≤ 1 + e by positivity)]
       exact mul_le_mul hfac hbr_le (by
-        have hs2 : 0 ≤ s - 2 := by linarith
+        have hs2 : 0 ≤ s - 2 := by linarith only [hs]
         positivity) (by norm_num)
     have hnum_le : (1 + e) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + (s * e) ^ 2 * (1 + e) ≤
         (8 / 7) * ((9 / 7) ^ 2 + (2 / 7) ^ 2) + (2 / 7) ^ 2 * (8 / 7) := by
-      have ha' : 1 + e ≤ 8 / 7 := by linarith
-      have hb' : (1 + s * e) ^ 2 ≤ (9 / 7 : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
+      have ha' : 1 + e ≤ 8 / 7 := by linarith only [he_le]
+      have hb' : (1 + s * e) ^ 2 ≤ (9 / 7 : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith only [hse_le]) 2
       have hc' : (s * e) ^ 2 ≤ (2 / 7 : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) hse_le 2
       have hm1 := mul_le_mul ha' (add_le_add hb' hc') (by positivity) (by norm_num)
       have hm2 := mul_le_mul hc' ha' (by positivity) (by norm_num)
-      linarith
+      linarith only [hm1, hm2]
     have hstep := mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left hsum_ub (show 0 ≤ 1 / (4 * s ^ 2 * g ^ 2 * (1 + e ^ 2)) by positivity))
       hs3_pos.le
-    linarith [hstep, h1, hnum_le]
+    linarith only [hstep, h1, hnum_le]
   -- 3. Combine upper and lower bounds on (2 / lmax) * silu s = a / lmax
   have hlower : 1 - 1 / s ^ 3 < a / lmax := by
     have hlm_ub : lmax ≤ a + d + b ^ 2 / a := by
@@ -370,7 +385,7 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
     have hlt1 : 1 - 1 / s ^ 3 < 1 / (1 + 1 / s ^ 3) := by
       rw [lt_div_iff₀ (by positivity)]
       have : (1 - 1 / s ^ 3) * (1 + 1 / s ^ 3) = 1 - (1 / s ^ 3) ^ 2 := by ring
-      rw [this]; nlinarith [sq_pos_of_pos (div_pos one_pos hs3_pos)]
+      rw [this]; linarith only [sq_pos_of_pos (div_pos one_pos hs3_pos)]
     have hinv : 1 / (1 + 1 / s ^ 3) < a / lmax := by
       rw [show a / lmax = (lmax / a)⁻¹ by field_simp [ha_pos.ne', hlm_pos.ne'], one_div]
       exact (inv_lt_inv₀ (by positivity) (div_pos hlm_pos ha_pos)).mpr hratio_ub
@@ -378,44 +393,52 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
   have hupper : a / lmax < 1 - 1 / (5 * s ^ 3) := by
     have hray : a * (1 + 2 * u) ≤ lmax * (1 + u) := by
       have hquad : a * (1 + 2 * u) ≤ lmax * (1 + u) := by
-        have hba : a * u = b ^ 2 / a := by dsimp only [u]; field_simp [ha_pos.ne']
-        have hdet : (lmax - a) * (lmax - d) = b ^ 2 := hchar
-        -- Since lmax >= a and d > 0: lmax^2 - (a+d) lmax + ad - b^2 = 0, so at t = a*(1+2u)/(1+u):
-        -- we only need (t - a)*(t - d) <= b^2, i.e. t^2 - (a+d)*t + a*d <= b^2!
         have hl_ge_d : d < lmax := by
-          have : 0 < b ^ 2 := sq_pos_of_pos hb_pos
-          nlinarith [hchar, hlm_gt_a]
+          by_contra hle; push_neg at hle
+          have hprod := mul_nonpos_of_nonneg_of_nonpos
+            (show 0 ≤ lmax - a by linarith only [hlm_gt_a]) (show lmax - d ≤ 0 by linarith only [hle])
+          linarith only [hchar, hprod, sq_pos_of_pos hb_pos]
         have ht_nn : 0 ≤ lmax - a * (1 + 2 * u) / (1 + u) := by
           by_contra hneg; push_neg at hneg
           set t := a * (1 + 2 * u) / (1 + u)
           have hta : t - a = a * u / (1 + u) := by dsimp only [t]; field_simp [(show 1 + u ≠ 0 by positivity)]; ring
-          have ht_gt_lm : lmax < t := by linarith
-          have h1 : (lmax - a) * (lmax - d) < (t - a) * (t - d) := by
-            have hA : 0 < lmax - a := by linarith
-            have hB : 0 < lmax - d := by linarith
-            nlinarith
+          have ht_gt_lm : lmax < t := by linarith only [hneg]
+          have h1 : (lmax - a) * (lmax - d) < (t - a) * (t - d) :=
+            mul_lt_mul'' (by linarith only [ht_gt_lm]) (by linarith only [ht_gt_lm])
+              (by linarith only [hlm_gt_a]) (by linarith only [hl_ge_d])
           have h2 : (t - a) * (t - d) ≤ (t - a) * t :=
-            mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+            mul_le_mul_of_nonneg_left (by linarith only [hd_pos]) (by linarith only [hlm_gt_a, ht_gt_lm])
           have h3 : (t - a) * t = b ^ 2 * ((1 + 2 * u) / (1 + u) ^ 2) := by
             rw [hta]; dsimp only [t, u]; field_simp [ha_pos.ne', (show 1 + u ≠ 0 by positivity)]; ring
           have h4 : (1 + 2 * u) / (1 + u) ^ 2 ≤ 1 := by
-            rw [div_le_one (by positivity)]; nlinarith [sq_nonneg u]
-          have h5 : b ^ 2 * ((1 + 2 * u) / (1 + u) ^ 2) ≤ b ^ 2 := by nlinarith [sq_nonneg b]
-          linarith [hchar, h1, h2, h3, h5]
-        have : a * (1 + 2 * u) / (1 + u) ≤ lmax := by linarith
+            rw [div_le_one (by positivity)]
+            have hsq : (1 + u) ^ 2 = 1 + 2 * u + u ^ 2 := by ring
+            linarith only [hsq, sq_nonneg u]
+          have h5 : b ^ 2 * ((1 + 2 * u) / (1 + u) ^ 2) ≤ b ^ 2 := by
+            have h := mul_le_mul_of_nonneg_left h4 (sq_nonneg b)
+            linarith only [h]
+          linarith only [hchar, h1, h2, h3, h5]
+        have : a * (1 + 2 * u) / (1 + u) ≤ lmax := by linarith only [ht_nn]
         exact (div_le_iff₀ (by positivity)).mp this
       exact hquad
     have h1 : a / lmax ≤ (1 + u) / (1 + 2 * u) := by
-      rw [div_le_div_iff₀ hlm_pos (by positivity)]; linarith [hray]
+      rw [div_le_div_iff₀ hlm_pos (by positivity)]; linarith only [hray]
     have h2 : (1 + u) / (1 + 2 * u) = 1 - u / (1 + 2 * u) := by
       field_simp [(show 1 + 2 * u ≠ 0 by positivity)]; ring
     have hu_lt : u < 1 / 10 := by
-      have hs3_ge : (8 : ℝ) ≤ s ^ 3 := by nlinarith [sq_nonneg s]
+      have hs2 : (4 : ℝ) ≤ s ^ 2 := by
+        have h := mul_le_mul hs hs (by norm_num) hs_pos.le
+        linarith only [h]
+      have hs3_ge : (8 : ℝ) ≤ s ^ 3 := by
+        have h := mul_le_mul hs2 hs (by norm_num) (sq_nonneg s)
+        linarith only [h, show s ^ 2 * s = s ^ 3 by ring]
       have : u * 8 ≤ 162 / 343 := le_trans (mul_le_mul_of_nonneg_left hs3_ge hu_pos.le) hu_ub
-      linarith
+      linarith only [this]
     have h3 : 1 / (5 * s ^ 3) < u / (1 + 2 * u) := by
       have hA : (5 / 6 : ℝ) * u < u / (1 + 2 * u) := by
-        rw [lt_div_iff₀ (by positivity)]; nlinarith
+        rw [lt_div_iff₀ (by positivity)]
+        have h := mul_lt_mul_of_pos_right (show (5 / 6 : ℝ) * (1 + 2 * u) < 1 by linarith only [hu_lt]) hu_pos
+        linarith only [h]
       have hB : 1 / (5 * s ^ 3) < (5 / 6 : ℝ) * (49 / (200 * s ^ 3)) := by
         rw [show (5 / 6 : ℝ) * (49 / (200 * s ^ 3)) = 49 / (240 * s ^ 3) by ring]
         rw [div_lt_div_iff₀ (by positivity) (by positivity)]; linarith
@@ -1253,11 +1276,13 @@ theorem condSel_sub1_period2_eos_attractor :
     | zero => simp [toU_fromU]
     | succ k ih =>
       rw [show 2 * (k + 1) = 2 + 2 * k by omega, Function.iterate_add_apply,
-        Function.iterate_succ_apply']
-      dsimp only [G]; rw [← ih, fromU_toU]
+        Function.iterate_succ_apply' (f := G)]
+      change toU (T^[2] (T^[2 * k] (fromU u))) = toU (T^[2] (fromU (G^[k] u)))
+      rw [← ih, fromU_toU]
   have hdist : ∀ k : ℕ, dist (toU (T^[2 * k] (fromU u))) (toU pStar) ≤
       (99 / 100 : ℝ) ^ k * dist (toU (fromU u)) (toU pStar) := fun k => by
-    rw [hiter_eq k, toU_fromU, show toU pStar = uStarSub.1 from toU_fromU _]
+    have hpU : toU pStar = uStarSub.1 := toU_fromU uStarSub.1
+    rw [hiter_eq k, hpU, toU_fromU]
     induction k with
     | zero => simp
     | succ k ih =>
