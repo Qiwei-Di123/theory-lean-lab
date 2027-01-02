@@ -851,8 +851,9 @@ theorem factoredDup_sqrt2_div_pi_global_dichotomy {p r η : ℝ}
           rw [selSigmoid_at_log_m52 hp hr, sub_self, mul_zero] at h
           exact h.congr fun t => by rw [← hd_eq_uv t]
         have hS_lim : Tendsto (fun t : ℕ => Real.sqrt (4 * d t ^ 2 + c t ^ 2)) atTop (𝓝 (2 * ds)) := by
-          have h := Real.continuous_sqrt.continuousAt.tendsto.comp
-            ((tendsto_const_nhds.mul (hd_lim.pow 2)).add (hc_lim.pow 2))
+          have h : Tendsto (fun t : ℕ => Real.sqrt (4 * d t ^ 2 + c t ^ 2)) atTop (𝓝 (Real.sqrt (4 * ds ^ 2 + 0 ^ 2))) :=
+            Real.continuous_sqrt.continuousAt.tendsto.comp
+              (((tendsto_const_nhds (x := (4 : ℝ))).mul (hd_lim.pow 2)).add (hc_lim.pow 2))
           simpa [show 4 * ds ^ 2 + 0 ^ 2 = (2 * ds) ^ 2 by ring, Real.sqrt_sq (by linarith only [hds_pos] : 0 ≤ 2 * ds)] using h
         have hu_abs_sq : ∀ t : ℕ, |(uv t).1| ^ 2 = 2 * d t + Real.sqrt (4 * d t ^ 2 + c t ^ 2) := fun t => by
           have h1 : (uv t).1 ^ 2 - (uv t).2 ^ 2 = 4 * d t := by linarith only [hd_eq_uv t]
@@ -1296,7 +1297,8 @@ theorem factoredDup_sqrt2_div_pi_p_ge_sqrt2_global_conv {p r η : ℝ}
       rw [h1m]; dsimp only [π]
       rw [mul_div_assoc', div_le_div_iff₀ hpr hpr]
       exact mul_le_mul_of_nonneg_right hrp hpr.le
-    linarith only [hgb.2.1, hratio]
+    have h2 : η * (selSigmoid d - π) < Real.sqrt 2 * (1 - π) / π := hgb.2.1
+    linarith only [h2, hratio]
   have hne : ∀ t : ℕ, (toUV (st t)).1 ≠ 0 := fun t => by
     induction t with
     | zero => exact hu₀
@@ -1363,7 +1365,7 @@ theorem factoredDup_sqrt2_div_pi_off_manifold_collapse_counterexample {p r : ℝ
   · have hdec := (factoredDup_uv_decoupling p r η st₀).1
     have h1 : (factoredDupGDStep p r η)^[1] st₀ = factoredDupGDStep p r η st₀ :=
       congr_fun (Function.iterate_one _) st₀
-    rw [h1, hdec, toUV_fromUV]; dsimp only [factoredUVStep]
+    dsimp only; rw [h1, hdec, toUV_fromUV]; dsimp only [factoredUVStep]
     have hδ : (u₀ ^ 2 - 1 ^ 2) / 4 = δ₀ := by rw [Real.sq_sqrt (by linarith only [hδ₀_pos])]; ring
     rw [hδ, hsig_δ₀]
     have hzero : 1 - η * (s - π) = 0 := by
@@ -1418,7 +1420,7 @@ theorem factoredDup_sqrt2_div_pi_off_manifold_collapse_counterexample {p r : ℝ
       rw [show t = (t - 1) + 1 by omega, Function.iterate_add_apply]; congr 1; ext
       · rfl
       · linarith only [hanti1]
-    rw [heq]; exact htrap.2.2.1 (t - 1)
+    dsimp only; rw [heq]; exact htrap.2.2.1 (t - 1)
   · have hη_lt2 : η < 2 / π := div_lt_div_of_pos_right (by linarith only [sqrt2_bounds_m52.2.1]) hπ0
     exact (factoredDup_antibalanced_trap hr hrp hη0 hη_lt2 0).2.2.2
 
