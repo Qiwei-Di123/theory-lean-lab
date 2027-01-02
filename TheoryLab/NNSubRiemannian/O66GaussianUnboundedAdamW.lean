@@ -660,7 +660,7 @@ lemma gaussBeta0Step_odd (a σ εa : ℝ) :
       fun t : ℝ => -(adamwScalarDir εa (a + σ * t) * stdGaussPdf1 t) := by
     funext t
     rw [show -a + σ * -t = -(a + σ * t) by ring, adamwScalarDir_odd,
-      show stdGaussPdf1 (-t) = stdGaussPdf1 t by simp [stdGaussPdf1, neg_sq]]
+      show stdGaussPdf1 (-t) = stdGaussPdf1 t by simp [stdGaussPdf1]]
     ring
   rw [heq, integral_neg]
 
@@ -676,7 +676,7 @@ lemma gaussBeta0Step_pair_eq {a σ εa : ℝ} (hεa : 0 < εa) :
   have hneg : ∫ t : ℝ, adamwScalarDir εa (a - σ * t) * stdGaussPdf1 t =
       ∫ t : ℝ, adamwScalarDir εa (a + σ * t) * stdGaussPdf1 t := by
     rw [← integral_neg_eq_self (fun t : ℝ => adamwScalarDir εa (a + σ * t) * stdGaussPdf1 t) volume]
-    congr 1; funext t; simp [stdGaussPdf1, neg_sq, sub_eq_add_neg]
+    congr 1; funext t; simp [stdGaussPdf1, sub_eq_add_neg]
   have hsum : ∫ t : ℝ, (adamwScalarDir εa (σ * t + a) - adamwScalarDir εa (σ * t - a)) *
       stdGaussPdf1 t =
       2 * ∫ t : ℝ, adamwScalarDir εa (a + σ * t) * stdGaussPdf1 t := by
@@ -687,7 +687,7 @@ lemma gaussBeta0Step_pair_eq {a σ εa : ℝ} (hεa : 0 < εa) :
       funext t
       have hodd : -adamwScalarDir εa (σ * t - a) = adamwScalarDir εa (a - σ * t) := by
         rw [← adamwScalarDir_odd]; congr 1; ring
-      rw [show σ * t + a = a + σ * t by ring, sub_eq_add_neg, add_mul, ← hodd]; ring
+      rw [show σ * t + a = a + σ * t by ring, sub_eq_add_neg, add_mul, ← hodd]
     rw [heq, integral_add h1 h2, hneg]; ring
   linarith
 
@@ -708,12 +708,12 @@ lemma gaussBeta0Step_pos {a σ εa : ℝ} (ha : 0 < a) (hεa : 0 < εa) :
       (adamwScalarDir εa (σ * t + a) - adamwScalarDir εa (σ * t - a)) * stdGaussPdf1 t) volume := by
     have h1 := integrable_gaussBeta0Step (a := a) (σ := σ) hεa
     have h2 : Integrable (fun t : ℝ => adamwScalarDir εa (a - σ * t) * stdGaussPdf1 t) volume := by
-      simpa [stdGaussPdf1, neg_sq, sub_eq_add_neg] using h1.comp_neg
+      simpa [stdGaussPdf1, sub_eq_add_neg] using h1.comp_neg
     refine (h1.add h2).congr (ae_of_all _ fun t => ?_)
     have hodd : -adamwScalarDir εa (σ * t - a) = adamwScalarDir εa (a - σ * t) := by
       rw [← adamwScalarDir_odd]; congr 1; ring
     dsimp only [Pi.add_apply]
-    rw [show σ * t + a = a + σ * t by ring, show a + -(σ * t) = a - σ * t by ring, ← hodd]; ring
+    rw [show σ * t + a = a + σ * t by ring, ← hodd]; ring
   exact mul_pos (by norm_num) (integral_pos_of_all_pos hint hpos_pt)
 
 lemma gaussBeta0Step_strictMono {σ εa : ℝ} (hεa : 0 < εa) :
@@ -763,12 +763,12 @@ theorem gaussBeta0Step_le_div_sigma {a σ εa : ℝ} (hεa : 0 < εa) (ha0 : 0 �
   have hF_int : Integrable F volume := by
     have h1 := integrable_gaussBeta0Step (a := a) (σ := σ) hεa
     have h2 : Integrable (fun t : ℝ => adamwScalarDir εa (a - σ * t) * stdGaussPdf1 t) volume := by
-      simpa [stdGaussPdf1, neg_sq, sub_eq_add_neg] using h1.comp_neg
+      simpa [stdGaussPdf1, sub_eq_add_neg] using h1.comp_neg
     refine (h1.add h2).congr (ae_of_all _ fun t => ?_)
     have hodd : -adamwScalarDir εa (σ * t - a) = adamwScalarDir εa (a - σ * t) := by
       rw [← adamwScalarDir_odd]; congr 1; ring
     dsimp only [F, Pi.add_apply]
-    rw [show σ * t + a = a + σ * t by ring, show a + -(σ * t) = a - σ * t by ring, ← hodd]; ring
+    rw [show σ * t + a = a + σ * t by ring, ← hodd]; ring
   set c := 2 * εa / σ
   have hc_pos : 0 < c := by positivity
   have hpdf_le : ∀ t : ℝ, stdGaussPdf1 t ≤ (Real.sqrt (2 * Real.pi))⁻¹ := fun t => by
@@ -835,7 +835,7 @@ theorem gaussBeta0Step_le_div_sigma {a σ εa : ℝ} (hεa : 0 < εa) (ha0 : 0 �
       rw [show σ * -t + a = -(σ * t - a) by ring, adamwScalarDir_odd]
     have h2 : adamwScalarDir εa (σ * -t - a) = -adamwScalarDir εa (σ * t + a) := by
       rw [show σ * -t - a = -(σ * t + a) by ring, adamwScalarDir_odd]
-    have hp : stdGaussPdf1 (-t) = stdGaussPdf1 t := by simp [stdGaussPdf1, neg_sq]
+    have hp : stdGaussPdf1 (-t) = stdGaussPdf1 t := by simp [stdGaussPdf1]
     rw [h1, h2, hp]; ring
   have hleft : ∫ t in Set.Iio (-c), F t = ∫ t in Set.Ioi c, F t := by
     rw [← integral_indicator measurableSet_Iio, ← integral_indicator measurableSet_Ioi,
@@ -1129,7 +1129,7 @@ theorem o66_gaussian_unbounded_adamw_witness :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro gSt ω t ht
     have h := bcAdamW_equal_beta_unbounded_barrier_invariant (d := 1) (T := 5)
-      (β := 9 / 10) (η := 1) (lam := 1) (εa := 1 / 100)
+      (β := 9 / 10) (η := 1) (lam := 1) (εa := 1 / 100) (w₀ := fun _ => 1 / 2)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       gSt (fun _ => by norm_num) ω t ht 0
     norm_num at h ⊢; exact h
