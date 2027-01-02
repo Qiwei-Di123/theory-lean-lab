@@ -866,7 +866,7 @@ theorem featGram_pow_of_orth {m d : ℕ} (W : Matrix (Fin m) (Fin d) ℝ)
     ∀ n : ℕ, 1 ≤ n →
       (featGram W) ^ n = ∑ j : Fin m, (sqNormVec (rowVec W j)) ^ (n - 1) • rank1Mat (rowVec W j) := by
   have h1 : featGram W = ∑ j : Fin m, rank1Mat (rowVec W j) := by
-    ext k₁ k₂; simp [featGram, Matrix.mul_apply, rowVec, rank1Mat]
+    ext k₁ k₂; simp [featGram, Matrix.mul_apply, rank1Mat, rowVec, Matrix.sum_apply]
   have hmul_r : ∀ j₁ j₂ : Fin m,
       rank1Mat (rowVec W j₁) * rank1Mat (rowVec W j₂) =
         if j₁ = j₂ then sqNormVec (rowVec W j₁) • rank1Mat (rowVec W j₁) else 0 := by
