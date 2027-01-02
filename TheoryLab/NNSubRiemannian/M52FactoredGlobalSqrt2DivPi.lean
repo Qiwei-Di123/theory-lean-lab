@@ -854,7 +854,8 @@ theorem factoredDup_sqrt2_div_pi_global_dichotomy {p r η : ℝ}
           have h : Tendsto (fun t : ℕ => Real.sqrt (4 * d t ^ 2 + c t ^ 2)) atTop (𝓝 (Real.sqrt (4 * ds ^ 2 + 0 ^ 2))) :=
             Real.continuous_sqrt.continuousAt.tendsto.comp
               (((tendsto_const_nhds (x := (4 : ℝ))).mul (hd_lim.pow 2)).add (hc_lim.pow 2))
-          simpa [show 4 * ds ^ 2 + 0 ^ 2 = (2 * ds) ^ 2 by ring, Real.sqrt_sq (by linarith only [hds_pos] : 0 ≤ 2 * ds)] using h
+          rw [show 4 * ds ^ 2 + 0 ^ 2 = (2 * ds) ^ 2 by ring, Real.sqrt_sq (by linarith only [hds_pos] : 0 ≤ 2 * ds)] at h
+          exact h
         have hu_abs_sq : ∀ t : ℕ, |(uv t).1| ^ 2 = 2 * d t + Real.sqrt (4 * d t ^ 2 + c t ^ 2) := fun t => by
           have h1 : (uv t).1 ^ 2 - (uv t).2 ^ 2 = 4 * d t := by linarith only [hd_eq_uv t]
           have h2 : (((uv t).1 ^ 2 + (uv t).2 ^ 2) / 2) ^ 2 = 4 * d t ^ 2 + c t ^ 2 := by
@@ -911,8 +912,9 @@ theorem factoredDup_sqrt2_div_pi_global_dichotomy {p r η : ℝ}
                   rw [hd_eq_uv (t + 1), hnext, hd_eq_uv t]
                   exact uv_step_delta_id p r η (uv t).1 (uv t).2
                 rw [hstep_id]
-                have hv2 : (uv t).2 ^ 2 ≤ 1 / 25 :=
-                  (pow_le_pow_left₀ (abs_nonneg _) ih.2 2).trans hε_sq |>.trans_eq' (sq_abs _)
+                have hv2 : (uv t).2 ^ 2 ≤ 1 / 25 := by
+                  rw [← sq_abs]
+                  exact (pow_le_pow_left₀ (abs_nonneg _) ih.2 2).trans hε_sq
                 exact (factoredDup_balanced_mono_lt hr hrp hη0 hη_hi hnn ih.1 hv2).2.2
               · have hu_lt_v : |(uv t).1| < |(uv t).2| := by
                   have hsq : (uv t).1 ^ 2 < (uv t).2 ^ 2 := by rw [hd_eq_uv] at hneg; linarith only [hneg]
