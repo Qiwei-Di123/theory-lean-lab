@@ -269,11 +269,12 @@ private lemma mulVec_matPerturb {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (a b 
   congr 1
   by_cases hi : i = a
   · subst hi
-    simp only [↓reduceIte, mul_one, add_mul, Finset.sum_add_distrib, ite_mul, zero_mul]
-    rw [Finset.sum_eq_single b]
-    · simp
-    · intro x _ hxb; simp [Ne.symm hxb]
-    · intro h; exact (h (Finset.mem_univ b)).elim
+    simp only [↓reduceIte, mul_one, true_and]
+    rw [show (∑ x : Fin d, (M i x + if b = x then t else 0) * u x) =
+        (∑ x : Fin d, M i x * u x) + ∑ x : Fin d, (if b = x then t * u x else 0) by
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun x _ => by split_ifs <;> ring]
+    simp [Finset.sum_ite_eq]
   · simp [hi, Ne.symm hi]
 
 private lemma hasDerivAt_tanh_d60 (x : ℝ) : HasDerivAt Real.tanh ((Real.cosh x) ^ 2)⁻¹ x := by
@@ -427,7 +428,7 @@ theorem hasDerivAt_matNetLoss1_all_grads {K d : ℕ} (hK : 0 < K)
     have hd := hdot_sq_deriv _ _ hf
     convert hd using 1
     simp only [gradWM1, Matrix.of_apply, matPerturb, zero_smul, add_zero,
-      matRes1, w, β, Pi.single_apply]
+      matRes1, β, Pi.single_apply]
     change _ = ∑ i : Fin d, _
     rw [Finset.sum_eq_single a]
     · simp; ring
@@ -782,13 +783,12 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
       have hWM' : (st (n + 1)).WM = mv' • Matrix.of (fun i j => ystar i * ystar j) := by
         rw [hst_succ]; dsimp only [matGDStep1]
         change Mm - η • gradWM1 Q K' V Mm v ystar = _
-        rw [hWM]
         have hg : gradWM1 Q K' V Mm v ystar =
             (tn * (α - 1) * sv) • Matrix.of (fun i j => ystar i * ystar j) := by
           ext i j; unfold gradWM1
           simp only [Matrix.of_apply, Matrix.smul_apply, smul_eq_mul, hres, hWVv,
             Pi.smul_apply, tn, β, q, k]; ring
-        rw [hg]; ext i j; simp [mv']; ring
+        rw [hg, hWM]; ext i j; simp [mv']; ring
       have h1mα_nn : 0 ≤ 1 - α := by linarith
       set gg := (1 - α) * sv * (1 + mv * ny) * ny * (Real.cosh β ^ 2)⁻¹ * nv
       have hgg_nn : 0 ≤ gg := by dsimp only [gg]; positivity
@@ -908,6 +908,9 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
         have ht1 : gg * (dotProduct q q + dotProduct k k) ≤
             (1 - α) * (S * ny * nv * (1 + D₀)) := by
           dsimp only [gg]
+          have hqkk_nn : 0 ≤ dotProduct q q + dotProduct k k :=
+            add_nonneg (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
+              (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
           calc (1 - α) * sv * (1 + mv * ny) * ny * (Real.cosh β ^ 2)⁻¹ * nv *
                 (dotProduct q q + dotProduct k k)
               = (sv * (1 + mv * ny)) * ((Real.cosh β ^ 2)⁻¹ * (dotProduct q q + dotProduct k k)) *
@@ -966,7 +969,9 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
         have hstep_m : (mv' - mv) * (t₀ * nv) ≤ sv' - sv := by
           dsimp only [mv', sv']
           have hts : t₀ * sv ≤ 1 := by
-            dsimp only [S] at hsv_le; rwa [le_div_iff₀ ht₀_pos] at hsv_le
+            have h1 : sv * t₀ ≤ 1 := by
+              dsimp only [S] at hsv_le; rwa [le_div_iff₀ ht₀_pos] at hsv_le
+            linarith [h1]
           calc (mv + η * tn * (1 - α) * sv - mv) * (t₀ * nv)
               = (η * tn * (1 - α) * nv) * (t₀ * sv) := by ring
             _ ≤ (η * tn * (1 - α) * nv) * (1 + mv * ny) :=
@@ -1044,15 +1049,19 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
             _ = 1 - α := mul_one _
         linarith
       have hα'_ge : α + η * t₀ ^ 2 * nv * (1 - α) ≤ α' := by
+        have htn'_nn : 0 ≤ tn' := htn_pos.le.trans htn'_ge
+        have hsv'_nn : 0 ≤ sv' := hsv0.trans hsv'_ge
+        have hmv'_nn : 0 ≤ mv' := hmv0.trans hmv'_ge
         have h1 : tn * sv' * (1 + mv * ny) ≤ α' := by
           dsimp only [α']
-          have ha := mul_le_mul htn'_ge hsv'_ge (by positivity) (htn_pos.le.trans htn'_ge)
+          have ha : tn * sv' ≤ tn' * sv' := mul_le_mul_of_nonneg_right htn'_ge hsv'_nn
           have hmb : 1 + mv * ny ≤ 1 + mv' * ny := by
             linarith [mul_le_mul_of_nonneg_right hmv'_ge hny.le]
-          exact mul_le_mul ha hmb (by positivity) (by positivity)
+          exact mul_le_mul ha hmb (by positivity) (mul_nonneg htn'_nn hsv'_nn)
         have h3 : t₀ ^ 2 * 1 ≤ tn ^ 2 * (1 + mv * ny) ^ 2 := by
           have ha : t₀ ^ 2 ≤ tn ^ 2 := pow_le_pow_left₀ ht₀_pos.le htn_ge 2
-          have hb : 1 ≤ (1 + mv * ny) ^ 2 := by nlinarith [hm1]
+          have hb : 1 ≤ (1 + mv * ny) ^ 2 := by
+            simpa [sq] using one_le_mul_of_one_le_of_one_le hm1 hm1
           exact mul_le_mul ha hb zero_le_one (sq_nonneg _)
         calc α + η * t₀ ^ 2 * nv * (1 - α)
             = α + (η * (1 - α) * nv) * (t₀ ^ 2 * 1) := by ring
