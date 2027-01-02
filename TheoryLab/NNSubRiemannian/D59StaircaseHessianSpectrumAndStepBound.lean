@@ -767,7 +767,7 @@ theorem stairHess1_spectral_sandwich {K : ℕ} (hK : 0 < K) :
               (fun i hi => Finset.mem_range.mpr (by dsimp only; have := (Finset.mem_filter.mp hi).2; omega))
               (fun _ _ _ _ h => Fin.ext h)
               (fun n hn => ⟨⟨n, by rw [Finset.mem_range] at hn; have := m.isLt; omega⟩,
-                Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [Finset.mem_range] at hn; omega⟩, rfl⟩)]
+                Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp only; rw [Finset.mem_range] at hn; omega⟩, rfl⟩)]
           exact Finset.card_range _
         rw [hcard]; push_cast; ring
       rw [Finset.sum_congr rfl fun m _ => by rw [hval m]]
@@ -808,7 +808,7 @@ theorem stairHess1_spectral_sandwich {K : ℕ} (hK : 0 < K) :
               (fun i hi => Finset.mem_range.mpr (by dsimp only; have := (Finset.mem_filter.mp hi).2; omega))
               (fun _ _ _ _ h => Fin.ext h)
               (fun n hn => ⟨⟨n, by rw [Finset.mem_range] at hn; have := m.isLt; omega⟩,
-                Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [Finset.mem_range] at hn; omega⟩, rfl⟩)]
+                Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp only; rw [Finset.mem_range] at hn; omega⟩, rfl⟩)]
           exact Finset.card_range _
         have hsub : ∑ i ∈ Finset.univ.filter (fun i : Fin K => i.val ≤ m.val), u0 i ^ 2 ≤
             ∑ i : Fin K, u0 i ^ 2 :=
@@ -1158,11 +1158,11 @@ private lemma stair_prod_line_derivs {K : ℕ} (w d : Fin K → ℝ) (m : Fin K)
         (hd_pe.congr_of_eventuallyEq (Eventually.of_forall hpe)).congr_deriv <|
           Finset.sum_congr rfl fun j hj => by
             by_cases hcond : j.val ≤ m.val ∧ j ≠ i
-            · simp only [hcond, ↓reduceIte, smul_eq_mul]
+            · rw [if_pos hcond, if_pos hcond, smul_eq_mul]
               congr 1; apply Finset.prod_congr rfl; intro k hk
               have hkj : k ≠ j := Finset.ne_of_mem_erase hk
               simp [hkj]
-            · simp [hcond]
+            · rw [if_neg hcond, if_neg hcond, smul_eq_mul, mul_zero]
       exact hd_pe'.mul_const (d i)
     · simpa [him] using hasDerivAt_const s (0 : ℝ)
   exact HasDerivAt.fun_sum fun i _ => hterm i
@@ -1171,6 +1171,7 @@ private lemma stair_prod_line_derivs {K : ℕ} (w d : Fin K → ℝ) (m : Fin K)
 Inside `{L(w) ≤ 1 / (128 K²)}`, for ALL `0 < η ≤ 1 / (5 K²)` (no compactness, no `R^K` factor!),
 discrete fixed-step GD stays inside `{L ≤ 1 / (128 K²)}` and contracts geometrically:
 `L(w_n) ≤ (1 - η / 10)^n L(w₀)` and `∑ (w_n i - 1)² ≤ 12 (1 - η / 10)^n L(w₀)`. -/
+set_option maxHeartbeats 800000 in
 theorem staircase_unit_explicit_local_gd_conv {K : ℕ} (hK : 0 < K)
     {w₀ : Fin K → ℝ} (hw₀ : staircaseLoss (fun _ => 1) w₀ ≤ 1 / (128 * (K : ℝ) ^ 2))
     {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / (5 * (K : ℝ) ^ 2)) :
@@ -1384,16 +1385,18 @@ theorem staircase_unit_explicit_local_gd_conv {K : ℕ} (hK : 0 < K)
             Nat.factorial_succ, Nat.factorial_zero, pow_zero, pow_one, Nat.cast_one, Nat.cast_mul] at this
           norm_num at this; linarith
         linarith
+      have h14_nn : (0 : ℝ) ≤ 1 / (14 * (K : ℝ)) := by positivity
+      have h14_le : 1 / (14 * (K : ℝ)) ≤ 1 / 14 :=
+        div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
       have hlo : 9 / 10 ≤ ∏ j : Fin K, (if j.val ≤ m.val then ws s j / w j else 1) := by
         have h1 : (1 - 1 / (14 * (K : ℝ))) ^ K ≤
             ∏ j : Fin K, (if j.val ≤ m.val then ws s j / w j else 1) := by
           calc _ = ∏ _j : Fin K, (1 - 1 / (14 * (K : ℝ))) := by simp
             _ ≤ _ := Finset.prod_le_prod
-                (fun _ _ => by linarith [show 1 / (14 * (K : ℝ)) ≤ 1 / 14 from div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)])
-                (fun j _ => by split_ifs; exact (hfac j).1; linarith [show (0 : ℝ) ≤ 1 / (14 * (K : ℝ)) by positivity])
+                (fun _ _ => by linarith)
+                (fun j _ => by split_ifs; exact (hfac j).1; linarith)
         have h2 : 1 - (K : ℝ) * (1 / (14 * (K : ℝ))) ≤ (1 - 1 / (14 * (K : ℝ))) ^ K :=
-          one_sub_mul_le_pow_d59 (by positivity)
-            (by linarith [show 1 / (14 * (K : ℝ)) ≤ 1 / 14 from div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)]) K
+          one_sub_mul_le_pow_d59 h14_nn (by linarith) K
         have h3 : (K : ℝ) * (1 / (14 * (K : ℝ))) = 1 / 14 := by field_simp [hKpos.ne']
         linarith
       have hpm0 := abs_le.mp (hp_abs m)
