@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3859915`, committed `2027-01-01 22:50:26 +0000`)
-- **Generated**: `2027-01-01 22:55 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 359 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `359` Lean files (`381,830` lines), **`2636`** public `theorem` declarations, **`1931`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=57 (Architecture) | `O`=65 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=53 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `da9fac4`, committed `2027-01-01 23:54:35 +0000`)
+- **Generated**: `2027-01-02 00:02 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 360 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `360` Lean files (`384,305` lines), **`2646`** public `theorem` declarations, **`1931`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=57 (Architecture) | `O`=65 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=95
 
 ---
-## All 53 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 54 Modules in Pillar `M` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -5500,5 +5500,155 @@ theorem m49_factored_unbalanced_eos_witness :
      ∀ t, dupLogitCE 3 1 0 ≤
        dupLogitCE 3 1 (((factoredDupGDStep 3 1 1)^[t] (1, -1)).1 *
          ((factoredDupGDStep 3 1 1)^[t] (1, -1)).2))
+
+```
+
+### `M50` — M50 (`M-5` | `M46 × M49 × C01 × O-2`): — Unconditional Global 2D Self-Balancing Convergence (`0 < η ≤ 1 / π`), — Dynamic EoS Imbalance Erasing, and Exact Critical Imbalance Blowup 
+*File*: `TheoryLab/NNSubRiemannian/M50FactoredGlobalSelfBalancingAndBlowup.lean` (2475 lines | 10 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem factoredDup_macro_identities (p r η : ℝ) (st : ℝ × ℝ) :
+    let st' := factoredDupGDStep p r η st
+    let δ := st.1 * st.2
+    let S := st.1 ^ 2 + st.2 ^ 2
+    let c := st.1 ^ 2 - st.2 ^ 2
+    let g := selSigmoid δ - p / (p + r)
+    let δ' := st'.1 * st'.2
+    let S' := st'.1 ^ 2 + st'.2 ^ 2
+    let c' := st'.1 ^ 2 - st'.2 ^ 2
+    S ^ 2 = c ^ 2 + 4 * δ ^ 2 ∧
+    c' = (1 - (η * g) ^ 2) * c ∧
+    S' = (1 + (η * g) ^ 2) * S - 4 * η * g * δ ∧
+    δ' - δ = -(η * g) * (S - η * g * δ)
+
+theorem factoredDup_zero_logit_escape {p r η : ℝ} {st : ℝ × ℝ}
+    (hr : 0 < r) (hrp : r < p) (hη : 0 < η)
+    (hδ0 : st.1 * st.2 = 0) (hu0 : st.1 + st.2 ≠ 0) :
+    let π := p / (p + r)
+    let st' := factoredDupGDStep p r η st
+    st'.1 * st'.2 = η * (π - 1 / 2) * (st.1 + st.2) ^ 2 ∧
+    0 < st'.1 * st'.2
+
+theorem factoredDup_step_thresholds_lt_eos {p r : ℝ} (hr : 0 < r) (hrp : r < p) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    1 / π < 1 / Real.sqrt (π * (1 - π)) ∧
+    1 / Real.sqrt (π * (1 - π)) < 1 / (δs * (π * (1 - π))) ∧
+    1 / π < Real.sqrt 2 / π ∧
+    Real.sqrt 2 / π < 1 / (δs * (π * (1 - π)))
+
+theorem factoredDup_global_invariant_bounds {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hη0 : 0 < η) (hη_hi : η ≤ 1 / (p / (p + r))) (st₀ : ℝ × ℝ) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+    let uv := fun t : ℕ => (factoredUVStep p r η)^[t] (toUV st₀)
+    let c := fun t : ℕ => (st t).1 ^ 2 - (st t).2 ^ 2
+    let u₀ := st₀.1 + st₀.2
+    let v₀ := st₀.1 - st₀.2
+    let Bu := max |u₀| (2 * Real.sqrt (4 * δs + |c 0|))
+    let Bv := max |v₀| ((1 + η * (1 - π)) * Bu)
+    let umin := min |u₀| ((1 - η * (1 - π)) * Real.sqrt (4 * δs))
+    (∀ t : ℕ, |η * (selSigmoid ((st t).1 * (st t).2) - π)| < 1) ∧
+    (∀ t : ℕ, |c (t + 1)| ≤ |c t|) ∧
+    ((∀ t : ℕ, 0 ≤ c t) ∨ (∀ t : ℕ, c t ≤ 0)) ∧
+    (∀ t : ℕ, |(uv t).1| ≤ Bu ∧ |(uv t).2| ≤ Bv) ∧
+    (u₀ ≠ 0 → 0 < umin ∧ ∀ t : ℕ, umin ≤ |(uv t).1|)
+
+theorem factoredDup_global_self_balancing_conv {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hη0 : 0 < η) (hη_hi : η ≤ 1 / (p / (p + r))) (st₀ : ℝ × ℝ)
+    (hu₀ : st₀.1 + st₀.2 ≠ 0) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+    let c₀ := st₀.1 ^ 2 - st₀.2 ^ 2
+    ∃ αs ws : ℝ,
+      αs * ws = δs ∧
+      |αs ^ 2 - ws ^ 2| ≤ |c₀| ∧
+      0 ≤ (αs ^ 2 - ws ^ 2) * c₀ ∧
+      Tendsto st atTop (𝓝 (αs, ws)) ∧
+      Tendsto (fun t => (st t).1 * (st t).2) atTop (𝓝 δs) ∧
+      Tendsto (fun t => (st t).1 ^ 2 - (st t).2 ^ 2) atTop (𝓝 (αs ^ 2 - ws ^ 2)) ∧
+      Tendsto (fun t => dupLogitCE p r ((st t).1 * (st t).2)) atTop (𝓝 (binEntropy π))
+
+theorem factoredDup_self_balancing_eos_cap {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
+    (hη0 : 0 < η) (hη_hi : η ≤ 1 / (p / (p + r))) (st₀ : ℝ × ℝ)
+    (hu₀ : st₀.1 + st₀.2 ≠ 0)
+    (hnever : ∀ t : ℕ, ((factoredDupGDStep p r η)^[t] st₀).1 *
+      ((factoredDupGDStep p r η)^[t] st₀).2 ≠ Real.log (p / r)) :
+    let π := p / (p + r)
+    let δs := Real.log (p / r)
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+    ∃ cStar : ℝ,
+      Tendsto (fun t => (st t).1 ^ 2 - (st t).2 ^ 2) atTop (𝓝 cStar) ∧
+      η ≤ 2 / (Real.sqrt (cStar ^ 2 + 4 * δs ^ 2) * (π * (1 - π))) ∧
+      cStar ^ 2 ≤ (2 / (η * (π * (1 - π)))) ^ 2 - 4 * δs ^ 2
+
+theorem factoredDup_critical_imbalance_algebra {π : ℝ} (hπ0 : 0 < π) (hπ1 : π < 1) :
+    let ηs := 1 / Real.sqrt (π * (1 - π))
+    let γ := ηs * (2 * π - 1)
+    ηs ^ 2 * (π * (1 - π)) = 1 ∧
+    (1 + ηs * π) * (1 - ηs * (1 - π)) = γ ∧
+    (ηs * π - 1) * (1 + ηs * (1 - π)) = γ ∧
+    ((1 / 2 : ℝ) < π → 1 < ηs * π ∧ ηs * (1 - π) < 1) ∧
+    ((5 + Real.sqrt 5) / 10 < π → 1 < γ)
+
+theorem factoredDup_critical_imbalance_blowup {p r ra rb : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hπ_hi : (5 + Real.sqrt 5) / 10 < p / (p + r))
+    (hra : 1 < ra) (hrab : ra ≤ rb)
+    (hrb : rb < (1 + (1 / Real.sqrt ((p / (p + r)) * (1 - p / (p + r)))) * (p / (p + r))) /
+      ((1 / Real.sqrt ((p / (p + r)) * (1 - p / (p + r)))) * (p / (p + r)) - 1)) :
+    let π := p / (p + r)
+    let ηs := 1 / Real.sqrt (π * (1 - π))
+    let γ := ηs * (2 * π - 1)
+    let γlo := (1 + γ) / 2
+    1 < γ ∧
+    ηs < 1 / (Real.log (p / r) * (π * (1 - π))) ∧
+    ∃ U₀ : ℝ, 0 < U₀ ∧
+      ∀ u₀ v₀ : ℝ, U₀ ≤ |u₀| → ra * |u₀| ≤ |v₀| → |v₀| ≤ rb * |u₀| →
+        let st := fun t : ℕ => (factoredDupGDStep p r ηs)^[t] (fromUV (u₀, v₀))
+        let uv := fun t : ℕ => (factoredUVStep p r ηs)^[t] (u₀, v₀)
+        (∀ k : ℕ, U₀ * γlo ^ k ≤ |(uv (2 * k)).1|) ∧
+        (∀ k : ℕ, (1 + ra) / 2 * |(uv (2 * k)).1| ≤ |(uv (2 * k)).2| ∧
+          |(uv (2 * k)).2| ≤ rb * |(uv (2 * k)).1|) ∧
+        Tendsto (fun k : ℕ => |(st (2 * k)).1 ^ 2 - (st (2 * k)).2 ^ 2|) atTop atTop ∧
+        Tendsto (fun k : ℕ => (st (2 * k)).1 * (st (2 * k)).2) atTop atBot ∧
+        Tendsto (fun k : ℕ => (st (2 * k + 1)).1 * (st (2 * k + 1)).2) atTop atTop ∧
+        Tendsto (fun k : ℕ => dupLogitCE p r ((st (2 * k)).1 * (st (2 * k)).2)) atTop atTop
+
+theorem m50_self_balancing_vs_blowup_witness :
+    let δs := Real.log 3
+    let ηs := 4 / Real.sqrt 3
+    let ηc := fun imb : ℝ => 2 / (Real.sqrt (imb ^ 2 + 4 * δs ^ 2) * ((3 / 4 : ℝ) * (1 / 4 : ℝ)))
+    let stA := fun t : ℕ => (factoredDupGDStep 3 1 1)^[t] (1000, 1)
+    let stBal := fun t : ℕ => (factoredDupGDStep 3 1 ηs)^[t] (1, 1)
+    let stUnb := fun t : ℕ => (factoredDupGDStep 3 1 ηs)^[t] (25, -5)
+    let uvUnb := fun t : ℕ => (factoredUVStep 3 1 ηs)^[t] (20, 30)
+    ηc (1000 ^ 2 - 1 ^ 2) < 1 / 1000 ∧
+    (∃ αs ws : ℝ,
+      αs * ws = δs ∧
+      Tendsto stA atTop (𝓝 (αs, ws)) ∧
+      Tendsto (fun t => dupLogitCE 3 1 ((stA t).1 * (stA t).2)) atTop (𝓝 (binEntropy (3 / 4))) ∧
+      ((∀ t : ℕ, (stA t).1 * (stA t).2 ≠ δs) →
+        |αs ^ 2 - ws ^ 2| ≤ 11 ∧ 1 ≤ ηc (αs ^ 2 - ws ^ 2))) ∧
+    ηs < 8 / 3 ∧
+    ηs < ηc 0 ∧
+    Tendsto stBal atTop (𝓝 (Real.sqrt δs, Real.sqrt δs)) ∧
+    Tendsto (fun t => dupLogitCE 3 1 ((stBal t).1 * (stBal t).2)) atTop (𝓝 (binEntropy (3 / 4))) ∧
+    (∀ k : ℕ, 20 * (11 / 10 : ℝ) ^ k ≤ |(uvUnb (2 * k)).1| ∧
+      28 * (11 / 10 : ℝ) ^ k ≤ |(uvUnb (2 * k)).2|) ∧
+    Tendsto (fun k : ℕ => |(stUnb (2 * k)).1 ^ 2 - (stUnb (2 * k)).2 ^ 2|) atTop atTop ∧
+    Tendsto (fun k : ℕ => (stUnb (2 * k)).1 * (stUnb (2 * k)).2) atTop atBot ∧
+    Tendsto (fun k : ℕ => (stUnb (2 * k + 1)).1 * (stUnb (2 * k + 1)).2) atTop atTop ∧
+    Tendsto (fun k : ℕ => dupLogitCE 3 1 ((stUnb (2 * k)).1 * (stUnb (2 * k)).2)) atTop atTop
+
+theorem m50_exact_hyperbola_counterexample :
+    let δs := Real.log 3
+    let st₀ : ℝ × ℝ := (1000, δs / 1000)
+    let c₀ := st₀.1 ^ 2 - st₀.2 ^ 2
+    let ηc := 2 / (Real.sqrt (c₀ ^ 2 + 4 * δs ^ 2) * ((3 / 4 : ℝ) * (1 / 4 : ℝ)))
+    (∀ t : ℕ, (factoredDupGDStep 3 1 1)^[t] st₀ = st₀) ∧
+    (10 : ℝ) ^ 5 < c₀ ∧
+    ηc < 1
 
 ```

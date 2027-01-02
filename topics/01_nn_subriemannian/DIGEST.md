@@ -10228,3 +10228,19 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：`condSelAlphaDeriv_div_eq`、`condSelTubeRadius_pos`、`condSelTubeRadius_antitone` = **`IDENTITY` / `EXACT_INSTANCE`**；`condSelAlphaDeriv_div_le`、`condSelAlpha_ratio_le`、`exp_silu_bounds_ge_three`、`condSelTube_step`、`condSelTube_invariant`、`condSel_uncond_crosses_three_quarters_eos` = **`FULL_TARGET` / `EXACT_INSTANCE`**（相对于 `s₀ ≥ 3` 管内启动、`3/4 < η * silu s_T` 目标）；`a57_swiglu_uncond_eos_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - **仓库里程碑**：**0 警告**推进至 **`359` 个已跟踪 Lean 文件、`4,580` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步登记 `A57`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`M` 支柱（`M50`）**！
 
+### `M50` — 因子化 2D 重复词元 GD：全球自平衡收敛、动态 EoS 上界、双曲线反例与临界大步长失稳爆破（`M-5`）
+- **一句话白话**：在双参数因子化模型 `δ = α w` 上，只要步长 `0 < η ≤ 1/π` 且起点不在反平衡线 `α₀ + w₀ = 0`，**无论初始不平衡度 `|α₀² - w₀²|` 多么离谱（哪怕 `c₀ = 999999`）**，离散梯度下降都保证全局收敛到正确 logit `δ* = log(p/r)`，并把不平衡度单调压缩到满足稳定边缘上界 `η ≤ η_c(c*)`（除非恰好踩死在平衡双曲线不动点上）；而一旦步长升到仍然**严格小于**平衡稳定阈值 `η_c(0)` 的临界值 `η_* = 1/√(π(1-π))`（且 `π > (5+√5)/10`），**完全相同的步长**下平衡起点照常收敛，大不平衡锥内起点却会指数级符号翻转爆破、交叉熵发散到 `+∞`！
+- **成立前提与被 Lean 逼出的隐藏假设**：
+  1. **全局自平衡收敛（`factoredDup_global_invariant_bounds`、`factoredDup_global_self_balancing_conv`）**：`0 < r < p`、`0 < η ≤ 1/π`、`α₀ + w₀ ≠ 0`。Lean 显式锁定紧不变箱 `(Bu, Bv)` 与 `|u_t| ≥ umin > 0`（借助 `2 + z² ≤ e^z + e^{-z}` 推出 `z σ'(z) ≤ 1/4` 完成全局一维收缩）；比经验边界 `~2/π` 保守，是 `0 < η ≤ 1/π` 的严格充分条件。
+  2. **动态 EoS 自平衡上界（`factoredDup_self_balancing_eos_cap`）**：在同前提下**必须额外加上** `∀ t, α_t w_t ≠ δ*`（否则 `c_t` 永远不动）。Lean 同时用 **`m50_exact_hyperbola_counterexample`** 证明该条件不可删除！
+  3. **临界不平衡爆破（`factoredDup_critical_imbalance_algebra`、`factoredDup_critical_imbalance_blowup`）**：要求精确 `η_* = 1/√(π(1-π))`、`π > (5 + √5)/10`（确保共同倍增因子 `γ = η_*(2π-1) > 1`）、起点 `|u₀| ≥ U₀` 且比率落在锥 `1 < ra ≤ |v₀|/|u₀| ≤ rb < (1 + η_* π)/(η_* π - 1)` 内。
+  4. **零 logit 逃逸与宏变量闭合（`factoredDup_macro_identities`、`factoredDup_zero_logit_escape`、`factoredDup_step_thresholds_lt_eos`）**：只要 `α₀ w₀ = 0, α₀ + w₀ ≠ 0` 且 `η > 0`，1 步必严格逃进 `δ₁ = η(π - 1/2)(α₀ + w₀)² > 0`；并且 `1/π < η_* < η_c(0)` 与 `1/π < √2/π < η_c(0)` 对所有 `0 < r < p` 普适成立。
+- **极简具体例子（`p = 3, r = 1`，即 `π = 3/4, δ* = log 3, η_* = 4/√3 ≈ 2.3094 < 8/3 < η_c(0) ≈ 4.8546`）**：
+  - **极端不平衡自平衡（`m50_self_balancing_vs_blowup_witness` (a)）**：取 `η = 1, (α₀, w₀) = (1000, 1)`，初始不平衡 `c₀ = 999999`、局部 EoS 阈值 `η_c(c₀) < 1/1000 ≪ 1`；但轨迹依然全局收敛到 `α* w* = log 3`，只要 `∀ t, δ_t ≠ δ*`，极限不平衡就被强行抹平到 **`|c*| ≤ 11`** 且 `1 ≤ η_c(c*)`。
+  - **同一步长生死分化（`m50_self_balancing_vs_blowup_witness` (b)）**：同取 `η_* = 4/√3 < η_c(0)`，平衡起点 `(1, 1)` 稳定收敛到 `(√log 3, √log 3)`、损失趋于 `binEntropy(3/4)`；不平衡起点 `(25, -5)`（即 `(u₀, v₀) = (20, 30)`）则以 `|u_{2k}| ≥ 20 (11/10)^k`、` |v_{2k}| ≥ 28 (11/10)^k` 交替翻转爆破，`δ_{2k} → -∞`、`δ_{2k+1} → +∞`、`dupLogitCE(δ_{2k}) → +∞`。
+  - **精确双曲线反例（`m50_exact_hyperbola_counterexample`）**：同取 `η = 1`、起点 `(1000, log 3 / 1000)`，因为 `α₀ w₀ = log 3` 恰好归零梯度，轨迹永远停在原地，`c* = c₀ > 10^5` 且 `η_c(c*) < 1`！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`factoredDup_macro_identities`、`factoredDup_critical_imbalance_algebra` = **`IDENTITY` / `EXACT_INSTANCE`**；`factoredDup_zero_logit_escape`、`factoredDup_step_thresholds_lt_eos`、`factoredDup_global_invariant_bounds`、`factoredDup_global_self_balancing_conv`、`factoredDup_self_balancing_eos_cap`、`factoredDup_critical_imbalance_blowup` = **`FULL_TARGET` / `EXACT_INSTANCE`**（相对于各自明示的参数域）；`m50_self_balancing_vs_blowup_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**；`m50_exact_hyperbola_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**。
+  - **诚实披露**：4 个大定理使用了 `set_option maxHeartbeats`（`800000/400000/1200000/1200000`），保留 4 条无害 `Try this: ring_nf` 提示（0 错误 0 警告）。
+  - **仓库里程碑**：commit `da9fac4`、CI `53219264344`（`8105/8105` jobs，`M50` `149s`，`6m55s`），推进至 **`360` 个已跟踪 Lean 文件、`4,590` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步登记 `M50`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`D` 支柱（`D57`，目标 `D-1` 全 `K` 阶梯 GF 的显式 `O(K)` 入口时间与 `K` 无关一致上界）**！
+

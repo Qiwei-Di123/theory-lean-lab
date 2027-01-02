@@ -1,13 +1,13 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "3859915",
-  "commit_date": "2027-01-01 22:50:26 +0000",
-  "generated_at": "2027-01-01 22:55 UTC",
+  "commit_sha": "da9fac4",
+  "commit_date": "2027-01-01 23:54:35 +0000",
+  "generated_at": "2027-01-02 00:02 UTC",
   "integrity_passed": true,
-  "total_lean_files": 359,
-  "total_lines": 381830,
-  "total_theorems": 2636,
+  "total_lean_files": 360,
+  "total_lines": 384305,
+  "total_theorems": 2646,
   "total_lemmas": 1931,
   "pillar_counts": {
     "C": 6,
@@ -15,9 +15,15 @@
     "A": 57,
     "O": 65,
     "D": 58,
-    "M": 53
+    "M": 54
   },
   "recent_modules": [
+    {
+      "id": "M50",
+      "title": "M50 (`M-5` | `M46 × M49 × C01 × O-2`): — Unconditional Global 2D Self-Balancing Convergence (`0 < η ≤ 1 / π`), — Dynamic EoS Imbalance Erasing, and Exact Critical Imbalance Blowup ",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/M50FactoredGlobalSelfBalancingAndBlowup.lean"
+    },
     {
       "id": "A57",
       "title": "A57 (`A-4` | `A53 × A54 × A55 × A56`): — Unconditional Coupled 2D `SwiGLU` Ridge-Tube Invariance & Finite-Time Progressive Sharpening — Past `3 / 4 < η * silu s_T` (Discharging `A5",
@@ -71,26 +77,20 @@
       "title": "A55 (`A-4` | `A48 × A49 × A53 × A54`): — Wrong-Sign `SwiGLU` Universal `1/8` Barrier, All-`η` Discrete `s = 0` Bounce Wall, — Sharp Jump Threshold, Small-`η` Trapping Region, and R",
       "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/A55SwiGLUPostPhase0AndWrongSignWall.lean"
-    },
-    {
-      "id": "O59",
-      "title": "O59 (`O-4` | `O56 × O49`): — Optimal Importance-Sampling `PAGE` (`O(n + √n L̄ / ε)` Non-Convex Stationary & — Single-Loop `μ`-PL Linear Convergence, `n^{1/6}` Separation vs. `SVRG`",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/O59ImportanceSamplingPAGE.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 234.3,
-      "est_tokens": 66582
+      "size_kb": 227.9,
+      "est_tokens": 64925
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 41.0,
-      "est_tokens": 11206
+      "size_kb": 43.8,
+      "est_tokens": 12006
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 306.5,
-      "est_tokens": 83327
+      "size_kb": 314.1,
+      "est_tokens": 85421
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1549.4,
-      "est_tokens": 422477
+      "size_kb": 1557.0,
+      "est_tokens": 424571
     }
   }
 }
