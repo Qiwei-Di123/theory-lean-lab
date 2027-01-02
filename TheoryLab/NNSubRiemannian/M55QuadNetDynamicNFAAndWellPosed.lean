@@ -616,7 +616,7 @@ private lemma quad_hasDerivAt_components {m d N : ℕ} {lam : ℝ}
 and every neuron obeys exact `1 : 2` exponential imbalance decay `e^{-2λt}`. -/
 lemma quad_Icc_apriori {m d N : ℕ} {lam : ℝ} (hlam : 0 < lam)
     (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ)
-    {st : ℝ → QuadState m d} {T : ℝ} (hT : 0 ≤ T)
+    {st : ℝ → QuadState m d} {T : ℝ} (_hT : 0 ≤ T)
     (hd : ∀ t ∈ Icc (0 : ℝ) T, HasDerivWithinAt st (quadField lam X y (st t)) (Icc 0 T) t) :
     let E₀ := regMSE (powAct 2) lam X y (st 0).1 (st 0).2
     (∀ t ∈ Icc (0 : ℝ) T, regMSE (powAct 2) lam X y (st t).1 (st t).2 ≤ E₀) ∧
@@ -1381,7 +1381,7 @@ theorem quad_aligned_uncond_nfa_decay {m d N : ℕ} {lam C0 : ℝ} (hlam : 0 < l
   have hst0 : st 0 = st₀ := by
     dsimp only [st]
     refine Prod.ext ?_ ?_
-    · exact congrArg Prod.fst hst'0
+    · have h1 := congrArg Prod.fst hst'0; exact h1
     · change (st' 0).2 * Qᵀ = st₀.2
       rw [hst'0]; change st₀.2 * Q * Qᵀ = st₀.2; rw [Matrix.mul_assoc, hQ.2, Matrix.mul_one]
   have hst_d_Ici : ∀ t ≥ 0, HasDerivWithinAt st (quadField lam X y (st t)) (Ici 0) t := by
@@ -1409,7 +1409,7 @@ theorem quad_aligned_uncond_nfa_decay {m d N : ℕ} {lam C0 : ℝ} (hlam : 0 < l
       rw [hback]; exact quadField_orth_equivariant lam X y hQ (st t)
     refine hpair.congr_deriv ?_
     refine Prod.ext ?_ ?_
-    · exact congrArg Prod.fst heq
+    · have h1 := congrArg Prod.fst heq; exact h1
     · rw [congrArg Prod.snd heq, Matrix.mul_assoc, hQ.2, Matrix.mul_one]
   have hst_d_pos : ∀ t > 0, HasDerivAt st (quadField lam X y (st t)) t :=
     fun t ht => (hst_d_Ici t ht.le).hasDerivAt (Ici_mem_nhds ht)
