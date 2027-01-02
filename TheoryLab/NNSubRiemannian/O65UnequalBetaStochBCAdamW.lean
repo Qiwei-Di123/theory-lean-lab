@@ -1486,9 +1486,6 @@ theorem o65_unequal_beta_stoch_bc_adamw_witness :
     have hρ_val : max (1 - η * 1 * ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) / 2)
         (max (1 - (1 - β₁) / 2) (1 - (1 - β₂) / 2)) = 1 - η / 288 := by
       norm_num [η, β₁, β₂]
-    have hsum0 : ∀ (r : ℝ) (f : ℕ → ℝ), (∀ k, f k = 0) →
-        ∑ k ∈ Finset.range 1000, r ^ (1000 - 1 - k) * f k = 0 := fun r f hf =>
-      Finset.sum_eq_zero fun k _ => by rw [hf k, mul_zero]
     have hΦ_le_expr :
         expProd p (fun ω : Fin 1000 → Fin 2 =>
           adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1
@@ -1499,8 +1496,17 @@ theorem o65_unequal_beta_stoch_bc_adamw_witness :
           0 ≤ x → 0 ≤ y → 0 ≤ z → u ≤ (u - 0) + a * x + b * y + c * z :=
         fun a b c x y z u ha hb hc hx hy hz => by
           linarith [mul_nonneg ha hx, mul_nonneg hb hy, mul_nonneg hc hz]
-      have hz := hsum0 _ _ fun s => by dsimp only; ring
-      rw [hρ_val, sub_zero, hz, add_zero] at hunr
+      rw [hρ_val, sub_zero] at hunr
+      have hzero_sum : ∑ k ∈ Finset.range 1000, (1 - η / 288) ^ (1000 - 1 - k) *
+          ((fun s =>
+            (2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 2) / (1 - β₁) +
+              4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 2) *
+              (1 - bcGamma β₁ s) ^ 2 * (0 : ℝ) ^ 2 +
+            (2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 4) / (1 - β₂) +
+              4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 4) *
+              (2 * (1 - bcGamma β₂ s) * (0 : ℝ) ^ 4 + (1 - bcGamma β₂ s) ^ 2 * (1 + 1 / 2) ^ 2 * (0 : ℝ) ^ 2)) k) = 0 :=
+        Finset.sum_eq_zero fun k _ => by dsimp only; ring
+      rw [hzero_sum, add_zero] at hunr
       refine (expProd_mono hhp0 fun (ω : Fin 1000 → Fin 2) => ?_).trans hunr
       apply hdrop_pt
       · norm_num [η, β₁]
