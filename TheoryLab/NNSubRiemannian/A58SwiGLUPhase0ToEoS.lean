@@ -450,20 +450,13 @@ theorem condSel_phase0_reaches_two_thirds {η c₀ : ℝ}
           have ht1 : 1 ≤ t := Real.one_le_exp hs_pos.le
           have hst : s ≤ t - 1 := by linarith [Real.add_one_le_exp s]
           have hsig : sigmoid s = t / (1 + t) := sigmoid_eq_exp_div s
-          have hem1 : Real.exp (-s) / (1 + Real.exp (-s)) = 1 / (1 + t) := by
-            rw [Real.exp_neg]; field_simp [show t ≠ 0 by linarith, show 1 + t ≠ 0 by linarith,
-              show 1 + t⁻¹ ≠ 0 by positivity]
-          have hem2 : Real.exp (-2 * s) / (1 + Real.exp (-2 * s)) = 1 / (1 + t ^ 2) := by
-            rw [show -2 * s = -(2 * s) by ring, Real.exp_neg,
-              show Real.exp (2 * s) = t ^ 2 by rw [show t = Real.exp s from rfl, ← Real.exp_nat_mul]; norm_num]
-            field_simp [show t ^ 2 ≠ 0 by positivity, show 1 + t ^ 2 ≠ 0 by positivity,
-              show 1 + (t ^ 2)⁻¹ ≠ 0 by positivity]
           have hsilu_eq : silu s = s * (t / (1 + t)) := by unfold silu; rw [hsig]
-          have hrew : silu s * (1 / s + Real.exp (-s) / (1 + Real.exp (-s)) -
-                2 * (Real.exp (-2 * s) / (1 + Real.exp (-2 * s)))) =
+          have he2s : Real.exp (2 * s) = t ^ 2 := by
+            rw [show t = Real.exp s from rfl, ← Real.exp_nat_mul]; norm_num
+          have hrew : silu s * (1 / s + 1 / (1 + t) - 2 / (1 + Real.exp (2 * s))) =
               (t * ((1 + t) * (1 + t ^ 2) + s * (t ^ 2 - 2 * t - 1))) /
                 ((1 + t) ^ 2 * (1 + t ^ 2)) := by
-            rw [hsilu_eq, hem1, hem2]
+            rw [hsilu_eq, he2s]
             field_simp [hs_pos.ne', show 1 + t ≠ 0 by positivity, show 1 + t ^ 2 ≠ 0 by positivity]
             ring
           rw [hrew, le_div_iff₀ (by positivity)]
