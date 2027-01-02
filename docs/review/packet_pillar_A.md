@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9491eed`, committed `2027-01-02 01:10:27 +0000`)
-- **Generated**: `2027-01-02 01:16 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 362 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `362` Lean files (`387,347` lines), **`2668`** public `theorem` declarations, **`1955`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=57 (Architecture) | `O`=66 (Optimizers) | `D`=59 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `2b005b1`, committed `2027-01-02 02:32:43 +0000`)
+- **Generated**: `2027-01-02 02:41 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 363 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `363` Lean files (`390,271` lines), **`2675`** public `theorem` declarations, **`1967`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=58 (Architecture) | `O`=66 (Optimizers) | `D`=59 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=95
 
 ---
-## All 57 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 58 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -5619,5 +5619,105 @@ theorem a57_swiglu_uncond_eos_witness :
           let pt := (condSelGDStep η)^[t] (c₀, 3)
           |pt.1 ^ 2 * condSelAlpha pt.2 - 1| ≤ condSelTubeRadius pt.2 ∧
           condSelGradS pt.1 pt.2 < 0))
+
+```
+
+### `A58` — A58 (`A-4` | `A48 × A49 × A53 × A56 × A57`): — End-to-End Unconditional Coupled 2D `SwiGLU` Phase-0 (`s₀ = 0`) → Ridge-Tube Capture → — `1 - 1 / s_T³ < η * silu s_T` Near-EoS Sharp
+*File*: `TheoryLab/NNSubRiemannian/A58SwiGLUPhase0ToEoS.lean` (2924 lines | 7 theorems, 12 lemmas, 2 defs)
+
+```lean
+theorem condSel_phase0_reaches_two_thirds {η c₀ : ℝ}
+    (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc₀ : 0 < c₀) (hc₀_hi : c₀ ≤ 1 / 2) :
+    ∃ T : ℕ,
+      let pT := (condSelGDStep η)^[T] (c₀, 0)
+      2 / 3 ≤ pT.2 ∧ pT.2 ≤ 23 / 30 ∧ c₀ ≤ pT.1 ∧
+      pT.1 ^ 2 * condSelAlpha pT.2 ≤ 1 + condSelTubeRadius pT.2 ∧
+      (∀ t < T,
+        let pt := (condSelGDStep η)^[t] (c₀, 0)
+        c₀ ≤ pt.1 ∧ 0 ≤ pt.2 ∧ pt.2 < 2 / 3 ∧
+        pt.1 ^ 2 * condSelAlpha pt.2 < 1 ∧
+        condSelGradS pt.1 pt.2 < 0)
+
+theorem condSel_phase1_enters_s4_tube {η c₀ s₀ : ℝ}
+    (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc₀ : 0 < c₀) (hs₀ : 2 / 3 ≤ s₀) (hs₀_one : s₀ ≤ 1)
+    (hy₀ : c₀ ^ 2 * condSelAlpha s₀ ≤ 1 + condSelTubeRadius s₀) :
+    ∃ T : ℕ,
+      let pT := (condSelGDStep η)^[T] (c₀, s₀)
+      0 < pT.1 ∧ 4 ≤ pT.2 ∧
+      1 ≤ pT.1 ^ 2 * condSelAlpha pT.2 ∧
+      pT.1 ^ 2 * condSelAlpha pT.2 ≤ 1 + condSelTubeRadius pT.2 ∧
+      |pT.1 ^ 2 * condSelAlpha pT.2 - 1| ≤ condSelTubeRadius pT.2 ∧
+      (∀ t < T,
+        let pt := (condSelGDStep η)^[t] (c₀, s₀)
+        0 < pt.1 ∧ 2 / 3 ≤ pt.2 ∧ pt.2 < 4 ∧
+        pt.1 ^ 2 * condSelAlpha pt.2 ≤ 1 + condSelTubeRadius pt.2 ∧
+        condSelGradS pt.1 pt.2 < 0)
+
+theorem condSelRStar_tube_step {η c s : ℝ}
+    (hη : 0 < η) (hc : 0 < c) (hs : 4 ≤ s) (hz_hi : η * silu s ≤ 1 - 1 / s ^ 3)
+    (htube : |c ^ 2 * condSelAlpha s - 1 - condSelRStar s| ≤ condSelTubeRadius s) :
+    let p₁ := condSelGDStep η (c, s)
+    let q := 1 / (1 + Real.exp (2 * s))
+    0 < p₁.1 ∧
+    s < p₁.2 ∧
+    condSelGradS c s ≤ -q / 8 ∧
+    η * q / 8 ≤ p₁.2 - s ∧
+    p₁.2 - s ≤ (3 / 4 : ℝ) * η * q ∧
+    |p₁.1 ^ 2 * condSelAlpha p₁.2 - 1 - condSelRStar p₁.2| ≤ condSelTubeRadius p₁.2
+
+theorem condSelRStar_tube_invariant {η c₀ s₀ : ℝ}
+    (hη : 0 < η) (hc₀ : 0 < c₀) (hs₀ : 4 ≤ s₀)
+    (htube₀ : |c₀ ^ 2 * condSelAlpha s₀ - 1 - condSelRStar s₀| ≤ condSelTubeRadius s₀) :
+    ∀ t : ℕ,
+      (∀ j < t,
+        let pj := (condSelGDStep η)^[j] (c₀, s₀)
+        η * silu pj.2 ≤ 1 - 1 / pj.2 ^ 3) →
+      let pt := (condSelGDStep η)^[t] (c₀, s₀)
+      0 < pt.1 ∧ s₀ ≤ pt.2 ∧
+      |pt.1 ^ 2 * condSelAlpha pt.2 - 1 - condSelRStar pt.2| ≤ condSelTubeRadius pt.2
+
+theorem condSel_uncond_crosses_one_sub_inv_cube {η c₀ s₀ : ℝ}
+    (hη : 0 < η) (hc₀ : 0 < c₀) (hs₀ : 4 ≤ s₀)
+    (htube₀ : |c₀ ^ 2 * condSelAlpha s₀ - 1 - condSelRStar s₀| ≤ condSelTubeRadius s₀) :
+    let sHi := max s₀ (50 / (49 * η))
+    let TMax := Nat.ceil ((sHi - s₀) * 8 * (1 + Real.exp (2 * sHi)) / η) + 1
+    ∃ T ≤ TMax,
+      let pT := (condSelGDStep η)^[T] (c₀, s₀)
+      1 - 1 / pT.2 ^ 3 < η * silu pT.2 ∧
+      (∀ t < T,
+        let pt := (condSelGDStep η)^[t] (c₀, s₀)
+        0 < pt.1 ∧ s₀ ≤ pt.2 ∧
+        |pt.1 ^ 2 * condSelAlpha pt.2 - 1 - condSelRStar pt.2| ≤ condSelTubeRadius pt.2 ∧
+        condSelGradS pt.1 pt.2 ≤ -1 / (8 * (1 + Real.exp (2 * pt.2))))
+
+theorem condSel_phase0_to_near_eos_main {η c₀ : ℝ}
+    (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc₀ : 0 < c₀) (hc₀_hi : c₀ ≤ 1 / 2) :
+    ∃ T_e T₁ T : ℕ,
+      T_e ≤ T₁ ∧ T₁ ≤ T ∧
+      let pE := (condSelGDStep η)^[T_e] (c₀, 0)
+      let p1 := (condSelGDStep η)^[T₁] (c₀, 0)
+      let pT := (condSelGDStep η)^[T] (c₀, 0)
+      4 ≤ pE.2 ∧
+      |pE.1 ^ 2 * condSelAlpha pE.2 - 1| ≤ condSelTubeRadius pE.2 ∧
+      (3 / 4 : ℝ) < η * silu p1.2 ∧
+      1 - 1 / pT.2 ^ 3 < η * silu pT.2 ∧
+      (∀ t < T,
+        let pt := (condSelGDStep η)^[t] (c₀, 0)
+        0 < pt.1 ∧ condSelGradS pt.1 pt.2 < 0)
+
+theorem a58_swiglu_phase0_to_eos_witness :
+    (∀ η : ℝ, 0 < η → η ≤ 1 / 8 →
+      ∃ T_e T : ℕ, T_e ≤ T ∧
+        4 ≤ ((condSelGDStep η)^[T_e] (1 / 2, 0)).2 ∧
+        |((condSelGDStep η)^[T_e] (1 / 2, 0)).1 ^ 2 *
+            condSelAlpha ((condSelGDStep η)^[T_e] (1 / 2, 0)).2 - 1| ≤
+          condSelTubeRadius ((condSelGDStep η)^[T_e] (1 / 2, 0)).2 ∧
+        (63 / 64 : ℝ) < η * silu ((condSelGDStep η)^[T] (1 / 2, 0)).2 ∧
+        (∀ t < T, condSelGradS ((condSelGDStep η)^[t] (1 / 2, 0)).1
+            ((condSelGDStep η)^[t] (1 / 2, 0)).2 < 0)) ∧
+    (∃ T : ℕ,
+      (63 / 64 : ℝ) < (1 / 8 : ℝ) * silu ((condSelGDStep (1 / 8))^[T] (1 / 100, 0)).2 ∧
+      (∀ t < T, condSelGradS ((condSelGDStep (1 / 8))^[t] (1 / 100, 0)).1
+          ((condSelGDStep (1 / 8))^[t] (1 / 100, 0)).2 < 0))
 
 ```

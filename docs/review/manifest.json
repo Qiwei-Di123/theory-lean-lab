@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9491eed",
-  "commit_date": "2027-01-02 01:10:27 +0000",
-  "generated_at": "2027-01-02 01:16 UTC",
+  "commit_sha": "2b005b1",
+  "commit_date": "2027-01-02 02:32:43 +0000",
+  "generated_at": "2027-01-02 02:41 UTC",
   "integrity_passed": true,
-  "total_lean_files": 362,
-  "total_lines": 387347,
-  "total_theorems": 2668,
-  "total_lemmas": 1955,
+  "total_lean_files": 363,
+  "total_lines": 390271,
+  "total_theorems": 2675,
+  "total_lemmas": 1967,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 57,
+    "A": 58,
     "O": 66,
     "D": 59,
     "M": 54
   },
   "recent_modules": [
+    {
+      "id": "A58",
+      "title": "A58 (`A-4` | `A48 × A49 × A53 × A56 × A57`): — End-to-End Unconditional Coupled 2D `SwiGLU` Phase-0 (`s₀ = 0`) → Ridge-Tube Capture → — `1 - 1 / s_T³ < η * silu s_T` Near-EoS Sharp",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/A58SwiGLUPhase0ToEoS.lean"
+    },
     {
       "id": "O62",
       "title": "O62 (`O-5` × `O-3` | `O46 × O60`): — Kingma–Ba Bias-Corrected Stateful `AdamW`: Zero-Init-Bias Global Convergence on `RMSNorm_ε`, — `β₁ = β₂` Dimension-Free `(-1/λ, 1/λ)` Invarianc",
@@ -71,26 +77,20 @@
       "title": "O60 (`O-3` | `O53` upgrade): — Non-Delayed Bias-Corrected Stochastic `AMSGrad` Global Non-Convex Convergence, — `O(1/√T)` Tuned Rate, and Exact Bias-Corrected RKK 3-Cycle Separatio",
       "theorems": 5,
       "file": "TheoryLab/NNSubRiemannian/O60BiasCorrectedAMSGrad.lean"
-    },
-    {
-      "id": "D55",
-      "title": "D55 (`D-1` | `D40 × D41 × D50 × D52 × D53`): — All-`K` Zero-Hypothesis Global Staircase Gradient-Flow Convergence, — Uniform Two-Sided Bounds, `K`-Independent Quadratic Lower Barri",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/D55AllKStaircaseGlobalGF.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 233.5,
-      "est_tokens": 66365
+      "size_kb": 231.4,
+      "est_tokens": 65832
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 49.2,
-      "est_tokens": 13408
+      "size_kb": 49.0,
+      "est_tokens": 13379
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 317.4,
-      "est_tokens": 86188
+      "size_kb": 322.2,
+      "est_tokens": 87514
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1572.6,
-      "est_tokens": 428762
+      "size_kb": 1577.5,
+      "est_tokens": 430089
     }
   }
 }
