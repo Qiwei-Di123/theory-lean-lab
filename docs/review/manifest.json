@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "340c571",
-  "commit_date": "2027-01-02 09:11:31 +0000",
-  "generated_at": "2027-01-02 09:18 UTC",
+  "commit_sha": "09371a1",
+  "commit_date": "2027-01-02 09:44:08 +0000",
+  "generated_at": "2027-01-02 09:52 UTC",
   "integrity_passed": true,
-  "total_lean_files": 374,
-  "total_lines": 405158,
-  "total_theorems": 2780,
-  "total_lemmas": 2020,
+  "total_lean_files": 375,
+  "total_lines": 406184,
+  "total_theorems": 2786,
+  "total_lemmas": 2026,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 60,
+    "A": 61,
     "O": 69,
     "D": 62,
     "M": 57
   },
   "recent_modules": [
+    {
+      "id": "O65",
+      "title": "O65 (`O-5` × `O-3` | `O62 × O63 × O64`): — Unequal-`(β₁, β₂)` Stochastic Kingma–Ba Bias-Corrected `AdamW`: — Exact `β₁² ⋚ β₂` Step-Ratio Trichotomy, Sharp `M(κ, Gs, εa)` Box Invari",
+      "theorems": 8,
+      "file": "TheoryLab/NNSubRiemannian/O65UnequalBetaStochBCAdamW.lean"
+    },
     {
       "id": "D60",
       "title": "D60 (`D-2` | `D03 × D37 × C01`): — Multi-Layer Full-Matrix `(W_Q, W_K, W_V, W_M)` Coupled Softmax-Attention + Residual MLP: — Exact Backprop Gradients, All-Depth `C01` Matrix Conse",
@@ -71,26 +77,20 @@
       "title": "D58 (`D-1` | `D38 × D40 × D41 × D50 × D52 × D56 × D57`): — Unconditional All-`K`, All-`α > 0`, All-`w₀ ≥ 0` Discrete Fixed-Step Gradient Descent: — Euler–Grönwall Shadowing, `D41` ",
       "theorems": 11,
       "file": "TheoryLab/NNSubRiemannian/D58StaircaseAllKDiscreteGlobal.lean"
-    },
-    {
-      "id": "M51",
-      "title": "M51 (`M-5` | `M46 × M49 × M50 × O-2`): — Sharp `η = √2 / π` Imbalance-Decay Boundary, General Period-`(k+1)` `(-)(+)^k` Blowup Family, — Anti-Balanced `2 / π` Sharp Dichotomy, and ",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/M51FactoredSharpBlowupAndTrichotomy.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 237.3,
-      "est_tokens": 67567
+      "size_kb": 241.8,
+      "est_tokens": 68682
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 44.7,
-      "est_tokens": 12360
+      "size_kb": 49.4,
+      "est_tokens": 13523
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 332.1,
-      "est_tokens": 90211
+      "size_kb": 336.1,
+      "est_tokens": 91314
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1648.5,
-      "est_tokens": 449393
+      "size_kb": 1652.5,
+      "est_tokens": 450496
     }
   }
 }

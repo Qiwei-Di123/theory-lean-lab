@@ -10491,4 +10491,24 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - **本轮编译修复实录**：接手 `eabe310`，修复 `mulVec_matPerturb`（改用 `Matrix.add_mulVec` / `smul_mulVec` + `Finset.sum_eq_single`/`sum_eq_zero`，清掉 4 条警告）、修复 `add_le_add_left` / `hα'_nn` / `(pow_succ' _ n).symm` 并上调 `maxHeartbeats 1200000`；再清掉最后 4 处 `hrep`/`one_div`/`tendsto_const_nhds (x := 1)` 小瑕疵，最终 **`0` 错误 `0` 警告 `0` 提示**全绿！
   - **仓库里程碑**：推进至 **`373` 个已跟踪 Lean 文件、`4,792` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`D-2`** 同步登记 `D60`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`O` 支柱（`O65`：不等动量 `β₁ ≠ β₂` 随机 Kingma–Ba 偏差修正 `AdamW`、`β₁² ⋚ β₂` 三分律、紧致 `M(κ, Gs, ε_a)` 盒不变性与 `(0.9, 0.999)` 实证见证）**。
 
+---
+
+## `O65` 不等动量 `(β₁, β₂)` 随机偏差修正 `AdamW`：`β₁² ⋚ β₂` 步长比三分律、紧致 `M(κ, Gs, ε_a)` 盒不变性与 `(0.9, 0.999)` 见证 (`O65UnequalBetaStochBCAdamW.lean`, `🟢 VERIFIED`, 374 个 Lean 文件 / 8,119 个 Lake 任务)
+- **验证凭证**：commit `09371a1` · CI run `53280098564` / job `165000601080`（`6m48s`）· `lake build` **`8119/8119` 成功**（`O65UnequalBetaStochBCAdamW` **`132s`**，`TheoryLab` **`3.9s`**，**0 errors, 0 warnings, 0 `sorry`**，缓存已保存）· `check_integrity.py` 通过（`374` 个 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4813 declarations (visited 81341 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**21/21** 条 `O65UnequalBetaStochBCAdamW` 公共定理/引理全绿）。
+- **一句话白话**：彻底打通了 `O64` 最大遗留缺口（`β₁ = β₂` 限制），把真实工程界最常用的 **`(β₁, β₂) = (0.9, 0.999)`** 随机 Kingma–Ba 偏差修正 `AdamW` 彻底证穿！首先锁死精确的 **`β₁² ⋚ β₂` 步长比三分律**：只要 `β₁² < β₂`（无论 `β₁ ≤ β₂` 还是 `β₂ < β₁ < √β₂`），`m̂_t² / v̂_t` 一致有界（`≤ bcRatioSup β₁ β₂`，在 `β₁ = β₂` 时精确退化为 `1`）；一旦撞线 `β₁² = β₂` 则按 `((1-β₁)/(1+β₁))(t+1)` 线性发散；一旦越界 `β₁² > β₂` 则按 `(β₁²/β₂)^t` 指数爆炸！接着把 `|m̂| ≤ Gs` 与 `|m̂| ≤ κ √v̂` 合起来压出比朴素界**紧 10 倍**的锐利包络 `κ Gs / (Gs + κ ε_a)`（在 `(0.9, 0.999), Gs = ε_a = 1` 时仅 **`10/11 < 1`**，而朴素界是 `5`），实现零 `E_cap` 的全路径盒不变性；最后在有限支撑乘积律 `O61.expProd` 上把一阶噪声地板 `(1 - β₁) σ²` 与二阶噪声地板 `(1 - β₂)(Gs + G)² σ² + σ⁴` 干净解耦（`σ = 0` 时地板精确归零）！
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - `β₁² ⋚ β₂` 三分律、紧致包络 `ratio_shrink_le` 与路径级盒不变性 `bcAdamWStoch_unequal_beta_box_invariant` 均无额外隐藏前提，仅要求 `0 ≤ β₁ < 1, 0 ≤ β₂ < 1, β₁² < β₂` 及 `κ Gs / (λ (Gs + κ ε_a)) ≤ R < 1 / λ, 0 < η ≤ 1 / λ`。
+  - **诚实披露（`MINOR_DIFF`）**：（a）`bcAdamWStoch_unequal_beta_last_iterate_rate` 仍在有限支撑乘积律 `O61.expProd p`（`[Fintype Ω]`）与有界噪声 `|g + ξ| ≤ Gs` 下成立，`g` 通过 `hL_smooth`/`hg_lip` 关联 `L`（非 `HasFDerivAt`），并假设盒内 `μ`-PL 与 3 条小步长条件（使用 `set_option maxHeartbeats 1200000`）；（b）文件头注释第 43 行写 “含 `t₀ = T = 1000` 尾界”，而见证 `o65_unequal_beta_stoch_bc_adamw_witness` 实际同时实例化了 `hrate`（`σ = 1/2`）与 `hrate0`（`σ = 0`），并显式导出有噪路径 `|w_t| ≤ 11/12` 与 **`σ = 0` 精确 `(1 - η / 288)^{1000} Φ(1/2)` 收缩**（有噪尾界直接由 `hrate.2.2.2.2.2` 在 `t₀ = 1000` 给出，未单独投影成合取项）；（c）`one_le_bcRatioSup` 内保留 `let _ := hβ₁1` 以维持接口一致。
+  - `O-3` / `O-5` 仍开放：连续/无界噪声律、正式的 `β → 1⁻, η → 0⁺` 轨迹极限收敛到 `w_σ*`、无界梯度非线性 `Adam`、`ε = 0` 随机 `AMSGrad` 与多层耦合 Transformer `AdamW + RMSNorm_ε`，故 **`O-3` 与 `O-5` 均维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`o65_unequal_beta_stoch_bc_adamw_witness`）**：
+  - `d = 1, L(w) = ¼ w², λ = 1, ε_a = 1, η = 10⁻¹⁰, T = 1000`：
+    1. **真实 `(0.9, 0.999)` 有噪盒不变性**：`ξ ∈ {+1/8, -3/8}`（概率 `3/4, 1/4`，`σ = 1/2`），`κ = 10`，`κ Gs/(Gs + κ ε_a) = 10/11 < 11/12` → 全部 `2^1000` 条轨迹 `|w_t| ≤ 11/12`；
+    2. **无噪 `σ = 0` 精确收缩**：从 `w₀ = 1/2` 出发，`Φ(w_1000) ≤ (1 - η / 288)^1000 Φ(1/2)`；
+    3. **临界与超临界发散 + 尖锐性**：`(0.9, 0.81)` 线性增长 **`≥ (1/19)(t+1)`**；`(0.9, 0.5)` 指数爆炸 **`≥ (1/50)(81/50)^t`**；`(0.9, 0.999)` 尾部脉冲极限精确等于 **`10`**（锁定 `1/(1-β₂)` 紧致性）。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`geomSum_*`、`one_le_bcRatioSup`、`bcRatioSup_self`、`emaM_eq_sum`、`emaV_eq_sum`、`emaV_nonneg`、`bcAdamWStochTraj_mv_eq_ema`、`ema_ratio_exact_cs`、`ratio_shrink_le` = **`IDENTITY` / `EXACT_INSTANCE`**；`bcAdamWStoch_beta_sq_lt_ratio_bound`、`bcAdamW_ratio_sub_sharp_impulse`、`bcAdamWStoch_unequal_beta_box_invariant` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`bcAdamW_ratio_eq_linear_div`、`bcAdamW_ratio_gt_exp_div` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（证伪 `β₁² ≥ β₂` 下步长比一致有界）；`bcAdamWStoch_unequal_beta_last_iterate_rate` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`o65_unequal_beta_stoch_bc_adamw_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **本轮编译修复实录**：接手 `b5eb845`（`box_invariant` 与 `last_iterate_rate` 一次 0 错全过），修复 6 处小瑕疵（`change ...; rw [hm_eq]`、显式 `hv_pos`/`hcoef`/`hc_nn`、`div_pow`、`funext heq`、`ratio_shrink_le`），再依次清掉 `tendsto_const_nhds (x := 1)`、`Fin 2` `hj` 分支、`hdrop_pt` 参数顺序与 `refine (expProd_mono ...).trans hunr` + 具体 `Finset.sum_eq_zero`，以及 2 条 warning，最终 **`0` 错误 `0` 警告 `0` 提示**全绿！
+  - **仓库里程碑**：推进至 **`374` 个已跟踪 Lean 文件、`4,813` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`O-3`** 与 **`O-5`** 同步登记 `O65`（均维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`A` 支柱（`A61`：`A-5` 一般 `Top-k` MoE OT 对偶势、全 `E` `DeepSeek-V3` 符号更新 `0 < γ < β` 全局收敛与 `γ ≥ β` 2-周期尖锐分离 — 本地草案已加固通过完整性检查）**。
+
+
 

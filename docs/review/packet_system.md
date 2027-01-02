@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `340c571`, committed `2027-01-02 09:11:31 +0000`)
-- **Generated**: `2027-01-02 09:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 374 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `374` Lean files (`405,158` lines), **`2780`** public `theorem` declarations, **`2020`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `09371a1`, committed `2027-01-02 09:44:08 +0000`)
+- **Generated**: `2027-01-02 09:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 375 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `375` Lean files (`406,184` lines), **`2786`** public `theorem` declarations, **`2026`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -136,9 +136,9 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40, A42, A47, A50, A51, A52, A60` — structural equivalences, LTI SSM identities, `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE, `A40` coupled task+aux MoE joint training, `A42` (… |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O46, O47, O48, A45, O51, O61` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` Pau… |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43, O52, O54, O55, O57, O58` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω|` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exact `ℝ^d × ℝ^d` multi-step bilinear `L(a,b)=½(⟪a,b⟫-z)²` macro/hyperbolic closure (unconditional `z = 0, 0 < η S₀ < 4` self-stabilization `r_t → 0` & `S_∞ ≤ 2/η` if `∀ t, r_t ≠ 0`, sharp `4/η` boundary, and `z ≥ 0` hyperbolic EoS under `η² r_t² ≤ c < 2` with `z = 1` blowup counterexample), **`O52` (`324` files, `4,070` decls, `8069/8069` jobs, `60s` build, CI `53080433307`, `0` errors, `0` warnings, `0` `sorry`, `13/13` axioms clean)**: general non-cyclic `O(d)` rotating-curvature geometric-mean necessity (`∏ |1 - η λ_i| < 1`), `‖M^m‖_F² < 1` sufficiency, dense `SO(3)` super-EoS convergence (`941/1152 < 1`) vs `rot₁₂(π/2)` counterexample (`3/32 < 1` yet `(9/4)^k → ∞`), `u = η S - 2 - 2 η² z r` exact shifted-EoS identity & **100% unconditional `z > 0` self-stabilization** (`0 < η z ≤ 1/2`, allowing `η S₀` up to `5/2 > 2`), `η z > 1` impossibility of nonzero residual convergence, & closed-form balanced period-2 cycle (`9 - 2(μ+1)² ∈ (-1,1) ↔ μ < √5 - 1`, `23/72` & `25/36` witness), AND **`O54` (`332` files, `4,172` decls, `8077/8077` jobs, `55s` build, CI `53107809856`, `0` errors, `0` `sorry`, `6/6` axioms clean)**: exact 2-variable `(A, B)` polynomial macro reduction of `bilinearVecIter` (`∀ d, η, z`), full `2d`-dimensional nonlinear period-2 local attraction basin for `1 < η z < √5 - 1` (allowing unbalanced `C₀ ≠ 0` & non-collinear starts, geometric contraction & `B_t, C_t → 0`, `d = 2` witness `S_{2k} → 8/9, S_{2k+1} → 1/2`), and global balanced strict-Lyapunov self-stabilization for `0 < η z ≤ 4/5` (allowing `η S₀` up to `18/5 = 3.6 > 2`, witness `S₀ = 72/25 → S_t → 8/5`); AND **`O55` (`334` files, `4,199` decls, `8079/8079` jobs, `85s` build, CI `53119494750`, `0` errors, `0` warnings, `0` `sorry`, `14/14` axioms clean)**: exact 2-step `balG` factorization & `A' B' = (1 - R²)² A B` product Lyapunov law, closing `0 < η z ≤ 1` balanced self-stabilization (incl. exact critical `η z = 1`, `S₀ = 3.8 → S_t → 2`) and `0 < η z < 1` unbalanced convergence inside the explicit invariant box (`z = 9/10, C₀ ≠ 0, S₀ = 2.2 → L_t → 0`); AND **`O57`** (`342` files, `4,332` decls, `8087/8087` jobs, `20s` build, CI `53145384920`, `0` errors, `0` `sorry`, `14/14` axioms clean): exact residual multiplier `R' = R(1 - 2(A+B) + R(A-B))`, universal `S_∞ ≤ 2/η` ceiling & `M_μ` stability `iff` (`B < (1-μ)/2`), critical `η z = 1` forced spontaneous balancing (`B_t → 0, A_t → 1, C_t → 0, S_t → 2/η`), `η z > 1` zero-loss non-convergence (incl. unbalanced), perturbed `balG` `liminf`/`limsup` convergence + 2-piece invariant `p`-box permitting `B₀ > (1-μ)/2, η S₀ > 2` (witnesses: `η = z = 1, S₀ = 2.22 → C_t → 0, S_t → 2` & `z = 9/10, B₀ = 7/100 > 1/20, S₀ = 2.54 → 4-step drop → B_∞ < 1/20, S_∞ < 2`), period-2 `B`-multiplier `(3-2μ)²` / `μ > √5-1` doubling instability, & anti-balanced `a₀ = -b₀` runaway (`B₀ > max(0, 2-ηz)`); AND **`O58`** (`346` files, `8091/8091` jobs, `13s` build, CI `53157273359`, `0` errors, `0` warnings in `O58`, `0` `sorry`, `29/29` axioms clean): exact `4(1+μ)³ - 27(2+μ) = (μ - 2)(2μ + 5)²` escape boundary (`0 < μ ≤ 2` invariant `[0, 2+μ]`, `A₀ > 2+μ` & `μ > 2` peak blowup), `μ = 2` full 3-branch horseshoe on `[0, 4]` (all `s : ℕ → Fin 3`, all periodic words & all minimal periods `p ≥ 1`, `≥ 2` prefix-branch divergence), sub-escape `μ = 17/10 < 2` Period-3 orbit inside `[0, 2.916]`, & universal 2D unbalanced two-sided super-exponential blowup wedges (`|R₀| ≥ max(4, 2μ) ∧ R₀² ≥ 16 max(A₀, B₀)` ⇒ `|R_t| ≥ 4^{2^t}, L_t, S_t → +∞`, non-collinear `0.9005` / `0.8995` witnesses, + conditional cubic `2A + 2 ≤ B`); open: transition zone between `p`-boxes & blowup wedges, global unbalanced `η z > 1` attractors, & general non-cy… |
-| **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42, O53, O60, O62, O63, O64` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t… |
+| **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42, O53, O60, O62, O63, O64, O65` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t, v_t)` **Adam** global linear convergence on arbitrary non-commuting SPD quadratics; `O53` (`328` files, `4,131` decls, `8073/8073` jobs, `49s` build, CI `53094622444`, `0` errors, `0` `sorry`, `38/38` axioms clean): `ε = 0` SignGD universal `O(η²)` absorbing ball for **ALL `η > 0`** on non-commuting SPD quadratics + `H₅` exact period-2 cycle (`f = η²/4`), RKK (2018) non-delayed Adam wrong-way drift vs. `AMSGrad` rescue, and global non-convex stochastic delayed-`AMSGrad` convergence; **`O60` (`354` files, `4,498` decls, `8099/8099` jobs, `53s` build, CI `53185229992`, `0` errors, `0` warnings in `O60`, `0` `sorry`, `9/9` axioms clean, `MINOR_DIFF`)**: non-delayed **bias-corrected** stochastic `AMSGrad` global non-convex convergence (`∀ d, n, T ≥ 1`, zero `σ²` penalty from non-delayedness or `1 - β^(t+1)` bias correction, exact `O(1/√T)` tuned rate), Kingma–Ba bias-corrected RKK 3-cycle wrong-way drift (`x_{3k} ≥ k/10 → +∞`) vs. exact `AMSGrad` rescue (`vh_t = 9, x_{3k} = -10k/31`), & `2 - cos x₀ - cos x₁` (`σ² = 1/4`) witness (`≤ 1120/T + 1/10`); **`O62` (`362` files, `4,636` decls, `8107/8107` jobs, `68s` build, CI `53227618163`, `0` errors, `0` warnings, `0` info, `0` `sorry`, `15/15` axioms clean, `MINOR_DIFF`)**: Kingma–Ba bias-corrected deterministic `AdamW` zero-`hη_init` global convergence on `RMSNorm_ε`, `β₁ = β₂` `ε_a`-free `(-1/λ, 1/λ)` invariance, & `β₁ ≠ β₂` spike/escape counterexample; **`O63` (`366` files, `4,688` decls, `8111/8111` jobs, `58s` build, CI `53248376426`, `0` errors, `0` warnings, `0` info, `0` `sorry`, `7/7` axioms clean, `MINOR_DIFF`)**: exact `(ε_a λ)`-strong convexity of `adamwPsi` (convex `L` ⇒ `(ε_a λ)`-PL & QG), box-local `μ`-PL last-iterate linear convergence of full stateful bias-corrected `AdamW` (`Φ - Φ_*`, `errM`, `errV` ≤ `ρ^t` w/o global bounded-grad, `hη_init`, or `β₁² < β₂`), unbounded `2×2` SPD quadratic & non-convex `1 + ½ w₀² + ½ sin(2 w₀)` (`L''(π/4) = -1`) witnesses, & non-PL `1 + cos w₀` saddle counterexample; **`O64` (`370` files, `4,741` decls, `8115/8115` jobs, `166s` build, CI `53266089922`, `0` errors, `0` warnings, `0` `sorry`, `10/10` axioms clean, `MINOR_DIFF`)**: stochastic equal-`β` Kingma–Ba bias-corrected `AdamW` on finite-support `O61.expProd` — `1 - bcGamma β t ≤ (1 - β) + 1/(t+1)`, pathwise `E_cap`-free box invariance (`0 < η ≤ 1/λ`), last-iterate `O((1 - β) σ²) + O((1 - β)(Gs + G)² σ² + σ⁴)` variance–bias rate (`0` floor at `σ = 0`), `β = 0` skewed-noise persistent bias (`𝔼[w_T] ≤ -1/13, 𝔼[L(w_T)] ≥ 1/338`), & symmetric-noise `ξ = ±3` limit equilibrium shift (`w_σ* < 1/4 < 1/3 < w_0*`); AND **`O65` (`374` files, `4,813` decls, `8119/8119` jobs, `132s` build, CI `53280098564`, `0` errors, `0` warnings, `0` `sorry`, `21/21` axioms clean, `MINOR_DIFF`)**: closes `O64`'s `β₁ = β₂` restriction — exact `β₁² ⋚ β₂` trichotomy (`β₁² < β₂` uniform `bcRatioSup`, `β₁² = β₂` linear `≥ ((1-β₁)/(1+β₁))(t+1)`, `β₁² > β₂` exp `≥ ((1-β₁)²/(1-β₂))(β₁²/β₂)^t`, trailing-impulse limit `(1-β₁)²/(1-β₂)`), sharp `κ Gs/(Gs + κ ε_a)` (`10/11 < 1` at `(0.9, 0.999)`) pathwise `E_cap`-free box invariance, decoupled `(1-β₁) σ²` vs `(1-β₂)(Gs+G)² σ² + σ⁴` `expProd` last-iterate rate (`0` floor at `σ = 0`), & `(0.9, 0.999)` witness (`|w_t| ≤ 11/12`, `σ = 0` `(1-η/288)^1000` contraction, impulse limit `10`); open: continuous/unbounded noise, formal `β → 1⁻` trajectory limit, unbounded-gradient nonlinear `Adam`, & `ε = 0` stochastic `AMSGrad`. |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37, O49, O50, O56, O59` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a 3-parameter learned-rotation witness; **`O49`**… |
-| **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40, O45, D43, D44, O46, O62, O63, O64` — `ε = 0` scale invariance, `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage, `O45` fixed-geometry shaped-WD envelopes + operator-ball (`17/16`) & Fr… |
+| **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40, O45, D43, D44, O46, O62, O63, O64, O65` — `ε = 0` scale invariance, `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage, `O45` fixed-geometry shaped-WD envelopes + operator-ball (`17/16`)… |
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41, D50, D52, D53, D55, D56, D57, D58, D59` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD, `D41` (`283` files, **`3,133` decls**!) exact all-`K` adjacent balance-difference law `w_i g_i - w_{i+1} g_{i+1} = (α_i - p_i) p_i` & end-to-end `K = 3` coupled discrete GD from exact zero `(0, 0, 0)`, **`D50` (`330` files, `4,156` decls, `8075/8075` jobs, `8.0s` build, CI `53100279780`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: universal `K`-independent balance-PL (`c²/(2 B²) L ≤ ‖∇L‖₂²`, identical `25/288` across `K = 4, 8, 20`), all-`K` active-front floor (`g_r ≥ c(1 - c)`), conditional all-`K` `C¹` GF `O(K)` capture (`T ≤ 64 B² L(0)`) & `K`-independent `e^{-(t-T)/(8 B²)}` decay → `w_i → 1` (assuming `0 ≤ w_i ≤ B` & weak tail `p_r < 1/2 ⇒ ∀ m ≥ r, p_m ≤ 1`), exact `w(0) = 0` causal ordering `w_{i+1}² ≤ w_i²` & `|p_m| ≤ 1 + √K`; **`D52` (`341` files, `4,318` decls, `8086/8086` jobs, `8.3s` build, CI `53140034690`, `0` errors, `0` warnings, `0` `sorry`, `9/9` axioms clean)**: reusable `C¹` first-exit barrier, exact all-`K` discrete-GD… |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37, D60` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | 🟡 PROTOTYPE behavior (✅ SOLID recurrence library) | `D04, D08–D11, D13, D14` — conditional PL decay (assuming `L'(t) ≤ -2μ L(t)`), summable-step stagnation (under total normalized budget `< 1`), WSD noise floor & exact `O(1/n)` / linear cooldown variance recurrences; disc… |
@@ -236,7 +236,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (60 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (61 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -297,6 +297,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A58`** (7 thms): A58 (`A-4` | `A48 × A49 × A53 × A56 × A57`): — End-to-End Unconditional Coupled 2D `SwiGLU` Phase-0 (`s₀ = 0`)…
 - **`A59`** (3 thms): A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attractin…
 - **`A60`** (12 thms): A60 (`A-5` | General `E`-Expert Upgrade of `A50`): — Optimal-Transport Dual Potential for Arbitrary Top-1 MoE …
+- **`A61`** (6 thms): A61 (`A-5` | Extends `A60`): — General `Top-k` Optimal-Transport Dual Potential for Bias-Balanced MoE, — Sharp…
 
 #### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (69 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -2076,6 +2077,170 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `O65` — O65 (`O-5` × `O-3` | `O62 × O63 × O64`): — Unequal-`(β₁, β₂)` Stochastic Kingma–Ba Bias-Corrected `AdamW`: — Exact `β₁² ⋚ β₂` Step-Ratio Trichotomy, Sharp `M(κ, Gs, εa)` Box Invari
+*File*: `TheoryLab/NNSubRiemannian/O65UnequalBetaStochBCAdamW.lean` (1538 lines | 8 theorems, 13 lemmas, 4 defs)
+
+**Definitions**: `geomSum`, `bcRatioSup`, `emaM`, `emaV`
+
+```lean
+theorem ema_ratio_exact_cs {β₁ β₂ : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
+    (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1) (g : ℕ → ℝ) {k : ℕ} (hk : 1 ≤ k) :
+    (emaM β₁ g k / (1 - β₁ ^ k)) ^ 2 ≤
+      (geomSum (β₁ ^ 2 / β₂) k / geomSum β₁ k) *
+        (geomSum β₂ k / geomSum β₁ k) *
+        (emaV β₂ g k / (1 - β₂ ^ k))
+
+theorem bcAdamWStoch_beta_sq_lt_ratio_bound {d : ℕ} {Ω : Type*} {T : ℕ}
+    {β₁ β₂ η lam εa : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1)
+    (hsq : β₁ ^ 2 < β₂)
+    (gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ) (w₀ : Fin d → ℝ)
+    (ω : Fin T → Ω) (t : ℕ) (ht : t ≤ T) (i : Fin d) :
+    let tr := bcAdamWStochTraj β₁ β₂ η lam εa gSt w₀ ω
+    0 ≤ bcVHat β₂ tr t i ∧ bcMHat β₁ tr t i ^ 2 ≤ bcRatioSup β₁ β₂ * bcVHat β₂ tr t i
+
+theorem bcAdamW_ratio_eq_linear_div {β₁ β₂ : ℝ} (hβ₁0 : 0 < β₁) (hβ₁1 : β₁ < 1)
+    (heq : β₂ = β₁ ^ 2) (t : ℕ) :
+    let g : ℕ → ℝ := fun j => β₁ ^ j
+    let mHat := emaM β₁ g (t + 1) / (1 - β₁ ^ (t + 1))
+    let vHat := emaV β₂ g (t + 1) / (1 - β₂ ^ (t + 1))
+    (∀ j, 0 < g j ∧ g j ≤ 1) ∧ 0 < vHat ∧
+      ((1 - β₁) / (1 + β₁)) * ((t : ℝ) + 1) ≤ mHat ^ 2 / vHat
+
+theorem bcAdamW_ratio_gt_exp_div {β₁ β₂ : ℝ} (hβ₁0 : 0 < β₁) (hβ₁1 : β₁ < 1)
+    (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1) (hgt : β₂ < β₁ ^ 2) (t : ℕ) :
+    let g : ℕ → ℝ := fun j => if j = 0 then 1 else 0
+    let mHat := emaM β₁ g (t + 1) / (1 - β₁ ^ (t + 1))
+    let vHat := emaV β₂ g (t + 1) / (1 - β₂ ^ (t + 1))
+    (∀ j, 0 ≤ g j ∧ g j ≤ 1) ∧ 0 < vHat ∧
+      ((1 - β₁) ^ 2 / (1 - β₂)) * (β₁ ^ 2 / β₂) ^ t ≤ mHat ^ 2 / vHat
+
+theorem bcAdamW_ratio_sub_sharp_impulse {β₁ β₂ : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
+    (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1) :
+    let r : ℕ → ℝ := fun t =>
+      let g : ℕ → ℝ := fun j => if j = t then 1 else 0
+      (emaM β₁ g (t + 1) / (1 - β₁ ^ (t + 1))) ^ 2 /
+        (emaV β₂ g (t + 1) / (1 - β₂ ^ (t + 1)))
+    (∀ t, r t = ((1 - β₁) ^ 2 / (1 - β₂)) * ((1 - β₂ ^ (t + 1)) / (1 - β₁ ^ (t + 1)) ^ 2)) ∧
+      Tendsto r atTop (𝓝 ((1 - β₁) ^ 2 / (1 - β₂)))
+
+theorem bcAdamWStoch_unequal_beta_box_invariant {d : ℕ} {Ω : Type*} {T : ℕ}
+    {β₁ β₂ η lam εa Gs R : ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1) (hsq : β₁ ^ 2 < β₂)
+    (hlam : 0 < lam) (hεa : 0 < εa) (hGs : 0 ≤ Gs)
+    (hη0 : 0 < η) (hη_lam : η * lam ≤ 1)
+    {gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ} {w₀ : Fin d → ℝ}
+    (hw₀ : ∀ i, |w₀ i| ≤ R)
+    (hR_gs : Real.sqrt (bcRatioSup β₁ β₂) * Gs /
+      (lam * (Gs + Real.sqrt (bcRatioSup β₁ β₂) * εa)) ≤ R)
+    (hg_bd : ∀ t w j, (∀ i, |w i| ≤ R) → ∀ i, |gSt t w j i| ≤ Gs)
+    (ω : Fin T → Ω) :
+    let tr := bcAdamWStochTraj β₁ β₂ η lam εa gSt w₀ ω
+    ∀ t ≤ T, ∀ i,
+      |(tr t).w i| ≤ R ∧
+      |bcMHat β₁ tr t i| ≤ Gs ∧
+      0 ≤ bcVHat β₂ tr t i ∧ bcVHat β₂ tr t i ≤ Gs ^ 2
+
+theorem bcAdamWStoch_unequal_beta_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
+    {p : Ω → ℝ} (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑ j : Ω, p j = 1)
+    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
+    {ξ : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ}
+    {β₁ β₂ lam εa G Gs Lg μ ΦStar σ R η : ℝ} {w₀ : Fin d → ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1) (hsq : β₁ ^ 2 < β₂)
+    (hlam : 0 < lam) (hεa : 0 < εa)
+    (hG : 0 ≤ G) (hGs : 0 ≤ Gs) (hLg : 0 ≤ Lg) (hμ : 0 < μ)
+    (hR_nn : 0 ≤ R) (hR_lt : R < 1 / lam)
+    (hw₀ : ∀ i, |w₀ i| ≤ R)
+    (hR_gs : Real.sqrt (bcRatioSup β₁ β₂) * Gs /
+      (lam * (Gs + Real.sqrt (bcRatioSup β₁ β₂) * εa)) ≤ R)
+    (hη_pos : 0 < η) (hη_lam : η * lam ≤ 1)
+    (hΦ_ge : ∀ w, (∀ i, |w i| ≤ R) → ΦStar ≤ adamwObj L lam εa w)
+    (hL_smooth : ∀ w w', (∀ i, |w i| ≤ R) → (∀ i, |w' i| ≤ R) →
+      L w' ≤ L w + vecDot (g w) (w' - w) + (Lg / 2) * vecNormSq (w' - w))
+    (hg_bound : ∀ w, (∀ i, |w i| ≤ R) → ∀ i, |g w i| ≤ G)
+    (hg_lip : ∀ w w', (∀ i, |w i| ≤ R) → (∀ i, |w' i| ≤ R) →
+      vecNormSq (g w' - g w) ≤ Lg ^ 2 * vecNormSq (w' - w))
+    (hgs_bound : ∀ t w j, (∀ i, |w i| ≤ R) → ∀ i, |g w i + ξ t w j i| ≤ Gs)
+    (hξ_mean : ∀ t w i, ∑ j : Ω, p j * ξ t w j i = 0)
+    (hξ_var : ∀ t w, ∑ j : Ω, p j * vecNormSq (ξ t w j) ≤ σ ^ 2)
+    (hPL : ∀ w, (∀ i, |w i| ≤ R) →
+      2 * μ * (adamwObj L lam εa w - ΦStar) ≤ vecNormSq (adamwObjGrad g lam εa w)) :
+    let LPhi := Lg + εa * lam / (1 - lam * R) ^ 2
+    let Bpsi := εa * lam * R / (1 - lam * R)
+    let Gmax := max G Bpsi
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let cs := εa ^ 3 / (Gmax + εa) ^ 2
+    let Kδ := 1 / cpsi + 1
+    let rm := 4 * η * Kδ / εa ^ 2
+    let rv := 4 * η * Kδ / εa ^ 4
+    let Am := 2 * rm / (1 - β₁)
+    let Av := 2 * rv / (1 - β₂)
+    let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+               96 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+    let ρ := max (1 - η * μ * cpsi / 2) (max (1 - (1 - β₁) / 2) (1 - (1 - β₂) / 2))
+    let gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ := fun t w j => g w + ξ t w j
+    let tr : (Fin T → Ω) → ℕ → AdamWState d := bcAdamWStochTraj β₁ β₂ η lam εa gSt w₀
+    let errM : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
+      | 0 => 0
+      | n + 1 => bcMHat β₁ (tr ω) (n + 1) - g (tr ω n).w
+    let errV : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
+      | 0 => 0
+      | n + 1 => bcVHat β₂ (tr ω) (n + 1) - vecSq (g (tr ω n).w)
+    let qPrev : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
+      | 0 => 0
+      | n + 1 =>
+        if h : n < T then bcAdamWExecDirAt β₁ β₂ lam εa n (tr ω n) (gSt n (tr ω n).w (ω ⟨n, h⟩))
+        else 0
+    let F : (Fin T → Ω) → ℕ → ℝ := fun ω t =>
+      (adamwObj L lam εa (tr ω t).w - ΦStar) +
+      Am * vecNormSq (errM ω t) + Av * vecNormSq (errV ω t) + 2 * Cq * η ^ 3 * vecNormSq (qPrev ω t)
+    let Bnoise : ℕ → ℝ := fun s =>
+      (Am + rm) * (1 - bcGamma β₁ s) ^ 2 * σ ^ 2 +
+      (Av + rv) * (2 * (1 - bcGamma β₂ s) * σ ^ 4 +
+        (1 - bcGamma β₂ s) ^ 2 * (Gs + G) ^ 2 * σ ^ 2)
+    η * LPhi ≤ min 1 (cs / 4) →
+    4 * Cq * η ^ 2 ≤ min (cs / 4) Kδ →
+    η * μ * cpsi ≤ 2 →
+    0 < ρ ∧ ρ < 1 ∧
+    (∀ ω, ∀ t ≤ T, ∀ i, |(tr ω t).w i| ≤ R) ∧
+    (∀ s < T, expProd p (fun ω => F ω (s + 1)) ≤ ρ * expProd p (fun ω => F ω s) + Bnoise s) ∧
+    (∀ s ≤ T, expProd p (fun ω => F ω s) ≤
+      ρ ^ s * (adamwObj L lam εa w₀ - ΦStar) +
+      ∑ k ∈ Finset.range s, ρ ^ (s - 1 - k) * Bnoise k) ∧
+    (∀ t₀ ≤ T, β₁ ^ (t₀ + 1) ≤ 1 / 2 → β₂ ^ (t₀ + 1) ≤ 1 / 2 →
+      η * μ * cpsi ≤ min (1 - β₁) (1 - β₂) →
+      expProd p (fun ω => adamwObj L lam εa (tr ω T).w - ΦStar) ≤
+        ρ ^ (T - t₀) * expProd p (fun ω => F ω t₀) +
+        (96 * Kδ / (μ * cpsi * εa ^ 2)) * (1 - β₁) * σ ^ 2 +
+        (96 * Kδ / (μ * cpsi * εa ^ 4)) * ((1 - β₂) * (Gs + G) ^ 2 * σ ^ 2 + σ ^ 4))
+
+theorem o65_unequal_beta_stoch_bc_adamw_witness :
+    let L : (Fin 1 → ℝ) → ℝ := fun w => (1 / 4 : ℝ) * (w 0) ^ 2
+    let g : (Fin 1 → ℝ) → Fin 1 → ℝ := fun w _ => (1 / 2 : ℝ) * w 0
+    let p : Fin 2 → ℝ := ![3 / 4, 1 / 4]
+    let ξ : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun _ _ j _ => (![1 / 8, -3 / 8] : Fin 2 → ℝ) j
+    let gSt : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun t w j => g w + ξ t w j
+    let gDet : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun _ w _ => g w
+    let β₁ : ℝ := 9 / 10
+    let β₂ : ℝ := 999 / 1000
+    let η : ℝ := 1 / 10 ^ 10
+    (∀ ω : Fin 1000 → Fin 2, ∀ t ≤ 1000,
+      |(bcAdamWStochTraj β₁ β₂ η 1 1 gSt 0 ω t).w 0| ≤ 11 / 12) ∧
+    (expProd p (fun ω : Fin 1000 → Fin 2 =>
+        adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω 1000).w) ≤
+      (1 - η / 288) ^ 1000 * adamwObj L 1 1 (fun _ => 1 / 2)) ∧
+    (∀ t : ℕ, ((1 : ℝ) / 19) * ((t : ℝ) + 1) ≤
+      (emaM (9 / 10) (fun j => (9 / 10 : ℝ) ^ j) (t + 1) / (1 - (9 / 10 : ℝ) ^ (t + 1))) ^ 2 /
+      (emaV (81 / 100) (fun j => (9 / 10 : ℝ) ^ j) (t + 1) / (1 - (81 / 100 : ℝ) ^ (t + 1)))) ∧
+    (∀ t : ℕ, ((1 : ℝ) / 50) * ((81 : ℝ) / 50) ^ t ≤
+      (emaM (9 / 10) (fun j => if j = 0 then (1 : ℝ) else 0) (t + 1) / (1 - (9 / 10 : ℝ) ^ (t + 1))) ^ 2 /
+      (emaV (1 / 2) (fun j => if j = 0 then (1 : ℝ) else 0) (t + 1) / (1 - (1 / 2 : ℝ) ^ (t + 1)))) ∧
+    Tendsto (fun t : ℕ =>
+      let gs : ℕ → ℝ := fun j => if j = t then 1 else 0
+      (emaM β₁ gs (t + 1) / (1 - β₁ ^ (t + 1))) ^ 2 /
+        (emaV β₂ gs (t + 1) / (1 - β₂ ^ (t + 1)))) atTop (𝓝 10)
+
+```
+
 ### `D60` — D60 (`D-2` | `D03 × D37 × C01`): — Multi-Layer Full-Matrix `(W_Q, W_K, W_V, W_M)` Coupled Softmax-Attention + Residual MLP: — Exact Backprop Gradients, All-Depth `C01` Matrix Conse
 *File*: `TheoryLab/NNSubRiemannian/D60MultiLayerMatrixAttnMLPGD.lean` (1256 lines | 10 theorems, 2 lemmas, 15 defs)
 
@@ -2213,166 +2378,5 @@ theorem d60_matrix_attn_mlp_witness :
        (matGDStep1 η v ystar)^[t] ⟨WQ_dead, WK_dead, 0, 0⟩ = ⟨WQ_dead, WK_dead, 0, 0⟩ ∧
        matNetLoss 1 s (fun _ => WQ_dead) (fun _ => WK_dead) (fun _ => 0) (fun _ => 0) v ystar =
          1 / 2)
-
-```
-
-### `M53` — M53 (`M-2` | `M05 × M31 × M36 × D48`): — Exact AGOP Dispersion Decomposition, Degree-`p` `1 : p` Neuron Balance Conservation, — Width-`m` Quadratic-Net `M₁³ = 2 AGOP` Law, Dynamic 
-*File*: `TheoryLab/NNSubRiemannian/M53DegreePNFAAndDispersion.lean` (1067 lines | 18 theorems, 2 lemmas, 8 defs)
-
-**Definitions**: `nlMeanGrad`, `nlGradCov`, `powAct`, `degImb`, `oddDoubleFact`, `rank1Mat`, `powActPopAGOP`, `whitenedX2`
-
-```lean
-theorem nlAGOP_eq_mean_outer_add_cov {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ) :
-    nlAGOP σ a W X =
-      Matrix.of (fun k₁ k₂ => nlMeanGrad σ a W X k₁ * nlMeanGrad σ a W X k₂) +
-      nlGradCov σ a W X
-
-theorem nlGradCov_posSemidef {m d N : ℕ} (σ : ℝ → ℝ)
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
-    (v : Fin d → ℝ) :
-    0 ≤ ∑ k₁ : Fin d, ∑ k₂ : Fin d, v k₁ * nlGradCov σ a W X k₁ k₂ * v k₂
-
-theorem nlGradCov_eq_zero_iff {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ) :
-    nlGradCov σ a W X = 0 ↔
-      ∀ (α : Fin N) (k : Fin d), nlInputGrad σ a W X α k = nlMeanGrad σ a W X k
-
-theorem nlM1_sq_sub_agop_mean_cov_decomp {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ) :
-    featGram W * featGram W - nlAGOP σ a W X =
-      Wᵀ * nlImbalance a W * W +
-      (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂) * W -
-        Matrix.of (fun k₁ k₂ => nlMeanGrad σ a W X k₁ * nlMeanGrad σ a W X k₂)) -
-      nlGradCov σ a W X
-
-theorem powAct_hasDerivAt {p : ℕ} (hp : 1 ≤ p) (z : ℝ) :
-    HasDerivAt (powAct p) (powAct (p - 1) z) z
-
-theorem powAct_euler {p : ℕ} (hp : 1 ≤ p) (z : ℝ) :
-    z * powAct (p - 1) z = (p : ℝ) * powAct p z
-
-theorem powAct_neuron_balance_wd_hasDerivAt {m d N p : ℕ} (hp : 1 ≤ p)
-    (lam : ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : Fin N → ℝ} {t : ℝ}
-    (j : Fin m)
-    (ha : HasDerivAt (fun s => a s j)
-      ((∑ α : Fin N, u α * powAct p (nlPreAct (W t) X j α)) - lam * a t j) t)
-    (hW : ∀ k : Fin d, HasDerivAt (fun s => W s j k)
-      (nlHorizW (powAct p) (a t) (W t) X u j k - lam * W t j k) t) :
-    HasDerivAt (fun s => degImb p (a s) (W s) j) (-2 * lam * degImb p (a t) (W t) j) t
-
-theorem powAct_neuron_balance_exp_decay {m d N p : ℕ} (hp : 1 ≤ p)
-    (lam : ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
-    {T : ℝ} (hT : 0 ≤ T) (j : Fin m)
-    (ha : ∀ t ∈ Set.Icc 0 T, HasDerivAt (fun s => a s j)
-      ((∑ α : Fin N, u t α * powAct p (nlPreAct (W t) X j α)) - lam * a t j) t)
-    (hW : ∀ t ∈ Set.Icc 0 T, ∀ k : Fin d, HasDerivAt (fun s => W s j k)
-      (nlHorizW (powAct p) (a t) (W t) X (u t) j k - lam * W t j k) t) :
-    ∀ t ∈ Set.Icc 0 T,
-      degImb p (a t) (W t) j = Real.exp (-2 * lam * t) * degImb p (a 0) (W 0) j
-
-theorem quad_agop_exact_factorization {m d N : ℕ}
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ) :
-    let sigX : Matrix (Fin d) (Fin d) ℝ := (N : ℝ)⁻¹ • (X * Xᵀ)
-    nlAGOP (powAct 2) a W X =
-      Wᵀ * (Matrix.diagonal a * (W * sigX * Wᵀ) * Matrix.diagonal a) * W
-
-theorem quad_pos_unit_agop_eq_m1_sq {m d N : ℕ}
-    (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
-    (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1) :
-    nlAGOP (powAct 2) (fun _ => 1) W X = featGram W * featGram W
-
-theorem quad_signed_unit_agop_eq_ms_sq {m d N : ℕ}
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
-    (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1) :
-    let MS : Matrix (Fin d) (Fin d) ℝ := Wᵀ * Matrix.diagonal a * W
-    nlAGOP (powAct 2) a W X = MS * MS
-
-theorem quad_balanced_orth_agop_eq_half_m1_cube {m d N : ℕ}
-    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
-    (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
-    (horth : ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → (W * Wᵀ) j₁ j₂ = 0)
-    (hbal : ∀ j : Fin m, degImb 2 a W j = 0) :
-    nlAGOP (powAct 2) a W X = (1 / 2 : ℝ) • (featGram W * featGram W * featGram W)
-
-theorem quad_orth_dynamic_nfa_decay {m d N : ℕ}
-    (lam : ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
-    (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
-    {T : ℝ} (hT : 0 ≤ T)
-    (ha : ∀ t ∈ Set.Icc 0 T, ∀ j : Fin m, HasDerivAt (fun s => a s j)
-      ((∑ α : Fin N, u t α * powAct 2 (nlPreAct (W t) X j α)) - lam * a t j) t)
-    (hW : ∀ t ∈ Set.Icc 0 T, ∀ j : Fin m, ∀ k : Fin d, HasDerivAt (fun s => W s j k)
-      (nlHorizW (powAct 2) (a t) (W t) X (u t) j k - lam * W t j k) t)
-    (horth : ∀ t ∈ Set.Icc 0 T, ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → (W t * (W t)ᵀ) j₁ j₂ = 0)
-    {C0 : ℝ} (hC0 : ∀ j : Fin m, |degImb 2 (a 0) (W 0) j| ≤ C0) :
-    ∀ t ∈ Set.Icc 0 T,
-      (2 : ℝ) • nlAGOP (powAct 2) (a t) (W t) X -
-        featGram (W t) * featGram (W t) * featGram (W t) =
-      (-Real.exp (-2 * lam * t)) •
-        ((W t)ᵀ * Matrix.diagonal (fun j : Fin m =>
-          degImb 2 (a 0) (W 0) j * ∑ k : Fin d, W t j k ^ 2) * W t) ∧
-      frobNorm ((2 : ℝ) • nlAGOP (powAct 2) (a t) (W t) X -
-        featGram (W t) * featGram (W t) * featGram (W t)) ≤
-      Real.exp (-2 * lam * t) * frobNorm (W t) ^ 4 * C0
-
-theorem quad_orth_coercive_nfa_decay {m d N : ℕ}
-    {lam E₀ : ℝ} (hlam : 0 < lam) (X : Matrix (Fin d) (Fin N) ℝ)
-    (y : Fin N → ℝ) (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
-    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
-    {T : ℝ} (hT : 0 ≤ T)
-    (hE : ∀ t ∈ Set.Icc 0 T, regMSE (powAct 2) lam X y (a t) (W t) ≤ E₀)
-    (ha : ∀ t ∈ Set.Icc 0 T, ∀ j : Fin m, HasDerivAt (fun s => a s j)
-      ((∑ α : Fin N, (y α - nlEval (powAct 2) (a t) (W t) X α) *
-          powAct 2 (nlPreAct (W t) X j α)) - lam * a t j) t)
-    (hW : ∀ t ∈ Set.Icc 0 T, ∀ j : Fin m, ∀ k : Fin d, HasDerivAt (fun s => W s j k)
-      (nlHorizW (powAct 2) (a t) (W t) X
-        (fun α => y α - nlEval (powAct 2) (a t) (W t) X α) j k - lam * W t j k) t)
-    (horth : ∀ t ∈ Set.Icc 0 T, ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → (W t * (W t)ᵀ) j₁ j₂ = 0)
-    {C0 : ℝ} (hC0_nn : 0 ≤ C0) (hC0 : ∀ j : Fin m, |degImb 2 (a 0) (W 0) j| ≤ C0) :
-    ∀ t ∈ Set.Icc 0 T,
-      frobNorm ((2 : ℝ) • nlAGOP (powAct 2) (a t) (W t) X -
-        featGram (W t) * featGram (W t) * featGram (W t)) ≤
-      Real.exp (-2 * lam * t) * (2 * E₀ / lam) ^ 2 * C0
-
-theorem integral_stdGaussPdf1_mul_pow_even (k : ℕ) :
-    ∫ x : ℝ, x ^ (2 * k) * stdGaussPdf1 x = (oddDoubleFact k : ℝ)
-
-theorem integral_stdGauss_dot_pow_even {d : ℕ} (hd : 1 ≤ d) (k : ℕ) (w : Fin d → ℝ) :
-    ∫ x : Fin d → ℝ, (dotVec w x) ^ (2 * k) ∂stdGaussMeasure d =
-      (sqNormVec w) ^ k * (oddDoubleFact k : ℝ)
-
-theorem powAct_popAGOP_eq_m1_pow_succ {d p : ℕ} (hd : 1 ≤ d) (hp : 1 ≤ p)
-    (a : ℝ) (w : Fin d → ℝ) (hbal : sqNormVec w = (p : ℝ) * a ^ 2) :
-    powActPopAGOP p a w =
-      ((oddDoubleFact (p - 1) : ℝ) / ((p : ℝ) * ((Nat.factorial (p - 1) : ℝ) ^ 2))) •
-        ((rank1Mat w) ^ (p + 1))
-
-theorem m53_degree_p_nfa_witness :
-    (let W : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![1, 1]]
-     let a : Fin 2 → ℝ := ![1, -1]
-     nlAGOP (powAct 2) a W whitenedX2 = ![![1, 1], ![1, 2]] ∧
-     featGram W * featGram W = ![![5, 3], ![3, 2]] ∧
-     nlAGOP (powAct 2) a W whitenedX2 ≠ featGram W * featGram W) ∧
-    (let W : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![2, -2]]
-     let a : Fin 2 → ℝ := ![1, 2]
-     nlAGOP (powAct 2) a W whitenedX2 = (1 / 2 : ℝ) • (featGram W * featGram W * featGram W) ∧
-     nlAGOP (powAct 2) a W whitenedX2 0 0 = 130 ∧
-     (featGram W * featGram W) 0 0 = 34) ∧
-    (let W : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![2, 2]]
-     let a : Fin 2 → ℝ := ![1, 2]
-     (∀ j : Fin 2, degImb 2 a W j = 0) ∧
-     nlAGOP (powAct 2) a W whitenedX2 0 0 = 162 ∧
-     ((1 / 2 : ℝ) • (featGram W * featGram W * featGram W)) 0 0 = 250 ∧
-     (featGram W * featGram W) 0 0 = 50) ∧
-    (let W : Matrix (Fin 2) (Fin 2) ℝ := 1
-     let a : Fin 2 → ℝ := ![1, 1]
-     0 < nlGradCov relu a W whitenedX2 0 0) ∧
-    (let w : Fin 2 → ℝ := ![Real.sqrt 3, 0]
-     powActPopAGOP 3 1 w = (1 / 4 : ℝ) • ((rank1Mat w) ^ 4) ∧
-     powActPopAGOP 3 1 w 0 0 = 81 / 4 ∧
-     ((rank1Mat w) ^ 2) 0 0 = 9)
 
 ```

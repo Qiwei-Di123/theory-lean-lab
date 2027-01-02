@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `340c571`, committed `2027-01-02 09:11:31 +0000`)
-- **Generated**: `2027-01-02 09:18 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 374 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `374` Lean files (`405,158` lines), **`2780`** public `theorem` declarations, **`2020`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `09371a1`, committed `2027-01-02 09:44:08 +0000`)
+- **Generated**: `2027-01-02 09:52 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 375 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `375` Lean files (`406,184` lines), **`2786`** public `theorem` declarations, **`2026`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
 
 ---
-## All 281 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 282 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (60 modules) ===
+## === Pillar `A` (61 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -10607,6 +10607,76 @@ theorem a60_multi_expert_bias_bal_witness :
     (∀ (γ : ℝ) (b : Fin 4 → ℝ),
       ∑ e : Fin 4, signBiasStep γ (fun _ : Fin 4 => (0 : Fin 4)) b e =
         ∑ e : Fin 4, b e + 2 * γ)
+
+```
+
+### `A61` — A61 (`A-5` | Extends `A60`): — General `Top-k` Optimal-Transport Dual Potential for Bias-Balanced MoE, — Sharp All-`E` `DeepSeek-V3` Sign-Update Global Convergence (`0 < γ < β`), —
+*File*: `TheoryLab/NNSubRiemannian/A61MultiExpertTopKAndSignConv.lean` (1015 lines | 6 theorems, 6 lemmas, 6 defs)
+
+```lean
+theorem exists_isTopKRoute {N E : ℕ} (k : ℕ) (hk : k ≤ E)
+    (s : Fin N → Fin E → ℝ) (b : Fin E → ℝ) :
+    ∃ r : Fin N → Finset (Fin E), IsTopKRoute k s b r
+
+theorem otPotentialK_subgradient {N E : ℕ} {k : ℕ} (hk : k ≤ E)
+    {s : Fin N → Fin E → ℝ} {b b' : Fin E → ℝ} {r : Fin N → Finset (Fin E)}
+    (hr : IsTopKRoute k s b r) :
+    otPotentialK k hk s b + ∑ e : Fin E, loadErrK k r e * (b' e - b e) ≤
+      otPotentialK k hk s b'
+
+theorem otPotentialK_prop_subgrad_rate {N E : ℕ} (hN : 0 < N) (hE : 0 < E)
+    {k : ℕ} (hk : k ≤ E) {γ : ℝ} (hγ : 0 < γ)
+    (s : Fin N → Fin E → ℝ) (b : ℕ → Fin E → ℝ) (r : ℕ → Fin N → Finset (Fin E))
+    (hr : ∀ t, IsTopKRoute k s (b t) (r t))
+    (hstep : ∀ t, b (t + 1) = propBiasStepK k γ (r t) (b t))
+    (bStar : Fin E → ℝ) (T : ℕ) :
+    ∑ t ∈ Finset.range T, (otPotentialK k hk s (b t) - otPotentialK k hk s bStar) ≤
+      (vNormSq (fun e => b 0 e - bStar e) +
+        (T : ℝ) * γ ^ 2 * ((k : ℝ) * (1 - (k : ℝ) / (E : ℝ)))) / (2 * γ)
+
+theorem cluster_sign_moe_global_conv {E : ℕ} (hE2 : 2 ≤ E)
+    {β γ η : ℝ} (hβ : 0 < β) (hγ0 : 0 < γ) (hγβ : γ < β)
+    (hη0 : 0 < η) (hη2E : η < 2 * (E : ℝ))
+    (route : (Fin E → ℝ) → Fin E → Fin E)
+    (hroute : ∀ x, IsTop1Route (clusterAff β) x (route x))
+    (b₀ w₀ : Fin E → ℝ) :
+    haveI : NeZero E
+
+theorem deepseek_sign_ge_beta_two_cycle_counterexample {β γ : ℝ} (hβ : 0 < β) (hγβ : β ≤ γ) :
+    let bA : Fin 3 → ℝ := ![0, γ, γ]
+    let bB : Fin 3 → ℝ := ![γ, 0, γ]
+    (∃ route : (Fin 3 → ℝ) → Fin 3 → Fin 3,
+      (∀ x, IsTop1Route (clusterAff β) x (route x)) ∧
+      let step := fun x => signBiasStep γ (route x) x
+      (∀ k : ℕ, step^[2 * k] bA = bA ∧ step^[2 * k + 1] bA = bB) ∧
+      (∀ (t : ℕ) (w : Fin 3 → ℝ), (1 : ℝ) / 3 ≤ clusterTaskLoss (route (step^[t] bA)) w)) ∧
+    (β < γ →
+      let step := fun x => signBiasStep γ (clusterCanonRoute β x) x
+      (∀ k : ℕ, step^[2 * k] bA = bA ∧ step^[2 * k + 1] bA = bB) ∧
+      (∀ (t : ℕ) (w : Fin 3 → ℝ),
+        (1 : ℝ) / 3 ≤ clusterTaskLoss (clusterCanonRoute β (step^[t] bA)) w))
+
+theorem a61_topk_and_sign_conv_witness :
+    (∀ (s : Fin 4 → Fin 4 → ℝ) (b : ℕ → Fin 4 → ℝ) (r : ℕ → Fin 4 → Finset (Fin 4)),
+      (∀ t, IsTopKRoute 2 s (b t) (r t)) →
+      (∀ t, b (t + 1) = propBiasStepK 2 (1 / 2) (r t) (b t)) →
+      ∀ (bStar : Fin 4 → ℝ) (T : ℕ),
+        ∑ t ∈ Finset.range T,
+          (otPotentialK 2 (by decide) s (b t) - otPotentialK 2 (by decide) s bStar) ≤
+          vNormSq (fun e => b 0 e - bStar e) + (T : ℝ) / 4) ∧
+    (let b : ℕ → Fin 3 → ℝ := fun t => (fun x => signBiasStep (3 / 4) (clusterCanonRoute 1 x) x)^[t]
+        ![0, 10, 10]
+      let w : ℕ → Fin 3 → ℝ := Nat.rec 0 (fun t wt => clusterExpertStep (3 / 2) (clusterCanonRoute 1 (b t)) wt)
+      Tendsto (fun t => clusterTaskLoss (clusterCanonRoute 1 (b t)) (w t)) atTop (𝓝 0) ∧
+      (∀ e : Fin 3, Tendsto (fun t => w t e) atTop (𝓝 (altTarget e)))) ∧
+    (let bA : Fin 3 → ℝ := ![0, 11 / 10, 11 / 10]
+      let step := fun x => signBiasStep (11 / 10) (clusterCanonRoute 1 x) x
+      ∀ (t : ℕ) (w : Fin 3 → ℝ),
+        (1 : ℝ) / 3 ≤ clusterTaskLoss (clusterCanonRoute 1 (step^[t] bA)) w) ∧
+    (let b : ℕ → Fin 3 → ℝ := fun t => (fun x => propBiasStep (3 / 2) (clusterCanonRoute 1 x) x)^[t]
+        ![0, 10, 10]
+      let w : ℕ → Fin 3 → ℝ := Nat.rec 0 (fun t wt => clusterExpertStep (3 / 2) (clusterCanonRoute 1 (b t)) wt)
+      Tendsto (fun t => clusterTaskLoss (clusterCanonRoute 1 (b t)) (w t)) atTop (𝓝 0))
 
 ```
 
@@ -18078,7 +18148,7 @@ theorem o64_stoch_bc_adamw_witness :
 ```
 
 ### `O65` — O65 (`O-5` × `O-3` | `O62 × O63 × O64`): — Unequal-`(β₁, β₂)` Stochastic Kingma–Ba Bias-Corrected `AdamW`: — Exact `β₁² ⋚ β₂` Step-Ratio Trichotomy, Sharp `M(κ, Gs, εa)` Box Invari
-*File*: `TheoryLab/NNSubRiemannian/O65UnequalBetaStochBCAdamW.lean` (1527 lines | 8 theorems, 13 lemmas, 4 defs)
+*File*: `TheoryLab/NNSubRiemannian/O65UnequalBetaStochBCAdamW.lean` (1538 lines | 8 theorems, 13 lemmas, 4 defs)
 
 ```lean
 theorem ema_ratio_exact_cs {β₁ β₂ : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
