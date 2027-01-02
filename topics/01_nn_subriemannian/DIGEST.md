@@ -10244,3 +10244,21 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - **诚实披露**：4 个大定理使用了 `set_option maxHeartbeats`（`800000/400000/1200000/1200000`），保留 4 条无害 `Try this: ring_nf` 提示（0 错误 0 警告）。
   - **仓库里程碑**：commit `da9fac4`、CI `53219264344`（`8105/8105` jobs，`M50` `149s`，`6m55s`），推进至 **`360` 个已跟踪 Lean 文件、`4,590` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步登记 `M50`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`D` 支柱（`D57`，目标 `D-1` 全 `K` 阶梯 GF 的显式 `O(K)` 入口时间与 `K` 无关一致上界）**！
 
+
+---
+
+## `D57` 任意正目标 `K`-阶梯网络精确 Hessian/镜像下降 Bregman 熵 Lyapunov、全 `w₀ ≥ 0` 无条件全局收敛与锐利二次上界 (`D57StaircaseBregmanLyapunovGlobal.lean`, `🟢 VERIFIED`, 361 个 Lean 文件 / 8,106 个 Lake 任务)
+- **验证凭证**：commit `7994e74` · CI run `53223915675` / job `164820866783`（`5m27s`）· `lake build` **`8106/8106` 成功**（`D57StaircaseBregmanLyapunovGlobal` **`27s`**，`TheoryLab` **`4.2s`**，**0 errors, 0 warnings, 0 info hints, 0 `sorry`**，缓存已保存）· `check_integrity.py` 通过（`361` 个已跟踪 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4621 declarations (visited 80635 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`）。
+- **一句话白话**：发现深度 `K`-阶梯网络在**任意正目标 `α_m > 0`** 与**任意非负起点 `w₀ ≥ 0`** 下的精确隐藏几何——对数坐标 `u = log w` 的梯度流恰好是势函数 `ψ(u) = (1/4) ∑ e^{2 u_i}` 的**镜像下降**！由此拿到一条对**一切 `K`、一切 `α > 0`、一切 `w ∈ ℝ_{≥ 0}^K`（含任意零坐标！）**零误差成立的精确 Bregman 熵 Lyapunov 函数 `V_α(w) = ∑_i (½ w_i² log(w_i/u_i) - ¼ w_i² + ¼ u_i²)`：
+  1. **精确耗散律**：`dV_α/dt = -∑_m p_m (p_m - α_m) log(p_m/α_m) ≤ 0`，在 `{p_m ≥ α_m/2}` 上直接压过 MSE 损失（`-V' ≥ L`），并给出精确积分等式 `∫₀^t diss = V_α(w₀) - V_α(w(t))`；
+  2. **把 `D56` 彻底推广至全 `(α > 0, w₀ ≥ 0)`**：零 `hode/hnn/hbound/htail/hL_hit` 假设！无条件证出唯一前向解、**任意 `t > 0` 瞬间全正（`w_i(t) > 0, p_i(t) > 0`）**、更紧的 `O(√K)` RMS 一致界 `∑ w_i(t)² ≤ 4 V_α(w₀) + e² ∑ u_i²`（单位目标零初值时平均平方权重 `≤ 1 + e² < 9`！）、全局收敛 `w(t) → targetW α` 与 `L(t) → 0`（`α ≡ 1` 时附带 `D53` 的 `K`-无关 `e^{-(t-T₀)/72}` 尾衰减）；
+  3. **锐利二次上界与边界鞍点反例**：只要 `p_i ≤ 1/2` 且后续 `p_m ≤ 1`，就有 **`w_{i+1}(t) ≤ w_i(t)²`**（补齐 `D55` 下界 `w_i²/3 ≤ w_{i+1}` 的上侧！），`w₀ ≤ 1/2` 时有 `w_i ≤ w₀^{2^i}`；而 `K = 2, w₀ = (0, -1)` 永久卡死在 `L = 1` 的鞍点，证明 **`w₀ ≥ 0` 不可去掉**。
+- **成立前提与透明边界披露（`MINOR_DIFF`）**：
+  - `{L ≤ 1/8}` 有限进入时间 `∃ T₀ ≥ 0` 仍由紧性得出，**显式 `O(K)` 上界 `T₀ ≤ C K`** 以及 **`K ≥ 4` 离散固定步长 GD** 从零全局收敛仍开放；二次上界需 `p_i ≤ 1/2` 与 `∀ m > i, p_m ≤ 1`。故 **`D-1` 诚实维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`d57_bregman_global_witness`）**：
+  - **非单调多目标混零/大初值**（`K = 4, α = ![2, 1, 3, 3/2], w₀ = ![0, 5, 0, 3]`）：无条件存在唯一解，`t > 0` 瞬间全正，全局收敛到目标权重 **`![2, 1/2, 3, 1/2]`** 且损失 `→ 0`；
+  - **单位目标零初值**（`K = 5, α ≡ 1, w₀ = 0`）：全程 `∑ w_i² ≤ 5(1 + e²) < 42`，总耗散积分 `≤ 5/4`，`w₀ ≤ 1/2` 期间 `w₄ ≤ w₀^{16}`，末尾 `e^{-(t-T₀)/72}` 指数收敛；
+  - **负边界反例**（`K = 2, α = ![1, 1], w₀ = ![0, -1]`）：梯度恒为 `(0, 0)`，永久滞留 `L = 1`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`prefixProdW_targetW`、`hasDerivAt_stairBregmanPhi`、`stairBregman_eq_mirror_bregman_log`、`hasDerivAt_stairBregman_comp` = **`IDENTITY` / `EXACT_INSTANCE`**；`stairBregman_coercive`、`stairBregmanDiss_ge_loss_of_ge_half`、`stairFieldA_*`、`staircase_arb_alpha_unique_nonneg_crit`、`staircase_all_K_arb_alpha_well_posed_and_global_conv`、`staircase_all_K_gf_quad_upper_barrier`、`staircase_all_K_gf_doubly_exp_w0_upper` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`staircase_neg_boundary_saddle_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`d57_bregman_global_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **仓库里程碑**：`0` 警告 `0` 提示推进至 **`361` 个已跟踪 Lean 文件、`4,621` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`D-1`** 同步更新（维持 **`🟡 PROTOTYPE`**）。下一轮进入 **`O` 支柱（`O62BiasCorrectedAdamW.lean`：本地已写好，待合入 `TheoryLab.lean` 并推送 CI 验证！）**。

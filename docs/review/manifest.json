@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "da9fac4",
-  "commit_date": "2027-01-01 23:54:35 +0000",
-  "generated_at": "2027-01-02 00:02 UTC",
+  "commit_sha": "7994e74",
+  "commit_date": "2027-01-02 00:36:41 +0000",
+  "generated_at": "2027-01-02 00:43 UTC",
   "integrity_passed": true,
-  "total_lean_files": 360,
-  "total_lines": 384305,
-  "total_theorems": 2646,
-  "total_lemmas": 1931,
+  "total_lean_files": 362,
+  "total_lines": 387319,
+  "total_theorems": 2668,
+  "total_lemmas": 1955,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 57,
-    "O": 65,
-    "D": 58,
+    "O": 66,
+    "D": 59,
     "M": 54
   },
   "recent_modules": [
+    {
+      "id": "D57",
+      "title": "D57 (`D-1` | `D38 × D40 × D41 × D50 × D53 × D55 × D56`): — Exact Hessian/Mirror-Descent Bregman Entropy Lyapunov for Arbitrary-Target `K`-Staircase Networks, — Unconditional Global",
+      "theorems": 14,
+      "file": "TheoryLab/NNSubRiemannian/D57StaircaseBregmanLyapunovGlobal.lean"
+    },
     {
       "id": "M50",
       "title": "M50 (`M-5` | `M46 × M49 × C01 × O-2`): — Unconditional Global 2D Self-Balancing Convergence (`0 < η ≤ 1 / π`), — Dynamic EoS Imbalance Erasing, and Exact Critical Imbalance Blowup ",
@@ -71,26 +77,20 @@
       "title": "M48 (`M-5` | `M46 × M47 × D-17 × C01`): — Factored Induction-Head Sub-Threshold Attraction `iff`, Full 2-Branch Horseshoe & — All-Minimal-Period Chaos, and Strict `C01` Imbalance G",
       "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/M48FactoredDupChaosAndDecay.lean"
-    },
-    {
-      "id": "A55",
-      "title": "A55 (`A-4` | `A48 × A49 × A53 × A54`): — Wrong-Sign `SwiGLU` Universal `1/8` Barrier, All-`η` Discrete `s = 0` Bounce Wall, — Sharp Jump Threshold, Small-`η` Trapping Region, and R",
-      "theorems": 7,
-      "file": "TheoryLab/NNSubRiemannian/A55SwiGLUPostPhase0AndWrongSignWall.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 227.9,
-      "est_tokens": 64925
+      "size_kb": 232.4,
+      "est_tokens": 66112
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 43.8,
-      "est_tokens": 12006
+      "size_kb": 46.4,
+      "est_tokens": 12654
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,14 +107,14 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 399.5,
-      "est_tokens": 108622
+      "size_kb": 408.1,
+      "est_tokens": 110949
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 291.6,
-      "est_tokens": 79127
+      "size_kb": 298.5,
+      "est_tokens": 81001
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1557.0,
-      "est_tokens": 424571
+      "size_kb": 1572.6,
+      "est_tokens": 428771
     }
   }
 }

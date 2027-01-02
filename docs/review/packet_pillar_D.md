@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `da9fac4`, committed `2027-01-01 23:54:35 +0000`)
-- **Generated**: `2027-01-02 00:02 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 360 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `360` Lean files (`384,305` lines), **`2646`** public `theorem` declarations, **`1931`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=57 (Architecture) | `O`=65 (Optimizers) | `D`=58 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7994e74`, committed `2027-01-02 00:36:41 +0000`)
+- **Generated**: `2027-01-02 00:43 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 362 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `362` Lean files (`387,319` lines), **`2668`** public `theorem` declarations, **`1955`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=57 (Architecture) | `O`=66 (Optimizers) | `D`=59 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=95
 
 ---
-## All 58 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 59 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -5106,5 +5106,129 @@ theorem d56_all_k_staircase_full_target_witness :
       (∀ i, w 0 i = 0) ∧
       (∀ t ≥ 0, HasDerivWithinAt w (stairField 5 (w t)) (Ici 0) t) ∧
       w (1 / 10) 4 ≤ 1 / 1048576)
+
+```
+
+### `D57` — D57 (`D-1` | `D38 × D40 × D41 × D50 × D53 × D55 × D56`): — Exact Hessian/Mirror-Descent Bregman Entropy Lyapunov for Arbitrary-Target `K`-Staircase Networks, — Unconditional Global
+*File*: `TheoryLab/NNSubRiemannian/D57StaircaseBregmanLyapunovGlobal.lean` (2027 lines | 14 theorems, 17 lemmas, 7 defs)
+
+```lean
+theorem prefixProdW_targetW {K : ℕ} {α : Fin K → ℝ} (hα : ∀ i : Fin K, 0 < α i) (i : Fin K) :
+    prefixProdW (targetW α) i.val = α i
+
+theorem hasDerivAt_stairBregmanPhi {u : ℝ} (hu : 0 < u) (x : ℝ) :
+    HasDerivAt (stairBregmanPhi u) (x * Real.log (x / u)) x
+
+theorem stairBregman_coercive {K : ℕ} {α : Fin K → ℝ} (hα : ∀ i : Fin K, 0 < α i)
+    (w : Fin K → ℝ) :
+    ∑ i : Fin K, w i ^ 2 ≤
+      4 * stairBregman α w + Real.exp 2 * ∑ i : Fin K, targetW α i ^ 2
+
+theorem stairBregman_eq_mirror_bregman_log {K : ℕ} {α w : Fin K → ℝ}
+    (hα : ∀ i : Fin K, 0 < α i) (hw : ∀ i : Fin K, 0 < w i) :
+    let ψ : (Fin K → ℝ) → ℝ := fun v => (1 / 4 : ℝ) * ∑ i : Fin K, Real.exp (2 * v i)
+    let gradψ : (Fin K → ℝ) → Fin K → ℝ := fun v i => (1 / 2 : ℝ) * Real.exp (2 * v i)
+    let vStar : Fin K → ℝ := fun i => Real.log (targetW α i)
+    let v : Fin K → ℝ := fun i => Real.log (w i)
+    stairBregman α w = ψ vStar - ψ v - ∑ i : Fin K, gradψ v i * (vStar i - v i)
+
+theorem stairBregmanDiss_ge_loss_of_ge_half {K : ℕ} {w : Fin K → ℝ}
+    (hhalf : ∀ m : Fin K, 1 / 2 ≤ prefixProdW w m.val) :
+    staircaseLoss (fun _ => 1) w ≤ stairBregmanDiss (fun _ => 1) w
+
+theorem hasDerivAt_stairBregman_comp {K : ℕ} {α : Fin K → ℝ} (hα : ∀ i : Fin K, 0 < α i)
+    {w : ℝ → Fin K → ℝ} {t : ℝ}
+    (hw : ∀ i : Fin K, HasDerivAt (fun τ => w τ i) (stairNegGrad α (w t) i) t) :
+    HasDerivAt (fun τ => stairBregman α (w τ)) (-stairBregmanDiss α (w t)) t
+
+theorem stairFieldA_norm_le_closedBall {K : ℕ} (α : Fin K → ℝ) {R : ℝ} (hR : 1 ≤ R)
+    {w : Fin K → ℝ} (hw : w ∈ closedBall (0 : Fin K → ℝ) R) :
+    ‖stairNegGrad α w‖ ≤ stairFieldABound α R
+
+theorem stairFieldA_lipschitzOnWith_closedBall {K : ℕ} (α : Fin K → ℝ) {R : ℝ} (hR : 1 ≤ R) :
+    LipschitzOnWith ⟨stairFieldALip α R, by
+      have
+
+theorem staircase_arb_alpha_unique_nonneg_crit {K : ℕ} {α w : Fin K → ℝ}
+    (hα : ∀ m : Fin K, 0 < α m) (hw_nn : ∀ j : Fin K, 0 ≤ w j)
+    (hcrit : ∀ i : Fin K, stairNegGrad α w i = 0) :
+    w = targetW α
+
+theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
+    {α : Fin K → ℝ} (hα : ∀ i : Fin K, 0 < α i)
+    {w₀ : Fin K → ℝ} (hw₀ : ∀ i : Fin K, 0 ≤ w₀ i) :
+    let Bsq : ℝ := 4 * stairBregman α w₀ + Real.exp 2 * ∑ i : Fin K, targetW α i ^ 2
+    let B : ℝ := Real.sqrt Bsq
+    ∃ w : ℝ → Fin K → ℝ,
+      w 0 = w₀ ∧
+      (∀ t ≥ 0, HasDerivWithinAt w (stairNegGrad α (w t)) (Ici 0) t) ∧
+      (∀ t > 0, HasDerivAt w (stairNegGrad α (w t)) t) ∧
+      (∀ u : ℝ → Fin K → ℝ, u 0 = w₀ →
+        (∀ t ≥ 0, ∀ i : Fin K, HasDerivWithinAt (fun τ => u τ i) (stairNegGrad α (u t) i) (Ici 0) t) →
+        ∀ t ≥ 0, u t = w t) ∧
+      (∀ t ≥ 0, ∀ i : Fin K, 0 ≤ w t i ∧ w t i ≤ B) ∧
+      (∀ t > 0, ∀ i : Fin K, 0 < w t i ∧ 0 < prefixProdW (w t) i.val) ∧
+      (∀ s t : ℝ, 0 ≤ s → s ≤ t → stairBregman α (w t) ≤ stairBregman α (w s)) ∧
+      (∀ t ≥ 0, ∑ i : Fin K, w t i ^ 2 ≤ Bsq) ∧
+      (∀ t ≥ 0, ∫ τ in (0 : ℝ)..t, stairBregmanDiss α (w τ) =
+        stairBregman α w₀ - stairBregman α (w t)) ∧
+      Tendsto (fun t => stairBregman α (w t)) atTop (𝓝 0) ∧
+      Tendsto (fun t => staircaseLoss α (w t)) atTop (𝓝 0) ∧
+      (∀ i : Fin K, Tendsto (fun t => w t i) atTop (𝓝 (targetW α i))) ∧
+      ((∀ i : Fin K, α i = 1) → ∃ T₀ ≥ 0, staircaseLoss α (w T₀) ≤ 1 / 8 ∧
+        ∀ t ≥ T₀, staircaseLoss α (w t) ≤ staircaseLoss α (w T₀) * Real.exp (-((t - T₀) / 72)))
+
+theorem staircase_all_K_gf_quad_upper_barrier {K : ℕ} {w : ℝ → Fin K → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hode : ∀ t ∈ Icc (0 : ℝ) T, ∀ j : Fin K,
+      HasDerivWithinAt (fun τ => w τ j) (stairNegGrad (fun _ => 1) (w t) j) (Icc 0 T) t)
+    (hw0 : ∀ j : Fin K, w 0 j = 0)
+    (hnn : ∀ t ∈ Icc (0 : ℝ) T, ∀ j : Fin K, 0 ≤ w t j)
+    (i : Fin K) (hnext : i.val + 1 < K)
+    (hpi_half : ∀ s ∈ Icc (0 : ℝ) T, prefixProdW (w s) i.val ≤ 1 / 2)
+    (hpm_le1 : ∀ s ∈ Icc (0 : ℝ) T, ∀ m : Fin K, i.val < m.val → prefixProdW (w s) m.val ≤ 1) :
+    ∀ t ∈ Icc (0 : ℝ) T, w t ⟨i.val + 1, hnext⟩ ≤ w t i ^ 2
+
+theorem staircase_all_K_gf_doubly_exp_w0_upper {K : ℕ} (hK : 0 < K)
+    {w : ℝ → Fin K → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hode : ∀ t ∈ Icc (0 : ℝ) T, ∀ j : Fin K,
+      HasDerivWithinAt (fun τ => w τ j) (stairNegGrad (fun _ => 1) (w t) j) (Icc 0 T) t)
+    (hw0 : ∀ j : Fin K, w 0 j = 0)
+    (hnn : ∀ t ∈ Icc (0 : ℝ) T, ∀ j : Fin K, 0 ≤ w t j)
+    (hw0_half : ∀ s ∈ Icc (0 : ℝ) T, w s ⟨0, hK⟩ ≤ 1 / 2) :
+    ∀ t ∈ Icc (0 : ℝ) T, ∀ i : Fin K, w t i ≤ w t ⟨0, hK⟩ ^ (2 ^ i.val)
+
+theorem staircase_neg_boundary_saddle_counterexample :
+    let α : Fin 2 → ℝ := ![1, 1]
+    let w₀ : Fin 2 → ℝ := ![0, -1]
+    (∀ i : Fin 2, stairNegGrad α w₀ i = 0) ∧
+    (∀ t : ℝ, HasDerivAt (fun _ : ℝ => w₀) (stairNegGrad α w₀) t) ∧
+    staircaseLoss α w₀ = 1
+
+theorem d57_bregman_global_witness :
+    (let α : Fin 4 → ℝ := ![2, 1, 3, 3 / 2]
+     let w₀ : Fin 4 → ℝ := ![0, 5, 0, 3]
+     ∃ w : ℝ → Fin 4 → ℝ,
+       w 0 = w₀ ∧
+       (∀ t > 0, HasDerivAt w (stairNegGrad α (w t)) t) ∧
+       (∀ t > 0, ∀ i : Fin 4, 0 < w t i ∧ 0 < prefixProdW (w t) i.val) ∧
+       (∀ t ≥ 0, ∫ τ in (0 : ℝ)..t, stairBregmanDiss α (w τ) =
+         stairBregman α w₀ - stairBregman α (w t)) ∧
+       Tendsto (fun t => staircaseLoss α (w t)) atTop (𝓝 0) ∧
+       Tendsto (fun t => w t 0) atTop (𝓝 2) ∧
+       Tendsto (fun t => w t 1) atTop (𝓝 (1 / 2)) ∧
+       Tendsto (fun t => w t 2) atTop (𝓝 3) ∧
+       Tendsto (fun t => w t 3) atTop (𝓝 (1 / 2))) ∧
+    (∃ w : ℝ → Fin 5 → ℝ,
+       w 0 = 0 ∧
+       (∀ t > 0, HasDerivAt w (stairNegGrad (fun _ => 1) (w t)) t) ∧
+       (∀ t ≥ 0, ∑ i : Fin 5, w t i ^ 2 ≤ 5 * (1 + Real.exp 2)) ∧
+       (∀ t ≥ 0, ∫ τ in (0 : ℝ)..t, stairBregmanDiss (fun _ => 1) (w τ) ≤ 5 / 4) ∧
+       (∀ T ≥ 0, (∀ s ∈ Icc (0 : ℝ) T, w s 0 ≤ 1 / 2) →
+         ∀ t ∈ Icc (0 : ℝ) T, ∀ i : Fin 5, w t i ≤ w t 0 ^ (2 ^ i.val)) ∧
+       (∃ T₀ ≥ 0, staircaseLoss (fun _ => 1) (w T₀) ≤ 1 / 8 ∧
+         ∀ t ≥ T₀, staircaseLoss (fun _ => 1) (w t) ≤
+           staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-((t - T₀) / 72)))) ∧
+    (∃ w₀ : Fin 2 → ℝ, (∀ i : Fin 2, stairNegGrad (fun _ => 1) w₀ i = 0) ∧
+      staircaseLoss (fun _ => 1) w₀ = 1)
 
 ```
