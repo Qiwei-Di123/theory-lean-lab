@@ -66,8 +66,7 @@ private lemma exp_neg_and_mul_bounds_ge2 {s : ℝ} (hs : 2 ≤ s) :
     Real.exp (-s) ≤ 1 / 7 ∧ s * Real.exp (-s) ≤ 2 / 7 := by
   have h5 := Real.sum_le_exp_of_nonneg (show 0 ≤ s by linarith) 5
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
-    Nat.factorial_succ, Nat.factorial_zero, pow_zero, pow_one, Nat.cast_one, Nat.cast_mul,
-    Nat.cast_ofNat] at h5
+    Nat.factorial_succ, Nat.factorial_zero, pow_zero, pow_one, Nat.cast_one, Nat.cast_mul] at h5
   norm_num at h5
   have he2 : (7 : ℝ) ≤ Real.exp s := by
     have hpoly : 7 ≤ 1 + s + s ^ 2 / 2 + s ^ 3 / 6 + s ^ 4 / 24 := by
@@ -92,6 +91,7 @@ private lemma exp_neg_and_mul_bounds_ge2 {s : ℝ} (hs : 2 ≤ s) :
   · rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos s)]
     linarith
 
+set_option maxHeartbeats 800000 in
 /-- **All-`s ≥ 2` Two-Sided `Θ(1 / s³)` Sub-`1` 2D Coupled-Hessian EoS Ceiling (`FULL_TARGET`)**:
 Along the optimal readout ridge `c* = √(condSelOptU s)`, for ALL `s ≥ 2`, `H_ss(c*, s) > 0` and
 the true 2D coupled-Hessian EoS threshold satisfies:
@@ -133,8 +133,7 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
   have hsdm_eq : siluDeriv (-s) = e * g * (1 - s * g) := by
     unfold siluDeriv
     have h1 : sigmoid (-s) = e * g := by linarith [sigmoid_add_neg s]
-    have h2 : 1 - sigmoid (-s) = g := by linarith [sigmoid_add_neg s]
-    rw [h1, h2]; ring
+    rw [h1, show 1 - e * g = g by linarith]; ring
   have hsdd_eq : siluDeriv2 s = g ^ 2 * e * (2 + s * (1 - 2 * g)) := by
     unfold siluDeriv2; dsimp only [g]; rw [h1mg]; ring
   have hα_pos : 0 < condSelAlpha s := condSelAlpha_pos hs_pos
@@ -172,8 +171,12 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
     rw [hα_eq]
     have hs1 : s ≠ 0 := hs_pos.ne'
     have h1e : 1 + e ^ 2 ≠ 0 := by positivity
-    field_simp [hs1, h1e, (show 1 + e ≠ 0 by positivity)]
-    linarith [h1pg]
+    have hmul : s * g * (1 + e ^ 2) * ((1 + e) / (s * (1 + e ^ 2))) = 1 := by
+      have h : s * g * (1 + e ^ 2) * ((1 + e) / (s * (1 + e ^ 2))) = (1 + e) * g := by
+        field_simp [hs1, h1e]
+      rw [h, h1pg]
+    exact eq_of_mul_eq_mul_left (show s * g * (1 + e ^ 2) ≠ 0 by positivity)
+      (by rw [mul_inv_cancel₀ (by positivity), hmul])
   -- 1. Prove d > 0 for all s >= 2
   have hd_pos : 0 < d := by
     rw [hd_eq, hc2_eq, hα_inv_eq, hsdp_eq, hsdd_eq]
@@ -437,8 +440,7 @@ lemma exp_neg_Icc_bounds_s3 {s sLo sHi : ℝ} (hlo : sLo ≤ s) (hhi : s ≤ sHi
   have hsum_lo : expPoly9Lo dLo ≤ Real.exp dLo := by
     have h := Real.sum_le_exp_of_nonneg hdLo_nn 9
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
-      Nat.factorial_succ, Nat.factorial_zero, pow_zero, pow_one, Nat.cast_one, Nat.cast_mul,
-      Nat.cast_ofNat] at h
+      Nat.factorial_succ, Nat.factorial_zero, pow_zero, pow_one, Nat.cast_one, Nat.cast_mul] at h
     unfold expPoly9Lo; norm_num at h; linarith
   have hsum_hi : Real.exp dHi ≤ expPoly9Hi dHi := by
     have hb := Real.exp_bound (x := dHi) (by rw [abs_of_nonneg hdHi_nn]; exact hdHi_le1)
@@ -446,7 +448,7 @@ lemma exp_neg_Icc_bounds_s3 {s sLo sHi : ℝ} (hlo : sLo ≤ s) (hhi : s ≤ sHi
     have hup := (abs_le.mp hb).2
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
       Nat.factorial_succ, Nat.factorial_zero, pow_zero, pow_one, Nat.cast_one, Nat.cast_mul,
-      Nat.cast_ofNat, abs_of_nonneg hdHi_nn] at hup
+      abs_of_nonneg hdHi_nn] at hup
     unfold expPoly9Hi expPoly9Lo; norm_num at hup; linarith
   have hpoly_lo : expPoly9Lo dLo ≤ Real.exp (s - 3) :=
     le_trans hsum_lo (Real.exp_le_exp.mpr (by dsimp only [dLo]; linarith))
@@ -474,7 +476,7 @@ lemma exp_neg_Icc_bounds_s3 {s sLo sHi : ℝ} (hlo : sLo ≤ s) (hhi : s ≤ sHi
 /-- Negative-`siluDeriv2` companion to `A56.silu_family_enclosure` (for `s ≈ 3.435`). -/
 lemma silu_family_enclosure_neg {s sLo sHi emLo emHi gLo gHi : ℝ}
     (hs0 : sLo ≤ s) (hs1 : s ≤ sHi) (hsLo_nn : 0 ≤ sLo)
-    (hem0 : emLo ≤ Real.exp (-s)) (hem1 : Real.exp (-s) ≤ emHi)
+    (hem0 : emLo ≤ Real.exp (-s)) (hem1 : Real.exp (-s) ≤ emHi) (hemLo_nn : 0 ≤ emLo)
     (hgLo : gLo ≤ 1 / (1 + emHi)) (hgHi : 1 / (1 + emLo) ≤ gHi)
     (hgLo_half : 1 / 2 ≤ gLo) (hgHi_le1 : gHi ≤ 1)
     (h1sg_np : 1 - sLo * gLo ≤ 0) (hsdd_np : 2 + sLo * (1 - 2 * gLo) ≤ 0) :
@@ -492,7 +494,7 @@ lemma silu_family_enclosure_neg {s sLo sHi emLo emHi gLo gHi : ℝ}
   have hg_lo : gLo ≤ sigmoid s :=
     le_trans hgLo (by unfold sigmoid; rw [one_div]; exact inv_anti₀ (by linarith [Real.exp_pos (-s)]) (by linarith))
   have hg_hi : sigmoid s ≤ gHi :=
-    le_trans (by unfold sigmoid; rw [one_div]; exact inv_anti₀ (by linarith) (by linarith)) hgHi
+    le_trans (by unfold sigmoid; rw [one_div]; exact inv_anti₀ (by linarith [hemLo_nn]) (by linarith)) hgHi
   have h1s : 1 - sigmoid s = sigmoid (-s) := by linarith [sigmoid_add_neg s]
   have h1sm : 1 - sigmoid (-s) = sigmoid s := by linarith [sigmoid_add_neg s]
   have hgm_lo : gmLo ≤ sigmoid (-s) := by dsimp only [gmLo]; linarith
@@ -777,10 +779,10 @@ private lemma step_and_jac_bounds_neg {η c s cLo cHi sLo sHi spLo spHi smLo smH
 /-! ### 3. Exact `P`-Chart Contraction & Both-Sub-`1` Period-2 EoS Limit Cycle (`η = 3/10`) -/
 
 /-- Forward similarity chart `P : (c, s) ↦ (c + (4/3) * s, (3/10) * s)`. -/
-def toU (p : ℝ × ℝ) : ℝ × ℝ := (p.1 + (4 / 3 : ℝ) * p.2, (3 / 10 : ℝ) * p.2)
+noncomputable def toU (p : ℝ × ℝ) : ℝ × ℝ := (p.1 + (4 / 3 : ℝ) * p.2, (3 / 10 : ℝ) * p.2)
 
 /-- Inverse similarity chart `P⁻¹ : (u, v) ↦ (u - (40/9) * v, (10/3) * v)`. -/
-def fromU (u : ℝ × ℝ) : ℝ × ℝ := (u.1 - (40 / 9 : ℝ) * u.2, (10 / 3 : ℝ) * u.2)
+noncomputable def fromU (u : ℝ × ℝ) : ℝ × ℝ := (u.1 - (40 / 9 : ℝ) * u.2, (10 / 3 : ℝ) * u.2)
 
 lemma toU_fromU (u : ℝ × ℝ) : toU (fromU u) = u := by
   dsimp only [toU, fromU]; ext <;> ring
@@ -829,15 +831,17 @@ private lemma b0_jac_and_step_bounds_a59 {p : ℝ × ℝ}
     (emLo := (161069 / 5000000 : ℝ)) (emHi := (201343 / 6250000 : ℝ))
     (by linarith [hem0.1, show (161069 / 5000000 : ℝ) ≤ (1 / (2.7182818286 : ℝ) ^ 3) * (1 / expPoly9Hi ((10306081037 / 3000000000 : ℝ) - 3)) by unfold expPoly9Hi expPoly9Lo; norm_num])
     (by linarith [hem0.2, show (1 / (2.7182818283 : ℝ) ^ 3) * (1 / expPoly9Lo ((10305981037 / 3000000000 : ℝ) - 3)) ≤ (201343 / 6250000 : ℝ) by unfold expPoly9Lo; norm_num])
+    (by norm_num)
     (gLo := (24219763 / 25000000 : ℝ)) (gHi := (19375831 / 20000000 : ℝ))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  dsimp only at hsil0
   have hstep0 := step_and_jac_bounds_neg (η := 3 / 10) (by norm_num)
     hc0_lo hc0_hi (by norm_num) hs0_lo hs0_hi
-    (by linarith [hsil0.2.2.1]) (by linarith [hsil0.2.2.2.1])
-    (by linarith [hsil0.2.2.2.2.1]) (by linarith [hsil0.2.2.2.2.2.1])
-    (by linarith [hsil0.2.2.2.2.2.2.1]) (by linarith [hsil0.2.2.2.2.2.2.2.1])
-    (by linarith [hsil0.2.2.2.2.2.2.2.2.1]) (by linarith [hsil0.2.2.2.2.2.2.2.2.2.1])
-    (by linarith [hsil0.2.2.2.2.2.2.2.2.2.2.1]) (by linarith [hsil0.2.2.2.2.2.2.2.2.2.2.2])
+    hsil0.2.2.1 hsil0.2.2.2.1
+    hsil0.2.2.2.2.1 hsil0.2.2.2.2.2.1
+    hsil0.2.2.2.2.2.2.1 hsil0.2.2.2.2.2.2.2.1
+    hsil0.2.2.2.2.2.2.2.2.1 hsil0.2.2.2.2.2.2.2.2.2.1
+    hsil0.2.2.2.2.2.2.2.2.2.2.1 hsil0.2.2.2.2.2.2.2.2.2.2.2
     (siluDeriv2_neg p.2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hp1_c0 : (56834179 / 100000000 : ℝ) ≤ p1.1 := by norm_num at hstep0; linarith [hstep0.1.1]
@@ -856,15 +860,17 @@ private lemma b0_jac_and_step_bounds_a59 {p : ℝ × ℝ}
     (emLo := (160447 / 5000000 : ℝ)) (emHi := (3209079 / 100000000 : ℝ))
     (by linarith [hem1.1, show (160447 / 5000000 : ℝ) ≤ (1 / (2.7182818286 : ℝ) ^ 3) * (1 / expPoly9Hi ((85980737 / 25000000 : ℝ) - 3)) by unfold expPoly9Hi expPoly9Lo; norm_num])
     (by linarith [hem1.2, show (1 / (2.7182818283 : ℝ) ^ 3) * (1 / expPoly9Lo ((68783729 / 20000000 : ℝ) - 3)) ≤ (3209079 / 100000000 : ℝ) by unfold expPoly9Lo; norm_num])
+    (by norm_num)
     (gLo := (968907 / 1000000 : ℝ)) (gHi := (6055677 / 6250000 : ℝ))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  dsimp only at hsil1
   have hstep1 := step_and_jac_bounds_neg (η := 3 / 10) (by norm_num)
     hp1_c0 hp1_c1 (by norm_num) hp1_s0 hp1_s1
-    (by linarith [hsil1.2.2.1]) (by linarith [hsil1.2.2.2.1])
-    (by linarith [hsil1.2.2.2.2.1]) (by linarith [hsil1.2.2.2.2.2.1])
-    (by linarith [hsil1.2.2.2.2.2.2.1]) (by linarith [hsil1.2.2.2.2.2.2.2.1])
-    (by linarith [hsil1.2.2.2.2.2.2.2.2.1]) (by linarith [hsil1.2.2.2.2.2.2.2.2.2.1])
-    (by linarith [hsil1.2.2.2.2.2.2.2.2.2.2.1]) (by linarith [hsil1.2.2.2.2.2.2.2.2.2.2.2])
+    hsil1.2.2.1 hsil1.2.2.2.1
+    hsil1.2.2.2.2.1 hsil1.2.2.2.2.2.1
+    hsil1.2.2.2.2.2.2.1 hsil1.2.2.2.2.2.2.2.1
+    hsil1.2.2.2.2.2.2.2.2.1 hsil1.2.2.2.2.2.2.2.2.2.1
+    hsil1.2.2.2.2.2.2.2.2.2.2.1 hsil1.2.2.2.2.2.2.2.2.2.2.2
     (siluDeriv2_neg p1.2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have ha1_lo : (-15420261 / 12500000 : ℝ) ≤ a1 := by norm_num at hstep1; linarith [hstep1.2.2.1.1]
@@ -921,20 +927,17 @@ private lemma center_disp_le_a59 :
     (emLo := (3221433693 / 100000000000 : ℝ)) (emHi := (1610716849 / 50000000000 : ℝ))
     (by linarith [hem0.1, show (3221433693 / 100000000000 : ℝ) ≤ (1 / (2.7182818286 : ℝ) ^ 3) * (1 / expPoly9Hi (pc.2 - 3)) by unfold expPoly9Hi expPoly9Lo; rw [hpc_s]; norm_num])
     (by linarith [hem0.2, show (1 / (2.7182818283 : ℝ) ^ 3) * (1 / expPoly9Lo (pc.2 - 3)) ≤ (1610716849 / 50000000000 : ℝ) by unfold expPoly9Lo; rw [hpc_s]; norm_num])
+    (by norm_num)
     (gLo := (968791039 / 1000000000 : ℝ)) (gHi := (48439551953 / 50000000000 : ℝ))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num [hpc_s]) (by norm_num [hpc_s])
+  dsimp only at hsil0
   have hstep0 := step_and_jac_bounds_neg (η := 3 / 10) (by norm_num)
     (le_of_eq hpc_c.symm) (le_of_eq hpc_c) (by norm_num) le_rfl le_rfl
-    (by linarith [hsil0.2.2.1, show (33281301721 / 10000000000 : ℝ) ≤ pc.2 * (968791039 / 1000000000 : ℝ) by rw [hpc_s]; norm_num])
-    (by linarith [hsil0.2.2.2.1, show pc.2 * (48439551953 / 50000000000 : ℝ) ≤ (332813017231 / 100000000000 : ℝ) by rw [hpc_s]; norm_num])
-    (by linarith [hsil0.2.2.2.2.1, show (-1072135069 / 10000000000 : ℝ) ≤ -(pc.2 * (1 - (968791039 / 1000000000 : ℝ))) by rw [hpc_s]; norm_num])
-    (by linarith [hsil0.2.2.2.2.2.1, show -(pc.2 * (1 - (48439551953 / 50000000000 : ℝ))) ≤ (-10721350669 / 100000000000 : ℝ) by rw [hpc_s]; norm_num])
-    (by linarith [hsil0.2.2.2.2.2.2.1, show (53632926177 / 50000000000 : ℝ) ≤ (968791039 / 1000000000 : ℝ) * (1 + pc.2 * (1 - (48439551953 / 50000000000 : ℝ))) by rw [hpc_s]; norm_num])
-    (by linarith [hsil0.2.2.2.2.2.2.2.1, show (48439551953 / 50000000000 : ℝ) * (1 + pc.2 * (1 - (968791039 / 1000000000 : ℝ))) ≤ (53632926191 / 50000000000 : ℝ) by rw [hpc_s]; norm_num])
-    (by linarith [hsil0.2.2.2.2.2.2.2.2.1, show (-908231547 / 12500000000 : ℝ) ≤ (1 - (968791039 / 1000000000 : ℝ)) * (1 - pc.2 * (48439551953 / 50000000000 : ℝ)) by rw [hpc_s]; norm_num])
-    (by linarith [hsil0.2.2.2.2.2.2.2.2.2.1, show (1 - (48439551953 / 50000000000 : ℝ)) * (1 - pc.2 * (968791039 / 1000000000 : ℝ)) ≤ (-181646309 / 2500000000 : ℝ) by rw [hpc_s]; norm_num])
-    (by linarith [hsil0.2.2.2.2.2.2.2.2.2.2.1, show (-369143687 / 10000000000 : ℝ) ≤ (48439551953 / 50000000000 : ℝ) * (1 - (968791039 / 1000000000 : ℝ)) * (2 + pc.2 * (1 - 2 * (48439551953 / 50000000000 : ℝ))) by rw [hpc_s]; norm_num])
-    (by linarith [hsil0.2.2.2.2.2.2.2.2.2.2.2, show (968791039 / 1000000000 : ℝ) * (1 - (48439551953 / 50000000000 : ℝ)) * (2 + pc.2 * (1 - 2 * (968791039 / 1000000000 : ℝ))) ≤ (-184571843 / 5000000000 : ℝ) by rw [hpc_s]; norm_num])
+    hsil0.2.2.1 hsil0.2.2.2.1
+    hsil0.2.2.2.2.1 hsil0.2.2.2.2.2.1
+    hsil0.2.2.2.2.2.2.1 hsil0.2.2.2.2.2.2.2.1
+    hsil0.2.2.2.2.2.2.2.2.1 hsil0.2.2.2.2.2.2.2.2.2.1
+    hsil0.2.2.2.2.2.2.2.2.2.2.1 hsil0.2.2.2.2.2.2.2.2.2.2.2
     (siluDeriv2_neg pc.2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   let p1 := T pc
@@ -948,15 +951,17 @@ private lemma center_disp_le_a59 :
     (emLo := (641801837 / 20000000000 : ℝ)) (emHi := (3209009191 / 100000000000 : ℝ))
     (by linarith [hem1.1, show (641801837 / 20000000000 : ℝ) ≤ (1 / (2.7182818286 : ℝ) ^ 3) * (1 / expPoly9Hi ((85980199029 / 25000000000 : ℝ) - 3)) by unfold expPoly9Hi expPoly9Lo; norm_num])
     (by linarith [hem1.2, show (1 / (2.7182818283 : ℝ) ^ 3) * (1 / expPoly9Lo ((68784159223 / 20000000000 : ℝ) - 3)) ≤ (3209009191 / 100000000000 : ℝ) by unfold expPoly9Lo; norm_num])
+    (by norm_num)
     (gLo := (60556729 / 62500000 : ℝ)) (gHi := (96890766407 / 100000000000 : ℝ))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  dsimp only at hsil1
   have hstep1 := step_and_jac_bounds_neg (η := 3 / 10) (by norm_num)
     hp1_c0 hp1_c1 (by norm_num) hp1_s0 hp1_s1
-    (by linarith [hsil1.2.2.1]) (by linarith [hsil1.2.2.2.1])
-    (by linarith [hsil1.2.2.2.2.1]) (by linarith [hsil1.2.2.2.2.2.1])
-    (by linarith [hsil1.2.2.2.2.2.2.1]) (by linarith [hsil1.2.2.2.2.2.2.2.1])
-    (by linarith [hsil1.2.2.2.2.2.2.2.2.1]) (by linarith [hsil1.2.2.2.2.2.2.2.2.2.1])
-    (by linarith [hsil1.2.2.2.2.2.2.2.2.2.2.1]) (by linarith [hsil1.2.2.2.2.2.2.2.2.2.2.2])
+    hsil1.2.2.1 hsil1.2.2.2.1
+    hsil1.2.2.2.2.1 hsil1.2.2.2.2.2.1
+    hsil1.2.2.2.2.2.2.1 hsil1.2.2.2.2.2.2.2.1
+    hsil1.2.2.2.2.2.2.2.2.1 hsil1.2.2.2.2.2.2.2.2.2.1
+    hsil1.2.2.2.2.2.2.2.2.2.2.1 hsil1.2.2.2.2.2.2.2.2.2.2.2
     (siluDeriv2_neg p1.2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hp2_c0 : (52422257189 / 100000000000 : ℝ) ≤ (T p1).1 := by norm_num at hstep1; linarith [hstep1.1.1]
@@ -1058,7 +1063,7 @@ theorem condSel_sub1_period2_eos_attractor :
       have h1 := hasFDerivAt_condSelGDStep (3 / 10) (T p)
       have hG_d := ((htoU_d (T (T p))).comp (γ t)
         ((h1.comp p h0).comp (γ t) (hfromU_d (γ t)))).comp_hasDerivAt t (hγ_d t)
-      have hjb := b0_jac_and_step_bounds_a59 (by dsimp only [p]; rw [toU_fromU]; exact hγ_mem t ht)
+      have hjb := b0_jac_and_step_bounds_a59 (by rw [toU_fromU]; exact hγ_mem t ht)
       set a0 := 1 - (3 / 10 : ℝ) * condSelHessCC p.1 p.2
       set b0 := -(3 / 10 : ℝ) * condSelHessCS p.1 p.2
       set d0 := 1 - (3 / 10 : ℝ) * condSelHessSS p.1 p.2
@@ -1121,8 +1126,10 @@ theorem condSel_sub1_period2_eos_attractor :
     rw [Metric.mem_closedBall]
     calc dist (G u) (toU pc) ≤ dist (G u) (G (toU pc)) + dist (G (toU pc)) (toU pc) := dist_triangle _ _ _
       _ ≤ (99 / 100 : ℝ) * dist u (toU pc) + 5 / 100000000 := by
-          have hc : G (toU pc) = toU (T^[2] pc) := by dsimp only [G]; rw [fromU_toU]
-          rw [hc]; exact add_le_add (hG_lip u hu (toU pc) huc_mem) center_disp_le_a59
+          have hcd : dist (G (toU pc)) (toU pc) ≤ 5 / 100000000 := by
+            have hc : G (toU pc) = toU (T^[2] pc) := by dsimp only [G]; rw [fromU_toU]
+            rw [hc]; exact center_disp_le_a59
+          exact add_le_add (hG_lip u hu (toU pc) huc_mem) hcd
       _ ≤ (99 / 100 : ℝ) * (1 / 200000) + 5 / 100000000 := by
           linarith [Metric.mem_closedBall.mp hu]
       _ ≤ 1 / 200000 := by norm_num
@@ -1144,9 +1151,9 @@ theorem condSel_sub1_period2_eos_attractor :
     simpa [G, fromU_toU, pStar] using this
   have hp_uniq : ∀ q ∈ B₀, T^[2] q = q → q = pStar := fun q hq hfq => by
     obtain ⟨u, hu, rfl⟩ := hq
-    have hsub : Gsub ⟨u, hu⟩ = ⟨u, hu⟩ := Subtype.ext (by dsimp only [G]; rw [hfq, toU_fromU])
+    have hsub : Gsub ⟨u, hu⟩ = ⟨u, hu⟩ := Subtype.ext (by change toU (T^[2] (fromU u)) = u; rw [hfq, toU_fromU])
     exact congr_arg fromU (congr_arg Subtype.val (hcontr.fixedPoint_unique hsub))
-  have hjb := b0_jac_and_step_bounds_a59 (by dsimp only [pStar]; rw [toU_fromU]; exact uStarSub.2)
+  have hjb := b0_jac_and_step_bounds_a59 (by rw [toU_fromU]; exact uStarSub.2)
   let p₁ := T pStar
   have hem0 := exp_neg_Icc_bounds_s3 hjb.1.2.2.1 hjb.1.2.2.2 (by norm_num) (by norm_num)
   dsimp only at hem0
@@ -1154,6 +1161,7 @@ theorem condSel_sub1_period2_eos_attractor :
     (emLo := (161069 / 5000000 : ℝ)) (emHi := (201343 / 6250000 : ℝ))
     (by linarith [hem0.1, show (161069 / 5000000 : ℝ) ≤ (1 / (2.7182818286 : ℝ) ^ 3) * (1 / expPoly9Hi ((10306081037 / 3000000000 : ℝ) - 3)) by unfold expPoly9Hi expPoly9Lo; norm_num])
     (by linarith [hem0.2, show (1 / (2.7182818283 : ℝ) ^ 3) * (1 / expPoly9Lo ((10305981037 / 3000000000 : ℝ) - 3)) ≤ (201343 / 6250000 : ℝ) by unfold expPoly9Lo; norm_num])
+    (by norm_num)
     (gLo := (24219763 / 25000000 : ℝ)) (gHi := (19375831 / 20000000 : ℝ))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hem1 := exp_neg_Icc_bounds_s3 hjb.2.1.2.2.1 hjb.2.1.2.2.2 (by norm_num) (by norm_num)
@@ -1162,8 +1170,10 @@ theorem condSel_sub1_period2_eos_attractor :
     (emLo := (160447 / 5000000 : ℝ)) (emHi := (3209079 / 100000000 : ℝ))
     (by linarith [hem1.1, show (160447 / 5000000 : ℝ) ≤ (1 / (2.7182818286 : ℝ) ^ 3) * (1 / expPoly9Hi ((85980737 / 25000000 : ℝ) - 3)) by unfold expPoly9Hi expPoly9Lo; norm_num])
     (by linarith [hem1.2, show (1 / (2.7182818283 : ℝ) ^ 3) * (1 / expPoly9Lo ((68783729 / 20000000 : ℝ) - 3)) ≤ (3209079 / 100000000 : ℝ) by unfold expPoly9Lo; norm_num])
+    (by norm_num)
     (gLo := (968907 / 1000000 : ℝ)) (gHi := (6055677 / 6250000 : ℝ))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  dsimp only at hf0 hf1
   have hz0_lt1 : (3 / 10 : ℝ) * silu pStar.2 < 1 := by linarith [hf0.2.2.2.1]
   have hz1_lt1 : (3 / 10 : ℝ) * silu p₁.2 < 1 := by linarith [hf1.2.2.2.1]
   have hloss0 : 1 / 1000 < condSelLoss pStar.1 pStar.2 := by
