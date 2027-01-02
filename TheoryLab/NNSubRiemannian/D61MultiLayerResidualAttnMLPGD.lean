@@ -2500,7 +2500,8 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           have ha2 := abs_add_le
             (((1 - τ₁ ^ 2) - (1 - τ₂ ^ 2)) * dotProduct g₁ w₁)
             ((1 - τ₂ ^ 2) * dotProduct (g₁ - g₂) w₁)
-          simp only [abs_mul, abs_of_nonneg (one_sub_tanh_sq_nonneg _)] at ha1 ha2
+          have hτ2_nn : 0 ≤ 1 - τ₂ ^ 2 := one_sub_tanh_sq_nonneg _
+          simp only [abs_mul, abs_of_nonneg hτ2_nn] at ha1 ha2
           linarith only [ha1, ha2]
         have h1_c : |(1 - τ₁ ^ 2) - (1 - τ₂ ^ 2)| * |dotProduct g₁ w₁| ≤
             (10 * Q * U ^ 3 * G) * resLayerNorm δ ℓ +
@@ -3029,8 +3030,9 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         ((2 * Q * U ^ 2 + 2 * Q ^ 2 * U * Bu) * nδ)
         (((5 / 2) * G * Bu + (2 * G + (5 / 4) * Bg) * U) * nδ)
         ((5 / 2) * G * U) 1 hτ_d (abs_tanh_le_one _)
-        (by rw [matFrob_outer]; exact mul_le_mul hm1g_bd hu1_bd (vecNorm_nonneg _)
-          (mul_nonneg (by norm_num) hGpos.le))
+        (by
+          rw [matFrob_outer]
+          exact mul_le_mul hm1g_bd hu1_bd (vecNorm_nonneg _) (mul_nonneg (by norm_num) hGpos.le))
         ((houter_d _ _ u₁ u₂ ((5 / 2) * G) U ((2 * G + (5 / 4) * Bg) * nδ) (Bu * nδ)
           hm1g_bd hu2_bd hmg_d hu_d).trans_eq (by ring))
         (by
@@ -3098,8 +3100,9 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         ((2 * Q * U ^ 2 + 2 * Q ^ 2 * U * Bu) * nδ)
         ((2 * G * (U + Bu) + Bg * U) * nδ)
         (2 * G * U) 1 hτ_d (abs_tanh_le_one _)
-        (by rw [matFrob_outer]; exact mul_le_mul hg1_bd hvu1_bd (vecNorm_nonneg _)
-          (mul_nonneg (by norm_num) hGpos.le))
+        (by
+          rw [matFrob_outer]
+          exact mul_le_mul hg1_bd hvu1_bd (vecNorm_nonneg _) (mul_nonneg (by norm_num) hGpos.le))
         ((houter_d g₁ g₂ _ _ (2 * G) U (Bg * nδ) ((U + Bu) * nδ)
           hg1_bd hvu2_bd hg_d hvu_d).trans_eq (by ring))
         (by
@@ -3494,7 +3497,11 @@ theorem resMatGD_zero_init_global_linear_conv {K L d : ℕ} (hK : 0 < K) (hL : 0
       simpa [Function.comp_def, Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp hsq_tend
     have hdist_tend : Tendsto (fun t : ℕ =>
         |vecNormSq (resMatRepVec γ L (traj t) v) - vecNormSq ystar|) atTop (𝓝 0) := by
-      refine squeeze_zero (fun _ => abs_nonneg _) (fun t => ?_) ?_
+      refine squeeze_zero
+        (g := fun t : ℕ =>
+          vecNorm (resMatRepVec γ L (traj t) v - ystar) *
+            (vecNorm (resMatRepVec γ L (traj t) v - ystar) + 2 * vecNorm ystar))
+        (fun _ => abs_nonneg _) (fun t => ?_) ?_
       · let u := resMatRepVec γ L (traj t) v
         have hrew : vecNormSq u - vecNormSq ystar = dotProduct (u - ystar) (u + ystar) := by
           simp only [vecNormSq, sub_dotProduct, dotProduct_add, dotProduct_comm u ystar]; ring
