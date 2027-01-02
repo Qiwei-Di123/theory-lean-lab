@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Tactic
 import TheoryLab.NNSubRiemannian.O62BiasCorrectedAdamW
@@ -71,6 +72,7 @@ private lemma adamwPsiDeriv_sub_linear_monoOn_Ico {lam εa : ℝ} (hlam : 0 < la
     have := mul_lt_mul_of_pos_left hx.2 hlam; field_simp [hlam.ne'] at this; linarith
   have h1y : 0 < 1 - lam * y := by
     have := mul_lt_mul_of_pos_left hy.2 hlam; field_simp [hlam.ne'] at this; linarith
+  dsimp only []
   rw [adamwPsiDeriv_eq_pos hx.1, adamwPsiDeriv_eq_pos hy.1]
   have heq : ∀ z : ℝ, 1 - lam * z ≠ 0 →
       εa * lam * z / (1 - lam * z) - εa * lam * z = εa * lam ^ 2 * z ^ 2 / (1 - lam * z) :=
@@ -98,8 +100,10 @@ theorem adamwPsiDeriv_sub_linear_mono {lam εa x y : ℝ} (hlam : 0 < lam) (hεa
       · have h1 := hmono ⟨le_rfl, div_pos one_pos hlam⟩ ⟨by linarith, by linarith [(abs_lt.mp hx).1]⟩ (by linarith : (0 : ℝ) ≤ -x)
         have h2 := hmono ⟨le_rfl, div_pos one_pos hlam⟩ ⟨hy0, (abs_lt.mp hy).2⟩ hy0
         have hz : adamwPsiDeriv lam εa 0 - εa * lam * 0 = 0 := by simp [adamwPsiDeriv_zero]
+        dsimp only [] at h1 h2
         rw [hz] at h1 h2; rw [hf_odd] at h1; linarith
       · have h1 := hmono ⟨by linarith, by linarith [(abs_lt.mp hy).1]⟩ ⟨by linarith, by linarith [(abs_lt.mp hx).1]⟩ (by linarith : -y ≤ -x)
+        dsimp only [] at h1
         rw [hf_odd, hf_odd] at h1; linarith
   linarith
 
@@ -215,7 +219,8 @@ lemma adamwObj_strongly_convex_of_convex {d : ℕ}
   have h2 := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin d))) fun i _ =>
     adamwPsi_strongly_convex_lower hlam hεa (hw i) (hw' i)
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at h2
-  unfold adamwObj adamwObjGrad vecDot vecNormSq at ⊢ h1
+  unfold vecDot at h1
+  unfold adamwObj adamwObjGrad vecDot vecNormSq
   have hdot : ∑ i : Fin d, (g w i + adamwPsiDeriv lam εa (w i)) * (w' - w) i =
       ∑ i : Fin d, g w i * (w' - w) i + ∑ i : Fin d, adamwPsiDeriv lam εa (w i) * (w' i - w i) := by
     rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun i _ => by simp [Pi.sub_apply]; ring
@@ -298,7 +303,8 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
   have hρ_pos : 0 < ρ := lt_of_lt_of_le (div_pos one_pos (by linarith)) (le_max_right _ _)
   have hρ_lt1 : ρ < 1 := max_lt (by linarith [mul_pos (mul_pos hη_pos hμ) hcpsi_pos])
     ((div_lt_one (by linarith)).mpr (by linarith))
-  let gPrev : ℕ → Fin d → ℝ := fun t => match t with | 0 => g w₀ | n + 1 => g (tr n).w
+  let wPrev : ℕ → Fin d → ℝ := fun t => match t with | 0 => w₀ | n + 1 => (tr n).w
+  let gPrev : ℕ → Fin d → ℝ := fun t => g (wPrev t)
   let qPrev : ℕ → Fin d → ℝ := fun t => match t with
     | 0 => 0
     | n + 1 => bcAdamWExecDirAt β₁ β₂ lam εa n (tr n) (g (tr n).w)
@@ -341,11 +347,11 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
       | zero =>
         intro h0 j
         have hg0 := hg_bound w₀ (hk 0 h0) j
-        simp only [tr, bcAdamWTraj, bcAdamWStepAt, zero_mul, zero_add, pow_one]
-        exact ⟨by rw [abs_mul, abs_of_nonneg (by linarith)]; exact mul_le_mul_of_nonneg_left hg0 (by linarith),
-          by positivity,
+        simp only [tr, bcAdamWTraj, bcAdamWStepAt, Pi.zero_apply, mul_zero, zero_add, pow_one]
+        exact ⟨by rw [abs_mul, abs_of_nonneg h1β₁.le]; exact mul_le_mul_of_nonneg_left hg0 h1β₁.le,
+          mul_nonneg h1β₂.le (sq_nonneg _),
           by rw [show (g w₀ j) ^ 2 = |g w₀ j| ^ 2 from (sq_abs _).symm]
-             exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hg0 2) (by linarith)⟩
+             exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hg0 2) h1β₂.le⟩
       | succ s ih =>
         intro hs j
         obtain ⟨hm_s, hv0_s, _⟩ := ih (by omega) j
@@ -372,17 +378,11 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
     have hd2 := one_sub_pow_succ_pos hβ₂0 hβ₂1 t
     exact ⟨by simp only [bcMHat, abs_div, abs_of_pos hd1]; exact (div_le_iff₀ hd1).mpr (by linarith),
       div_nonneg hv0_t hd2.le⟩
-  have hinv : ∀ t, (∀ i, |(tr t).w i| < R) ∧ F t ≤ ρ ^ t * (adamwObj L lam εa w₀ - ΦStar) := by
-    intro t
-    induction t with
-    | zero => exact ⟨hw0_R, by simp [hF0]⟩
-    | succ t ih =>
-      -- We actually strengthen via `hinv_all` below
-      have hstrong : ∀ s, (∀ k ≤ s, ∀ i, |(tr k).w i| < R) ∧
-          F s ≤ ρ ^ s * (adamwObj L lam εa w₀ - ΦStar) := by
-        intro s; induction s with
-        | zero => exact ⟨fun k hk => by cases Nat.le_zero.mp hk; exact hw0_R, by simp [hF0]⟩
-        | succ s ihs =>
+  have hstrong : ∀ s, (∀ k ≤ s, ∀ i, |(tr k).w i| < R) ∧
+      F s ≤ ρ ^ s * (adamwObj L lam εa w₀ - ΦStar) := by
+    intro s; induction s with
+    | zero => exact ⟨fun k hk => by cases Nat.le_zero.mp hk; exact hw0_R, by simp [hF0]⟩
+    | succ s ihs =>
           obtain ⟨hwR_all, hFs_le⟩ := ihs
           have hwR : ∀ i, |(tr s).w i| < R := hwR_all s le_rfl
           have hwR'_all : ∀ k ≤ s, ∀ i, |(tr k).w i| ≤ R' :=
@@ -404,11 +404,10 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
           have hw'_eq : ∀ i, w' i = w i - η * qDir i := fun i => by
             simp only [w', qDir, tr, bcAdamWTraj, bcAdamWStepAt, bcAdamWExecDirAt]; ring
           have hw_diff : ∀ i, w' i - w i = -η * qDir i := fun i => by linarith [hw'_eq i]
-          have hw_diff_prev : ∀ i, w i - (match s with | 0 => w₀ | n + 1 => (tr n).w) i =
-              -η * qPrev s i := by
+          have hw_diff_prev : ∀ i : Fin d, w i - wPrev s i = -η * qPrev s i := by
             cases s with
-            | zero => intro i; simp [w, tr, bcAdamWTraj, qPrev]
-            | succ n => intro i; simp only [w, qPrev, tr, bcAdamWTraj, bcAdamWStepAt, bcAdamWExecDirAt]; ring
+            | zero => intro i; simp [w, wPrev, tr, bcAdamWTraj, qPrev]
+            | succ n => intro i; simp only [w, wPrev, qPrev, tr, bcAdamWTraj, bcAdamWStepAt, bcAdamWExecDirAt]; ring
           have hq_abs : ∀ i, |qDir i| ≤ 1 + G / εa := fun i => by
             have hw1 : lam * |w i| ≤ 1 := by
               have := mul_lt_mul_of_pos_left (lt_trans (hwR i) hR_lt) hlam
@@ -505,23 +504,19 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
             rw [show qDir = sDir + δDir from funext hq_split]; exact vecNormSq_add_le_two sDir δDir
           have hδ_sq : vecNormSq δDir ≤
               (2 / εa ^ 2) * vecNormSq (errM (s + 1)) + (2 / εa ^ 4) * vecNormSq (errV (s + 1)) :=
-            adamw_step_tracking_diff_sq hεa (fun i => (hmv i).2)
-          have hprev_R' : ∀ i, |(match s with | 0 => w₀ | n + 1 => (tr n).w) i| ≤ R' := by
+            adamw_step_tracking_diff_sq hεa (m := mHat) (v := vHat) (g := gt) (fun i => (hmv i).2)
+          have hprev_R' : ∀ i : Fin d, |wPrev s i| ≤ R' := by
             cases s with
             | zero => exact hwR'_all 0 le_rfl
             | succ n => exact hwR'_all n (by omega)
           have hgl : vecNormSq (gPrev s - gt) ≤ Lg ^ 2 * η ^ 2 * vecNormSq (qPrev s) := by
-            have hl := hg_lip w (match s with | 0 => w₀ | n + 1 => (tr n).w) hw_R' hprev_R'
-            have hgp : gPrev s = g (match s with | 0 => w₀ | n + 1 => (tr n).w) := by cases s <;> rfl
-            rw [← hgp] at hl
-            have hd_sq : vecNormSq ((match s with | 0 => w₀ | n + 1 => (tr n).w) - w) =
-                η ^ 2 * vecNormSq (qPrev s) := by
+            have hl := hg_lip w (wPrev s) hw_R' hprev_R'
+            have hd_sq : vecNormSq (wPrev s - w) = η ^ 2 * vecNormSq (qPrev s) := by
               simp only [vecNormSq, Pi.sub_apply, Finset.mul_sum]
               exact Finset.sum_congr rfl fun i _ => by
-                have : (match s with | 0 => w₀ | n + 1 => (tr n).w) i - w i = η * qPrev s i := by
-                  linarith [hw_diff_prev i]
+                have : wPrev s i - w i = η * qPrev s i := by linarith [hw_diff_prev i]
                 rw [this]; ring
-            rw [hd_sq] at hl; linarith
+            rw [hd_sq] at hl; exact hl.trans_eq (by ring)
           have hm_drop : vecNormSq (errM (s + 1)) - vecNormSq (errM s) ≤
               -(1 - β₁) * vecNormSq (errM (s + 1)) +
                 (2 / (1 - β₁)) * (Lg ^ 2 * η ^ 2 * vecNormSq (qPrev s)) := by
@@ -534,7 +529,7 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
               | zero =>
                 simp only [errM, bcGamma_zero, zero_mul, Pi.sub_apply, sub_eq_zero]
                 exact congrFun (bcAdamW_zero_initial_bias (η := η) (lam := lam) (εa := εa) hβ₁1 hβ₂1 g w₀).1 i
-              | succ n => simp only [errM, gPrev, Pi.sub_apply]; rw [hm_r]; ring
+              | succ n => simp only [errM, gPrev, wPrev, Pi.sub_apply]; rw [hm_r]; ring
             have h1 := ema_tracking_sq_drop_le hγ₁0 hγ₁β hβ₁1 (errM s) (gPrev s - gt)
             rw [← hrec] at h1
             linarith [mul_le_mul_of_nonneg_left hgl (show 0 ≤ 2 / (1 - β₁) by positivity)]
@@ -551,16 +546,15 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
               | zero =>
                 simp only [errV, bcGamma_zero, zero_mul, Pi.sub_apply, sub_eq_zero]
                 exact congrFun (bcAdamW_zero_initial_bias (η := η) (lam := lam) (εa := εa) hβ₁1 hβ₂1 g w₀).2 i
-              | succ n => simp only [errV, vecSq, gPrev, Pi.sub_apply]; rw [hv_r]; ring
+              | succ n => simp only [errV, vecSq, gPrev, wPrev, Pi.sub_apply]; rw [hv_r]; ring
             have h1 := ema_tracking_sq_drop_le hγ₂0 hγ₂β hβ₂1 (errV s) (vecSq (gPrev s) - vecSq gt)
             rw [← hrec] at h1
-            have hgp : gPrev s = g (match s with | 0 => w₀ | n + 1 => (tr n).w) := by cases s <;> rfl
             have hsq_lip : vecNormSq (vecSq (gPrev s) - vecSq gt) ≤ 4 * G ^ 2 * vecNormSq (gPrev s - gt) := by
               simp only [vecNormSq, vecSq, Pi.sub_apply, Finset.mul_sum]
               refine Finset.sum_le_sum fun i _ => ?_
               have hsum_le : |gPrev s i + gt i| ≤ 2 * G :=
                 le_trans (abs_add_le _ _) (by
-                  have ha : |gPrev s i| ≤ G := by rw [hgp]; exact hg_bound _ hprev_R' i
+                  have ha : |gPrev s i| ≤ G := hg_bound (wPrev s) hprev_R' i
                   linarith [hg_bound w hw_R' i])
               rw [show ((gPrev s i) ^ 2 - (gt i) ^ 2) ^ 2 = |gPrev s i + gt i| ^ 2 * (gPrev s i - gt i) ^ 2
                 by rw [sq_abs]; ring]
@@ -652,8 +646,10 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
           have hpl_w := hPL w hwR
           have hpl_mul : (η * μ * cpsi / 2) * (adamwObj L lam εa w - ΦStar) ≤
               (η * cpsi / 4) * vecNormSq gPhi := by
-            have := mul_le_mul_of_nonneg_left hpl_w (show 0 ≤ η * cpsi / 4 by positivity)
-            linarith
+            have h1 := mul_le_mul_of_nonneg_left hpl_w (show 0 ≤ η * cpsi / 4 by positivity)
+            have heq : (η * cpsi / 4) * (2 * μ * (adamwObj L lam εa w - ΦStar)) =
+                (η * μ * cpsi / 2) * (adamwObj L lam εa w - ΦStar) := by ring
+            linarith only [h1, heq]
           have hF_step : F (s + 1) ≤ ρ * F s := by
             have h1 : (1 - η * μ * cpsi / 2) * (adamwObj L lam εa w - ΦStar) ≤
                 ρ * (adamwObj L lam εa w - ΦStar) :=
@@ -663,9 +659,13 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
                 mul_le_mul_of_nonneg_right (le_max_right _ _) (mul_nonneg (by linarith) (hX_nn s))
               have hcancel : (1 / (1 + α)) * ((1 + α) * X s) = X s := by
                 field_simp [(show 1 + α ≠ 0 by linarith)]
-              linarith
+              linarith only [hinv_le, hcancel]
+            have hdist : ρ * ((adamwObj L lam εa w - ΦStar) + (1 + α) * X s) =
+                ρ * (adamwObj L lam εa w - ΦStar) + ρ * ((1 + α) * X s) := by ring
+            have hdist1 : (1 - η * μ * cpsi / 2) * (adamwObj L lam εa w - ΦStar) =
+                (adamwObj L lam εa w - ΦStar) - (η * μ * cpsi / 2) * (adamwObj L lam εa w - ΦStar) := by ring
             dsimp only [F] at hE_raw ⊢
-            linarith
+            linarith only [hE_raw, hpl_mul, h1, h2, hdist, hdist1]
           have hFs1_le : F (s + 1) ≤ ρ ^ (s + 1) * (adamwObj L lam εa w₀ - ΦStar) := by
             calc F (s + 1) ≤ ρ * F s := hF_step
               _ ≤ ρ * (ρ ^ s * (adamwObj L lam εa w₀ - ΦStar)) := mul_le_mul_of_nonneg_left hFs_le hρ_pos.le
@@ -676,17 +676,19 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
             have hF_le0 : F (s + 1) ≤ adamwObj L lam εa w₀ - ΦStar :=
               hFs1_le.trans ((mul_le_mul_of_nonneg_right hpow_le hF0_nn).trans_eq (one_mul _))
             dsimp only [F] at hF_le0
-            have := mul_nonneg (show 0 ≤ 1 + α by linarith) (hX_nn (s + 1))
-            dsimp only [Ecap]; linarith
+            have hXn := mul_nonneg (show 0 ≤ 1 + α by linarith) (hX_nn (s + 1))
+            dsimp only [Ecap]; linarith only [hF_le0, hXn]
           exact ⟨fun k hk => by
             rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | rfl
             · exact hwR_all k hlt
             · exact htrap (s + 1) hw'_lt hPhi_next_le, hFs1_le⟩
-      exact ⟨(hstrong (t + 1)).1 (t + 1) le_rfl, (hstrong (t + 1)).2⟩
+  have hinv : ∀ t, (∀ i, |(tr t).w i| < R) ∧ F t ≤ ρ ^ t * (adamwObj L lam εa w₀ - ΦStar) :=
+    fun t => ⟨(hstrong t).1 t le_rfl, (hstrong t).2⟩
   have hPhi_bd : ∀ t, adamwObj L lam εa (tr t).w - ΦStar ≤ ρ ^ t * (adamwObj L lam εa w₀ - ΦStar) :=
     fun t => by
       have h := (hinv t).2; dsimp only [F] at h
-      linarith [mul_nonneg (show 0 ≤ 1 + α by linarith) (hX_nn t)]
+      have hXn := mul_nonneg (show 0 ≤ 1 + α by linarith) (hX_nn t)
+      linarith only [h, hXn]
   have hm_bd : ∀ t, vecNormSq (bcMHat β₁ tr (t + 1) - g (tr t).w) ≤
       (1 / ((1 + α) * Am)) * ρ ^ (t + 1) * (adamwObj L lam εa w₀ - ΦStar) := fun t => by
     have h := (hinv (t + 1)).2; dsimp only [F, X, errM] at h
@@ -695,7 +697,13 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
       have hφ := sub_nonneg.mpr (hΦ_ge (tr (t + 1)).w (fun i => lt_trans ((hinv (t + 1)).1 i) hR_lt))
       have hv := mul_nonneg hAv_pos.le (vecNormSq_nonneg (errV (t + 1)))
       have hq := mul_nonneg (mul_nonneg hCq_nn (pow_nonneg hη_pos.le 3)) (vecNormSq_nonneg (qPrev (t + 1)))
-      nlinarith
+      have hsum_le : Am * vecNormSq (bcMHat β₁ tr (t + 1) - g (tr t).w) ≤
+          Am * vecNormSq (bcMHat β₁ tr (t + 1) - g (tr t).w) + Av * vecNormSq (errV (t + 1)) +
+            Cq * η ^ 3 * vecNormSq (qPrev (t + 1)) := by linarith only [hv, hq]
+      have hmul := mul_le_mul_of_nonneg_left hsum_le (show 0 ≤ 1 + α by linarith)
+      have hassoc : (1 + α) * (Am * vecNormSq (bcMHat β₁ tr (t + 1) - g (tr t).w)) =
+          (1 + α) * Am * vecNormSq (bcMHat β₁ tr (t + 1) - g (tr t).w) := by ring
+      linarith only [h, hφ, hmul, hassoc]
     have hden : 0 < (1 + α) * Am := by positivity
     calc vecNormSq (bcMHat β₁ tr (t + 1) - g (tr t).w)
         = (1 / ((1 + α) * Am)) * ((1 + α) * Am * vecNormSq (bcMHat β₁ tr (t + 1) - g (tr t).w)) := by
@@ -711,7 +719,13 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
       have hφ := sub_nonneg.mpr (hΦ_ge (tr (t + 1)).w (fun i => lt_trans ((hinv (t + 1)).1 i) hR_lt))
       have hm := mul_nonneg hAm_pos.le (vecNormSq_nonneg (errM (t + 1)))
       have hq := mul_nonneg (mul_nonneg hCq_nn (pow_nonneg hη_pos.le 3)) (vecNormSq_nonneg (qPrev (t + 1)))
-      nlinarith
+      have hsum_le : Av * vecNormSq (bcVHat β₂ tr (t + 1) - vecSq (g (tr t).w)) ≤
+          Am * vecNormSq (errM (t + 1)) + Av * vecNormSq (bcVHat β₂ tr (t + 1) - vecSq (g (tr t).w)) +
+            Cq * η ^ 3 * vecNormSq (qPrev (t + 1)) := by linarith only [hm, hq]
+      have hmul := mul_le_mul_of_nonneg_left hsum_le (show 0 ≤ 1 + α by linarith)
+      have hassoc : (1 + α) * (Av * vecNormSq (bcVHat β₂ tr (t + 1) - vecSq (g (tr t).w))) =
+          (1 + α) * Av * vecNormSq (bcVHat β₂ tr (t + 1) - vecSq (g (tr t).w)) := by ring
+      linarith only [h, hφ, hmul, hassoc]
     have hden : 0 < (1 + α) * Av := by positivity
     calc vecNormSq (bcVHat β₂ tr (t + 1) - vecSq (g (tr t).w))
         = (1 / ((1 + α) * Av)) * ((1 + α) * Av * vecNormSq (bcVHat β₂ tr (t + 1) - vecSq (g (tr t).w))) := by
@@ -758,8 +772,8 @@ theorem bcAdamW_non_pl_saddle_counterexample {β₁ β₂ η : ℝ} :
       have h2 : (2 : ℝ) < Real.pi := by linarith [Real.pi_gt_three]
       exact Real.cos_neg_of_pi_div_two_lt_of_lt h1 (by linarith)
     have hlog : Real.log (5 / 4 : ℝ) < 1 / 4 := by
-      rw [Real.log_lt_iff_lt_exp (by norm_num)]
-      linarith [Real.add_one_le_exp (1 / 4 : ℝ)]
+      have h := Real.log_lt_sub_one_of_pos (x := (5 / 4 : ℝ)) (by norm_num) (by norm_num)
+      linarith
     have hpsi : adamwPsi (1 / 10) 1 2 < 1 / 2 := by
       unfold adamwPsi
       rw [abs_of_pos (by norm_num : (0 : ℝ) < 2)]
@@ -836,8 +850,10 @@ theorem o63_last_iterate_linear_witness :
     set Ecap := adamwObj L lam εa 0 + 1
     have h0_lt : ∀ i : Fin d, |(0 : Fin d → ℝ) i| < 1 / lam := fun _ => by simpa using div_pos one_pos hlam
     have hEcap_nn : 0 ≤ Ecap := by
-      have := add_nonneg (hL_nn 0 h0_lt) (Finset.sum_nonneg fun i _ => adamwPsi_nonneg hlam hεa (h0_lt i))
-      linarith
+      have h1 : 0 ≤ ∑ i : Fin d, adamwPsi lam εa ((0 : Fin d → ℝ) i) :=
+        Finset.sum_nonneg (s := Finset.univ) fun i _ => adamwPsi_nonneg hlam hεa (h0_lt i)
+      have h2 := add_nonneg (hL_nn 0 h0_lt) h1
+      dsimp only [Ecap, adamwObj]; linarith only [h2]
     obtain ⟨hR_pos, hR_lt, _⟩ := adamwBarrierRadius_bounds hlam hεa hEcap_nn
     set R := adamwBarrierRadius lam εa Ecap
     set R' := (R + 1 / lam) / 2
@@ -931,10 +947,13 @@ theorem o63_last_iterate_linear_witness :
         Tendsto (fun t => (tr t).w) atTop (𝓝 wStar) := by
     intro L g
     have hL0 : ∀ w, 0 ≤ L w := fun w => by dsimp only [L]; positivity
-    have h0_lt : ∀ i : Fin 2, |(0 : Fin 2 → ℝ) i| < 2 := fun _ => by norm_num
+    have h0_lt : ∀ i : Fin 2, |(0 : Fin 2 → ℝ) i| < 1 / (1 / 2) := fun _ => by norm_num
     set R0 := adamwBarrierRadius (1 / 2) 1 (adamwObj L (1 / 2) 1 0 + 1)
     have hE0_nn : 0 ≤ adamwObj L (1 / 2) 1 0 + 1 := by
-      linarith [hL0 0, Finset.sum_nonneg fun i _ => adamwPsi_nonneg (by norm_num : (0 : ℝ) < 1 / 2) one_pos (h0_lt i)]
+      have h1 : 0 ≤ ∑ i : Fin 2, adamwPsi (1 / 2) 1 ((0 : Fin 2 → ℝ) i) :=
+        Finset.sum_nonneg (s := Finset.univ) fun i _ =>
+          adamwPsi_nonneg (by norm_num : (0 : ℝ) < 1 / 2) one_pos (h0_lt i)
+      dsimp only [adamwObj]; linarith only [hL0 0, h1]
     obtain ⟨hR0_pos, hR0_lt, hPsiR0⟩ := adamwBarrierRadius_bounds (by norm_num : (0 : ℝ) < 1 / 2) one_pos hE0_nn
     have hR0_lt2 : R0 < 2 := by norm_num at hR0_lt; exact hR0_lt
     -- Unique global minimizer `wStar ∈ [-R0, R0]²` by compactness
@@ -942,10 +961,14 @@ theorem o63_last_iterate_linear_witness :
       isCompact_univ_pi fun _ => isCompact_Icc
     have hcont : ContinuousOn (adamwObj L (1 / 2) 1) (Set.pi Set.univ fun _ : Fin 2 => Icc (-R0) R0) := by
       refine ContinuousOn.add (Continuous.continuousOn ?_) (continuousOn_finset_sum _ fun i _ => ?_)
-      · dsimp only [L]; continuity
+      · change Continuous (fun w : Fin 2 → ℝ =>
+          (1 / 2 : ℝ) * ((2 * w 0 + w 1 - 3) ^ 2 + (w 0 + w 1 - 1) ^ 2))
+        fun_prop
       · intro w hw
-        have hwi : |w i| < 2 := lt_of_le_of_lt (abs_le.mpr (hw i (Set.mem_univ i))) hR0_lt2
-        exact ((hasDerivAt_adamwPsi (by norm_num : (0 : ℝ) < 1 / 2) one_pos (by norm_num; exact hwi)).continuousAt.comp
+        have hwi : |w i| < 1 / (1 / 2 : ℝ) := by
+          have h := lt_of_le_of_lt (abs_le.mpr (hw i (Set.mem_univ i))) hR0_lt2
+          norm_num; exact h
+        exact ((hasDerivAt_adamwPsi (by norm_num : (0 : ℝ) < 1 / 2) one_pos hwi).continuousAt.comp
           (continuous_apply i).continuousAt).continuousWithinAt
     have hne : (Set.pi Set.univ fun _ : Fin 2 => Icc (-R0) R0).Nonempty := ⟨0, fun _ _ => ⟨by linarith, by linarith⟩⟩
     obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
@@ -1025,8 +1048,11 @@ theorem o63_last_iterate_linear_witness :
         nlinarith [sq_nonneg (w' 0 - w 0), sq_nonneg (w' 1 - w 1), sq_nonneg ((w' 0 - w 0) - (w' 1 - w 1))]
       · have h0 : |w 0| ≤ 2 := (hw 0).trans (by dsimp only [R0] at hR0_lt2 ⊢; linarith)
         have h1 : |w 1| ≤ 2 := (hw 1).trans (by dsimp only [R0] at hR0_lt2 ⊢; linarith)
-        fin_cases i <;> (dsimp only [g]; simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons];
-          rw [abs_le] at h0 h1 ⊢; constructor <;> linarith)
+        fin_cases i
+        · dsimp only [g]; simp only [Matrix.cons_val_zero]
+          rw [abs_le] at h0 h1 ⊢; constructor <;> linarith
+        · dsimp only [g]; simp only [Matrix.cons_val_one, Matrix.head_cons]
+          rw [abs_le] at h0 h1 ⊢; constructor <;> linarith
       · dsimp only [g, vecNormSq]; simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.sub_apply]
         nlinarith [sq_nonneg (w' 0 - w 0), sq_nonneg (w' 1 - w 1), sq_nonneg ((w' 0 - w 0) - (w' 1 - w 1))]
     obtain ⟨η, ρ, hη0, hρ0, hρ1, hw_lt, hw_sq, hw_tend⟩ :=
@@ -1102,14 +1128,18 @@ theorem o63_last_iterate_linear_witness :
     set R0 := adamwBarrierRadius 1 2 (adamwObj L 1 2 0 + 1)
     have hE0_nn : 0 ≤ adamwObj L 1 2 0 + 1 := by
       have h0 : ∀ i : Fin 1, |(0 : Fin 1 → ℝ) i| < 1 / 1 := fun _ => by norm_num
-      linarith [hL0 0, Finset.sum_nonneg fun i _ => adamwPsi_nonneg one_pos (by norm_num : (0 : ℝ) < 2) (h0 i)]
+      have h1 : 0 ≤ ∑ i : Fin 1, adamwPsi 1 2 ((0 : Fin 1 → ℝ) i) :=
+        Finset.sum_nonneg (s := Finset.univ) fun i _ => adamwPsi_nonneg one_pos (by norm_num : (0 : ℝ) < 2) (h0 i)
+      dsimp only [adamwObj]; linarith only [hL0 0, h1]
     obtain ⟨hR0_pos, hR0_lt, hPsiR0⟩ := adamwBarrierRadius_bounds one_pos (by norm_num : (0 : ℝ) < 2) hE0_nn
     have hR0_lt1 : R0 < 1 := by norm_num at hR0_lt; exact hR0_lt
     have hcomp : IsCompact (Set.pi Set.univ fun _ : Fin 1 => Icc (-R0) R0) :=
       isCompact_univ_pi fun _ => isCompact_Icc
     have hcont : ContinuousOn (adamwObj L 1 2) (Set.pi Set.univ fun _ : Fin 1 => Icc (-R0) R0) := by
       refine ContinuousOn.add (Continuous.continuousOn ?_) (continuousOn_finset_sum _ fun i _ => ?_)
-      · dsimp only [L]; continuity
+      · change Continuous (fun w : Fin 1 → ℝ =>
+          1 + (1 / 2 : ℝ) * w 0 ^ 2 + (1 / 2 : ℝ) * Real.sin (2 * w 0))
+        fun_prop
       · intro w hw
         have hwi : |w i| < 1 / 1 := lt_of_le_of_lt (abs_le.mpr (hw i (Set.mem_univ i))) (by norm_num; exact hR0_lt1)
         exact ((hasDerivAt_adamwPsi one_pos (by norm_num : (0 : ℝ) < 2) hwi).continuousAt.comp
