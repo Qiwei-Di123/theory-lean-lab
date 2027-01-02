@@ -328,7 +328,7 @@ theorem hasDerivAt_stairBregmanPhi {u : ℝ} (hu : 0 < u) (x : ℝ) :
     HasDerivAt (stairBregmanPhi u) (x * Real.log (x / u)) x := by
   rcases eq_or_ne x 0 with rfl | hne
   · rw [hasDerivAt_iff_isLittleO_nhds_zero, zero_mul]
-    simp only [zero_add, sub_zero, stairBregmanPhi, zero_pow (by norm_num : 2 ≠ 0),
+    simp only [zero_add, stairBregmanPhi, zero_pow (by norm_num : 2 ≠ 0),
       mul_zero, zero_mul, sub_self, zero_add, add_sub_cancel_right]
     rw [Asymptotics.isLittleO_iff]
     intro c hc
@@ -1364,8 +1364,8 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
               · simp [hj]; exact continuous_const)).mul
               (continuous_finset_prod _ fun j _ => by
                 by_cases hj : j.val ≤ m.val ∧ j ≠ i
-                · simpa [hj] using continuous_apply j
-                · simpa [hj] using continuous_const)
+                · simpa [hj] using (continuous_apply j : Continuous (fun x : Fin K → ℝ => x j))
+                · simpa [hj] using (continuous_const : Continuous (fun _ : Fin K → ℝ => (1 : ℝ))))
           · simp [hm]; exact continuous_const).pow 2
       obtain ⟨x₀, hx₀S, hx₀_min⟩ := hS_cmp.exists_isMinOn hS_ne hgsq_cont.continuousOn
       have hδ_pos : 0 < gsq x₀ := by
@@ -1392,7 +1392,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
             rw [interior_Ici] at hτ
             have hlin_d : HasDerivAt (fun τ' : ℝ => δ * τ') δ τ := by simpa using (hasDerivAt_id τ).const_mul δ
             rw [((hL_d τ hτ).fun_add hlin_d).deriv]
-            have hmem : w τ ∈ S := ⟨hw_bd τ hτ.le, csInf_le hV_bdd ⟨τ, hτ.le, rfl⟩⟩
+            have hmem : w τ ∈ S := ⟨hw_bd τ hτ.le, csInf_le hV_bdd ⟨τ, Set.mem_Ici.mpr hτ.le, rfl⟩⟩
             have hmin : δ ≤ gsq (w τ) := hx₀_min hmem
             dsimp only [gsq, id] at hmin ⊢; linarith
       set Tbad : ℝ := (staircaseLoss α w₀ + 1) / δ
@@ -1400,7 +1400,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
         dsimp only [Tbad]
         exact div_nonneg (add_nonneg (by unfold staircaseLoss; positivity) (by norm_num)) hδ_pos.le
       have hle := hlin_anti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hTbad_nn) hTbad_nn
-      rw [hw0, mul_zero, add_zero] at hle
+      dsimp only at hle; rw [hw0, mul_zero, add_zero] at hle
       have hmul : δ * Tbad = staircaseLoss α w₀ + 1 := mul_div_cancel₀ _ hδ_pos.ne'
       have hLnn : 0 ≤ staircaseLoss α (w Tbad) := by unfold staircaseLoss; positivity
       linarith
