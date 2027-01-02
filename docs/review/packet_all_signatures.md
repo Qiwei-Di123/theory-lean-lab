@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3836599`, committed `2027-01-02 12:23:55 +0000`)
-- **Generated**: `2027-01-02 12:30 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 378 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `378` Lean files (`412,812` lines), **`2829`** public `theorem` declarations, **`2093`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=70 (Optimizers) | `D`=63 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `698f10b`, committed `2027-01-02 12:46:11 +0000`)
+- **Generated**: `2027-01-02 12:50 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 379 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `379` Lean files (`414,128` lines), **`2840`** public `theorem` declarations, **`2099`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=62 (Architecture) | `O`=70 (Optimizers) | `D`=63 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
 
 ---
-## All 285 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 286 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (61 modules) ===
+## === Pillar `A` (62 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -10748,6 +10748,108 @@ theorem a61_topk_ot_and_sign_phase_transition_witness :
     (∃ rEq : Fin 4 → Finset (Fin 4),
       IsTopKRoute 2 (clusterAff 1) (fun _ => (0 : ℝ)) rEq ∧
       ∀ e : Fin 4, topKLoadErr 2 rEq e = 0)
+
+```
+
+### `A62` — A62 (`A-5` | Jointly Trained `E² + E`-Parameter Softmax-Gated MoE): — Exact Backprop, `E`-Column Gauge Conservation, All-`E = 2 K` Hyperbolic Conservation — `r² - E sinh²(δ/2) = co
+*File*: `TheoryLab/NNSubRiemannian/A62JointSoftmaxGateMoE.lean` (1316 lines | 11 theorems, 6 lemmas, 10 defs)
+
+```lean
+theorem hasDerivAt_softMoELoss_w {E : ℕ} (hE : 0 < E)
+    (Wg : Matrix (Fin E) (Fin E) ℝ) (w y : Fin E → ℝ) (e₀ : Fin E) :
+    HasDerivAt (fun t : ℝ => softMoELoss Wg (Function.update w e₀ (w e₀ + t)) y)
+      (softMoEGradW Wg w y e₀) 0
+
+theorem hasDerivAt_softMoELoss_Wg {E : ℕ} (hE : 0 < E)
+    (Wg : Matrix (Fin E) (Fin E) ℝ) (w y : Fin E → ℝ) (e₀ c₀ : Fin E) :
+    HasDerivAt
+      (fun t : ℝ => softMoELoss (Matrix.of fun e c => Wg e c + if e = e₀ ∧ c = c₀ then t else 0) w y)
+      (softMoEGradWg Wg w y e₀ c₀) 0
+
+theorem softMoEGradWg_col_sum_zero {E : ℕ} (hE : 0 < E)
+    (Wg : Matrix (Fin E) (Fin E) ℝ) (w y : Fin E → ℝ) (c : Fin E) :
+    ∑ e : Fin E, softMoEGradWg Wg w y e c = 0
+
+theorem softMoEGDStep_col_sum_const {E : ℕ} (hE : 0 < E) (η : ℝ) (y : Fin E → ℝ)
+    (st₀ : Matrix (Fin E) (Fin E) ℝ × (Fin E → ℝ)) (t : ℕ) (c : Fin E) :
+    ∑ e : Fin E, ((softMoEGDStep η y)^[t] st₀).1 e c = ∑ e : Fin E, st₀.1 e c
+
+theorem softMoEGDStep_dead_gate_saddle {E : ℕ} (_hE : 0 < E) (η : ℝ) {y : Fin E → ℝ}
+    (hy0 : ∑ c : Fin E, y c = 0) :
+    ∀ t : ℕ,
+      (softMoEGDStep η y)^[t] (0, 0) = (0, 0) ∧
+      softMoELoss (0 : Matrix (Fin E) (Fin E) ℝ) 0 y = (1 / (2 * (E : ℝ))) * ∑ c : Fin E, y c ^ 2
+
+theorem symMoE_exact_reduction {K : ℕ} (hK : 0 < K) {s : Fin (2 * K) → ℝ} (hs : IsBalSign s)
+    (a b r : ℝ) :
+    let δ := a - b
+    let m := Real.tanh (δ / 2)
+    (∀ c e, softGate (symWg a b s) c e =
+      if s e = s c then (1 + m) / (2 * (K : ℝ)) else (1 - m) / (2 * (K : ℝ))) ∧
+    (∀ c, softMoEOut (symWg a b s) (symW r s) c = s c * r * m) ∧
+    softMoELoss (symWg a b s) (symW r s) s = (1 / 2 : ℝ) * (r * m - 1) ^ 2
+
+theorem symMoE_gd_step_exact {K : ℕ} (hK : 0 < K) {s : Fin (2 * K) → ℝ} (hs : IsBalSign s)
+    (η a b r : ℝ) :
+    let m := Real.tanh ((a - b) / 2)
+    let da := η / (4 * (K : ℝ) ^ 2) * r * (1 - r * m) * (1 - m ^ 2)
+    let dr := η / (2 * (K : ℝ)) * (1 - r * m) * m
+    softMoEGDStep η s (symWg a b s, symW r s) =
+      (symWg (a + da) (b - da) s, symW (r + dr) s)
+
+theorem symMoE_hyperbolic_conservation_Icc {K : ℕ} (hK : 0 < K)
+    {r δ : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hr : ∀ t ∈ Set.Icc 0 T,
+      HasDerivAt r (1 / (2 * (K : ℝ)) * (1 - r t * Real.tanh (δ t / 2)) * Real.tanh (δ t / 2)) t)
+    (hδ : ∀ t ∈ Set.Icc 0 T,
+      HasDerivAt δ (1 / (2 * (K : ℝ) ^ 2) * r t * (1 - r t * Real.tanh (δ t / 2)) *
+        (1 - Real.tanh (δ t / 2) ^ 2)) t) :
+    ∀ t ∈ Set.Icc 0 T,
+      r t ^ 2 - 2 * (K : ℝ) * Real.sinh (δ t / 2) ^ 2 =
+        r 0 ^ 2 - 2 * (K : ℝ) * Real.sinh (δ 0 / 2) ^ 2
+
+theorem symMoE_zero_loss_confidence_scaling {K : ℕ} (hK : 0 < K) {r₀ r δ : ℝ}
+    (hr₀ : 0 < r₀) (hr₀1 : r₀ ≤ 1)
+    (hcons : r ^ 2 - 2 * (K : ℝ) * Real.sinh (δ / 2) ^ 2 = r₀ ^ 2)
+    (hzero : r * Real.tanh (δ / 2) = 1) :
+    let m := Real.tanh (δ / 2)
+    1 / (2 * Real.sqrt (2 * (K : ℝ))) ≤ m ^ 2 ∧
+    m ^ 2 ≤ 1 / Real.sqrt (2 * (K : ℝ)) ∧
+    Real.sqrt (2 * (K : ℝ)) ≤ r ^ 2 ∧
+    r ^ 2 ≤ 2 * Real.sqrt (2 * (K : ℝ))
+
+theorem symMoE_uncond_gd_global_linear_conv {K : ℕ} (hK : 0 < K) {s : Fin (2 * K) → ℝ}
+    (hs : IsBalSign s) {η r₀ : ℝ} (hr₀ : 0 < r₀) (hr₀1 : r₀ ≤ 1)
+    (hη : 0 < η) (hηle : η ≤ min (r₀ * (K : ℝ) / 32) ((K : ℝ) / 32)) :
+    let st := symMoETraj K η r₀ 0
+    let ρ := 1 - (1 / 120 : ℝ) * (η / (K : ℝ) ^ 2) * r₀ ^ 2
+    0 < (st 1).2 ∧ 0 < Real.tanh ((st 1).2 / 2) ∧ 0 < ρ ∧ ρ < 1 ∧
+    (∀ t : ℕ,
+      (softMoEGDStep η s)^[t] (symWg 0 0 s, symW r₀ s) =
+        (symWg ((st t).2 / 2) (-((st t).2 / 2)) s, symW (st t).1 s) ∧
+      r₀ ≤ (st t).1 ∧ 0 ≤ (st t).2 ∧
+      (st t).1 * Real.tanh ((st t).2 / 2) < 1 ∧
+      Real.tanh ((st t).2 / 2) ≤ 9 / 10) ∧
+    (∀ t : ℕ, 1 ≤ t →
+      softMoELoss (symWg ((st t).2 / 2) (-((st t).2 / 2)) s) (symW (st t).1 s) s ≤
+        ρ ^ (t - 1) * softMoELoss (symWg ((st 1).2 / 2) (-((st 1).2 / 2)) s) (symW (st 1).1 s) s) ∧
+    Tendsto (fun t : ℕ =>
+      softMoELoss ((softMoEGDStep η s)^[t] (symWg 0 0 s, symW r₀ s)).1
+        ((softMoEGDStep η s)^[t] (symWg 0 0 s, symW r₀ s)).2 s) atTop (𝓝 0)
+
+theorem a62_joint_softmax_moe_witness :
+    let s1 : Fin (2 * 1) → ℝ := ![1, -1]
+    let s2 : Fin (2 * 2) → ℝ := ![1, 1, -1, -1]
+    (∀ t : ℕ, (softMoEGDStep (1 / 32) s1)^[t] (0, 0) = (0, 0) ∧
+      softMoELoss (0 : Matrix (Fin 2) (Fin 2) ℝ) 0 s1 = 1 / 2) ∧
+    (∃ r δ : ℝ, 0 < r ∧ 0 < δ ∧
+      r ^ 2 - 2 * (1 : ℝ) * Real.sinh (δ / 2) ^ 2 = 1 ∧
+      r * Real.tanh (δ / 2) = 1 ∧
+      1 / (2 * Real.sqrt 2) ≤ Real.tanh (δ / 2) ^ 2 ∧
+      Real.tanh (δ / 2) ^ 2 ≤ 1 / Real.sqrt 2) ∧
+    Tendsto (fun t : ℕ =>
+      softMoELoss ((softMoEGDStep (1 / 32) s2)^[t] (symWg 0 0 s2, symW 1 s2)).1
+        ((softMoEGDStep (1 / 32) s2)^[t] (symWg 0 0 s2, symW 1 s2)).2 s2) atTop (𝓝 0)
 
 ```
 

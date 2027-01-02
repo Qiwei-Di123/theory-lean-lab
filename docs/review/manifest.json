@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "3836599",
-  "commit_date": "2027-01-02 12:23:55 +0000",
-  "generated_at": "2027-01-02 12:30 UTC",
+  "commit_sha": "698f10b",
+  "commit_date": "2027-01-02 12:46:11 +0000",
+  "generated_at": "2027-01-02 12:50 UTC",
   "integrity_passed": true,
-  "total_lean_files": 378,
-  "total_lines": 412812,
-  "total_theorems": 2829,
-  "total_lemmas": 2093,
+  "total_lean_files": 379,
+  "total_lines": 414128,
+  "total_theorems": 2840,
+  "total_lemmas": 2099,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 61,
+    "A": 62,
     "O": 70,
     "D": 63,
     "M": 58
   },
   "recent_modules": [
+    {
+      "id": "A62",
+      "title": "A62 (`A-5` | Jointly Trained `E² + E`-Parameter Softmax-Gated MoE): — Exact Backprop, `E`-Column Gauge Conservation, All-`E = 2 K` Hyperbolic Conservation — `r² - E sinh²(δ/2) = co",
+      "theorems": 11,
+      "file": "TheoryLab/NNSubRiemannian/A62JointSoftmaxGateMoE.lean"
+    },
     {
       "id": "O66",
       "title": "O66 (`O-5` × `O-3` | `O62 × O64 × O65 × M39`): — Unbounded-Gaussian (`stdGaussMeasure`) Kingma–Ba Bias-Corrected `AdamW`: — Zero-`Gs` `(-κ/λ, κ/λ)` Invariance vs. Positive-Probabil",
@@ -71,26 +77,20 @@
       "title": "O64 (`O-5` × `O-3` | `O61 × O62 × O63`): — Stochastic Kingma–Ba Bias-Corrected `AdamW`: Unconditional `β₁ = β₂` Box Invariance, — `expProd` Last-Iterate Variance–Bias Decomposition",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/O64StochasticBiasCorrectedAdamW.lean"
-    },
-    {
-      "id": "D59",
-      "title": "D59 (`D-1` | `D38 × D41 × D50 × D58`): — Exact All-`K` Closed-Form `K`-Staircase Hessian Eigensystem (`H(1) = Jᵀ J`), — `κ = Θ(K²)` Spectral Law, Sharp Refutation of `K`-Independen",
-      "theorems": 18,
-      "file": "TheoryLab/NNSubRiemannian/D59StaircaseHessianSpectrumAndStepBound.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 238.1,
-      "est_tokens": 67655
+      "size_kb": 233.0,
+      "est_tokens": 66279
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 51.0,
-      "est_tokens": 13947
+      "size_kb": 48.6,
+      "est_tokens": 13272
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 340.6,
-      "est_tokens": 92544
+      "size_kb": 345.8,
+      "est_tokens": 94003
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1678.3,
-      "est_tokens": 457539
+      "size_kb": 1683.6,
+      "est_tokens": 458998
     }
   }
 }
