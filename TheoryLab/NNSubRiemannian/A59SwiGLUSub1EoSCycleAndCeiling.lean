@@ -175,25 +175,29 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
       have h : s * g * (1 + e ^ 2) * ((1 + e) / (s * (1 + e ^ 2))) = (1 + e) * g := by
         field_simp [hs1, h1e]
       rw [h, h1pg]
-    exact eq_of_mul_eq_mul_left (show s * g * (1 + e ^ 2) ≠ 0 by positivity)
+    exact mul_left_cancel₀ (show s * g * (1 + e ^ 2) ≠ 0 by positivity)
       (by rw [mul_inv_cancel₀ (by positivity), hmul])
   -- 1. Prove d > 0 for all s >= 2
   have hd_pos : 0 < d := by
     rw [hd_eq, hc2_eq, hα_inv_eq, hsdp_eq, hsdd_eq]
     have hfac_pos : 0 < (1 + e) * g ^ 2 / (s * (1 + e ^ 2)) := by positivity
     have h1_le : (1 : ℝ) ≤ (1 + s * e * g) ^ 2 := by
-      have : 0 ≤ s * e * g := by positivity
-      nlinarith
+      have hnn : 0 ≤ s * e * g := by positivity
+      have hmul : 0 ≤ (s * e * g) * (2 + s * e * g) := by positivity
+      linarith only [hmul]
     have h2_le : 2 + s * (1 - 2 * g) ≤ 2 := by
-      have : 1 - 2 * g ≤ 0 := by linarith
-      nlinarith
+      have h1 : 1 - 2 * g ≤ 0 := by linarith only [hg_ge]
+      have h2 : s * (1 - 2 * g) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hs_pos.le h1
+      linarith only [h2]
     have hse2 : s * e ^ 2 ≤ 2 / 49 := by
-      have := mul_le_mul hse_le he_le he_pos.le (by norm_num)
-      nlinarith
+      have h := mul_le_mul hse_le he_le he_pos.le (by norm_num)
+      have heq : (s * e) * e = s * e ^ 2 := by ring
+      linarith only [h, heq]
     have hcmp : s * e ^ 2 * (2 + s * (1 - 2 * g)) < (1 + s * e * g) ^ 2 := by
       have hA : s * e ^ 2 * (2 + s * (1 - 2 * g)) ≤ 2 * (s * e ^ 2) := by
-        nlinarith [mul_nonneg hs_pos.le (sq_nonneg e)]
-      linarith
+        have h := mul_le_mul_of_nonneg_left h2_le (mul_nonneg hs_pos.le (sq_nonneg e))
+        linarith only [h]
+      linarith only [hA, hse2, h1_le]
     have hbr : (1 + e) / (s * (1 + e ^ 2)) * (g * (1 + s * e * g)) ^ 2 -
         e * (1 + e) / (1 + e ^ 2) * (g ^ 2 * e * (2 + s * (1 - 2 * g))) =
         ((1 + e) * g ^ 2 / (s * (1 + e ^ 2))) * ((1 + s * e * g) ^ 2 - s * e ^ 2 * (2 + s * (1 - 2 * g))) := by
@@ -203,7 +207,10 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
     have hbr_pos : 0 < (1 + e) / (s * (1 + e ^ 2)) * ((g * (1 + s * e * g)) ^ 2 + siluDeriv (-s) ^ 2) -
         e * (1 + e) / (1 + e ^ 2) * (g ^ 2 * e * (2 + s * (1 - 2 * g))) := by
       have hnn : 0 ≤ (1 + e) / (s * (1 + e ^ 2)) * siluDeriv (-s) ^ 2 := by positivity
-      linarith [hbr, mul_pos hfac_pos (show 0 < (1 + s * e * g) ^ 2 - s * e ^ 2 * (2 + s * (1 - 2 * g)) by linarith)]
+      have hp : 0 < ((1 + e) * g ^ 2 / (s * (1 + e ^ 2))) *
+          ((1 + s * e * g) ^ 2 - s * e ^ 2 * (2 + s * (1 - 2 * g))) :=
+        mul_pos hfac_pos (by linarith only [hcmp])
+      linarith only [hbr, hnn, hp]
     exact mul_pos (div_pos (by positivity) (by norm_num)) hbr_pos
   -- 2. Define u = (b / a)^2 = (1/4) * (1/alpha) * (alpha'/alpha)^2
   set u : ℝ := (b / a) ^ 2
@@ -844,16 +851,16 @@ private lemma b0_jac_and_step_bounds_a59 {p : ℝ × ℝ}
     hsil0.2.2.2.2.2.2.2.2.2.2.1 hsil0.2.2.2.2.2.2.2.2.2.2.2
     (siluDeriv2_neg p.2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have hp1_c0 : (56834179 / 100000000 : ℝ) ≤ p1.1 := by norm_num at hstep0; linarith [hstep0.1.1]
-  have hp1_c1 : p1.1 ≤ (11370121 / 20000000 : ℝ) := by norm_num at hstep0; linarith [hstep0.1.2]
-  have hp1_s0 : (68783729 / 20000000 : ℝ) ≤ p1.2 := by norm_num at hstep0; linarith [hstep0.2.1.1]
-  have hp1_s1 : p1.2 ≤ (85980737 / 25000000 : ℝ) := by norm_num at hstep0; linarith [hstep0.2.1.2]
-  have ha0_lo : (-74423347 / 100000000 : ℝ) ≤ a0 := by norm_num at hstep0; linarith [hstep0.2.2.1.1]
-  have ha0_hi : a0 ≤ (-74361533 / 100000000 : ℝ) := by norm_num at hstep0; linarith [hstep0.2.2.1.2]
-  have hb0_lo : (-6962457 / 50000000 : ℝ) ≤ b0 := by norm_num at hstep0; linarith [hstep0.2.2.2.1.1]
-  have hb0_hi : b0 ≤ (-1739579 / 12500000 : ℝ) := by norm_num at hstep0; linarith [hstep0.2.2.2.1.2]
-  have hd0_lo : (49336423 / 50000000 : ℝ) ≤ d0 := by norm_num at hstep0; linarith [hstep0.2.2.2.2.1]
-  have hd0_hi : d0 ≤ (98673441 / 100000000 : ℝ) := by norm_num at hstep0; linarith [hstep0.2.2.2.2.2]
+  have hp1_c0 : (56834179 / 100000000 : ℝ) ≤ p1.1 := le_trans (by norm_num) hstep0.1.1
+  have hp1_c1 : p1.1 ≤ (11370121 / 20000000 : ℝ) := le_trans hstep0.1.2 (by norm_num)
+  have hp1_s0 : (68783729 / 20000000 : ℝ) ≤ p1.2 := le_trans (by norm_num) hstep0.2.1.1
+  have hp1_s1 : p1.2 ≤ (85980737 / 25000000 : ℝ) := le_trans hstep0.2.1.2 (by norm_num)
+  have ha0_lo : (-74423347 / 100000000 : ℝ) ≤ a0 := le_trans (by norm_num) hstep0.2.2.1.1
+  have ha0_hi : a0 ≤ (-74361533 / 100000000 : ℝ) := le_trans hstep0.2.2.1.2 (by norm_num)
+  have hb0_lo : (-6962457 / 50000000 : ℝ) ≤ b0 := le_trans (by norm_num) hstep0.2.2.2.1.1
+  have hb0_hi : b0 ≤ (-1739579 / 12500000 : ℝ) := le_trans hstep0.2.2.2.1.2 (by norm_num)
+  have hd0_lo : (49336423 / 50000000 : ℝ) ≤ d0 := le_trans (by norm_num) hstep0.2.2.2.2.1
+  have hd0_hi : d0 ≤ (98673441 / 100000000 : ℝ) := le_trans hstep0.2.2.2.2.2 (by norm_num)
   have hem1 := exp_neg_Icc_bounds_s3 hp1_s0 hp1_s1 (by norm_num) (by norm_num)
   dsimp only at hem1
   have hsil1 := silu_family_enclosure_neg hp1_s0 hp1_s1 (by norm_num)
@@ -873,43 +880,63 @@ private lemma b0_jac_and_step_bounds_a59 {p : ℝ × ℝ}
     hsil1.2.2.2.2.2.2.2.2.2.2.1 hsil1.2.2.2.2.2.2.2.2.2.2.2
     (siluDeriv2_neg p1.2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have ha1_lo : (-15420261 / 12500000 : ℝ) ≤ a1 := by norm_num at hstep1; linarith [hstep1.2.2.1.1]
-  have ha1_hi : a1 ≤ (-7697979 / 6250000 : ℝ) := by norm_num at hstep1; linarith [hstep1.2.2.1.2]
-  have hb1_lo : (-21023399 / 100000000 : ℝ) ≤ b1 := by norm_num at hstep1; linarith [hstep1.2.2.2.1.1]
-  have hb1_hi : b1 ≤ (-20993819 / 100000000 : ℝ) := by norm_num at hstep1; linarith [hstep1.2.2.2.1.2]
-  have hd1_lo : (98196877 / 100000000 : ℝ) ≤ d1 := by norm_num at hstep1; linarith [hstep1.2.2.2.2.1]
-  have hd1_hi : d1 ≤ (9819911 / 10000000 : ℝ) := by norm_num at hstep1; linarith [hstep1.2.2.2.2.2]
+  have ha1_lo : (-15420261 / 12500000 : ℝ) ≤ a1 := le_trans (by norm_num) hstep1.2.2.1.1
+  have ha1_hi : a1 ≤ (-7697979 / 6250000 : ℝ) := le_trans hstep1.2.2.1.2 (by norm_num)
+  have hb1_lo : (-21023399 / 100000000 : ℝ) ≤ b1 := le_trans (by norm_num) hstep1.2.2.2.1.1
+  have hb1_hi : b1 ≤ (-20993819 / 100000000 : ℝ) := le_trans hstep1.2.2.2.1.2 (by norm_num)
+  have hd1_lo : (98196877 / 100000000 : ℝ) ≤ d1 := le_trans (by norm_num) hstep1.2.2.2.2.1
+  have hd1_hi : d1 ≤ (9819911 / 10000000 : ℝ) := le_trans hstep1.2.2.2.2.2 (by norm_num)
   -- Exact interval products (all signs known: a0, b0, a1, b1 < 0; d0, d1 > 0)
   have hmul_nn : ∀ {x y xL xH yL yH : ℝ}, xH ≤ 0 → yH ≤ 0 → xL ≤ x → x ≤ xH → yL ≤ y → y ≤ yH →
-      xH * yH ≤ x * y ∧ x * y ≤ xL * yL := fun hxH hyH hx0 hx1 hy0 hy1 =>
-    ⟨by have := mul_le_mul (show -xH ≤ -x by linarith) (show -yH ≤ -y by linarith) (by linarith) (by linarith); linarith,
-     by have := mul_le_mul (show -x ≤ -xL by linarith) (show -y ≤ -yL by linarith) (by linarith) (by linarith); linarith⟩
+      xH * yH ≤ x * y ∧ x * y ≤ xL * yL := by
+    intro x y xL xH yL yH hxH hyH hx0 hx1 hy0 hy1
+    refine ⟨?_, ?_⟩
+    · have h := mul_le_mul (show -xH ≤ -x by linarith only [hx1]) (show -yH ≤ -y by linarith only [hy1])
+        (by linarith only [hyH]) (by linarith only [hx1, hxH])
+      simpa only [neg_mul_neg] using h
+    · have h := mul_le_mul (show -x ≤ -xL by linarith only [hx0]) (show -y ≤ -yL by linarith only [hy0])
+        (by linarith only [hy1, hyH]) (by linarith only [hx0, hx1, hxH])
+      simpa only [neg_mul_neg] using h
   have hmul_np : ∀ {x y xL xH yL yH : ℝ}, xH ≤ 0 → 0 ≤ yL → xL ≤ x → x ≤ xH → yL ≤ y → y ≤ yH →
-      xL * yH ≤ x * y ∧ x * y ≤ xH * yL := fun hxH hyL hx0 hx1 hy0 hy1 =>
-    ⟨by have := mul_le_mul (show -x ≤ -xL by linarith) hy1 (by linarith) (by linarith); linarith,
-     by have := mul_le_mul (show -xH ≤ -x by linarith) hy0 (by linarith) (by linarith); linarith⟩
+      xL * yH ≤ x * y ∧ x * y ≤ xH * yL := by
+    intro x y xL xH yL yH hxH hyL hx0 hx1 hy0 hy1
+    refine ⟨?_, ?_⟩
+    · have h := mul_le_mul (show -x ≤ -xL by linarith only [hx0]) hy1
+        (by linarith only [hyL, hy0]) (by linarith only [hx0, hx1, hxH])
+      simpa only [neg_mul, neg_le_neg_iff] using h
+    · have h := mul_le_mul (show -xH ≤ -x by linarith only [hx1]) hy0
+        hyL (by linarith only [hx1, hxH])
+      simpa only [neg_mul, neg_le_neg_iff] using h
   have ha1a0 := hmul_nn (by norm_num) (by norm_num) ha1_lo ha1_hi ha0_lo ha0_hi
   have hb1b0 := hmul_nn (by norm_num) (by norm_num) hb1_lo hb1_hi hb0_lo hb0_hi
   have ha1b0 := hmul_nn (by norm_num) (by norm_num) ha1_lo ha1_hi hb0_lo hb0_hi
   have hb1d0 := hmul_np (by norm_num) (by norm_num) hb1_lo hb1_hi hd0_lo hd0_hi
   have hb1a0 := hmul_nn (by norm_num) (by norm_num) hb1_lo hb1_hi ha0_lo ha0_hi
   have hd1b0 := hmul_np (by norm_num) (by norm_num) hb0_lo hb0_hi hd1_lo hd1_hi
-  have hd1d0 := mul_le_mul hd1_lo hd0_lo (by norm_num) (by linarith)
-  have hd1d0_hi := mul_le_mul hd1_hi hd0_hi (by linarith) (by norm_num)
-  have hj00_lo : (945109 / 1000000 : ℝ) ≤ j00 := by linarith [ha1a0.1, hb1b0.1]
-  have hj00_hi : j00 ≤ (947377 / 1000000 : ℝ) := by linarith [ha1a0.2, hb1b0.2]
-  have hj01_lo : (-18019 / 500000 : ℝ) ≤ j01 := by linarith [ha1b0.1, hb1d0.1]
-  have hj01_hi : j01 ≤ (-35371 / 1000000 : ℝ) := by linarith [ha1b0.2, hb1d0.2]
-  have hj10_lo : (19371 / 1000000 : ℝ) ≤ j10 := by linarith [hb1a0.1, hd1b0.1]
-  have hj10_hi : j10 ≤ (19807 / 1000000 : ℝ) := by linarith [hb1a0.2, hd1b0.2]
-  have hj11_lo : (124769 / 125000 : ℝ) ≤ j11 := by linarith [hb1b0.1, hd1d0]
-  have hj11_hi : j11 ≤ (6239 / 6250 : ℝ) := by linarith [hb1b0.2, hd1d0_hi]
-  have hm00_abs : |m00| ≤ (2921359 / 3000000 : ℝ) := abs_le.mpr ⟨by linarith, by linarith⟩
-  have hm01_abs : |m01| ≤ (15977 / 1350000 : ℝ) := abs_le.mpr ⟨by linarith, by linarith⟩
-  have hm10_abs : |m10| ≤ (59421 / 10000000 : ℝ) := abs_le.mpr ⟨by linarith, by linarith⟩
-  have hm11_abs : |m11| ≤ (243103 / 250000 : ℝ) := abs_le.mpr ⟨by linarith, by linarith⟩
+  have hd1d0 := mul_le_mul hd1_lo hd0_lo (by norm_num) (by linarith only [hd1_lo])
+  have hd1d0_hi := mul_le_mul hd1_hi hd0_hi (by linarith only [hd0_lo]) (by norm_num)
+  have hj00_lo : (945109 / 1000000 : ℝ) ≤ j00 := by dsimp only [j00]; linarith only [ha1a0.1, hb1b0.1]
+  have hj00_hi : j00 ≤ (947377 / 1000000 : ℝ) := by dsimp only [j00]; linarith only [ha1a0.2, hb1b0.2]
+  have hj01_lo : (-18019 / 500000 : ℝ) ≤ j01 := by dsimp only [j01]; linarith only [ha1b0.1, hb1d0.1]
+  have hj01_hi : j01 ≤ (-35371 / 1000000 : ℝ) := by dsimp only [j01]; linarith only [ha1b0.2, hb1d0.2]
+  have hj10_lo : (19371 / 1000000 : ℝ) ≤ j10 := by
+    dsimp only [j10]; rw [mul_comm d1 b0]; linarith only [hb1a0.1, hd1b0.1]
+  have hj10_hi : j10 ≤ (19807 / 1000000 : ℝ) := by
+    dsimp only [j10]; rw [mul_comm d1 b0]; linarith only [hb1a0.2, hd1b0.2]
+  have hj11_lo : (124769 / 125000 : ℝ) ≤ j11 := by dsimp only [j11]; linarith only [hb1b0.1, hd1d0]
+  have hj11_hi : j11 ≤ (6239 / 6250 : ℝ) := by dsimp only [j11]; linarith only [hb1b0.2, hd1d0_hi]
+  have hm00_abs : |m00| ≤ (2921359 / 3000000 : ℝ) := by
+    dsimp only [m00]; exact abs_le.mpr ⟨by linarith only [hj00_lo, hj10_lo], by linarith only [hj00_hi, hj10_hi]⟩
+  have hm01_abs : |m01| ≤ (15977 / 1350000 : ℝ) := by
+    dsimp only [m01, m00]
+    exact abs_le.mpr ⟨by linarith only [hj00_hi, hj01_lo, hj10_hi, hj11_lo],
+      by linarith only [hj00_lo, hj01_hi, hj10_lo, hj11_hi]⟩
+  have hm10_abs : |m10| ≤ (59421 / 10000000 : ℝ) := by
+    dsimp only [m10]; exact abs_le.mpr ⟨by linarith only [hj10_lo], by linarith only [hj10_hi]⟩
+  have hm11_abs : |m11| ≤ (243103 / 250000 : ℝ) := by
+    dsimp only [m11]; exact abs_le.mpr ⟨by linarith only [hj10_hi, hj11_lo], by linarith only [hj10_lo, hj11_hi]⟩
   exact ⟨⟨hc0_lo, hc0_hi, hs0_lo, hs0_hi⟩, ⟨hp1_c0, hp1_c1, hp1_s0, hp1_s1⟩,
-    by linarith [hm00_abs, hm01_abs], by linarith [hm10_abs, hm11_abs]⟩
+    by linarith only [hm00_abs, hm01_abs], by linarith only [hm10_abs, hm11_abs]⟩
 
 set_option maxHeartbeats 1200000 in
 private lemma center_disp_le_a59 :
@@ -941,10 +968,10 @@ private lemma center_disp_le_a59 :
     (siluDeriv2_neg pc.2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   let p1 := T pc
-  have hp1_c0 : (56842391791 / 100000000000 : ℝ) ≤ p1.1 := by norm_num at hstep0; linarith [hstep0.1.1]
-  have hp1_c1 : p1.1 ≤ (14210597949 / 25000000000 : ℝ) := by norm_num at hstep0; linarith [hstep0.1.2]
-  have hp1_s0 : (68784159223 / 20000000000 : ℝ) ≤ p1.2 := by norm_num at hstep0; linarith [hstep0.2.1.1]
-  have hp1_s1 : p1.2 ≤ (85980199029 / 25000000000 : ℝ) := by norm_num at hstep0; linarith [hstep0.2.1.2]
+  have hp1_c0 : (56842391791 / 100000000000 : ℝ) ≤ p1.1 := le_trans (by dsimp only [pc]; norm_num) hstep0.1.1
+  have hp1_c1 : p1.1 ≤ (14210597949 / 25000000000 : ℝ) := le_trans hstep0.1.2 (by dsimp only [pc]; norm_num)
+  have hp1_s0 : (68784159223 / 20000000000 : ℝ) ≤ p1.2 := le_trans (by dsimp only [pc]; norm_num) hstep0.2.1.1
+  have hp1_s1 : p1.2 ≤ (85980199029 / 25000000000 : ℝ) := le_trans hstep0.2.1.2 (by dsimp only [pc]; norm_num)
   have hem1 := exp_neg_Icc_bounds_s3 hp1_s0 hp1_s1 (by norm_num) (by norm_num)
   dsimp only at hem1
   have hsil1 := silu_family_enclosure_neg hp1_s0 hp1_s1 (by norm_num)
@@ -964,15 +991,18 @@ private lemma center_disp_le_a59 :
     hsil1.2.2.2.2.2.2.2.2.2.2.1 hsil1.2.2.2.2.2.2.2.2.2.2.2
     (siluDeriv2_neg p1.2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have hp2_c0 : (52422257189 / 100000000000 : ℝ) ≤ (T p1).1 := by norm_num at hstep1; linarith [hstep1.1.1]
-  have hp2_c1 : (T p1).1 ≤ (13105564303 / 25000000000 : ℝ) := by norm_num at hstep1; linarith [hstep1.1.2]
-  have hp2_s0 : (171767183949 / 50000000000 : ℝ) ≤ (T p1).2 := by norm_num at hstep1; linarith [hstep1.2.1.1]
-  have hp2_s1 : (T p1).2 ≤ (171767183951 / 50000000000 : ℝ) := by norm_num at hstep1; linarith [hstep1.2.1.2]
+  have hp2_c0 : (52422257189 / 100000000000 : ℝ) ≤ (T p1).1 := le_trans (by norm_num) hstep1.1.1
+  have hp2_c1 : (T p1).1 ≤ (13105564303 / 25000000000 : ℝ) := le_trans hstep1.1.2 (by norm_num)
+  have hp2_s0 : (171767183949 / 50000000000 : ℝ) ≤ (T p1).2 := le_trans (by norm_num) hstep1.2.1.1
+  have hp2_s1 : (T p1).2 ≤ (171767183951 / 50000000000 : ℝ) := le_trans hstep1.2.1.2 (by norm_num)
   change dist (toU (T p1)) (toU pc) ≤ 5 / 100000000
   rw [Prod.dist_eq, max_le_iff, Real.dist_eq, Real.dist_eq]
   dsimp only [toU]
-  exact ⟨abs_le.mpr ⟨by linarith, by linarith⟩, abs_le.mpr ⟨by linarith, by linarith⟩⟩
+  exact ⟨abs_le.mpr ⟨by linarith only [hp2_c0, hp2_s0, hpc_c, hpc_s],
+      by linarith only [hp2_c1, hp2_s1, hpc_c, hpc_s]⟩,
+    abs_le.mpr ⟨by linarith only [hp2_s0, hpc_s], by linarith only [hp2_s1, hpc_s]⟩⟩
 
+set_option maxHeartbeats 800000 in
 /-- **Unconditional Existence, Uniqueness & `P`-Norm Exponential Attraction of a True
 Both-Sub-`1` Coupled 2D `SwiGLU` Period-2 EoS Limit Cycle (`η = 3/10`, `FULL_TARGET`)**:
 By Banach's fixed-point theorem on `Bu = closedBall (toU pc) (1 / 200000)` (`B₀ := fromU '' Bu`):
@@ -1092,12 +1122,18 @@ theorem condSel_sub1_period2_eos_attractor :
       have hdx2 : |u.2 - v.2| ≤ dist u v := by rw [Prod.dist_eq, Real.dist_eq]; exact le_max_right _ _
       refine ⟨D1, D2, hG_eq.fst, hG_eq.snd, ?_, ?_⟩
       · calc |D1| ≤ |m00 * (u.1 - v.1)| + |m01 * (u.2 - v.2)| := abs_add_le _ _
-          _ = |m00| * |u.1 - v.1| + |m01| * |u.2 - v.2| := by rw [abs_mul, abs_mul]
-          _ ≤ (|m00| + |m01|) * dist u v := by nlinarith [abs_nonneg m00, abs_nonneg m01]
+          _ = |m00| * |u.1 - v.1| + |m01| * |u.2 - v.2| := by rw [abs_mul m00 _, abs_mul m01 _]
+          _ ≤ |m00| * dist u v + |m01| * dist u v := add_le_add
+              (mul_le_mul_of_nonneg_left hdx1 (abs_nonneg m00))
+              (mul_le_mul_of_nonneg_left hdx2 (abs_nonneg m01))
+          _ = (|m00| + |m01|) * dist u v := by ring
           _ ≤ (99 / 100 : ℝ) * dist u v := mul_le_mul_of_nonneg_right hjb.2.2.1 dist_nonneg
       · calc |D2| ≤ |m10 * (u.1 - v.1)| + |m11 * (u.2 - v.2)| := abs_add_le _ _
-          _ = |m10| * |u.1 - v.1| + |m11| * |u.2 - v.2| := by rw [abs_mul, abs_mul]
-          _ ≤ (|m10| + |m11|) * dist u v := by nlinarith [abs_nonneg m10, abs_nonneg m11]
+          _ = |m10| * |u.1 - v.1| + |m11| * |u.2 - v.2| := by rw [abs_mul m10 _, abs_mul m11 _]
+          _ ≤ |m10| * dist u v + |m11| * dist u v := add_le_add
+              (mul_le_mul_of_nonneg_left hdx1 (abs_nonneg m10))
+              (mul_le_mul_of_nonneg_left hdx2 (abs_nonneg m11))
+          _ = (|m10| + |m11|) * dist u v := by ring
           _ ≤ (99 / 100 : ℝ) * dist u v := mul_le_mul_of_nonneg_right hjb.2.2.2 dist_nonneg
     have hmv1 : |(G u).1 - (G v).1| ≤ (99 / 100 : ℝ) * dist u v := by
       have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := fun s => (G (γ s)).1)
@@ -1178,20 +1214,23 @@ theorem condSel_sub1_period2_eos_attractor :
   have hz1_lt1 : (3 / 10 : ℝ) * silu p₁.2 < 1 := by linarith [hf1.2.2.2.1]
   have hloss0 : 1 / 1000 < condSelLoss pStar.1 pStar.2 := by
     unfold condSelLoss
-    have hc2 := pow_le_pow_left₀ (by linarith [hjb.1.1] : 0 ≤ pStar.1) hjb.1.2.1 2
+    have hc2 := pow_le_pow_left₀ (by linarith only [hjb.1.1] : 0 ≤ pStar.1) hjb.1.2.1 2
     have hpr : pStar.1 ^ 2 * silu pStar.2 ≤ (1179562037 / 2250000000 : ℝ) ^ 2 * (41601851 / 12500000 : ℝ) :=
-      mul_le_mul hc2 (by linarith [hf0.2.2.2.1]) (silu_pos_of_pos (by linarith [hjb.1.2.2.1])).le (by norm_num)
+      mul_le_mul hc2 (by linarith only [hf0.2.2.2.1]) (silu_pos_of_pos (by linarith only [hjb.1.2.2.1])).le (by norm_num)
     have hsq : (1 - (1179562037 / 2250000000 : ℝ) ^ 2 * (41601851 / 12500000 : ℝ)) ^ 2 ≤ (1 - pStar.1 ^ 2 * silu pStar.2) ^ 2 :=
-      pow_le_pow_left₀ (by norm_num) (by linarith) 2
-    nlinarith [sq_nonneg (pStar.1 ^ 2 * silu (-pStar.2))]
+      pow_le_pow_left₀ (by norm_num) (by linarith only [hpr]) 2
+    have hsq_eq : (1 - pStar.1 ^ 2 * silu pStar.2) ^ 2 = (pStar.1 ^ 2 * silu pStar.2 - 1) ^ 2 := by ring
+    have hnum : (1 / 1000 : ℝ) < (1 / 4 : ℝ) * (1 - (1179562037 / 2250000000 : ℝ) ^ 2 * (41601851 / 12500000 : ℝ)) ^ 2 := by norm_num
+    linarith only [hnum, hsq, hsq_eq, sq_nonneg (pStar.1 ^ 2 * silu (-pStar.2))]
   have hloss1 : 1 / 1000 < condSelLoss p₁.1 p₁.2 := by
     unfold condSelLoss
     have hc2 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ (56834179 / 100000000 : ℝ)) hjb.2.1.1 2
     have hpr : (56834179 / 100000000 : ℝ) ^ 2 * (166612591 / 50000000 : ℝ) ≤ p₁.1 ^ 2 * silu p₁.2 :=
-      mul_le_mul hc2 (by linarith [hf1.2.2.1]) (by norm_num) (sq_nonneg _)
+      mul_le_mul hc2 (by linarith only [hf1.2.2.1]) (by norm_num) (sq_nonneg _)
     have hsq : ((56834179 / 100000000 : ℝ) ^ 2 * (166612591 / 50000000 : ℝ) - 1) ^ 2 ≤ (p₁.1 ^ 2 * silu p₁.2 - 1) ^ 2 :=
-      pow_le_pow_left₀ (by norm_num) (by linarith) 2
-    nlinarith [sq_nonneg (p₁.1 ^ 2 * silu (-p₁.2))]
+      pow_le_pow_left₀ (by norm_num) (by linarith only [hpr]) 2
+    have hnum : (1 / 1000 : ℝ) < (1 / 4 : ℝ) * ((56834179 / 100000000 : ℝ) ^ 2 * (166612591 / 50000000 : ℝ) - 1) ^ 2 := by norm_num
+    linarith only [hnum, hsq, sq_nonneg (p₁.1 ^ 2 * silu (-p₁.2))]
   have hcontT : Continuous T := by
     have hs : Continuous silu := continuous_iff_continuousAt.mpr fun z => (hasDerivAt_silu' z).continuousAt
     have hsd : Continuous siluDeriv := continuous_iff_continuousAt.mpr fun z => (hasDerivAt_siluDeriv' z).continuousAt
