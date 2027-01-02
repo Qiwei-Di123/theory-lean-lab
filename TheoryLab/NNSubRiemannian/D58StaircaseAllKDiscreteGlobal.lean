@@ -87,7 +87,7 @@ private lemma abs_prodExcept_le_pow {K : ℕ} {w : Fin K → ℝ} {R : ℝ} (hR 
         · intro j hj; simpa using (Finset.mem_filter.mp hj).2
         · intro _ _ _ _ h; exact h
         · intro j hj; exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, (Finset.mem_erase.mp hj).1⟩, rfl⟩
-        · intro j hj; simp [(Finset.mem_filter.mp hj).2]
+        · intro _ _; rfl
     _ = R ^ (K - 1) := by
         rw [Finset.prod_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_fin]
 
@@ -771,13 +771,14 @@ theorem staircase_sublevel_gd_geometric {K : ℕ} {α w₀ : Fin K → ℝ} {η 
     have hpl := staircase_arb_alpha_balance_pl (α := α) hc_pos hB_pos
       (fun i => le_trans (div_le_div_of_nonneg_right (minAlpha_le α i) (by norm_num)) (hsub.1 i).1) hw_abs
     have hdec : staircaseLoss α (stairGDStep α η w) ≤ (1 - η * μ / 2) * staircaseLoss α w := by
-      have hm := mul_le_mul_of_nonneg_left hpl (div_nonneg hη0.le (by norm_num))
+      have hm := mul_le_mul_of_nonneg_left hpl (div_nonneg hη0.le (by norm_num : (0 : ℝ) ≤ 2))
       have hμ_eq : η / 2 * ((c ^ 2 / (2 * B ^ 2)) * staircaseLoss α w) =
           (η * μ / 2) * staircaseLoss α w := by dsimp only [μ]; ring
       linarith
     have hnnL : 0 ≤ staircaseLoss α w := by unfold staircaseLoss; positivity
-    exact ⟨hdec, hdec.trans ((mul_le_mul_of_nonneg_right (by linarith [mul_pos hη0 hμ_pos]) hnnL).trans
-      (by linarith))⟩
+    exact ⟨hdec, hdec.trans ((mul_le_mul_of_nonneg_right
+      (show 1 - η * μ / 2 ≤ 1 by linarith [mul_pos hη0 hμ_pos]) hnnL).trans
+      (by rw [one_mul]; exact hwL))⟩
   have hind : ∀ n : ℕ, staircaseLoss α (wn n) ≤ minAlpha α ^ 2 / 8 ∧
       staircaseLoss α (wn n) ≤ (1 - η * μ / 2) ^ n * staircaseLoss α w₀ := fun n => by
     induction n with
