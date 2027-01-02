@@ -364,4 +364,5 @@ import TheoryLab.NNSubRiemannian.A57SwiGLUUncondEoSCrossing
 import TheoryLab.NNSubRiemannian.M50FactoredGlobalSelfBalancingAndBlowup
 import TheoryLab.NNSubRiemannian.D57StaircaseBregmanLyapunovGlobal
 import TheoryLab.NNSubRiemannian.O62BiasCorrectedAdamW
+import TheoryLab.NNSubRiemannian.A58SwiGLUPhase0ToEoS
 
