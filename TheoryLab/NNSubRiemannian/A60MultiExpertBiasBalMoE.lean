@@ -177,8 +177,13 @@ theorem otPotential_subgradient {N E : ℕ} [NeZero E]
       (1 / (N : ℝ)) * ∑ i : Fin N, (b' (r i) - b (r i)) -
       (1 / (E : ℝ)) * ∑ e : Fin E, (b' e - b e) := by
     unfold loadErr
-    simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum]
-    rw [hsum_load]
+    calc ∑ e : Fin E, (empLoad r e - 1 / (E : ℝ)) * (b' e - b e)
+        = ∑ e : Fin E, empLoad r e * (b' e - b e) -
+            (1 / (E : ℝ)) * ∑ e : Fin E, (b' e - b e) := by
+          simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum]
+      _ = (1 / (N : ℝ)) * ∑ i : Fin N, (b' (r i) - b (r i)) -
+            (1 / (E : ℝ)) * ∑ e : Fin E, (b' e - b e) := by
+          rw [hsum_load]
   have hterm : ∑ i : Fin N, (s i (r i) + b' (r i)) ≤
       ∑ i : Fin N, Finset.univ.sup' Finset.univ_nonempty (fun e : Fin E => s i e + b' e) :=
     Finset.sum_le_sum fun i _ =>
@@ -239,8 +244,9 @@ theorem signBiasStep_collapse_drift {N E : ℕ} (hN : 0 < N) (hE : 2 ≤ E)
         have : 1 / (E : ℝ) < 1 := (div_lt_one hEposR).mpr hE_gt1
         linarith
       exact Real.sign_of_pos hval
-    · have hne : ∀ _ : Fin N, e0 ≠ e := fun _ => Ne.symm h
-      simp only [h, ↓reduceIte, hne, Finset.sum_const_zero, mul_zero, zero_sub]
+    · have hsum0 : ∑ _ : Fin N, (if e0 = e then (1 : ℝ) else 0) = 0 :=
+        Finset.sum_eq_zero fun _ _ => if_neg (Ne.symm h)
+      rw [if_neg h, hsum0, mul_zero, zero_sub]
       exact Real.sign_of_neg (neg_neg_of_pos (div_pos one_pos hEposR))
   unfold signBiasStep
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
@@ -428,7 +434,7 @@ theorem cluster_loadErr_normSq_le_misFrac {E : ℕ} (hE : 0 < E) (r : Fin E → 
       simp_rw [h1]
       rw [Finset.sum_add_distrib]
       congr 1
-      · simp [inDeg, Finset.sum_ite]
+      · simp [inDeg]
       · rw [Finset.sum_eq_single e]
         · by_cases h : r e = e <;> simp [h]
         · intro c _ hne; simp [hne]
@@ -447,7 +453,7 @@ theorem cluster_loadErr_normSq_le_misFrac {E : ℕ} (hE : 0 < E) (r : Fin E → 
   have hsum_in : ∑ e : Fin E, inDeg e = misCount r := by
     unfold misCount
     have h1 : ∀ e : Fin E, inDeg e = ∑ c : Fin E, if r c = e ∧ c ≠ e then 1 else 0 :=
-      fun e => by simp [inDeg, Finset.sum_ite]
+      fun e => by simp [inDeg]
     simp_rw [h1]
     rw [Finset.sum_comm]
     have h2 : ∀ c : Fin E, ∑ e : Fin E, (if r c = e ∧ c ≠ e then 1 else 0) =
@@ -465,7 +471,7 @@ theorem cluster_loadErr_normSq_le_misFrac {E : ℕ} (hE : 0 < E) (r : Fin E → 
           · subst he; simp [Ne.symm h]
           · simp [he, Ne.symm he]
         simp_rw [this]; simp [Finset.sum_ite_eq']
-    simp_rw [h2]; simp [misCount, Finset.sum_ite]
+    simp_rw [h2]; simp [Finset.sum_ite]
   have hsum_out : ∑ e : Fin E, outDeg e = misCount r := by
     simp [outDeg, misCount, Finset.sum_ite]
   have hsum_in_sq : ∑ e : Fin E, (inDeg e : ℝ) ^ 2 ≤ ((E : ℝ) - 1) * (misCount r : ℝ) := by
@@ -572,7 +578,10 @@ theorem cluster_prop_moe_global_conv {E : ℕ} (hE : 2 ≤ E)
           omega
         have hall : ∀ c : Fin E, route (step^[m] (b₀, w₀)).1 c = c := fun c => by
           by_contra hne
-          have := Finset.card_pos.mpr ⟨c, Finset.mem_filter.mpr ⟨Finset.mem_univ c, hne⟩⟩
+          have hmem : c ∈ Finset.univ.filter
+              (fun c' : Fin E => route (step^[m] (b₀, w₀)).1 c' ≠ c') :=
+            Finset.mem_filter.mpr ⟨Finset.mem_univ c, hne⟩
+          have hpos : 0 < misCount (route (step^[m] (b₀, w₀)).1) := Finset.card_pos.mpr ⟨c, hmem⟩
           omega
         exact hnot ((cluster_balanced_iff_specialized hE_pos hβ (hroute _)).mpr hall)
       have hmf_ge : 1 / (E : ℝ) ≤ misFrac (route (step^[m] (b₀, w₀)).1) := by
@@ -583,6 +592,7 @@ theorem cluster_prop_moe_global_conv {E : ℕ} (hE : 2 ≤ E)
       rw [hst]
       have hd := hdrop (step^[m] (b₀, w₀)).1
       have hmul := mul_le_mul_of_nonneg_left hmf_ge hgap_pos.le
+      have hrew : γ * (2 * β - γ) * (1 / (E : ℝ)) = γ * (2 * β - γ) / (E : ℝ) := by ring
       push_cast; linarith
   have hex : ∃ t : ℕ, t ≤ Tmax ∧
       ∀ e : Fin E, loadErr (route (step^[t] (b₀, w₀)).1) e = 0 := by
@@ -684,7 +694,7 @@ theorem cluster_prop_moe_global_conv {E : ℕ} (hE : 2 ≤ E)
       rw [heq]
       simpa using hpow_sq.mul_const
         (clusterTaskLoss (route (step^[Tesc] (b₀, w₀)).1) (step^[Tesc] (b₀, w₀)).2)
-    exact (tendsto_add_atTop_iff_nat Tesc).mp hshift
+    exact (tendsto_add_atTop_iff_nat Tesc).mp (by simpa only [Nat.add_comm _ Tesc] using hshift)
   have hw_tend : ∀ e : Fin E,
       Tendsto (fun t => (step^[t] (b₀, w₀)).2 e) atTop (𝓝 (altTarget e)) := fun e => by
     have hpow := tendsto_pow_atTop_nhds_zero_of_abs_lt_one hρ_lt1
@@ -695,7 +705,7 @@ theorem cluster_prop_moe_global_conv {E : ℕ} (hE : 2 ≤ E)
         funext k; linarith [(hfreeze k).2 e]
       rw [heq]
       simpa using (hpow.mul_const ((step^[Tesc] (b₀, w₀)).2 e - altTarget e)).add_const (altTarget e)
-    exact (tendsto_add_atTop_iff_nat Tesc).mp hshift
+    exact (tendsto_add_atTop_iff_nat Tesc).mp (by simpa only [Nat.add_comm _ Tesc] using hshift)
   exact ⟨Tesc, hTspec.1, hmain_ge, hL_tend, hw_tend⟩
 
 /-! ### 3. Exact All-`E` Cyclic Single-Expert Collapse (`γ > E β`) & `E = 3` Sign 2-Cycle -/
@@ -710,7 +720,7 @@ theorem cluster_single_expert_loss_floor {E : ℕ} (hE : 2 ≤ E)
   let n0 := (Finset.univ.filter (fun c : Fin E => c.val % 2 = 0)).card
   let n1 := (Finset.univ.filter (fun c : Fin E => c.val % 2 ≠ 0)).card
   have hsum_n : n0 + n1 = E := by
-    have := Finset.filter_card_add_filter_neg_card_eq_card (s := (Finset.univ : Finset (Fin E)))
+    have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin E)))
       (p := fun c : Fin E => c.val % 2 = 0)
     simpa [n0, n1] using this
   have hdiff : n0 = (E + 1) / 2 ∧ n1 = E / 2 := by
@@ -719,14 +729,15 @@ theorem cluster_single_expert_loss_floor {E : ℕ} (hE : 2 ≤ E)
         refine Finset.card_bij (fun c _ => c.val / 2) ?_ ?_ ?_
         · intro c hc
           have hodd : c.val % 2 ≠ 0 := (Finset.mem_filter.mp hc).2
-          exact Finset.mem_range.mpr (by have := c.isLt; omega)
+          exact Finset.mem_range.mpr (by dsimp only; have := c.isLt; omega)
         · intro c1 hc1 c2 hc2 h
+          dsimp only at h
           have h1 : c1.val % 2 ≠ 0 := (Finset.mem_filter.mp hc1).2
           have h2 : c2.val % 2 ≠ 0 := (Finset.mem_filter.mp hc2).2
           exact Fin.ext (by omega)
         · intro k hk
           have hlt : k < E / 2 := Finset.mem_range.mp hk
-          exact ⟨⟨2 * k + 1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩,
+          exact ⟨⟨2 * k + 1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp only; omega⟩,
             by dsimp only; omega⟩
       simpa using heq
     exact ⟨by omega, hbij⟩
@@ -749,7 +760,11 @@ theorem cluster_single_expert_loss_floor {E : ℕ} (hE : 2 ≤ E)
     have hEsum : (n0 : ℝ) + (n1 : ℝ) = (E : ℝ) := by exact_mod_cast hsum_n
     rw [div_le_div_iff₀ (pow_pos hEpos 2) (by positivity)]
     have hsq : 0 ≤ (E : ℝ) * ((E : ℝ) * w eStar - ((n0 : ℝ) - (n1 : ℝ))) ^ 2 := by positivity
-    nlinarith [hsq, hEsum]
+    have hkey : ((n0 : ℝ) * (w eStar - 1) ^ 2 + (n1 : ℝ) * (w eStar + 1) ^ 2) * (E : ℝ) ^ 2 -
+        2 * (n0 : ℝ) * (n1 : ℝ) * (2 * (E : ℝ)) =
+        (E : ℝ) * ((E : ℝ) * w eStar - ((n0 : ℝ) - (n1 : ℝ))) ^ 2 := by
+      rw [← hEsum]; ring
+    linarith [hsq, hkey]
   constructor
   · have h49 : (4 / 9 : ℝ) * (E : ℝ) ^ 2 ≤ 2 * (n0 : ℝ) * (n1 : ℝ) := by
       by_cases h2 : E = 2
@@ -759,12 +774,18 @@ theorem cluster_single_expert_loss_floor {E : ℕ} (hE : 2 ≤ E)
         have hprodR : ((E : ℝ) ^ 2 - 1) / 2 ≤ 2 * (n0 : ℝ) * (n1 : ℝ) := by
           have : 4 * n0 * n1 ≥ (E - 1) * (E + 1) := by
             rcases Nat.even_or_odd E with ⟨k, hk⟩ | ⟨k, hk⟩
-            · have : n0 = k := by obtain ⟨h0, _⟩ := hdiff; omega
-              have : n1 = k := by obtain ⟨_, h1⟩ := hdiff; omega
+            · have h0 : n0 = k := by obtain ⟨h0, _⟩ := hdiff; omega
+              have h1 : n1 = k := by obtain ⟨_, h1⟩ := hdiff; omega
+              rw [h0, h1, hk]
+              zify [show 1 ≤ k + k by omega]
               nlinarith
-            · have : n0 = k + 1 := by obtain ⟨h0, _⟩ := hdiff; omega
-              have : n1 = k := by obtain ⟨_, h1⟩ := hdiff; omega
-              nlinarith
+            · have h0 : n0 = k + 1 := by obtain ⟨h0, _⟩ := hdiff; omega
+              have h1 : n1 = k := by obtain ⟨_, h1⟩ := hdiff; omega
+              rw [h0, h1, hk]
+              have heq_nat : (2 * k + 1 - 1) * (2 * k + 1 + 1) = 4 * (k + 1) * k := by
+                have hsub : 2 * k + 1 - 1 = 2 * k := by omega
+                rw [hsub]; ring
+              exact heq_nat.le
           have hcast : ((E : ℝ) - 1) * ((E : ℝ) + 1) ≤ 4 * (n0 : ℝ) * (n1 : ℝ) := by
             have h1 : (((E - 1) * (E + 1) : ℕ) : ℝ) ≤ ((4 * n0 * n1 : ℕ) : ℝ) := by
               exact_mod_cast this
@@ -857,14 +878,14 @@ theorem cluster_prop_moe_cyclic_collapse {E : ℕ} (hE : 2 ≤ E)
         have hi1 : (es.val + E - es.val) % E = 0 := by
           rw [show es.val + E - es.val = E by omega, Nat.mod_self]
         have hi2 : (es.val + E - (s + 1) % E) % E = E - 1 := by
-          have : (s + 1) % E = (es.val + 1) % E := by
-            dsimp only [es]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
-          rw [this]
+          have hmod_succ : (s + 1) % E = (es.val + 1) % E := (Nat.mod_add_mod s E 1).symm
+          rw [hmod_succ]
           by_cases hlast : es.val + 1 = E
           · rw [hlast, Nat.mod_self, Nat.sub_zero,
                 show es.val + E = (E - 1) + E by omega, Nat.add_mod_right,
                 Nat.mod_eq_of_lt (by omega)]
-          · rw [Nat.mod_eq_of_lt (by omega), show es.val + E - (es.val + 1) = E - 1 by omega,
+          · have hlt1 : es.val + 1 < E := by omega
+            rw [Nat.mod_eq_of_lt hlt1, show es.val + E - (es.val + 1) = E - 1 by omega,
                 Nat.mod_eq_of_lt (by omega)]
         dsimp only [b₀]
         rw [hi1, hi2, Nat.cast_sub (by omega : 1 ≤ E), Nat.cast_one, Nat.cast_zero]
@@ -873,14 +894,14 @@ theorem cluster_prop_moe_cyclic_collapse {E : ℕ} (hE : 2 ≤ E)
         have hne_v : e.val ≠ es.val := fun h => heq (Fin.ext h)
         simp only [hne, ↓reduceIte, Finset.sum_const_zero, mul_zero, zero_sub]
         have hidx_eq : (e.val + E - (s + 1) % E) % E + 1 = (e.val + E - es.val) % E := by
-          have hmod_succ : (s + 1) % E = (es.val + 1) % E := by
-            dsimp only [es]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
+          have hmod_succ : (s + 1) % E = (es.val + 1) % E := (Nat.mod_add_mod s E 1).symm
           rw [hmod_succ]
           by_cases hlast : es.val + 1 = E
           · rw [hlast, Nat.mod_self, Nat.sub_zero, Nat.add_mod_right,
                 Nat.mod_eq_of_lt he_lt,
                 show e.val + E - es.val = e.val + 1 by omega, Nat.mod_eq_of_lt (by omega)]
-          · rw [Nat.mod_eq_of_lt (by omega)]
+          · have hlt1 : es.val + 1 < E := by omega
+            rw [Nat.mod_eq_of_lt hlt1]
             by_cases hlt : e.val < es.val
             · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]; omega
             · have hgt : es.val + 1 ≤ e.val := by omega
@@ -922,71 +943,75 @@ theorem deepseek_sign_e3_two_cycle_counterexample (η : ℝ) (w₀ : Fin 3 → �
       (1 / 3 : ℝ) ≤ clusterTaskLoss (r (step^[2 * k] (bA, w₀)).1) (step^[2 * k] (bA, w₀)).2 ∧
       (1 / 3 : ℝ) ≤ clusterTaskLoss (r (step^[2 * k + 1] (bA, w₀)).1) (step^[2 * k + 1] (bA, w₀)).2 := by
   intro bA bB r step
+  have hcanon : ∀ (b : Fin 3 → ℝ) (c e0 : Fin 3),
+      (∀ e : Fin 3, clusterAff 1 c e + b e ≤ clusterAff 1 c e0 + b e0) →
+      (∀ e : Fin 3, e < e0 → clusterAff 1 c e + b e < clusterAff 1 c e0 + b e0) →
+      r b c = e0 := fun b c e0 hle hlt => by
+    let f : Fin 3 → ℝ := fun e => clusterAff 1 c e + b e
+    have hsup : Finset.univ.sup' Finset.univ_nonempty f = f e0 :=
+      le_antisymm (Finset.sup'_le _ _ fun e _ => hle e)
+        (Finset.le_sup' (f := f) (Finset.mem_univ e0))
+    have hne : (Finset.univ.filter (fun e' : Fin 3 => f e' = Finset.univ.sup' Finset.univ_nonempty f)).Nonempty :=
+      ⟨e0, Finset.mem_filter.mpr ⟨Finset.mem_univ e0, hsup.symm⟩⟩
+    change (Finset.univ.filter (fun e' : Fin 3 => f e' = Finset.univ.sup' Finset.univ_nonempty f)).min' hne = e0
+    apply le_antisymm
+    · exact Finset.min'_le _ e0 (Finset.mem_filter.mpr ⟨Finset.mem_univ e0, hsup.symm⟩)
+    · by_contra hnot; push_neg at hnot
+      have hm := Finset.min'_mem _ hne
+      have heq := (Finset.mem_filter.mp hm).2
+      rw [hsup] at heq
+      linarith [hlt _ hnot]
   have hrA : r bA = ![1, 1, 2] := by
     funext c
-    have htop := clusterCanonRoute_isTop1 (E := 3) 1 bA c
     fin_cases c
-    · apply le_antisymm
-      · exact Finset.min'_le _ 1 (Finset.mem_filter.mpr ⟨Finset.mem_univ 1, by
-          apply le_antisymm
-          · refine Finset.sup'_le _ _ fun e _ => ?_; fin_cases e <;> norm_num [clusterAff, bA]
-          · exact Finset.le_sup' (f := fun e : Fin 3 => clusterAff 1 0 e + bA e) (Finset.mem_univ 1)⟩)
-      · have h0 := htop 1; dsimp only [r] at h0; generalize hval : clusterCanonRoute 1 bA 0 = e at h0 ⊢
-        fin_cases e
-        · norm_num [clusterAff, bA] at h0
-        · decide
-        · decide
-    · have h0 := htop 1; dsimp only [r] at h0 ⊢; generalize hval : clusterCanonRoute 1 bA 1 = e at h0 ⊢
-      fin_cases e
-      · norm_num [clusterAff, bA] at h0
-      · rfl
-      · norm_num [clusterAff, bA] at h0
-    · have h0 := htop 2; dsimp only [r] at h0 ⊢; generalize hval : clusterCanonRoute 1 bA 2 = e at h0 ⊢
-      fin_cases e
-      · norm_num [clusterAff, bA] at h0
-      · norm_num [clusterAff, bA] at h0
-      · rfl
+    · refine hcanon bA 0 1 (fun e => by fin_cases e <;> norm_num [clusterAff, bA])
+        (fun e he => by fin_cases e <;> first | norm_num [clusterAff, bA] | exact absurd he (by decide))
+    · refine hcanon bA 1 1 (fun e => by fin_cases e <;> norm_num [clusterAff, bA])
+        (fun e he => by fin_cases e <;> first | norm_num [clusterAff, bA] | exact absurd he (by decide))
+    · refine hcanon bA 2 2 (fun e => by fin_cases e <;> norm_num [clusterAff, bA])
+        (fun e he => by fin_cases e <;> first | norm_num [clusterAff, bA] | exact absurd he (by decide))
   have hrB : r bB = ![0, 0, 2] := by
     funext c
-    have htop := clusterCanonRoute_isTop1 (E := 3) 1 bB c
     fin_cases c
-    · have h0 := htop 0; dsimp only [r] at h0 ⊢; generalize hval : clusterCanonRoute 1 bB 0 = e at h0 ⊢
-      fin_cases e
-      · rfl
-      · norm_num [clusterAff, bB] at h0
-      · norm_num [clusterAff, bB] at h0
-    · apply le_antisymm
-      · exact Finset.min'_le _ 0 (Finset.mem_filter.mpr ⟨Finset.mem_univ 0, by
-          apply le_antisymm
-          · refine Finset.sup'_le _ _ fun e _ => ?_; fin_cases e <;> norm_num [clusterAff, bB]
-          · exact Finset.le_sup' (f := fun e : Fin 3 => clusterAff 1 1 e + bB e) (Finset.mem_univ 0)⟩)
-      · exact Fin.zero_le _
-    · have h0 := htop 2; dsimp only [r] at h0 ⊢; generalize hval : clusterCanonRoute 1 bB 2 = e at h0 ⊢
-      fin_cases e
-      · norm_num [clusterAff, bB] at h0
-      · norm_num [clusterAff, bB] at h0
-      · rfl
+    · refine hcanon bB 0 0 (fun e => by fin_cases e <;> norm_num [clusterAff, bB])
+        (fun e he => absurd he (by decide))
+    · refine hcanon bB 1 0 (fun e => by fin_cases e <;> norm_num [clusterAff, bB])
+        (fun e he => absurd he (by decide))
+    · refine hcanon bB 2 2 (fun e => by fin_cases e <;> norm_num [clusterAff, bB])
+        (fun e he => by fin_cases e <;> first | norm_num [clusterAff, bB] | exact absurd he (by decide))
+  have hrA0 : r bA 0 = 1 := by rw [hrA]; rfl
+  have hrA1 : r bA 1 = 1 := by rw [hrA]; rfl
+  have hrA2 : r bA 2 = 2 := by rw [hrA]; rfl
+  have hrB0 : r bB 0 = 0 := by rw [hrB]; rfl
+  have hrB1 : r bB 1 = 0 := by rw [hrB]; rfl
+  have hrB2 : r bB 2 = 2 := by rw [hrB]; rfl
   have hAB : signBiasStep (3 / 2) (r bA) bA = bB := by
-    funext e; rw [hrA]; unfold signBiasStep loadErr empLoad; rw [Fin.sum_univ_three]
-    fin_cases e
-    · norm_num [bA, bB]; rw [Real.sign_of_neg (by norm_num)]; norm_num
-    · norm_num [bA, bB]; rw [Real.sign_of_pos (by norm_num)]; norm_num
-    · norm_num [bA, bB, Real.sign_zero]
+    funext e; unfold signBiasStep loadErr empLoad; rw [Fin.sum_univ_three]
+    simp only [hrA0, hrA1, hrA2]
+    fin_cases e <;> simp only [Fin.ext_iff, bA, bB, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, Fin.val_zero, Fin.val_one,
+      Fin.val_two] <;> norm_num
+    · rw [Real.sign_of_neg (by norm_num)]; norm_num
+    · rw [Real.sign_of_pos (by norm_num)]; norm_num
+    · rw [Real.sign_zero]; norm_num
   have hBA : signBiasStep (3 / 2) (r bB) bB = bA := by
-    funext e; rw [hrB]; unfold signBiasStep loadErr empLoad; rw [Fin.sum_univ_three]
-    fin_cases e
-    · norm_num [bA, bB]; rw [Real.sign_of_pos (by norm_num)]; norm_num
-    · norm_num [bA, bB]; rw [Real.sign_of_neg (by norm_num)]; norm_num
-    · norm_num [bA, bB, Real.sign_zero]
+    funext e; unfold signBiasStep loadErr empLoad; rw [Fin.sum_univ_three]
+    simp only [hrB0, hrB1, hrB2]
+    fin_cases e <;> simp only [Fin.ext_iff, bA, bB, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, Fin.val_zero, Fin.val_one,
+      Fin.val_two] <;> norm_num
+    · rw [Real.sign_of_pos (by norm_num)]; norm_num
+    · rw [Real.sign_of_neg (by norm_num)]; norm_num
+    · rw [Real.sign_zero]; norm_num
   have hLA : ∀ w : Fin 3 → ℝ, (1 / 3 : ℝ) ≤ clusterTaskLoss (r bA) w := fun w => by
-    unfold clusterTaskLoss altTarget; rw [hrA, Fin.sum_univ_three]
-    dsimp only; change (1 / 3 : ℝ) ≤ (1 / 6 : ℝ) *
-      ((w 1 - 1) ^ 2 + (w 1 - (-1)) ^ 2 + (w 2 - 1) ^ 2)
+    unfold clusterTaskLoss altTarget; rw [Fin.sum_univ_three]
+    simp only [hrA0, hrA1, hrA2]
+    norm_num
     nlinarith [sq_nonneg (w 1), sq_nonneg (w 2 - 1)]
   have hLB : ∀ w : Fin 3 → ℝ, (1 / 3 : ℝ) ≤ clusterTaskLoss (r bB) w := fun w => by
-    unfold clusterTaskLoss altTarget; rw [hrB, Fin.sum_univ_three]
-    dsimp only; change (1 / 3 : ℝ) ≤ (1 / 6 : ℝ) *
-      ((w 0 - 1) ^ 2 + (w 0 - (-1)) ^ 2 + (w 2 - 1) ^ 2)
+    unfold clusterTaskLoss altTarget; rw [Fin.sum_univ_three]
+    simp only [hrB0, hrB1, hrB2]
+    norm_num
     nlinarith [sq_nonneg (w 0), sq_nonneg (w 2 - 1)]
   have hcyc : ∀ k : ℕ, (step^[2 * k] (bA, w₀)).1 = bA ∧ (step^[2 * k + 1] (bA, w₀)).1 = bB := by
     intro k; induction k with
@@ -1054,14 +1079,22 @@ theorem a60_multi_expert_bias_bal_witness :
     one_pos (by norm_num) r4 (clusterCanonRoute_isTop1 1) 0
   refine ⟨hprop.choose_spec.2.2.1, fun k => (hsign k).2.2.1, ?_, ?_, ?_⟩
   · intro t
-    have hb3 : (fun e : Fin 3 => (4 / (3 : ℝ)) * (((3 : ℕ) : ℝ) - 1 - (e.val : ℝ))) =
-        (fun e : Fin 3 => (4 / 3 : ℝ) * (2 - (e.val : ℝ))) := by funext e; norm_num
+    have hb3 : (fun e : Fin 3 => (4 / ((3 : ℕ) : ℝ)) * (((3 : ℕ) : ℝ) - 1 - (e.val : ℝ))) =
+        (fun e : Fin 3 => (4 / 3 : ℝ) * (2 - (e.val : ℝ))) := by funext e; push_cast; ring
     have h := (hcol3.1 t).2.2.1
+    change (4 / 9 : ℝ) ≤ clusterTaskLoss (r3 (stepCol3^[t] (fun e : Fin 3 =>
+      (4 / ((3 : ℕ) : ℝ)) * (((3 : ℕ) : ℝ) - 1 - (e.val : ℝ)), 0)).1)
+      (stepCol3^[t] (fun e : Fin 3 =>
+      (4 / ((3 : ℕ) : ℝ)) * (((3 : ℕ) : ℝ) - 1 - (e.val : ℝ)), 0)).2 at h
     rw [hb3] at h; exact h
   · intro t
-    have hb4 : (fun e : Fin 4 => (5 / (4 : ℝ)) * (((4 : ℕ) : ℝ) - 1 - (e.val : ℝ))) =
-        (fun e : Fin 4 => (5 / 4 : ℝ) * (3 - (e.val : ℝ))) := by funext e; norm_num
+    have hb4 : (fun e : Fin 4 => (5 / ((4 : ℕ) : ℝ)) * (((4 : ℕ) : ℝ) - 1 - (e.val : ℝ))) =
+        (fun e : Fin 4 => (5 / 4 : ℝ) * (3 - (e.val : ℝ))) := by funext e; push_cast; ring
     have h := (hcol4.1 t).2.2.2 (by decide : Even 4)
+    change (1 / 2 : ℝ) ≤ clusterTaskLoss (r4 (stepCol4^[t] (fun e : Fin 4 =>
+      (5 / ((4 : ℕ) : ℝ)) * (((4 : ℕ) : ℝ) - 1 - (e.val : ℝ)), 0)).1)
+      (stepCol4^[t] (fun e : Fin 4 =>
+      (5 / ((4 : ℕ) : ℝ)) * (((4 : ℕ) : ℝ) - 1 - (e.val : ℝ)), 0)).2 at h
     rw [hb4] at h; exact h
   · intro γ b
     have h := signBiasStep_collapse_drift (N := 4) (E := 4) (by decide) (by decide) γ 0 b
