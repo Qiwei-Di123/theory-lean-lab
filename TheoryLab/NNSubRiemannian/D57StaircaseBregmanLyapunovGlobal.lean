@@ -1363,9 +1363,9 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
               · simp [hj]; exact continuous_apply j
               · simp [hj]; exact continuous_const)).mul
               (continuous_finset_prod _ fun j _ => by
-                by_cases hj : j.val ≤ m.val ∧ j ≠ i
-                · simpa [hj] using (continuous_apply j : Continuous (fun x : Fin K → ℝ => x j))
-                · simpa [hj] using (continuous_const : Continuous (fun _ : Fin K → ℝ => (1 : ℝ))))
+                by_cases hj : j ≤ m ∧ ¬j = i
+                · simp only [hj, ↓reduceIte]; exact continuous_apply j
+                · simp only [hj, ↓reduceIte]; exact continuous_const)
           · simp [hm]; exact continuous_const).pow 2
       obtain ⟨x₀, hx₀S, hx₀_min⟩ := hS_cmp.exists_isMinOn hS_ne hgsq_cont.continuousOn
       have hδ_pos : 0 < gsq x₀ := by
