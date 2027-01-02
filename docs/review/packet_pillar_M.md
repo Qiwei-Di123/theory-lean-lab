@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `13bbad2`, committed `2027-01-02 10:45:57 +0000`)
-- **Generated**: `2027-01-02 10:51 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70b2008`, committed `2027-01-02 11:08:04 +0000`)
+- **Generated**: `2027-01-02 11:14 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 376 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `376` Lean files (`408,023` lines), **`2802`** public `theorem` declarations, **`2031`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `376` Lean files (`408,013` lines), **`2802`** public `theorem` declarations, **`2031`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
 
 ---
@@ -5997,7 +5997,7 @@ theorem m53_degree_p_nfa_witness :
 ```
 
 ### `M54` — M54 (`M-2` | Multi-Neuron Upgrade of `M53`): — Exact Arbitrary-`(m, d, p)` Gaussian Population `AGOP`, — Odd-Degree Mean-Gradient Cross-Term Obstruction, and — Universal Centered-D
-*File*: `TheoryLab/NNSubRiemannian/M54MultiNeuronDegreePPopAGOP.lean` (1148 lines | 10 theorems, 1 lemmas, 4 defs)
+*File*: `TheoryLab/NNSubRiemannian/M54MultiNeuronDegreePPopAGOP.lean` (1138 lines | 10 theorems, 1 lemmas, 4 defs)
 
 ```lean
 theorem integral_stdGauss_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u : Fin d → ℝ) :

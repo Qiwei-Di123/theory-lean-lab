@@ -10529,3 +10529,23 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`le_maxVec`、`minVec_le`、`exists_eq_maxVec`、`exists_eq_minVec`、`signBiasStep_cluster_step_bounds`、`topKPowersetNe`、`topKEmpLoad_bounds`、`topKEmpLoad_sum_eq`、`topKLoadErr_sum_zero`、`topKPotential_shift_invariant`、`topK_complement_duality` = **`IDENTITY` / `EXACT_INSTANCE`**；`topKLoadErr_normSq_le`、`topKPotential_subgradient`、`topKPotential_prop_subgrad_rate`、`cluster_sign_moe_global_conv`、`cluster_topk_k1_unique_balanced`、`cluster_topk_injective_imbalance_exact`、`cluster_topk_injective_no_fixed_point`、`cluster_topk_equal_bias_cyclic_balanced` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`cluster_sign_moe_two_cycle_all_E`、`cluster_sign_moe_boundary_tie_two_cycle` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`a61_topk_ot_and_sign_phase_transition_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - **仓库里程碑**：推进至 **`375` 个已跟踪 Lean 文件、`4,835` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步登记 `A61`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`M` 支柱（`M54`：`M-2` 多神经元一般度数 `p ≥ 1` 真实高斯 `stdGaussMeasure d` 总体 `AGOP` 精确展开与中心化色散 `M₁^{p+1}` NFA 定律）**。
+
+---
+
+## `M54` 多神经元一般 `(m, d, p)` 高斯总体 `AGOP`、奇次交叉项破坏与中心化色散 `M₁^{p+1}` NFA 定律 (`M54MultiNeuronDegreePPopAGOP.lean`, `🟢 VERIFIED`, 376 个 Lean 文件 / 8,121 个 Lake 任务)
+- **验证凭证**：commit `70b2008` · CI run `53288821445` / job `165028325936`（`4m46s`）· `lake build` **`8121/8121` 成功**（`M54MultiNeuronDegreePPopAGOP` **`16s`**，`TheoryLab` **`3.4s`**，**0 errors, 0 warnings, 0 `sorry`**，缓存已保存）· `check_integrity.py` 通过（`376` 个 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4846 declarations (visited 81564 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**11/11** 条 `M54MultiNeuronDegreeP` 公共定理/引理全绿）。
+- **一句话白话**：把 `M53` 里的**单神经元（`m = 1`）**高斯总体 `AGOP` 定律彻底推广到**任意宽度 `m`、维度 `d ≥ 1` 与度数 `p ≥ 1`**，并揪出了奇次激活在 `m ≥ 2` 时的关键结构变化！先用两阶段 `O(d)` 正交旋转把**任意两向量**的高斯联合投影矩 `∫ (uᵀ x)^q (vᵀ x)^q` 精确算死（零正交/单位范数假设），据此导出任意 `(m, d, p)` 的均值梯度 `ḡ` 与 `popAGOP` 有限双求和闭式解。然后在行正交 + `1 : p` 平衡下呈现**奇偶二分**：**偶数 `p ≥ 2`** 均值梯度精确归零，`popAGOP = popGradCov = ((2p-3)!! / (p ((p-1)!)²)) • M₁^{p+1}`；**奇数 `p ≥ 1`**（哪怕 `a_j = ±‖w_j‖/√p` 任意正负号！）均值梯度 `ḡ ≠ 0` 会制造非零交叉项破坏裸 `popAGOP` 的 `M₁^{p+1}` 形式，但**减去 `ḡ ḡᵀ` 后所有跨神经元交叉项精确对消**，中心化协方差严格满足 **`popGradCov = (((2p-3)!! - ((p-2)!!)²) / (p ((p-1)!)²)) • M₁^{p+1}`**（`p = 1 → 0`，`p = 3 → (1/6) M₁⁴`，`p = 5 → (1/30) M₁⁶`）！
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - `integral_stdGauss_dot_pow`、`integral_stdGauss_two_dot_pow`（含可积性与 `u = 0, q = 0, d = 1` 退化情形）、`powActMultiPopMeanGrad_eq` 与 `powActMultiPopAGOP_eq_sum` 在 `M39.stdGaussMeasure d` 上无任何正交性或平衡假设。
+  - **诚实披露（`MINOR_DIFF`）**：（a）`powActMulti_orth_bal_popAGOP_even` 与 `powActMulti_orth_bal_popGradCov_odd` 是**静态总体定理**，显式假设行正交 `horth` 与精确 `1 : p` 平衡 `hbal`（尚未在多神经元耦合动力学上证明正交性保持与非正交演化）；（b）文件头注释第 22–23 行写的 `powActMultiPopMeanGrad_even` / `powActMultiPopMeanGrad_odd` 实际统一为单个定理 `powActMultiPopMeanGrad_eq`（用 `if Even (p - 1) then ... else 0` 表达）。
+  - `M-2` 仍开放：非正交耦合二次/高次轨迹、动态正交性与平衡保持及 ODE 存在性，以及一般光滑/ReLU 有限宽动态 NFA，故 **`M-2` 维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`m54_multi_neuron_degree_p_witness`）**：
+  - **`m = 2, d = 2` 三次激活（`p = 3`, `W = √3 I₂`）**：
+    - `a = (1, 1)` 时：`popGradCov = (1/6) M₁⁴ = (27/2) I₂`，但裸 **`popAGOP 0 1 = 27/4 ≠ 0`**，直接证伪把 `M53` 单神经元 `(1/4) M₁⁴` 直接照搬到 `m ≥ 2`！
+    - `a = (1, -1)` 时：非对角元反号成 **`-27/4`**，而中心化协方差 **`popGradCov = (1/6) M₁⁴ = (27/2) I₂`** 分毫不差！
+  - **`m = 2, d = 2` 四次激活（`p = 4`, `W = 2 I₂, a = (1, 1)`）**：`ḡ = 0`，**`popAGOP = popGradCov = (5/48) M₁⁵ = (320/3) I₂`**（非对角元精确为 `0`）。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`integral_stdGaussPdf1_mul_pow_odd`、`powActMulti_quad_popAGOP_eq`、`powActMulti_cubic_popAGOP_eq`、`featGram_pow_of_orth` = **`IDENTITY` / `EXACT_INSTANCE`**；`integral_stdGauss_dot_pow`、`integral_stdGauss_two_dot_pow`、`powActMultiPopMeanGrad_eq`、`powActMultiPopAGOP_eq_sum`、`powActMulti_orth_bal_popAGOP_even`、`powActMulti_orth_bal_popGradCov_odd` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`m54_multi_neuron_degree_p_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**（内含对 `m ≥ 2` 照搬 `(1/4) M₁⁴` 的 **`COUNTEREXAMPLE`**）。
+  - **本轮编译修复实录**：接手 `13bbad2`（挂起在 `L449`/`L1021` 2 处报错 + 7 条 warning），在 `cd3c345` 修正 `L449` `simp only [hd0]` 同步改写 RHS、`L1021` 补双 `Finset.mul_sum` 并清空全部 7 条 warning（简化 `q = 0` 分支为 `⟨by simp, by simp [oddDoubleFact]⟩`），最后在 `70b2008` 删除 `L1032`/`L1044` 两处多余 `; ring`，一次 **`0` 错误 `0` 警告 `16s`** 全绿！
+  - **仓库里程碑**：推进至 **`376` 个已跟踪 Lean 文件、`4,846` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`M-2`** 同步登记 `M54`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`D` 支柱（`D61`）**。
+
