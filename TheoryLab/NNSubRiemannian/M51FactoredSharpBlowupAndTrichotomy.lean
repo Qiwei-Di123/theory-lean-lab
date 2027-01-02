@@ -1123,7 +1123,7 @@ theorem m51_sub_etastar_trichotomy_witness :
         have hfeq : f = fun z : ℝ => id z - (2 * id z) * (selSigmoid (z ^ 2) - 5 / 6) := by
           ext z; dsimp only [f, factoredBalStep, η, id]; norm_num
         rw [hfeq]
-        exact h3.congr_deriv (by ring)
+        exact h3.congr_deriv (by simp only [id_eq]; ring)
       rw [hdf.deriv]
       have hx2_lo : (36 / 25 : ℝ) ≤ x ^ 2 := by nlinarith only [hx.1]
       have hx2_hi : x ^ 2 ≤ (16 / 9 : ℝ) := by nlinarith only [hx.1, hx.2]
