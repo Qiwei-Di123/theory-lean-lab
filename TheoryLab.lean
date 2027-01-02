@@ -370,3 +370,4 @@ import TheoryLab.NNSubRiemannian.D58StaircaseAllKDiscreteGlobal
 import TheoryLab.NNSubRiemannian.O63BiasCorrectedAdamWLastIterate
 import TheoryLab.NNSubRiemannian.A59SwiGLUSub1EoSCycleAndCeiling
 import TheoryLab.NNSubRiemannian.M52FactoredGlobalSqrt2DivPi
+import TheoryLab.NNSubRiemannian.D59StaircaseHessianSpectrumAndStepBound
