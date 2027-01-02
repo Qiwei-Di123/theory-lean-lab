@@ -108,6 +108,7 @@ noncomputable def bcRatioSup (β₁ β₂ : ℝ) : ℝ :=
 lemma one_le_bcRatioSup {β₁ β₂ : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
     (hβ₂1 : β₂ < 1) (hsq : β₁ ^ 2 < β₂) : 1 ≤ bcRatioSup β₁ β₂ := by
   unfold bcRatioSup
+  let _ := hβ₁1
   split_ifs with h
   · rw [one_le_div (by linarith)]; linarith
   · have hden : 0 < β₂ - β₁ ^ 2 := by linarith
@@ -244,7 +245,7 @@ theorem bcAdamWStoch_beta_sq_lt_ratio_bound {d : ℕ} {Ω : Type*} {T : ℕ}
   have hβ₂0 : 0 < β₂ := lt_of_le_of_lt (sq_nonneg β₁) hsq
   cases t with
   | zero =>
-    simp [bcMHat, bcVHat, tr, bcAdamWStochTraj]
+    simp [bcMHat, bcVHat]
   | succ n =>
     set gs : ℕ → ℝ := fun j => if h : j < T then gSt j (tr j).w (ω ⟨j, h⟩) i else 0
     obtain ⟨hm_eq, hv_eq⟩ := bcAdamWStochTraj_mv_eq_ema β₁ β₂ η lam εa gSt w₀ ω i (n + 1) ht
@@ -450,10 +451,10 @@ theorem bcAdamW_ratio_sub_sharp_impulse {β₁ β₂ : ℝ} (hβ₁0 : 0 ≤ β�
   have hp2 : Tendsto (fun t : ℕ => β₂ ^ (t + 1)) atTop (𝓝 0) :=
     (tendsto_pow_atTop_nhds_zero_of_lt_one hβ₂0 hβ₂1).comp (tendsto_add_atTop_nat 1)
   have hnum : Tendsto (fun t : ℕ => 1 - β₂ ^ (t + 1)) atTop (𝓝 1) := by
-    simpa using tendsto_const_nhds.sub hp2
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hp2
   have hden : Tendsto (fun t : ℕ => (1 - β₁ ^ (t + 1)) ^ 2) atTop (𝓝 1) := by
-    simpa using (tendsto_const_nhds.sub hp1).pow 2
-  simpa using tendsto_const_nhds.mul (hnum.div hden one_ne_zero)
+    simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub hp1).pow 2
+  simpa using (tendsto_const_nhds (x := (1 - β₁) ^ 2 / (1 - β₂))).mul (hnum.div hden one_ne_zero)
 
 /-! ### 2. Sharp `M(κ, Gs, εa)` Envelope & Pathwise Unequal-`β` Box Invariance -/
 
@@ -1461,8 +1462,10 @@ theorem o65_unequal_beta_stoch_bc_adamw_witness :
     (by norm_num [η]) (by norm_num [η]) hΦ_ge hLs hgb hgl
     (fun _ w j hw i => by
       fin_cases i; have h0 := hw 0
-      fin_cases j <;> simp only [g, ξ, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] <;>
-        rw [abs_le] at h0 ⊢ <;> constructor <;> linarith)
+      have hj : (![1 / 8, -3 / 8] : Fin 2 → ℝ) j = 1 / 8 ∨
+          (![1 / 8, -3 / 8] : Fin 2 → ℝ) j = -3 / 8 := by fin_cases j <;> simp
+      rw [abs_le] at h0 ⊢
+      rcases hj with hj | hj <;> (dsimp only [g, ξ]; rw [hj]; constructor <;> linarith))
     (fun _ _ i => by fin_cases i; simp [p, ξ, Fin.sum_univ_two]; norm_num)
     (fun _ _ => by simp [p, ξ, vecNormSq, Fin.sum_univ_two]; norm_num)
     hPL (by norm_num [η]) (by norm_num [η, β₁, β₂]) (by norm_num [η])
@@ -1496,15 +1499,15 @@ theorem o65_unequal_beta_stoch_bc_adamw_witness :
           0 ≤ x → 0 ≤ y → 0 ≤ z → u ≤ (u - 0) + a * x + b * y + c * z :=
         fun a b c x y z u ha hb hc hx hy hz => by
           linarith [mul_nonneg ha hx, mul_nonneg hb hy, mul_nonneg hc hz]
-      have hdrop := expProd_mono hhp0 fun ω => hdrop_pt _ _ _ _ _ _ _
+      have hdrop := expProd_mono hhp0 fun ω => hdrop_pt _ _ _ _ _ _
+        (adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1
+          (fun t w (j : Fin 2) => g w + (fun _ _ _ => (0 : Fin 1 → ℝ)) t w j)
+          (fun _ => 1 / 2) ω 1000).w)
         (by norm_num [η, β₁] : 0 ≤ 2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 2) / (1 - β₁))
         (by norm_num [η, β₂] : 0 ≤ 2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 4) / (1 - β₂))
         (by norm_num [η, β₁, β₂] : 0 ≤ 2 * ((12 * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / (1 ^ 2 * (1 - β₁) ^ 2) +
           96 * (1 / 2) ^ 2 * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / (1 ^ 4 * (1 - β₂) ^ 2)) * (1 / 2) ^ 2) * η ^ 3)
         (vecNormSq_nonneg _) (vecNormSq_nonneg _) (vecNormSq_nonneg _)
-        (adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1
-          (fun t w (j : Fin 2) => g w + (fun _ _ _ => (0 : Fin 1 → ℝ)) t w j)
-          (fun _ => 1 / 2) ω 1000).w)
       have hz := hsum0 _ _ fun s => by dsimp only; ring
       rw [hρ_val, sub_zero, hz, add_zero] at hunr
       exact hdrop.trans hunr
