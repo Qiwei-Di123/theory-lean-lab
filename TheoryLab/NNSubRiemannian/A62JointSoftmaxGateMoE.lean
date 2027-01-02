@@ -805,6 +805,116 @@ private lemma symMoE_base_inv {K : ℕ} (hK : 0 < K) {η r₀ : ℝ}
       _ < 1 := by linarith only [hδ1_le]
   · linarith only [mul_nonneg (by positivity : 0 ≤ 4 * (K : ℝ)) (sq_nonneg (Real.sinh (δ1 / 2)))]
 
+private lemma symMoE_step_lower {K : ℕ} (hK : 0 < K) {η r₀ r δ : ℝ}
+    (hη : 0 < η) (hr_pos : 0 < r) (hδ_pos : 0 < δ)
+    (hm_nn : 0 ≤ Real.tanh (δ / 2))
+    (hΔ_pos : 0 < 1 - r * Real.tanh (δ / 2))
+    (hΔ_le1 : 1 - r * Real.tanh (δ / 2) ≤ 1)
+    (hsech_lo : 19 / 100 ≤ 1 - Real.tanh (δ / 2) ^ 2)
+    (hlo_c : r₀ ^ 2 / 2 + (K : ℝ) / 3 * Real.sinh (δ / 2) ^ 2 ≤ r ^ 2)
+    (hm_lb : η / (8 * (K : ℝ) ^ 2) * r ≤ Real.tanh (δ / 2))
+    (hε_le : η / (2 * (K : ℝ) ^ 2) * r * (1 - r * Real.tanh (δ / 2)) *
+      (1 - Real.tanh (δ / 2) ^ 2) / 2 ≤ 1 / 12) :
+    let m := Real.tanh (δ / 2)
+    let Δ := 1 - r * m
+    let r' := r + η / (2 * (K : ℝ)) * Δ * m
+    let δ' := δ + η / (2 * (K : ℝ) ^ 2) * r * Δ * (1 - m ^ 2)
+    r₀ ^ 2 / 2 + (K : ℝ) / 3 * Real.sinh (δ' / 2) ^ 2 ≤ r' ^ 2 := by
+  intro m Δ r' δ'
+  have hKp : (0 : ℝ) < (K : ℝ) := Nat.cast_pos.mpr hK
+  have hsech_pos : 0 < 1 - m ^ 2 := by linarith only [hsech_lo]
+  set x := δ / 2
+  set dδ := η / (2 * (K : ℝ) ^ 2) * r * Δ * (1 - m ^ 2)
+  set ε := dδ / 2
+  have hx_pos : 0 < x := by dsimp only [x]; linarith only [hδ_pos]
+  have hdδ_pos : 0 < dδ := mul_pos (mul_pos (mul_pos (by positivity) hr_pos) hΔ_pos) hsech_pos
+  have hε_pos : 0 < ε := by dsimp only [ε]; linarith only [hdδ_pos]
+  have hadd : Real.sinh (δ' / 2) ^ 2 - Real.sinh x ^ 2 =
+      2 * Real.sinh x * Real.cosh x * (Real.cosh ε * Real.sinh ε) +
+      (Real.cosh x ^ 2 + Real.sinh x ^ 2) * Real.sinh ε ^ 2 := by
+    have hs_add : Real.sinh (δ' / 2) = Real.sinh x * Real.cosh ε + Real.cosh x * Real.sinh ε := by
+      rw [show δ' / 2 = x + ε by dsimp only [δ', dδ, x, ε]; ring]; exact Real.sinh_add x ε
+    rw [hs_add]; nlinarith only [Real.cosh_sq_sub_sinh_sq ε]
+  have hch_ε : Real.cosh ε ≤ 11 / 10 := by
+    have h1 := Real.exp_bound (show |ε| ≤ 1 by rw [abs_of_pos hε_pos]; linarith only [hε_le])
+      (n := 2) (by decide)
+    have h1' := (abs_le.mp h1).2
+    simp [Finset.sum_range_succ, Nat.factorial, abs_of_pos hε_pos] at h1'
+    have h2 := Real.exp_le_one_iff.mpr (show -ε ≤ 0 by linarith only [hε_pos])
+    rw [Real.cosh_eq]; nlinarith only [h1', h2, hε_pos, hε_le]
+  have hsh_ε : Real.sinh ε ≤ (11 / 10 : ℝ) * ε := by
+    have h1 := Real.exp_bound (show |ε| ≤ 1 by rw [abs_of_pos hε_pos]; linarith only [hε_le])
+      (n := 2) (by decide)
+    have h1' := (abs_le.mp h1).2
+    simp [Finset.sum_range_succ, Nat.factorial, abs_of_pos hε_pos] at h1'
+    have h2 := Real.add_one_le_exp (-ε)
+    rw [Real.sinh_eq]; nlinarith only [h1', h2, hε_pos, hε_le]
+  have hsech : 1 - m ^ 2 = 1 / Real.cosh x ^ 2 := by
+    dsimp only [m, x]; rw [Real.tanh_eq_sinh_div_cosh]; field_simp [(Real.cosh_pos _).ne']
+    linarith only [Real.cosh_sq_sub_sinh_sq (δ / 2)]
+  have ht1_val : 2 * Real.sinh x * Real.cosh x * ε = η / (2 * (K : ℝ) ^ 2) * r * Δ * m := by
+    dsimp only [ε, dδ]; rw [hsech, show m = Real.sinh x / Real.cosh x from Real.tanh_eq_sinh_div_cosh _]
+    field_simp [hKp.ne', (Real.cosh_pos x).ne']
+  have ht1_bd : (K : ℝ) / 3 * (2 * Real.sinh x * Real.cosh x * (Real.cosh ε * Real.sinh ε)) ≤
+      (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ * m) := by
+    have hcs : Real.cosh ε * Real.sinh ε ≤ (3 / 2 : ℝ) * ε := by
+      calc Real.cosh ε * Real.sinh ε
+          ≤ (11 / 10 : ℝ) * ((11 / 10 : ℝ) * ε) :=
+            mul_le_mul hch_ε hsh_ε (Real.sinh_nonneg_iff.mpr hε_pos.le) (by norm_num)
+        _ ≤ (3 / 2 : ℝ) * ε := by linarith only [hε_pos]
+    have hmul : (K : ℝ) / 3 * (2 * Real.sinh x * Real.cosh x * ((3 / 2 : ℝ) * ε)) =
+        (1 / 4 : ℝ) * (η / (K : ℝ) * r * Δ * m) := by
+      rw [show (K : ℝ) / 3 * (2 * Real.sinh x * Real.cosh x * ((3 / 2 : ℝ) * ε)) =
+          (K : ℝ) / 2 * (2 * Real.sinh x * Real.cosh x * ε) by ring, ht1_val]
+      field_simp [hKp.ne']; ring
+    have hstep1' : (K : ℝ) / 3 * (2 * Real.sinh x * Real.cosh x * (Real.cosh ε * Real.sinh ε)) ≤
+        (K : ℝ) / 3 * (2 * Real.sinh x * Real.cosh x * ((3 / 2 : ℝ) * ε)) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left hcs
+          (mul_nonneg (mul_nonneg (by norm_num) (Real.sinh_nonneg_iff.mpr hx_pos.le)) (Real.cosh_pos x).le))
+        (by positivity)
+    have hpos_rhs : 0 ≤ η / (K : ℝ) * r * Δ * m :=
+      mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hr_pos.le) hΔ_pos.le) hm_nn
+    linarith only [hstep1', hmul, hpos_rhs]
+  have ht2_bd : (K : ℝ) / 3 * ((Real.cosh x ^ 2 + Real.sinh x ^ 2) * Real.sinh ε ^ 2) ≤
+      (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ * m) := by
+    have hcs2 : Real.cosh x ^ 2 + Real.sinh x ^ 2 ≤ 2 * Real.cosh x ^ 2 := by
+      linarith only [Real.cosh_sq_sub_sinh_sq x]
+    have hsh2 : Real.sinh ε ^ 2 ≤ (3 / 2 : ℝ) * ε ^ 2 := by
+      have := pow_le_pow_left₀ (Real.sinh_nonneg_iff.mpr hε_pos.le) hsh_ε 2
+      nlinarith only [this, sq_nonneg ε]
+    have hprod : (K : ℝ) / 3 * (2 * Real.cosh x ^ 2 * ((3 / 2 : ℝ) * ε ^ 2)) =
+        (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ) * (η / (8 * (K : ℝ) ^ 2) * r) * (Δ * (1 - m ^ 2)) := by
+      dsimp only [ε, dδ]; rw [hsech]; field_simp [hKp.ne', (Real.cosh_pos x).ne']; ring
+    have hstep_b : (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ) * (η / (8 * (K : ℝ) ^ 2) * r) *
+          (Δ * (1 - m ^ 2)) ≤ (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ * m) := by
+      have h2 : Δ * (1 - m ^ 2) ≤ 1 := by
+        nlinarith only [hΔ_pos.le, hΔ_le1, hsech_pos.le, sq_nonneg m]
+      have h3 : (η / (8 * (K : ℝ) ^ 2) * r) * (Δ * (1 - m ^ 2)) ≤ m := by
+        calc (η / (8 * (K : ℝ) ^ 2) * r) * (Δ * (1 - m ^ 2))
+            ≤ (η / (8 * (K : ℝ) ^ 2) * r) * 1 :=
+              mul_le_mul_of_nonneg_left h2 (mul_nonneg (by positivity) hr_pos.le)
+          _ ≤ m := by linarith only [hm_lb]
+      rw [mul_assoc ((1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ))]
+      calc (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ) *
+            ((η / (8 * (K : ℝ) ^ 2) * r) * (Δ * (1 - m ^ 2)))
+          ≤ (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ) * m :=
+            mul_le_mul_of_nonneg_left h3
+              (mul_nonneg (by norm_num) (mul_nonneg (mul_nonneg (by positivity) hr_pos.le) hΔ_pos.le))
+        _ = (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ * m) := by ring
+    have hstep2' : (K : ℝ) / 3 * ((Real.cosh x ^ 2 + Real.sinh x ^ 2) * Real.sinh ε ^ 2) ≤
+        (K : ℝ) / 3 * (2 * Real.cosh x ^ 2 * ((3 / 2 : ℝ) * ε ^ 2)) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul hcs2 hsh2 (sq_nonneg _) (by positivity)) (by positivity)
+    linarith only [hstep2', hprod, hstep_b]
+  have hr_inc : η / (K : ℝ) * r * Δ * m ≤ r' ^ 2 - r ^ 2 := by
+    have heq_r : r' ^ 2 - r ^ 2 = η / (K : ℝ) * r * Δ * m + (η / (2 * (K : ℝ)) * Δ * m) ^ 2 := by
+      dsimp only [r']; field_simp [hKp.ne']; ring
+    linarith only [heq_r, sq_nonneg (η / (2 * (K : ℝ)) * Δ * m)]
+  have hsub_bd : (K : ℝ) / 3 * (Real.sinh (δ' / 2) ^ 2 - Real.sinh x ^ 2) ≤
+      η / (K : ℝ) * r * Δ * m := by rw [hadd, mul_add]; linarith only [ht1_bd, ht2_bd]
+  linarith only [hlo_c, hr_inc, hsub_bd]
+
 private lemma symMoE_step_inv {K : ℕ} (hK : 0 < K) {η r₀ r δ : ℝ}
     (hr₀ : 0 < r₀) (hr₀1 : r₀ ≤ 1) (hη : 0 < η)
     (hηr : η ≤ r₀ * (K : ℝ) / 32) (hη_div_K : η / (K : ℝ) ≤ 1 / 32)
@@ -929,7 +1039,7 @@ private lemma symMoE_step_inv {K : ℕ} (hK : 0 < K) {η r₀ r δ : ℝ}
       dsimp only [dr]
       have hdm1 : Δ * m ≤ 1 := by nlinarith only [hΔ_pos.le, hΔ_le1, hm_nn, hm_le]
       have h1 : η / (4 * (K : ℝ)) ≤ r := by
-        rw [div_le_iff₀ (by positivity)]; linarith only [hηr, hr_lo, hr₀, hKp]
+        rw [div_le_iff₀ (by positivity)]; nlinarith only [hηr, hr_lo, hr₀, hKp]
       have hprod_le : η / (4 * (K : ℝ)) * (Δ * m) ≤ r := by
         calc η / (4 * (K : ℝ)) * (Δ * m) ≤ η / (4 * (K : ℝ)) * 1 :=
               mul_le_mul_of_nonneg_left hdm1 (by positivity)
@@ -944,92 +1054,7 @@ private lemma symMoE_step_inv {K : ℕ} (hK : 0 < K) {η r₀ r δ : ℝ}
     have hr_diff : r' ^ 2 - r ^ 2 = η / (K : ℝ) * r * Δ * m + dr ^ 2 := by dsimp only [r', dr]; ring
     linarith only [hup_c, h4K_lb, hdom, hr_diff]
   have hlo'_c : r₀ ^ 2 / 2 + (K : ℝ) / 3 * Real.sinh (δ' / 2) ^ 2 ≤ r' ^ 2 := by
-    set x := δ / 2; set ε := dδ / 2
-    have hx_pos : 0 < x := by linarith only [hδ_pos]
-    have hε_pos : 0 < ε := by linarith only [hdδ_pos]
-    have hadd : Real.sinh (δ' / 2) ^ 2 - Real.sinh x ^ 2 =
-        2 * Real.sinh x * Real.cosh x * (Real.cosh ε * Real.sinh ε) +
-        (Real.cosh x ^ 2 + Real.sinh x ^ 2) * Real.sinh ε ^ 2 := by
-      have hs_add : Real.sinh (δ' / 2) = Real.sinh x * Real.cosh ε + Real.cosh x * Real.sinh ε := by
-        rw [show δ' / 2 = x + ε by dsimp only [δ', x, ε]; ring]; exact Real.sinh_add x ε
-      rw [hs_add]; nlinarith only [Real.cosh_sq_sub_sinh_sq ε]
-    have hch_ε : Real.cosh ε ≤ 11 / 10 := by
-      have h1 := Real.exp_bound (show |ε| ≤ 1 by rw [abs_of_pos hε_pos]; linarith only [hε_le])
-        (n := 2) (by decide)
-      have h1' := (abs_le.mp h1).2
-      simp [Finset.sum_range_succ, Nat.factorial, abs_of_pos hε_pos] at h1'
-      have h2 := Real.exp_le_one_iff.mpr (show -ε ≤ 0 by linarith only [hε_pos])
-      rw [Real.cosh_eq]; nlinarith only [h1', h2, hε_pos, hε_le]
-    have hsh_ε : Real.sinh ε ≤ (11 / 10 : ℝ) * ε := by
-      have h1 := Real.exp_bound (show |ε| ≤ 1 by rw [abs_of_pos hε_pos]; linarith only [hε_le])
-        (n := 2) (by decide)
-      have h1' := (abs_le.mp h1).2
-      simp [Finset.sum_range_succ, Nat.factorial, abs_of_pos hε_pos] at h1'
-      have h2 := Real.add_one_le_exp (-ε)
-      rw [Real.sinh_eq]; nlinarith only [h1', h2, hε_pos, hε_le]
-    have hsech : 1 - m ^ 2 = 1 / Real.cosh x ^ 2 := by
-      dsimp only [m, x]; rw [Real.tanh_eq_sinh_div_cosh]; field_simp [(Real.cosh_pos _).ne']
-      linarith only [Real.cosh_sq_sub_sinh_sq (δ / 2)]
-    have ht1_val : 2 * Real.sinh x * Real.cosh x * ε = η / (2 * (K : ℝ) ^ 2) * r * Δ * m := by
-      dsimp only [ε, dδ]; rw [hsech, show m = Real.sinh x / Real.cosh x from Real.tanh_eq_sinh_div_cosh _]
-      field_simp [hKp.ne', (Real.cosh_pos x).ne']; ring
-    have ht1_bd : (K : ℝ) / 3 * (2 * Real.sinh x * Real.cosh x * (Real.cosh ε * Real.sinh ε)) ≤
-        (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ * m) := by
-      have hcs : Real.cosh ε * Real.sinh ε ≤ (3 / 2 : ℝ) * ε := by
-        calc Real.cosh ε * Real.sinh ε
-            ≤ (11 / 10 : ℝ) * ((11 / 10 : ℝ) * ε) :=
-              mul_le_mul hch_ε hsh_ε (Real.sinh_nonneg_iff.mpr hε_pos.le) (by norm_num)
-          _ ≤ (3 / 2 : ℝ) * ε := by linarith only [hε_pos]
-      have hmul : (K : ℝ) / 3 * (2 * Real.sinh x * Real.cosh x * ((3 / 2 : ℝ) * ε)) =
-          (1 / 4 : ℝ) * (η / (K : ℝ) * r * Δ * m) := by
-        rw [show (K : ℝ) / 3 * (2 * Real.sinh x * Real.cosh x * ((3 / 2 : ℝ) * ε)) =
-            (K : ℝ) / 2 * (2 * Real.sinh x * Real.cosh x * ε) by ring, ht1_val]
-        field_simp [hKp.ne']; ring
-      have hstep1' : (K : ℝ) / 3 * (2 * Real.sinh x * Real.cosh x * (Real.cosh ε * Real.sinh ε)) ≤
-          (K : ℝ) / 3 * (2 * Real.sinh x * Real.cosh x * ((3 / 2 : ℝ) * ε)) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hcs
-            (mul_nonneg (mul_nonneg (by norm_num) (Real.sinh_nonneg_iff.mpr hx_pos.le)) (Real.cosh_pos x).le))
-          (by positivity)
-      have hpos_rhs : 0 ≤ η / (K : ℝ) * r * Δ * m :=
-        mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hr_pos.le) hΔ_pos.le) hm_nn
-      linarith only [hstep1', hmul, hpos_rhs]
-    have ht2_bd : (K : ℝ) / 3 * ((Real.cosh x ^ 2 + Real.sinh x ^ 2) * Real.sinh ε ^ 2) ≤
-        (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ * m) := by
-      have hcs2 : Real.cosh x ^ 2 + Real.sinh x ^ 2 ≤ 2 * Real.cosh x ^ 2 := by
-        linarith only [Real.cosh_sq_sub_sinh_sq x]
-      have hsh2 : Real.sinh ε ^ 2 ≤ (3 / 2 : ℝ) * ε ^ 2 := by
-        have := pow_le_pow_left₀ (Real.sinh_nonneg_iff.mpr hε_pos.le) hsh_ε 2
-        nlinarith only [this, sq_nonneg ε]
-      have hprod : (K : ℝ) / 3 * (2 * Real.cosh x ^ 2 * ((3 / 2 : ℝ) * ε ^ 2)) =
-          (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ) * (η / (8 * (K : ℝ) ^ 2) * r) * (Δ * (1 - m ^ 2)) := by
-        dsimp only [ε, dδ]; rw [hsech]; field_simp [hKp.ne', (Real.cosh_pos x).ne']; ring
-      have hstep_b : (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ) * (η / (8 * (K : ℝ) ^ 2) * r) *
-            (Δ * (1 - m ^ 2)) ≤ (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ * m) := by
-        have h2 : Δ * (1 - m ^ 2) ≤ 1 := by
-          nlinarith only [hΔ_pos.le, hΔ_le1, hsech_pos.le, sq_nonneg m]
-        have h3 : (η / (8 * (K : ℝ) ^ 2) * r) * (Δ * (1 - m ^ 2)) ≤ m := by
-          calc (η / (8 * (K : ℝ) ^ 2) * r) * (Δ * (1 - m ^ 2))
-              ≤ (η / (8 * (K : ℝ) ^ 2) * r) * 1 :=
-                mul_le_mul_of_nonneg_left h2 (mul_nonneg (by positivity) hr_pos.le)
-            _ ≤ m := by linarith only [hm_lb]
-        rw [mul_assoc ((1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ))]
-        calc (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ) *
-              ((η / (8 * (K : ℝ) ^ 2) * r) * (Δ * (1 - m ^ 2)))
-            ≤ (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ) * m :=
-              mul_le_mul_of_nonneg_left h3
-                (mul_nonneg (by norm_num) (mul_nonneg (mul_nonneg (by positivity) hr_pos.le) hΔ_pos.le))
-          _ = (1 / 2 : ℝ) * (η / (K : ℝ) * r * Δ * m) := by ring
-      have hstep2' : (K : ℝ) / 3 * ((Real.cosh x ^ 2 + Real.sinh x ^ 2) * Real.sinh ε ^ 2) ≤
-          (K : ℝ) / 3 * (2 * Real.cosh x ^ 2 * ((3 / 2 : ℝ) * ε ^ 2)) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul hcs2 hsh2 (sq_nonneg _) (by positivity)) (by positivity)
-      linarith only [hstep2', hprod, hstep_b]
-    have hr_inc : η / (K : ℝ) * r * Δ * m ≤ r' ^ 2 - r ^ 2 := by
-      dsimp only [r', dr]; nlinarith only [sq_nonneg (η / (2 * (K : ℝ)) * Δ * m)]
-    have hsub_bd : (K : ℝ) / 3 * (Real.sinh (δ' / 2) ^ 2 - Real.sinh x ^ 2) ≤
-        η / (K : ℝ) * r * Δ * m := by rw [hadd, mul_add]; linarith only [ht1_bd, ht2_bd]
-    linarith only [hlo_c, hr_inc, hsub_bd]
+    exact symMoE_step_lower hK hη hr_pos hδ_pos hm_nn hΔ_pos hΔ_le1 hsech_lo hlo_c hm_lb hε_le
   have hm'_le : m' ≤ 9 / 10 := by
     have hc' := Real.cosh_pos (δ' / 2)
     have hδ'_pos : 0 < δ' := by dsimp only [δ']; linarith only [hδ_pos, hdδ_pos]
@@ -1038,7 +1063,8 @@ private lemma symMoE_step_inv {K : ℕ} (hK : 0 < K) {η r₀ r δ : ℝ}
       exact div_nonneg (Real.sinh_nonneg_iff.mpr (by linarith only [hδ'_pos])) hc'.le
     have hm'_lt1 : m' < 1 := by
       dsimp only [m']; rw [Real.tanh_eq_sinh_div_cosh, div_lt_one hc']
-      nlinarith only [Real.cosh_sq_sub_sinh_sq (δ' / 2), hc', Real.sinh_nonneg_iff.mpr (show 0 ≤ δ' / 2 by linarith only [hδ'_pos])]
+      nlinarith only [Real.cosh_sq_sub_sinh_sq (δ' / 2), hc',
+        Real.sinh_nonneg_iff.mpr (show 0 ≤ δ' / 2 by linarith only [hδ'_pos])]
     have hsh' : Real.sinh (δ' / 2) ^ 2 = m' ^ 2 / (1 - m' ^ 2) := sinh_sq_eq_tanh_sq_div (δ' / 2)
     have hsech' : 0 < 1 - m' ^ 2 := by nlinarith only [hm'_nn, hm'_lt1]
     by_contra hgt; push_neg at hgt
@@ -1087,8 +1113,8 @@ private lemma symMoE_step_inv {K : ℕ} (hK : 0 < K) {η r₀ r δ : ℝ}
         linarith only [hrm]
       rw [h2, h3_eq]
       exact mul_le_mul_of_nonneg_right (h2_le.trans h3_lo) (by positivity)
-    have hsplit_r : η / (8 * (K : ℝ) ^ 2) * r' = η / (8 * (K : ℝ) ^ 2) * r + η / (8 * (K : ℝ) ^ 2) * dr := by
-      dsimp only [r', dr]; ring
+    have hsplit_r : η / (8 * (K : ℝ) ^ 2) * r' =
+        η / (8 * (K : ℝ) ^ 2) * r + η / (8 * (K : ℝ) ^ 2) * dr := by dsimp only [r', dr]; ring
     linarith only [hm_lb, hinc_m, hinc_r, hsplit_r]
   exact ⟨by dsimp only [r']; linarith only [hr_lo, hdr_nn],
     by dsimp only [δ']; linarith only [hδ_pos, hdδ_pos],
@@ -1178,9 +1204,11 @@ theorem symMoE_uncond_gd_global_linear_conv {K : ℕ} (hK : 0 < K) {s : Fin (2 *
     have hm_nn : 0 ≤ m := by
       dsimp only [m]; rw [Real.tanh_eq_sinh_div_cosh]
       exact div_nonneg (Real.sinh_nonneg_iff.mpr (by linarith)) (Real.cosh_pos _).le
+    have hr_pos : 0 < r := lt_of_lt_of_le hr₀ hr_lo
     have hsech_lo : 19 / 100 ≤ 1 - m ^ 2 := by nlinarith only [hm_nn, hm_le]
+    have hsech_nn : 0 ≤ 1 - m ^ 2 := by linarith only [hsech_lo]
     set dδ := η / (2 * (K : ℝ) ^ 2) * r * Δ * (1 - m ^ 2)
-    have hdδ_nn : 0 ≤ dδ := by positivity
+    have hdδ_nn : 0 ≤ dδ := mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hr_pos.le) hΔ_pos.le) hsech_nn
     have htb := tanh_sub_bounds (x := δ / 2) (y := (δ + dδ) / 2) (by linarith) (by linarith)
     set m' := Real.tanh ((δ + dδ) / 2)
     have hm'_le : m' ≤ 9 / 10 := (hinv (t + 1) (by omega)).2.2.2.2.2.2
@@ -1207,11 +1235,22 @@ theorem symMoE_uncond_gd_global_linear_conv {K : ℕ} (hK : 0 < K) {s : Fin (2 *
         _ = r * ((19 / 100 : ℝ) * (dδ / 2)) := by dsimp only [dδ]; ring
         _ ≤ r * (m' - m) := mul_le_mul_of_nonneg_left h1 (by linarith)
     change 1 - (r + η / (2 * (K : ℝ)) * Δ * m) * m' ≤ ρ * Δ
-    have hdrop : 0 ≤ η / (2 * (K : ℝ)) * Δ * m * m' := mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hΔ_pos.le) hm_nn) hm'_nn
+    have hdrop : 0 ≤ η / (2 * (K : ℝ)) * Δ * m * m' :=
+      mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hΔ_pos.le) hm_nn) hm'_nn
     have hρΔ : ρ * Δ = Δ - (1 / 120 : ℝ) * (η / (K : ℝ) ^ 2) * r₀ ^ 2 * Δ := by dsimp only [ρ]; ring
     linarith [hinc, hdrop, hρΔ,
       show 1 - (r + η / (2 * (K : ℝ)) * Δ * m) * m' =
         Δ - r * (m' - m) - η / (2 * (K : ℝ)) * Δ * m * m' by dsimp only [Δ]; ring]
+  have hpow_all : ∀ k : ℕ, 1 - (st (k + 1)).1 * Real.tanh ((st (k + 1)).2 / 2) ≤
+      ρ ^ k * (1 - (st 1).1 * Real.tanh ((st 1).2 / 2)) := by
+    intro k; induction k with
+    | zero => simp
+    | succ k ih =>
+      calc 1 - (st (k + 1 + 1)).1 * Real.tanh ((st (k + 1 + 1)).2 / 2)
+          ≤ ρ * (1 - (st (k + 1)).1 * Real.tanh ((st (k + 1)).2 / 2)) := hcontr (k + 1) (by omega)
+        _ ≤ ρ * (ρ ^ k * (1 - (st 1).1 * Real.tanh ((st 1).2 / 2))) :=
+            mul_le_mul_of_nonneg_left ih hρ_pos.le
+        _ = ρ ^ (k + 1) * (1 - (st 1).1 * Real.tanh ((st 1).2 / 2)) := by rw [pow_succ']; ring
   have hloss_bd : ∀ t : ℕ, 1 ≤ t →
       softMoELoss (symWg ((st t).2 / 2) (-((st t).2 / 2)) s) (symW (st t).1 s) s ≤
         ρ ^ (t - 1) * softMoELoss (symWg ((st 1).2 / 2) (-((st 1).2 / 2)) s) (symW (st 1).1 s) s := by
@@ -1224,15 +1263,7 @@ theorem symMoE_uncond_gd_global_linear_conv {K : ℕ} (hK : 0 < K) {s : Fin (2 *
     have hpow : 1 - (st t).1 * Real.tanh ((st t).2 / 2) ≤
         ρ ^ (t - 1) * (1 - (st 1).1 * Real.tanh ((st 1).2 / 2)) := by
       obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' ht
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        have hstep := hcontr (k + 1) (by omega)
-        calc 1 - (st (k + 1 + 1)).1 * Real.tanh ((st (k + 1 + 1)).2 / 2)
-            ≤ ρ * (1 - (st (k + 1)).1 * Real.tanh ((st (k + 1)).2 / 2)) := hstep
-          _ ≤ ρ * (ρ ^ k * (1 - (st 1).1 * Real.tanh ((st 1).2 / 2))) :=
-              mul_le_mul_of_nonneg_left (ih (by omega)) hρ_pos.le
-          _ = ρ ^ (k + 1) * (1 - (st 1).1 * Real.tanh ((st 1).2 / 2)) := by rw [pow_succ']; ring
+      simpa using hpow_all k
     have hΔt_nn : 0 ≤ 1 - (st t).1 * Real.tanh ((st t).2 / 2) := by linarith [(hinv t ht).2.2.1]
     have hsq : (1 - (st t).1 * Real.tanh ((st t).2 / 2)) ^ 2 ≤
         ρ ^ (t - 1) * (1 - (st 1).1 * Real.tanh ((st 1).2 / 2)) ^ 2 := by
