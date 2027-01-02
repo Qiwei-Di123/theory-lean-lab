@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `59ebf0f`, committed `2027-01-02 03:37:48 +0000`)
-- **Generated**: `2027-01-02 03:43 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 365 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `365` Lean files (`392,833` lines), **`2692`** public `theorem` declarations, **`1976`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=58 (Architecture) | `O`=66 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4b1f26c`, committed `2027-01-02 04:29:51 +0000`)
+- **Generated**: `2027-01-02 04:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 366 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `366` Lean files (`394,114` lines), **`2698`** public `theorem` declarations, **`1977`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=58 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=95
 
 ---
-## All 66 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 67 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -7255,5 +7255,116 @@ theorem o62_bc_adamw_witness :
     (∃ (g : (Fin 1 → ℝ) → Fin 1 → ℝ) (w₀ : Fin 1 → ℝ),
       (∀ i : Fin 1, |w₀ i| < 1) ∧
       1 < ((bcAdamWTraj (1 / 10) (99 / 100) 1 1 (1 / 100) g w₀ 2).w) 0)
+
+```
+
+### `O63` — O63 (`O-5` × `O-3` | `O46 × O62`): — Last-Iterate Linear Convergence of Kingma–Ba Bias-Corrected Stateful `AdamW`: — `(ε_a λ)`-Strong Convexity of `Ψ_{λ,ε_a}`, Box-Local `μ`-PL & S
+*File*: `TheoryLab/NNSubRiemannian/O63BiasCorrectedAdamWLastIterate.lean` (1281 lines | 6 theorems, 1 lemmas, 0 defs)
+
+```lean
+theorem adamwPsiDeriv_sub_linear_mono {lam εa x y : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hx : |x| < 1 / lam) (hy : |y| < 1 / lam) (hxy : x ≤ y) :
+    εa * lam * (y - x) ≤ adamwPsiDeriv lam εa y - adamwPsiDeriv lam εa x
+
+theorem adamwPsi_strongly_convex_lower {lam εa x y : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
+    (hx : |x| < 1 / lam) (hy : |y| < 1 / lam) :
+    adamwPsi lam εa x + adamwPsiDeriv lam εa x * (y - x) + (εa * lam / 2) * (y - x) ^ 2 ≤
+      adamwPsi lam εa y
+
+theorem adamwObj_pl_and_qg_of_strongly_convex {d : ℕ}
+    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
+    {lam εa μ : ℝ} {wStar : Fin d → ℝ}
+    (hμ : 0 < μ)
+    (hsc : ∀ w w', (∀ i, |w i| < 1 / lam) → (∀ i, |w' i| < 1 / lam) →
+      adamwObj L lam εa w + vecDot (adamwObjGrad g lam εa w) (w' - w) +
+        (μ / 2) * vecNormSq (w' - w) ≤ adamwObj L lam εa w')
+    (hwStar : ∀ i, |wStar i| < 1 / lam)
+    (hstat : adamwObjGrad g lam εa wStar = 0) :
+    (∀ w, (∀ i, |w i| < 1 / lam) → adamwObj L lam εa wStar ≤ adamwObj L lam εa w) ∧
+    (∀ w, (∀ i, |w i| < 1 / lam) →
+      (μ / 2) * vecNormSq (w - wStar) ≤ adamwObj L lam εa w - adamwObj L lam εa wStar) ∧
+    (∀ w, (∀ i, |w i| < 1 / lam) →
+      2 * μ * (adamwObj L lam εa w - adamwObj L lam εa wStar) ≤
+        vecNormSq (adamwObjGrad g lam εa w))
+
+theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
+    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
+    {β₁ β₂ lam εa G Lg μ ΦStar η : ℝ} {w₀ : Fin d → ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hlam : 0 < lam) (hεa : 0 < εa) (hG : 0 ≤ G) (hLg : 0 ≤ Lg) (hμ : 0 < μ)
+    (hL_nn : ∀ w, (∀ i, |w i| < 1 / lam) → 0 ≤ L w)
+    (hΦ_ge : ∀ w, (∀ i, |w i| < 1 / lam) → ΦStar ≤ adamwObj L lam εa w)
+    (hw₀ : ∀ i, |w₀ i| < 1 / lam)
+    (hη_pos : 0 < η) :
+    let Ecap := adamwObj L lam εa w₀ + 1
+    let R := adamwBarrierRadius lam εa Ecap
+    let R' := (R + 1 / lam) / 2
+    let LPhi := Lg + εa * lam / (1 - lam * R') ^ 2
+    let Bpsi := εa * lam * R / (1 - lam * R)
+    let Gmax := max G Bpsi
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let cs := εa ^ 3 / (Gmax + εa) ^ 2
+    let Kδ := 1 / cpsi + 1
+    let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+               48 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+    let α := min ((1 - β₁) / 3) (min ((1 - β₂) / 3) 1)
+    let ρ := max (1 - η * μ * cpsi / 2) (1 / (1 + α))
+    (∀ w w', (∀ i, |w i| ≤ R') → (∀ i, |w' i| ≤ R') →
+      L w' ≤ L w + vecDot (g w) (w' - w) + (Lg / 2) * vecNormSq (w' - w)) →
+    (∀ w, (∀ i, |w i| ≤ R') → ∀ i, |g w i| ≤ G) →
+    (∀ w w', (∀ i, |w i| ≤ R') → (∀ i, |w' i| ≤ R') →
+      vecNormSq (g w' - g w) ≤ Lg ^ 2 * vecNormSq (w' - w)) →
+    (∀ w, (∀ i, |w i| < R) →
+      2 * μ * (adamwObj L lam εa w - ΦStar) ≤ vecNormSq (adamwObjGrad g lam εa w)) →
+    η * (1 + G / εa) ≤ R' - R →
+    η * LPhi ≤ min 1 (cs / 4) →
+    4 * Cq * η ^ 2 ≤ min (cs / 4) Kδ →
+    η * μ * cpsi ≤ 2 →
+    let tr := bcAdamWTraj β₁ β₂ η lam εa g w₀
+    let Am := 6 * η * Kδ / (εa ^ 2 * (1 - β₁))
+    let Av := 6 * η * Kδ / (εa ^ 4 * (1 - β₂))
+    0 < ρ ∧ ρ < 1 ∧
+    (∀ t i, |(tr t).w i| < R) ∧
+    (∀ t, adamwObj L lam εa (tr t).w - ΦStar ≤ ρ ^ t * (adamwObj L lam εa w₀ - ΦStar)) ∧
+    (∀ t, vecNormSq (bcMHat β₁ tr (t + 1) - g (tr t).w) ≤
+      (1 / ((1 + α) * Am)) * ρ ^ (t + 1) * (adamwObj L lam εa w₀ - ΦStar)) ∧
+    (∀ t, vecNormSq (bcVHat β₂ tr (t + 1) - vecSq (g (tr t).w)) ≤
+      (1 / ((1 + α) * Av)) * ρ ^ (t + 1) * (adamwObj L lam εa w₀ - ΦStar)) ∧
+    Tendsto (fun t => adamwObj L lam εa (tr t).w) atTop (𝓝 ΦStar)
+
+theorem bcAdamW_non_pl_saddle_counterexample {β₁ β₂ η : ℝ} :
+    let L : (Fin 1 → ℝ) → ℝ := fun w => 1 + Real.cos (w 0)
+    let g : (Fin 1 → ℝ) → Fin 1 → ℝ := fun w _ => -Real.sin (w 0)
+    let tr := bcAdamWTraj β₁ β₂ η (1 / 10) 1 g 0
+    (∀ w, 0 ≤ L w) ∧
+    (∀ t, (tr t).w = 0 ∧ adamwObj L (1 / 10) 1 (tr t).w = 2) ∧
+    adamwObj L (1 / 10) 1 (fun _ => (2 : ℝ)) < 3 / 2
+
+theorem o63_last_iterate_linear_witness :
+    (let L : (Fin 2 → ℝ) → ℝ := fun w =>
+        (1 / 2 : ℝ) * ((2 * w 0 + w 1 - 3) ^ 2 + (w 0 + w 1 - 1) ^ 2)
+      let g : (Fin 2 → ℝ) → Fin 2 → ℝ := fun w =>
+        ![5 * w 0 + 3 * w 1 - 7, 3 * w 0 + 2 * w 1 - 4]
+      ∃ (wStar : Fin 2 → ℝ) (η ρ : ℝ),
+        (∀ i, |wStar i| < 2) ∧ adamwObjGrad g (1 / 2) 1 wStar = 0 ∧
+        0 < η ∧ 0 < ρ ∧ ρ < 1 ∧
+        let tr := bcAdamWTraj (1 / 2) (3 / 4) η (1 / 2) 1 g 0
+        (∀ t i, |(tr t).w i| < 2) ∧
+        (∀ t, vecNormSq ((tr t).w - wStar) ≤
+          4 * ρ ^ t * (adamwObj L (1 / 2) 1 0 - adamwObj L (1 / 2) 1 wStar)) ∧
+        Tendsto (fun t => (tr t).w) atTop (𝓝 wStar)) ∧
+    (let L : (Fin 1 → ℝ) → ℝ := fun w => 1 + (1 / 2 : ℝ) * w 0 ^ 2 + (1 / 2 : ℝ) * Real.sin (2 * w 0)
+      let g : (Fin 1 → ℝ) → Fin 1 → ℝ := fun w _ => w 0 + Real.cos (2 * w 0)
+      (deriv (fun z => z + Real.cos (2 * z)) (Real.pi / 4) = -1) ∧
+      ∃ (wStar : Fin 1 → ℝ) (η ρ : ℝ),
+        (∀ i, |wStar i| < 1) ∧ adamwObjGrad g 1 2 wStar = 0 ∧
+        0 < η ∧ 0 < ρ ∧ ρ < 1 ∧
+        let tr := bcAdamWTraj (1 / 2) (3 / 4) η 1 2 g 0
+        (∀ t, vecNormSq ((tr t).w - wStar) ≤
+          2 * ρ ^ t * (adamwObj L 1 2 0 - adamwObj L 1 2 wStar)) ∧
+        Tendsto (fun t => (tr t).w) atTop (𝓝 wStar)) ∧
+    (∀ t, (bcAdamWTraj (1 / 2) (3 / 4) (1 / 10) (1 / 10) 1
+        (fun w (_ : Fin 1) => -Real.sin (w 0)) 0 t).w = 0 ∧
+      adamwObj (fun w : Fin 1 → ℝ => 1 + Real.cos (w 0)) (1 / 10) 1 (fun _ => (2 : ℝ)) < 3 / 2)
 
 ```

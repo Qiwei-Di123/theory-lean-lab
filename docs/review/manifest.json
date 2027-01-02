@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "59ebf0f",
-  "commit_date": "2027-01-02 03:37:48 +0000",
-  "generated_at": "2027-01-02 03:43 UTC",
+  "commit_sha": "4b1f26c",
+  "commit_date": "2027-01-02 04:29:51 +0000",
+  "generated_at": "2027-01-02 04:36 UTC",
   "integrity_passed": true,
-  "total_lean_files": 365,
-  "total_lines": 392833,
-  "total_theorems": 2692,
-  "total_lemmas": 1976,
+  "total_lean_files": 366,
+  "total_lines": 394114,
+  "total_theorems": 2698,
+  "total_lemmas": 1977,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 58,
-    "O": 66,
+    "O": 67,
     "D": 60,
     "M": 55
   },
   "recent_modules": [
+    {
+      "id": "O63",
+      "title": "O63 (`O-5` × `O-3` | `O46 × O62`): — Last-Iterate Linear Convergence of Kingma–Ba Bias-Corrected Stateful `AdamW`: — `(ε_a λ)`-Strong Convexity of `Ψ_{λ,ε_a}`, Box-Local `μ`-PL & S",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/O63BiasCorrectedAdamWLastIterate.lean"
+    },
     {
       "id": "D58",
       "title": "D58 (`D-1` | `D38 × D40 × D41 × D50 × D52 × D56 × D57`): — Unconditional All-`K`, All-`α > 0`, All-`w₀ ≥ 0` Discrete Fixed-Step Gradient Descent: — Euler–Grönwall Shadowing, `D41` ",
@@ -71,26 +77,20 @@
       "title": "D56 (`D-1` | `D40 × D41 × D50 × D53 × D55`): — Unconditional All-`K` Staircase Global Forward-Time Picard–Lindelöf Well-Posedness, — `FULL_TARGET` Global Convergence from Zero, and",
       "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/D56AllKStaircaseGlobalWellPosed.lean"
-    },
-    {
-      "id": "M49",
-      "title": "M49 (`M-5` | `M46 × M47 × M48 × C01 × E12 × O-2`): — Exact 2D Unbalanced Factored Induction-Head Dynamics: 45° `(u, v)` Decoupling, — Universal Period-2 Balancing, Hyperbola EoS Lo",
-      "theorems": 9,
-      "file": "TheoryLab/NNSubRiemannian/M49FactoredUnbalancedEoSAndBalancing.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 231.2,
-      "est_tokens": 65757
+      "size_kb": 232.4,
+      "est_tokens": 66067
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 43.5,
-      "est_tokens": 11871
+      "size_kb": 42.0,
+      "est_tokens": 11452
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,8 +107,8 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 408.0,
-      "est_tokens": 110939
+      "size_kb": 414.2,
+      "est_tokens": 112614
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1589.4,
-      "est_tokens": 433298
+      "size_kb": 1595.5,
+      "est_tokens": 434972
     }
   }
 }
