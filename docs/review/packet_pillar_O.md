@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7994e74`, committed `2027-01-02 00:36:41 +0000`)
-- **Generated**: `2027-01-02 00:43 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9491eed`, committed `2027-01-02 01:10:27 +0000`)
+- **Generated**: `2027-01-02 01:16 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 362 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `362` Lean files (`387,319` lines), **`2668`** public `theorem` declarations, **`1955`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `362` Lean files (`387,347` lines), **`2668`** public `theorem` declarations, **`1955`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=57 (Architecture) | `O`=66 (Optimizers) | `D`=59 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=95
 
 ---
@@ -7092,11 +7092,11 @@ theorem o61_det_2x2_jordan_witness {T : ℕ} (hT : 0 < T) :
 ```
 
 ### `O62` — O62 (`O-5` × `O-3` | `O46 × O60`): — Kingma–Ba Bias-Corrected Stateful `AdamW`: Zero-Init-Bias Global Convergence on `RMSNorm_ε`, — `β₁ = β₂` Dimension-Free `(-1/λ, 1/λ)` Invarianc
-*File*: `TheoryLab/NNSubRiemannian/O62BiasCorrectedAdamW.lean` (987 lines | 8 theorems, 7 lemmas, 6 defs)
+*File*: `TheoryLab/NNSubRiemannian/O62BiasCorrectedAdamW.lean` (1015 lines | 8 theorems, 7 lemmas, 6 defs)
 
 ```lean
 theorem bcAdamW_zero_initial_bias {d : ℕ} {β₁ β₂ η lam εa : ℝ}
-    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1)
     (g : (Fin d → ℝ) → Fin d → ℝ) (w₀ : Fin d → ℝ) :
     let tr := bcAdamWTraj β₁ β₂ η lam εa g w₀
     bcMHat β₁ tr 1 = g w₀ ∧ bcVHat β₂ tr 1 = vecSq (g w₀)
@@ -7165,7 +7165,7 @@ theorem bcAdamW_nonlinear_global_convergence {d : ℕ}
       εa ^ 4 * Ecap / (2 * η * Kδ)) ∧
     (∀ T : ℕ, ∑ t ∈ Finset.range T,
         vecNormSq (bcAdamWExecDirAt β₁ β₂ lam εa t (tr t) (g (tr t).w)) ≤
-      (8 / (η * cpsi * εa ^ 2) + 2 / (η * Kδ)) * Ecap)
+      (8 / (η * cpsi * εa ^ 2) + 4 / (η * Kδ)) * Ecap)
 
 theorem bcAdamW_equal_beta_unit_step {d : ℕ} {β η lam εa : ℝ}
     (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hεa : 0 < εa)
@@ -7237,7 +7237,7 @@ theorem bcAdamW_rmsnormEps_exact_global_conv {d : ℕ} {εn εa lam β₁ β₂ 
       4 * Ecap / (η * cpsi * εa ^ 2)) ∧
     (∀ T : ℕ, ∑ t ∈ Finset.range T,
         vecNormSq (bcAdamWExecDirAt β₁ β₂ lam εa t (tr t) (rmsGrad εn yStar (tr t).w)) ≤
-      (8 / (η * cpsi * εa ^ 2) + 2 / (η * (1 / cpsi + 1))) * Ecap)
+      (8 / (η * cpsi * εa ^ 2) + 4 / (η * (1 / cpsi + 1))) * Ecap)
 
 theorem o62_bc_adamw_witness :
     let yStar : Fin 2 → ℝ := ![2, 1]

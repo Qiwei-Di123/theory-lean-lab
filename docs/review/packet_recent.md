@@ -20,14 +20,183 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `7994e74`, committed `2027-01-02 00:36:41 +0000`)
-- **Generated**: `2027-01-02 00:43 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9491eed`, committed `2027-01-02 01:10:27 +0000`)
+- **Generated**: `2027-01-02 01:16 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 362 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `362` Lean files (`387,319` lines), **`2668`** public `theorem` declarations, **`1955`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `362` Lean files (`387,347` lines), **`2668`** public `theorem` declarations, **`1955`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=57 (Architecture) | `O`=66 (Optimizers) | `D`=59 (Dynamics & Generalization) | `M`=54 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `O62` — O62 (`O-5` × `O-3` | `O46 × O60`): — Kingma–Ba Bias-Corrected Stateful `AdamW`: Zero-Init-Bias Global Convergence on `RMSNorm_ε`, — `β₁ = β₂` Dimension-Free `(-1/λ, 1/λ)` Invarianc
+*File*: `TheoryLab/NNSubRiemannian/O62BiasCorrectedAdamW.lean` (1015 lines | 8 theorems, 7 lemmas, 6 defs)
+
+**Definitions**: `bcGamma`, `bcAdamWStepAt`, `bcAdamWExecDirAt`, `bcAdamWTraj`, `bcMHat`, `bcVHat`
+
+```lean
+theorem bcAdamW_zero_initial_bias {d : ℕ} {β₁ β₂ η lam εa : ℝ}
+    (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1)
+    (g : (Fin d → ℝ) → Fin d → ℝ) (w₀ : Fin d → ℝ) :
+    let tr := bcAdamWTraj β₁ β₂ η lam εa g w₀
+    bcMHat β₁ tr 1 = g w₀ ∧ bcVHat β₂ tr 1 = vecSq (g w₀)
+
+theorem bcAdamW_mHat_vHat_recurrence {d : ℕ} {β₁ β₂ η lam εa : ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (g : (Fin d → ℝ) → Fin d → ℝ) (w₀ : Fin d → ℝ) (t : ℕ) (i : Fin d) :
+    let tr := bcAdamWTraj β₁ β₂ η lam εa g w₀
+    bcMHat β₁ tr (t + 1) i =
+      bcGamma β₁ t * bcMHat β₁ tr t i + (1 - bcGamma β₁ t) * g (tr t).w i ∧
+    bcVHat β₂ tr (t + 1) i =
+      bcGamma β₂ t * bcVHat β₂ tr t i + (1 - bcGamma β₂ t) * (g (tr t).w i) ^ 2
+
+theorem bcAdamW_nonlinear_global_convergence {d : ℕ}
+    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
+    {β₁ β₂ lam εa G Lg η : ℝ} {w₀ : Fin d → ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hlam : 0 < lam) (hεa : 0 < εa) (hG : 0 ≤ G) (hLg : 0 ≤ Lg)
+    (hL_nn : ∀ w, 0 ≤ L w)
+    (hL_smooth : ∀ w w', L w' ≤ L w + vecDot (g w) (w' - w) + (Lg / 2) * vecNormSq (w' - w))
+    (hg_bound : ∀ w i, |g w i| ≤ G)
+    (hg_lip : ∀ w w', vecNormSq (g w' - g w) ≤ Lg ^ 2 * vecNormSq (w' - w))
+    (hw₀ : ∀ i, |w₀ i| < 1 / lam)
+    (hη_pos : 0 < η)
+    (hη_step :
+      let Ecap := adamwObj L lam εa w₀ + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      η * (1 + G / εa) ≤ R' - R)
+    (hη_smooth :
+      let Ecap := adamwObj L lam εa w₀ + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      let LPhi := Lg + εa * lam / (1 - lam * R') ^ 2
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      η * LPhi ≤ min 1 (cs / 4))
+    (hη_ema :
+      let Ecap := adamwObj L lam εa w₀ + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let Bpsi := εa * lam * R / (1 - lam * R)
+      let Gmax := max G Bpsi
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+                 48 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+      2 * Cq * η ^ 2 ≤ min (cs / 4) Kδ) :
+    let Ecap := adamwObj L lam εa w₀ + 1
+    let R := adamwBarrierRadius lam εa Ecap
+    let Bpsi := εa * lam * R / (1 - lam * R)
+    let Gmax := max G Bpsi
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let Kδ := 1 / cpsi + 1
+    let tr := bcAdamWTraj β₁ β₂ η lam εa g w₀
+    (∀ t i, |((tr t).w) i| < R) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq (adamwObjGrad g lam εa (tr t).w) ≤
+      4 * Ecap / (η * cpsi)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (g (tr t).w i)) ≤
+      4 * Ecap / (η * cpsi * εa ^ 2)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq (bcMHat β₁ tr (t + 1) - g (tr t).w) ≤
+      εa ^ 2 * Ecap / (2 * η * Kδ)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T, vecNormSq (bcVHat β₂ tr (t + 1) - vecSq (g (tr t).w)) ≤
+      εa ^ 4 * Ecap / (2 * η * Kδ)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (bcAdamWExecDirAt β₁ β₂ lam εa t (tr t) (g (tr t).w)) ≤
+      (8 / (η * cpsi * εa ^ 2) + 4 / (η * Kδ)) * Ecap)
+
+theorem bcAdamW_equal_beta_unit_step {d : ℕ} {β η lam εa : ℝ}
+    (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hεa : 0 < εa)
+    (g : (Fin d → ℝ) → Fin d → ℝ) (w₀ : Fin d → ℝ) :
+    let tr := bcAdamWTraj β β η lam εa g w₀
+    ∀ t i, (bcMHat β tr t i) ^ 2 ≤ bcVHat β tr t i ∧
+      |bcMHat β tr t i| ≤ Real.sqrt (bcVHat β tr t i) ∧
+      |bcMHat β tr t i / (Real.sqrt (bcVHat β tr t i) + εa)| < 1
+
+theorem bcAdamW_equal_beta_box_invariant {d : ℕ} {β η lam εa : ℝ}
+    (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hlam : 0 < lam) (hεa : 0 < εa)
+    (hη_pos : 0 < η) (hη_lam : η * lam ≤ 1)
+    (g : (Fin d → ℝ) → Fin d → ℝ) {w₀ : Fin d → ℝ} (hw₀ : ∀ i, |w₀ i| < 1 / lam) :
+    ∀ t i, |((bcAdamWTraj β β η lam εa g w₀ t).w) i| < 1 / lam
+
+theorem bcAdamW_unequal_beta_spike_and_escape_counterexample :
+    let β₁ : ℝ := 1 / 10
+    let β₂ : ℝ := 99 / 100
+    let εa : ℝ := 1 / 100
+    let g : (Fin 1 → ℝ) → Fin 1 → ℝ := fun w _ => if (1 / 4 : ℝ) ≤ w 0 then 0 else -1
+    let w₀ : Fin 1 → ℝ := fun _ => 1 / 2
+    let tr := bcAdamWTraj β₁ β₂ 1 1 εa g w₀
+    (∀ i : Fin 1, |w₀ i| < 1 / (1 : ℝ)) ∧
+    (1 : ℝ) * 1 ≤ 1 ∧
+    (5 / 4 : ℝ) < |bcMHat β₁ tr 2 0| / Real.sqrt (bcVHat β₂ tr 2 0) ∧
+    (6 / 5 : ℝ) < |bcMHat β₁ tr 2 0 / (Real.sqrt (bcVHat β₂ tr 2 0) + εa)| ∧
+    1 / (1 : ℝ) < (tr 2).w 0
+
+theorem bcAdamW_rmsnormEps_exact_global_conv {d : ℕ} {εn εa lam β₁ β₂ η : ℝ}
+    {yStar w₀ : Fin d → ℝ}
+    (hd : 0 < d) (hεn : 0 < εn) (hεa : 0 < εa) (hlam : 0 < lam)
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hw₀ : ∀ i, |w₀ i| < 1 / lam)
+    (hη_pos : 0 < η)
+    (hη_step :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa w₀ + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      η * (1 + G / εa) ≤ (R + 1 / lam) / 2 - R)
+    (hη_smooth :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa w₀ + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let R' := (R + 1 / lam) / 2
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      η * (Lg + εa * lam / (1 - lam * R') ^ 2) ≤ min 1 ((εa ^ 3 / (Gmax + εa) ^ 2) / 4))
+    (hη_ema :
+      let Ecap := adamwObj (rmsLoss εn yStar) lam εa w₀ + 1
+      let R := adamwBarrierRadius lam εa Ecap
+      let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+      let Lg := (7 + 5 * ‖toEuc yStar‖ / Real.sqrt (d : ℝ)) / εn
+      let Gmax := max G (εa * lam * R / (1 - lam * R))
+      let cpsi := εa / (Gmax + εa) ^ 2
+      let cs := εa ^ 3 / (Gmax + εa) ^ 2
+      let Kδ := 1 / cpsi + 1
+      let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+                 48 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+      2 * Cq * η ^ 2 ≤ min (cs / 4) Kδ) :
+    let Ecap := adamwObj (rmsLoss εn yStar) lam εa w₀ + 1
+    let R := adamwBarrierRadius lam εa Ecap
+    let G := (Real.sqrt (d : ℝ) + ‖toEuc yStar‖) / Real.sqrt εn
+    let Gmax := max G (εa * lam * R / (1 - lam * R))
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let tr := bcAdamWTraj β₁ β₂ η lam εa (rmsGrad εn yStar) w₀
+    (∀ t i, |((tr t).w) i| < R) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (rmsGrad εn yStar (tr t).w i)) ≤
+      4 * Ecap / (η * cpsi * εa ^ 2)) ∧
+    (∀ T : ℕ, ∑ t ∈ Finset.range T,
+        vecNormSq (bcAdamWExecDirAt β₁ β₂ lam εa t (tr t) (rmsGrad εn yStar (tr t).w)) ≤
+      (8 / (η * cpsi * εa ^ 2) + 4 / (η * (1 / cpsi + 1))) * Ecap)
+
+theorem o62_bc_adamw_witness :
+    let yStar : Fin 2 → ℝ := ![2, 1]
+    (∃ η : ℝ, 0 < η ∧
+      let Ecap := adamwObj (rmsLoss 1 yStar) (1 / 2) 1 0 + 1
+      let R := adamwBarrierRadius (1 / 2) 1 Ecap
+      let tr := bcAdamWTraj (1 / 2) (3 / 4) η (1 / 2) 1 (rmsGrad 1 yStar) 0
+      R < 2 ∧
+      (∀ t i, |((tr t).w) i| < R) ∧
+      (∃ C : ℝ, 0 < C ∧ ∀ T : ℕ,
+        ∑ t ∈ Finset.range T,
+          vecNormSq (fun i => (1 / 2 : ℝ) * (tr t).w i + adamwShrink 1 (rmsGrad 1 yStar (tr t).w i)) ≤ C)) ∧
+    (∀ εa : ℝ, 0 < εa → ∀ η : ℝ, 0 < η → η ≤ 2 → ∀ t i,
+      |((bcAdamWTraj (1 / 2) (1 / 2) η (1 / 2) εa (rmsGrad 1 yStar) 0 t).w) i| < 2) ∧
+    (∃ (g : (Fin 1 → ℝ) → Fin 1 → ℝ) (w₀ : Fin 1 → ℝ),
+      (∀ i : Fin 1, |w₀ i| < 1) ∧
+      1 < ((bcAdamWTraj (1 / 10) (99 / 100) 1 1 (1 / 100) g w₀ 2).w) 0)
+
+```
 
 ### `D57` — D57 (`D-1` | `D38 × D40 × D41 × D50 × D53 × D55 × D56`): — Exact Hessian/Mirror-Descent Bregman Entropy Lyapunov for Arbitrary-Target `K`-Staircase Networks, — Unconditional Global
 *File*: `TheoryLab/NNSubRiemannian/D57StaircaseBregmanLyapunovGlobal.lean` (2027 lines | 14 theorems, 17 lemmas, 7 defs)
@@ -692,123 +861,5 @@ theorem d56_all_k_staircase_full_target_witness :
       (∀ i, w 0 i = 0) ∧
       (∀ t ≥ 0, HasDerivWithinAt w (stairField 5 (w t)) (Ici 0) t) ∧
       w (1 / 10) 4 ≤ 1 / 1048576)
-
-```
-
-### `M49` — M49 (`M-5` | `M46 × M47 × M48 × C01 × E12 × O-2`): — Exact 2D Unbalanced Factored Induction-Head Dynamics: 45° `(u, v)` Decoupling, — Universal Period-2 Balancing, Hyperbola EoS Lo
-*File*: `TheoryLab/NNSubRiemannian/M49FactoredUnbalancedEoSAndBalancing.lean` (1360 lines | 9 theorems, 5 lemmas, 3 defs)
-
-**Definitions**: `factoredUVStep`, `toUV`, `fromUV`
-
-```lean
-theorem factoredDup_uv_decoupling (p r η : ℝ) (st : ℝ × ℝ) :
-    let uv := toUV st
-    toUV (factoredDupGDStep p r η st) = factoredUVStep p r η uv ∧
-    st.1 * st.2 = (uv.1 ^ 2 - uv.2 ^ 2) / 4 ∧
-    st.1 ^ 2 - st.2 ^ 2 = uv.1 * uv.2 ∧
-    st.1 ^ 2 + st.2 ^ 2 = (uv.1 ^ 2 + uv.2 ^ 2) / 2
-
-theorem factoredDup_antibalanced_trap {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
-    (hη0 : 0 < η) (hη_hi : η < 2 / (p / (p + r))) (α₀ : ℝ) :
-    let π := p / (p + r)
-    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] (α₀, -α₀)
-    (∀ t : ℕ, (st t).1 = -(st t).2) ∧
-    Tendsto st atTop (𝓝 (0, 0)) ∧
-    (∀ t : ℕ, dupLogitCE p r 0 ≤ dupLogitCE p r ((st t).1 * (st t).2)) ∧
-    binEntropy π < dupLogitCE p r 0
-
-theorem factoredDup_no_unbalanced_period2_all_eta {p r η : ℝ} (hη : η ≠ 0) (st₀ : ℝ × ℝ)
-    (hper : (factoredDupGDStep p r η)^[2] st₀ = st₀) (hunbal : st₀.1 ^ 2 ≠ st₀.2 ^ 2) :
-    factoredDupGDStep p r η st₀ = st₀
-
-theorem factoredDup_periodic_must_be_balanced {p r η : ℝ} {k : ℕ} (hk : 0 < k) (st₀ : ℝ × ℝ)
-    (hper : (factoredDupGDStep p r η)^[k] st₀ = st₀)
-    (hbd : ∀ t < k,
-      let st := (factoredDupGDStep p r η)^[t] st₀
-      (η * (selSigmoid (st.1 * st.2) - p / (p + r))) ^ 2 < 2)
-    (hnonstat : ∃ t < k,
-      let st := (factoredDupGDStep p r η)^[t] st₀
-      η * (selSigmoid (st.1 * st.2) - p / (p + r)) ≠ 0) :
-    ∀ t : ℕ,
-      let st := (factoredDupGDStep p r η)^[t] st₀
-      st.1 ^ 2 = st.2 ^ 2
-
-theorem factoredDup_hyperbola_eos_threshold {p r η α w : ℝ} (hr : 0 < r) (hrp : r < p)
-    (heq : α * w = Real.log (p / r)) :
-    let π := p / (p + r)
-    let δs := Real.log (p / r)
-    let c := α ^ 2 - w ^ 2
-    let normFactor := Real.sqrt (c ^ 2 + 4 * δs ^ 2)
-    let ηc := fun imb : ℝ => 2 / (Real.sqrt (imb ^ 2 + 4 * δs ^ 2) * (π * (1 - π)))
-    let lamPerp := 1 - η * normFactor * (π * (1 - π))
-    factoredDupGDStep p r η (α, w) = (α, w) ∧
-    (∃ L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ),
-      HasFDerivAt (factoredDupGDStep p r η) L (α, w) ∧
-      L (α, -w) = (α, -w) ∧
-      L (w, α) = lamPerp • (w, α)) ∧
-    (|lamPerp| < 1 ↔ 0 < η ∧ η < ηc c) ∧
-    (c ≠ 0 → ηc c < ηc 0) ∧
-    Tendsto ηc atTop (𝓝 0)
-
-theorem factoredDup_period2_transverse_multiplier {p r η x₁ x₂ : ℝ}
-    (hx₁ : x₁ ≠ 0) (hf1 : factoredBalStep p r η x₁ = x₂)
-    (hf2 : factoredBalStep p r η x₂ = x₁) :
-    let g₁ := selSigmoid (x₁ ^ 2) - p / (p + r)
-    let g₂ := selSigmoid (x₂ ^ 2) - p / (p + r)
-    let df := fun x : ℝ => 1 - η * (selSigmoid (x ^ 2) - p / (p + r)) -
-      2 * η * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)))
-    let lamU := df x₁ * df x₂
-    let lamV := (1 + η * g₁) * (1 + η * g₂)
-    lamV = (1 - (η * g₁) ^ 2) * (1 - (η * g₂) ^ 2) ∧
-    lamV = 1 + 2 * η ^ 2 * (g₁ * g₂) ∧
-    HasFDerivAt ((factoredUVStep p r η)^[2])
-      ((lamU • ContinuousLinearMap.fst ℝ ℝ ℝ).prod (lamV • ContinuousLinearMap.snd ℝ ℝ ℝ))
-      (2 * x₁, 0) ∧
-    (g₁ * g₂ < 0 → -1 < η ^ 2 * (g₁ * g₂) → |lamV| < 1) ∧
-    (η ^ 2 * (g₁ * g₂) < -1 → lamV < -1)
-
-theorem m49_factored_2d_period2_attractor :
-    let T := factoredDupGDStep 3 1 (11 / 2)
-    let Tuv := factoredUVStep 3 1 (11 / 2)
-    let B₀ : Set (ℝ × ℝ) := Metric.closedBall ((155873 / 100000 : ℝ), (0 : ℝ)) (1 / 100)
-    ∃ αs α₁ : ℝ,
-      toUV (αs, αs) ∈ B₀ ∧
-      αs < α₁ ∧
-      T^[2] (αs, αs) = (αs, αs) ∧
-      T (αs, αs) = (α₁, α₁) ∧
-      binEntropy (3 / 4) < dupLogitCE 3 1 (αs * αs) ∧
-      binEntropy (3 / 4) < dupLogitCE 3 1 (α₁ * α₁) ∧
-      (∀ st₀ : ℝ × ℝ, toUV st₀ ∈ B₀ →
-        (∀ k : ℕ, dist (Tuv^[2 * k] (toUV st₀)) (toUV (αs, αs)) ≤
-          (7 / 10 : ℝ) ^ k * dist (toUV st₀) (toUV (αs, αs))) ∧
-        Tendsto (fun k => T^[2 * k] st₀) atTop (𝓝 (αs, αs)) ∧
-        Tendsto (fun k => T^[2 * k + 1] st₀) atTop (𝓝 (α₁, α₁)) ∧
-        Tendsto (fun t => (T^[t] st₀).1 - (T^[t] st₀).2) atTop (𝓝 0))
-
-theorem m49_factored_transverse_symmetry_breaking_witness :
-    let f := factoredBalStep 10 1 8
-    let g := fun x : ℝ => selSigmoid (x ^ 2) - 10 / 11
-    let df := fun x : ℝ => 1 - 8 * (selSigmoid (x ^ 2) - 10 / 11) -
-      16 * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)))
-    ∃ x₁ x₂ : ℝ,
-      7 / 10 < x₁ ∧ x₁ < 73 / 100 ∧
-      f x₁ = x₂ ∧ f x₂ = x₁ ∧
-      |df x₁ * df x₂| < 1 / 2 ∧
-      (1 + 8 * g x₁) * (1 + 8 * g x₂) < -3 / 2
-
-theorem m49_factored_unbalanced_eos_witness :
-    (∃ αs α₁ : ℝ, αs < α₁ ∧ (factoredDupGDStep 3 1 (11 / 2))^[2] (αs, αs) = (αs, αs) ∧
-      factoredDupGDStep 3 1 (11 / 2) (αs, αs) = (α₁, α₁)) ∧
-    (∃ x₁ x₂ : ℝ, 7 / 10 < x₁ ∧ x₁ < 73 / 100 ∧
-      factoredBalStep 10 1 8 x₁ = x₂ ∧ factoredBalStep 10 1 8 x₂ = x₁ ∧
-      (1 + 8 * (selSigmoid (x₁ ^ 2) - 10 / 11)) *
-        (1 + 8 * (selSigmoid (x₂ ^ 2) - 10 / 11)) < -3 / 2) ∧
-    (let ηc := fun c : ℝ =>
-      2 / (Real.sqrt (c ^ 2 + 4 * Real.log 3 ^ 2) * ((3 / 4 : ℝ) * (1 - 3 / 4)))
-     (4 : ℝ) < ηc 0 ∧ ηc (4 - Real.log 3 ^ 2 / 4) < 4) ∧
-    (Tendsto (fun t => (factoredDupGDStep 3 1 1)^[t] (1, -1)) atTop (𝓝 (0, 0)) ∧
-     ∀ t, dupLogitCE 3 1 0 ≤
-       dupLogitCE 3 1 (((factoredDupGDStep 3 1 1)^[t] (1, -1)).1 *
-         ((factoredDupGDStep 3 1 1)^[t] (1, -1)).2))
 
 ```
