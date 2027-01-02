@@ -975,11 +975,14 @@ theorem o63_last_iterate_linear_witness :
         have hwi : |w i| < 1 / (1 / 2 : ℝ) := by
           have h := lt_of_le_of_lt (abs_le.mpr (hw i (Set.mem_univ i))) hR0_lt2
           norm_num; exact h
-        have hc1 : ContinuousAt (adamwPsi (1 / 2) 1) (w i) :=
-          (hasDerivAt_adamwPsi (by norm_num : (0 : ℝ) < 1 / 2) one_pos hwi).continuousAt
-        have hc2 : ContinuousAt (fun p : Fin 2 → ℝ => p i) w := continuousAt_apply i w
-        exact (show ContinuousAt (fun p : Fin 2 → ℝ => adamwPsi (1 / 2) 1 (p i)) w from
-          Filter.Tendsto.comp hc1 hc2).continuousWithinAt
+        have hpos : 1 - (1 / 2 : ℝ) * |w i| ≠ 0 := by norm_num at hwi; linarith
+        have hpi : ContinuousAt (fun p : Fin 2 → ℝ => p i) w := continuousAt_apply i w
+        have habs : ContinuousAt (fun p : Fin 2 → ℝ => |p i|) w := hpi.abs
+        have harg : ContinuousAt (fun p : Fin 2 → ℝ => 1 - (1 / 2 : ℝ) * |p i|) w :=
+          continuousAt_const.sub (habs.const_mul (1 / 2 : ℝ))
+        have hlog : ContinuousAt (fun p : Fin 2 → ℝ => Real.log (1 - (1 / 2 : ℝ) * |p i|)) w :=
+          harg.log hpos
+        exact (((hlog.const_mul (-(1 / (1 / 2 : ℝ)))).sub habs).const_mul (1 : ℝ)).continuousWithinAt
     have hne : (Set.pi Set.univ fun _ : Fin 2 => Icc (-R0) R0).Nonempty :=
       ⟨0, fun _ _ => ⟨by simp; linarith, by simp; linarith⟩⟩
     obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
@@ -1162,11 +1165,14 @@ theorem o63_last_iterate_linear_witness :
         fun_prop
       · intro w hw
         have hwi : |w i| < 1 / 1 := lt_of_le_of_lt (abs_le.mpr (hw i (Set.mem_univ i))) (by norm_num; exact hR0_lt1)
-        have hc1 : ContinuousAt (adamwPsi 1 2) (w i) :=
-          (hasDerivAt_adamwPsi one_pos (by norm_num : (0 : ℝ) < 2) hwi).continuousAt
-        have hc2 : ContinuousAt (fun p : Fin 1 → ℝ => p i) w := continuousAt_apply i w
-        exact (show ContinuousAt (fun p : Fin 1 → ℝ => adamwPsi 1 2 (p i)) w from
-          Filter.Tendsto.comp hc1 hc2).continuousWithinAt
+        have hpos : 1 - (1 : ℝ) * |w i| ≠ 0 := by norm_num at hwi; linarith
+        have hpi : ContinuousAt (fun p : Fin 1 → ℝ => p i) w := continuousAt_apply i w
+        have habs : ContinuousAt (fun p : Fin 1 → ℝ => |p i|) w := hpi.abs
+        have harg : ContinuousAt (fun p : Fin 1 → ℝ => 1 - (1 : ℝ) * |p i|) w :=
+          continuousAt_const.sub (habs.const_mul (1 : ℝ))
+        have hlog : ContinuousAt (fun p : Fin 1 → ℝ => Real.log (1 - (1 : ℝ) * |p i|)) w :=
+          harg.log hpos
+        exact (((hlog.const_mul (-(1 / (1 : ℝ)))).sub habs).const_mul (2 : ℝ)).continuousWithinAt
     have hne : (Set.pi Set.univ fun _ : Fin 1 => Icc (-R0) R0).Nonempty :=
       ⟨0, fun _ _ => ⟨by simp; linarith, by simp; linarith⟩⟩
     obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
@@ -1174,7 +1180,7 @@ theorem o63_last_iterate_linear_witness :
       have hmin0 : adamwObj L 1 2 wStar ≤ adamwObj L 1 2 0 :=
         hwS_min (fun _ _ => ⟨by change -R0 ≤ (0 : ℝ); linarith, by change (0 : ℝ) ≤ R0; linarith⟩)
       have hpsi_le : adamwPsi 1 2 (wStar i) ≤ adamwObj L 1 2 wStar := by
-        simp only [adamwObj, Fin.sum_univ_one] at ⊢; fin_cases i; linarith [hL0 wStar]
+        simp only [adamwObj, Fin.sum_univ_one] at ⊢; fin_cases i; dsimp only []; linarith [hL0 wStar]
       by_contra hge; push_neg at hge
       have heq_abs : adamwPsi 1 2 (wStar i) = adamwPsi 1 2 |wStar i| := by unfold adamwPsi; simp
       have hmono := (adamwPsi_strictMonoOn one_pos (by norm_num : (0 : ℝ) < 2)).monotoneOn
