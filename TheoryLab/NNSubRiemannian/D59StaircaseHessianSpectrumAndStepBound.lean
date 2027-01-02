@@ -319,11 +319,11 @@ theorem hasDerivAt_stairNegGrad_at_one {K : ℕ} (δ : Fin K → ℝ) (i : Fin K
             by_cases hj : j.val ≤ m.val ∧ j ≠ i
             · have hf : (fun t : ℝ => if j.val ≤ m.val ∧ j ≠ i then 1 + t * δ j else 1) =
                   fun t : ℝ => 1 + t * δ j := funext fun _ => if_pos hj
-              rw [hf, if_pos hj]
+              dsimp only; rw [hf, if_pos hj]
               exact (((hasDerivAt_id (0 : ℝ)).mul_const (δ j)).const_add 1).congr_deriv (by ring)
             · have hf : (fun t : ℝ => if j.val ≤ m.val ∧ j ≠ i then 1 + t * δ j else 1) =
                   fun _ : ℝ => (1 : ℝ) := funext fun _ => if_neg hj
-              rw [hf, if_neg hj]
+              dsimp only; rw [hf, if_neg hj]
               exact hasDerivAt_const (0 : ℝ) (1 : ℝ))
         refine hd.congr_deriv ?_
         simp only [zero_mul, add_zero, ite_self, Finset.prod_const_one, smul_eq_mul, one_mul]
@@ -540,7 +540,8 @@ theorem stairEigVec_orth {K : ℕ} (j j' : Fin K) :
     have h1 : ∑ m ∈ Finset.range K,
         Real.cos (((m + 1 : ℕ) : ℝ) * (stairTheta K j - stairTheta K j')) = -(1 / 2 : ℝ) := by
       have h0 := sum_cos_roots_eq_neg_half K ((j.val : ℤ) - (j'.val : ℤ)) hdiff_ndvd
-      rw [← hdiff_ang] at h0
+      rw [show 2 * ((((j.val : ℤ) - (j'.val : ℤ) : ℤ) : ℝ)) * Real.pi / (2 * (K : ℝ) + 1) =
+        stairTheta K j - stairTheta K j' by unfold stairTheta; push_cast; ring] at h0
       exact h0
     rw [h1]; ring
 
@@ -657,7 +658,7 @@ private lemma sq_sum_le_card_mul_sum_sq_d59 {α : Type*} (s : Finset α) (f : α
           ring
   linarith
 
-private lemma one_sub_mul_le_pow_d59 {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (n : ℕ) :
+private lemma one_sub_mul_le_pow_d59 {x : ℝ} (_hx0 : 0 ≤ x) (hx1 : x ≤ 1) (n : ℕ) :
     1 - (n : ℝ) * x ≤ (1 - x) ^ n := by
   induction n with
   | zero => simp
@@ -711,7 +712,7 @@ theorem stairHess1_spectral_sandwich {K : ℕ} (hK : 0 < K) :
   have hmax_eq : lamMax = (4 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2)⁻¹ := by
     dsimp only [lamMax, stairEigVal, stairTheta]
     rw [show (2 * ((0 : ℕ) : ℝ) + 1) * Real.pi / (2 * (K : ℝ) + 1) / 2 =
-        Real.pi / (4 * (K : ℝ) + 2) by push_cast; ring]
+        Real.pi / (4 * (K : ℝ) + 2) by push_cast; field_simp [(by positivity : (2 * (K : ℝ) + 1) ≠ 0)]; ring]
   have hcos_lt : Real.cos (Real.pi / (2 * (K : ℝ) + 1)) < 1 := by
     have hpos : 0 < Real.pi / (2 * (K : ℝ) + 1) := by positivity
     have hlt : Real.pi / (2 * (K : ℝ) + 1) < Real.pi := by
@@ -719,7 +720,8 @@ theorem stairHess1_spectral_sandwich {K : ℕ} (hK : 0 < K) :
     exact lt_of_lt_of_le (Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl hlt.le hpos) (by simp)
   have hcos_pos : 0 < Real.cos (Real.pi / (2 * (K : ℝ) + 1)) :=
     Real.cos_pos_of_mem_Ioo ⟨by linarith [div_pos hpi (by positivity : (0 : ℝ) < 2 * K + 1)],
-      by rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; nlinarith [hpi, hKpos]⟩
+      by have hK1 : (1 : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK
+         rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; nlinarith [hpi, hK1]⟩
   have hmin_gt : 1 / 4 < lamMin := by
     rw [hmin_eq, one_div]
     exact inv_strictAnti₀ (by positivity) (by nlinarith)
@@ -764,7 +766,7 @@ theorem stairHess1_spectral_sandwich {K : ℕ} (hK : 0 < K) :
             Finset.card_bij (fun i _ => i.val)
               (fun i hi => Finset.mem_range.mpr (by dsimp only; have := (Finset.mem_filter.mp hi).2; omega))
               (fun _ _ _ _ h => Fin.ext h)
-              (fun n hn => ⟨⟨n, by rw [Finset.mem_range] at hn; omega⟩,
+              (fun n hn => ⟨⟨n, by rw [Finset.mem_range] at hn; have := m.isLt; omega⟩,
                 Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [Finset.mem_range] at hn; omega⟩, rfl⟩)]
           exact Finset.card_range _
         rw [hcard]; push_cast; ring
@@ -789,7 +791,8 @@ theorem stairHess1_spectral_sandwich {K : ℕ} (hK : 0 < K) :
       rw [hsq]; positivity
     have hquad : dotProduct u0 ((stairHess1 K).mulVec u0) = lamMax * ∑ i : Fin K, u0 i ^ 2 := by
       rw [stairHess1_mulVec_eigVec, dotProduct_smul, smul_eq_mul]
-      congr 1; simp only [dotProduct, sq]
+      congr 1; simp only [dotProduct]
+      exact Finset.sum_congr rfl fun _ _ => (sq _).symm
     have hcs : dotProduct u0 ((stairHess1 K).mulVec u0) ≤
         ((K : ℝ) * ((K : ℝ) + 1) / 2) * ∑ i : Fin K, u0 i ^ 2 := by
       rw [stairHess1_quad_eq_normSq_J]
@@ -804,7 +807,7 @@ theorem stairHess1_spectral_sandwich {K : ℕ} (hK : 0 < K) :
             Finset.card_bij (fun i _ => i.val)
               (fun i hi => Finset.mem_range.mpr (by dsimp only; have := (Finset.mem_filter.mp hi).2; omega))
               (fun _ _ _ _ h => Fin.ext h)
-              (fun n hn => ⟨⟨n, by rw [Finset.mem_range] at hn; omega⟩,
+              (fun n hn => ⟨⟨n, by rw [Finset.mem_range] at hn; have := m.isLt; omega⟩,
                 Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [Finset.mem_range] at hn; omega⟩, rfl⟩)]
           exact Finset.card_range _
         have hsub : ∑ i ∈ Finset.univ.filter (fun i : Fin K => i.val ≤ m.val), u0 i ^ 2 ≤
@@ -898,11 +901,9 @@ theorem staircase_gd_step_increase_of_gt_crit {K : ℕ} (hK : 0 < K) {η : ℝ}
         ((prefixProdW (fun i => 1 + ε * u0 i) m.val - 1) / ε) ^ 2) (𝓝[≠] 0) (𝓝 Q) := by
       simpa [Q, mul_assoc] using hs
     refine hs'.congr fun ε => ?_
-    unfold staircaseLoss
-    rw [show (1 / 2 : ℝ) * ∑ m : Fin K, (prefixProdW (fun i => 1 + ε * u0 i) m.val - 1) ^ 2 / ε ^ 2 =
-        (1 / 2 : ℝ) * ∑ m : Fin K, ((prefixProdW (fun i => 1 + ε * u0 i) m.val - 1) / ε) ^ 2 by
-      congr 1; exact Finset.sum_congr rfl fun m _ => by rw [div_pow]]
-    ring
+    simp only [staircaseLoss]
+    rw [mul_div_assoc, Finset.sum_div]
+    congr 1; exact Finset.sum_congr rfl fun m _ => by rw [div_pow]
   have hL1_lim : Tendsto (fun ε : ℝ =>
       staircaseLoss (fun _ => 1) (stairGDStep (fun _ => 1) η (fun i => 1 + ε * u0 i)) / ε ^ 2)
       (𝓝[≠] 0) (𝓝 ((1 - η * lamMax) ^ 2 * Q)) := by
@@ -935,7 +936,7 @@ theorem staircase_gd_step_increase_of_gt_crit {K : ℕ} (hK : 0 < K) {η : ℝ}
         have hs0 : stairGDStep (fun _ => 1) η (fun i => 1 + (0 : ℝ) * u0 i) = fun _ => 1 :=
           funext fun j => by rw [stairGDStep_apply]; simp [stairNegGrad_unit_one]
         rw [hs0, prefixProdW_one]
-      simp only [smul_eq_mul, inv_mul_eq_div, sub_zero, hstep0]
+      simp only [smul_eq_mul, inv_mul_eq_div, zero_add, hstep0]
     have hs := (tendsto_finset_sum Finset.univ fun m _ => hpm m).const_mul (1 / 2 : ℝ)
     have hval : (1 / 2 : ℝ) * ∑ m : Fin K, ((1 - η * lamMax) * (stairJ K).mulVec u0 m) ^ 2 =
         (1 - η * lamMax) ^ 2 * Q := by
@@ -959,7 +960,7 @@ theorem staircase_gd_step_increase_of_gt_crit {K : ℕ} (hK : 0 < K) {η : ℝ}
       refine (ht.pow 2).congr fun ε => ?_
       have h0 : stairGDStep (fun _ => 1) η (fun j => 1 + (0 : ℝ) * u0 j) i = 1 := by
         rw [stairGDStep_apply]; simp [stairNegGrad_unit_one]
-      simp only [smul_eq_mul, inv_mul_eq_div, sub_zero, h0]
+      simp only [smul_eq_mul, inv_mul_eq_div, zero_add, h0]
     have hs := tendsto_finset_sum Finset.univ fun i _ => hterm i
     have hval : ∑ i : Fin K, ((1 - η * lamMax) * u0 i) ^ 2 =
         (1 - η * lamMax) ^ 2 * ∑ i : Fin K, u0 i ^ 2 := by
@@ -1142,11 +1143,11 @@ private lemma stair_prod_line_derivs {K : ℕ} (w d : Fin K → ℝ) (m : Fin K)
           by_cases hj : j.val ≤ m.val ∧ j ≠ i
           · have hf : (fun τ : ℝ => if j.val ≤ m.val ∧ j ≠ i then ws τ j else 1) =
                 fun τ : ℝ => w j + τ * d j := funext fun _ => if_pos hj
-            rw [hf, if_pos hj]
+            dsimp only; rw [hf, if_pos hj]
             exact (((hasDerivAt_id s).mul_const (d j)).const_add (w j)).congr_deriv (by ring)
           · have hf : (fun τ : ℝ => if j.val ≤ m.val ∧ j ≠ i then ws τ j else 1) =
                 fun _ : ℝ => (1 : ℝ) := funext fun _ => if_neg hj
-            rw [hf, if_neg hj]
+            dsimp only; rw [hf, if_neg hj]
             exact hasDerivAt_const s (1 : ℝ))
       have hd_pe' : HasDerivAt (fun τ => prodExcept (ws τ) m.val i)
           (∑ j ∈ Finset.univ.erase i,
@@ -1249,7 +1250,7 @@ theorem staircase_unit_explicit_local_gd_conv {K : ℕ} (hK : 0 < K)
               exact if_neg (fun hle => hji (Fin.ext (by omega)))
             · intro h; exact absurd (Finset.mem_univ i) h
           rw [heq]; nlinarith [sq_nonneg (w i - 1)]
-      have hs := Finset.sum_le_sum fun i _ => hterm i
+      have hs := Finset.sum_le_sum (s := Finset.univ) fun i _ => hterm i
       rw [Finset.sum_add_distrib] at hs
       have hshift : ∑ i : Fin K, (if h : 0 < i.val then 3 * (prefixProdW w (i.val - 1) - 1) ^ 2 else 0) ≤
           ∑ m : Fin K, 3 * (prefixProdW w m.val - 1) ^ 2 := by
@@ -1398,6 +1399,8 @@ theorem staircase_unit_explicit_local_gd_conv {K : ℕ} (hK : 0 < K)
       have hpm0 := abs_le.mp (hp_abs m)
       have h8 : 1 / (8 * (K : ℝ)) ≤ 1 / 8 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
       rw [hprod_eq]
+      set p0 := prefixProdW w m.val
+      generalize hP_eq : ∏ j : Fin K, (if j.val ≤ m.val then ws s j / w j else 1) = P at hup hlo ⊢
       exact ⟨by nlinarith, by nlinarith⟩
     -- Now bound second derivative of φ(s) = staircaseLoss 1 (ws s) on [0, 1]
     let φ : ℝ → ℝ := fun s => staircaseLoss (fun _ => 1) (ws s)
@@ -1687,7 +1690,7 @@ theorem d59_staircase_spectral_witness :
       push_cast; ring
     rw [this, Real.sin_pi_div_six]; norm_num
   have hH2 : stairHess1 2 = ![![(2 : ℝ), 1], ![1, 1]] := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [stairHess1_apply] <;> norm_num
+    ext i j; fin_cases i <;> fin_cases j <;> simp [stairHess1_apply]
   have hsin_le_pow : ∀ x : ℝ, 0 ≤ x → x ≤ Real.pi →
       8 * Real.sin x ^ 2 ≤ 8 * x ^ 2 := fun x hx0 hxp => by
     have hs := Real.sin_le hx0
