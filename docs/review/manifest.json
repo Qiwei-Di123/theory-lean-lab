@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9157e1e",
-  "commit_date": "2027-01-02 03:17:29 +0000",
-  "generated_at": "2027-01-02 03:24 UTC",
+  "commit_sha": "59ebf0f",
+  "commit_date": "2027-01-02 03:37:48 +0000",
+  "generated_at": "2027-01-02 03:43 UTC",
   "integrity_passed": true,
-  "total_lean_files": 364,
-  "total_lines": 391522,
-  "total_theorems": 2681,
-  "total_lemmas": 1967,
+  "total_lean_files": 365,
+  "total_lines": 392833,
+  "total_theorems": 2692,
+  "total_lemmas": 1976,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 58,
     "O": 66,
-    "D": 59,
+    "D": 60,
     "M": 55
   },
   "recent_modules": [
+    {
+      "id": "D58",
+      "title": "D58 (`D-1` | `D38 × D40 × D41 × D50 × D52 × D56 × D57`): — Unconditional All-`K`, All-`α > 0`, All-`w₀ ≥ 0` Discrete Fixed-Step Gradient Descent: — Euler–Grönwall Shadowing, `D41` ",
+      "theorems": 11,
+      "file": "TheoryLab/NNSubRiemannian/D58StaircaseAllKDiscreteGlobal.lean"
+    },
     {
       "id": "M51",
       "title": "M51 (`M-5` | `M46 × M49 × M50 × O-2`): — Sharp `η = √2 / π` Imbalance-Decay Boundary, General Period-`(k+1)` `(-)(+)^k` Blowup Family, — Anti-Balanced `2 / π` Sharp Dichotomy, and ",
@@ -71,26 +77,20 @@
       "title": "M49 (`M-5` | `M46 × M47 × M48 × C01 × E12 × O-2`): — Exact 2D Unbalanced Factored Induction-Head Dynamics: 45° `(u, v)` Decoupling, — Universal Period-2 Balancing, Hyperbola EoS Lo",
       "theorems": 9,
       "file": "TheoryLab/NNSubRiemannian/M49FactoredUnbalancedEoSAndBalancing.lean"
-    },
-    {
-      "id": "A56",
-      "title": "A56 (`A-4` | `A48 × A53 × A54 × A55`): — Coupled 2D `SwiGLU` Period-2 Vieta Gate-Drift Reversal, Off-Diagonal Hessian EoS Shift, — and Strictly Attracting Coupled 2D Period-2 EoS L",
-      "theorems": 9,
-      "file": "TheoryLab/NNSubRiemannian/A56SwiGLUCoupledEoSCycle.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 229.1,
-      "est_tokens": 65235
+      "size_kb": 231.2,
+      "est_tokens": 65757
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 39.5,
-      "est_tokens": 10856
+      "size_kb": 43.5,
+      "est_tokens": 11871
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 298.5,
-      "est_tokens": 81001
+      "size_kb": 305.3,
+      "est_tokens": 82806
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1582.6,
-      "est_tokens": 431493
+      "size_kb": 1589.4,
+      "est_tokens": 433298
     }
   }
 }

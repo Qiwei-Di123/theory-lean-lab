@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9157e1e`, committed `2027-01-02 03:17:29 +0000`)
-- **Generated**: `2027-01-02 03:24 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 364 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `364` Lean files (`391,522` lines), **`2681`** public `theorem` declarations, **`1967`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=58 (Architecture) | `O`=66 (Optimizers) | `D`=59 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `59ebf0f`, committed `2027-01-02 03:37:48 +0000`)
+- **Generated**: `2027-01-02 03:43 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 365 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `365` Lean files (`392,833` lines), **`2692`** public `theorem` declarations, **`1976`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=58 (Architecture) | `O`=66 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=95
 
 ---
-## All 59 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
+## All 60 Modules in Pillar `D` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -5230,5 +5230,129 @@ theorem d57_bregman_global_witness :
            staircaseLoss (fun _ => 1) (w T₀) * Real.exp (-((t - T₀) / 72)))) ∧
     (∃ w₀ : Fin 2 → ℝ, (∀ i : Fin 2, stairNegGrad (fun _ => 1) w₀ i = 0) ∧
       staircaseLoss (fun _ => 1) w₀ = 1)
+
+```
+
+### `D58` — D58 (`D-1` | `D38 × D40 × D41 × D50 × D52 × D56 × D57`): — Unconditional All-`K`, All-`α > 0`, All-`w₀ ≥ 0` Discrete Fixed-Step Gradient Descent: — Euler–Grönwall Shadowing, `D41` 
+*File*: `TheoryLab/NNSubRiemannian/D58StaircaseAllKDiscreteGlobal.lean` (1311 lines | 11 theorems, 9 lemmas, 3 defs)
+
+```lean
+theorem hasDerivAt_staircaseLoss_line {K : ℕ} (α w d : Fin K → ℝ) (s : ℝ) :
+    HasDerivAt (fun τ => staircaseLoss α (w + τ • d))
+      (-(∑ i : Fin K, stairNegGrad α (w + s • d) i * d i)) s
+
+theorem staircaseLoss_gd_descent {K : ℕ} {α w : Fin K → ℝ} {R η : ℝ}
+    (hR : 1 ≤ R) (hη : 0 ≤ η)
+    (hw : w ∈ closedBall (0 : Fin K → ℝ) R)
+    (hstep : stairGDStep α η w ∈ closedBall (0 : Fin K → ℝ) R)
+    (hηL : η * (K : ℝ) * stairFieldALip α R ≤ 1) :
+    staircaseLoss α (stairGDStep α η w) ≤
+      staircaseLoss α w - (η / 2) * ∑ i : Fin K, stairNegGrad α w i ^ 2
+
+theorem staircase_sublevel_bounds {K : ℕ} {α w : Fin K → ℝ}
+    (hα : ∀ i : Fin K, 0 < α i)
+    (hL : staircaseLoss α w ≤ minAlpha α ^ 2 / 8) :
+    (∀ i : Fin K, α i / 2 ≤ prefixProdW w i.val ∧ prefixProdW w i.val ≤ (3 / 2) * α i) ∧
+    (∀ i : Fin K, targetW α i / 3 ≤ w i ∧ w i ≤ 3 * targetW α i)
+
+theorem staircase_arb_alpha_balance_pl {K : ℕ} {α w : Fin K → ℝ} {c B : ℝ}
+    (hc : 0 < c) (hB : 0 < B)
+    (hp : ∀ i : Fin K, c ≤ prefixProdW w i.val)
+    (hw : ∀ i : Fin K, |w i| ≤ B) :
+    (c ^ 2 / (2 * B ^ 2)) * staircaseLoss α w ≤ ∑ i : Fin K, stairNegGrad α w i ^ 2
+
+theorem staircase_sublevel_gd_geometric {K : ℕ} {α w₀ : Fin K → ℝ} {η : ℝ}
+    (hα : ∀ i : Fin K, 0 < α i)
+    (hL₀ : staircaseLoss α w₀ ≤ minAlpha α ^ 2 / 8)
+    (hη0 : 0 < η) :
+    let c := minAlpha α / 2
+    let B := max 1 (3 * maxTargetW α)
+    let R := B + max 1 (maxTargetW α)
+    let μ := c ^ 2 / (2 * B ^ 2)
+    η * stairFieldABound α R ≤ max 1 (maxTargetW α) →
+    η * (K : ℝ) * stairFieldALip α R ≤ 1 →
+    η * μ < 2 →
+    let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
+    (∀ n : ℕ, ∀ i : Fin K, targetW α i / 3 ≤ wn n i ∧ wn n i ≤ 3 * targetW α i) ∧
+    (∀ n : ℕ, staircaseLoss α (wn n) ≤ (1 - η * μ / 2) ^ n * staircaseLoss α w₀) ∧
+    Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
+    (∀ i : Fin K, Tendsto (fun n => wn n i) atTop (𝓝 (targetW α i)))
+
+theorem staircase_euler_shadowing {K : ℕ} {α : Fin K → ℝ} {wGF : ℝ → Fin K → ℝ}
+    {B T η : ℝ} (hB : 1 ≤ B) (hT : 0 ≤ T) (hη0 : 0 < η) (hη1 : η ≤ 1)
+    (hfd : ∀ t ≥ 0, HasDerivWithinAt wGF (stairNegGrad α (wGF t)) (Ici 0) t)
+    (hbd : ∀ t ≥ 0, wGF t ∈ closedBall (0 : Fin K → ℝ) B) :
+    let R := B + 1
+    let M := stairFieldABound α R
+    let L := stairFieldALip α R
+    (Real.exp (L * (T + 1)) - 1) * M * η ≤ 1 →
+    let N := Nat.ceil (T / η)
+    ∀ n ≤ N,
+      (stairGDStep α η)^[n] (wGF 0) ∈ closedBall (0 : Fin K → ℝ) R ∧
+      ‖(stairGDStep α η)^[n] (wGF 0) - wGF ((n : ℝ) * η)‖ ≤
+        (Real.exp (L * ((n : ℝ) * η)) - 1) * M * η
+
+theorem staircase_all_K_arb_alpha_gd_global_conv {K : ℕ}
+    {α : Fin K → ℝ} (hα : ∀ i : Fin K, 0 < α i)
+    {w₀ : Fin K → ℝ} (hw₀ : ∀ i : Fin K, 0 ≤ w₀ i) :
+    let c := minAlpha α / 2
+    let Bsub := max 1 (3 * maxTargetW α)
+    let μ := c ^ 2 / (2 * Bsub ^ 2)
+    ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
+      (∀ n : ℕ, ∀ i : Fin K, 0 ≤ wn n i) ∧
+      (∃ N₁ : ℕ,
+        (∀ n ≥ N₁, ∀ i : Fin K, targetW α i / 3 ≤ wn n i ∧ wn n i ≤ 3 * targetW α i) ∧
+        (∀ n ≥ N₁, staircaseLoss α (wn n) ≤
+          (1 - η * μ / 2) ^ (n - N₁) * staircaseLoss α (wn N₁))) ∧
+      Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
+      (∀ i : Fin K, Tendsto (fun n => wn n i) atTop (𝓝 (targetW α i)))
+
+theorem staircase_unit_gd_K_indep_rate {K : ℕ}
+    {w₀ : Fin K → ℝ} (hw₀ : ∀ i : Fin K, 0 ≤ w₀ i) :
+    let α : Fin K → ℝ := fun _ => 1
+    ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
+      (∀ n : ℕ, ∀ i : Fin K, 0 ≤ wn n i) ∧
+      (∃ N₁ : ℕ, ∀ n ≥ N₁, staircaseLoss α (wn n) ≤
+        (1 - η / 144) ^ (n - N₁) * staircaseLoss α (wn N₁)) ∧
+      Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
+      (∀ i : Fin K, Tendsto (fun n => wn n i) atTop (𝓝 1))
+
+theorem staircase_k1_gd_period2_and_blowup_counterexample :
+    let α : Fin 1 → ℝ := fun _ => 1
+    let w₀ : Fin 1 → ℝ := fun _ => 0
+    (∀ n : ℕ, (stairGDStep α 2)^[n] w₀ 0 = (if Even n then 0 else 2) ∧
+      staircaseLoss α ((stairGDStep α 2)^[n] w₀) = 1 / 2) ∧
+    (∀ n : ℕ, (stairGDStep α 3)^[n] w₀ 0 = 1 - (-2 : ℝ) ^ n) ∧
+    Tendsto (fun n : ℕ => staircaseLoss α ((stairGDStep α 3)^[n] w₀)) atTop atTop
+
+theorem staircase_k2_neg_saddle_gd_counterexample (η : ℝ) :
+    let α : Fin 2 → ℝ := fun _ => 1
+    let w₀ : Fin 2 → ℝ := ![0, -1]
+    (∀ n : ℕ, (stairGDStep α η)^[n] w₀ = w₀) ∧
+    (∀ n : ℕ, staircaseLoss α ((stairGDStep α η)^[n] w₀) = 1)
+
+theorem d58_all_k_discrete_gd_witness :
+    (∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      let wn := fun n : ℕ => (stairGDStep (fun _ : Fin 4 => (1 : ℝ)) η)^[n] 0
+      (∀ n : ℕ, ∀ i : Fin 4, 0 ≤ wn n i) ∧
+      (∃ N₁ : ℕ, ∀ n ≥ N₁, staircaseLoss (fun _ : Fin 4 => (1 : ℝ)) (wn n) ≤
+        (1 - η / 144) ^ (n - N₁) * staircaseLoss (fun _ : Fin 4 => (1 : ℝ)) (wn N₁)) ∧
+      Tendsto (fun n => staircaseLoss (fun _ : Fin 4 => (1 : ℝ)) (wn n)) atTop (𝓝 0) ∧
+      (∀ i : Fin 4, Tendsto (fun n => wn n i) atTop (𝓝 1))) ∧
+    (∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      let α : Fin 5 → ℝ := ![2, 1, 3, 3 / 2, 1]
+      let w₀ : Fin 5 → ℝ := ![0, 4, 0, 2, 0]
+      let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
+      (∀ n : ℕ, ∀ i : Fin 5, 0 ≤ wn n i) ∧
+      Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
+      (∀ i : Fin 5, Tendsto (fun n => wn n i) atTop (𝓝 ((![2, 1 / 2, 3, 1 / 2, 2 / 3] : Fin 5 → ℝ) i)))) ∧
+    (∀ n : ℕ, staircaseLoss (fun _ : Fin 1 => (1 : ℝ))
+      ((stairGDStep (fun _ : Fin 1 => (1 : ℝ)) 2)^[n] 0) = 1 / 2) ∧
+    Tendsto (fun n : ℕ => staircaseLoss (fun _ : Fin 1 => (1 : ℝ))
+      ((stairGDStep (fun _ : Fin 1 => (1 : ℝ)) 3)^[n] 0)) atTop atTop ∧
+    (∀ η : ℝ, ∀ n : ℕ, staircaseLoss (fun _ : Fin 2 => (1 : ℝ))
+      ((stairGDStep (fun _ : Fin 2 => (1 : ℝ)) η)^[n] ![0, -1]) = 1)
 
 ```
