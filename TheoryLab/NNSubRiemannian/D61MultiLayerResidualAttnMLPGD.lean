@@ -2494,9 +2494,14 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
             (1 - τ₂ ^ 2) * |dotProduct (g₁ - g₂) w₁| +
             (1 - τ₂ ^ 2) * |dotProduct g₂ (w₁ - w₂)| := by
           rw [hrew]
-          have := (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
-          simp only [abs_mul, abs_of_nonneg (one_sub_tanh_sq_nonneg _)] at this
-          exact this
+          have ha1 := abs_add_le
+            (((1 - τ₁ ^ 2) - (1 - τ₂ ^ 2)) * dotProduct g₁ w₁ + (1 - τ₂ ^ 2) * dotProduct (g₁ - g₂) w₁)
+            ((1 - τ₂ ^ 2) * dotProduct g₂ (w₁ - w₂))
+          have ha2 := abs_add_le
+            (((1 - τ₁ ^ 2) - (1 - τ₂ ^ 2)) * dotProduct g₁ w₁)
+            ((1 - τ₂ ^ 2) * dotProduct (g₁ - g₂) w₁)
+          simp only [abs_mul, abs_of_nonneg (one_sub_tanh_sq_nonneg _)] at ha1 ha2
+          linarith only [ha1, ha2]
         have h1_c : |(1 - τ₁ ^ 2) - (1 - τ₂ ^ 2)| * |dotProduct g₁ w₁| ≤
             (10 * Q * U ^ 3 * G) * resLayerNorm δ ℓ +
             (10 * Q ^ 2 * U ^ 2 * Bu * G * γ) * nδ := by
@@ -2914,9 +2919,10 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           u₁, u₂, g₁, g₂, q₁, q₂, kk₁, kk₂, τ₁, τ₂, w₁, w₂, c₁, c₂]; ring
       have htot_c : Cc * (Q * U ^ 2) + 3 * U * G * (Q * U * Bu + (U + Q * Bu) * U) ≤ Cp := by
         dsimp only [Cp]
-        have hnn1 : 0 ≤ (5 * Q * U ^ 3 + 5 * Q ^ 2 * U ^ 2 * Bu + 3 * U + 3 * Bu) * G :=
-          mul_nonneg (by linarith only [mul_nonneg hQpos.le (pow_nonneg hU.le 3),
-            mul_nonneg (mul_nonneg (sq_nonneg Q) (sq_nonneg U)) hBu_pos.le, hU.le, hBu_pos.le]) hGpos.le
+        have hnn1 : 0 ≤ (5 * Q * U ^ 3 + 5 * Q ^ 2 * U ^ 2 * Bu + 3 * U + 3 * Bu) * G := by
+          have ha : 0 ≤ Q * U ^ 3 := mul_nonneg hQpos.le (pow_nonneg hU.le 3)
+          have hb : 0 ≤ Q ^ 2 * U ^ 2 * Bu := mul_nonneg (mul_nonneg (sq_nonneg Q) (sq_nonneg U)) hBu_pos.le
+          exact mul_nonneg (by linarith only [ha, hb, hU.le, hBu_pos.le]) hGpos.le
         have hnn2 : 0 ≤ 2 * Bg * U := mul_nonneg (mul_nonneg (by norm_num) hBg_nn) hU.le
         linarith only [hnn1, hnn2,
           show Cc * (Q * U ^ 2) + 3 * U * G * (Q * U * Bu + (U + Q * Bu) * U) =
@@ -2941,9 +2947,10 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           u₁, u₂, g₁, g₂, q₁, q₂, kk₁, kk₂, τ₁, τ₂, w₁, w₂, c₁, c₂]; ring
       have htot_c : Cc * (Q * U ^ 2) + 3 * U * G * (Q * U * Bu + (U + Q * Bu) * U) ≤ Cp := by
         dsimp only [Cp]
-        have hnn1 : 0 ≤ (5 * Q * U ^ 3 + 5 * Q ^ 2 * U ^ 2 * Bu + 3 * U + 3 * Bu) * G :=
-          mul_nonneg (by linarith only [mul_nonneg hQpos.le (pow_nonneg hU.le 3),
-            mul_nonneg (mul_nonneg (sq_nonneg Q) (sq_nonneg U)) hBu_pos.le, hU.le, hBu_pos.le]) hGpos.le
+        have hnn1 : 0 ≤ (5 * Q * U ^ 3 + 5 * Q ^ 2 * U ^ 2 * Bu + 3 * U + 3 * Bu) * G := by
+          have ha : 0 ≤ Q * U ^ 3 := mul_nonneg hQpos.le (pow_nonneg hU.le 3)
+          have hb : 0 ≤ Q ^ 2 * U ^ 2 * Bu := mul_nonneg (mul_nonneg (sq_nonneg Q) (sq_nonneg U)) hBu_pos.le
+          exact mul_nonneg (by linarith only [ha, hb, hU.le, hBu_pos.le]) hGpos.le
         have hnn2 : 0 ≤ 2 * Bg * U := mul_nonneg (mul_nonneg (by norm_num) hBg_nn) hU.le
         linarith only [hnn1, hnn2,
           show Cc * (Q * U ^ 2) + 3 * U * G * (Q * U * Bu + (U + Q * Bu) * U) =
@@ -3366,7 +3373,7 @@ theorem resMatGD_zero_init_global_linear_conv {K L d : ℕ} (hK : 0 < K) (hL : 0
               have hsq_le : vecNorm (resAdj γ (traj n) v ystar L) ^ 2 ≤
                   ((1 - η * μ / 2) ^ n * vecNorm (v - ystar)) ^ 2 := by
                 have hpow : (1 - η * μ) ^ n ≤ ((1 - η * μ / 2) ^ n) ^ 2 := by
-                  rw [← pow_mul, mul_comm, pow_mul]
+                  rw [← pow_mul, mul_comm n 2, pow_mul]
                   exact pow_le_pow_left₀ (by linarith only [hημ])
                     (by nlinarith only [sq_nonneg (η * μ)]) n
                 calc vecNorm (resAdj γ (traj n) v ystar L) ^ 2
