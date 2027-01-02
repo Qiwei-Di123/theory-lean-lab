@@ -430,7 +430,7 @@ theorem stdGaussMeasure_any_abs_gt_le {k : ℕ} {M : ℝ} (hM : 0 ≤ M) :
       · intro h i; split_ifs with hij
         · subst hij; rcases lt_abs.mp h with h1 | h2
           · exact Or.inl h1
-          · exact Or.inr (by linarith)
+          · exact Or.inr (show z i < -M by linarith)
         · trivial
       · intro h; have hj := h j; simp only [↓reduceIte] at hj
         rcases hj with h1 | h2
@@ -448,7 +448,7 @@ theorem stdGaussMeasure_any_abs_gt_le {k : ℕ} {M : ℝ} (hM : 0 ≤ M) :
       rw [setIntegral_union hdisj measurableSet_Iio integrable_stdGaussPdf1.integrableOn
         integrable_stdGaussPdf1.integrableOn]
       linarith [setIntegral_Ioi_stdGaussPdf1_le hM, setIntegral_Iio_stdGaussPdf1_le hM]
-    · intro i _ hij; simp [S, hij, setIntegral_univ, integral_stdGaussPdf1]
+    · intro i _ hij; simp [S, hij, integral_stdGaussPdf1]
     · intro h; exact (h (Finset.mem_univ j)).elim
   have hunion : {z : Fin k → ℝ | ∃ j : Fin k, M < |z j|} =
       ⋃ j ∈ (Finset.univ : Finset (Fin k)), {z : Fin k → ℝ | M < |z j|} := by
@@ -501,7 +501,7 @@ theorem bcAdamW_gauss_hp_box_invariant {d T : ℕ}
     ext z; simp only [Set.mem_compl_iff, good, bad, Set.mem_setOf_eq, not_forall, not_le]
   have hgood_meas : MeasurableSet good := by
     have : good = Set.univ.pi fun _ : Fin (T * d) => Set.Icc (-M) M := by
-      ext z; simp [good, abs_le, Pi.le_def]
+      ext z; simp [good, abs_le, Pi.le_def, forall_and]
     rw [this]; exact MeasurableSet.univ_pi fun _ => measurableSet_Icc
   have hprob_good : 1 - 2 * ((T * d : ℕ) : ℝ) * Real.exp (-M ^ 2 / 2) ≤
       (stdGaussMeasure (T * d)).real good := by
@@ -544,9 +544,9 @@ theorem bcAdamW_gauss_hp_box_invariant {d T : ℕ}
     intro t ht i
     have h := hinv t ht i
     have hmeq : bcMHat β₁ (bcAdamWStochTraj β₁ β₂ η lam εa gClamp w₀ ωClamp) t i =
-        bcMHat β₁ (tr z) t i := by unfold bcMHat; rw [htr_eq t]
+        bcMHat β₁ (tr z) t i := by cases t <;> simp [bcMHat, htr_eq]
     have hveq : bcVHat β₂ (bcAdamWStochTraj β₁ β₂ η lam εa gClamp w₀ ωClamp) t i =
-        bcVHat β₂ (tr z) t i := by unfold bcVHat; rw [htr_eq t]
+        bcVHat β₂ (tr z) t i := by cases t <;> simp [bcVHat, htr_eq]
     rwa [htr_eq t, hmeq, hveq] at h
   exact hprob_good.trans (measureReal_mono hsub (measure_ne_top _ _))
 
@@ -687,7 +687,7 @@ lemma gaussBeta0Step_pair_eq {a σ εa : ℝ} (hεa : 0 < εa) :
       funext t
       have hodd : -adamwScalarDir εa (σ * t - a) = adamwScalarDir εa (a - σ * t) := by
         rw [← adamwScalarDir_odd]; congr 1; ring
-      rw [show σ * t + a = a + σ * t by ring, sub_eq_add_neg, add_mul, neg_mul, hodd]
+      rw [show σ * t + a = a + σ * t by ring, sub_eq_add_neg, add_mul, ← hodd]; ring
     rw [heq, integral_add h1 h2, hneg]; ring
   linarith
 
@@ -713,7 +713,7 @@ lemma gaussBeta0Step_pos {a σ εa : ℝ} (ha : 0 < a) (hεa : 0 < εa) :
     have hodd : -adamwScalarDir εa (σ * t - a) = adamwScalarDir εa (a - σ * t) := by
       rw [← adamwScalarDir_odd]; congr 1; ring
     dsimp only [Pi.add_apply]
-    rw [show σ * t + a = a + σ * t by ring, sub_eq_add_neg, add_mul, neg_mul, hodd]
+    rw [show σ * t + a = a + σ * t by ring, show a + -(σ * t) = a - σ * t by ring, ← hodd]; ring
   exact mul_pos (by norm_num) (integral_pos_of_all_pos hint hpos_pt)
 
 lemma gaussBeta0Step_strictMono {σ εa : ℝ} (hεa : 0 < εa) :
@@ -768,7 +768,7 @@ theorem gaussBeta0Step_le_div_sigma {a σ εa : ℝ} (hεa : 0 < εa) (ha0 : 0 �
     have hodd : -adamwScalarDir εa (σ * t - a) = adamwScalarDir εa (a - σ * t) := by
       rw [← adamwScalarDir_odd]; congr 1; ring
     dsimp only [F, Pi.add_apply]
-    rw [show σ * t + a = a + σ * t by ring, sub_eq_add_neg, add_mul, neg_mul, hodd]
+    rw [show σ * t + a = a + σ * t by ring, show a + -(σ * t) = a - σ * t by ring, ← hodd]; ring
   set c := 2 * εa / σ
   have hc_pos : 0 < c := by positivity
   have hpdf_le : ∀ t : ℝ, stdGaussPdf1 t ≤ (Real.sqrt (2 * Real.pi))⁻¹ := fun t => by
@@ -902,7 +902,7 @@ theorem tendsto_sigma_mul_gaussBetaInfStep (a εa : ℝ) :
   dsimp only; rw [hsq]
   have hden_pos : 0 < σ * Real.sqrt (a ^ 2 / σ ^ 2 + 1) + εa := by
     have h1 : 1 ≤ Real.sqrt (a ^ 2 / σ ^ 2 + 1) := by
-      simpa [Real.sqrt_one] using Real.sqrt_le_sqrt (show (1 : ℝ) ≤ a ^ 2 / σ ^ 2 + 1 by positivity)
+      simpa [Real.sqrt_one] using Real.sqrt_le_sqrt (show (1 : ℝ) ≤ a ^ 2 / σ ^ 2 + 1 by linarith [div_nonneg (sq_nonneg a) (sq_nonneg σ)])
     have h2 : 2 * |εa| + 1 ≤ σ := le_trans (le_max_right _ _) hσ
     nlinarith [neg_abs_le εa]
   field_simp [hσ_pos.ne', hden_pos.ne']
@@ -910,7 +910,7 @@ theorem tendsto_sigma_mul_gaussBetaInfStep (a εa : ℝ) :
 /-- Existence & uniqueness of the `β₁ = β₂ → 1⁻` Gaussian `AdamW` equilibrium `w_*(σ) ∈ (0, w*)`
 for `L(w) = ½ (w - w*)²` (`w* > 0, lam > 0, εa > 0, σ ≥ 0`). -/
 theorem gaussBetaInf_eq_exists_unique {wStar lam εa σ : ℝ}
-    (hwS : 0 < wStar) (hlam : 0 < lam) (hεa : 0 < εa) (hσ : 0 ≤ σ) :
+    (hwS : 0 < wStar) (hlam : 0 < lam) (hεa : 0 < εa) (_hσ : 0 ≤ σ) :
     ∃! w : ℝ, w ∈ Set.Ioo 0 wStar ∧ lam * w = gaussBetaInfStep (wStar - w) σ εa := by
   let h : ℝ → ℝ := fun w => lam * w - gaussBetaInfStep (wStar - w) σ εa
   have hcont : Continuous h :=
@@ -996,11 +996,15 @@ theorem gaussBetaInf_eq_strictAnti_in_sigma {wStar lam εa σ₁ σ₂ w₁ w₂
     set s2 := Real.sqrt ((wStar - w₂) ^ 2 + σ₂ ^ 2)
     have hsq : ((wStar - w₂) * s1) ^ 2 < ((wStar - w₁) * s2) ^ 2 := by
       rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
-      have hterm1 : 0 ≤ ((wStar - w₁) ^ 2 - (wStar - w₂) ^ 2) * σ₁ ^ 2 :=
-        mul_nonneg (by nlinarith [mul_nonneg ha2.le (sub_nonneg.mpr (show wStar - w₂ ≤ wStar - w₁ by linarith))]) (sq_nonneg σ₁)
+      have hterm1 : 0 ≤ ((wStar - w₁) ^ 2 - (wStar - w₂) ^ 2) * σ₂ ^ 2 :=
+        mul_nonneg (by nlinarith [mul_nonneg ha2.le (sub_nonneg.mpr (show wStar - w₂ ≤ wStar - w₁ by linarith))]) (sq_nonneg σ₂)
       have hterm2 : 0 < (wStar - w₂) ^ 2 * (σ₂ ^ 2 - σ₁ ^ 2) :=
         mul_pos (sq_pos_of_pos ha2) (by nlinarith)
-      nlinarith
+      have hident : (wStar - w₁) ^ 2 * ((wStar - w₂) ^ 2 + σ₂ ^ 2) -
+          (wStar - w₂) ^ 2 * ((wStar - w₁) ^ 2 + σ₁ ^ 2) =
+          ((wStar - w₁) ^ 2 - (wStar - w₂) ^ 2) * σ₂ ^ 2 +
+          (wStar - w₂) ^ 2 * (σ₂ ^ 2 - σ₁ ^ 2) := by ring
+      linarith
     have hs_lt : (wStar - w₂) * s1 < (wStar - w₁) * s2 := by
       nlinarith [mul_nonneg ha1.le (Real.sqrt_nonneg ((wStar - w₂) ^ 2 + σ₂ ^ 2)),
         mul_nonneg ha2.le (Real.sqrt_nonneg ((wStar - w₁) ^ 2 + σ₁ ^ 2))]
@@ -1124,16 +1128,19 @@ theorem o66_gaussian_unbounded_adamw_witness :
       (1 / 13 : ℝ) ≤ w10 ∧ w10 ≤ (1 / 12 : ℝ) ∧ w10 < w0) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro gSt ω t ht
-    simpa using bcAdamW_equal_beta_unbounded_barrier_invariant (d := 1) (T := 5)
+    have h := bcAdamW_equal_beta_unbounded_barrier_invariant (d := 1) (T := 5)
+      (β := 9 / 10) (η := 1) (lam := 1) (εa := 1 / 100)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       gSt (fun _ => by norm_num) ω t ht 0
+    norm_num at h ⊢; exact h
   · exact bcAdamW_unequal_beta_gauss_escape_pos_prob zero_lt_one
   · have h := stdGaussMeasure_any_abs_gt_le (k := 2) (M := 4) (by norm_num)
     simpa [show (-(4 : ℝ) ^ 2 / 2 : ℝ) = -8 by norm_num, show (2 * (2 : ℝ) : ℝ) = 4 by norm_num] using h
   · refine ⟨gaussBeta0Step_pos (by norm_num) (by norm_num), ?_⟩
-    simpa [show (1 / 10 : ℝ) / 10 = 1 / 100 by norm_num] using
-      gaussBeta0Step_le_div_sigma (a := 1 / 10) (σ := 10) (εa := 1)
-        (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    have h := gaussBeta0Step_le_div_sigma (a := 1 / 10) (σ := 10) (εa := 1)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    have heq : (1 / 10 : ℝ) / 10 = 1 / 100 := by norm_num
+    rwa [heq] at h
   · obtain ⟨w10, ⟨hw10_mem, hw10_eq⟩, _⟩ :=
       gaussBetaInf_eq_exists_unique (wStar := 1) (lam := 1) (εa := 1) (σ := 10)
         (by norm_num) (by norm_num) (by norm_num) (by norm_num)
