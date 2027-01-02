@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0302eec`, committed `2027-01-02 05:25:43 +0000`)
-- **Generated**: `2027-01-02 05:32 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 367 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `367` Lean files (`395,467` lines), **`2701`** public `theorem` declarations, **`1981`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3a88235`, committed `2027-01-02 06:02:10 +0000`)
+- **Generated**: `2027-01-02 06:08 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 368 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `368` Lean files (`396,933` lines), **`2708`** public `theorem` declarations, **`1981`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -148,7 +148,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`M-2`** | `M` | Representation-Space / Gram Closure & NFA (`M₁² = AGOP`) Beyond Linear | 🟡 PROTOTYPE | `M02, M05, M11, M31, M36` — exact linear closure (`C = 0 → M₁² = AGOP`, converse needs full row rank), nonlinear `σ''` obstruction, `M31` dynamic WD control, AND **`M36`** coercive energy bounds, exact cross-pattern imba… |
 | **`M-3`** | `M` | Multi-Timescale Fast-Slow Singular Perturbation & Adiabatic Fiber Reduction | ✅ SOLID conditional + 1 witness (🟡 PROTOTYPE architecture transfer) | `M03, M07, O37, D46` — Hilbert-space adiabatic trapping tube & `O(1/ε)` Tikhonov shadowing plus `O37` Stage 2 finite-step stochastic momentum-SGD fiber tracking discharged on a 3-parameter learned-rotation witness, AND `… |
 | **`M-4`** | `M` | Data–Capacity–Compute Macro Scaling Laws (`N, D, C` & Sample Complexity) | 🟡 PROTOTYPE | `M04, D05, M08–M10, M12, M13, M32, M42, M43` — scaling laws from prescribed spectra, `M32` 1D Haar/Sobolev emergence + systems overhead, **`M42` (`329` files, `4,145` decls, CI `53098636089`, `0` warnings)**: constructiv… |
-| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29, M34, M38, M40, M44, M45, M46, M47, M48, M49, M50, M51` — constructed ICL circuits, static depth separations, `M29` shared-prompt linear-attention meta-GD (`iclPopRisk < d/4 < d/2`), `M34` (`280` files, `3,077` decls) fresh-prompt **1-layer nonlinear softmax attention** associative-retrieval discovery, `M38` (`301` files, `3,523` decls) **2-layer causal induction heads** (1-layer barrier, `S_d` invariance, 3-stage emergence, global conv), `M40` (`321` files, `3,994` decls, `8066/8066` jobs, `137s` build, CI `53063943380`, `0` errors, `0` `sorry`, `33/33` axioms clean): multi-lag positional attention `a : Fin m → ℝ` (`a₀ ≥ a_Δ ⇒ g_W < 0, g_B < 0, g₀ < 0, g₀ < g_Δ`), sharp distractor counterexample (`a = ![0, log 10, 0] ⇒ g₂ < 0`), `C01` arbitrary-rank factored imbalance conservation, rank-1 factored zero-init saddle vs. asymmetric 3-stage global convergence (`100%` Top-1 for `t ≥ 2`, `mlPopCE → 0` via monotone `δ₃` margin), and duplicate-token Bayes floor `binEntropy π + KL` with `p > r` Top-1 transition, AND **`M44` (`336` files, `4,235` decls, `8081/8081` jobs, `10s` build, CI `53126168320`, `0` errors, `0` warnings, `0` `sorry`, `12/12` axioms clean)**: dynamic duplicate-token logit GD (`0 < η < 8`, global conv `δ_t → log(p/r)`, finite-time Top-1 flip), sharp balanced `η = 8` period-2 EoS cycle (`η > 8`), `C01` factored `(α, w)` hyperbola conservation, and `M > 0` distractor orthogonal split / no finite min / symmetric `O(1/t)` suppression for all `η > 0`; AND **`M45` (`340` files, `4,309` decls, `8085/8085` jobs, `37s` build, CI `53138047601`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: exact 2D `(a₁, a₂)` gradients & `(1/2)`-smoothness, global coupled asymmetric `p ≠ r, M > 0` GD conv & `O(1/(t+1))` margin/excess-risk rate for all `0 < η ≤ 2` & all `(a₁⁰, a₂⁰) ∈ ℝ²`, general `η_c = 2/(π(1-π))` EoS linear instability, & `factoredDup_zero_init_saddle`, AND **`M46`** (`344` files, `4,361` decls, `8089/8089` jobs, `40s` build, CI `53151472038`, `0` errors, `0` `sorry`, `13/13` axioms clean): exported `O(1/(t+1)²)` margin KL rate, sharp global asymmetric `p ≠ r` period-2 EoS `iff` (`η > 2/(π(1-π))`), `C01 × E12` factored arcsinh ODE `δ' = -√(c²+4δ²)(σ(δ)-π)` & global GF conv, balanced `Θ(log(1/r₀))` delay vs. unbalanced `O(1/|c|)` zero-saddle escape, discrete imbalance contraction `(1-(ηg)²)`, & factored balanced EoS `η_c = 1/(δ* π(1-π))` (`η = 6 < 32/3`) vs. global conv, **`M47`** (`348` files, `4,415` decls, `8093/8093` jobs, `7.7s` build, CI `53160991658`, `0` errors, `0` warnings in `M47`, `0` `sorry`, `4/4` axioms clean): global factored balanced period-2 EoS limit-cycle existence for all `0 < r < p` & `η > 1/(δ* π(1-π))` (`0 < x₁ < √δ* < x₂`, both losses `> binEntropy π`), exact factored-vs-unfactored EoS window for `p/r > e^{1/2}` (`p=3, r=1, η=6` witness), & conditional discrete imbalance non-increase envelope (`|η g_t| ≤ ρ < 1`), **`M48` (`352` files, `4,483` decls, `8097/8097` jobs, `9.2s` build, CI `53174742421`, `0` errors, `0` warnings in `M48`, `0` `sorry`, `8/8` axioms clean, `MINOR_DIFF`)**: odd sign-flip symmetry `f(-x) = -f(x)`, exact sub-threshold local stability `iff` (`|f'(√δ*)| < 1 ↔ η < η_c`) & super-attracting `η = 1/(2 δ* π(1-π))`, `D52`-reusing 2-branch horseshoe (`∀ σ : ℕ → Bool`), ALL minimal periods `k ≥ 1` (`0 < x ≤ x_hi`), pairwise-distinct Period-3 & `≥ b - a` branch divergence (`p=3, r=1, η=20` witness & `∀ 0 < r < p` `η ≥ η_chaos`), conditional `C01` geometric imbalance decay `(1 - c²)^t → 0` (`0 < c ≤ |η g_t| ≤ ρ < 1`), & super-critical `(η g)² > 2` sign-flip amplification (`4 → -21`); AND **`M49` (`356` files, `4,533` decls, `8101/8101` jobs, `109s` build, CI `53197386371`, `0` errors, `0` `sorry`, `14/14` axioms clean, `MINOR_DIFF`)**: exact 45° `(u, v) = (α+w, α-w)` decoupling (`u'=(1-ηg)u, v'=(1+ηg)v`), global anti-balanced trap (`0 < η < 2/π`, `α₀=-w₀ → (0,0)`), universal zero strict unbalanced period-2 orbits (`∀ η ≠ 0`) & `(ηg_t)² < 2` forced balancing for all periods `k ≥ 1`, hyperbola EoS threshold `|λ_⊥| < 1 ↔ 0 < η ∧ η < η_c(c)` (`c ≠ 0 ⇒ η_c(c) < η_c(0)`, `η_c → 0`), exact diagonal transverse multiplier `λ_v = (1-(ηg₁)²)(1-(ηg₂)²) = 1 + 2η² g₁ g₂`, local 2D Banach-attracting period-2 orbit (`p=3, r=1, η=11/2`, `ρ=7/10`, `α_t-w_t → 0`), & transverse symmetry-breaking saddle (`p=10, r=1, η=8`, `|λ_u|<1/2` yet `λ_v<-3/2`); AND **`M50` (`360` files, `4,590` decls, `8105/8105` jobs, `149s` build, CI `53219264344`, `0` errors, `0` warnings, `0` `sorry`, `10/10` axioms clean, `MINOR_DIFF`)**: exact `(δ, S, c)` closure, universal zero-logit escape (`δ₁ = η(π-1/2)(α₀+w₀)² > 0`), global step ordering `1/π < η_* < η_c(0)`, unconditional global 2D self-balancing convergence for all `0 < η ≤ 1/π` & `α₀+w₀ ≠ 0` (`|c_{t+1}| ≤ |c_t|`, `dupLogitCE → binEntropy π`), dynamic EoS cap `η ≤ η_c(c*)` under sharp `∀ t, α_t w_t ≠ δ*` (`(1000, log 3 / 1000)` fixed-point counterexample, `c* > 10^5, η_c(c*) < 1`), and exact critical imbalance blowup cone at `η_* = 1/√(π(1-π))` for `π > (5+√5)/10` (same-step-size separation at `p=3, r=1, η_*=4/√3`: `(1,1)` converges vs `(25,-5)` blows up with `dupLogitCE(δ_{2k}) → +∞`); AND **`M51` (`364` files, `4,661` decls, `8109/8109` jobs, `69s` build, CI `53240982793`, `0` errors, `0` `sorry`, `6/6` axioms clean, `MINOR_DIFF`)**: universal `√2/π` imbalance contraction (`0 < η ≤ √2/π ⇒ |c_{t+1}| ≤ |c_t|`, strict off `c_t = 0` & `δ_t = δ*`), sharp anti-balanced `2/π` dichotomy (`η = 2/π → (0,0)` vs `η > 2/π` geometric blowup), general period-`(k+1)` `(-)(+)^k` balance algebra (`μ_k² = (x²-1)(1-y²)^k`) & `∀ x > √2` large-`k` blowup cone (`√2/π_k < η_k < 2/π_k < η_*`), & same-parameter `p=5, r=1, η=2` 3-basin trichotomy (`(5/4,5/4)` conv, `(10,-10)` collapse, wedge `3/5 ≤ |u₀|/|v₀| ≤ 4/5` `(59/54)^t` blowup for `|u₀| ≥ U₀`); open: global `δ_t → δ*` conv for `1/π < η ≤ √2/π`, full finite-`|u₀|` basin map, global 2D period-2 families, general full-rank random matrix init `(W_Q, W_K, W_V, W_O)` & fresh-prompt out-of-context nonlinear regression. |
+| **`M-5`** | `M` | In-Context Learning (ICL) & Compositional / Hierarchical Data Structure | 🟡 PROTOTYPE | `M06, M08–M10, M13, M14, M29, M34, M38, M40, M44, M45, M46, M47, M48, M49, M50, M51, M52` — constructed ICL circuits, static depth separations, `M29` shared-prompt linear-attention meta-GD (`iclPopRisk < d/4 < d/2`), `M34` (`280` files, `3,077` decls) fresh-prompt **1-layer nonlinear softmax attention** associative-retrieval discovery, `M38` (`301` files, `3,523` decls) **2-layer causal induction heads** (1-layer barrier, `S_d` invariance, 3-stage emergence, global conv), `M40` (`321` files, `3,994` decls, `8066/8066` jobs, `137s` build, CI `53063943380`, `0` errors, `0` `sorry`, `33/33` axioms clean): multi-lag positional attention `a : Fin m → ℝ` (`a₀ ≥ a_Δ ⇒ g_W < 0, g_B < 0, g₀ < 0, g₀ < g_Δ`), sharp distractor counterexample (`a = ![0, log 10, 0] ⇒ g₂ < 0`), `C01` arbitrary-rank factored imbalance conservation, rank-1 factored zero-init saddle vs. asymmetric 3-stage global convergence (`100%` Top-1 for `t ≥ 2`, `mlPopCE → 0` via monotone `δ₃` margin), and duplicate-token Bayes floor `binEntropy π + KL` with `p > r` Top-1 transition, AND **`M44` (`336` files, `4,235` decls, `8081/8081` jobs, `10s` build, CI `53126168320`, `0` errors, `0` warnings, `0` `sorry`, `12/12` axioms clean)**: dynamic duplicate-token logit GD (`0 < η < 8`, global conv `δ_t → log(p/r)`, finite-time Top-1 flip), sharp balanced `η = 8` period-2 EoS cycle (`η > 8`), `C01` factored `(α, w)` hyperbola conservation, and `M > 0` distractor orthogonal split / no finite min / symmetric `O(1/t)` suppression for all `η > 0`; AND **`M45` (`340` files, `4,309` decls, `8085/8085` jobs, `37s` build, CI `53138047601`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: exact 2D `(a₁, a₂)` gradients & `(1/2)`-smoothness, global coupled asymmetric `p ≠ r, M > 0` GD conv & `O(1/(t+1))` margin/excess-risk rate for all `0 < η ≤ 2` & all `(a₁⁰, a₂⁰) ∈ ℝ²`, general `η_c = 2/(π(1-π))` EoS linear instability, & `factoredDup_zero_init_saddle`, AND **`M46`** (`344` files, `4,361` decls, `8089/8089` jobs, `40s` build, CI `53151472038`, `0` errors, `0` `sorry`, `13/13` axioms clean): exported `O(1/(t+1)²)` margin KL rate, sharp global asymmetric `p ≠ r` period-2 EoS `iff` (`η > 2/(π(1-π))`), `C01 × E12` factored arcsinh ODE `δ' = -√(c²+4δ²)(σ(δ)-π)` & global GF conv, balanced `Θ(log(1/r₀))` delay vs. unbalanced `O(1/|c|)` zero-saddle escape, discrete imbalance contraction `(1-(ηg)²)`, & factored balanced EoS `η_c = 1/(δ* π(1-π))` (`η = 6 < 32/3`) vs. global conv, **`M47`** (`348` files, `4,415` decls, `8093/8093` jobs, `7.7s` build, CI `53160991658`, `0` errors, `0` warnings in `M47`, `0` `sorry`, `4/4` axioms clean): global factored balanced period-2 EoS limit-cycle existence for all `0 < r < p` & `η > 1/(δ* π(1-π))` (`0 < x₁ < √δ* < x₂`, both losses `> binEntropy π`), exact factored-vs-unfactored EoS window for `p/r > e^{1/2}` (`p=3, r=1, η=6` witness), & conditional discrete imbalance non-increase envelope (`|η g_t| ≤ ρ < 1`), **`M48` (`352` files, `4,483` decls, `8097/8097` jobs, `9.2s` build, CI `53174742421`, `0` errors, `0` warnings in `M48`, `0` `sorry`, `8/8` axioms clean, `MINOR_DIFF`)**: odd sign-flip symmetry `f(-x) = -f(x)`, exact sub-threshold local stability `iff` (`|f'(√δ*)| < 1 ↔ η < η_c`) & super-attracting `η = 1/(2 δ* π(1-π))`, `D52`-reusing 2-branch horseshoe (`∀ σ : ℕ → Bool`), ALL minimal periods `k ≥ 1` (`0 < x ≤ x_hi`), pairwise-distinct Period-3 & `≥ b - a` branch divergence (`p=3, r=1, η=20` witness & `∀ 0 < r < p` `η ≥ η_chaos`), conditional `C01` geometric imbalance decay `(1 - c²)^t → 0` (`0 < c ≤ |η g_t| ≤ ρ < 1`), & super-critical `(η g)² > 2` sign-flip amplification (`4 → -21`); AND **`M49` (`356` files, `4,533` decls, `8101/8101` jobs, `109s` build, CI `53197386371`, `0` errors, `0` `sorry`, `14/14` axioms clean, `MINOR_DIFF`)**: exact 45° `(u, v) = (α+w, α-w)` decoupling (`u'=(1-ηg)u, v'=(1+ηg)v`), global anti-balanced trap (`0 < η < 2/π`, `α₀=-w₀ → (0,0)`), universal zero strict unbalanced period-2 orbits (`∀ η ≠ 0`) & `(ηg_t)² < 2` forced balancing for all periods `k ≥ 1`, hyperbola EoS threshold `|λ_⊥| < 1 ↔ 0 < η ∧ η < η_c(c)` (`c ≠ 0 ⇒ η_c(c) < η_c(0)`, `η_c → 0`), exact diagonal transverse multiplier `λ_v = (1-(ηg₁)²)(1-(ηg₂)²) = 1 + 2η² g₁ g₂`, local 2D Banach-attracting period-2 orbit (`p=3, r=1, η=11/2`, `ρ=7/10`, `α_t-w_t → 0`), & transverse symmetry-breaking saddle (`p=10, r=1, η=8`, `|λ_u|<1/2` yet `λ_v<-3/2`); AND **`M50` (`360` files, `4,590` decls, `8105/8105` jobs, `149s` build, CI `53219264344`, `0` errors, `0` warnings, `0` `sorry`, `10/10` axioms clean, `MINOR_DIFF`)**: exact `(δ, S, c)` closure, universal zero-logit escape (`δ₁ = η(π-1/2)(α₀+w₀)² > 0`), global step ordering `1/π < η_* < η_c(0)`, unconditional global 2D self-balancing convergence for all `0 < η ≤ 1/π` & `α₀+w₀ ≠ 0` (`|c_{t+1}| ≤ |c_t|`, `dupLogitCE → binEntropy π`), dynamic EoS cap `η ≤ η_c(c*)` under sharp `∀ t, α_t w_t ≠ δ*` (`(1000, log 3 / 1000)` fixed-point counterexample, `c* > 10^5, η_c(c*) < 1`), and exact critical imbalance blowup cone at `η_* = 1/√(π(1-π))` for `π > (5+√5)/10` (same-step-size separation at `p=3, r=1, η_*=4/√3`: `(1,1)` converges vs `(25,-5)` blows up with `dupLogitCE(δ_{2k}) → +∞`); AND **`M51` (`364` files, `4,661` decls, `8109/8109` jobs, `69s` build, CI `53240982793`, `0` errors, `0` `sorry`, `6/6` axioms clean, `MINOR_DIFF`)**: universal `√2/π` imbalance contraction (`0 < η ≤ √2/π ⇒ |c_{t+1}| ≤ |c_t|`, strict off `c_t = 0` & `δ_t = δ*`), sharp anti-balanced `2/π` dichotomy (`η = 2/π → (0,0)` vs `η > 2/π` geometric blowup), general period-`(k+1)` `(-)(+)^k` balance algebra (`μ_k² = (x²-1)(1-y²)^k`) & `∀ x > √2` large-`k` blowup cone (`√2/π_k < η_k < 2/π_k < η_*`), & same-parameter `p=5, r=1, η=2` 3-basin trichotomy (`(5/4,5/4)` conv, `(10,-10)` collapse, wedge `3/5 ≤ |u₀|/|v₀| ≤ 4/5` `(59/54)^t` blowup for `|u₀| ≥ U₀`); AND **`M52` (`368` files, `4,702` decls, `8113/8113` jobs, `27s` build, CI `53257554298`, `0` errors, `0` warnings, `0` info, `0` `sorry`, `7/7` axioms clean, `MINOR_DIFF`)**: closes `1/π < η ≤ √2/π` — universal explicit box invariance `max(|u_t|, |v_t| ) ≤ B`, near-balanced monotone step lemma (`0 ≤ d < log(p/r), v² ≤ 1/25`), complete global dichotomy for ALL `0 < η ≤ √2/π` (`∃ t₀, u_{t₀} = 0 → (0, 0)` vs global convergence `α_t w_t → log(p/r), dupLogitCE → binEntropy… |
 
 ### 6.2 Level 2+ Deep & Unexplored Frontiers (Open-Ended — Freely Extensible to `X-10+`!)
 
@@ -428,7 +428,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D57`** (14 thms): D57 (`D-1` | `D38 × D40 × D41 × D50 × D53 × D55 × D56`): — Exact Hessian/Mirror-Descent Bregman Entropy Lyapun…
 - **`D58`** (11 thms): D58 (`D-1` | `D38 × D40 × D41 × D50 × D52 × D56 × D57`): — Unconditional All-`K`, All-`α > 0`, All-`w₀ ≥ 0` Di…
 
-#### Macro Layer (`M`) — Macroscopic Effective Theory (55 core modules)
+#### Macro Layer (`M`) — Macroscopic Effective Theory (56 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 - **`M02`** (4 thms): M02 (Macroscopic Effective Theory 2): Representation-Space / Gram-Matrix Order-Parameter Closure
 - **`M03`** (3 thms): M03 (Macroscopic Effective Theory 3): Fast-Horizontal / Slow-Vertical Two-Timescale Fiber Dynamics
@@ -484,6 +484,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`M49`** (9 thms): M49 (`M-5` | `M46 × M47 × M48 × C01 × E12 × O-2`): — Exact 2D Unbalanced Factored Induction-Head Dynamics: 45°…
 - **`M50`** (10 thms): M50 (`M-5` | `M46 × M49 × C01 × O-2`): — Unconditional Global 2D Self-Balancing Convergence (`0 < η ≤ 1 / π`),…
 - **`M51`** (6 thms): M51 (`M-5` | `M46 × M49 × M50 × O-2`): — Sharp `η = √2 / π` Imbalance-Decay Boundary, General Period-`(k+1)` `…
+- **`M52`** (7 thms): M52 (`M-5` | `M46 × M49 × M50 × M51 × O-2`): — Complete Global Convergence & Exact `p / r = √2` Off-Manifold C…
 
 ### 📚 Shelf 2 — Supporting Math & Systems Library (46 unnumbered Support + 25 sealed `E` modules)
 - `TheoryLab/Support/` (46 unnumbered files: systems/serving accounting & classical math/CS utilities) + sealed linear matrix geometry `E01–E25` (25 files). Retained for `import` reuse (e.g., `BooleanFourierHypercontractivityAndArrow`, `SauerShelahGoldenThompsonAndBvN`); stripped of `A/O/D/M` numbers.
@@ -2069,6 +2070,97 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `M52` — M52 (`M-5` | `M46 × M49 × M50 × M51 × O-2`): — Complete Global Convergence & Exact `p / r = √2` Off-Manifold Collapse Dichotomy — for Factored Induction Heads Across ALL `0 < η ≤ √
+*File*: `TheoryLab/NNSubRiemannian/M52FactoredGlobalSqrt2DivPi.lean` (1466 lines | 7 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem factoredDup_sqrt2_div_pi_bounded {p r η : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r)))
+    (st₀ : ℝ × ℝ) :
+    let uv := fun t : ℕ => (factoredUVStep p r η)^[t] (toUV st₀)
+    let ds := Real.log (p / r)
+    let c0 := |st₀.1 ^ 2 - st₀.2 ^ 2|
+    let M1 := max (Real.sqrt (4 * ds + c0) + 1) (2 * Real.sqrt (c0 + 1))
+    let B := max (max |(toUV st₀).1| |(toUV st₀).2|) ((1 + Real.sqrt 2) * M1)
+    ∀ t : ℕ, max |(uv t).1| |(uv t).2| ≤ B
+
+theorem factoredDup_balanced_mono_lt {p r η d v : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r)))
+    (hd0 : 0 ≤ d) (hd_lt : d < Real.log (p / r)) (hv2 : v ^ 2 ≤ 1 / 25) :
+    let g := selSigmoid d - p / (p + r)
+    let d' := (1 - η * g) ^ 2 * d - η * g * v ^ 2
+    d ≤ d' ∧ (0 < d ∨ v ≠ 0 → d < d') ∧ d' < Real.log (p / r)
+
+theorem factoredDup_sqrt2_div_pi_pos_c_conv {p r η : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r)))
+    (st₀ : ℝ × ℝ)
+    (hc_pos : 0 < ⨅ t : ℕ, |((factoredDupGDStep p r η)^[t] st₀).1 ^ 2 -
+        ((factoredDupGDStep p r η)^[t] st₀).2 ^ 2|) :
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+    let π := p / (p + r)
+    let cInf := ⨅ t : ℕ, |(st t).1 ^ 2 - (st t).2 ^ 2|
+    ∃ stInf : ℝ × ℝ,
+      stInf.1 * stInf.2 = Real.log (p / r) ∧
+      |stInf.1 ^ 2 - stInf.2 ^ 2| = cInf ∧
+      Tendsto st atTop (𝓝 stInf) ∧
+      Tendsto (fun t : ℕ => (st t).1 * (st t).2) atTop (𝓝 (Real.log (p / r))) ∧
+      Tendsto (fun t : ℕ => dupLogitCE p r ((st t).1 * (st t).2)) atTop (𝓝 (binEntropy π))
+
+theorem factoredDup_sqrt2_div_pi_global_dichotomy {p r η : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r)))
+    (st₀ : ℝ × ℝ) :
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+    let π := p / (p + r)
+    (∃ t₀ : ℕ, (toUV (st t₀)).1 = 0) ∧
+      Tendsto st atTop (𝓝 (0, 0)) ∧
+      binEntropy π < dupLogitCE p r 0 ∨
+    (∀ t : ℕ, (toUV (st t)).1 ≠ 0) ∧
+      ∃ stInf : ℝ × ℝ,
+        stInf.1 * stInf.2 = Real.log (p / r) ∧
+        Tendsto st atTop (𝓝 stInf) ∧
+        Tendsto (fun t : ℕ => (st t).1 * (st t).2) atTop (𝓝 (Real.log (p / r))) ∧
+        Tendsto (fun t : ℕ => dupLogitCE p r ((st t).1 * (st t).2)) atTop (𝓝 (binEntropy π))
+
+theorem factoredDup_sqrt2_div_pi_p_ge_sqrt2_global_conv {p r η : ℝ}
+    (hr : 0 < r) (hrp : Real.sqrt 2 * r ≤ p)
+    (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r)))
+    (st₀ : ℝ × ℝ) (hu₀ : st₀.1 + st₀.2 ≠ 0) :
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+    let π := p / (p + r)
+    ∃ stInf : ℝ × ℝ,
+      stInf.1 * stInf.2 = Real.log (p / r) ∧
+      Tendsto st atTop (𝓝 stInf) ∧
+      Tendsto (fun t : ℕ => (st t).1 * (st t).2) atTop (𝓝 (Real.log (p / r))) ∧
+      Tendsto (fun t : ℕ => dupLogitCE p r ((st t).1 * (st t).2)) atTop (𝓝 (binEntropy π))
+
+theorem factoredDup_sqrt2_div_pi_off_manifold_collapse_counterexample {p r : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hplt : p < Real.sqrt 2 * r) :
+    let π := p / (p + r)
+    let η := Real.sqrt 2 / π
+    ∃ st₀ : ℝ × ℝ,
+      st₀.1 + st₀.2 ≠ 0 ∧
+      st₀.1 - st₀.2 ≠ 0 ∧
+      let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+      (toUV (st 1)).1 = 0 ∧
+      Tendsto st atTop (𝓝 (0, 0)) ∧
+      (∀ t : ℕ, 1 ≤ t → dupLogitCE p r 0 ≤ dupLogitCE p r ((st t).1 * (st t).2)) ∧
+      binEntropy π < dupLogitCE p r 0
+
+theorem m52_sqrt2_div_pi_global_and_collapse_witness :
+    (∀ st₀ : ℝ × ℝ, st₀.1 + st₀.2 ≠ 0 →
+      Tendsto (fun t : ℕ => ((factoredDupGDStep 3 1 (4 * Real.sqrt 2 / 3))^[t] st₀).1 *
+        ((factoredDupGDStep 3 1 (4 * Real.sqrt 2 / 3))^[t] st₀).2) atTop (𝓝 (Real.log 3)) ∧
+      Tendsto (fun t : ℕ => dupLogitCE 3 1
+        (((factoredDupGDStep 3 1 (4 * Real.sqrt 2 / 3))^[t] st₀).1 *
+          ((factoredDupGDStep 3 1 (4 * Real.sqrt 2 / 3))^[t] st₀).2)) atTop (𝓝 (binEntropy (3 / 4)))) ∧
+    (∃ st₀ : ℝ × ℝ,
+      st₀.1 + st₀.2 ≠ 0 ∧ st₀.1 - st₀.2 ≠ 0 ∧
+      (toUV ((factoredDupGDStep 6 5 (11 * Real.sqrt 2 / 6))^[1] st₀)).1 = 0 ∧
+      Tendsto (fun t : ℕ => (factoredDupGDStep 6 5 (11 * Real.sqrt 2 / 6))^[t] st₀) atTop (𝓝 (0, 0)) ∧
+      binEntropy (6 / 11) < dupLogitCE 6 5 0)
+
+```
+
 ### `A59` — A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attracting — Both-Sub-`1` Period-2 Limit Cycle (`η = 3/10`)
 *File*: `TheoryLab/NNSubRiemannian/A59SwiGLUSub1EoSCycleAndCeiling.lean` (1353 lines | 3 theorems, 4 lemmas, 4 defs)
 
@@ -2122,116 +2214,5 @@ theorem a59_swiglu_sub1_vs_super1_dichotomy_witness :
       1 < (3 / 5 : ℝ) * silu qStar.2 ∧
       1 < (3 / 5 : ℝ) * silu (condSelGDStep (3 / 5) qStar).2 ∧
       1 / 100 < condSelLoss qStar.1 qStar.2)
-
-```
-
-### `O63` — O63 (`O-5` × `O-3` | `O46 × O62`): — Last-Iterate Linear Convergence of Kingma–Ba Bias-Corrected Stateful `AdamW`: — `(ε_a λ)`-Strong Convexity of `Ψ_{λ,ε_a}`, Box-Local `μ`-PL & S
-*File*: `TheoryLab/NNSubRiemannian/O63BiasCorrectedAdamWLastIterate.lean` (1281 lines | 6 theorems, 1 lemmas, 0 defs)
-
-```lean
-theorem adamwPsiDeriv_sub_linear_mono {lam εa x y : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
-    (hx : |x| < 1 / lam) (hy : |y| < 1 / lam) (hxy : x ≤ y) :
-    εa * lam * (y - x) ≤ adamwPsiDeriv lam εa y - adamwPsiDeriv lam εa x
-
-theorem adamwPsi_strongly_convex_lower {lam εa x y : ℝ} (hlam : 0 < lam) (hεa : 0 < εa)
-    (hx : |x| < 1 / lam) (hy : |y| < 1 / lam) :
-    adamwPsi lam εa x + adamwPsiDeriv lam εa x * (y - x) + (εa * lam / 2) * (y - x) ^ 2 ≤
-      adamwPsi lam εa y
-
-theorem adamwObj_pl_and_qg_of_strongly_convex {d : ℕ}
-    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
-    {lam εa μ : ℝ} {wStar : Fin d → ℝ}
-    (hμ : 0 < μ)
-    (hsc : ∀ w w', (∀ i, |w i| < 1 / lam) → (∀ i, |w' i| < 1 / lam) →
-      adamwObj L lam εa w + vecDot (adamwObjGrad g lam εa w) (w' - w) +
-        (μ / 2) * vecNormSq (w' - w) ≤ adamwObj L lam εa w')
-    (hwStar : ∀ i, |wStar i| < 1 / lam)
-    (hstat : adamwObjGrad g lam εa wStar = 0) :
-    (∀ w, (∀ i, |w i| < 1 / lam) → adamwObj L lam εa wStar ≤ adamwObj L lam εa w) ∧
-    (∀ w, (∀ i, |w i| < 1 / lam) →
-      (μ / 2) * vecNormSq (w - wStar) ≤ adamwObj L lam εa w - adamwObj L lam εa wStar) ∧
-    (∀ w, (∀ i, |w i| < 1 / lam) →
-      2 * μ * (adamwObj L lam εa w - adamwObj L lam εa wStar) ≤
-        vecNormSq (adamwObjGrad g lam εa w))
-
-theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
-    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
-    {β₁ β₂ lam εa G Lg μ ΦStar η : ℝ} {w₀ : Fin d → ℝ}
-    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
-    (hlam : 0 < lam) (hεa : 0 < εa) (hG : 0 ≤ G) (hLg : 0 ≤ Lg) (hμ : 0 < μ)
-    (hL_nn : ∀ w, (∀ i, |w i| < 1 / lam) → 0 ≤ L w)
-    (hΦ_ge : ∀ w, (∀ i, |w i| < 1 / lam) → ΦStar ≤ adamwObj L lam εa w)
-    (hw₀ : ∀ i, |w₀ i| < 1 / lam)
-    (hη_pos : 0 < η) :
-    let Ecap := adamwObj L lam εa w₀ + 1
-    let R := adamwBarrierRadius lam εa Ecap
-    let R' := (R + 1 / lam) / 2
-    let LPhi := Lg + εa * lam / (1 - lam * R') ^ 2
-    let Bpsi := εa * lam * R / (1 - lam * R)
-    let Gmax := max G Bpsi
-    let cpsi := εa / (Gmax + εa) ^ 2
-    let cs := εa ^ 3 / (Gmax + εa) ^ 2
-    let Kδ := 1 / cpsi + 1
-    let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
-               48 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
-    let α := min ((1 - β₁) / 3) (min ((1 - β₂) / 3) 1)
-    let ρ := max (1 - η * μ * cpsi / 2) (1 / (1 + α))
-    (∀ w w', (∀ i, |w i| ≤ R') → (∀ i, |w' i| ≤ R') →
-      L w' ≤ L w + vecDot (g w) (w' - w) + (Lg / 2) * vecNormSq (w' - w)) →
-    (∀ w, (∀ i, |w i| ≤ R') → ∀ i, |g w i| ≤ G) →
-    (∀ w w', (∀ i, |w i| ≤ R') → (∀ i, |w' i| ≤ R') →
-      vecNormSq (g w' - g w) ≤ Lg ^ 2 * vecNormSq (w' - w)) →
-    (∀ w, (∀ i, |w i| < R) →
-      2 * μ * (adamwObj L lam εa w - ΦStar) ≤ vecNormSq (adamwObjGrad g lam εa w)) →
-    η * (1 + G / εa) ≤ R' - R →
-    η * LPhi ≤ min 1 (cs / 4) →
-    4 * Cq * η ^ 2 ≤ min (cs / 4) Kδ →
-    η * μ * cpsi ≤ 2 →
-    let tr := bcAdamWTraj β₁ β₂ η lam εa g w₀
-    let Am := 6 * η * Kδ / (εa ^ 2 * (1 - β₁))
-    let Av := 6 * η * Kδ / (εa ^ 4 * (1 - β₂))
-    0 < ρ ∧ ρ < 1 ∧
-    (∀ t i, |(tr t).w i| < R) ∧
-    (∀ t, adamwObj L lam εa (tr t).w - ΦStar ≤ ρ ^ t * (adamwObj L lam εa w₀ - ΦStar)) ∧
-    (∀ t, vecNormSq (bcMHat β₁ tr (t + 1) - g (tr t).w) ≤
-      (1 / ((1 + α) * Am)) * ρ ^ (t + 1) * (adamwObj L lam εa w₀ - ΦStar)) ∧
-    (∀ t, vecNormSq (bcVHat β₂ tr (t + 1) - vecSq (g (tr t).w)) ≤
-      (1 / ((1 + α) * Av)) * ρ ^ (t + 1) * (adamwObj L lam εa w₀ - ΦStar)) ∧
-    Tendsto (fun t => adamwObj L lam εa (tr t).w) atTop (𝓝 ΦStar)
-
-theorem bcAdamW_non_pl_saddle_counterexample {β₁ β₂ η : ℝ} :
-    let L : (Fin 1 → ℝ) → ℝ := fun w => 1 + Real.cos (w 0)
-    let g : (Fin 1 → ℝ) → Fin 1 → ℝ := fun w _ => -Real.sin (w 0)
-    let tr := bcAdamWTraj β₁ β₂ η (1 / 10) 1 g 0
-    (∀ w, 0 ≤ L w) ∧
-    (∀ t, (tr t).w = 0 ∧ adamwObj L (1 / 10) 1 (tr t).w = 2) ∧
-    adamwObj L (1 / 10) 1 (fun _ => (2 : ℝ)) < 3 / 2
-
-theorem o63_last_iterate_linear_witness :
-    (let L : (Fin 2 → ℝ) → ℝ := fun w =>
-        (1 / 2 : ℝ) * ((2 * w 0 + w 1 - 3) ^ 2 + (w 0 + w 1 - 1) ^ 2)
-      let g : (Fin 2 → ℝ) → Fin 2 → ℝ := fun w =>
-        ![5 * w 0 + 3 * w 1 - 7, 3 * w 0 + 2 * w 1 - 4]
-      ∃ (wStar : Fin 2 → ℝ) (η ρ : ℝ),
-        (∀ i, |wStar i| < 2) ∧ adamwObjGrad g (1 / 2) 1 wStar = 0 ∧
-        0 < η ∧ 0 < ρ ∧ ρ < 1 ∧
-        let tr := bcAdamWTraj (1 / 2) (3 / 4) η (1 / 2) 1 g 0
-        (∀ t i, |(tr t).w i| < 2) ∧
-        (∀ t, vecNormSq ((tr t).w - wStar) ≤
-          4 * ρ ^ t * (adamwObj L (1 / 2) 1 0 - adamwObj L (1 / 2) 1 wStar)) ∧
-        Tendsto (fun t => (tr t).w) atTop (𝓝 wStar)) ∧
-    (let L : (Fin 1 → ℝ) → ℝ := fun w => 1 + (1 / 2 : ℝ) * w 0 ^ 2 + (1 / 2 : ℝ) * Real.sin (2 * w 0)
-      let g : (Fin 1 → ℝ) → Fin 1 → ℝ := fun w _ => w 0 + Real.cos (2 * w 0)
-      (deriv (fun z => z + Real.cos (2 * z)) (Real.pi / 4) = -1) ∧
-      ∃ (wStar : Fin 1 → ℝ) (η ρ : ℝ),
-        (∀ i, |wStar i| < 1) ∧ adamwObjGrad g 1 2 wStar = 0 ∧
-        0 < η ∧ 0 < ρ ∧ ρ < 1 ∧
-        let tr := bcAdamWTraj (1 / 2) (3 / 4) η 1 2 g 0
-        (∀ t, vecNormSq ((tr t).w - wStar) ≤
-          2 * ρ ^ t * (adamwObj L 1 2 0 - adamwObj L 1 2 wStar)) ∧
-        Tendsto (fun t => (tr t).w) atTop (𝓝 wStar)) ∧
-    (∀ t, (bcAdamWTraj (1 / 2) (3 / 4) (1 / 10) (1 / 10) 1
-        (fun w (_ : Fin 1) => -Real.sin (w 0)) 0 t).w = 0 ∧
-      adamwObj (fun w : Fin 1 → ℝ => 1 + Real.cos (w 0)) (1 / 10) 1 (fun _ => (2 : ℝ)) < 3 / 2)
 
 ```

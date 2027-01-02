@@ -1,13 +1,13 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "0302eec",
-  "commit_date": "2027-01-02 05:25:43 +0000",
-  "generated_at": "2027-01-02 05:32 UTC",
+  "commit_sha": "3a88235",
+  "commit_date": "2027-01-02 06:02:10 +0000",
+  "generated_at": "2027-01-02 06:08 UTC",
   "integrity_passed": true,
-  "total_lean_files": 367,
-  "total_lines": 395467,
-  "total_theorems": 2701,
+  "total_lean_files": 368,
+  "total_lines": 396933,
+  "total_theorems": 2708,
   "total_lemmas": 1981,
   "pillar_counts": {
     "C": 6,
@@ -15,9 +15,15 @@
     "A": 59,
     "O": 67,
     "D": 60,
-    "M": 55
+    "M": 56
   },
   "recent_modules": [
+    {
+      "id": "M52",
+      "title": "M52 (`M-5` | `M46 × M49 × M50 × M51 × O-2`): — Complete Global Convergence & Exact `p / r = √2` Off-Manifold Collapse Dichotomy — for Factored Induction Heads Across ALL `0 < η ≤ √",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/M52FactoredGlobalSqrt2DivPi.lean"
+    },
     {
       "id": "A59",
       "title": "A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attracting — Both-Sub-`1` Period-2 Limit Cycle (`η = 3/10`)",
@@ -71,26 +77,20 @@
       "title": "A57 (`A-4` | `A53 × A54 × A55 × A56`): — Unconditional Coupled 2D `SwiGLU` Ridge-Tube Invariance & Finite-Time Progressive Sharpening — Past `3 / 4 < η * silu s_T` (Discharging `A5",
       "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/A57SwiGLUUncondEoSCrossing.lean"
-    },
-    {
-      "id": "O61",
-      "title": "O61 (`O-1` | `O44 × O51` upgrade): — Stochastic & Deterministic Momentum Finite-`NS_k` Non-Convex `Muon` Convergence (`O(T^{-1/4})`) — and Sharp `β = 0` Persistent-Bias Non-Converg",
-      "theorems": 11,
-      "file": "TheoryLab/NNSubRiemannian/O61MomentumFiniteNSMuon.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 228.4,
-      "est_tokens": 65061
+      "size_kb": 227.4,
+      "est_tokens": 64822
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 37.6,
-      "est_tokens": 10314
+      "size_kb": 33.7,
+      "est_tokens": 9288
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 319.2,
-      "est_tokens": 86825
+      "size_kb": 324.0,
+      "est_tokens": 88145
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1598.2,
-      "est_tokens": 435729
+      "size_kb": 1603.0,
+      "est_tokens": 437049
     }
   }
 }

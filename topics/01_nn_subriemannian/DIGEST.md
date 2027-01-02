@@ -10376,3 +10376,24 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：`toU_fromU`、`fromU_toU` = **`IDENTITY` / `EXACT_INSTANCE`**；`exp_neg_Icc_bounds_s3`、`silu_family_enclosure_neg`、`condSel_hessian_eos_two_sided_bound`、`condSel_sub1_period2_eos_attractor` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`a59_swiglu_sub1_vs_super1_dichotomy_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - **接手修复实录**：接手上一轮中断草稿 `af774ad`，修复 `mul_left_cancel₀`、`hmul_nn/np` 隐式参数、消除 `norm_num at hstep` 巨型分数膨胀与多处 `nlinarith` 超时、`abs_mul` 展开、`hiter_eq/hdist` 重写、`hbr_le` 参数序、`hlm_ub` 补 `hd_pos` 及两处冗余 `; ring`，最终 **`0` 错误 `0` 警告**全绿！
   - **仓库里程碑**：推进至 **`367` 个已跟踪 Lean 文件、`4,695` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步登记 `A59`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`M` 支柱（`M52`：`factoredDup` 在整个 `0 < η ≤ √2 / π` 区间的完全全局收敛与 `p/r = √2` 离流形 1 步坍缩二分定理！）**。
+
+---
+
+## `M52` 分解式诱导头在全部 `0 < η ≤ √2 / π` 下的完全全局收敛与 `p / r = √2` 离流形 1 步坍缩二分 (`M52FactoredGlobalSqrt2DivPi.lean`, `🟢 VERIFIED`, 368 个 Lean 文件 / 8,113 个 Lake 任务)
+- **验证凭证**：commit `3a88235` · CI run `53257554298` / job `164928805923`（`4m55s`）· `lake build` **`8113/8113` 成功**（`M52FactoredGlobalSqrt2DivPi` **`27s`**，**0 errors, 0 warnings, 0 info hints, 0 `sorry`**，缓存已保存）· `check_integrity.py` 通过（`368` 个 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4702 declarations (visited 80926 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**7/7** 条 `M52FactoredGlobalSqrt2` 公共声明全绿）。
+- **一句话白话**：彻底关闭了 `M50`/`M51` 留下的最大空白（`1/π < η ≤ √2/π`）！只要学习率满足 `0 < η ≤ √2 / π`（`π = p / (p + r) > 1/2`），双参数分解式诱导头 `factoredDupGDStep` **永远不会爆破**（全程锁在显式箱 `max(|u_t|, |v_t|) ≤ B` 内），并且对**全体初值 `st₀ ∈ ℝ²`** 只有两种命运：
+  1. **踩中反平衡轴 `u_{t₀} = α_{t₀} + w_{t₀} = 0`**：此后塌缩到 `(0, 0)`，交叉熵严格劣于 Bayes 底 `binEntropy π`；
+  2. **全程不踩 `u_t = 0`**：无论初始不平衡度 `|α₀² - w₀²|` 多大，都**必定收敛到精确最优平衡点 `α* w* = log(p/r)` 且 `dupLogitCE → binEntropy π`**！
+  更惊人的是，这给出了**精确类别不平衡门槛 `p / r = √2`（`π = 2 - √2`）**：当 `p ≥ √2 r` 时，**所有 `α₀ + w₀ ≠ 0` 的初值都无条件全局收敛**；一旦 `r < p < √2 r` 且取边界步长 `η = √2 / π`，就存在**既不在平衡轴也不在反平衡轴上**的普通初值，一步直接撞上 `u₁ = 0` 永久塌缩！
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - 核心新工具：（a）显式不变箱 `factoredDup_sqrt2_div_pi_bounded`；（b）近平衡单调夹逼引理 `factoredDup_balanced_mono_lt`（利用 `1 - e^{-u} ≤ u/(1 + u/2)` 与正定二次型 `(19/40)(s - 188/95)² + 189/4750 > 0`，要求 `0 ≤ d < log(p/r)` 且 `v² ≤ 1/25`）；（c）正剩余不平衡度情形 `c∞ > 0` 直接迫使 `η g_t → 0`（`factoredDup_sqrt2_div_pi_pos_c_conv`），`c∞ = 0` 情形则用 `ε = min(1/5, xs/4)` 陷阱收口。
+  - **诚实披露（`MINOR_DIFF`）**：`factoredDup_sqrt2_div_pi_global_dichotomy` 文件头注释第 35–36 行与第 752–753 行写了第一分支对所有 `t ≥ t₀` 均有 `dupLogitCE p r (α_t w_t) ≥ dupLogitCE p r 0`，但实际编译的 Lean 定理第一分支只写了 `(∃ t₀, (toUV (st t₀)).1 = 0) ∧ Tendsto st atTop (𝓝 (0, 0)) ∧ binEntropy π < dupLogitCE p r 0`（逐时刻下界可由证明里调用的 `M49.factoredDup_antibalanced_trap` 直接推出，且在反例定理 `factoredDup_sqrt2_div_pi_off_manifold_collapse_counterexample` 中已显式写明 `∀ t ≥ 1, dupLogitCE p r 0 ≤ dupLogitCE p r (α_t w_t)`）。
+  - `M-5` 仍开放 `η > √2/π` 完整全局吸引域地图、全局 2D 周期-2 族、一般满秩随机矩阵 `(W_Q, W_K, W_V, W_O)` 初始化与新 prompt 非线性回归，故 **`M-5` 诚实维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`m52_sqrt2_div_pi_global_and_collapse_witness`）**：
+  - **全局收敛区（`p = 3, r = 1, η = 4√2/3`）**：`p / r = 3 ≥ √2`，**每一个** `α₀ + w₀ ≠ 0` 的起点都全局收敛到 `α_t w_t → log 3`，损失趋于 `binEntropy(3/4)`；
+  - **离流形 1 步坍缩反例（`p = 6, r = 5, η = 11√2/6`）**：`p / r = 6/5 < √2`，存在 `st₀` 严格满足 `α₀ + w₀ ≠ 0` **且** `α₀ - w₀ ≠ 0`（对应 `s = π(1 + 1/√2) ∈ (1/2, 1)`、`v₀ = 1`、`u₀ = √(4 log(s/(1-s)) + 1)`），**1 步**就满足 `u₁ = 0`，随后沿反平衡轴塌缩到 `(0, 0)`，永久卡在 `dupLogitCE 6 5 0 > binEntropy(6/11)`！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`factoredDup_sqrt2_div_pi_bounded`、`factoredDup_balanced_mono_lt`、`factoredDup_sqrt2_div_pi_pos_c_conv`、`factoredDup_sqrt2_div_pi_global_dichotomy`（注明第一分支未重复列出 `∀ t ≥ t₀` 损失下界）、`factoredDup_sqrt2_div_pi_p_ge_sqrt2_global_conv` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`factoredDup_sqrt2_div_pi_off_manifold_collapse_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（证伪去掉 `√2 r ≤ p` 的仓库内边界命题）；`m52_sqrt2_div_pi_global_and_collapse_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **接手修复实录**：接手上一轮失败草稿 `1ade511`，修复 L857 `simpa` 提前拆开 `√(4·ds²)` 为 `√4·√(ds²)` 的类型不匹配（改显式 `rw [...] at h; exact h`）以及 L915 的 `trans_eq'` 重写（改 `rw [← sq_abs]`），首轮 CI 即 **`0` 错误 `0` 警告 `0` 提示**全绿！
+  - **仓库里程碑**：推进至 **`368` 个已跟踪 Lean 文件、`4,702` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步登记 `M52`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`D` 支柱（`D59`：`K`-阶梯网络 `H(1) = Jᵀ J` 精确 `sin((K-i)θ_j)` 谱分解、`κ = Θ(K²)` 与 `D58` 不存在 `K`-无关步长 `η₀` 的锐利非线性反例！）**。
+

@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0302eec`, committed `2027-01-02 05:25:43 +0000`)
-- **Generated**: `2027-01-02 05:32 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 367 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `367` Lean files (`395,467` lines), **`2701`** public `theorem` declarations, **`1981`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3a88235`, committed `2027-01-02 06:02:10 +0000`)
+- **Generated**: `2027-01-02 06:08 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 368 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `368` Lean files (`396,933` lines), **`2708`** public `theorem` declarations, **`1981`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
 
 ---
-## All 274 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 275 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -23161,7 +23161,7 @@ theorem d58_all_k_discrete_gd_witness :
 
 ```
 
-## === Pillar `M` (55 modules) ===
+## === Pillar `M` (56 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -28877,5 +28877,96 @@ theorem m51_sub_etastar_trichotomy_witness :
       Tendsto (fun t : ℕ => |(st (3 * t)).1 ^ 2 - (st (3 * t)).2 ^ 2|) atTop atTop ∧
       Tendsto (fun t : ℕ => (st (3 * t)).1 * (st (3 * t)).2) atTop atBot ∧
       Tendsto (fun t : ℕ => dupLogitCE 5 1 ((st (3 * t)).1 * (st (3 * t)).2)) atTop atTop)
+
+```
+
+### `M52` — M52 (`M-5` | `M46 × M49 × M50 × M51 × O-2`): — Complete Global Convergence & Exact `p / r = √2` Off-Manifold Collapse Dichotomy — for Factored Induction Heads Across ALL `0 < η ≤ √
+*File*: `TheoryLab/NNSubRiemannian/M52FactoredGlobalSqrt2DivPi.lean` (1466 lines | 7 theorems, 0 lemmas, 0 defs)
+
+```lean
+theorem factoredDup_sqrt2_div_pi_bounded {p r η : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r)))
+    (st₀ : ℝ × ℝ) :
+    let uv := fun t : ℕ => (factoredUVStep p r η)^[t] (toUV st₀)
+    let ds := Real.log (p / r)
+    let c0 := |st₀.1 ^ 2 - st₀.2 ^ 2|
+    let M1 := max (Real.sqrt (4 * ds + c0) + 1) (2 * Real.sqrt (c0 + 1))
+    let B := max (max |(toUV st₀).1| |(toUV st₀).2|) ((1 + Real.sqrt 2) * M1)
+    ∀ t : ℕ, max |(uv t).1| |(uv t).2| ≤ B
+
+theorem factoredDup_balanced_mono_lt {p r η d v : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r)))
+    (hd0 : 0 ≤ d) (hd_lt : d < Real.log (p / r)) (hv2 : v ^ 2 ≤ 1 / 25) :
+    let g := selSigmoid d - p / (p + r)
+    let d' := (1 - η * g) ^ 2 * d - η * g * v ^ 2
+    d ≤ d' ∧ (0 < d ∨ v ≠ 0 → d < d') ∧ d' < Real.log (p / r)
+
+theorem factoredDup_sqrt2_div_pi_pos_c_conv {p r η : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r)))
+    (st₀ : ℝ × ℝ)
+    (hc_pos : 0 < ⨅ t : ℕ, |((factoredDupGDStep p r η)^[t] st₀).1 ^ 2 -
+        ((factoredDupGDStep p r η)^[t] st₀).2 ^ 2|) :
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+    let π := p / (p + r)
+    let cInf := ⨅ t : ℕ, |(st t).1 ^ 2 - (st t).2 ^ 2|
+    ∃ stInf : ℝ × ℝ,
+      stInf.1 * stInf.2 = Real.log (p / r) ∧
+      |stInf.1 ^ 2 - stInf.2 ^ 2| = cInf ∧
+      Tendsto st atTop (𝓝 stInf) ∧
+      Tendsto (fun t : ℕ => (st t).1 * (st t).2) atTop (𝓝 (Real.log (p / r))) ∧
+      Tendsto (fun t : ℕ => dupLogitCE p r ((st t).1 * (st t).2)) atTop (𝓝 (binEntropy π))
+
+theorem factoredDup_sqrt2_div_pi_global_dichotomy {p r η : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r)))
+    (st₀ : ℝ × ℝ) :
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+    let π := p / (p + r)
+    (∃ t₀ : ℕ, (toUV (st t₀)).1 = 0) ∧
+      Tendsto st atTop (𝓝 (0, 0)) ∧
+      binEntropy π < dupLogitCE p r 0 ∨
+    (∀ t : ℕ, (toUV (st t)).1 ≠ 0) ∧
+      ∃ stInf : ℝ × ℝ,
+        stInf.1 * stInf.2 = Real.log (p / r) ∧
+        Tendsto st atTop (𝓝 stInf) ∧
+        Tendsto (fun t : ℕ => (st t).1 * (st t).2) atTop (𝓝 (Real.log (p / r))) ∧
+        Tendsto (fun t : ℕ => dupLogitCE p r ((st t).1 * (st t).2)) atTop (𝓝 (binEntropy π))
+
+theorem factoredDup_sqrt2_div_pi_p_ge_sqrt2_global_conv {p r η : ℝ}
+    (hr : 0 < r) (hrp : Real.sqrt 2 * r ≤ p)
+    (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r)))
+    (st₀ : ℝ × ℝ) (hu₀ : st₀.1 + st₀.2 ≠ 0) :
+    let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+    let π := p / (p + r)
+    ∃ stInf : ℝ × ℝ,
+      stInf.1 * stInf.2 = Real.log (p / r) ∧
+      Tendsto st atTop (𝓝 stInf) ∧
+      Tendsto (fun t : ℕ => (st t).1 * (st t).2) atTop (𝓝 (Real.log (p / r))) ∧
+      Tendsto (fun t : ℕ => dupLogitCE p r ((st t).1 * (st t).2)) atTop (𝓝 (binEntropy π))
+
+theorem factoredDup_sqrt2_div_pi_off_manifold_collapse_counterexample {p r : ℝ}
+    (hr : 0 < r) (hrp : r < p) (hplt : p < Real.sqrt 2 * r) :
+    let π := p / (p + r)
+    let η := Real.sqrt 2 / π
+    ∃ st₀ : ℝ × ℝ,
+      st₀.1 + st₀.2 ≠ 0 ∧
+      st₀.1 - st₀.2 ≠ 0 ∧
+      let st := fun t : ℕ => (factoredDupGDStep p r η)^[t] st₀
+      (toUV (st 1)).1 = 0 ∧
+      Tendsto st atTop (𝓝 (0, 0)) ∧
+      (∀ t : ℕ, 1 ≤ t → dupLogitCE p r 0 ≤ dupLogitCE p r ((st t).1 * (st t).2)) ∧
+      binEntropy π < dupLogitCE p r 0
+
+theorem m52_sqrt2_div_pi_global_and_collapse_witness :
+    (∀ st₀ : ℝ × ℝ, st₀.1 + st₀.2 ≠ 0 →
+      Tendsto (fun t : ℕ => ((factoredDupGDStep 3 1 (4 * Real.sqrt 2 / 3))^[t] st₀).1 *
+        ((factoredDupGDStep 3 1 (4 * Real.sqrt 2 / 3))^[t] st₀).2) atTop (𝓝 (Real.log 3)) ∧
+      Tendsto (fun t : ℕ => dupLogitCE 3 1
+        (((factoredDupGDStep 3 1 (4 * Real.sqrt 2 / 3))^[t] st₀).1 *
+          ((factoredDupGDStep 3 1 (4 * Real.sqrt 2 / 3))^[t] st₀).2)) atTop (𝓝 (binEntropy (3 / 4)))) ∧
+    (∃ st₀ : ℝ × ℝ,
+      st₀.1 + st₀.2 ≠ 0 ∧ st₀.1 - st₀.2 ≠ 0 ∧
+      (toUV ((factoredDupGDStep 6 5 (11 * Real.sqrt 2 / 6))^[1] st₀)).1 = 0 ∧
+      Tendsto (fun t : ℕ => (factoredDupGDStep 6 5 (11 * Real.sqrt 2 / 6))^[t] st₀) atTop (𝓝 (0, 0)) ∧
+      binEntropy (6 / 11) < dupLogitCE 6 5 0)
 
 ```
