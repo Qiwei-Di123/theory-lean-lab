@@ -148,7 +148,7 @@ private lemma cluster_loadErr_neg_iff {E : ℕ} (hE : 0 < E) (r : Fin E → Fin 
 /-- One-step interval preservation and strict `maxVec`-level decrease for sign updates with
 `0 < γ < β` on `clusterAff β`. -/
 lemma signBiasStep_cluster_step_bounds {E : ℕ} [NeZero E] {β γ : ℝ}
-    (hβ : 0 < β) (hγ0 : 0 < γ) (hγ_lt : γ < β)
+    (_hβ : 0 < β) (hγ0 : 0 < γ) (hγ_lt : γ < β)
     {b : Fin E → ℝ} {r : Fin E → Fin E} (hr : IsTop1Route (clusterAff β) b r) :
     let b' := signBiasStep γ r b
     (∀ e : Fin E, minVec b ≤ b' e ∧ b' e ≤ maxVec b) ∧
@@ -400,7 +400,7 @@ theorem cluster_sign_moe_global_conv {E : ℕ} [NeZero E] (hE : 2 ≤ E)
           (step^[t] (b₀, w₀)).1 e = maxVec (step^[t] (b₀, w₀)).1).card :=
         Finset.card_pos.mpr ⟨eMax, Finset.mem_filter.mpr ⟨Finset.mem_univ _, heMax⟩⟩
       nlinarith
-    · dsimp only at heq hcard_lt; rw [heq]; omega
+    · rw [heq] at hcard_lt; rw [heq]; omega
   have hrank0_le : signRank b₀ γ b₀ ≤ Tmax := by
     unfold signRank
     have hfilt_le : ((reachVals b₀ γ).filter fun v => v < maxVec b₀).card ≤
@@ -599,13 +599,13 @@ theorem cluster_sign_moe_two_cycle_all_E {E : ℕ} (hE : 2 ≤ E)
       rw [if_neg (Ne.symm hne)] at h
       dsimp only [bA] at h
       by_cases hc1 : c.val = 1
-      · simp only [hc0, hc1, ↓reduceIte] at h
+      · simp only [hc1, one_ne_zero, ↓reduceIte] at h
         by_cases hrv0 : (route bA c).val = 0
         · rw [if_pos hrv0] at h; linarith
         · by_cases hrv1 : (route bA c).val = 1
           · exact hne (Fin.ext (by omega))
           · rw [if_neg hrv0, if_neg hrv1] at h; linarith
-      · simp only [hc0, hc1, ↓reduceIte] at h
+      · simp only [hc1, one_ne_zero, ↓reduceIte] at h
         by_cases hrv0 : (route bA c).val = 0
         · rw [if_pos hrv0] at h; linarith
         · by_cases hrv1 : (route bA c).val = 1
@@ -631,13 +631,13 @@ theorem cluster_sign_moe_two_cycle_all_E {E : ℕ} (hE : 2 ≤ E)
       rw [if_neg (Ne.symm hne)] at h
       dsimp only [bB] at h
       by_cases hc0 : c.val = 0
-      · simp only [hc1, hc0, ↓reduceIte] at h
+      · simp only [hc0, zero_ne_one, ↓reduceIte] at h
         by_cases hrv1 : (route bB c).val = 1
         · rw [if_pos hrv1] at h; linarith
         · by_cases hrv0 : (route bB c).val = 0
           · exact hne (Fin.ext (by omega))
           · rw [if_neg hrv1, if_neg hrv0] at h; linarith
-      · simp only [hc1, hc0, ↓reduceIte] at h
+      · simp only [hc0, zero_ne_one, ↓reduceIte] at h
         by_cases hrv1 : (route bB c).val = 1
         · rw [if_pos hrv1] at h; linarith
         · by_cases hrv0 : (route bB c).val = 0
@@ -650,7 +650,7 @@ theorem cluster_sign_moe_two_cycle_all_E {E : ℕ} (hE : 2 ≤ E)
     · have hc0 : (Finset.univ.filter fun c : Fin E => route bA c = e).card = 0 := by
         rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
         intro c _; rw [hrA c]; split_ifs with h
-        · intro heq; have := congrArg Fin.val heq; simp [he0] at this
+        · intro heq; have := congrArg Fin.val heq; simp only [e1, he0] at this; omega
         · intro heq; exact h (by rw [heq, he0])
       have hneg : loadErr (route bA) e < 0 := (cluster_loadErr_neg_iff hE_pos _ e).mpr hc0
       rw [Real.sign_of_neg hneg]; simp [he0]
@@ -660,13 +660,13 @@ theorem cluster_sign_moe_two_cycle_all_E {E : ℕ} (hE : 2 ≤ E)
           intro x hx; rw [Finset.mem_insert, Finset.mem_singleton] at hx
           refine Finset.mem_filter.mpr ⟨Finset.mem_univ x, ?_⟩
           rw [hrA x]; rcases hx with rfl | rfl
-          · simp [he_eq]
-          · simp [he_eq]
+          · simp [e0, he_eq]
+          · simp [e1, he_eq]
         have hne01 : e0 ≠ e1 := by intro h; have := congrArg Fin.val h; norm_num [e0, e1] at this
         have hc2 : 2 ≤ (Finset.univ.filter fun c : Fin E => route bA c = e).card := by
           have := Finset.card_le_card hpair; rwa [Finset.card_pair hne01] at this
         have hpos : 0 < loadErr (route bA) e := (cluster_loadErr_pos_iff hE_pos _ e).mpr hc2
-        rw [Real.sign_of_pos hpos]; simp [he0, he1]
+        rw [Real.sign_of_pos hpos]; simp [he1]
       · have hfilt : Finset.univ.filter (fun c : Fin E => route bA c = e) = {e} := by
           ext c; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
           rw [hrA c]; split_ifs with h
@@ -686,7 +686,7 @@ theorem cluster_sign_moe_two_cycle_all_E {E : ℕ} (hE : 2 ≤ E)
     · have hc0 : (Finset.univ.filter fun c : Fin E => route bB c = e).card = 0 := by
         rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
         intro c _; rw [hrB c]; split_ifs with h
-        · intro heq; have := congrArg Fin.val heq; simp [he1] at this
+        · intro heq; have := congrArg Fin.val heq; simp only [e0, he1] at this; omega
         · intro heq; exact h (by rw [heq, he1])
       have hneg : loadErr (route bB) e < 0 := (cluster_loadErr_neg_iff hE_pos _ e).mpr hc0
       rw [Real.sign_of_neg hneg]; simp [he1]
@@ -696,13 +696,13 @@ theorem cluster_sign_moe_two_cycle_all_E {E : ℕ} (hE : 2 ≤ E)
           intro x hx; rw [Finset.mem_insert, Finset.mem_singleton] at hx
           refine Finset.mem_filter.mpr ⟨Finset.mem_univ x, ?_⟩
           rw [hrB x]; rcases hx with rfl | rfl
-          · simp [he_eq]
-          · simp [he_eq]
+          · simp [e0, he_eq]
+          · simp [e1, he_eq]
         have hne01 : e0 ≠ e1 := by intro h; have := congrArg Fin.val h; norm_num [e0, e1] at this
         have hc2 : 2 ≤ (Finset.univ.filter fun c : Fin E => route bB c = e).card := by
           have := Finset.card_le_card hpair; rwa [Finset.card_pair hne01] at this
         have hpos : 0 < loadErr (route bB) e := (cluster_loadErr_pos_iff hE_pos _ e).mpr hc2
-        rw [Real.sign_of_pos hpos]; simp [he0, he1]
+        rw [Real.sign_of_pos hpos]; simp [he0]
       · have hfilt : Finset.univ.filter (fun c : Fin E => route bB c = e) = {e} := by
           ext c; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
           rw [hrB c]; split_ifs with h
@@ -776,17 +776,16 @@ theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤
       · rw [if_pos (Fin.ext (by omega : c.val = e.val)), if_pos he0]; linarith
       · rw [if_neg (by intro h; exact he0 (by rw [← h]; exact hc0)), if_neg he0]
         split_ifs <;> linarith
-    · simp only [hc0, ↓reduceIte, if_pos rfl]
+    · simp only [hc0, ↓reduceIte]
       by_cases heq : c = e
-      · rw [heq, if_pos rfl]
-        exact le_rfl
+      · subst heq; exact le_rfl
       · rw [if_neg heq]
         by_cases hc1 : c.val = 1
         · simp only [hc1, ↓reduceIte]
           by_cases he0 : e.val = 0
           · simp [he0]; linarith
           · have he1 : e.val ≠ 1 := fun hv => heq (Fin.ext (by omega))
-            simp [he1]; linarith
+            simp [he0, he1]; linarith
         · simp only [hc1, ↓reduceIte]
           by_cases he0 : e.val = 0
           · simp [he0]; linarith
@@ -803,17 +802,16 @@ theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤
       · rw [if_pos (Fin.ext (by omega : c.val = e.val)), if_pos he1]; linarith
       · rw [if_neg (by intro h; exact he1 (by rw [← h]; exact hc1)), if_neg he1]
         split_ifs <;> linarith
-    · simp only [hc1, ↓reduceIte, if_pos rfl]
+    · simp only [hc1, ↓reduceIte]
       by_cases heq : c = e
-      · rw [heq, if_pos rfl]
-        exact le_rfl
+      · subst heq; exact le_rfl
       · rw [if_neg heq]
         by_cases hc0 : c.val = 0
         · simp only [hc0, ↓reduceIte]
           by_cases he1 : e.val = 1
           · simp [he1]; linarith
           · have he0 : e.val ≠ 0 := fun hv => heq (Fin.ext (by omega))
-            simp [he0]; linarith
+            simp [he1, he0]; linarith
         · simp only [hc0, ↓reduceIte]
           by_cases he1 : e.val = 1
           · simp [he1]; linarith
@@ -835,7 +833,7 @@ theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤
     · have hc0 : (Finset.univ.filter fun c : Fin E => rA c = e).card = 0 := by
         rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
         intro c _; dsimp only [rA]; split_ifs with h
-        · intro heq; have := congrArg Fin.val heq; simp [he0] at this
+        · intro heq; have := congrArg Fin.val heq; simp only [e1, he0] at this; omega
         · intro heq; exact h (by rw [heq, he0])
       rw [Real.sign_of_neg ((cluster_loadErr_neg_iff hE_pos rA e).mpr hc0)]; simp [he0]
     · by_cases he1 : e.val = 1
@@ -843,11 +841,11 @@ theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤
         have hpair : ({e0, e1} : Finset (Fin E)) ⊆ Finset.univ.filter fun c : Fin E => rA c = e := by
           intro x hx; rw [Finset.mem_insert, Finset.mem_singleton] at hx
           refine Finset.mem_filter.mpr ⟨Finset.mem_univ x, ?_⟩
-          rcases hx with rfl | rfl <;> simp [rA, he_eq]
+          rcases hx with rfl | rfl <;> simp [rA, e0, e1, he_eq]
         have hne01 : e0 ≠ e1 := by intro h; have := congrArg Fin.val h; norm_num [e0, e1] at this
         have hc2 : 2 ≤ (Finset.univ.filter fun c : Fin E => rA c = e).card := by
           have := Finset.card_le_card hpair; rwa [Finset.card_pair hne01] at this
-        rw [Real.sign_of_pos ((cluster_loadErr_pos_iff hE_pos rA e).mpr hc2)]; simp [he0, he1]
+        rw [Real.sign_of_pos ((cluster_loadErr_pos_iff hE_pos rA e).mpr hc2)]; simp [he1]
       · have hfilt : Finset.univ.filter (fun c : Fin E => rA c = e) = {e} := by
           ext c; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
           dsimp only [rA]; split_ifs with h
@@ -864,7 +862,7 @@ theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤
     · have hc0 : (Finset.univ.filter fun c : Fin E => rB c = e).card = 0 := by
         rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
         intro c _; dsimp only [rB]; split_ifs with h
-        · intro heq; have := congrArg Fin.val heq; simp [he1] at this
+        · intro heq; have := congrArg Fin.val heq; simp only [e0, he1] at this; omega
         · intro heq; exact h (by rw [heq, he1])
       rw [Real.sign_of_neg ((cluster_loadErr_neg_iff hE_pos rB e).mpr hc0)]; simp [he1]
     · by_cases he0 : e.val = 0
@@ -872,11 +870,11 @@ theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤
         have hpair : ({e0, e1} : Finset (Fin E)) ⊆ Finset.univ.filter fun c : Fin E => rB c = e := by
           intro x hx; rw [Finset.mem_insert, Finset.mem_singleton] at hx
           refine Finset.mem_filter.mpr ⟨Finset.mem_univ x, ?_⟩
-          rcases hx with rfl | rfl <;> simp [rB, he_eq]
+          rcases hx with rfl | rfl <;> simp [rB, e0, e1, he_eq]
         have hne01 : e0 ≠ e1 := by intro h; have := congrArg Fin.val h; norm_num [e0, e1] at this
         have hc2 : 2 ≤ (Finset.univ.filter fun c : Fin E => rB c = e).card := by
           have := Finset.card_le_card hpair; rwa [Finset.card_pair hne01] at this
-        rw [Real.sign_of_pos ((cluster_loadErr_pos_iff hE_pos rB e).mpr hc2)]; simp [he0, he1]
+        rw [Real.sign_of_pos ((cluster_loadErr_pos_iff hE_pos rB e).mpr hc2)]; simp [he0]
       · have hfilt : Finset.univ.filter (fun c : Fin E => rB c = e) = {e} := by
           ext c; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
           dsimp only [rB]; split_ifs with h
@@ -1247,7 +1245,7 @@ theorem topK_complement_duality {N E k : ℕ} (hN : 0 < N) (hE : 0 < E) (hk : k 
         rw [hrew] at hle; linarith
     simp_rw [hsup]
     simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_neg_distrib,
-      Nat.cast_sub hk]
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub hk]
     have hEne : (E : ℝ) ≠ 0 := by exact_mod_cast hE.ne'
     field_simp [hEne]; ring
   exact ⟨hroute_iff, hload, hpot⟩
@@ -1419,7 +1417,7 @@ theorem cluster_topk_injective_imbalance_exact {E k : ℕ}
         dsimp only [optSet]; split_ifs with hj
         · simp [h2, hj]; omega
         · simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and,
-            h2, lt_self_iff_false, or_false, hj, iff_false]
+            Equiv.symm_apply_apply, h2, lt_self_iff_false, or_false, hj, iff_false]
           intro heq; have := congrArg Fin.val (σ.injective heq); omega
       have hcard_k : (Finset.univ.filter fun j : Fin E => j.val < k).card = k := by
         refine (Finset.card_bij (fun j _ => j.val)
@@ -1477,7 +1475,7 @@ theorem cluster_topk_injective_imbalance_exact {E k : ℕ}
           simp [h1, h2, h3, i.isLt]
     simp_rw [hsplit]
     rw [Finset.sum_add_distrib]
-    simp only [Finset.sum_ite, Finset.sum_const, nsmul_eq_mul, Finset.sum_const_zero, add_zero]
+    simp only [Finset.sum_ite, Finset.sum_const, nsmul_eq_mul, mul_zero, add_zero]
     rw [hcount 0 (k - 1) (by omega) (by omega), hcount k E hkE.le le_rfl, Nat.sub_zero]
     have hadd_cast : ((E - k : ℕ) : ℝ) + ((k - 1 : ℕ) : ℝ) = ((E - 1 : ℕ) : ℝ) := by
       rw [Nat.cast_sub hkE.le, Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_sub (by omega : 1 ≤ E)]
@@ -1672,8 +1670,11 @@ theorem a61_topk_ot_and_sign_phase_transition_witness :
         (signBiasStep 1 (route x.1) x.1, clusterExpertStep 1 (route x.1) x.2)) =
         fun ⟨b, w⟩ => (signBiasStep 1 (route b) b, clusterExpertStep 1 (route b) w) := by
       funext ⟨b, w⟩; rfl
+    have hb_eq : (fun e : Fin 3 => if e = 0 then (0 : ℝ) else if e.val = 1 then 1 else 1 / 2) =
+        fun e : Fin 3 => if e.val = 0 then (0 : ℝ) else if e.val = 1 then 1 else 1 / 2 := by
+      funext e; simp [Fin.ext_iff]
     have h := (hres k).2.2.1
-    simp only [hstep_eq, Fin.ext_iff, Fin.val_zero] at h
+    rw [hstep_eq, hb_eq] at h
     norm_num at h; exact h
   · intro k
     have hb4 : (fun e : Fin 4 => if e.val = 0 then (0 : ℝ)
@@ -1683,19 +1684,18 @@ theorem a61_topk_ot_and_sign_phase_transition_witness :
     have hstep4 : (fun x : (Fin 4 → ℝ) × (Fin 4 → ℝ) =>
         (signBiasStep (5 / 4) (r4 x.1) x.1, clusterExpertStep 1 (r4 x.1) x.2)) = stepCyc4 := by
       funext ⟨b, w⟩; rfl
-    simp only [hstep4, Fin.ext_iff, Fin.val_zero] at h
-    rw [hb4] at h; norm_num at h; exact h
+    rw [hstep4, hb4] at h; norm_num at h; exact h
   · intro r hr
     let bv : Fin 4 → ℝ := ![3 / 10, 2 / 10, 1 / 10, 0]
-    have hbv : bv 0 = 3 / 10 ∧ bv 1 = 2 / 10 ∧ bv 2 = 1 / 10 ∧ bv 3 = 0 := ⟨rfl, rfl, rfl, rfl⟩
+    have hbv : ∀ i : Fin 4, bv i =
+        match i with | ⟨0, _⟩ => 3 / 10 | ⟨1, _⟩ => 2 / 10 | ⟨2, _⟩ => 1 / 10 | ⟨3, _⟩ => 0 := by
+      intro i; fin_cases i <;> rfl
     have hinj : Function.Injective bv := fun i j h => by
-      fin_cases i <;> fin_cases j <;> first | rfl | (
-        exfalso; dsimp only at h
-        change bv _ = bv _ at h
-        simp only [hbv.1, hbv.2.1, hbv.2.2.1, hbv.2.2.2] at h; norm_num at h)
+      have hi := hbv i; have hj := hbv j
+      fin_cases i <;> fin_cases j <;> first | rfl | (exfalso; rw [hi, hj] at h; norm_num at h)
     have hspan : ∀ e₁ e₂ : Fin 4, bv e₁ - bv e₂ < 1 := fun e₁ e₂ => by
-      fin_cases e₁ <;> fin_cases e₂ <;>
-        (change bv _ - bv _ < 1; simp only [hbv.1, hbv.2.1, hbv.2.2.1, hbv.2.2.2]; norm_num)
+      rw [hbv e₁, hbv e₂]
+      fin_cases e₁ <;> fin_cases e₂ <;> norm_num
     have h := (cluster_topk_injective_imbalance_exact (E := 4) (k := 2) (by decide) (by decide)
       hinj hspan hr).1
     norm_num at h; exact h
