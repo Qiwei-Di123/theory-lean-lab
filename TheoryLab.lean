@@ -367,3 +367,4 @@ import TheoryLab.NNSubRiemannian.O62BiasCorrectedAdamW
 import TheoryLab.NNSubRiemannian.A58SwiGLUPhase0ToEoS
 import TheoryLab.NNSubRiemannian.M51FactoredSharpBlowupAndTrichotomy
 import TheoryLab.NNSubRiemannian.D58StaircaseAllKDiscreteGlobal
+import TheoryLab.NNSubRiemannian.O63BiasCorrectedAdamWLastIterate
