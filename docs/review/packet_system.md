@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70b2008`, committed `2027-01-02 11:08:04 +0000`)
-- **Generated**: `2027-01-02 11:14 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 376 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `376` Lean files (`408,013` lines), **`2802`** public `theorem` declarations, **`2031`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0210cc`, committed `2027-01-02 12:02:26 +0000`)
+- **Generated**: `2027-01-02 12:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 377 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `377` Lean files (`411,655` lines), **`2814`** public `theorem` declarations, **`2082`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=63 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -140,7 +140,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37, O49, O50, O56, O59` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a 3-parameter learned-rotation witness; **`O49`**… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40, O45, D43, D44, O46, O62, O63, O64, O65` — `ε = 0` scale invariance, `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage, `O45` fixed-geometry shaped-WD envelopes + operator-ball (`17/16`)… |
 | **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41, D50, D52, D53, D55, D56, D57, D58, D59` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD, `D41` (`283` files, **`3,133` decls**!) exact all-`K` adjacent balance-difference law `w_i g_i - w_{i+1} g_{i+1} = (α_i - p_i) p_i` & end-to-end `K = 3` coupled discrete GD from exact zero `(0, 0, 0)`, **`D50` (`330` files, `4,156` decls, `8075/8075` jobs, `8.0s` build, CI `53100279780`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: universal `K`-independent balance-PL (`c²/(2 B²) L ≤ ‖∇L‖₂²`, identical `25/288` across `K = 4, 8, 20`), all-`K` active-front floor (`g_r ≥ c(1 - c)`), conditional all-`K` `C¹` GF `O(K)` capture (`T ≤ 64 B² L(0)`) & `K`-independent `e^{-(t-T)/(8 B²)}` decay → `w_i → 1` (assuming `0 ≤ w_i ≤ B` & weak tail `p_r < 1/2 ⇒ ∀ m ≥ r, p_m ≤ 1`), exact `w(0) = 0` causal ordering `w_{i+1}² ≤ w_i²` & `|p_m| ≤ 1 + √K`; **`D52` (`341` files, `4,318` decls, `8086/8086` jobs, `8.3s` build, CI `53140034690`, `0` errors, `0` warnings, `0` `sorry`, `9/9` axioms clean)**: reusable `C¹` first-exit barrier, exact all-`K` discrete-GD… |
-| **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37, D60` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent… |
+| **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37, D60, D61` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-depe… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | 🟡 PROTOTYPE behavior (✅ SOLID recurrence library) | `D04, D08–D11, D13, D14` — conditional PL decay (assuming `L'(t) ≤ -2μ L(t)`), summable-step stagnation (under total normalized budget `< 1`), WSD noise floor & exact `O(1/n)` / linear cooldown variance recurrences; disc… |
 | **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39, D42, D47, D48, D49, D51, D54` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, `D39` isotropic… |
 | **`D-5`** | `D` | Slow-Manifold Fiber Drift & Grokking Beyond 1D | 🟡 PROTOTYPE | `D01, O06, O07, D09, D10, D12, O37, D36, D43AttnGrok, D45, D46` — `O37` Stage 1+2 proves stochastic anisotropic momentum-SGD fiber drift & `√(η log η⁻¹)` tracking on a 3-parameter learned-rotation witness (`S⁺ ≡ 0`, pure… |
@@ -370,7 +370,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O64`** (6 thms): O64 (`O-5` × `O-3` | `O61 × O62 × O63`): — Stochastic Kingma–Ba Bias-Corrected `AdamW`: Unconditional `β₁ = β₂…
 - **`O65`** (8 thms): O65 (`O-5` × `O-3` | `O62 × O63 × O64`): — Unequal-`(β₁, β₂)` Stochastic Kingma–Ba Bias-Corrected `AdamW`: — E…
 
-#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (62 core modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (63 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -433,6 +433,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D58`** (11 thms): D58 (`D-1` | `D38 × D40 × D41 × D50 × D52 × D56 × D57`): — Unconditional All-`K`, All-`α > 0`, All-`w₀ ≥ 0` Di…
 - **`D59`** (18 thms): D59 (`D-1` | `D38 × D41 × D50 × D58`): — Exact All-`K` Closed-Form `K`-Staircase Hessian Eigensystem (`H(1) = …
 - **`D60`** (10 thms): D60 (`D-2` | `D03 × D37 × C01`): — Multi-Layer Full-Matrix `(W_Q, W_K, W_V, W_M)` Coupled Softmax-Attention + …
+- **`D61`** (12 thms): D61 (`D-2` | Multi-Layer Upgrade of `D60`): — Arbitrary-Depth `L ≥ 1` Full-Matrix `(W_Q, W_K, W_V, W_M)` Resid…
 
 #### Macro Layer (`M`) — Macroscopic Effective Theory (58 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -2078,6 +2079,189 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `D61` — D61 (`D-2` | Multi-Layer Upgrade of `D60`): — Arbitrary-Depth `L ≥ 1` Full-Matrix `(W_Q, W_K, W_V, W_M)` Residual Attention + MLP: — Exact `4 L d²` Backprop, `2 L` `C01` Conservati
+*File*: `TheoryLab/NNSubRiemannian/D61MultiLayerResidualAttnMLPGD.lean` (3642 lines | 12 theorems, 51 lemmas, 36 defs)
+
+**Definitions**: `vecNormSq`, `vecNorm`, `matFrobSq`, `matFrob`, `outerMat`, `ResMatState`, `ResMatState`, `matInner`, `resLayerNormSq`, `resLayerNorm`, `resStateNormSq`, `resStateNorm`, `resStateInner`, `resMatBlock`, `resMatNet`, `resStepVec`, `resMatRepVec`, `resSeq`, ... (+18 more)
+
+```lean
+theorem resMatBlock_balanced_exact {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ : ℝ)
+    (WQ WK WV WM : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ) (i : Fin (2 * K)) :
+    resMatBlock γ WQ WK WV WM (fun l => s l • v) i =
+      s i • resStepVec γ WQ WK WV WM v
+
+theorem resMatNet_balanced_exact {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ : ℝ) :
+    ∀ (L : ℕ) (st : ResMatState L d) (v : Fin d → ℝ) (i : Fin (2 * K)),
+      resMatNet γ L st (fun l => s l • v) i = s i • resMatRepVec γ L st v
+
+theorem resMatNetLoss_balanced_eq {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ : ℝ) (L : ℕ)
+    (st : ResMatState L d) (v ystar : Fin d → ℝ) :
+    resMatNetLoss γ L s st v ystar =
+      (1 / 2 : ℝ) * vecNormSq (resMatRepVec γ L st v - ystar)
+
+theorem hasDerivAt_resMatNetLoss_dir {K L d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ : ℝ)
+    (st dst : ResMatState L d) (v ystar : Fin d → ℝ) :
+    HasDerivAt (fun t : ℝ => resMatNetLoss γ L s (st + t • dst) v ystar)
+      (resStateInner (resMatGrad γ st v ystar) dst) 0
+
+theorem hasDerivAt_resMatNetLoss_all_grads {K L d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ : ℝ)
+    (st : ResMatState L d) (v ystar : Fin d → ℝ) (ℓ0 : Fin L) (a b : Fin d) :
+    HasDerivAt (fun t : ℝ => resMatNetLoss γ L s (st + t • singleStateEntry ℓ0 0 a b) v ystar)
+      ((resMatGrad γ st v ystar).WQ ℓ0 a b) 0 ∧
+    HasDerivAt (fun t : ℝ => resMatNetLoss γ L s (st + t • singleStateEntry ℓ0 1 a b) v ystar)
+      ((resMatGrad γ st v ystar).WK ℓ0 a b) 0 ∧
+    HasDerivAt (fun t : ℝ => resMatNetLoss γ L s (st + t • singleStateEntry ℓ0 2 a b) v ystar)
+      ((resMatGrad γ st v ystar).WV ℓ0 a b) 0 ∧
+    HasDerivAt (fun t : ℝ => resMatNetLoss γ L s (st + t • singleStateEntry ℓ0 3 a b) v ystar)
+      ((resMatGrad γ st v ystar).WM ℓ0 a b) 0
+
+theorem resMatLayer_both_imbalances_const_Icc {d : ℕ} (γ : ℝ)
+    {WQ WK WV WM : ℝ → Matrix (Fin d) (Fin d) ℝ}
+    {c τ : ℝ → ℝ} {u g : ℝ → Fin d → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hWQ : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WQ s a b)
+      (-(γ * c t * ((WK t).mulVec (u t)) a * u t b)) t)
+    (hWK : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WK s a b)
+      (-(γ * c t * ((WQ t).mulVec (u t)) a * u t b)) t)
+    (hWM : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WM s a b)
+      (-(γ * τ t * g t a * ((WV t).mulVec (u t)) b)) t)
+    (hWV : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WV s a b)
+      (-(γ * τ t * ((1 + WM t)ᵀ.mulVec (g t)) a * u t b)) t) :
+    ∀ t ∈ Set.Icc 0 T,
+      WQ t * (WQ t)ᵀ - WK t * (WK t)ᵀ = WQ 0 * (WQ 0)ᵀ - WK 0 * (WK 0)ᵀ ∧
+      (1 + WM t)ᵀ * (1 + WM t) - WV t * (WV t)ᵀ =
+        (1 + WM 0)ᵀ * (1 + WM 0) - WV 0 * (WV 0)ᵀ
+
+theorem d60_matNet_multi_zero_WV_trap {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) :
+    ∀ (L : ℕ) (WQ WK WV WM : Fin L → Matrix (Fin d) (Fin d) ℝ)
+      (v ystar : Fin d → ℝ) {ℓ₁ ℓ₂ : Fin L}
+      (hne : ℓ₁ ≠ ℓ₂) (h1 : WV ℓ₁ = 0) (h2 : WV ℓ₂ = 0),
+      matRepVec L WQ WK WV WM v = 0 ∧
+      matNetLoss L s WQ WK WV WM v ystar = (1 / 2 : ℝ) * vecNormSq ystar ∧
+      (∀ (ℓ0 : Fin L) (slot : Fin 4) (a b : Fin d),
+        let p := singleStateEntry ℓ0 slot a b
+        ∀ t : ℝ,
+          matNetLoss L s (fun ℓ => WQ ℓ + t • p.WQ ℓ) (fun ℓ => WK ℓ + t • p.WK ℓ)
+            (fun ℓ => WV ℓ + t • p.WV ℓ) (fun ℓ => WM ℓ + t • p.WM ℓ) v ystar =
+          (1 / 2 : ℝ) * vecNormSq ystar)
+
+theorem resMatGD_dead_attention_trap {K L d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ η : ℝ)
+    (st₀ : ResMatState L d) (v ystar : Fin d → ℝ)
+    (hV0 : ∀ ℓ : Fin L, st₀.WV ℓ = 0)
+    (hβ0 : ∀ ℓ : Fin L, dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v) = 0) :
+    ∀ t : ℕ,
+      (resMatGDStep γ η v ystar)^[t] st₀ = st₀ ∧
+      resMatNetLoss γ L s st₀ v ystar = (1 / 2 : ℝ) * vecNormSq (v - ystar)
+
+theorem resMatNetLoss_pl_on_ball {K L d : ℕ} (hK : 0 < K) (hL : 0 < L)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    {st₀ st : ResMatState L d} {v ystar : Fin d → ℝ} {β_min M₀ : ℝ}
+    (hβ : 0 < β_min) (hM : 0 ≤ M₀) (hv : v ≠ 0)
+    (hQ0 : ∀ ℓ : Fin L, matFrob (st₀.WQ ℓ) ≤ M₀)
+    (hK0 : ∀ ℓ : Fin L, matFrob (st₀.WK ℓ) ≤ M₀)
+    (hβ0 : ∀ ℓ : Fin L, β_min ≤ dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v))
+    (hball : InResBall st₀ (d61R β_min M₀ (vecNorm v)) st) :
+    let γ := 1 / Real.sqrt (L : ℝ)
+    2 * d61Mu β_min (vecNorm v) * resMatNetLoss γ L s st v ystar ≤
+      resStateNormSq (resMatGrad γ st v ystar)
+
+theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
+    {st₀ st₁ st₂ : ResMatState L d} {v ystar : Fin d → ℝ} {β_min M₀ : ℝ}
+    (hβ : 0 < β_min) (hM : 0 ≤ M₀) (hv : v ≠ 0)
+    (hy : vecNorm ystar ≤ 2 * vecNorm v)
+    (hQ0 : ∀ ℓ : Fin L, matFrob (st₀.WQ ℓ) ≤ M₀)
+    (hK0 : ∀ ℓ : Fin L, matFrob (st₀.WK ℓ) ≤ M₀)
+    (hβ0 : ∀ ℓ : Fin L, β_min ≤ dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v))
+    (h1 : InResBall st₀ (d61R β_min M₀ (vecNorm v)) st₁)
+    (h2 : InResBall st₀ (d61R β_min M₀ (vecNorm v)) st₂) :
+    let γ := 1 / Real.sqrt (L : ℝ)
+    resStateNorm (resMatGrad γ st₁ v ystar - resMatGrad γ st₂ v ystar) ≤
+      d61Lsm M₀ (vecNorm v) * resStateNorm (st₁ - st₂)
+
+theorem resMatGD_zero_init_global_linear_conv {K L d : ℕ} (hK : 0 < K) (hL : 0 < L)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (st₀ : ResMatState L d) (v ystar : Fin d → ℝ) (β_min M₀ : ℝ)
+    (hβ : 0 < β_min) (hM : 0 ≤ M₀) (hv : v ≠ 0)
+    (hV0 : ∀ ℓ : Fin L, st₀.WV ℓ = 0) (hM0 : ∀ ℓ : Fin L, st₀.WM ℓ = 0)
+    (hQ0 : ∀ ℓ : Fin L, matFrob (st₀.WQ ℓ) ≤ M₀)
+    (hK0 : ∀ ℓ : Fin L, matFrob (st₀.WK ℓ) ≤ M₀)
+    (hβ0 : ∀ ℓ : Fin L, β_min ≤ dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v))
+    (hystar : vecNorm (v - ystar) ≤ d61Delta0 β_min M₀ (vecNorm v)) :
+    let γ := 1 / Real.sqrt (L : ℝ)
+    let μ := d61Mu β_min (vecNorm v)
+    let Lsm := d61Lsm M₀ (vecNorm v)
+    let r := d61R β_min M₀ (vecNorm v)
+    ∀ η : ℝ, 0 < η → η ≤ min (1 / Lsm) (1 / μ) →
+      (∀ t : ℕ,
+        let st := (resMatGDStep γ η v ystar)^[t] st₀
+        InResBall st₀ r st ∧
+        resMatNetLoss γ L s st v ystar ≤ (1 - η * μ) ^ t * resMatNetLoss γ L s st₀ v ystar) ∧
+      Tendsto (fun t : ℕ =>
+        resMatNetLoss γ L s ((resMatGDStep γ η v ystar)^[t] st₀) v ystar) atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ =>
+        let h := resMatNet γ L ((resMatGDStep γ η v ystar)^[t] st₀) (fun i => s i • v)
+        (1 / (2 * (K : ℝ))) * ∑ i : Fin (2 * K),
+          dotProduct (h i - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), h j)
+            (h i - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), h j))
+        atTop (𝓝 (vecNormSq ystar))
+
+theorem d61_multilayer_res_attn_mlp_witness :
+    let s : Fin (2 * 2) → ℝ := ![1, -1, 1, -1]
+    let v : Fin 2 → ℝ := ![1, 0]
+    let δ₀ : ℝ := d61Delta0 1 (Real.sqrt 2) 1
+    let ystar : Fin 2 → ℝ := ![1, δ₀ / 2]
+    let μ : ℝ := d61Mu 1 1
+    let Lsm : ℝ := d61Lsm (Real.sqrt 2) 1
+    (0 < δ₀ ∧ dotProduct (v - ystar) v = 0 ∧ 1 < vecNormSq ystar) ∧
+    (∀ η : ℝ, 0 < η → η ≤ min (1 / Lsm) (1 / μ) →
+      Tendsto (fun t : ℕ =>
+        resMatNetLoss (1 / Real.sqrt (2 : ℝ)) 2 s
+          ((resMatGDStep (1 / Real.sqrt (2 : ℝ)) η v ystar)^[t]
+            ⟨fun _ => 1, fun _ => 1, fun _ => 0, fun _ => 0⟩) v ystar) atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ =>
+        let h := resMatNet (1 / Real.sqrt (2 : ℝ)) 2
+          ((resMatGDStep (1 / Real.sqrt (2 : ℝ)) η v ystar)^[t]
+            ⟨fun _ => 1, fun _ => 1, fun _ => 0, fun _ => 0⟩) (fun i => s i • v)
+        (1 / (2 * (2 : ℝ))) * ∑ i : Fin (2 * 2),
+          dotProduct (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j)
+            (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j))
+        atTop (𝓝 (vecNormSq ystar))) ∧
+    (∀ η : ℝ, 0 < η → η ≤ min (1 / Lsm) (1 / μ) →
+      Tendsto (fun t : ℕ =>
+        resMatNetLoss (1 / Real.sqrt (3 : ℝ)) 3 s
+          ((resMatGDStep (1 / Real.sqrt (3 : ℝ)) η v ystar)^[t]
+            ⟨fun _ => 1, fun _ => 1, fun _ => 0, fun _ => 0⟩) v ystar) atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ =>
+        let h := resMatNet (1 / Real.sqrt (3 : ℝ)) 3
+          ((resMatGDStep (1 / Real.sqrt (3 : ℝ)) η v ystar)^[t]
+            ⟨fun _ => 1, fun _ => 1, fun _ => 0, fun _ => 0⟩) (fun i => s i • v)
+        (1 / (2 * (2 : ℝ))) * ∑ i : Fin (2 * 2),
+          dotProduct (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j)
+            (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j))
+        atTop (𝓝 (vecNormSq ystar))) ∧
+    (matNetLoss 2 s (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ)) (fun _ => 1)
+        (fun _ => 0) (fun _ => 0) v ![0, 1] = 1 / 2 ∧
+      (∀ (ℓ0 : Fin 2) (slot : Fin 4) (a b : Fin 2) (t : ℝ),
+        let p := singleStateEntry ℓ0 slot a b
+        matNetLoss 2 s
+          (fun ℓ => (1 : Matrix (Fin 2) (Fin 2) ℝ) + t • p.WQ ℓ)
+          (fun ℓ => 1 + t • p.WK ℓ) (fun ℓ => 0 + t • p.WV ℓ)
+          (fun ℓ => 0 + t • p.WM ℓ) v ![0, 1] = 1 / 2)) ∧
+    (let WQ_dead : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![0, 0]]
+     let WK_dead : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 0], ![1, 0]]
+     ∀ (η : ℝ) (t : ℕ),
+       (resMatGDStep (1 / Real.sqrt (2 : ℝ)) η v ![0, 1])^[t]
+         (⟨fun _ => WQ_dead, fun _ => WK_dead, fun _ => 0, fun _ => 0⟩ : ResMatState 2 2) =
+       ⟨fun _ => WQ_dead, fun _ => WK_dead, fun _ => 0, fun _ => 0⟩)
+
+```
+
 ### `M54` — M54 (`M-2` | Multi-Neuron Upgrade of `M53`): — Exact Arbitrary-`(m, d, p)` Gaussian Population `AGOP`, — Odd-Degree Mean-Gradient Cross-Term Obstruction, and — Universal Centered-D
 *File*: `TheoryLab/NNSubRiemannian/M54MultiNeuronDegreePPopAGOP.lean` (1138 lines | 10 theorems, 1 lemmas, 4 defs)
 
@@ -2166,148 +2350,5 @@ theorem m54_multi_neuron_degree_p_witness :
       powActMultiPopAGOP 4 ![1, 1] W4 = (5 / 48 : ℝ) • ((featGram W4) ^ 5) ∧
       powActMultiPopAGOP 4 ![1, 1] W4 0 0 = 320 / 3 ∧
       powActMultiPopAGOP 4 ![1, 1] W4 0 1 = 0)
-
-```
-
-### `A61` — A61 (`A-5` | General Top-`k` & Sign-Update Upgrade of `A60`): — Sharp `0 < γ < β` Global Convergence of Sign-Update Top-1 MoE, — General Top-`k` (`1 ≤ k < E`) Optimal-Transport Dua
-*File*: `TheoryLab/NNSubRiemannian/A61TopKOTAndSignMoEPhaseTransition.lean` (1706 lines | 12 theorems, 10 lemmas, 10 defs)
-
-**Definitions**: `maxVec`, `minVec`, `reachVals`, `signRank`, `IsTopKRoute`, `topKEmpLoad`, `topKLoadErr`, `topKPotential`, `topKPropBiasStep`, `topKSignBiasStep`
-
-```lean
-theorem cluster_sign_moe_global_conv {E : ℕ} [NeZero E] (hE : 2 ≤ E)
-    {β γ η : ℝ} (hβ : 0 < β) (hγ0 : 0 < γ) (hγ_lt : γ < β)
-    (hη0 : 0 < η) (hη_hi : η < 2 * (E : ℝ))
-    (route : (Fin E → ℝ) → Fin E → Fin E)
-    (hroute : ∀ b, IsTop1Route (clusterAff β) b (route b))
-    (b₀ w₀ : Fin E → ℝ) :
-    let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
-      fun ⟨b, w⟩ => (signBiasStep γ (route b) b, clusterExpertStep η (route b) w)
-    let Tmax : ℕ := E * E * (Nat.floor ((maxVec b₀ - minVec b₀) / γ) + 1)
-    ∃ Tesc : ℕ, Tesc ≤ Tmax ∧
-      (∀ t : ℕ, ∀ e : Fin E, minVec b₀ ≤ (step^[t] (b₀, w₀)).1 e ∧
-        (step^[t] (b₀, w₀)).1 e ≤ maxVec b₀) ∧
-      (∀ t ≥ Tesc,
-        (step^[t] (b₀, w₀)).1 = (step^[Tesc] (b₀, w₀)).1 ∧
-        (∀ e : Fin E, loadErr (route (step^[t] (b₀, w₀)).1) e = 0) ∧
-        (∀ c : Fin E, route (step^[t] (b₀, w₀)).1 c = c) ∧
-        clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2 =
-          (1 - η / (E : ℝ)) ^ (2 * (t - Tesc)) *
-            clusterTaskLoss (route (step^[Tesc] (b₀, w₀)).1) (step^[Tesc] (b₀, w₀)).2) ∧
-      Tendsto (fun t => clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2)
-        atTop (𝓝 0) ∧
-      (∀ e : Fin E, Tendsto (fun t => (step^[t] (b₀, w₀)).2 e) atTop (𝓝 (altTarget e)))
-
-theorem cluster_sign_moe_two_cycle_all_E {E : ℕ} (hE : 2 ≤ E)
-    {β γ η : ℝ} (hβ : 0 < β) (hγ : β < γ)
-    (route : (Fin E → ℝ) → Fin E → Fin E)
-    (hroute : ∀ b, IsTop1Route (clusterAff β) b (route b))
-    (w₀ : Fin E → ℝ) :
-    let bA : Fin E → ℝ := fun e => if e.val = 0 then 0 else if e.val = 1 then γ else γ - β / 2
-    let bB : Fin E → ℝ := fun e => if e.val = 1 then 0 else if e.val = 0 then γ else γ - β / 2
-    let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
-      fun ⟨b, w⟩ => (signBiasStep γ (route b) b, clusterExpertStep η (route b) w)
-    ∀ k : ℕ,
-      (step^[2 * k] (bA, w₀)).1 = bA ∧
-      (step^[2 * k + 1] (bA, w₀)).1 = bB ∧
-      (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k] (bA, w₀)).1) (step^[2 * k] (bA, w₀)).2 ∧
-      (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k + 1] (bA, w₀)).1) (step^[2 * k + 1] (bA, w₀)).2
-
-theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤ E)
-    {β η : ℝ} (hβ : 0 < β) (w₀ : Fin E → ℝ) :
-    let bA : Fin E → ℝ := fun e => if e.val = 0 then 0 else if e.val = 1 then β else β / 2
-    let bB : Fin E → ℝ := fun e => if e.val = 1 then 0 else if e.val = 0 then β else β / 2
-    ∃ route : (Fin E → ℝ) → Fin E → Fin E,
-      (∀ b, IsTop1Route (clusterAff β) b (route b)) ∧
-      let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
-        fun ⟨b, w⟩ => (signBiasStep β (route b) b, clusterExpertStep η (route b) w)
-      ∀ k : ℕ,
-        (step^[2 * k] (bA, w₀)).1 = bA ∧
-        (step^[2 * k + 1] (bA, w₀)).1 = bB ∧
-        (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k] (bA, w₀)).1) (step^[2 * k] (bA, w₀)).2 ∧
-        (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k + 1] (bA, w₀)).1) (step^[2 * k + 1] (bA, w₀)).2
-
-theorem topKLoadErr_normSq_le {N E k : ℕ} (hN : 0 < N) (hE : 0 < E)
-    {r : Fin N → Finset (Fin E)} (hcard : ∀ i : Fin N, (r i).card = k) :
-    vNormSq (topKLoadErr k r) ≤ (k : ℝ) * (1 - (k : ℝ) / (E : ℝ))
-
-theorem topKPotential_subgradient {N E k : ℕ} (hk : k ≤ E)
-    {s : Fin N → Fin E → ℝ} {b b' : Fin E → ℝ} {r : Fin N → Finset (Fin E)}
-    (hr : IsTopKRoute k s b r) :
-    topKPotential k hk s b + ∑ e : Fin E, topKLoadErr k r e * (b' e - b e) ≤
-      topKPotential k hk s b'
-
-theorem topKPotential_prop_subgrad_rate {N E k : ℕ} (hN : 0 < N) (hE : 0 < E) (hk : k ≤ E)
-    {γ : ℝ} (hγ : 0 < γ)
-    (s : Fin N → Fin E → ℝ) (b : ℕ → Fin E → ℝ) (r : ℕ → Fin N → Finset (Fin E))
-    (hr : ∀ t, IsTopKRoute k s (b t) (r t))
-    (hstep : ∀ t, b (t + 1) = topKPropBiasStep k γ (r t) (b t))
-    (bStar : Fin E → ℝ) (T : ℕ) :
-    ∑ t ∈ Finset.range T, (topKPotential k hk s (b t) - topKPotential k hk s bStar) ≤
-      (vNormSq (fun e => b 0 e - bStar e) +
-        (T : ℝ) * γ ^ 2 * ((k : ℝ) * (1 - (k : ℝ) / (E : ℝ)))) / (2 * γ)
-
-theorem topK_complement_duality {N E k : ℕ} (hN : 0 < N) (hE : 0 < E) (hk : k ≤ E)
-    (s : Fin N → Fin E → ℝ) (b : Fin E → ℝ) (r : Fin N → Finset (Fin E)) :
-    (IsTopKRoute k s b r ↔
-      IsTopKRoute (E - k) (fun i e => -s i e) (fun e => -b e) (fun i => (r i)ᶜ)) ∧
-    (∀ e : Fin E, topKLoadErr (E - k) (fun i => (r i)ᶜ) e = -topKLoadErr k r e) ∧
-    (topKPotential (E - k) (Nat.sub_le E k) (fun i e => -s i e) (fun e => -b e) =
-      topKPotential k hk s b - (1 / (N : ℝ)) * ∑ i : Fin N, ∑ e : Fin E, s i e)
-
-theorem cluster_topk_k1_unique_balanced {E : ℕ} {β : ℝ}
-    {b : Fin E → ℝ} (hspan : ∀ e₁ e₂ : Fin E, b e₁ - b e₂ < β)
-    {r : Fin E → Finset (Fin E)} (hr : IsTopKRoute 1 (clusterAff β) b r) :
-    (∀ c : Fin E, r c = {c}) ∧ (∀ e : Fin E, topKLoadErr 1 r e = 0)
-
-theorem cluster_topk_injective_imbalance_exact {E k : ℕ}
-    (hk2 : 2 ≤ k) (hkE : k < E) {β : ℝ}
-    {b : Fin E → ℝ} (hinj : Function.Injective b)
-    (hspan : ∀ e₁ e₂ : Fin E, b e₁ - b e₂ < β)
-    {r : Fin E → Finset (Fin E)} (hr : IsTopKRoute k (clusterAff β) b r) :
-    vNormSq (topKLoadErr k r) =
-      (((k - 1 : ℕ) : ℝ) * ((E - k : ℕ) : ℝ) * ((E - 1 : ℕ) : ℝ)) / (E : ℝ) ^ 2 ∧
-    0 < vNormSq (topKLoadErr k r)
-
-theorem cluster_topk_injective_no_fixed_point {E k : ℕ}
-    (hk2 : 2 ≤ k) (hkE : k < E) {β γ : ℝ} (hγ : γ ≠ 0)
-    {b : Fin E → ℝ} (hinj : Function.Injective b)
-    (hspan : ∀ e₁ e₂ : Fin E, b e₁ - b e₂ < β)
-    {r : Fin E → Finset (Fin E)} (hr : IsTopKRoute k (clusterAff β) b r) :
-    topKPropBiasStep k γ r b ≠ b ∧ topKSignBiasStep k γ r b ≠ b
-
-theorem cluster_topk_equal_bias_cyclic_balanced {E k : ℕ} (hE : 0 < E) (hk1 : 1 ≤ k) (hkE : k ≤ E)
-    {β : ℝ} (hβ : 0 ≤ β) (c₀ : ℝ) :
-    let r : Fin E → Finset (Fin E) := fun c =>
-      (Finset.range k).image fun j : ℕ => ⟨(c.val + j) % E, Nat.mod_lt _ hE⟩
-    IsTopKRoute k (clusterAff β) (fun _ => c₀) r ∧
-    (∀ e : Fin E, topKLoadErr k r e = 0)
-
-theorem a61_topk_ot_and_sign_phase_transition_witness :
-    let r3 := clusterCanonRoute (E := 3) 1
-    let r4 := clusterCanonRoute (E := 4) 1
-    let bA3 : Fin 3 → ℝ := ![0, 3 / 2, 3 / 2]
-    let stepConv3 : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
-      fun ⟨b, w⟩ => (signBiasStep (1 / 2) (r3 b) b, clusterExpertStep (3 / 2) (r3 b) w)
-    let bA4 : Fin 4 → ℝ := fun e => if e.val = 0 then 0 else if e.val = 1 then 5 / 4 else 3 / 4
-    let stepCyc4 : (Fin 4 → ℝ) × (Fin 4 → ℝ) → (Fin 4 → ℝ) × (Fin 4 → ℝ) :=
-      fun ⟨b, w⟩ => (signBiasStep (5 / 4) (r4 b) b, clusterExpertStep 1 (r4 b) w)
-    Tendsto (fun t => clusterTaskLoss (r3 (stepConv3^[t] (bA3, 0)).1) (stepConv3^[t] (bA3, 0)).2)
-      atTop (𝓝 0) ∧
-    (∃ route : (Fin 3 → ℝ) → Fin 3 → Fin 3,
-      (∀ b, IsTop1Route (clusterAff 1) b (route b)) ∧
-      let stepB : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
-        fun ⟨b, w⟩ => (signBiasStep 1 (route b) b, clusterExpertStep 1 (route b) w)
-      ∀ k : ℕ, (1 / 3 : ℝ) ≤ clusterTaskLoss
-        (route (stepB^[2 * k] (fun e => if e.val = 0 then 0 else if e.val = 1 then 1 else 1 / 2, 0)).1)
-        (stepB^[2 * k] (fun e => if e.val = 0 then 0 else if e.val = 1 then 1 else 1 / 2, 0)).2) ∧
-    (∀ k : ℕ, (1 / 4 : ℝ) ≤ clusterTaskLoss (r4 (stepCyc4^[2 * k] (bA4, 0)).1)
-      (stepCyc4^[2 * k] (bA4, 0)).2) ∧
-    (∀ r : Fin 4 → Finset (Fin 4),
-      IsTopKRoute 2 (clusterAff 1) ![3 / 10, 2 / 10, 1 / 10, 0] r →
-      vNormSq (topKLoadErr 2 r) = 3 / 8) ∧
-    (∃ rEq : Fin 4 → Finset (Fin 4),
-      IsTopKRoute 2 (clusterAff 1) (fun _ => (0 : ℝ)) rEq ∧
-      ∀ e : Fin 4, topKLoadErr 2 rEq e = 0)
 
 ```

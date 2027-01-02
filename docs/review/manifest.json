@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "70b2008",
-  "commit_date": "2027-01-02 11:08:04 +0000",
-  "generated_at": "2027-01-02 11:14 UTC",
+  "commit_sha": "f0210cc",
+  "commit_date": "2027-01-02 12:02:26 +0000",
+  "generated_at": "2027-01-02 12:11 UTC",
   "integrity_passed": true,
-  "total_lean_files": 376,
-  "total_lines": 408013,
-  "total_theorems": 2802,
-  "total_lemmas": 2031,
+  "total_lean_files": 377,
+  "total_lines": 411655,
+  "total_theorems": 2814,
+  "total_lemmas": 2082,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 61,
     "O": 69,
-    "D": 62,
+    "D": 63,
     "M": 58
   },
   "recent_modules": [
+    {
+      "id": "D61",
+      "title": "D61 (`D-2` | Multi-Layer Upgrade of `D60`): — Arbitrary-Depth `L ≥ 1` Full-Matrix `(W_Q, W_K, W_V, W_M)` Residual Attention + MLP: — Exact `4 L d²` Backprop, `2 L` `C01` Conservati",
+      "theorems": 12,
+      "file": "TheoryLab/NNSubRiemannian/D61MultiLayerResidualAttnMLPGD.lean"
+    },
     {
       "id": "M54",
       "title": "M54 (`M-2` | Multi-Neuron Upgrade of `M53`): — Exact Arbitrary-`(m, d, p)` Gaussian Population `AGOP`, — Odd-Degree Mean-Gradient Cross-Term Obstruction, and — Universal Centered-D",
@@ -71,26 +77,20 @@
       "title": "M52 (`M-5` | `M46 × M49 × M50 × M51 × O-2`): — Complete Global Convergence & Exact `p / r = √2` Off-Manifold Collapse Dichotomy — for Factored Induction Heads Across ALL `0 < η ≤ √",
       "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/M52FactoredGlobalSqrt2DivPi.lean"
-    },
-    {
-      "id": "A59",
-      "title": "A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attracting — Both-Sub-`1` Period-2 Limit Cycle (`η = 3/10`)",
-      "theorems": 3,
-      "file": "TheoryLab/NNSubRiemannian/A59SwiGLUSub1EoSCycleAndCeiling.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 238.3,
-      "est_tokens": 67861
+      "size_kb": 240.4,
+      "est_tokens": 68439
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 50.3,
-      "est_tokens": 13844
+      "size_kb": 53.6,
+      "est_tokens": 14759
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -113,8 +113,8 @@
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 318.5,
-      "est_tokens": 86463
+      "size_kb": 328.8,
+      "est_tokens": 89298
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1662.0,
-      "est_tokens": 453118
+      "size_kb": 1672.3,
+      "est_tokens": 455953
     }
   }
 }

@@ -10549,3 +10549,22 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - **本轮编译修复实录**：接手 `13bbad2`（挂起在 `L449`/`L1021` 2 处报错 + 7 条 warning），在 `cd3c345` 修正 `L449` `simp only [hd0]` 同步改写 RHS、`L1021` 补双 `Finset.mul_sum` 并清空全部 7 条 warning（简化 `q = 0` 分支为 `⟨by simp, by simp [oddDoubleFact]⟩`），最后在 `70b2008` 删除 `L1032`/`L1044` 两处多余 `; ring`，一次 **`0` 错误 `0` 警告 `16s`** 全绿！
   - **仓库里程碑**：推进至 **`376` 个已跟踪 Lean 文件、`4,846` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`M-2`** 同步登记 `M54`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`D` 支柱（`D61`）**。
 
+
+---
+
+## `D61` 任意深度 `L ≥ 1` 全矩阵 `(W_Q, W_K, W_V, W_M)` 残差注意力 + MLP：精确 `4 L d²` 反传、深度无关 `1/√L` `μ`-PL 与零初始化线性收敛 (`D61MultiLayerResidualAttnMLPGD.lean`, `🟢 VERIFIED`, 377 个 Lean 文件 / 8,122 个 Lake 任务)
+- **验证凭证**：commit `f0210cc` · CI run `53294564446` / job `165046323456`（`7m53s`）· `lake build` **`8122/8122` 成功**（`D61MultiLayerResidualAttnMLPGD` **`135s`**，`TheoryLab` **`5.9s`**，**0 errors, 4 harmless style warnings** [`L960` unused simp arg, `L1062` `hne`/`h1`/`h2` unused in type binder]，**0 `sorry`**，缓存已保存）· `check_integrity.py` 通过（`377` 个 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（评论尾部打印最后 `28` 条 `D61` 公共声明，含全部核心主定理，均 `⊆ [propext, Classical.choice, Quot.sound]`）。
+- **一句话白话**：直接补齐 `D60` 在 **`D-2`** 留下的头号缺口（多层 `L ≥ 2` 全矩阵耦合离散 GD 轨迹）！给 `D60` 的 `(W_Q, W_K, W_V, W_M)` 块加上 **`1/√L` 残差分支** `x + (1/√L) · matBlock(x)` 后：在任意深度 `L ≥ 1`、任意维度 `d`、任意偶数词元数 `T = 2 K` 和任意平衡 `±1` 符号下，严格证明了全部 **`4 L d²` 参数的精确 `HasDerivAt` 反向传播梯度**、每层两条（共 `2 L` 条）`C01` 矩阵守恒律，以及与 `(L, d, K)` **完全无关**的 `μ`-PL 和 `L_sm`-光滑常数（每层扰动球半径 `r/√L`）。由此证明从 `WV₀ = WM₀ = 0, β_ℓ(0) ≥ β_min > 0` 出发、只要目标落在 `(L, d, K)` 无关邻域 `‖v - y*‖₂ ≤ δ₀`（**仍允许正交交叉轴 `y* - v ⊥ v`**！），全参数离散 GD 永久停留在球内并以 **`(1 - η μ)^t`** 全局线性收敛到 `0` 损失、输出词元方差收敛到完整能量 **`‖y*‖₂²`**！同时给出两种精确死锁陷阱对比：无残差 `matNet` 任意两层 `WV = 0` 永久冻结全部 `4 L d²` 偏导；残差 `resMatNet` 全层 `WV = 0` 且注意力 logit `β = 0` 永久冻结轨迹。
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - `resMatGD_zero_init_global_linear_conv` 需要 `γ = 1/√L`、平衡 `±1` 符号 `IsBalancedSigns s`、零值/零 MLP 初始化 `WV₀ = WM₀ = 0`、初始注意力 logit 下界 `β_min > 0`、范数上界 `M₀`，以及**小扰动目标条件** `‖v - y*‖₂ ≤ d61Delta0 β_min M₀ ‖v‖`（该常数完全不依赖 `L, d, K`）。
+  - **诚实披露（`MINOR_DIFF`）**：（a）`resMatLayer_both_imbalances_const_Icc` 是 **`CONDITIONAL`** 守恒律（直接假设连续梯度流 ODE 导数 `hWQ/hWK/hWM/hWV` 成立，未构造多层 GF ODE 存在性）；（b）`d60_matNet_multi_zero_WV_trap` 证明任意单参数变动时损失恒等于 `½ ‖y*‖₂²`（由此立即得全 `4 L d²` 偏导为 `0`、`matRepVec = 0` 蕴含 `tokenVar = 0`），未显式打包 `matNetGDStep` 迭代与 `tokenVar = 0` 合取项；（c）**防作弊审计抓到的注释笔误**：`d61_multilayer_res_attn_mlp_witness` 文件头注释（第 `3538` 行）把残差死注意力陷阱在 `v = ![1, 0], y* = ![0, 1]` 处的损失写成 `L = 1/2`，实际上由 `resMatGD_dead_attention_trap` 算出的是 **`L = ½ ‖v - y*‖₂² = 1`**（见证定理本身断言的是轨迹冻结 `traj t = st₀`；无残差陷阱损失确实是 `½ ‖y*‖₂² = 1/2`）。
+  - `D-2` 仍开放：不受限大 `‖v - y*‖₂` 目标、非对称非对映多词元数据集，以及耦合 `L` 层 GF ODE 存在性，故 **`D-2` 维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`d61_multilayer_res_attn_mlp_witness`）**：
+  - 取 `d = 2, K = 2`（`T = 4`）、`s = ![1, -1, 1, -1]`、`v = ![1, 0]`、`WQ₀ = WK₀ = I₂`、`WV₀ = WM₀ = 0`、正交交叉轴目标 **`y* = ![1, δ₀/2]`**（`⟨v - y*, v⟩ = 0`, `‖y*‖₂² = 1 + (δ₀/2)² > 1`）：
+    - **`L = 2`（`32` 参数）与 `L = 3`（`48` 参数）**用**同一组** `(μ, L_sm)` 步长上界均线性收敛至 `L_t → 0` 且 `tokenVar → 1 + (δ₀/2)²`；
+    - 对比无残差 `L = 2` 双零 `WV` 陷阱：任意单参数微扰损失恒为 **`1/2`**；
+    - 对比残差 `L = 2` 死注意力陷阱（`WQ₀ = diag(1, 0), WK₀ = [[0, 0], [1, 0]], WV₀ = WM₀ = 0`）：全 `32` 参数对任意 `η, t` 严格冻结（损失恒为 `1`）。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`resMatBlock_balanced_exact`、`resMatNet_balanced_exact`、`resMatNetLoss_balanced_eq`、`hasDerivAt_resMatNetLoss_dir`、`hasDerivAt_resMatNetLoss_all_grads` = **`IDENTITY` / `EXACT_INSTANCE`**；`resMatLayer_both_imbalances_const_Icc` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`d60_matNet_multi_zero_WV_trap`、`resMatGD_dead_attention_trap` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`resMatNetLoss_pl_on_ball`、`resMatGrad_lipschitz_on_ball`、`resMatGD_zero_init_global_linear_conv` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`d61_multilayer_res_attn_mlp_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **本轮编译修复实录**：接手 `c07a1bd` 后除 `let tA / let tB` 外，定位到 `hlayer_grad_d` 内部第 `2844–2846` 行存在同型隐式占位符 `(abs_add_le _ _)` + `(one_sub_tanh_sq_nonneg _)`，改为显式 `ha1`/`ha2`/`hτ2_nn` + `linarith only [ha1, ha2]` 后（commit `f0210cc`）一次 **`8122/8122` 全绿**！
+  - **仓库里程碑**：推进至 **`377` 个已跟踪 Lean 文件、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`D-2`** 同步登记 `D61`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`O` 支柱（`O66`：`O-5 × O-3` 无界高斯 `stdGaussMeasure` `AdamW` 屏障不变性 / 正概率逃逸、高概率尾界、`β = 0` 与 `β → 1⁻` 噪声阻尼及双时间尺度追踪极限）**。

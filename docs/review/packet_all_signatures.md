@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `70b2008`, committed `2027-01-02 11:08:04 +0000`)
-- **Generated**: `2027-01-02 11:14 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 376 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `376` Lean files (`408,013` lines), **`2802`** public `theorem` declarations, **`2031`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `f0210cc`, committed `2027-01-02 12:02:26 +0000`)
+- **Generated**: `2027-01-02 12:11 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 377 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `377` Lean files (`411,655` lines), **`2814`** public `theorem` declarations, **`2082`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=63 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
 
 ---
-## All 283 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 284 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -18380,7 +18380,7 @@ theorem o65_unequal_beta_stoch_bc_adamw_witness :
 
 ```
 
-## === Pillar `D` (62 modules) ===
+## === Pillar `D` (63 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -23949,6 +23949,187 @@ theorem d60_matrix_attn_mlp_witness :
        (matGDStep1 η v ystar)^[t] ⟨WQ_dead, WK_dead, 0, 0⟩ = ⟨WQ_dead, WK_dead, 0, 0⟩ ∧
        matNetLoss 1 s (fun _ => WQ_dead) (fun _ => WK_dead) (fun _ => 0) (fun _ => 0) v ystar =
          1 / 2)
+
+```
+
+### `D61` — D61 (`D-2` | Multi-Layer Upgrade of `D60`): — Arbitrary-Depth `L ≥ 1` Full-Matrix `(W_Q, W_K, W_V, W_M)` Residual Attention + MLP: — Exact `4 L d²` Backprop, `2 L` `C01` Conservati
+*File*: `TheoryLab/NNSubRiemannian/D61MultiLayerResidualAttnMLPGD.lean` (3642 lines | 12 theorems, 51 lemmas, 36 defs)
+
+```lean
+theorem resMatBlock_balanced_exact {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ : ℝ)
+    (WQ WK WV WM : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ) (i : Fin (2 * K)) :
+    resMatBlock γ WQ WK WV WM (fun l => s l • v) i =
+      s i • resStepVec γ WQ WK WV WM v
+
+theorem resMatNet_balanced_exact {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ : ℝ) :
+    ∀ (L : ℕ) (st : ResMatState L d) (v : Fin d → ℝ) (i : Fin (2 * K)),
+      resMatNet γ L st (fun l => s l • v) i = s i • resMatRepVec γ L st v
+
+theorem resMatNetLoss_balanced_eq {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ : ℝ) (L : ℕ)
+    (st : ResMatState L d) (v ystar : Fin d → ℝ) :
+    resMatNetLoss γ L s st v ystar =
+      (1 / 2 : ℝ) * vecNormSq (resMatRepVec γ L st v - ystar)
+
+theorem hasDerivAt_resMatNetLoss_dir {K L d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ : ℝ)
+    (st dst : ResMatState L d) (v ystar : Fin d → ℝ) :
+    HasDerivAt (fun t : ℝ => resMatNetLoss γ L s (st + t • dst) v ystar)
+      (resStateInner (resMatGrad γ st v ystar) dst) 0
+
+theorem hasDerivAt_resMatNetLoss_all_grads {K L d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ : ℝ)
+    (st : ResMatState L d) (v ystar : Fin d → ℝ) (ℓ0 : Fin L) (a b : Fin d) :
+    HasDerivAt (fun t : ℝ => resMatNetLoss γ L s (st + t • singleStateEntry ℓ0 0 a b) v ystar)
+      ((resMatGrad γ st v ystar).WQ ℓ0 a b) 0 ∧
+    HasDerivAt (fun t : ℝ => resMatNetLoss γ L s (st + t • singleStateEntry ℓ0 1 a b) v ystar)
+      ((resMatGrad γ st v ystar).WK ℓ0 a b) 0 ∧
+    HasDerivAt (fun t : ℝ => resMatNetLoss γ L s (st + t • singleStateEntry ℓ0 2 a b) v ystar)
+      ((resMatGrad γ st v ystar).WV ℓ0 a b) 0 ∧
+    HasDerivAt (fun t : ℝ => resMatNetLoss γ L s (st + t • singleStateEntry ℓ0 3 a b) v ystar)
+      ((resMatGrad γ st v ystar).WM ℓ0 a b) 0
+
+theorem resMatLayer_both_imbalances_const_Icc {d : ℕ} (γ : ℝ)
+    {WQ WK WV WM : ℝ → Matrix (Fin d) (Fin d) ℝ}
+    {c τ : ℝ → ℝ} {u g : ℝ → Fin d → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hWQ : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WQ s a b)
+      (-(γ * c t * ((WK t).mulVec (u t)) a * u t b)) t)
+    (hWK : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WK s a b)
+      (-(γ * c t * ((WQ t).mulVec (u t)) a * u t b)) t)
+    (hWM : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WM s a b)
+      (-(γ * τ t * g t a * ((WV t).mulVec (u t)) b)) t)
+    (hWV : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WV s a b)
+      (-(γ * τ t * ((1 + WM t)ᵀ.mulVec (g t)) a * u t b)) t) :
+    ∀ t ∈ Set.Icc 0 T,
+      WQ t * (WQ t)ᵀ - WK t * (WK t)ᵀ = WQ 0 * (WQ 0)ᵀ - WK 0 * (WK 0)ᵀ ∧
+      (1 + WM t)ᵀ * (1 + WM t) - WV t * (WV t)ᵀ =
+        (1 + WM 0)ᵀ * (1 + WM 0) - WV 0 * (WV 0)ᵀ
+
+theorem d60_matNet_multi_zero_WV_trap {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) :
+    ∀ (L : ℕ) (WQ WK WV WM : Fin L → Matrix (Fin d) (Fin d) ℝ)
+      (v ystar : Fin d → ℝ) {ℓ₁ ℓ₂ : Fin L}
+      (hne : ℓ₁ ≠ ℓ₂) (h1 : WV ℓ₁ = 0) (h2 : WV ℓ₂ = 0),
+      matRepVec L WQ WK WV WM v = 0 ∧
+      matNetLoss L s WQ WK WV WM v ystar = (1 / 2 : ℝ) * vecNormSq ystar ∧
+      (∀ (ℓ0 : Fin L) (slot : Fin 4) (a b : Fin d),
+        let p := singleStateEntry ℓ0 slot a b
+        ∀ t : ℝ,
+          matNetLoss L s (fun ℓ => WQ ℓ + t • p.WQ ℓ) (fun ℓ => WK ℓ + t • p.WK ℓ)
+            (fun ℓ => WV ℓ + t • p.WV ℓ) (fun ℓ => WM ℓ + t • p.WM ℓ) v ystar =
+          (1 / 2 : ℝ) * vecNormSq ystar)
+
+theorem resMatGD_dead_attention_trap {K L d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (γ η : ℝ)
+    (st₀ : ResMatState L d) (v ystar : Fin d → ℝ)
+    (hV0 : ∀ ℓ : Fin L, st₀.WV ℓ = 0)
+    (hβ0 : ∀ ℓ : Fin L, dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v) = 0) :
+    ∀ t : ℕ,
+      (resMatGDStep γ η v ystar)^[t] st₀ = st₀ ∧
+      resMatNetLoss γ L s st₀ v ystar = (1 / 2 : ℝ) * vecNormSq (v - ystar)
+
+theorem resMatNetLoss_pl_on_ball {K L d : ℕ} (hK : 0 < K) (hL : 0 < L)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    {st₀ st : ResMatState L d} {v ystar : Fin d → ℝ} {β_min M₀ : ℝ}
+    (hβ : 0 < β_min) (hM : 0 ≤ M₀) (hv : v ≠ 0)
+    (hQ0 : ∀ ℓ : Fin L, matFrob (st₀.WQ ℓ) ≤ M₀)
+    (hK0 : ∀ ℓ : Fin L, matFrob (st₀.WK ℓ) ≤ M₀)
+    (hβ0 : ∀ ℓ : Fin L, β_min ≤ dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v))
+    (hball : InResBall st₀ (d61R β_min M₀ (vecNorm v)) st) :
+    let γ := 1 / Real.sqrt (L : ℝ)
+    2 * d61Mu β_min (vecNorm v) * resMatNetLoss γ L s st v ystar ≤
+      resStateNormSq (resMatGrad γ st v ystar)
+
+theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
+    {st₀ st₁ st₂ : ResMatState L d} {v ystar : Fin d → ℝ} {β_min M₀ : ℝ}
+    (hβ : 0 < β_min) (hM : 0 ≤ M₀) (hv : v ≠ 0)
+    (hy : vecNorm ystar ≤ 2 * vecNorm v)
+    (hQ0 : ∀ ℓ : Fin L, matFrob (st₀.WQ ℓ) ≤ M₀)
+    (hK0 : ∀ ℓ : Fin L, matFrob (st₀.WK ℓ) ≤ M₀)
+    (hβ0 : ∀ ℓ : Fin L, β_min ≤ dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v))
+    (h1 : InResBall st₀ (d61R β_min M₀ (vecNorm v)) st₁)
+    (h2 : InResBall st₀ (d61R β_min M₀ (vecNorm v)) st₂) :
+    let γ := 1 / Real.sqrt (L : ℝ)
+    resStateNorm (resMatGrad γ st₁ v ystar - resMatGrad γ st₂ v ystar) ≤
+      d61Lsm M₀ (vecNorm v) * resStateNorm (st₁ - st₂)
+
+theorem resMatGD_zero_init_global_linear_conv {K L d : ℕ} (hK : 0 < K) (hL : 0 < L)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (st₀ : ResMatState L d) (v ystar : Fin d → ℝ) (β_min M₀ : ℝ)
+    (hβ : 0 < β_min) (hM : 0 ≤ M₀) (hv : v ≠ 0)
+    (hV0 : ∀ ℓ : Fin L, st₀.WV ℓ = 0) (hM0 : ∀ ℓ : Fin L, st₀.WM ℓ = 0)
+    (hQ0 : ∀ ℓ : Fin L, matFrob (st₀.WQ ℓ) ≤ M₀)
+    (hK0 : ∀ ℓ : Fin L, matFrob (st₀.WK ℓ) ≤ M₀)
+    (hβ0 : ∀ ℓ : Fin L, β_min ≤ dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v))
+    (hystar : vecNorm (v - ystar) ≤ d61Delta0 β_min M₀ (vecNorm v)) :
+    let γ := 1 / Real.sqrt (L : ℝ)
+    let μ := d61Mu β_min (vecNorm v)
+    let Lsm := d61Lsm M₀ (vecNorm v)
+    let r := d61R β_min M₀ (vecNorm v)
+    ∀ η : ℝ, 0 < η → η ≤ min (1 / Lsm) (1 / μ) →
+      (∀ t : ℕ,
+        let st := (resMatGDStep γ η v ystar)^[t] st₀
+        InResBall st₀ r st ∧
+        resMatNetLoss γ L s st v ystar ≤ (1 - η * μ) ^ t * resMatNetLoss γ L s st₀ v ystar) ∧
+      Tendsto (fun t : ℕ =>
+        resMatNetLoss γ L s ((resMatGDStep γ η v ystar)^[t] st₀) v ystar) atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ =>
+        let h := resMatNet γ L ((resMatGDStep γ η v ystar)^[t] st₀) (fun i => s i • v)
+        (1 / (2 * (K : ℝ))) * ∑ i : Fin (2 * K),
+          dotProduct (h i - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), h j)
+            (h i - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), h j))
+        atTop (𝓝 (vecNormSq ystar))
+
+theorem d61_multilayer_res_attn_mlp_witness :
+    let s : Fin (2 * 2) → ℝ := ![1, -1, 1, -1]
+    let v : Fin 2 → ℝ := ![1, 0]
+    let δ₀ : ℝ := d61Delta0 1 (Real.sqrt 2) 1
+    let ystar : Fin 2 → ℝ := ![1, δ₀ / 2]
+    let μ : ℝ := d61Mu 1 1
+    let Lsm : ℝ := d61Lsm (Real.sqrt 2) 1
+    (0 < δ₀ ∧ dotProduct (v - ystar) v = 0 ∧ 1 < vecNormSq ystar) ∧
+    (∀ η : ℝ, 0 < η → η ≤ min (1 / Lsm) (1 / μ) →
+      Tendsto (fun t : ℕ =>
+        resMatNetLoss (1 / Real.sqrt (2 : ℝ)) 2 s
+          ((resMatGDStep (1 / Real.sqrt (2 : ℝ)) η v ystar)^[t]
+            ⟨fun _ => 1, fun _ => 1, fun _ => 0, fun _ => 0⟩) v ystar) atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ =>
+        let h := resMatNet (1 / Real.sqrt (2 : ℝ)) 2
+          ((resMatGDStep (1 / Real.sqrt (2 : ℝ)) η v ystar)^[t]
+            ⟨fun _ => 1, fun _ => 1, fun _ => 0, fun _ => 0⟩) (fun i => s i • v)
+        (1 / (2 * (2 : ℝ))) * ∑ i : Fin (2 * 2),
+          dotProduct (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j)
+            (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j))
+        atTop (𝓝 (vecNormSq ystar))) ∧
+    (∀ η : ℝ, 0 < η → η ≤ min (1 / Lsm) (1 / μ) →
+      Tendsto (fun t : ℕ =>
+        resMatNetLoss (1 / Real.sqrt (3 : ℝ)) 3 s
+          ((resMatGDStep (1 / Real.sqrt (3 : ℝ)) η v ystar)^[t]
+            ⟨fun _ => 1, fun _ => 1, fun _ => 0, fun _ => 0⟩) v ystar) atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ =>
+        let h := resMatNet (1 / Real.sqrt (3 : ℝ)) 3
+          ((resMatGDStep (1 / Real.sqrt (3 : ℝ)) η v ystar)^[t]
+            ⟨fun _ => 1, fun _ => 1, fun _ => 0, fun _ => 0⟩) (fun i => s i • v)
+        (1 / (2 * (2 : ℝ))) * ∑ i : Fin (2 * 2),
+          dotProduct (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j)
+            (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j))
+        atTop (𝓝 (vecNormSq ystar))) ∧
+    (matNetLoss 2 s (fun _ => (1 : Matrix (Fin 2) (Fin 2) ℝ)) (fun _ => 1)
+        (fun _ => 0) (fun _ => 0) v ![0, 1] = 1 / 2 ∧
+      (∀ (ℓ0 : Fin 2) (slot : Fin 4) (a b : Fin 2) (t : ℝ),
+        let p := singleStateEntry ℓ0 slot a b
+        matNetLoss 2 s
+          (fun ℓ => (1 : Matrix (Fin 2) (Fin 2) ℝ) + t • p.WQ ℓ)
+          (fun ℓ => 1 + t • p.WK ℓ) (fun ℓ => 0 + t • p.WV ℓ)
+          (fun ℓ => 0 + t • p.WM ℓ) v ![0, 1] = 1 / 2)) ∧
+    (let WQ_dead : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![0, 0]]
+     let WK_dead : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 0], ![1, 0]]
+     ∀ (η : ℝ) (t : ℕ),
+       (resMatGDStep (1 / Real.sqrt (2 : ℝ)) η v ![0, 1])^[t]
+         (⟨fun _ => WQ_dead, fun _ => WK_dead, fun _ => 0, fun _ => 0⟩ : ResMatState 2 2) =
+       ⟨fun _ => WQ_dead, fun _ => WK_dead, fun _ => 0, fun _ => 0⟩)
 
 ```
 
