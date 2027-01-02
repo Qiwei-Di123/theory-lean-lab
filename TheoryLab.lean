@@ -374,3 +374,4 @@ import TheoryLab.NNSubRiemannian.D59StaircaseHessianSpectrumAndStepBound
 import TheoryLab.NNSubRiemannian.O64StochasticBiasCorrectedAdamW
 import TheoryLab.NNSubRiemannian.A60MultiExpertBiasBalMoE
 import TheoryLab.NNSubRiemannian.M53DegreePNFAAndDispersion
+import TheoryLab.NNSubRiemannian.D60MultiLayerMatrixAttnMLPGD
