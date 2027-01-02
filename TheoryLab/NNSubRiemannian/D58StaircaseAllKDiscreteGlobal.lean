@@ -337,9 +337,15 @@ theorem staircaseLoss_gd_descent {K : ℕ} {α w : Fin K → ℝ} {R η : ℝ}
         η * ∑ i : Fin K, g i ^ 2 -
         ((K : ℝ) * L * η ^ 2 * ∑ i : Fin K, g i ^ 2) * s) s := fun s => by
     have h1 := hasDerivAt_staircaseLoss_line α w (η • g) s
-    have h2 := ((hasDerivAt_id s).mul_const (η * ∑ i : Fin K, g i ^ 2)).congr_deriv (by ring)
-    have h3 := ((hasDerivAt_pow 2 s).const_mul
-      ((1 / 2 : ℝ) * ((K : ℝ) * L * η ^ 2 * ∑ i : Fin K, g i ^ 2))).congr_deriv (by norm_num; ring)
+    have h2 : HasDerivAt (fun τ : ℝ => τ * η * ∑ i : Fin K, g i ^ 2)
+        (η * ∑ i : Fin K, g i ^ 2) s := by
+      simpa [mul_assoc] using (hasDerivAt_id s).mul_const (η * ∑ i : Fin K, g i ^ 2)
+    have h3 : HasDerivAt
+        (fun τ : ℝ => (1 / 2 : ℝ) * ((K : ℝ) * L * η ^ 2 * ∑ i : Fin K, g i ^ 2) * τ ^ 2)
+        (((K : ℝ) * L * η ^ 2 * ∑ i : Fin K, g i ^ 2) * s) s := by
+      convert ((hasDerivAt_pow 2 s).const_mul
+        ((1 / 2 : ℝ) * ((K : ℝ) * L * η ^ 2 * ∑ i : Fin K, g i ^ 2))) using 1
+      simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring
     exact (((h1.sub_const _).add h2).sub h3).congr_deriv (by simp only [Pi.smul_apply, smul_eq_mul])
   have hanti : AntitoneOn φ (Icc 0 1) :=
     antitoneOn_of_deriv_nonpos (convex_Icc 0 1)
@@ -382,7 +388,7 @@ theorem staircaseLoss_gd_descent {K : ℕ} {α w : Fin K → ℝ} {R η : ℝ}
             _ ≤ (K : ℝ) * L * η ^ 2 * s * (∑ i : Fin K, g i ^ 2) := by
                 have hsq : ‖g‖ ^ 2 ≤ ∑ i : Fin K, g i ^ 2 := by
                   rcases Nat.eq_zero_or_pos K with rfl | hK
-                  · simp
+                  · rw [Subsingleton.elim g 0]; simp
                   · obtain ⟨i₀, _, hi₀⟩ := Finset.exists_mem_eq_sup' (s := (Finset.univ : Finset (Fin K)))
                       ⟨⟨0, hK⟩, Finset.mem_univ _⟩ (fun i => ‖g i‖)
                     have hnorm_le : ‖g‖ ≤ |g i₀| :=
@@ -396,8 +402,10 @@ theorem staircaseLoss_gd_descent {K : ℕ} {α w : Fin K → ℝ} {R η : ℝ}
                             (fun _ _ => sq_nonneg _) (Finset.mem_univ i₀)
                 have hL_nn : 0 ≤ L := by
                   dsimp only [L, stairFieldALip]
-                  have := alphaEnv_ge_one α; positivity
-                exact mul_le_mul_of_nonneg_left hsq (by positivity)
+                  have hαe : 0 ≤ alphaEnv α := by linarith [alphaEnv_ge_one α]
+                  positivity
+                exact mul_le_mul_of_nonneg_left hsq
+                  (mul_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg K) hL_nn) (sq_nonneg η)) hsI.1)
             _ = (K : ℝ) * L * η ^ 2 * (∑ i : Fin K, g i ^ 2) * s := by ring
         have hrew : -(∑ i : Fin K, stairNegGrad α (w + s • (η • g)) i * (η * g i)) +
             η * ∑ i : Fin K, g i ^ 2 =
@@ -500,7 +508,8 @@ theorem staircase_sublevel_bounds {K : ℕ} {α w : Fin K → ℝ}
       unfold targetW; split_ifs with h0
       · omega
       · rfl
-    rw [hu_eq, hmul] at hp_cur ⊢
+    rw [hu_eq]
+    rw [hmul] at hp_cur
     constructor
     · rw [div_div, div_le_iff₀ (by linarith [hα ⟨i.val - 1, hprev_lt⟩])]
       have : α i / 2 ≤ ((3 / 2) * α ⟨i.val - 1, hprev_lt⟩) * w i :=
@@ -759,11 +768,13 @@ theorem staircase_sublevel_gd_geometric {K : ℕ} {α w₀ : Fin K → ℝ} {η 
         _ ≤ B + η * stairFieldABound α R := add_le_add (hw_abs i) (mul_le_mul_of_nonneg_left hgi hη0.le)
         _ ≤ R := by dsimp only [R]; linarith
     have hdesc := staircaseLoss_gd_descent hR1 hη0.le hw_ball hnext_ball hη_lip
-    have hpl := staircase_arb_alpha_balance_pl hc_pos hB_pos
+    have hpl := staircase_arb_alpha_balance_pl (α := α) hc_pos hB_pos
       (fun i => le_trans (div_le_div_of_nonneg_right (minAlpha_le α i) (by norm_num)) (hsub.1 i).1) hw_abs
     have hdec : staircaseLoss α (stairGDStep α η w) ≤ (1 - η * μ / 2) * staircaseLoss α w := by
       have hm := mul_le_mul_of_nonneg_left hpl (div_nonneg hη0.le (by norm_num))
-      dsimp only [μ] at ⊢; linarith
+      have hμ_eq : η / 2 * ((c ^ 2 / (2 * B ^ 2)) * staircaseLoss α w) =
+          (η * μ / 2) * staircaseLoss α w := by dsimp only [μ]; ring
+      linarith
     have hnnL : 0 ≤ staircaseLoss α w := by unfold staircaseLoss; positivity
     exact ⟨hdec, hdec.trans ((mul_le_mul_of_nonneg_right (by linarith [mul_pos hη0 hμ_pos]) hnnL).trans
       (by linarith))⟩
@@ -1279,7 +1290,8 @@ theorem d58_all_k_discrete_gd_witness :
   have hw5 : ∀ i : Fin 5, 0 ≤ (![0, 4, 0, 2, 0] : Fin 5 → ℝ) i := fun i => by fin_cases i <;> norm_num
   have ht5 : ∀ i : Fin 5, targetW (![2, 1, 3, 3 / 2, 1] : Fin 5 → ℝ) i =
       (![2, 1 / 2, 3, 1 / 2, 2 / 3] : Fin 5 → ℝ) i := fun i => by
-    fin_cases i <;> simp [targetW] <;> norm_num
+    fin_cases i <;> simp [targetW]
+    norm_num
   have h2_raw := staircase_all_K_arb_alpha_gd_global_conv hα5 hw5
   have h2 : ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
       let α : Fin 5 → ℝ := ![2, 1, 3, 3 / 2, 1]
