@@ -211,7 +211,7 @@ lemma bcAdamWStoch_equal_beta_cs {d : ℕ} {Ω : Type*} {T : ℕ}
               (β * ((tr s).m i ^ 2 / (1 - β ^ s)) + (1 - β) * gt ^ 2) := by
           by_cases hs0 : 1 - β ^ s = 0
           · have hm0 : (tr s).m i = 0 := by nlinarith
-            simp only [hs0, mul_zero, zero_add, hm0, div_zero, add_zero]
+            simp only [hs0, mul_zero, zero_add, hm0, div_zero]
             nlinarith [sq_nonneg gt]
           · have hpos : 0 < 1 - β ^ s := lt_of_le_of_ne hps_nn (Ne.symm hs0)
             have hdiff : (β * (1 - β ^ s) + (1 - β)) *
@@ -219,12 +219,15 @@ lemma bcAdamWStoch_equal_beta_cs {d : ℕ} {Ω : Type*} {T : ℕ}
                 (β * (tr s).m i + (1 - β) * gt) ^ 2 =
                 β * (1 - β) * ((tr s).m i - (1 - β ^ s) * gt) ^ 2 / (1 - β ^ s) := by
               field_simp [hpos.ne']; ring
-            linarith [div_nonneg (mul_nonneg (mul_nonneg hβ0 h1β) (sq_nonneg _)) hpos.le]
+            have hrhs : 0 ≤ β * (1 - β) * ((tr s).m i - (1 - β ^ s) * gt) ^ 2 / (1 - β ^ s) := by
+              positivity
+            linarith
         have h2 : β * ((tr s).m i ^ 2 / (1 - β ^ s)) ≤ β * (tr s).v i := by
           by_cases hs0 : 1 - β ^ s = 0
           · simp only [hs0, div_zero, mul_zero]; exact mul_nonneg hβ0 hv_nn
           · have hpos : 0 < 1 - β ^ s := lt_of_le_of_ne hps_nn (Ne.symm hs0)
-            exact mul_le_mul_of_nonneg_left ((div_le_iff₀ hpos).mpr hm_sq) hβ0
+            exact mul_le_mul_of_nonneg_left
+              ((div_le_iff₀ hpos).mpr (hm_sq.trans_eq (mul_comm _ _))) hβ0
         have hc_nn : 0 ≤ β * (1 - β ^ s) + (1 - β) := by positivity
         nlinarith
       rw [show β * (1 - β ^ s) + (1 - β) = 1 - β ^ (s + 1) by rw [pow_succ]; ring] at hcs
@@ -250,7 +253,7 @@ theorem bcAdamWStoch_equal_beta_box_invariant {d : ℕ} {Ω : Type*} {T : ℕ}
   intro tr t
   induction t with
   | zero =>
-    intro _ i; simp [tr, bcAdamWStochTraj, bcMHat, bcVHat, hw₀ i, hGs, sq_nonneg]
+    intro _ i; simp [tr, bcAdamWStochTraj, bcMHat, bcVHat, hw₀ i, hGs]
   | succ s ih =>
     intro hsT_le i
     have hsT : s < T := by omega
@@ -268,7 +271,7 @@ theorem bcAdamWStoch_equal_beta_box_invariant {d : ℕ} {Ω : Type*} {T : ℕ}
           have hd_n := one_sub_pow_succ_pos hβ0 hβ1 n
           have h := (ih (by omega) k).2.1
           simp only [bcMHat, abs_div, abs_of_pos hd_n] at h
-          exact (div_le_iff₀ hd_n).mp h
+          exact ((div_le_iff₀ hd_n).mp h).trans_eq (mul_comm _ _)
       have hv_prev : 0 ≤ (tr s).v k ∧ (tr s).v k ≤ (1 - β ^ s) * Gs ^ 2 := by
         cases s with
         | zero => simp [tr, bcAdamWStochTraj]
@@ -278,7 +281,7 @@ theorem bcAdamWStoch_equal_beta_box_invariant {d : ℕ} {Ω : Type*} {T : ℕ}
           have h1 := (ih (by omega) k).2.2.2
           simp only [bcVHat] at h0 h1
           exact ⟨by have := mul_nonneg h0 hd_n.le; rwa [div_mul_cancel₀ _ hd_n.ne'] at this,
-                 (div_le_iff₀ hd_n).mp h1⟩
+                 ((div_le_iff₀ hd_n).mp h1).trans_eq (mul_comm _ _)⟩
       have hst : tr (s + 1) =
           bcAdamWStepAt β β η lam εa s (tr s) (gSt s (tr s).w (ω ⟨s, hsT⟩)) := by
         simp [tr, bcAdamWStochTraj, hsT]
@@ -300,9 +303,10 @@ theorem bcAdamWStoch_equal_beta_box_invariant {d : ℕ} {Ω : Type*} {T : ℕ}
               ≤ β * ((1 - β ^ s) * Gs ^ 2) + (1 - β) * Gs ^ 2 :=
                 add_le_add (mul_le_mul_of_nonneg_left hv_prev.2 hβ0) (mul_le_mul_of_nonneg_left hgsq h1β)
             _ = (1 - β ^ (s + 1)) * Gs ^ 2 := by rw [pow_succ]; ring⟩
-      refine ⟨?_, div_nonneg hv_next.1 hd_succ.le, (div_le_iff₀ hd_succ).mpr hv_next.2⟩
+      refine ⟨?_, div_nonneg hv_next.1 hd_succ.le,
+        (div_le_iff₀ hd_succ).mpr (hv_next.2.trans_eq (mul_comm _ _))⟩
       simp only [bcMHat, abs_div, abs_of_pos hd_succ]
-      exact (div_le_iff₀ hd_succ).mpr hm_next
+      exact (div_le_iff₀ hd_succ).mpr (hm_next.trans_eq (mul_comm _ _))
     have hcs := bcAdamWStoch_equal_beta_cs (η := η) (lam := lam) (εa := εa) hβ0 hβ1 gSt w₀ ω (s + 1) hsT_le i
     have hm_le_sq : |bcMHat β tr (s + 1) i| ≤ Real.sqrt (bcVHat β tr (s + 1) i) := by
       have hsq : bcMHat β tr (s + 1) i ^ 2 ≤ bcVHat β tr (s + 1) i := by
@@ -478,9 +482,9 @@ theorem bcAdamWStoch_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
       have hv_nn : ∀ i, 0 ≤ vHat i := fun i => (hbox ω (s + 1) (by omega) i).2.2.1
       have hst : tr ω (s + 1) =
           bcAdamWStepAt β β η lam εa s (tr ω s) (gSt s w (ω ⟨s, hsT⟩)) := by
-        simp [tr, bcAdamWStochTraj, hsT]
+        simp only [tr, bcAdamWStochTraj, hsT, ↓reduceDIte, w]
       have hq_eq : qDir = bcAdamWExecDirAt β β lam εa s (tr ω s) (gSt s w (ω ⟨s, hsT⟩)) := by
-        simp [qDir, qPrev, hsT]
+        simp only [qDir, qPrev, hsT, ↓reduceDIte, w]
       have hq_split : ∀ i, qDir i = sDir i + δDir i := fun i => by
         rw [hq_eq]; simp only [sDir, δDir, mHat, vHat, bcMHat, bcVHat, hst, bcAdamWExecDirAt,
           bcAdamWStepAt]; ring
@@ -639,12 +643,22 @@ theorem bcAdamWStoch_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
       | zero =>
         have hγ0_eq : γ = 0 := bcGamma_zero β
         have hd1 : 1 - β ≠ 0 := h1β.ne'
+        have hm0 : (tr ω 0).m i = 0 := rfl
+        have hv0 : (tr ω 0).v i = 0 := rfl
+        have hw0_eq : (tr ω 0).w = w₀ := rfl
         constructor
-        · simp only [errM, hγ0_eq, zero_mul, zero_add, sub_zero, one_mul, bcMHat, hst,
-            bcAdamWStepAt, tr, bcAdamWStochTraj, Pi.zero_apply, pow_one, gSt, Pi.add_apply]
+        · change bcMHat β (tr ω) 1 i - g (tr ω 0).w i =
+            γ * (0 + (g w₀ - g (tr ω 0).w) i) + (1 - γ) * ξ 0 (tr ω 0).w (ω ⟨0, hsT⟩) i
+          rw [hγ0_eq, hw0_eq]
+          simp only [zero_mul, zero_add, sub_zero, one_mul, bcMHat, hst, bcAdamWStepAt,
+            pow_one, gSt, Pi.add_apply, hm0, hw0_eq]
           field_simp [hd1]; ring
-        · simp only [errV, hγ0_eq, zero_mul, zero_add, sub_zero, one_mul, bcVHat, hst,
-            bcAdamWStepAt, tr, bcAdamWStochTraj, Pi.zero_apply, pow_one, vecSq]
+        · change bcVHat β (tr ω) 1 i - vecSq (g (tr ω 0).w) i =
+            γ * (0 + (vecSq (g w₀) - vecSq (g (tr ω 0).w)) i) +
+              (1 - γ) * (gSt 0 (tr ω 0).w (ω ⟨0, hsT⟩) i ^ 2 - g (tr ω 0).w i ^ 2)
+          rw [hγ0_eq, hw0_eq]
+          simp only [zero_mul, zero_add, sub_zero, one_mul, bcVHat, hst, bcAdamWStepAt,
+            pow_one, vecSq, hv0, hw0_eq]
           field_simp [hd1]; ring
       | succ n =>
         have hd1 := (one_sub_pow_succ_pos hβ0 hβ1 n).ne'
@@ -676,7 +690,7 @@ theorem bcAdamWStoch_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
           2 * γ * (1 - γ) * vecDot (aM ω) (ξ s (tr ω s).w (ω ⟨s, hsT⟩))) = 0 :=
         expProd_cond_eq_zero hp1 ⟨s, hsT⟩
           (fun ω j => 2 * γ * (1 - γ) * vecDot (aM ω) (ξ s (tr ω s).w j))
-          (fun ω j j' => by rw [haM_ind, hws_ind])
+          (fun ω j j' => by dsimp only; rw [haM_ind, hws_ind])
           (fun ω => by
             simp only [vecDot, Finset.mul_sum]
             rw [Finset.sum_comm]
@@ -687,7 +701,7 @@ theorem bcAdamWStoch_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
             rw [this, hξ_mean, mul_zero])
       have hvar_m : expProd p (fun ω => vecNormSq (ξ s (tr ω s).w (ω ⟨s, hsT⟩))) ≤ σ ^ 2 :=
         expProd_cond_le hp0 hp1 ⟨s, hsT⟩ (fun ω j => vecNormSq (ξ s (tr ω s).w j))
-          (fun ω j j' => by rw [hws_ind]) (fun ω => hξ_var s (tr ω s).w)
+          (fun ω j j' => by dsimp only; rw [hws_ind]) (fun ω => hξ_var s (tr ω s).w)
       have hexp_eq : expProd p (fun ω => vecNormSq (errM ω (s + 1))) =
           γ ^ 2 * expProd p (fun ω => vecNormSq (aM ω)) +
           (1 - γ) ^ 2 * expProd p (fun ω => vecNormSq (ξ s (tr ω s).w (ω ⟨s, hsT⟩))) := by
@@ -774,8 +788,10 @@ theorem bcAdamWStoch_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
             simp only [vecDot, Finset.mul_sum]
             rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun i _ => ?_
-            rw [← hmean_ζ i, Finset.mul_sum]
-            exact Finset.sum_congr rfl fun j _ => by ring
+            have h1 : ∑ x : Ω, p x * (2 * γ * (1 - γ) * (aV ω i * ζ ω x i)) =
+                2 * γ * (1 - γ) * aV ω i * ∑ x : Ω, p x * ζ ω x i := by
+              rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun x _ => by ring
+            rw [h1, hmean_ζ i]
           rw [heq_sum]
           have hsq_mean : ∑ i : Fin d, (∑ j : Ω, p j * ξ s (tr ω s).w j i ^ 2) ^ 2 ≤ σ ^ 4 := by
             have hnn_i : ∀ i : Fin d, 0 ≤ ∑ j : Ω, p j * ξ s (tr ω s).w j i ^ 2 :=
@@ -796,13 +812,14 @@ theorem bcAdamWStoch_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
               2 * γ * (1 - γ) * ∑ i : Fin d, (∑ j : Ω, p j * ξ s (tr ω s).w j i ^ 2) ^ 2 := by
             simp only [vecNormSq, Finset.mul_sum, ← Finset.sum_add_distrib]
             refine Finset.sum_le_sum fun i _ => ?_
-            have := mul_nonneg (mul_nonneg hγ0 h1γ_nn)
-              (sq_nonneg (aV ω i - 2 * ∑ j : Ω, p j * ξ s (tr ω s).w j i ^ 2))
-            linarith
-          have hγ_le1 : 2 * γ * (1 - γ) ≤ 2 * (1 - γ) := by nlinarith
+            have hsq : 0 ≤ γ * (1 - γ) *
+                (aV ω i - 2 * ∑ j : Ω, p j * ξ s (tr ω s).w j i ^ 2) ^ 2 :=
+              mul_nonneg (mul_nonneg hγ0 h1γ_nn) (sq_nonneg _)
+            linarith only [hsq]
+          have hγ_le1 : 2 * γ * (1 - γ) ≤ 2 * (1 - γ) := by nlinarith only [hγβ, hβ1, h1γ_nn]
           have hnn_sm : 0 ≤ ∑ i : Fin d, (∑ j : Ω, p j * ξ s (tr ω s).w j i ^ 2) ^ 2 :=
             Finset.sum_nonneg fun _ _ => sq_nonneg _
-          nlinarith
+          nlinarith only [hyoung_sum, hsq_mean, hγ_le1, hnn_sm, hγ0, h1γ_nn]
         calc expProd p (fun ω => ∑ j : Ω, p j * (2 * γ * (1 - γ) * vecDot (aV ω) (ζ ω j)))
             ≤ expProd p (fun ω => (γ * (1 - γ) / 2) * vecNormSq (aV ω) + 2 * (1 - γ) * σ ^ 4) :=
               expProd_mono hp0 hpt_le
@@ -820,32 +837,31 @@ theorem bcAdamWStoch_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
           simp only [vecNormSq, vecDot, Finset.mul_sum, ← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [(hrec_stoch ω i).2]; dsimp only [aV, Δv, ζ, Pi.add_apply]; ring
-        rw [hpt, expProd_add, expProd_add, expProd_mul_const, expProd_mul_const]
+        rw [hpt, expProd_add, expProd_add, expProd_mul_const, expProd_mul_const, expProd_mul_const]
       have hΔv_bd : ∀ ω : Fin T → Ω,
           vecNormSq (Δv ω) ≤ 4 * G ^ 2 * Lg ^ 2 * η ^ 2 * vecNormSq (qPrev ω s) := fun ω => by
         have hsq_lip : vecNormSq (Δv ω) ≤
             4 * G ^ 2 * vecNormSq ((match s with | 0 => g w₀ | n + 1 => g (tr ω n).w) - g (tr ω s).w) := by
-          have hw_prev_R : ∀ i, |(match s with | 0 => w₀ | n + 1 => (tr ω n).w) i| ≤ R := by
+          let wPrev : Fin d → ℝ := match s with | 0 => w₀ | n + 1 => (tr ω n).w
+          have hw_prev_R : ∀ i : Fin d, |wPrev i| ≤ R := by
             cases s with
             | zero => exact hw₀
             | succ n => intro i; exact (hbox ω n (by omega) i).1
-          have hw_cur_R : ∀ i, |(tr ω s).w i| ≤ R := fun i => (hbox ω s hsT.le i).1
-          have hg_prev_eq : (match s with | 0 => g w₀ | n + 1 => g (tr ω n).w) =
-              g (match s with | 0 => w₀ | n + 1 => (tr ω n).w) := by cases s <;> rfl
+          have hw_cur_R : ∀ i : Fin d, |(tr ω s).w i| ≤ R := fun i => (hbox ω s hsT.le i).1
+          have hg_prev_eq : (match s with | 0 => g w₀ | n + 1 => g (tr ω n).w) = g wPrev := by
+            cases s <;> rfl
           simp only [vecNormSq, Δv, vecSq, Pi.sub_apply, Finset.mul_sum]
           refine Finset.sum_le_sum fun i _ => ?_
           rw [hg_prev_eq]
-          have hsum : |g (match s with | 0 => w₀ | n + 1 => (tr ω n).w) i + g (tr ω s).w i| ≤ 2 * G :=
+          have hsum : |g wPrev i + g (tr ω s).w i| ≤ 2 * G :=
             le_trans (abs_add_le _ _) (by linarith [hg_bound _ hw_prev_R i, hg_bound _ hw_cur_R i])
-          rw [show (g (match s with | 0 => w₀ | n + 1 => (tr ω n).w) i ^ 2 - g (tr ω s).w i ^ 2) ^ 2 =
-            |g (match s with | 0 => w₀ | n + 1 => (tr ω n).w) i + g (tr ω s).w i| ^ 2 *
-              (g (match s with | 0 => w₀ | n + 1 => (tr ω n).w) i - g (tr ω s).w i) ^ 2 by
-                rw [sq_abs]; ring]
-          calc |g (match s with | 0 => w₀ | n + 1 => (tr ω n).w) i + g (tr ω s).w i| ^ 2 *
-                (g (match s with | 0 => w₀ | n + 1 => (tr ω n).w) i - g (tr ω s).w i) ^ 2
-              ≤ (2 * G) ^ 2 * (g (match s with | 0 => w₀ | n + 1 => (tr ω n).w) i - g (tr ω s).w i) ^ 2 :=
+          rw [show (g wPrev i ^ 2 - g (tr ω s).w i ^ 2) ^ 2 =
+            |g wPrev i + g (tr ω s).w i| ^ 2 * (g wPrev i - g (tr ω s).w i) ^ 2 by
+              rw [sq_abs]; ring]
+          calc |g wPrev i + g (tr ω s).w i| ^ 2 * (g wPrev i - g (tr ω s).w i) ^ 2
+              ≤ (2 * G) ^ 2 * (g wPrev i - g (tr ω s).w i) ^ 2 :=
                 mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hsum 2) (sq_nonneg _)
-            _ = 4 * G ^ 2 * (g (match s with | 0 => w₀ | n + 1 => (tr ω n).w) i - g (tr ω s).w i) ^ 2 := by ring
+            _ = 4 * G ^ 2 * (g wPrev i - g (tr ω s).w i) ^ 2 := by ring
         exact hsq_lip.trans ((mul_le_mul_of_nonneg_left (hgl_pt ω) (by positivity)).trans_eq (by ring))
       have hdet_v : (γ * (1 + γ) / 2) * expProd p (fun ω => vecNormSq (aV ω)) ≤
           β * expProd p (fun ω => vecNormSq (errV ω s)) +
@@ -853,78 +869,91 @@ theorem bcAdamWStoch_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
         have h1 := expProd_mono hp0 fun ω => gamma_half_add_le hγ0 hγβ hβ1 (errV ω s) (Δv ω)
         rw [expProd_mul_const, expProd_add, expProd_mul_const, expProd_mul_const] at h1
         have h2 := mul_le_mul_of_nonneg_left (expProd_mono hp0 hΔv_bd) (show 0 ≤ 2 / (1 - β) by positivity)
-        rw [expProd_mul_const] at h2
-        linarith
+        rw [expProd_mul_const,
+          show (2 / (1 - β)) * (4 * G ^ 2 * Lg ^ 2 * η ^ 2 * expProd p (fun ω => vecNormSq (qPrev ω s))) =
+            (8 * G ^ 2 / (1 - β)) * Lg ^ 2 * η ^ 2 * expProd p (fun ω => vecNormSq (qPrev ω s)) by ring] at h2
+        linarith only [h1, h2]
       have hcoef_eq : γ ^ 2 + γ * (1 - γ) / 2 = γ * (1 + γ) / 2 := by ring
       linarith [mul_le_mul_of_nonneg_left hvar_ζ (sq_nonneg (1 - γ)),
         congrArg (· * expProd p (fun ω => vecNormSq (aV ω))) hcoef_eq]
     -- Combine `Φ`, `errM`, `errV`, and `qPrev` expectations!
-    have hPhi_exp : expProd p (fun ω => adamwObj L lam εa (tr ω (s + 1)).w - ΦStar) +
-        2 * Cq * η ^ 3 * expProd p (fun ω => vecNormSq (qPrev ω (s + 1))) ≤
-        ρ * expProd p (fun ω => adamwObj L lam εa (tr ω s).w - ΦStar) +
-        rm * expProd p (fun ω => vecNormSq (errM ω (s + 1))) +
-        rv * expProd p (fun ω => vecNormSq (errV ω (s + 1))) := by
+    set EΦ0 := expProd p (fun ω => adamwObj L lam εa (tr ω s).w - ΦStar)
+    set EΦ1 := expProd p (fun ω => adamwObj L lam εa (tr ω (s + 1)).w - ΦStar)
+    set Em0 := expProd p (fun ω => vecNormSq (errM ω s))
+    set Em1 := expProd p (fun ω => vecNormSq (errM ω (s + 1)))
+    set Ev0 := expProd p (fun ω => vecNormSq (errV ω s))
+    set Ev1 := expProd p (fun ω => vecNormSq (errV ω (s + 1)))
+    set Eq0 := expProd p (fun ω => vecNormSq (qPrev ω s))
+    set Eq1 := expProd p (fun ω => vecNormSq (qPrev ω (s + 1)))
+    have hPhi_exp : EΦ1 + 2 * Cq * η ^ 3 * Eq1 ≤ ρ * EΦ0 + rm * Em1 + rv * Ev1 := by
       have h := expProd_mono hp0 hPhi_pt
       simp only [expProd_add, expProd_mul_const] at h
-      linarith
-    have hAm_rm : (Am + rm) * β ≤ ρ * Am := by
-      have h1 : (Am + rm) * β = (β + β * (1 - β) / 2) * Am := by
-        simp only [Am]; field_simp [h1β.ne']; ring
-      have h2 : β + β * (1 - β) / 2 ≤ 1 - (1 - β) / 2 := by nlinarith
+      exact h
+    have hscale_beta : ∀ r : ℝ, 0 ≤ r →
+        ((2 * r / (1 - β)) + r) * β ≤ ρ * (2 * r / (1 - β)) := fun r hr => by
+      have h1 : ∀ (x y : ℝ), 1 - y ≠ 0 →
+          ((2 * x / (1 - y)) + x) * y = (y + y * (1 - y) / 2) * (2 * x / (1 - y)) :=
+        fun x y hy => by field_simp [hy]; ring
+      have h2 : β + β * (1 - β) / 2 ≤ 1 - (1 - β) / 2 := by nlinarith only [hβ0, hβ1]
       have h3 : 1 - (1 - β) / 2 ≤ ρ := le_max_right _ _
-      rw [h1]; exact mul_le_mul_of_nonneg_right (h2.trans h3) hAm_pos.le
-    have hAv_rv : (Av + rv) * β ≤ ρ * Av := by
-      have h1 : (Av + rv) * β = (β + β * (1 - β) / 2) * Av := by
-        simp only [Av]; field_simp [h1β.ne']; ring
-      have h2 : β + β * (1 - β) / 2 ≤ 1 - (1 - β) / 2 := by nlinarith
-      have h3 : 1 - (1 - β) / 2 ≤ ρ := le_max_right _ _
-      rw [h1]; exact mul_le_mul_of_nonneg_right (h2.trans h3) hAv_pos.le
+      rw [h1 r β h1β.ne']
+      exact mul_le_mul_of_nonneg_right (h2.trans h3) (by positivity)
+    have hAm_rm : (Am + rm) * β ≤ ρ * Am := hscale_beta rm hrm_pos.le
+    have hAv_rv : (Av + rv) * β ≤ ρ * Av := hscale_beta rv hrv_pos.le
     have hCq_bd :
         (Am + rm) * ((1 / (1 - β)) * Lg ^ 2 * η ^ 2) +
         (Av + rv) * ((8 * G ^ 2 / (1 - β)) * Lg ^ 2 * η ^ 2) ≤
         ρ * (2 * Cq * η ^ 3) := by
-      have hAm_hi : Am + rm ≤ 3 * rm / (1 - β) := by
-        have : Am + rm = (3 - β) * rm / (1 - β) := by simp only [Am]; field_simp [h1β.ne']; ring
-        rw [this]; exact div_le_div_of_nonneg_right (by nlinarith) h1β.le
-      have hAv_hi : Av + rv ≤ 3 * rv / (1 - β) := by
-        have : Av + rv = (3 - β) * rv / (1 - β) := by simp only [Av]; field_simp [h1β.ne']; ring
-        rw [this]; exact div_le_div_of_nonneg_right (by nlinarith) h1β.le
+      have hhi : ∀ r : ℝ, 0 ≤ r → 2 * r / (1 - β) + r ≤ 3 * r / (1 - β) := fun r hr => by
+        rw [div_add' _ _ _ h1β.ne']
+        refine div_le_div_of_nonneg_right ?_ h1β.le
+        nlinarith only [hβ0, hr]
+      have hAm_hi : Am + rm ≤ 3 * rm / (1 - β) := hhi rm hrm_pos.le
+      have hAv_hi : Av + rv ≤ 3 * rv / (1 - β) := hhi rv hrv_pos.le
       have h1 : (Am + rm) * ((1 / (1 - β)) * Lg ^ 2 * η ^ 2) +
           (Av + rv) * ((8 * G ^ 2 / (1 - β)) * Lg ^ 2 * η ^ 2) ≤
           (3 * rm / (1 - β)) * ((1 / (1 - β)) * Lg ^ 2 * η ^ 2) +
           (3 * rv / (1 - β)) * ((8 * G ^ 2 / (1 - β)) * Lg ^ 2 * η ^ 2) :=
         add_le_add (mul_le_mul_of_nonneg_right hAm_hi (by positivity))
           (mul_le_mul_of_nonneg_right hAv_hi (by positivity))
+      have halg : ∀ (a b c d e : ℝ), c ≠ 0 → b ≠ 0 →
+          (3 * (4 * a * d / c ^ 2) / b) * ((1 / b) * e ^ 2 * a ^ 2) +
+          (3 * (4 * a * d / c ^ 4) / b) * ((8 * G ^ 2 / b) * e ^ 2 * a ^ 2) =
+          ((12 * d / (c ^ 2 * b ^ 2) + 96 * G ^ 2 * d / (c ^ 4 * b ^ 2)) * e ^ 2) * a ^ 3 :=
+        fun a b c d e hc hb => by field_simp [hc, hb]; ring
       have heq : (3 * rm / (1 - β)) * ((1 / (1 - β)) * Lg ^ 2 * η ^ 2) +
-          (3 * rv / (1 - β)) * ((8 * G ^ 2 / (1 - β)) * Lg ^ 2 * η ^ 2) = Cq * η ^ 3 := by
-        simp only [rm, rv, Cq]; field_simp [h1β.ne']; ring
+          (3 * rv / (1 - β)) * ((8 * G ^ 2 / (1 - β)) * Lg ^ 2 * η ^ 2) = Cq * η ^ 3 :=
+        halg η (1 - β) εa Kδ Lg hεa.ne' h1β.ne'
       have h2 : Cq * η ^ 3 ≤ ρ * (2 * Cq * η ^ 3) := by
-        have := mul_le_mul_of_nonneg_right hρ_ge_half (show 0 ≤ 2 * Cq * η ^ 3 by positivity)
-        linarith
-      linarith
-    have hm_mul := mul_le_mul_of_nonneg_left hm_exp (show 0 ≤ Am + rm by positivity)
-    have hv_mul := mul_le_mul_of_nonneg_left hv_exp (show 0 ≤ Av + rv by positivity)
+        have h := mul_le_mul_of_nonneg_right hρ_ge_half (show 0 ≤ 2 * Cq * η ^ 3 by positivity)
+        linarith only [h]
+      linarith only [h1, heq, h2]
+    have hm_mul : (Am + rm) * Em1 ≤
+        (Am + rm) * β * Em0 + (Am + rm) * ((1 / (1 - β)) * Lg ^ 2 * η ^ 2) * Eq0 +
+        (Am + rm) * (1 - γ) ^ 2 * σ ^ 2 := by
+      have h := mul_le_mul_of_nonneg_left hm_exp (show 0 ≤ Am + rm by positivity)
+      linarith only [h]
+    have hv_mul : (Av + rv) * Ev1 ≤
+        (Av + rv) * β * Ev0 + (Av + rv) * ((8 * G ^ 2 / (1 - β)) * Lg ^ 2 * η ^ 2) * Eq0 +
+        (Av + rv) * (2 * (1 - γ) * σ ^ 4 + (1 - γ) ^ 2 * (Gs + G) ^ 2 * σ ^ 2) := by
+      have h := mul_le_mul_of_nonneg_left hv_exp (show 0 ≤ Av + rv by positivity)
+      linarith only [h]
     have hF_s1 : expProd p (fun ω => F ω (s + 1)) =
-        expProd p (fun ω => adamwObj L lam εa (tr ω (s + 1)).w - ΦStar) +
-        Am * expProd p (fun ω => vecNormSq (errM ω (s + 1))) +
-        Av * expProd p (fun ω => vecNormSq (errV ω (s + 1))) +
-        2 * Cq * η ^ 3 * expProd p (fun ω => vecNormSq (qPrev ω (s + 1))) := by
+        EΦ1 + Am * Em1 + Av * Ev1 + 2 * Cq * η ^ 3 * Eq1 := by
       simp only [F, expProd_add, expProd_mul_const]
     have hF_s : expProd p (fun ω => F ω s) =
-        expProd p (fun ω => adamwObj L lam εa (tr ω s).w - ΦStar) +
-        Am * expProd p (fun ω => vecNormSq (errM ω s)) +
-        Av * expProd p (fun ω => vecNormSq (errV ω s)) +
-        2 * Cq * η ^ 3 * expProd p (fun ω => vecNormSq (qPrev ω s)) := by
+        EΦ0 + Am * Em0 + Av * Ev0 + 2 * Cq * η ^ 3 * Eq0 := by
       simp only [F, expProd_add, expProd_mul_const]
     rw [hF_s1, hF_s]
-    have he_m_nn : 0 ≤ expProd p (fun ω => vecNormSq (errM ω s)) := expProd_nonneg hp0 fun _ => vecNormSq_nonneg _
-    have he_v_nn : 0 ≤ expProd p (fun ω => vecNormSq (errV ω s)) := expProd_nonneg hp0 fun _ => vecNormSq_nonneg _
-    have hq_nn : 0 ≤ expProd p (fun ω => vecNormSq (qPrev ω s)) := expProd_nonneg hp0 fun _ => vecNormSq_nonneg _
-    dsimp only [Bnoise]
-    linarith [hPhi_exp, hm_mul, hv_mul,
-      mul_le_mul_of_nonneg_right hAm_rm he_m_nn,
-      mul_le_mul_of_nonneg_right hAv_rv he_v_nn,
-      mul_le_mul_of_nonneg_right hCq_bd hq_nn]
+    have he_m_nn : 0 ≤ Em0 := expProd_nonneg hp0 fun _ => vecNormSq_nonneg _
+    have he_v_nn : 0 ≤ Ev0 := expProd_nonneg hp0 fun _ => vecNormSq_nonneg _
+    have hq_nn : 0 ≤ Eq0 := expProd_nonneg hp0 fun _ => vecNormSq_nonneg _
+    have h1 := mul_le_mul_of_nonneg_right hAm_rm he_m_nn
+    have h2 := mul_le_mul_of_nonneg_right hAv_rv he_v_nn
+    have h3 := mul_le_mul_of_nonneg_right hCq_bd hq_nn
+    have hBn : Bnoise s = (Am + rm) * (1 - γ) ^ 2 * σ ^ 2 +
+        (Av + rv) * (2 * (1 - γ) * σ ^ 4 + (1 - γ) ^ 2 * (Gs + G) ^ 2 * σ ^ 2) := rfl
+    linarith only [hPhi_exp, hm_mul, hv_mul, h1, h2, h3, hBn]
   have hunroll : ∀ s ≤ T, expProd p (fun ω => F ω s) ≤
       ρ ^ s * (adamwObj L lam εa w₀ - ΦStar) +
       ∑ k ∈ Finset.range s, ρ ^ (s - 1 - k) * Bnoise k := by
@@ -1050,7 +1079,7 @@ theorem bcAdamWStoch_zero_beta_persistent_bias {η : ℝ} {T : ℕ}
   intro p ξ gSt tr
   have hp0 : ∀ j : Fin 2, 0 ≤ p j := fun j => by fin_cases j <;> norm_num [p]
   have hp1 : ∑ j : Fin 2, p j = 1 := by
-    simp only [Fin.sum_univ_two, p, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    simp only [Fin.sum_univ_two, p, Matrix.cons_val_zero, Matrix.cons_val_one]
     norm_num
   have hstep_eq : ∀ (ω : Fin T → Fin 2) (t : ℕ) (ht : t < T),
       (tr ω (t + 1)).w 0 = (1 - η) * (tr ω t).w 0 -
@@ -1059,7 +1088,7 @@ theorem bcAdamWStoch_zero_beta_persistent_bias {η : ℝ} {T : ℕ}
     have h1 : (tr ω (t + 1)) = bcAdamWStepAt 0 0 η 1 1 t (tr ω t) (gSt t (tr ω t).w (ω ⟨t, ht⟩)) := by
       simp [tr, bcAdamWStochTraj, ht]
     simp only [h1, bcAdamWStepAt, zero_mul, zero_add, sub_zero, one_mul,
-      zero_pow (Nat.succ_ne_zero t), div_one, Real.sqrt_sq_eq_abs, gSt, ξ, Pi.add_apply]
+      zero_pow (Nat.succ_ne_zero t), div_one, Real.sqrt_sq_eq_abs, gSt, ξ]
     ring
   have hw_bd : ∀ (ω : Fin T → Fin 2) (t : ℕ), t ≤ T → |(tr ω t).w 0| ≤ 1 := by
     intro ω t; induction t with
@@ -1093,19 +1122,45 @@ theorem bcAdamWStoch_zero_beta_persistent_bias {η : ℝ} {T : ℕ}
     have hf : ∀ x : ℝ, -1 ≤ x → x ≤ 1 →
         qbar x = (3 / 4 : ℝ) * (1 - 1 / (x + 2)) + (1 / 4 : ℝ) * (-1 + 1 / (4 - x)) := fun x hx1 hx2 => by
       dsimp only [qbar]
-      rw [abs_of_nonneg (by linarith : 0 ≤ x + 1), abs_of_nonpos (by linarith : x - 3 ≤ 0)]
-      field_simp [(by linarith : x + 2 ≠ 0), (by linarith : 4 - x ≠ 0)]; ring
+      rw [abs_of_nonneg (by linarith : 0 ≤ x + 1), abs_of_nonpos (by linarith : x - 3 ≤ 0),
+          show x + 1 + 1 = x + 2 by ring, show -(x - 3) + 1 = 4 - x by ring]
+      have hx2a : x + 2 ≠ 0 := by linarith
+      have hx4a : 4 - x ≠ 0 := by linarith
+      have hA : (x + 1) / (x + 2) = 1 - 1 / (x + 2) := by
+        rw [one_sub_div hx2a]; congr 1; ring
+      have hB : (x - 3) / (4 - x) = -1 + 1 / (4 - x) := by
+        field_simp [hx4a]; ring
+      rw [hA, hB]
     rw [hf w hw_lo hw_hi, hf ws (by norm_num [ws]) (by norm_num [ws])]
-    have heq : (3 / 4 : ℝ) * (1 - 1 / (w + 2)) + (1 / 4 : ℝ) * (-1 + 1 / (4 - w)) -
+    have hwa : w + 2 ≠ 0 := by linarith
+    have hwsa : ws + 2 ≠ 0 := by norm_num [ws]
+    have hwb : 4 - w ≠ 0 := by linarith
+    have hwsb : 4 - ws ≠ 0 := by norm_num [ws]
+    have hA : 1 / (ws + 2) - 1 / (w + 2) = (w - ws) / ((w + 2) * (ws + 2)) := by
+      rw [div_sub_div 1 1 hwsa hwa, mul_comm (ws + 2) (w + 2)]; congr 1; ring
+    have hB : 1 / (4 - w) - 1 / (4 - ws) = (w - ws) / ((4 - w) * (4 - ws)) := by
+      rw [div_sub_div 1 1 hwb hwsb]; congr 1; ring
+    have hdiff : (3 / 4 : ℝ) * (1 - 1 / (w + 2)) + (1 / 4 : ℝ) * (-1 + 1 / (4 - w)) -
         ((3 / 4 : ℝ) * (1 - 1 / (ws + 2)) + (1 / 4 : ℝ) * (-1 + 1 / (4 - ws))) =
         (w - ws) * ((3 / 4 : ℝ) / ((w + 2) * (ws + 2)) + (1 / 4 : ℝ) / ((4 - w) * (4 - ws))) := by
-      field_simp [(by linarith : w + 2 ≠ 0), (by norm_num [ws] : ws + 2 ≠ 0),
-                  (by linarith : 4 - w ≠ 0), (by norm_num [ws] : 4 - ws ≠ 0)]
-      ring
-    rw [heq, show (w - ws) * ((w - ws) * _) = (w - ws) ^ 2 * _ by ring]
-    exact mul_nonneg (sq_nonneg _) (add_nonneg
-      (div_nonneg (by norm_num) (mul_nonneg (by linarith) (by norm_num [ws])))
-      (div_nonneg (by norm_num) (mul_nonneg (by linarith) (by norm_num [ws]))))
+      calc (3 / 4 : ℝ) * (1 - 1 / (w + 2)) + (1 / 4 : ℝ) * (-1 + 1 / (4 - w)) -
+              ((3 / 4 : ℝ) * (1 - 1 / (ws + 2)) + (1 / 4 : ℝ) * (-1 + 1 / (4 - ws)))
+          = (3 / 4 : ℝ) * (1 / (ws + 2) - 1 / (w + 2)) +
+              (1 / 4 : ℝ) * (1 / (4 - w) - 1 / (4 - ws)) := by ring
+        _ = (3 / 4 : ℝ) * ((w - ws) / ((w + 2) * (ws + 2))) +
+              (1 / 4 : ℝ) * ((w - ws) / ((4 - w) * (4 - ws))) := by rw [hA, hB]
+        _ = (w - ws) * ((3 / 4 : ℝ) / ((w + 2) * (ws + 2)) +
+              (1 / 4 : ℝ) / ((4 - w) * (4 - ws))) := by ring
+    rw [hdiff, ← mul_assoc, ← sq]
+    have hterm1 : 0 ≤ (3 / 4 : ℝ) / ((w + 2) * (ws + 2)) := by
+      have : 0 < w + 2 := by linarith
+      have : 0 < ws + 2 := by norm_num [ws]
+      positivity
+    have hterm2 : 0 ≤ (1 / 4 : ℝ) / ((4 - w) * (4 - ws)) := by
+      have : 0 < 4 - w := by linarith
+      have : 0 < 4 - ws := by norm_num [ws]
+      positivity
+    exact mul_nonneg (sq_nonneg _) (add_nonneg hterm1 hterm2)
   let e : ℕ → ℝ := fun t => expProd p (fun ω : Fin T → Fin 2 => ((tr ω t).w 0 - ws) ^ 2)
   have he_step : ∀ t < T, e (t + 1) ≤ (1 - η) * e t + η * (1 / 40000 + 4 * η) := by
     intro t ht
@@ -1128,8 +1183,7 @@ theorem bcAdamWStoch_zero_beta_persistent_bias {η : ℝ} {T : ℕ}
           ∑ j : Fin 2, p j * (-2 * η * (1 - η) * ((tr ω t).w 0 - ws) * (qAt ω j + ws)) ≤
             η * (1 - η) * ((tr ω t).w 0 - ws) ^ 2 + η * (1 / 40000) := fun ω => by
         have hqsum : ∑ j : Fin 2, p j * (qAt ω j + ws) = qbar ((tr ω t).w 0) + ws := by
-          simp only [Fin.sum_univ_two, p, qAt, qbar, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.head_cons]; ring
+          simp only [Fin.sum_univ_two, p, qAt, qbar, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
         have heq_sum : ∑ j : Fin 2, p j * (-2 * η * (1 - η) * ((tr ω t).w 0 - ws) * (qAt ω j + ws)) =
             -2 * η * (1 - η) * ((tr ω t).w 0 - ws) * (qbar ((tr ω t).w 0) + ws) := by
           rw [← hqsum, Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by ring
@@ -1144,9 +1198,11 @@ theorem bcAdamWStoch_zero_beta_persistent_bias {η : ℝ} {T : ℕ}
             _ = |(tr ω t).w 0 - ws| * |qbar ws + ws| := by rw [abs_mul, abs_neg]
             _ ≤ |(tr ω t).w 0 - ws| * (1 / 200) := mul_le_mul_of_nonneg_left hqbar_ws (abs_nonneg _)
         have h3 : 2 * (|(tr ω t).w 0 - ws| * (1 / 200)) ≤ ((tr ω t).w 0 - ws) ^ 2 + 1 / 40000 := by
-          have := sq_nonneg (|(tr ω t).w 0 - ws| - 1 / 200)
-          rw [sq_abs] at this; linarith
+          nlinarith [sq_abs ((tr ω t).w 0 - ws), sq_nonneg (|(tr ω t).w 0 - ws| - 1 / 200)]
+        have hcore : -2 * ((tr ω t).w 0 - ws) * (qbar ((tr ω t).w 0) + ws) ≤
+            ((tr ω t).w 0 - ws) ^ 2 + 1 / 40000 := by linarith
         have hη1 : 0 ≤ η * (1 - η) := by nlinarith
+        have hmul := mul_le_mul_of_nonneg_left hcore hη1
         nlinarith
       calc expProd p (fun ω => ∑ j : Fin 2, p j * (-2 * η * (1 - η) * ((tr ω t).w 0 - ws) * (qAt ω j + ws)))
           ≤ expProd p (fun ω => η * (1 - η) * ((tr ω t).w 0 - ws) ^ 2 + η * (1 / 40000)) :=
@@ -1198,7 +1254,7 @@ theorem bcAdamWStoch_zero_beta_persistent_bias {η : ℝ} {T : ℕ}
         _ ≤ Real.exp (-5) := Real.exp_le_exp.mpr (by
             have := (div_le_iff₀ hη0).mp hT; linarith)
     have hexp5 : Real.exp (-5) ≤ 1 / 32 := by
-      rw [Real.exp_neg]
+      rw [Real.exp_neg, ← one_div]
       have he1 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
       have he5 : (32 : ℝ) ≤ Real.exp 5 := by
         have := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) he1 5
@@ -1263,6 +1319,8 @@ theorem bcAdamWStoch_symmetric_noise_fixed_point_shift :
           _ = 4 := by norm_num
       have : (1 : ℝ) / (Real.sqrt (((0 : ℝ) - 1) ^ 2 + 9) + 1) > 1 / 5 :=
         one_div_lt_one_div_of_lt hd (by linarith)
+      rw [show (0 : ℝ) + (0 - 1) / (Real.sqrt (((0 : ℝ) - 1) ^ 2 + 9) + 1) =
+          -(1 / (Real.sqrt (((0 : ℝ) - 1) ^ 2 + 9) + 1)) by ring]
       linarith
     have hhi : 0 < Fsig (1 / 4) := by
       dsimp only [Fsig]
@@ -1271,6 +1329,8 @@ theorem bcAdamWStoch_symmetric_noise_fixed_point_shift :
           _ < Real.sqrt (((1 / 4 : ℝ) - 1) ^ 2 + 9) := Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
       have : (3 / 4 : ℝ) / (Real.sqrt (((1 / 4 : ℝ) - 1) ^ 2 + 9) + 1) < 3 / 16 := by
         rw [div_lt_iff₀ (by linarith)]; linarith
+      rw [show (1 / 4 : ℝ) + (1 / 4 - 1) / (Real.sqrt (((1 / 4 : ℝ) - 1) ^ 2 + 9) + 1) =
+          1 / 4 - (3 / 4) / (Real.sqrt (((1 / 4 : ℝ) - 1) ^ 2 + 9) + 1) by ring]
       linarith
     obtain ⟨ws, hws, hz⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1 / 4) hcont
       ⟨hlo.le, hhi.le⟩
@@ -1304,7 +1364,7 @@ theorem o64_stoch_bc_adamw_witness :
   intro p L g ξ gSt trHalf trZero
   have hp0 : ∀ j : Fin 2, 0 ≤ p j := fun j => by fin_cases j <;> norm_num [p]
   have hp1 : ∑ j : Fin 2, p j = 1 := by
-    simp only [Fin.sum_univ_two, p, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    simp only [Fin.sum_univ_two, p, Matrix.cons_val_zero, Matrix.cons_val_one]
     norm_num
   have hsc := adamwObj_strongly_convex_of_convex (L := L) (g := g) (lam := 1) (εa := 1)
     one_pos one_pos (fun w w' _ _ => by
@@ -1332,17 +1392,18 @@ theorem o64_stoch_bc_adamw_witness :
     (fun w w' _ _ => by
       dsimp only [g, vecNormSq]; simp only [Fin.sum_univ_one, Pi.sub_apply]; linarith)
     (fun _ w j hw i => by
-      fin_cases i; fin_cases j <;>
-        (dsimp only [g, ξ];
-         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons];
-         have := abs_le.mp (hw 0); exact abs_le.mpr ⟨by linarith, by linarith⟩))
+      fin_cases i
+      have hwb := abs_le.mp (hw 0)
+      fin_cases j
+      · dsimp only [g, ξ]; change |w 0 + 1| ≤ 4; exact abs_le.mpr ⟨by linarith [hwb.1], by linarith [hwb.2]⟩
+      · dsimp only [g, ξ]; change |w 0 + (-3)| ≤ 4; exact abs_le.mpr ⟨by linarith [hwb.1], by linarith [hwb.2]⟩)
     (fun _ _ i => by
       fin_cases i
-      simp only [Fin.sum_univ_two, p, ξ, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      simp only [Fin.sum_univ_two, p, ξ, Matrix.cons_val_zero, Matrix.cons_val_one]
       norm_num)
     (fun _ _ => by
       simp only [Fin.sum_univ_two, p, ξ, vecNormSq, Fin.sum_univ_one,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+        Matrix.cons_val_zero, Matrix.cons_val_one]
       norm_num)
     (fun w hw => by
       have h := hpl_all.2.2 w (fun i => lt_of_le_of_lt (hw i) (by norm_num))
@@ -1350,7 +1411,16 @@ theorem o64_stoch_bc_adamw_witness :
     (le_min (by norm_num) (by norm_num)) (le_min (by norm_num) (by norm_num)) (by norm_num)
   have hzero := bcAdamWStoch_zero_beta_persistent_bias (η := 1 / 1000) (T := 5000)
     (by norm_num) (by norm_num) (by norm_num)
+  have htrZero_eq : trZero =
+      bcAdamWStochTraj (T := 5000) 0 0 (1 / 1000) 1 1 (fun _ w j i => w i + ξ 0 w j i) 0 := by
+    change bcAdamWStochTraj (T := 5000) 0 0 (1 / 1000) 1 1 gSt 0 = _
+    have hg_eq : gSt = (fun _ w j i => w i + ξ 0 w j i) := by
+      funext _ _ _ _; rfl
+    rw [hg_eq]
+  have hzero' : expProd p (fun ω => (trZero ω 5000).w 0) ≤ -(1 / 13 : ℝ) ∧
+      (1 / 338 : ℝ) ≤ expProd p (fun ω => L ((trZero ω 5000).w)) := by
+    rw [htrZero_eq]; exact hzero
   obtain ⟨⟨w0, hw0, hf0⟩, ⟨ws, hws, hfs⟩, hsep⟩ := bcAdamWStoch_symmetric_noise_fixed_point_shift
-  exact ⟨fun ω t ht => hrate.2.2.1 ω t ht 0, hzero, ⟨w0, hw0, ws, hws, hf0, hfs, hsep w0 ws hw0 hws⟩⟩
+  exact ⟨fun ω t ht => hrate.2.2.1 ω t ht 0, hzero', ⟨w0, hw0, ws, hws, hf0, hfs, hsep w0 ws hw0 hws⟩⟩
 
 end TheoryLab.NNSubRiemannian.O64StochBCAdamW
