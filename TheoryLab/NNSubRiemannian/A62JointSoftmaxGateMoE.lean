@@ -93,7 +93,7 @@ noncomputable def softMoEGDStep {E : ℕ} (η : ℝ) (y : Fin E → ℝ)
 
 lemma softGate_denom_pos {E : ℕ} (hE : 0 < E) (Wg : Matrix (Fin E) (Fin E) ℝ) (c : Fin E) :
     0 < ∑ j : Fin E, Real.exp (Wg j c) :=
-  Finset.sum_pos (fun j _ => Real.exp_pos _) ⟨⟨0, hE⟩, Finset.mem_univ _⟩
+  Finset.sum_pos (fun _j _ => Real.exp_pos _) ⟨⟨0, hE⟩, Finset.mem_univ _⟩
 
 lemma softGate_pos {E : ℕ} (hE : 0 < E) (Wg : Matrix (Fin E) (Fin E) ℝ) (c e : Fin E) :
     0 < softGate Wg c e :=
@@ -861,18 +861,22 @@ theorem symMoE_uncond_gd_global_linear_conv {K : ℕ} (hK : 0 < K) {s : Fin (2 *
     | succ k ih =>
       obtain ⟨hr_lo, hδ_pos, hu_lt, hup_c, hlo_c, hm_lb, hm_le⟩ := ih (by omega)
       set r := (st (k + 1)).1; set δ := (st (k + 1)).2; set m := Real.tanh (δ / 2)
+      change r₀ ≤ r at hr_lo; change 0 < δ at hδ_pos; change r * m < 1 at hu_lt
+      change r ^ 2 ≤ r₀ ^ 2 + 4 * (K : ℝ) * Real.sinh (δ / 2) ^ 2 at hup_c
+      change r₀ ^ 2 / 2 + (K : ℝ) / 3 * Real.sinh (δ / 2) ^ 2 ≤ r ^ 2 at hlo_c
+      change η / (8 * (K : ℝ) ^ 2) * r ≤ m at hm_lb; change m ≤ 9 / 10 at hm_le
       set Δ := 1 - r * m
-      have hΔ_pos : 0 < Δ := by linarith
+      have hΔ_pos : 0 < Δ := by linarith only [hu_lt]
       have hm_nn : 0 ≤ m := by
         dsimp only [m]; rw [Real.tanh_eq_sinh_div_cosh]
-        exact div_nonneg (Real.sinh_nonneg_iff.mpr (by linarith)) (Real.cosh_pos _).le
-      have hΔ_le1 : Δ ≤ 1 := by linarith [mul_nonneg (by linarith : 0 ≤ r) hm_nn]
-      have hsech_lo : 19 / 100 ≤ 1 - m ^ 2 := by nlinarith
+        exact div_nonneg (Real.sinh_nonneg_iff.mpr (by linarith only [hδ_pos])) (Real.cosh_pos _).le
+      have hΔ_le1 : Δ ≤ 1 := by linarith only [mul_nonneg (by linarith only [hr₀, hr_lo] : 0 ≤ r) hm_nn]
+      have hsech_lo : 19 / 100 ≤ 1 - m ^ 2 := by nlinarith only [hm_nn, hm_le]
       set dr := η / (2 * (K : ℝ)) * Δ * m
       set dδ := η / (2 * (K : ℝ) ^ 2) * r * Δ * (1 - m ^ 2)
       set r' := r + dr; set δ' := δ + dδ; set m' := Real.tanh (δ' / 2)
       have hr_pos : 0 < r := lt_of_lt_of_le hr₀ hr_lo
-      have hsech_pos : 0 < 1 - m ^ 2 := by linarith [hsech_lo]
+      have hsech_pos : 0 < 1 - m ^ 2 := by linarith only [hsech_lo]
       have hdr_nn : 0 ≤ dr := mul_nonneg (mul_nonneg (by positivity) hΔ_pos.le) hm_nn
       have hdδ_pos : 0 < dδ := mul_pos (mul_pos (mul_pos (by positivity) hr_pos) hΔ_pos) hsech_pos
       change r₀ ≤ r' ∧ 0 < δ' ∧ r' * m' < 1 ∧
@@ -883,11 +887,11 @@ theorem symMoE_uncond_gd_global_linear_conv {K : ℕ} (hK : 0 < K) {s : Fin (2 *
       have hr_sq_ub : r ^ 2 ≤ 20 * (K : ℝ) := by
         have hm2_le : m ^ 2 ≤ 81 / 100 := by nlinarith only [hm_nn, hm_le]
         have hq : m ^ 2 / (1 - m ^ 2) ≤ (81 / 19 : ℝ) := by
-          rw [div_le_iff₀ hsech_pos]; linarith [hm2_le, hsech_lo]
+          rw [div_le_iff₀ hsech_pos]; linarith only [hm2_le, hsech_lo]
         have hsh_ub : 4 * (K : ℝ) * Real.sinh (δ / 2) ^ 2 ≤ 4 * (K : ℝ) * (81 / 19 : ℝ) := by
           rw [hsinh_eq]; exact mul_le_mul_of_nonneg_left hq (by positivity)
         have hr0_sq : r₀ ^ 2 ≤ 1 := by nlinarith only [hr₀, hr₀1]
-        linarith [hup_c, hsh_ub, hr0_sq, hK1]
+        linarith only [hup_c, hsh_ub, hr0_sq, hK1]
       have hr_ub : r ≤ 5 * (K : ℝ) := by nlinarith only [hr_sq_ub, hK1, hr_pos]
       have hdr_le : dr ≤ 1 / 64 := by
         dsimp only [dr]
