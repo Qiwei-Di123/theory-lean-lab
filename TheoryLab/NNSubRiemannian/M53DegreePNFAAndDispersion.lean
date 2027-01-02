@@ -156,8 +156,7 @@ theorem nlGradCov_posSemidef {m d N : ℕ} (σ : ℝ → ℝ)
             (∑ k : Fin d, v k * (nlInputGrad σ a W X α k - nlMeanGrad σ a W X k)) ^ 2 := by
           refine Finset.sum_congr rfl fun α _ => ?_
           simp_rw [← Finset.mul_sum]
-          congr 1; rw [sq, Finset.sum_mul]
-          exact Finset.sum_congr rfl fun k₁ _ => by rw [Finset.mul_sum]
+          rw [sq, Finset.sum_mul]
   rw [heq]
   exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N)) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
 
@@ -395,7 +394,7 @@ theorem quad_agop_exact_factorization {m d N : ℕ}
     simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
       Matrix.diagonal_transpose, Matrix.mul_assoc]
   rw [hmat, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply]
-  congr 1; exact Finset.sum_congr rfl fun α _ => by simp [Matrix.transpose_apply]
+  simp only [Matrix.transpose_apply]
 
 /-- For fixed positive unit readout `a ≡ 1` and whitened data `Σ_X = I_d`, a quadratic net
 satisfies **`AGOP = M₁²` identically** for ALL `(m, d, W)` (no balance or orthogonality needed!). -/
@@ -441,7 +440,7 @@ theorem quad_balanced_orth_agop_eq_half_m1_cube {m d N : ℕ}
     by_cases h : j₁ = j₂
     · subst h
       simp only [Matrix.diagonal_apply_eq, Matrix.smul_apply, smul_eq_mul]
-      have hb := hbal j₁; unfold degImb at hb; push_cast at hb; linarith
+      have hb := hbal j₁; unfold degImb at hb; push_cast at hb; nlinarith [hb]
     · simp [Matrix.diagonal_apply_ne _ h]
   rw [hinner, Matrix.mul_smul, Matrix.smul_mul]
   unfold featGram; simp only [Matrix.mul_assoc]
@@ -490,7 +489,7 @@ theorem quad_orth_dynamic_nfa_decay {m d N : ℕ}
     have hM3 : featGram (W t) * featGram (W t) * featGram (W t) =
         (W t)ᵀ * ((W t * (W t)ᵀ) * (W t * (W t)ᵀ)) * W t := by
       unfold featGram; simp only [Matrix.mul_assoc]
-    rw [hM3, Matrix.mul_smul, Matrix.smul_mul]
+    rw [hM3]
     rw [show (2 : ℝ) • ((W t)ᵀ * (Matrix.diagonal (a t) * (W t * (W t)ᵀ) * Matrix.diagonal (a t)) * W t) =
         (W t)ᵀ * ((2 : ℝ) • (Matrix.diagonal (a t) * (W t * (W t)ᵀ) * Matrix.diagonal (a t))) * W t by
           simp [Matrix.mul_smul, Matrix.smul_mul]]
@@ -685,7 +684,7 @@ theorem integral_stdGaussPdf1_mul_pow_even (k : ℕ) :
     have hf_int : Integrable f volume := by
       have h1 := integrable_pow_mul_stdGaussPdf1 (2 * m + 2)
       have h2 := (integrable_pow_mul_stdGaussPdf1 (2 * m)).const_mul (2 * m + 1 : ℝ)
-      exact (h1.sub h2).congr (ae_of_all _ fun x => by dsimp only [f]; ring)
+      exact (h1.sub h2).congr (ae_of_all _ fun x => by dsimp only [f, Pi.sub_apply]; ring)
     have htend_top : Tendsto F atTop (𝓝 0) := by
       have h1 : Tendsto (fun x : ℝ => x ^ (2 * m + 1) * Real.exp (-((1 / 2 : ℝ) * x))) atTop (𝓝 0) := by
         have h := Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero (2 * m + 1)
@@ -694,8 +693,7 @@ theorem integral_stdGaussPdf1_mul_pow_even (k : ℕ) :
             (((1 / 2 : ℝ) * x) ^ (2 * m + 1) * Real.exp (-((1 / 2 : ℝ) * x)))) atTop (𝓝 0) := by
           simpa using hs.const_mul ((2 : ℝ) ^ (2 * m + 1))
         refine hsc.congr fun x => ?_
-        rw [← mul_assoc, ← mul_pow]
-        norm_num
+        rw [← mul_assoc, ← mul_pow, show (2 : ℝ) * (1 / 2 * x) = x by ring]
       refine squeeze_zero_norm' (Filter.eventually_atTop.mpr ⟨1, fun x hx => ?_⟩)
         (by simpa using h1.const_mul (Real.sqrt (2 * Real.pi))⁻¹)
       dsimp only [F, stdGaussPdf1]
@@ -707,12 +705,16 @@ theorem integral_stdGaussPdf1_mul_pow_even (k : ℕ) :
       have hle := mul_le_mul_of_nonneg_left
         (mul_le_mul_of_nonneg_left he_le (pow_nonneg (by linarith : 0 ≤ x) (2 * m + 1)))
         (inv_nonneg.mpr (Real.sqrt_nonneg (2 * Real.pi)))
-      linarith
+      rw [show x ^ (2 * m + 1) * ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-x ^ 2 / 2)) =
+          (Real.sqrt (2 * Real.pi))⁻¹ * (x ^ (2 * m + 1) * Real.exp (-x ^ 2 / 2)) by ring]
+      exact hle.trans_eq (by
+        rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2), mul_inv]
+        simp only [one_div]; ring)
     have htend_bot : Tendsto F atBot (𝓝 0) := by
       have hodd : ∀ x : ℝ, F (-x) = -F x := fun x => by
         dsimp only [F, stdGaussPdf1]
         have hpow : (-x) ^ (2 * m + 1) = -(x ^ (2 * m + 1)) := Odd.neg_pow ⟨m, rfl⟩ x
-        rw [hpow]; ring
+        rw [hpow, neg_sq]; ring
       have : Tendsto (fun x : ℝ => -F (-x)) atBot (𝓝 0) := by
         simpa using (htend_top.comp tendsto_neg_atBot_atTop).neg
       exact this.congr fun x => by linarith [hodd x]
@@ -761,7 +763,8 @@ private lemma pi_prod_integral_m53 {k : ℕ} (f : Fin k → ℝ → ℝ) (hf : �
       exact (hmp.integral_comp (MeasurableEquiv.piFinSuccAbove _ 0).measurableEmbedding
         (fun p : ℝ × (Fin k → ℝ) => f 0 p.1 * ∏ i : Fin k, f i.succ (p.2 i))).trans
         (by
-          rw [MeasureTheory.integral_prod_mul (f 0) (fun y => ∏ i : Fin k, f i.succ y),
+          rw [Measure.volume_eq_prod,
+            MeasureTheory.integral_prod_mul (f 0) (fun y => ∏ i : Fin k, f i.succ y),
             hrest.2, Fin.prod_univ_succ])
 
 /-- Exact coordinate even moment `∫ (z 0)^{2k} ∂stdGaussMeasure d = (2k - 1)!!` (`1 ≤ d`). -/
@@ -849,21 +852,19 @@ theorem integral_stdGauss_dot_pow_even {d : ℕ} (hd : 1 ≤ d) (k : ℕ) (w : F
         map_smul' := fun c x => Matrix.mulVec_smul Q c x
         left_inv := fun z => by simp [Matrix.mulVec_mulVec, hQtQ]
         right_inv := fun y => by simp [Matrix.mulVec_mulVec, hQQt] }
+    have hdotQ : ∀ x y : Fin d → ℝ, dotProduct (Q.mulVec x) (Q.mulVec y) = dotProduct x y := by
+      intro x y
+      have hvec : Matrix.vecMul (Q.mulVec x) Q = Qᵀ.mulVec (Q.mulVec x) := by
+        ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
+      rw [Matrix.dotProduct_mulVec, hvec, Matrix.mulVec_mulVec, hQtQ, Matrix.one_mulVec]
     have hsq_dot : ∀ y : Fin d → ℝ, sqNormVec y = dotProduct y y := fun y => by
       simp [sqNormVec, dotProduct, sq]
     have hT_norm : ∀ z : Fin d → ℝ, sqNormVec (T z) = sqNormVec z := fun z => by
-      rw [hsq_dot, hsq_dot]
-      change dotProduct (Q.mulVec z) (Q.mulVec z) = dotProduct z z
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_mulVec, hQtQ,
-        Matrix.one_mulVec]
+      rw [hsq_dot, hsq_dot]; exact hdotQ z z
     have hmp := orthEquiv_measurePreserving_stdGauss T hT_norm
     have hdot_eq : ∀ z : Fin d → ℝ, dotVec u (T z) = z ⟨0, hd⟩ := fun z => by
       change dotProduct u (Q.mulVec z) = z ⟨0, hd⟩
-      have hv1 : (Q.mulVec (Pi.single ⟨0, hd⟩ 1)).vecMul Q = Pi.single ⟨0, hd⟩ 1 := by
-        have htr : (Q.mulVec (Pi.single ⟨0, hd⟩ 1)).vecMul Q = Qᵀ.mulVec (Q.mulVec (Pi.single ⟨0, hd⟩ 1)) := by
-          rw [Matrix.vecMul_eq_mulVec_transpose]
-        rw [htr, Matrix.mulVec_mulVec, hQtQ, Matrix.one_mulVec]
-      rw [← hQe0, Matrix.dotProduct_mulVec, hv1]
+      rw [← hQe0, hdotQ]
       simp [dotProduct, Pi.single_apply]
     have hscale : ∀ x : Fin d → ℝ, (dotVec w x) ^ (2 * k) =
         (sqNormVec w) ^ k * (dotVec u x) ^ (2 * k) := fun x => by
@@ -1003,8 +1004,11 @@ theorem m53_degree_p_nfa_witness :
     have hbal : ∀ j : Fin 2, degImb 2 a W j = 0 := fun j => by
       fin_cases j <;> simp [a, W, degImb, Fin.sum_univ_two] <;> norm_num
     have horth : ∀ j₁ j₂ : Fin 2, j₁ ≠ j₂ → (W * Wᵀ) j₁ j₂ = 0 := fun j₁ j₂ h => by
-      fin_cases j₁ <;> fin_cases j₂ <;> first | exact absurd rfl h |
-        (simp [W, Matrix.mul_apply, Fin.sum_univ_two])
+      fin_cases j₁ <;> fin_cases j₂
+      · exact absurd rfl h
+      · simp [W, Matrix.mul_apply, Fin.sum_univ_two]
+      · simp [W, Matrix.mul_apply, Fin.sum_univ_two]
+      · exact absurd rfl h
     have hcube := quad_balanced_orth_agop_eq_half_m1_cube a W whitenedX2 whitenedX2_cov horth hbal
     refine ⟨hcube, ?_, ?_⟩
     · rw [hcube]; simp [W, featGram, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
@@ -1016,7 +1020,7 @@ theorem m53_degree_p_nfa_witness :
       fin_cases j <;> simp [a, W, degImb, Fin.sum_univ_two] <;> norm_num
     refine ⟨hbal, ?_, ?_, ?_⟩
     · rw [quad_agop_exact_factorization, whitenedX2_cov, Matrix.mul_one]
-      simp [a, W, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two]; norm_num
+      simp [Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two]; norm_num
     · simp [featGram, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
     · simp [featGram, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
   · dsimp only
@@ -1044,11 +1048,11 @@ theorem m53_degree_p_nfa_witness :
     refine ⟨hpop, ?_, ?_⟩
     · have hp4 : powActPopAGOP 3 1 w 0 0 = 81 / 4 := by
         rw [hpop, rank1Mat_pow w 4 (by omega), show (4 : ℕ) - 1 = 3 by rfl, hsq]
-        simp [rank1Mat, w, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; norm_num
+        simp [rank1Mat, w]; norm_num
       exact hp4
     · have hr2 : ((rank1Mat w) ^ 2) 0 0 = 9 := by
         rw [rank1Mat_pow w 2 (by omega), show (2 : ℕ) - 1 = 1 by rfl, hsq]
-        simp [rank1Mat, w, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; norm_num
+        simp [rank1Mat, w]; norm_num
       exact hr2
 
 end TheoryLab.NNSubRiemannian.M53DegreePNFA
