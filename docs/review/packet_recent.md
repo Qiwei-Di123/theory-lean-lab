@@ -20,14 +20,154 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9269fd8`, committed `2027-01-02 08:26:59 +0000`)
-- **Generated**: `2027-01-02 08:32 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 372 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `372` Lean files (`402,375` lines), **`2762`** public `theorem` declarations, **`2005`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `340c571`, committed `2027-01-02 09:11:31 +0000`)
+- **Generated**: `2027-01-02 09:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 374 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `374` Lean files (`405,158` lines), **`2780`** public `theorem` declarations, **`2020`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D60` — D60 (`D-2` | `D03 × D37 × C01`): — Multi-Layer Full-Matrix `(W_Q, W_K, W_V, W_M)` Coupled Softmax-Attention + Residual MLP: — Exact Backprop Gradients, All-Depth `C01` Matrix Conse
+*File*: `TheoryLab/NNSubRiemannian/D60MultiLayerMatrixAttnMLPGD.lean` (1256 lines | 10 theorems, 2 lemmas, 15 defs)
+
+**Definitions**: `qkAttnWeight`, `matBlock`, `matNet`, `IsBalancedSigns`, `matRepVec`, `matNetLoss`, `matPerturb`, `matLoss1`, `matRes1`, `gradWQ1`, `gradWK1`, `gradWM1`, `gradWV1`, `MatState`, `matGDStep1`
+
+```lean
+theorem qkAttnWeight_balanced_exact {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (WQ WK : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ) (i j : Fin (2 * K)) :
+    let β := dotProduct (WQ.mulVec v) (WK.mulVec v)
+    qkAttnWeight WQ WK (fun l => s l • v) i j =
+      (1 / (2 * (K : ℝ))) * (1 + s i * s j * Real.tanh β)
+
+theorem matBlock_balanced_exact {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (WQ WK WV WM : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ) (i : Fin (2 * K)) :
+    let β := dotProduct (WQ.mulVec v) (WK.mulVec v)
+    matBlock WQ WK WV WM (fun l => s l • v) i =
+      s i • (Real.tanh β • (1 + WM).mulVec (WV.mulVec v))
+
+theorem matNet_balanced_exact {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) :
+    ∀ (L : ℕ) (WQ WK WV WM : Fin L → Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ)
+      (i : Fin (2 * K)),
+      matNet L WQ WK WV WM (fun l => s l • v) i =
+        s i • matRepVec L WQ WK WV WM v
+
+theorem matNetLoss_balanced_eq {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (L : ℕ)
+    (WQ WK WV WM : Fin L → Matrix (Fin d) (Fin d) ℝ) (v ystar : Fin d → ℝ) :
+    matNetLoss L s WQ WK WV WM v ystar =
+      (1 / 2 : ℝ) * dotProduct
+        (matRepVec L WQ WK WV WM v - ystar) (matRepVec L WQ WK WV WM v - ystar)
+
+theorem balanced_token_var_eq {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (u : Fin d → ℝ) :
+    (1 / (2 * (K : ℝ))) * ∑ i : Fin (2 * K),
+      dotProduct (s i • u - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), s j • u)
+        (s i • u - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), s j • u) =
+      dotProduct u u
+
+theorem hasDerivAt_matNetLoss1_all_grads {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (WQ WK WV WM : Matrix (Fin d) (Fin d) ℝ) (v ystar : Fin d → ℝ) (a b : Fin d) :
+    HasDerivAt (fun t => matNetLoss 1 s (fun _ => matPerturb WQ a b t) (fun _ => WK)
+        (fun _ => WV) (fun _ => WM) v ystar) (gradWQ1 WQ WK WV WM v ystar a b) 0 ∧
+    HasDerivAt (fun t => matNetLoss 1 s (fun _ => WQ) (fun _ => matPerturb WK a b t)
+        (fun _ => WV) (fun _ => WM) v ystar) (gradWK1 WQ WK WV WM v ystar a b) 0 ∧
+    HasDerivAt (fun t => matNetLoss 1 s (fun _ => WQ) (fun _ => WK)
+        (fun _ => WV) (fun _ => matPerturb WM a b t) v ystar) (gradWM1 WQ WK WV WM v ystar a b) 0 ∧
+    HasDerivAt (fun t => matNetLoss 1 s (fun _ => WQ) (fun _ => WK)
+        (fun _ => matPerturb WV a b t) (fun _ => WM) v ystar) (gradWV1 WQ WK WV WM v ystar a b) 0
+
+theorem matLayer_both_imbalances_const_Icc {d : ℕ}
+    {WQ WK WV WM : ℝ → Matrix (Fin d) (Fin d) ℝ}
+    {c τ : ℝ → ℝ} {u g : ℝ → Fin d → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hWQ : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WQ s a b)
+      (-(c t * ((WK t).mulVec (u t)) a * u t b)) t)
+    (hWK : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WK s a b)
+      (-(c t * ((WQ t).mulVec (u t)) a * u t b)) t)
+    (hWM : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WM s a b)
+      (-(τ t * g t a * ((WV t).mulVec (u t)) b)) t)
+    (hWV : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WV s a b)
+      (-(τ t * ((1 + WM t)ᵀ.mulVec (g t)) a * u t b)) t) :
+    ∀ t ∈ Set.Icc 0 T,
+      WQ t * (WQ t)ᵀ - WK t * (WK t)ᵀ = WQ 0 * (WQ 0)ᵀ - WK 0 * (WK 0)ᵀ ∧
+      (1 + WM t)ᵀ * (1 + WM t) - WV t * (WV t)ᵀ =
+        (1 + WM 0)ᵀ * (1 + WM 0) - WV 0 * (WV 0)ᵀ
+
+theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (WQ₀ WK₀ : Matrix (Fin d) (Fin d) ℝ) (v ystar : Fin d → ℝ)
+    (hv : v ≠ 0) (hy : ystar ≠ 0)
+    (hβ₀ : 0 < dotProduct (WQ₀.mulVec v) (WK₀.mulVec v)) :
+    let nv := dotProduct v v
+    let ny := dotProduct ystar ystar
+    let t₀ := Real.tanh (dotProduct (WQ₀.mulVec v) (WK₀.mulVec v))
+    let q₀ := WQ₀.mulVec v
+    let k₀ := WK₀.mulVec v
+    let D₀ := dotProduct (q₀ - k₀) (q₀ - k₀)
+    let S := 1 / t₀
+    let M := 1 + ny / (t₀ ^ 2 * nv)
+    let Cβ := S * ny * nv * (1 + D₀) + (S * ny * nv) ^ 2
+    let Cα := Cβ * (S + 1) * (M + 1) + M * nv * (M + 1) + S ^ 2 * ny
+    let η₀ := min 1 (min (1 / (M * nv + 1)) (min (1 / (S * ny + 1)) (1 / (Cα + Cβ + 1))))
+    0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      let st := fun t : ℕ => (matGDStep1 η v ystar)^[t] ⟨WQ₀, WK₀, 0, 0⟩
+      let h := fun t : ℕ => matNet 1 (fun _ => (st t).WQ) (fun _ => (st t).WK)
+        (fun _ => (st t).WV) (fun _ => (st t).WM) (fun i => s i • v)
+      let loss := fun t : ℕ => matNetLoss 1 s (fun _ => (st t).WQ) (fun _ => (st t).WK)
+        (fun _ => (st t).WV) (fun _ => (st t).WM) v ystar
+      (∀ t : ℕ,
+        dotProduct ((st t).WQ.mulVec v) ((st t).WK.mulVec v) ≥
+          dotProduct (WQ₀.mulVec v) (WK₀.mulVec v) ∧
+        loss t ≤ (1 - η * t₀ ^ 2 * nv) ^ (2 * t) * ((1 / 2 : ℝ) * ny)) ∧
+      Tendsto loss atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ => (1 / (2 * (K : ℝ))) * ∑ i : Fin (2 * K),
+        dotProduct (h t i - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), h t j)
+          (h t i - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), h t j))
+        atTop (𝓝 ny)
+
+theorem matGD1_dead_attention_trap {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (WQ₀ WK₀ WM₀ : Matrix (Fin d) (Fin d) ℝ) (v ystar : Fin d → ℝ)
+    (hβ₀ : dotProduct (WQ₀.mulVec v) (WK₀.mulVec v) = 0) (η : ℝ) :
+    let st₀ : MatState d := ⟨WQ₀, WK₀, 0, WM₀⟩
+    ∀ t : ℕ,
+      (matGDStep1 η v ystar)^[t] st₀ = st₀ ∧
+      matNetLoss 1 s (fun _ => st₀.WQ) (fun _ => st₀.WK)
+        (fun _ => st₀.WV) (fun _ => st₀.WM) v ystar = (1 / 2 : ℝ) * dotProduct ystar ystar ∧
+      (∀ i : Fin (2 * K),
+        matNet 1 (fun _ => st₀.WQ) (fun _ => st₀.WK)
+          (fun _ => st₀.WV) (fun _ => st₀.WM) (fun l => s l • v) i = 0)
+
+theorem d60_matrix_attn_mlp_witness :
+    let s : Fin (2 * 2) → ℝ := ![1, -1, 1, -1]
+    let v : Fin 2 → ℝ := ![1, 0]
+    let ystar : Fin 2 → ℝ := ![0, 1]
+    (∃ η₀ > 0, ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      Tendsto (fun t : ℕ =>
+        let st := (matGDStep1 η v ystar)^[t] ⟨1, 1, 0, 0⟩
+        matNetLoss 1 s (fun _ => st.WQ) (fun _ => st.WK) (fun _ => st.WV) (fun _ => st.WM) v ystar)
+        atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ =>
+        let st := (matGDStep1 η v ystar)^[t] ⟨1, 1, 0, 0⟩
+        let h := matNet 1 (fun _ => st.WQ) (fun _ => st.WK) (fun _ => st.WV) (fun _ => st.WM)
+          (fun i => s i • v)
+        (1 / (2 * (2 : ℝ))) * ∑ i : Fin (2 * 2),
+          dotProduct (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j)
+            (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j))
+        atTop (𝓝 1)) ∧
+    (let WQ_dead : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![0, 0]]
+     let WK_dead : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 0], ![1, 0]]
+     ∀ (η : ℝ) (t : ℕ),
+       (matGDStep1 η v ystar)^[t] ⟨WQ_dead, WK_dead, 0, 0⟩ = ⟨WQ_dead, WK_dead, 0, 0⟩ ∧
+       matNetLoss 1 s (fun _ => WQ_dead) (fun _ => WK_dead) (fun _ => 0) (fun _ => 0) v ystar =
+         1 / 2)
+
+```
 
 ### `M53` — M53 (`M-2` | `M05 × M31 × M36 × D48`): — Exact AGOP Dispersion Decomposition, Degree-`p` `1 : p` Neuron Balance Conservation, — Width-`m` Quadratic-Net `M₁³ = 2 AGOP` Law, Dynamic 
 *File*: `TheoryLab/NNSubRiemannian/M53DegreePNFAAndDispersion.lean` (1067 lines | 18 theorems, 2 lemmas, 8 defs)
@@ -634,61 +774,5 @@ theorem m52_sqrt2_div_pi_global_and_collapse_witness :
       (toUV ((factoredDupGDStep 6 5 (11 * Real.sqrt 2 / 6))^[1] st₀)).1 = 0 ∧
       Tendsto (fun t : ℕ => (factoredDupGDStep 6 5 (11 * Real.sqrt 2 / 6))^[t] st₀) atTop (𝓝 (0, 0)) ∧
       binEntropy (6 / 11) < dupLogitCE 6 5 0)
-
-```
-
-### `A59` — A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attracting — Both-Sub-`1` Period-2 Limit Cycle (`η = 3/10`)
-*File*: `TheoryLab/NNSubRiemannian/A59SwiGLUSub1EoSCycleAndCeiling.lean` (1353 lines | 3 theorems, 4 lemmas, 4 defs)
-
-**Definitions**: `expPoly9Lo`, `expPoly9Hi`, `toU`, `fromU`
-
-```lean
-theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
-    let cStar := Real.sqrt (condSelOptU s)
-    let a := condSelHessCC cStar s
-    let b := condSelHessCS cStar s
-    let d := condSelHessSS cStar s
-    let lmax := (a + d + Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2)) / 2
-    0 < d ∧
-    1 - 1 / s ^ 3 < (2 / lmax) * silu s ∧
-    (2 / lmax) * silu s < 1 - 1 / (5 * s ^ 3)
-
-theorem condSel_sub1_period2_eos_attractor :
-    let T := condSelGDStep (3 / 10)
-    let pc : ℝ × ℝ := (524222572 / 1000000000, 3435343679 / 1000000000)
-    let Bu : Set (ℝ × ℝ) := Metric.closedBall (toU pc) (1 / 200000)
-    let B₀ : Set (ℝ × ℝ) := fromU '' Bu
-    ∃ pStar : ℝ × ℝ,
-      pStar ∈ B₀ ∧
-      T^[2] pStar = pStar ∧
-      (∀ q ∈ B₀, T^[2] q = q → q = pStar) ∧
-      let p₁ := T pStar
-      pStar.1 < 11 / 20 ∧ 11 / 20 < p₁.1 ∧ pStar.2 < p₁.2 ∧
-      (3 / 10 : ℝ) * silu pStar.2 < 1 ∧ (3 / 10 : ℝ) * silu p₁.2 < 1 ∧
-      1 / 1000 < condSelLoss pStar.1 pStar.2 ∧ 1 / 1000 < condSelLoss p₁.1 p₁.2 ∧
-      (∀ p ∈ B₀,
-        (∀ k : ℕ, dist (toU (T^[2 * k] p)) (toU pStar) ≤ (99 / 100 : ℝ) ^ k * dist (toU p) (toU pStar)) ∧
-        Tendsto (fun k => T^[2 * k] p) atTop (nhds pStar) ∧
-        Tendsto (fun k => T^[2 * k + 1] p) atTop (nhds p₁))
-
-theorem a59_swiglu_sub1_vs_super1_dichotomy_witness :
-    (let c2 := Real.sqrt (condSelOptU 2)
-     let lm2 := (condSelHessCC c2 2 + condSelHessSS c2 2 +
-       Real.sqrt ((condSelHessCC c2 2 - condSelHessSS c2 2) ^ 2 + 4 * condSelHessCS c2 2 ^ 2)) / 2
-     7 / 8 < (2 / lm2) * silu 2 ∧ (2 / lm2) * silu 2 < 39 / 40) ∧
-    (let c4 := Real.sqrt (condSelOptU 4)
-     let lm4 := (condSelHessCC c4 4 + condSelHessSS c4 4 +
-       Real.sqrt ((condSelHessCC c4 4 - condSelHessSS c4 4) ^ 2 + 4 * condSelHessCS c4 4 ^ 2)) / 2
-     63 / 64 < (2 / lm4) * silu 4 ∧ (2 / lm4) * silu 4 < 319 / 320) ∧
-    (∃ pStar : ℝ × ℝ,
-      (condSelGDStep (3 / 10))^[2] pStar = pStar ∧
-      (3 / 10 : ℝ) * silu pStar.2 < 1 ∧
-      (3 / 10 : ℝ) * silu (condSelGDStep (3 / 10) pStar).2 < 1 ∧
-      1 / 1000 < condSelLoss pStar.1 pStar.2) ∧
-    (∃ qStar : ℝ × ℝ,
-      (condSelGDStep (3 / 5))^[2] qStar = qStar ∧
-      1 < (3 / 5 : ℝ) * silu qStar.2 ∧
-      1 < (3 / 5 : ℝ) * silu (condSelGDStep (3 / 5) qStar).2 ∧
-      1 / 100 < condSelLoss qStar.1 qStar.2)
 
 ```

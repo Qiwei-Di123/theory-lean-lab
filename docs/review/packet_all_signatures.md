@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9269fd8`, committed `2027-01-02 08:26:59 +0000`)
-- **Generated**: `2027-01-02 08:32 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 372 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `372` Lean files (`402,375` lines), **`2762`** public `theorem` declarations, **`2005`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `340c571`, committed `2027-01-02 09:11:31 +0000`)
+- **Generated**: `2027-01-02 09:18 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 374 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `374` Lean files (`405,158` lines), **`2780`** public `theorem` declarations, **`2020`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
 
 ---
-## All 279 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 281 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -10610,7 +10610,7 @@ theorem a60_multi_expert_bias_bal_witness :
 
 ```
 
-## === Pillar `O` (68 modules) ===
+## === Pillar `O` (69 modules) ===
 
 ### `O01` — O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 *File*: `TheoryLab/NNSubRiemannian/O01MomentumAndAdamW.lean` (526 lines | 9 theorems, 1 lemmas, 3 defs)
@@ -18077,7 +18077,169 @@ theorem o64_stoch_bc_adamw_witness :
 
 ```
 
-## === Pillar `D` (61 modules) ===
+### `O65` — O65 (`O-5` × `O-3` | `O62 × O63 × O64`): — Unequal-`(β₁, β₂)` Stochastic Kingma–Ba Bias-Corrected `AdamW`: — Exact `β₁² ⋚ β₂` Step-Ratio Trichotomy, Sharp `M(κ, Gs, εa)` Box Invari
+*File*: `TheoryLab/NNSubRiemannian/O65UnequalBetaStochBCAdamW.lean` (1527 lines | 8 theorems, 13 lemmas, 4 defs)
+
+```lean
+theorem ema_ratio_exact_cs {β₁ β₂ : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
+    (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1) (g : ℕ → ℝ) {k : ℕ} (hk : 1 ≤ k) :
+    (emaM β₁ g k / (1 - β₁ ^ k)) ^ 2 ≤
+      (geomSum (β₁ ^ 2 / β₂) k / geomSum β₁ k) *
+        (geomSum β₂ k / geomSum β₁ k) *
+        (emaV β₂ g k / (1 - β₂ ^ k))
+
+theorem bcAdamWStoch_beta_sq_lt_ratio_bound {d : ℕ} {Ω : Type*} {T : ℕ}
+    {β₁ β₂ η lam εa : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1)
+    (hsq : β₁ ^ 2 < β₂)
+    (gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ) (w₀ : Fin d → ℝ)
+    (ω : Fin T → Ω) (t : ℕ) (ht : t ≤ T) (i : Fin d) :
+    let tr := bcAdamWStochTraj β₁ β₂ η lam εa gSt w₀ ω
+    0 ≤ bcVHat β₂ tr t i ∧ bcMHat β₁ tr t i ^ 2 ≤ bcRatioSup β₁ β₂ * bcVHat β₂ tr t i
+
+theorem bcAdamW_ratio_eq_linear_div {β₁ β₂ : ℝ} (hβ₁0 : 0 < β₁) (hβ₁1 : β₁ < 1)
+    (heq : β₂ = β₁ ^ 2) (t : ℕ) :
+    let g : ℕ → ℝ := fun j => β₁ ^ j
+    let mHat := emaM β₁ g (t + 1) / (1 - β₁ ^ (t + 1))
+    let vHat := emaV β₂ g (t + 1) / (1 - β₂ ^ (t + 1))
+    (∀ j, 0 < g j ∧ g j ≤ 1) ∧ 0 < vHat ∧
+      ((1 - β₁) / (1 + β₁)) * ((t : ℝ) + 1) ≤ mHat ^ 2 / vHat
+
+theorem bcAdamW_ratio_gt_exp_div {β₁ β₂ : ℝ} (hβ₁0 : 0 < β₁) (hβ₁1 : β₁ < 1)
+    (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1) (hgt : β₂ < β₁ ^ 2) (t : ℕ) :
+    let g : ℕ → ℝ := fun j => if j = 0 then 1 else 0
+    let mHat := emaM β₁ g (t + 1) / (1 - β₁ ^ (t + 1))
+    let vHat := emaV β₂ g (t + 1) / (1 - β₂ ^ (t + 1))
+    (∀ j, 0 ≤ g j ∧ g j ≤ 1) ∧ 0 < vHat ∧
+      ((1 - β₁) ^ 2 / (1 - β₂)) * (β₁ ^ 2 / β₂) ^ t ≤ mHat ^ 2 / vHat
+
+theorem bcAdamW_ratio_sub_sharp_impulse {β₁ β₂ : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
+    (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1) :
+    let r : ℕ → ℝ := fun t =>
+      let g : ℕ → ℝ := fun j => if j = t then 1 else 0
+      (emaM β₁ g (t + 1) / (1 - β₁ ^ (t + 1))) ^ 2 /
+        (emaV β₂ g (t + 1) / (1 - β₂ ^ (t + 1)))
+    (∀ t, r t = ((1 - β₁) ^ 2 / (1 - β₂)) * ((1 - β₂ ^ (t + 1)) / (1 - β₁ ^ (t + 1)) ^ 2)) ∧
+      Tendsto r atTop (𝓝 ((1 - β₁) ^ 2 / (1 - β₂)))
+
+theorem bcAdamWStoch_unequal_beta_box_invariant {d : ℕ} {Ω : Type*} {T : ℕ}
+    {β₁ β₂ η lam εa Gs R : ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1) (hsq : β₁ ^ 2 < β₂)
+    (hlam : 0 < lam) (hεa : 0 < εa) (hGs : 0 ≤ Gs)
+    (hη0 : 0 < η) (hη_lam : η * lam ≤ 1)
+    {gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ} {w₀ : Fin d → ℝ}
+    (hw₀ : ∀ i, |w₀ i| ≤ R)
+    (hR_gs : Real.sqrt (bcRatioSup β₁ β₂) * Gs /
+      (lam * (Gs + Real.sqrt (bcRatioSup β₁ β₂) * εa)) ≤ R)
+    (hg_bd : ∀ t w j, (∀ i, |w i| ≤ R) → ∀ i, |gSt t w j i| ≤ Gs)
+    (ω : Fin T → Ω) :
+    let tr := bcAdamWStochTraj β₁ β₂ η lam εa gSt w₀ ω
+    ∀ t ≤ T, ∀ i,
+      |(tr t).w i| ≤ R ∧
+      |bcMHat β₁ tr t i| ≤ Gs ∧
+      0 ≤ bcVHat β₂ tr t i ∧ bcVHat β₂ tr t i ≤ Gs ^ 2
+
+theorem bcAdamWStoch_unequal_beta_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
+    {p : Ω → ℝ} (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑ j : Ω, p j = 1)
+    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
+    {ξ : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ}
+    {β₁ β₂ lam εa G Gs Lg μ ΦStar σ R η : ℝ} {w₀ : Fin d → ℝ}
+    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1) (hsq : β₁ ^ 2 < β₂)
+    (hlam : 0 < lam) (hεa : 0 < εa)
+    (hG : 0 ≤ G) (hGs : 0 ≤ Gs) (hLg : 0 ≤ Lg) (hμ : 0 < μ)
+    (hR_nn : 0 ≤ R) (hR_lt : R < 1 / lam)
+    (hw₀ : ∀ i, |w₀ i| ≤ R)
+    (hR_gs : Real.sqrt (bcRatioSup β₁ β₂) * Gs /
+      (lam * (Gs + Real.sqrt (bcRatioSup β₁ β₂) * εa)) ≤ R)
+    (hη_pos : 0 < η) (hη_lam : η * lam ≤ 1)
+    (hΦ_ge : ∀ w, (∀ i, |w i| ≤ R) → ΦStar ≤ adamwObj L lam εa w)
+    (hL_smooth : ∀ w w', (∀ i, |w i| ≤ R) → (∀ i, |w' i| ≤ R) →
+      L w' ≤ L w + vecDot (g w) (w' - w) + (Lg / 2) * vecNormSq (w' - w))
+    (hg_bound : ∀ w, (∀ i, |w i| ≤ R) → ∀ i, |g w i| ≤ G)
+    (hg_lip : ∀ w w', (∀ i, |w i| ≤ R) → (∀ i, |w' i| ≤ R) →
+      vecNormSq (g w' - g w) ≤ Lg ^ 2 * vecNormSq (w' - w))
+    (hgs_bound : ∀ t w j, (∀ i, |w i| ≤ R) → ∀ i, |g w i + ξ t w j i| ≤ Gs)
+    (hξ_mean : ∀ t w i, ∑ j : Ω, p j * ξ t w j i = 0)
+    (hξ_var : ∀ t w, ∑ j : Ω, p j * vecNormSq (ξ t w j) ≤ σ ^ 2)
+    (hPL : ∀ w, (∀ i, |w i| ≤ R) →
+      2 * μ * (adamwObj L lam εa w - ΦStar) ≤ vecNormSq (adamwObjGrad g lam εa w)) :
+    let LPhi := Lg + εa * lam / (1 - lam * R) ^ 2
+    let Bpsi := εa * lam * R / (1 - lam * R)
+    let Gmax := max G Bpsi
+    let cpsi := εa / (Gmax + εa) ^ 2
+    let cs := εa ^ 3 / (Gmax + εa) ^ 2
+    let Kδ := 1 / cpsi + 1
+    let rm := 4 * η * Kδ / εa ^ 2
+    let rv := 4 * η * Kδ / εa ^ 4
+    let Am := 2 * rm / (1 - β₁)
+    let Av := 2 * rv / (1 - β₂)
+    let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
+               96 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
+    let ρ := max (1 - η * μ * cpsi / 2) (max (1 - (1 - β₁) / 2) (1 - (1 - β₂) / 2))
+    let gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ := fun t w j => g w + ξ t w j
+    let tr : (Fin T → Ω) → ℕ → AdamWState d := bcAdamWStochTraj β₁ β₂ η lam εa gSt w₀
+    let errM : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
+      | 0 => 0
+      | n + 1 => bcMHat β₁ (tr ω) (n + 1) - g (tr ω n).w
+    let errV : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
+      | 0 => 0
+      | n + 1 => bcVHat β₂ (tr ω) (n + 1) - vecSq (g (tr ω n).w)
+    let qPrev : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
+      | 0 => 0
+      | n + 1 =>
+        if h : n < T then bcAdamWExecDirAt β₁ β₂ lam εa n (tr ω n) (gSt n (tr ω n).w (ω ⟨n, h⟩))
+        else 0
+    let F : (Fin T → Ω) → ℕ → ℝ := fun ω t =>
+      (adamwObj L lam εa (tr ω t).w - ΦStar) +
+      Am * vecNormSq (errM ω t) + Av * vecNormSq (errV ω t) + 2 * Cq * η ^ 3 * vecNormSq (qPrev ω t)
+    let Bnoise : ℕ → ℝ := fun s =>
+      (Am + rm) * (1 - bcGamma β₁ s) ^ 2 * σ ^ 2 +
+      (Av + rv) * (2 * (1 - bcGamma β₂ s) * σ ^ 4 +
+        (1 - bcGamma β₂ s) ^ 2 * (Gs + G) ^ 2 * σ ^ 2)
+    η * LPhi ≤ min 1 (cs / 4) →
+    4 * Cq * η ^ 2 ≤ min (cs / 4) Kδ →
+    η * μ * cpsi ≤ 2 →
+    0 < ρ ∧ ρ < 1 ∧
+    (∀ ω, ∀ t ≤ T, ∀ i, |(tr ω t).w i| ≤ R) ∧
+    (∀ s < T, expProd p (fun ω => F ω (s + 1)) ≤ ρ * expProd p (fun ω => F ω s) + Bnoise s) ∧
+    (∀ s ≤ T, expProd p (fun ω => F ω s) ≤
+      ρ ^ s * (adamwObj L lam εa w₀ - ΦStar) +
+      ∑ k ∈ Finset.range s, ρ ^ (s - 1 - k) * Bnoise k) ∧
+    (∀ t₀ ≤ T, β₁ ^ (t₀ + 1) ≤ 1 / 2 → β₂ ^ (t₀ + 1) ≤ 1 / 2 →
+      η * μ * cpsi ≤ min (1 - β₁) (1 - β₂) →
+      expProd p (fun ω => adamwObj L lam εa (tr ω T).w - ΦStar) ≤
+        ρ ^ (T - t₀) * expProd p (fun ω => F ω t₀) +
+        (96 * Kδ / (μ * cpsi * εa ^ 2)) * (1 - β₁) * σ ^ 2 +
+        (96 * Kδ / (μ * cpsi * εa ^ 4)) * ((1 - β₂) * (Gs + G) ^ 2 * σ ^ 2 + σ ^ 4))
+
+theorem o65_unequal_beta_stoch_bc_adamw_witness :
+    let L : (Fin 1 → ℝ) → ℝ := fun w => (1 / 4 : ℝ) * (w 0) ^ 2
+    let g : (Fin 1 → ℝ) → Fin 1 → ℝ := fun w _ => (1 / 2 : ℝ) * w 0
+    let p : Fin 2 → ℝ := ![3 / 4, 1 / 4]
+    let ξ : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun _ _ j _ => (![1 / 8, -3 / 8] : Fin 2 → ℝ) j
+    let gSt : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun t w j => g w + ξ t w j
+    let gDet : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun _ w _ => g w
+    let β₁ : ℝ := 9 / 10
+    let β₂ : ℝ := 999 / 1000
+    let η : ℝ := 1 / 10 ^ 10
+    (∀ ω : Fin 1000 → Fin 2, ∀ t ≤ 1000,
+      |(bcAdamWStochTraj β₁ β₂ η 1 1 gSt 0 ω t).w 0| ≤ 11 / 12) ∧
+    (expProd p (fun ω : Fin 1000 → Fin 2 =>
+        adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω 1000).w) ≤
+      (1 - η / 288) ^ 1000 * adamwObj L 1 1 (fun _ => 1 / 2)) ∧
+    (∀ t : ℕ, ((1 : ℝ) / 19) * ((t : ℝ) + 1) ≤
+      (emaM (9 / 10) (fun j => (9 / 10 : ℝ) ^ j) (t + 1) / (1 - (9 / 10 : ℝ) ^ (t + 1))) ^ 2 /
+      (emaV (81 / 100) (fun j => (9 / 10 : ℝ) ^ j) (t + 1) / (1 - (81 / 100 : ℝ) ^ (t + 1)))) ∧
+    (∀ t : ℕ, ((1 : ℝ) / 50) * ((81 : ℝ) / 50) ^ t ≤
+      (emaM (9 / 10) (fun j => if j = 0 then (1 : ℝ) else 0) (t + 1) / (1 - (9 / 10 : ℝ) ^ (t + 1))) ^ 2 /
+      (emaV (1 / 2) (fun j => if j = 0 then (1 : ℝ) else 0) (t + 1) / (1 - (1 / 2 : ℝ) ^ (t + 1)))) ∧
+    Tendsto (fun t : ℕ =>
+      let gs : ℕ → ℝ := fun j => if j = t then 1 else 0
+      (emaM β₁ gs (t + 1) / (1 - β₁ ^ (t + 1))) ^ 2 /
+        (emaV β₂ gs (t + 1) / (1 - β₂ ^ (t + 1)))) atTop (𝓝 10)
+
+```
+
+## === Pillar `D` (62 modules) ===
 
 ### `D01` — D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 *File*: `TheoryLab/NNSubRiemannian/D01LongTimeDynamics.lean` (647 lines | 8 theorems, 3 lemmas, 2 defs)
@@ -23508,6 +23670,144 @@ theorem d59_staircase_spectral_witness :
     (44 < stairEigVal 10 ⟨0, by omega⟩ ∧
       170 < stairEigVal 10 ⟨0, by omega⟩ / stairEigVal 10 ⟨9, by omega⟩ ∧
       8 * Real.sin (Real.pi / 42) ^ 2 < 1 / 19)
+
+```
+
+### `D60` — D60 (`D-2` | `D03 × D37 × C01`): — Multi-Layer Full-Matrix `(W_Q, W_K, W_V, W_M)` Coupled Softmax-Attention + Residual MLP: — Exact Backprop Gradients, All-Depth `C01` Matrix Conse
+*File*: `TheoryLab/NNSubRiemannian/D60MultiLayerMatrixAttnMLPGD.lean` (1256 lines | 10 theorems, 2 lemmas, 15 defs)
+
+```lean
+theorem qkAttnWeight_balanced_exact {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (WQ WK : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ) (i j : Fin (2 * K)) :
+    let β := dotProduct (WQ.mulVec v) (WK.mulVec v)
+    qkAttnWeight WQ WK (fun l => s l • v) i j =
+      (1 / (2 * (K : ℝ))) * (1 + s i * s j * Real.tanh β)
+
+theorem matBlock_balanced_exact {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (WQ WK WV WM : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ) (i : Fin (2 * K)) :
+    let β := dotProduct (WQ.mulVec v) (WK.mulVec v)
+    matBlock WQ WK WV WM (fun l => s l • v) i =
+      s i • (Real.tanh β • (1 + WM).mulVec (WV.mulVec v))
+
+theorem matNet_balanced_exact {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) :
+    ∀ (L : ℕ) (WQ WK WV WM : Fin L → Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ)
+      (i : Fin (2 * K)),
+      matNet L WQ WK WV WM (fun l => s l • v) i =
+        s i • matRepVec L WQ WK WV WM v
+
+theorem matNetLoss_balanced_eq {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (L : ℕ)
+    (WQ WK WV WM : Fin L → Matrix (Fin d) (Fin d) ℝ) (v ystar : Fin d → ℝ) :
+    matNetLoss L s WQ WK WV WM v ystar =
+      (1 / 2 : ℝ) * dotProduct
+        (matRepVec L WQ WK WV WM v - ystar) (matRepVec L WQ WK WV WM v - ystar)
+
+theorem balanced_token_var_eq {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s) (u : Fin d → ℝ) :
+    (1 / (2 * (K : ℝ))) * ∑ i : Fin (2 * K),
+      dotProduct (s i • u - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), s j • u)
+        (s i • u - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), s j • u) =
+      dotProduct u u
+
+theorem hasDerivAt_matNetLoss1_all_grads {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (WQ WK WV WM : Matrix (Fin d) (Fin d) ℝ) (v ystar : Fin d → ℝ) (a b : Fin d) :
+    HasDerivAt (fun t => matNetLoss 1 s (fun _ => matPerturb WQ a b t) (fun _ => WK)
+        (fun _ => WV) (fun _ => WM) v ystar) (gradWQ1 WQ WK WV WM v ystar a b) 0 ∧
+    HasDerivAt (fun t => matNetLoss 1 s (fun _ => WQ) (fun _ => matPerturb WK a b t)
+        (fun _ => WV) (fun _ => WM) v ystar) (gradWK1 WQ WK WV WM v ystar a b) 0 ∧
+    HasDerivAt (fun t => matNetLoss 1 s (fun _ => WQ) (fun _ => WK)
+        (fun _ => WV) (fun _ => matPerturb WM a b t) v ystar) (gradWM1 WQ WK WV WM v ystar a b) 0 ∧
+    HasDerivAt (fun t => matNetLoss 1 s (fun _ => WQ) (fun _ => WK)
+        (fun _ => matPerturb WV a b t) (fun _ => WM) v ystar) (gradWV1 WQ WK WV WM v ystar a b) 0
+
+theorem matLayer_both_imbalances_const_Icc {d : ℕ}
+    {WQ WK WV WM : ℝ → Matrix (Fin d) (Fin d) ℝ}
+    {c τ : ℝ → ℝ} {u g : ℝ → Fin d → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hWQ : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WQ s a b)
+      (-(c t * ((WK t).mulVec (u t)) a * u t b)) t)
+    (hWK : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WK s a b)
+      (-(c t * ((WQ t).mulVec (u t)) a * u t b)) t)
+    (hWM : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WM s a b)
+      (-(τ t * g t a * ((WV t).mulVec (u t)) b)) t)
+    (hWV : ∀ t ∈ Set.Icc 0 T, ∀ a b, HasDerivAt (fun s => WV s a b)
+      (-(τ t * ((1 + WM t)ᵀ.mulVec (g t)) a * u t b)) t) :
+    ∀ t ∈ Set.Icc 0 T,
+      WQ t * (WQ t)ᵀ - WK t * (WK t)ᵀ = WQ 0 * (WQ 0)ᵀ - WK 0 * (WK 0)ᵀ ∧
+      (1 + WM t)ᵀ * (1 + WM t) - WV t * (WV t)ᵀ =
+        (1 + WM 0)ᵀ * (1 + WM 0) - WV 0 * (WV 0)ᵀ
+
+theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (WQ₀ WK₀ : Matrix (Fin d) (Fin d) ℝ) (v ystar : Fin d → ℝ)
+    (hv : v ≠ 0) (hy : ystar ≠ 0)
+    (hβ₀ : 0 < dotProduct (WQ₀.mulVec v) (WK₀.mulVec v)) :
+    let nv := dotProduct v v
+    let ny := dotProduct ystar ystar
+    let t₀ := Real.tanh (dotProduct (WQ₀.mulVec v) (WK₀.mulVec v))
+    let q₀ := WQ₀.mulVec v
+    let k₀ := WK₀.mulVec v
+    let D₀ := dotProduct (q₀ - k₀) (q₀ - k₀)
+    let S := 1 / t₀
+    let M := 1 + ny / (t₀ ^ 2 * nv)
+    let Cβ := S * ny * nv * (1 + D₀) + (S * ny * nv) ^ 2
+    let Cα := Cβ * (S + 1) * (M + 1) + M * nv * (M + 1) + S ^ 2 * ny
+    let η₀ := min 1 (min (1 / (M * nv + 1)) (min (1 / (S * ny + 1)) (1 / (Cα + Cβ + 1))))
+    0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      let st := fun t : ℕ => (matGDStep1 η v ystar)^[t] ⟨WQ₀, WK₀, 0, 0⟩
+      let h := fun t : ℕ => matNet 1 (fun _ => (st t).WQ) (fun _ => (st t).WK)
+        (fun _ => (st t).WV) (fun _ => (st t).WM) (fun i => s i • v)
+      let loss := fun t : ℕ => matNetLoss 1 s (fun _ => (st t).WQ) (fun _ => (st t).WK)
+        (fun _ => (st t).WV) (fun _ => (st t).WM) v ystar
+      (∀ t : ℕ,
+        dotProduct ((st t).WQ.mulVec v) ((st t).WK.mulVec v) ≥
+          dotProduct (WQ₀.mulVec v) (WK₀.mulVec v) ∧
+        loss t ≤ (1 - η * t₀ ^ 2 * nv) ^ (2 * t) * ((1 / 2 : ℝ) * ny)) ∧
+      Tendsto loss atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ => (1 / (2 * (K : ℝ))) * ∑ i : Fin (2 * K),
+        dotProduct (h t i - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), h t j)
+          (h t i - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), h t j))
+        atTop (𝓝 ny)
+
+theorem matGD1_dead_attention_trap {K d : ℕ} (hK : 0 < K)
+    {s : Fin (2 * K) → ℝ} (hs : IsBalancedSigns s)
+    (WQ₀ WK₀ WM₀ : Matrix (Fin d) (Fin d) ℝ) (v ystar : Fin d → ℝ)
+    (hβ₀ : dotProduct (WQ₀.mulVec v) (WK₀.mulVec v) = 0) (η : ℝ) :
+    let st₀ : MatState d := ⟨WQ₀, WK₀, 0, WM₀⟩
+    ∀ t : ℕ,
+      (matGDStep1 η v ystar)^[t] st₀ = st₀ ∧
+      matNetLoss 1 s (fun _ => st₀.WQ) (fun _ => st₀.WK)
+        (fun _ => st₀.WV) (fun _ => st₀.WM) v ystar = (1 / 2 : ℝ) * dotProduct ystar ystar ∧
+      (∀ i : Fin (2 * K),
+        matNet 1 (fun _ => st₀.WQ) (fun _ => st₀.WK)
+          (fun _ => st₀.WV) (fun _ => st₀.WM) (fun l => s l • v) i = 0)
+
+theorem d60_matrix_attn_mlp_witness :
+    let s : Fin (2 * 2) → ℝ := ![1, -1, 1, -1]
+    let v : Fin 2 → ℝ := ![1, 0]
+    let ystar : Fin 2 → ℝ := ![0, 1]
+    (∃ η₀ > 0, ∀ η : ℝ, 0 < η → η ≤ η₀ →
+      Tendsto (fun t : ℕ =>
+        let st := (matGDStep1 η v ystar)^[t] ⟨1, 1, 0, 0⟩
+        matNetLoss 1 s (fun _ => st.WQ) (fun _ => st.WK) (fun _ => st.WV) (fun _ => st.WM) v ystar)
+        atTop (𝓝 0) ∧
+      Tendsto (fun t : ℕ =>
+        let st := (matGDStep1 η v ystar)^[t] ⟨1, 1, 0, 0⟩
+        let h := matNet 1 (fun _ => st.WQ) (fun _ => st.WK) (fun _ => st.WV) (fun _ => st.WM)
+          (fun i => s i • v)
+        (1 / (2 * (2 : ℝ))) * ∑ i : Fin (2 * 2),
+          dotProduct (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j)
+            (h i - (1 / (2 * (2 : ℝ))) • ∑ j : Fin (2 * 2), h j))
+        atTop (𝓝 1)) ∧
+    (let WQ_dead : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![0, 0]]
+     let WK_dead : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 0], ![1, 0]]
+     ∀ (η : ℝ) (t : ℕ),
+       (matGDStep1 η v ystar)^[t] ⟨WQ_dead, WK_dead, 0, 0⟩ = ⟨WQ_dead, WK_dead, 0, 0⟩ ∧
+       matNetLoss 1 s (fun _ => WQ_dead) (fun _ => WK_dead) (fun _ => 0) (fun _ => 0) v ystar =
+         1 / 2)
 
 ```
 

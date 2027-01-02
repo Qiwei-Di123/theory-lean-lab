@@ -10473,3 +10473,22 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - **本轮编译修复实录**：依次解决 `ΣX` 保留字（重命名 `sigX`）、`(u t)` 括号、高斯奇偶矩 `Measure.volume_eq_prod` + 显式 `(y i)` 参数、`hdotQ` 正交转置与 `degImb` 显式 `calc`，以及清除 4 条 warning 与 1 条 `<;>` 提示，最终 **`0` 错误 `0` 警告 `0` 提示**全绿！
   - **仓库里程碑**：推进至 **`372` 个已跟踪 Lean 文件、`4,780` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`M-2`** 同步登记 `M53`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`D` 支柱（`D60`：`D-2` 多层全矩阵 `(W_Q, W_K, W_V, W_M)` 耦合 softmax 注意力 + 残差 MLP 的精确反向传播、`2 L` 矩阵守恒律与零初始化全局线性离散 GD 收敛）**。
 
+---
+
+## `D60` 多层全矩阵 `(W_Q, W_K, W_V, W_M)` 耦合 Softmax 注意力 + 残差 MLP：精确反传、`2 L` 矩阵守恒律与零初始化全局线性 GD 收敛 (`D60MultiLayerMatrixAttnMLPGD.lean`, `🟢 VERIFIED`, 373 个 Lean 文件 / 8,118 个 Lake 任务)
+- **验证凭证**：commit `340c571` · CI run `53276704883` / job `164989730602`（`6m27s`）· `lake build` **`8118/8118` 成功**（`D60MultiLayerMatrixAttnMLPGD` **`89s`**，`TheoryLab` **`4.9s`**，**0 errors, 0 warnings, 0 `sorry`**，缓存已保存）· `check_integrity.py` 通过（`373` 个 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4792 declarations (visited 81288 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**12/12** 条 `D60MultiLayerMatrixAttnMLP` 公共定理/引理全绿）。
+- **一句话白话**：把 `D37` 里一直留白的“标量代理”彻底升级成**真正的 `d × d` 全矩阵 `(W_Q, W_K, W_V, W_M)` 耦合 Softmax 注意力 + 残差 MLP**！在任意偶数个平衡符号 token `x_i = s_i v`（`s_i ∈ {±1}, ∑ s_i = 0`）上，真实矩阵 softmax 精确化简为 `tanh(⟨W_Q v, W_K v⟩)`，任意深度 `L` 都保持符号对称；对 `L = 1` 的全部 `4 d²` 个矩阵元逐个验出真实 `HasDerivAt` 反向传播梯度；沿任意深度 `L` 的连续梯度流，每层**同时死锁两条 `d × d` 矩阵守恒律**（`W_Q W_Qᵀ - W_K W_Kᵀ = const` 且 `(I + W_M)ᵀ(I + W_M) - W_V W_Vᵀ = const`）；并且即使从 **`W_V(0) = 0, W_M(0) = 0` 精确零初始化**出发，只要 `β₀ = ⟨W_Q(0) v, W_K(0) v⟩ > 0`（哪怕 `y* ⊥ v` 跨轴正交！），显式小步长 `0 < η ≤ η₀` 的全矩阵离散 GD 也以 **`(1 - η tanh²(β₀) ‖v‖₂²)^{2t}`** 全局线性收敛到零误差，同时让 token 多样性从 `0` 一路长满到 `‖y*‖₂²`（零秩坍缩）！反过来，若 `β₀ = 0` 且 `W_V(0) = 0`，全部 `4 d²` 个参数永久冻结在死锁鞍点！
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - 精确化简（`qkAttnWeight_balanced_exact`、`matNet_balanced_exact` 等）与逐元梯度（`hasDerivAt_matNetLoss1_all_grads`）对**一切** `K ≥ 1, d, L : ℕ` 零额外假设成立。
+  - **诚实披露（`MINOR_DIFF`）**：（a）`matGD1_zero_init_global_linear_conv` 证明的是**单层 `L = 1`**、**平衡 `±1` 对偶 token 输入 `s_i • v`** 上的离散 GD 全局线性收敛（尚未推广到非对称任意 token 集或 `L ≥ 2` 多层联合离散 GD）；（b）`matLayer_both_imbalances_const_Icc` 假设 `[0, T]` 上存在连续梯度流轨迹 `hWQ, hWK, hWM, hWV`（未构造耦合 ODE 存在性）；（c）`d60_matrix_attn_mlp_witness` 直接导出 `Tendsto loss → 0` 与 `Tendsto tokenVar → 1`（显式速率界由 `matGD1_zero_init_global_linear_conv` 给出）；（d）`matGD1_zero_init_global_linear_conv` 使用 `set_option maxHeartbeats 1200000`（`89s` 编译完成，0 警告）。
+  - `D-2` 仍开放：多层 `L ≥ 2` 耦合全矩阵离散 GD 轨迹、非对偶一般多 token 数据集与多层连续 GF ODE 存在性，故 **`D-2` 维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`d60_matrix_attn_mlp_witness`）**：
+  - `d = 2, K = 2`（`T = 4` 个 token），`s = (1, -1, 1, -1)`，输入 `v = (1, 0)`、跨轴正交目标 `y* = (0, 1)`（总共 `16` 个自由矩阵参数）：
+    1. **正例**：`W_Q(0) = W_K(0) = I₂`（`β₀ = 1 > 0`），`W_V(0) = W_M(0) = 0` → 显式步长 `0 < η ≤ η₀` 下全 `16` 参离散 GD 线性收敛 **`L_t → 0`**、token 方差 **`→ 1`**（零坍缩）；
+    2. **反例（死注意力鞍点）**：`W_Q(0) = diag(1, 0), W_K(0) = [[0, 0], [1, 0]]`（`β₀ = 0`），`W_V(0) = W_M(0) = 0` → 对**一切**步长 `η ∈ ℝ` 全部 `16` 个参数永久卡死，**`L_t = 1/2`**、`h_i = 0`！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`IsBalancedSigns.sq_eq_one`、`IsBalancedSigns.mul_self`、`qkAttnWeight_balanced_exact`、`matBlock_balanced_exact`、`matNet_balanced_exact`、`matNetLoss_balanced_eq`、`balanced_token_var_eq` = **`IDENTITY` / `EXACT_INSTANCE`**；`hasDerivAt_matNetLoss1_all_grads` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`matLayer_both_imbalances_const_Icc` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`matGD1_zero_init_global_linear_conv` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`matGD1_dead_attention_trap` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（证伪去掉 `β₀ > 0`）；`d60_matrix_attn_mlp_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **本轮编译修复实录**：接手 `eabe310`，修复 `mulVec_matPerturb`（改用 `Matrix.add_mulVec` / `smul_mulVec` + `Finset.sum_eq_single`/`sum_eq_zero`，清掉 4 条警告）、修复 `add_le_add_left` / `hα'_nn` / `(pow_succ' _ n).symm` 并上调 `maxHeartbeats 1200000`；再清掉最后 4 处 `hrep`/`one_div`/`tendsto_const_nhds (x := 1)` 小瑕疵，最终 **`0` 错误 `0` 警告 `0` 提示**全绿！
+  - **仓库里程碑**：推进至 **`373` 个已跟踪 Lean 文件、`4,792` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`D-2`** 同步登记 `D60`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`O` 支柱（`O65`：不等动量 `β₁ ≠ β₂` 随机 Kingma–Ba 偏差修正 `AdamW`、`β₁² ⋚ β₂` 三分律、紧致 `M(κ, Gs, ε_a)` 盒不变性与 `(0.9, 0.999)` 实证见证）**。
+
+

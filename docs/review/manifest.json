@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "9269fd8",
-  "commit_date": "2027-01-02 08:26:59 +0000",
-  "generated_at": "2027-01-02 08:32 UTC",
+  "commit_sha": "340c571",
+  "commit_date": "2027-01-02 09:11:31 +0000",
+  "generated_at": "2027-01-02 09:18 UTC",
   "integrity_passed": true,
-  "total_lean_files": 372,
-  "total_lines": 402375,
-  "total_theorems": 2762,
-  "total_lemmas": 2005,
+  "total_lean_files": 374,
+  "total_lines": 405158,
+  "total_theorems": 2780,
+  "total_lemmas": 2020,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 60,
-    "O": 68,
-    "D": 61,
+    "O": 69,
+    "D": 62,
     "M": 57
   },
   "recent_modules": [
+    {
+      "id": "D60",
+      "title": "D60 (`D-2` | `D03 × D37 × C01`): — Multi-Layer Full-Matrix `(W_Q, W_K, W_V, W_M)` Coupled Softmax-Attention + Residual MLP: — Exact Backprop Gradients, All-Depth `C01` Matrix Conse",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/D60MultiLayerMatrixAttnMLPGD.lean"
+    },
     {
       "id": "M53",
       "title": "M53 (`M-2` | `M05 × M31 × M36 × D48`): — Exact AGOP Dispersion Decomposition, Degree-`p` `1 : p` Neuron Balance Conservation, — Width-`m` Quadratic-Net `M₁³ = 2 AGOP` Law, Dynamic ",
@@ -71,26 +77,20 @@
       "title": "M51 (`M-5` | `M46 × M49 × M50 × O-2`): — Sharp `η = √2 / π` Imbalance-Decay Boundary, General Period-`(k+1)` `(-)(+)^k` Blowup Family, — Anti-Balanced `2 / π` Sharp Dichotomy, and ",
       "theorems": 6,
       "file": "TheoryLab/NNSubRiemannian/M51FactoredSharpBlowupAndTrichotomy.lean"
-    },
-    {
-      "id": "A58",
-      "title": "A58 (`A-4` | `A48 × A49 × A53 × A56 × A57`): — End-to-End Unconditional Coupled 2D `SwiGLU` Phase-0 (`s₀ = 0`) → Ridge-Tube Capture → — `1 - 1 / s_T³ < η * silu s_T` Near-EoS Sharp",
-      "theorems": 7,
-      "file": "TheoryLab/NNSubRiemannian/A58SwiGLUPhase0ToEoS.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 236.6,
-      "est_tokens": 67313
+      "size_kb": 237.3,
+      "est_tokens": 67567
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 39.6,
-      "est_tokens": 10956
+      "size_kb": 44.7,
+      "est_tokens": 12360
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,14 +107,14 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 421.3,
-      "est_tokens": 114509
+      "size_kb": 430.8,
+      "est_tokens": 116976
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 310.9,
-      "est_tokens": 84345
+      "size_kb": 318.5,
+      "est_tokens": 86463
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1631.4,
-      "est_tokens": 444808
+      "size_kb": 1648.5,
+      "est_tokens": 449393
     }
   }
 }
