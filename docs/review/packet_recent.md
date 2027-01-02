@@ -20,14 +20,120 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3a88235`, committed `2027-01-02 06:02:10 +0000`)
-- **Generated**: `2027-01-02 06:08 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 368 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `368` Lean files (`396,933` lines), **`2708`** public `theorem` declarations, **`1981`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e97cfcd`, committed `2027-01-02 06:38:57 +0000`)
+- **Generated**: `2027-01-02 06:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 370 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `370` Lean files (`400,056` lines), **`2732`** public `theorem` declarations, **`1996`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `D59` — D59 (`D-1` | `D38 × D41 × D50 × D58`): — Exact All-`K` Closed-Form `K`-Staircase Hessian Eigensystem (`H(1) = Jᵀ J`), — `κ = Θ(K²)` Spectral Law, Sharp Refutation of `K`-Independen
+*File*: `TheoryLab/NNSubRiemannian/D59StaircaseHessianSpectrumAndStepBound.lean` (1767 lines | 18 theorems, 11 lemmas, 8 defs)
+
+**Definitions**: `stairJ`, `stairJInv`, `stairHess1`, `stairLap1`, `stairTheta`, `stairEigVec`, `stairEigVal`, `stairGNStep`
+
+```lean
+theorem stairJ_mul_stairJInv (K : ℕ) : stairJ K * stairJInv K = 1
+
+theorem stairJInv_mul_stairJ (K : ℕ) : stairJInv K * stairJ K = 1
+
+theorem stairHess1_mul_stairLap1 (K : ℕ) : stairHess1 K * stairLap1 K = 1
+
+theorem stairLap1_mul_stairHess1 (K : ℕ) : stairLap1 K * stairHess1 K = 1
+
+theorem stairHess1_apply (K : ℕ) (i j : Fin K) :
+    stairHess1 K i j = ((K - max i.val j.val : ℕ) : ℝ)
+
+theorem hasDerivAt_prefixProdW_at_one {K : ℕ} (δ : Fin K → ℝ) (m : Fin K) :
+    HasDerivAt (fun t : ℝ => prefixProdW (fun i => 1 + t * δ i) m.val)
+      ((stairJ K).mulVec δ m) 0
+
+theorem hasDerivAt_stairNegGrad_at_one {K : ℕ} (δ : Fin K → ℝ) (i : Fin K) :
+    HasDerivAt (fun t : ℝ => stairNegGrad (fun _ => 1) (fun j => 1 + t * δ j) i)
+      (- (stairHess1 K).mulVec δ i) 0
+
+theorem stairLap1_mulVec_eigVec {K : ℕ} (j : Fin K) :
+    (stairLap1 K).mulVec (stairEigVec K j) =
+      (4 * Real.sin (stairTheta K j / 2) ^ 2) • stairEigVec K j
+
+theorem stairHess1_mulVec_eigVec {K : ℕ} (j : Fin K) :
+    (stairHess1 K).mulVec (stairEigVec K j) = stairEigVal K j • stairEigVec K j
+
+theorem stairEigVec_orth {K : ℕ} (j j' : Fin K) :
+    ∑ i : Fin K, stairEigVec K j i * stairEigVec K j' i =
+      if j = j' then (2 * (K : ℝ) + 1) / 4 else 0
+
+theorem stairHess1_rayleigh_bounds {K : ℕ} (hK : 0 < K) (v : Fin K → ℝ) :
+    stairEigVal K ⟨K - 1, by omega⟩ * ∑ i : Fin K, v i ^ 2 ≤
+      dotProduct v ((stairHess1 K).mulVec v) ∧
+    dotProduct v ((stairHess1 K).mulVec v) ≤
+      stairEigVal K ⟨0, hK⟩ * ∑ i : Fin K, v i ^ 2
+
+theorem stairHess1_spectral_sandwich {K : ℕ} (hK : 0 < K) :
+    let lamMin := stairEigVal K ⟨K - 1, by omega⟩
+    let lamMax := stairEigVal K ⟨0, hK⟩
+    lamMin = (4 * Real.cos (Real.pi / (2 * (K : ℝ) + 1)) ^ 2)⁻¹ ∧
+    lamMax = (4 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2)⁻¹ ∧
+    1 / 4 < lamMin ∧ lamMin ≤ 1 ∧
+    (2 * (K : ℝ) + 1) ^ 2 / Real.pi ^ 2 ≤ lamMax ∧
+    ((K : ℝ) + 1) * (2 * (K : ℝ) + 1) / 6 ≤ lamMax ∧
+    lamMax ≤ (K : ℝ) * ((K : ℝ) + 1) / 2 ∧
+    ((K : ℝ) + 1) * (2 * (K : ℝ) + 1) / 6 ≤ lamMax / lamMin
+
+theorem staircase_gd_step_increase_of_gt_crit {K : ℕ} (hK : 0 < K) {η : ℝ}
+    (hη : 8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 < η) :
+    let u0 := stairEigVec K ⟨0, hK⟩
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+      let w₀ : Fin K → ℝ := fun i => 1 + ε * u0 i
+      let w₁ : Fin K → ℝ := stairGDStep (fun _ => 1) η w₀
+      (∀ i : Fin K, 0 < w₀ i) ∧
+      staircaseLoss (fun _ => 1) w₀ < staircaseLoss (fun _ => 1) w₁ ∧
+      ∑ i : Fin K, (w₀ i - 1) ^ 2 < ∑ i : Fin K, (w₁ i - 1) ^ 2
+
+theorem staircase_d58_rate_is_O_inv_K_sq {K : ℕ} (hK : 0 < K) {η₀ : ℝ}
+    (hdec : ∃ r : ℝ, 0 < r ∧ ∀ w : Fin K → ℝ,
+      (∀ i : Fin K, |w i - 1| ≤ r) →
+      staircaseLoss (fun _ => 1) (stairGDStep (fun _ => 1) η₀ w) ≤ staircaseLoss (fun _ => 1) w) :
+    η₀ ≤ 8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 ∧
+    8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 ≤ 2 * Real.pi ^ 2 / (2 * (K : ℝ) + 1) ^ 2 ∧
+    1 - Real.pi ^ 2 / (72 * (2 * (K : ℝ) + 1) ^ 2) ≤ 1 - η₀ / 144
+
+theorem staircase_no_K_indep_eta_uniform {η : ℝ} (hη : 0 < η) :
+    ∃ K : ℕ, 0 < K ∧ 8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 < η ∧
+      ¬ (∃ r : ℝ, 0 < r ∧ ∀ w : Fin K → ℝ, (∀ i : Fin K, |w i - 1| ≤ r) →
+        staircaseLoss (fun _ => 1) (stairGDStep (fun _ => 1) η w) ≤
+          staircaseLoss (fun _ => 1) w)
+
+theorem staircase_unit_explicit_local_gd_conv {K : ℕ} (hK : 0 < K)
+    {w₀ : Fin K → ℝ} (hw₀ : staircaseLoss (fun _ => 1) w₀ ≤ 1 / (128 * (K : ℝ) ^ 2))
+    {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / (5 * (K : ℝ) ^ 2)) :
+    let wn := fun n : ℕ => (stairGDStep (fun _ => 1) η)^[n] w₀
+    (∀ n : ℕ, staircaseLoss (fun _ => 1) (wn n) ≤ 1 / (128 * (K : ℝ) ^ 2)) ∧
+    (∀ n : ℕ, staircaseLoss (fun _ => 1) (wn n) ≤ (1 - η / 10) ^ n * staircaseLoss (fun _ => 1) w₀) ∧
+    (∀ n : ℕ, ∑ i : Fin K, (wn n i - 1) ^ 2 ≤ 12 * (1 - η / 10) ^ n * staircaseLoss (fun _ => 1) w₀)
+
+theorem stairGNStep_linear_exact (K : ℕ) (η : ℝ) (δ : Fin K → ℝ) :
+    (∀ i : Fin K,
+      HasDerivAt (fun ε : ℝ => stairGNStep K η (fun j => 1 + ε * δ j) i) ((1 - η) * δ i) 0) ∧
+    (∀ δ : Fin K → ℝ, δ - η • (stairLap1 K).mulVec ((stairHess1 K).mulVec δ) = (1 - η) • δ)
+
+theorem d59_staircase_spectral_witness :
+    (stairEigVal 1 ⟨0, by omega⟩ = 1) ∧
+    (stairHess1 2 = ![![(2 : ℝ), 1], ![1, 1]]) ∧
+    (8 * Real.sin (Real.pi / 10) ^ 2 < (4 / 5 : ℝ) ∧
+      ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+        staircaseLoss (fun _ => 1) (fun i => 1 + ε * stairEigVec 2 ⟨0, by omega⟩ i) <
+          staircaseLoss (fun _ => 1)
+            (stairGDStep (fun _ => 1) (4 / 5) (fun i => 1 + ε * stairEigVec 2 ⟨0, by omega⟩ i))) ∧
+    (28 < stairEigVal 4 ⟨0, by omega⟩ / stairEigVal 4 ⟨3, by omega⟩ ∧
+      8 * Real.sin (Real.pi / 18) ^ 2 < (1 / 4 : ℝ)) ∧
+    (44 < stairEigVal 10 ⟨0, by omega⟩ ∧
+      170 < stairEigVal 10 ⟨0, by omega⟩ / stairEigVal 10 ⟨9, by omega⟩ ∧
+      8 * Real.sin (Real.pi / 42) ^ 2 < 1 / 19)
+
+```
 
 ### `M52` — M52 (`M-5` | `M46 × M49 × M50 × M51 × O-2`): — Complete Global Convergence & Exact `p / r = √2` Off-Manifold Collapse Dichotomy — for Factored Induction Heads Across ALL `0 < η ≤ √
 *File*: `TheoryLab/NNSubRiemannian/M52FactoredGlobalSqrt2DivPi.lean` (1466 lines | 7 theorems, 0 lemmas, 0 defs)
@@ -503,107 +609,5 @@ theorem m51_sub_etastar_trichotomy_witness :
       Tendsto (fun t : ℕ => |(st (3 * t)).1 ^ 2 - (st (3 * t)).2 ^ 2|) atTop atTop ∧
       Tendsto (fun t : ℕ => (st (3 * t)).1 * (st (3 * t)).2) atTop atBot ∧
       Tendsto (fun t : ℕ => dupLogitCE 5 1 ((st (3 * t)).1 * (st (3 * t)).2)) atTop atTop)
-
-```
-
-### `A58` — A58 (`A-4` | `A48 × A49 × A53 × A56 × A57`): — End-to-End Unconditional Coupled 2D `SwiGLU` Phase-0 (`s₀ = 0`) → Ridge-Tube Capture → — `1 - 1 / s_T³ < η * silu s_T` Near-EoS Sharp
-*File*: `TheoryLab/NNSubRiemannian/A58SwiGLUPhase0ToEoS.lean` (2924 lines | 7 theorems, 12 lemmas, 2 defs)
-
-**Definitions**: `condSelRStar`, `condSelCLin`
-
-```lean
-theorem condSel_phase0_reaches_two_thirds {η c₀ : ℝ}
-    (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc₀ : 0 < c₀) (hc₀_hi : c₀ ≤ 1 / 2) :
-    ∃ T : ℕ,
-      let pT := (condSelGDStep η)^[T] (c₀, 0)
-      2 / 3 ≤ pT.2 ∧ pT.2 ≤ 23 / 30 ∧ c₀ ≤ pT.1 ∧
-      pT.1 ^ 2 * condSelAlpha pT.2 ≤ 1 + condSelTubeRadius pT.2 ∧
-      (∀ t < T,
-        let pt := (condSelGDStep η)^[t] (c₀, 0)
-        c₀ ≤ pt.1 ∧ 0 ≤ pt.2 ∧ pt.2 < 2 / 3 ∧
-        pt.1 ^ 2 * condSelAlpha pt.2 < 1 ∧
-        condSelGradS pt.1 pt.2 < 0)
-
-theorem condSel_phase1_enters_s4_tube {η c₀ s₀ : ℝ}
-    (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc₀ : 0 < c₀) (hs₀ : 2 / 3 ≤ s₀) (hs₀_one : s₀ ≤ 1)
-    (hy₀ : c₀ ^ 2 * condSelAlpha s₀ ≤ 1 + condSelTubeRadius s₀) :
-    ∃ T : ℕ,
-      let pT := (condSelGDStep η)^[T] (c₀, s₀)
-      0 < pT.1 ∧ 4 ≤ pT.2 ∧
-      1 ≤ pT.1 ^ 2 * condSelAlpha pT.2 ∧
-      pT.1 ^ 2 * condSelAlpha pT.2 ≤ 1 + condSelTubeRadius pT.2 ∧
-      |pT.1 ^ 2 * condSelAlpha pT.2 - 1| ≤ condSelTubeRadius pT.2 ∧
-      (∀ t < T,
-        let pt := (condSelGDStep η)^[t] (c₀, s₀)
-        0 < pt.1 ∧ 2 / 3 ≤ pt.2 ∧ pt.2 < 4 ∧
-        pt.1 ^ 2 * condSelAlpha pt.2 ≤ 1 + condSelTubeRadius pt.2 ∧
-        condSelGradS pt.1 pt.2 < 0)
-
-theorem condSelRStar_tube_step {η c s : ℝ}
-    (hη : 0 < η) (hc : 0 < c) (hs : 4 ≤ s) (hz_hi : η * silu s ≤ 1 - 1 / s ^ 3)
-    (htube : |c ^ 2 * condSelAlpha s - 1 - condSelRStar s| ≤ condSelTubeRadius s) :
-    let p₁ := condSelGDStep η (c, s)
-    let q := 1 / (1 + Real.exp (2 * s))
-    0 < p₁.1 ∧
-    s < p₁.2 ∧
-    condSelGradS c s ≤ -q / 8 ∧
-    η * q / 8 ≤ p₁.2 - s ∧
-    p₁.2 - s ≤ (3 / 4 : ℝ) * η * q ∧
-    |p₁.1 ^ 2 * condSelAlpha p₁.2 - 1 - condSelRStar p₁.2| ≤ condSelTubeRadius p₁.2
-
-theorem condSelRStar_tube_invariant {η c₀ s₀ : ℝ}
-    (hη : 0 < η) (hc₀ : 0 < c₀) (hs₀ : 4 ≤ s₀)
-    (htube₀ : |c₀ ^ 2 * condSelAlpha s₀ - 1 - condSelRStar s₀| ≤ condSelTubeRadius s₀) :
-    ∀ t : ℕ,
-      (∀ j < t,
-        let pj := (condSelGDStep η)^[j] (c₀, s₀)
-        η * silu pj.2 ≤ 1 - 1 / pj.2 ^ 3) →
-      let pt := (condSelGDStep η)^[t] (c₀, s₀)
-      0 < pt.1 ∧ s₀ ≤ pt.2 ∧
-      |pt.1 ^ 2 * condSelAlpha pt.2 - 1 - condSelRStar pt.2| ≤ condSelTubeRadius pt.2
-
-theorem condSel_uncond_crosses_one_sub_inv_cube {η c₀ s₀ : ℝ}
-    (hη : 0 < η) (hc₀ : 0 < c₀) (hs₀ : 4 ≤ s₀)
-    (htube₀ : |c₀ ^ 2 * condSelAlpha s₀ - 1 - condSelRStar s₀| ≤ condSelTubeRadius s₀) :
-    let sHi := max s₀ (50 / (49 * η))
-    let TMax := Nat.ceil ((sHi - s₀) * 8 * (1 + Real.exp (2 * sHi)) / η) + 1
-    ∃ T ≤ TMax,
-      let pT := (condSelGDStep η)^[T] (c₀, s₀)
-      1 - 1 / pT.2 ^ 3 < η * silu pT.2 ∧
-      (∀ t < T,
-        let pt := (condSelGDStep η)^[t] (c₀, s₀)
-        0 < pt.1 ∧ s₀ ≤ pt.2 ∧
-        |pt.1 ^ 2 * condSelAlpha pt.2 - 1 - condSelRStar pt.2| ≤ condSelTubeRadius pt.2 ∧
-        condSelGradS pt.1 pt.2 ≤ -1 / (8 * (1 + Real.exp (2 * pt.2))))
-
-theorem condSel_phase0_to_near_eos_main {η c₀ : ℝ}
-    (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc₀ : 0 < c₀) (hc₀_hi : c₀ ≤ 1 / 2) :
-    ∃ T_e T₁ T : ℕ,
-      T_e ≤ T₁ ∧ T₁ ≤ T ∧
-      let pE := (condSelGDStep η)^[T_e] (c₀, 0)
-      let p1 := (condSelGDStep η)^[T₁] (c₀, 0)
-      let pT := (condSelGDStep η)^[T] (c₀, 0)
-      4 ≤ pE.2 ∧
-      |pE.1 ^ 2 * condSelAlpha pE.2 - 1| ≤ condSelTubeRadius pE.2 ∧
-      (3 / 4 : ℝ) < η * silu p1.2 ∧
-      1 - 1 / pT.2 ^ 3 < η * silu pT.2 ∧
-      (∀ t < T,
-        let pt := (condSelGDStep η)^[t] (c₀, 0)
-        0 < pt.1 ∧ condSelGradS pt.1 pt.2 < 0)
-
-theorem a58_swiglu_phase0_to_eos_witness :
-    (∀ η : ℝ, 0 < η → η ≤ 1 / 8 →
-      ∃ T_e T : ℕ, T_e ≤ T ∧
-        4 ≤ ((condSelGDStep η)^[T_e] (1 / 2, 0)).2 ∧
-        |((condSelGDStep η)^[T_e] (1 / 2, 0)).1 ^ 2 *
-            condSelAlpha ((condSelGDStep η)^[T_e] (1 / 2, 0)).2 - 1| ≤
-          condSelTubeRadius ((condSelGDStep η)^[T_e] (1 / 2, 0)).2 ∧
-        (63 / 64 : ℝ) < η * silu ((condSelGDStep η)^[T] (1 / 2, 0)).2 ∧
-        (∀ t < T, condSelGradS ((condSelGDStep η)^[t] (1 / 2, 0)).1
-            ((condSelGDStep η)^[t] (1 / 2, 0)).2 < 0)) ∧
-    (∃ T : ℕ,
-      (63 / 64 : ℝ) < (1 / 8 : ℝ) * silu ((condSelGDStep (1 / 8))^[T] (1 / 100, 0)).2 ∧
-      (∀ t < T, condSelGradS ((condSelGDStep (1 / 8))^[t] (1 / 100, 0)).1
-          ((condSelGDStep (1 / 8))^[t] (1 / 100, 0)).2 < 0))
 
 ```

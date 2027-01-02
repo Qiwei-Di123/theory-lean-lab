@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `3a88235`, committed `2027-01-02 06:02:10 +0000`)
-- **Generated**: `2027-01-02 06:08 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 368 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `368` Lean files (`396,933` lines), **`2708`** public `theorem` declarations, **`1981`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e97cfcd`, committed `2027-01-02 06:38:57 +0000`)
+- **Generated**: `2027-01-02 06:44 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 370 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `370` Lean files (`400,056` lines), **`2732`** public `theorem` declarations, **`1996`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -139,7 +139,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`O-3`** | `O` | High-D Adaptive Preconditioning (`Adam` under Block-Heterogeneous Curvature) | 🟡 PROTOTYPE | `O01, O05, O10, O12, O14, O38, O42, O53, O60, O62, O63` — diagonal blocks + `O38` universal flat-eigenmode collapse & RMSProp convergence; `O42` (`278` files, **`3,023` decls**, `0` warnings!) coupled stateful `(x_t, m_t… |
 | **`O-4`** | `O` | Mini-Batch Stochasticity, Noise Covariance & Critical Batch Size | 🟡 PROTOTYPE | `E02, D04, O05, O13, O14, O27, O37, O49, O50, O56, O59` — `O37` Stage 1+2 proves finite-step momentum-SGD anisotropic covariance transport & fiber tracking discharged on a 3-parameter learned-rotation witness; **`O49`**… |
 | **`O-5`** | `O` | Discrete Weight Decay + Normalization Coupled Dynamics (`AdamW` Effective LR) | 🟡 PROTOTYPE | `E04, E07, O01, O08–O10, O15, O40, O45, D43, D44, O46, O62, O63` — `ε = 0` scale invariance, `O40` self-consistent `ε > 0` `RMSNorm_ε` leakage, `O45` fixed-geometry shaped-WD envelopes + operator-ball (`17/16`) & Frobeni… |
-| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41, D50, D52, D53, D55, D56, D57, D58` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD, `D41` (`283` files, **`3,133` decls**!) exact all-`K` adjacent balance-difference law `w_i g_i - w_{i+1} g_{i+1} = (α_i - p_i) p_i` & end-to-end `K = 3` coupled discrete GD from exact zero `(0, 0, 0)`, **`D50` (`330` files, `4,156` decls, `8075/8075` jobs, `8.0s` build, CI `53100279780`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: universal `K`-independent balance-PL (`c²/(2 B²) L ≤ ‖∇L‖₂²`, identical `25/288` across `K = 4, 8, 20`), all-`K` active-front floor (`g_r ≥ c(1 - c)`), conditional all-`K` `C¹` GF `O(K)` capture (`T ≤ 64 B² L(0)`) & `K`-independent `e^{-(t-T)/(8 B²)}` decay → `w_i → 1` (assuming `0 ≤ w_i ≤ B` & weak tail `p_r < 1/2 ⇒ ∀ m ≥ r, p_m ≤ 1`), exact `w(0) = 0` causal ordering `w_{i+1}² ≤ w_i²` & `|p_m| ≤ 1 + √K`; **`D52` (`341` files, `4,318` decls, `8086/8086` jobs, `8.3s` build, CI `53140034690`, `0` errors, `0` warnings, `0` `sorry`, `9/9` axioms clean)**: reusable `C¹` first-exit barrier, exact all-`K` discrete-GD… |
+| **`D-1`** | `D` | Saddle Escape, Staircase Learning & Lazy-vs-Rich Phase Transition | 🟡 PROTOTYPE | `D01, D02, D06–D08, D14, D35, D38, D40, D41, D50, D52, D53, D55, D56, D57, D58, D59` — independent modes, 1D/linear trajectories, `D35` Stage 1+2 XOR, `D38` `K = 2` staircase from `(0, 0)`, `D40` arbitrary-`K` staircase geometry & sublevel global geometric GD, `D41` (`283` files, **`3,133` decls**!) exact all-`K` adjacent balance-difference law `w_i g_i - w_{i+1} g_{i+1} = (α_i - p_i) p_i` & end-to-end `K = 3` coupled discrete GD from exact zero `(0, 0, 0)`, **`D50` (`330` files, `4,156` decls, `8075/8075` jobs, `8.0s` build, CI `53100279780`, `0` errors, `0` `sorry`, `11/11` axioms clean)**: universal `K`-independent balance-PL (`c²/(2 B²) L ≤ ‖∇L‖₂²`, identical `25/288` across `K = 4, 8, 20`), all-`K` active-front floor (`g_r ≥ c(1 - c)`), conditional all-`K` `C¹` GF `O(K)` capture (`T ≤ 64 B² L(0)`) & `K`-independent `e^{-(t-T)/(8 B²)}` decay → `w_i → 1` (assuming `0 ≤ w_i ≤ B` & weak tail `p_r < 1/2 ⇒ ∀ m ≥ r, p_m ≤ 1`), exact `w(0) = 0` causal ordering `w_{i+1}² ≤ w_i²` & `|p_m| ≤ 1 + √K`; **`D52` (`341` files, `4,318` decls, `8086/8086` jobs, `8.3s` build, CI `53140034690`, `0` errors, `0` warnings, `0` `sorry`, `9/9` axioms clean)**: reusable `C¹` first-exit barrier, exact all-`K` discrete-GD… |
 | **`D-2`** | `D` | Spherical Alignment, Token Rank Collapse & Counter-Balance (incl. Causal) | 🟡 PROTOTYPE | `D03, A06, A07, D11, D13, D37` — Rayleigh-Oja, Dobrushin contraction, `α = 1/L` floor, Simplex ETF & `D37` discrete coupled Attn+Residual-MLP collapse/co-expansive/depth-independent `1/L` bounds, real data-dependent soft… |
 | **`D-3`** | `D` | Non-Convex PL Convergence & Learning-Rate Schedules (`WSD` / Decay) | 🟡 PROTOTYPE behavior (✅ SOLID recurrence library) | `D04, D08–D11, D13, D14` — conditional PL decay (assuming `L'(t) ≤ -2μ L(t)`), summable-step stagnation (under total normalized budget `< 1`), WSD noise floor & exact `O(1/n)` / linear cooldown variance recurrences; disc… |
 | **`D-4`** | `D` | **Generalization, Train-vs-Test Risk, Benign Overfitting & Double Descent** | 🟡 PROTOTYPE | `D05, D07–D09, D12–D14, D35, D36, D39, D42, D47, D48, D49, D51, D54` — linear min-norm interpolation, model soups, Gibbs identities, `D35` Stage 1+2 XOR population risk, `D36` dynamic Grokking separation, `D39` isotropic… |
@@ -297,7 +297,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A58`** (7 thms): A58 (`A-4` | `A48 × A49 × A53 × A56 × A57`): — End-to-End Unconditional Coupled 2D `SwiGLU` Phase-0 (`s₀ = 0`)…
 - **`A59`** (3 thms): A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attractin…
 
-#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (67 core modules)
+#### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (68 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
 - **`O02`** (7 thms): O02 (Pillar 3.2): Non-Euclidean Steepest-Descent Sub-Riemannian Geometry (Muon / Finsler Base)
 - **`O03`** (5 thms): O03 (Pillar 3.3): Large-Step Stability & Edge of Stability (EoS) Self-Stabilization Boundary
@@ -365,8 +365,9 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`O61`** (11 thms): O61 (`O-1` | `O44 × O51` upgrade): — Stochastic & Deterministic Momentum Finite-`NS_k` Non-Convex `Muon` Conve…
 - **`O62`** (8 thms): O62 (`O-5` × `O-3` | `O46 × O60`): — Kingma–Ba Bias-Corrected Stateful `AdamW`: Zero-Init-Bias Global Converge…
 - **`O63`** (6 thms): O63 (`O-5` × `O-3` | `O46 × O62`): — Last-Iterate Linear Convergence of Kingma–Ba Bias-Corrected Stateful `Ada…
+- **`O64`** (6 thms): O64 (`O-5` × `O-3` | `O61 × O62 × O63`): — Stochastic Kingma–Ba Bias-Corrected `AdamW`: Unconditional `β₁ = β₂…
 
-#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (60 core modules)
+#### Pillar 5 (`D`) — Long-Time Dynamics & Generalization (61 core modules)
 - **`D01`** (8 thms): D01: Long-Time Dynamics — Saddle Escape Timescales & Zero-Loss Fiber Drift (Grokking)
 - **`D02`** (5 thms): D02 (Pillar 5.2): Global Lazy-vs-Rich Phase Transition & Uniform NTK Trajectory Bounds
 - **`D03`** (6 thms): D03 (Pillar 5.3): Spherical Feature Alignment (Rayleigh-Oja) & Attention Rank Collapse
@@ -427,6 +428,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`D56`** (7 thms): D56 (`D-1` | `D40 × D41 × D50 × D53 × D55`): — Unconditional All-`K` Staircase Global Forward-Time Picard–Lind…
 - **`D57`** (14 thms): D57 (`D-1` | `D38 × D40 × D41 × D50 × D53 × D55 × D56`): — Exact Hessian/Mirror-Descent Bregman Entropy Lyapun…
 - **`D58`** (11 thms): D58 (`D-1` | `D38 × D40 × D41 × D50 × D52 × D56 × D57`): — Unconditional All-`K`, All-`α > 0`, All-`w₀ ≥ 0` Di…
+- **`D59`** (18 thms): D59 (`D-1` | `D38 × D41 × D50 × D58`): — Exact All-`K` Closed-Form `K`-Staircase Hessian Eigensystem (`H(1) = …
 
 #### Macro Layer (`M`) — Macroscopic Effective Theory (56 core modules)
 - **`M01`** (6 thms): M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
@@ -2070,6 +2072,112 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `D59` — D59 (`D-1` | `D38 × D41 × D50 × D58`): — Exact All-`K` Closed-Form `K`-Staircase Hessian Eigensystem (`H(1) = Jᵀ J`), — `κ = Θ(K²)` Spectral Law, Sharp Refutation of `K`-Independen
+*File*: `TheoryLab/NNSubRiemannian/D59StaircaseHessianSpectrumAndStepBound.lean` (1767 lines | 18 theorems, 11 lemmas, 8 defs)
+
+**Definitions**: `stairJ`, `stairJInv`, `stairHess1`, `stairLap1`, `stairTheta`, `stairEigVec`, `stairEigVal`, `stairGNStep`
+
+```lean
+theorem stairJ_mul_stairJInv (K : ℕ) : stairJ K * stairJInv K = 1
+
+theorem stairJInv_mul_stairJ (K : ℕ) : stairJInv K * stairJ K = 1
+
+theorem stairHess1_mul_stairLap1 (K : ℕ) : stairHess1 K * stairLap1 K = 1
+
+theorem stairLap1_mul_stairHess1 (K : ℕ) : stairLap1 K * stairHess1 K = 1
+
+theorem stairHess1_apply (K : ℕ) (i j : Fin K) :
+    stairHess1 K i j = ((K - max i.val j.val : ℕ) : ℝ)
+
+theorem hasDerivAt_prefixProdW_at_one {K : ℕ} (δ : Fin K → ℝ) (m : Fin K) :
+    HasDerivAt (fun t : ℝ => prefixProdW (fun i => 1 + t * δ i) m.val)
+      ((stairJ K).mulVec δ m) 0
+
+theorem hasDerivAt_stairNegGrad_at_one {K : ℕ} (δ : Fin K → ℝ) (i : Fin K) :
+    HasDerivAt (fun t : ℝ => stairNegGrad (fun _ => 1) (fun j => 1 + t * δ j) i)
+      (- (stairHess1 K).mulVec δ i) 0
+
+theorem stairLap1_mulVec_eigVec {K : ℕ} (j : Fin K) :
+    (stairLap1 K).mulVec (stairEigVec K j) =
+      (4 * Real.sin (stairTheta K j / 2) ^ 2) • stairEigVec K j
+
+theorem stairHess1_mulVec_eigVec {K : ℕ} (j : Fin K) :
+    (stairHess1 K).mulVec (stairEigVec K j) = stairEigVal K j • stairEigVec K j
+
+theorem stairEigVec_orth {K : ℕ} (j j' : Fin K) :
+    ∑ i : Fin K, stairEigVec K j i * stairEigVec K j' i =
+      if j = j' then (2 * (K : ℝ) + 1) / 4 else 0
+
+theorem stairHess1_rayleigh_bounds {K : ℕ} (hK : 0 < K) (v : Fin K → ℝ) :
+    stairEigVal K ⟨K - 1, by omega⟩ * ∑ i : Fin K, v i ^ 2 ≤
+      dotProduct v ((stairHess1 K).mulVec v) ∧
+    dotProduct v ((stairHess1 K).mulVec v) ≤
+      stairEigVal K ⟨0, hK⟩ * ∑ i : Fin K, v i ^ 2
+
+theorem stairHess1_spectral_sandwich {K : ℕ} (hK : 0 < K) :
+    let lamMin := stairEigVal K ⟨K - 1, by omega⟩
+    let lamMax := stairEigVal K ⟨0, hK⟩
+    lamMin = (4 * Real.cos (Real.pi / (2 * (K : ℝ) + 1)) ^ 2)⁻¹ ∧
+    lamMax = (4 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2)⁻¹ ∧
+    1 / 4 < lamMin ∧ lamMin ≤ 1 ∧
+    (2 * (K : ℝ) + 1) ^ 2 / Real.pi ^ 2 ≤ lamMax ∧
+    ((K : ℝ) + 1) * (2 * (K : ℝ) + 1) / 6 ≤ lamMax ∧
+    lamMax ≤ (K : ℝ) * ((K : ℝ) + 1) / 2 ∧
+    ((K : ℝ) + 1) * (2 * (K : ℝ) + 1) / 6 ≤ lamMax / lamMin
+
+theorem staircase_gd_step_increase_of_gt_crit {K : ℕ} (hK : 0 < K) {η : ℝ}
+    (hη : 8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 < η) :
+    let u0 := stairEigVec K ⟨0, hK⟩
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+      let w₀ : Fin K → ℝ := fun i => 1 + ε * u0 i
+      let w₁ : Fin K → ℝ := stairGDStep (fun _ => 1) η w₀
+      (∀ i : Fin K, 0 < w₀ i) ∧
+      staircaseLoss (fun _ => 1) w₀ < staircaseLoss (fun _ => 1) w₁ ∧
+      ∑ i : Fin K, (w₀ i - 1) ^ 2 < ∑ i : Fin K, (w₁ i - 1) ^ 2
+
+theorem staircase_d58_rate_is_O_inv_K_sq {K : ℕ} (hK : 0 < K) {η₀ : ℝ}
+    (hdec : ∃ r : ℝ, 0 < r ∧ ∀ w : Fin K → ℝ,
+      (∀ i : Fin K, |w i - 1| ≤ r) →
+      staircaseLoss (fun _ => 1) (stairGDStep (fun _ => 1) η₀ w) ≤ staircaseLoss (fun _ => 1) w) :
+    η₀ ≤ 8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 ∧
+    8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 ≤ 2 * Real.pi ^ 2 / (2 * (K : ℝ) + 1) ^ 2 ∧
+    1 - Real.pi ^ 2 / (72 * (2 * (K : ℝ) + 1) ^ 2) ≤ 1 - η₀ / 144
+
+theorem staircase_no_K_indep_eta_uniform {η : ℝ} (hη : 0 < η) :
+    ∃ K : ℕ, 0 < K ∧ 8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 < η ∧
+      ¬ (∃ r : ℝ, 0 < r ∧ ∀ w : Fin K → ℝ, (∀ i : Fin K, |w i - 1| ≤ r) →
+        staircaseLoss (fun _ => 1) (stairGDStep (fun _ => 1) η w) ≤
+          staircaseLoss (fun _ => 1) w)
+
+theorem staircase_unit_explicit_local_gd_conv {K : ℕ} (hK : 0 < K)
+    {w₀ : Fin K → ℝ} (hw₀ : staircaseLoss (fun _ => 1) w₀ ≤ 1 / (128 * (K : ℝ) ^ 2))
+    {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / (5 * (K : ℝ) ^ 2)) :
+    let wn := fun n : ℕ => (stairGDStep (fun _ => 1) η)^[n] w₀
+    (∀ n : ℕ, staircaseLoss (fun _ => 1) (wn n) ≤ 1 / (128 * (K : ℝ) ^ 2)) ∧
+    (∀ n : ℕ, staircaseLoss (fun _ => 1) (wn n) ≤ (1 - η / 10) ^ n * staircaseLoss (fun _ => 1) w₀) ∧
+    (∀ n : ℕ, ∑ i : Fin K, (wn n i - 1) ^ 2 ≤ 12 * (1 - η / 10) ^ n * staircaseLoss (fun _ => 1) w₀)
+
+theorem stairGNStep_linear_exact (K : ℕ) (η : ℝ) (δ : Fin K → ℝ) :
+    (∀ i : Fin K,
+      HasDerivAt (fun ε : ℝ => stairGNStep K η (fun j => 1 + ε * δ j) i) ((1 - η) * δ i) 0) ∧
+    (∀ δ : Fin K → ℝ, δ - η • (stairLap1 K).mulVec ((stairHess1 K).mulVec δ) = (1 - η) • δ)
+
+theorem d59_staircase_spectral_witness :
+    (stairEigVal 1 ⟨0, by omega⟩ = 1) ∧
+    (stairHess1 2 = ![![(2 : ℝ), 1], ![1, 1]]) ∧
+    (8 * Real.sin (Real.pi / 10) ^ 2 < (4 / 5 : ℝ) ∧
+      ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+        staircaseLoss (fun _ => 1) (fun i => 1 + ε * stairEigVec 2 ⟨0, by omega⟩ i) <
+          staircaseLoss (fun _ => 1)
+            (stairGDStep (fun _ => 1) (4 / 5) (fun i => 1 + ε * stairEigVec 2 ⟨0, by omega⟩ i))) ∧
+    (28 < stairEigVal 4 ⟨0, by omega⟩ / stairEigVal 4 ⟨3, by omega⟩ ∧
+      8 * Real.sin (Real.pi / 18) ^ 2 < (1 / 4 : ℝ)) ∧
+    (44 < stairEigVal 10 ⟨0, by omega⟩ ∧
+      170 < stairEigVal 10 ⟨0, by omega⟩ / stairEigVal 10 ⟨9, by omega⟩ ∧
+      8 * Real.sin (Real.pi / 42) ^ 2 < 1 / 19)
+
+```
+
 ### `M52` — M52 (`M-5` | `M46 × M49 × M50 × M51 × O-2`): — Complete Global Convergence & Exact `p / r = √2` Off-Manifold Collapse Dichotomy — for Factored Induction Heads Across ALL `0 < η ≤ √
 *File*: `TheoryLab/NNSubRiemannian/M52FactoredGlobalSqrt2DivPi.lean` (1466 lines | 7 theorems, 0 lemmas, 0 defs)
 
@@ -2158,61 +2266,5 @@ theorem m52_sqrt2_div_pi_global_and_collapse_witness :
       (toUV ((factoredDupGDStep 6 5 (11 * Real.sqrt 2 / 6))^[1] st₀)).1 = 0 ∧
       Tendsto (fun t : ℕ => (factoredDupGDStep 6 5 (11 * Real.sqrt 2 / 6))^[t] st₀) atTop (𝓝 (0, 0)) ∧
       binEntropy (6 / 11) < dupLogitCE 6 5 0)
-
-```
-
-### `A59` — A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attracting — Both-Sub-`1` Period-2 Limit Cycle (`η = 3/10`)
-*File*: `TheoryLab/NNSubRiemannian/A59SwiGLUSub1EoSCycleAndCeiling.lean` (1353 lines | 3 theorems, 4 lemmas, 4 defs)
-
-**Definitions**: `expPoly9Lo`, `expPoly9Hi`, `toU`, `fromU`
-
-```lean
-theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
-    let cStar := Real.sqrt (condSelOptU s)
-    let a := condSelHessCC cStar s
-    let b := condSelHessCS cStar s
-    let d := condSelHessSS cStar s
-    let lmax := (a + d + Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2)) / 2
-    0 < d ∧
-    1 - 1 / s ^ 3 < (2 / lmax) * silu s ∧
-    (2 / lmax) * silu s < 1 - 1 / (5 * s ^ 3)
-
-theorem condSel_sub1_period2_eos_attractor :
-    let T := condSelGDStep (3 / 10)
-    let pc : ℝ × ℝ := (524222572 / 1000000000, 3435343679 / 1000000000)
-    let Bu : Set (ℝ × ℝ) := Metric.closedBall (toU pc) (1 / 200000)
-    let B₀ : Set (ℝ × ℝ) := fromU '' Bu
-    ∃ pStar : ℝ × ℝ,
-      pStar ∈ B₀ ∧
-      T^[2] pStar = pStar ∧
-      (∀ q ∈ B₀, T^[2] q = q → q = pStar) ∧
-      let p₁ := T pStar
-      pStar.1 < 11 / 20 ∧ 11 / 20 < p₁.1 ∧ pStar.2 < p₁.2 ∧
-      (3 / 10 : ℝ) * silu pStar.2 < 1 ∧ (3 / 10 : ℝ) * silu p₁.2 < 1 ∧
-      1 / 1000 < condSelLoss pStar.1 pStar.2 ∧ 1 / 1000 < condSelLoss p₁.1 p₁.2 ∧
-      (∀ p ∈ B₀,
-        (∀ k : ℕ, dist (toU (T^[2 * k] p)) (toU pStar) ≤ (99 / 100 : ℝ) ^ k * dist (toU p) (toU pStar)) ∧
-        Tendsto (fun k => T^[2 * k] p) atTop (nhds pStar) ∧
-        Tendsto (fun k => T^[2 * k + 1] p) atTop (nhds p₁))
-
-theorem a59_swiglu_sub1_vs_super1_dichotomy_witness :
-    (let c2 := Real.sqrt (condSelOptU 2)
-     let lm2 := (condSelHessCC c2 2 + condSelHessSS c2 2 +
-       Real.sqrt ((condSelHessCC c2 2 - condSelHessSS c2 2) ^ 2 + 4 * condSelHessCS c2 2 ^ 2)) / 2
-     7 / 8 < (2 / lm2) * silu 2 ∧ (2 / lm2) * silu 2 < 39 / 40) ∧
-    (let c4 := Real.sqrt (condSelOptU 4)
-     let lm4 := (condSelHessCC c4 4 + condSelHessSS c4 4 +
-       Real.sqrt ((condSelHessCC c4 4 - condSelHessSS c4 4) ^ 2 + 4 * condSelHessCS c4 4 ^ 2)) / 2
-     63 / 64 < (2 / lm4) * silu 4 ∧ (2 / lm4) * silu 4 < 319 / 320) ∧
-    (∃ pStar : ℝ × ℝ,
-      (condSelGDStep (3 / 10))^[2] pStar = pStar ∧
-      (3 / 10 : ℝ) * silu pStar.2 < 1 ∧
-      (3 / 10 : ℝ) * silu (condSelGDStep (3 / 10) pStar).2 < 1 ∧
-      1 / 1000 < condSelLoss pStar.1 pStar.2) ∧
-    (∃ qStar : ℝ × ℝ,
-      (condSelGDStep (3 / 5))^[2] qStar = qStar ∧
-      1 < (3 / 5 : ℝ) * silu qStar.2 ∧
-      1 < (3 / 5 : ℝ) * silu (condSelGDStep (3 / 5) qStar).2 ∧
-      1 / 100 < condSelLoss qStar.1 qStar.2)
 
 ```

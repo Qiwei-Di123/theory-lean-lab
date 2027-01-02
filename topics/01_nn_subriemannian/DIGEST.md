@@ -10397,3 +10397,20 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - **接手修复实录**：接手上一轮失败草稿 `1ade511`，修复 L857 `simpa` 提前拆开 `√(4·ds²)` 为 `√4·√(ds²)` 的类型不匹配（改显式 `rw [...] at h; exact h`）以及 L915 的 `trans_eq'` 重写（改 `rw [← sq_abs]`），首轮 CI 即 **`0` 错误 `0` 警告 `0` 提示**全绿！
   - **仓库里程碑**：推进至 **`368` 个已跟踪 Lean 文件、`4,702` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步登记 `M52`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`D` 支柱（`D59`：`K`-阶梯网络 `H(1) = Jᵀ J` 精确 `sin((K-i)θ_j)` 谱分解、`κ = Θ(K²)` 与 `D58` 不存在 `K`-无关步长 `η₀` 的锐利非线性反例！）**。
 
+---
+
+## `D59` `K`-阶梯网络 `H(1) = Jᵀ J` 精确特征系、`κ = Θ(K²)` 与 `D58` 不存在 `K`-无关步长 `η₀` 的锐利反例 (`D59StaircaseHessianSpectrumAndStepBound.lean`, `🟢 VERIFIED`, 369 个 Lean 文件 / 8,114 个 Lake 任务)
+- **验证凭证**：commit `e97cfcd` · CI run `53261300004` / job `164940729586`（`5m5s`）· `lake build` **`8114/8114` 成功**（`D59StaircaseHessianSpectrumAndStepBound` **`66s`**，`TheoryLab` **`4.4s`**，**0 errors, 0 warnings, 0 `sorry`**，缓存已保存）· `check_integrity.py` 通过（`369` 个 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4731 declarations (visited 81047 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**29/29** 条 `D59StaircaseHessianSpectrum` 公共声明全绿）。
+- **一句话白话**：给 `D58` 做了一次彻底的“体检”！`D58` 证明了 `K`-阶梯网络在 `α ≡ 1` 时尾段收缩因子是 `K`-无关的 `1 - η/144`，但步长上界 `η₀(K)` 留成了存在性常数。`D59` 把全局最优解 `w = 1` 处真实非线性损失的 Hessian `H(1) = Jᵀ J`（即 `(H(1))_{i,j} = K - max i j`）的**全部特征值与正交特征向量闭式解出来**，证明了条件数 **`κ(H(1)) = Θ(K²)`**：因此**任何固定步长 `η > 0` 都不可能对所有深度 `K` 一致有效**（只要 `η > 8 sin²(π/(4K+2))`，一步就能把 `w = 1` 附近的真实损失和距离同时顶高！），强迫 `D58` 的 `η₀ = O(1/K²)`；同时给出**完全不含 `R^K` 的显式局部非线性收敛**（`L(w₀) ≤ 1/(128 K²)` 且 `0 < η ≤ 1/(5 K²)` 时几何收缩 `(1 - η/10)^n`），并证明 `H(1)⁻¹` 预处理 Gauss–Newton 一步即可把 `κ` 压成 `1`（`δ ↦ (1 - η) δ`）！
+- **成立前提与被 Lean 逼出的隐藏假设（`MATCHES`）**：
+  - 全 `K ≥ 1` 精确闭式谱：`θ_j = (2j + 1) π / (2K + 1)`，`u_j(i) = sin((K - i) θ_j)`，`λ_j = (4 sin²(θ_j / 2))⁻¹`，Dirichlet 核正交性 `∑_i u_j(i) u_{j'}(i) = ((2K + 1)/4) δ_{j,j'}`，给出完整 Rayleigh 界及 `1/4 < λ_{K-1} ≤ 1`、`(2K+1)²/π² ≤ λ_0 ≤ K(K+1)/2`、`κ ≥ (K+1)(2K+1)/6`。
+  - 诚实边界：`staircase_d58_rate_is_O_inv_K_sq` 排除的是在 `w = 1` 某个邻域内**单调不增**的 `K`-无关 `η₀`（并未排除允许暂时升高损失的非单调/EoS 调度）；`staircase_unit_explicit_local_gd_conv` 使用 `set_option maxHeartbeats 800000`。
+  - `D-1` 仍开放 `{L ≤ 1/8}` 显式 `O(K)` 进入时间上界 `T₀` / 离散 `N₁`、非单调步长调度与多特征非线性阶梯网络，故 **`D-1` 维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`d59_staircase_spectral_witness`）**：
+  - `K = 1`：`λ_0 = λ_min = 1`，`κ = 1`；
+  - `K = 2`：`H(1) = [[2, 1], [1, 1]]`，取 `η = 4/5 > 8 sin²(π/10)` 时，在 `(1, 1)` 任意小正邻域沿 `u_0` 走一步都会严格增大损失；
+  - `K = 4`：`κ > 28`，`η = 1/4` 严格增大损失；
+  - `K = 10`：`λ_0 > 44`、`κ > 170`，被迫 `η₀ ≤ 1/19`（相比 `K = 1` 的 `< 2` 缩小 `> 38×`）！
+- **审阅结论（防作弊审计：`MATCHES`）**：
+  - 双轴标签：`stairJ_mul_stairJInv`、`stairJInv_mul_stairJ`、`stairHess1_mul_stairLap1`、`stairLap1_mul_stairHess1`、`stairHess1_apply`、`stairHess1_quad_eq_normSq_J`、`prefixProdW_one`、`prodExcept_one`、`stairNegGrad_unit_one`、`stairGNStep_linear_exact` = **`IDENTITY` / `EXACT_INSTANCE`**；`hasDerivAt_prefixProdW_at_one`、`hasDerivAt_stairNegGrad_at_one`、`stairLap1_mulVec_eigVec`、`stairHess1_mulVec_eigVec`、`stairEigVec_orth`、`stairEigVal_antitone`、`stairHess1_rayleigh_bounds`、`stairHess1_spectral_sandwich`、`staircase_unit_explicit_local_gd_conv` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`staircase_gd_step_increase_of_gt_crit`、`staircase_d58_rate_is_O_inv_K_sq`、`staircase_no_K_indep_eta_uniform` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（证伪 `D58` 单调 `K`-无关 `η₀`）；`d59_staircase_spectral_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **仓库里程碑**：推进至 **`369` 个已跟踪 Lean 文件、`4,731` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`D-1`** 同步登记 `D59`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`O` 支柱（`O64`：随机 Kingma–Ba 偏差修正 `AdamW` 无条件 `β₁ = β₂` 盒不变性、`expProd` 方差–偏差分解与双侧反例）**。

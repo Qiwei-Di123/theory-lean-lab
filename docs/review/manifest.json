@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "3a88235",
-  "commit_date": "2027-01-02 06:02:10 +0000",
-  "generated_at": "2027-01-02 06:08 UTC",
+  "commit_sha": "e97cfcd",
+  "commit_date": "2027-01-02 06:38:57 +0000",
+  "generated_at": "2027-01-02 06:44 UTC",
   "integrity_passed": true,
-  "total_lean_files": 368,
-  "total_lines": 396933,
-  "total_theorems": 2708,
-  "total_lemmas": 1981,
+  "total_lean_files": 370,
+  "total_lines": 400056,
+  "total_theorems": 2732,
+  "total_lemmas": 1996,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 59,
-    "O": 67,
-    "D": 60,
+    "O": 68,
+    "D": 61,
     "M": 56
   },
   "recent_modules": [
+    {
+      "id": "D59",
+      "title": "D59 (`D-1` | `D38 × D41 × D50 × D58`): — Exact All-`K` Closed-Form `K`-Staircase Hessian Eigensystem (`H(1) = Jᵀ J`), — `κ = Θ(K²)` Spectral Law, Sharp Refutation of `K`-Independen",
+      "theorems": 18,
+      "file": "TheoryLab/NNSubRiemannian/D59StaircaseHessianSpectrumAndStepBound.lean"
+    },
     {
       "id": "M52",
       "title": "M52 (`M-5` | `M46 × M49 × M50 × M51 × O-2`): — Complete Global Convergence & Exact `p / r = √2` Off-Manifold Collapse Dichotomy — for Factored Induction Heads Across ALL `0 < η ≤ √",
@@ -71,26 +77,20 @@
       "title": "M50 (`M-5` | `M46 × M49 × C01 × O-2`): — Unconditional Global 2D Self-Balancing Convergence (`0 < η ≤ 1 / π`), — Dynamic EoS Imbalance Erasing, and Exact Critical Imbalance Blowup ",
       "theorems": 10,
       "file": "TheoryLab/NNSubRiemannian/M50FactoredGlobalSelfBalancingAndBlowup.lean"
-    },
-    {
-      "id": "A57",
-      "title": "A57 (`A-4` | `A53 × A54 × A55 × A56`): — Unconditional Coupled 2D `SwiGLU` Ridge-Tube Invariance & Finite-Time Progressive Sharpening — Past `3 / 4 < η * silu s_T` (Discharging `A5",
-      "theorems": 7,
-      "file": "TheoryLab/NNSubRiemannian/A57SwiGLUUncondEoSCrossing.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 227.4,
-      "est_tokens": 64822
+      "size_kb": 230.7,
+      "est_tokens": 65704
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 33.7,
-      "est_tokens": 9288
+      "size_kb": 34.5,
+      "est_tokens": 9523
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -107,14 +107,14 @@
     "pillar_O": {
       "filename": "packet_pillar_O.md",
       "rel_path": "docs/review/packet_pillar_O.md",
-      "size_kb": 414.2,
-      "est_tokens": 112614
+      "size_kb": 421.3,
+      "est_tokens": 114509
     },
     "pillar_D": {
       "filename": "packet_pillar_D.md",
       "rel_path": "docs/review/packet_pillar_D.md",
-      "size_kb": 305.3,
-      "est_tokens": 82806
+      "size_kb": 310.9,
+      "est_tokens": 84345
     },
     "pillar_M": {
       "filename": "packet_pillar_M.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1603.0,
-      "est_tokens": 437049
+      "size_kb": 1615.7,
+      "est_tokens": 440484
     }
   }
 }
