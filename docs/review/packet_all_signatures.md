@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `698f10b`, committed `2027-01-02 12:46:11 +0000`)
-- **Generated**: `2027-01-02 12:50 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 379 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `379` Lean files (`414,128` lines), **`2840`** public `theorem` declarations, **`2099`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=62 (Architecture) | `O`=70 (Optimizers) | `D`=63 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8683304`, committed `2027-01-02 13:12:37 +0000`)
+- **Generated**: `2027-01-02 13:19 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 380 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `380` Lean files (`415,891` lines), **`2847`** public `theorem` declarations, **`2107`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=62 (Architecture) | `O`=70 (Optimizers) | `D`=63 (Dynamics & Generalization) | `M`=59 (Macro Effective Theory) | Base=95
 
 ---
-## All 286 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 287 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -10752,7 +10752,7 @@ theorem a61_topk_ot_and_sign_phase_transition_witness :
 ```
 
 ### `A62` — A62 (`A-5` | Jointly Trained `E² + E`-Parameter Softmax-Gated MoE): — Exact Backprop, `E`-Column Gauge Conservation, All-`E = 2 K` Hyperbolic Conservation — `r² - E sinh²(δ/2) = co
-*File*: `TheoryLab/NNSubRiemannian/A62JointSoftmaxGateMoE.lean` (1316 lines | 11 theorems, 6 lemmas, 10 defs)
+*File*: `TheoryLab/NNSubRiemannian/A62JointSoftmaxGateMoE.lean` (1387 lines | 11 theorems, 6 lemmas, 10 defs)
 
 ```lean
 theorem hasDerivAt_softMoELoss_w {E : ℕ} (hE : 0 < E)
@@ -24342,7 +24342,7 @@ theorem d61_multilayer_res_attn_mlp_witness :
 
 ```
 
-## === Pillar `M` (58 modules) ===
+## === Pillar `M` (59 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -30397,5 +30397,115 @@ theorem m54_multi_neuron_degree_p_witness :
       powActMultiPopAGOP 4 ![1, 1] W4 = (5 / 48 : ℝ) • ((featGram W4) ^ 5) ∧
       powActMultiPopAGOP 4 ![1, 1] W4 0 0 = 320 / 3 ∧
       powActMultiPopAGOP 4 ![1, 1] W4 0 1 = 0)
+
+```
+
+### `M55` — M55 (`M-2` | Dynamic Quadratic-Net Upgrade of `M53`): — Unconditional Global Forward-Time Picard–Lindelöf Well-Posedness, — Exact Row-Gram Orthogonality ODE, `O(d)`-Frame-Aligned D
+*File*: `TheoryLab/NNSubRiemannian/M55QuadNetDynamicNFAAndWellPosed.lean` (1692 lines | 7 theorems, 8 lemmas, 6 defs)
+
+```lean
+theorem quad_regMSE_gf_exists_unique_forward {m d N : ℕ} {lam : ℝ} (hlam : 0 < lam)
+    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ) (st₀ : QuadState m d) :
+    let E₀ := regMSE (powAct 2) lam X y st₀.1 st₀.2
+    ∃ st : ℝ → QuadState m d,
+      st 0 = st₀ ∧
+      (∀ t ≥ 0, HasDerivWithinAt st (quadField lam X y (st t)) (Ici 0) t) ∧
+      (∀ t > 0, HasDerivAt st (quadField lam X y (st t)) t) ∧
+      (∀ t ≥ 0, regMSE (powAct 2) lam X y (st t).1 (st t).2 ≤ E₀) ∧
+      (∀ t ≥ 0, ‖st t‖ ≤ Real.sqrt (2 * E₀ / lam)) ∧
+      (∀ t ≥ 0, ∀ j : Fin m,
+        degImb 2 (st t).1 (st t).2 j =
+          Real.exp (-2 * lam * t) * degImb 2 st₀.1 st₀.2 j) ∧
+      (∀ u : ℝ → QuadState m d, u 0 = st₀ →
+        (∀ t ≥ 0, HasDerivWithinAt u (quadField lam X y (u t)) (Ici 0) t) →
+        ∀ t ≥ 0, u t = st t)
+
+theorem quad_gram_hasDerivAt {m d N : ℕ} {lam : ℝ}
+    {X : Matrix (Fin d) (Fin N) ℝ} {y : Fin N → ℝ}
+    {st : ℝ → QuadState m d} {t : ℝ}
+    (hd : HasDerivAt st (quadField lam X y (st t)) t) (j₁ j₂ : Fin m) :
+    HasDerivAt (fun s => ((st s).2 * ((st s).2)ᵀ) j₁ j₂)
+      (((st t).1 j₁ + (st t).1 j₂) *
+          ((st t).2 * quadResMat X y (st t).1 (st t).2 * ((st t).2)ᵀ) j₁ j₂ -
+        2 * lam * ((st t).2 * ((st t).2)ᵀ) j₁ j₂) t
+
+theorem quad_aligned_uncond_nfa_decay {m d N : ℕ} {lam C0 : ℝ} (hlam : 0 < lam)
+    {X : Matrix (Fin d) (Fin N) ℝ} {Q : Matrix (Fin d) (Fin d) ℝ}
+    (hX : IsFrameAligned X Q) (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
+    (y : Fin N → ℝ) {ι : Fin m → Fin d} {st₀ : QuadState m d}
+    (hrow : IsRowFrameAligned st₀.2 Q ι)
+    (hC0_nn : 0 ≤ C0) (hC0 : ∀ j : Fin m, |degImb 2 st₀.1 st₀.2 j| ≤ C0) :
+    let E₀ := regMSE (powAct 2) lam X y st₀.1 st₀.2
+    ∃ st : ℝ → QuadState m d,
+      st 0 = st₀ ∧
+      (∀ t ≥ 0, HasDerivWithinAt st (quadField lam X y (st t)) (Ici 0) t) ∧
+      (∀ t > 0, HasDerivAt st (quadField lam X y (st t)) t) ∧
+      (∀ t ≥ 0, ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → ((st t).2 * ((st t).2)ᵀ) j₁ j₂ = 0) ∧
+      (∀ t ≥ 0,
+        frobNorm ((2 : ℝ) • nlAGOP (powAct 2) (st t).1 (st t).2 X -
+          featGram (st t).2 * featGram (st t).2 * featGram (st t).2) ≤
+        Real.exp (-2 * lam * t) * (2 * E₀ / lam) ^ 2 * C0) ∧
+      (∀ u : ℝ → QuadState m d, u 0 = st₀ →
+        (∀ t ≥ 0, HasDerivWithinAt u (quadField lam X y (u t)) (Ici 0) t) →
+        ∀ t ≥ 0, u t = st t)
+
+theorem quad_orth_not_invariant_counterexample {lam : ℝ} (hlam : 0 < lam) :
+    let X : Matrix (Fin 2) (Fin 2) ℝ := Real.sqrt 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+    let y : Fin 2 → ℝ := ![2, 0]
+    let st₀ : QuadState 2 2 := (![1, 1], ![![1, 1], ![-1, 1]])
+    (2 : ℝ)⁻¹ • (X * Xᵀ) = 1 ∧
+    (st₀.2 * st₀.2ᵀ) 0 1 = 0 ∧
+    (∀ j : Fin 2, degImb 2 st₀.1 st₀.2 j = 0) ∧
+    ∃ st : ℝ → QuadState 2 2,
+      st 0 = st₀ ∧
+      (∀ t ≥ 0, HasDerivWithinAt st (quadField lam X y (st t)) (Ici 0) t) ∧
+      HasDerivWithinAt (fun s => ((st s).2 * ((st s).2)ᵀ) 0 1) (-8) (Ici 0) 0 ∧
+      ∃ δ > 0, ∀ t ∈ Ioo (0 : ℝ) δ, ((st t).2 * ((st t).2)ᵀ) 0 1 < 0
+
+theorem quad_dup_axis_nfa_law {m d N : ℕ} (hm : 0 < m)
+    (α : ℝ) (w : Fin d → ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
+    (hbal : (∑ k : Fin d, w k ^ 2) = 2 * α ^ 2) :
+    let a : Fin m → ℝ := fun _ => α
+    let W : Matrix (Fin m) (Fin d) ℝ := Matrix.of fun _ k => w k
+    (2 : ℝ) • nlAGOP (powAct 2) a W X = (1 / (m : ℝ)) • (featGram W * featGram W * featGram W)
+
+theorem quad_dup_axis_dynamic_nfa_decay {m d N : ℕ} (hm : 0 < m) {lam : ℝ} (hlam : 0 < lam)
+    (X : Matrix (Fin d) (Fin N) ℝ) (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
+    (y : Fin N → ℝ) (α₀ : ℝ) (w₀ : Fin d → ℝ) :
+    let st₀ : QuadState m d := (fun _ => α₀, Matrix.of fun _ k => w₀ k)
+    let E₀ := regMSE (powAct 2) lam X y st₀.1 st₀.2
+    let c₀ := (∑ k : Fin d, w₀ k ^ 2) - 2 * α₀ ^ 2
+    ∃ st : ℝ → QuadState m d,
+      st 0 = st₀ ∧
+      (∀ t ≥ 0, HasDerivWithinAt st (quadField lam X y (st t)) (Ici 0) t) ∧
+      (∀ t ≥ 0, ∀ j : Fin m, (st t).1 j = (st t).1 ⟨0, hm⟩ ∧ (st t).2 j = (st t).2 ⟨0, hm⟩) ∧
+      (∀ t ≥ 0,
+        frobNorm ((2 : ℝ) • nlAGOP (powAct 2) (st t).1 (st t).2 X -
+          (1 / (m : ℝ)) • (featGram (st t).2 * featGram (st t).2 * featGram (st t).2)) ≤
+        Real.exp (-2 * lam * t) * (2 * E₀ / lam) ^ 2 * |c₀|)
+
+theorem m55_quad_dynamic_nfa_witness :
+    let X : Matrix (Fin 2) (Fin 2) ℝ := Real.sqrt 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+    let y1 : Fin 2 → ℝ := ![1, 2]
+    let st1 : QuadState 2 2 := (![2, 0], ![![1, 0], ![0, 2]])
+    let E1 := regMSE (powAct 2) 1 X y1 st1.1 st1.2
+    (∃ st : ℝ → QuadState 2 2,
+      st 0 = st1 ∧
+      (∀ t ≥ 0, HasDerivWithinAt st (quadField 1 X y1 (st t)) (Ici 0) t) ∧
+      (∀ t ≥ 0, ∀ j₁ j₂ : Fin 2, j₁ ≠ j₂ → ((st t).2 * ((st t).2)ᵀ) j₁ j₂ = 0) ∧
+      (∀ t ≥ 0,
+        frobNorm ((2 : ℝ) • nlAGOP (powAct 2) (st t).1 (st t).2 X -
+          featGram (st t).2 * featGram (st t).2 * featGram (st t).2) ≤
+        Real.exp (-2 * t) * (2 * E1) ^ 2 * 7)) ∧
+    (∃ st : ℝ → QuadState 2 2,
+      HasDerivWithinAt (fun s => ((st s).2 * ((st s).2)ᵀ) 0 1) (-8) (Ici 0) 0 ∧
+      ∃ δ > 0, ∀ t ∈ Ioo (0 : ℝ) δ, ((st t).2 * ((st t).2)ᵀ) 0 1 < 0) ∧
+    (let a2 : Fin 2 → ℝ := fun _ => 1 / Real.sqrt 2
+     let W2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ k => ![1, 0] k
+     (2 : ℝ) • nlAGOP (powAct 2) a2 W2 X =
+       (1 / 2 : ℝ) • (featGram W2 * featGram W2 * featGram W2) ∧
+     (2 : ℝ) • nlAGOP (powAct 2) a2 W2 X ≠
+       featGram W2 * featGram W2 * featGram W2)
 
 ```

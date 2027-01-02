@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `698f10b`, committed `2027-01-02 12:46:11 +0000`)
-- **Generated**: `2027-01-02 12:50 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 379 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `379` Lean files (`414,128` lines), **`2840`** public `theorem` declarations, **`2099`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=62 (Architecture) | `O`=70 (Optimizers) | `D`=63 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8683304`, committed `2027-01-02 13:12:37 +0000`)
+- **Generated**: `2027-01-02 13:19 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 380 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `380` Lean files (`415,891` lines), **`2847`** public `theorem` declarations, **`2107`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=62 (Architecture) | `O`=70 (Optimizers) | `D`=63 (Dynamics & Generalization) | `M`=59 (Macro Effective Theory) | Base=95
 
 ---
 ## All 62 Modules in Pillar `A` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -6039,7 +6039,7 @@ theorem a61_topk_ot_and_sign_phase_transition_witness :
 ```
 
 ### `A62` — A62 (`A-5` | Jointly Trained `E² + E`-Parameter Softmax-Gated MoE): — Exact Backprop, `E`-Column Gauge Conservation, All-`E = 2 K` Hyperbolic Conservation — `r² - E sinh²(δ/2) = co
-*File*: `TheoryLab/NNSubRiemannian/A62JointSoftmaxGateMoE.lean` (1316 lines | 11 theorems, 6 lemmas, 10 defs)
+*File*: `TheoryLab/NNSubRiemannian/A62JointSoftmaxGateMoE.lean` (1387 lines | 11 theorems, 6 lemmas, 10 defs)
 
 ```lean
 theorem hasDerivAt_softMoELoss_w {E : ℕ} (hE : 0 < E)
