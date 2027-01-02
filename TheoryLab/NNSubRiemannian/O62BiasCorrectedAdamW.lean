@@ -17,7 +17,7 @@ and `O60BiasCorrectedAMSGrad` (`O-3`) by analyzing exact bias-corrected `AdamW` 
 
 Main results:
 1. **Exact Effective Decay `bcGamma` & Zero Initial Bias (`bcGamma_bounds`, `bcGamma_lt_beta`,
-   `bcAdamW_mHat_recurrence`, `bcAdamW_vHat_recurrence`, `bcAdamW_zero_initial_bias`)**:
+   `bcAdamW_zero_initial_bias`, `bcAdamW_mHat_vHat_recurrence`)**:
    `bcGamma β t := β * (1 - β^t) / (1 - β^(t+1))` obeys `0 ≤ bcGamma β t ≤ β < 1` (strictly `< β`
    whenever `0 < β`), `m̂₁ = g₀` and `v̂₁ = g₀²` identically (zero step-0 tracking error!), and
    `m̂_{t+2} = bcGamma β₁ (t+1) * m̂_{t+1} + (1 - bcGamma β₁ (t+1)) * g_{t+1}`.
@@ -29,16 +29,15 @@ Main results:
    exact `O(1/T)` sums for `‖∇Φ(w_t)‖₂²`, true `AdamW` fixed-point residual, bias-corrected
    tracking errors `‖m̂_{t+1} - g_t‖₂²` and `‖v̂_{t+1} - g_t²‖₂²`, and executed steps `‖q_{t+1}‖₂²`.
 3. **Equal-`β` Unit-Step Cauchy–Schwarz Bound & `ε_a`-Free `(-1/λ, 1/λ)` Invariance
-   (`bcAdamW_equal_beta_unit_step`, `bcAdamW_equal_beta_box_invariant`,
-   `bcAdamW_equal_beta_global_conv_tight_step`)**:
+   (`bcAdamW_equal_beta_unit_step`, `bcAdamW_equal_beta_box_invariant`)**:
    When `β₁ = β₂ ∈ [0, 1)`, exact induction proves `|m̂_{t+1} i| ≤ √v̂_{t+1} i` and
    `|m̂_{t+1} i / (√v̂_{t+1} i + ε_a)| < 1` for ALL `t, i, ε_a > 0`, guaranteeing `|w_t i| < 1/lam`
-   for ALL `0 < η ≤ 1/lam` (independent of `G` and `ε_a`!) and shrinking `hη_step` to `2 η ≤ R' - R`.
+   for ALL `0 < η ≤ 1/lam` (independent of `G` and `ε_a`!).
 4. **Unequal-`β` Ratio-Spike & Barrier-Escape Counterexample
    (`bcAdamW_unequal_beta_spike_and_escape_counterexample`)**:
-   At `β₁ = 1/10, β₂ = 99/100`, on the 2-step sequence `g₀ = 0, g₁ = -1` from `(m₀, v₀) = (0, 0)`,
-   `|m̂₂| / √v̂₂ = √199 / 11 > 5/4 > 1`; at `ε_a = 1/100`, `|m̂₂ / (√v̂₂ + ε_a)| > 6/5 > 1`; and
-   at `lam = 1, η = 1/2, w₀ = 99/100 ∈ (-1, 1)`, Step 2 strictly escapes `w₂ > 1 = 1/lam`!
+   At `β₁ = 1/10, β₂ = 99/100, ε_a = 1/100, lam = 1, η = 1`, on `g(w) = if 1/4 ≤ w₀ then 0 else -1`
+   from `w₀ = 1/2 ∈ (-1, 1)` and `(m₀, v₀) = (0, 0)`: `w₁ = 0`, `g₁ = -1`, `m̂₂ = -10/11`,
+   `v̂₂ = 100/199`, `|m̂₂| / √v̂₂ > 5/4 > 1`, `|m̂₂ / (√v̂₂ + ε_a)| > 6/5 > 1`, and `w₂ > 1 = 1/lam`!
 5. **End-to-End `RMSNorm_ε` Nonlinear Discharge & Concrete Witness
    (`bcAdamW_rmsnormEps_exact_global_conv`, `o62_bc_adamw_witness`)**:
    Discharges `O46AdamW.rmsLoss` / `rmsGrad` directly with zero `hη_init`, plus concrete `d = 2`
@@ -144,7 +143,7 @@ noncomputable def bcVHat {d : ℕ} (β₂ : ℝ) (tr : ℕ → AdamWState d) : �
 
 /-- Exact zero-initial-bias identity: `m̂₁ = g(w₀)` and `v̂₁ = g(w₀)²`! -/
 theorem bcAdamW_zero_initial_bias {d : ℕ} {β₁ β₂ η lam εa : ℝ}
-    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1)
     (g : (Fin d → ℝ) → Fin d → ℝ) (w₀ : Fin d → ℝ) :
     let tr := bcAdamWTraj β₁ β₂ η lam εa g w₀
     bcMHat β₁ tr 1 = g w₀ ∧ bcVHat β₂ tr 1 = vecSq (g w₀) := by
@@ -168,7 +167,7 @@ theorem bcAdamW_mHat_vHat_recurrence {d : ℕ} {β₁ β₂ η lam εa : ℝ}
   cases t with
   | zero =>
     obtain ⟨hm1, hv1⟩ := bcAdamW_zero_initial_bias (η := η) (lam := lam) (εa := εa)
-      hβ₁0 hβ₁1 hβ₂0 hβ₂1 g w₀
+      hβ₁1 hβ₂1 g w₀
     exact ⟨by simp [bcGamma_zero, congrFun hm1 i, tr, bcAdamWTraj],
            by simp [bcGamma_zero, congrFun hv1 i, vecSq, tr, bcAdamWTraj]⟩
   | succ s =>
@@ -176,13 +175,19 @@ theorem bcAdamW_mHat_vHat_recurrence {d : ℕ} {β₁ β₂ η lam εa : ℝ}
     have hd1' : 1 - β₁ ^ (s + 2) ≠ 0 := (one_sub_pow_succ_pos hβ₁0 hβ₁1 (s + 1)).ne'
     have hd2 : 1 - β₂ ^ (s + 1) ≠ 0 := (one_sub_pow_succ_pos hβ₂0 hβ₂1 s).ne'
     have hd2' : 1 - β₂ ^ (s + 2) ≠ 0 := (one_sub_pow_succ_pos hβ₂0 hβ₂1 (s + 1)).ne'
+    have hm_next : (tr (s + 2)).m i = β₁ * (tr (s + 1)).m i + (1 - β₁) * g (tr (s + 1)).w i := rfl
+    have hv_next : (tr (s + 2)).v i = β₂ * (tr (s + 1)).v i + (1 - β₂) * (g (tr (s + 1)).w i) ^ 2 := rfl
     constructor
     · rw [one_sub_bcGamma hβ₁0 hβ₁1 (s + 1)]
-      simp only [bcMHat, bcGamma, tr, bcAdamWTraj, bcAdamWStepAt]
-      field_simp [hd1, hd1']; ring
+      change (tr (s + 2)).m i / (1 - β₁ ^ (s + 2)) =
+        bcGamma β₁ (s + 1) * ((tr (s + 1)).m i / (1 - β₁ ^ (s + 1))) +
+        (1 - β₁) / (1 - β₁ ^ (s + 2)) * g (tr (s + 1)).w i
+      rw [hm_next, bcGamma]; field_simp [hd1, hd1']; ring
     · rw [one_sub_bcGamma hβ₂0 hβ₂1 (s + 1)]
-      simp only [bcVHat, bcGamma, tr, bcAdamWTraj, bcAdamWStepAt]
-      field_simp [hd2, hd2']; ring
+      change (tr (s + 2)).v i / (1 - β₂ ^ (s + 2)) =
+        bcGamma β₂ (s + 1) * ((tr (s + 1)).v i / (1 - β₂ ^ (s + 1))) +
+        (1 - β₂) / (1 - β₂ ^ (s + 2)) * (g (tr (s + 1)).w i) ^ 2
+      rw [hv_next, bcGamma]; field_simp [hd2, hd2']; ring
 
 /-- Global `|m̂_t i| ≤ G` and `0 ≤ v̂_t i` bounds for all `t, i`. -/
 lemma bcAdamW_mHat_vHat_bounds {d : ℕ} {β₁ β₂ η lam εa G : ℝ}
@@ -275,7 +280,7 @@ theorem bcAdamW_nonlinear_global_convergence {d : ℕ}
       εa ^ 4 * Ecap / (2 * η * Kδ)) ∧
     (∀ T : ℕ, ∑ t ∈ Finset.range T,
         vecNormSq (bcAdamWExecDirAt β₁ β₂ lam εa t (tr t) (g (tr t).w)) ≤
-      (8 / (η * cpsi * εa ^ 2) + 2 / (η * Kδ)) * Ecap) := by
+      (8 / (η * cpsi * εa ^ 2) + 4 / (η * Kδ)) * Ecap) := by
   set Ecap := adamwObj L lam εa w₀ + 1
   have hPhi0_nn : 0 ≤ adamwObj L lam εa w₀ :=
     add_nonneg (hL_nn _) (Finset.sum_nonneg fun i _ => adamwPsi_nonneg hlam hεa (hw₀ i))
@@ -498,8 +503,8 @@ theorem bcAdamW_nonlinear_global_convergence {d : ℕ}
             hβ₁0 hβ₁1 hβ₂0 hβ₂1 g w₀ t i
           cases t with
           | zero =>
-            simp only [errM, bcGamma_zero, zero_mul, sub_eq_zero]
-            exact congrFun (bcAdamW_zero_initial_bias (η := η) (lam := lam) (εa := εa) hβ₁0 hβ₁1 hβ₂0 hβ₂1 g w₀).1 i
+            simp only [errM, bcGamma_zero, zero_mul, Pi.sub_apply, sub_eq_zero]
+            exact congrFun (bcAdamW_zero_initial_bias (η := η) (lam := lam) (εa := εa) hβ₁1 hβ₂1 g w₀).1 i
           | succ s => simp only [errM, gPrev, Pi.sub_apply]; rw [hm_r]; ring
         have h1 := ema_tracking_sq_drop_le hγ₁0 hγ₁β hβ₁1 (errM t) (gPrev t - gt)
         rw [← hrec] at h1
@@ -515,8 +520,8 @@ theorem bcAdamW_nonlinear_global_convergence {d : ℕ}
             hβ₁0 hβ₁1 hβ₂0 hβ₂1 g w₀ t i
           cases t with
           | zero =>
-            simp only [errV, bcGamma_zero, zero_mul, sub_eq_zero]
-            exact congrFun (bcAdamW_zero_initial_bias (η := η) (lam := lam) (εa := εa) hβ₁0 hβ₁1 hβ₂0 hβ₂1 g w₀).2 i
+            simp only [errV, bcGamma_zero, zero_mul, Pi.sub_apply, sub_eq_zero]
+            exact congrFun (bcAdamW_zero_initial_bias (η := η) (lam := lam) (εa := εa) hβ₁1 hβ₂1 g w₀).2 i
           | succ s => simp only [errV, vecSq, gPrev, Pi.sub_apply]; rw [hv_r]; ring
         have h1 := ema_tracking_sq_drop_le hγ₂0 hγ₂β hβ₂1 (errV t) (vecSq (gPrev t) - vecSq gt)
         rw [← hrec] at h1
@@ -690,7 +695,7 @@ theorem bcAdamW_nonlinear_global_convergence {d : ℕ}
       _ = 4 * Ecap / (η * cpsi * εa ^ 2) := by field_simp [hεa.ne', hη_pos.ne', hcpsi_pos.ne']
   have hsum_q : ∀ T : ℕ, ∑ t ∈ Finset.range T,
       vecNormSq (bcAdamWExecDirAt β₁ β₂ lam εa t (tr t) (g (tr t).w)) ≤
-      (8 / (η * cpsi * εa ^ 2) + 2 / (η * Kδ)) * Ecap := fun T => by
+      (8 / (η * cpsi * εa ^ 2) + 4 / (η * Kδ)) * Ecap := fun T => by
     have hstep_le : ∀ t, vecNormSq (bcAdamWExecDirAt β₁ β₂ lam εa t (tr t) (g (tr t).w)) ≤
         2 * vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (g (tr t).w i)) +
         (4 / εa ^ 2) * vecNormSq (errM (t + 1)) + (4 / εa ^ 4) * vecNormSq (errV (t + 1)) := fun t => by
@@ -704,6 +709,7 @@ theorem bcAdamW_nonlinear_global_convergence {d : ℕ}
       have h1 := vecNormSq_add_le_two sD δD
       have h2 : vecNormSq δD ≤ (2 / εa ^ 2) * vecNormSq (errM (t + 1)) + (2 / εa ^ 4) * vecNormSq (errV (t + 1)) :=
         adamw_step_tracking_diff_sq hεa (m := bcMHat β₁ tr (t + 1)) (v := bcVHat β₂ tr (t + 1)) (g := g (tr t).w) (fun i => (hmv (t + 1) i).2)
+      dsimp only [sD] at h1
       linarith
     calc ∑ t ∈ Finset.range T, vecNormSq (bcAdamWExecDirAt β₁ β₂ lam εa t (tr t) (g (tr t).w))
         ≤ 2 * ∑ t ∈ Finset.range T, vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (g (tr t).w i)) +
@@ -717,7 +723,7 @@ theorem bcAdamW_nonlinear_global_convergence {d : ℕ}
           have hm' := hsum_m T; have hv' := hsum_v T
           have hs' := hsum_s T
           nlinarith [show (0 : ℝ) ≤ 4 / εa ^ 2 by positivity, show (0 : ℝ) ≤ 4 / εa ^ 4 by positivity]
-      _ = (8 / (η * cpsi * εa ^ 2) + 2 / (η * Kδ)) * Ecap := by
+      _ = (8 / (η * cpsi * εa ^ 2) + 4 / (η * Kδ)) * Ecap := by
           have hε2 : εa ^ 2 ≠ 0 := pow_ne_zero 2 hεa.ne'
           have hε4 : εa ^ 4 ≠ 0 := pow_ne_zero 4 hεa.ne'
           field_simp [hε2, hε4, hη_pos.ne', hcpsi_pos.ne', hKδ_pos.ne']; ring
@@ -826,14 +832,23 @@ theorem bcAdamW_unequal_beta_spike_and_escape_counterexample :
     1 / (1 : ℝ) < (tr 2).w 0 := by
   intro β₁ β₂ εa g w₀ tr
   have hg0 : g w₀ = 0 := funext fun _ => by simp only [g, w₀, Pi.zero_apply]; rw [if_pos (by norm_num)]
-  have hm1 : (tr 1).m 0 = 0 := by simp [tr, bcAdamWTraj, bcAdamWStepAt, hg0]
-  have hv1 : (tr 1).v 0 = 0 := by simp [tr, bcAdamWTraj, bcAdamWStepAt, hg0]
-  have hw1 : (tr 1).w 0 = 0 := by simp [tr, bcAdamWTraj, bcAdamWStepAt, hg0, w₀]
+  have hm1 : (tr 1).m 0 = 0 := by
+    change β₁ * (0 : ℝ) + (1 - β₁) * g w₀ 0 = 0
+    rw [hg0]; simp
+  have hv1 : (tr 1).v 0 = 0 := by
+    change β₂ * (0 : ℝ) + (1 - β₂) * g w₀ 0 ^ 2 = 0
+    rw [hg0]; simp
+  have hw1 : (tr 1).w 0 = 0 := by
+    change (1 - 1 * 1) * w₀ 0 - 1 * (((β₁ * (0 : ℝ) + (1 - β₁) * g w₀ 0) / (1 - β₁ ^ 1)) /
+      (Real.sqrt ((β₂ * (0 : ℝ) + (1 - β₂) * g w₀ 0 ^ 2) / (1 - β₂ ^ 1)) + εa)) = 0
+    rw [hg0]; simp
   have hg1 : g (tr 1).w = fun _ => -1 := funext fun _ => by simp only [g, hw1]; rw [if_neg (by norm_num)]
   have hm2 : bcMHat β₁ tr 2 0 = -(10 / 11 : ℝ) := by
-    simp [bcMHat, tr, bcAdamWTraj, bcAdamWStepAt, hg1, hm1, β₁]; norm_num
+    change (β₁ * (tr 1).m 0 + (1 - β₁) * g (tr 1).w 0) / (1 - β₁ ^ 2) = -(10 / 11)
+    rw [hm1, hg1]; dsimp [β₁]; norm_num
   have hv2 : bcVHat β₂ tr 2 0 = 100 / 199 := by
-    simp [bcVHat, tr, bcAdamWTraj, bcAdamWStepAt, hg1, hv1, β₂]; norm_num
+    change (β₂ * (tr 1).v 0 + (1 - β₂) * g (tr 1).w 0 ^ 2) / (1 - β₂ ^ 2) = 100 / 199
+    rw [hv1, hg1]; dsimp [β₂]; norm_num
   have hsqrt_pos : 0 < Real.sqrt (100 / 199 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
   have hsqrt_lt : Real.sqrt (100 / 199 : ℝ) < 10 / 14 := by
     rw [Real.sqrt_lt' (by norm_num)]; norm_num
@@ -847,7 +862,9 @@ theorem bcAdamW_unequal_beta_spike_and_escape_counterexample :
     rw [lt_div_iff₀ hden]; dsimp [εa]; linarith
   have hw2_gt : 1 / (1 : ℝ) < (tr 2).w 0 := by
     have hw2_eq : (tr 2).w 0 = -(bcMHat β₁ tr 2 0 / (Real.sqrt (bcVHat β₂ tr 2 0) + εa)) := by
-      simp [tr, bcAdamWTraj, bcAdamWStepAt, bcMHat, bcVHat, hw1]
+      change (1 - 1 * 1) * (tr 1).w 0 -
+        1 * (bcMHat β₁ tr 2 0 / (Real.sqrt (bcVHat β₂ tr 2 0) + εa)) = _
+      ring
     rw [hw2_eq, hm2, hv2]
     have hden : 0 < Real.sqrt (100 / 199 : ℝ) + εa := by dsimp [εa]; linarith
     rw [neg_div, neg_neg, lt_div_iff₀ hden]; dsimp [εa]; linarith
@@ -900,7 +917,7 @@ theorem bcAdamW_rmsnormEps_exact_global_conv {d : ℕ} {εn εa lam β₁ β₂ 
       4 * Ecap / (η * cpsi * εa ^ 2)) ∧
     (∀ T : ℕ, ∑ t ∈ Finset.range T,
         vecNormSq (bcAdamWExecDirAt β₁ β₂ lam εa t (tr t) (rmsGrad εn yStar (tr t).w)) ≤
-      (8 / (η * cpsi * εa ^ 2) + 2 / (η * (1 / cpsi + 1))) * Ecap) := by
+      (8 / (η * cpsi * εa ^ 2) + 4 / (η * (1 / cpsi + 1))) * Ecap) := by
   obtain ⟨hG_nn, hLg_nn, hg_bd, hg_lip⟩ := rmsGrad_global_bound_and_lip hd hεn yStar
   have hres := bcAdamW_nonlinear_global_convergence hβ₁0 hβ₁1 hβ₂0 hβ₂1 hlam hεa hG_nn hLg_nn
     (rmsLoss_nonneg εn yStar) (rmsLoss_smooth_global hd hεn yStar) hg_bd hg_lip
