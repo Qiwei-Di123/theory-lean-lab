@@ -1106,8 +1106,9 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
           (1 + mv * ny)) • ystar := by
       change Real.tanh _ • (1 + (st t).WM).mulVec ((st t).WV.mulVec v) = _
       rw [hWVv, Matrix.mulVec_smul, Matrix.add_mulVec, Matrix.one_mulVec, hWM,
-        Matrix.smul_mulVec, rank1_mulVec, smul_smul, add_smul, one_smul, smul_smul, smul_smul]
-      ext i; simp; ring
+        Matrix.smul_mulVec, rank1_mulVec, smul_smul]
+      dsimp only [matRepVec]
+      ext i; simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, ny]; ring
     rw [hrep]
     set α := Real.tanh (dotProduct ((st t).WQ.mulVec v) ((st t).WK.mulVec v)) * sv * (1 + mv * ny)
     have hsub : α • ystar - ystar = (α - 1) • ystar := by ext i; simp; ring
@@ -1127,7 +1128,7 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
       (by simpa using hpow0.mul_const ((1 / 2 : ℝ) * ny))
     · dsimp only [loss]; rw [matNetLoss_balanced_eq hK hs 1]
       exact mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
-    · have h := (hbound t).2; rwa [pow_mul] at h
+    · have h := (hbound t).2; rw [pow_mul] at h; simpa only [one_div] using h
   have hvar_tend : Tendsto (fun t : ℕ => (1 / (2 * (K : ℝ))) * ∑ i : Fin (2 * K),
       dotProduct (h t i - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), h t j)
         (h t i - (1 / (2 * (K : ℝ))) • ∑ j : Fin (2 * K), h t j))
@@ -1148,8 +1149,9 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
         congr 1
         change Real.tanh _ • (1 + (st t).WM).mulVec ((st t).WV.mulVec v) = _
         rw [hWVv, Matrix.mulVec_smul, Matrix.add_mulVec, Matrix.one_mulVec, hWM,
-          Matrix.smul_mulVec, rank1_mulVec, smul_smul, add_smul, one_smul, smul_smul, smul_smul]
-        ext a; simp; ring
+          Matrix.smul_mulVec, rank1_mulVec, smul_smul]
+        dsimp only [matRepVec]
+        ext a; simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, ny]; ring
       rw [hht, balanced_token_var_eq hK hs, smul_dotProduct, dotProduct_smul, smul_eq_mul,
         smul_eq_mul]
       dsimp only [ny]; ring
@@ -1163,7 +1165,7 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
       mul_le_of_le_one_left hny.le (by nlinarith [hαs0 t, hαs1 t])
     simp_rw [hαs_eq]
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le
-      (by simpa using ((tendsto_const_nhds.sub (hα_tend.const_mul 2)).mul_const ny))
+      (by simpa using (((tendsto_const_nhds (x := (1 : ℝ))).sub (hα_tend.const_mul 2)).mul_const ny))
       tendsto_const_nhds hlow hhi
   exact ⟨hbound, hloss_tend, hvar_tend⟩
 
