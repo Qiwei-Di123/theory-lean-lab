@@ -139,7 +139,7 @@ theorem prefixProdW_targetW {K : ℕ} {α : Fin K → ℝ} (hα : ∀ i : Fin K,
     rw [Finset.prod_eq_single ⟨0, h0⟩]
     · simp [targetW]
     · intro j _ hj
-      have : ¬ j.val ≤ 0 := fun hle => hj (Fin.ext (by omega))
+      have : ¬ j.val ≤ 0 := fun hle => hj (Fin.ext (by dsimp only; omega))
       simp [this]
     · intro h; exact (h (Finset.mem_univ _)).elim
   | succ n ih =>
@@ -205,8 +205,8 @@ private lemma continuous_mul_log_div {u : ℝ} (hu : 0 < u) :
       rw [mul_pow, Real.sq_sqrt (by positivity)]; linarith
     have : 2 * Real.sqrt (u * |y|) < ε := by nlinarith [Real.sqrt_nonneg (u * |y|)]
     exact lt_of_le_of_lt h2 this
-  · exact (continuousAt_id.mul
-      ((Real.continuousAt_log (div_ne_zero hne hu.ne')).comp (continuousAt_id.div_const u)))
+  · have hdiv : ContinuousAt (fun y : ℝ => y / u) x := continuousAt_id.div_const u
+    exact continuousAt_id.mul ((Real.continuousAt_log (div_ne_zero hne hu.ne')).comp hdiv)
 
 private lemma log_div_mul_log_eq_sum {K : ℕ} {α w : Fin K → ℝ}
     (hα : ∀ i : Fin K, 0 < α i) (m : Fin K) :
@@ -332,12 +332,12 @@ theorem hasDerivAt_stairBregmanPhi {u : ℝ} (hu : 0 < u) (x : ℝ) :
       mul_zero, zero_mul, sub_self, zero_add, add_sub_cancel_right]
     rw [Asymptotics.isLittleO_iff]
     intro c hc
-    set δ : ℝ := min u (min c ((c / (u + 1)) ^ 2))
+    set δ : ℝ := min u (min c ((c / (2 * (u + 1))) ^ 2))
     filter_upwards [Metric.ball_mem_nhds (0 : ℝ) (show 0 < δ by dsimp [δ]; positivity)] with h hh
     rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hh
     have hhu : |h| < u := lt_of_lt_of_le hh (min_le_left _ _)
     have hhc : |h| < c := lt_of_lt_of_le hh (le_trans (min_le_right _ _) (min_le_left _ _))
-    have hhsq : |h| < (c / (u + 1)) ^ 2 :=
+    have hhsq : |h| < (c / (2 * (u + 1))) ^ 2 :=
       lt_of_lt_of_le hh (le_trans (min_le_right _ _) (min_le_right _ _))
     have hbd1 : |h / u| ≤ 1 := by rw [abs_div, abs_of_pos hu, div_le_one hu]; exact hhu.le
     have hml := abs_mul_log_le_two_sqrt hbd1
@@ -363,7 +363,7 @@ theorem hasDerivAt_stairBregmanPhi {u : ℝ} (hu : 0 < u) (x : ℝ) :
     calc |(1 / 2 : ℝ) * h ^ 2 * Real.log (h / u) - (1 / 4 : ℝ) * h ^ 2|
         ≤ |(1 / 2 : ℝ) * h ^ 2 * Real.log (h / u)| + |(1 / 4 : ℝ) * h ^ 2| := abs_sub _ _
       _ ≤ |h| * (c / 2) + (1 / 4 : ℝ) * |h| ^ 2 := by
-          rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4), abs_pow]
+          rw [abs_mul (1 / 4 : ℝ), abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4), abs_pow]
           exact add_le_add (le_trans hterm1 (mul_le_mul_of_nonneg_left hsqrt_le (abs_nonneg h))) le_rfl
       _ ≤ c * |h| := by nlinarith [abs_nonneg h]
   · unfold stairBregmanPhi
@@ -491,7 +491,7 @@ lemma stairBregman_diss_term_ge_sq_of_ge {a p : ℝ} (ha : 0 < a) (hge : a ≤ p
     have hinv : Real.log (a / p) = -Real.log (p / a) := by rw [← Real.log_inv, inv_div]
     linarith
   have hm := mul_le_mul_of_nonneg_left hlog (mul_nonneg hp.le (sub_nonneg.mpr hge))
-  have hlhs : p * (p - a) * (1 - a / p) = (p - a) ^ 2 := by field_simp [hp.ne']; ring
+  have hlhs : p * (p - a) * (1 - a / p) = (p - a) ^ 2 := by field_simp [hp.ne']
   linarith
 
 lemma stairBregman_diss_term_ge_weighted_sq_of_le {a p : ℝ} (ha : 0 < a) (hp : 0 ≤ p) (hle : p ≤ a) :
@@ -502,7 +502,7 @@ lemma stairBregman_diss_term_ge_weighted_sq_of_le {a p : ℝ} (ha : 0 < a) (hp :
       have h := Real.log_le_sub_one_of_pos (div_pos hpos ha)
       linarith
     have hm := mul_le_mul_of_nonneg_left hlog (mul_nonneg hpos.le (sub_nonneg.mpr hle))
-    have hlhs : p * (a - p) * (1 - p / a) = p * (a - p) ^ 2 / a := by field_simp [ha.ne']; ring
+    have hlhs : p * (a - p) * (1 - p / a) = p * (a - p) ^ 2 / a := by field_simp [ha.ne']
     linarith
 
 lemma stairBregman_diss_term_ge_half_sq_of_ge_half {a p : ℝ} (ha : 0 < a) (hhalf : a / 2 ≤ p) :
@@ -539,7 +539,7 @@ theorem hasDerivAt_stairBregman_comp {K : ℕ} {α : Fin K → ℝ} (hα : ∀ i
   have hd : HasDerivAt (fun τ => stairBregman α (w τ))
       (∑ i : Fin K, w t i * Real.log (w t i / targetW α i) * stairNegGrad α (w t) i) t :=
     HasDerivAt.fun_sum fun i _ =>
-      (hasDerivAt_stairBregmanPhi (targetW_pos hα i) (w t i)).comp t (hw i)
+      by simpa [Function.comp_def] using (hasDerivAt_stairBregmanPhi (targetW_pos hα i) (w t i)).comp t (hw i)
   refine hd.congr_deriv ?_
   calc ∑ i : Fin K, w t i * Real.log (w t i / targetW α i) * stairNegGrad α (w t) i
       = ∑ i : Fin K, Real.log (w t i / targetW α i) * (w t i * stairNegGrad α (w t) i) :=
@@ -790,7 +790,7 @@ private lemma staircase_arb_alpha_Icc_nonneg {K : ℕ} {α : Fin K → ℝ}
         have hmem : Icc 0 T ∈ 𝓝 s := by rw [interior_Icc] at hs; exact Icc_mem_nhds hs.1 hs.2
         have hEd : HasDerivAt E (∑ i : Fin K, 2 * max 0 (-w s i) * (-stairNegGrad α (w s) i)) s :=
           HasDerivAt.fun_sum fun i _ =>
-            (hasDerivAt_posPartSq_d57 (-w s i)).comp s (((hode s hsI i).hasDerivAt hmem).fun_neg)
+            by simpa [Function.comp_def] using (hasDerivAt_posPartSq_d57 (-w s i)).comp s (((hode s hsI i).hasDerivAt hmem).fun_neg)
         have hexpd : HasDerivAt (fun τ => Real.exp (-C * τ)) (-C * Real.exp (-C * s)) s :=
           (((hasDerivAt_id s).const_mul (-C)).exp).congr_deriv (by dsimp only [id]; ring)
         exact (hexpd.fun_mul hEd).differentiableAt.differentiableWithinAt)
@@ -799,7 +799,7 @@ private lemma staircase_arb_alpha_Icc_nonneg {K : ℕ} {α : Fin K → ℝ}
         have hmem : Icc 0 T ∈ 𝓝 s := by rw [interior_Icc] at hs; exact Icc_mem_nhds hs.1 hs.2
         have hEd : HasDerivAt E (∑ i : Fin K, 2 * max 0 (-w s i) * (-stairNegGrad α (w s) i)) s :=
           HasDerivAt.fun_sum fun i _ =>
-            (hasDerivAt_posPartSq_d57 (-w s i)).comp s (((hode s hsI i).hasDerivAt hmem).fun_neg)
+            by simpa [Function.comp_def] using (hasDerivAt_posPartSq_d57 (-w s i)).comp s (((hode s hsI i).hasDerivAt hmem).fun_neg)
         have hexpd : HasDerivAt (fun τ => Real.exp (-C * τ)) (-C * Real.exp (-C * s)) s :=
           (((hasDerivAt_id s).const_mul (-C)).exp).congr_deriv (by dsimp only [id]; ring)
         rw [(hexpd.fun_mul hEd).deriv]
@@ -853,7 +853,7 @@ private lemma staircase_arb_alpha_Icc_nonneg {K : ℕ} {α : Fin K → ℝ}
                               exact le_trans hq1 (mul_le_mul_of_nonneg_left hsingle (by positivity))
                           have hαm : α m ≤ Ma := le_trans (le_abs_self _) (abs_le_alphaEnv α m)
                           have h1 : -(α m * prodExcept (w s) m.val i) = α m * (-prodExcept (w s) m.val i) := by ring
-                          calc -(α m - prefixProdW (w s) m.val) * prodExcept (w s) m.val i
+                          calc -((α m - prefixProdW (w s) m.val) * prodExcept (w s) m.val i)
                               ≤ α m * (-prodExcept (w s) m.val i) := by linarith
                             _ ≤ α m * (B ^ K * ∑ r : Fin K, max 0 (-w s r)) :=
                                 mul_le_mul_of_nonneg_left hq_lb (hα m)
@@ -897,10 +897,8 @@ private lemma staircase_arb_alpha_Icc_nonneg {K : ℕ} {α : Fin K → ℝ}
     rw [max_eq_left (by linarith [hw0 j])]; norm_num
   have hφt : φ t ≤ 0 := by simpa [φ, hE0] using hφ_anti ⟨le_rfl, hT⟩ ht ht.1
   have hEt : E t ≤ 0 := by
-    have := mul_nonpos_iff.mp hφt
-    rcases this with ⟨h1, _⟩ | ⟨_, h2⟩
-    · exact absurd h1 (not_le.mpr (Real.exp_pos _))
-    · exact h2
+    have hexp : 0 < Real.exp (-C * t) := Real.exp_pos _
+    dsimp only [φ] at hφt; nlinarith
   have hsq0 : (max 0 (-w t i)) ^ 2 ≤ 0 :=
     le_trans (Finset.single_le_sum (f := fun j : Fin K => (max 0 (-w t j)) ^ 2)
       (fun _ _ => sq_nonneg _) (Finset.mem_univ i)) hEt
@@ -959,18 +957,17 @@ private lemma stairNegGrad_ge_of_first_zero {K : ℕ} {α w : Fin K → ℝ}
         unfold prodExcept
         exact Finset.prod_nonneg fun j _ => by
           by_cases hj : j.val ≤ m.val ∧ j ≠ i
-          · simp [hj, hw_nn j]
-          · simp [hj]
+          · rw [if_pos hj]; exact hw_nn j
+          · rw [if_neg hj]; norm_num
       · simp [hm]) (Finset.mem_univ i)
   have hval : (if i.val ≤ i.val then (α i - prefixProdW w i.val) * prodExcept w i.val i else 0) =
       (∏ j : Fin K, if j.val < i.val then w j else 1) * α i := by
     simp only [le_refl, ↓reduceIte, prefixProdW_eq_zero_of_coord_zero w i.val i le_rfl hi0, sub_zero]
     have hpe : prodExcept w i.val i = ∏ j : Fin K, if j.val < i.val then w j else 1 := by
       unfold prodExcept; refine Finset.prod_congr rfl fun j _ => ?_
-      have hiff : (j.val ≤ i.val ∧ j ≠ i) ↔ j.val < i.val :=
-        ⟨fun ⟨hle, hne⟩ => lt_of_le_of_ne hle (fun hv => hne (Fin.ext hv)),
-         fun hlt => ⟨hlt.le, fun heq => by subst heq; omega⟩⟩
-      simp [hiff]
+      by_cases hlt : j.val < i.val
+      · rw [if_pos ⟨hlt.le, fun heq => by subst heq; omega⟩, if_pos hlt]
+      · rw [if_neg (fun ⟨hle, hne⟩ => hlt (lt_of_le_of_ne hle fun hv => hne (Fin.ext hv))), if_neg hlt]
     rw [hpe]; ring
   linarith
 
@@ -1000,7 +997,7 @@ theorem staircase_arb_alpha_unique_nonneg_crit {K : ℕ} {α w : Fin K → ℝ}
     have hdiff : (α i - prefixProdW w i.val) * prefixProdW w i.val = 0 := by
       by_cases hn : i.val + 1 < K
       · have h := staircase_adj_balance_diff α w i hn
-        rw [hcrit i, hcrit ⟨i.val + 1, hn⟩, mul_zero, mul_zero, sub_self] at h
+        dsimp only at h; rw [hcrit i, hcrit ⟨i.val + 1, hn⟩, mul_zero, mul_zero, sub_self] at h
         exact h.symm
       · have h := staircase_coord_energy_eq α w i
         rw [hcrit i, mul_zero] at h
@@ -1279,7 +1276,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
       -- Since w' t i > 0 and w t i = 0, w s i < 0 for s slightly below t, contradicting nonnegativity!
       have hslope := (hasDerivAt_iff_tendsto_slope.mp (hw_di t ht i))
       have hev := hslope.eventually (Ioi_mem_nhds hdt_pos)
-      rw [Metric.eventually_nhdsWithin_iff] at hev
+      rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
       obtain ⟨δ, hδ, hδ_spec⟩ := hev
       set s : ℝ := t - min (δ / 2) (t / 2)
       have hs_lt : s < t := by dsimp [s]; linarith [lt_min (by linarith : 0 < δ / 2) (by linarith : 0 < t / 2)]
@@ -1344,7 +1341,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
     set Vinf : ℝ := sInf ((fun t => stairBregman α (w t)) '' Ici 0)
     have hV_bdd : BddBelow ((fun t => stairBregman α (w t)) '' Ici 0) :=
       ⟨0, by rintro _ ⟨t, _, rfl⟩; exact stairBregman_nonneg hα (w t)⟩
-    have hVinf_nn : 0 ≤ Vinf := le_csInf ⟨stairBregman α (w 0), 0, le_rfl, rfl⟩
+    have hVinf_nn : 0 ≤ Vinf := le_csInf ⟨stairBregman α (w 0), 0, Set.mem_Ici.mpr le_rfl, rfl⟩
       (by rintro _ ⟨t, _, rfl⟩; exact stairBregman_nonneg hα (w t))
     have hVinf_zero : Vinf = 0 := by
       by_contra hne
@@ -1409,7 +1406,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
     intro ε hε
     have hex : ∃ y ∈ (fun t => stairBregman α (w t)) '' Ici 0, y < ε := by
       by_contra hnone; push_neg at hnone
-      have : ε ≤ Vinf := le_csInf ⟨stairBregman α (w 0), 0, le_rfl, rfl⟩ hnone
+      have : ε ≤ Vinf := le_csInf ⟨stairBregman α (w 0), 0, Set.mem_Ici.mpr le_rfl, rfl⟩ hnone
       linarith
     obtain ⟨_, ⟨T, hT_nn, rfl⟩, hVT⟩ := hex
     refine ⟨T, fun t ht => ?_⟩
@@ -1419,7 +1416,10 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
     intro i; rw [Metric.tendsto_atTop]; intro ε hε
     set S : Set (Fin K → ℝ) :=
       {x | (∀ j : Fin K, 0 ≤ x j ∧ x j ≤ B) ∧ ε ≤ |x i - targetW α i|}
-    have hS_cmp : IsCompact S := (isCompact_univ_pi fun _ => isCompact_Icc).inter_right
+    have hbox_cmp : IsCompact {x : Fin K → ℝ | ∀ j : Fin K, 0 ≤ x j ∧ x j ≤ B} := by
+      change IsCompact (Set.univ.pi fun _ : Fin K => Icc (0 : ℝ) B)
+      exact isCompact_univ_pi fun _ => isCompact_Icc
+    have hS_cmp : IsCompact S := hbox_cmp.inter_right
       (isClosed_le continuous_const ((continuous_apply i).sub continuous_const).abs)
     by_cases hSne : S.Nonempty
     · obtain ⟨x₀, hx₀S, hx₀_min⟩ := hS_cmp.exists_isMinOn hSne (continuous_stairBregman hα).continuousOn
@@ -1437,7 +1437,8 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
       have hmem : w t ∈ S := ⟨hw_bd t (le_trans (le_max_right _ _) ht), hge⟩
       have hlt := hT t (le_trans (le_max_left _ _) ht)
       rw [Real.dist_eq, sub_zero, abs_of_nonneg (stairBregman_nonneg hα (w t))] at hlt
-      linarith [hx₀_min hmem]
+      have hmin : stairBregman α x₀ ≤ stairBregman α (w t) := hx₀_min hmem
+      linarith
     · refine ⟨0, fun t ht => ?_⟩
       rw [Real.dist_eq]; by_contra hge; push_neg at hge
       exact hSne ⟨w t, hw_bd t ht, hge⟩
@@ -1491,9 +1492,10 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
           have hprev := hlow_p ⟨i.val - 1, by omega⟩
           have hcur := (hbox i).2
           nlinarith [hwp_nn i]
-      have hpl := staircase_K_indep_pl_of_floor (fun _ => 1) (w s) (by norm_num : (0 : ℝ) ≤ 3)
-        (by norm_num : (0 : ℝ) ≤ 1 / 2)
-        (fun i => ⟨hwp_nn i, hhi_w i⟩) hlow_p
+      have hpl := staircase_K_indep_pl_pos (fun _ => 1) (w s) (by norm_num : (0 : ℝ) < 3)
+        (by norm_num : (0 : ℝ) < 1 / 2)
+        (fun i => by rw [abs_of_nonneg (hwp_nn i)]; exact hhi_w i)
+        (fun m => by rw [abs_of_nonneg (by linarith [hlow_p m])]; exact hlow_p m)
       have hconst : (1 / 2 : ℝ) ^ 2 / (2 * (3 : ℝ) ^ 2) = 1 / 72 := by norm_num
       rwa [hconst] at hpl
     let ψ : ℝ → ℝ := fun s => Real.exp ((s - T₀) / 72) * staircaseLoss (fun _ => 1) (w s)
@@ -1510,7 +1512,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
           rw [interior_Ici] at hs
           have hsp : 0 < s := lt_of_le_of_lt hT₀_nn hs
           have hexp := (((hasDerivAt_id s).sub_const T₀).div_const 72).exp
-          rw [(hexp.fun_mul (hL_d s hsp)).deriv]
+          dsimp only [ψ]; rw [(hexp.fun_mul (hL_d s hsp)).deriv]
           have hpl := hpl_step s hs.le
           have hsimp : Real.exp ((s - T₀) / 72) * (1 / 72) * staircaseLoss (fun _ => 1) (w s) +
               Real.exp ((s - T₀) / 72) * (-∑ i : Fin K, stairNegGrad (fun _ => 1) (w s) i ^ 2) =
@@ -1519,7 +1521,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
                   ∑ i : Fin K, stairNegGrad (fun _ => 1) (w s) i ^ 2) := by ring
           dsimp only [id] at hsimp ⊢; rw [hsimp]
           exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by linarith)
-    have hψ_le : ψ t ≤ ψ T₀ := hψ_anti le_rfl ht ht
+    have hψ_le : ψ t ≤ ψ T₀ := hψ_anti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
     dsimp only [ψ] at hψ_le
     rw [sub_self, zero_div, Real.exp_zero, one_mul] at hψ_le
     have hmul := mul_le_mul_of_nonneg_right hψ_le (Real.exp_pos (-((t - T₀) / 72))).le
@@ -1551,8 +1553,8 @@ private lemma prodExcept_tail_split {K : ℕ} (w : Fin K → ℝ) (i : Fin K) (h
       have hnv : j.val ≠ i.val + 1 := fun hv => hne (Fin.ext hv)
       omega
     · rintro (hA | ⟨hgt, hle⟩)
-      · exact ⟨by omega, fun heq => by have := congrArg Fin.val heq; omega⟩
-      · exact ⟨hle, fun heq => by have := congrArg Fin.val heq; omega⟩
+      · exact ⟨by omega, fun heq => by have := congrArg Fin.val heq; dsimp only at this; omega⟩
+      · exact ⟨hle, fun heq => by have := congrArg Fin.val heq; dsimp only at this; omega⟩
   rw [hunion, Finset.prod_union hdisj]
 
 /-- **Sharp `K`-Independent Quadratic Upper Barrier (`α = 1, w(0) = 0`)**:
@@ -1584,21 +1586,23 @@ theorem staircase_all_K_gf_quad_upper_barrier {K : ℕ} {w : ℝ → Fin K → �
         fun s hs => by
           have hsI := interior_subset hs
           have hmem : Icc 0 T ∈ 𝓝 s := by rw [interior_Icc] at hs; exact Icc_mem_nhds hs.1 hs.2
-          have hd := (((hode s hsI j).hasDerivAt hmem).pow 2 |>.fun_sub
-            (((hode s hsI ⟨j.val + 1, hj⟩).hasDerivAt hmem).pow 2))
-          rw [hd.deriv]
+          have hd1 : HasDerivAt (fun τ => w τ j ^ 2) (2 * w s j ^ 1 * stairNegGrad (fun _ => 1) (w s) j) s :=
+            ((hode s hsI j).hasDerivAt hmem).pow 2
+          have hd2 : HasDerivAt (fun τ => w τ ⟨j.val + 1, hj⟩ ^ 2) (2 * w s ⟨j.val + 1, hj⟩ ^ 1 * stairNegGrad (fun _ => 1) (w s) ⟨j.val + 1, hj⟩) s :=
+            ((hode s hsI ⟨j.val + 1, hj⟩).hasDerivAt hmem).pow 2
+          rw [(hd1.fun_sub hd2).deriv]
           have hbal := staircase_adj_balance_diff (fun _ => 1) (w s) j hj
           have hp_le : prefixProdW (w s) j.val ≤ 1 := hpm_le1 s hsI j (by dsimp [i1] at hji; omega)
           have hp_nn : 0 ≤ prefixProdW (w s) j.val := prefixProdW_nonneg_of_nonneg_d57 (hnn s hsI) j.val
           nlinarith
     intro s hs
     have h0 := hmono ⟨le_rfl, hT⟩ hs hs.1
-    rw [hw0 j, hw0 ⟨j.val + 1, hj⟩] at h0
+    dsimp only at h0; rw [hw0 j, hw0 ⟨j.val + 1, hj⟩] at h0
     nlinarith [hnn s hs j, hnn s hs ⟨j.val + 1, hj⟩]
   have htail_mono : ∀ (s : ℝ), s ∈ Icc (0 : ℝ) T → ∀ j : Fin K, i1.val ≤ j.val → w s j ≤ w s i1 := by
     intro s hs j hji
     suffices h : ∀ (d : ℕ) (hd : i1.val + d < K), w s ⟨i1.val + d, hd⟩ ≤ w s i1 by
-      have : j = ⟨i1.val + (j.val - i1.val), by omega⟩ := Fin.ext (by omega)
+      have : j = ⟨i1.val + (j.val - i1.val), by omega⟩ := Fin.ext (by dsimp only; omega)
       rw [this]; exact h (j.val - i1.val) (by omega)
     intro d; induction d with
     | zero => intro _; simp
@@ -1618,9 +1622,9 @@ theorem staircase_all_K_gf_quad_upper_barrier {K : ℕ} {w : ℝ → Fin K → �
       fun s hs => by
         have hsI := interior_subset hs
         have hmem : Icc 0 T ∈ 𝓝 s := by rw [interior_Icc] at hs; exact Icc_mem_nhds hs.1 hs.2
-        have hd := (((hode s hsI i).hasDerivAt hmem).pow 2 |>.fun_sub
-          ((hode s hsI i1).hasDerivAt hmem))
-        rw [hd.deriv]
+        have hd1 : HasDerivAt (fun τ => w τ i ^ 2) (2 * w s i ^ 1 * stairNegGrad (fun _ => 1) (w s) i) s :=
+          ((hode s hsI i).hasDerivAt hmem).pow 2
+        rw [(hd1.fun_sub ((hode s hsI i1).hasDerivAt hmem)).deriv]
         set p := prefixProdW (w s) i.val
         set x := w s i1
         have hp_nn : 0 ≤ p := prefixProdW_nonneg_of_nonneg_d57 (hnn s hsI) i.val
@@ -1652,10 +1656,7 @@ theorem staircase_all_K_gf_quad_upper_barrier {K : ℕ} {w : ℝ → Fin K → �
               (1 - p) * p + x * stairNegGrad (fun _ => 1) (w s) i1 := by
             dsimp only [p, x, i1] at hbal ⊢; linarith
           linarith [hg1_eq]
-        rw [show (2 : ℝ) * w s i ^ (2 - 1) * stairNegGrad (fun _ => 1) (w s) i -
-            stairNegGrad (fun _ => 1) (w s) i1 =
-            2 * w s i ^ 1 * stairNegGrad (fun _ => 1) (w s) i -
-            stairNegGrad (fun _ => 1) (w s) i1 by norm_num, hderiv_eq]
+        rw [hderiv_eq]
         apply mul_nonneg hp_nn
         by_cases hx_ge : 1 / 2 ≤ x
         · nlinarith
@@ -1717,7 +1718,7 @@ theorem staircase_all_K_gf_quad_upper_barrier {K : ℕ} {w : ℝ → Fin K → �
           linarith
   intro t ht
   have h := hf_mono ⟨le_rfl, hT⟩ ht ht.1
-  rw [hw0 i, hw0 i1] at h; linarith
+  dsimp only at h; rw [hw0 i, hw0 i1] at h; linarith
 
 /-- **Sharp Doubly-Exponential Profile (`w_i(t) ≤ w₀(t)^(2^i)`)**:
 On any `[0, T]` where `w₀(s) ≤ 1/2`, every layer is bounded by `w₀(t)^(2^i)` (sharpening `D55`!). -/
@@ -1789,14 +1790,17 @@ theorem staircase_all_K_gf_doubly_exp_w0_upper {K : ℕ} (hK : 0 < K)
                 have hs' : s ∈ Ioo 0 ts := by rwa [interior_Icc] at hs
                 have hsT : s ∈ Icc 0 T := ⟨hs'.1.le, le_trans hs'.2.le hts_leT⟩
                 have hmem : Icc 0 T ∈ 𝓝 s := Icc_mem_nhds hs'.1 (lt_of_lt_of_le hs'.2 hts_leT)
-                rw [((((hode s hsT ⟨d, by omega⟩).hasDerivAt hmem).pow 2 |>.fun_sub
-                  (((hode s hsT ⟨d + 1, hsd⟩).hasDerivAt hmem).pow 2))).deriv]
+                have hd1 : HasDerivAt (fun τ => w τ ⟨d, by omega⟩ ^ 2) (2 * w s ⟨d, by omega⟩ ^ 1 * stairNegGrad (fun _ => 1) (w s) ⟨d, by omega⟩) s :=
+                  ((hode s hsT ⟨d, by omega⟩).hasDerivAt hmem).pow 2
+                have hd2 : HasDerivAt (fun τ => w τ ⟨d + 1, hsd⟩ ^ 2) (2 * w s ⟨d + 1, hsd⟩ ^ 1 * stairNegGrad (fun _ => 1) (w s) ⟨d + 1, hsd⟩) s :=
+                  ((hode s hsT ⟨d + 1, hsd⟩).hasDerivAt hmem).pow 2
+                rw [(hd1.fun_sub hd2).deriv]
                 have hbal := staircase_adj_balance_diff (fun _ => 1) (w s) ⟨d, by omega⟩ hsd
                 have hple := hle_on s ⟨hs'.1.le, hs'.2.le⟩ ⟨d, by omega⟩
                 have hpnn := prefixProdW_nonneg_of_nonneg_d57 (hnn s hsT) d
                 nlinarith
           have h0 := hmono ⟨le_rfl, hts_nn⟩ ⟨hts_nn, le_rfl⟩ hts_nn
-          rw [hw0, hw0] at h0
+          dsimp only at h0; rw [hw0, hw0] at h0
           have : w ts ⟨d + 1, hsd⟩ ≤ w ts ⟨d, by omega⟩ := by
             nlinarith [hnn ts htsI ⟨d, by omega⟩, hnn ts htsI ⟨d + 1, hsd⟩]
           exact le_trans this (ih (by omega))
@@ -1813,10 +1817,12 @@ theorem staircase_all_K_gf_doubly_exp_w0_upper {K : ℕ} (hK : 0 < K)
             · by_cases hj : j.val ≤ m.val
               · simp [hj, h0]; linarith [hw_dec j.val j.isLt, hw0_half ts htsI]
               · simp [hj, h0]
-        rw [Finset.prod_eq_single ⟨0, hK⟩] at h1
-        · simpa using le_trans h1 (hw0_half ts htsI)
-        · intro j _ hj; have : j.val ≠ 0 := fun h => hj (Fin.ext h); simp [this]
-        · intro h; exact (h (Finset.mem_univ _)).elim
+        have h2 : (∏ j : Fin K, if j.val = 0 then w ts ⟨0, hK⟩ else 1) = w ts ⟨0, hK⟩ := by
+          rw [Finset.prod_eq_single ⟨0, hK⟩]
+          · simp
+          · intro j _ hj; have : j.val ≠ 0 := fun h => hj (Fin.ext h); simp [this]
+          · intro h; exact (h (Finset.mem_univ _)).elim
+        rw [h2] at h1; exact le_trans h1 (hw0_half ts htsI)
       -- By continuity, some ε > 0 keeps all p_m < 1 on [ts, ts + ε], contradicting ts = sInf Bad!
       have hopen : ∀ m : Fin K, ∃ δ > 0, ∀ u ∈ Icc (0 : ℝ) T, dist u ts < δ → prefixProdW (w u) m.val < 1 :=
         fun m => by
@@ -1855,14 +1861,17 @@ theorem staircase_all_K_gf_doubly_exp_w0_upper {K : ℕ} (hK : 0 < K)
             fun τ hτ => by
               have hτI := interior_subset hτ
               have hmem : Icc 0 T ∈ 𝓝 τ := by rw [interior_Icc] at hτ; exact Icc_mem_nhds hτ.1 hτ.2
-              rw [((((hode τ hτI ⟨d, by omega⟩).hasDerivAt hmem).pow 2 |>.fun_sub
-                (((hode τ hτI ⟨d + 1, hsd⟩).hasDerivAt hmem).pow 2))).deriv]
+              have hd1 : HasDerivAt (fun τ' => w τ' ⟨d, by omega⟩ ^ 2) (2 * w τ ⟨d, by omega⟩ ^ 1 * stairNegGrad (fun _ => 1) (w τ) ⟨d, by omega⟩) τ :=
+                ((hode τ hτI ⟨d, by omega⟩).hasDerivAt hmem).pow 2
+              have hd2 : HasDerivAt (fun τ' => w τ' ⟨d + 1, hsd⟩ ^ 2) (2 * w τ ⟨d + 1, hsd⟩ ^ 1 * stairNegGrad (fun _ => 1) (w τ) ⟨d + 1, hsd⟩) τ :=
+                ((hode τ hτI ⟨d + 1, hsd⟩).hasDerivAt hmem).pow 2
+              rw [(hd1.fun_sub hd2).deriv]
               have hbal := staircase_adj_balance_diff (fun _ => 1) (w τ) ⟨d, by omega⟩ hsd
               have hple := hall_le1 τ hτI ⟨d, by omega⟩
               have hpnn := prefixProdW_nonneg_of_nonneg_d57 (hnn τ hτI) d
               nlinarith
         have h0 := hmono ⟨le_rfl, hT⟩ hs hs.1
-        rw [hw0, hw0] at h0
+        dsimp only at h0; rw [hw0, hw0] at h0
         have : w s ⟨d + 1, hsd⟩ ≤ w s ⟨d, by omega⟩ := by
           nlinarith [hnn s hs ⟨d, by omega⟩, hnn s hs ⟨d + 1, hsd⟩]
         exact le_trans this (ih (by omega))
@@ -1878,10 +1887,12 @@ theorem staircase_all_K_gf_doubly_exp_w0_upper {K : ℕ} (hK : 0 < K)
         · by_cases hj : j.val ≤ m.val
           · simp [hj, h0]; linarith [hw_dec j.val j.isLt, hw0_half s hs]
           · simp [hj, h0]
-    rw [Finset.prod_eq_single ⟨0, hK⟩] at h1
-    · simpa using le_trans h1 (hw0_half s hs)
-    · intro j _ hj; have : j.val ≠ 0 := fun h => hj (Fin.ext h); simp [this]
-    · intro h; exact (h (Finset.mem_univ _)).elim
+    have h2 : (∏ j : Fin K, if j.val = 0 then w s ⟨0, hK⟩ else 1) = w s ⟨0, hK⟩ := by
+      rw [Finset.prod_eq_single ⟨0, hK⟩]
+      · simp
+      · intro j _ hj; have : j.val ≠ 0 := fun h => hj (Fin.ext h); simp [this]
+      · intro h; exact (h (Finset.mem_univ _)).elim
+    rw [h2] at h1; exact le_trans h1 (hw0_half s hs)
   -- Induct on i using `staircase_all_K_gf_quad_upper_barrier`!
   intro t ht i
   suffices h : ∀ (n : ℕ) (hn : n < K), w t ⟨n, hn⟩ ≤ w t ⟨0, hK⟩ ^ (2 ^ n) from h i.val i.isLt
@@ -1913,7 +1924,7 @@ theorem staircase_neg_boundary_saddle_counterexample :
   have hcrit : ∀ i : Fin 2, stairNegGrad α w₀ i = 0 := fun i => by
     fin_cases i
     · unfold stairNegGrad; simp [Fin.sum_univ_two, hp0, hp1, prodExcept, α, w₀]
-    · unfold stairNegGrad; simp [Fin.sum_univ_two, hp1, prodExcept, α, w₀]
+    · unfold stairNegGrad; simp [prodExcept, α, w₀]
   refine ⟨hcrit, fun t => ?_, ?_⟩
   · have : stairNegGrad α w₀ = 0 := funext hcrit
     rw [this]; exact hasDerivAt_const t w₀
