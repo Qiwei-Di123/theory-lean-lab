@@ -982,7 +982,7 @@ theorem o63_last_iterate_linear_witness :
           continuousAt_const.sub (habs.const_mul (1 / 2 : ℝ))
         have hlog : ContinuousAt (fun p : Fin 2 → ℝ => Real.log (1 - (1 / 2 : ℝ) * |p i|)) w :=
           harg.log hpos
-        exact (((hlog.const_mul (-(1 / (1 / 2 : ℝ)))).sub habs).const_mul (1 : ℝ)).continuousWithinAt
+        exact ContinuousAt.continuousWithinAt (((hlog.const_mul (-(1 / (1 / 2 : ℝ)))).sub habs).const_mul (1 : ℝ))
     have hne : (Set.pi Set.univ fun _ : Fin 2 => Icc (-R0) R0).Nonempty :=
       ⟨0, fun _ _ => ⟨by simp; linarith, by simp; linarith⟩⟩
     obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
@@ -1172,7 +1172,7 @@ theorem o63_last_iterate_linear_witness :
           continuousAt_const.sub (habs.const_mul (1 : ℝ))
         have hlog : ContinuousAt (fun p : Fin 1 → ℝ => Real.log (1 - (1 : ℝ) * |p i|)) w :=
           harg.log hpos
-        exact (((hlog.const_mul (-(1 / (1 : ℝ)))).sub habs).const_mul (2 : ℝ)).continuousWithinAt
+        exact ContinuousAt.continuousWithinAt (((hlog.const_mul (-(1 / (1 : ℝ)))).sub habs).const_mul (2 : ℝ))
     have hne : (Set.pi Set.univ fun _ : Fin 1 => Icc (-R0) R0).Nonempty :=
       ⟨0, fun _ _ => ⟨by simp; linarith, by simp; linarith⟩⟩
     obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
@@ -1180,7 +1180,9 @@ theorem o63_last_iterate_linear_witness :
       have hmin0 : adamwObj L 1 2 wStar ≤ adamwObj L 1 2 0 :=
         hwS_min (fun _ _ => ⟨by change -R0 ≤ (0 : ℝ); linarith, by change (0 : ℝ) ≤ R0; linarith⟩)
       have hpsi_le : adamwPsi 1 2 (wStar i) ≤ adamwObj L 1 2 wStar := by
-        simp only [adamwObj, Fin.sum_univ_one] at ⊢; fin_cases i; dsimp only []; linarith [hL0 wStar]
+        simp only [adamwObj, Fin.sum_univ_one] at ⊢; fin_cases i
+        change adamwPsi 1 2 (wStar 0) ≤ L wStar + adamwPsi 1 2 (wStar 0)
+        linarith [hL0 wStar]
       by_contra hge; push_neg at hge
       have heq_abs : adamwPsi 1 2 (wStar i) = adamwPsi 1 2 |wStar i| := by unfold adamwPsi; simp
       have hmono := (adamwPsi_strictMonoOn one_pos (by norm_num : (0 : ℝ) < 2)).monotoneOn
