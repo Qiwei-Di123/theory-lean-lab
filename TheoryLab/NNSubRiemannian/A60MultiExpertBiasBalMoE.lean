@@ -749,7 +749,7 @@ theorem cluster_single_expert_loss_floor {E : ℕ} (hE : 2 ≤ E)
       have h1 : ∀ c : Fin E, (w eStar - if c.val % 2 = 0 then (1 : ℝ) else -1) ^ 2 =
           (if c.val % 2 = 0 then (w eStar - 1) ^ 2 else 0) +
           (if c.val % 2 ≠ 0 then (w eStar + 1) ^ 2 else 0) := fun c => by
-        by_cases h : c.val % 2 = 0 <;> simp [h] <;> ring
+        by_cases h : c.val % 2 = 0 <;> simp [h]
       simp_rw [h1]
       rw [Finset.sum_add_distrib]
       simp [n0, n1, Finset.sum_ite, Finset.sum_const, nsmul_eq_mul]
@@ -960,6 +960,20 @@ theorem deepseek_sign_e3_two_cycle_counterexample (η : ℝ) (w₀ : Fin 3 → �
       have hm := Finset.min'_mem _ hne
       have heq := (Finset.mem_filter.mp hm).2.trans hsup
       linarith [hlt _ hnot]
+  have hbA0 : bA 0 = 0 := rfl
+  have hbA1 : bA 1 = 3 / 2 := rfl
+  have hbA2 : bA 2 = 3 / 2 := rfl
+  have hbB0 : bB 0 = 3 / 2 := rfl
+  have hbB1 : bB 1 = 0 := rfl
+  have hbB2 : bB 2 = 3 / 2 := rfl
+  have haff20 : clusterAff (E := 3) 1 2 0 = 0 := if_neg (by decide)
+  have haff21 : clusterAff (E := 3) 1 2 1 = 0 := if_neg (by decide)
+  have haff22 : clusterAff (E := 3) 1 2 2 = 1 := if_pos rfl
+  have h_all3 : ∀ (P : Fin 3 → Prop), P 0 → P 1 → P 2 → ∀ e : Fin 3, P e := fun P h0 h1 h2 e => by
+    fin_cases e
+    · exact h0
+    · exact h1
+    · exact h2
   have hrA : r bA = ![1, 1, 2] := by
     funext c
     fin_cases c
@@ -975,12 +989,15 @@ theorem deepseek_sign_e3_two_cycle_counterexample (η : ℝ) (w₀ : Fin 3 → �
           · norm_num [clusterAff, bA]
           · exact absurd he (by decide)
           · exact absurd he (by decide))
-    · refine hcanon bA 2 2 (fun e => by fin_cases e <;> norm_num [clusterAff, bA])
-        (fun e he => by
-          fin_cases e
-          · norm_num [clusterAff, bA]
-          · norm_num [clusterAff, bA]
-          · exact absurd he (by decide))
+    · refine hcanon bA 2 2
+        (h_all3 _
+          (by rw [haff20, haff22, hbA0, hbA2]; norm_num)
+          (by rw [haff21, haff22, hbA1, hbA2]; norm_num)
+          le_rfl)
+        (h_all3 (fun e => e < 2 → _)
+          (fun _ => by rw [haff20, haff22, hbA0, hbA2]; norm_num)
+          (fun _ => by rw [haff21, haff22, hbA1, hbA2]; norm_num)
+          (fun h => absurd h (lt_irrefl _)))
   have hrB : r bB = ![0, 0, 2] := by
     funext c
     fin_cases c
@@ -988,12 +1005,15 @@ theorem deepseek_sign_e3_two_cycle_counterexample (η : ℝ) (w₀ : Fin 3 → �
         (fun e he => absurd he (Fin.not_lt_zero e))
     · refine hcanon bB 1 0 (fun e => by fin_cases e <;> norm_num [clusterAff, bB])
         (fun e he => absurd he (Fin.not_lt_zero e))
-    · refine hcanon bB 2 2 (fun e => by fin_cases e <;> norm_num [clusterAff, bB])
-        (fun e he => by
-          fin_cases e
-          · norm_num [clusterAff, bB]
-          · norm_num [clusterAff, bB]
-          · exact absurd he (by decide))
+    · refine hcanon bB 2 2
+        (h_all3 _
+          (by rw [haff20, haff22, hbB0, hbB2]; norm_num)
+          (by rw [haff21, haff22, hbB1, hbB2]; norm_num)
+          le_rfl)
+        (h_all3 (fun e => e < 2 → _)
+          (fun _ => by rw [haff20, haff22, hbB0, hbB2]; norm_num)
+          (fun _ => by rw [haff21, haff22, hbB1, hbB2]; norm_num)
+          (fun h => absurd h (lt_irrefl _)))
   have hrA0 : r bA 0 = 1 := by rw [hrA]; rfl
   have hrA1 : r bA 1 = 1 := by rw [hrA]; rfl
   have hrA2 : r bA 2 = 2 := by rw [hrA]; rfl
