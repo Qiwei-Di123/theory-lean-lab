@@ -129,13 +129,10 @@ private lemma dupLogitCE_ge_pi_neg {p r δ : ℝ} (hr : 0 < r) (hrp : r < p) :
   have hpr : 0 < p + r := by linarith only [hr, hp]
   have hπ0 : 0 < p / (p + r) := div_pos hp hpr
   have hπ1 : p / (p + r) < 1 := (div_lt_one hpr).mpr (by linarith only [hr])
-  unfold dupLogitCE
-  have h1 : 0 ≤ (1 - p / (p + r)) * Real.log (1 + Real.exp δ) :=
-    mul_nonneg (by linarith only [hπ1]) (Real.log_nonneg (by linarith [Real.exp_pos δ]))
-  have h2 : -δ ≤ Real.log (1 + Real.exp (-δ)) := by
-    calc -δ = Real.log (Real.exp (-δ)) := (Real.log_exp _).symm
-      _ ≤ Real.log (1 + Real.exp (-δ)) := Real.log_le_log (Real.exp_pos _) (by linarith)
-  linarith only [h1, mul_le_mul_of_nonneg_left h2 hπ0.le]
+  rw [dupLogitCE_eq_lse hp hr]
+  have h1 : 0 ≤ Real.log (1 + Real.exp δ) :=
+    Real.log_nonneg (by linarith [Real.exp_pos δ])
+  linarith only [h1]
 
 private lemma exp_neg_le_div_two_pow {t : ℕ} {a b : ℝ} (ha : 0 < a) (hμ : 1 < b)
     (hstep : 1 ≤ a * (b - 1) * 2) :
@@ -294,7 +291,7 @@ theorem factoredDup_anti_balanced_dichotomy {p r η : ℝ} (hr : 0 < r) (hrp : r
         have hcont : Continuous (fun x : ℝ => |1 - (2 / π) * selSigmoid (-(x ^ 2))| * x) := by
           have : Continuous selSigmoid := by
             unfold selSigmoid
-            exact (continuous_const.add (Real.continuous_exp.comp continuous_neg)).inv₀ (fun z => by positivity)
+            exact (continuous_const.add (Real.continuous_exp.comp continuous_neg)).inv₀ (fun z => (add_pos zero_lt_one (Real.exp_pos (-z))).ne')
           exact ((continuous_const.sub (continuous_const.mul (this.comp (continuous_pow 2 |>.neg)))).abs).mul continuous_id
         have hlim : Tendsto (fun t => a (t + 1)) atTop (𝓝 (|1 - (2 / π) * selSigmoid (-(L ^ 2))| * L)) := by
           have heq : (fun t => a (t + 1)) = (fun t => |1 - (2 / π) * selSigmoid (-(a t ^ 2))| * a t) :=
@@ -345,10 +342,12 @@ theorem factoredDup_anti_balanced_dichotomy {p r η : ℝ} (hr : 0 < r) (hrp : r
           have ha := haxis α₀ k
           rw [show ((factoredDupGDStep p r η)^[k] (α₀, -α₀)).2 =
             -((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1 by linarith only [ha]]
+          rw [show ((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1 *
+                -((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1 =
+              -(((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1 ^ 2) by ring]
           rw [show ((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1 -
               η * -((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1 *
-                (selSigmoid (((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1 *
-                  -((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1) - π) =
+                (selSigmoid (-(((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1 ^ 2)) - π) =
               -(η * (π - selSigmoid (-(((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1 ^ 2))) - 1) *
                 ((factoredDupGDStep p r η)^[k] (α₀, -α₀)).1 by ring]
           rw [abs_mul, abs_neg]
@@ -371,7 +370,7 @@ theorem factoredDup_anti_balanced_dichotomy {p r η : ℝ} (hr : 0 < r) (hrp : r
         have heq : (st t).1 * (st t).2 = -|(st t).1| ^ 2 := by
           rw [show (st t).2 = -(st t).1 by linarith only [ha], sq_abs]; ring
         have hρ0 : 0 ≤ ρ := by linarith only [hρ_gt1]
-        rw [heq]; linarith only [pow_le_pow_left₀ (by positivity) (hgrow t) 2])
+        rw [heq]; exact neg_le_neg (pow_le_pow_left₀ (by positivity) (hgrow t) 2))
         (tendsto_neg_atTop_atBot.comp htop)
     have hce : Tendsto (fun t : ℕ => dupLogitCE p r ((st t).1 * (st t).2)) atTop atTop :=
       tendsto_atTop_mono (fun _ => dupLogitCE_ge_pi_neg hr hrp)
@@ -565,16 +564,19 @@ private lemma kp1_plus_chain {p r η u₀ v₀ ε : ℝ} (hη : 0 < η) (hε : 0
     have hv1 : |(factoredUVStep p r η um).2| = (bp - η * s) * |um.2| := by
       dsimp only [factoredUVStep]; rw [abs_mul, h1pg, abs_of_pos (by linarith only [hδb, hηs_le])]
     dsimp only [um] at hu1 hv1 ⊢
-    rw [hu1, hv1, pow_succ', pow_succ', pow_succ', pow_succ']
+    have hbpδ_nn : 0 ≤ bp - δ := by dsimp only [bp, y, δ]; linarith only [hδb]
+    have hbp_nn : 0 ≤ bp := by linarith only [hbpδ_nn, mul_nonneg hη.le hε]
+    have hapδ_nn : 0 ≤ ap + δ := by dsimp only [ap, y, δ]; linarith only [hap, mul_nonneg hη.le hε]
+    rw [hu1, hv1, pow_succ', pow_succ', pow_succ', pow_succ', mul_assoc, mul_assoc, mul_assoc, mul_assoc]
     refine ⟨?_, ?_, ?_, ?_⟩
     · exact (mul_le_mul_of_nonneg_left hu_lo hap.le).trans
         (mul_le_mul_of_nonneg_right (by linarith only [hηs_nn]) (abs_nonneg _))
     · exact (mul_le_mul_of_nonneg_right (by linarith only [hηs_le]) (abs_nonneg _)).trans
-        (mul_le_mul_of_nonneg_left hu_hi (by linarith only [hap, mul_nonneg hη.le hε]))
-    · exact (mul_le_mul_of_nonneg_left hv_lo (by linarith only [hδb])).trans
+        (mul_le_mul_of_nonneg_left hu_hi hapδ_nn)
+    · exact (mul_le_mul_of_nonneg_left hv_lo hbpδ_nn).trans
         (mul_le_mul_of_nonneg_right (by linarith only [hηs_le]) (abs_nonneg _))
     · exact (mul_le_mul_of_nonneg_right (by linarith only [hηs_nn]) (abs_nonneg _)).trans
-        (mul_le_mul_of_nonneg_left hv_hi (by linarith only [hδb, mul_nonneg hη.le hε]))
+        (mul_le_mul_of_nonneg_left hv_hi hbp_nn)
 
 set_option maxHeartbeats 1200000 in
 /-- **General Period-`(k+1)` `(-)(+)^k` Imbalance Blowup Theorem**:
@@ -702,11 +704,15 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
     have hδ_le : δ ≤ δ₁ := (mul_le_mul_of_nonneg_left hε_le hη.le).trans_eq (mul_div_cancel₀ δ₁ hη.ne')
     have hexp_ε : Real.exp (-(cd * |u| ^ 2)) ≤ ε := by
       have hu2 : (U₀ * μlo ^ t) ^ 2 ≤ |u| ^ 2 := pow_le_pow_left₀ (by positivity) hu_ge 2
-      have h1 : Real.exp (-(cd * |u| ^ 2)) ≤ Real.exp (-(cd * U₀ ^ 2 * μlo ^ (2 * t))) :=
-        Real.exp_le_exp.mpr (by rw [pow_mul', mul_pow] at hu2 ⊢; linarith only [mul_le_mul_of_nonneg_left hu2 hcd_pos.le])
+      have h1 : Real.exp (-(cd * |u| ^ 2)) ≤ Real.exp (-(cd * U₀ ^ 2 * μlo ^ (2 * t))) := by
+        apply Real.exp_le_exp.mpr
+        have hrew : cd * U₀ ^ 2 * μlo ^ (2 * t) = cd * (U₀ * μlo ^ t) ^ 2 := by
+          rw [mul_pow, ← pow_mul, mul_comm t 2]; ring
+        rw [hrew]
+        exact neg_le_neg (mul_le_mul_of_nonneg_left hu2 hcd_pos.le)
       have h2 := exp_neg_le_div_two_pow (t := t) (mul_pos hcd_pos (sq_pos_of_pos hU0_pos)) hμlo_gt1 hdoub
       have h3 : Real.exp (-(cd * U₀ ^ 2)) ≤ ε₁ :=
-        (Real.exp_le_exp.mpr (by linarith only [ha_ge])).trans_eq
+        (Real.exp_le_exp.mpr (neg_le_neg ha_ge)).trans_eq
           (by rw [Real.exp_neg, Real.exp_log (one_div_pos.mpr hε1_pos), one_div, inv_inv])
       exact h1.trans (h2.trans (div_le_div_of_nonneg_right h3 (by positivity)))
     have hv_pos : 0 < |v| := by
@@ -718,7 +724,8 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
     have hd0_le : (u ^ 2 - v ^ 2) / 4 ≤ -(cd * |u| ^ 2) := by
       have hv_ge : |u| / rMid ≤ |v| := by
         rw [div_le_iff₀ hrMid_pos]
-        exact hrmax_u.trans (mul_le_mul_of_nonneg_right (by linarith only [div_pos hgap_pos (by positivity : (0 : ℝ) < 2 ^ t)]) hv_pos.le)
+        exact hrmax_u.trans ((mul_le_mul_of_nonneg_right
+          (sub_le_self rMid (div_nonneg hgap_pos.le (by positivity))) hv_pos.le).trans_eq (mul_comm _ _))
       have hv2 : |u| ^ 2 / rMid ^ 2 ≤ v ^ 2 := by
         rw [← sq_abs v, ← div_pow]; exact pow_le_pow_left₀ (by positivity) hv_ge 2
       have hcd1 : cd ≤ (1 - rMid ^ 2) / (4 * rMid ^ 2) := min_le_left _ _
@@ -757,7 +764,7 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
       have hm := mul_le_mul_of_nonneg_right hfrac (div_nonneg (abs_nonneg u) hv_pos.le)
       calc (am / bm) * |u| / |v| = (am / bm) * (|u| / |v|) := by ring
         _ ≤ (am - η * s0) / (bm - η * s0) * (|u| / |v|) := hm
-        _ = (am - η * s0) * |u| / ((bm - η * s0) * |v|) := by ring
+        _ = (am - η * s0) * |u| / ((bm - η * s0) * |v|) := div_mul_div_comm _ _ _ _
     -- Prove inductively that all `j < k` steps stay in the `(+)` region with `1 - σ ≤ ε`
     have hplus_all : ∀ j ≤ k,
         let uj := (factoredUVStep p r η)^[j] u1
@@ -785,9 +792,11 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
               exact div_le_div₀ (abs_nonneg _) hum_lo hvm_pos hvm_hi
             have h2 : Rmin ≤ q ^ m * (|u1.1| / |u1.2|) := by
               have hu_div : ra ≤ |u| / |v| := (le_div_iff₀ hv_pos).mpr hra_u
-              have h3 : (am / bm) * ra ≤ |u1.1| / |u1.2| :=
-                (by calc (am / bm) * ra ≤ (am / bm) * (|u| / |v|) := mul_le_mul_of_nonneg_left hu_div (by positivity)
-                  _ = (am / bm) * |u| / |v| := by ring).trans hr1_lo
+              have h3 : (am / bm) * ra ≤ |u1.1| / |u1.2| := by
+                have h3a : (am / bm) * ra ≤ (am / bm) * |u| / |v| := by
+                  calc (am / bm) * ra ≤ (am / bm) * (|u| / |v|) := mul_le_mul_of_nonneg_left hu_div (by positivity)
+                    _ = (am / bm) * |u| / |v| := (mul_div_assoc _ _ _).symm
+                exact h3a.trans hr1_lo
               calc Rmin = (am / bm) * q ^ (k - 1) * ra := rfl
                 _ ≤ (am / bm) * q ^ m * ra := mul_le_mul_of_nonneg_right
                       (mul_le_mul_of_nonneg_left hpow (by positivity)) hra_pos.le
@@ -814,7 +823,7 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
             have hfac_nn : 0 ≤ (1 - Rmin⁻¹ ^ 2) / 4 :=
               div_nonneg (by nlinarith only [inv_pos.mpr (by linarith only [hRmin_gt1] : 0 < Rmin), hinv_lt]) (by norm_num)
             have h1 : (1 - Rmin⁻¹ ^ 2) / 4 * um.1 ^ 2 ≤ (um.1 ^ 2 - um.2 ^ 2) / 4 := by
-              rw [← sq_abs um.1] at hv2 ⊢; linarith only [hv2]
+              rw [← sq_abs um.1]; linarith only [hv2]
             have h2 : cd * |u| ^ 2 ≤ (1 - Rmin⁻¹ ^ 2) / 4 * (am / 2 * ap ^ k) ^ 2 * |u| ^ 2 :=
               mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg _)
             have h3 := mul_le_mul_of_nonneg_left hu2 hfac_nn
@@ -838,7 +847,8 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
           dsimp only [factoredUVStep]; rw [abs_mul,
             show 1 + η * (selSigmoid ((um.1 ^ 2 - um.2 ^ 2) / 4) - π) = bp - η * sm by dsimp only [bp, y, sm]; ring,
             abs_of_pos (by linarith only [hδ1_bp, hδ_le, hηsm_le, hbp_pos])]
-        rw [hum1, hvm1, pow_succ', pow_succ', pow_succ', pow_succ']
+        dsimp only [um] at hum1 hvm1 ⊢
+        rw [hum1, hvm1, pow_succ', pow_succ', pow_succ', pow_succ', mul_assoc, mul_assoc, mul_assoc, mul_assoc]
         exact ⟨(mul_le_mul_of_nonneg_left hum_lo hap_pos.le).trans
             (mul_le_mul_of_nonneg_right (by linarith only [hηsm_nn]) (abs_nonneg _)),
           (mul_le_mul_of_nonneg_right (by linarith only [hηsm_le]) (abs_nonneg _)).trans
@@ -846,7 +856,7 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
           (mul_le_mul_of_nonneg_left hvm_lo (by linarith only [hδ1_bp, hδ_le, hbp_pos])).trans
             (mul_le_mul_of_nonneg_right (by linarith only [hηsm_le]) (abs_nonneg _)),
           (mul_le_mul_of_nonneg_right (by linarith only [hηsm_nn]) (abs_nonneg _)).trans
-            (mul_le_mul_of_nonneg_left hvm_hi (by linarith only [hbp_pos]))⟩
+            (mul_le_mul_of_nonneg_left hvm_hi hbp_pos.le)⟩
     -- Combine step 0 and `k` positive steps
     obtain ⟨huk_lo, huk_hi, hvk_lo, hvk_hi⟩ := hplus_all k le_rfl
     have heq_it : (factoredUVStep p r η)^[k + 1] (u, v) = (factoredUVStep p r η)^[k] u1 :=
@@ -861,7 +871,7 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
       linarith only [h1, h2]
     have hgrow' : U₀ * μlo ^ (t + 1) ≤ |uk.1| := by
       calc U₀ * μlo ^ (t + 1) = μlo * (U₀ * μlo ^ t) := by ring
-        _ ≤ ((am - δ) * ap ^ k) * |u| := mul_le_mul hμ_step hu_ge (by positivity) (by linarith only [hμlo_gt1])
+        _ ≤ ((am - δ) * ap ^ k) * |u| := mul_le_mul hμ_step hu_ge (by positivity) (by linarith only [hμlo_gt1, hμ_step])
         _ = ap ^ k * ((am - δ) * |u|) := by ring
         _ ≤ ap ^ k * |u1.1| := mul_le_mul_of_nonneg_left hu1_lo (by positivity)
         _ ≤ |uk.1| := huk_lo
@@ -883,6 +893,10 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
           _ ≤ q ^ k * (|u1.1| / |u1.2|) := mul_le_mul_of_nonneg_left hr1_lo (by positivity)
       exact (le_div_iff₀ hvk_pos).mp (h1.trans (h3.trans h2))
     -- 3. Ratio upper bound `|uk.1| ≤ (rMid - gap / 2^(t+1)) * |uk.2|`
+    have hbmδ_pos : 0 < bm - δ := by linarith only [hδ1_bm, hδ_le, hbm_pos]
+    have hbpδ_pos : 0 < bp - δ := by linarith only [hδ1_bp, hδ_le, hbp_pos]
+    have h1mδbp_nn : 0 ≤ 1 - δ / bp :=
+      sub_nonneg.mpr ((div_le_one hbp_pos).mpr (by linarith only [hδ1_bp, hδ_le, hbp_pos]))
     have hfac_exp : (bm / (bm - δ)) * (((ap + δ) / (bp - δ)) / q) ^ k ≤ 1 + gap / (2 : ℝ) ^ (t + 1) := by
       have h1 : bm / (bm - δ) ≤ Real.exp (2 * (δ / bm)) := by
         rw [show bm / (bm - δ) = (1 - δ / bm)⁻¹ by field_simp [hbm_pos.ne']]
@@ -893,16 +907,18 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
         have ha_e : 1 + δ / ap ≤ Real.exp (δ / ap) := by linarith [Real.add_one_le_exp (δ / ap)]
         have hb_e : (1 - δ / bp)⁻¹ ≤ Real.exp (2 * (δ / bp)) :=
           inv_one_sub_le_exp_two (by positivity) (by rw [div_le_iff₀ hbp_pos]; linarith only [hδ1_bp, hδ_le])
-        exact (mul_le_mul ha_e hb_e (by positivity) (by positivity)).trans_eq
+        exact (mul_le_mul ha_e hb_e (inv_nonneg.mpr h1mδbp_nn) (Real.exp_pos _).le).trans_eq
           (by rw [← Real.exp_add]; congr 1; ring)
+      have h2_nn : 0 ≤ ((ap + δ) / (bp - δ)) / q :=
+        div_nonneg (div_nonneg (by positivity) hbpδ_pos.le) hq_pos.le
       have hprod : (bm / (bm - δ)) * (((ap + δ) / (bp - δ)) / q) ^ k ≤ Real.exp (C * δ) := by
-        have h2k := pow_le_pow_left₀ (by positivity) h2 k
-        exact (mul_le_mul h1 h2k (by positivity) (by positivity)).trans_eq
+        have h2k := pow_le_pow_left₀ h2_nn h2 k
+        exact (mul_le_mul h1 h2k (pow_nonneg h2_nn k) (Real.exp_pos _).le).trans_eq
           (by rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; dsimp only [C]; ring)
       have hCδ : C * δ ≤ 1 / 2 := (mul_le_mul_of_nonneg_left hδ_le hC_pos.le).trans hδ1_C
       have hlin := exp_le_one_add_two_mul (by positivity) hCδ
       have h2C : 2 * C * δ ≤ gap / (2 : ℝ) ^ (t + 1) := by
-        have hδ_eq : δ = δ₁ / (2 : ℝ) ^ t := by dsimp only [δ, ε, ε₁]; ring
+        have hδ_eq : δ = δ₁ / (2 : ℝ) ^ t := by dsimp only [δ, ε, ε₁]; field_simp [hη.ne']
         rw [hδ_eq, show 2 * C * (δ₁ / (2 : ℝ) ^ t) = (2 * C * δ₁) / (2 : ℝ) ^ t by ring,
           show gap / (2 : ℝ) ^ (t + 1) = (gap / 2) / (2 : ℝ) ^ t by rw [pow_succ, div_div, mul_comm]]
         exact div_le_div_of_nonneg_right hδ1_gap (by positivity)
@@ -913,8 +929,8 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
       have hnum : |uk.1| ≤ am * (ap + δ) ^ k * |u| :=
         huk_hi.trans ((mul_le_mul_of_nonneg_left hu1_hi (by positivity)).trans_eq (by ring))
       have hden : (bm - δ) * (bp - δ) ^ k * |v| ≤ |uk.2| :=
-        ((by ring : (bm - δ) * (bp - δ) ^ k * |v| = (bp - δ) ^ k * ((bm - δ) * |v|)).symm ▸
-          mul_le_mul_of_nonneg_left hv1_lo (by positivity)).trans hvk_lo
+        (show (bm - δ) * (bp - δ) ^ k * |v| = (bp - δ) ^ k * ((bm - δ) * |v|) by ring).trans_le
+          ((mul_le_mul_of_nonneg_left hv1_lo (pow_nonneg hbpδ_pos.le k)).trans hvk_lo)
       have hden_pos : 0 < (bm - δ) * (bp - δ) ^ k * |v| :=
         mul_pos (mul_pos (by linarith only [hδ1_bm, hδ_le, hbm_pos])
           (pow_pos (by linarith only [hδ1_bp, hδ_le, hbp_pos]) k)) hv_pos
@@ -966,7 +982,7 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
   have hc_top : Tendsto (fun t : ℕ => |(st ((k + 1) * t)).1 ^ 2 - (st ((k + 1) * t)).2 ^ 2|) atTop atTop := by
     refine tendsto_atTop_mono (fun t => ?_) (Tendsto.const_mul_atTop (inv_pos.mpr hrMid_pos) htop_u)
     have hdec := (factoredDup_uv_decoupling p r η (st ((k + 1) * t))).2.2.1
-    rw [hst_uv, abs_mul] at hdec; rw [hdec]
+    rw [hst_uv] at hdec; rw [hdec, abs_mul]
     have hv_ge : |(uv ((k + 1) * t)).1| / rMid ≤ |(uv ((k + 1) * t)).2| :=
       (div_le_iff₀ hrMid_pos).mpr (hrat_t t).2
     calc rMid⁻¹ * (U₀ * μlo ^ t) ^ 2 ≤ rMid⁻¹ * |(uv ((k + 1) * t)).1| ^ 2 :=
@@ -980,16 +996,18 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
     have hdec := (factoredDup_uv_decoupling p r η (st ((k + 1) * t))).2.1
     rw [hst_uv] at hdec; rw [hdec]
     have hv_ge : |(uv ((k + 1) * t)).1| / rMid ≤ |(uv ((k + 1) * t)).2| :=
-      (div_le_iff₀ hrMid_pos).mpr (hrat_t t).2
+      (div_le_iff₀ hrMid_pos).mpr ((hrat_t t).2.trans_eq (mul_comm _ _))
     have hv2 : |(uv ((k + 1) * t)).1| ^ 2 / rMid ^ 2 ≤ (uv ((k + 1) * t)).2 ^ 2 := by
       rw [← sq_abs (uv ((k + 1) * t)).2, ← div_pow]
       exact pow_le_pow_left₀ (by positivity) hv_ge 2
     have hu2 : (U₀ * μlo ^ t) ^ 2 ≤ |(uv ((k + 1) * t)).1| ^ 2 := pow_le_pow_left₀ (by positivity) (hgrow_u t) 2
-    rw [← sq_abs (uv ((k + 1) * t)).1]
-    have heq : (|(uv ((k + 1) * t)).1| ^ 2 - |(uv ((k + 1) * t)).1| ^ 2 / rMid ^ 2) / 4 =
-        -(((1 - rMid ^ 2) / (4 * rMid ^ 2)) * |(uv ((k + 1) * t)).1| ^ 2) := by
-      field_simp [hrMid_pos.ne']; ring
-    linarith only [hv2, heq, mul_le_mul_of_nonneg_left hu2 hcd_neg.le]
+    calc ((uv ((k + 1) * t)).1 ^ 2 - (uv ((k + 1) * t)).2 ^ 2) / 4
+        = (|(uv ((k + 1) * t)).1| ^ 2 - (uv ((k + 1) * t)).2 ^ 2) / 4 := by rw [sq_abs]
+      _ ≤ (|(uv ((k + 1) * t)).1| ^ 2 - |(uv ((k + 1) * t)).1| ^ 2 / rMid ^ 2) / 4 := by linarith only [hv2]
+      _ = -(((1 - rMid ^ 2) / (4 * rMid ^ 2)) * |(uv ((k + 1) * t)).1| ^ 2) := by
+          field_simp [hrMid_pos.ne']; ring
+      _ ≤ -(((1 - rMid ^ 2) / (4 * rMid ^ 2)) * (U₀ * μlo ^ t) ^ 2) :=
+          neg_le_neg (mul_le_mul_of_nonneg_left hu2 hcd_neg.le)
   have hce_top : Tendsto (fun t : ℕ => dupLogitCE p r ((st ((k + 1) * t)).1 * (st ((k + 1) * t)).2)) atTop atTop :=
     tendsto_atTop_mono (fun _ => dupLogitCE_ge_pi_neg hr hrp)
       (Tendsto.const_mul_atTop hπ0 (tendsto_neg_atBot_atTop.comp hδ_bot))
@@ -1040,7 +1058,7 @@ theorem m51_sub_etastar_trichotomy_witness :
   have h4 : 2 / π < ηs := by
     rw [hπ_eq]; dsimp only [ηs]
     have hsq : (12 / 5 : ℝ) ^ 2 < (1 / Real.sqrt (5 / 6 * (1 - 5 / 6))) ^ 2 := by
-      rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+      rw [div_pow, div_pow, Real.sq_sqrt (by norm_num)]; norm_num
     by_contra hge; push_neg at hge
     linarith only [hsq, pow_le_pow_left₀ (by positivity) hge 2]
   have h5 : ηs < ηc0 := (factoredDup_step_thresholds_lt_eos (by norm_num : (0 : ℝ) < 1) (by norm_num : (1 : ℝ) < 5)).2.1
@@ -1094,11 +1112,13 @@ theorem m51_sub_etastar_trichotomy_witness :
       have hdf : HasDerivAt f (1 - 2 * (selSigmoid (x ^ 2) - 5 / 6) -
           4 * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)))) x := by
         dsimp only [f, factoredBalStep, η]
-        have h2 : HasDerivAt (fun z => selSigmoid (z ^ 2) - 5 / 6)
+        have hp2 : HasDerivAt (fun z : ℝ => z ^ 2) (2 * x) x :=
+          (hasDerivAt_pow 2 x).congr_deriv (by norm_num; ring)
+        have h2 : HasDerivAt (fun z : ℝ => selSigmoid (z ^ 2) - 5 / 6)
             (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)) * (2 * x)) x :=
-          ((hsd.comp x ((hasDerivAt_pow 2 x).congr_deriv (by push_cast; ring))).sub_const _).congr_deriv (by ring)
+          (hsd.comp x hp2).sub_const (5 / 6)
         have h3 := (hasDerivAt_id x).sub (((hasDerivAt_id x).mul h2).const_mul 2)
-        exact h3.congr_deriv (by norm_num; ring)
+        exact h3.congr_deriv (by dsimp only [id]; ring)
       rw [hdf.deriv]
       have hx2_lo : (36 / 25 : ℝ) ≤ x ^ 2 := by nlinarith only [hx.1]
       have hx2_hi : x ^ 2 ≤ (16 / 9 : ℝ) := by nlinarith only [hx.1, hx.2]
@@ -1142,14 +1162,16 @@ theorem m51_sub_etastar_trichotomy_witness :
     have hcontr : ∀ x ∈ Set.Icc (6 / 5 : ℝ) (4 / 3), |f x - xs| ≤ (3 / 5 : ℝ) * |x - xs| := fun x hx => by
       have hsd_diff : Differentiable ℝ selSigmoid := by
         unfold selSigmoid
-        exact ((differentiable_const 1).add (Real.differentiable_exp.comp differentiable_neg)).inv (fun z => ne_of_gt (by positivity))
+        exact ((differentiable_const 1).add (Real.differentiable_exp.comp differentiable_neg)).inv
+          (fun z => (add_pos zero_lt_one (Real.exp_pos (-z))).ne')
       have hfd : Differentiable ℝ f := by
         dsimp only [f, factoredBalStep]
         exact differentiable_id.sub (((differentiable_const η).mul differentiable_id).mul ((hsd_diff.comp (differentiable_pow 2)).sub (differentiable_const _)))
+      have hxs_mem : xs ∈ Set.Icc (6 / 5 : ℝ) (4 / 3) := ⟨by linarith only [hxs_lo], by linarith only [hxs_hi]⟩
       have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ)
         (fun z _ => hfd.differentiableAt)
-        (fun z hz => by simpa [Real.norm_eq_abs] using hderiv_bd z hz) (convex_Icc _ _)
-        ⟨by linarith only [hxs_lo], by linarith only [hxs_hi]⟩ hx
+        (fun z hz => by simpa [Real.norm_eq_abs] using hderiv_bd z hz)
+        (convex_Icc (6 / 5 : ℝ) (4 / 3)) hxs_mem hx
       simpa [hfix, Real.norm_eq_abs] using hmvt
     have hiter : ∀ t : ℕ, f^[t] (5 / 4) ∈ Set.Icc (6 / 5 : ℝ) (4 / 3) ∧
         |f^[t] (5 / 4) - xs| ≤ (3 / 5 : ℝ) ^ t * |(5 / 4 : ℝ) - xs| := fun t => by
@@ -1183,14 +1205,14 @@ theorem m51_sub_etastar_trichotomy_witness :
         exact ((continuous_const.add Real.continuous_exp).log (fun _ => by positivity)).sub (continuous_const.mul continuous_id)
       have hlim_d : Tendsto (fun t : ℕ => ((factoredDupGDStep 5 1 η)^[t] (5 / 4, 5 / 4)).1 *
           ((factoredDupGDStep 5 1 η)^[t] (5 / 4, 5 / 4)).2) atTop (𝓝 (Real.log 5)) := by
-        simpa [Real.mul_self_sqrt (by linarith only [hlog5_lo] : 0 ≤ Real.log 5)] using
-          (continuous_fst.mul continuous_snd |>.tendsto (xs, xs)).comp hprod_t
+        have hcomp := ((continuous_fst.mul continuous_snd).tendsto (xs, xs)).comp hprod_t
+        rw [show xs * xs = Real.log 5 from Real.mul_self_sqrt (by linarith only [hlog5_lo])] at hcomp
+        exact hcomp
       have hval : dupLogitCE 5 1 (Real.log 5) = binEntropy π := by
-        unfold dupLogitCE binEntropy
-        have h1 : 1 + Real.exp (-Real.log 5) = 6 / 5 := by
-          rw [Real.exp_neg, Real.exp_log (by norm_num)]; norm_num
+        rw [dupLogitCE_eq_lse (by norm_num) (by norm_num)]
+        unfold binEntropy
         have h2 : 1 + Real.exp (Real.log 5) = 6 := by rw [Real.exp_log (by norm_num)]; norm_num
-        rw [h1, h2, hπ_eq, Real.log_div (by norm_num) (by norm_num),
+        rw [h2, hπ_eq, Real.log_div (by norm_num) (by norm_num),
           show (1 : ℝ) - 5 / 6 = 1 / 6 by norm_num, Real.log_div (by norm_num) (by norm_num),
           Real.log_one]; ring
       rw [← hval]; exact (hcont.tendsto _).comp hlim_d
