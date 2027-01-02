@@ -229,6 +229,7 @@ lemma adamwObj_strongly_convex_of_convex {d : ℕ}
 
 /-! ### 2. Box-Local `μ`-PL Last-Iterate Linear Convergence of Bias-Corrected `AdamW` -/
 
+set_option maxHeartbeats 800000 in
 /-- **Last-Iterate Linear Convergence of Kingma–Ba Bias-Corrected Stateful `AdamW`**:
 On the compact invariant box `[-R', R']^d` (`R = adamwBarrierRadius lam εa (Φ(w₀) + 1)`,
 `R' = (R + 1/lam) / 2`), requiring smoothness, gradient bound `G`, Lipschitz gradient `Lg`,
@@ -236,7 +237,6 @@ and `μ`-PL ONLY on `[-R', R']^d` (NO global `ℝ^d` bounded-gradient assumption
 NO `β₁² < β₂`!), proves exact geometric contraction `F_t ≤ ρ^t * (Φ(w₀) - Φ_*)` (`0 < ρ < 1`)
 for `Φ(w_t) - Φ_*`, both bias-corrected EMA tracking errors, and (under quadratic growth)
 `‖w_t - w*‖₂² → 0`! -/
-set_option maxHeartbeats 800000 in
 theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
     {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
     {β₁ β₂ lam εa G Lg μ ΦStar η : ℝ} {w₀ : Fin d → ℝ}
@@ -685,9 +685,9 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
             have hXn := mul_nonneg (show 0 ≤ 1 + α by linarith) (hX_nn (s + 1))
             dsimp only [Ecap]; linarith only [hF_le0, hXn]
           exact ⟨fun k hk => by
-            rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | rfl
-            · exact hwR_all k hlt
-            · exact htrap (s + 1) hw'_lt hPhi_next_le, hFs1_le⟩
+            rcases Nat.eq_or_lt_of_le hk with rfl | hlt
+            · exact htrap (s + 1) hw'_lt hPhi_next_le
+            · exact hwR_all k (Nat.lt_succ_iff.mp hlt), hFs1_le⟩
   have hinv : ∀ t, (∀ i, |(tr t).w i| < R) ∧ F t ≤ ρ ^ t * (adamwObj L lam εa w₀ - ΦStar) :=
     fun t => ⟨(hstrong t).1 t le_rfl, (hstrong t).2⟩
   have hPhi_bd : ∀ t, adamwObj L lam εa (tr t).w - ΦStar ≤ ρ ^ t * (adamwObj L lam εa w₀ - ΦStar) :=
@@ -790,6 +790,7 @@ theorem bcAdamW_non_pl_saddle_counterexample {β₁ β₂ η : ℝ} :
     linarith
   exact ⟨hL_nn, fun t => ⟨congrArg AdamWState.w (hfix t), by rw [congrArg AdamWState.w (hfix t), hPhi0]⟩, hPhi2⟩
 
+set_option maxHeartbeats 800000 in
 /-- **Concrete `O63` Witnesses**:
 1. **Unbounded Non-Commuting `2×2` SPD Quadratic** (`A = [[2, 1], [1, 1]], b = (3, 1)`,
    `L(w) = ½ ‖A w - b‖₂²`, `λ = 1/2, ε_a = 1, β₁ = 1/2, β₂ = 3/4, w₀ = 0`):
@@ -801,7 +802,6 @@ theorem bcAdamW_non_pl_saddle_counterexample {β₁ β₂ η : ℝ} :
    global `1`-strong convexity on `(-1, 1)` and last-iterate linear convergence `‖w_t - w*‖₂² ≤ C ρ^t → 0`!
 3. **Non-PL Saddle Counterexample** (`L(w) = 1 + cos w₀, λ = 1/10, ε_a = 1`): stuck at `w = 0` (`Φ = 2`)
    while `Φ(2) < 3/2`. -/
-set_option maxHeartbeats 800000 in
 theorem o63_last_iterate_linear_witness :
     (let L : (Fin 2 → ℝ) → ℝ := fun w =>
         (1 / 2 : ℝ) * ((2 * w 0 + w 1 - 3) ^ 2 + (w 0 + w 1 - 1) ^ 2)
@@ -978,7 +978,8 @@ theorem o63_last_iterate_linear_witness :
         have hc1 : ContinuousAt (adamwPsi (1 / 2) 1) (w i) :=
           (hasDerivAt_adamwPsi (by norm_num : (0 : ℝ) < 1 / 2) one_pos hwi).continuousAt
         have hc2 : ContinuousAt (fun p : Fin 2 → ℝ => p i) w := continuousAt_apply i w
-        exact (hc1.comp hc2).continuousWithinAt
+        exact (show ContinuousAt (fun p : Fin 2 → ℝ => adamwPsi (1 / 2) 1 (p i)) w from
+          Filter.Tendsto.comp hc1 hc2).continuousWithinAt
     have hne : (Set.pi Set.univ fun _ : Fin 2 => Icc (-R0) R0).Nonempty :=
       ⟨0, fun _ _ => ⟨by simp; linarith, by simp; linarith⟩⟩
     obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
@@ -1164,12 +1165,14 @@ theorem o63_last_iterate_linear_witness :
         have hc1 : ContinuousAt (adamwPsi 1 2) (w i) :=
           (hasDerivAt_adamwPsi one_pos (by norm_num : (0 : ℝ) < 2) hwi).continuousAt
         have hc2 : ContinuousAt (fun p : Fin 1 → ℝ => p i) w := continuousAt_apply i w
-        exact (hc1.comp hc2).continuousWithinAt
+        exact (show ContinuousAt (fun p : Fin 1 → ℝ => adamwPsi 1 2 (p i)) w from
+          Filter.Tendsto.comp hc1 hc2).continuousWithinAt
     have hne : (Set.pi Set.univ fun _ : Fin 1 => Icc (-R0) R0).Nonempty :=
       ⟨0, fun _ _ => ⟨by simp; linarith, by simp; linarith⟩⟩
     obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
     have hwS_R0 : ∀ i : Fin 1, |wStar i| < R0 := fun i => by
-      have hmin0 := hwS_min (fun _ _ => ⟨by simp; linarith, by simp; linarith⟩)
+      have hmin0 : adamwObj L 1 2 wStar ≤ adamwObj L 1 2 0 :=
+        hwS_min (fun _ _ => ⟨by change -R0 ≤ (0 : ℝ); linarith, by change (0 : ℝ) ≤ R0; linarith⟩)
       have hpsi_le : adamwPsi 1 2 (wStar i) ≤ adamwObj L 1 2 wStar := by
         simp only [adamwObj, Fin.sum_univ_one] at ⊢; fin_cases i; linarith [hL0 wStar]
       by_contra hge; push_neg at hge
@@ -1203,7 +1206,7 @@ theorem o63_last_iterate_linear_witness :
       fun a b => by
         have hd : ∀ z : ℝ, HasDerivAt (fun t : ℝ => t + Real.cos (2 * t)) (1 - 2 * Real.sin (2 * z)) z :=
           fun z => ((hasDerivAt_id z).add ((Real.hasDerivAt_cos (2 * z)).comp z ((hasDerivAt_id z).const_mul 2))).congr_deriv (by ring)
-        have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ)
+        have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ) (C := 3)
           (fun z _ => (hd z).differentiableAt)
           (fun z _ => by
             rw [Real.norm_eq_abs, (hd z).deriv, abs_le]
