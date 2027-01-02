@@ -20,14 +20,157 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `09371a1`, committed `2027-01-02 09:44:08 +0000`)
-- **Generated**: `2027-01-02 09:52 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `88d7797`, committed `2027-01-02 10:29:35 +0000`)
+- **Generated**: `2027-01-02 10:35 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 375 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `375` Lean files (`406,184` lines), **`2786`** public `theorem` declarations, **`2026`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `375` Lean files (`406,875` lines), **`2792`** public `theorem` declarations, **`2030`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A61` — A61 (`A-5` | General Top-`k` & Sign-Update Upgrade of `A60`): — Sharp `0 < γ < β` Global Convergence of Sign-Update Top-1 MoE, — General Top-`k` (`1 ≤ k < E`) Optimal-Transport Dua
+*File*: `TheoryLab/NNSubRiemannian/A61TopKOTAndSignMoEPhaseTransition.lean` (1706 lines | 12 theorems, 10 lemmas, 10 defs)
+
+**Definitions**: `maxVec`, `minVec`, `reachVals`, `signRank`, `IsTopKRoute`, `topKEmpLoad`, `topKLoadErr`, `topKPotential`, `topKPropBiasStep`, `topKSignBiasStep`
+
+```lean
+theorem cluster_sign_moe_global_conv {E : ℕ} [NeZero E] (hE : 2 ≤ E)
+    {β γ η : ℝ} (hβ : 0 < β) (hγ0 : 0 < γ) (hγ_lt : γ < β)
+    (hη0 : 0 < η) (hη_hi : η < 2 * (E : ℝ))
+    (route : (Fin E → ℝ) → Fin E → Fin E)
+    (hroute : ∀ b, IsTop1Route (clusterAff β) b (route b))
+    (b₀ w₀ : Fin E → ℝ) :
+    let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep γ (route b) b, clusterExpertStep η (route b) w)
+    let Tmax : ℕ := E * E * (Nat.floor ((maxVec b₀ - minVec b₀) / γ) + 1)
+    ∃ Tesc : ℕ, Tesc ≤ Tmax ∧
+      (∀ t : ℕ, ∀ e : Fin E, minVec b₀ ≤ (step^[t] (b₀, w₀)).1 e ∧
+        (step^[t] (b₀, w₀)).1 e ≤ maxVec b₀) ∧
+      (∀ t ≥ Tesc,
+        (step^[t] (b₀, w₀)).1 = (step^[Tesc] (b₀, w₀)).1 ∧
+        (∀ e : Fin E, loadErr (route (step^[t] (b₀, w₀)).1) e = 0) ∧
+        (∀ c : Fin E, route (step^[t] (b₀, w₀)).1 c = c) ∧
+        clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2 =
+          (1 - η / (E : ℝ)) ^ (2 * (t - Tesc)) *
+            clusterTaskLoss (route (step^[Tesc] (b₀, w₀)).1) (step^[Tesc] (b₀, w₀)).2) ∧
+      Tendsto (fun t => clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2)
+        atTop (𝓝 0) ∧
+      (∀ e : Fin E, Tendsto (fun t => (step^[t] (b₀, w₀)).2 e) atTop (𝓝 (altTarget e)))
+
+theorem cluster_sign_moe_two_cycle_all_E {E : ℕ} (hE : 2 ≤ E)
+    {β γ η : ℝ} (hβ : 0 < β) (hγ : β < γ)
+    (route : (Fin E → ℝ) → Fin E → Fin E)
+    (hroute : ∀ b, IsTop1Route (clusterAff β) b (route b))
+    (w₀ : Fin E → ℝ) :
+    let bA : Fin E → ℝ := fun e => if e.val = 0 then 0 else if e.val = 1 then γ else γ - β / 2
+    let bB : Fin E → ℝ := fun e => if e.val = 1 then 0 else if e.val = 0 then γ else γ - β / 2
+    let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep γ (route b) b, clusterExpertStep η (route b) w)
+    ∀ k : ℕ,
+      (step^[2 * k] (bA, w₀)).1 = bA ∧
+      (step^[2 * k + 1] (bA, w₀)).1 = bB ∧
+      (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k] (bA, w₀)).1) (step^[2 * k] (bA, w₀)).2 ∧
+      (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k + 1] (bA, w₀)).1) (step^[2 * k + 1] (bA, w₀)).2
+
+theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤ E)
+    {β η : ℝ} (hβ : 0 < β) (w₀ : Fin E → ℝ) :
+    let bA : Fin E → ℝ := fun e => if e.val = 0 then 0 else if e.val = 1 then β else β / 2
+    let bB : Fin E → ℝ := fun e => if e.val = 1 then 0 else if e.val = 0 then β else β / 2
+    ∃ route : (Fin E → ℝ) → Fin E → Fin E,
+      (∀ b, IsTop1Route (clusterAff β) b (route b)) ∧
+      let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
+        fun ⟨b, w⟩ => (signBiasStep β (route b) b, clusterExpertStep η (route b) w)
+      ∀ k : ℕ,
+        (step^[2 * k] (bA, w₀)).1 = bA ∧
+        (step^[2 * k + 1] (bA, w₀)).1 = bB ∧
+        (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k] (bA, w₀)).1) (step^[2 * k] (bA, w₀)).2 ∧
+        (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k + 1] (bA, w₀)).1) (step^[2 * k + 1] (bA, w₀)).2
+
+theorem topKLoadErr_normSq_le {N E k : ℕ} (hN : 0 < N) (hE : 0 < E)
+    {r : Fin N → Finset (Fin E)} (hcard : ∀ i : Fin N, (r i).card = k) :
+    vNormSq (topKLoadErr k r) ≤ (k : ℝ) * (1 - (k : ℝ) / (E : ℝ))
+
+theorem topKPotential_subgradient {N E k : ℕ} (hk : k ≤ E)
+    {s : Fin N → Fin E → ℝ} {b b' : Fin E → ℝ} {r : Fin N → Finset (Fin E)}
+    (hr : IsTopKRoute k s b r) :
+    topKPotential k hk s b + ∑ e : Fin E, topKLoadErr k r e * (b' e - b e) ≤
+      topKPotential k hk s b'
+
+theorem topKPotential_prop_subgrad_rate {N E k : ℕ} (hN : 0 < N) (hE : 0 < E) (hk : k ≤ E)
+    {γ : ℝ} (hγ : 0 < γ)
+    (s : Fin N → Fin E → ℝ) (b : ℕ → Fin E → ℝ) (r : ℕ → Fin N → Finset (Fin E))
+    (hr : ∀ t, IsTopKRoute k s (b t) (r t))
+    (hstep : ∀ t, b (t + 1) = topKPropBiasStep k γ (r t) (b t))
+    (bStar : Fin E → ℝ) (T : ℕ) :
+    ∑ t ∈ Finset.range T, (topKPotential k hk s (b t) - topKPotential k hk s bStar) ≤
+      (vNormSq (fun e => b 0 e - bStar e) +
+        (T : ℝ) * γ ^ 2 * ((k : ℝ) * (1 - (k : ℝ) / (E : ℝ)))) / (2 * γ)
+
+theorem topK_complement_duality {N E k : ℕ} (hN : 0 < N) (hE : 0 < E) (hk : k ≤ E)
+    (s : Fin N → Fin E → ℝ) (b : Fin E → ℝ) (r : Fin N → Finset (Fin E)) :
+    (IsTopKRoute k s b r ↔
+      IsTopKRoute (E - k) (fun i e => -s i e) (fun e => -b e) (fun i => (r i)ᶜ)) ∧
+    (∀ e : Fin E, topKLoadErr (E - k) (fun i => (r i)ᶜ) e = -topKLoadErr k r e) ∧
+    (topKPotential (E - k) (Nat.sub_le E k) (fun i e => -s i e) (fun e => -b e) =
+      topKPotential k hk s b - (1 / (N : ℝ)) * ∑ i : Fin N, ∑ e : Fin E, s i e)
+
+theorem cluster_topk_k1_unique_balanced {E : ℕ} {β : ℝ}
+    {b : Fin E → ℝ} (hspan : ∀ e₁ e₂ : Fin E, b e₁ - b e₂ < β)
+    {r : Fin E → Finset (Fin E)} (hr : IsTopKRoute 1 (clusterAff β) b r) :
+    (∀ c : Fin E, r c = {c}) ∧ (∀ e : Fin E, topKLoadErr 1 r e = 0)
+
+theorem cluster_topk_injective_imbalance_exact {E k : ℕ}
+    (hk2 : 2 ≤ k) (hkE : k < E) {β : ℝ}
+    {b : Fin E → ℝ} (hinj : Function.Injective b)
+    (hspan : ∀ e₁ e₂ : Fin E, b e₁ - b e₂ < β)
+    {r : Fin E → Finset (Fin E)} (hr : IsTopKRoute k (clusterAff β) b r) :
+    vNormSq (topKLoadErr k r) =
+      (((k - 1 : ℕ) : ℝ) * ((E - k : ℕ) : ℝ) * ((E - 1 : ℕ) : ℝ)) / (E : ℝ) ^ 2 ∧
+    0 < vNormSq (topKLoadErr k r)
+
+theorem cluster_topk_injective_no_fixed_point {E k : ℕ}
+    (hk2 : 2 ≤ k) (hkE : k < E) {β γ : ℝ} (hγ : γ ≠ 0)
+    {b : Fin E → ℝ} (hinj : Function.Injective b)
+    (hspan : ∀ e₁ e₂ : Fin E, b e₁ - b e₂ < β)
+    {r : Fin E → Finset (Fin E)} (hr : IsTopKRoute k (clusterAff β) b r) :
+    topKPropBiasStep k γ r b ≠ b ∧ topKSignBiasStep k γ r b ≠ b
+
+theorem cluster_topk_equal_bias_cyclic_balanced {E k : ℕ} (hE : 0 < E) (hk1 : 1 ≤ k) (hkE : k ≤ E)
+    {β : ℝ} (hβ : 0 ≤ β) (c₀ : ℝ) :
+    let r : Fin E → Finset (Fin E) := fun c =>
+      (Finset.range k).image fun j : ℕ => ⟨(c.val + j) % E, Nat.mod_lt _ hE⟩
+    IsTopKRoute k (clusterAff β) (fun _ => c₀) r ∧
+    (∀ e : Fin E, topKLoadErr k r e = 0)
+
+theorem a61_topk_ot_and_sign_phase_transition_witness :
+    let r3 := clusterCanonRoute (E := 3) 1
+    let r4 := clusterCanonRoute (E := 4) 1
+    let bA3 : Fin 3 → ℝ := ![0, 3 / 2, 3 / 2]
+    let stepConv3 : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep (1 / 2) (r3 b) b, clusterExpertStep (3 / 2) (r3 b) w)
+    let bA4 : Fin 4 → ℝ := fun e => if e.val = 0 then 0 else if e.val = 1 then 5 / 4 else 3 / 4
+    let stepCyc4 : (Fin 4 → ℝ) × (Fin 4 → ℝ) → (Fin 4 → ℝ) × (Fin 4 → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep (5 / 4) (r4 b) b, clusterExpertStep 1 (r4 b) w)
+    Tendsto (fun t => clusterTaskLoss (r3 (stepConv3^[t] (bA3, 0)).1) (stepConv3^[t] (bA3, 0)).2)
+      atTop (𝓝 0) ∧
+    (∃ route : (Fin 3 → ℝ) → Fin 3 → Fin 3,
+      (∀ b, IsTop1Route (clusterAff 1) b (route b)) ∧
+      let stepB : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+        fun ⟨b, w⟩ => (signBiasStep 1 (route b) b, clusterExpertStep 1 (route b) w)
+      ∀ k : ℕ, (1 / 3 : ℝ) ≤ clusterTaskLoss
+        (route (stepB^[2 * k] (fun e => if e.val = 0 then 0 else if e.val = 1 then 1 else 1 / 2, 0)).1)
+        (stepB^[2 * k] (fun e => if e.val = 0 then 0 else if e.val = 1 then 1 else 1 / 2, 0)).2) ∧
+    (∀ k : ℕ, (1 / 4 : ℝ) ≤ clusterTaskLoss (r4 (stepCyc4^[2 * k] (bA4, 0)).1)
+      (stepCyc4^[2 * k] (bA4, 0)).2) ∧
+    (∀ r : Fin 4 → Finset (Fin 4),
+      IsTopKRoute 2 (clusterAff 1) ![3 / 10, 2 / 10, 1 / 10, 0] r →
+      vNormSq (topKLoadErr 2 r) = 3 / 8) ∧
+    (∃ rEq : Fin 4 → Finset (Fin 4),
+      IsTopKRoute 2 (clusterAff 1) (fun _ => (0 : ℝ)) rEq ∧
+      ∀ e : Fin 4, topKLoadErr 2 rEq e = 0)
+
+```
 
 ### `O65` — O65 (`O-5` × `O-3` | `O62 × O63 × O64`): — Unequal-`(β₁, β₂)` Stochastic Kingma–Ba Bias-Corrected `AdamW`: — Exact `β₁² ⋚ β₂` Step-Ratio Trichotomy, Sharp `M(κ, Gs, εa)` Box Invari
 *File*: `TheoryLab/NNSubRiemannian/O65UnequalBetaStochBCAdamW.lean` (1538 lines | 8 theorems, 13 lemmas, 4 defs)
@@ -741,111 +884,5 @@ theorem o64_stoch_bc_adamw_witness :
       w0 + (w0 - 1) / (|w0 - 1| + 1) = 0 ∧
       ws + (ws - 1) / (Real.sqrt ((ws - 1) ^ 2 + 9) + 1) = 0 ∧
       1 / 12 < w0 - ws)
-
-```
-
-### `D59` — D59 (`D-1` | `D38 × D41 × D50 × D58`): — Exact All-`K` Closed-Form `K`-Staircase Hessian Eigensystem (`H(1) = Jᵀ J`), — `κ = Θ(K²)` Spectral Law, Sharp Refutation of `K`-Independen
-*File*: `TheoryLab/NNSubRiemannian/D59StaircaseHessianSpectrumAndStepBound.lean` (1767 lines | 18 theorems, 11 lemmas, 8 defs)
-
-**Definitions**: `stairJ`, `stairJInv`, `stairHess1`, `stairLap1`, `stairTheta`, `stairEigVec`, `stairEigVal`, `stairGNStep`
-
-```lean
-theorem stairJ_mul_stairJInv (K : ℕ) : stairJ K * stairJInv K = 1
-
-theorem stairJInv_mul_stairJ (K : ℕ) : stairJInv K * stairJ K = 1
-
-theorem stairHess1_mul_stairLap1 (K : ℕ) : stairHess1 K * stairLap1 K = 1
-
-theorem stairLap1_mul_stairHess1 (K : ℕ) : stairLap1 K * stairHess1 K = 1
-
-theorem stairHess1_apply (K : ℕ) (i j : Fin K) :
-    stairHess1 K i j = ((K - max i.val j.val : ℕ) : ℝ)
-
-theorem hasDerivAt_prefixProdW_at_one {K : ℕ} (δ : Fin K → ℝ) (m : Fin K) :
-    HasDerivAt (fun t : ℝ => prefixProdW (fun i => 1 + t * δ i) m.val)
-      ((stairJ K).mulVec δ m) 0
-
-theorem hasDerivAt_stairNegGrad_at_one {K : ℕ} (δ : Fin K → ℝ) (i : Fin K) :
-    HasDerivAt (fun t : ℝ => stairNegGrad (fun _ => 1) (fun j => 1 + t * δ j) i)
-      (- (stairHess1 K).mulVec δ i) 0
-
-theorem stairLap1_mulVec_eigVec {K : ℕ} (j : Fin K) :
-    (stairLap1 K).mulVec (stairEigVec K j) =
-      (4 * Real.sin (stairTheta K j / 2) ^ 2) • stairEigVec K j
-
-theorem stairHess1_mulVec_eigVec {K : ℕ} (j : Fin K) :
-    (stairHess1 K).mulVec (stairEigVec K j) = stairEigVal K j • stairEigVec K j
-
-theorem stairEigVec_orth {K : ℕ} (j j' : Fin K) :
-    ∑ i : Fin K, stairEigVec K j i * stairEigVec K j' i =
-      if j = j' then (2 * (K : ℝ) + 1) / 4 else 0
-
-theorem stairHess1_rayleigh_bounds {K : ℕ} (hK : 0 < K) (v : Fin K → ℝ) :
-    stairEigVal K ⟨K - 1, by omega⟩ * ∑ i : Fin K, v i ^ 2 ≤
-      dotProduct v ((stairHess1 K).mulVec v) ∧
-    dotProduct v ((stairHess1 K).mulVec v) ≤
-      stairEigVal K ⟨0, hK⟩ * ∑ i : Fin K, v i ^ 2
-
-theorem stairHess1_spectral_sandwich {K : ℕ} (hK : 0 < K) :
-    let lamMin := stairEigVal K ⟨K - 1, by omega⟩
-    let lamMax := stairEigVal K ⟨0, hK⟩
-    lamMin = (4 * Real.cos (Real.pi / (2 * (K : ℝ) + 1)) ^ 2)⁻¹ ∧
-    lamMax = (4 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2)⁻¹ ∧
-    1 / 4 < lamMin ∧ lamMin ≤ 1 ∧
-    (2 * (K : ℝ) + 1) ^ 2 / Real.pi ^ 2 ≤ lamMax ∧
-    ((K : ℝ) + 1) * (2 * (K : ℝ) + 1) / 6 ≤ lamMax ∧
-    lamMax ≤ (K : ℝ) * ((K : ℝ) + 1) / 2 ∧
-    ((K : ℝ) + 1) * (2 * (K : ℝ) + 1) / 6 ≤ lamMax / lamMin
-
-theorem staircase_gd_step_increase_of_gt_crit {K : ℕ} (hK : 0 < K) {η : ℝ}
-    (hη : 8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 < η) :
-    let u0 := stairEigVec K ⟨0, hK⟩
-    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
-      let w₀ : Fin K → ℝ := fun i => 1 + ε * u0 i
-      let w₁ : Fin K → ℝ := stairGDStep (fun _ => 1) η w₀
-      (∀ i : Fin K, 0 < w₀ i) ∧
-      staircaseLoss (fun _ => 1) w₀ < staircaseLoss (fun _ => 1) w₁ ∧
-      ∑ i : Fin K, (w₀ i - 1) ^ 2 < ∑ i : Fin K, (w₁ i - 1) ^ 2
-
-theorem staircase_d58_rate_is_O_inv_K_sq {K : ℕ} (hK : 0 < K) {η₀ : ℝ}
-    (hdec : ∃ r : ℝ, 0 < r ∧ ∀ w : Fin K → ℝ,
-      (∀ i : Fin K, |w i - 1| ≤ r) →
-      staircaseLoss (fun _ => 1) (stairGDStep (fun _ => 1) η₀ w) ≤ staircaseLoss (fun _ => 1) w) :
-    η₀ ≤ 8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 ∧
-    8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 ≤ 2 * Real.pi ^ 2 / (2 * (K : ℝ) + 1) ^ 2 ∧
-    1 - Real.pi ^ 2 / (72 * (2 * (K : ℝ) + 1) ^ 2) ≤ 1 - η₀ / 144
-
-theorem staircase_no_K_indep_eta_uniform {η : ℝ} (hη : 0 < η) :
-    ∃ K : ℕ, 0 < K ∧ 8 * Real.sin (Real.pi / (4 * (K : ℝ) + 2)) ^ 2 < η ∧
-      ¬ (∃ r : ℝ, 0 < r ∧ ∀ w : Fin K → ℝ, (∀ i : Fin K, |w i - 1| ≤ r) →
-        staircaseLoss (fun _ => 1) (stairGDStep (fun _ => 1) η w) ≤
-          staircaseLoss (fun _ => 1) w)
-
-theorem staircase_unit_explicit_local_gd_conv {K : ℕ} (hK : 0 < K)
-    {w₀ : Fin K → ℝ} (hw₀ : staircaseLoss (fun _ => 1) w₀ ≤ 1 / (128 * (K : ℝ) ^ 2))
-    {η : ℝ} (hη0 : 0 < η) (hη_hi : η ≤ 1 / (5 * (K : ℝ) ^ 2)) :
-    let wn := fun n : ℕ => (stairGDStep (fun _ => 1) η)^[n] w₀
-    (∀ n : ℕ, staircaseLoss (fun _ => 1) (wn n) ≤ 1 / (128 * (K : ℝ) ^ 2)) ∧
-    (∀ n : ℕ, staircaseLoss (fun _ => 1) (wn n) ≤ (1 - η / 10) ^ n * staircaseLoss (fun _ => 1) w₀) ∧
-    (∀ n : ℕ, ∑ i : Fin K, (wn n i - 1) ^ 2 ≤ 12 * (1 - η / 10) ^ n * staircaseLoss (fun _ => 1) w₀)
-
-theorem stairGNStep_linear_exact (K : ℕ) (η : ℝ) (δ : Fin K → ℝ) :
-    (∀ i : Fin K,
-      HasDerivAt (fun ε : ℝ => stairGNStep K η (fun j => 1 + ε * δ j) i) ((1 - η) * δ i) 0) ∧
-    (∀ δ : Fin K → ℝ, δ - η • (stairLap1 K).mulVec ((stairHess1 K).mulVec δ) = (1 - η) • δ)
-
-theorem d59_staircase_spectral_witness :
-    (stairEigVal 1 ⟨0, by omega⟩ = 1) ∧
-    (stairHess1 2 = ![![(2 : ℝ), 1], ![1, 1]]) ∧
-    (8 * Real.sin (Real.pi / 10) ^ 2 < (4 / 5 : ℝ) ∧
-      ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
-        staircaseLoss (fun _ => 1) (fun i => 1 + ε * stairEigVec 2 ⟨0, by omega⟩ i) <
-          staircaseLoss (fun _ => 1)
-            (stairGDStep (fun _ => 1) (4 / 5) (fun i => 1 + ε * stairEigVec 2 ⟨0, by omega⟩ i))) ∧
-    (28 < stairEigVal 4 ⟨0, by omega⟩ / stairEigVal 4 ⟨3, by omega⟩ ∧
-      8 * Real.sin (Real.pi / 18) ^ 2 < (1 / 4 : ℝ)) ∧
-    (44 < stairEigVal 10 ⟨0, by omega⟩ ∧
-      170 < stairEigVal 10 ⟨0, by omega⟩ / stairEigVal 10 ⟨9, by omega⟩ ∧
-      8 * Real.sin (Real.pi / 42) ^ 2 < 1 / 19)
 
 ```

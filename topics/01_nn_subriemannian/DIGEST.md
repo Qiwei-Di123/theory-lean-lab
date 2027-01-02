@@ -10512,3 +10512,20 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 
 
 
+
+---
+
+## `A61` 一般 `Top-k` MoE OT 对偶势、全 `E` DeepSeek-V3 符号更新 `0 < γ < β` 尖锐相变与无平局 `k = 1` vs. `k ≥ 2` 平衡二分律 (`A61TopKOTAndSignMoEPhaseTransition.lean`, `🟢 VERIFIED`, 375 个 Lean 文件 / 8,120 个 Lake 任务)
+- **验证凭证**：commit `88d7797` · CI run `53284815170` / job `165015651640`（`4m44s`）· `lake build` **`8120/8120` 成功**（`A61TopKOTAndSignMoEPhaseTransition` **`12s`**，`TheoryLab` **`4.2s`**，**0 errors, 1 harmless warning [L1677 unused `he`], 0 `sorry`**，缓存已保存）· `check_integrity.py` 通过（`375` 个 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4835 declarations (visited 81489 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**22/22** 条 `A61TopKOTAndSignMoE` 公共定理/引理全绿）。
+- **一句话白话**：一次性关闭 `A60` 留下的两个核心 `A-5` 缺口：**第一**，给出 DeepSeek-V3 真实符号更新（`b' = b - γ sign(load - 1/E)`）在任意 `E ≥ 2` 个正交簇 Top-1 MoE 上的**精确尖锐相变**：`0 < γ < β` 时在**任意** tie-breaking 下必于有限步全局收敛到 `L = 0`，而一旦撞线 `γ = β`（存在合法 tie-breaking）或越界 `γ > β`（对**所有** tie-breaking、唯一 argmax）立刻陷入永久 2-周期、`L ≥ 1/E`！**第二**，把 `A60` 的 Top-1 OT 对偶势推广到任意 `(N, E, k ≤ E)` **Top-`k` MoE**（含精确 `k ↔ E - k` 互补对偶与 `O(1/T) + (γ/2)k(1 - k/E)` regret），并揭露一个反直觉的 **`k = 1` vs. `k ≥ 2` 二分律**：在 `span(b) < β` 的高置信区间里，`k = 1` 恒唯一完美平衡；但只要 `2 ≤ k < E` 且各专家偏置互不相等（哪怕差 `10⁻⁶`），**所有 `E - 1` 个其他 token 都会抢同一批前 `k - 1` 高偏置专家**，强制精确方差 `(k-1)(E-k)(E-1)/E² > 0`，偏置永远不可能停在不动点！
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - `cluster_sign_moe_global_conv` 需要 `E ≥ 2, β > 0, 0 < γ < β, 0 < η < 2E`，对初值 `(b₀, w₀)` 与 tie-breaking 零限制；证明通过 `b_t e ∈ [min b₀, max b₀]` 且落在 `E` 条陪集格点上，构造纯自然数秩 `signRank b₀ γ b` 给出显式逃逸界 `T_esc ≤ E² (⌊span(b₀)/γ⌋₊ + 1)`。
+  - `topKLoadErr_normSq_le`、`topKPotential_subgradient`、`topKPotential_prop_subgrad_rate` 与 `topK_complement_duality` 对任意 `(N, E, k ≤ E)`、任意亲和矩阵 `s`、任意 tie-breaking 无隐藏假设。
+  - **诚实披露（`MINOR_DIFF`）**：（a）符号更新全局收敛目前针对正交簇 Top-1 (`k = 1`)，尚未覆盖一般非簇亲和矩阵或 `k ≥ 2` 符号更新完整轨迹；（b）`topKPotential_prop_subgrad_rate` 约束比例更新（非符号更新）的对偶 regret；（c）`cluster_topk_injective_imbalance_exact` 要求 `Function.Injective b`（若偏置完全相等 `b = c₀·1`，循环窗仍能精确平衡，见 `cluster_topk_equal_bias_cyclic_balanced`）；（d）第 `1677` 行有 1 条无害 `unusedSimpArgs` 警告（`he`）。
+  - `A-5` 仍开放：联合训练门控矩阵 `W_g`、`Top-k (k ≥ 2)` 动态轨迹、高维 `d ≥ 2` 非线性专家与多通道 `d ≥ 2` Phase-0，故 **`A-5` 维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`a61_topk_ot_and_sign_phase_transition_witness`）**：
+  - `E = 3, β = 1`：从 `A60` 让符号更新卡死在 2-周期的 `![0, 3/2, 3/2]` 出发，改用 **`γ = 1/2 < 1`** 后全局收敛 `L_t → 0`；在 **`γ = 1`** 边界（合法 tie-breaking）与 `E = 4, β = 1, γ = 5/4 > 1`（唯一 argmax）均永久困于 2-周期（损失分别 `≥ 1/3` 与 `≥ 1/4`）。
+  - `E = 4, k = 2, β = 1`：取单射小偏置 `b = ![3/10, 2/10, 1/10, 0]`（间距仅 `0.3 < 1`），4 个 token 分别选 `{0,1}, {1,0}, {2,0}, {3,0}`，负载为 `(4, 2, 1, 1)`，精确误差方差 **`(2-1)(4-2)(4-1)/16 = 3/8 > 0`**；而等偏置 `b = 0` 配循环窗 `{0,1}, {1,2}, {2,3}, {3,0}` 负载 `(2, 2, 2, 2)`，误差精确为 **`0`**。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`le_maxVec`、`minVec_le`、`exists_eq_maxVec`、`exists_eq_minVec`、`signBiasStep_cluster_step_bounds`、`topKPowersetNe`、`topKEmpLoad_bounds`、`topKEmpLoad_sum_eq`、`topKLoadErr_sum_zero`、`topKPotential_shift_invariant`、`topK_complement_duality` = **`IDENTITY` / `EXACT_INSTANCE`**；`topKLoadErr_normSq_le`、`topKPotential_subgradient`、`topKPotential_prop_subgrad_rate`、`cluster_sign_moe_global_conv`、`cluster_topk_k1_unique_balanced`、`cluster_topk_injective_imbalance_exact`、`cluster_topk_injective_no_fixed_point`、`cluster_topk_equal_bias_cyclic_balanced` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`cluster_sign_moe_two_cycle_all_E`、`cluster_sign_moe_boundary_tie_two_cycle` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`a61_topk_ot_and_sign_phase_transition_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **仓库里程碑**：推进至 **`375` 个已跟踪 Lean 文件、`4,835` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步登记 `A61`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`M` 支柱（`M54`：`M-2` 多神经元一般度数 `p ≥ 1` 真实高斯 `stdGaussMeasure d` 总体 `AGOP` 精确展开与中心化色散 `M₁^{p+1}` NFA 定律）**。

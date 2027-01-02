@@ -20,10 +20,10 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `09371a1`, committed `2027-01-02 09:44:08 +0000`)
-- **Generated**: `2027-01-02 09:52 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `88d7797`, committed `2027-01-02 10:29:35 +0000`)
+- **Generated**: `2027-01-02 10:35 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 375 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `375` Lean files (`406,184` lines), **`2786`** public `theorem` declarations, **`2026`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `375` Lean files (`406,875` lines), **`2792`** public `theorem` declarations, **`2030`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
 
 ---
@@ -10610,73 +10610,144 @@ theorem a60_multi_expert_bias_bal_witness :
 
 ```
 
-### `A61` — A61 (`A-5` | Extends `A60`): — General `Top-k` Optimal-Transport Dual Potential for Bias-Balanced MoE, — Sharp All-`E` `DeepSeek-V3` Sign-Update Global Convergence (`0 < γ < β`), —
-*File*: `TheoryLab/NNSubRiemannian/A61MultiExpertTopKAndSignConv.lean` (1015 lines | 6 theorems, 6 lemmas, 6 defs)
+### `A61` — A61 (`A-5` | General Top-`k` & Sign-Update Upgrade of `A60`): — Sharp `0 < γ < β` Global Convergence of Sign-Update Top-1 MoE, — General Top-`k` (`1 ≤ k < E`) Optimal-Transport Dua
+*File*: `TheoryLab/NNSubRiemannian/A61TopKOTAndSignMoEPhaseTransition.lean` (1706 lines | 12 theorems, 10 lemmas, 10 defs)
 
 ```lean
-theorem exists_isTopKRoute {N E : ℕ} (k : ℕ) (hk : k ≤ E)
-    (s : Fin N → Fin E → ℝ) (b : Fin E → ℝ) :
-    ∃ r : Fin N → Finset (Fin E), IsTopKRoute k s b r
+theorem cluster_sign_moe_global_conv {E : ℕ} [NeZero E] (hE : 2 ≤ E)
+    {β γ η : ℝ} (hβ : 0 < β) (hγ0 : 0 < γ) (hγ_lt : γ < β)
+    (hη0 : 0 < η) (hη_hi : η < 2 * (E : ℝ))
+    (route : (Fin E → ℝ) → Fin E → Fin E)
+    (hroute : ∀ b, IsTop1Route (clusterAff β) b (route b))
+    (b₀ w₀ : Fin E → ℝ) :
+    let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep γ (route b) b, clusterExpertStep η (route b) w)
+    let Tmax : ℕ := E * E * (Nat.floor ((maxVec b₀ - minVec b₀) / γ) + 1)
+    ∃ Tesc : ℕ, Tesc ≤ Tmax ∧
+      (∀ t : ℕ, ∀ e : Fin E, minVec b₀ ≤ (step^[t] (b₀, w₀)).1 e ∧
+        (step^[t] (b₀, w₀)).1 e ≤ maxVec b₀) ∧
+      (∀ t ≥ Tesc,
+        (step^[t] (b₀, w₀)).1 = (step^[Tesc] (b₀, w₀)).1 ∧
+        (∀ e : Fin E, loadErr (route (step^[t] (b₀, w₀)).1) e = 0) ∧
+        (∀ c : Fin E, route (step^[t] (b₀, w₀)).1 c = c) ∧
+        clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2 =
+          (1 - η / (E : ℝ)) ^ (2 * (t - Tesc)) *
+            clusterTaskLoss (route (step^[Tesc] (b₀, w₀)).1) (step^[Tesc] (b₀, w₀)).2) ∧
+      Tendsto (fun t => clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2)
+        atTop (𝓝 0) ∧
+      (∀ e : Fin E, Tendsto (fun t => (step^[t] (b₀, w₀)).2 e) atTop (𝓝 (altTarget e)))
 
-theorem otPotentialK_subgradient {N E : ℕ} {k : ℕ} (hk : k ≤ E)
+theorem cluster_sign_moe_two_cycle_all_E {E : ℕ} (hE : 2 ≤ E)
+    {β γ η : ℝ} (hβ : 0 < β) (hγ : β < γ)
+    (route : (Fin E → ℝ) → Fin E → Fin E)
+    (hroute : ∀ b, IsTop1Route (clusterAff β) b (route b))
+    (w₀ : Fin E → ℝ) :
+    let bA : Fin E → ℝ := fun e => if e.val = 0 then 0 else if e.val = 1 then γ else γ - β / 2
+    let bB : Fin E → ℝ := fun e => if e.val = 1 then 0 else if e.val = 0 then γ else γ - β / 2
+    let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep γ (route b) b, clusterExpertStep η (route b) w)
+    ∀ k : ℕ,
+      (step^[2 * k] (bA, w₀)).1 = bA ∧
+      (step^[2 * k + 1] (bA, w₀)).1 = bB ∧
+      (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k] (bA, w₀)).1) (step^[2 * k] (bA, w₀)).2 ∧
+      (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k + 1] (bA, w₀)).1) (step^[2 * k + 1] (bA, w₀)).2
+
+theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤ E)
+    {β η : ℝ} (hβ : 0 < β) (w₀ : Fin E → ℝ) :
+    let bA : Fin E → ℝ := fun e => if e.val = 0 then 0 else if e.val = 1 then β else β / 2
+    let bB : Fin E → ℝ := fun e => if e.val = 1 then 0 else if e.val = 0 then β else β / 2
+    ∃ route : (Fin E → ℝ) → Fin E → Fin E,
+      (∀ b, IsTop1Route (clusterAff β) b (route b)) ∧
+      let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
+        fun ⟨b, w⟩ => (signBiasStep β (route b) b, clusterExpertStep η (route b) w)
+      ∀ k : ℕ,
+        (step^[2 * k] (bA, w₀)).1 = bA ∧
+        (step^[2 * k + 1] (bA, w₀)).1 = bB ∧
+        (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k] (bA, w₀)).1) (step^[2 * k] (bA, w₀)).2 ∧
+        (1 / (E : ℝ)) ≤ clusterTaskLoss (route (step^[2 * k + 1] (bA, w₀)).1) (step^[2 * k + 1] (bA, w₀)).2
+
+theorem topKLoadErr_normSq_le {N E k : ℕ} (hN : 0 < N) (hE : 0 < E)
+    {r : Fin N → Finset (Fin E)} (hcard : ∀ i : Fin N, (r i).card = k) :
+    vNormSq (topKLoadErr k r) ≤ (k : ℝ) * (1 - (k : ℝ) / (E : ℝ))
+
+theorem topKPotential_subgradient {N E k : ℕ} (hk : k ≤ E)
     {s : Fin N → Fin E → ℝ} {b b' : Fin E → ℝ} {r : Fin N → Finset (Fin E)}
     (hr : IsTopKRoute k s b r) :
-    otPotentialK k hk s b + ∑ e : Fin E, loadErrK k r e * (b' e - b e) ≤
-      otPotentialK k hk s b'
+    topKPotential k hk s b + ∑ e : Fin E, topKLoadErr k r e * (b' e - b e) ≤
+      topKPotential k hk s b'
 
-theorem otPotentialK_prop_subgrad_rate {N E : ℕ} (hN : 0 < N) (hE : 0 < E)
-    {k : ℕ} (hk : k ≤ E) {γ : ℝ} (hγ : 0 < γ)
+theorem topKPotential_prop_subgrad_rate {N E k : ℕ} (hN : 0 < N) (hE : 0 < E) (hk : k ≤ E)
+    {γ : ℝ} (hγ : 0 < γ)
     (s : Fin N → Fin E → ℝ) (b : ℕ → Fin E → ℝ) (r : ℕ → Fin N → Finset (Fin E))
     (hr : ∀ t, IsTopKRoute k s (b t) (r t))
-    (hstep : ∀ t, b (t + 1) = propBiasStepK k γ (r t) (b t))
+    (hstep : ∀ t, b (t + 1) = topKPropBiasStep k γ (r t) (b t))
     (bStar : Fin E → ℝ) (T : ℕ) :
-    ∑ t ∈ Finset.range T, (otPotentialK k hk s (b t) - otPotentialK k hk s bStar) ≤
+    ∑ t ∈ Finset.range T, (topKPotential k hk s (b t) - topKPotential k hk s bStar) ≤
       (vNormSq (fun e => b 0 e - bStar e) +
         (T : ℝ) * γ ^ 2 * ((k : ℝ) * (1 - (k : ℝ) / (E : ℝ)))) / (2 * γ)
 
-theorem cluster_sign_moe_global_conv {E : ℕ} (hE2 : 2 ≤ E)
-    {β γ η : ℝ} (hβ : 0 < β) (hγ0 : 0 < γ) (hγβ : γ < β)
-    (hη0 : 0 < η) (hη2E : η < 2 * (E : ℝ))
-    (route : (Fin E → ℝ) → Fin E → Fin E)
-    (hroute : ∀ x, IsTop1Route (clusterAff β) x (route x))
-    (b₀ w₀ : Fin E → ℝ) :
-    haveI : NeZero E
+theorem topK_complement_duality {N E k : ℕ} (hN : 0 < N) (hE : 0 < E) (hk : k ≤ E)
+    (s : Fin N → Fin E → ℝ) (b : Fin E → ℝ) (r : Fin N → Finset (Fin E)) :
+    (IsTopKRoute k s b r ↔
+      IsTopKRoute (E - k) (fun i e => -s i e) (fun e => -b e) (fun i => (r i)ᶜ)) ∧
+    (∀ e : Fin E, topKLoadErr (E - k) (fun i => (r i)ᶜ) e = -topKLoadErr k r e) ∧
+    (topKPotential (E - k) (Nat.sub_le E k) (fun i e => -s i e) (fun e => -b e) =
+      topKPotential k hk s b - (1 / (N : ℝ)) * ∑ i : Fin N, ∑ e : Fin E, s i e)
 
-theorem deepseek_sign_ge_beta_two_cycle_counterexample {β γ : ℝ} (hβ : 0 < β) (hγβ : β ≤ γ) :
-    let bA : Fin 3 → ℝ := ![0, γ, γ]
-    let bB : Fin 3 → ℝ := ![γ, 0, γ]
+theorem cluster_topk_k1_unique_balanced {E : ℕ} {β : ℝ}
+    {b : Fin E → ℝ} (hspan : ∀ e₁ e₂ : Fin E, b e₁ - b e₂ < β)
+    {r : Fin E → Finset (Fin E)} (hr : IsTopKRoute 1 (clusterAff β) b r) :
+    (∀ c : Fin E, r c = {c}) ∧ (∀ e : Fin E, topKLoadErr 1 r e = 0)
+
+theorem cluster_topk_injective_imbalance_exact {E k : ℕ}
+    (hk2 : 2 ≤ k) (hkE : k < E) {β : ℝ}
+    {b : Fin E → ℝ} (hinj : Function.Injective b)
+    (hspan : ∀ e₁ e₂ : Fin E, b e₁ - b e₂ < β)
+    {r : Fin E → Finset (Fin E)} (hr : IsTopKRoute k (clusterAff β) b r) :
+    vNormSq (topKLoadErr k r) =
+      (((k - 1 : ℕ) : ℝ) * ((E - k : ℕ) : ℝ) * ((E - 1 : ℕ) : ℝ)) / (E : ℝ) ^ 2 ∧
+    0 < vNormSq (topKLoadErr k r)
+
+theorem cluster_topk_injective_no_fixed_point {E k : ℕ}
+    (hk2 : 2 ≤ k) (hkE : k < E) {β γ : ℝ} (hγ : γ ≠ 0)
+    {b : Fin E → ℝ} (hinj : Function.Injective b)
+    (hspan : ∀ e₁ e₂ : Fin E, b e₁ - b e₂ < β)
+    {r : Fin E → Finset (Fin E)} (hr : IsTopKRoute k (clusterAff β) b r) :
+    topKPropBiasStep k γ r b ≠ b ∧ topKSignBiasStep k γ r b ≠ b
+
+theorem cluster_topk_equal_bias_cyclic_balanced {E k : ℕ} (hE : 0 < E) (hk1 : 1 ≤ k) (hkE : k ≤ E)
+    {β : ℝ} (hβ : 0 ≤ β) (c₀ : ℝ) :
+    let r : Fin E → Finset (Fin E) := fun c =>
+      (Finset.range k).image fun j : ℕ => ⟨(c.val + j) % E, Nat.mod_lt _ hE⟩
+    IsTopKRoute k (clusterAff β) (fun _ => c₀) r ∧
+    (∀ e : Fin E, topKLoadErr k r e = 0)
+
+theorem a61_topk_ot_and_sign_phase_transition_witness :
+    let r3 := clusterCanonRoute (E := 3) 1
+    let r4 := clusterCanonRoute (E := 4) 1
+    let bA3 : Fin 3 → ℝ := ![0, 3 / 2, 3 / 2]
+    let stepConv3 : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep (1 / 2) (r3 b) b, clusterExpertStep (3 / 2) (r3 b) w)
+    let bA4 : Fin 4 → ℝ := fun e => if e.val = 0 then 0 else if e.val = 1 then 5 / 4 else 3 / 4
+    let stepCyc4 : (Fin 4 → ℝ) × (Fin 4 → ℝ) → (Fin 4 → ℝ) × (Fin 4 → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep (5 / 4) (r4 b) b, clusterExpertStep 1 (r4 b) w)
+    Tendsto (fun t => clusterTaskLoss (r3 (stepConv3^[t] (bA3, 0)).1) (stepConv3^[t] (bA3, 0)).2)
+      atTop (𝓝 0) ∧
     (∃ route : (Fin 3 → ℝ) → Fin 3 → Fin 3,
-      (∀ x, IsTop1Route (clusterAff β) x (route x)) ∧
-      let step := fun x => signBiasStep γ (route x) x
-      (∀ k : ℕ, step^[2 * k] bA = bA ∧ step^[2 * k + 1] bA = bB) ∧
-      (∀ (t : ℕ) (w : Fin 3 → ℝ), (1 : ℝ) / 3 ≤ clusterTaskLoss (route (step^[t] bA)) w)) ∧
-    (β < γ →
-      let step := fun x => signBiasStep γ (clusterCanonRoute β x) x
-      (∀ k : ℕ, step^[2 * k] bA = bA ∧ step^[2 * k + 1] bA = bB) ∧
-      (∀ (t : ℕ) (w : Fin 3 → ℝ),
-        (1 : ℝ) / 3 ≤ clusterTaskLoss (clusterCanonRoute β (step^[t] bA)) w))
-
-theorem a61_topk_and_sign_conv_witness :
-    (∀ (s : Fin 4 → Fin 4 → ℝ) (b : ℕ → Fin 4 → ℝ) (r : ℕ → Fin 4 → Finset (Fin 4)),
-      (∀ t, IsTopKRoute 2 s (b t) (r t)) →
-      (∀ t, b (t + 1) = propBiasStepK 2 (1 / 2) (r t) (b t)) →
-      ∀ (bStar : Fin 4 → ℝ) (T : ℕ),
-        ∑ t ∈ Finset.range T,
-          (otPotentialK 2 (by decide) s (b t) - otPotentialK 2 (by decide) s bStar) ≤
-          vNormSq (fun e => b 0 e - bStar e) + (T : ℝ) / 4) ∧
-    (let b : ℕ → Fin 3 → ℝ := fun t => (fun x => signBiasStep (3 / 4) (clusterCanonRoute 1 x) x)^[t]
-        ![0, 10, 10]
-      let w : ℕ → Fin 3 → ℝ := Nat.rec 0 (fun t wt => clusterExpertStep (3 / 2) (clusterCanonRoute 1 (b t)) wt)
-      Tendsto (fun t => clusterTaskLoss (clusterCanonRoute 1 (b t)) (w t)) atTop (𝓝 0) ∧
-      (∀ e : Fin 3, Tendsto (fun t => w t e) atTop (𝓝 (altTarget e)))) ∧
-    (let bA : Fin 3 → ℝ := ![0, 11 / 10, 11 / 10]
-      let step := fun x => signBiasStep (11 / 10) (clusterCanonRoute 1 x) x
-      ∀ (t : ℕ) (w : Fin 3 → ℝ),
-        (1 : ℝ) / 3 ≤ clusterTaskLoss (clusterCanonRoute 1 (step^[t] bA)) w) ∧
-    (let b : ℕ → Fin 3 → ℝ := fun t => (fun x => propBiasStep (3 / 2) (clusterCanonRoute 1 x) x)^[t]
-        ![0, 10, 10]
-      let w : ℕ → Fin 3 → ℝ := Nat.rec 0 (fun t wt => clusterExpertStep (3 / 2) (clusterCanonRoute 1 (b t)) wt)
-      Tendsto (fun t => clusterTaskLoss (clusterCanonRoute 1 (b t)) (w t)) atTop (𝓝 0))
+      (∀ b, IsTop1Route (clusterAff 1) b (route b)) ∧
+      let stepB : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+        fun ⟨b, w⟩ => (signBiasStep 1 (route b) b, clusterExpertStep 1 (route b) w)
+      ∀ k : ℕ, (1 / 3 : ℝ) ≤ clusterTaskLoss
+        (route (stepB^[2 * k] (fun e => if e.val = 0 then 0 else if e.val = 1 then 1 else 1 / 2, 0)).1)
+        (stepB^[2 * k] (fun e => if e.val = 0 then 0 else if e.val = 1 then 1 else 1 / 2, 0)).2) ∧
+    (∀ k : ℕ, (1 / 4 : ℝ) ≤ clusterTaskLoss (r4 (stepCyc4^[2 * k] (bA4, 0)).1)
+      (stepCyc4^[2 * k] (bA4, 0)).2) ∧
+    (∀ r : Fin 4 → Finset (Fin 4),
+      IsTopKRoute 2 (clusterAff 1) ![3 / 10, 2 / 10, 1 / 10, 0] r →
+      vNormSq (topKLoadErr 2 r) = 3 / 8) ∧
+    (∃ rEq : Fin 4 → Finset (Fin 4),
+      IsTopKRoute 2 (clusterAff 1) (fun _ => (0 : ℝ)) rEq ∧
+      ∀ e : Fin 4, topKLoadErr 2 rEq e = 0)
 
 ```
 
