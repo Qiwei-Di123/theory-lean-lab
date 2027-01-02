@@ -236,6 +236,7 @@ and `μ`-PL ONLY on `[-R', R']^d` (NO global `ℝ^d` bounded-gradient assumption
 NO `β₁² < β₂`!), proves exact geometric contraction `F_t ≤ ρ^t * (Φ(w₀) - Φ_*)` (`0 < ρ < 1`)
 for `Φ(w_t) - Φ_*`, both bias-corrected EMA tracking errors, and (under quadratic growth)
 `‖w_t - w*‖₂² → 0`! -/
+set_option maxHeartbeats 800000 in
 theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
     {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
     {β₁ β₂ lam εa G Lg μ ΦStar η : ℝ} {w₀ : Fin d → ℝ}
@@ -579,8 +580,8 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
           have hem1 : 4 * Cq * η ^ 2 ≤ cs / 4 := le_trans hη_ema (min_le_left _ _)
           have hem2 : 4 * Cq * η ^ 2 ≤ Kδ := le_trans hη_ema (min_le_right _ _)
           have h1 : (η ^ 2 * LPhi / 2 + 2 * Cq * η ^ 3) * vecNormSq qDir ≤
-              (η ^ 2 * LPhi + 4 * Cq * η ^ 3) * (vecNormSq sDir + vecNormSq δDir) := by
-            linarith [mul_le_mul_of_nonneg_left hq_sq (show 0 ≤ η ^ 2 * LPhi / 2 + 2 * Cq * η ^ 3 by positivity)]
+              (η ^ 2 * LPhi + 4 * Cq * η ^ 3) * (vecNormSq sDir + vecNormSq δDir) :=
+            (mul_le_mul_of_nonneg_left hq_sq (by positivity)).trans_eq (by ring)
           have hcoef_s : η ^ 2 * LPhi + 4 * Cq * η ^ 3 ≤ η * cs / 2 := by
             linarith only [mul_le_mul_of_nonneg_left hsm2 hη_pos.le,
                            mul_le_mul_of_nonneg_left hem1 hη_pos.le]
@@ -800,6 +801,7 @@ theorem bcAdamW_non_pl_saddle_counterexample {β₁ β₂ η : ℝ} :
    global `1`-strong convexity on `(-1, 1)` and last-iterate linear convergence `‖w_t - w*‖₂² ≤ C ρ^t → 0`!
 3. **Non-PL Saddle Counterexample** (`L(w) = 1 + cos w₀, λ = 1/10, ε_a = 1`): stuck at `w = 0` (`Φ = 2`)
    while `Φ(2) < 3/2`. -/
+set_option maxHeartbeats 800000 in
 theorem o63_last_iterate_linear_witness :
     (let L : (Fin 2 → ℝ) → ℝ := fun w =>
         (1 / 2 : ℝ) * ((2 * w 0 + w 1 - 3) ^ 2 + (w 0 + w 1 - 1) ^ 2)
@@ -973,9 +975,10 @@ theorem o63_last_iterate_linear_witness :
         have hwi : |w i| < 1 / (1 / 2 : ℝ) := by
           have h := lt_of_le_of_lt (abs_le.mpr (hw i (Set.mem_univ i))) hR0_lt2
           norm_num; exact h
-        exact (ContinuousAt.comp (g := fun p : Fin 2 → ℝ => p i)
+        have hc1 : ContinuousAt (adamwPsi (1 / 2) 1) (w i) :=
           (hasDerivAt_adamwPsi (by norm_num : (0 : ℝ) < 1 / 2) one_pos hwi).continuousAt
-          (continuousAt_apply i w)).continuousWithinAt
+        have hc2 : ContinuousAt (fun p : Fin 2 → ℝ => p i) w := continuousAt_apply i w
+        exact (hc1.comp hc2).continuousWithinAt
     have hne : (Set.pi Set.univ fun _ : Fin 2 => Icc (-R0) R0).Nonempty :=
       ⟨0, fun _ _ => ⟨by simp; linarith, by simp; linarith⟩⟩
     obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
@@ -1013,17 +1016,23 @@ theorem o63_last_iterate_linear_witness :
                 fun s => (1 / 2 : ℝ) * ((2 * s + wStar 1 - 3) ^ 2 + (s + wStar 1 - 1) ^ 2) := by
               ext s; simp [L]
             rw [heq]
-            have h1 := (((hasDerivAt_id (wStar 0)).const_mul 2).add_const (wStar 1 - 3)).pow 2
-            have h2 := ((hasDerivAt_id (wStar 0)).add_const (wStar 1 - 1)).pow 2
-            exact ((h1.add h2).const_mul (1 / 2)).congr_deriv (by dsimp only [g]; norm_num; ring)
+            have h1 := ((((hasDerivAt_id (wStar 0)).const_mul 2).add_const (wStar 1)).sub_const 3).pow 2
+            have h2 := (((hasDerivAt_id (wStar 0)).add_const (wStar 1)).sub_const 1).pow 2
+            refine (((h1.add h2).const_mul (1 / 2)).congr_of_eventuallyEq
+              (Filter.Eventually.of_forall fun s => by simp only [Pi.add_apply, Pi.pow_apply, id_eq])).congr_deriv ?_
+            change _ = 5 * wStar 0 + 3 * wStar 1 - 7
+            simp only [id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring
           · change HasDerivAt (fun s => L (Function.update wStar 1 s)) (g wStar 1) (wStar 1)
             have heq : (fun s => L (Function.update wStar 1 s)) =
                 fun s => (1 / 2 : ℝ) * ((2 * wStar 0 + s - 3) ^ 2 + (wStar 0 + s - 1) ^ 2) := by
               ext s; simp [L]
             rw [heq]
-            have h1 := ((hasDerivAt_id (wStar 1)).const_add (2 * wStar 0 - 3)).pow 2
-            have h2 := ((hasDerivAt_id (wStar 1)).const_add (wStar 0 - 1)).pow 2
-            exact ((h1.add h2).const_mul (1 / 2)).congr_deriv (by dsimp only [g]; norm_num; ring)
+            have h1 := (((hasDerivAt_id (wStar 1)).const_add (2 * wStar 0)).sub_const 3).pow 2
+            have h2 := (((hasDerivAt_id (wStar 1)).const_add (wStar 0)).sub_const 1).pow 2
+            refine (((h1.add h2).const_mul (1 / 2)).congr_of_eventuallyEq
+              (Filter.Eventually.of_forall fun s => by simp only [Pi.add_apply, Pi.pow_apply, id_eq])).congr_deriv ?_
+            change _ = 3 * wStar 0 + 2 * wStar 1 - 4
+            simp only [id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring
         have hP_d : HasDerivAt (fun s => ∑ j : Fin 2, adamwPsi (1 / 2) 1 (Function.update wStar i s j))
             (adamwPsiDeriv (1 / 2) 1 (wStar i)) (wStar i) := by
           have heq : (fun s => ∑ j : Fin 2, adamwPsi (1 / 2) 1 (Function.update wStar i s j)) =
@@ -1152,9 +1161,10 @@ theorem o63_last_iterate_linear_witness :
         fun_prop
       · intro w hw
         have hwi : |w i| < 1 / 1 := lt_of_le_of_lt (abs_le.mpr (hw i (Set.mem_univ i))) (by norm_num; exact hR0_lt1)
-        exact (ContinuousAt.comp (g := fun p : Fin 1 → ℝ => p i)
+        have hc1 : ContinuousAt (adamwPsi 1 2) (w i) :=
           (hasDerivAt_adamwPsi one_pos (by norm_num : (0 : ℝ) < 2) hwi).continuousAt
-          (continuousAt_apply i w)).continuousWithinAt
+        have hc2 : ContinuousAt (fun p : Fin 1 → ℝ => p i) w := continuousAt_apply i w
+        exact (hc1.comp hc2).continuousWithinAt
     have hne : (Set.pi Set.univ fun _ : Fin 1 => Icc (-R0) R0).Nonempty :=
       ⟨0, fun _ _ => ⟨by simp; linarith, by simp; linarith⟩⟩
     obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
