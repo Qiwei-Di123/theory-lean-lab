@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "88d7797",
-  "commit_date": "2027-01-02 10:29:35 +0000",
-  "generated_at": "2027-01-02 10:35 UTC",
+  "commit_sha": "13bbad2",
+  "commit_date": "2027-01-02 10:45:57 +0000",
+  "generated_at": "2027-01-02 10:51 UTC",
   "integrity_passed": true,
-  "total_lean_files": 375,
-  "total_lines": 406875,
-  "total_theorems": 2792,
-  "total_lemmas": 2030,
+  "total_lean_files": 376,
+  "total_lines": 408023,
+  "total_theorems": 2802,
+  "total_lemmas": 2031,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 61,
     "O": 69,
     "D": 62,
-    "M": 57
+    "M": 58
   },
   "recent_modules": [
+    {
+      "id": "M54",
+      "title": "M54 (`M-2` | Multi-Neuron Upgrade of `M53`): — Exact Arbitrary-`(m, d, p)` Gaussian Population `AGOP`, — Odd-Degree Mean-Gradient Cross-Term Obstruction, and — Universal Centered-D",
+      "theorems": 10,
+      "file": "TheoryLab/NNSubRiemannian/M54MultiNeuronDegreePPopAGOP.lean"
+    },
     {
       "id": "A61",
       "title": "A61 (`A-5` | General Top-`k` & Sign-Update Upgrade of `A60`): — Sharp `0 < γ < β` Global Convergence of Sign-Update Top-1 MoE, — General Top-`k` (`1 ≤ k < E`) Optimal-Transport Dua",
@@ -71,26 +77,20 @@
       "title": "A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attracting — Both-Sub-`1` Period-2 Limit Cycle (`η = 3/10`)",
       "theorems": 3,
       "file": "TheoryLab/NNSubRiemannian/A59SwiGLUSub1EoSCycleAndCeiling.lean"
-    },
-    {
-      "id": "O63",
-      "title": "O63 (`O-5` × `O-3` | `O46 × O62`): — Last-Iterate Linear Convergence of Kingma–Ba Bias-Corrected Stateful `AdamW`: — `(ε_a λ)`-Strong Convexity of `Ψ_{λ,ε_a}`, Box-Local `μ`-PL & S",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/O63BiasCorrectedAdamWLastIterate.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 242.7,
-      "est_tokens": 68884
+      "size_kb": 238.3,
+      "est_tokens": 67861
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 52.4,
-      "est_tokens": 14329
+      "size_kb": 50.3,
+      "est_tokens": 13844
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 332.6,
-      "est_tokens": 90531
+      "size_kb": 337.5,
+      "est_tokens": 91922
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1657.0,
-      "est_tokens": 451726
+      "size_kb": 1662.0,
+      "est_tokens": 453118
     }
   }
 }

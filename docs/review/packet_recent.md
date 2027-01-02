@@ -20,14 +20,105 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `88d7797`, committed `2027-01-02 10:29:35 +0000`)
-- **Generated**: `2027-01-02 10:35 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 375 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `375` Lean files (`406,875` lines), **`2792`** public `theorem` declarations, **`2030`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `13bbad2`, committed `2027-01-02 10:45:57 +0000`)
+- **Generated**: `2027-01-02 10:51 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 376 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `376` Lean files (`408,023` lines), **`2802`** public `theorem` declarations, **`2031`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M54` — M54 (`M-2` | Multi-Neuron Upgrade of `M53`): — Exact Arbitrary-`(m, d, p)` Gaussian Population `AGOP`, — Odd-Degree Mean-Gradient Cross-Term Obstruction, and — Universal Centered-D
+*File*: `TheoryLab/NNSubRiemannian/M54MultiNeuronDegreePPopAGOP.lean` (1148 lines | 10 theorems, 1 lemmas, 4 defs)
+
+**Definitions**: `rowVec`, `powActMultiPopMeanGrad`, `powActMultiPopAGOP`, `powActMultiPopGradCov`
+
+```lean
+theorem integral_stdGauss_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u : Fin d → ℝ) :
+    Integrable (fun x : Fin d → ℝ => (dotVec u x) ^ q) (stdGaussMeasure d) ∧
+    ∫ x : Fin d → ℝ, (dotVec u x) ^ q ∂stdGaussMeasure d =
+      if Even q then (sqNormVec u) ^ (q / 2) * (oddDoubleFact (q / 2) : ℝ) else 0
+
+theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : Fin d → ℝ) :
+    Integrable (fun x : Fin d → ℝ => (dotVec u x) ^ q * (dotVec v x) ^ q) (stdGaussMeasure d) ∧
+    ∫ x : Fin d → ℝ, (dotVec u x) ^ q * (dotVec v x) ^ q ∂stdGaussMeasure d =
+      ∑ t ∈ Finset.range (q / 2 + 1),
+        (q.choose (2 * t) : ℝ) * (oddDoubleFact (q - t) : ℝ) * (oddDoubleFact t : ℝ) *
+          (dotVec u v) ^ (q - 2 * t) *
+          (sqNormVec u * sqNormVec v - (dotVec u v) ^ 2) ^ t
+
+theorem powActMultiPopMeanGrad_eq {m d p : ℕ} (hd : 1 ≤ d) (_hp : 1 ≤ p)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (k : Fin d) :
+    powActMultiPopMeanGrad p a W k =
+      if Even (p - 1) then
+        ((oddDoubleFact ((p - 1) / 2) : ℝ) / (Nat.factorial (p - 1) : ℝ)) *
+          ∑ j : Fin m, a j * (sqNormVec (rowVec W j)) ^ ((p - 1) / 2) * W j k
+      else 0
+
+theorem powActMultiPopAGOP_eq_sum {m d p : ℕ} (hd : 1 ≤ d)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (k₁ k₂ : Fin d) :
+    powActMultiPopAGOP p a W k₁ k₂ =
+      ((Nat.factorial (p - 1) : ℝ) ^ 2)⁻¹ *
+      ∑ j : Fin m, ∑ l : Fin m,
+        a j * a l * W j k₁ * W l k₂ *
+        ∑ t ∈ Finset.range ((p - 1) / 2 + 1),
+          ((p - 1).choose (2 * t) : ℝ) * (oddDoubleFact (p - 1 - t) : ℝ) * (oddDoubleFact t : ℝ) *
+            (dotVec (rowVec W j) (rowVec W l)) ^ (p - 1 - 2 * t) *
+            (sqNormVec (rowVec W j) * sqNormVec (rowVec W l) -
+              (dotVec (rowVec W j) (rowVec W l)) ^ 2) ^ t
+
+theorem powActMulti_quad_popAGOP_eq {m d : ℕ} (hd : 1 ≤ d)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) :
+    powActMultiPopAGOP 2 a W = Wᵀ * (Matrix.diagonal a * (W * Wᵀ) * Matrix.diagonal a) * W
+
+theorem powActMulti_cubic_popAGOP_eq {m d : ℕ} (hd : 1 ≤ d)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) :
+    powActMultiPopAGOP 3 a W =
+      rank1Mat (powActMultiPopMeanGrad 3 a W) +
+      (1 / 2 : ℝ) • Matrix.of fun k₁ k₂ =>
+        ∑ j : Fin m, ∑ l : Fin m,
+          a j * a l * (dotVec (rowVec W j) (rowVec W l)) ^ 2 * W j k₁ * W l k₂
+
+theorem featGram_pow_of_orth {m d : ℕ} (W : Matrix (Fin m) (Fin d) ℝ)
+    (horth : ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → dotVec (rowVec W j₁) (rowVec W j₂) = 0) :
+    ∀ n : ℕ, 1 ≤ n →
+      (featGram W) ^ n = ∑ j : Fin m, (sqNormVec (rowVec W j)) ^ (n - 1) • rank1Mat (rowVec W j)
+
+theorem powActMulti_orth_bal_popAGOP_even {m d p : ℕ} (hd : 1 ≤ d) (hp : 1 ≤ p)
+    (heven : Even p) (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
+    (horth : ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → dotVec (rowVec W j₁) (rowVec W j₂) = 0)
+    (hbal : ∀ j : Fin m, degImb p a W j = 0) :
+    powActMultiPopMeanGrad p a W = 0 ∧
+    powActMultiPopAGOP p a W =
+      ((oddDoubleFact (p - 1) : ℝ) / ((p : ℝ) * ((Nat.factorial (p - 1) : ℝ) ^ 2))) •
+        ((featGram W) ^ (p + 1)) ∧
+    powActMultiPopGradCov p a W = powActMultiPopAGOP p a W
+
+theorem powActMulti_orth_bal_popGradCov_odd {m d p : ℕ} (hd : 1 ≤ d) (hp : 1 ≤ p)
+    (hodd : Odd p) (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
+    (horth : ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → dotVec (rowVec W j₁) (rowVec W j₂) = 0)
+    (hbal : ∀ j : Fin m, degImb p a W j = 0) :
+    powActMultiPopGradCov p a W =
+      (((oddDoubleFact (p - 1) : ℝ) - (oddDoubleFact ((p - 1) / 2) : ℝ) ^ 2) /
+        ((p : ℝ) * ((Nat.factorial (p - 1) : ℝ) ^ 2))) •
+      ((featGram W) ^ (p + 1))
+
+theorem m54_multi_neuron_degree_p_witness :
+    let W3 : Matrix (Fin 2) (Fin 2) ℝ := ![![Real.sqrt 3, 0], ![0, Real.sqrt 3]]
+    let W4 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 0], ![0, 2]]
+    (powActMultiPopGradCov 3 ![1, 1] W3 = (1 / 6 : ℝ) • ((featGram W3) ^ 4) ∧
+      powActMultiPopGradCov 3 ![1, 1] W3 0 0 = 27 / 2 ∧
+      powActMultiPopAGOP 3 ![1, 1] W3 0 1 = 27 / 4 ∧
+      powActMultiPopAGOP 3 ![1, 1] W3 ≠ (1 / 4 : ℝ) • ((featGram W3) ^ 4)) ∧
+    (powActMultiPopGradCov 3 ![1, -1] W3 = (1 / 6 : ℝ) • ((featGram W3) ^ 4) ∧
+      powActMultiPopAGOP 3 ![1, -1] W3 0 1 = -(27 / 4)) ∧
+    (powActMultiPopMeanGrad 4 ![1, 1] W4 = 0 ∧
+      powActMultiPopAGOP 4 ![1, 1] W4 = (5 / 48 : ℝ) • ((featGram W4) ^ 5) ∧
+      powActMultiPopAGOP 4 ![1, 1] W4 0 0 = 320 / 3 ∧
+      powActMultiPopAGOP 4 ![1, 1] W4 0 1 = 0)
+
+```
 
 ### `A61` — A61 (`A-5` | General Top-`k` & Sign-Update Upgrade of `A60`): — Sharp `0 < γ < β` Global Convergence of Sign-Update Top-1 MoE, — General Top-`k` (`1 ≤ k < E`) Optimal-Transport Dua
 *File*: `TheoryLab/NNSubRiemannian/A61TopKOTAndSignMoEPhaseTransition.lean` (1706 lines | 12 theorems, 10 lemmas, 10 defs)
@@ -757,132 +848,5 @@ theorem a60_multi_expert_bias_bal_witness :
     (∀ (γ : ℝ) (b : Fin 4 → ℝ),
       ∑ e : Fin 4, signBiasStep γ (fun _ : Fin 4 => (0 : Fin 4)) b e =
         ∑ e : Fin 4, b e + 2 * γ)
-
-```
-
-### `O64` — O64 (`O-5` × `O-3` | `O61 × O62 × O63`): — Stochastic Kingma–Ba Bias-Corrected `AdamW`: Unconditional `β₁ = β₂` Box Invariance, — `expProd` Last-Iterate Variance–Bias Decomposition
-*File*: `TheoryLab/NNSubRiemannian/O64StochasticBiasCorrectedAdamW.lean` (1476 lines | 6 theorems, 4 lemmas, 1 defs)
-
-**Definitions**: `bcAdamWStochTraj`
-
-```lean
-theorem one_sub_bcGamma_le {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) (t : ℕ) :
-    1 - bcGamma β t ≤ (1 - β) + 1 / ((t : ℝ) + 1)
-
-theorem bcAdamWStoch_equal_beta_box_invariant {d : ℕ} {Ω : Type*} {T : ℕ}
-    {β η lam εa Gs R : ℝ}
-    (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hlam : 0 < lam) (hεa : 0 < εa) (hGs : 0 ≤ Gs)
-    (hη0 : 0 < η) (hη_lam : η * lam ≤ 1)
-    {gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ} {w₀ : Fin d → ℝ}
-    (hw₀ : ∀ i, |w₀ i| ≤ R) (hR_gs : Gs / (lam * (Gs + εa)) ≤ R)
-    (hg_bd : ∀ t w j, (∀ i, |w i| ≤ R) → ∀ i, |gSt t w j i| ≤ Gs)
-    (ω : Fin T → Ω) :
-    let tr := bcAdamWStochTraj β β η lam εa gSt w₀ ω
-    ∀ t ≤ T, ∀ i,
-      |(tr t).w i| ≤ R ∧
-      |bcMHat β tr t i| ≤ Gs ∧
-      0 ≤ bcVHat β tr t i ∧ bcVHat β tr t i ≤ Gs ^ 2
-
-theorem bcAdamWStoch_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
-    {p : Ω → ℝ} (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑ j : Ω, p j = 1)
-    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
-    {ξ : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ}
-    {β lam εa G Gs Lg μ ΦStar σ R η : ℝ} {w₀ : Fin d → ℝ}
-    (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hlam : 0 < lam) (hεa : 0 < εa)
-    (hG : 0 ≤ G) (hGs : 0 ≤ Gs) (hLg : 0 ≤ Lg) (hμ : 0 < μ) (hσ : 0 ≤ σ)
-    (hR_nn : 0 ≤ R) (hR_lt : R < 1 / lam)
-    (hw₀ : ∀ i, |w₀ i| ≤ R) (hR_gs : Gs / (lam * (Gs + εa)) ≤ R)
-    (hη_pos : 0 < η) (hη_lam : η * lam ≤ 1)
-    (hΦ_ge : ∀ w, (∀ i, |w i| ≤ R) → ΦStar ≤ adamwObj L lam εa w)
-    (hL_smooth : ∀ w w', (∀ i, |w i| ≤ R) → (∀ i, |w' i| ≤ R) →
-      L w' ≤ L w + vecDot (g w) (w' - w) + (Lg / 2) * vecNormSq (w' - w))
-    (hg_bound : ∀ w, (∀ i, |w i| ≤ R) → ∀ i, |g w i| ≤ G)
-    (hg_lip : ∀ w w', (∀ i, |w i| ≤ R) → (∀ i, |w' i| ≤ R) →
-      vecNormSq (g w' - g w) ≤ Lg ^ 2 * vecNormSq (w' - w))
-    (hgs_bound : ∀ t w j, (∀ i, |w i| ≤ R) → ∀ i, |g w i + ξ t w j i| ≤ Gs)
-    (hξ_mean : ∀ t w i, ∑ j : Ω, p j * ξ t w j i = 0)
-    (hξ_var : ∀ t w, ∑ j : Ω, p j * vecNormSq (ξ t w j) ≤ σ ^ 2)
-    (hPL : ∀ w, (∀ i, |w i| ≤ R) →
-      2 * μ * (adamwObj L lam εa w - ΦStar) ≤ vecNormSq (adamwObjGrad g lam εa w)) :
-    let LPhi := Lg + εa * lam / (1 - lam * R) ^ 2
-    let Bpsi := εa * lam * R / (1 - lam * R)
-    let Gmax := max G Bpsi
-    let cpsi := εa / (Gmax + εa) ^ 2
-    let cs := εa ^ 3 / (Gmax + εa) ^ 2
-    let Kδ := 1 / cpsi + 1
-    let rm := 4 * η * Kδ / εa ^ 2
-    let rv := 4 * η * Kδ / εa ^ 4
-    let Am := 2 * rm / (1 - β)
-    let Av := 2 * rv / (1 - β)
-    let Cq := (12 * Kδ / (εa ^ 2 * (1 - β) ^ 2) +
-               96 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β) ^ 2)) * Lg ^ 2
-    let ρ := max (1 - η * μ * cpsi / 2) (1 - (1 - β) / 2)
-    let gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ := fun t w j => g w + ξ t w j
-    let tr : (Fin T → Ω) → ℕ → AdamWState d := bcAdamWStochTraj β β η lam εa gSt w₀
-    let errM : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
-      | 0 => 0
-      | n + 1 => bcMHat β (tr ω) (n + 1) - g (tr ω n).w
-    let errV : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
-      | 0 => 0
-      | n + 1 => bcVHat β (tr ω) (n + 1) - vecSq (g (tr ω n).w)
-    let qPrev : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
-      | 0 => 0
-      | n + 1 =>
-        if h : n < T then bcAdamWExecDirAt β β lam εa n (tr ω n) (gSt n (tr ω n).w (ω ⟨n, h⟩))
-        else 0
-    let F : (Fin T → Ω) → ℕ → ℝ := fun ω t =>
-      (adamwObj L lam εa (tr ω t).w - ΦStar) +
-      Am * vecNormSq (errM ω t) + Av * vecNormSq (errV ω t) + 2 * Cq * η ^ 3 * vecNormSq (qPrev ω t)
-    let Bnoise : ℕ → ℝ := fun s =>
-      (Am + rm) * (1 - bcGamma β s) ^ 2 * σ ^ 2 +
-      (Av + rv) * (2 * (1 - bcGamma β s) * σ ^ 4 +
-        (1 - bcGamma β s) ^ 2 * (Gs + G) ^ 2 * σ ^ 2)
-    η * LPhi ≤ min 1 (cs / 4) →
-    4 * Cq * η ^ 2 ≤ min (cs / 4) Kδ →
-    η * μ * cpsi ≤ 2 →
-    0 < ρ ∧ ρ < 1 ∧
-    (∀ ω, ∀ t ≤ T, ∀ i, |(tr ω t).w i| ≤ R) ∧
-    (∀ s < T, expProd p (fun ω => F ω (s + 1)) ≤ ρ * expProd p (fun ω => F ω s) + Bnoise s) ∧
-    (∀ s ≤ T, expProd p (fun ω => F ω s) ≤
-      ρ ^ s * (adamwObj L lam εa w₀ - ΦStar) +
-      ∑ k ∈ Finset.range s, ρ ^ (s - 1 - k) * Bnoise k) ∧
-    (∀ t₀ ≤ T, β ^ (t₀ + 1) ≤ 1 / 2 → η * μ * cpsi ≤ 1 - β →
-      expProd p (fun ω => adamwObj L lam εa (tr ω T).w - ΦStar) ≤
-        ρ ^ (T - t₀) * expProd p (fun ω => F ω t₀) +
-        (96 * Kδ / (μ * cpsi * εa ^ 2)) * (1 - β) * σ ^ 2 +
-        (96 * Kδ / (μ * cpsi * εa ^ 4)) * ((1 - β) * (Gs + G) ^ 2 * σ ^ 2 + σ ^ 4))
-
-theorem bcAdamWStoch_zero_beta_persistent_bias {η : ℝ} {T : ℕ}
-    (hη0 : 0 < η) (hη_hi : η ≤ 1 / 1000) (hT : 5 / η ≤ (T : ℝ)) :
-    let p : Fin 2 → ℝ := ![3 / 4, 1 / 4]
-    let ξ : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun _ _ j _ => ![1, -3] j
-    let gSt : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun _ w j i => w i + ξ 0 w j i
-    let tr := bcAdamWStochTraj (T := T) 0 0 η 1 1 gSt 0
-    expProd p (fun ω => (tr ω T).w 0) ≤ -(1 / 13 : ℝ) ∧
-    (1 / 338 : ℝ) ≤ expProd p (fun ω => (1 / 2 : ℝ) * (tr ω T).w 0 ^ 2)
-
-theorem bcAdamWStoch_symmetric_noise_fixed_point_shift :
-    let Fdet : ℝ → ℝ := fun w => w + (w - 1) / (|w - 1| + 1)
-    let Fsig : ℝ → ℝ := fun w => w + (w - 1) / (Real.sqrt ((w - 1) ^ 2 + 9) + 1)
-    (∃ w0 ∈ Ioo (1 / 3 : ℝ) (1 / 2), Fdet w0 = 0) ∧
-    (∃ ws ∈ Ioo (0 : ℝ) (1 / 4), Fsig ws = 0) ∧
-    (∀ w0 ws : ℝ, w0 ∈ Ioo (1 / 3 : ℝ) (1 / 2) → ws ∈ Ioo (0 : ℝ) (1 / 4) →
-      1 / 12 < w0 - ws)
-
-theorem o64_stoch_bc_adamw_witness :
-    let p : Fin 2 → ℝ := ![3 / 4, 1 / 4]
-    let L : (Fin 1 → ℝ) → ℝ := fun w => (1 / 2 : ℝ) * w 0 ^ 2
-    let g : (Fin 1 → ℝ) → Fin 1 → ℝ := fun w i => w i
-    let ξ : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun _ _ j _ => ![1, -3] j
-    let gSt : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun t w j => g w + ξ t w j
-    let trHalf := bcAdamWStochTraj (T := 100) (1 / 2) (1 / 2) (1 / 10000) 1 1 gSt 0
-    let trZero := bcAdamWStochTraj (T := 5000) 0 0 (1 / 1000) 1 1 gSt 0
-    (∀ ω, ∀ t ≤ 100, |(trHalf ω t).w 0| ≤ 4 / 5) ∧
-    (expProd p (fun ω => (trZero ω 5000).w 0) ≤ -(1 / 13 : ℝ) ∧
-      (1 / 338 : ℝ) ≤ expProd p (fun ω => L ((trZero ω 5000).w))) ∧
-    (∃ w0 ∈ Ioo (1 / 3 : ℝ) (1 / 2), ∃ ws ∈ Ioo (0 : ℝ) (1 / 4),
-      w0 + (w0 - 1) / (|w0 - 1| + 1) = 0 ∧
-      ws + (ws - 1) / (Real.sqrt ((ws - 1) ^ 2 + 9) + 1) = 0 ∧
-      1 / 12 < w0 - ws)
 
 ```

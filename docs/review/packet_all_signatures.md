@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `88d7797`, committed `2027-01-02 10:29:35 +0000`)
-- **Generated**: `2027-01-02 10:35 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 375 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `375` Lean files (`406,875` lines), **`2792`** public `theorem` declarations, **`2030`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `13bbad2`, committed `2027-01-02 10:45:57 +0000`)
+- **Generated**: `2027-01-02 10:51 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 376 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `376` Lean files (`408,023` lines), **`2802`** public `theorem` declarations, **`2031`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=61 (Architecture) | `O`=69 (Optimizers) | `D`=62 (Dynamics & Generalization) | `M`=58 (Macro Effective Theory) | Base=95
 
 ---
-## All 282 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 283 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -23952,7 +23952,7 @@ theorem d60_matrix_attn_mlp_witness :
 
 ```
 
-## === Pillar `M` (57 modules) ===
+## === Pillar `M` (58 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -29918,5 +29918,94 @@ theorem m53_degree_p_nfa_witness :
      powActPopAGOP 3 1 w = (1 / 4 : ℝ) • ((rank1Mat w) ^ 4) ∧
      powActPopAGOP 3 1 w 0 0 = 81 / 4 ∧
      ((rank1Mat w) ^ 2) 0 0 = 9)
+
+```
+
+### `M54` — M54 (`M-2` | Multi-Neuron Upgrade of `M53`): — Exact Arbitrary-`(m, d, p)` Gaussian Population `AGOP`, — Odd-Degree Mean-Gradient Cross-Term Obstruction, and — Universal Centered-D
+*File*: `TheoryLab/NNSubRiemannian/M54MultiNeuronDegreePPopAGOP.lean` (1148 lines | 10 theorems, 1 lemmas, 4 defs)
+
+```lean
+theorem integral_stdGauss_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u : Fin d → ℝ) :
+    Integrable (fun x : Fin d → ℝ => (dotVec u x) ^ q) (stdGaussMeasure d) ∧
+    ∫ x : Fin d → ℝ, (dotVec u x) ^ q ∂stdGaussMeasure d =
+      if Even q then (sqNormVec u) ^ (q / 2) * (oddDoubleFact (q / 2) : ℝ) else 0
+
+theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : Fin d → ℝ) :
+    Integrable (fun x : Fin d → ℝ => (dotVec u x) ^ q * (dotVec v x) ^ q) (stdGaussMeasure d) ∧
+    ∫ x : Fin d → ℝ, (dotVec u x) ^ q * (dotVec v x) ^ q ∂stdGaussMeasure d =
+      ∑ t ∈ Finset.range (q / 2 + 1),
+        (q.choose (2 * t) : ℝ) * (oddDoubleFact (q - t) : ℝ) * (oddDoubleFact t : ℝ) *
+          (dotVec u v) ^ (q - 2 * t) *
+          (sqNormVec u * sqNormVec v - (dotVec u v) ^ 2) ^ t
+
+theorem powActMultiPopMeanGrad_eq {m d p : ℕ} (hd : 1 ≤ d) (_hp : 1 ≤ p)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (k : Fin d) :
+    powActMultiPopMeanGrad p a W k =
+      if Even (p - 1) then
+        ((oddDoubleFact ((p - 1) / 2) : ℝ) / (Nat.factorial (p - 1) : ℝ)) *
+          ∑ j : Fin m, a j * (sqNormVec (rowVec W j)) ^ ((p - 1) / 2) * W j k
+      else 0
+
+theorem powActMultiPopAGOP_eq_sum {m d p : ℕ} (hd : 1 ≤ d)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (k₁ k₂ : Fin d) :
+    powActMultiPopAGOP p a W k₁ k₂ =
+      ((Nat.factorial (p - 1) : ℝ) ^ 2)⁻¹ *
+      ∑ j : Fin m, ∑ l : Fin m,
+        a j * a l * W j k₁ * W l k₂ *
+        ∑ t ∈ Finset.range ((p - 1) / 2 + 1),
+          ((p - 1).choose (2 * t) : ℝ) * (oddDoubleFact (p - 1 - t) : ℝ) * (oddDoubleFact t : ℝ) *
+            (dotVec (rowVec W j) (rowVec W l)) ^ (p - 1 - 2 * t) *
+            (sqNormVec (rowVec W j) * sqNormVec (rowVec W l) -
+              (dotVec (rowVec W j) (rowVec W l)) ^ 2) ^ t
+
+theorem powActMulti_quad_popAGOP_eq {m d : ℕ} (hd : 1 ≤ d)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) :
+    powActMultiPopAGOP 2 a W = Wᵀ * (Matrix.diagonal a * (W * Wᵀ) * Matrix.diagonal a) * W
+
+theorem powActMulti_cubic_popAGOP_eq {m d : ℕ} (hd : 1 ≤ d)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) :
+    powActMultiPopAGOP 3 a W =
+      rank1Mat (powActMultiPopMeanGrad 3 a W) +
+      (1 / 2 : ℝ) • Matrix.of fun k₁ k₂ =>
+        ∑ j : Fin m, ∑ l : Fin m,
+          a j * a l * (dotVec (rowVec W j) (rowVec W l)) ^ 2 * W j k₁ * W l k₂
+
+theorem featGram_pow_of_orth {m d : ℕ} (W : Matrix (Fin m) (Fin d) ℝ)
+    (horth : ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → dotVec (rowVec W j₁) (rowVec W j₂) = 0) :
+    ∀ n : ℕ, 1 ≤ n →
+      (featGram W) ^ n = ∑ j : Fin m, (sqNormVec (rowVec W j)) ^ (n - 1) • rank1Mat (rowVec W j)
+
+theorem powActMulti_orth_bal_popAGOP_even {m d p : ℕ} (hd : 1 ≤ d) (hp : 1 ≤ p)
+    (heven : Even p) (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
+    (horth : ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → dotVec (rowVec W j₁) (rowVec W j₂) = 0)
+    (hbal : ∀ j : Fin m, degImb p a W j = 0) :
+    powActMultiPopMeanGrad p a W = 0 ∧
+    powActMultiPopAGOP p a W =
+      ((oddDoubleFact (p - 1) : ℝ) / ((p : ℝ) * ((Nat.factorial (p - 1) : ℝ) ^ 2))) •
+        ((featGram W) ^ (p + 1)) ∧
+    powActMultiPopGradCov p a W = powActMultiPopAGOP p a W
+
+theorem powActMulti_orth_bal_popGradCov_odd {m d p : ℕ} (hd : 1 ≤ d) (hp : 1 ≤ p)
+    (hodd : Odd p) (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ)
+    (horth : ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → dotVec (rowVec W j₁) (rowVec W j₂) = 0)
+    (hbal : ∀ j : Fin m, degImb p a W j = 0) :
+    powActMultiPopGradCov p a W =
+      (((oddDoubleFact (p - 1) : ℝ) - (oddDoubleFact ((p - 1) / 2) : ℝ) ^ 2) /
+        ((p : ℝ) * ((Nat.factorial (p - 1) : ℝ) ^ 2))) •
+      ((featGram W) ^ (p + 1))
+
+theorem m54_multi_neuron_degree_p_witness :
+    let W3 : Matrix (Fin 2) (Fin 2) ℝ := ![![Real.sqrt 3, 0], ![0, Real.sqrt 3]]
+    let W4 : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 0], ![0, 2]]
+    (powActMultiPopGradCov 3 ![1, 1] W3 = (1 / 6 : ℝ) • ((featGram W3) ^ 4) ∧
+      powActMultiPopGradCov 3 ![1, 1] W3 0 0 = 27 / 2 ∧
+      powActMultiPopAGOP 3 ![1, 1] W3 0 1 = 27 / 4 ∧
+      powActMultiPopAGOP 3 ![1, 1] W3 ≠ (1 / 4 : ℝ) • ((featGram W3) ^ 4)) ∧
+    (powActMultiPopGradCov 3 ![1, -1] W3 = (1 / 6 : ℝ) • ((featGram W3) ^ 4) ∧
+      powActMultiPopAGOP 3 ![1, -1] W3 0 1 = -(27 / 4)) ∧
+    (powActMultiPopMeanGrad 4 ![1, 1] W4 = 0 ∧
+      powActMultiPopAGOP 4 ![1, 1] W4 = (5 / 48 : ℝ) • ((featGram W4) ^ 5) ∧
+      powActMultiPopAGOP 4 ![1, 1] W4 0 0 = 320 / 3 ∧
+      powActMultiPopAGOP 4 ![1, 1] W4 0 1 = 0)
 
 ```
