@@ -224,6 +224,7 @@ lemma adamwObj_strongly_convex_of_convex {d : ℕ}
   have hdot : ∑ i : Fin d, (g w i + adamwPsiDeriv lam εa (w i)) * (w' - w) i =
       ∑ i : Fin d, g w i * (w' - w) i + ∑ i : Fin d, adamwPsiDeriv lam εa (w i) * (w' i - w i) := by
     rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun i _ => by simp [Pi.sub_apply]; ring
+  simp only [Pi.sub_apply] at h1 hdot ⊢
   rw [hdot]; linarith
 
 /-! ### 2. Box-Local `μ`-PL Last-Iterate Linear Convergence of Bias-Corrected `AdamW` -/
@@ -558,12 +559,16 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
                   linarith [hg_bound w hw_R' i])
               rw [show ((gPrev s i) ^ 2 - (gt i) ^ 2) ^ 2 = |gPrev s i + gt i| ^ 2 * (gPrev s i - gt i) ^ 2
                 by rw [sq_abs]; ring]
-              have := pow_le_pow_left₀ (abs_nonneg _) hsum_le 2
-              nlinarith [sq_nonneg (gPrev s i - gt i)]
+              have hpow := pow_le_pow_left₀ (abs_nonneg _) hsum_le 2
+              calc |gPrev s i + gt i| ^ 2 * (gPrev s i - gt i) ^ 2
+                  ≤ (2 * G) ^ 2 * (gPrev s i - gt i) ^ 2 :=
+                    mul_le_mul_of_nonneg_right hpow (sq_nonneg _)
+                _ = 4 * G ^ 2 * (gPrev s i - gt i) ^ 2 := by ring
             have htot : vecNormSq (vecSq (gPrev s) - vecSq gt) ≤
                 4 * G ^ 2 * Lg ^ 2 * η ^ 2 * vecNormSq (qPrev s) :=
-              le_trans hsq_lip (by linarith [mul_le_mul_of_nonneg_left hgl (show 0 ≤ 4 * G ^ 2 by positivity)])
-            linarith [mul_le_mul_of_nonneg_left htot (show 0 ≤ 2 / (1 - β₂) by positivity)]
+              hsq_lip.trans ((mul_le_mul_of_nonneg_left hgl (by positivity : 0 ≤ 4 * G ^ 2)).trans_eq (by ring))
+            have hmul := mul_le_mul_of_nonneg_left htot (by positivity : 0 ≤ 2 / (1 - β₂))
+            linarith only [h1, hmul]
           have hAm_cancel : Am * (1 - β₁) = 6 * η * Kδ / εa ^ 2 := by simp only [Am]; field_simp [h1β₁.ne']
           have hAv_cancel : Av * (1 - β₂) = 6 * η * Kδ / εa ^ 4 := by simp only [Av]; field_simp [h1β₂.ne']
           have hCq_cancel : Am * (2 / (1 - β₁)) * (Lg ^ 2 * η ^ 2) +
@@ -618,7 +623,7 @@ theorem bcAdamW_last_iterate_linear_conv {d : ℕ}
             linarith
           have hα_q : α * (Cq * η ^ 3) ≤ Cq * η ^ 3 := by
             have h : α ≤ 1 := (min_le_right _ _).trans (min_le_right _ _)
-            nlinarith [mul_nonneg hCq_nn (pow_nonneg hη_pos.le 3)]
+            exact (mul_le_mul_of_nonneg_right h (mul_nonneg hCq_nn (pow_nonneg hη_pos.le 3))).trans_eq (one_mul _)
           have hE_raw : (adamwObj L lam εa w' - ΦStar) + (1 + α) * X (s + 1) ≤
               (adamwObj L lam εa w - ΦStar) - (η * cpsi / 4) * vecNormSq gPhi + X s := by
             have hq_next : qPrev (s + 1) = qDir := rfl
@@ -968,13 +973,15 @@ theorem o63_last_iterate_linear_witness :
         have hwi : |w i| < 1 / (1 / 2 : ℝ) := by
           have h := lt_of_le_of_lt (abs_le.mpr (hw i (Set.mem_univ i))) hR0_lt2
           norm_num; exact h
-        exact ((hasDerivAt_adamwPsi (by norm_num : (0 : ℝ) < 1 / 2) one_pos hwi).continuousAt.comp
-          (continuous_apply i).continuousAt).continuousWithinAt
-    have hne : (Set.pi Set.univ fun _ : Fin 2 => Icc (-R0) R0).Nonempty := ⟨0, fun _ _ => ⟨by linarith, by linarith⟩⟩
+        exact (ContinuousAt.comp (g := fun p : Fin 2 → ℝ => p i)
+          (hasDerivAt_adamwPsi (by norm_num : (0 : ℝ) < 1 / 2) one_pos hwi).continuousAt
+          (continuousAt_apply i w)).continuousWithinAt
+    have hne : (Set.pi Set.univ fun _ : Fin 2 => Icc (-R0) R0).Nonempty :=
+      ⟨0, fun _ _ => ⟨by simp; linarith, by simp; linarith⟩⟩
     obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
     have hwS_R0 : ∀ i, |wStar i| < R0 := fun i => by
       have hmin0 : adamwObj L (1 / 2) 1 wStar ≤ adamwObj L (1 / 2) 1 0 :=
-        hwS_min (fun _ _ => ⟨by linarith, by linarith⟩)
+        hwS_min (fun _ _ => ⟨by simp; linarith, by simp; linarith⟩)
       have hpsi_le : adamwPsi (1 / 2) 1 (wStar i) ≤ adamwObj L (1 / 2) 1 wStar := by
         have := Finset.single_le_sum (fun j _ => adamwPsi_nonneg (by norm_num : (0 : ℝ) < 1 / 2) one_pos
           (by norm_num; exact lt_of_le_of_lt (abs_le.mpr (hwS_mem j (Set.mem_univ j))) hR0_lt2)) (Finset.mem_univ i)
@@ -1001,17 +1008,19 @@ theorem o63_last_iterate_linear_witness :
           (adamwObjGrad g (1 / 2) 1 wStar i) (wStar i) := by
         have hL_d : HasDerivAt (fun s => L (Function.update wStar i s)) (g wStar i) (wStar i) := by
           fin_cases i
-          · have : (fun s => L (Function.update wStar 0 s)) =
+          · change HasDerivAt (fun s => L (Function.update wStar 0 s)) (g wStar 0) (wStar 0)
+            have heq : (fun s => L (Function.update wStar 0 s)) =
                 fun s => (1 / 2 : ℝ) * ((2 * s + wStar 1 - 3) ^ 2 + (s + wStar 1 - 1) ^ 2) := by
               ext s; simp [L]
-            rw [this]
+            rw [heq]
             have h1 := (((hasDerivAt_id (wStar 0)).const_mul 2).add_const (wStar 1 - 3)).pow 2
             have h2 := ((hasDerivAt_id (wStar 0)).add_const (wStar 1 - 1)).pow 2
             exact ((h1.add h2).const_mul (1 / 2)).congr_deriv (by dsimp only [g]; norm_num; ring)
-          · have : (fun s => L (Function.update wStar 1 s)) =
+          · change HasDerivAt (fun s => L (Function.update wStar 1 s)) (g wStar 1) (wStar 1)
+            have heq : (fun s => L (Function.update wStar 1 s)) =
                 fun s => (1 / 2 : ℝ) * ((2 * wStar 0 + s - 3) ^ 2 + (wStar 0 + s - 1) ^ 2) := by
               ext s; simp [L]
-            rw [this]
+            rw [heq]
             have h1 := ((hasDerivAt_id (wStar 1)).const_add (2 * wStar 0 - 3)).pow 2
             have h2 := ((hasDerivAt_id (wStar 1)).const_add (wStar 0 - 1)).pow 2
             exact ((h1.add h2).const_mul (1 / 2)).congr_deriv (by dsimp only [g]; norm_num; ring)
@@ -1034,7 +1043,7 @@ theorem o63_last_iterate_linear_witness :
     have hsc := adamwObj_strongly_convex_of_convex (by norm_num : (0 : ℝ) < 1 / 2) one_pos hconv
     obtain ⟨hmin, hqg, hpl⟩ := adamwObj_pl_and_qg_of_strongly_convex (μ := 1 / 2) (by norm_num)
       (by simpa [show (1 : ℝ) * (1 / 2) = 1 / 2 by norm_num] using hsc)
-      (by norm_num; exact hwS_lt2) hstat
+      (fun i => by norm_num; exact hwS_lt2 i) hstat
     have hbox : (let R := adamwBarrierRadius (1 / 2) 1 (adamwObj L (1 / 2) 1 0 + 1)
        let R' := (R + 1 / (1 / 2 : ℝ)) / 2
        (∀ w w', (∀ i, |w i| ≤ R') → (∀ i, |w' i| ≤ R') →
@@ -1049,9 +1058,9 @@ theorem o63_last_iterate_linear_witness :
       · have h0 : |w 0| ≤ 2 := (hw 0).trans (by dsimp only [R0] at hR0_lt2 ⊢; linarith)
         have h1 : |w 1| ≤ 2 := (hw 1).trans (by dsimp only [R0] at hR0_lt2 ⊢; linarith)
         fin_cases i
-        · dsimp only [g]; simp only [Matrix.cons_val_zero]
+        · change |5 * w 0 + 3 * w 1 - 7| ≤ 23
           rw [abs_le] at h0 h1 ⊢; constructor <;> linarith
-        · dsimp only [g]; simp only [Matrix.cons_val_one, Matrix.head_cons]
+        · change |3 * w 0 + 2 * w 1 - 4| ≤ 23
           rw [abs_le] at h0 h1 ⊢; constructor <;> linarith
       · dsimp only [g, vecNormSq]; simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.sub_apply]
         nlinarith [sq_nonneg (w' 0 - w 0), sq_nonneg (w' 1 - w 1), sq_nonneg ((w' 0 - w 0) - (w' 1 - w 1))]
@@ -1059,8 +1068,9 @@ theorem o63_last_iterate_linear_witness :
       pick_η (lam := 1 / 2) (εa := 1) (G := 23) (Lg := 8) (μ := 1 / 2)
         (by norm_num) one_pos (by norm_num) (by norm_num) (by norm_num)
         (fun w _ => hL0 w) hmin hqg hpl hbox
-    exact ⟨wStar, η, ρ, hwS_lt2, hstat, hη0, hρ0, hρ1, by simpa using hw_lt,
-      by simpa [show (2 : ℝ) / (1 / 2) = 4 by norm_num] using hw_sq, hw_tend⟩
+    exact ⟨wStar, η, ρ, hwS_lt2, hstat, hη0, hρ0, hρ1,
+      fun t i => by have := hw_lt t i; norm_num at this; exact this,
+      fun t => (hw_sq t).trans_eq (by norm_num), hw_tend⟩
   -- Witness 2: Truly non-convex 1D loss `L(w) = 1 + ½ w₀² + ½ sin(2 w₀)` (`L''(π/4) = -1 < 0`)
   have hwit2 :
       let L : (Fin 1 → ℝ) → ℝ := fun w => 1 + (1 / 2 : ℝ) * w 0 ^ 2 + (1 / 2 : ℝ) * Real.sin (2 * w 0)
@@ -1078,7 +1088,7 @@ theorem o63_last_iterate_linear_witness :
       have hd : HasDerivAt (fun z : ℝ => z + Real.cos (2 * z)) (1 - 2 * Real.sin (2 * (Real.pi / 4))) (Real.pi / 4) := by
         have h1 := (Real.hasDerivAt_cos (2 * (Real.pi / 4))).comp (Real.pi / 4)
           ((hasDerivAt_id (Real.pi / 4)).const_mul 2)
-        exact ((hasDerivAt_id (Real.pi / 4)).add h1).congr_deriv (by simp only [id_eq]; ring)
+        exact ((hasDerivAt_id (Real.pi / 4)).add h1).congr_deriv (by ring)
       rw [hd.deriv, show (2 : ℝ) * (Real.pi / 4) = Real.pi / 2 by ring, Real.sin_pi_div_two]; norm_num
     have hL0 : ∀ w : Fin 1 → ℝ, 0 ≤ L w := fun w => by
       dsimp only [L]; nlinarith [sq_nonneg (w 0), Real.neg_one_le_sin (2 * w 0)]
@@ -1093,7 +1103,7 @@ theorem o63_last_iterate_linear_witness :
           monotone_of_deriv_nonneg (by fun_prop) fun z => by
             have hd : HasDerivAt (fun t : ℝ => 2 * t + Real.cos (2 * t)) (2 - 2 * Real.sin (2 * z)) z := by
               have h1 := (Real.hasDerivAt_cos (2 * z)).comp z ((hasDerivAt_id z).const_mul 2)
-              exact (((hasDerivAt_id z).const_mul 2).add h1).congr_deriv (by simp only [id_eq]; ring)
+              exact (((hasDerivAt_id z).const_mul 2).add h1).congr_deriv (by ring)
             rw [hd.deriv]; linarith [Real.sin_le_one (2 * z)]
         linarith [hmono hab]
       set φ : ℝ → ℝ := fun z =>
@@ -1112,12 +1122,12 @@ theorem o63_last_iterate_linear_witness :
           monotoneOn_of_deriv_nonneg (convex_Icc x y) (fun z _ => (hφd z).continuousAt.continuousWithinAt)
             (fun z _ => (hφd z).differentiableAt.differentiableWithinAt)
             (fun z hz => by rw [(hφd z).deriv]; linarith [hg_lip1 x z (interior_subset hz).1])
-        have := hm ⟨le_rfl, hxy⟩ ⟨hxy, le_rfl⟩ hxy; simp only [φ, sub_self, mul_zero, add_zero] at this; linarith
+        have := hm ⟨le_rfl, hxy⟩ ⟨hxy, le_rfl⟩ hxy; simp only [φ, sub_self, mul_zero] at this; linarith
       · have ha : AntitoneOn φ (Icc y x) :=
           antitoneOn_of_deriv_nonpos (convex_Icc y x) (fun z _ => (hφd z).continuousAt.continuousWithinAt)
             (fun z _ => (hφd z).differentiableAt.differentiableWithinAt)
             (fun z hz => by rw [(hφd z).deriv]; linarith [hg_lip1 z x (interior_subset hz).2])
-        have := ha ⟨le_rfl, hyx⟩ ⟨hyx, le_rfl⟩ hyx; simp only [φ, sub_self, mul_zero, add_zero] at this; linarith
+        have := ha ⟨le_rfl, hyx⟩ ⟨hyx, le_rfl⟩ hyx; simp only [φ, sub_self, mul_zero] at this; linarith
     have hsc : ∀ w w' : Fin 1 → ℝ, (∀ i, |w i| < 1 / 1) → (∀ i, |w' i| < 1 / 1) →
         adamwObj L 1 2 w + vecDot (adamwObjGrad g 1 2 w) (w' - w) +
           (1 / 2 : ℝ) * vecNormSq (w' - w) ≤ adamwObj L 1 2 w' := fun w w' hw hw' => by
@@ -1142,11 +1152,14 @@ theorem o63_last_iterate_linear_witness :
         fun_prop
       · intro w hw
         have hwi : |w i| < 1 / 1 := lt_of_le_of_lt (abs_le.mpr (hw i (Set.mem_univ i))) (by norm_num; exact hR0_lt1)
-        exact ((hasDerivAt_adamwPsi one_pos (by norm_num : (0 : ℝ) < 2) hwi).continuousAt.comp
-          (continuous_apply i).continuousAt).continuousWithinAt
-    obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn ⟨0, fun _ _ => ⟨by linarith, by linarith⟩⟩ hcont
+        exact (ContinuousAt.comp (g := fun p : Fin 1 → ℝ => p i)
+          (hasDerivAt_adamwPsi one_pos (by norm_num : (0 : ℝ) < 2) hwi).continuousAt
+          (continuousAt_apply i w)).continuousWithinAt
+    have hne : (Set.pi Set.univ fun _ : Fin 1 => Icc (-R0) R0).Nonempty :=
+      ⟨0, fun _ _ => ⟨by simp; linarith, by simp; linarith⟩⟩
+    obtain ⟨wStar, hwS_mem, hwS_min⟩ := hcomp.exists_isMinOn hne hcont
     have hwS_R0 : ∀ i : Fin 1, |wStar i| < R0 := fun i => by
-      have hmin0 := hwS_min (fun _ _ => ⟨by linarith, by linarith⟩)
+      have hmin0 := hwS_min (fun _ _ => ⟨by simp; linarith, by simp; linarith⟩)
       have hpsi_le : adamwPsi 1 2 (wStar i) ≤ adamwObj L 1 2 wStar := by
         simp only [adamwObj, Fin.sum_univ_one] at ⊢; fin_cases i; linarith [hL0 wStar]
       by_contra hge; push_neg at hge
@@ -1175,11 +1188,11 @@ theorem o63_last_iterate_linear_witness :
         rw [heq]; exact (hL_d.add hP_d).congr_deriv (by simp [adamwObjGrad, g]; norm_num; ring)
       exact hloc.hasDerivAt_eq_zero hd
     obtain ⟨hmin, hqg, hpl⟩ := adamwObj_pl_and_qg_of_strongly_convex (μ := 1) one_pos hsc
-      (by norm_num; exact hwS_lt1) hstat
+      (fun i => by norm_num; exact hwS_lt1 i) hstat
     have hg_lip3 : ∀ a b : ℝ, |(b + Real.cos (2 * b)) - (a + Real.cos (2 * a))| ≤ 3 * |b - a| :=
       fun a b => by
         have hd : ∀ z : ℝ, HasDerivAt (fun t : ℝ => t + Real.cos (2 * t)) (1 - 2 * Real.sin (2 * z)) z :=
-          fun z => ((hasDerivAt_id z).add ((Real.hasDerivAt_cos (2 * z)).comp z ((hasDerivAt_id z).const_mul 2))).congr_deriv (by simp only [id_eq]; ring)
+          fun z => ((hasDerivAt_id z).add ((Real.hasDerivAt_cos (2 * z)).comp z ((hasDerivAt_id z).const_mul 2))).congr_deriv (by ring)
         have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ)
           (fun z _ => (hd z).differentiableAt)
           (fun z _ => by
@@ -1217,7 +1230,7 @@ theorem o63_last_iterate_linear_witness :
                 rw [(hφd z).deriv]
                 have := (abs_le.mp (hg_lip3 x z)).2
                 rw [abs_of_nonneg (by linarith [(interior_subset hz).1])] at this; linarith)
-          have := hm ⟨le_rfl, hxy⟩ ⟨hxy, le_rfl⟩ hxy; simp only [φ, sub_self, mul_zero, add_zero] at this; linarith
+          have := hm ⟨le_rfl, hxy⟩ ⟨hxy, le_rfl⟩ hxy; simp only [φ, sub_self, mul_zero] at this; linarith
         · have ha : AntitoneOn φ (Icc y x) :=
             antitoneOn_of_deriv_nonpos (convex_Icc y x) (fun z _ => (hφd z).continuousAt.continuousWithinAt)
               (fun z _ => (hφd z).differentiableAt.differentiableWithinAt)
@@ -1225,7 +1238,7 @@ theorem o63_last_iterate_linear_witness :
                 rw [(hφd z).deriv]
                 have := (abs_le.mp (hg_lip3 z x)).2
                 rw [abs_of_nonneg (by linarith [(interior_subset hz).2])] at this; linarith)
-          have := ha ⟨le_rfl, hyx⟩ ⟨hyx, le_rfl⟩ hyx; simp only [φ, sub_self, mul_zero, add_zero] at this; linarith
+          have := ha ⟨le_rfl, hyx⟩ ⟨hyx, le_rfl⟩ hyx; simp only [φ, sub_self, mul_zero] at this; linarith
       · fin_cases i; dsimp only [g]
         have h0 : |w 0| ≤ 1 := (hw 0).trans (by dsimp only [R0] at hR0_lt1 ⊢; linarith)
         calc |w 0 + Real.cos (2 * w 0)| ≤ |w 0| + |Real.cos (2 * w 0)| := abs_add_le _ _
@@ -1239,7 +1252,7 @@ theorem o63_last_iterate_linear_witness :
         one_pos (by norm_num) (by norm_num) (by norm_num) one_pos
         (fun w _ => hL0 w) hmin hqg hpl hbox
     exact ⟨hnc, wStar, η, ρ, hwS_lt1, hstat, hη0, hρ0, hρ1,
-      by simpa using hw_sq, hw_tend⟩
+      fun t => (hw_sq t).trans_eq (by norm_num), hw_tend⟩
   -- Witness 3: Non-PL saddle counterexample
   have hwit3 := bcAdamW_non_pl_saddle_counterexample (β₁ := 1 / 2) (β₂ := 3 / 4) (η := 1 / 10)
   exact ⟨hwit1, hwit2, fun t => ⟨(hwit3.2.1 t).1, hwit3.2.2⟩⟩
