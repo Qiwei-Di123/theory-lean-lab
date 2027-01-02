@@ -732,7 +732,6 @@ theorem condSel_phase0_reaches_two_thirds {η c₀ : ℝ}
         rw [← Real.exp_nat_mul]; norm_num
       nlinarith [Real.exp_pos (23 / 30)]
     unfold condSelTubeRadius
-    rw [div_div, show (1 / 12 : ℝ) = 1 / 12 by rfl]
     exact one_div_le_one_div_of_le (by positivity) (by linarith only [he2])
   have hyT_bd : pT.1 ^ 2 * condSelAlpha pT.2 ≤ 1 + condSelTubeRadius pT.2 := by
     have hcT_le : pT.1 ^ 2 ≤ (19 / 12 : ℝ) * (31 / 30 : ℝ) ^ 2 := by
