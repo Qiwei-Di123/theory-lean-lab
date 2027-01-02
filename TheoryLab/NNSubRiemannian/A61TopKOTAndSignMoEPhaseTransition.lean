@@ -778,7 +778,7 @@ theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤
         split_ifs <;> linarith
     · simp only [hc0, ↓reduceIte]
       by_cases heq : c = e
-      · subst heq; simp [le_refl]
+      · subst heq; simp [show c ≠ 0 from fun h => hc0 (by rw [h]; rfl)]
       · rw [if_neg heq]
         by_cases hc1 : c.val = 1
         · simp only [hc1, ↓reduceIte]
@@ -804,7 +804,7 @@ theorem cluster_sign_moe_boundary_tie_two_cycle {E : ℕ} [NeZero E] (hE : 2 ≤
         split_ifs <;> linarith
     · simp only [hc1, ↓reduceIte]
       by_cases heq : c = e
-      · subst heq; simp [le_refl]
+      · subst heq; simp [hc1]
       · rw [if_neg heq]
         by_cases hc0 : c.val = 0
         · simp only [hc0, ↓reduceIte]
@@ -1470,7 +1470,7 @@ theorem cluster_topk_injective_imbalance_exact {E k : ℕ}
       by_cases h1 : i.val < k - 1
       · simp [h1, show ¬ k ≤ i.val by omega]
       · by_cases h2 : i.val = k - 1
-        · simp [h1, h2, show ¬ k ≤ k - 1 by omega]
+        · simp [h2, show ¬ k ≤ k - 1 by omega]
         · have h3 : k ≤ i.val := by omega
           simp [h1, h2, h3, i.isLt]
     simp_rw [hsplit]
@@ -1670,9 +1670,14 @@ theorem a61_topk_ot_and_sign_phase_transition_witness :
         (signBiasStep 1 (route x.1) x.1, clusterExpertStep 1 (route x.1) x.2)) =
         fun ⟨b, w⟩ => (signBiasStep 1 (route b) b, clusterExpertStep 1 (route b) w) := by
       funext ⟨b, w⟩; rfl
+    have hb_eq : (fun e : Fin 3 => if e = 0 then (0 : ℝ) else if e.val = 1 then 1 else 1 / 2) =
+        fun e : Fin 3 => if e.val = 0 then (0 : ℝ) else if e.val = 1 then 1 else 1 / 2 := by
+      funext e; by_cases he : e.val = 0
+      · simp [he, Fin.ext he]
+      · simp [he, show e ≠ 0 from fun h0 => he (by rw [h0]; rfl)]
     have h := (hres k).2.2.1
-    rw [hstep_eq] at h
-    norm_num at h; exact h
+    norm_num at h
+    rw [hb_eq, hstep_eq] at h; exact h
   · intro k
     have hb4 : (fun e : Fin 4 => if e.val = 0 then (0 : ℝ)
         else if e.val = 1 then 5 / 4 else 5 / 4 - 1 / 2) = bA4 := by
