@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "07ed368",
-  "commit_date": "2027-01-02 08:04:11 +0000",
-  "generated_at": "2027-01-02 08:11 UTC",
+  "commit_sha": "9269fd8",
+  "commit_date": "2027-01-02 08:26:59 +0000",
+  "generated_at": "2027-01-02 08:32 UTC",
   "integrity_passed": true,
-  "total_lean_files": 371,
-  "total_lines": 401308,
-  "total_theorems": 2744,
-  "total_lemmas": 2003,
+  "total_lean_files": 372,
+  "total_lines": 402375,
+  "total_theorems": 2762,
+  "total_lemmas": 2005,
   "pillar_counts": {
     "C": 6,
     "E": 25,
     "A": 60,
     "O": 68,
     "D": 61,
-    "M": 56
+    "M": 57
   },
   "recent_modules": [
+    {
+      "id": "M53",
+      "title": "M53 (`M-2` | `M05 × M31 × M36 × D48`): — Exact AGOP Dispersion Decomposition, Degree-`p` `1 : p` Neuron Balance Conservation, — Width-`m` Quadratic-Net `M₁³ = 2 AGOP` Law, Dynamic ",
+      "theorems": 18,
+      "file": "TheoryLab/NNSubRiemannian/M53DegreePNFAAndDispersion.lean"
+    },
     {
       "id": "A60",
       "title": "A60 (`A-5` | General `E`-Expert Upgrade of `A50`): — Optimal-Transport Dual Potential for Arbitrary Top-1 MoE Load Balancing, — Global All-`E` DeepSeek-V3 Proportional Bias-Balance",
@@ -71,26 +77,20 @@
       "title": "A58 (`A-4` | `A48 × A49 × A53 × A56 × A57`): — End-to-End Unconditional Coupled 2D `SwiGLU` Phase-0 (`s₀ = 0`) → Ridge-Tube Capture → — `1 - 1 / s_T³ < η * silu s_T` Near-EoS Sharp",
       "theorems": 7,
       "file": "TheoryLab/NNSubRiemannian/A58SwiGLUPhase0ToEoS.lean"
-    },
-    {
-      "id": "O62",
-      "title": "O62 (`O-5` × `O-3` | `O46 × O60`): — Kingma–Ba Bias-Corrected Stateful `AdamW`: Zero-Init-Bias Global Convergence on `RMSNorm_ε`, — `β₁ = β₂` Dimension-Free `(-1/λ, 1/λ)` Invarianc",
-      "theorems": 8,
-      "file": "TheoryLab/NNSubRiemannian/O62BiasCorrectedAdamW.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 234.8,
-      "est_tokens": 66758
+      "size_kb": 236.6,
+      "est_tokens": 67313
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 37.1,
-      "est_tokens": 10208
+      "size_kb": 39.6,
+      "est_tokens": 10956
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -119,8 +119,8 @@
     "pillar_M": {
       "filename": "packet_pillar_M.md",
       "rel_path": "docs/review/packet_pillar_M.md",
-      "size_kb": 324.0,
-      "est_tokens": 88145
+      "size_kb": 332.6,
+      "est_tokens": 90531
     },
     "core_CE": {
       "filename": "packet_core_CE.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1622.8,
-      "est_tokens": 442423
+      "size_kb": 1631.4,
+      "est_tokens": 444808
     }
   }
 }

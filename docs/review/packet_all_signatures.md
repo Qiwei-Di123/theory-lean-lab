@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `07ed368`, committed `2027-01-02 08:04:11 +0000`)
-- **Generated**: `2027-01-02 08:11 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 371 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `371` Lean files (`401,308` lines), **`2744`** public `theorem` declarations, **`2003`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9269fd8`, committed `2027-01-02 08:26:59 +0000`)
+- **Generated**: `2027-01-02 08:32 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 372 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `372` Lean files (`402,375` lines), **`2762`** public `theorem` declarations, **`2005`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=57 (Macro Effective Theory) | Base=95
 
 ---
-## All 278 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 279 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -23511,7 +23511,7 @@ theorem d59_staircase_spectral_witness :
 
 ```
 
-## === Pillar `M` (56 modules) ===
+## === Pillar `M` (57 modules) ===
 
 ### `M01` — M01 (Macroscopic Effective Theory 1): Finite-Width Intrinsic RMS-to-RMS Operator Geometry
 *File*: `TheoryLab/NNSubRiemannian/M01ModularOperatorGeometry.lean` (344 lines | 6 theorems, 5 lemmas, 3 defs)
@@ -29318,5 +29318,164 @@ theorem m52_sqrt2_div_pi_global_and_collapse_witness :
       (toUV ((factoredDupGDStep 6 5 (11 * Real.sqrt 2 / 6))^[1] st₀)).1 = 0 ∧
       Tendsto (fun t : ℕ => (factoredDupGDStep 6 5 (11 * Real.sqrt 2 / 6))^[t] st₀) atTop (𝓝 (0, 0)) ∧
       binEntropy (6 / 11) < dupLogitCE 6 5 0)
+
+```
+
+### `M53` — M53 (`M-2` | `M05 × M31 × M36 × D48`): — Exact AGOP Dispersion Decomposition, Degree-`p` `1 : p` Neuron Balance Conservation, — Width-`m` Quadratic-Net `M₁³ = 2 AGOP` Law, Dynamic 
+*File*: `TheoryLab/NNSubRiemannian/M53DegreePNFAAndDispersion.lean` (1067 lines | 18 theorems, 2 lemmas, 8 defs)
+
+```lean
+theorem nlAGOP_eq_mean_outer_add_cov {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ) :
+    nlAGOP σ a W X =
+      Matrix.of (fun k₁ k₂ => nlMeanGrad σ a W X k₁ * nlMeanGrad σ a W X k₂) +
+      nlGradCov σ a W X
+
+theorem nlGradCov_posSemidef {m d N : ℕ} (σ : ℝ → ℝ)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    (v : Fin d → ℝ) :
+    0 ≤ ∑ k₁ : Fin d, ∑ k₂ : Fin d, v k₁ * nlGradCov σ a W X k₁ k₂ * v k₂
+
+theorem nlGradCov_eq_zero_iff {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ) :
+    nlGradCov σ a W X = 0 ↔
+      ∀ (α : Fin N) (k : Fin d), nlInputGrad σ a W X α k = nlMeanGrad σ a W X k
+
+theorem nlM1_sq_sub_agop_mean_cov_decomp {m d N : ℕ} (hN : 0 < N) (σ : ℝ → ℝ)
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ) :
+    featGram W * featGram W - nlAGOP σ a W X =
+      Wᵀ * nlImbalance a W * W +
+      (Wᵀ * Matrix.of (fun j₁ j₂ => a j₁ * a j₂) * W -
+        Matrix.of (fun k₁ k₂ => nlMeanGrad σ a W X k₁ * nlMeanGrad σ a W X k₂)) -
+      nlGradCov σ a W X
+
+theorem powAct_hasDerivAt {p : ℕ} (hp : 1 ≤ p) (z : ℝ) :
+    HasDerivAt (powAct p) (powAct (p - 1) z) z
+
+theorem powAct_euler {p : ℕ} (hp : 1 ≤ p) (z : ℝ) :
+    z * powAct (p - 1) z = (p : ℝ) * powAct p z
+
+theorem powAct_neuron_balance_wd_hasDerivAt {m d N p : ℕ} (hp : 1 ≤ p)
+    (lam : ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : Fin N → ℝ} {t : ℝ}
+    (j : Fin m)
+    (ha : HasDerivAt (fun s => a s j)
+      ((∑ α : Fin N, u α * powAct p (nlPreAct (W t) X j α)) - lam * a t j) t)
+    (hW : ∀ k : Fin d, HasDerivAt (fun s => W s j k)
+      (nlHorizW (powAct p) (a t) (W t) X u j k - lam * W t j k) t) :
+    HasDerivAt (fun s => degImb p (a s) (W s) j) (-2 * lam * degImb p (a t) (W t) j) t
+
+theorem powAct_neuron_balance_exp_decay {m d N p : ℕ} (hp : 1 ≤ p)
+    (lam : ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    {T : ℝ} (hT : 0 ≤ T) (j : Fin m)
+    (ha : ∀ t ∈ Set.Icc 0 T, HasDerivAt (fun s => a s j)
+      ((∑ α : Fin N, u t α * powAct p (nlPreAct (W t) X j α)) - lam * a t j) t)
+    (hW : ∀ t ∈ Set.Icc 0 T, ∀ k : Fin d, HasDerivAt (fun s => W s j k)
+      (nlHorizW (powAct p) (a t) (W t) X (u t) j k - lam * W t j k) t) :
+    ∀ t ∈ Set.Icc 0 T,
+      degImb p (a t) (W t) j = Real.exp (-2 * lam * t) * degImb p (a 0) (W 0) j
+
+theorem quad_agop_exact_factorization {m d N : ℕ}
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ) :
+    let sigX : Matrix (Fin d) (Fin d) ℝ := (N : ℝ)⁻¹ • (X * Xᵀ)
+    nlAGOP (powAct 2) a W X =
+      Wᵀ * (Matrix.diagonal a * (W * sigX * Wᵀ) * Matrix.diagonal a) * W
+
+theorem quad_pos_unit_agop_eq_m1_sq {m d N : ℕ}
+    (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1) :
+    nlAGOP (powAct 2) (fun _ => 1) W X = featGram W * featGram W
+
+theorem quad_signed_unit_agop_eq_ms_sq {m d N : ℕ}
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1) :
+    let MS : Matrix (Fin d) (Fin d) ℝ := Wᵀ * Matrix.diagonal a * W
+    nlAGOP (powAct 2) a W X = MS * MS
+
+theorem quad_balanced_orth_agop_eq_half_m1_cube {m d N : ℕ}
+    (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
+    (horth : ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → (W * Wᵀ) j₁ j₂ = 0)
+    (hbal : ∀ j : Fin m, degImb 2 a W j = 0) :
+    nlAGOP (powAct 2) a W X = (1 / 2 : ℝ) • (featGram W * featGram W * featGram W)
+
+theorem quad_orth_dynamic_nfa_decay {m d N : ℕ}
+    (lam : ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ} {u : ℝ → Fin N → ℝ}
+    {T : ℝ} (hT : 0 ≤ T)
+    (ha : ∀ t ∈ Set.Icc 0 T, ∀ j : Fin m, HasDerivAt (fun s => a s j)
+      ((∑ α : Fin N, u t α * powAct 2 (nlPreAct (W t) X j α)) - lam * a t j) t)
+    (hW : ∀ t ∈ Set.Icc 0 T, ∀ j : Fin m, ∀ k : Fin d, HasDerivAt (fun s => W s j k)
+      (nlHorizW (powAct 2) (a t) (W t) X (u t) j k - lam * W t j k) t)
+    (horth : ∀ t ∈ Set.Icc 0 T, ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → (W t * (W t)ᵀ) j₁ j₂ = 0)
+    {C0 : ℝ} (hC0 : ∀ j : Fin m, |degImb 2 (a 0) (W 0) j| ≤ C0) :
+    ∀ t ∈ Set.Icc 0 T,
+      (2 : ℝ) • nlAGOP (powAct 2) (a t) (W t) X -
+        featGram (W t) * featGram (W t) * featGram (W t) =
+      (-Real.exp (-2 * lam * t)) •
+        ((W t)ᵀ * Matrix.diagonal (fun j : Fin m =>
+          degImb 2 (a 0) (W 0) j * ∑ k : Fin d, W t j k ^ 2) * W t) ∧
+      frobNorm ((2 : ℝ) • nlAGOP (powAct 2) (a t) (W t) X -
+        featGram (W t) * featGram (W t) * featGram (W t)) ≤
+      Real.exp (-2 * lam * t) * frobNorm (W t) ^ 4 * C0
+
+theorem quad_orth_coercive_nfa_decay {m d N : ℕ}
+    {lam E₀ : ℝ} (hlam : 0 < lam) (X : Matrix (Fin d) (Fin N) ℝ)
+    (y : Fin N → ℝ) (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
+    {a : ℝ → Fin m → ℝ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
+    {T : ℝ} (hT : 0 ≤ T)
+    (hE : ∀ t ∈ Set.Icc 0 T, regMSE (powAct 2) lam X y (a t) (W t) ≤ E₀)
+    (ha : ∀ t ∈ Set.Icc 0 T, ∀ j : Fin m, HasDerivAt (fun s => a s j)
+      ((∑ α : Fin N, (y α - nlEval (powAct 2) (a t) (W t) X α) *
+          powAct 2 (nlPreAct (W t) X j α)) - lam * a t j) t)
+    (hW : ∀ t ∈ Set.Icc 0 T, ∀ j : Fin m, ∀ k : Fin d, HasDerivAt (fun s => W s j k)
+      (nlHorizW (powAct 2) (a t) (W t) X
+        (fun α => y α - nlEval (powAct 2) (a t) (W t) X α) j k - lam * W t j k) t)
+    (horth : ∀ t ∈ Set.Icc 0 T, ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → (W t * (W t)ᵀ) j₁ j₂ = 0)
+    {C0 : ℝ} (hC0_nn : 0 ≤ C0) (hC0 : ∀ j : Fin m, |degImb 2 (a 0) (W 0) j| ≤ C0) :
+    ∀ t ∈ Set.Icc 0 T,
+      frobNorm ((2 : ℝ) • nlAGOP (powAct 2) (a t) (W t) X -
+        featGram (W t) * featGram (W t) * featGram (W t)) ≤
+      Real.exp (-2 * lam * t) * (2 * E₀ / lam) ^ 2 * C0
+
+theorem integral_stdGaussPdf1_mul_pow_even (k : ℕ) :
+    ∫ x : ℝ, x ^ (2 * k) * stdGaussPdf1 x = (oddDoubleFact k : ℝ)
+
+theorem integral_stdGauss_dot_pow_even {d : ℕ} (hd : 1 ≤ d) (k : ℕ) (w : Fin d → ℝ) :
+    ∫ x : Fin d → ℝ, (dotVec w x) ^ (2 * k) ∂stdGaussMeasure d =
+      (sqNormVec w) ^ k * (oddDoubleFact k : ℝ)
+
+theorem powAct_popAGOP_eq_m1_pow_succ {d p : ℕ} (hd : 1 ≤ d) (hp : 1 ≤ p)
+    (a : ℝ) (w : Fin d → ℝ) (hbal : sqNormVec w = (p : ℝ) * a ^ 2) :
+    powActPopAGOP p a w =
+      ((oddDoubleFact (p - 1) : ℝ) / ((p : ℝ) * ((Nat.factorial (p - 1) : ℝ) ^ 2))) •
+        ((rank1Mat w) ^ (p + 1))
+
+theorem m53_degree_p_nfa_witness :
+    (let W : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![1, 1]]
+     let a : Fin 2 → ℝ := ![1, -1]
+     nlAGOP (powAct 2) a W whitenedX2 = ![![1, 1], ![1, 2]] ∧
+     featGram W * featGram W = ![![5, 3], ![3, 2]] ∧
+     nlAGOP (powAct 2) a W whitenedX2 ≠ featGram W * featGram W) ∧
+    (let W : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![2, -2]]
+     let a : Fin 2 → ℝ := ![1, 2]
+     nlAGOP (powAct 2) a W whitenedX2 = (1 / 2 : ℝ) • (featGram W * featGram W * featGram W) ∧
+     nlAGOP (powAct 2) a W whitenedX2 0 0 = 130 ∧
+     (featGram W * featGram W) 0 0 = 34) ∧
+    (let W : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![2, 2]]
+     let a : Fin 2 → ℝ := ![1, 2]
+     (∀ j : Fin 2, degImb 2 a W j = 0) ∧
+     nlAGOP (powAct 2) a W whitenedX2 0 0 = 162 ∧
+     ((1 / 2 : ℝ) • (featGram W * featGram W * featGram W)) 0 0 = 250 ∧
+     (featGram W * featGram W) 0 0 = 50) ∧
+    (let W : Matrix (Fin 2) (Fin 2) ℝ := 1
+     let a : Fin 2 → ℝ := ![1, 1]
+     0 < nlGradCov relu a W whitenedX2 0 0) ∧
+    (let w : Fin 2 → ℝ := ![Real.sqrt 3, 0]
+     powActPopAGOP 3 1 w = (1 / 4 : ℝ) • ((rank1Mat w) ^ 4) ∧
+     powActPopAGOP 3 1 w 0 0 = 81 / 4 ∧
+     ((rank1Mat w) ^ 2) 0 0 = 9)
 
 ```
