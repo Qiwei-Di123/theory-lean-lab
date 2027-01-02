@@ -123,8 +123,9 @@ theorem nlAGOP_eq_mean_outer_add_cov {m d N : ℕ} (hN : 0 < N) (σ : ℝ → �
             nlMeanGrad σ a W X k₂ * ∑ α : Fin N, nlInputGrad σ a W X α k₁ -
             nlMeanGrad σ a W X k₁ * ∑ α : Fin N, nlInputGrad σ a W X α k₂ +
             (N : ℝ) * (nlMeanGrad σ a W X k₁ * nlMeanGrad σ a W X k₂) := by
-          simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+          simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib,
             Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+          rw [← Finset.mul_sum, ← Finset.mul_sum]
       _ = _ := by rw [h1, h2]; ring
   rw [hexp]; field_simp [hNne]; ring
 
@@ -137,7 +138,7 @@ theorem nlGradCov_posSemidef {m d N : ℕ} (σ : ℝ → ℝ)
       (N : ℝ)⁻¹ * ∑ α : Fin N,
         (∑ k : Fin d, v k * (nlInputGrad σ a W X α k - nlMeanGrad σ a W X k)) ^ 2 := by
     unfold nlGradCov
-    simp only [Matrix.of_apply, Finset.mul_sum]
+    simp only [Matrix.of_apply, Finset.mul_sum, Finset.sum_mul]
     calc ∑ k₁ : Fin d, ∑ k₂ : Fin d,
             ∑ α : Fin N, v k₁ * ((N : ℝ)⁻¹ *
               ((nlInputGrad σ a W X α k₁ - nlMeanGrad σ a W X k₁) *
@@ -154,8 +155,9 @@ theorem nlGradCov_posSemidef {m d N : ℕ} (σ : ℝ → ℝ)
       _ = ∑ α : Fin N, (N : ℝ)⁻¹ *
             (∑ k : Fin d, v k * (nlInputGrad σ a W X α k - nlMeanGrad σ a W X k)) ^ 2 := by
           refine Finset.sum_congr rfl fun α _ => ?_
-          rw [← Finset.mul_sum, sq, Finset.sum_mul]
-          congr 1; exact Finset.sum_congr rfl fun k₁ _ => by rw [Finset.mul_sum]
+          simp_rw [← Finset.mul_sum]
+          congr 1; rw [sq, Finset.sum_mul]
+          exact Finset.sum_congr rfl fun k₁ _ => by rw [Finset.mul_sum]
   rw [heq]
   exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N)) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
 
@@ -260,7 +262,7 @@ theorem powAct_neuron_balance_wd_hasDerivAt {m d N p : ℕ} (hp : 1 ≤ p)
     HasDerivAt (fun s => degImb p (a s) (W s) j) (-2 * lam * degImb p (a t) (W t) j) t := by
   have hsumW : HasDerivAt (fun s => ∑ k : Fin d, W s j k ^ 2)
       (∑ k : Fin d, 2 * W t j k * (nlHorizW (powAct p) (a t) (W t) X u j k - lam * W t j k)) t := by
-    have h := HasDerivAt.sum fun k (_ : k ∈ Finset.univ) => (hW k).pow 2
+    have h := HasDerivAt.fun_sum fun k (_ : k ∈ Finset.univ) => (hW k).pow 2
     convert h using 1
     exact Finset.sum_congr rfl fun k _ => by ring
   have hpa : HasDerivAt (fun s => (p : ℝ) * (a s j) ^ 2)
@@ -288,7 +290,7 @@ theorem powAct_neuron_balance_wd_hasDerivAt {m d N p : ℕ} (hp : 1 ≤ p)
             simp only [Matrix.mul_apply]; ring
       _ = (p : ℝ) * a t j * ∑ α : Fin N, u α * powAct p (nlPreAct (W t) X j α) := by
           simp_rw [powAct_euler hp]
-          rw [mul_assoc, Finset.mul_sum]; congr 1
+          simp only [Finset.mul_sum]
           exact Finset.sum_congr rfl fun α _ => by ring
   have halg : (∑ k : Fin d, 2 * W t j k *
         (nlHorizW (powAct p) (a t) (W t) X u j k - lam * W t j k)) -
@@ -317,7 +319,7 @@ theorem powAct_neuron_balance_exp_decay {m d N p : ℕ} (hp : 1 ≤ p)
     (ha : ∀ t ∈ Set.Icc 0 T, HasDerivAt (fun s => a s j)
       ((∑ α : Fin N, u t α * powAct p (nlPreAct (W t) X j α)) - lam * a t j) t)
     (hW : ∀ t ∈ Set.Icc 0 T, ∀ k : Fin d, HasDerivAt (fun s => W s j k)
-      (nlHorizW (powAct p) (a t) (W t) X u t j k - lam * W t j k) t) :
+      (nlHorizW (powAct p) (a t) (W t) X (u t) j k - lam * W t j k) t) :
     ∀ t ∈ Set.Icc 0 T,
       degImb p (a t) (W t) j = Real.exp (-2 * lam * t) * degImb p (a 0) (W 0) j := by
   let g : ℝ → ℝ := fun s => Real.exp (2 * lam * s) * degImb p (a s) (W s) j
@@ -359,10 +361,10 @@ theorem powAct_neuron_balance_exp_decay {m d N p : ℕ} (hp : 1 ≤ p)
 `AGOP = Wᵀ (diag(a) (W Σ_X Wᵀ) diag(a)) W` where `Σ_X = N⁻¹ X Xᵀ`. -/
 theorem quad_agop_exact_factorization {m d N : ℕ}
     (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (X : Matrix (Fin d) (Fin N) ℝ) :
-    let ΣX : Matrix (Fin d) (Fin d) ℝ := (N : ℝ)⁻¹ • (X * Xᵀ)
+    let sigX : Matrix (Fin d) (Fin d) ℝ := (N : ℝ)⁻¹ • (X * Xᵀ)
     nlAGOP (powAct 2) a W X =
-      Wᵀ * (Matrix.diagonal a * (W * ΣX * Wᵀ) * Matrix.diagonal a) * W := by
-  intro ΣX
+      Wᵀ * (Matrix.diagonal a * (W * sigX * Wᵀ) * Matrix.diagonal a) * W := by
+  intro sigX
   have hgrad : ∀ α : Fin N, ∀ k : Fin d,
       nlInputGrad (powAct 2) a W X α k = (Wᵀ * Matrix.diagonal a * W * X) k α := fun α k => by
     unfold nlInputGrad nlPreAct
@@ -387,9 +389,9 @@ theorem quad_agop_exact_factorization {m d N : ℕ}
   ext k₁ k₂
   unfold nlAGOP
   simp only [Matrix.of_apply, hgrad]
-  have hmat : Wᵀ * (Matrix.diagonal a * (W * ΣX * Wᵀ) * Matrix.diagonal a) * W =
+  have hmat : Wᵀ * (Matrix.diagonal a * (W * sigX * Wᵀ) * Matrix.diagonal a) * W =
       (N : ℝ)⁻¹ • ((Wᵀ * Matrix.diagonal a * W * X) * (Wᵀ * Matrix.diagonal a * W * X)ᵀ) := by
-    dsimp only [ΣX]
+    dsimp only [sigX]
     simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
       Matrix.diagonal_transpose, Matrix.mul_assoc]
   rw [hmat, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply]
@@ -456,7 +458,7 @@ theorem quad_orth_dynamic_nfa_decay {m d N : ℕ}
     (ha : ∀ t ∈ Set.Icc 0 T, ∀ j : Fin m, HasDerivAt (fun s => a s j)
       ((∑ α : Fin N, u t α * powAct 2 (nlPreAct (W t) X j α)) - lam * a t j) t)
     (hW : ∀ t ∈ Set.Icc 0 T, ∀ j : Fin m, ∀ k : Fin d, HasDerivAt (fun s => W s j k)
-      (nlHorizW (powAct 2) (a t) (W t) X u t j k - lam * W t j k) t)
+      (nlHorizW (powAct 2) (a t) (W t) X (u t) j k - lam * W t j k) t)
     (horth : ∀ t ∈ Set.Icc 0 T, ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → (W t * (W t)ᵀ) j₁ j₂ = 0)
     {C0 : ℝ} (hC0 : ∀ j : Fin m, |degImb 2 (a 0) (W 0) j| ≤ C0) :
     ∀ t ∈ Set.Icc 0 T,
@@ -626,7 +628,8 @@ private lemma integrable_pow_mul_stdGaussPdf1 (n : ℕ) :
     have hsum := Real.sum_le_exp_of_nonneg (by positivity : 0 ≤ x ^ 2 / 4) (n + 1)
     have hsingle : (x ^ 2 / 4) ^ n / (n.factorial : ℝ) ≤
         ∑ i ∈ Finset.range (n + 1), (x ^ 2 / 4) ^ i / (i.factorial : ℝ) :=
-      Finset.single_le_sum (fun _ _ => by positivity) (Finset.mem_range.mpr (Nat.lt_succ_self n))
+      Finset.single_le_sum (f := fun i : ℕ => (x ^ 2 / 4) ^ i / (i.factorial : ℝ))
+        (fun _ _ => by positivity) (Finset.mem_range.mpr (Nat.lt_succ_self n))
     exact hsingle.trans hsum
   have hbound : |x| ^ n ≤ 2 * (n.factorial : ℝ) * (4 : ℝ) ^ n * Real.exp (x ^ 2 / 4) := by
     have hfac : (0 : ℝ) < (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
@@ -637,7 +640,8 @@ private lemma integrable_pow_mul_stdGaussPdf1 (n : ℕ) :
       rw [pow_mul]; linarith
     have habs_le : |x| ^ n ≤ 1 + x ^ (2 * n) := by
       by_cases hx : |x| ≤ 1
-      · linarith [pow_le_one₀ (abs_nonneg x) hx (n := n), show 0 ≤ x ^ (2 * n) by positivity]
+      · have hnn : 0 ≤ x ^ (2 * n) := by rw [pow_mul]; positivity
+        linarith [pow_le_one₀ (abs_nonneg x) hx (n := n)]
       · push_neg at hx
         have : |x| ^ n ≤ |x| ^ (2 * n) := pow_le_pow_right₀ hx.le (by omega)
         rw [pow_mul, sq_abs, ← pow_mul] at this; linarith
@@ -645,7 +649,7 @@ private lemma integrable_pow_mul_stdGaussPdf1 (n : ℕ) :
       have h1 : (1 : ℝ) ≤ (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
       have h2 : (1 : ℝ) ≤ (4 : ℝ) ^ n := one_le_pow₀ (by norm_num)
       have h3 : (1 : ℝ) ≤ Real.exp (x ^ 2 / 4) := Real.one_le_exp (by positivity)
-      nlinarith
+      exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le h1 h2) h3
     linarith
   unfold stdGaussPdf1
   have hexp_eq : Real.exp (x ^ 2 / 4) * Real.exp (-x ^ 2 / 2) = Real.exp (-(1 / 4 : ℝ) * x ^ 2) := by
@@ -681,15 +685,17 @@ theorem integral_stdGaussPdf1_mul_pow_even (k : ℕ) :
     have hf_int : Integrable f volume := by
       have h1 := integrable_pow_mul_stdGaussPdf1 (2 * m + 2)
       have h2 := (integrable_pow_mul_stdGaussPdf1 (2 * m)).const_mul (2 * m + 1 : ℝ)
-      convert h1.sub h2 using 1; funext x; dsimp only [f]; ring
+      exact (h1.sub h2).congr (ae_of_all _ fun x => by dsimp only [f]; ring)
     have htend_top : Tendsto F atTop (𝓝 0) := by
-      have h1 : Tendsto (fun x : ℝ => x ^ (2 * m + 1) * Real.exp (-((1 / 2 : ℝ) * x))) atTop (𝓝 0) :=
-        Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero (2 * m + 1) |> fun h => by
-          have hs := h.comp (tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 1 / 2))
-          have hsc : Tendsto (fun x : ℝ => (2 : ℝ) ^ (2 * m + 1) *
-              (((1 / 2 : ℝ) * x) ^ (2 * m + 1) * Real.exp (-((1 / 2 : ℝ) * x)))) atTop (𝓝 0) := by
-            simpa using hs.const_mul ((2 : ℝ) ^ (2 * m + 1))
-          convert hsc using 1; funext x; rw [mul_pow]; ring
+      have h1 : Tendsto (fun x : ℝ => x ^ (2 * m + 1) * Real.exp (-((1 / 2 : ℝ) * x))) atTop (𝓝 0) := by
+        have h := Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero (2 * m + 1)
+        have hs := h.comp (tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 1 / 2))
+        have hsc : Tendsto (fun x : ℝ => (2 : ℝ) ^ (2 * m + 1) *
+            (((1 / 2 : ℝ) * x) ^ (2 * m + 1) * Real.exp (-((1 / 2 : ℝ) * x)))) atTop (𝓝 0) := by
+          simpa using hs.const_mul ((2 : ℝ) ^ (2 * m + 1))
+        refine hsc.congr fun x => ?_
+        rw [← mul_assoc, ← mul_pow]
+        norm_num
       refine squeeze_zero_norm' (Filter.eventually_atTop.mpr ⟨1, fun x hx => ?_⟩)
         (by simpa using h1.const_mul (Real.sqrt (2 * Real.pi))⁻¹)
       dsimp only [F, stdGaussPdf1]
@@ -698,17 +704,18 @@ theorem integral_stdGaussPdf1_mul_pow_even (k : ℕ) :
         abs_of_pos (Real.exp_pos _)]
       have he_le : Real.exp (-x ^ 2 / 2) ≤ Real.exp (-((1 / 2 : ℝ) * x)) :=
         Real.exp_le_exp.mpr (by nlinarith)
-      calc x ^ (2 * m + 1) * ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-x ^ 2 / 2))
-          = (Real.sqrt (2 * Real.pi))⁻¹ * (x ^ (2 * m + 1) * Real.exp (-x ^ 2 / 2)) := by ring
-        _ ≤ (Real.sqrt (2 * Real.pi))⁻¹ * (x ^ (2 * m + 1) * Real.exp (-((1 / 2 : ℝ) * x))) :=
-            mul_le_mul_of_nonneg_left
-              (mul_le_mul_of_nonneg_left he_le (pow_nonneg (by linarith) _)) (by positivity)
+      have hle := mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left he_le (pow_nonneg (by linarith : 0 ≤ x) (2 * m + 1)))
+        (inv_nonneg.mpr (Real.sqrt_nonneg (2 * Real.pi)))
+      linarith
     have htend_bot : Tendsto F atBot (𝓝 0) := by
       have hodd : ∀ x : ℝ, F (-x) = -F x := fun x => by
-        dsimp only [F, stdGaussPdf1]; rw [Odd.neg_pow ⟨m, rfl⟩]; ring
+        dsimp only [F, stdGaussPdf1]
+        have hpow : (-x) ^ (2 * m + 1) = -(x ^ (2 * m + 1)) := Odd.neg_pow ⟨m, rfl⟩ x
+        rw [hpow]; ring
       have : Tendsto (fun x : ℝ => -F (-x)) atBot (𝓝 0) := by
         simpa using (htend_top.comp tendsto_neg_atBot_atTop).neg
-      convert this using 1; funext x; linarith [hodd x]
+      exact this.congr fun x => by linarith [hodd x]
     have hzero : ∫ x : ℝ, f x = 0 := by
       have h := integral_of_hasDerivAt_of_tendsto hderiv hf_int htend_bot htend_top
       simpa using h
@@ -725,9 +732,9 @@ theorem integral_stdGaussPdf1_mul_pow_even (k : ℕ) :
               ∫ x : ℝ, (2 * m + 1 : ℝ) * (x ^ (2 * m) * stdGaussPdf1 x) := integral_sub h1 h2
         _ = _ := by rw [integral_const_mul]
     rw [show 2 * (m + 1) = 2 * m + 2 by omega]
-    rw [hsplit] at hzero
+    rw [hsplit, ih] at hzero
     simp only [oddDoubleFact, Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one]
-    linarith [hzero, ih]
+    linarith [hzero]
 
 private lemma pi_prod_integral_m53 {k : ℕ} (f : Fin k → ℝ → ℝ) (hf : ∀ i, Integrable (f i) volume) :
     Integrable (fun z : Fin k → ℝ => ∏ i : Fin k, f i (z i)) volume ∧
@@ -747,13 +754,15 @@ private lemma pi_prod_integral_m53 {k : ℕ} (f : Fin k → ℝ → ℝ) (hf : �
     have hrew : (fun z : Fin (k + 1) → ℝ => ∏ i : Fin (k + 1), f i (z i)) =
         (fun p : ℝ × (Fin k → ℝ) => f 0 p.1 * ∏ i : Fin k, f i.succ (p.2 i)) ∘
           (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) 0) := by
-      funext z; simp [Fin.prod_univ_succ]
+      funext z; simp [Fin.prod_univ_succ, Fin.tail]
     refine ⟨?_, ?_⟩
     · rw [hrew]; exact hmp.integrable_comp_of_integrable hprod_int
-    · rw [hrew, hmp.integral_comp' (g := fun p : ℝ × (Fin k → ℝ) =>
-          f 0 p.1 * ∏ i : Fin k, f i.succ (p.2 i)),
-        MeasureTheory.integral_prod_mul (f 0) (fun y => ∏ i : Fin k, f i.succ y),
-        hrest.2, Fin.prod_univ_succ]
+    · rw [hrew]
+      exact (hmp.integral_comp (MeasurableEquiv.piFinSuccAbove _ 0).measurableEmbedding
+        (fun p : ℝ × (Fin k → ℝ) => f 0 p.1 * ∏ i : Fin k, f i.succ (p.2 i))).trans
+        (by
+          rw [MeasureTheory.integral_prod_mul (f 0) (fun y => ∏ i : Fin k, f i.succ y),
+            hrest.2, Fin.prod_univ_succ])
 
 /-- Exact coordinate even moment `∫ (z 0)^{2k} ∂stdGaussMeasure d = (2k - 1)!!` (`1 ≤ d`). -/
 private lemma integral_stdGauss_coord0_pow_even {d : ℕ} (hd : 1 ≤ d) (k : ℕ) :
@@ -840,15 +849,21 @@ theorem integral_stdGauss_dot_pow_even {d : ℕ} (hd : 1 ≤ d) (k : ℕ) (w : F
         map_smul' := fun c x => Matrix.mulVec_smul Q c x
         left_inv := fun z => by simp [Matrix.mulVec_mulVec, hQtQ]
         right_inv := fun y => by simp [Matrix.mulVec_mulVec, hQQt] }
+    have hsq_dot : ∀ y : Fin d → ℝ, sqNormVec y = dotProduct y y := fun y => by
+      simp [sqNormVec, dotProduct, sq]
     have hT_norm : ∀ z : Fin d → ℝ, sqNormVec (T z) = sqNormVec z := fun z => by
+      rw [hsq_dot, hsq_dot]
       change dotProduct (Q.mulVec z) (Q.mulVec z) = dotProduct z z
       rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_mulVec, hQtQ,
         Matrix.one_mulVec]
     have hmp := orthEquiv_measurePreserving_stdGauss T hT_norm
     have hdot_eq : ∀ z : Fin d → ℝ, dotVec u (T z) = z ⟨0, hd⟩ := fun z => by
       change dotProduct u (Q.mulVec z) = z ⟨0, hd⟩
-      rw [← hQe0, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_mulVec,
-        hQtQ, Matrix.one_mulVec]
+      have hv1 : (Q.mulVec (Pi.single ⟨0, hd⟩ 1)).vecMul Q = Pi.single ⟨0, hd⟩ 1 := by
+        have htr : (Q.mulVec (Pi.single ⟨0, hd⟩ 1)).vecMul Q = Qᵀ.mulVec (Q.mulVec (Pi.single ⟨0, hd⟩ 1)) := by
+          rw [Matrix.vecMul_eq_mulVec_transpose]
+        rw [htr, Matrix.mulVec_mulVec, hQtQ, Matrix.one_mulVec]
+      rw [← hQe0, Matrix.dotProduct_mulVec, hv1]
       simp [dotProduct, Pi.single_apply]
     have hscale : ∀ x : Fin d → ℝ, (dotVec w x) ^ (2 * k) =
         (sqNormVec w) ^ k * (dotVec u x) ^ (2 * k) := fun x => by
@@ -858,7 +873,8 @@ theorem integral_stdGauss_dot_pow_even {d : ℕ} (hd : 1 ≤ d) (k : ℕ) (w : F
       rw [hw_eq, mul_pow, pow_mul, Real.sq_sqrt (sqNormVec_nonneg w)]
     simp_rw [hscale, integral_const_mul]
     congr 1
-    have hcomp := hmp.integral_comp' (g := fun x : Fin d → ℝ => (dotVec u x) ^ (2 * k))
+    have hemb := T.toContinuousLinearEquiv.toHomeomorph.measurableEmbedding
+    have hcomp := hmp.integral_comp hemb (fun x : Fin d → ℝ => (dotVec u x) ^ (2 * k))
     rw [← hcomp]
     simp_rw [hdot_eq]
     exact integral_stdGauss_coord0_pow_even hd k
@@ -988,11 +1004,11 @@ theorem m53_degree_p_nfa_witness :
       fin_cases j <;> simp [a, W, degImb, Fin.sum_univ_two] <;> norm_num
     have horth : ∀ j₁ j₂ : Fin 2, j₁ ≠ j₂ → (W * Wᵀ) j₁ j₂ = 0 := fun j₁ j₂ h => by
       fin_cases j₁ <;> fin_cases j₂ <;> first | exact absurd rfl h |
-        (simp [W, Matrix.mul_apply, Fin.sum_univ_two]; norm_num)
+        (simp [W, Matrix.mul_apply, Fin.sum_univ_two])
     have hcube := quad_balanced_orth_agop_eq_half_m1_cube a W whitenedX2 whitenedX2_cov horth hbal
     refine ⟨hcube, ?_, ?_⟩
     · rw [hcube]; simp [W, featGram, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
-    · simp [W, featGram, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
+    · simp [featGram, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
   · dsimp only
     let W : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 1], ![2, 2]]
     let a : Fin 2 → ℝ := ![1, 2]
@@ -1001,8 +1017,8 @@ theorem m53_degree_p_nfa_witness :
     refine ⟨hbal, ?_, ?_, ?_⟩
     · rw [quad_agop_exact_factorization, whitenedX2_cov, Matrix.mul_one]
       simp [a, W, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two]; norm_num
-    · simp [W, featGram, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
-    · simp [W, featGram, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
+    · simp [featGram, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
+    · simp [featGram, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
   · dsimp only
     have hd1 : deriv relu (1 : ℝ) = 1 := (hasDerivAt_relu_pos one_pos).deriv
     have hdm1 : deriv relu (-1 : ℝ) = 0 := (hasDerivAt_relu_neg (by norm_num)).deriv
@@ -1013,7 +1029,7 @@ theorem m53_degree_p_nfa_witness :
       unfold nlInputGrad nlPreAct
       simp [Fin.sum_univ_two, whitenedX2, hdm1]
     have hm : nlMeanGrad relu ![1, 1] 1 whitenedX2 0 = 1 / 2 := by
-      unfold nlMeanGrad; simp [Fin.sum_univ_two, hg0, hg1]; norm_num
+      unfold nlMeanGrad; simp [Fin.sum_univ_two, hg0, hg1]
     unfold nlGradCov; simp [Fin.sum_univ_two, hg0, hg1, hm]; norm_num
   · dsimp only
     let w : Fin 2 → ℝ := ![Real.sqrt 3, 0]
@@ -1021,13 +1037,18 @@ theorem m53_degree_p_nfa_witness :
       simp [sqNormVec, w, Fin.sum_univ_two, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
     have hbal : sqNormVec w = (3 : ℝ) * (1 : ℝ) ^ 2 := by rw [hsq]; norm_num
     have hpop := powAct_popAGOP_eq_m1_pow_succ (by decide : 1 ≤ 2) (by decide : 1 ≤ 3) 1 w hbal
-    have hc : (oddDoubleFact (3 - 1) : ℝ) / ((3 : ℝ) * (Nat.factorial (3 - 1) : ℝ) ^ 2) = 1 / 4 := by
+    have hc : (oddDoubleFact (3 - 1) : ℝ) / (((3 : ℕ) : ℝ) * (Nat.factorial (3 - 1) : ℝ) ^ 2) =
+        1 / 4 := by
       norm_num [oddDoubleFact, Nat.factorial]
     rw [hc] at hpop
     refine ⟨hpop, ?_, ?_⟩
-    · rw [hpop, rank1Mat_pow w 4 (by omega), show (4 : ℕ) - 1 = 3 by rfl, hsq]
-      simp [rank1Mat, w, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; norm_num
-    · rw [rank1Mat_pow w 2 (by omega), show (2 : ℕ) - 1 = 1 by rfl, hsq]
-      simp [rank1Mat, w, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; norm_num
+    · have hp4 : powActPopAGOP 3 1 w 0 0 = 81 / 4 := by
+        rw [hpop, rank1Mat_pow w 4 (by omega), show (4 : ℕ) - 1 = 3 by rfl, hsq]
+        simp [rank1Mat, w, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; norm_num
+      exact hp4
+    · have hr2 : ((rank1Mat w) ^ 2) 0 0 = 9 := by
+        rw [rank1Mat_pow w 2 (by omega), show (2 : ℕ) - 1 = 1 by rfl, hsq]
+        simp [rank1Mat, w, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; norm_num
+      exact hr2
 
 end TheoryLab.NNSubRiemannian.M53DegreePNFA
