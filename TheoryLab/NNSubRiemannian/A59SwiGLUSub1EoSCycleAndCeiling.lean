@@ -347,7 +347,7 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
         rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith only [sq_nonneg e]
       have hbr_le : (1 + e) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + s * (s - 2) * e ^ 2 * (1 + e) ≤
           (1 + e) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + (s * e) ^ 2 * (1 + e) :=
-        add_le_add_left (mul_le_mul_of_nonneg_right hss2 (by positivity)) _
+        add_le_add le_rfl (mul_le_mul_of_nonneg_right hss2 (show 0 ≤ 1 + e by positivity))
       exact mul_le_mul hfac hbr_le (by
         have hs2 : 0 ≤ s - 2 := by linarith only [hs]
         positivity) (by norm_num)
@@ -372,7 +372,7 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
           field_simp [(show lmax - d ≠ 0 by linarith only [hge, ha_pos])]; linarith only [hchar]
         have h2 : b ^ 2 / (lmax - d) ≤ b ^ 2 / a :=
           div_le_div_of_nonneg_left (sq_nonneg b) ha_pos (by linarith only [hge])
-        linarith only [h1, h2]
+        linarith only [h1, h2, hd_pos]
       · have hnn : 0 ≤ b ^ 2 / a := by positivity
         linarith only [hlt, hnn]
     have hratio_ub : lmax / a < 1 + 1 / s ^ 3 := by
@@ -411,7 +411,7 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
           have h2 : (t - a) * (t - d) ≤ (t - a) * t :=
             mul_le_mul_of_nonneg_left (by linarith only [hd_pos]) (by linarith only [hlm_gt_a, ht_gt_lm])
           have h3 : (t - a) * t = b ^ 2 * ((1 + 2 * u) / (1 + u) ^ 2) := by
-            rw [hta]; dsimp only [t, u]; field_simp [ha_pos.ne', (show 1 + u ≠ 0 by positivity)]; ring
+            rw [hta]; dsimp only [t, u]; field_simp [ha_pos.ne', (show 1 + u ≠ 0 by positivity)]
           have h4 : (1 + 2 * u) / (1 + u) ^ 2 ≤ 1 := by
             rw [div_le_one (by positivity)]
             have hsq : (1 + u) ^ 2 = 1 + 2 * u + u ^ 2 := by ring
