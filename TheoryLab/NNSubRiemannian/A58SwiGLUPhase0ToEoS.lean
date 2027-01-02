@@ -386,12 +386,12 @@ private lemma condSelAlphaDeriv_div_le_five_quarters {s : ℝ} (hs : 4 ≤ s) :
 
 /-! ### 2. Phase 0: Exact Symmetric Init `(c₀, 0)` Reaches `s ∈ [2/3, 23/30]` Inside Tube -/
 
+set_option maxHeartbeats 600000 in
 /-- **A58 Theorem 1 (`condSel_phase0_reaches_two_thirds`)**:
 For **ALL `0 < η ≤ 1 / 8`** and **ALL `0 < c₀ ≤ 1 / 2`** (zero lower bound on `c₀`!),
 coupled 2D `SwiGLU` discrete GD from exact symmetric gate init `(c₀, 0)` reaches
 `s_T ∈ [2/3, 23/30]` in finite time with `y_t < 1`, `c_t ≥ c₀`, and `condSelGradS < 0`
 for all `t < T`, landing with `y_T ≤ 1 + condSelTubeRadius s_T`! -/
-set_option maxHeartbeats 600000 in
 theorem condSel_phase0_reaches_two_thirds {η c₀ : ℝ}
     (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc₀ : 0 < c₀) (hc₀_hi : c₀ ≤ 1 / 2) :
     ∃ T : ℕ,
@@ -577,29 +577,44 @@ theorem condSel_phase0_reaches_two_thirds {η c₀ : ℝ}
         c₀ ^ 2 + 3 * (condSelGDStep η (c, s)).2 ^ 2 := by
       have hdc2 : (condSelGDStep η (c, s)).1 ^ 2 - c ^ 2 ≤
           (21 / 10 : ℝ) * η * c ^ 2 * silu s * (1 - y) := by
-        rw [hc1_eq]
-        have hfac : (1 + z * (1 - y)) ^ 2 - 1 = z * (1 - y) * (2 + z * (1 - y)) := by ring
+        rw [hc1_eq, mul_pow]
+        have hzy_nn : 0 ≤ z * (1 - y) := mul_nonneg hz_nn (by linarith only [hy_lt1])
+        have hzy_hi : z * (1 - y) ≤ 1 / 10 :=
+          (mul_le_mul hz_hi (by linarith only [hy_nn] : 1 - y ≤ 1)
+            (by linarith only [hy_lt1]) (by norm_num)).trans (by norm_num)
         have hle : z * (1 - y) * (2 + z * (1 - y)) ≤ (21 / 10 : ℝ) * z * (1 - y) := by
-          nlinarith [mul_nonneg hz_nn (show 0 ≤ 1 - y by linarith)]
-        have := mul_le_mul_of_nonneg_left hle (sq_nonneg c)
-        dsimp only [z] at this ⊢; linarith
+          calc z * (1 - y) * (2 + z * (1 - y))
+              ≤ z * (1 - y) * (21 / 10) := mul_le_mul_of_nonneg_left (by linarith only [hzy_hi]) hzy_nn
+            _ = (21 / 10 : ℝ) * z * (1 - y) := by ring
+        calc (c ^ 2 * (1 + z * (1 - y)) ^ 2) - c ^ 2
+            = c ^ 2 * (z * (1 - y) * (2 + z * (1 - y))) := by ring
+          _ ≤ c ^ 2 * ((21 / 10 : ℝ) * z * (1 - y)) := mul_le_mul_of_nonneg_left hle (sq_nonneg c)
+          _ = (21 / 10 : ℝ) * η * c ^ 2 * silu s * (1 - y) := by dsimp only [z]; ring
       have hratio : (21 / 10 : ℝ) * η * c ^ 2 * silu s * (1 - y) ≤
           6 * s * ((condSelGDStep η (c, s)).2 - s) := by
-        have h1 : (21 / 10 : ℝ) * silu s ≤ (7 / 5 : ℝ) * s := by linarith
+        have h1 : (21 / 10 : ℝ) * silu s ≤ (7 / 5 : ℝ) * s := by linarith only [hsilu_hi]
+        have hpos_f : 0 ≤ η * c ^ 2 * (1 - y) :=
+          mul_nonneg (mul_nonneg hη.le (sq_nonneg c)) (by linarith only [hy_lt1])
         have h2 : (7 / 5 : ℝ) * s * (η * c ^ 2 * (1 - y)) ≤
             6 * s * ((1 / 4 : ℝ) * η * c ^ 2 * (1 - y)) := by
-          nlinarith [show 0 ≤ η * c ^ 2 * (1 - y) by positivity]
+          have hs_fac : (7 / 5 : ℝ) * s ≤ (3 / 2 : ℝ) * s := by linarith only [hs0]
+          calc (7 / 5 : ℝ) * s * (η * c ^ 2 * (1 - y))
+              ≤ (3 / 2 : ℝ) * s * (η * c ^ 2 * (1 - y)) := mul_le_mul_of_nonneg_right hs_fac hpos_f
+            _ = 6 * s * ((1 / 4 : ℝ) * η * c ^ 2 * (1 - y)) := by ring
         calc (21 / 10 : ℝ) * η * c ^ 2 * silu s * (1 - y)
             = (21 / 10 : ℝ) * silu s * (η * c ^ 2 * (1 - y)) := by ring
           _ ≤ (7 / 5 : ℝ) * s * (η * c ^ 2 * (1 - y)) :=
-              mul_le_mul_of_nonneg_right h1 (by positivity)
+              mul_le_mul_of_nonneg_right h1 hpos_f
           _ ≤ 6 * s * ((1 / 4 : ℝ) * η * c ^ 2 * (1 - y)) := h2
           _ ≤ 6 * s * ((condSelGDStep η (c, s)).2 - s) :=
-              mul_le_mul_of_nonneg_left hds_1my (by linarith)
+              mul_le_mul_of_nonneg_left hds_1my (by linarith only [hs0])
       have hsq_diff : 2 * s * ((condSelGDStep η (c, s)).2 - s) ≤
           (condSelGDStep η (c, s)).2 ^ 2 - s ^ 2 := by
-        nlinarith [sq_nonneg ((condSelGDStep η (c, s)).2 - s)]
-      linarith
+        calc 2 * s * ((condSelGDStep η (c, s)).2 - s)
+            = ((condSelGDStep η (c, s)).2 ^ 2 - s ^ 2) - ((condSelGDStep η (c, s)).2 - s) ^ 2 := by ring
+          _ ≤ (condSelGDStep η (c, s)).2 ^ 2 - s ^ 2 := by
+              linarith only [sq_nonneg ((condSelGDStep η (c, s)).2 - s)]
+      linarith only [hc_bd, hdc2, hratio, hsq_diff]
     exact ⟨hc1_ge, hds_pos, hs1_hi, hc1_bd, hy_lt1, hds_lo0, hgs_neg, hds_hi⟩
   set TMax : ℕ := Nat.ceil ((2 / 3 : ℝ) / (η * c₀ ^ 2 / 80)) + 1
   have hinv : ∀ t : ℕ, (∀ j < t, ((condSelGDStep η)^[j] (c₀, 0)).2 < 2 / 3) →
@@ -962,42 +977,89 @@ private lemma condSel_phase1_step {η c s : ℝ}
         rw [this, show 1 + d - 1 = d by ring]; ring
       have hlo : 1 ≤ y * (1 - z * (y - 1)) ^ 2 * r := by
         have hgap : 2 * z * d ≤ 1 - 2 * z := by
+          have h2zd : 2 * z * d ≤ q / 2 := by
+            calc 2 * z * d
+                ≤ 1 * (q / 2) := mul_le_mul (by linarith only [hz_lt_half]) hd1 hd0 zero_le_one
+              _ = q / 2 := one_mul _
           by_cases h3 : s ≤ 3
-          · linarith [h12z.1 h3]
+          · linarith only [h2zd, hq_le, h12z.1 h3]
           · push_neg at h3
             have hq3 : q ≤ 1 / (1 + Real.exp 6) :=
               one_div_le_one_div_of_le (by positivity)
                 (by linarith [Real.exp_le_exp.mpr (show 6 ≤ 2 * s by linarith)])
-            have : q ≤ 1 / (1 + Real.exp 4) :=
+            have hq4 : q ≤ 1 / (1 + Real.exp 4) :=
               hq3.trans (one_div_le_one_div_of_le (by positivity)
                 (by linarith [Real.exp_lt_exp.mpr (by norm_num : (4 : ℝ) < 6)]))
-            linarith [h12z.2 h3.le]
+            linarith only [h2zd, hq_pos, hq4, h12z.2 h3.le]
         have hg_ge1 : 1 ≤ y * (1 - z * (y - 1)) ^ 2 := by
-          rw [hg_eq]; have : 0 ≤ z ^ 2 * d ^ 3 := by positivity
-          nlinarith [show z * (2 - z) ≤ 2 * z by nlinarith]
+          rw [hg_eq]
+          have h3 : 0 ≤ z ^ 2 * d ^ 3 := by positivity
+          have hlin_d : z * (2 - z) * d ^ 2 ≤ (2 * z * d) * d := by
+            have h1 : z * (2 - z) ≤ 2 * z := by nlinarith only [sq_nonneg z]
+            calc z * (2 - z) * d ^ 2
+                = z * (2 - z) * d * d := by ring
+              _ ≤ 2 * z * d * d := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h1 hd0) hd0
+          have hquad : 0 ≤ ((1 - 2 * z) - 2 * z * d) * d := mul_nonneg (by linarith only [hgap]) hd0
+          linarith only [h3, hlin_d, hquad]
         exact one_le_mul_of_one_le_of_one_le hg_ge1 hrat_lo
       have hΔs_hi_d : Δs ≤ (1 / 2 : ℝ) * η * (1 / (1 + Real.exp (-2 * s))) *
           (q - d * (condSelAlphaDeriv s / condSelAlpha s)) := by
         rw [hΔs_eq, hgs_eq]
-        have hsq : d ^ 2 ≤ q * d / 2 := by nlinarith
         have hbr : -(q - d * (condSelAlphaDeriv s / condSelAlpha s)) ≤
             q * ((y - 1) ^ 2 - 1) + y * (y - 1) * (condSelAlphaDeriv s / condSelAlpha s) := by
-          rw [show (y - 1) ^ 2 = d ^ 2 by dsimp only [d]; ring,
+          rw [show (y - 1) ^ 2 = d ^ 2 by dsimp only [d],
             show y * (y - 1) = (1 + d) * d by dsimp only [d]; ring]
-          nlinarith [mul_nonneg (sq_nonneg d) hq_pos.le, mul_nonneg (sq_nonneg d) hαd_pos.le]
-        have hmul := mul_le_mul_of_nonneg_left hbr (mul_nonneg (mul_nonneg hη.le (by norm_num : (0 : ℝ) ≤ 1 / 2)) hinv_pos.le)
-        linarith
+          have hdiff : q * (d ^ 2 - 1) + (1 + d) * d * (condSelAlphaDeriv s / condSelAlpha s) -
+              -(q - d * (condSelAlphaDeriv s / condSelAlpha s)) =
+              d ^ 2 * (q + condSelAlphaDeriv s / condSelAlpha s) := by ring
+          have hnn : 0 ≤ d ^ 2 * (q + condSelAlphaDeriv s / condSelAlpha s) :=
+            mul_nonneg (sq_nonneg d) (add_nonneg hq_pos.le hαd_pos.le)
+          linarith only [hdiff, hnn]
+        have hcoeff_nn : 0 ≤ η * ((1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s)))) :=
+          mul_nonneg hη.le (mul_nonneg (by norm_num) hinv_pos.le)
+        have hmul := mul_le_mul_of_nonneg_left hbr hcoeff_nn
+        have hl : -η * ((1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) *
+              (q * ((y - 1) ^ 2 - 1) + y * (y - 1) * (condSelAlphaDeriv s / condSelAlpha s))) =
+            -(η * ((1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s)))) *
+              (q * ((y - 1) ^ 2 - 1) + y * (y - 1) * (condSelAlphaDeriv s / condSelAlpha s))) := by ring
+        have hr : -(η * ((1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s)))) *
+              -(q - d * (condSelAlphaDeriv s / condSelAlpha s))) =
+            (1 / 2 : ℝ) * η * (1 / (1 + Real.exp (-2 * s))) *
+              (q - d * (condSelAlphaDeriv s / condSelAlpha s)) := by ring
+        linarith only [hmul, hl, hr]
       have hΔs_hi : Δs ≤ (1 / 2 : ℝ) * η * (1 / (1 + Real.exp (-2 * s))) * q := by
-        nlinarith [mul_nonneg hη.le hinv_pos.le, mul_nonneg hd0 hαd_pos.le]
-      have hBΔs_le : B * Δs ≤ 1 / 2 := by nlinarith
+        have hsub : q - d * (condSelAlphaDeriv s / condSelAlpha s) ≤ q := by
+          linarith only [mul_nonneg hd0 hαd_pos.le]
+        have hcoeff_nn : 0 ≤ (1 / 2 : ℝ) * η * (1 / (1 + Real.exp (-2 * s))) :=
+          mul_nonneg (mul_nonneg (by norm_num) hη.le) hinv_pos.le
+        exact hΔs_hi_d.trans (mul_le_mul_of_nonneg_left hsub hcoeff_nn)
+      have hBΔs_le : B * Δs ≤ 1 / 2 := by
+        have hΔ_le : Δs ≤ 1 / 3 := by
+          have h1 : (1 / 2 : ℝ) * η * (1 / (1 + Real.exp (-2 * s))) ≤ 1 / 16 := by
+            calc (1 / 2 : ℝ) * η * (1 / (1 + Real.exp (-2 * s)))
+                ≤ (1 / 2 : ℝ) * (1 / 8) * 1 :=
+                  mul_le_mul (mul_le_mul_of_nonneg_left hη_hi (by norm_num)) hinv_hi hinv_pos.le (by norm_num)
+              _ = 1 / 16 := by norm_num
+          exact hΔs_hi.trans ((mul_le_mul h1 hq_le hq_pos.le (by norm_num)).trans (by norm_num))
+        exact (mul_le_mul hB_hi hΔ_le hΔs_pos.le (by norm_num)).trans (by norm_num)
       have hr_hi : r ≤ 1 + (3 / 2 : ℝ) * B * Δs := by
-        have := (hrat_exp_le B hα_bd).trans (exp_le_one_add_add_sq_a58 (by positivity) hBΔs_le)
-        nlinarith
+        have h1 := (hrat_exp_le B hα_bd).trans (exp_le_one_add_add_sq_a58 (mul_nonneg hB_pos.le hΔs_pos.le) hBΔs_le)
+        have hsq : (B * Δs) ^ 2 ≤ (1 / 2 : ℝ) * (B * Δs) := by
+          calc (B * Δs) ^ 2 = (B * Δs) * (B * Δs) := by ring
+            _ ≤ (1 / 2 : ℝ) * (B * Δs) := mul_le_mul_of_nonneg_right hBΔs_le (mul_nonneg hB_pos.le hΔs_pos.le)
+        linarith only [h1, hsq]
       have hg_hi : y * (1 - z * (y - 1)) ^ 2 ≤ 1 + (1 - 2 * z) * d := by
-        rw [hg_eq]; nlinarith [mul_nonneg hz_pos.le (sq_nonneg d)]
+        rw [hg_eq]
+        have h1 : 0 ≤ z * (2 - z) * d ^ 2 - z ^ 2 * d ^ 3 := by
+          have hfac : z * (2 - z) * d ^ 2 - z ^ 2 * d ^ 3 = z * d ^ 2 * (2 - z - z * d) := by ring
+          rw [hfac]
+          have hzd : z * d ≤ 1 / 2 := (mul_le_mul hz_lt_half.le (by linarith only [hd1, hq_le] : d ≤ 1) hd0 (by norm_num)).trans (by norm_num)
+          exact mul_nonneg (mul_nonneg hz_pos.le (sq_nonneg d)) (by linarith only [hz_lt_half, hzd])
+        linarith only [h1]
       have hhi : y * (1 - z * (y - 1)) ^ 2 * r ≤ 1 + condSelTubeRadius p₁.2 := by
-        have hprod := mul_le_mul hg_hi hr_hi (by linarith) (by nlinarith)
-        have hlin_c : (3 / 2 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) *
+        have hprod := mul_le_mul hg_hi hr_hi (by linarith only [hrat_lo])
+          (add_nonneg zero_le_one (mul_nonneg (by linarith only [hz_lt_half]) hd0))
+        have hlin_c : (167 / 100 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) *
             (1 - (1 / 2 : ℝ) * (condSelAlphaDeriv s / condSelAlpha s)) ≤ silu s := by
           by_cases h1 : s ≤ 1
           · have hα_lo := condSelAlphaDeriv_div_ge_sub_tenth hs0
@@ -1016,47 +1078,91 @@ private lemma condSel_phase1_step {η c s : ℝ}
               linarith
             by_cases h8 : s ≤ 4 / 5
             · have hB8 : B = 1 / s := by dsimp only [B]; rw [if_pos h8]
+              have hinv_8 : 1 / (1 + Real.exp (-2 * s)) ≤ 5 / 6 := by
+                have he1 : Real.exp 1 < 2.72 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+                have he8 : Real.exp (8 / 5 : ℝ) ^ 5 = Real.exp 1 ^ 8 := by
+                  rw [← Real.exp_nat_mul, ← Real.exp_nat_mul]; norm_num
+                have he1_8 : Real.exp 1 ^ 8 ≤ (5 : ℝ) ^ 5 := by
+                  have hp := pow_le_pow_left₀ (Real.exp_pos 1).le he1.le 8
+                  exact hp.trans (by norm_num)
+                have he8_5 : Real.exp (8 / 5 : ℝ) ≤ 5 := by
+                  by_contra hgt; push_neg at hgt
+                  have := pow_lt_pow_left₀ hgt (by norm_num : (0 : ℝ) ≤ 5) (by norm_num : 5 ≠ 0)
+                  linarith only [he8, he1_8, this]
+                have he2s : Real.exp (2 * s) ≤ 5 :=
+                  (Real.exp_le_exp.mpr (by linarith only [h8])).trans he8_5
+                have hn : (1 / 5 : ℝ) ≤ Real.exp (-2 * s) := by
+                  rw [show -2 * s = -(2 * s) by ring, Real.exp_neg, show (1 / 5 : ℝ) = (5 : ℝ)⁻¹ by norm_num]
+                  exact (inv_le_inv₀ (by norm_num : (0 : ℝ) < 5) (Real.exp_pos _)).mpr he2s
+                exact (one_div_le_one_div_of_le (by norm_num) (by linarith only [hn])).trans (by norm_num)
               have hsilu23 : (43 / 100 : ℝ) ≤ silu s := by
                 have he23 := exp_two_thirds_bounds.1
                 have hsig23 : (19 / 29 : ℝ) ≤ sigmoid (2 / 3) := by
                   rw [sigmoid_eq_exp_div, le_div_iff₀ (by linarith [Real.exp_pos (2 / 3)])]; linarith
                 exact (show (43 / 100 : ℝ) ≤ silu (2 / 3) by unfold silu; linarith).trans
                   (silu_mono_nonneg (by norm_num) hs_pos.le hs0)
-              have hquad : (3 / 2 * (1 / s) + 11 / 50) * (1 / 2 : ℝ) * (9 / 10) *
+              have h54 : (5 / 4 : ℝ) ≤ 1 / s := by rw [div_le_div_iff₀ (by norm_num) hs_pos]; linarith only [h8]
+              have hquad : (167 / 100 * (1 / s) + 11 / 50) * (1 / 2 : ℝ) * (5 / 6) *
                   (1 - (1 / 2 : ℝ) * (1 / s - 1 / 10)) ≤ 43 / 100 := by
-                nlinarith [sq_nonneg (1 / s - 293 / 300)]
-              have hfac1 : (3 / 2 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) ≤
-                  (3 / 2 * (1 / s) + 11 / 50) * (1 / 2 : ℝ) * (9 / 10) := by
-                rw [hB8]; nlinarith [hinv_s]
+                set x : ℝ := 1 / s - 5 / 4
+                have hx0 : 0 ≤ x := by linarith only [h54]
+                have hrew : (167 / 100 * (1 / s) + 11 / 50) * (1 - (1 / 2 : ℝ) * (1 / s - 1 / 10)) =
+                    (167 / 100 * (5 / 4) + 11 / 50) * (1 - (1 / 2 : ℝ) * (5 / 4 - 1 / 10)) -
+                      (444 / 1000 : ℝ) * x - (167 / 200 : ℝ) * x ^ 2 := by
+                  have : 1 / s = x + 5 / 4 := by dsimp only [x]; ring
+                  rw [this]; ring
+                have hpoly : (167 / 100 * (1 / s) + 11 / 50) * (1 - (1 / 2 : ℝ) * (1 / s - 1 / 10)) ≤
+                    (167 / 100 * (5 / 4) + 11 / 50) * (1 - (1 / 2 : ℝ) * (5 / 4 - 1 / 10)) := by
+                  rw [hrew]; linarith only [hx0, sq_nonneg x]
+                linarith only [hpoly]
+              have hfac1 : (167 / 100 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) ≤
+                  (167 / 100 * (1 / s) + 11 / 50) * (1 / 2 : ℝ) * (5 / 6) := by
+                rw [hB8]
+                exact mul_le_mul (mul_le_mul_of_nonneg_right (by linarith only [hq_le]) (by norm_num))
+                  hinv_8 hinv_pos.le (by positivity)
               have hfac2 : 1 - (1 / 2 : ℝ) * (condSelAlphaDeriv s / condSelAlpha s) ≤
-                  1 - (1 / 2 : ℝ) * (1 / s - 1 / 10) := by linarith
-              have hlhs_nn : 0 ≤ (3 / 2 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) := by
+                  1 - (1 / 2 : ℝ) * (1 / s - 1 / 10) := by linarith only [hα_lo]
+              have hlhs_nn : 0 ≤ (167 / 100 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) := by
                 positivity
               exact (mul_le_mul_of_nonneg_left hfac2 hlhs_nn).trans
                 ((mul_le_mul_of_nonneg_right hfac1 h1mf_nn).trans (hquad.trans hsilu23))
             · push_neg at h8
-              have he8 : (2.2 : ℝ) ≤ Real.exp (4 / 5 : ℝ) := by
-                have hsum := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 4 / 5) 4
+              have he8 : (2.22 : ℝ) ≤ Real.exp (4 / 5 : ℝ) := by
+                have hsum := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 4 / 5) 5
                 simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
                   pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, pow_one, Nat.factorial_one,
                   Nat.factorial_two, Nat.cast_ofNat] at hsum
                 have hf3 : (Nat.factorial 3 : ℝ) = 6 := by norm_num
-                rw [hf3] at hsum; norm_num at hsum; linarith
-              have hsig8 : (2 / 3 : ℝ) ≤ sigmoid (4 / 5 : ℝ) := by
+                have hf4 : (Nat.factorial 4 : ℝ) = 24 := by norm_num
+                rw [hf3, hf4] at hsum; norm_num at hsum; linarith
+              have hsig8 : (222 / 322 : ℝ) ≤ sigmoid (4 / 5 : ℝ) := by
                 rw [sigmoid_eq_exp_div, le_div_iff₀ (by linarith [Real.exp_pos (4 / 5)])]; linarith
-              have hsilu8 : (1 / 2 : ℝ) ≤ silu s :=
-                (show (1 / 2 : ℝ) ≤ silu (4 / 5 : ℝ) by unfold silu; linarith).trans
+              have hsilu8 : (11 / 20 : ℝ) ≤ silu s :=
+                (show (11 / 20 : ℝ) ≤ silu (4 / 5 : ℝ) by unfold silu; linarith).trans
                   (silu_mono_nonneg (by norm_num) hs_pos.le h8.le)
               have hB8 : B = 1 / s + 1 / 10 := by dsimp only [B]; rw [if_neg (by linarith)]
-              have hquad : (3 / 2 * (1 / s + 1 / 10) + 11 / 50) * (1 / 2 : ℝ) * (9 / 10) *
-                  (1 - (1 / 2 : ℝ) * (1 / s - 1 / 10)) ≤ 1 / 2 := by
-                nlinarith [sq_nonneg (1 / s - 139 / 150)]
-              have hfac1 : (3 / 2 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) ≤
-                  (3 / 2 * (1 / s + 1 / 10) + 11 / 50) * (1 / 2 : ℝ) * (9 / 10) := by
-                rw [hB8]; nlinarith [hinv_s]
+              have h1s : (1 : ℝ) ≤ 1 / s := by rw [le_div_iff₀ hs_pos]; linarith only [h1]
+              have hquad : (167 / 100 * (1 / s + 1 / 10) + 11 / 50) * (1 / 2 : ℝ) * (9 / 10) *
+                  (1 - (1 / 2 : ℝ) * (1 / s - 1 / 10)) ≤ 11 / 20 := by
+                set x : ℝ := 1 / s - 1
+                have hx0 : 0 ≤ x := by linarith only [h1s]
+                have hrew : (167 / 100 * (1 / s + 1 / 10) + 11 / 50) * (1 - (1 / 2 : ℝ) * (1 / s - 1 / 10)) =
+                    (167 / 100 * (1 + 1 / 10) + 11 / 50) * (1 - (1 / 2 : ℝ) * (1 - 1 / 10)) -
+                      (11 / 100 : ℝ) * x - (167 / 200 : ℝ) * x ^ 2 := by
+                  have : 1 / s = x + 1 := by dsimp only [x]; ring
+                  rw [this]; ring
+                have hpoly : (167 / 100 * (1 / s + 1 / 10) + 11 / 50) * (1 - (1 / 2 : ℝ) * (1 / s - 1 / 10)) ≤
+                    (167 / 100 * (1 + 1 / 10) + 11 / 50) * (1 - (1 / 2 : ℝ) * (1 - 1 / 10)) := by
+                  rw [hrew]; linarith only [hx0, sq_nonneg x]
+                linarith only [hpoly]
+              have hfac1 : (167 / 100 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) ≤
+                  (167 / 100 * (1 / s + 1 / 10) + 11 / 50) * (1 / 2 : ℝ) * (9 / 10) := by
+                rw [hB8]
+                exact mul_le_mul (mul_le_mul_of_nonneg_right (by linarith only [hq_le]) (by norm_num))
+                  hinv_s hinv_pos.le (by positivity)
               have hfac2 : 1 - (1 / 2 : ℝ) * (condSelAlphaDeriv s / condSelAlpha s) ≤
-                  1 - (1 / 2 : ℝ) * (1 / s - 1 / 10) := by linarith
-              have hlhs_nn : 0 ≤ (3 / 2 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) := by
+                  1 - (1 / 2 : ℝ) * (1 / s - 1 / 10) := by linarith only [hα_lo]
+              have hlhs_nn : 0 ≤ (167 / 100 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) := by
                 positivity
               exact (mul_le_mul_of_nonneg_left hfac2 hlhs_nn).trans
                 ((mul_le_mul_of_nonneg_right hfac1 h1mf_nn).trans (hquad.trans hsilu8))
@@ -1077,15 +1183,20 @@ private lemma condSel_phase1_step {η c s : ℝ}
                 nlinarith
               exact one_div_le_one_div_of_le (by norm_num) (by linarith)
             have hα1 := condSelAlphaDeriv_div_gt_inv h1.le
-            have hfac1 : (3 / 2 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) ≤ 71 / 80 := by
-              nlinarith
-            have hlhs_nn : 0 ≤ (3 / 2 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) := by
+            have hfac1 : (167 / 100 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) ≤ 1 := by
+              have hcoef : 167 / 100 * B + q ≤ 2 := by linarith only [hB1, hq1]
+              calc (167 / 100 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s)))
+                  ≤ 2 * (1 / 2 : ℝ) * 1 :=
+                    mul_le_mul (mul_le_mul_of_nonneg_right hcoef (by norm_num)) hinv_hi hinv_pos.le (by norm_num)
+                _ = 1 := by norm_num
+            have hlhs_nn : 0 ≤ (167 / 100 * B + q) * (1 / 2 : ℝ) * (1 / (1 + Real.exp (-2 * s))) := by
               positivity
             by_cases h54 : s ≤ 5 / 4
             · have h45 : (4 / 5 : ℝ) ≤ 1 / s := by rw [div_le_div_iff₀ (by norm_num) hs_pos]; linarith
               have hfac2 : 1 - (1 / 2 : ℝ) * (condSelAlphaDeriv s / condSelAlpha s) ≤ 3 / 5 := by
-                linarith
-              nlinarith
+                linarith only [hα1, h45]
+              exact (mul_le_mul_of_nonneg_left hfac2 hlhs_nn).trans
+                ((mul_le_mul_of_nonneg_right hfac1 (by norm_num : (0 : ℝ) ≤ 3 / 5)).trans (by linarith only [hsilu1]))
             · push_neg at h54
               have hsig_s : (7 / 10 : ℝ) ≤ sigmoid s := by
                 refine hsig1.trans ?_
@@ -1094,33 +1205,56 @@ private lemma condSel_phase1_step {η c s : ℝ}
               have hsilu54 : (7 / 8 : ℝ) ≤ silu s := by unfold silu; nlinarith
               have h14 : (1 / 4 : ℝ) ≤ 1 / s := one_div_le_one_div_of_le hs_pos hs1.le
               have hfac2 : 1 - (1 / 2 : ℝ) * (condSelAlphaDeriv s / condSelAlpha s) ≤ 7 / 8 := by
-                linarith
-              nlinarith
-        have hstep_lin : (1 - 2 * z) * d + (3 / 2 * B + q) * Δs ≤ q / 2 := by
-          have h0 : (3 / 2 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) * q) ≤ q / 2 := by
-            have hcoef : (3 / 2 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s)))) ≤ 1 / 2 := by
-              nlinarith
+                linarith only [hα1, h14]
+              exact (mul_le_mul_of_nonneg_left hfac2 hlhs_nn).trans
+                ((mul_le_mul_of_nonneg_right hfac1 (by norm_num : (0 : ℝ) ≤ 7 / 8)).trans (by linarith only [hsilu54]))
+        have hstep_lin : (1 - 2 * z) * d + (167 / 100 * B + q) * Δs ≤ q / 2 := by
+          have h0 : (167 / 100 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) * q) ≤ q / 2 := by
+            have hcoef : (167 / 100 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s)))) ≤ 1 / 2 := by
+              have hc1 : 167 / 100 * B + q ≤ 3 := by linarith only [hB_hi, hq_le]
+              have hc2 : 1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) ≤ 1 / 16 := by
+                calc 1 / 2 * η * (1 / (1 + Real.exp (-2 * s)))
+                    ≤ 1 / 2 * (1 / 8) * 1 :=
+                      mul_le_mul (mul_le_mul_of_nonneg_left hη_hi (by norm_num)) hinv_hi hinv_pos.le (by norm_num)
+                  _ = 1 / 16 := by norm_num
+              exact (mul_le_mul hc1 hc2 (by positivity) (by norm_num)).trans (by norm_num)
             have := mul_le_mul_of_nonneg_right hcoef hq_pos.le
-            linarith
+            linarith only [this]
           have hq2 : (1 - 2 * z) * (q / 2) +
-              (3 / 2 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) *
+              (167 / 100 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) *
                 (q - (q / 2) * (condSelAlphaDeriv s / condSelAlpha s))) ≤ q / 2 := by
             have hmul := mul_le_mul_of_nonneg_right hlin_c (mul_nonneg hη.le hq_pos.le)
-            dsimp only [z] at *; linarith
-          set A : ℝ := (1 - 2 * z) - (3 / 2 * B + q) *
+            dsimp only [z] at hmul ⊢; linarith only [hmul]
+          set A : ℝ := (1 - 2 * z) - (167 / 100 * B + q) *
             (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) * (condSelAlphaDeriv s / condSelAlpha s))
           have haff : (1 - 2 * z) * d +
-              (3 / 2 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) *
+              (167 / 100 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) *
                 (q - d * (condSelAlphaDeriv s / condSelAlpha s))) =
-              (3 / 2 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) * q) + A * d := by
+              (167 / 100 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) * q) + A * d := by
             dsimp only [A]; ring
-          have hlin_bd : (3 / 2 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) * q) + A * d ≤ q / 2 := by
+          have haff_q2 : (1 - 2 * z) * (q / 2) +
+              (167 / 100 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) *
+                (q - (q / 2) * (condSelAlphaDeriv s / condSelAlpha s))) =
+              (167 / 100 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) * q) + A * (q / 2) := by
+            dsimp only [A]; ring
+          have hlin_bd : (167 / 100 * B + q) * (1 / 2 * η * (1 / (1 + Real.exp (-2 * s))) * q) + A * d ≤ q / 2 := by
             rcases le_or_gt A 0 with hA | hA
-            · nlinarith [mul_nonpos_of_nonpos_of_nonneg hA hd0]
-            · nlinarith [mul_le_mul_of_nonneg_left hd1 hA.le]
-          have hΔmul := mul_le_mul_of_nonneg_left hΔs_hi_d (show 0 ≤ 3 / 2 * B + q by positivity)
-          linarith
-        nlinarith [mul_nonneg (mul_nonneg hB_pos.le hΔs_pos.le) (show 0 ≤ (1 - 2 * z) * d by nlinarith)]
+            · linarith only [h0, mul_nonpos_of_nonpos_of_nonneg hA hd0]
+            · linarith only [hq2, haff_q2, mul_le_mul_of_nonneg_left hd1 hA.le]
+          have hΔmul := mul_le_mul_of_nonneg_left hΔs_hi_d (show 0 ≤ 167 / 100 * B + q by positivity)
+          linarith only [hlin_bd, haff, hΔmul]
+        have hcross : (3 / 2 : ℝ) * B * Δs * (1 + (1 - 2 * z) * d) ≤ (167 / 100 : ℝ) * B * Δs := by
+          have h1z : (1 - 2 * z) * d ≤ 11 / 100 :=
+            (mul_le_mul_of_nonneg_right (by linarith only [hz_pos] : 1 - 2 * z ≤ 1) hd0).trans
+              (by linarith only [hd1, hq_le])
+          have hfac : (3 / 2 : ℝ) * (1 + (1 - 2 * z) * d) ≤ 167 / 100 := by linarith only [h1z]
+          calc (3 / 2 : ℝ) * B * Δs * (1 + (1 - 2 * z) * d)
+              = (B * Δs) * ((3 / 2 : ℝ) * (1 + (1 - 2 * z) * d)) := by ring
+            _ ≤ (B * Δs) * (167 / 100) := mul_le_mul_of_nonneg_left hfac (mul_nonneg hB_pos.le hΔs_pos.le)
+            _ = (167 / 100 : ℝ) * B * Δs := by ring
+        have hexp : (1 + (1 - 2 * z) * d) * (1 + (3 / 2 : ℝ) * B * Δs) =
+            1 + (1 - 2 * z) * d + (3 / 2 : ℝ) * B * Δs * (1 + (1 - 2 * z) * d) := by ring
+        linarith only [hprod, hexp, hcross, hstep_lin, hB1_lo]
       exact ⟨hhi, fun _ => hlo⟩
     · set e : ℝ := 1 - y
       have he0 : 0 < e := by linarith
@@ -1170,12 +1304,12 @@ private lemma condSel_phase1_step {η c s : ℝ}
       exact ⟨hhi, fun h => absurd h (not_le_of_gt hy1)⟩
   exact ⟨hc1_pos, hs1_gt, hgs_neg, hgs_hi_ge1, hBd_upper.1, hBd_upper.2⟩
 
+set_option maxHeartbeats 600000 in
 /-- **A58 Theorem 2 (`condSel_phase1_enters_s4_tube`)**:
 For **ALL `0 < η ≤ 1 / 8`**, starting anywhere in `c₀ > 0`, `2 / 3 ≤ s₀ ≤ 1`,
 `y₀ ≤ 1 + condSelTubeRadius s₀`, coupled 2D `SwiGLU` discrete GD unconditionally reaches
 `s_T ≥ 4` in finite time while landing inside **`1 ≤ y_T ≤ 1 + condSelTubeRadius s_T`**
 (hence inside `A57.condSelTubeRadius`!) with `condSelGradS < 0` at every step `t < T`! -/
-set_option maxHeartbeats 600000 in
 theorem condSel_phase1_enters_s4_tube {η c₀ s₀ : ℝ}
     (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc₀ : 0 < c₀) (hs₀ : 2 / 3 ≤ s₀) (hs₀_one : s₀ ≤ 1)
     (hy₀ : c₀ ^ 2 * condSelAlpha s₀ ≤ 1 + condSelTubeRadius s₀) :
@@ -1391,7 +1525,8 @@ theorem condSel_phase1_enters_s4_tube {η c₀ s₀ : ℝ}
             dsimp only [condSelGDStep]; ring
           rw [hsub]; have := mul_le_mul_of_nonneg_left hgs_le hη.le; linarith
         exact (min_le_right _ _).trans (by
-          rw [show η / (24 * (1 + Real.exp 8)) = η * (1 / (1 + Real.exp 8)) / 24 by ring]
+          rw [show η / (24 * (1 + Real.exp 8)) = η * (1 / (1 + Real.exp 8)) / 24 by
+            field_simp [(show 1 + Real.exp 8 ≠ 0 by positivity)]]
           have := mul_le_mul_of_nonneg_left hqm hη.le
           linarith)
     set δ := min (η * c₀ ^ 2 / 40) (η / (24 * (1 + Real.exp 8)))
@@ -1420,9 +1555,20 @@ theorem condSel_phase1_enters_s4_tube {η c₀ s₀ : ℝ}
     have hc_mono : ∀ j < T, ((condSelGDStep η)^[j] (c₀, s₀)).1 ≤
         ((condSelGDStep η)^[j + 1] (c₀, s₀)).1 := fun j hj => by
       have hp := hinv j (fun i hi => hT_min i (lt_trans hi hj))
+      have hsj_pos : 0 < ((condSelGDStep η)^[j] (c₀, s₀)).2 := by linarith only [hs₀, hp.2.1]
+      have hpos : 0 < η * (((condSelGDStep η)^[j] (c₀, s₀)).1 *
+          silu ((condSelGDStep η)^[j] (c₀, s₀)).2) :=
+        mul_pos hη (mul_pos hp.1 (silu_pos_of_pos hsj_pos))
+      have hneg : ((condSelGDStep η)^[j] (c₀, s₀)).1 ^ 2 *
+          condSelAlpha ((condSelGDStep η)^[j] (c₀, s₀)).2 - 1 < 0 := by
+        linarith only [hall_lt j hj.le]
+      have hprod : η * (((condSelGDStep η)^[j] (c₀, s₀)).1 *
+          silu ((condSelGDStep η)^[j] (c₀, s₀)).2 *
+          (((condSelGDStep η)^[j] (c₀, s₀)).1 ^ 2 *
+            condSelAlpha ((condSelGDStep η)^[j] (c₀, s₀)).2 - 1)) < 0 := by
+        rw [← mul_assoc]; exact mul_neg_of_pos_of_neg hpos hneg
       rw [Function.iterate_succ_apply']; dsimp only [condSelGDStep]; rw [condSelGradC_exact_factor]
-      have := mul_pos hη (mul_pos hp.1 (silu_pos_of_pos (by linarith [hp.2.1])))
-      nlinarith [hall_lt j hj.le]
+      linarith only [hprod]
     have hc_mono_le : ∀ i j, i ≤ j → j ≤ T →
         ((condSelGDStep η)^[i] (c₀, s₀)).1 ≤ ((condSelGDStep η)^[j] (c₀, s₀)).1 := by
       intro i j hij hj; induction hij with
@@ -1437,10 +1583,12 @@ theorem condSel_phase1_enters_s4_tube {η c₀ s₀ : ℝ}
       have hp1 := hinv j₁ (fun i hi => hT_min i (by omega))
       by_cases hs2 : ((condSelGDStep η)^[j₁] (c₀, s₀)).2 ≤ 2
       · have hα_lo : condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 ≤ condSelAlpha 2 :=
-          condSelAlpha_mono_nonneg (by linarith [hp1.2.1]) (by norm_num) hs2
+          condSelAlpha_mono_nonneg (Set.mem_Ici.mpr (by linarith only [hs₀, hp1.2.1]))
+            (Set.mem_Ici.mpr (by norm_num)) hs2
         have hα4_lo : (18 / 5 : ℝ) ≤ condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 :=
           condSelAlpha_stage_bounds.2.2.2.1.trans
-            (condSelAlpha_mono_nonneg (by norm_num) (by linarith) hT_ge)
+            (condSelAlpha_mono_nonneg (Set.mem_Ici.mpr (by norm_num))
+              (Set.mem_Ici.mpr (by linarith only [hT_ge])) hT_ge)
         have hα2_hi : condSelAlpha 2 ≤ 9 / 5 := by
           have he2_hi : Real.exp 2 < 7.4 := by
             have he1 : Real.exp 1 < 2.72 := lt_trans Real.exp_one_lt_d9 (by norm_num)
@@ -1455,15 +1603,34 @@ theorem condSel_phase1_enters_s4_tube {η c₀ s₀ : ℝ}
         have hc_ge : ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ≤ ((condSelGDStep η)^[T] (c₀, s₀)).1 :=
           hc_mono_le j₁ T hj1_le le_rfl
         have hαp : 0 < condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 :=
-          condSelAlpha_pos (by linarith [hp1.2.1])
+          condSelAlpha_pos (by linarith only [hs₀, hp1.2.1])
         have h2le : (2 : ℝ) ≤ condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 /
-            condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 := (le_div_iff₀ hαp).mpr (by linarith)
+            condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 := (le_div_iff₀ hαp).mpr (by linarith only [hα_lo, hα4_lo, hα2_hi])
         have hrew : ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 * condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 *
             (condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 / condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2) =
             ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 * condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 := by
           field_simp [hαp.ne']
-        nlinarith [mul_le_mul_of_nonneg_left h2le (show 0 ≤ ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 *
-          condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 by positivity), hp1.1]
+        have h1 : 1 < ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 *
+            condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 * 2 := by linarith only [hj1_gt]
+        have h2 : ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 *
+            condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 * 2 ≤
+            ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 *
+              condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 := by
+          calc ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 *
+                condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 * 2
+              ≤ ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 *
+                  condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 *
+                  (condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 /
+                    condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2) :=
+                mul_le_mul_of_nonneg_left h2le (mul_nonneg (sq_nonneg _) hαp.le)
+            _ = ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 *
+                  condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 := hrew
+        have h3 : ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 *
+            condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 ≤
+            ((condSelGDStep η)^[T] (c₀, s₀)).1 ^ 2 *
+              condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 :=
+          mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hp1.1.le hc_ge 2) (by linarith only [hα4_lo])
+        linarith only [h1, h2, h3, hy_lt]
       · push_neg at hs2
         have hlin : ∀ k ≤ j₁, ((condSelGDStep η)^[k] (c₀, s₀)).2 - s₀ ≤
             ((condSelGDStep η)^[k] (c₀, s₀)).1 ^ 2 - c₀ ^ 2 := fun k hk => by
@@ -1478,11 +1645,16 @@ theorem condSel_phase1_enters_s4_tube {η c₀ s₀ : ℝ}
             have hgr := (hgrowth_half _ _ hpk.1 (hs₀.trans hpk.2.1) (hT_min k (by omega)) hkh).1
             rw [Function.iterate_succ_apply']; linarith [ih (by omega)]
         have hc2_ge1 : (1 : ℝ) ≤ ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 := by
-          linarith [hlin j₁ le_rfl, sq_pos_of_pos hc₀]
+          linarith only [hlin j₁ le_rfl, sq_pos_of_pos hc₀, hs2, hs₀_one]
         have hα2_ge : (3 / 2 : ℝ) ≤ condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 :=
           condSelAlpha_stage_bounds.2.2.1.trans
-            (condSelAlpha_mono_nonneg (by norm_num) (by linarith) hs2.le)
-        nlinarith [hall_lt j₁ hj1_le]
+            (condSelAlpha_mono_nonneg (Set.mem_Ici.mpr (by norm_num))
+              (Set.mem_Ici.mpr (by linarith only [hs2])) hs2.le)
+        have hy_ge1 : (1 : ℝ) ≤ ((condSelGDStep η)^[j₁] (c₀, s₀)).1 ^ 2 *
+            condSelAlpha ((condSelGDStep η)^[j₁] (c₀, s₀)).2 :=
+          (show (1 : ℝ) = 1 * 1 by norm_num).symm ▸
+            mul_le_mul hc2_ge1 (by linarith only [hα2_ge]) zero_le_one (by linarith only [hc2_ge1])
+        linarith only [hy_ge1, hall_lt j₁ hj1_le]
     · push_neg at hex_half
       have hlin : ∀ k ≤ T, ((condSelGDStep η)^[k] (c₀, s₀)).2 - s₀ ≤
           ((condSelGDStep η)^[k] (c₀, s₀)).1 ^ 2 - c₀ ^ 2 := fun k hk => by
@@ -1495,10 +1667,15 @@ theorem condSel_phase1_enters_s4_tube {η c₀ s₀ : ℝ}
           rw [Function.iterate_succ_apply']; linarith [ih (by omega)]
       have hα4_ge : (18 / 5 : ℝ) ≤ condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 :=
         condSelAlpha_stage_bounds.2.2.2.1.trans
-          (condSelAlpha_mono_nonneg (by norm_num) (by linarith) hT_ge)
-      linarith [hlin T le_rfl, sq_pos_of_pos hc₀,
-        show (1 : ℝ) ≤ ((condSelGDStep η)^[T] (c₀, s₀)).1 ^ 2 *
-          condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 by nlinarith]
+          (condSelAlpha_mono_nonneg (Set.mem_Ici.mpr (by norm_num))
+            (Set.mem_Ici.mpr (by linarith only [hT_ge])) hT_ge)
+      have hc2_ge1 : (1 : ℝ) ≤ ((condSelGDStep η)^[T] (c₀, s₀)).1 ^ 2 := by
+        linarith only [hlin T le_rfl, sq_pos_of_pos hc₀, hT_ge, hs₀_one]
+      have hy_ge1 : (1 : ℝ) ≤ ((condSelGDStep η)^[T] (c₀, s₀)).1 ^ 2 *
+          condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 :=
+        (show (1 : ℝ) = 1 * 1 by norm_num).symm ▸
+          mul_le_mul hc2_ge1 (by linarith only [hα4_ge]) zero_le_one (by linarith only [hc2_ge1])
+      linarith only [hy_ge1, hy_lt]
   have habs : |((condSelGDStep η)^[T] (c₀, s₀)).1 ^ 2 *
       condSelAlpha ((condSelGDStep η)^[T] (c₀, s₀)).2 - 1| ≤
       condSelTubeRadius ((condSelGDStep η)^[T] (c₀, s₀)).2 :=
@@ -2092,23 +2269,33 @@ theorem condSelRStar_tube_step {η c s : ℝ}
     rw [abs_of_nonneg (by positivity)]
     have := mul_le_mul (mul_le_mul_of_nonneg_right hcl_hi hz_pos.le) hr_32 hr_pos.le (by positivity)
     exact this.trans_eq (by dsimp only [unit]; ring)
+  have hs2_ge16 : (16 : ℝ) ≤ s ^ 2 := by nlinarith only [hs]
+  have hs3_ge64 : (64 : ℝ) ≤ s ^ 3 := by nlinarith only [hs, hs2_ge16]
+  have hs4_ge256 : (256 : ℝ) ≤ s ^ 4 := by nlinarith only [hs2_ge16]
+  have hd_le_q : |d| ≤ q := by linarith only [hd_abs, hq_pos]
+  have hd2_le_q2 : d ^ 2 ≤ q ^ 2 := by
+    rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg d) hd_le_q 2
   have hE3 : |(2 * z * rs + cl * z) * d ^ 2| ≤ (1 / 20 : ℝ) * unit := by
     rw [abs_of_nonneg (by positivity)]
+    have hcl64 : cl ≤ 1 / 64 := hcl_hi.trans (one_div_le_one_div_of_le (by norm_num) hs3_ge64)
     have hcoef : 2 * z * rs + cl * z ≤ z := by
-      have : cl ≤ 1 / 64 := hcl_hi.trans (one_div_le_one_div_of_le (by norm_num) (by nlinarith))
-      nlinarith
-    have hd2 : d ^ 2 ≤ q ^ 2 := by rw [← sq_abs]; nlinarith [abs_nonneg d]
-    have : (2 * z * rs + cl * z) * d ^ 2 ≤ z * q ^ 2 := mul_le_mul hcoef hd2 (sq_nonneg d) hz_pos.le
-    linarith
+      have h1 : 2 * rs + cl ≤ 1 := by linarith only [hr_32, hq_le, hcl64]
+      calc 2 * z * rs + cl * z = z * (2 * rs + cl) := by ring
+        _ ≤ z * 1 := mul_le_mul_of_nonneg_left h1 hz_pos.le
+        _ = z := mul_one z
+    exact (mul_le_mul hcoef hd2_le_q2 (sq_nonneg d) hz_pos.le).trans hzq2_le
   have hRα : |Rα| ≤ (1 / 20 : ℝ) * unit := by
     have h1 := alpha_ratio_linear_error hs hs1_gt.le hΔs_quarter
+    have hΔs_nn : 0 ≤ Δs := by linarith only [hΔs_lo, mul_pos hη hq_pos]
     have h2 : 2 * Δs ^ 2 / s ^ 2 ≤ 2 * (z * q / s) ^ 2 / s ^ 2 :=
-      div_le_div_of_nonneg_right (by nlinarith [show 0 ≤ Δs by linarith]) (sq_pos_of_pos hs_pos).le
+      div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hΔs_nn hΔs_zq 2) (by norm_num))
+        (sq_pos_of_pos hs_pos).le
     have h3 : 2 * (z * q / s) ^ 2 / s ^ 2 ≤ z * q ^ 2 := by
       rw [show 2 * (z * q / s) ^ 2 / s ^ 2 = (2 * z / s ^ 4) * (z * q ^ 2) by ring]
-      have : 2 * z / s ^ 4 ≤ 1 := by
-        rw [div_le_one (pow_pos hs_pos 4)]; nlinarith [show (256 : ℝ) ≤ s ^ 4 by nlinarith]
-      nlinarith [mul_nonneg hz_pos.le (sq_nonneg q)]
+      have hdiv : 2 * z / s ^ 4 ≤ 1 :=
+        div_le_one_of_le₀ (by linarith only [hz_lt1, hs4_ge256]) (pow_pos hs_pos 4).le
+      exact (mul_le_mul_of_nonneg_right hdiv (mul_nonneg hz_pos.le (sq_nonneg q))).trans_eq (one_mul _)
     exact h1.trans (h2.trans (h3.trans hzq2_le))
   have hE4 : |(y * (1 - z * d) ^ 2 - 1) * (r - 1)| ≤ (1 / 20 : ℝ) * unit := by
     have hfac : |y * (1 - z * d) ^ 2 - 1| ≤ 2 * q := by
@@ -2117,44 +2304,101 @@ theorem condSelRStar_tube_step {η c s : ℝ}
         rw [this]; ring
       rw [hg_exp]
       have h1 : |(1 - 2 * z) * d| ≤ q := by
-        have h12 : |1 - 2 * z| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-        rw [abs_mul]; nlinarith
+        have h12 : |1 - 2 * z| ≤ 1 := abs_le.mpr ⟨by linarith only [hz_lt1], by linarith only [hz_pos]⟩
+        rw [abs_mul]
+        exact (mul_le_mul h12 hd_le_q (abs_nonneg d) zero_le_one).trans_eq (one_mul q)
       have h2 : |z * (2 - z) * d ^ 2| ≤ q / 2 := by
-        rw [abs_of_nonneg (by positivity)]; nlinarith [show d ^ 2 ≤ q ^ 2 by rw [← sq_abs]; nlinarith [abs_nonneg d]]
+        rw [abs_of_nonneg (by positivity)]
+        have h2z : z * (2 - z) ≤ 2 := by
+          calc z * (2 - z) ≤ 1 * 2 := mul_le_mul hz_lt1.le (by linarith only [hz_pos]) (by linarith only [hz_lt1]) zero_le_one
+            _ = 2 := by norm_num
+        have hq2_hi : 2 * q ^ 2 ≤ q / 2 := by
+          have hq4 : q ≤ 1 / 4 := hq_le.trans (by norm_num)
+          calc 2 * q ^ 2 = (2 * q) * q := by ring
+            _ ≤ (1 / 2) * q := mul_le_mul_of_nonneg_right (by linarith only [hq4]) hq_pos.le
+            _ = q / 2 := by ring
+        exact (mul_le_mul h2z hd2_le_q2 (sq_nonneg d) (by norm_num)).trans hq2_hi
       have h3 : |z ^ 2 * d ^ 3| ≤ q / 2 := by
-        have hd3 : |d ^ 3| ≤ q ^ 3 := by rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (by linarith) 3
-        rw [abs_mul, abs_of_nonneg (sq_nonneg z)]; nlinarith
-      exact ((abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add h1 h2)) h3)).trans (by linarith)
+        have hd3 : |d ^ 3| ≤ q ^ 3 := by rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) hd_le_q 3
+        have hz2 : z ^ 2 ≤ 1 := by
+          calc z ^ 2 ≤ 1 ^ 2 := pow_le_pow_left₀ hz_pos.le hz_lt1.le 2
+            _ = 1 := one_pow 2
+        have hq3_hi : q ^ 3 ≤ q / 2 := by
+          have hq2 : q ^ 2 ≤ 1 / 2 := by
+            calc q ^ 2 ≤ (1 : ℝ) * q := by
+                  rw [sq]; exact mul_le_mul_of_nonneg_right (hq_le.trans (by norm_num)) hq_pos.le
+              _ = q := one_mul q
+              _ ≤ 1 / 2 := hq_le.trans (by norm_num)
+          calc q ^ 3 = q ^ 2 * q := by ring
+            _ ≤ (1 / 2) * q := mul_le_mul_of_nonneg_right hq2 hq_pos.le
+            _ = q / 2 := by ring
+        rw [abs_mul, abs_of_nonneg (sq_nonneg z)]
+        exact (mul_le_mul hz2 hd3 (abs_nonneg _) zero_le_one).trans (by rw [one_mul]; exact hq3_hi)
+      exact ((abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add h1 h2)) h3)).trans
+        (by linarith only [])
     have hr1 : |r - 1| ≤ 2 * z * q / s ^ 2 := by
+      have hΔs_nn : 0 ≤ Δs := by linarith only [hΔs_lo, mul_pos hη hq_pos]
       have haΔ : a₀ * Δs ≤ (5 / 4 : ℝ) * z * q / s ^ 2 := by
-        have := mul_le_mul hαd_hi hΔs_zq (by linarith) (by positivity)
+        have := mul_le_mul hαd_hi hΔs_zq hΔs_nn (by positivity)
         exact this.trans_eq (by ring)
       have hR_le : |Rα| ≤ (1 / 2 : ℝ) * z * q / s ^ 2 := by
-        have := hRα.trans (show (1 / 20 : ℝ) * unit ≤ (1 / 2 : ℝ) * z * q / s ^ 2 by
-          dsimp only [unit]; rw [show (1 / 20 : ℝ) * (z * (q / 2) / s ^ 3) = z * q / (40 * s ^ 3) by ring]
-          rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith [mul_nonneg hz_pos.le hq_pos.le])
-        exact this
-      have : r - 1 = a₀ * Δs + Rα := by dsimp only [Rα]; ring
-      rw [this]; exact (abs_add_le _ _).trans (by
-        rw [abs_of_nonneg (mul_nonneg hαd_pos.le (by linarith))]
-        linarith [div_nonneg (mul_nonneg hz_pos.le hq_pos.le) (sq_nonneg s)])
+        refine hRα.trans ?_
+        dsimp only [unit]
+        rw [show (1 / 20 : ℝ) * (z * (q / 2) / s ^ 3) = z * q / (40 * s ^ 3) by ring]
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]
+        have hcoef : s ^ 2 ≤ 20 * s ^ 3 := by
+          calc s ^ 2 ≤ (4 * s) * s ^ 2 := by
+                have : 1 ≤ 4 * s := by linarith only [hs]
+                exact (one_mul (s ^ 2)).symm ▸ mul_le_mul_of_nonneg_right this (sq_nonneg s)
+            _ = 4 * s ^ 3 := by ring
+            _ ≤ 20 * s ^ 3 := by linarith only [pow_pos hs_pos 3]
+        calc z * q * s ^ 2
+            ≤ z * q * (20 * s ^ 3) := mul_le_mul_of_nonneg_left hcoef (mul_nonneg hz_pos.le hq_pos.le)
+          _ = 1 / 2 * z * q * (40 * s ^ 3) := by ring
+      have hr_eq : r - 1 = a₀ * Δs + Rα := by dsimp only [Rα]; ring
+      rw [hr_eq]
+      exact (abs_add_le _ _).trans (by
+        rw [abs_of_nonneg (mul_nonneg hαd_pos.le hΔs_nn)]
+        have hpos_t : 0 ≤ z * q / s ^ 2 := div_nonneg (mul_nonneg hz_pos.le hq_pos.le) (sq_nonneg s)
+        have hsum : (5 / 4 : ℝ) * z * q / s ^ 2 + (1 / 2 : ℝ) * z * q / s ^ 2 = (7 / 4 : ℝ) * (z * q / s ^ 2) := by ring
+        have h2 : 2 * z * q / s ^ 2 = 2 * (z * q / s ^ 2) := by ring
+        linarith only [haΔ, hR_le, hsum, h2, hpos_t])
     rw [abs_mul]
     have hmul := mul_le_mul hfac hr1 (abs_nonneg _) (by positivity)
     have hfin : 2 * q * (2 * z * q / s ^ 2) ≤ (1 / 20 : ℝ) * unit := by
-      dsimp only [unit]; rw [show 2 * q * (2 * z * q / s ^ 2) = 4 * (s * q) * (z * q / s ^ 3) by field_simp [hs_pos.ne']; ring,
+      dsimp only [unit]
+      rw [show 2 * q * (2 * z * q / s ^ 2) = 4 * (s * q) * (z * q / s ^ 3) by field_simp [hs_pos.ne']; ring,
         show (1 / 20 : ℝ) * (z * (q / 2) / s ^ 3) = (1 / 40 : ℝ) * (z * q / s ^ 3) by ring]
-      exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+      exact mul_le_mul_of_nonneg_right (by linarith only [hsq]) (by positivity)
     exact hmul.trans hfin
   have hE6 : |-z * (2 - z) * d ^ 2 + z ^ 2 * d ^ 3| ≤ (1 / 10 : ℝ) * unit := by
-    have hd2t : d ^ 2 ≤ (9 / 25 : ℝ) * q ^ 2 := by rw [← sq_abs]; nlinarith [abs_nonneg d]
+    have hd2t : d ^ 2 ≤ (9 / 25 : ℝ) * q ^ 2 := by
+      rw [← sq_abs]
+      calc |d| ^ 2 ≤ ((3 / 5 : ℝ) * q) ^ 2 := pow_le_pow_left₀ (abs_nonneg d) hd_abs 2
+        _ = (9 / 25 : ℝ) * q ^ 2 := by ring
     have h1t : |-z * (2 - z) * d ^ 2| ≤ (18 / 25 : ℝ) * z * q ^ 2 := by
       rw [show -z * (2 - z) * d ^ 2 = -(z * (2 - z) * d ^ 2) by ring, abs_neg,
         abs_of_nonneg (by positivity)]
-      nlinarith
+      have h2z : z * (2 - z) ≤ 2 * z := by
+        calc z * (2 - z) ≤ z * 2 := mul_le_mul_of_nonneg_left (by linarith only [hz_pos]) hz_pos.le
+          _ = 2 * z := by ring
+      calc z * (2 - z) * d ^ 2
+          ≤ (2 * z) * ((9 / 25 : ℝ) * q ^ 2) := mul_le_mul h2z hd2t (sq_nonneg d) (by linarith only [hz_pos])
+        _ = (18 / 25 : ℝ) * z * q ^ 2 := by ring
     have h2t : |z ^ 2 * d ^ 3| ≤ (1 / 25 : ℝ) * z * q ^ 2 := by
-      have hd3 : |d ^ 3| ≤ q ^ 3 := by rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (by linarith) 3
-      rw [abs_mul, abs_of_nonneg (sq_nonneg z)]; nlinarith
-    exact ((abs_add_le _ _).trans (by linarith)).trans (by linarith)
+      have hd3 : |d ^ 3| ≤ q ^ 3 := by rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) hd_le_q 3
+      rw [abs_mul, abs_of_nonneg (sq_nonneg z)]
+      have hzq : z * q ≤ 1 / 25 := by
+        calc z * q ≤ 1 * (1 / 2900) := mul_le_mul hz_lt1.le hq_le hq_pos.le zero_le_one
+          _ ≤ 1 / 25 := by norm_num
+      calc z ^ 2 * |d ^ 3|
+          ≤ z ^ 2 * q ^ 3 := mul_le_mul_of_nonneg_left hd3 (sq_nonneg z)
+        _ = (z * q) * (z * q ^ 2) := by ring
+        _ ≤ (1 / 25 : ℝ) * (z * q ^ 2) := mul_le_mul_of_nonneg_right hzq (mul_nonneg hz_pos.le (sq_nonneg q))
+        _ = (1 / 25 : ℝ) * z * q ^ 2 := by ring
+    have hzq2_nn : 0 ≤ z * q ^ 2 := mul_nonneg hz_pos.le (sq_nonneg q)
+    exact ((abs_add_le _ _).trans (add_le_add h1t h2t)).trans
+      (by linarith only [hzq2_le, hzq2_nn, hunit_pos])
   have herr_abs : |err| ≤ (1 / 2 : ℝ) * unit := by
     have hsum : err = (rs - condSelRStar p₁.2) + (-(cl * z * rs)) + (-((2 * z * rs + cl * z) * d ^ 2)) +
         (y * (1 - z * d) ^ 2 - 1) * (r - 1) + Rα + (-z * (2 - z) * d ^ 2 + z ^ 2 * d ^ 3) := by
@@ -2169,28 +2413,39 @@ theorem condSelRStar_tube_step {η c s : ℝ}
     have t4 := abs_add_le ((rs - condSelRStar p₁.2) + (-(cl * z * rs))) (-((2 * z * rs + cl * z) * d ^ 2))
     have t5 := abs_add_le (rs - condSelRStar p₁.2) (-(cl * z * rs))
     simp only [abs_neg] at t4 t5
-    linarith
+    linarith only [t1, t2, t3, t4, t5, hE1, hE2, hE3, hE4, hRα, hE6, hunit_pos]
   -- Step 4: Contraction `|1 - 2 z - cl * z| ≤ 1 - z / s³` & tube radius drop `≤ (1/4) * unit`!
   have hcontr : |1 - 2 * z - cl * z| ≤ 1 - z / s ^ 3 := by
     have hclz_le : cl * z ≤ z / s ^ 3 := by
-      have := mul_le_mul_of_nonneg_right hcl_hi hz_pos.le; linarith
+      have := mul_le_mul_of_nonneg_right hcl_hi hz_pos.le
+      calc cl * z ≤ (1 / s ^ 3) * z := this
+        _ = z / s ^ 3 := by ring
     rcases le_or_gt 0 (1 - 2 * z - cl * z) with hnn | hneg
     · rw [abs_of_nonneg hnn]
-      have : z / s ^ 3 ≤ 2 * z := by
-        have : 1 / s ^ 3 ≤ 2 := by rw [div_le_iff₀ (pow_pos hs_pos 3)]; nlinarith
-        nlinarith [mul_le_mul_of_nonneg_right this hz_pos.le]
-      linarith [mul_pos hcl_pos hz_pos]
+      have h1s3 : 1 / s ^ 3 ≤ 2 := div_le_of_le_mul₀ (pow_pos hs_pos 3).le (by norm_num) (by linarith only [hs3_ge64])
+      have hzs3 : z / s ^ 3 ≤ 2 * z := by
+        calc z / s ^ 3 = (1 / s ^ 3) * z := by ring
+          _ ≤ 2 * z := mul_le_mul_of_nonneg_right h1s3 hz_pos.le
+      linarith only [hzs3, mul_pos hcl_pos hz_pos]
     · rw [abs_of_neg hneg]
-      have h1 : 1 / s ^ 3 ≤ 1 - z := by linarith
+      have h1 : 1 / s ^ 3 ≤ 1 - z := by linarith only [hz_hi]
       have h2 : z / s ^ 3 ≤ 1 / s ^ 3 := div_le_div_of_nonneg_right hz_lt1.le (pow_pos hs_pos 3).le
-      linarith
+      linarith only [hclz_le, h1, h2]
   have hdrop : q / 2 - condSelTubeRadius p₁.2 ≤ (1 / 4 : ℝ) * unit := by
+    have hΔs_nn : 0 ≤ Δs := by linarith only [hΔs_lo, mul_pos hη hq_pos]
     have he_diff : Real.exp (2 * p₁.2) - Real.exp (2 * s) ≤ 4 * Δs * Real.exp (2 * s) := by
       have hmul : Real.exp (2 * p₁.2) - Real.exp (2 * s) =
           Real.exp (2 * s) * (Real.exp (2 * Δs) - 1) := by
         rw [mul_sub, mul_one, ← Real.exp_add, show 2 * s + 2 * Δs = 2 * p₁.2 by dsimp only [Δs]; ring]
-      have he := exp_le_one_add_add_sq_a58 (by linarith : 0 ≤ 2 * Δs) (by linarith)
-      rw [hmul]; nlinarith [Real.exp_pos (2 * s)]
+      have he := exp_le_one_add_add_sq_a58 (by linarith only [hΔs_nn] : 0 ≤ 2 * Δs) (by linarith only [hΔs_quarter])
+      have hsq : (2 * Δs) ^ 2 ≤ 2 * Δs := by
+        calc (2 * Δs) ^ 2 = (2 * Δs) * (2 * Δs) := by ring
+          _ ≤ 1 * (2 * Δs) := mul_le_mul_of_nonneg_right (by linarith only [hΔs_quarter]) (by linarith only [hΔs_nn])
+          _ = 2 * Δs := one_mul _
+      rw [hmul]
+      calc Real.exp (2 * s) * (Real.exp (2 * Δs) - 1)
+          ≤ Real.exp (2 * s) * (4 * Δs) := mul_le_mul_of_nonneg_left (by linarith only [he, hsq]) (Real.exp_pos _).le
+        _ = 4 * Δs * Real.exp (2 * s) := by ring
     have hsub : q / 2 - condSelTubeRadius p₁.2 =
         (Real.exp (2 * p₁.2) - Real.exp (2 * s)) /
           (2 * (1 + Real.exp (2 * s)) * (1 + Real.exp (2 * p₁.2))) := by
@@ -2201,30 +2456,34 @@ theorem condSelRStar_tube_step {η c s : ℝ}
       rw [hsub]
       have h1 := div_le_div_of_nonneg_right he_diff (by positivity : 0 ≤ 2 * (1 + Real.exp (2 * s)) * (1 + Real.exp (2 * p₁.2)))
       have hfac : Real.exp (2 * s) ≤ 1 + Real.exp (2 * p₁.2) := by
-        linarith [Real.exp_le_exp.mpr (show 2 * s ≤ 2 * p₁.2 by linarith)]
+        linarith [Real.exp_le_exp.mpr (show 2 * s ≤ 2 * p₁.2 by linarith only [hs1_gt])]
       have h2 : 4 * Δs * Real.exp (2 * s) /
           (2 * (1 + Real.exp (2 * s)) * (1 + Real.exp (2 * p₁.2))) ≤ 2 * Δs / (1 + Real.exp (2 * s)) := by
         rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [mul_nonneg (show 0 ≤ Δs by linarith) (show 0 ≤ 1 + Real.exp (2 * s) by positivity)]
+        have hpos_d : 0 ≤ 4 * Δs * (1 + Real.exp (2 * s)) := by positivity
+        calc 4 * Δs * Real.exp (2 * s) * (1 + Real.exp (2 * s))
+            = (4 * Δs * (1 + Real.exp (2 * s))) * Real.exp (2 * s) := by ring
+          _ ≤ (4 * Δs * (1 + Real.exp (2 * s))) * (1 + Real.exp (2 * p₁.2)) :=
+              mul_le_mul_of_nonneg_left hfac hpos_d
+          _ = 2 * Δs * (2 * (1 + Real.exp (2 * s)) * (1 + Real.exp (2 * p₁.2))) := by ring
       exact h1.trans (h2.trans_eq (by dsimp only [q]; ring))
     have hstep2 : 2 * Δs * (q / 2) ≤ (1 / 4 : ℝ) * unit := by
-      have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hΔs_zq (by norm_num : (0 : ℝ) ≤ 2)) (half_pos hq_pos).le
+      have hm := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hΔs_zq (by norm_num : (0 : ℝ) ≤ 2)) (half_pos hq_pos).le
       have hrew : 2 * (z * q / s) * (q / 2) = 2 * (s ^ 2 * q) * unit := by
         dsimp only [unit]; field_simp [hs_pos.ne']; ring
-      have : 2 * (s ^ 2 * q) ≤ 1 / 4 := by linarith
-      nlinarith
+      exact hm.trans (hrew ▸ (mul_le_mul_of_nonneg_right (by linarith only [hs2_ge16, hs2q] : 2 * (s ^ 2 * q) ≤ 1 / 4) hunit_pos.le))
     exact hstep1.trans hstep2
   have habs_e1 : |p₁.1 ^ 2 * condSelAlpha p₁.2 - 1 - condSelRStar p₁.2| ≤ condSelTubeRadius p₁.2 := by
     rw [he1_eq]
     have h1 := abs_add_le ((1 - 2 * z - cl * z) * e) err
     rw [abs_mul] at h1
     have hcoeff_nn : 0 ≤ 1 - z / s ^ 3 := by
-      have : z / s ^ 3 ≤ 1 := div_le_one_of_le₀ (by nlinarith [show (64 : ℝ) ≤ s ^ 3 by nlinarith]) (pow_pos hs_pos 3).le
-      linarith
+      have hdiv : z / s ^ 3 ≤ 1 := div_le_one_of_le₀ (by linarith only [hz_lt1, hs3_ge64]) (pow_pos hs_pos 3).le
+      linarith only [hdiv]
     have h2 : |1 - 2 * z - cl * z| * |e| ≤ (1 - z / s ^ 3) * (q / 2) :=
       mul_le_mul hcontr he_abs (abs_nonneg _) hcoeff_nn
     have heq_u : (1 - z / s ^ 3) * (q / 2) = q / 2 - unit := by dsimp only [unit]; ring
-    linarith
+    linarith only [h1, h2, heq_u, herr_abs, hdrop, hunit_pos]
   exact ⟨hc1_pos, hs1_gt, hgs_hi, hΔs_lo, hΔs_hi, habs_e1⟩
 
 /-- Inductive preservation of the `r*`-centered ridge tube while `η * silu s_t ≤ 1 - 1 / s_t³`. -/
