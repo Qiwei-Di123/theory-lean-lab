@@ -362,4 +362,5 @@ import TheoryLab.NNSubRiemannian.D56AllKStaircaseGlobalWellPosed
 import TheoryLab.NNSubRiemannian.O61MomentumFiniteNSMuon
 import TheoryLab.NNSubRiemannian.A57SwiGLUUncondEoSCrossing
 import TheoryLab.NNSubRiemannian.M50FactoredGlobalSelfBalancingAndBlowup
+import TheoryLab.NNSubRiemannian.D57StaircaseBregmanLyapunovGlobal
 
