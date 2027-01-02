@@ -1349,7 +1349,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
       set S : Set (Fin K → ℝ) :=
         {x | (∀ i : Fin K, 0 ≤ x i ∧ x i ≤ B) ∧ Vinf ≤ stairBregman α x}
       have hbox_cmp : IsCompact {x : Fin K → ℝ | ∀ i : Fin K, 0 ≤ x i ∧ x i ≤ B} := by
-        have heq : {x : Fin K → ℝ | ∀ i : Fin K, 0 ≤ x i ∧ x i ≤ B} = Set.univ.pi (fun _ => Icc (0 : ℝ) B) := by ext x; simp
+        have heq : {x : Fin K → ℝ | ∀ i : Fin K, 0 ≤ x i ∧ x i ≤ B} = Set.univ.pi (fun _ => Icc (0 : ℝ) B) := by ext x; simp [Pi.le_def, forall_and]
         rw [heq]; exact isCompact_univ_pi fun _ => isCompact_Icc
       have hS_cmp : IsCompact S := hbox_cmp.inter_right (isClosed_le continuous_const (continuous_stairBregman hα))
       have hS_ne : S.Nonempty := ⟨w 0, hw_bd 0 le_rfl, csInf_le hV_bdd ⟨0, Set.mem_Ici.mpr le_rfl, rfl⟩⟩
@@ -1364,8 +1364,8 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
               · simp [hj]; exact continuous_const)).mul
               (continuous_finset_prod _ fun j _ => by
                 by_cases hj : j.val ≤ m.val ∧ j ≠ i
-                · simp [hj]; exact continuous_apply j
-                · simp [hj]; exact continuous_const)
+                · simpa [hj] using continuous_apply j
+                · simpa [hj] using continuous_const)
           · simp [hm]; exact continuous_const).pow 2
       obtain ⟨x₀, hx₀S, hx₀_min⟩ := hS_cmp.exists_isMinOn hS_ne hgsq_cont.continuousOn
       have hδ_pos : 0 < gsq x₀ := by
@@ -1390,7 +1390,8 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
             exact ((hL_d τ hτ).fun_add ((hasDerivAt_id τ).const_mul δ)).differentiableAt.differentiableWithinAt)
           fun τ hτ => by
             rw [interior_Ici] at hτ
-            rw [((hL_d τ hτ).fun_add ((hasDerivAt_id τ).const_mul δ)).deriv]
+            have hlin_d : HasDerivAt (fun τ' : ℝ => δ * τ') δ τ := by simpa using (hasDerivAt_id τ).const_mul δ
+            rw [((hL_d τ hτ).fun_add hlin_d).deriv]
             have hmem : w τ ∈ S := ⟨hw_bd τ hτ.le, csInf_le hV_bdd ⟨τ, hτ.le, rfl⟩⟩
             have hmin : δ ≤ gsq (w τ) := hx₀_min hmem
             dsimp only [gsq, id] at hmin ⊢; linarith
@@ -1398,7 +1399,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
       have hTbad_nn : 0 ≤ Tbad := by
         dsimp only [Tbad]
         exact div_nonneg (add_nonneg (by unfold staircaseLoss; positivity) (by norm_num)) hδ_pos.le
-      have hle := hlin_anti le_rfl hTbad_nn hTbad_nn
+      have hle := hlin_anti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hTbad_nn) hTbad_nn
       rw [hw0, mul_zero, add_zero] at hle
       have hmul : δ * Tbad = staircaseLoss α w₀ + 1 := mul_div_cancel₀ _ hδ_pos.ne'
       have hLnn : 0 ≤ staircaseLoss α (w Tbad) := by unfold staircaseLoss; positivity
@@ -1418,7 +1419,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
     set S : Set (Fin K → ℝ) :=
       {x | (∀ j : Fin K, 0 ≤ x j ∧ x j ≤ B) ∧ ε ≤ |x i - targetW α i|}
     have hbox_cmp : IsCompact {x : Fin K → ℝ | ∀ j : Fin K, 0 ≤ x j ∧ x j ≤ B} := by
-      have heq : {x : Fin K → ℝ | ∀ j : Fin K, 0 ≤ x j ∧ x j ≤ B} = Set.univ.pi (fun _ => Icc (0 : ℝ) B) := by ext x; simp
+      have heq : {x : Fin K → ℝ | ∀ j : Fin K, 0 ≤ x j ∧ x j ≤ B} = Set.univ.pi (fun _ => Icc (0 : ℝ) B) := by ext x; simp [Pi.le_def, forall_and]
       rw [heq]; exact isCompact_univ_pi fun _ => isCompact_Icc
     have hS_cmp : IsCompact S := hbox_cmp.inter_right
       (isClosed_le continuous_const ((continuous_apply i).sub continuous_const).abs)
@@ -1521,7 +1522,7 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
               Real.exp ((s - T₀) / 72) *
                 ((1 / 72) * staircaseLoss (fun _ => 1) (w s) -
                   ∑ i : Fin K, stairNegGrad (fun _ => 1) (w s) i ^ 2) := by ring
-          dsimp only [id] at hsimp ⊢; rw [hsimp]
+          rw [hsimp]
           exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by linarith)
     have hψ_le : ψ t ≤ ψ T₀ := hψ_anti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
     dsimp only [ψ] at hψ_le
@@ -1704,7 +1705,7 @@ theorem staircase_all_K_gf_quad_upper_barrier {K : ℕ} {w : ℝ → Fin K → �
                 intro a ha b hb heq
                 have ha' := (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).2
                 have hb' := (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).2
-                exact Fin.ext (by omega)
+                dsimp only at heq; exact Fin.ext (by omega)
               rw [← Finset.sum_image (f := fun k : ℕ => x ^ k) hinj]
               exact Finset.sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => pow_nonneg hx_nn k)
             have h3 : ∑ k ∈ Finset.range K, x ^ k ≤ 1 / (1 - x) := by
