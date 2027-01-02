@@ -77,8 +77,8 @@ noncomputable def matFrob {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
 def outerMat {d : ℕ} (a b : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j => a i * b j
 
-lemma vecNormSq_nonneg {d : ℕ} (u : Fin d → ℝ) : 0 ≤ vecNormSq u :=
-  Finset.sum_nonneg fun i _ => mul_self_nonneg (u i)
+lemma vecNormSq_nonneg {d : ℕ} (u : Fin d → ℝ) : 0 ≤ vecNormSq u := by
+  unfold vecNormSq dotProduct; exact Finset.sum_nonneg fun i _ => mul_self_nonneg (u i)
 
 lemma vecNorm_nonneg {d : ℕ} (u : Fin d → ℝ) : 0 ≤ vecNorm u := Real.sqrt_nonneg _
 
@@ -168,7 +168,7 @@ lemma matFrob_add_le {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) :
   have hinner : ∀ i : Fin d,
       ∑ j : Fin d, A i j * B i j ≤
         Real.sqrt (∑ j : Fin d, (A i j) ^ 2) * Real.sqrt (∑ j : Fin d, (B i j) ^ 2) := fun i =>
-    (le_abs_self _).trans (abs_dotProduct_le (A i) (B i))
+    (le_abs_self _).trans (by simpa [dotProduct, vecNorm, vecNormSq, sq] using abs_dotProduct_le (A i) (B i))
   have hcs : ∑ i : Fin d, ∑ j : Fin d, A i j * B i j ≤ matFrob A * matFrob B := by
     calc ∑ i : Fin d, ∑ j : Fin d, A i j * B i j
         ≤ ∑ i : Fin d, Real.sqrt (∑ j : Fin d, (A i j) ^ 2) *
@@ -208,8 +208,10 @@ lemma matFrob_sub_le {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) :
 lemma matFrobSq_outer {d : ℕ} (a b : Fin d → ℝ) :
     matFrobSq (outerMat a b) = vecNormSq a * vecNormSq b := by
   unfold matFrobSq outerMat vecNormSq dotProduct
-  simp only [Matrix.of_apply, Finset.sum_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j _ => by simp only [Matrix.of_apply]; ring
 
 lemma matFrob_outer {d : ℕ} (a b : Fin d → ℝ) :
     matFrob (outerMat a b) = vecNorm a * vecNorm b := by
@@ -288,7 +290,7 @@ private lemma abs_tanh_sub_le (a b : ℝ) : |Real.tanh a - Real.tanh b| ≤ |a -
       fun z => (hasDerivAt_id z).sub (hasDerivAt_tanh_d61 z)
     have hmono : Monotone (fun t => t - Real.tanh t) :=
       monotone_of_deriv_nonneg (fun z => (hdiff z).differentiableAt) fun z => by
-        rw [(hdiff z).deriv, ← one_sub_tanh_sq_eq]; exact one_sub_tanh_sq_nonneg z
+        rw [(hdiff z).deriv, ← one_sub_tanh_sq_eq]; linarith [sq_nonneg (Real.tanh z)]
     have := hmono hxy; linarith
   rcases le_total a b with h | h
   · rw [abs_of_nonpos (sub_nonpos.mpr (tanh_mono_d61 h)), abs_of_nonpos (sub_nonpos.mpr h)]
@@ -382,6 +384,14 @@ instance {L d : ℕ} : SMul ℝ (ResMatState L d) where
 @[simp] lemma ResMatState.smul_WM {L d : ℕ} (c : ℝ) (a : ResMatState L d) (ℓ : Fin L) :
     (c • a).WM ℓ = c • a.WM ℓ := rfl
 
+@[simp] lemma ResMatState.zero_smul_add {L d : ℕ} (a b : ResMatState L d) :
+    a + (0 : ℝ) • b = a := by
+  ext ℓ i j <;> simp
+
+private lemma transpose_one_add {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) :
+    (1 + M)ᵀ = 1 + Mᵀ := by
+  rw [Matrix.transpose_add, Matrix.transpose_one]
+
 /-- Drop the top layer of an `(L + 1)`-layer state. -/
 def ResMatState.init {L d : ℕ} (st : ResMatState (L + 1) d) : ResMatState L d :=
   ⟨fun ℓ => st.WQ ℓ.castSucc, fun ℓ => st.WK ℓ.castSucc,
@@ -413,10 +423,10 @@ lemma resStateInner_self {L d : ℕ} (a : ResMatState L d) :
   exact Finset.sum_congr rfl fun _ _ => by simp only [sq]
 
 lemma resStateNormSq_nonneg {L d : ℕ} (a : ResMatState L d) : 0 ≤ resStateNormSq a :=
-  Finset.sum_nonneg fun _ _ => by
+  Finset.sum_nonneg fun ℓ _ => by
     unfold resLayerNormSq
-    linarith [matFrobSq_nonneg (a.WQ _), matFrobSq_nonneg (a.WK _),
-              matFrobSq_nonneg (a.WV _), matFrobSq_nonneg (a.WM _)]
+    linarith [matFrobSq_nonneg (a.WQ ℓ), matFrobSq_nonneg (a.WK ℓ),
+              matFrobSq_nonneg (a.WV ℓ), matFrobSq_nonneg (a.WM ℓ)]
 
 lemma resStateNorm_nonneg {L d : ℕ} (a : ResMatState L d) : 0 ≤ resStateNorm a :=
   Real.sqrt_nonneg _
@@ -468,8 +478,9 @@ lemma sum_layerNorm_div_sqrt_le {L d : ℕ} (hL : 0 < L) (a : ResMatState L d) :
       resStateNorm a ^ 2 := by
     rw [mul_pow, one_div_pow, Real.sq_sqrt hLp.le, resStateNorm_sq]
     unfold resStateNormSq
-    calc (L : ℝ)⁻¹ * (∑ ℓ : Fin L, resLayerNorm a ℓ) ^ 2
-        ≤ (L : ℝ)⁻¹ * ((L : ℝ) * ∑ ℓ : Fin L, resLayerNormSq a ℓ) :=
+    calc 1 / (L : ℝ) * (∑ ℓ : Fin L, resLayerNorm a ℓ) ^ 2
+        = (L : ℝ)⁻¹ * (∑ ℓ : Fin L, resLayerNorm a ℓ) ^ 2 := by ring
+      _ ≤ (L : ℝ)⁻¹ * ((L : ℝ) * ∑ ℓ : Fin L, resLayerNormSq a ℓ) :=
           mul_le_mul_of_nonneg_left hcs (by positivity)
       _ = ∑ ℓ : Fin L, resLayerNormSq a ℓ := by field_simp [hLp.ne']
   have hnn : 0 ≤ (1 / Real.sqrt (L : ℝ)) * ∑ ℓ : Fin L, resLayerNorm a ℓ :=
@@ -480,7 +491,7 @@ lemma abs_matInner_le {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) :
     |matInner A B| ≤ matFrob A * matFrob B := by
   have hrow : ∀ i : Fin d, |∑ j : Fin d, A i j * B i j| ≤
       Real.sqrt (∑ j : Fin d, (A i j) ^ 2) * Real.sqrt (∑ j : Fin d, (B i j) ^ 2) :=
-    fun i => abs_dotProduct_le (A i) (B i)
+    fun i => by simpa [dotProduct, vecNorm, vecNormSq, sq] using abs_dotProduct_le (A i) (B i)
   have h1 : |matInner A B| ≤
       ∑ i : Fin d, Real.sqrt (∑ j : Fin d, (A i j) ^ 2) *
         Real.sqrt (∑ j : Fin d, (B i j) ^ 2) :=
@@ -526,13 +537,13 @@ lemma abs_resStateInner_le {L d : ℕ} (a b : ResMatState L d) :
     let fb : Fin 4 → ℝ := ![matFrob (b.WQ ℓ), matFrob (b.WK ℓ), matFrob (b.WV ℓ), matFrob (b.WM ℓ)]
     have h4 := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin 4)) fa fb
     have hfa : ∑ i : Fin 4, fa i ^ 2 = resLayerNormSq a ℓ := by
-      simp [Fin.sum_univ_four, fa, matFrob_sq, resLayerNormSq]; ring
+      simp [Fin.sum_univ_four, fa, matFrob_sq, resLayerNormSq]
     have hfb : ∑ i : Fin 4, fb i ^ 2 = resLayerNormSq b ℓ := by
-      simp [Fin.sum_univ_four, fb, matFrob_sq, resLayerNormSq]; ring
+      simp [Fin.sum_univ_four, fb, matFrob_sq, resLayerNormSq]
     have hfab : ∑ i : Fin 4, fa i * fb i =
         matFrob (a.WQ ℓ) * matFrob (b.WQ ℓ) + matFrob (a.WK ℓ) * matFrob (b.WK ℓ) +
         matFrob (a.WV ℓ) * matFrob (b.WV ℓ) + matFrob (a.WM ℓ) * matFrob (b.WM ℓ) := by
-      simp [Fin.sum_univ_four, fa, fb]; ring
+      simp [Fin.sum_univ_four, fa, fb]
     rw [hfa, hfb, hfab] at h4
     have hnn : 0 ≤ matFrob (a.WQ ℓ) * matFrob (b.WQ ℓ) + matFrob (a.WK ℓ) * matFrob (b.WK ℓ) +
         matFrob (a.WV ℓ) * matFrob (b.WV ℓ) + matFrob (a.WM ℓ) * matFrob (b.WM ℓ) := by
@@ -606,10 +617,10 @@ lemma resSeq_eq_repVec {d : ℕ} (γ : ℝ) :
         | k + 1, hk =>
           resStepVec γ (st.WQ ⟨k, by omega⟩) (st.WK ⟨k, by omega⟩)
             (st.WV ⟨k, by omega⟩) (st.WM ⟨k, by omega⟩)
-            (resSeq γ st v k) := fun _ _ _ k hk => by
+            (resSeq γ st v k) := fun L _ _ k hk => by
   cases k with
   | zero => rfl
-  | succ k => simp [resSeq, show k < _ by omega]
+  | succ k => simp [resSeq, show k < L by omega]
 
 lemma resSeq_init_eq {L d : ℕ} (γ : ℝ) (st : ResMatState (L + 1) d) (v : Fin d → ℝ) :
     ∀ k : ℕ, k ≤ L → resSeq γ st.init v k = resSeq γ st v k := fun k hk => by
@@ -724,6 +735,7 @@ lemma resAdj_step {L d : ℕ} (γ : ℝ) (st : ResMatState L d) (v ystar : Fin d
   have h1 : L - ℓ.val = (L - (ℓ.val + 1)) + 1 := by omega
   have h2 : L - (ℓ.val + 1) < L := by omega
   rw [h1]; simp only [resAdjBack, h2, ↓reduceDIte]
+  have hℓlt := ℓ.isLt
   have hidx : (⟨L - 1 - (L - (ℓ.val + 1)), by omega⟩ : Fin L) = ℓ := Fin.ext (by omega)
   rw [hidx]
 
@@ -785,9 +797,10 @@ private lemma matInner_outer {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (a b : F
 private lemma dot_transpose_mulVec {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (a b : Fin d → ℝ) :
     dotProduct a (M.mulVec b) = dotProduct (Mᵀ.mulVec a) b := by
   unfold dotProduct Matrix.mulVec
-  simp only [Matrix.transpose_apply, Finset.mul_sum, Finset.sum_mul]
+  simp only [Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by
+    simp only [Matrix.transpose_apply]; ring
 
 private lemma dot_resTangentStep_eq {d : ℕ} (γ : ℝ)
     (WQ WK WV WM dWQ dWK dWV dWM : Matrix (Fin d) (Fin d) ℝ)
@@ -866,7 +879,7 @@ private lemma hasDerivAt_resStepVec_dir {d : ℕ} (γ : ℝ)
   simp only [zero_smul, add_zero, hu0] at hprod
   have hres := (hdu i).add (hprod.const_mul γ)
   convert hres using 1
-  simp [resTangentStep, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+  simp [resTangentStep, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
 
 /-- Exact general directional derivative (`HasDerivAt`) of `resMatNetLoss` along ANY
 `4 L d²`-parameter perturbation `dst : ResMatState L d`. -/
@@ -891,7 +904,7 @@ theorem hasDerivAt_resMatNetLoss_dir {K L d : ℕ} (hK : 0 < K)
       by_cases hk : k < L
       · simp only [resSeq, du, hk, ↓reduceDIte]
         exact hasDerivAt_resStepVec_dir γ _ _ _ _ _ _ _ _ (resSeq γ st v k) (du k)
-          (by simp) ih i
+          (by rw [ResMatState.zero_smul_add]) ih i
       · simp only [resSeq, du, hk, ↓reduceDIte]; exact ih i
   have hloss_eq : (fun t : ℝ => resMatNetLoss γ L s (st + t • dst) v ystar) =
       fun t => (1 / 2 : ℝ) * vecNormSq (resSeq γ (st + t • dst) v L - ystar) := by
@@ -908,13 +921,13 @@ theorem hasDerivAt_resMatNetLoss_dir {K L d : ℕ} (hK : 0 < K)
       HasDerivAt.fun_sum fun i _ =>
         ((hfwd L i).sub_const (ystar i)).mul ((hfwd L i).sub_const (ystar i))
     have hmul := hsq.const_mul (1 / 2 : ℝ)
-    simp only [zero_smul, add_zero] at hmul
+    simp only [ResMatState.zero_smul_add] at hmul
     have heq_f : (fun t : ℝ => (1 / 2 : ℝ) * vecNormSq (resSeq γ (st + t • dst) v L - ystar)) =
         fun t => (1 / 2 : ℝ) * ∑ i : Fin d, (resSeq γ (st + t • dst) v L i - ystar i) *
           (resSeq γ (st + t • dst) v L i - ystar i) := rfl
     rw [heq_f]
     convert hmul using 1
-    simp only [dotProduct, Finset.mul_sum]
+    simp only [dotProduct, Pi.sub_apply, Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ => by ring
   -- Telescoping adjoint identity: `⟨g_k, du_k⟩ = ∑_{ℓ < k} ⟨grad_ℓ, dst_ℓ⟩`.
   have htel : ∀ k : ℕ, k ≤ L →
@@ -1074,16 +1087,16 @@ theorem d60_matNet_multi_zero_WV_trap {K d : ℕ} (hK : 0 < K)
         rw [hp]; simp [Matrix.mulVec_zero]
   intro L WQ WK WV WM v ystar ℓ₁ ℓ₂ hne h1 h2
   have hr0 := hzero_of_one L WQ WK WV WM v ℓ₁ h1
-  refine ⟨hr0, ?_, fun ℓ0 slot a b p t => ?_⟩
-  · rw [matNetLoss_balanced_eq hK hs L, hr0]; simp [vecNormSq, dotProduct]
+  refine ⟨hr0, ?_, fun ℓ0 slot a b t => ?_⟩
+  · rw [matNetLoss_balanced_eq hK hs L, hr0]; simp [vecNormSq]
   · rw [matNetLoss_balanced_eq hK hs L]
     have hex : ∃ ℓ : Fin L, WV ℓ + t • p.WV ℓ = 0 := by
       by_cases h : ℓ0 = ℓ₁
       · refine ⟨ℓ₂, ?_⟩
         have hne2 : ℓ₂ ≠ ℓ0 := h ▸ hne.symm
-        simp [p, singleStateEntry, hne2, h2]
+        simp [singleStateEntry, hne2, h2]
       · refine ⟨ℓ₁, ?_⟩
-        simp [p, singleStateEntry, Ne.symm h, h1]
+        simp [singleStateEntry, Ne.symm h, h1]
     obtain ⟨ℓ, hℓ⟩ := hex
     rw [hzero_of_one L _ _ _ _ v ℓ hℓ]; simp [vecNormSq, dotProduct]
 
@@ -1297,7 +1310,7 @@ lemma d61_consts_pos {β_min M₀ nv : ℝ} (hβ : 0 < β_min) (hM : 0 ≤ M₀)
         = 5 * (d61R β_min M₀ nv * (d61Q M₀ ^ 2 * d61U nv ^ 2)) := by ring
       _ ≤ 5 * ((β_min / (12 * d61Q M₀ ^ 2 * d61U nv ^ 2)) * (d61Q M₀ ^ 2 * d61U nv ^ 2)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h1 hden.le) (by norm_num)
-      _ = (5 / 12 : ℝ) * β_min := by field_simp [hQpos.ne', hU.ne']; ring
+      _ = (5 / 12 : ℝ) * β_min := by field_simp [hQpos.ne', hU.ne']
       _ ≤ β_min / 2 := by linarith
   have htpos : 0 < Real.tanh (β_min / 2) := tanh_pos_of_pos (by linarith)
   have hμ : 0 < d61Mu β_min nv := by unfold d61Mu; positivity
@@ -1308,7 +1321,7 @@ lemma d61_consts_pos {β_min M₀ nv : ℝ} (hβ : 0 < β_min) (hM : 0 ≤ M₀)
   exact ⟨hU, hQ, hK, hr, hr8, hrK, hrβ, hμ, hCall, hCu, hLsm, hδ⟩
 
 private lemma resBall_matrix_bounds {L d : ℕ} (hL : 0 < L)
-    {st₀ st : ResMatState L d} {M₀ r : ℝ} (hM : 0 ≤ M₀) (hr0 : 0 ≤ r) (hr8 : r ≤ 1 / 8)
+    {st₀ st : ResMatState L d} {M₀ r : ℝ} (_hM : 0 ≤ M₀) (hr0 : 0 ≤ r) (hr8 : r ≤ 1 / 8)
     (hQ0 : ∀ ℓ : Fin L, matFrob (st₀.WQ ℓ) ≤ M₀)
     (hK0 : ∀ ℓ : Fin L, matFrob (st₀.WK ℓ) ≤ M₀)
     (hball : InResBall st₀ r st) (ℓ : Fin L) :
@@ -1396,7 +1409,7 @@ private lemma resBall_fwd_bounds {L d : ℕ} (hL : 0 < L)
             _ = (5 * r / (4 * (L : ℝ))) * vecNorm (resSeq γ st v k) := by rw [this]; ring
       _ ≤ (1 / (4 * (L : ℝ))) * vecNorm (resSeq γ st v k) := by
           refine mul_le_mul_of_nonneg_right ?_ (vecNorm_nonneg _)
-          rw [div_le_div_iff₀ (by positivity) (by positivity)]; linarith
+          rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
   have hnorm_up : ∀ k : ℕ, k ≤ L →
       vecNorm (resSeq γ st v k) ≤ (1 + 1 / (4 * (L : ℝ))) ^ k * nv := fun k hk => by
     induction k with
@@ -1483,7 +1496,7 @@ private lemma resBall_fwd_bounds {L d : ℕ} (hL : 0 < L)
               _ = (5 * r / (4 * (L : ℝ))) * U := by rw [this]; ring
         _ ≤ (2 * r / (L : ℝ)) * U := by
             refine mul_le_mul_of_nonneg_right ?_ hU.le
-            rw [div_le_div_iff₀ (by positivity) hLp]; linarith
+            rw [div_le_div_iff₀ (by positivity) hLp]; nlinarith
     have htele : ∀ k : ℕ, k ≤ L →
         vecNorm (resSeq γ st v k - v) ≤ ((k : ℝ) * (2 * r / (L : ℝ))) * U := fun k hk => by
       induction k with
@@ -1531,7 +1544,7 @@ private lemma resBall_fwd_bounds {L d : ℕ} (hL : 0 < L)
       _ ≤ r * U + Q * (2 * r * U) :=
           add_le_add
             (mul_le_mul (hsub.trans (div_le_self hr.le hsqL1)) huU (vecNorm_nonneg _) hr.le)
-            (mul_le_mul (h0.trans (by unfold d61Q; linarith)) hdu (vecNorm_nonneg _) (by linarith))
+            (mul_le_mul (h0.trans (by dsimp only [Q, d61Q]; linarith)) hdu (vecNorm_nonneg _) (by linarith))
       _ ≤ 3 * r * Q * U := by nlinarith [mul_nonneg hr.le hU.le]
   have hq_diff := hdiff_qk (st.WQ ℓ) (st₀.WQ ℓ) (hball ℓ).1 (hQ0 ℓ)
   have hk_diff := hdiff_qk (st.WK ℓ) (st₀.WK ℓ) (hball ℓ).2.1 (hK0 ℓ)
@@ -1539,7 +1552,7 @@ private lemma resBall_fwd_bounds {L d : ℕ} (hL : 0 < L)
     calc vecNorm ((st₀.WQ ℓ).mulVec v) ≤ matFrob (st₀.WQ ℓ) * nv := vecNorm_mulVec_le _ _
       _ ≤ Q * (U / 2) := by
           have : U / 2 = nv := by dsimp only [U, d61U]; ring
-          rw [this]; exact mul_le_mul_of_nonneg_right ((hQ0 ℓ).trans (by unfold d61Q; linarith)) hnv.le
+          rw [this]; exact mul_le_mul_of_nonneg_right ((hQ0 ℓ).trans (by dsimp only [Q, d61Q]; linarith)) hnv.le
   have hβ_diff : |β - dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v)| ≤
       5 * r * Q ^ 2 * U ^ 2 := by
     have hrew : β - dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v) =
@@ -1557,9 +1570,7 @@ private lemma resBall_fwd_bounds {L d : ℕ} (hL : 0 < L)
       _ = (9 / 2 : ℝ) * r * Q ^ 2 * U ^ 2 := by ring
       _ ≤ 5 * r * Q ^ 2 * U ^ 2 := by nlinarith [sq_nonneg (Q * U)]
   have hβ_lo : β_min / 2 ≤ β := by
-    have := (neg_abs_le (β - dotProduct ((st₀.WQ ℓ).mulVec v) ((st₀.WK ℓ).mulVec v))).trans
-      (by linarith : _ ≤ β - _)
-    linarith [hβ0 ℓ, hβ_diff, hrβ, neg_le_of_abs_le hβ_diff]
+    linarith [hβ0 ℓ, hrβ, neg_le_of_abs_le hβ_diff]
   exact ⟨hβ_lo, tanh_mono_d61 hβ_lo, hqU, hkU, hwU⟩
 
 private lemma resBall_adj_bounds {L d : ℕ} (hL : 0 < L)
@@ -1604,7 +1615,7 @@ private lemma resBall_adj_bounds {L d : ℕ} (hL : 0 < L)
       have hmt : matFrob (st.WM ℓ)ᵀ = matFrob (st.WM ℓ) := matFrob_transpose _
       have hvt : matFrob (st.WV ℓ)ᵀ = matFrob (st.WV ℓ) := matFrob_transpose _
       have h1m : vecNorm ((1 + st.WM ℓ)ᵀ.mulVec g) ≤ (5 / 4) * vecNorm g := by
-        have ht : (1 + st.WM ℓ)ᵀ = 1 + (st.WM ℓ)ᵀ := by ext i j; simp [Matrix.transpose_add]
+        have ht : (1 + st.WM ℓ)ᵀ = 1 + (st.WM ℓ)ᵀ := transpose_one_add (st.WM ℓ)
         rw [ht]
         exact (vecNorm_one_add_mulVec_le _ _).trans
           (mul_le_mul_of_nonneg_right (by rw [hmt]; exact hm.2.2.2.2.1) (vecNorm_nonneg _))
@@ -1618,7 +1629,7 @@ private lemma resBall_adj_bounds {L d : ℕ} (hL : 0 < L)
       calc γ * |τ| * vecNorm _
           ≤ γ * 1 * ((d61R β_min M₀ (vecNorm v) / Real.sqrt (L : ℝ)) * ((5 / 4) * vecNorm g)) :=
             mul_le_mul (mul_le_mul_of_nonneg_left (abs_tanh_le_one _) hγ_nn) hgv
-              (vecNorm_nonneg _) hγ_nn
+              (vecNorm_nonneg _) (by positivity)
         _ = (5 / 4) * (γ * (d61R β_min M₀ (vecNorm v) / Real.sqrt (L : ℝ))) * vecNorm g := by ring
         _ = (5 * d61R β_min M₀ (vecNorm v) / (4 * (L : ℝ))) * vecNorm g := by rw [hγr]; ring
     have hc_bd : |c| ≤ (5 / 4) * (d61R β_min M₀ (vecNorm v) / Real.sqrt (L : ℝ)) * d61U (vecNorm v) *
@@ -1654,16 +1665,16 @@ private lemma resBall_adj_bounds {L d : ℕ} (hL : 0 < L)
           ≤ γ * ((5 / 4) * (d61R β_min M₀ (vecNorm v) / Real.sqrt (L : ℝ)) *
               d61U (vecNorm v) * vecNorm g) * (2 * d61Q M₀ ^ 2 * d61U (vecNorm v)) :=
             mul_le_mul (mul_le_mul_of_nonneg_left hc_bd hγ_nn) hp_bd
-              (vecNorm_nonneg _) (by positivity)
+              (vecNorm_nonneg _) (mul_nonneg hγ_nn (mul_nonneg (by positivity) (vecNorm_nonneg g)))
         _ = (5 / 2) * d61Q M₀ ^ 2 * d61U (vecNorm v) ^ 2 *
               (γ * (d61R β_min M₀ (vecNorm v) / Real.sqrt (L : ℝ))) * vecNorm g := by ring
         _ = _ := by rw [hγr]; ring
     have hsum := (vecNorm_add_le _ _).trans (add_le_add h1 h2)
-    calc _ ≤ (d61R β_min M₀ (vecNorm v) * d61Kappa M₀ (vecNorm v) / (L : ℝ)) * vecNorm g := by
-          unfold d61Kappa; linarith
+    calc _ ≤ (d61R β_min M₀ (vecNorm v) * d61Kappa M₀ (vecNorm v) / (L : ℝ)) * vecNorm g :=
+          hsum.trans_eq (by unfold d61Kappa; ring)
       _ ≤ (1 / (4 * (L : ℝ))) * vecNorm g := by
           refine mul_le_mul_of_nonneg_right ?_ (vecNorm_nonneg _)
-          rw [div_le_div_iff₀ hLp (by positivity)]; linarith
+          rw [div_le_div_iff₀ hLp (by positivity)]; nlinarith
   have hup : ∀ k : ℕ, k ≤ L →
       vecNorm (resAdjBack γ st v ystar k) ≤ (1 + 1 / (4 * (L : ℝ))) ^ k * gL := fun k hk => by
     induction k with
@@ -1718,7 +1729,7 @@ private lemma resBall_adj_bounds {L d : ℕ} (hL : 0 < L)
   have hlow : gL - vecNorm (resAdjBack γ st v ystar (L - m) - resAdjBack γ st v ystar 0) ≤
       vecNorm (resAdjBack γ st v ystar (L - m)) := by
     rw [h0_eq, vecNorm_sub_comm]; exact vecNorm_ge_sub _ _
-  linarith
+  exact (by linarith : gL / 2 ≤ vecNorm (resAdjBack γ st v ystar (L - m)))
 
 /-- **Depth-`L`-Independent `μ`-PL Inequality (`γ = 1 / √L`)**:
 `2 * d61Mu β_min ‖v‖ * resMatNetLoss ≤ resStateNormSq (resMatGrad st)` with `μ > 0`
@@ -1754,7 +1765,7 @@ theorem resMatNetLoss_pl_on_ball {K L d : ℕ} (hK : 0 < K) (hL : 0 < L)
     have hmg_lo : vecNorm (resAdj γ st v ystar L) / 4 ≤
         vecNorm ((1 + st.WM ℓ)ᵀ.mulVec (resAdj γ st v ystar (ℓ.val + 1))) := by
       have hmt : matFrob (st.WM ℓ)ᵀ = matFrob (st.WM ℓ) := matFrob_transpose _
-      have ht : (1 + st.WM ℓ)ᵀ = 1 + (st.WM ℓ)ᵀ := by ext i j; simp [Matrix.transpose_add]
+      have ht : (1 + st.WM ℓ)ᵀ = 1 + (st.WM ℓ)ᵀ := transpose_one_add (st.WM ℓ)
       have h1 := vecNorm_one_add_mulVec_ge (st.WM ℓ)ᵀ (resAdj γ st v ystar (ℓ.val + 1))
       rw [hmt] at h1
       rw [ht]
@@ -1771,7 +1782,7 @@ theorem resMatNetLoss_pl_on_ball {K L d : ℕ} (hK : 0 < K) (hL : 0 < L)
           ((st.WK ℓ).mulVec (resSeq γ st v ℓ.val))) *
           vecNorm ((1 + st.WM ℓ)ᵀ.mulVec (resAdj γ st v ystar (ℓ.val + 1))) *
           vecNorm (resSeq γ st v ℓ.val) := by
-      simp only [resMatGrad, matFrob_smul, matFrob_outer,
+      simp only [resMatGrad, matFrob_smul, matFrob_outer, abs_mul,
         abs_of_nonneg (by positivity : 0 ≤ γ),
         abs_of_nonneg (ht_pos.le.trans ht_lo), mul_assoc]
     have hlow : (1 / Real.sqrt (L : ℝ)) * Real.tanh (β_min / 2) *
@@ -1789,7 +1800,7 @@ theorem resMatNetLoss_pl_on_ball {K L d : ℕ} (hK : 0 < K) (hL : 0 < L)
             (vecNorm (resAdj γ st v ystar L) / 4) * (vecNorm v / 2)) ^ 2 := by
           unfold d61Mu
           rw [mul_pow, mul_pow, mul_pow, one_div_pow, Real.sq_sqrt hLp.le,
-            div_pow, div_pow, vecNorm_sq]; ring
+            div_pow, div_pow, vecNorm_sq, vecNorm_sq]; ring
       _ ≤ matFrobSq ((resMatGrad γ st v ystar).WV ℓ) := hsq
   have hloss_eq : 2 * resMatNetLoss γ L s st v ystar = vecNormSq (resAdj γ st v ystar L) := by
     rw [resMatNetLoss_balanced_eq hK hs γ L, ← resSeq_top_eq_repVec, resAdj_top]; ring
@@ -1848,106 +1859,106 @@ private lemma resMatGrad_layer_norm_le {L d : ℕ} (hL : 0 < L)
             vecNorm ((1 + st.WM ℓ).mulVec ((st.WV ℓ).mulVec (resSeq γ st v ℓ.val)))) :=
           mul_le_mul (one_sub_tanh_sq_le_one _) (abs_dotProduct_le _ _) (abs_nonneg _) (by norm_num)
       _ ≤ (2 * vecNorm (resAdj γ st v ystar L)) * ((5 / 4) * 1 * d61U (vecNorm v)) := by
-          rw [one_mul]; refine mul_le_mul hg2 ?_ (vecNorm_nonneg _) (by positivity)
+          rw [one_mul]; refine mul_le_mul hg2 ?_ (vecNorm_nonneg _) (mul_nonneg (by norm_num) (vecNorm_nonneg _))
           exact hf.2.2.2.2.trans (mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_left hdiv_le (by norm_num)) hU.le)
       _ = _ := by ring
+  have hQsq : d61Q M₀ ≤ d61Q M₀ ^ 2 := by nlinarith [hQ1]
+  have hU3_nn : 0 ≤ d61U (vecNorm v) ^ 3 := pow_nonneg hU.le 3
+  have hgL_nn : 0 ≤ vecNorm (resAdj γ st v ystar L) := vecNorm_nonneg _
+  have hQU3_le : (5 / 2) * d61Q M₀ * d61U (vecNorm v) ^ 3 ≤ d61Call M₀ (vecNorm v) := by
+    unfold d61Call; linarith [mul_le_mul_of_nonneg_right hQsq hU3_nn]
+  have hU_le : (5 / 2) * d61U (vecNorm v) ≤ d61Call M₀ (vecNorm v) := by
+    unfold d61Call; linarith [mul_nonneg (sq_nonneg (d61Q M₀)) hU3_nn]
   have hQ_bd : matFrob ((resMatGrad γ st v ystar).WQ ℓ) ≤ b := by
-    simp only [resMatGrad, matFrob_smul, matFrob_outer, abs_mul, abs_of_nonneg hγ_nn]
-    calc γ * |_| * (vecNorm ((st.WK ℓ).mulVec _) * vecNorm _)
-        ≤ γ * ((5 / 2) * d61U (vecNorm v) * vecNorm (resAdj γ st v ystar L)) *
+    have heq : matFrob ((resMatGrad γ st v ystar).WQ ℓ) =
+        γ * |(1 - Real.tanh (dotProduct ((st.WQ ℓ).mulVec (resSeq γ st v ℓ.val))
+          ((st.WK ℓ).mulVec (resSeq γ st v ℓ.val))) ^ 2) *
+          dotProduct (resAdj γ st v ystar (ℓ.val + 1))
+            ((1 + st.WM ℓ).mulVec ((st.WV ℓ).mulVec (resSeq γ st v ℓ.val)))| *
+          (vecNorm ((st.WK ℓ).mulVec (resSeq γ st v ℓ.val)) * vecNorm (resSeq γ st v ℓ.val)) := by
+      dsimp only [resMatGrad]; rw [matFrob_smul, matFrob_outer, abs_mul, abs_of_nonneg hγ_nn]
+    rw [heq]
+    calc _ ≤ γ * ((5 / 2) * d61U (vecNorm v) * vecNorm (resAdj γ st v ystar L)) *
             ((d61Q M₀ * d61U (vecNorm v)) * d61U (vecNorm v)) :=
           mul_le_mul (mul_le_mul_of_nonneg_left hc_bd hγ_nn)
-            (mul_le_mul hf.2.2.2.1 huU (vecNorm_nonneg _) (by positivity))
-            (by positivity) (by positivity)
+            (mul_le_mul hf.2.2.2.1 huU (vecNorm_nonneg _) (mul_nonneg (by linarith) hU.le))
+            (mul_nonneg (vecNorm_nonneg _) (vecNorm_nonneg _))
+            (mul_nonneg hγ_nn (mul_nonneg (mul_nonneg (by norm_num) hU.le) hgL_nn))
       _ = γ * ((5 / 2) * d61Q M₀ * d61U (vecNorm v) ^ 3) * vecNorm (resAdj γ st v ystar L) := by ring
       _ ≤ b := by
-          dsimp only [b, γ, d61Call]
-          have : (5 / 2) * d61Q M₀ * d61U (vecNorm v) ^ 3 ≤
-              3 * d61U (vecNorm v) + 3 * d61Q M₀ ^ 2 * d61U (vecNorm v) ^ 3 := by
-            nlinarith [pow_nonneg hU.le 3]
-          calc _ ≤ (1 / Real.sqrt (L : ℝ)) *
-                (3 * d61U (vecNorm v) + 3 * d61Q M₀ ^ 2 * d61U (vecNorm v) ^ 3) *
-                vecNorm (resAdj γ st v ystar L) :=
-              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left this (by positivity))
-                (vecNorm_nonneg _)
-            _ = _ := by ring
+          dsimp only [b, γ]
+          exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hQU3_le hγ_nn) hgL_nn).trans_eq (by ring)
   have hK_bd : matFrob ((resMatGrad γ st v ystar).WK ℓ) ≤ b := by
-    simp only [resMatGrad, matFrob_smul, matFrob_outer, abs_mul, abs_of_nonneg hγ_nn]
-    calc γ * |_| * (vecNorm ((st.WQ ℓ).mulVec _) * vecNorm _)
-        ≤ γ * ((5 / 2) * d61U (vecNorm v) * vecNorm (resAdj γ st v ystar L)) *
+    have heq : matFrob ((resMatGrad γ st v ystar).WK ℓ) =
+        γ * |(1 - Real.tanh (dotProduct ((st.WQ ℓ).mulVec (resSeq γ st v ℓ.val))
+          ((st.WK ℓ).mulVec (resSeq γ st v ℓ.val))) ^ 2) *
+          dotProduct (resAdj γ st v ystar (ℓ.val + 1))
+            ((1 + st.WM ℓ).mulVec ((st.WV ℓ).mulVec (resSeq γ st v ℓ.val)))| *
+          (vecNorm ((st.WQ ℓ).mulVec (resSeq γ st v ℓ.val)) * vecNorm (resSeq γ st v ℓ.val)) := by
+      dsimp only [resMatGrad]; rw [matFrob_smul, matFrob_outer, abs_mul, abs_of_nonneg hγ_nn]
+    rw [heq]
+    calc _ ≤ γ * ((5 / 2) * d61U (vecNorm v) * vecNorm (resAdj γ st v ystar L)) *
             ((d61Q M₀ * d61U (vecNorm v)) * d61U (vecNorm v)) :=
           mul_le_mul (mul_le_mul_of_nonneg_left hc_bd hγ_nn)
-            (mul_le_mul hf.2.2.1 huU (vecNorm_nonneg _) (by positivity))
-            (by positivity) (by positivity)
+            (mul_le_mul hf.2.2.1 huU (vecNorm_nonneg _) (mul_nonneg (by linarith) hU.le))
+            (mul_nonneg (vecNorm_nonneg _) (vecNorm_nonneg _))
+            (mul_nonneg hγ_nn (mul_nonneg (mul_nonneg (by norm_num) hU.le) hgL_nn))
       _ = γ * ((5 / 2) * d61Q M₀ * d61U (vecNorm v) ^ 3) * vecNorm (resAdj γ st v ystar L) := by ring
       _ ≤ b := by
-          dsimp only [b, γ, d61Call]
-          have : (5 / 2) * d61Q M₀ * d61U (vecNorm v) ^ 3 ≤
-              3 * d61U (vecNorm v) + 3 * d61Q M₀ ^ 2 * d61U (vecNorm v) ^ 3 := by
-            nlinarith [pow_nonneg hU.le 3]
-          calc _ ≤ (1 / Real.sqrt (L : ℝ)) *
-                (3 * d61U (vecNorm v) + 3 * d61Q M₀ ^ 2 * d61U (vecNorm v) ^ 3) *
-                vecNorm (resAdj γ st v ystar L) :=
-              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left this (by positivity))
-                (vecNorm_nonneg _)
-            _ = _ := by ring
+          dsimp only [b, γ]
+          exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hQU3_le hγ_nn) hgL_nn).trans_eq (by ring)
   have hV_bd : matFrob ((resMatGrad γ st v ystar).WV ℓ) ≤ b := by
-    simp only [resMatGrad, matFrob_smul, matFrob_outer, abs_mul, abs_of_nonneg hγ_nn]
+    have heq : matFrob ((resMatGrad γ st v ystar).WV ℓ) =
+        γ * |Real.tanh (dotProduct ((st.WQ ℓ).mulVec (resSeq γ st v ℓ.val))
+          ((st.WK ℓ).mulVec (resSeq γ st v ℓ.val)))| *
+          (vecNorm ((1 + st.WM ℓ)ᵀ.mulVec (resAdj γ st v ystar (ℓ.val + 1))) *
+            vecNorm (resSeq γ st v ℓ.val)) := by
+      dsimp only [resMatGrad]; rw [matFrob_smul, matFrob_outer, abs_mul, abs_of_nonneg hγ_nn]
+    rw [heq]
     have hmg : vecNorm ((1 + st.WM ℓ)ᵀ.mulVec (resAdj γ st v ystar (ℓ.val + 1))) ≤
         (5 / 4) * (2 * vecNorm (resAdj γ st v ystar L)) := by
-      have ht : (1 + st.WM ℓ)ᵀ = 1 + (st.WM ℓ)ᵀ := by ext i j; simp [Matrix.transpose_add]
-      rw [ht]
+      rw [transpose_one_add]
       exact (vecNorm_one_add_mulVec_le _ _).trans
         (mul_le_mul (by rw [matFrob_transpose]; exact hm.2.2.2.2.1) hg2
           (vecNorm_nonneg _) (by norm_num))
-    calc γ * |Real.tanh _| * (vecNorm _ * vecNorm _)
-        ≤ γ * 1 * (((5 / 4) * (2 * vecNorm (resAdj γ st v ystar L))) * d61U (vecNorm v)) :=
+    calc _ ≤ γ * 1 * (((5 / 4) * (2 * vecNorm (resAdj γ st v ystar L))) * d61U (vecNorm v)) :=
           mul_le_mul (mul_le_mul_of_nonneg_left (abs_tanh_le_one _) hγ_nn)
-            (mul_le_mul hmg huU (vecNorm_nonneg _) (by positivity))
-            (by positivity) hγ_nn
+            (mul_le_mul hmg huU (vecNorm_nonneg _) (mul_nonneg (by norm_num) (mul_nonneg (by norm_num) hgL_nn)))
+            (mul_nonneg (vecNorm_nonneg _) (vecNorm_nonneg _)) (mul_nonneg hγ_nn (by norm_num))
       _ = γ * ((5 / 2) * d61U (vecNorm v)) * vecNorm (resAdj γ st v ystar L) := by ring
       _ ≤ b := by
-          dsimp only [b, γ, d61Call]
-          have : (5 / 2) * d61U (vecNorm v) ≤
-              3 * d61U (vecNorm v) + 3 * d61Q M₀ ^ 2 * d61U (vecNorm v) ^ 3 := by
-            nlinarith [pow_nonneg hU.le 3]
-          calc _ ≤ (1 / Real.sqrt (L : ℝ)) *
-                (3 * d61U (vecNorm v) + 3 * d61Q M₀ ^ 2 * d61U (vecNorm v) ^ 3) *
-                vecNorm (resAdj γ st v ystar L) :=
-              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left this (by positivity))
-                (vecNorm_nonneg _)
-            _ = _ := by ring
+          dsimp only [b, γ]
+          exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hU_le hγ_nn) hgL_nn).trans_eq (by ring)
   have hM_bd : matFrob ((resMatGrad γ st v ystar).WM ℓ) ≤ b := by
-    simp only [resMatGrad, matFrob_smul, matFrob_outer, abs_mul, abs_of_nonneg hγ_nn]
+    have heq : matFrob ((resMatGrad γ st v ystar).WM ℓ) =
+        γ * |Real.tanh (dotProduct ((st.WQ ℓ).mulVec (resSeq γ st v ℓ.val))
+          ((st.WK ℓ).mulVec (resSeq γ st v ℓ.val)))| *
+          (vecNorm (resAdj γ st v ystar (ℓ.val + 1)) *
+            vecNorm ((st.WV ℓ).mulVec (resSeq γ st v ℓ.val))) := by
+      dsimp only [resMatGrad]; rw [matFrob_smul, matFrob_outer, abs_mul, abs_of_nonneg hγ_nn]
+    rw [heq]
     have hvu : vecNorm ((st.WV ℓ).mulVec (resSeq γ st v ℓ.val)) ≤ d61U (vecNorm v) :=
       (vecNorm_mulVec_le _ _).trans (by
         calc matFrob (st.WV ℓ) * vecNorm (resSeq γ st v ℓ.val)
             ≤ 1 * d61U (vecNorm v) :=
               mul_le_mul (hm.2.2.1.trans hdiv_le) huU (vecNorm_nonneg _) (by norm_num)
           _ = d61U (vecNorm v) := one_mul _)
-    calc γ * |Real.tanh _| * (vecNorm _ * vecNorm _)
-        ≤ γ * 1 * ((2 * vecNorm (resAdj γ st v ystar L)) * d61U (vecNorm v)) :=
+    calc _ ≤ γ * 1 * ((2 * vecNorm (resAdj γ st v ystar L)) * d61U (vecNorm v)) :=
           mul_le_mul (mul_le_mul_of_nonneg_left (abs_tanh_le_one _) hγ_nn)
-            (mul_le_mul hg2 hvu (vecNorm_nonneg _) (by positivity))
-            (by positivity) hγ_nn
+            (mul_le_mul hg2 hvu (vecNorm_nonneg _) (mul_nonneg (by norm_num) hgL_nn))
+            (mul_nonneg (vecNorm_nonneg _) (vecNorm_nonneg _)) (mul_nonneg hγ_nn (by norm_num))
       _ = γ * (2 * d61U (vecNorm v)) * vecNorm (resAdj γ st v ystar L) := by ring
       _ ≤ b := by
-          dsimp only [b, γ, d61Call]
-          have : 2 * d61U (vecNorm v) ≤
-              3 * d61U (vecNorm v) + 3 * d61Q M₀ ^ 2 * d61U (vecNorm v) ^ 3 := by
-            nlinarith [pow_nonneg hU.le 3]
-          calc _ ≤ (1 / Real.sqrt (L : ℝ)) *
-                (3 * d61U (vecNorm v) + 3 * d61Q M₀ ^ 2 * d61U (vecNorm v) ^ 3) *
-                vecNorm (resAdj γ st v ystar L) :=
-              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left this (by positivity))
-                (vecNorm_nonneg _)
-            _ = _ := by ring
+          dsimp only [b, γ]
+          have h2U : 2 * d61U (vecNorm v) ≤ d61Call M₀ (vecNorm v) := by linarith
+          exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h2U hγ_nn) hgL_nn).trans_eq (by ring)
   exact ⟨hQ_bd, hK_bd, hV_bd, hM_bd⟩
 
 /-- **Depth-`L`-Independent Gradient Lipschitz Smoothness (`γ = 1 / √L`)**:
 For ANY `st₁, st₂ ∈ InResBall st₀ r` and `‖y*‖₂ ≤ 2 ‖v‖₂`,
 `resStateNorm (resMatGrad st₁ - resMatGrad st₂) ≤ d61Lsm M₀ ‖v‖ * resStateNorm (st₁ - st₂)`! -/
+set_option maxHeartbeats 800000 in
 theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
     {st₀ st₁ st₂ : ResMatState L d} {v ystar : Fin d → ℝ} {β_min M₀ : ℝ}
     (hβ : 0 < β_min) (hM : 0 ≤ M₀) (hv : v ≠ 0)
@@ -1982,6 +1993,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
   have hQpos : 0 < Q := by linarith
   have hGpos : 0 < G := by positivity
   have hBu_pos : 0 < Bu := by positivity
+  have hnδ_nn : 0 ≤ nδ := resStateNorm_nonneg δ
   have hLp : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
   have hsqL_pos : 0 < Real.sqrt (L : ℝ) := Real.sqrt_pos.mpr hLp
   have hsqL1 : (1 : ℝ) ≤ Real.sqrt (L : ℝ) := by
@@ -2045,7 +2057,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
              (Q * U) * (resLayerNorm δ ℓ * U + Q * vecNorm (u₁ - u₂)) :=
           (abs_add_le _ _).trans (add_le_add
             ((abs_dotProduct_le _ _).trans
-              (mul_le_mul hq_d (hf1.2 ℓ).2.2.2.1 (vecNorm_nonneg _) (by positivity)))
+              (mul_le_mul hq_d (hf1.2 ℓ).2.2.2.1 (vecNorm_nonneg _) (add_nonneg (mul_nonneg (resLayerNorm_nonneg _ _) hU.le) (mul_nonneg hQpos.le (vecNorm_nonneg _)))))
             ((abs_dotProduct_le _ _).trans
               (mul_le_mul (hf2.2 ℓ).2.2.1 hk_d (vecNorm_nonneg _) (by positivity))))
       _ = _ := by ring
@@ -2128,7 +2140,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
             ≤ γ * (2 * Q * U ^ 2 * resLayerNorm δ ℓ + 2 * Q ^ 2 * U * vecNorm (u₁ - u₂)) *
                 ((5 / 4) * (r / Real.sqrt (L : ℝ)) * U) :=
               mul_le_mul (mul_le_mul_of_nonneg_left ht_d hγ_nn) (hf1.2 ℓ).2.2.2.2
-                (vecNorm_nonneg _) (by positivity)
+                (vecNorm_nonneg _) (mul_nonneg hγ_nn (add_nonneg (mul_nonneg (by positivity) (resLayerNorm_nonneg _ _)) (mul_nonneg (by positivity) (vecNorm_nonneg _))))
           _ = ((5 / 2) * Q * U ^ 3 * (r / Real.sqrt (L : ℝ)) * γ) * resLayerNorm δ ℓ +
               ((5 / 2) * Q ^ 2 * U ^ 2 * (γ * (r / Real.sqrt (L : ℝ)))) * vecNorm (u₁ - u₂) := by ring
           _ ≤ _ := by
@@ -2137,14 +2149,14 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 (mul_le_mul_of_nonneg_right
                   (mul_le_mul_of_nonneg_left hr_le1 (by positivity : 0 ≤ (5 / 2) * Q * U ^ 3))
                   hγ_nn) (resLayerNorm_nonneg δ ℓ)
-              linarith
+              linarith [hle1]
       have hterm2 : vecNorm ((γ * τ₂) • (w₁ - w₂)) ≤
           (2 * U * γ) * resLayerNorm δ ℓ + ((5 / 4) * r / (L : ℝ)) * vecNorm (u₁ - u₂) := by
         rw [vecNorm_smul, abs_mul, abs_of_nonneg hγ_nn]
         calc γ * |τ₂| * vecNorm (w₁ - w₂)
             ≤ γ * 1 * (2 * U * resLayerNorm δ ℓ + (5 / 4) * (r / Real.sqrt (L : ℝ)) * vecNorm (u₁ - u₂)) :=
               mul_le_mul (mul_le_mul_of_nonneg_left (abs_tanh_le_one _) hγ_nn) (hw_diff ℓ)
-                (vecNorm_nonneg _) hγ_nn
+                (vecNorm_nonneg _) (by positivity)
           _ = (2 * U * γ) * resLayerNorm δ ℓ +
               ((5 / 4) * (γ * (r / Real.sqrt (L : ℝ)))) * vecNorm (u₁ - u₂) := by ring
           _ = _ := by rw [hγr]; ring
@@ -2155,11 +2167,11 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           (vecNorm_add_le _ _).trans (add_le_add (vecNorm_add_le _ _) le_rfl)
         rw [hrew]
         have hrk : r * d61Kappa M₀ nv / (L : ℝ) ≤ 1 / (4 * (L : ℝ)) := by
-          rw [div_le_div_iff₀ hLp (by positivity)]; linarith
+          rw [div_le_div_iff₀ hLp (by positivity)]; nlinarith
         have hcoef_u : ((5 / 2) * Q ^ 2 * U ^ 2 * r / (L : ℝ)) + ((5 / 4) * r / (L : ℝ)) =
             r * d61Kappa M₀ nv / (L : ℝ) := by unfold d61Kappa; ring
         have hcoef_d : (5 / 2) * Q * U ^ 3 + 2 * U ≤ Cu := by
-          dsimp only [Cu, d61Cu]; nlinarith [pow_nonneg hU.le 3]
+          dsimp only [Cu, d61Cu]; linarith [mul_nonneg hQpos.le (pow_nonneg hU.le 3)]
         have hu_nn := vecNorm_nonneg (u₁ - u₂)
         have hd_nn := mul_nonneg hγ_nn (resLayerNorm_nonneg δ ℓ)
         have := mul_le_mul_of_nonneg_right hrk hu_nn
@@ -2308,7 +2320,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         let v₂ := (st₂.WV ℓ)ᵀ.mulVec ((1 + st₂.WM ℓ)ᵀ.mulVec g₂)
         have h1m : ∀ (M : Matrix (Fin d) (Fin d) ℝ) (g : Fin d → ℝ), matFrob M ≤ r →
             vecNorm ((1 + M)ᵀ.mulVec g) ≤ (5 / 4) * vecNorm g := fun M g hMm => by
-          have ht : (1 + M)ᵀ = 1 + Mᵀ := by ext i j; simp [Matrix.transpose_add]
+          have ht : (1 + M)ᵀ = 1 + Mᵀ := transpose_one_add M
           rw [ht]
           exact (vecNorm_one_add_mulVec_le _ _).trans
             (mul_le_mul_of_nonneg_right (by rw [matFrob_transpose]; linarith) (vecNorm_nonneg _))
@@ -2371,7 +2383,9 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
               ≤ γ * ((2 * Q * U ^ 2 * resLayerNorm δ ℓ + 2 * Q ^ 2 * U * Bu * nδ) *
                   ((5 / 4) * (r / Real.sqrt (L : ℝ)) * (2 * G))) :=
                 mul_le_mul_of_nonneg_left
-                  (mul_le_mul hτ_d hv1_bd (vecNorm_nonneg _) (by positivity)) hγ_nn
+                  (mul_le_mul hτ_d hv1_bd (vecNorm_nonneg _)
+                    (add_nonneg (mul_nonneg (by positivity) (resLayerNorm_nonneg δ ℓ))
+                      (mul_nonneg (by positivity) hnδ_nn))) hγ_nn
             _ = (5 * Q * U ^ 2 * G * (r / Real.sqrt (L : ℝ)) * γ) * resLayerNorm δ ℓ +
                 (5 * Q ^ 2 * U * Bu * G * (γ * (r / Real.sqrt (L : ℝ)))) * nδ := by ring
             _ ≤ _ := by
@@ -2438,7 +2452,9 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                   (5 * U * G * (r / Real.sqrt (L : ℝ)) / 2) :=
                 mul_le_mul (mul_le_mul_of_nonneg_left (by
                   have := hτ_diff ℓ; nlinarith [mul_nonneg (sq_nonneg Q) hU.le]) (by norm_num))
-                  (by ring_nf; linarith) (by positivity) (by positivity)
+                  (by ring_nf; linarith) (by positivity)
+                  (mul_nonneg (by norm_num) (add_nonneg (mul_nonneg (by positivity) (resLayerNorm_nonneg δ ℓ))
+                    (mul_nonneg (by positivity) hnδ_nn)))
             _ = (10 * Q * U ^ 3 * G * (r / Real.sqrt (L : ℝ))) * resLayerNorm δ ℓ +
                 (10 * Q ^ 2 * U ^ 2 * Bu * G * r * γ) * nδ := by dsimp only [γ]; ring
             _ ≤ _ := by
@@ -2502,7 +2518,10 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           calc _ ≤ γ * (((5 * r / (4 * Real.sqrt (L : ℝ))) * U * vecNorm (g₁ - g₂) +
                     (10 * Q * U ^ 3 + 4 * U) * G * resLayerNorm δ ℓ +
                     (10 * Q ^ 2 * U ^ 2 + 3) * Bu * G * γ * nδ) * (2 * Q ^ 2 * U)) :=
-                mul_le_mul_of_nonneg_left (mul_le_mul hc_d hp1_bd (vecNorm_nonneg _) (by positivity)) hγ_nn
+                mul_le_mul_of_nonneg_left (mul_le_mul hc_d hp1_bd (vecNorm_nonneg _)
+                  (add_nonneg (add_nonneg (mul_nonneg (by positivity) (vecNorm_nonneg _))
+                    (mul_nonneg (by positivity) (resLayerNorm_nonneg δ ℓ)))
+                    (mul_nonneg (by positivity) hnδ_nn))) hγ_nn
             _ = ((5 / 2) * Q ^ 2 * U ^ 2 * (γ * (r / Real.sqrt (L : ℝ)))) * vecNorm (g₁ - g₂) +
                 ((20 * Q ^ 3 * U ^ 4 + 8 * Q ^ 2 * U ^ 2) * G * γ) * resLayerNorm δ ℓ +
                 ((20 * Q ^ 4 * U ^ 3 + 6 * Q ^ 2 * U) * Bu * G * (γ * γ)) * nδ := by ring
@@ -2544,7 +2563,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           (vecNorm_add_le _ _).trans (add_le_add (vecNorm_add_le _ _) le_rfl)
         rw [hrew_g]
         have hrk : r * d61Kappa M₀ nv / (L : ℝ) ≤ 1 / (4 * (L : ℝ)) := by
-          rw [div_le_div_iff₀ hLp (by positivity)]; linarith
+          rw [div_le_div_iff₀ hLp (by positivity)]; nlinarith
         have hcoef_g : (5 * r / (4 * (L : ℝ))) + ((5 / 2) * Q ^ 2 * U ^ 2 * r / (L : ℝ)) =
             r * d61Kappa M₀ nv / (L : ℝ) := by unfold d61Kappa; ring
         have hQle : Q ≤ Q ^ 2 := by nlinarith
@@ -2598,16 +2617,18 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
     calc _ ≤ (1 + 1 / (4 * (L : ℝ))) ^ (L - m) *
             (Bu * nδ + Cg1 * (γ * ∑ ℓ : Fin L, resLayerNorm δ ℓ) + 1 * Cg2 * nδ) := by
           refine (hadj_ind (L - m) (Nat.sub_le L m)).trans ?_
-          exact mul_le_mul_of_nonneg_left (add_le_add
-            (add_le_add le_rfl (by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hsum_le
-              (mul_nonneg hCg1_nn hγ_nn)))
+          have hsum_bd : Cg1 * γ * ∑ ℓ ∈ Finset.univ.filter (fun ℓ : Fin L => L - (L - m) ≤ ℓ.val),
+              resLayerNorm δ ℓ ≤ Cg1 * (γ * ∑ ℓ : Fin L, resLayerNorm δ ℓ) := by
+            rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hsum_le (mul_nonneg hCg1_nn hγ_nn)
+          exact mul_le_mul_of_nonneg_left (add_le_add (add_le_add le_rfl hsum_bd)
             (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hkl hCg2_nn)
               (resStateNorm_nonneg δ))) (by positivity)
       _ ≤ 2 * (Bu * nδ + Cg1 * nδ + Cg2 * nδ) := by
           rw [one_mul]
           exact mul_le_mul (one_add_inv_four_L_pow_le hL (Nat.sub_le L m))
             (add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hcs hCg1_nn)) le_rfl)
-            (by positivity) (by norm_num)
+            (add_nonneg (add_nonneg (mul_nonneg hBu_pos.le hnδ_nn) (mul_nonneg hCg1_nn hnδ_nn))
+              (mul_nonneg hCg2_nn hnδ_nn)) (by norm_num)
       _ = Bg * nδ := by dsimp only [Bg]; ring
   -- Step 3: Per-layer gradient matrix differences `≤ Cp * γ * nδ`.
   have houter_d : ∀ (a₁ a₂ b₁ b₂ : Fin d → ℝ) (A B C D : ℝ),
@@ -2704,7 +2725,8 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 ((abs_dotProduct_le _ _).trans (mul_le_mul hg1_bd hw1' (vecNorm_nonneg _) (by positivity)))
                 (abs_nonneg _) (by positivity)
           _ ≤ (2 * (2 * Q * U ^ 2 + 2 * Q ^ 2 * U * Bu) * nδ) * ((5 / 2) * U * G) := by
-              refine mul_le_mul ?_ (by ring_nf; linarith) (by positivity) (by positivity)
+              refine mul_le_mul ?_ (by ring_nf; linarith) (by positivity)
+                (mul_nonneg (mul_nonneg (by norm_num) (add_nonneg (by positivity) (by positivity))) hnδ_nn)
               have := hτ_diff ℓ
               have := mul_le_mul_of_nonneg_left hdℓ_le (by positivity : 0 ≤ 2 * Q * U ^ 2)
               have := mul_le_mul_of_nonneg_left hu_d (by positivity : 0 ≤ 2 * Q ^ 2 * U)
@@ -2712,7 +2734,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           _ = _ := by ring
       have h2_c : (1 - τ₂ ^ 2) * |dotProduct (g₁ - g₂) w₁| ≤ 2 * U * Bg * nδ :=
         (mul_le_mul (one_sub_tanh_sq_le_one _)
-          ((abs_dotProduct_le _ _).trans (mul_le_mul hg_d hw1_bd (vecNorm_nonneg _) (by positivity)))
+          ((abs_dotProduct_le _ _).trans (mul_le_mul hg_d hw1_bd (vecNorm_nonneg _) (mul_nonneg hBg_nn hnδ_nn)))
           (abs_nonneg _) (by norm_num)).trans (by ring_nf; linarith)
       have h3_c : (1 - τ₂ ^ 2) * |dotProduct g₂ (w₁ - w₂)| ≤ (4 * U + 4 * Bu) * G * nδ :=
         (mul_le_mul (one_sub_tanh_sq_le_one _)
@@ -2787,7 +2809,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
     -- `WV`
     have hWV_d : matFrob ((resMatGrad γ st₁ v ystar - resMatGrad γ st₂ v ystar).WV ℓ) ≤ Cp * γ * nδ := by
       have hm1g_bd : vecNorm ((1 + st₁.WM ℓ)ᵀ.mulVec g₁) ≤ (5 / 2) * G := by
-        have ht : (1 + st₁.WM ℓ)ᵀ = 1 + (st₁.WM ℓ)ᵀ := by ext i j; simp [Matrix.transpose_add]
+        have ht : (1 + st₁.WM ℓ)ᵀ = 1 + (st₁.WM ℓ)ᵀ := transpose_one_add (st₁.WM ℓ)
         rw [ht]
         exact (vecNorm_one_add_mulVec_le _ _).trans (by
           rw [matFrob_transpose]
@@ -2799,7 +2821,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
             (st₁.WM ℓ - st₂.WM ℓ)ᵀ.mulVec g₂ + (1 + st₁.WM ℓ)ᵀ.mulVec (g₁ - g₂) := by
           rw [← hMsub, Matrix.sub_mulVec, Matrix.mulVec_sub]; abel
         rw [hrew]
-        have ht : (1 + st₁.WM ℓ)ᵀ = 1 + (st₁.WM ℓ)ᵀ := by ext i j; simp [Matrix.transpose_add]
+        have ht : (1 + st₁.WM ℓ)ᵀ = 1 + (st₁.WM ℓ)ᵀ := transpose_one_add (st₁.WM ℓ)
         have hp1 : vecNorm ((st₁.WM ℓ - st₂.WM ℓ)ᵀ.mulVec g₂) ≤ 2 * G * nδ :=
           (vecNorm_mulVec_le _ _).trans (by
             rw [matFrob_transpose]
@@ -2911,9 +2933,9 @@ private lemma resMatNetLoss_descent_on_ball {K L d : ℕ} (hK : 0 < K) (hL : 0 <
     fun t => by
       have hd0 := hasDerivAt_resMatNetLoss_dir hK hs γ (st₁ + t • dst) dst v ystar
       have hsub : HasDerivAt (fun x : ℝ => x - t) 1 t := (hasDerivAt_id t).sub_const t
-      have hc := hd0.comp_of_eq t hsub (sub_self t)
-      have heq : (fun x : ℝ => resMatNetLoss γ L s ((st₁ + t • dst) + (x - t) • dst) v ystar) = φ := by
-        funext x; dsimp only [φ]; rw [← hshift, add_sub_cancel]
+      have hc := hd0.comp_of_eq t hsub (sub_self t).symm
+      have heq : ((fun x : ℝ => resMatNetLoss γ L s ((st₁ + t • dst) + x • dst) v ystar) ∘ (fun x : ℝ => x - t)) = φ := by
+        funext x; dsimp only [Function.comp_def, φ]; rw [← hshift, add_sub_cancel]
       simpa [heq] using hc
   have hψd : ∀ t : ℝ,
       HasDerivAt ψ
@@ -2928,14 +2950,14 @@ private lemma resMatNetLoss_descent_on_ball {K L d : ℕ} (hK : 0 < K) (hL : 0 <
       convert (((hasDerivAt_pow 2 t).const_mul (d61Lsm M₀ (vecNorm v) / 2)).mul_const
         (resStateNormSq g)) using 1; ring
     convert (h1'.add h2').sub h3' using 1
-    rw [resStateInner_sub_left, resStateInner_neg_right, resStateInner_self]; ring
+    rw [resStateInner_sub_left, resStateInner_neg_right, resStateInner_neg_right, resStateInner_self]; ring
   have hψ_nonpos : ∀ t ∈ Set.Icc 0 η,
       resStateInner (resMatGrad γ (st₁ + t • dst) v ystar - g) dst -
         d61Lsm M₀ (vecNorm v) * t * resStateNormSq g ≤ 0 := fun t ht => by
     have hbt : InResBall st₀ (d61R β_min M₀ (vecNorm v)) (st₁ + t • dst) := by
       by_cases hη0 : η = 0
       · have ht0 : t = 0 := le_antisymm (hη0 ▸ ht.2) ht.1
-        subst ht0; simpa [resStateInner] using h1
+        subst ht0; simpa [ResMatState.zero_smul_add] using h1
       · have hηp : 0 < η := lt_of_le_of_ne hη (Ne.symm hη0)
         have hcv := inResBall_convex (t := t / η) (div_nonneg ht.1 hηp.le)
           ((div_le_one hηp).mpr ht.2) h1 h2
@@ -3021,11 +3043,11 @@ theorem resMatGD_zero_init_global_linear_conv {K L d : ℕ} (hK : 0 < K) (hL : 0
   have hηL : η * Lsm ≤ 1 := by
     have h1 : η ≤ 1 / Lsm := hηle.trans (min_le_left _ _)
     calc η * Lsm ≤ (1 / Lsm) * Lsm := mul_le_mul_of_nonneg_right h1 hLsm_pos.le
-      _ = 1 := by field_simp [hLsm_pos.ne']
+      _ = 1 := by dsimp only [Lsm]; field_simp [hLsm_pos.ne']
   have hημ : η * μ ≤ 1 := by
     have h1 : η ≤ 1 / μ := hηle.trans (min_le_right _ _)
     calc η * μ ≤ (1 / μ) * μ := mul_le_mul_of_nonneg_right h1 hμpos.le
-      _ = 1 := by field_simp [hμpos.ne']
+      _ = 1 := by dsimp only [μ]; field_simp [hμpos.ne']
   have hημ_pos : 0 < η * μ := mul_pos hηpos hμpos
   have h0_seq : resSeq γ st₀ v L = v := by
     have hall : ∀ k : ℕ, resSeq γ st₀ v k = v := fun k => by
@@ -3052,7 +3074,9 @@ theorem resMatGD_zero_init_global_linear_conv {K L d : ℕ} (hK : 0 < K) (hL : 0
       have hne : η * μ / 2 ≠ 0 := by positivity
       have h1 : (1 - η * μ / 2) - 1 = -(η * μ / 2) := by ring
       rw [h1] at this
-      field_simp [hne]; linarith
+      have h2 : (∑ k ∈ Finset.range n, (1 - η * μ / 2) ^ k) * (η * μ / 2) =
+          1 - (1 - η * μ / 2) ^ n := by linarith
+      exact (eq_div_iff hne).mpr h2
     calc ∑ k ∈ Finset.range n, η * (1 - η * μ / 2) ^ k
         = η * ∑ k ∈ Finset.range n, (1 - η * μ / 2) ^ k := (Finset.mul_sum _ _ _).symm
       _ = η * ((1 - (1 - η * μ / 2) ^ n) / (η * μ / 2)) := by rw [hsum]
@@ -3071,7 +3095,7 @@ theorem resMatGD_zero_init_global_linear_conv {K L d : ℕ} (hK : 0 < K) (hL : 0
             (r * μ / (2 * d61Call M₀ (vecNorm v))) :=
           mul_le_mul_of_nonneg_left hdel (by positivity)
       _ = r / Real.sqrt (L : ℝ) := by
-          field_simp [hCall_pos.ne', hμpos.ne', hsqL_pos.ne']
+          dsimp only [μ, r]; field_simp [hCall_pos.ne', hμpos.ne', hsqL_pos.ne']
   let traj : ℕ → ResMatState L d := fun t => (resMatGDStep γ η v ystar)^[t] st₀
   have hmain : ∀ t : ℕ,
       (∀ k ≤ t, InResBall st₀ r (traj k)) ∧
@@ -3229,7 +3253,7 @@ theorem resMatGD_zero_init_global_linear_conv {K L d : ℕ} (hK : 0 < K) (hL : 0
           fun t => Real.sqrt (2 * resMatNetLoss γ L s (traj t) v ystar) := funext fun t => by
         rw [resMatNetLoss_balanced_eq hK hs γ L]; unfold vecNorm; congr 1; ring
       rw [heq_n]
-      simpa using (Real.continuous_sqrt.tendsto 0).comp hsq_tend
+      simpa [Function.comp_def, Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp hsq_tend
     have hdist_tend : Tendsto (fun t : ℕ =>
         |vecNormSq (resMatRepVec γ L (traj t) v) - vecNormSq ystar|) atTop (𝓝 0) := by
       refine squeeze_zero (fun _ => abs_nonneg _) (fun t => ?_) ?_
@@ -3304,7 +3328,7 @@ theorem d61_multilayer_res_attn_mlp_witness :
      let WK_dead : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 0], ![1, 0]]
      ∀ (η : ℝ) (t : ℕ),
        (resMatGDStep (1 / Real.sqrt (2 : ℝ)) η v ![0, 1])^[t]
-         ⟨fun _ => WQ_dead, fun _ => WK_dead, fun _ => 0, fun _ => 0⟩ =
+         (⟨fun _ => WQ_dead, fun _ => WK_dead, fun _ => 0, fun _ => 0⟩ : ResMatState 2 2) =
        ⟨fun _ => WQ_dead, fun _ => WK_dead, fun _ => 0, fun _ => 0⟩) := by
   intro s v δ₀ ystar μ Lsm
   have hs : IsBalancedSigns s := ⟨fun i => by fin_cases i <;> simp [s],
@@ -3345,7 +3369,7 @@ theorem d61_multilayer_res_attn_mlp_witness :
     exact ⟨hc.2.1, hc.2.2⟩
   refine ⟨⟨hδ_pos, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
   · simp [dotProduct, v, ystar, Fin.sum_univ_two]
-  · simp only [vecNormSq, dotProduct, ystar, Fin.sum_univ_two]; nlinarith
+  · simp only [vecNormSq, dotProduct, ystar, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; nlinarith
   · intro η h1 h2; simpa using hconv 2 (by decide) η h1 h2
   · intro η h1 h2; simpa using hconv 3 (by decide) η h1 h2
   · have ht := d60_matNet_multi_zero_WV_trap (by decide : 0 < 2) hs 2
