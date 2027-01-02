@@ -56,7 +56,7 @@ namespace TheoryLab.NNSubRiemannian.A58SwiGLUPhase0ToEoS
 
 private lemma exp_le_one_add_add_sq_a58 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2) :
     Real.exp u ≤ 1 + u + u ^ 2 := by
-  have h1 : 1 - u + u ^ 2 / 2 - u ^ 3 / 6 ≤ Real.exp (-u) := by
+  have h1 : 1 - u + u ^ 2 / 2 - u ^ 3 / 6 - 5 * u ^ 4 / 96 ≤ Real.exp (-u) := by
     have := Real.exp_bound (x := -u) (by rw [abs_neg, abs_of_nonneg hu0]; linarith) (n := 4) (by norm_num)
     have habs := (abs_le.mp this).1
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
@@ -64,23 +64,27 @@ private lemma exp_le_one_add_add_sq_a58 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1
       Nat.factorial_two, Nat.cast_ofNat, abs_neg, abs_of_nonneg hu0] at habs
     have hfac3 : (Nat.factorial 3 : ℝ) = 6 := by norm_num
     have hfac4 : (Nat.factorial 4 : ℝ) = 24 := by norm_num
-    rw [hfac3, hfac4] at habs
     have h5 : (Nat.succ 4 : ℝ) = 5 := by norm_num
-    rw [h5] at habs
-    have hrem : u ^ 4 * (5 / (24 * 4)) ≤ u ^ 3 / 2 := by
-      have hu3 : 0 ≤ u ^ 3 := pow_nonneg hu0 3
-      calc u ^ 4 * (5 / (24 * 4)) = u ^ 3 * (u * (5 / 96)) := by ring
-        _ ≤ u ^ 3 * (1 / 2) := mul_le_mul_of_nonneg_left (by linarith) hu3
-        _ = u ^ 3 / 2 := by ring
+    rw [hfac3, hfac4, h5] at habs
     have hp2 : (-u) ^ 2 = u ^ 2 := by ring
     have hp3 : (-u) ^ 3 = -(u ^ 3) := by ring
     rw [hp2, hp3] at habs
-    linarith [habs, hrem]
+    linarith [habs]
   have hpos : 0 < Real.exp (-u) := Real.exp_pos (-u)
   have hprod : 1 ≤ (1 + u + u ^ 2) * Real.exp (-u) := by
+    have hu2 : u ^ 2 ≤ 1 / 4 := by nlinarith
+    have hu4 : u ^ 4 ≤ u ^ 2 / 4 := by nlinarith [pow_nonneg hu0 2]
+    have hu5 : u ^ 5 ≤ u ^ 2 / 8 := by
+      calc u ^ 5 = u * u ^ 4 := by ring
+        _ ≤ (1 / 2) * (u ^ 2 / 4) := mul_le_mul hu1 hu4 (pow_nonneg hu0 4) (by norm_num)
+        _ = u ^ 2 / 8 := by ring
+    have hu6 : u ^ 6 ≤ u ^ 2 / 16 := by
+      calc u ^ 6 = u * u ^ 5 := by ring
+        _ ≤ (1 / 2) * (u ^ 2 / 8) := mul_le_mul hu1 hu5 (pow_nonneg hu0 5) (by norm_num)
+        _ = u ^ 2 / 16 := by ring
     calc (1 : ℝ)
-        ≤ (1 + u + u ^ 2) * (1 - u + u ^ 2 / 2 - u ^ 3 / 6) := by
-          nlinarith [pow_nonneg hu0 3, pow_nonneg hu0 4, pow_nonneg hu0 5]
+        ≤ (1 + u + u ^ 2) * (1 - u + u ^ 2 / 2 - u ^ 3 / 6 - 5 * u ^ 4 / 96) := by
+          nlinarith [pow_nonneg hu0 2, pow_nonneg hu0 3, hu4, hu5, hu6]
       _ ≤ (1 + u + u ^ 2) * Real.exp (-u) :=
           mul_le_mul_of_nonneg_left h1 (by positivity)
   calc Real.exp u = (Real.exp (-u))⁻¹ := by rw [Real.exp_neg, inv_inv]
@@ -387,6 +391,7 @@ For **ALL `0 < η ≤ 1 / 8`** and **ALL `0 < c₀ ≤ 1 / 2`** (zero lower boun
 coupled 2D `SwiGLU` discrete GD from exact symmetric gate init `(c₀, 0)` reaches
 `s_T ∈ [2/3, 23/30]` in finite time with `y_t < 1`, `c_t ≥ c₀`, and `condSelGradS < 0`
 for all `t < T`, landing with `y_T ≤ 1 + condSelTubeRadius s_T`! -/
+set_option maxHeartbeats 600000 in
 theorem condSel_phase0_reaches_two_thirds {η c₀ : ℝ}
     (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc₀ : 0 < c₀) (hc₀_hi : c₀ ≤ 1 / 2) :
     ∃ T : ℕ,
@@ -439,7 +444,7 @@ theorem condSel_phase0_reaches_two_thirds {η c₀ : ℝ}
     have hgs_1my : condSelGradS c s ≤ -(1 / 4 : ℝ) * c ^ 2 * (1 - y) := by
       rcases eq_or_lt_of_le hs0 with rfl | hs_pos
       · unfold condSelGradS siluDeriv silu sigmoid
-        dsimp only [y, condSelAlpha, silu]; norm_num
+        dsimp only [y, condSelAlpha, silu]; norm_num; linarith
       · rw [condSelGradS_eq_fac (c := c) hs_pos]
         have hq_neg : (1 / (1 + Real.exp (2 * s))) * ((y - 1) ^ 2 - 1) ≤ 0 :=
           mul_nonpos_of_nonneg_of_nonpos (by positivity) (by nlinarith)
@@ -453,16 +458,20 @@ theorem condSel_phase0_reaches_two_thirds {η c₀ : ℝ}
           have hsilu_eq : silu s = s * (t / (1 + t)) := by unfold silu; rw [hsig]
           have he2s : Real.exp (2 * s) = t ^ 2 := by
             rw [show t = Real.exp s from rfl, ← Real.exp_nat_mul]; norm_num
+          have h1t_pos : 0 < 1 + t := by linarith
+          have h1t2_pos : 0 < 1 + t ^ 2 := by nlinarith
+          have hden_pos : 0 < (1 + t) ^ 2 * (1 + t ^ 2) := mul_pos (sq_pos_of_pos h1t_pos) h1t2_pos
           have hrew : silu s * (1 / s + 1 / (1 + t) - 2 / (1 + Real.exp (2 * s))) =
               (t * ((1 + t) * (1 + t ^ 2) + s * (t ^ 2 - 2 * t - 1))) /
                 ((1 + t) ^ 2 * (1 + t ^ 2)) := by
             rw [hsilu_eq, he2s]
-            field_simp [hs_pos.ne', show 1 + t ≠ 0 by positivity, show 1 + t ^ 2 ≠ 0 by positivity]
+            field_simp [hs_pos.ne', h1t_pos.ne', h1t2_pos.ne']
             ring
-          rw [hrew, le_div_iff₀ (by positivity)]
+          rw [hrew, le_div_iff₀ hden_pos]
           have hnum : 0 ≤ (t - 1) * (1 + t) * (1 + t ^ 2) + 2 * s * t * (t ^ 2 - 2 * t - 1) := by
             by_cases hsign : 0 ≤ t ^ 2 - 2 * t - 1
-            · exact add_nonneg (by positivity)
+            · exact add_nonneg
+                (mul_nonneg (mul_nonneg (by linarith) h1t_pos.le) h1t2_pos.le)
                 (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hs_pos.le) (by linarith)) hsign)
             · push_neg at hsign
               have hstep : 2 * (t - 1) * t * (t ^ 2 - 2 * t - 1) ≤
@@ -746,7 +755,7 @@ private lemma one_sub_two_z_ge_phase1 {η s : ℝ} (hη_hi : η ≤ 1 / 8) (hs0 
       unfold silu; nlinarith [sigmoid_pos' s]
     nlinarith [mul_le_mul_of_nonneg_right hη_hi hsilu_nn]
 
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 1200000 in
 private lemma condSel_phase1_step {η c s : ℝ}
     (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc : 0 < c) (hs0 : 2 / 3 ≤ s) (hs1 : s < 4)
     (hy_hi : c ^ 2 * condSelAlpha s ≤ 1 + condSelTubeRadius s) :
@@ -929,7 +938,9 @@ private lemma condSel_phase1_step {η c s : ℝ}
     have ht_lo : 2 / 3 ≤ t := hs0.trans ht.1
     have h1t : 1 / t ≤ 1 / s := one_div_le_one_div_of_le hs_pos ht.1
     dsimp only [B]; split_ifs with h8
-    · have hΔ6 : Δs ≤ 6 / 100 := by linarith
+    · have hΔ6 : Δs ≤ 6 / 100 := by
+        have hm := mul_le_mul hη_hi (show q + 2 / 5 ≤ 31 / 50 by linarith) (by linarith) (by norm_num)
+        linarith
       exact (condSelAlphaDeriv_div_le_sub_of_le_86 ht_lo (by linarith [ht.2])).trans h1t
     · exact (condSelAlphaDeriv_div_le_phase1 ht_lo).trans (by linarith)
   have hB_hi : B ≤ 3 / 2 := by
@@ -1164,6 +1175,7 @@ For **ALL `0 < η ≤ 1 / 8`**, starting anywhere in `c₀ > 0`, `2 / 3 ≤ s₀
 `y₀ ≤ 1 + condSelTubeRadius s₀`, coupled 2D `SwiGLU` discrete GD unconditionally reaches
 `s_T ≥ 4` in finite time while landing inside **`1 ≤ y_T ≤ 1 + condSelTubeRadius s_T`**
 (hence inside `A57.condSelTubeRadius`!) with `condSelGradS < 0` at every step `t < T`! -/
+set_option maxHeartbeats 600000 in
 theorem condSel_phase1_enters_s4_tube {η c₀ s₀ : ℝ}
     (hη : 0 < η) (hη_hi : η ≤ 1 / 8) (hc₀ : 0 < c₀) (hs₀ : 2 / 3 ≤ s₀) (hs₀_one : s₀ ≤ 1)
     (hy₀ : c₀ ^ 2 * condSelAlpha s₀ ≤ 1 + condSelTubeRadius s₀) :
@@ -1907,7 +1919,7 @@ private lemma condSelRStar_drop_le {s s₁ : ℝ} (hs : 4 ≤ s) (hss : s ≤ s�
       linarith [Real.add_one_le_exp (-3 * (s₁ - s))]
     nlinarith
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 1600000 in
 /-- **A58 Theorem 3 (`condSelRStar_tube_step`)**:
 Exact 1-step contraction inside the `r*`-centered exponentially tight ridge tube
 `|(c² α(s) - 1) - condSelRStar s| ≤ 1 / (2 * (1 + exp (2 * s)))` for **ALL `η > 0`**,
@@ -2014,7 +2026,10 @@ theorem condSelRStar_tube_step {η c s : ℝ}
     have hΔs_raw : Δs = (η / (2 * (1 + Real.exp (-2 * s)))) * (q * (1 - d ^ 2) - (1 + d) * d * a₀) := by
       have : Δs = -η * condSelGradS c s := by dsimp only [Δs, p₁, condSelGDStep]; ring
       rw [this, hgs_eq]
-      dsimp only [y, q, d, a₀]; ring
+      dsimp only [y, q, d, a₀]
+      field_simp [hα_pos.ne', (show 1 + Real.exp (-2 * s) ≠ 0 by positivity),
+        (show 1 + Real.exp (2 * s) ≠ 0 by positivity)]
+      ring
     have h1 : a₀ * (η / (2 * (1 + Real.exp (-2 * s)))) * q = 2 * z * rs := by
       dsimp only [z, rs, condSelRStar, a₀, q]
       field_simp [hsilu_pos.ne', (show 1 + Real.exp (-2 * s) ≠ 0 by positivity)]
@@ -2022,7 +2037,6 @@ theorem condSelRStar_tube_step {η c s : ℝ}
     have h2 : a₀ * (η / (2 * (1 + Real.exp (-2 * s)))) * a₀ = cl * z := by
       dsimp only [z, cl, condSelCLin, a₀]
       field_simp [hsilu_pos.ne', (show 1 + Real.exp (-2 * s) ≠ 0 by positivity)]
-      ring
     have h3 : d = rs + e := by dsimp only [e]; ring
     rw [hΔs_raw]
     calc a₀ * ((η / (2 * (1 + Real.exp (-2 * s)))) * (q * (1 - d ^ 2) - (1 + d) * d * a₀))
@@ -2060,8 +2074,10 @@ theorem condSelRStar_tube_step {η c s : ℝ}
   have hzq2_le : z * q ^ 2 ≤ (1 / 20 : ℝ) * unit := by
     dsimp only [unit]; rw [show (1 / 20 : ℝ) * (z * (q / 2) / s ^ 3) = z * q / (40 * s ^ 3) by ring,
       le_div_iff₀ (by positivity)]
-    have : 40 * (s ^ 3 * q) ≤ 1 := by linarith
-    nlinarith [mul_nonneg hz_pos.le hq_pos.le]
+    have h40 : 40 * (s ^ 3 * q) ≤ 1 := by linarith
+    calc z * q ^ 2 * (40 * s ^ 3) = (z * q) * (40 * (s ^ 3 * q)) := by ring
+      _ ≤ (z * q) * 1 := mul_le_mul_of_nonneg_left h40 (mul_nonneg hz_pos.le hq_pos.le)
+      _ = z * q := mul_one _
   have hE1 : |rs - condSelRStar p₁.2| ≤ (1 / 20 : ℝ) * unit := by
     obtain ⟨h0, hhi⟩ := condSelRStar_drop_le hs hs1_gt.le
     rw [abs_of_nonneg h0]
