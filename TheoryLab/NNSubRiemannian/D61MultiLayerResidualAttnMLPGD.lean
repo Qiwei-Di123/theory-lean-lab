@@ -2841,9 +2841,15 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           (1 - τ₂ ^ 2) * |dotProduct (g₁ - g₂) w₁| +
           (1 - τ₂ ^ 2) * |dotProduct g₂ (w₁ - w₂)| := by
         rw [hrew]
-        have := (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
-        simp only [abs_mul, abs_of_nonneg (one_sub_tanh_sq_nonneg _)] at this
-        exact this
+        have ha1 := abs_add_le
+          (((1 - τ₁ ^ 2) - (1 - τ₂ ^ 2)) * dotProduct g₁ w₁ + (1 - τ₂ ^ 2) * dotProduct (g₁ - g₂) w₁)
+          ((1 - τ₂ ^ 2) * dotProduct g₂ (w₁ - w₂))
+        have ha2 := abs_add_le
+          (((1 - τ₁ ^ 2) - (1 - τ₂ ^ 2)) * dotProduct g₁ w₁)
+          ((1 - τ₂ ^ 2) * dotProduct (g₁ - g₂) w₁)
+        have hτ2_nn : 0 ≤ 1 - τ₂ ^ 2 := one_sub_tanh_sq_nonneg _
+        simp only [abs_mul, abs_of_nonneg hτ2_nn] at ha1 ha2
+        linarith only [ha1, ha2]
       have h1_c : |(1 - τ₁ ^ 2) - (1 - τ₂ ^ 2)| * |dotProduct g₁ w₁| ≤
           (10 * Q * U ^ 3 + 10 * Q ^ 2 * U ^ 2 * Bu) * G * nδ := by
         have hr1 : (5 / 4) * (r / Real.sqrt (L : ℝ)) ≤ 5 / 4 := by
