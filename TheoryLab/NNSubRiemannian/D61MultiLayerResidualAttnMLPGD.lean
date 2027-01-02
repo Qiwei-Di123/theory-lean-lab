@@ -2655,9 +2655,12 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
       have hstep : vecNorm (resAdjBack γ st₁ v ystar (k + 1) - resAdjBack γ st₂ v ystar (k + 1)) ≤
           (1 + 1 / (4 * (L : ℝ))) * vecNorm (g₁ - g₂) +
           Cg1 * γ * resLayerNorm δ ℓ + (Cg2 / (L : ℝ)) * nδ := by
-        have htri : vecNorm ((g₁ - g₂) + _ + _) ≤
-            vecNorm (g₁ - g₂) + vecNorm _ + vecNorm _ :=
-          (vecNorm_add_le _ _).trans (add_le_add (vecNorm_add_le _ _) le_rfl)
+        let tA := γ • (τ₁ • (st₁.WV ℓ)ᵀ.mulVec ((1 + st₁.WM ℓ)ᵀ.mulVec g₁) -
+             τ₂ • (st₂.WV ℓ)ᵀ.mulVec ((1 + st₂.WM ℓ)ᵀ.mulVec g₂))
+        let tB := γ • (c₁ • p₁ - c₂ • p₂)
+        have htri : vecNorm ((g₁ - g₂) + tA + tB) ≤
+            vecNorm (g₁ - g₂) + vecNorm tA + vecNorm tB :=
+          (vecNorm_add_le ((g₁ - g₂) + tA) tB).trans (add_le_add (vecNorm_add_le (g₁ - g₂) tA) le_rfl)
         rw [hrew_g]
         have hrk : r * d61Kappa M₀ nv / (L : ℝ) ≤ 1 / (4 * (L : ℝ)) := by
           rw [div_le_div_iff₀ hLp (by positivity)]; nlinarith only [hrK, hLp]
@@ -2680,7 +2683,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         have hcg2_eq : 5 * Q ^ 2 * U * Bu * G / (L : ℝ) +
             (20 * Q ^ 4 * U ^ 3 + 12 * Q ^ 2 * U) * Bu * G / (L : ℝ) = Cg2 / (L : ℝ) := by
           rw [← add_div, hcg2]
-        calc vecNorm ((g₁ - g₂) + _ + _)
+        calc vecNorm ((g₁ - g₂) + tA + tB)
             ≤ vecNorm (g₁ - g₂) +
               ((5 * r / (4 * (L : ℝ))) * vecNorm (g₁ - g₂) +
                 ((5 * Q * U ^ 2 + 5) * G * γ) * resLayerNorm δ ℓ +
