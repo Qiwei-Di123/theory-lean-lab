@@ -290,9 +290,11 @@ theorem bcAdamWStoch_beta_sq_lt_ratio_bound {d : ℕ} {Ω : Type*} {T : ℕ}
               mul_le_mul h1 h2 h2_nn hrhs_nn
           _ = (1 - β₁) * β₂ / (β₂ - β₁ ^ 2) := by rw [mul_one, hr_eq]
     have hm_val : bcMHat β₁ tr (n + 1) i = emaM β₁ gs (n + 1) / (1 - β₁ ^ (n + 1)) := by
-      simp only [bcMHat, hm_eq]
+      change (tr (n + 1)).m i / (1 - β₁ ^ (n + 1)) = _
+      rw [hm_eq]
     have hv_val : bcVHat β₂ tr (n + 1) i = emaV β₂ gs (n + 1) / (1 - β₂ ^ (n + 1)) := by
-      simp only [bcVHat, hv_eq]
+      change (tr (n + 1)).v i / (1 - β₂ ^ (n + 1)) = _
+      rw [hv_eq]
     refine ⟨hvhat_nn, ?_⟩
     rw [hm_val, hv_val]
     exact hcs.trans (mul_le_mul_of_nonneg_right hfac (hv_val ▸ hvhat_nn))
@@ -329,7 +331,9 @@ theorem bcAdamW_ratio_eq_linear_div {β₁ β₂ : ℝ} (hβ₁0 : 0 < β₁) (h
     dsimp only [mHat]; rw [emaM_eq_sum]; simp only [Nat.add_sub_cancel, hm_sum]; ring
   have hv_eq : vHat = (1 - β₂) * ((t : ℝ) + 1) * (β₁ ^ t) ^ 2 / (1 - β₂ ^ (t + 1)) := by
     dsimp only [vHat]; rw [emaV_eq_sum]; simp only [Nat.add_sub_cancel, hv_sum]; ring
-  have hv_pos : 0 < vHat := by rw [hv_eq]; positivity
+  have hv_pos : 0 < vHat := by
+    rw [hv_eq]
+    exact div_pos (mul_pos (mul_pos (sub_pos.mpr hβ₂1) (by positivity)) (pow_pos (pow_pos hβ₁0 t) 2)) hd2
   have hratio : mHat ^ 2 / vHat =
       ((1 - β₁) ^ 2 / (1 - β₂)) * ((1 - β₂ ^ (t + 1)) / (1 - β₁ ^ (t + 1)) ^ 2) *
         ((t : ℝ) + 1) := by
@@ -343,11 +347,13 @@ theorem bcAdamW_ratio_eq_linear_div {β₁ β₂ : ℝ} (hβ₁0 : 0 < β₁) (h
     have hpow : β₂ ^ (t + 1) = (β₁ ^ (t + 1)) ^ 2 := by rw [heq, ← pow_mul, mul_comm, pow_mul]
     rw [hpow]; nlinarith [pow_pos hβ₁0 (t + 1), hd1]
   have hcoef : (1 - β₁) ^ 2 / (1 - β₂) = (1 - β₁) / (1 + β₁) := by
-    rw [heq]; have : 1 + β₁ ≠ 0 := by linarith; have : 1 - β₁ ≠ 0 := by linarith
-    field_simp; ring
+    rw [heq]
+    have h1 : 1 + β₁ ≠ 0 := by linarith
+    have h2 : 1 - β₁ ^ 2 ≠ 0 := by nlinarith
+    field_simp [h1, h2]; ring
   refine ⟨fun j => ⟨pow_pos hβ₁0 j, pow_le_one₀ hβ₁0.le hβ₁1.le⟩, hv_pos, ?_⟩
   rw [hratio, hcoef]
-  have hc_nn : 0 ≤ (1 - β₁) / (1 + β₁) := by positivity
+  have hc_nn : 0 ≤ (1 - β₁) / (1 + β₁) := div_nonneg (sub_nonneg.mpr hβ₁1.le) (by linarith)
   calc ((1 - β₁) / (1 + β₁)) * ((t : ℝ) + 1)
       = ((1 - β₁) / (1 + β₁)) * 1 * ((t : ℝ) + 1) := by ring
     _ ≤ ((1 - β₁) / (1 + β₁)) * ((1 - β₂ ^ (t + 1)) / (1 - β₁ ^ (t + 1)) ^ 2) * ((t : ℝ) + 1) :=
@@ -379,11 +385,12 @@ theorem bcAdamW_ratio_gt_exp_div {β₁ β₂ : ℝ} (hβ₁0 : 0 < β₁) (hβ�
     dsimp only [mHat]; rw [emaM_eq_sum]; simp only [Nat.add_sub_cancel, hm_sum]
   have hv_eq : vHat = (1 - β₂) * β₂ ^ t / (1 - β₂ ^ (t + 1)) := by
     dsimp only [vHat]; rw [emaV_eq_sum]; simp only [Nat.add_sub_cancel, hv_sum]
-  have hv_pos : 0 < vHat := by rw [hv_eq]; positivity
+  have hv_pos : 0 < vHat := by
+    rw [hv_eq]; exact div_pos (mul_pos (sub_pos.mpr hβ₂1) (pow_pos hβ₂0 t)) hd2
   have hratio : mHat ^ 2 / vHat =
       ((1 - β₁) ^ 2 / (1 - β₂)) * ((1 - β₂ ^ (t + 1)) / (1 - β₁ ^ (t + 1)) ^ 2) *
         (β₁ ^ 2 / β₂) ^ t := by
-    rw [hm_eq, hv_eq, div_pow, mul_pow, ← pow_mul, mul_comm t 2, pow_mul]
+    rw [hm_eq, hv_eq, div_pow, mul_pow, ← pow_mul, mul_comm t 2, pow_mul, div_pow]
     have h12 : 1 - β₂ ≠ 0 := by linarith
     have hp2 : β₂ ^ t ≠ 0 := pow_ne_zero t hβ₂0.ne'
     field_simp [hd1.ne', hd2.ne', h12, hp2]
@@ -436,7 +443,8 @@ theorem bcAdamW_ratio_sub_sharp_impulse {β₁ β₂ : ℝ} (hβ₁0 : 0 ≤ β�
     rw [hm_s, hv_s, mul_one, mul_one]
     field_simp [hd1, hd2, h1β₁, h1β₂]
   refine ⟨heq, ?_⟩
-  simp_rw [heq]
+  rw [show r = fun t => ((1 - β₁) ^ 2 / (1 - β₂)) * ((1 - β₂ ^ (t + 1)) / (1 - β₁ ^ (t + 1)) ^ 2)
+    from funext heq]
   have hp1 : Tendsto (fun t : ℕ => β₁ ^ (t + 1)) atTop (𝓝 0) :=
     (tendsto_pow_atTop_nhds_zero_of_lt_one hβ₁0 hβ₁1).comp (tendsto_add_atTop_nat 1)
   have hp2 : Tendsto (fun t : ℕ => β₂ ^ (t + 1)) atTop (𝓝 0) :=
@@ -461,7 +469,8 @@ lemma ratio_shrink_le {κ Gs εa u m : ℝ} (hκ : 1 ≤ κ) (hGs : 0 ≤ Gs) (h
         ≤ (κ * u) * (Gs + κ * εa) := mul_le_mul_of_nonneg_right hmu hd2.le
       _ = κ * Gs * u + κ * (κ * u) * εa := by ring
       _ ≤ κ * Gs * u + κ * Gs * εa := by
-          have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle (by linarith)) hεa.le
+          have h1 : κ * (κ * u) ≤ κ * Gs := mul_le_mul_of_nonneg_left hle (by linarith)
+          have h2 : κ * (κ * u) * εa ≤ κ * Gs * εa := mul_le_mul_of_nonneg_right h1 hεa.le
           linarith
       _ = κ * Gs * (u + εa) := by ring
   · calc |m| * (Gs + κ * εa)
@@ -1452,7 +1461,8 @@ theorem o65_unequal_beta_stoch_bc_adamw_witness :
     (by norm_num [η]) (by norm_num [η]) hΦ_ge hLs hgb hgl
     (fun _ w j hw i => by
       fin_cases i; have h0 := hw 0
-      fin_cases j <;> dsimp only [g, ξ] <;> rw [abs_le] at h0 ⊢ <;> constructor <;> linarith)
+      fin_cases j <;> simp only [g, ξ, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] <;>
+        rw [abs_le] at h0 ⊢ <;> constructor <;> linarith)
     (fun _ _ i => by fin_cases i; simp [p, ξ, Fin.sum_univ_two]; norm_num)
     (fun _ _ => by simp [p, ξ, vecNormSq, Fin.sum_univ_two]; norm_num)
     hPL (by norm_num [η]) (by norm_num [η, β₁, β₂]) (by norm_num [η])
@@ -1473,40 +1483,34 @@ theorem o65_unequal_beta_stoch_bc_adamw_witness :
     have hρ_val : max (1 - η * 1 * ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) / 2)
         (max (1 - (1 - β₁) / 2) (1 - (1 - β₂) / 2)) = 1 - η / 288 := by
       norm_num [η, β₁, β₂]
-    have hΦ_le : expProd p (fun ω : Fin 1000 → Fin 2 =>
-        adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω 1000).w) ≤
-      (1 - η / 288) ^ 1000 * adamwObj L 1 1 (fun _ => 1 / 2) := by
-      have hg_eq : (fun t w (j : Fin 2) => g w + (0 : Fin 1 → ℝ)) = gDet := by
-        funext t w j i; simp [gDet]
-      have hdrop : expProd p (fun ω : Fin 1000 → Fin 2 =>
-          adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω 1000).w) ≤
+    have hsum0 : ∀ (r : ℝ) (f : ℕ → ℝ), (∀ k, f k = 0) →
+        ∑ k ∈ Finset.range 1000, r ^ (1000 - 1 - k) * f k = 0 := fun r f hf =>
+      Finset.sum_eq_zero fun k _ => by rw [hf k, mul_zero]
+    have hΦ_le_expr :
         expProd p (fun ω : Fin 1000 → Fin 2 =>
-          (adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω 1000).w - 0) +
-          (2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 2) / (1 - β₁)) *
-            vecNormSq (bcMHat β₁ (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω) 1000 -
-              g (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω 999).w) +
-          (2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 4) / (1 - β₂)) *
-            vecNormSq (bcVHat β₂ (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω) 1000 -
-              vecSq (g (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω 999).w)) +
-          2 * ((12 * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / (1 ^ 2 * (1 - β₁) ^ 2) +
-                96 * (1 / 2) ^ 2 * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / (1 ^ 4 * (1 - β₂) ^ 2)) * (1 / 2) ^ 2) * η ^ 3 *
-            vecNormSq (bcAdamWExecDirAt β₁ β₂ 1 1 999
-              (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω 999)
-              (gDet 999 (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω 999).w (ω ⟨999, by omega⟩)))) :=
-        expProd_mono hhp0 fun ω => by
-          have ha : 0 ≤ (2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 2) / (1 - β₁)) := by
-            norm_num [η, β₁]
-          have hb : 0 ≤ (2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 4) / (1 - β₂)) := by
-            norm_num [η, β₂]
-          have hc : 0 ≤ 2 * ((12 * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / (1 ^ 2 * (1 - β₁) ^ 2) +
-                96 * (1 / 2) ^ 2 * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / (1 ^ 4 * (1 - β₂) ^ 2)) * (1 / 2) ^ 2) * η ^ 3 := by
-            norm_num [η, β₁, β₂]
-          linarith [mul_nonneg ha (vecNormSq_nonneg _), mul_nonneg hb (vecNormSq_nonneg _),
-            mul_nonneg hc (vecNormSq_nonneg _)]
-      simp only [hg_eq, ↓reduceDIte, sub_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-        zero_pow, mul_zero, add_zero, Finset.sum_const_zero, hρ_val] at hunr
+          adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1
+            (fun t w (j : Fin 2) => g w + (fun _ _ _ => (0 : Fin 1 → ℝ)) t w j)
+            (fun _ => 1 / 2) ω 1000).w) ≤
+        (1 - η / 288) ^ 1000 * adamwObj L 1 1 (fun _ => 1 / 2) := by
+      have hdrop_pt : ∀ (a b c x y z u : ℝ), 0 ≤ a → 0 ≤ b → 0 ≤ c →
+          0 ≤ x → 0 ≤ y → 0 ≤ z → u ≤ (u - 0) + a * x + b * y + c * z :=
+        fun a b c x y z u ha hb hc hx hy hz => by
+          linarith [mul_nonneg ha hx, mul_nonneg hb hy, mul_nonneg hc hz]
+      have hdrop := expProd_mono hhp0 fun ω => hdrop_pt _ _ _ _ _ _ _
+        (by norm_num [η, β₁] : 0 ≤ 2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 2) / (1 - β₁))
+        (by norm_num [η, β₂] : 0 ≤ 2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 4) / (1 - β₂))
+        (by norm_num [η, β₁, β₂] : 0 ≤ 2 * ((12 * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / (1 ^ 2 * (1 - β₁) ^ 2) +
+          96 * (1 / 2) ^ 2 * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / (1 ^ 4 * (1 - β₂) ^ 2)) * (1 / 2) ^ 2) * η ^ 3)
+        (vecNormSq_nonneg _) (vecNormSq_nonneg _) (vecNormSq_nonneg _)
+        (adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1
+          (fun t w (j : Fin 2) => g w + (fun _ _ _ => (0 : Fin 1 → ℝ)) t w j)
+          (fun _ => 1 / 2) ω 1000).w)
+      have hz := hsum0 _ _ fun s => by dsimp only; ring
+      rw [hρ_val, sub_zero, hz, add_zero] at hunr
       exact hdrop.trans hunr
-    exact hΦ_le
+    have hg_eq : (fun t w (j : Fin 2) => g w + (fun _ _ _ => (0 : Fin 1 → ℝ)) t w j) = gDet := by
+      funext t w j i; simp [gDet]
+    rwa [hg_eq] at hΦ_le_expr
   · intro t
     have h := (bcAdamW_ratio_eq_linear_div (β₁ := 9 / 10) (β₂ := 81 / 100)
       (by norm_num) (by norm_num) (by norm_num) t).2.2
