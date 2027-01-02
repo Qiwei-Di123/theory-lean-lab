@@ -10604,3 +10604,24 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - **本轮编译修复实录**：接手 `a1c1ccc`（挂起在 `L912` 与 `hinv` 200k 心跳超时），将 `sinh_sq_eq_tanh_sq_div`、`symMoE_base_inv`、`symMoE_step_lower`、`symMoE_step_inv` 干净拆出（零心跳上限上调），并修复 `L977`（显式标注 `positivity` 目标 `0 ≤ η / (2 * K²)` + `div_le_div_of_nonneg_right`）、`L1031`（删除冗余 `; ring`）、`hdδ_nn` 与 `hpow_all`，最终 **`8124/8124`、`0` 错误 `0` 警告 `0` 提示**全绿！
   - **仓库里程碑**：推进至 **`379` 个已跟踪 Lean 文件、`4,952` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步登记 `A62`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`M` 支柱（`M55`：`M-2` 二次网络无条件全局前向 Picard–Lindelöf 适定性、行 Gram 正交耦合 ODE、正交帧对齐动态 `e^{-2λt}` NFA 衰减、`O(d)` 反例与 `1/m` 共轴定律）**。
 
+---
+
+## `M55` 二次网络无条件全局前向 Picard–Lindelöf 适定性、动态 `e^{-2λt}` NFA 衰减、正交破坏反例与 `1/m` 共轴定律 (`M55QuadNetDynamicNFAAndWellPosed.lean`, `🟢 VERIFIED`, 380 个 Lean 文件 / 8,125 个 Lake 任务)
+- **验证凭证**：commit `9b27312` · CI run `53305657657` / job `165081197640`（`4m36s`）· `lake build` **`8125/8125` 成功**（`M55QuadNetDynamicNFAAndWellPosed` **`47s`**，`TheoryLab` **`4.4s`**，**0 errors, 0 warnings, 0 info, 0 `sorry`，默认 200k 心跳预算**，缓存已保存）· `check_integrity.py` 通过（`380` 个 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4967 declarations (visited 81966 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**15/15** 条 `M55QuadNetDynamicNFA` 公共声明全绿）。
+- **一句话白话**：直接补上 `M53`/`M54` 在 **`M-2`** 留下的头号动态缺口（把 `M53.quad_orth_coercive_nfa_decay` 从 `CONDITIONAL` 升级成 **`FULL_TARGET`**）！（1）对**任意** `(m, d, N)`、**任意** `λ > 0`、**任意**数据 `(X, y)` 和**任意**初值 `(a₀, W₀)`（零正交、零白化、零平衡假设），用 Mathlib 的 Picard–Lindelöf + `Nat.rec` 拼接与强制能量锁死 `‖st(t)‖ ≤ √(2 E₀ / λ)`，彻底证明二次网络正则化 MSE 梯度流在 **`[0, ∞)` 上存在唯一全局解**，且每个神经元的 `1 : 2` 不平衡度无条件按 **`e^{-2λt}`** 衰减；（2）写出精确行 Gram 耦合 ODE `d/dt (W Wᵀ)_{j₁j₂} = (a_{j₁}+a_{j₂})(w_{j₁}ᵀ U w_{j₂}) - 2λ(W Wᵀ)_{j₁j₂}`，并证明只要数据在某个正交帧 `Q ∈ O(d)` 下按轴对齐且初始行沿不同帧轴，全空间唯一轨迹就**自动保持行正交**并无条件以 **`‖2 AGOP(t) - M₁(t)³‖_F ≤ e^{-2λt} (2 E₀ / λ)² C₀`** 收敛；（3）同时给出**锐利反例**：哪怕数据白化且初始精确 `1 : 2` 平衡正交，一旦不满足帧对齐，行内积初导数就是 **`-8 < 0`**，轨迹立刻离开正交子流形——说明 `M53` 的 `horth` 假设绝不能凭空删去！（4）在**完全不要求轴对齐**的任意白化数据上，若 `m ≥ 1` 个神经元从同一 `(α₀, w₀)` 出发，它们将永远保持重合，并以 `e^{-2λt}` 动态收敛到 **`2 AGOP = (1/m) M₁³`**（当 `m ≥ 2` 时严格偏离 `M₁³`）。
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - `quad_regMSE_gf_exists_unique_forward` 只需 `λ > 0`，零额外数据或初始化前提。
+  - `quad_aligned_uncond_nfa_decay` 需 `λ > 0`、白化 `Σ_X = I_d`、`Q ∈ O(d)` 帧对齐数据 `IsFrameAligned X Q` 及行沿不同帧轴 `IsRowFrameAligned st₀.2 Q ι`（无需平衡假设）。
+  - `quad_dup_axis_dynamic_nfa_decay` 需 `m ≥ 1`、`λ > 0`、任意白化 `Σ_X = I_d` 及同初值 `(α₀, w₀)`（零对齐、零平衡假设）。
+  - **诚实披露（`MINOR_DIFF`）**：（a）文件头第 30 行写了 `quad_field_orth_equivariant`（实际 Lean 名为 `quadField_orth_equivariant`），第 31 行提到的 `quad_regMSE_orth_traj` 已整合进 `quad_aligned_uncond_nfa_decay`；（b）文件头第 56 行称共轴轨迹“唯一”，实际 `quad_dup_axis_dynamic_nfa_decay` 返回 `∃ st, ...`（全局唯一性由 `quad_regMSE_gf_exists_unique_forward` 保证，未在该定理结论中重复合取）。
+  - `M-2` 仍开放：一般非正交/非共线耦合二次轨迹、`p ≥ 3` 高次动态轨迹及一般光滑/ReLU 有限宽动态 NFA，故 **`M-2` 维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`m55_quad_dynamic_nfa_witness`）**：
+  - **`m = 2, d = 2, N = 2, λ = 1, X = √2 I₂`**：
+    1. **非平衡轴对齐轨迹**（`y = ![1, 2], a₀ = ![2, 0], W₀ = diag(1, 2)`）：不平衡常数 `C₀ = 7`（`1 - 8 = -7`, `4 - 0 = 4`），无需任何平衡假设即全局正交并满足 **`‖2 AGOP(t) - M₁(t)³‖_F ≤ e^{-2t} (2 E₁)² · 7`**；
+    2. **正交破坏反例**（`y = ![2, 0], a₀ = ![1, 1], W₀ = ![![1, 1], ![-1, 1]]`）：白化且精确 `1 : 2` 平衡正交，但 `d/dt|_{t=0⁺} (w₀ᵀ w₁) = -8`，在 `(0, δ)` 上严格 `< 0`；
+    3. **`m = 2` 共轴 `1/2` 差距**（`a₂ ≡ 1/√2, w₂ ≡ ![1, 0]`）：`2 AGOP = (1/2) M₁³` 且 `(0, 0)` 元为 **`4 ≠ 8`**，严格证伪 `2 AGOP = M₁³`。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`powAct2_eq`、`deriv_powAct2_eq`、`nlHorizW_powAct2_eq_mul`、`quadField_snd_eq`、`norm_state_le_iff`、`quadField_orth_equivariant`、`frobNorm_orth_conj`、`quad_dup_axis_nfa_law` = **`IDENTITY` / `EXACT_INSTANCE`**；`quad_Icc_apriori`、`quad_gram_hasDerivAt` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`quad_regMSE_gf_exists_unique_forward`、`quad_aligned_uncond_nfa_decay`、`quad_dup_axis_dynamic_nfa_decay` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`quad_orth_not_invariant_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`m55_quad_dynamic_nfa_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **仓库里程碑**：推进至 **`380` 个已跟踪 Lean 文件、`4,967` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`M-2`** 同步登记 `M55`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`D` 支柱（`D62`）**。
+
+

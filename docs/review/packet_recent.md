@@ -20,14 +20,126 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `8683304`, committed `2027-01-02 13:12:37 +0000`)
-- **Generated**: `2027-01-02 13:19 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `9b27312`, committed `2027-01-02 13:44:24 +0000`)
+- **Generated**: `2027-01-02 13:49 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 380 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `380` Lean files (`415,891` lines), **`2847`** public `theorem` declarations, **`2107`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `380` Lean files (`416,074` lines), **`2847`** public `theorem` declarations, **`2107`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=62 (Architecture) | `O`=70 (Optimizers) | `D`=63 (Dynamics & Generalization) | `M`=59 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `M55` — M55 (`M-2` | Dynamic Quadratic-Net Upgrade of `M53`): — Unconditional Global Forward-Time Picard–Lindelöf Well-Posedness, — Exact Row-Gram Orthogonality ODE, `O(d)`-Frame-Aligned D
+*File*: `TheoryLab/NNSubRiemannian/M55QuadNetDynamicNFAAndWellPosed.lean` (1875 lines | 7 theorems, 8 lemmas, 6 defs)
+
+**Definitions**: `QuadState`, `quadResMat`, `quadField`, `IsOrthMat`, `IsFrameAligned`, `IsRowFrameAligned`
+
+```lean
+theorem quad_regMSE_gf_exists_unique_forward {m d N : ℕ} {lam : ℝ} (hlam : 0 < lam)
+    (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ) (st₀ : QuadState m d) :
+    let E₀ := regMSE (powAct 2) lam X y st₀.1 st₀.2
+    ∃ st : ℝ → QuadState m d,
+      st 0 = st₀ ∧
+      (∀ t ≥ 0, HasDerivWithinAt st (quadField lam X y (st t)) (Ici 0) t) ∧
+      (∀ t > 0, HasDerivAt st (quadField lam X y (st t)) t) ∧
+      (∀ t ≥ 0, regMSE (powAct 2) lam X y (st t).1 (st t).2 ≤ E₀) ∧
+      (∀ t ≥ 0, ‖st t‖ ≤ Real.sqrt (2 * E₀ / lam)) ∧
+      (∀ t ≥ 0, ∀ j : Fin m,
+        degImb 2 (st t).1 (st t).2 j =
+          Real.exp (-2 * lam * t) * degImb 2 st₀.1 st₀.2 j) ∧
+      (∀ u : ℝ → QuadState m d, u 0 = st₀ →
+        (∀ t ≥ 0, HasDerivWithinAt u (quadField lam X y (u t)) (Ici 0) t) →
+        ∀ t ≥ 0, u t = st t)
+
+theorem quad_gram_hasDerivAt {m d N : ℕ} {lam : ℝ}
+    {X : Matrix (Fin d) (Fin N) ℝ} {y : Fin N → ℝ}
+    {st : ℝ → QuadState m d} {t : ℝ}
+    (hd : HasDerivAt st (quadField lam X y (st t)) t) (j₁ j₂ : Fin m) :
+    HasDerivAt (fun s => ((st s).2 * ((st s).2)ᵀ) j₁ j₂)
+      (((st t).1 j₁ + (st t).1 j₂) *
+          ((st t).2 * quadResMat X y (st t).1 (st t).2 * ((st t).2)ᵀ) j₁ j₂ -
+        2 * lam * ((st t).2 * ((st t).2)ᵀ) j₁ j₂) t
+
+theorem quad_aligned_uncond_nfa_decay {m d N : ℕ} {lam C0 : ℝ} (hlam : 0 < lam)
+    {X : Matrix (Fin d) (Fin N) ℝ} {Q : Matrix (Fin d) (Fin d) ℝ}
+    (hX : IsFrameAligned X Q) (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
+    (y : Fin N → ℝ) {ι : Fin m → Fin d} {st₀ : QuadState m d}
+    (hrow : IsRowFrameAligned st₀.2 Q ι)
+    (hC0_nn : 0 ≤ C0) (hC0 : ∀ j : Fin m, |degImb 2 st₀.1 st₀.2 j| ≤ C0) :
+    let E₀ := regMSE (powAct 2) lam X y st₀.1 st₀.2
+    ∃ st : ℝ → QuadState m d,
+      st 0 = st₀ ∧
+      (∀ t ≥ 0, HasDerivWithinAt st (quadField lam X y (st t)) (Ici 0) t) ∧
+      (∀ t > 0, HasDerivAt st (quadField lam X y (st t)) t) ∧
+      (∀ t ≥ 0, ∀ j₁ j₂ : Fin m, j₁ ≠ j₂ → ((st t).2 * ((st t).2)ᵀ) j₁ j₂ = 0) ∧
+      (∀ t ≥ 0,
+        frobNorm ((2 : ℝ) • nlAGOP (powAct 2) (st t).1 (st t).2 X -
+          featGram (st t).2 * featGram (st t).2 * featGram (st t).2) ≤
+        Real.exp (-2 * lam * t) * (2 * E₀ / lam) ^ 2 * C0) ∧
+      (∀ u : ℝ → QuadState m d, u 0 = st₀ →
+        (∀ t ≥ 0, HasDerivWithinAt u (quadField lam X y (u t)) (Ici 0) t) →
+        ∀ t ≥ 0, u t = st t)
+
+theorem quad_orth_not_invariant_counterexample {lam : ℝ} (hlam : 0 < lam) :
+    let X : Matrix (Fin 2) (Fin 2) ℝ := Real.sqrt 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+    let y : Fin 2 → ℝ := ![2, 0]
+    let st₀ : QuadState 2 2 := (![1, 1], ![![1, 1], ![-1, 1]])
+    (2 : ℝ)⁻¹ • (X * Xᵀ) = 1 ∧
+    (st₀.2 * st₀.2ᵀ) 0 1 = 0 ∧
+    (∀ j : Fin 2, degImb 2 st₀.1 st₀.2 j = 0) ∧
+    ∃ st : ℝ → QuadState 2 2,
+      st 0 = st₀ ∧
+      (∀ t ≥ 0, HasDerivWithinAt st (quadField lam X y (st t)) (Ici 0) t) ∧
+      HasDerivWithinAt (fun s => ((st s).2 * ((st s).2)ᵀ) 0 1) (-8) (Ici 0) 0 ∧
+      ∃ δ > 0, ∀ t ∈ Ioo (0 : ℝ) δ, ((st t).2 * ((st t).2)ᵀ) 0 1 < 0
+
+theorem quad_dup_axis_nfa_law {m d N : ℕ} (hm : 0 < m)
+    (α : ℝ) (w : Fin d → ℝ) (X : Matrix (Fin d) (Fin N) ℝ)
+    (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
+    (hbal : (∑ k : Fin d, w k ^ 2) = 2 * α ^ 2) :
+    let a : Fin m → ℝ := fun _ => α
+    let W : Matrix (Fin m) (Fin d) ℝ := Matrix.of fun _ k => w k
+    (2 : ℝ) • nlAGOP (powAct 2) a W X = (1 / (m : ℝ)) • (featGram W * featGram W * featGram W)
+
+theorem quad_dup_axis_dynamic_nfa_decay {m d N : ℕ} (hm : 0 < m) {lam : ℝ} (hlam : 0 < lam)
+    (X : Matrix (Fin d) (Fin N) ℝ) (hwhite : (N : ℝ)⁻¹ • (X * Xᵀ) = 1)
+    (y : Fin N → ℝ) (α₀ : ℝ) (w₀ : Fin d → ℝ) :
+    let st₀ : QuadState m d := (fun _ => α₀, Matrix.of fun _ k => w₀ k)
+    let E₀ := regMSE (powAct 2) lam X y st₀.1 st₀.2
+    let c₀ := (∑ k : Fin d, w₀ k ^ 2) - 2 * α₀ ^ 2
+    ∃ st : ℝ → QuadState m d,
+      st 0 = st₀ ∧
+      (∀ t ≥ 0, HasDerivWithinAt st (quadField lam X y (st t)) (Ici 0) t) ∧
+      (∀ t ≥ 0, ∀ j : Fin m, (st t).1 j = (st t).1 ⟨0, hm⟩ ∧ (st t).2 j = (st t).2 ⟨0, hm⟩) ∧
+      (∀ t ≥ 0,
+        frobNorm ((2 : ℝ) • nlAGOP (powAct 2) (st t).1 (st t).2 X -
+          (1 / (m : ℝ)) • (featGram (st t).2 * featGram (st t).2 * featGram (st t).2)) ≤
+        Real.exp (-2 * lam * t) * (2 * E₀ / lam) ^ 2 * |c₀|)
+
+theorem m55_quad_dynamic_nfa_witness :
+    let X : Matrix (Fin 2) (Fin 2) ℝ := Real.sqrt 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+    let y1 : Fin 2 → ℝ := ![1, 2]
+    let st1 : QuadState 2 2 := (![2, 0], ![![1, 0], ![0, 2]])
+    let E1 := regMSE (powAct 2) 1 X y1 st1.1 st1.2
+    (∃ st : ℝ → QuadState 2 2,
+      st 0 = st1 ∧
+      (∀ t ≥ 0, HasDerivWithinAt st (quadField 1 X y1 (st t)) (Ici 0) t) ∧
+      (∀ t ≥ 0, ∀ j₁ j₂ : Fin 2, j₁ ≠ j₂ → ((st t).2 * ((st t).2)ᵀ) j₁ j₂ = 0) ∧
+      (∀ t ≥ 0,
+        frobNorm ((2 : ℝ) • nlAGOP (powAct 2) (st t).1 (st t).2 X -
+          featGram (st t).2 * featGram (st t).2 * featGram (st t).2) ≤
+        Real.exp (-2 * t) * (2 * E1) ^ 2 * 7)) ∧
+    (∃ st : ℝ → QuadState 2 2,
+      HasDerivWithinAt (fun s => ((st s).2 * ((st s).2)ᵀ) 0 1) (-8) (Ici 0) 0 ∧
+      ∃ δ > 0, ∀ t ∈ Ioo (0 : ℝ) δ, ((st t).2 * ((st t).2)ᵀ) 0 1 < 0) ∧
+    (let a2 : Fin 2 → ℝ := fun _ => 1 / Real.sqrt 2
+     let W2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ k => ![1, 0] k
+     (2 : ℝ) • nlAGOP (powAct 2) a2 W2 X =
+       (1 / 2 : ℝ) • (featGram W2 * featGram W2 * featGram W2) ∧
+     (2 : ℝ) • nlAGOP (powAct 2) a2 W2 X ≠
+       featGram W2 * featGram W2 * featGram W2)
+
+```
 
 ### `A62` — A62 (`A-5` | Jointly Trained `E² + E`-Parameter Softmax-Gated MoE): — Exact Backprop, `E`-Column Gauge Conservation, All-`E = 2 K` Hyperbolic Conservation — `r² - E sinh²(δ/2) = co
 *File*: `TheoryLab/NNSubRiemannian/A62JointSoftmaxGateMoE.lean` (1387 lines | 11 theorems, 6 lemmas, 10 defs)
@@ -656,169 +768,5 @@ theorem a61_topk_ot_and_sign_phase_transition_witness :
     (∃ rEq : Fin 4 → Finset (Fin 4),
       IsTopKRoute 2 (clusterAff 1) (fun _ => (0 : ℝ)) rEq ∧
       ∀ e : Fin 4, topKLoadErr 2 rEq e = 0)
-
-```
-
-### `O65` — O65 (`O-5` × `O-3` | `O62 × O63 × O64`): — Unequal-`(β₁, β₂)` Stochastic Kingma–Ba Bias-Corrected `AdamW`: — Exact `β₁² ⋚ β₂` Step-Ratio Trichotomy, Sharp `M(κ, Gs, εa)` Box Invari
-*File*: `TheoryLab/NNSubRiemannian/O65UnequalBetaStochBCAdamW.lean` (1538 lines | 8 theorems, 13 lemmas, 4 defs)
-
-**Definitions**: `geomSum`, `bcRatioSup`, `emaM`, `emaV`
-
-```lean
-theorem ema_ratio_exact_cs {β₁ β₂ : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
-    (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1) (g : ℕ → ℝ) {k : ℕ} (hk : 1 ≤ k) :
-    (emaM β₁ g k / (1 - β₁ ^ k)) ^ 2 ≤
-      (geomSum (β₁ ^ 2 / β₂) k / geomSum β₁ k) *
-        (geomSum β₂ k / geomSum β₁ k) *
-        (emaV β₂ g k / (1 - β₂ ^ k))
-
-theorem bcAdamWStoch_beta_sq_lt_ratio_bound {d : ℕ} {Ω : Type*} {T : ℕ}
-    {β₁ β₂ η lam εa : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1)
-    (hsq : β₁ ^ 2 < β₂)
-    (gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ) (w₀ : Fin d → ℝ)
-    (ω : Fin T → Ω) (t : ℕ) (ht : t ≤ T) (i : Fin d) :
-    let tr := bcAdamWStochTraj β₁ β₂ η lam εa gSt w₀ ω
-    0 ≤ bcVHat β₂ tr t i ∧ bcMHat β₁ tr t i ^ 2 ≤ bcRatioSup β₁ β₂ * bcVHat β₂ tr t i
-
-theorem bcAdamW_ratio_eq_linear_div {β₁ β₂ : ℝ} (hβ₁0 : 0 < β₁) (hβ₁1 : β₁ < 1)
-    (heq : β₂ = β₁ ^ 2) (t : ℕ) :
-    let g : ℕ → ℝ := fun j => β₁ ^ j
-    let mHat := emaM β₁ g (t + 1) / (1 - β₁ ^ (t + 1))
-    let vHat := emaV β₂ g (t + 1) / (1 - β₂ ^ (t + 1))
-    (∀ j, 0 < g j ∧ g j ≤ 1) ∧ 0 < vHat ∧
-      ((1 - β₁) / (1 + β₁)) * ((t : ℝ) + 1) ≤ mHat ^ 2 / vHat
-
-theorem bcAdamW_ratio_gt_exp_div {β₁ β₂ : ℝ} (hβ₁0 : 0 < β₁) (hβ₁1 : β₁ < 1)
-    (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1) (hgt : β₂ < β₁ ^ 2) (t : ℕ) :
-    let g : ℕ → ℝ := fun j => if j = 0 then 1 else 0
-    let mHat := emaM β₁ g (t + 1) / (1 - β₁ ^ (t + 1))
-    let vHat := emaV β₂ g (t + 1) / (1 - β₂ ^ (t + 1))
-    (∀ j, 0 ≤ g j ∧ g j ≤ 1) ∧ 0 < vHat ∧
-      ((1 - β₁) ^ 2 / (1 - β₂)) * (β₁ ^ 2 / β₂) ^ t ≤ mHat ^ 2 / vHat
-
-theorem bcAdamW_ratio_sub_sharp_impulse {β₁ β₂ : ℝ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
-    (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1) :
-    let r : ℕ → ℝ := fun t =>
-      let g : ℕ → ℝ := fun j => if j = t then 1 else 0
-      (emaM β₁ g (t + 1) / (1 - β₁ ^ (t + 1))) ^ 2 /
-        (emaV β₂ g (t + 1) / (1 - β₂ ^ (t + 1)))
-    (∀ t, r t = ((1 - β₁) ^ 2 / (1 - β₂)) * ((1 - β₂ ^ (t + 1)) / (1 - β₁ ^ (t + 1)) ^ 2)) ∧
-      Tendsto r atTop (𝓝 ((1 - β₁) ^ 2 / (1 - β₂)))
-
-theorem bcAdamWStoch_unequal_beta_box_invariant {d : ℕ} {Ω : Type*} {T : ℕ}
-    {β₁ β₂ η lam εa Gs R : ℝ}
-    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1) (hsq : β₁ ^ 2 < β₂)
-    (hlam : 0 < lam) (hεa : 0 < εa) (hGs : 0 ≤ Gs)
-    (hη0 : 0 < η) (hη_lam : η * lam ≤ 1)
-    {gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ} {w₀ : Fin d → ℝ}
-    (hw₀ : ∀ i, |w₀ i| ≤ R)
-    (hR_gs : Real.sqrt (bcRatioSup β₁ β₂) * Gs /
-      (lam * (Gs + Real.sqrt (bcRatioSup β₁ β₂) * εa)) ≤ R)
-    (hg_bd : ∀ t w j, (∀ i, |w i| ≤ R) → ∀ i, |gSt t w j i| ≤ Gs)
-    (ω : Fin T → Ω) :
-    let tr := bcAdamWStochTraj β₁ β₂ η lam εa gSt w₀ ω
-    ∀ t ≤ T, ∀ i,
-      |(tr t).w i| ≤ R ∧
-      |bcMHat β₁ tr t i| ≤ Gs ∧
-      0 ≤ bcVHat β₂ tr t i ∧ bcVHat β₂ tr t i ≤ Gs ^ 2
-
-theorem bcAdamWStoch_unequal_beta_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
-    {p : Ω → ℝ} (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑ j : Ω, p j = 1)
-    {L : (Fin d → ℝ) → ℝ} {g : (Fin d → ℝ) → Fin d → ℝ}
-    {ξ : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ}
-    {β₁ β₂ lam εa G Gs Lg μ ΦStar σ R η : ℝ} {w₀ : Fin d → ℝ}
-    (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂1 : β₂ < 1) (hsq : β₁ ^ 2 < β₂)
-    (hlam : 0 < lam) (hεa : 0 < εa)
-    (hG : 0 ≤ G) (hGs : 0 ≤ Gs) (hLg : 0 ≤ Lg) (hμ : 0 < μ)
-    (hR_nn : 0 ≤ R) (hR_lt : R < 1 / lam)
-    (hw₀ : ∀ i, |w₀ i| ≤ R)
-    (hR_gs : Real.sqrt (bcRatioSup β₁ β₂) * Gs /
-      (lam * (Gs + Real.sqrt (bcRatioSup β₁ β₂) * εa)) ≤ R)
-    (hη_pos : 0 < η) (hη_lam : η * lam ≤ 1)
-    (hΦ_ge : ∀ w, (∀ i, |w i| ≤ R) → ΦStar ≤ adamwObj L lam εa w)
-    (hL_smooth : ∀ w w', (∀ i, |w i| ≤ R) → (∀ i, |w' i| ≤ R) →
-      L w' ≤ L w + vecDot (g w) (w' - w) + (Lg / 2) * vecNormSq (w' - w))
-    (hg_bound : ∀ w, (∀ i, |w i| ≤ R) → ∀ i, |g w i| ≤ G)
-    (hg_lip : ∀ w w', (∀ i, |w i| ≤ R) → (∀ i, |w' i| ≤ R) →
-      vecNormSq (g w' - g w) ≤ Lg ^ 2 * vecNormSq (w' - w))
-    (hgs_bound : ∀ t w j, (∀ i, |w i| ≤ R) → ∀ i, |g w i + ξ t w j i| ≤ Gs)
-    (hξ_mean : ∀ t w i, ∑ j : Ω, p j * ξ t w j i = 0)
-    (hξ_var : ∀ t w, ∑ j : Ω, p j * vecNormSq (ξ t w j) ≤ σ ^ 2)
-    (hPL : ∀ w, (∀ i, |w i| ≤ R) →
-      2 * μ * (adamwObj L lam εa w - ΦStar) ≤ vecNormSq (adamwObjGrad g lam εa w)) :
-    let LPhi := Lg + εa * lam / (1 - lam * R) ^ 2
-    let Bpsi := εa * lam * R / (1 - lam * R)
-    let Gmax := max G Bpsi
-    let cpsi := εa / (Gmax + εa) ^ 2
-    let cs := εa ^ 3 / (Gmax + εa) ^ 2
-    let Kδ := 1 / cpsi + 1
-    let rm := 4 * η * Kδ / εa ^ 2
-    let rv := 4 * η * Kδ / εa ^ 4
-    let Am := 2 * rm / (1 - β₁)
-    let Av := 2 * rv / (1 - β₂)
-    let Cq := (12 * Kδ / (εa ^ 2 * (1 - β₁) ^ 2) +
-               96 * G ^ 2 * Kδ / (εa ^ 4 * (1 - β₂) ^ 2)) * Lg ^ 2
-    let ρ := max (1 - η * μ * cpsi / 2) (max (1 - (1 - β₁) / 2) (1 - (1 - β₂) / 2))
-    let gSt : ℕ → (Fin d → ℝ) → Ω → Fin d → ℝ := fun t w j => g w + ξ t w j
-    let tr : (Fin T → Ω) → ℕ → AdamWState d := bcAdamWStochTraj β₁ β₂ η lam εa gSt w₀
-    let errM : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
-      | 0 => 0
-      | n + 1 => bcMHat β₁ (tr ω) (n + 1) - g (tr ω n).w
-    let errV : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
-      | 0 => 0
-      | n + 1 => bcVHat β₂ (tr ω) (n + 1) - vecSq (g (tr ω n).w)
-    let qPrev : (Fin T → Ω) → ℕ → Fin d → ℝ := fun ω t => match t with
-      | 0 => 0
-      | n + 1 =>
-        if h : n < T then bcAdamWExecDirAt β₁ β₂ lam εa n (tr ω n) (gSt n (tr ω n).w (ω ⟨n, h⟩))
-        else 0
-    let F : (Fin T → Ω) → ℕ → ℝ := fun ω t =>
-      (adamwObj L lam εa (tr ω t).w - ΦStar) +
-      Am * vecNormSq (errM ω t) + Av * vecNormSq (errV ω t) + 2 * Cq * η ^ 3 * vecNormSq (qPrev ω t)
-    let Bnoise : ℕ → ℝ := fun s =>
-      (Am + rm) * (1 - bcGamma β₁ s) ^ 2 * σ ^ 2 +
-      (Av + rv) * (2 * (1 - bcGamma β₂ s) * σ ^ 4 +
-        (1 - bcGamma β₂ s) ^ 2 * (Gs + G) ^ 2 * σ ^ 2)
-    η * LPhi ≤ min 1 (cs / 4) →
-    4 * Cq * η ^ 2 ≤ min (cs / 4) Kδ →
-    η * μ * cpsi ≤ 2 →
-    0 < ρ ∧ ρ < 1 ∧
-    (∀ ω, ∀ t ≤ T, ∀ i, |(tr ω t).w i| ≤ R) ∧
-    (∀ s < T, expProd p (fun ω => F ω (s + 1)) ≤ ρ * expProd p (fun ω => F ω s) + Bnoise s) ∧
-    (∀ s ≤ T, expProd p (fun ω => F ω s) ≤
-      ρ ^ s * (adamwObj L lam εa w₀ - ΦStar) +
-      ∑ k ∈ Finset.range s, ρ ^ (s - 1 - k) * Bnoise k) ∧
-    (∀ t₀ ≤ T, β₁ ^ (t₀ + 1) ≤ 1 / 2 → β₂ ^ (t₀ + 1) ≤ 1 / 2 →
-      η * μ * cpsi ≤ min (1 - β₁) (1 - β₂) →
-      expProd p (fun ω => adamwObj L lam εa (tr ω T).w - ΦStar) ≤
-        ρ ^ (T - t₀) * expProd p (fun ω => F ω t₀) +
-        (96 * Kδ / (μ * cpsi * εa ^ 2)) * (1 - β₁) * σ ^ 2 +
-        (96 * Kδ / (μ * cpsi * εa ^ 4)) * ((1 - β₂) * (Gs + G) ^ 2 * σ ^ 2 + σ ^ 4))
-
-theorem o65_unequal_beta_stoch_bc_adamw_witness :
-    let L : (Fin 1 → ℝ) → ℝ := fun w => (1 / 4 : ℝ) * (w 0) ^ 2
-    let g : (Fin 1 → ℝ) → Fin 1 → ℝ := fun w _ => (1 / 2 : ℝ) * w 0
-    let p : Fin 2 → ℝ := ![3 / 4, 1 / 4]
-    let ξ : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun _ _ j _ => (![1 / 8, -3 / 8] : Fin 2 → ℝ) j
-    let gSt : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun t w j => g w + ξ t w j
-    let gDet : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ := fun _ w _ => g w
-    let β₁ : ℝ := 9 / 10
-    let β₂ : ℝ := 999 / 1000
-    let η : ℝ := 1 / 10 ^ 10
-    (∀ ω : Fin 1000 → Fin 2, ∀ t ≤ 1000,
-      |(bcAdamWStochTraj β₁ β₂ η 1 1 gSt 0 ω t).w 0| ≤ 11 / 12) ∧
-    (expProd p (fun ω : Fin 1000 → Fin 2 =>
-        adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1 gDet (fun _ => 1 / 2) ω 1000).w) ≤
-      (1 - η / 288) ^ 1000 * adamwObj L 1 1 (fun _ => 1 / 2)) ∧
-    (∀ t : ℕ, ((1 : ℝ) / 19) * ((t : ℝ) + 1) ≤
-      (emaM (9 / 10) (fun j => (9 / 10 : ℝ) ^ j) (t + 1) / (1 - (9 / 10 : ℝ) ^ (t + 1))) ^ 2 /
-      (emaV (81 / 100) (fun j => (9 / 10 : ℝ) ^ j) (t + 1) / (1 - (81 / 100 : ℝ) ^ (t + 1)))) ∧
-    (∀ t : ℕ, ((1 : ℝ) / 50) * ((81 : ℝ) / 50) ^ t ≤
-      (emaM (9 / 10) (fun j => if j = 0 then (1 : ℝ) else 0) (t + 1) / (1 - (9 / 10 : ℝ) ^ (t + 1))) ^ 2 /
-      (emaV (1 / 2) (fun j => if j = 0 then (1 : ℝ) else 0) (t + 1) / (1 - (1 / 2 : ℝ) ^ (t + 1)))) ∧
-    Tendsto (fun t : ℕ =>
-      let gs : ℕ → ℝ := fun j => if j = t then 1 else 0
-      (emaM β₁ gs (t + 1) / (1 - β₁ ^ (t + 1))) ^ 2 /
-        (emaV β₂ gs (t + 1) / (1 - β₂ ^ (t + 1)))) atTop (𝓝 10)
 
 ```

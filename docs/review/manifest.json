@@ -1,12 +1,12 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "8683304",
-  "commit_date": "2027-01-02 13:12:37 +0000",
-  "generated_at": "2027-01-02 13:19 UTC",
+  "commit_sha": "9b27312",
+  "commit_date": "2027-01-02 13:44:24 +0000",
+  "generated_at": "2027-01-02 13:49 UTC",
   "integrity_passed": true,
   "total_lean_files": 380,
-  "total_lines": 415891,
+  "total_lines": 416074,
   "total_theorems": 2847,
   "total_lemmas": 2107,
   "pillar_counts": {
@@ -18,6 +18,12 @@
     "M": 59
   },
   "recent_modules": [
+    {
+      "id": "M55",
+      "title": "M55 (`M-2` | Dynamic Quadratic-Net Upgrade of `M53`): — Unconditional Global Forward-Time Picard–Lindelöf Well-Posedness, — Exact Row-Gram Orthogonality ODE, `O(d)`-Frame-Aligned D",
+      "theorems": 7,
+      "file": "TheoryLab/NNSubRiemannian/M55QuadNetDynamicNFAAndWellPosed.lean"
+    },
     {
       "id": "A62",
       "title": "A62 (`A-5` | Jointly Trained `E² + E`-Parameter Softmax-Gated MoE): — Exact Backprop, `E`-Column Gauge Conservation, All-`E = 2 K` Hyperbolic Conservation — `r² - E sinh²(δ/2) = co",
@@ -71,26 +77,20 @@
       "title": "A60 (`A-5` | General `E`-Expert Upgrade of `A50`): — Optimal-Transport Dual Potential for Arbitrary Top-1 MoE Load Balancing, — Global All-`E` DeepSeek-V3 Proportional Bias-Balance",
       "theorems": 12,
       "file": "TheoryLab/NNSubRiemannian/A60MultiExpertBiasBalMoE.lean"
-    },
-    {
-      "id": "O64",
-      "title": "O64 (`O-5` × `O-3` | `O61 × O62 × O63`): — Stochastic Kingma–Ba Bias-Corrected `AdamW`: Unconditional `β₁ = β₂` Box Invariance, — `expProd` Last-Iterate Variance–Bias Decomposition",
-      "theorems": 6,
-      "file": "TheoryLab/NNSubRiemannian/O64StochasticBiasCorrectedAdamW.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 233.1,
-      "est_tokens": 66319
+      "size_kb": 235.7,
+      "est_tokens": 67123
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 48.6,
-      "est_tokens": 13272
+      "size_kb": 45.3,
+      "est_tokens": 12499
     },
     "papers": {
       "filename": "packet_papers.md",
