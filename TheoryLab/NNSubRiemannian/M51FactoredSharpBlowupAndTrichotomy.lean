@@ -943,6 +943,7 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
         rw [div_pow, show (((ap + δ) / (bp - δ)) / q) ^ k = (ap + δ) ^ k / ((bp - δ) ^ k * q ^ k) by
           rw [div_pow, div_pow, div_div]]
         field_simp [hbm_pos.ne', hq_pos.ne', hbmδ_pos.ne', hbpδ_pos.ne', hv_pos.ne']
+        dsimp only [q]; rw [div_pow]; field_simp [hbp_pos.ne']
       have hrmax_div : |u| / |v| ≤ rMid - gap / (2 : ℝ) ^ t := (div_le_iff₀ hv_pos).mpr hrmax_u
       have hstep_r : (1 + gap / (2 : ℝ) ^ (t + 1)) * (rMid - gap / (2 : ℝ) ^ t) ≤
           rMid - gap / (2 : ℝ) ^ (t + 1) := by
@@ -1105,21 +1106,24 @@ theorem m51_sub_etastar_trichotomy_witness :
         show selSigmoid (Real.log 5) = 5 / (5 + 1) by simpa using selSigmoid_at_log_m51 (by norm_num : (0 : ℝ) < 5) (by norm_num : (0 : ℝ) < 1)]
       ring
     have hderiv_bd : ∀ x ∈ Set.Icc (6 / 5 : ℝ) (4 / 3), |deriv f x| ≤ 3 / 5 := fun x hx => by
-      have hsd : HasDerivAt selSigmoid (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2))) (x ^ 2) := by
+      have hsd : ∀ y : ℝ, HasDerivAt selSigmoid (selSigmoid y * (1 - selSigmoid y)) y := fun y => by
         unfold selSigmoid
-        have h1 : HasDerivAt (fun z => 1 + Real.exp (-z)) (-Real.exp (-x ^ 2)) (x ^ 2) :=
-          ((Real.hasDerivAt_exp (-x ^ 2)).comp (x ^ 2) (hasDerivAt_neg (x ^ 2))).const_add 1 |>.congr_deriv (by ring)
-        exact (h1.inv (by positivity)).congr_deriv (by field_simp [(show 1 + Real.exp (-x ^ 2) ≠ 0 by positivity)]; ring)
+        have hden : 1 + Real.exp (-y) ≠ 0 := (add_pos zero_lt_one (Real.exp_pos (-y))).ne'
+        have h1 : HasDerivAt (fun z => 1 + Real.exp (-z)) (-Real.exp (-y)) y :=
+          (((Real.hasDerivAt_exp (-y)).comp y (hasDerivAt_neg y)).const_add 1).congr_deriv (by ring)
+        exact (h1.inv hden).congr_deriv (by field_simp [hden]; ring)
       have hdf : HasDerivAt f (1 - 2 * (selSigmoid (x ^ 2) - 5 / 6) -
           4 * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)))) x := by
-        dsimp only [f, factoredBalStep, η]
         have hp2 : HasDerivAt (fun z : ℝ => z ^ 2) (2 * x) x :=
           (hasDerivAt_pow 2 x).congr_deriv (by norm_num)
         have h2 : HasDerivAt (fun z : ℝ => selSigmoid (z ^ 2) - 5 / 6)
             (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)) * (2 * x)) x :=
-          (HasDerivAt.comp (f := selSigmoid) (g := fun z : ℝ => z ^ 2) x hsd hp2).sub_const (5 / 6)
-        have h3 := (hasDerivAt_id x).sub (((hasDerivAt_id x).mul h2).const_mul 2)
-        exact h3.congr_deriv (by dsimp only [id]; ring)
+          ((hsd (x ^ 2)).comp x hp2).sub_const (5 / 6)
+        have h3 := (hasDerivAt_id x).sub (((hasDerivAt_id x).const_mul 2).mul h2)
+        have hfeq : f = fun z : ℝ => id z - (2 * id z) * (selSigmoid (z ^ 2) - 5 / 6) := by
+          ext z; dsimp only [f, factoredBalStep, η, id]; norm_num
+        rw [hfeq]
+        exact h3.congr_deriv (by ring)
       rw [hdf.deriv]
       have hx2_lo : (36 / 25 : ℝ) ≤ x ^ 2 := by nlinarith only [hx.1]
       have hx2_hi : x ^ 2 ≤ (16 / 9 : ℝ) := by nlinarith only [hx.1, hx.2]
