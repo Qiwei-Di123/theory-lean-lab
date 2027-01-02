@@ -10433,3 +10433,21 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - **本轮编译修复实录**：接手 `994c6e1`，依次修复 `div_le_iff₀` 乘法序、展开 `bcAdamWStochTraj` 的 `dite`/`change`、拆分 `EΦ0..Eq1` 标量与纯 `∀` 代数引理消除 `1200000` heartbeat 超时、清除 `hσ` 未使用警告，以及用语法一致的 `∀ T` `hbridge`/`hcong` 彻底消除 `T = 5000` 的 `maxRecDepth`，最终 **`0` 错误 `0` 警告**全绿！
   - **仓库里程碑**：推进至 **`370` 个已跟踪 Lean 文件、`4,741` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`O-3`** 与 **`O-5`** 同步登记 `O64`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`A` 支柱（`A60`：一般 `E ≥ 2` 多专家 `DeepSeek-V3` 偏置平衡 `Top-1 MoE` 势函数、全局收敛与比例 vs 符号更新分离）**。
 
+
+---
+
+## `A60` 一般 `E ≥ 2` 多专家 `DeepSeek-V3` 偏置平衡 `Top-1 MoE`：OT 对偶势函数、全局收敛、循环坍缩与 `E = 3` 比例 vs 符号更新分离 (`A60MultiExpertBiasBalMoE.lean`, `🟢 VERIFIED`, 371 个 Lean 文件 / 8,116 个 Lake 任务)
+- **验证凭证**：commit `07ed368` · CI run `53269818772` / job `164967566966`（`5m48s`）· `lake build` **`8116/8116` 成功**（`A60MultiExpertBiasBalMoE` **`17s`**，`TheoryLab` **`4.9s`**，**0 errors, 0 warnings, 0 `sorry`**，缓存已保存）· `check_integrity.py` 通过（`371` 个 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4760 declarations (visited 81194 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**19/19** 条 `A60MultiExpertBiasBalMoE` 公共定理/引理全绿）。
+- **一句话白话**：把 `A50` 的双专家（`E = 2`）偏置平衡 `Top-1 MoE` 正式推广到**任意 `E ≥ 2` 个专家和任意 `(N, E)` 亲和度矩阵**：对任意打平规则，负载误差 `load - 1/E` 都是凸最优传输（OT）对偶势函数的精确次梯度；在 `E` 簇正交亲和度下，只要比例更新步长满足 `0 < γ < 2 β`、专家学习率满足 `0 < η < 2 E`，系统就能从**任意初始 `(b₀, w₀)`** 在有限步 `T_esc ≤ ⌊E ‖b₀ - b̄₀ 1‖₂² / (γ(2 β - γ))⌋₊` 内完全均衡并 100% 专业化、永久冻结偏置并以 `(1 - η/E)^{2(t - T_esc)}` 指数收敛到零误差！反之，一旦 `γ > E β` 就必然陷入周期为 `E` 的单专家循环坍缩（损失永远 `≥ 4/9`，偶数 `E` 永远 `≥ 1/2`）；而 **`DeepSeek-V3` 原版的符号更新 `sign(load - 1/E)` 在 `E ≥ 3` 时连 `∑ b_e` 都不守恒（单专家坍缩时每步漂移 `+γ(E - 2)`），且在同一个 `E = 3, β = 1, γ = 3/2` 问题上陷入 2 周期震荡（损失永远 `≥ 1/3`）！**
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - `otPotential_subgradient` 与 `otPotential_prop_subgrad_rate` 适用于**任意** `(N, E ≥ 1)`、**任意**亲和度矩阵 `s` 与**任意**打平规则（零对称性假设），给出 `O(1/T) + (γ/2)(1 - 1/E)` 遗憾界。
+  - **诚实披露（`MINOR_DIFF`）**：（a）`cluster_prop_moe_global_conv` 中路由亲和度 `s = clusterAff β` 为固定正交簇（未包含联合训练的门控矩阵 `W_g`），`N = E` 均匀簇、专家为 1D 标量线性权重 `w : Fin E → ℝ`；（b）逃逸时间界分母为 `γ(2 β - γ)`，故要求严格 `γ < 2 β`（不同于 `A50` 在 `E = 2` 时允许 `γ ≤ 2 β`）；（c）`clusterExpertStep` 代数上等于 `clusterTaskLoss` 的精确梯度步，未单独导出 `HasDerivAt` 引理；（d）`deepseek_sign_e3_two_cycle_counterexample` 采用最小下标打平器 `clusterCanonRoute 1`（不过两个状态 `bA, bB` 上最大值均严格唯一 `5/2 > 3/2`，结果其实对打平规则不敏感）。
+  - `A-5` 仍开放：联合训练门控矩阵 `W_g`、`Top-k` 路由（`k ≥ 2`）、`DeepSeek-V3` 符号更新的正向收敛条件、高维 `d ≥ 2` 非线性专家与多通道 `d ≥ 2` Phase-0，故 **`A-5` 维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`a60_multi_expert_bias_bal_witness`）**：
+  - **`E = 3, β = 1, γ = 3/2, η = 3/2` 正反同题分离**：从 `bA = (0, 3/2, 3/2), w₀ = 0` 出发——**比例更新**有限步完全均衡并驱动 `L_t → 0, w_t → (1, -1, 1)`；**符号更新**则在 `(0, 3/2, 3/2) ↔ (3/2, 0, 3/2)` 间死循环，把簇 `0`（目标 `+1`）和簇 `1`（目标 `-1`）永久塞给同一个专家，损失永远 **`≥ 1/3`**！
+  - **`E = 3, γ = 4` 与 `E = 4, γ = 5`**：分别陷入精确 `3` 周期（`L_t ≥ 4/9`）和 `4` 周期（`L_t ≥ 1/2`）单专家循环坍缩；
+  - **`E = 4` 符号更新漂移**：单专家坍缩一步后偏置总和净漂 **`+2 γ`**（`E = 2` 时恰好为 `0`，掩盖了该不守恒现象！）。
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`vNormSq_nonneg`、`empLoad_nonneg`、`empLoad_sum_one`、`loadErr_sum_zero`、`loadErr_normSq_le`、`otPotential_shift_invariant`、`otPotential_subgradient`、`propBiasStep_sum_conserved`、`signBiasStep_collapse_drift`、`clusterCanonRoute_isTop1` = **`IDENTITY` / `EXACT_INSTANCE`**；`otPotential_prop_subgrad_rate`、`cluster_loadErr_inner_ge`、`cluster_balanced_iff_specialized`、`cluster_loadErr_normSq_le_misFrac`、`cluster_single_expert_loss_floor`、`cluster_prop_moe_global_conv` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`cluster_prop_moe_cyclic_collapse` = **`FULL_TARGET` / `COUNTEREXAMPLE`**（证伪 `γ > E β` 全局收敛）；`deepseek_sign_e3_two_cycle_counterexample` = **`CONCRETE_INSTANCE` / `COUNTEREXAMPLE`**（证伪 `E = 3, β = 1, γ = 3/2` 符号更新全局收敛）；`a60_multi_expert_bias_bal_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **本轮编译修复实录**：接手 `b98ee78`，消除 `L752` 未执行 `'ring'` 警告，并用显式 `rfl` / `if_neg` / `h_all3` 引理修复 `hrA`/`hrB` 中 `c = 2` 的 `Fin 3` 数值化简目标，一击 **`0` 错误 `0` 警告**全绿！
+  - **仓库里程碑**：推进至 **`371` 个已跟踪 Lean 文件、`4,760` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`A-5`** 同步登记 `A60`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`M` 支柱（`M53`：`M-2` AGOP 均值-协方差分解、一般 `p` 次齐次激活 `1 : p` 平衡守恒、二次网络 `M₁³ = 2 AGOP` 与 `stdGaussMeasure d` 下 `M₁^{p+1}` NFA 指数定理）**。

@@ -20,14 +20,137 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `aa1793b`, committed `2027-01-02 07:26:29 +0000`)
-- **Generated**: `2027-01-02 07:36 UTC`
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `07ed368`, committed `2027-01-02 08:04:11 +0000`)
+- **Generated**: `2027-01-02 08:11 UTC`
 - **Lean 4 Integrity Scan**: `PASSED: 371 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `371` Lean files (`401,244` lines), **`2744`** public `theorem` declarations, **`2003`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Scale**: `371` Lean files (`401,308` lines), **`2744`** public `theorem` declarations, **`2003`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
 - **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
 
 ---
 ## Exact Lean Theorem Signatures of the 6 Newest Modules (Newest First, Proof Bodies Stripped)
+
+### `A60` — A60 (`A-5` | General `E`-Expert Upgrade of `A50`): — Optimal-Transport Dual Potential for Arbitrary Top-1 MoE Load Balancing, — Global All-`E` DeepSeek-V3 Proportional Bias-Balance
+*File*: `TheoryLab/NNSubRiemannian/A60MultiExpertBiasBalMoE.lean` (1132 lines | 12 theorems, 7 lemmas, 14 defs)
+
+**Definitions**: `vNormSq`, `IsTop1Route`, `empLoad`, `loadErr`, `otPotential`, `propBiasStep`, `signBiasStep`, `clusterAff`, `altTarget`, `misCount`, `misFrac`, `clusterTaskLoss`, `clusterExpertStep`, `clusterCanonRoute`
+
+```lean
+theorem otPotential_subgradient {N E : ℕ} [NeZero E]
+    {s : Fin N → Fin E → ℝ} {b b' : Fin E → ℝ} {r : Fin N → Fin E}
+    (hr : IsTop1Route s b r) :
+    otPotential s b + ∑ e : Fin E, loadErr r e * (b' e - b e) ≤ otPotential s b'
+
+theorem propBiasStep_sum_conserved {N E : ℕ} (hN : 0 < N) (hE : 0 < E)
+    (γ : ℝ) (r : Fin N → Fin E) (b : Fin E → ℝ) :
+    ∑ e : Fin E, propBiasStep γ r b e = ∑ e : Fin E, b e
+
+theorem signBiasStep_collapse_drift {N E : ℕ} (hN : 0 < N) (hE : 2 ≤ E)
+    (γ : ℝ) (e0 : Fin E) (b : Fin E → ℝ) :
+    ∑ e : Fin E, signBiasStep γ (fun _ : Fin N => e0) b e =
+      ∑ e : Fin E, b e + γ * ((E : ℝ) - 2)
+
+theorem otPotential_prop_subgrad_rate {N E : ℕ} [NeZero E]
+    (hN : 0 < N) {γ : ℝ} (hγ : 0 < γ)
+    (s : Fin N → Fin E → ℝ) (b : ℕ → Fin E → ℝ) (r : ℕ → Fin N → Fin E)
+    (hr : ∀ t, IsTop1Route s (b t) (r t))
+    (hstep : ∀ t, b (t + 1) = propBiasStep γ (r t) (b t))
+    (bStar : Fin E → ℝ) (T : ℕ) :
+    ∑ t ∈ Finset.range T, (otPotential s (b t) - otPotential s bStar) ≤
+      (vNormSq (fun e => b 0 e - bStar e) + (T : ℝ) * γ ^ 2 * (1 - 1 / (E : ℝ))) / (2 * γ)
+
+theorem cluster_loadErr_inner_ge {E : ℕ} (hE : 0 < E) {β : ℝ}
+    {b : Fin E → ℝ} {r : Fin E → Fin E} (hr : IsTop1Route (clusterAff β) b r) :
+    β * misFrac r ≤ ∑ e : Fin E, loadErr r e * b e
+
+theorem cluster_balanced_iff_specialized {E : ℕ} (hE : 0 < E) {β : ℝ} (hβ : 0 < β)
+    {b : Fin E → ℝ} {r : Fin E → Fin E} (hr : IsTop1Route (clusterAff β) b r) :
+    (∀ e : Fin E, loadErr r e = 0) ↔ (∀ c : Fin E, r c = c)
+
+theorem cluster_loadErr_normSq_le_misFrac {E : ℕ} (hE : 0 < E) (r : Fin E → Fin E) :
+    vNormSq (loadErr r) ≤ misFrac r
+
+theorem cluster_prop_moe_global_conv {E : ℕ} (hE : 2 ≤ E)
+    {β γ η : ℝ} (hβ : 0 < β) (hγ0 : 0 < γ) (hγ_hi : γ < 2 * β)
+    (hη0 : 0 < η) (hη_hi : η < 2 * (E : ℝ))
+    (route : (Fin E → ℝ) → Fin E → Fin E)
+    (hroute : ∀ b, IsTop1Route (clusterAff β) b (route b))
+    (b₀ w₀ : Fin E → ℝ) :
+    let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
+      fun ⟨b, w⟩ => (propBiasStep γ (route b) b, clusterExpertStep η (route b) w)
+    let c₀ : ℝ := (1 / (E : ℝ)) * ∑ e : Fin E, b₀ e
+    let Tmax : ℕ := Nat.floor ((E : ℝ) * vNormSq (fun e => b₀ e - c₀) / (γ * (2 * β - γ)))
+    ∃ Tesc : ℕ, Tesc ≤ Tmax ∧
+      (∀ t ≥ Tesc,
+        (step^[t] (b₀, w₀)).1 = (step^[Tesc] (b₀, w₀)).1 ∧
+        (∀ e : Fin E, loadErr (route (step^[t] (b₀, w₀)).1) e = 0) ∧
+        (∀ c : Fin E, route (step^[t] (b₀, w₀)).1 c = c) ∧
+        clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2 =
+          (1 - η / (E : ℝ)) ^ (2 * (t - Tesc)) *
+            clusterTaskLoss (route (step^[Tesc] (b₀, w₀)).1) (step^[Tesc] (b₀, w₀)).2) ∧
+      Tendsto (fun t => clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2)
+        atTop (𝓝 0) ∧
+      (∀ e : Fin E, Tendsto (fun t => (step^[t] (b₀, w₀)).2 e) atTop (𝓝 (altTarget e)))
+
+theorem cluster_single_expert_loss_floor {E : ℕ} (hE : 2 ≤ E)
+    (eStar : Fin E) (w : Fin E → ℝ) :
+    (4 / 9 : ℝ) ≤ clusterTaskLoss (fun _ => eStar) w ∧
+    (Even E → (1 / 2 : ℝ) ≤ clusterTaskLoss (fun _ => eStar) w)
+
+theorem cluster_prop_moe_cyclic_collapse {E : ℕ} (hE : 2 ≤ E)
+    {β γ η : ℝ} (hβ : 0 < β) (hγ : (E : ℝ) * β < γ)
+    (route : (Fin E → ℝ) → Fin E → Fin E)
+    (hroute : ∀ b, IsTop1Route (clusterAff β) b (route b))
+    (w₀ : Fin E → ℝ) :
+    let b₀ : Fin E → ℝ := fun e => (γ / (E : ℝ)) * ((E : ℝ) - 1 - (e.val : ℝ))
+    let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
+      fun ⟨b, w⟩ => (propBiasStep γ (route b) b, clusterExpertStep η (route b) w)
+    (∀ t : ℕ,
+      let et : Fin E := ⟨t % E, Nat.mod_lt t (by omega)⟩
+      (∀ e : Fin E, (step^[t] (b₀, w₀)).1 e = b₀ ⟨(e.val + E - t % E) % E, Nat.mod_lt _ (by omega)⟩) ∧
+      (∀ c : Fin E, route (step^[t] (b₀, w₀)).1 c = et) ∧
+      (4 / 9 : ℝ) ≤ clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2 ∧
+      (Even E → (1 / 2 : ℝ) ≤ clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2)) ∧
+    (step^[E] (b₀, w₀)).1 = b₀
+
+theorem deepseek_sign_e3_two_cycle_counterexample (η : ℝ) (w₀ : Fin 3 → ℝ) :
+    let bA : Fin 3 → ℝ := ![0, 3 / 2, 3 / 2]
+    let bB : Fin 3 → ℝ := ![3 / 2, 0, 3 / 2]
+    let r := clusterCanonRoute (E := 3) 1
+    let step : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep (3 / 2) (r b) b, clusterExpertStep η (r b) w)
+    ∀ k : ℕ,
+      (step^[2 * k] (bA, w₀)).1 = bA ∧
+      (step^[2 * k + 1] (bA, w₀)).1 = bB ∧
+      (1 / 3 : ℝ) ≤ clusterTaskLoss (r (step^[2 * k] (bA, w₀)).1) (step^[2 * k] (bA, w₀)).2 ∧
+      (1 / 3 : ℝ) ≤ clusterTaskLoss (r (step^[2 * k + 1] (bA, w₀)).1) (step^[2 * k + 1] (bA, w₀)).2
+
+theorem a60_multi_expert_bias_bal_witness :
+    let r3 := clusterCanonRoute (E := 3) 1
+    let r4 := clusterCanonRoute (E := 4) 1
+    let bA : Fin 3 → ℝ := ![0, 3 / 2, 3 / 2]
+    let stepProp3 : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+      fun ⟨b, w⟩ => (propBiasStep (3 / 2) (r3 b) b, clusterExpertStep (3 / 2) (r3 b) w)
+    let stepSign3 : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep (3 / 2) (r3 b) b, clusterExpertStep (3 / 2) (r3 b) w)
+    let stepCol3 : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+      fun ⟨b, w⟩ => (propBiasStep 4 (r3 b) b, clusterExpertStep 1 (r3 b) w)
+    let stepCol4 : (Fin 4 → ℝ) × (Fin 4 → ℝ) → (Fin 4 → ℝ) × (Fin 4 → ℝ) :=
+      fun ⟨b, w⟩ => (propBiasStep 5 (r4 b) b, clusterExpertStep 1 (r4 b) w)
+    Tendsto (fun t => clusterTaskLoss (r3 (stepProp3^[t] (bA, 0)).1) (stepProp3^[t] (bA, 0)).2)
+      atTop (𝓝 0) ∧
+    (∀ k : ℕ, (1 / 3 : ℝ) ≤ clusterTaskLoss (r3 (stepSign3^[2 * k] (bA, 0)).1)
+      (stepSign3^[2 * k] (bA, 0)).2) ∧
+    (∀ t : ℕ, (4 / 9 : ℝ) ≤ clusterTaskLoss
+      (r3 (stepCol3^[t] (fun e : Fin 3 => (4 / 3 : ℝ) * (2 - (e.val : ℝ)), 0)).1)
+      (stepCol3^[t] (fun e : Fin 3 => (4 / 3 : ℝ) * (2 - (e.val : ℝ)), 0)).2) ∧
+    (∀ t : ℕ, (1 / 2 : ℝ) ≤ clusterTaskLoss
+      (r4 (stepCol4^[t] (fun e : Fin 4 => (5 / 4 : ℝ) * (3 - (e.val : ℝ)), 0)).1)
+      (stepCol4^[t] (fun e : Fin 4 => (5 / 4 : ℝ) * (3 - (e.val : ℝ)), 0)).2) ∧
+    (∀ (γ : ℝ) (b : Fin 4 → ℝ),
+      ∑ e : Fin 4, signBiasStep γ (fun _ : Fin 4 => (0 : Fin 4)) b e =
+        ∑ e : Fin 4, b e + 2 * γ)
+
+```
 
 ### `O64` — O64 (`O-5` × `O-3` | `O61 × O62 × O63`): — Stochastic Kingma–Ba Bias-Corrected `AdamW`: Unconditional `β₁ = β₂` Box Invariance, — `expProd` Last-Iterate Variance–Bias Decomposition
 *File*: `TheoryLab/NNSubRiemannian/O64StochasticBiasCorrectedAdamW.lean` (1476 lines | 6 theorems, 4 lemmas, 1 defs)
@@ -517,131 +640,5 @@ theorem o63_last_iterate_linear_witness :
     (∀ t, (bcAdamWTraj (1 / 2) (3 / 4) (1 / 10) (1 / 10) 1
         (fun w (_ : Fin 1) => -Real.sin (w 0)) 0 t).w = 0 ∧
       adamwObj (fun w : Fin 1 → ℝ => 1 + Real.cos (w 0)) (1 / 10) 1 (fun _ => (2 : ℝ)) < 3 / 2)
-
-```
-
-### `D58` — D58 (`D-1` | `D38 × D40 × D41 × D50 × D52 × D56 × D57`): — Unconditional All-`K`, All-`α > 0`, All-`w₀ ≥ 0` Discrete Fixed-Step Gradient Descent: — Euler–Grönwall Shadowing, `D41` 
-*File*: `TheoryLab/NNSubRiemannian/D58StaircaseAllKDiscreteGlobal.lean` (1311 lines | 11 theorems, 9 lemmas, 3 defs)
-
-**Definitions**: `stairGDStep`, `minAlpha`, `maxTargetW`
-
-```lean
-theorem hasDerivAt_staircaseLoss_line {K : ℕ} (α w d : Fin K → ℝ) (s : ℝ) :
-    HasDerivAt (fun τ => staircaseLoss α (w + τ • d))
-      (-(∑ i : Fin K, stairNegGrad α (w + s • d) i * d i)) s
-
-theorem staircaseLoss_gd_descent {K : ℕ} {α w : Fin K → ℝ} {R η : ℝ}
-    (hR : 1 ≤ R) (hη : 0 ≤ η)
-    (hw : w ∈ closedBall (0 : Fin K → ℝ) R)
-    (hstep : stairGDStep α η w ∈ closedBall (0 : Fin K → ℝ) R)
-    (hηL : η * (K : ℝ) * stairFieldALip α R ≤ 1) :
-    staircaseLoss α (stairGDStep α η w) ≤
-      staircaseLoss α w - (η / 2) * ∑ i : Fin K, stairNegGrad α w i ^ 2
-
-theorem staircase_sublevel_bounds {K : ℕ} {α w : Fin K → ℝ}
-    (hα : ∀ i : Fin K, 0 < α i)
-    (hL : staircaseLoss α w ≤ minAlpha α ^ 2 / 8) :
-    (∀ i : Fin K, α i / 2 ≤ prefixProdW w i.val ∧ prefixProdW w i.val ≤ (3 / 2) * α i) ∧
-    (∀ i : Fin K, targetW α i / 3 ≤ w i ∧ w i ≤ 3 * targetW α i)
-
-theorem staircase_arb_alpha_balance_pl {K : ℕ} {α w : Fin K → ℝ} {c B : ℝ}
-    (hc : 0 < c) (hB : 0 < B)
-    (hp : ∀ i : Fin K, c ≤ prefixProdW w i.val)
-    (hw : ∀ i : Fin K, |w i| ≤ B) :
-    (c ^ 2 / (2 * B ^ 2)) * staircaseLoss α w ≤ ∑ i : Fin K, stairNegGrad α w i ^ 2
-
-theorem staircase_sublevel_gd_geometric {K : ℕ} {α w₀ : Fin K → ℝ} {η : ℝ}
-    (hα : ∀ i : Fin K, 0 < α i)
-    (hL₀ : staircaseLoss α w₀ ≤ minAlpha α ^ 2 / 8)
-    (hη0 : 0 < η) :
-    let c := minAlpha α / 2
-    let B := max 1 (3 * maxTargetW α)
-    let R := B + max 1 (maxTargetW α)
-    let μ := c ^ 2 / (2 * B ^ 2)
-    η * stairFieldABound α R ≤ max 1 (maxTargetW α) →
-    η * (K : ℝ) * stairFieldALip α R ≤ 1 →
-    η * μ < 2 →
-    let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
-    (∀ n : ℕ, ∀ i : Fin K, targetW α i / 3 ≤ wn n i ∧ wn n i ≤ 3 * targetW α i) ∧
-    (∀ n : ℕ, staircaseLoss α (wn n) ≤ (1 - η * μ / 2) ^ n * staircaseLoss α w₀) ∧
-    Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
-    (∀ i : Fin K, Tendsto (fun n => wn n i) atTop (𝓝 (targetW α i)))
-
-theorem staircase_euler_shadowing {K : ℕ} {α : Fin K → ℝ} {wGF : ℝ → Fin K → ℝ}
-    {B T η : ℝ} (hB : 1 ≤ B) (hT : 0 ≤ T) (hη0 : 0 < η) (hη1 : η ≤ 1)
-    (hfd : ∀ t ≥ 0, HasDerivWithinAt wGF (stairNegGrad α (wGF t)) (Ici 0) t)
-    (hbd : ∀ t ≥ 0, wGF t ∈ closedBall (0 : Fin K → ℝ) B) :
-    let R := B + 1
-    let M := stairFieldABound α R
-    let L := stairFieldALip α R
-    (Real.exp (L * (T + 1)) - 1) * M * η ≤ 1 →
-    let N := Nat.ceil (T / η)
-    ∀ n ≤ N,
-      (stairGDStep α η)^[n] (wGF 0) ∈ closedBall (0 : Fin K → ℝ) R ∧
-      ‖(stairGDStep α η)^[n] (wGF 0) - wGF ((n : ℝ) * η)‖ ≤
-        (Real.exp (L * ((n : ℝ) * η)) - 1) * M * η
-
-theorem staircase_all_K_arb_alpha_gd_global_conv {K : ℕ}
-    {α : Fin K → ℝ} (hα : ∀ i : Fin K, 0 < α i)
-    {w₀ : Fin K → ℝ} (hw₀ : ∀ i : Fin K, 0 ≤ w₀ i) :
-    let c := minAlpha α / 2
-    let Bsub := max 1 (3 * maxTargetW α)
-    let μ := c ^ 2 / (2 * Bsub ^ 2)
-    ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
-      let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
-      (∀ n : ℕ, ∀ i : Fin K, 0 ≤ wn n i) ∧
-      (∃ N₁ : ℕ,
-        (∀ n ≥ N₁, ∀ i : Fin K, targetW α i / 3 ≤ wn n i ∧ wn n i ≤ 3 * targetW α i) ∧
-        (∀ n ≥ N₁, staircaseLoss α (wn n) ≤
-          (1 - η * μ / 2) ^ (n - N₁) * staircaseLoss α (wn N₁))) ∧
-      Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
-      (∀ i : Fin K, Tendsto (fun n => wn n i) atTop (𝓝 (targetW α i)))
-
-theorem staircase_unit_gd_K_indep_rate {K : ℕ}
-    {w₀ : Fin K → ℝ} (hw₀ : ∀ i : Fin K, 0 ≤ w₀ i) :
-    let α : Fin K → ℝ := fun _ => 1
-    ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
-      let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
-      (∀ n : ℕ, ∀ i : Fin K, 0 ≤ wn n i) ∧
-      (∃ N₁ : ℕ, ∀ n ≥ N₁, staircaseLoss α (wn n) ≤
-        (1 - η / 144) ^ (n - N₁) * staircaseLoss α (wn N₁)) ∧
-      Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
-      (∀ i : Fin K, Tendsto (fun n => wn n i) atTop (𝓝 1))
-
-theorem staircase_k1_gd_period2_and_blowup_counterexample :
-    let α : Fin 1 → ℝ := fun _ => 1
-    let w₀ : Fin 1 → ℝ := fun _ => 0
-    (∀ n : ℕ, (stairGDStep α 2)^[n] w₀ 0 = (if Even n then 0 else 2) ∧
-      staircaseLoss α ((stairGDStep α 2)^[n] w₀) = 1 / 2) ∧
-    (∀ n : ℕ, (stairGDStep α 3)^[n] w₀ 0 = 1 - (-2 : ℝ) ^ n) ∧
-    Tendsto (fun n : ℕ => staircaseLoss α ((stairGDStep α 3)^[n] w₀)) atTop atTop
-
-theorem staircase_k2_neg_saddle_gd_counterexample (η : ℝ) :
-    let α : Fin 2 → ℝ := fun _ => 1
-    let w₀ : Fin 2 → ℝ := ![0, -1]
-    (∀ n : ℕ, (stairGDStep α η)^[n] w₀ = w₀) ∧
-    (∀ n : ℕ, staircaseLoss α ((stairGDStep α η)^[n] w₀) = 1)
-
-theorem d58_all_k_discrete_gd_witness :
-    (∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
-      let wn := fun n : ℕ => (stairGDStep (fun _ : Fin 4 => (1 : ℝ)) η)^[n] 0
-      (∀ n : ℕ, ∀ i : Fin 4, 0 ≤ wn n i) ∧
-      (∃ N₁ : ℕ, ∀ n ≥ N₁, staircaseLoss (fun _ : Fin 4 => (1 : ℝ)) (wn n) ≤
-        (1 - η / 144) ^ (n - N₁) * staircaseLoss (fun _ : Fin 4 => (1 : ℝ)) (wn N₁)) ∧
-      Tendsto (fun n => staircaseLoss (fun _ : Fin 4 => (1 : ℝ)) (wn n)) atTop (𝓝 0) ∧
-      (∀ i : Fin 4, Tendsto (fun n => wn n i) atTop (𝓝 1))) ∧
-    (∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
-      let α : Fin 5 → ℝ := ![2, 1, 3, 3 / 2, 1]
-      let w₀ : Fin 5 → ℝ := ![0, 4, 0, 2, 0]
-      let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
-      (∀ n : ℕ, ∀ i : Fin 5, 0 ≤ wn n i) ∧
-      Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
-      (∀ i : Fin 5, Tendsto (fun n => wn n i) atTop (𝓝 ((![2, 1 / 2, 3, 1 / 2, 2 / 3] : Fin 5 → ℝ) i)))) ∧
-    (∀ n : ℕ, staircaseLoss (fun _ : Fin 1 => (1 : ℝ))
-      ((stairGDStep (fun _ : Fin 1 => (1 : ℝ)) 2)^[n] 0) = 1 / 2) ∧
-    Tendsto (fun n : ℕ => staircaseLoss (fun _ : Fin 1 => (1 : ℝ))
-      ((stairGDStep (fun _ : Fin 1 => (1 : ℝ)) 3)^[n] 0)) atTop atTop ∧
-    (∀ η : ℝ, ∀ n : ℕ, staircaseLoss (fun _ : Fin 2 => (1 : ℝ))
-      ((stairGDStep (fun _ : Fin 2 => (1 : ℝ)) η)^[n] ![0, -1]) = 1)
 
 ```
