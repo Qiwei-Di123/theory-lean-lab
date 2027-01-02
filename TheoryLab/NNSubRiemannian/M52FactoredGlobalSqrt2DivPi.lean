@@ -138,9 +138,9 @@ private lemma sqrt2_bounds_m52 :
 
 private lemma eta_g_bounds_m52 {p r η : ℝ} (hr : 0 < r) (hrp : r < p)
     (hη0 : 0 < η) (hη_hi : η ≤ Real.sqrt 2 / (p / (p + r))) (d : ℝ) :
-    let π := p / (p + r)
-    let g := selSigmoid d - π
-    -Real.sqrt 2 < η * g ∧
+    let π := p / (p + r);
+    let g := selSigmoid d - π;
+    (-Real.sqrt 2 < η * g) ∧
     η * g < Real.sqrt 2 * (1 - π) / π ∧
     η * g < Real.sqrt 2 ∧
     abs (η * g) < Real.sqrt 2 := by
@@ -391,7 +391,7 @@ theorem factoredDup_balanced_mono_lt {p r η d v : ℝ}
   have hds_pos : 0 < ds := lt_of_le_of_lt hd0 hd_lt
   set γ := -(η * g)
   have hg_neg : g < 0 := by
-    dsimp only [g]; dsimp only [π]; rw [← selSigmoid_at_log_m52 hp hr]
+    dsimp only [g]; rw [← selSigmoid_at_log_m52 hp hr]
     exact sub_neg.mpr (selSigmoid_strictMono_m52 hd_lt)
   have hγ_pos : 0 < γ := by dsimp only [γ]; linarith only [mul_neg_of_pos_of_neg hη0 hg_neg]
   have hd'_eq : d' = (1 + γ) ^ 2 * d + γ * v ^ 2 := by dsimp only [d', γ]; ring
@@ -449,7 +449,7 @@ theorem factoredDup_balanced_mono_lt {p r η d v : ℝ}
     have hdiv : 1 - Real.exp (d - ds) ≤ (b ^ 2 - a ^ 2) / (1 + (b ^ 2 - a ^ 2) / 2) := by
       have h := one_sub_exp_neg_le_div (show 0 ≤ ds - d by linarith only [hd_lt])
       rw [show -(ds - d) = d - ds by ring] at h
-      rwa [← ha2, ← hb2] at h
+      rw [ha2, hb2]; exact h
     have hstep1 : γ * a ≤ Real.sqrt 2 * a * (b - a) * (a + b) /
         ((1 + (b ^ 2 - a ^ 2) / 2) * (Real.exp d + 1)) := by
       have h1 : γ ≤ Real.sqrt 2 * ((b ^ 2 - a ^ 2) / (1 + (b ^ 2 - a ^ 2) / 2)) / (Real.exp d + 1) :=
@@ -557,15 +557,16 @@ private lemma eventually_const_sign_of_tendsto_zero {p r η : ℝ} {st₀ : ℝ 
         · push_neg at h; rw [neg_one_mul, abs_of_neg h, neg_neg]
     | succ m ih =>
       have hg := abs_lt.mp (hT (T + m) (by omega))
-      have hfm : 0 < 1 - η * (selSigmoid (((uv (T + m)).1 ^ 2 - (uv (T + m)).2 ^ 2) / 4) - p / (p + r)) := by
-        linarith only [hg.2]
-      have hfp : 0 < 1 + η * (selSigmoid (((uv (T + m)).1 ^ 2 - (uv (T + m)).2 ^ 2) / 4) - p / (p + r)) := by
-        linarith only [hg.1]
+      set gm := selSigmoid (((uv (T + m)).1 ^ 2 - (uv (T + m)).2 ^ 2) / 4) - p / (p + r)
+      have hfm : 0 < 1 - η * gm := by linarith only [hg.2]
+      have hfp : 0 < 1 + η * gm := by linarith only [hg.1]
       have hnext : uv (T + (m + 1)) = factoredUVStep p r η (uv (T + m)) := by
         dsimp only [uv]; rw [show T + (m + 1) = (T + m) + 1 by omega, Function.iterate_succ_apply']
       rw [hnext]; dsimp only [factoredUVStep]
-      exact ⟨by rw [abs_mul, abs_of_pos hfm, ih.1]; ring,
-        by rw [abs_mul, abs_of_pos hfp, ih.2]; ring⟩
+      change (1 - η * gm) * (uv (T + m)).1 = su * |(1 - η * gm) * (uv (T + m)).1| ∧
+        (1 + η * gm) * (uv (T + m)).2 = sv * |(1 + η * gm) * (uv (T + m)).2|
+      exact ⟨by rw [abs_mul, abs_of_pos hfm, mul_left_comm, ← ih.1],
+        by rw [abs_mul, abs_of_pos hfp, mul_left_comm, ← ih.2]⟩
   obtain ⟨su, sv, _, _, hrep⟩ := hsign 0
   have hu_lim : Tendsto (fun t : ℕ => (uv t).1) atTop (𝓝 (su * uL)) := by
     rw [← tendsto_add_atTop_iff_nat T]
@@ -689,7 +690,7 @@ theorem factoredDup_sqrt2_div_pi_pos_c_conv {p r η : ℝ}
       (by simpa using hprod_lim.div_const (2 - ρ ^ 2))
     have hxt : (η * (selSigmoid (d t) - π)) ^ 2 ≤ ρ ^ 2 := by
       rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hρ_bd t) 2
-    rw [le_div_iff₀ hgap, sq_abs]
+    rw [le_div_iff₀ hgap]
     have hid : 1 - (1 - (η * (selSigmoid (d t) - π)) ^ 2) ^ 2 =
         (η * (selSigmoid (d t) - π)) ^ 2 * (2 - (η * (selSigmoid (d t) - π)) ^ 2) := by ring
     rw [hid]
@@ -845,8 +846,9 @@ theorem factoredDup_sqrt2_div_pi_global_dichotomy {p r η : ℝ}
         have hloss_lim := tendsto_dupLogitCE_of_tendsto hp hr hd_lim
         have hηg_lim : Tendsto (fun t : ℕ =>
             η * (selSigmoid (((uv t).1 ^ 2 - (uv t).2 ^ 2) / 4) - π)) atTop (𝓝 0) := by
-          have h := (continuous_const.mul (continuous_selSigmoid_m52.sub continuous_const)).continuousAt.tendsto.comp hd_lim
-          rw [Function.comp_def, selSigmoid_at_log_m52 hp hr, sub_self, mul_zero] at h
+          have h : Tendsto (fun t : ℕ => η * (selSigmoid (d t) - π)) atTop (𝓝 (η * (selSigmoid ds - π))) :=
+            tendsto_const_nhds.mul ((continuous_selSigmoid_m52.continuousAt.tendsto.comp hd_lim).sub tendsto_const_nhds)
+          rw [selSigmoid_at_log_m52 hp hr, sub_self, mul_zero] at h
           exact h.congr fun t => by rw [← hd_eq_uv t]
         have hS_lim : Tendsto (fun t : ℕ => Real.sqrt (4 * d t ^ 2 + c t ^ 2)) atTop (𝓝 (2 * ds)) := by
           have h := Real.continuous_sqrt.continuousAt.tendsto.comp
@@ -1361,13 +1363,13 @@ theorem factoredDup_sqrt2_div_pi_off_manifold_collapse_counterexample {p r : ℝ
   · have hdec := (factoredDup_uv_decoupling p r η st₀).1
     have h1 : (factoredDupGDStep p r η)^[1] st₀ = factoredDupGDStep p r η st₀ :=
       congr_fun (Function.iterate_one _) st₀
-    dsimp only [st]; rw [h1, hdec, toUV_fromUV]; dsimp only [factoredUVStep]
+    rw [h1, hdec, toUV_fromUV]; dsimp only [factoredUVStep]
     have hδ : (u₀ ^ 2 - 1 ^ 2) / 4 = δ₀ := by rw [Real.sq_sqrt (by linarith only [hδ₀_pos])]; ring
     rw [hδ, hsig_δ₀]
     have hzero : 1 - η * (s - π) = 0 := by
       have hsr : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
       have hprod : η * (s - π) = (Real.sqrt 2 / π) * (π / Real.sqrt 2) := by dsimp only [η, s]; ring
-      rw [hprod]; field_simp [hπ0.ne', hsr]
+      rw [hprod]; field_simp [hπ0.ne', hsr]; ring
     rw [hzero, zero_mul]
   · have hanti1 : ((factoredDupGDStep p r η)^[1] st₀).1 = -((factoredDupGDStep p r η)^[1] st₀).2 := by
       have hdec := (factoredDup_uv_decoupling p r η st₀).1
@@ -1382,7 +1384,7 @@ theorem factoredDup_sqrt2_div_pi_off_manifold_collapse_counterexample {p r : ℝ
       have hzero : 1 - η * (s - π) = 0 := by
         have hsr : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
         have hprod : η * (s - π) = (Real.sqrt 2 / π) * (π / Real.sqrt 2) := by dsimp only [η, s]; ring
-        rw [hprod]; field_simp [hπ0.ne', hsr]
+        rw [hprod]; field_simp [hπ0.ne', hsr]; ring
       rw [hzero, zero_mul] at hu1; linarith only [hu1]
     have hη_lt2 : η < 2 / π := div_lt_div_of_pos_right (by linarith only [sqrt2_bounds_m52.2.1]) hπ0
     have htrap := factoredDup_antibalanced_trap hr hrp hη0 hη_lt2 ((factoredDupGDStep p r η)^[1] st₀).1
@@ -1406,7 +1408,7 @@ theorem factoredDup_sqrt2_div_pi_off_manifold_collapse_counterexample {p r : ℝ
       have hzero : 1 - η * (s - π) = 0 := by
         have hsr : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
         have hprod : η * (s - π) = (Real.sqrt 2 / π) * (π / Real.sqrt 2) := by dsimp only [η, s]; ring
-        rw [hprod]; field_simp [hπ0.ne', hsr]
+        rw [hprod]; field_simp [hπ0.ne', hsr]; ring
       rw [hzero, zero_mul] at hu1; linarith only [hu1]
     have hη_lt2 : η < 2 / π := div_lt_div_of_pos_right (by linarith only [sqrt2_bounds_m52.2.1]) hπ0
     have htrap := factoredDup_antibalanced_trap hr hrp hη0 hη_lt2 ((factoredDupGDStep p r η)^[1] st₀).1
@@ -1416,7 +1418,7 @@ theorem factoredDup_sqrt2_div_pi_off_manifold_collapse_counterexample {p r : ℝ
       rw [show t = (t - 1) + 1 by omega, Function.iterate_add_apply]; congr 1; ext
       · rfl
       · linarith only [hanti1]
-    dsimp only [st]; rw [heq]; exact htrap.2.2.1 (t - 1)
+    rw [heq]; exact htrap.2.2.1 (t - 1)
   · have hη_lt2 : η < 2 / π := div_lt_div_of_pos_right (by linarith only [sqrt2_bounds_m52.2.1]) hπ0
     exact (factoredDup_antibalanced_trap hr hrp hη0 hη_lt2 0).2.2.2
 
