@@ -104,25 +104,21 @@ lemma nlHorizW_powAct2_eq_mul {m d N : ℕ} (a : Fin m → ℝ)
     nlHorizW (powAct 2) a W X (fun α => y α - nlEval (powAct 2) a W X α) j k =
       (Matrix.diagonal a * W * quadResMat X y a W) j k := by
   unfold nlHorizW nlPreAct quadResMat
-  simp only [deriv_powAct2_eq, Matrix.mul_apply, Matrix.diagonal_apply, Matrix.of_apply]
-  rw [Finset.sum_eq_single j]
-  · simp only [↓reduceIte]
-    rw [Finset.sum_comm]
-    calc a j * ∑ α : Fin N, (y α - nlEval (powAct 2) a W X α) *
-            (∑ r : Fin d, W j r * X r α) * X k α
-        = ∑ α : Fin N, ∑ r : Fin d,
-            a j * W j r * ((y α - nlEval (powAct 2) a W X α) * X r α * X k α) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun α _ => ?_
-          rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun r _ => by ring
-      _ = ∑ r : Fin d, ∑ α : Fin N,
-            a j * W j r * ((y α - nlEval (powAct 2) a W X α) * X r α * X k α) := Finset.sum_comm
-      _ = ∑ r : Fin d, a j * W j r *
-            ∑ α : Fin N, (y α - nlEval (powAct 2) a W X α) * X r α * X k α := by
-          exact Finset.sum_congr rfl fun r _ => (Finset.mul_sum ..).symm
-  · intro j' _ hne; simp [Ne.symm hne]
-  · intro h; exact (h (Finset.mem_univ j)).elim
+  simp only [deriv_powAct2_eq, Matrix.mul_apply, Matrix.diagonal_apply, Matrix.of_apply,
+    Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+  calc a j * ∑ α : Fin N, (y α - nlEval (powAct 2) a W X α) *
+          (∑ r : Fin d, W j r * X r α) * X k α
+      = ∑ α : Fin N, ∑ r : Fin d,
+          a j * W j r * ((y α - nlEval (powAct 2) a W X α) * X r α * X k α) := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun α _ => ?_
+        rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun r _ => by ring
+    _ = ∑ r : Fin d, ∑ α : Fin N,
+          a j * W j r * ((y α - nlEval (powAct 2) a W X α) * X r α * X k α) := Finset.sum_comm
+    _ = ∑ r : Fin d, a j * W j r *
+          ∑ α : Fin N, (y α - nlEval (powAct 2) a W X α) * X r α * X k α := by
+        exact Finset.sum_congr rfl fun r _ => (Finset.mul_sum ..).symm
 
 lemma quadField_snd_eq {m d N : ℕ} (lam : ℝ)
     (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ) (st : QuadState m d) :
@@ -153,8 +149,8 @@ private lemma hasDerivAt_mat_apply {m d : ℕ} {W : ℝ → Matrix (Fin m) (Fin 
       { toFun := fun A => A j k
         map_add' := fun _ _ => rfl
         map_smul' := fun _ _ => rfl }
-      1 (fun A => by simpa [one_mul] using Matrix.norm_apply_le_norm A (i := j) (j := k))
-  exact L.hasDerivAt.comp t h
+      1 (fun A => by simpa [one_mul] using (Matrix.norm_le_iff (norm_nonneg A)).mp le_rfl j k)
+  exact L.hasFDerivAt.comp_hasDerivAt t h
 
 private lemma hasDerivWithinAt_mat_apply {m d : ℕ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
     {W' : Matrix (Fin m) (Fin d) ℝ} {s : Set ℝ} {t : ℝ}
@@ -165,8 +161,8 @@ private lemma hasDerivWithinAt_mat_apply {m d : ℕ} {W : ℝ → Matrix (Fin m)
       { toFun := fun A => A j k
         map_add' := fun _ _ => rfl
         map_smul' := fun _ _ => rfl }
-      1 (fun A => by simpa [one_mul] using Matrix.norm_apply_le_norm A (i := j) (j := k))
-  exact L.hasDerivAt.comp_hasDerivWithinAt t h
+      1 (fun A => by simpa [one_mul] using (Matrix.norm_le_iff (norm_nonneg A)).mp le_rfl j k)
+  exact L.hasFDerivAt.comp_hasDerivWithinAt t h
 
 private lemma hasDerivWithinAt_mat_of_entries {m d : ℕ} {W : ℝ → Matrix (Fin m) (Fin d) ℝ}
     {W' : Matrix (Fin m) (Fin d) ℝ} {s : Set ℝ} {t : ℝ}
@@ -186,7 +182,7 @@ private lemma hasDerivWithinAt_mat_of_entries {m d : ℕ} {W : ℝ → Matrix (F
   filter_upwards [hall] with x hx
   rw [dist_eq_norm, Matrix.norm_lt_iff hε]
   intro j k
-  simpa [Real.norm_eq_abs, slope_def_smul, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+  simpa [Real.norm_eq_abs, slope_def_module, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
     slope_def_field, div_eq_inv_mul] using hx (j, k)
 
 private lemma norm_sq_le_sum_sq {ι : Type*} [Fintype ι] (v : ι → ℝ) (i : ι) :
@@ -262,12 +258,15 @@ private lemma ySum_nonneg {N : ℕ} (y : Fin N → ℝ) : 0 ≤ ySum y :=
   Finset.sum_nonneg fun _ _ => abs_nonneg _
 
 private lemma abs_X_le_xSum {d N : ℕ} (X : Matrix (Fin d) (Fin N) ℝ) (k : Fin d) (α : Fin N) :
-    |X k α| ≤ xSum X :=
-  (Finset.single_le_sum (fun _ _ => abs_nonneg _) (Finset.mem_univ α)).trans
-    (Finset.single_le_sum (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ k))
+    |X k α| ≤ xSum X := by
+  unfold xSum
+  exact (Finset.single_le_sum (f := fun α' => |X k α'|) (fun _ _ => abs_nonneg _) (Finset.mem_univ α)).trans
+    (Finset.single_le_sum (f := fun k' => ∑ α' : Fin N, |X k' α'|)
+      (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ k))
 
-private lemma abs_y_le_ySum {N : ℕ} (y : Fin N → ℝ) (α : Fin N) : |y α| ≤ ySum y :=
-  Finset.single_le_sum (fun _ _ => abs_nonneg _) (Finset.mem_univ α)
+private lemma abs_y_le_ySum {N : ℕ} (y : Fin N → ℝ) (α : Fin N) : |y α| ≤ ySum y := by
+  unfold ySum
+  exact Finset.single_le_sum (f := fun α' => |y α'|) (fun _ _ => abs_nonneg _) (Finset.mem_univ α)
 
 private lemma abs_preAct_le {m d N : ℕ} {X : Matrix (Fin d) (Fin N) ℝ} {st : QuadState m d}
     {R : ℝ} (hR : 0 ≤ R) (hst : ‖st‖ ≤ R) (j : Fin m) (α : Fin N) :
@@ -279,7 +278,7 @@ private lemma abs_preAct_le {m d N : ℕ} {X : Matrix (Fin d) (Fin N) ℝ} {st :
     _ = ∑ k : Fin d, |st.2 j k| * |X k α| := Finset.sum_congr rfl fun _ _ => abs_mul _ _
     _ ≤ ∑ k : Fin d, R * ∑ α' : Fin N, |X k α'| := Finset.sum_le_sum fun k _ =>
         mul_le_mul (hW j k)
-          (Finset.single_le_sum (fun _ _ => abs_nonneg _) (Finset.mem_univ α))
+          (Finset.single_le_sum (f := fun α' => |X k α'|) (fun _ _ => abs_nonneg _) (Finset.mem_univ α))
           (abs_nonneg _) hR
     _ = R * xSum X := by rw [← Finset.mul_sum]; rfl
 
@@ -296,15 +295,15 @@ private lemma abs_preAct_sub_le {m d N : ℕ} {X : Matrix (Fin d) (Fin N) ℝ}
     _ = ∑ k : Fin d, |st.2 j k - st'.2 j k| * |X k α| := Finset.sum_congr rfl fun _ _ => abs_mul _ _
     _ ≤ ∑ k : Fin d, ‖st - st'‖ * ∑ α' : Fin N, |X k α'| := Finset.sum_le_sum fun k _ =>
         mul_le_mul (hW j k)
-          (Finset.single_le_sum (fun _ _ => abs_nonneg _) (Finset.mem_univ α))
+          (Finset.single_le_sum (f := fun α' => |X k α'|) (fun _ _ => abs_nonneg _) (Finset.mem_univ α))
           (abs_nonneg _) (norm_nonneg _)
     _ = ‖st - st'‖ * xSum X := by rw [← Finset.mul_sum]; rfl
 
-private def quadFieldBd (m N : ℕ) (lam xs ys R : ℝ) : ℝ :=
+private noncomputable def quadFieldBd (m N : ℕ) (lam xs ys R : ℝ) : ℝ :=
   let ubd := ys + (m : ℝ) * R ^ 3 * xs ^ 2 / 2
   |lam| * R + (N : ℝ) * ubd * (R ^ 2 * xs ^ 2 / 2) + (N : ℝ) * ubd * R ^ 2 * xs ^ 2
 
-private def quadFieldLip (m N : ℕ) (lam xs ys R : ℝ) : ℝ :=
+private noncomputable def quadFieldLip (m N : ℕ) (lam xs ys R : ℝ) : ℝ :=
   let ubd := ys + (m : ℝ) * R ^ 3 * xs ^ 2 / 2
   let ulip := (3 / 2 : ℝ) * (m : ℝ) * R ^ 2 * xs ^ 2
   |lam| + (N : ℝ) * (ulip * (R ^ 2 * xs ^ 2 / 2) + ubd * (R * xs ^ 2)) +
@@ -357,7 +356,9 @@ private lemma quadField_norm_le_closedBall {m d N : ℕ} (lam : ℝ)
         _ = (N : ℝ) * ubd * (R ^ 2 * xs ^ 2 / 2) := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
     have hextra : 0 ≤ (N : ℝ) * ubd * R ^ 2 * xs ^ 2 := by positivity
-    exact (abs_add_le _ _).trans (by unfold quadFieldBd; dsimp only; linarith)
+    exact (abs_add_le _ _).trans (by
+      show _ ≤ |lam| * R + (N : ℝ) * ubd * (R ^ 2 * xs ^ 2 / 2) + (N : ℝ) * ubd * R ^ 2 * xs ^ 2
+      linarith)
   · change |-lam * st.2 j k + nlHorizW (powAct 2) st.1 st.2 X
       (fun α => y α - nlEval (powAct 2) st.1 st.2 X α) j k| ≤ _
     have h1 : |-lam * st.2 j k| ≤ |lam| * R := by
@@ -382,7 +383,9 @@ private lemma quadField_norm_le_closedBall {m d N : ℕ} (lam : ℝ)
         _ = (N : ℝ) * ubd * R ^ 2 * xs ^ 2 := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
     have hextra : 0 ≤ (N : ℝ) * ubd * (R ^ 2 * xs ^ 2 / 2) := by positivity
-    exact (abs_add_le _ _).trans (by unfold quadFieldBd; dsimp only; linarith)
+    exact (abs_add_le _ _).trans (by
+      show _ ≤ |lam| * R + (N : ℝ) * ubd * (R ^ 2 * xs ^ 2 / 2) + (N : ℝ) * ubd * R ^ 2 * xs ^ 2
+      linarith)
 
 private lemma quadField_lipschitzOnWith_closedBall {m d N : ℕ} (lam : ℝ)
     (X : Matrix (Fin d) (Fin N) ℝ) (y : Fin N → ℝ) {R : ℝ} (hR : 0 ≤ R) :
@@ -409,8 +412,8 @@ private lemma quadField_lipschitzOnWith_closedBall {m d N : ℕ} (lam : ℝ)
       |powAct 2 (nlPreAct st.2 X j α) - powAct 2 (nlPreAct st'.2 X j α)| ≤ R * xs ^ 2 * δ :=
     fun j α => by
       set z := nlPreAct st.2 X j α; set z' := nlPreAct st'.2 X j α
-      have hz := abs_preAct_le hR hsn j α
-      have hz' := abs_preAct_le hR hsn' j α
+      have hz := abs_preAct_le (X := X) hR hsn j α
+      have hz' := abs_preAct_le (X := X) hR hsn' j α
       have hdz := abs_preAct_sub_le (X := X) (st := st) (st' := st') j α
       rw [powAct2_eq, powAct2_eq, show z ^ 2 / 2 - z' ^ 2 / 2 = (z - z') * (z + z') / 2 by ring,
         abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_mul]
@@ -428,7 +431,7 @@ private lemma quadField_lipschitzOnWith_closedBall {m d N : ℕ} (lam : ℝ)
             refine mul_le_mul (ha j) ?_ (abs_nonneg _) hR
             rw [powAct2_eq, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_pow]
             exact div_le_div_of_nonneg_right
-              (pow_le_pow_left₀ (abs_nonneg _) (abs_preAct_le hR hsn j α) 2) (by norm_num)
+              (pow_le_pow_left₀ (abs_nonneg _) (abs_preAct_le (X := X) hR hsn j α) 2) (by norm_num)
         _ = (m : ℝ) * R ^ 3 * xs ^ 2 / 2 := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
     exact (abs_sub _ _).trans (add_le_add (abs_y_le_ySum y α) hf)
@@ -441,7 +444,7 @@ private lemma quadField_lipschitzOnWith_closedBall {m d N : ℕ} (lam : ℝ)
             refine mul_le_mul (ha' j) ?_ (abs_nonneg _) hR
             rw [powAct2_eq, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_pow]
             exact div_le_div_of_nonneg_right
-              (pow_le_pow_left₀ (abs_nonneg _) (abs_preAct_le hR hsn' j α) 2) (by norm_num)
+              (pow_le_pow_left₀ (abs_nonneg _) (abs_preAct_le (X := X) hR hsn' j α) 2) (by norm_num)
         _ = (m : ℝ) * R ^ 3 * xs ^ 2 / 2 := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
     exact (abs_sub _ _).trans (add_le_add (abs_y_le_ySum y α) hf)
@@ -452,7 +455,7 @@ private lemma quadField_lipschitzOnWith_closedBall {m d N : ℕ} (lam : ℝ)
         (y α - nlEval (powAct 2) st'.1 st'.2 X α) =
         ∑ j : Fin m, ((st'.1 j - st.1 j) * powAct 2 (nlPreAct st.2 X j α) +
           st'.1 j * (powAct 2 (nlPreAct st'.2 X j α) - powAct 2 (nlPreAct st.2 X j α))) := by
-      unfold nlEval; rw [← Finset.sum_sub_distrib]
+      unfold nlEval
       have : (y α - ∑ j, st.1 j * powAct 2 (nlPreAct st.2 X j α)) -
           (y α - ∑ j, st'.1 j * powAct 2 (nlPreAct st'.2 X j α)) =
           ∑ j, (st'.1 j * powAct 2 (nlPreAct st'.2 X j α) -
@@ -469,7 +472,7 @@ private lemma quadField_lipschitzOnWith_closedBall {m d N : ℕ} (lam : ℝ)
             (mul_le_mul (by rw [abs_sub_comm]; exact hda j)
               (by rw [powAct2_eq, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_pow]
                   exact div_le_div_of_nonneg_right
-                    (pow_le_pow_left₀ (abs_nonneg _) (abs_preAct_le hR hsn j α) 2) (by norm_num))
+                    (pow_le_pow_left₀ (abs_nonneg _) (abs_preAct_le (X := X) hR hsn j α) 2) (by norm_num))
               (abs_nonneg _) hδ)
             (mul_le_mul (ha' j)
               (by rw [abs_sub_comm]; exact hpow_diff j α) (abs_nonneg _) hR)
@@ -477,6 +480,7 @@ private lemma quadField_lipschitzOnWith_closedBall {m d N : ℕ} (lam : ℝ)
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
           dsimp only [ulip]; ring
   have hlip_nn : 0 ≤ quadFieldLip m N lam xs ys R := by unfold quadFieldLip; dsimp only; positivity
+  change ‖quadField lam X y st - quadField lam X y st'‖ ≤ quadFieldLip m N lam xs ys R * δ
   rw [norm_state_le_iff (mul_nonneg hlip_nn hδ)]
   refine ⟨fun j => ?_, fun j k => ?_⟩
   · change |(-lam * st.1 j + ∑ α : Fin N,
@@ -521,13 +525,16 @@ private lemma quadField_lipschitzOnWith_closedBall {m d N : ℕ} (lam : ℝ)
               (mul_le_mul (hdu α)
                 (by rw [powAct2_eq, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_pow]
                     exact div_le_div_of_nonneg_right
-                      (pow_le_pow_left₀ (abs_nonneg _) (abs_preAct_le hR hsn j α) 2) (by norm_num))
+                      (pow_le_pow_left₀ (abs_nonneg _) (abs_preAct_le (X := X) hR hsn j α) 2) (by norm_num))
                 (abs_nonneg _) (mul_nonneg hulip_nn hδ))
               (mul_le_mul (hu' α) (hpow_diff j α) (abs_nonneg _) hubd_nn)
         _ = (N : ℝ) * (ulip * (R ^ 2 * xs ^ 2 / 2) + ubd * (R * xs ^ 2)) * δ := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
     have hextra : 0 ≤ (N : ℝ) * xs ^ 2 * (ubd * R + R * (ulip * R + ubd)) * δ := by positivity
-    exact (abs_add_le _ _).trans (by unfold quadFieldLip; dsimp only; linarith)
+    exact (abs_add_le _ _).trans (by
+      show _ ≤ (|lam| + (N : ℝ) * (ulip * (R ^ 2 * xs ^ 2 / 2) + ubd * (R * xs ^ 2)) +
+        (N : ℝ) * xs ^ 2 * (ubd * R + R * (ulip * R + ubd))) * δ
+      linarith)
   · change |(-lam * st.2 j k + nlHorizW (powAct 2) st.1 st.2 X
         (fun α => y α - nlEval (powAct 2) st.1 st.2 X α) j k) -
       (-lam * st'.2 j k + nlHorizW (powAct 2) st'.1 st'.2 X
@@ -575,16 +582,19 @@ private lemma quadField_lipschitzOnWith_closedBall {m d N : ℕ} (lam : ℝ)
               (add_le_add
                 (add_le_add
                   (mul_le_mul (mul_le_mul (hda j) (hu α) (abs_nonneg _) hδ)
-                    (abs_preAct_le hR hsn j α) (abs_nonneg _) (by positivity))
+                    (abs_preAct_le (X := X) hR hsn j α) (abs_nonneg _) (by positivity))
                   (mul_le_mul (mul_le_mul (ha' j) (hdu α) (abs_nonneg _) hR)
-                    (abs_preAct_le hR hsn j α) (abs_nonneg _) (by positivity)))
+                    (abs_preAct_le (X := X) hR hsn j α) (abs_nonneg _) (by positivity)))
                 (mul_le_mul (mul_le_mul (ha' j) (hu' α) (abs_nonneg _) hR)
                   (abs_preAct_sub_le j α) (abs_nonneg _) (by positivity)))
               (by positivity) hxs
         _ = (N : ℝ) * xs ^ 2 * (ubd * R + R * (ulip * R + ubd)) * δ := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
     have hextra : 0 ≤ (N : ℝ) * (ulip * (R ^ 2 * xs ^ 2 / 2) + ubd * (R * xs ^ 2)) * δ := by positivity
-    exact (abs_add_le _ _).trans (by unfold quadFieldLip; dsimp only; linarith)
+    exact (abs_add_le _ _).trans (by
+      show _ ≤ (|lam| + (N : ℝ) * (ulip * (R ^ 2 * xs ^ 2 / 2) + ubd * (R * xs ^ 2)) +
+        (N : ℝ) * xs ^ 2 * (ubd * R + R * (ulip * R + ubd))) * δ
+      linarith)
 
 /-! ### 2. Unconditional A Priori Energy Dissipation, Balance Decay & Global Well-Posedness -/
 
@@ -657,21 +667,28 @@ lemma quad_Icc_apriori {m d N : ℕ} {lam : ℝ} (hlam : 0 < lam)
         exact HasDerivAt.fun_sum fun k _ => (hda.2 j k).mul_const (X k α)
       have hc := (powAct_hasDerivAt (by decide : 1 ≤ 2) (nlPreAct (st t).2 X j α)).comp t hz
       rw [← deriv_powAct (by decide : 1 ≤ 2)] at hc
-      exact hc
-    have hdE := regMSE_hasDerivAt_dissipation_subgrad (powAct 2) lam X y hda.1 hda.2 hσz
-    exact ⟨_, hdE, by
-      dsimp only
-      have h1 : 0 ≤ ∑ j : Fin m,
-          (-lam * (st t).1 j + ∑ α : Fin N,
-            (y α - nlEval (powAct 2) (st t).1 (st t).2 X α) *
-              powAct 2 (nlPreAct (st t).2 X j α)) ^ 2 :=
-        Finset.sum_nonneg fun _ _ => sq_nonneg _
-      have h2 : 0 ≤ frobNorm (Matrix.of fun j k =>
-          -lam * (st t).2 j k + nlHorizWG (st t).1 X
-            (fun j' α' => deriv (powAct 2) (nlPreAct (st t).2 X j' α'))
-            (fun α => y α - nlEval (powAct 2) (st t).1 (st t).2 X α) j k) ^ 2 :=
-        sq_nonneg _
-      linarith⟩
+      simpa only [← nlHorizWG_eq_nlHorizW] using hc
+    have hW_g : ∀ j k, HasDerivAt (fun s => (st s).2 j k)
+        (-lam * (st t).2 j k + nlHorizWG (st t).1 X
+          (fun j' α' => deriv (powAct 2) (nlPreAct (st t).2 X j' α'))
+          (fun α => y α - nlEval (powAct 2) (st t).1 (st t).2 X α) j k) t :=
+      fun j k => by
+        simpa only [← nlHorizWG_eq_nlHorizW] using hda.2 j k
+    have hdE := regMSE_hasDerivAt_dissipation_subgrad (powAct 2) lam X y
+      (g := fun j' α' => deriv (powAct 2) (nlPreAct (st t).2 X j' α')) hda.1 hW_g hσz
+    refine ⟨_, hdE, ?_⟩
+    dsimp only
+    have h1 : 0 ≤ ∑ j : Fin m,
+        (-lam * (st t).1 j + ∑ α : Fin N,
+          (y α - nlEval (powAct 2) (st t).1 (st t).2 X α) *
+            powAct 2 (nlPreAct (st t).2 X j α)) ^ 2 :=
+      Finset.sum_nonneg fun _ _ => sq_nonneg _
+    have h2 : 0 ≤ frobNorm (Matrix.of fun j k =>
+        -lam * (st t).2 j k + nlHorizWG (st t).1 X
+          (fun j' α' => deriv (powAct 2) (nlPreAct (st t).2 X j' α'))
+          (fun α => y α - nlEval (powAct 2) (st t).1 (st t).2 X α) j k) ^ 2 :=
+      sq_nonneg _
+    exact sub_nonpos.mpr (le_trans (neg_nonpos.mpr h1) h2)
   have hE_le : ∀ t ∈ Icc (0 : ℝ) T, regMSE (powAct 2) lam X y (st t).1 (st t).2 ≤ E₀ := fun t ht =>
     le_of_hasDerivAt_nonpos_except_finset ∅ ht.1 (hcont_E.mono (Icc_subset_Icc le_rfl ht.2))
       (fun s hs _ => hE_d s ⟨hs.1, hs.2.trans_le ht.2⟩)
@@ -939,8 +956,11 @@ lemma quadField_orth_equivariant {m d N : ℕ} (lam : ℝ)
         = ∑ α : Fin N, ∑ r₁ : Fin d, ∑ r₂ : Fin d,
             Qᵀ k₁ r₁ * ((y α - nlEval (powAct 2) st.1 st.2 X α) * X r₁ α * X r₂ α) * Q r₂ k₂ := by
           refine Finset.sum_congr rfl fun α _ => ?_
-          simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.mul_sum, Finset.sum_mul]
-          exact Finset.sum_congr rfl fun r₁ _ => Finset.sum_congr rfl fun r₂ _ => by ring
+          simp only [Matrix.mul_apply, Matrix.transpose_apply]
+          rw [Finset.mul_sum, Finset.sum_mul]
+          refine Finset.sum_congr rfl fun r₁ _ => ?_
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun r₂ _ => by ring
       _ = ∑ r₂ : Fin d, (∑ r₁ : Fin d, Qᵀ k₁ r₁ *
             ∑ α : Fin N, (y α - nlEval (powAct 2) st.1 st.2 X α) * X r₁ α * X r₂ α) * Q r₂ k₂ := by
           trans ∑ r₁ : Fin d, ∑ α : Fin N, ∑ r₂ : Fin d,
@@ -959,7 +979,8 @@ lemma quadField_orth_equivariant {m d N : ℕ} (lam : ℝ)
           simp only [Matrix.mul_apply, Matrix.of_apply]
   apply Prod.ext
   · funext j; change -lam * st.1 j + ∑ α, _ = -lam * st.1 j + ∑ α, _
-    congr 1; exact Finset.sum_congr rfl fun α _ => by rw [heval α]; unfold nlPreAct; rw [hpre]
+    congr 1; exact Finset.sum_congr rfl fun α _ => by
+      dsimp only; rw [heval α]; unfold nlPreAct; rw [hpre]
   · rw [quadField_snd_eq, quadField_snd_eq, hU]
     calc Matrix.diagonal st.1 * (st.2 * Q) * (Qᵀ * quadResMat X y st.1 st.2 * Q) - lam • (st.2 * Q)
         = Matrix.diagonal st.1 * st.2 * (Q * Qᵀ) * quadResMat X y st.1 st.2 * Q - (lam • st.2) * Q := by
@@ -1059,21 +1080,20 @@ private lemma quad_subspace_invariant {m d N : ℕ} {lam : ℝ} (hlam : 0 < lam)
         _ ≤ ‖z - x‖ + ‖x‖ := norm_add_le _ _
         _ ≤ 1 + B := add_le_add (by simpa [Metric.mem_closedBall, dist_eq_norm] using hz) hx
         _ = R := by dsimp only [R]; ring
+    have hp_mem : ∀ z ∈ Metric.closedBall x (1 : ℝ≥0), proj z ∈ Metric.closedBall (0 : QuadState m d) R :=
+      fun z hz => by
+        rw [Metric.mem_closedBall, dist_zero_right]
+        exact (hproj_norm z).trans (by simpa [Metric.mem_closedBall, dist_zero_right] using hsub hz)
     have hpl : IsPicardLindelof (fun _ => Fsub)
         (tmin := t₀) (tmax := t₀ + Δ) ⟨t₀, le_rfl, by linarith⟩
         x 1 0 ⟨L, hL_nn⟩
         ⟨quadFieldLip m N lam (xSum X) (ySum y) R,
           by unfold quadFieldLip; dsimp only; have := xSum_nonneg X; have := ySum_nonneg y; positivity⟩ :=
       IsPicardLindelof.of_time_independent
-        (fun z hz => quadField_norm_le_closedBall lam X y hR_nn
-          (by rw [Metric.mem_closedBall, dist_zero_right]
-              exact (hproj_norm z).trans (by simpa [Metric.mem_closedBall, dist_zero_right] using hsub hz)))
+        (fun z hz => quadField_norm_le_closedBall lam X y hR_nn (hp_mem z hz))
         (LipschitzOnWith.of_dist_le_mul fun z hz z' hz' => by
           have hl := (quadField_lipschitzOnWith_closedBall (m := m) lam X y hR_nn).dist_le_mul
-            (proj z) (by rw [Metric.mem_closedBall, dist_zero_right]
-                          exact (hproj_norm z).trans (by simpa [Metric.mem_closedBall, dist_zero_right] using hsub hz))
-            (proj z') (by rw [Metric.mem_closedBall, dist_zero_right]
-                           exact (hproj_norm z').trans (by simpa [Metric.mem_closedBall, dist_zero_right] using hsub hz'))
+            (proj z) (hp_mem z hz) (proj z') (hp_mem z' hz')
           exact hl.trans (mul_le_mul_of_nonneg_left
             (by simpa [dist_eq_norm] using hproj_sub z z')
             (by unfold quadFieldLip; dsimp only; have := xSum_nonneg X; have := ySum_nonneg y; positivity)))
@@ -1206,6 +1226,7 @@ private lemma quad_axisAligned_invariant {m d N : ℕ} {lam : ℝ} (hlam : 0 < l
       · exact hW j k
       · simp [norm_nonneg])
     (fun g a b hab hg hga t ht => by
+      dsimp only [proj]
       apply Prod.ext rfl; ext j k; change (if k = ι j then (g t).2 j k else 0) = (g t).2 j k
       split_ifs with hk
       · rfl
@@ -1226,6 +1247,7 @@ private lemma quad_axisAligned_invariant {m d N : ℕ} {lam : ℝ} (hlam : 0 < l
           fun s hs _ => ⟨0, (hd0 s hs).neg.congr_deriv neg_zero, le_rfl⟩
         linarith)
     (by
+      dsimp only [proj]
       apply Prod.ext rfl; ext j k; change (if k = ι j then st₀.2 j k else 0) = st₀.2 j k
       split_ifs with h
       · rfl
@@ -1270,7 +1292,7 @@ theorem quad_aligned_uncond_nfa_decay {m d N : ℕ} {lam C0 : ℝ} (hlam : 0 < l
   let X' := Qᵀ * X
   let st₀' : QuadState m d := (st₀.1, st₀.2 * Q)
   obtain ⟨st', hst'0, hst'd, hst'orth⟩ :=
-    quad_axisAligned_invariant hlam hX.2 y hrow.1 hrow.2
+    quad_axisAligned_invariant (st₀ := st₀') hlam hX.2 y hrow.1 hrow.2
   let st : ℝ → QuadState m d := fun t => ((st' t).1, (st' t).2 * Qᵀ)
   have hst0 : st 0 = st₀ := by
     apply Prod.ext (congrArg Prod.fst hst'0)
@@ -1434,8 +1456,8 @@ theorem quad_orth_not_invariant_counterexample {lam : ℝ} (hlam : 0 < lam) :
   intro X y st₀
   have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hwhite : (2 : ℝ)⁻¹ • (X * Xᵀ) = 1 := by
-    simp only [X, Matrix.transpose_smul, Matrix.transpose_one, Matrix.smul_mul, Matrix.mul_smul,
-      Matrix.mul_one, smul_smul]
+    simp only [X, Matrix.transpose_smul, Matrix.transpose_one, Matrix.mul_smul, Matrix.mul_one,
+      smul_smul]
     rw [show (2 : ℝ)⁻¹ * (Real.sqrt 2 * Real.sqrt 2) = 1 by nlinarith [hsq2], one_smul]
   have horth0 : (st₀.2 * st₀.2ᵀ) 0 1 = 0 := by
     simp [st₀, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
@@ -1478,7 +1500,7 @@ theorem quad_orth_not_invariant_counterexample {lam : ℝ} (hlam : 0 < lam) :
   have hneg : ∃ δ > 0, ∀ t ∈ Ioo (0 : ℝ) δ, ((st t).2 * ((st t).2)ᵀ) 0 1 < 0 := by
     have ht := (hasDerivWithinAt_iff_tendsto_slope.mp hGd8)
     have hlt := (tendsto_order.mp ht).2 0 (by norm_num : (-8 : ℝ) < 0)
-    rw [Metric.eventually_nhdsWithin_iff] at hlt
+    rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hlt
     obtain ⟨δ, hδ_pos, hball⟩ := hlt
     refine ⟨δ, hδ_pos, fun t ht_mem => ?_⟩
     have hdist : dist t 0 < δ := by rw [Real.dist_eq, sub_zero, abs_of_pos ht_mem.1]; exact ht_mem.2
@@ -1519,7 +1541,7 @@ theorem quad_dup_axis_nfa_law {m d N : ℕ} (hm : 0 < m)
   rw [Finset.sum_eq_single j₂]
   · simp only [↓reduceIte]
     rw [Finset.sum_eq_single j₁]
-    · simp only [↓reduceIte]; rw [show nw = 2 * α ^ 2 from hbal]; field_simp [hmp]; ring
+    · simp only [↓reduceIte]; rw [show nw = 2 * α ^ 2 from hbal]; field_simp [hmp]
     · intro j' _ hne; simp [Ne.symm hne]
     · intro h; exact (h (Finset.mem_univ j₁)).elim
   · intro j' _ hne; simp [hne]
@@ -1548,13 +1570,8 @@ theorem quad_dup_axis_dynamic_nfa_decay {m d N : ℕ} (hm : 0 < m) {lam : ℝ} (
     fun st => (fun _ => st.1 j0, Matrix.of fun _ k => st.2 j0 k)
   have hF_const : ∀ st : QuadState m d, ∀ j : Fin m,
       (quadField lam X y (proj st)).1 j = (quadField lam X y (proj st)).1 j0 ∧
-      (quadField lam X y (proj st)).2 j = (quadField lam X y (proj st)).2 j0 := fun st j => by
-    constructor
-    · change -lam * st.1 j0 + ∑ α, _ = -lam * st.1 j0 + ∑ α, _
-      congr 1; exact Finset.sum_congr rfl fun α _ => by
-        unfold nlPreAct; congr 1; congr 1; simp [proj, Matrix.mul_apply]
-    · funext k; change -lam * st.2 j0 k + nlHorizW _ _ _ _ _ j k = -lam * st.2 j0 k + nlHorizW _ _ _ _ _ j0 k
-      congr 1; unfold nlHorizW nlPreAct; simp [proj, Matrix.mul_apply]
+      (quadField lam X y (proj st)).2 j = (quadField lam X y (proj st)).2 j0 := fun _ _ =>
+    ⟨rfl, rfl⟩
   obtain ⟨st, hst0, hstd, hfix⟩ := quad_subspace_invariant hlam X y proj
     (fun st => by
       rw [norm_state_le_iff (norm_nonneg st)]
@@ -1583,7 +1600,8 @@ theorem quad_dup_axis_dynamic_nfa_decay {m d N : ℕ} (hm : 0 < m) {lam : ℝ} (
         linarith
       have hW_eq : ∀ j k, (g t).2 j k = (g t).2 j0 k := fun j k => by
         have hga_jk : (g a).2 j k - (g a).2 j0 k = 0 := by
-          have := congr_fun (congr_fun (congrArg Prod.snd hga) j) k; dsimp only [proj] at this; linarith
+          have := congr_fun (congr_fun (congrArg Prod.snd hga) j) k
+          dsimp only [proj, Matrix.of_apply] at this; linarith
         have hc : ContinuousOn (fun s => (g s).2 j k - (g s).2 j0 k) (Icc a t) := fun s hs =>
           (((hasDerivWithinAt_mat_apply (hg s ⟨hs.1, hs.2.trans ht.2⟩).snd j k).sub
             (hasDerivWithinAt_mat_apply (hg s ⟨hs.1, hs.2.trans ht.2⟩).snd j0 k)).mono
@@ -1601,7 +1619,10 @@ theorem quad_dup_axis_dynamic_nfa_decay {m d N : ℕ} (hm : 0 < m) {lam : ℝ} (
       apply Prod.ext
       · funext j; exact (ha_eq j).symm
       · ext j k; exact (hW_eq j k).symm)
-    (by apply Prod.ext <;> ext <;> rfl)
+    (st₀ := st₀)
+    (by
+      dsimp only [proj, st₀]
+      apply Prod.ext <;> ext <;> rfl)
   refine ⟨st, hst0, hstd,
     fun t ht j => ⟨(congrFun (congrArg Prod.fst (hfix t ht)) j).symm,
       (congrFun (congrArg Prod.snd (hfix t ht)) j).symm⟩, ?_⟩
@@ -1663,7 +1684,6 @@ theorem quad_dup_axis_dynamic_nfa_decay {m d N : ℕ} (hm : 0 < m) {lam : ℝ} (
     rw [hrew, hmid]
     simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Matrix.smul_apply,
       smul_eq_mul, hW_eq, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    simp only [← Finset.sum_mul, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     ring
   have hfrob_outer : frobNorm (Matrix.of fun k₁ k₂ : Fin d => w k₁ * w k₂) = nw := by
     have hsq : frobNorm (Matrix.of fun k₁ k₂ : Fin d => w k₁ * w k₂) ^ 2 = nw ^ 2 := by
@@ -1726,8 +1746,8 @@ theorem m55_quad_dynamic_nfa_witness :
   intro X y1 st1 E1
   have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hwhite : (2 : ℝ)⁻¹ • (X * Xᵀ) = 1 := by
-    simp only [X, Matrix.transpose_smul, Matrix.transpose_one, Matrix.smul_mul, Matrix.mul_smul,
-      Matrix.mul_one, smul_smul]
+    simp only [X, Matrix.transpose_smul, Matrix.transpose_one, Matrix.mul_smul, Matrix.mul_one,
+      smul_smul]
     rw [show (2 : ℝ)⁻¹ * (Real.sqrt 2 * Real.sqrt 2) = 1 by nlinarith [hsq2], one_smul]
   refine ⟨?_, ?_, ?_⟩
   · have hX : IsFrameAligned X (1 : Matrix (Fin 2) (Fin 2) ℝ) :=
@@ -1745,13 +1765,15 @@ theorem m55_quad_dynamic_nfa_witness :
     exact ⟨st, hGd, hneg⟩
   · intro a2 W2
     have hbal : (∑ k : Fin 2, (![1, 0] : Fin 2 → ℝ) k ^ 2) = 2 * (1 / Real.sqrt 2) ^ 2 := by
-      simp [Fin.sum_univ_two, div_pow, hsq2]
+      simp [Fin.sum_univ_two, hsq2]
     have hlaw := quad_dup_axis_nfa_law (m := 2) (by decide) (1 / Real.sqrt 2) ![1, 0] X hwhite hbal
     refine ⟨by simpa [a2, W2] using hlaw, fun heq => ?_⟩
     have h00 := congr_fun (congr_fun (hlaw.symm.trans heq) 0) 0
     have hM3_00 : (featGram W2 * featGram W2 * featGram W2) 0 0 = 8 := by
       simp [featGram, W2, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]; norm_num
-    simp only [Matrix.smul_apply, smul_eq_mul, hM3_00] at h00
+    change (1 / (2 : ℝ)) * (featGram W2 * featGram W2 * featGram W2) 0 0 =
+      (featGram W2 * featGram W2 * featGram W2) 0 0 at h00
+    rw [hM3_00] at h00
     norm_num at h00
 
 end TheoryLab.NNSubRiemannian.M55QuadNetDynamicNFA
