@@ -736,8 +736,9 @@ lemma resAdj_step {L d : ℕ} (γ : ℝ) (st : ResMatState L d) (v ystar : Fin d
   have h2 : L - (ℓ.val + 1) < L := by omega
   rw [h1]; simp only [resAdjBack, h2, ↓reduceDIte]
   have hℓlt := ℓ.isLt
-  have hidx : (⟨L - 1 - (L - (ℓ.val + 1)), by omega⟩ : Fin L) = ℓ := Fin.ext (by omega)
-  rw [hidx]
+  have hval : L - 1 - (L - (ℓ.val + 1)) = ℓ.val := by omega
+  have hidx : (⟨L - 1 - (L - (ℓ.val + 1)), by omega⟩ : Fin L) = ℓ := Fin.ext hval
+  rw [hidx, hval]
 
 /-- Exact full `4 L d²`-parameter backpropagated gradient of `resMatNetLoss`. -/
 noncomputable def resMatGrad {L d : ℕ} (γ : ℝ) (st : ResMatState L d) (v ystar : Fin d → ℝ) :
@@ -796,11 +797,9 @@ private lemma matInner_outer {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (a b : F
 
 private lemma dot_transpose_mulVec {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (a b : Fin d → ℝ) :
     dotProduct a (M.mulVec b) = dotProduct (Mᵀ.mulVec a) b := by
-  unfold dotProduct Matrix.mulVec
-  simp only [Finset.mul_sum, Finset.sum_mul]
+  simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by
-    simp only [Matrix.transpose_apply]; ring
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
 private lemma dot_resTangentStep_eq {d : ℕ} (γ : ℝ)
     (WQ WK WV WM dWQ dWK dWV dWM : Matrix (Fin d) (Fin d) ℝ)
@@ -879,7 +878,6 @@ private lemma hasDerivAt_resStepVec_dir {d : ℕ} (γ : ℝ)
   simp only [zero_smul, add_zero, hu0] at hprod
   have hres := (hdu i).add (hprod.const_mul γ)
   convert hres using 1
-  simp [resTangentStep, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
 
 /-- Exact general directional derivative (`HasDerivAt`) of `resMatNetLoss` along ANY
 `4 L d²`-parameter perturbation `dst : ResMatState L d`. -/
@@ -917,11 +915,11 @@ theorem hasDerivAt_resMatNetLoss_dir {K L d : ℕ} (hK : 0 < K)
         (fun t : ℝ => ∑ i : Fin d, (resSeq γ (st + t • dst) v L i - ystar i) *
           (resSeq γ (st + t • dst) v L i - ystar i))
         (∑ i : Fin d, (du L i * (resSeq γ st v L i - ystar i) +
-          (resSeq γ st v L i - ystar i) * du L i)) 0 :=
-      HasDerivAt.fun_sum fun i _ =>
+          (resSeq γ st v L i - ystar i) * du L i)) 0 := by
+      have h := HasDerivAt.fun_sum (u := Finset.univ) fun i _ =>
         ((hfwd L i).sub_const (ystar i)).mul ((hfwd L i).sub_const (ystar i))
+      simpa only [Pi.mul_apply, ResMatState.zero_smul_add] using h
     have hmul := hsq.const_mul (1 / 2 : ℝ)
-    simp only [ResMatState.zero_smul_add] at hmul
     have heq_f : (fun t : ℝ => (1 / 2 : ℝ) * vecNormSq (resSeq γ (st + t • dst) v L - ystar)) =
         fun t => (1 / 2 : ℝ) * ∑ i : Fin d, (resSeq γ (st + t • dst) v L i - ystar i) *
           (resSeq γ (st + t • dst) v L i - ystar i) := rfl
@@ -1089,14 +1087,15 @@ theorem d60_matNet_multi_zero_WV_trap {K d : ℕ} (hK : 0 < K)
   have hr0 := hzero_of_one L WQ WK WV WM v ℓ₁ h1
   refine ⟨hr0, ?_, fun ℓ0 slot a b t => ?_⟩
   · rw [matNetLoss_balanced_eq hK hs L, hr0]; simp [vecNormSq]
-  · rw [matNetLoss_balanced_eq hK hs L]
+  · let p := singleStateEntry ℓ0 slot a b
+    rw [matNetLoss_balanced_eq hK hs L]
     have hex : ∃ ℓ : Fin L, WV ℓ + t • p.WV ℓ = 0 := by
       by_cases h : ℓ0 = ℓ₁
       · refine ⟨ℓ₂, ?_⟩
         have hne2 : ℓ₂ ≠ ℓ0 := h ▸ hne.symm
-        simp [singleStateEntry, hne2, h2]
+        simp [p, singleStateEntry, hne2, h2]
       · refine ⟨ℓ₁, ?_⟩
-        simp [singleStateEntry, Ne.symm h, h1]
+        simp [p, singleStateEntry, Ne.symm h, h1]
     obtain ⟨ℓ, hℓ⟩ := hex
     rw [hzero_of_one L _ _ _ _ v ℓ hℓ]; simp [vecNormSq, dotProduct]
 
@@ -1565,12 +1564,19 @@ private lemma resBall_fwd_bounds {L d : ℕ} (hL : 0 < L)
           abs_add_le _ _
       _ ≤ (3 * r * Q * U) * (Q * U) + (Q * (U / 2)) * (3 * r * Q * U) :=
           add_le_add
-            ((abs_dotProduct_le _ _).trans (mul_le_mul hq_diff hkU (vecNorm_nonneg _) (by positivity)))
-            ((abs_dotProduct_le _ _).trans (mul_le_mul hq0_bd hk_diff (vecNorm_nonneg _) (by positivity)))
+            ((abs_dotProduct_le _ _).trans (mul_le_mul hq_diff hkU (vecNorm_nonneg _)
+              (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hr.le) (by linarith only [hQ1])) hU.le)))
+            ((abs_dotProduct_le _ _).trans (mul_le_mul hq0_bd hk_diff (vecNorm_nonneg _)
+              (mul_nonneg (by linarith only [hQ1]) (div_nonneg hU.le (by norm_num)))))
       _ = (9 / 2 : ℝ) * r * Q ^ 2 * U ^ 2 := by ring
-      _ ≤ 5 * r * Q ^ 2 * U ^ 2 := by nlinarith [sq_nonneg (Q * U)]
+      _ ≤ 5 * r * Q ^ 2 * U ^ 2 := by
+          have hnn : 0 ≤ r * Q ^ 2 * U ^ 2 := mul_nonneg (mul_nonneg hr.le (sq_nonneg Q)) (sq_nonneg U)
+          linarith only [hnn]
   have hβ_lo : β_min / 2 ≤ β := by
-    linarith [hβ0 ℓ, hrβ, neg_le_of_abs_le hβ_diff]
+    have h1 := neg_le_of_abs_le hβ_diff
+    have h2 := hβ0 ℓ
+    have h3 : 5 * r * Q ^ 2 * U ^ 2 ≤ β_min / 2 := hrβ
+    linarith only [h1, h2, h3]
   exact ⟨hβ_lo, tanh_mono_d61 hβ_lo, hqU, hkU, hwU⟩
 
 private lemma resBall_adj_bounds {L d : ℕ} (hL : 0 < L)
@@ -1789,11 +1795,23 @@ theorem resMatNetLoss_pl_on_ball {K L d : ℕ} (hK : 0 < K) (hL : 0 < L)
         (vecNorm (resAdj γ st v ystar L) / 4) * (vecNorm v / 2) ≤
         matFrob ((resMatGrad γ st v ystar).WV ℓ) := by
       rw [hfrob_eq]
+      have hsq_nn : (0 : ℝ) ≤ 1 / Real.sqrt (L : ℝ) := by positivity
+      have hv2_nn : (0 : ℝ) ≤ vecNorm v / 2 := div_nonneg (vecNorm_nonneg v) (by norm_num)
+      have hg4_nn : (0 : ℝ) ≤ vecNorm (resAdj γ st v ystar L) / 4 :=
+        div_nonneg (vecNorm_nonneg _) (by norm_num)
+      have hm_nn : 0 ≤ (1 / Real.sqrt (L : ℝ)) * Real.tanh (β_min / 2) *
+          (vecNorm (resAdj γ st v ystar L) / 4) :=
+        mul_nonneg (mul_nonneg hsq_nn ht_pos.le) hg4_nn
       exact mul_le_mul
-        (mul_le_mul (mul_le_mul_of_nonneg_left ht_lo (by positivity)) hmg_lo
-          (by linarith [vecNorm_nonneg (resAdj γ st v ystar L)]) (by positivity))
-        hu_lo (by positivity) (by positivity)
-    have hsq := pow_le_pow_left₀ (by positivity) hlow 2
+        (mul_le_mul (mul_le_mul_of_nonneg_left ht_lo hsq_nn) hmg_lo hg4_nn
+          (mul_nonneg hsq_nn (ht_pos.le.trans ht_lo)))
+        hu_lo hv2_nn
+        (mul_nonneg (mul_nonneg hsq_nn (ht_pos.le.trans ht_lo)) (vecNorm_nonneg _))
+    have hsq := pow_le_pow_left₀
+      (mul_nonneg (mul_nonneg (mul_nonneg (by positivity : (0 : ℝ) ≤ 1 / Real.sqrt (L : ℝ)) ht_pos.le)
+        (div_nonneg (vecNorm_nonneg _) (by norm_num)))
+        (div_nonneg (vecNorm_nonneg v) (by norm_num)))
+      hlow 2
     rw [matFrob_sq] at hsq
     calc (1 / (L : ℝ)) * d61Mu β_min (vecNorm v) * vecNormSq (resAdj γ st v ystar L)
         = ((1 / Real.sqrt (L : ℝ)) * Real.tanh (β_min / 2) *
@@ -1867,9 +1885,14 @@ private lemma resMatGrad_layer_norm_le {L d : ℕ} (hL : 0 < L)
   have hU3_nn : 0 ≤ d61U (vecNorm v) ^ 3 := pow_nonneg hU.le 3
   have hgL_nn : 0 ≤ vecNorm (resAdj γ st v ystar L) := vecNorm_nonneg _
   have hQU3_le : (5 / 2) * d61Q M₀ * d61U (vecNorm v) ^ 3 ≤ d61Call M₀ (vecNorm v) := by
-    unfold d61Call; linarith [mul_le_mul_of_nonneg_right hQsq hU3_nn]
+    unfold d61Call
+    have h1 := mul_le_mul_of_nonneg_right hQsq hU3_nn
+    have h2 := mul_nonneg (sq_nonneg (d61Q M₀)) hU3_nn
+    linarith only [hU.le, h1, h2]
   have hU_le : (5 / 2) * d61U (vecNorm v) ≤ d61Call M₀ (vecNorm v) := by
-    unfold d61Call; linarith [mul_nonneg (sq_nonneg (d61Q M₀)) hU3_nn]
+    unfold d61Call
+    have h2 := mul_nonneg (sq_nonneg (d61Q M₀)) hU3_nn
+    linarith only [hU.le, h2]
   have hQ_bd : matFrob ((resMatGrad γ st v ystar).WQ ℓ) ≤ b := by
     have heq : matFrob ((resMatGrad γ st v ystar).WQ ℓ) =
         γ * |(1 - Real.tanh (dotProduct ((st.WQ ℓ).mulVec (resSeq γ st v ℓ.val))
@@ -1951,14 +1974,14 @@ private lemma resMatGrad_layer_norm_le {L d : ℕ} (hL : 0 < L)
       _ = γ * (2 * d61U (vecNorm v)) * vecNorm (resAdj γ st v ystar L) := by ring
       _ ≤ b := by
           dsimp only [b, γ]
-          have h2U : 2 * d61U (vecNorm v) ≤ d61Call M₀ (vecNorm v) := by linarith
+          have h2U : 2 * d61U (vecNorm v) ≤ d61Call M₀ (vecNorm v) := by linarith only [hU.le, hU_le]
           exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h2U hγ_nn) hgL_nn).trans_eq (by ring)
   exact ⟨hQ_bd, hK_bd, hV_bd, hM_bd⟩
 
+set_option maxHeartbeats 1600000 in
 /-- **Depth-`L`-Independent Gradient Lipschitz Smoothness (`γ = 1 / √L`)**:
 For ANY `st₁, st₂ ∈ InResBall st₀ r` and `‖y*‖₂ ≤ 2 ‖v‖₂`,
 `resStateNorm (resMatGrad st₁ - resMatGrad st₂) ≤ d61Lsm M₀ ‖v‖ * resStateNorm (st₁ - st₂)`! -/
-set_option maxHeartbeats 800000 in
 theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
     {st₀ st₁ st₂ : ResMatState L d} {v ystar : Fin d → ℝ} {β_min M₀ : ℝ}
     (hβ : 0 < β_min) (hM : 0 ≤ M₀) (hv : v ≠ 0)
@@ -2149,7 +2172,9 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 (mul_le_mul_of_nonneg_right
                   (mul_le_mul_of_nonneg_left hr_le1 (by positivity : 0 ≤ (5 / 2) * Q * U ^ 3))
                   hγ_nn) (resLayerNorm_nonneg δ ℓ)
-              linarith [hle1]
+              have heq_t : (5 / 2) * Q ^ 2 * U ^ 2 * (r / (L : ℝ)) =
+                  (5 / 2) * Q ^ 2 * U ^ 2 * r / (L : ℝ) := by ring
+              rw [heq_t]; linarith only [hle1]
       have hterm2 : vecNorm ((γ * τ₂) • (w₁ - w₂)) ≤
           (2 * U * γ) * resLayerNorm δ ℓ + ((5 / 4) * r / (L : ℝ)) * vecNorm (u₁ - u₂) := by
         rw [vecNorm_smul, abs_mul, abs_of_nonneg hγ_nn]
@@ -2167,23 +2192,33 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           (vecNorm_add_le _ _).trans (add_le_add (vecNorm_add_le _ _) le_rfl)
         rw [hrew]
         have hrk : r * d61Kappa M₀ nv / (L : ℝ) ≤ 1 / (4 * (L : ℝ)) := by
-          rw [div_le_div_iff₀ hLp (by positivity)]; nlinarith
+          rw [div_le_div_iff₀ hLp (by positivity)]; nlinarith only [hrK, hLp]
         have hcoef_u : ((5 / 2) * Q ^ 2 * U ^ 2 * r / (L : ℝ)) + ((5 / 4) * r / (L : ℝ)) =
             r * d61Kappa M₀ nv / (L : ℝ) := by unfold d61Kappa; ring
         have hcoef_d : (5 / 2) * Q * U ^ 3 + 2 * U ≤ Cu := by
-          dsimp only [Cu, d61Cu]; linarith [mul_nonneg hQpos.le (pow_nonneg hU.le 3)]
+          dsimp only [Cu, d61Cu]; linarith only [mul_nonneg hQpos.le (pow_nonneg hU.le 3)]
         have hu_nn := vecNorm_nonneg (u₁ - u₂)
         have hd_nn := mul_nonneg hγ_nn (resLayerNorm_nonneg δ ℓ)
-        have := mul_le_mul_of_nonneg_right hrk hu_nn
-        have := mul_le_mul_of_nonneg_right hcoef_d hd_nn
-        linarith
+        have h1u := mul_le_mul_of_nonneg_right hrk hu_nn
+        have h1d := mul_le_mul_of_nonneg_right hcoef_d hd_nn
+        calc vecNorm ((u₁ - u₂) + (γ * (τ₁ - τ₂)) • w₁ + (γ * τ₂) • (w₁ - w₂))
+            ≤ vecNorm (u₁ - u₂) +
+              (((5 / 2) * Q * U ^ 3 * γ) * resLayerNorm δ ℓ +
+                ((5 / 2) * Q ^ 2 * U ^ 2 * r / (L : ℝ)) * vecNorm (u₁ - u₂)) +
+              ((2 * U * γ) * resLayerNorm δ ℓ + ((5 / 4) * r / (L : ℝ)) * vecNorm (u₁ - u₂)) :=
+              htri.trans (add_le_add (add_le_add le_rfl hterm1) hterm2)
+          _ = vecNorm (u₁ - u₂) +
+              (((5 / 2) * Q ^ 2 * U ^ 2 * r / (L : ℝ)) + ((5 / 4) * r / (L : ℝ))) * vecNorm (u₁ - u₂) +
+              ((5 / 2) * Q * U ^ 3 + 2 * U) * (γ * resLayerNorm δ ℓ) := by ring
+          _ ≤ (1 + 1 / (4 * (L : ℝ))) * vecNorm (u₁ - u₂) + Cu * γ * resLayerNorm δ ℓ := by
+              rw [hcoef_u]; linarith only [h1u, h1d]
       have hfilt : Finset.univ.filter (fun j : Fin L => j.val < k + 1) =
           insert ℓ (Finset.univ.filter (fun j : Fin L => j.val < k)) := by
         ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, ℓ,
           Fin.ext_iff]; omega
       have hnm : ℓ ∉ Finset.univ.filter (fun j : Fin L => j.val < k) := by simp [ℓ]
       have hpow1 : (1 : ℝ) ≤ (1 + 1 / (4 * (L : ℝ))) ^ (k + 1) :=
-        one_le_pow₀ (by positivity)
+        one_le_pow₀ (by linarith only [div_nonneg (by norm_num : (0 : ℝ) ≤ 1) (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) hLp.le)])
       rw [hfilt, Finset.sum_insert hnm, mul_add]
       calc vecNorm (resSeq γ st₁ v (k + 1) - resSeq γ st₂ v (k + 1))
           ≤ (1 + 1 / (4 * (L : ℝ))) *
@@ -2197,7 +2232,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
             (1 + 1 / (4 * (L : ℝ))) ^ (k + 1) * (Cu * γ * resLayerNorm δ ℓ) := by
             rw [← mul_assoc, ← pow_succ']
             exact add_le_add le_rfl (mul_le_mul_of_nonneg_right hpow1
-              (mul_nonneg (mul_nonneg hCu.le hγ_nn) (resLayerNorm_nonneg δ ℓ))) _
+              (mul_nonneg (mul_nonneg hCu.le hγ_nn) (resLayerNorm_nonneg δ ℓ)))
         _ = _ := by ring
   have hfwd_bd : ∀ k : ℕ, k ≤ L → vecNorm (resSeq γ st₁ v k - resSeq γ st₂ v k) ≤ Bu * nδ := by
     intro k hk
@@ -2211,7 +2246,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           refine (hfwd_ind k hk).trans ?_
           rw [mul_assoc]
           exact mul_le_mul (one_add_inv_four_L_pow_le hL hk)
-            (mul_le_mul_of_nonneg_left hsum_le (mul_nonneg hCu.le hγ_nn))
+            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum_le hγ_nn) hCu.le)
             (mul_nonneg (mul_nonneg hCu.le hγ_nn)
               (Finset.sum_nonneg fun _ _ => resLayerNorm_nonneg _ _)) (by norm_num)
       _ ≤ 2 * (Cu * nδ) :=
@@ -2228,7 +2263,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
     | zero =>
       simp only [resAdjBack, pow_zero, one_mul, Nat.cast_zero, zero_div, zero_mul, add_zero,
         sub_sub_sub_cancel_right]
-      have hfilt0 : Finset.univ.filter (fun ℓ : Fin L => L ≤ ℓ.val) = ∅ := by
+      have hfilt0 : Finset.univ.filter (fun ℓ : Fin L => L - 0 ≤ ℓ.val) = ∅ := by
         ext ℓ; simp [not_le.mpr ℓ.isLt]
       rw [hfilt0, Finset.sum_empty, mul_zero, add_zero]
       exact hfwd_bd L le_rfl
@@ -2263,19 +2298,30 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         exact (ha2 (L - k) (by omega)).1.trans (mul_le_mul_of_nonneg_left hgL2_bd (by norm_num))
       have hu_d : vecNorm (u₁ - u₂) ≤ Bu * nδ := hfwd_bd ℓ.val ℓ.isLt.le
       have hτ_d : |τ₁ - τ₂| ≤ 2 * Q * U ^ 2 * resLayerNorm δ ℓ + 2 * Q ^ 2 * U * Bu * nδ := by
-        have := (abs_tanh_sub_le _ _).trans (hτ_diff ℓ)
-        nlinarith [mul_nonneg (sq_nonneg Q) hU.le]
+        have hbase := (abs_tanh_sub_le _ _).trans (hτ_diff ℓ)
+        have hmul := mul_le_mul_of_nonneg_left hu_d
+          (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (sq_nonneg Q)) hU.le)
+        have heq_m : 2 * Q ^ 2 * U * (Bu * nδ) = 2 * Q ^ 2 * U * Bu * nδ := by ring
+        rw [heq_m] at hmul
+        linarith only [hbase, hmul]
       have hw_d : vecNorm (w₁ - w₂) ≤ 2 * U * resLayerNorm δ ℓ + (5 / 4) * (r / Real.sqrt (L : ℝ)) * Bu * nδ := by
-        have := hw_diff ℓ
-        nlinarith [div_nonneg hr.le hsqL_pos.le]
+        have hbase := hw_diff ℓ
+        have hmul := mul_le_mul_of_nonneg_left hu_d
+          (mul_nonneg (by norm_num : (0 : ℝ) ≤ 5 / 4) (div_nonneg hr.le hsqL_pos.le))
+        have heq_m : (5 / 4) * (r / Real.sqrt (L : ℝ)) * (Bu * nδ) =
+            (5 / 4) * (r / Real.sqrt (L : ℝ)) * Bu * nδ := by ring
+        rw [heq_m] at hmul
+        linarith only [hbase, hmul]
       have hq_d : vecNorm (q₁ - q₂) ≤ U * resLayerNorm δ ℓ + Q * Bu * nδ := by
-        have := (hmat_diff (st₁.WQ ℓ) (st₂.WQ ℓ) u₁ u₂ (hf2.1 ℓ.val ℓ.isLt.le).1 hm1.1).trans
-          (add_le_add (mul_le_mul_of_nonneg_right hdℓ.1 hU.le) le_rfl)
-        nlinarith [hQpos]
+        have hbase := (hmat_diff (st₁.WQ ℓ) (st₂.WQ ℓ) u₁ u₂ (hf2.1 ℓ.val ℓ.isLt.le).1 hm1.1).trans
+          (add_le_add (mul_le_mul_of_nonneg_right hdℓ.1 hU.le) (mul_le_mul_of_nonneg_left hu_d hQpos.le))
+        linarith only [hbase, show resLayerNorm δ ℓ * U + Q * (Bu * nδ) =
+          U * resLayerNorm δ ℓ + Q * Bu * nδ by ring]
       have hk_d : vecNorm (kk₁ - kk₂) ≤ U * resLayerNorm δ ℓ + Q * Bu * nδ := by
-        have := (hmat_diff (st₁.WK ℓ) (st₂.WK ℓ) u₁ u₂ (hf2.1 ℓ.val ℓ.isLt.le).1 hm1.2.1).trans
-          (add_le_add (mul_le_mul_of_nonneg_right hdℓ.2.1 hU.le) le_rfl)
-        nlinarith [hQpos]
+        have hbase := (hmat_diff (st₁.WK ℓ) (st₂.WK ℓ) u₁ u₂ (hf2.1 ℓ.val ℓ.isLt.le).1 hm1.2.1).trans
+          (add_le_add (mul_le_mul_of_nonneg_right hdℓ.2.1 hU.le) (mul_le_mul_of_nonneg_left hu_d hQpos.le))
+        linarith only [hbase, show resLayerNorm δ ℓ * U + Q * (Bu * nδ) =
+          U * resLayerNorm δ ℓ + Q * Bu * nδ by ring]
       have hp1_bd : vecNorm p₁ ≤ 2 * Q ^ 2 * U := by
         have ha : vecNorm ((st₁.WK ℓ)ᵀ.mulVec q₁) ≤ Q * (Q * U) :=
           (vecNorm_mulVec_le _ _).trans (mul_le_mul (by rw [matFrob_transpose]; exact hm1.2.1)
@@ -2283,7 +2329,8 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         have hb : vecNorm ((st₁.WQ ℓ)ᵀ.mulVec kk₁) ≤ Q * (Q * U) :=
           (vecNorm_mulVec_le _ _).trans (mul_le_mul (by rw [matFrob_transpose]; exact hm1.1)
             (hf1.2 ℓ).2.2.2.1 (vecNorm_nonneg _) hQpos.le)
-        linarith [vecNorm_add_le ((st₁.WK ℓ)ᵀ.mulVec q₁) ((st₁.WQ ℓ)ᵀ.mulVec kk₁)]
+        have ht := vecNorm_add_le ((st₁.WK ℓ)ᵀ.mulVec q₁) ((st₁.WQ ℓ)ᵀ.mulVec kk₁)
+        linarith only [ht, ha, hb, show Q * (Q * U) + Q * (Q * U) = 2 * Q ^ 2 * U by ring]
       have hp_d : vecNorm (p₁ - p₂) ≤ 4 * Q * U * resLayerNorm δ ℓ + 2 * Q ^ 2 * Bu * nδ := by
         have hpart : ∀ (A₁ A₂ : Matrix (Fin d) (Fin d) ℝ) (a₁ a₂ : Fin d → ℝ),
             matFrob A₁ ≤ Q → matFrob (A₁ - A₂) ≤ resLayerNorm δ ℓ → vecNorm a₂ ≤ Q * U →
@@ -2306,10 +2353,11 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
             ((st₁.WK ℓ)ᵀ.mulVec q₁ - (st₂.WK ℓ)ᵀ.mulVec q₂) +
             ((st₁.WQ ℓ)ᵀ.mulVec kk₁ - (st₂.WQ ℓ)ᵀ.mulVec kk₂) := by dsimp only [p₁, p₂]; abel
         rw [hsub]
-        linarith [vecNorm_add_le ((st₁.WK ℓ)ᵀ.mulVec q₁ - (st₂.WK ℓ)ᵀ.mulVec q₂)
-            ((st₁.WQ ℓ)ᵀ.mulVec kk₁ - (st₂.WQ ℓ)ᵀ.mulVec kk₂),
-          hpart (st₁.WK ℓ) (st₂.WK ℓ) q₁ q₂ hm1.2.1 hdℓ.2.1 (hf2.2 ℓ).2.2.1 hq_d,
-          hpart (st₁.WQ ℓ) (st₂.WQ ℓ) kk₁ kk₂ hm1.1 hdℓ.1 (hf2.2 ℓ).2.2.2.1 hk_d]
+        have ht := vecNorm_add_le ((st₁.WK ℓ)ᵀ.mulVec q₁ - (st₂.WK ℓ)ᵀ.mulVec q₂)
+            ((st₁.WQ ℓ)ᵀ.mulVec kk₁ - (st₂.WQ ℓ)ᵀ.mulVec kk₂)
+        have hp_a := hpart (st₁.WK ℓ) (st₂.WK ℓ) q₁ q₂ hm1.2.1 hdℓ.2.1 (hf2.2 ℓ).2.2.1 hq_d
+        have hp_b := hpart (st₁.WQ ℓ) (st₂.WQ ℓ) kk₁ kk₂ hm1.1 hdℓ.1 (hf2.2 ℓ).2.2.2.1 hk_d
+        linarith only [ht, hp_a, hp_b]
       -- Bound Term A: `γ * (τ₁ WV₁ᵀ (1+WM₁)ᵀ g₁ - τ₂ WV₂ᵀ (1+WM₂)ᵀ g₂)`.
       have htermA : vecNorm (γ • (τ₁ • (st₁.WV ℓ)ᵀ.mulVec ((1 + st₁.WM ℓ)ᵀ.mulVec g₁) -
           τ₂ • (st₂.WV ℓ)ᵀ.mulVec ((1 + st₂.WM ℓ)ᵀ.mulVec g₂))) ≤
@@ -2371,7 +2419,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                   rw [matFrob_transpose]
                   exact mul_le_mul hdℓ.2.2.2 hg2_bd (vecNorm_nonneg _) (resLayerNorm_nonneg _ _)))
                 (vecNorm_nonneg _) (by positivity))
-          linarith
+          exact htri.trans ((add_le_add (add_le_add hp1 hp2) hp3).trans_eq (by ring))
         have hsplit : τ₁ • v₁ - τ₂ • v₂ = (τ₁ - τ₂) • v₁ + τ₂ • (v₁ - v₂) := by
           ext i; simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
         rw [vecNorm_smul, abs_of_nonneg hγ_nn, hsplit]
@@ -2390,7 +2438,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 (5 * Q ^ 2 * U * Bu * G * (γ * (r / Real.sqrt (L : ℝ)))) * nδ := by ring
             _ ≤ _ := by
                 rw [hγr]
-                have hr_n : r ≤ 1 := by linarith
+                have hr_n : r ≤ 1 := by linarith only [hr8]
                 have hA := mul_le_mul_of_nonneg_right
                   (mul_le_mul_of_nonneg_right
                     (mul_le_mul_of_nonneg_left hr_le1 (by positivity : 0 ≤ 5 * Q * U ^ 2 * G))
@@ -2398,8 +2446,15 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 have hB := mul_le_mul_of_nonneg_right
                   (div_le_div_of_nonneg_right
                     (mul_le_mul_of_nonneg_left hr_n (by positivity : 0 ≤ 5 * Q ^ 2 * U * Bu * G))
-                    hLp.le) (resStateNorm_nonneg δ)
-                linarith
+                    hLp.le) hnδ_nn
+                have heqB : 5 * Q ^ 2 * U * Bu * G * (r / (L : ℝ)) * nδ =
+                    5 * Q ^ 2 * U * Bu * G * r / (L : ℝ) * nδ := by ring
+                have heqA2 : 5 * Q * U ^ 2 * G * 1 * γ * resLayerNorm δ ℓ =
+                    5 * Q * U ^ 2 * G * γ * resLayerNorm δ ℓ := by ring
+                have heqB2 : 5 * Q ^ 2 * U * Bu * G * 1 / (L : ℝ) * nδ =
+                    5 * Q ^ 2 * U * Bu * G / (L : ℝ) * nδ := by ring
+                rw [heqA2] at hA; rw [heqB2] at hB; rw [heqB]
+                exact add_le_add hA hB
         have hpart2 : γ * (|τ₂| * vecNorm (v₁ - v₂)) ≤
             (5 * r / (4 * (L : ℝ))) * vecNorm (g₁ - g₂) + (5 * G * γ) * resLayerNorm δ ℓ := by
           calc γ * (|τ₂| * vecNorm (v₁ - v₂))
@@ -2411,14 +2466,19 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 (((5 / 2) * G + 2 * G * (r / Real.sqrt (L : ℝ))) * γ) * resLayerNorm δ ℓ := by ring
             _ ≤ _ := by
                 rw [hγr]
+                have h2G : 2 * G * (r / Real.sqrt (L : ℝ)) ≤ 2 * G := by
+                  have := mul_le_mul_of_nonneg_left hr_le1 (by positivity : 0 ≤ 2 * G)
+                  linarith only [this]
                 have hle : ((5 / 2) * G + 2 * G * (r / Real.sqrt (L : ℝ))) * γ * resLayerNorm δ ℓ ≤
                     5 * G * γ * resLayerNorm δ ℓ :=
-                  mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by nlinarith) hγ_nn)
+                  mul_le_mul_of_nonneg_right
+                    (mul_le_mul_of_nonneg_right (by linarith only [h2G, hGpos]) hγ_nn)
                     (resLayerNorm_nonneg δ ℓ)
-                linarith
-        have := mul_le_mul_of_nonneg_left (vecNorm_add_le ((τ₁ - τ₂) • v₁) (τ₂ • (v₁ - v₂))) hγ_nn
-        rw [vecNorm_smul, vecNorm_smul] at this
-        linarith
+                have heqG : (5 / 4) * (r / (L : ℝ)) = 5 * r / (4 * (L : ℝ)) := by ring
+                rw [heqG]; exact add_le_add le_rfl hle
+        have htr := mul_le_mul_of_nonneg_left (vecNorm_add_le ((τ₁ - τ₂) • v₁) (τ₂ • (v₁ - v₂))) hγ_nn
+        rw [vecNorm_smul, vecNorm_smul] at htr
+        linarith only [htr, hpart1, hpart2]
       -- Bound Term B: `γ * (c₁ p₁ - c₂ p₂)`.
       have hc_d : |c₁ - c₂| ≤
           (5 * r / (4 * Real.sqrt (L : ℝ))) * U * vecNorm (g₁ - g₂) +
@@ -2441,7 +2501,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
             (10 * Q * U ^ 3 * G) * resLayerNorm δ ℓ +
             (10 * Q ^ 2 * U ^ 2 * Bu * G * γ) * nδ := by
           have hr_le1 : r / Real.sqrt (L : ℝ) ≤ 1 := (div_le_self hr.le hsqL1).trans (by linarith)
-          have hr_n : r ≤ 1 := by linarith
+          have hr_n : r ≤ 1 := by linarith only [hr8]
           calc _ ≤ (2 * |dotProduct q₁ kk₁ - dotProduct q₂ kk₂|) *
                   ((2 * G) * ((5 / 4) * (r / Real.sqrt (L : ℝ)) * U)) :=
                 mul_le_mul (abs_sechSq_sub_le _ _)
@@ -2451,8 +2511,12 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
             _ ≤ (2 * (2 * Q * U ^ 2 * resLayerNorm δ ℓ + 2 * Q ^ 2 * U * Bu * nδ)) *
                   (5 * U * G * (r / Real.sqrt (L : ℝ)) / 2) :=
                 mul_le_mul (mul_le_mul_of_nonneg_left (by
-                  have := hτ_diff ℓ; nlinarith [mul_nonneg (sq_nonneg Q) hU.le]) (by norm_num))
-                  (by ring_nf; linarith) (by positivity)
+                  have hbase := hτ_diff ℓ
+                  have hmul := mul_le_mul_of_nonneg_left hu_d
+                    (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (sq_nonneg Q)) hU.le)
+                  have heq_m : 2 * Q ^ 2 * U * (Bu * nδ) = 2 * Q ^ 2 * U * Bu * nδ := by ring
+                  rw [heq_m] at hmul; linarith only [hbase, hmul]) (by norm_num))
+                  (le_of_eq (by ring)) (by positivity)
                   (mul_nonneg (by norm_num) (add_nonneg (mul_nonneg (by positivity) (resLayerNorm_nonneg δ ℓ))
                     (mul_nonneg (by positivity) hnδ_nn)))
             _ = (10 * Q * U ^ 3 * G * (r / Real.sqrt (L : ℝ))) * resLayerNorm δ ℓ +
@@ -2464,8 +2528,9 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 have hB := mul_le_mul_of_nonneg_right
                   (mul_le_mul_of_nonneg_right
                     (mul_le_mul_of_nonneg_left hr_n (by positivity : 0 ≤ 10 * Q ^ 2 * U ^ 2 * Bu * G))
-                    hγ_nn) (resStateNorm_nonneg δ)
-                linarith
+                    hγ_nn) hnδ_nn
+                simp only [mul_one] at hA hB
+                exact add_le_add hA hB
         have h2_c : (1 - τ₂ ^ 2) * |dotProduct (g₁ - g₂) w₁| ≤
             (5 * r / (4 * Real.sqrt (L : ℝ))) * U * vecNorm (g₁ - g₂) := by
           calc _ ≤ 1 * (vecNorm (g₁ - g₂) * ((5 / 4) * (r / Real.sqrt (L : ℝ)) * U)) :=
@@ -2476,7 +2541,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
             _ = _ := by ring
         have h3_c : (1 - τ₂ ^ 2) * |dotProduct g₂ (w₁ - w₂)| ≤
             (4 * U * G) * resLayerNorm δ ℓ + (3 * Bu * G * γ) * nδ := by
-          have hr_n : (5 / 2) * r ≤ 3 := by linarith
+          have hr_n : (5 / 2) * r ≤ 3 := by linarith only [hr8]
           calc _ ≤ 1 * ((2 * G) * (2 * U * resLayerNorm δ ℓ +
                   (5 / 4) * (r / Real.sqrt (L : ℝ)) * Bu * nδ)) :=
                 mul_le_mul (one_sub_tanh_sq_le_one _)
@@ -2488,9 +2553,15 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 have hB := mul_le_mul_of_nonneg_right
                   (mul_le_mul_of_nonneg_right
                     (mul_le_mul_of_nonneg_right hr_n (by positivity : 0 ≤ Bu * G))
-                    hγ_nn) (resStateNorm_nonneg δ)
-                linarith
-        linarith
+                    hγ_nn) hnδ_nn
+                linarith only [hB, show ((5 / 2) * r) * (Bu * G) * γ * nδ =
+                  ((5 / 2) * r * Bu * G * γ) * nδ by ring,
+                  show 3 * (Bu * G) * γ * nδ = (3 * Bu * G * γ) * nδ by ring]
+        linarith only [htri, h1_c, h2_c, h3_c,
+          show (10 * Q * U ^ 3 * G) * resLayerNorm δ ℓ + (4 * U * G) * resLayerNorm δ ℓ =
+            (10 * Q * U ^ 3 + 4 * U) * G * resLayerNorm δ ℓ by ring,
+          show (10 * Q ^ 2 * U ^ 2 * Bu * G * γ) * nδ + (3 * Bu * G * γ) * nδ =
+            (10 * Q ^ 2 * U ^ 2 + 3) * Bu * G * γ * nδ by ring]
       have hc2_bd : |c₂| ≤ 3 * U * G * γ := by
         dsimp only [c₂]; rw [abs_mul, abs_of_nonneg (one_sub_tanh_sq_nonneg _)]
         calc _ ≤ 1 * ((2 * G) * ((5 / 4) * (r / Real.sqrt (L : ℝ)) * U)) :=
@@ -2498,8 +2569,11 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 ((abs_dotProduct_le _ _).trans
                   (mul_le_mul hg2_bd (hf2.2 ℓ).2.2.2.2 (vecNorm_nonneg _) (by positivity)))
                 (abs_nonneg _) (by norm_num)
-          _ = (5 / 2) * r * U * G * γ := by dsimp only [γ]; ring
-          _ ≤ _ := by nlinarith [mul_nonneg (mul_nonneg hU.le hGpos.le) hγ_nn]
+          _ = ((5 / 2) * r) * (U * G * γ) := by dsimp only [γ]; ring
+          _ ≤ 3 * (U * G * γ) :=
+              mul_le_mul_of_nonneg_right (by linarith only [hr8])
+                (mul_nonneg (mul_nonneg hU.le hGpos.le) hγ_nn)
+          _ = 3 * U * G * γ := by ring
       have htermB : vecNorm (γ • (c₁ • p₁ - c₂ • p₂)) ≤
           ((5 / 2) * Q ^ 2 * U ^ 2 * r / (L : ℝ)) * vecNorm (g₁ - g₂) +
           ((20 * Q ^ 3 * U ^ 4 + 20 * Q ^ 2 * U ^ 2) * G * γ) * resLayerNorm δ ℓ +
@@ -2537,15 +2611,30 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 (6 * Q ^ 2 * U * Bu * G * (γ * γ)) * nδ := by ring
             _ ≤ _ := by
                 rw [hγsq]
-                have hQle : Q ≤ Q ^ 2 := by nlinarith
-                have hγ2 : γ * γ ≤ γ := by nlinarith
+                have hQle : Q ≤ Q ^ 2 := by
+                  have := mul_le_mul_of_nonneg_left hQ1 hQpos.le; linarith only [this]
+                have hγ2 : γ * γ ≤ γ := by
+                  have := mul_le_mul_of_nonneg_right hγ_le1 hγ_nn; linarith only [this]
                 have h12 : 12 * Q * U ^ 2 * G * (1 / (L : ℝ)) ≤ 12 * Q ^ 2 * U ^ 2 * G * γ := by
                   rw [← hγsq]
-                  exact mul_le_mul (by nlinarith [mul_nonneg (sq_nonneg U) hGpos.le])
+                  have hcf := mul_le_mul_of_nonneg_right
+                    (mul_le_mul_of_nonneg_left hQle (by norm_num : (0 : ℝ) ≤ 12))
+                    (mul_nonneg (sq_nonneg U) hGpos.le)
+                  exact mul_le_mul (by linarith only [hcf,
+                      show 12 * Q * (U ^ 2 * G) = 12 * Q * U ^ 2 * G by ring,
+                      show 12 * Q ^ 2 * (U ^ 2 * G) = 12 * Q ^ 2 * U ^ 2 * G by ring])
                     hγ2 (by positivity) (by positivity)
                 have h12' := mul_le_mul_of_nonneg_right h12 (resLayerNorm_nonneg δ ℓ)
-                linarith
-        linarith
+                have heq_2 : 6 * Q ^ 2 * U * Bu * G * (1 / (L : ℝ)) =
+                    6 * Q ^ 2 * U * Bu * G / (L : ℝ) := by ring
+                rw [heq_2]; exact add_le_add h12' le_rfl
+        linarith only [htri, hb1, hb2,
+          show (20 * Q ^ 3 * U ^ 4 + 8 * Q ^ 2 * U ^ 2) * G * γ * resLayerNorm δ ℓ +
+               (12 * Q ^ 2 * U ^ 2 * G * γ) * resLayerNorm δ ℓ =
+               (20 * Q ^ 3 * U ^ 4 + 20 * Q ^ 2 * U ^ 2) * G * γ * resLayerNorm δ ℓ by ring,
+          show (20 * Q ^ 4 * U ^ 3 + 6 * Q ^ 2 * U) * Bu * G / (L : ℝ) * nδ +
+               (6 * Q ^ 2 * U * Bu * G / (L : ℝ)) * nδ =
+               (20 * Q ^ 4 * U ^ 3 + 12 * Q ^ 2 * U) * Bu * G / (L : ℝ) * nδ by ring]
       -- Combine `termA` and `termB`.
       have hrew_g : resAdjBack γ st₁ v ystar (k + 1) - resAdjBack γ st₂ v ystar (k + 1) =
           (g₁ - g₂) +
@@ -2563,25 +2652,51 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           (vecNorm_add_le _ _).trans (add_le_add (vecNorm_add_le _ _) le_rfl)
         rw [hrew_g]
         have hrk : r * d61Kappa M₀ nv / (L : ℝ) ≤ 1 / (4 * (L : ℝ)) := by
-          rw [div_le_div_iff₀ hLp (by positivity)]; nlinarith
+          rw [div_le_div_iff₀ hLp (by positivity)]; nlinarith only [hrK, hLp]
         have hcoef_g : (5 * r / (4 * (L : ℝ))) + ((5 / 2) * Q ^ 2 * U ^ 2 * r / (L : ℝ)) =
             r * d61Kappa M₀ nv / (L : ℝ) := by unfold d61Kappa; ring
-        have hQle : Q ≤ Q ^ 2 := by nlinarith
+        have hQle : Q ≤ Q ^ 2 := by
+          have := mul_le_mul_of_nonneg_left hQ1 hQpos.le; linarith only [this]
         have hcg1 : (5 * Q * U ^ 2 + 5) * G + (20 * Q ^ 3 * U ^ 4 + 20 * Q ^ 2 * U ^ 2) * G ≤ Cg1 := by
-          dsimp only [Cg1]; nlinarith [mul_nonneg (sq_nonneg U) hGpos.le]
+          dsimp only [Cg1]
+          have h5 := mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hQle (by norm_num : (0 : ℝ) ≤ 5))
+            (mul_nonneg (sq_nonneg U) hGpos.le)
+          linarith only [h5,
+            show 5 * Q * (U ^ 2 * G) = 5 * Q * U ^ 2 * G by ring,
+            show 5 * Q ^ 2 * (U ^ 2 * G) = 5 * Q ^ 2 * U ^ 2 * G by ring]
         have hcg2 : 5 * Q ^ 2 * U * Bu * G + (20 * Q ^ 4 * U ^ 3 + 12 * Q ^ 2 * U) * Bu * G = Cg2 := by
           dsimp only [Cg2]; ring
-        have := mul_le_mul_of_nonneg_right hrk (vecNorm_nonneg (g₁ - g₂))
-        have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hcg1 hγ_nn) (resLayerNorm_nonneg δ ℓ)
-        linarith [show 5 * Q ^ 2 * U * Bu * G / (L : ℝ) +
-          (20 * Q ^ 4 * U ^ 3 + 12 * Q ^ 2 * U) * Bu * G / (L : ℝ) = Cg2 / (L : ℝ) by
-            rw [← add_div, hcg2]]
+        have hg_le := mul_le_mul_of_nonneg_right hrk (vecNorm_nonneg (g₁ - g₂))
+        have hcg1_le := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hcg1 hγ_nn) (resLayerNorm_nonneg δ ℓ)
+        have hcg2_eq : 5 * Q ^ 2 * U * Bu * G / (L : ℝ) +
+            (20 * Q ^ 4 * U ^ 3 + 12 * Q ^ 2 * U) * Bu * G / (L : ℝ) = Cg2 / (L : ℝ) := by
+          rw [← add_div, hcg2]
+        calc vecNorm ((g₁ - g₂) + _ + _)
+            ≤ vecNorm (g₁ - g₂) +
+              ((5 * r / (4 * (L : ℝ))) * vecNorm (g₁ - g₂) +
+                ((5 * Q * U ^ 2 + 5) * G * γ) * resLayerNorm δ ℓ +
+                (5 * Q ^ 2 * U * Bu * G / (L : ℝ)) * nδ) +
+              (((5 / 2) * Q ^ 2 * U ^ 2 * r / (L : ℝ)) * vecNorm (g₁ - g₂) +
+                ((20 * Q ^ 3 * U ^ 4 + 20 * Q ^ 2 * U ^ 2) * G * γ) * resLayerNorm δ ℓ +
+                ((20 * Q ^ 4 * U ^ 3 + 12 * Q ^ 2 * U) * Bu * G / (L : ℝ)) * nδ) :=
+              htri.trans (add_le_add (add_le_add le_rfl htermA) htermB)
+          _ = vecNorm (g₁ - g₂) +
+              ((5 * r / (4 * (L : ℝ))) + ((5 / 2) * Q ^ 2 * U ^ 2 * r / (L : ℝ))) * vecNorm (g₁ - g₂) +
+              ((5 * Q * U ^ 2 + 5) * G + (20 * Q ^ 3 * U ^ 4 + 20 * Q ^ 2 * U ^ 2) * G) * γ *
+                resLayerNorm δ ℓ +
+              (5 * Q ^ 2 * U * Bu * G / (L : ℝ) +
+                (20 * Q ^ 4 * U ^ 3 + 12 * Q ^ 2 * U) * Bu * G / (L : ℝ)) * nδ := by ring
+          _ ≤ (1 + 1 / (4 * (L : ℝ))) * vecNorm (g₁ - g₂) +
+              Cg1 * γ * resLayerNorm δ ℓ + (Cg2 / (L : ℝ)) * nδ := by
+              rw [hcoef_g, hcg2_eq]; linarith only [hg_le, hcg1_le]
       have hfilt : Finset.univ.filter (fun j : Fin L => L - (k + 1) ≤ j.val) =
           insert ℓ (Finset.univ.filter (fun j : Fin L => L - k ≤ j.val)) := by
         ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, ℓ,
           Fin.ext_iff]; omega
       have hnm : ℓ ∉ Finset.univ.filter (fun j : Fin L => L - k ≤ j.val) := by simp [ℓ]; omega
-      have hpow1 : (1 : ℝ) ≤ (1 + 1 / (4 * (L : ℝ))) ^ (k + 1) := one_le_pow₀ (by positivity)
+      have hpow1 : (1 : ℝ) ≤ (1 + 1 / (4 * (L : ℝ))) ^ (k + 1) :=
+        one_le_pow₀ (by linarith only [div_nonneg (by norm_num : (0 : ℝ) ≤ 1) (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) hLp.le)])
       have hCg1_nn : 0 ≤ Cg1 := by dsimp only [Cg1]; positivity
       have hCg2_nn : 0 ≤ Cg2 := by dsimp only [Cg2]; positivity
       rw [hfilt, Finset.sum_insert hnm]
@@ -2600,7 +2715,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
             rw [← mul_assoc, ← pow_succ']
             exact add_le_add le_rfl (mul_le_mul_of_nonneg_right hpow1
               (add_nonneg (mul_nonneg (mul_nonneg hCg1_nn hγ_nn) (resLayerNorm_nonneg δ ℓ))
-                (mul_nonneg (div_nonneg hCg2_nn hLp.le) (resStateNorm_nonneg δ)))) _
+                (mul_nonneg (div_nonneg hCg2_nn hLp.le) (resStateNorm_nonneg δ))))
         _ = _ := by push_cast; ring
   have hadj_bd : ∀ m : ℕ, m ≤ L → vecNorm (resAdj γ st₁ v ystar m - resAdj γ st₂ v ystar m) ≤ Bg * nδ := by
     intro m hm
@@ -2681,25 +2796,28 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
       linarith
     have hw_d : vecNorm (w₁ - w₂) ≤ (2 * U + 2 * Bu) * nδ := by
       have hr1 : (5 / 4) * (r / Real.sqrt (L : ℝ)) ≤ 2 := by
-        have := (div_le_self hr.le hsqL1).trans hr8; linarith
-      have := hw_diff ℓ
-      nlinarith [resStateNorm_nonneg δ]
+        have := (div_le_self hr.le hsqL1).trans hr8; linarith only [this]
+      have h1w := mul_le_mul_of_nonneg_left hdℓ_le (by positivity : 0 ≤ 2 * U)
+      have h2w := mul_le_mul hr1 hu_d (vecNorm_nonneg _) (by norm_num)
+      linarith only [hw_diff ℓ, h1w, h2w, show (2 * U) * nδ + 2 * (Bu * nδ) = (2 * U + 2 * Bu) * nδ by ring]
     have hw1_bd : vecNorm w₁ ≤ 2 * U := by
       have hr1 : (5 / 4) * (r / Real.sqrt (L : ℝ)) ≤ 2 := by
-        have := (div_le_self hr.le hsqL1).trans hr8; linarith
+        have := (div_le_self hr.le hsqL1).trans hr8; linarith only [this]
       exact (hf1.2 ℓ).2.2.2.2.trans (mul_le_mul_of_nonneg_right hr1 hU.le)
     have hw2_bd : vecNorm w₂ ≤ 2 * U := by
       have hr1 : (5 / 4) * (r / Real.sqrt (L : ℝ)) ≤ 2 := by
-        have := (div_le_self hr.le hsqL1).trans hr8; linarith
+        have := (div_le_self hr.le hsqL1).trans hr8; linarith only [this]
       exact (hf2.2 ℓ).2.2.2.2.trans (mul_le_mul_of_nonneg_right hr1 hU.le)
     have hq_d : vecNorm (q₁ - q₂) ≤ (U + Q * Bu) * nδ := by
-      have := (hmat_diff (st₁.WQ ℓ) (st₂.WQ ℓ) u₁ u₂ hu2_bd hm1.1).trans
-        (add_le_add (mul_le_mul_of_nonneg_right hdℓ.1 hU.le) le_rfl)
-      nlinarith [hQpos]
+      have hbase := (hmat_diff (st₁.WQ ℓ) (st₂.WQ ℓ) u₁ u₂ hu2_bd hm1.1).trans
+        (add_le_add (mul_le_mul_of_nonneg_right (hdℓ.1.trans hdℓ_le) hU.le)
+          (mul_le_mul_of_nonneg_left hu_d hQpos.le))
+      linarith only [hbase, show nδ * U + Q * (Bu * nδ) = (U + Q * Bu) * nδ by ring]
     have hk_d : vecNorm (kk₁ - kk₂) ≤ (U + Q * Bu) * nδ := by
-      have := (hmat_diff (st₁.WK ℓ) (st₂.WK ℓ) u₁ u₂ hu2_bd hm1.2.1).trans
-        (add_le_add (mul_le_mul_of_nonneg_right hdℓ.2.1 hU.le) le_rfl)
-      nlinarith [hQpos]
+      have hbase := (hmat_diff (st₁.WK ℓ) (st₂.WK ℓ) u₁ u₂ hu2_bd hm1.2.1).trans
+        (add_le_add (mul_le_mul_of_nonneg_right (hdℓ.2.1.trans hdℓ_le) hU.le)
+          (mul_le_mul_of_nonneg_left hu_d hQpos.le))
+      linarith only [hbase, show nδ * U + Q * (Bu * nδ) = (U + Q * Bu) * nδ by ring]
     have hc_d : |c₁ - c₂| ≤ Cc * nδ := by
       have hrew : c₁ - c₂ =
           ((1 - τ₁ ^ 2) - (1 - τ₂ ^ 2)) * dotProduct g₁ w₁ +
@@ -2725,33 +2843,33 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
                 ((abs_dotProduct_le _ _).trans (mul_le_mul hg1_bd hw1' (vecNorm_nonneg _) (by positivity)))
                 (abs_nonneg _) (by positivity)
           _ ≤ (2 * (2 * Q * U ^ 2 + 2 * Q ^ 2 * U * Bu) * nδ) * ((5 / 2) * U * G) := by
-              refine mul_le_mul ?_ (by ring_nf; linarith) (by positivity)
+              refine mul_le_mul ?_ (le_of_eq (by ring)) (by positivity)
                 (mul_nonneg (mul_nonneg (by norm_num) (add_nonneg (by positivity) (by positivity))) hnδ_nn)
-              have := hτ_diff ℓ
-              have := mul_le_mul_of_nonneg_left hdℓ_le (by positivity : 0 ≤ 2 * Q * U ^ 2)
-              have := mul_le_mul_of_nonneg_left hu_d (by positivity : 0 ≤ 2 * Q ^ 2 * U)
-              linarith
+              have hbase := hτ_diff ℓ
+              have h1t := mul_le_mul_of_nonneg_left hdℓ_le (by positivity : 0 ≤ 2 * Q * U ^ 2)
+              have h2t := mul_le_mul_of_nonneg_left hu_d (by positivity : 0 ≤ 2 * Q ^ 2 * U)
+              linarith only [hbase, h1t, h2t,
+                show 2 * ((2 * Q * U ^ 2) * nδ + (2 * Q ^ 2 * U) * (Bu * nδ)) =
+                  2 * (2 * Q * U ^ 2 + 2 * Q ^ 2 * U * Bu) * nδ by ring]
           _ = _ := by ring
       have h2_c : (1 - τ₂ ^ 2) * |dotProduct (g₁ - g₂) w₁| ≤ 2 * U * Bg * nδ :=
         (mul_le_mul (one_sub_tanh_sq_le_one _)
           ((abs_dotProduct_le _ _).trans (mul_le_mul hg_d hw1_bd (vecNorm_nonneg _) (mul_nonneg hBg_nn hnδ_nn)))
-          (abs_nonneg _) (by norm_num)).trans (by ring_nf; linarith)
-      have h3_c : (1 - τ₂ ^ 2) * |dotProduct g₂ (w₁ - w₂)| ≤ (4 * U + 4 * Bu) * G * nδ :=
-        (mul_le_mul (one_sub_tanh_sq_le_one _)
-          ((abs_dotProduct_le _ _).trans (mul_le_mul hg2_bd hw_d (vecNorm_nonneg _) (by positivity)))
-          (abs_nonneg _) (by norm_num)).trans (by ring_nf; linarith)
-      have : (10 * Q * U ^ 3 + 10 * Q ^ 2 * U ^ 2 * Bu) * G + 2 * U * Bg + (4 * U + 4 * Bu) * G =
-          Cc + Bu * G := by dsimp only [Cc]; ring
-      -- Tighten `h3_c` using `hw1_bd'` (`3 * Bu` instead of `4 * Bu`):
+          (abs_nonneg _) (by norm_num)).trans_eq (by ring)
       have hw_d' : vecNorm (w₁ - w₂) ≤ (2 * U + Bu) * nδ := by
         have hr1 : (5 / 4) * (r / Real.sqrt (L : ℝ)) ≤ 1 := by
-          have := (div_le_self hr.le hsqL1).trans hr8; linarith
-        have := hw_diff ℓ; nlinarith [resStateNorm_nonneg δ]
+          have := (div_le_self hr.le hsqL1).trans hr8; linarith only [this]
+        have h1w := mul_le_mul_of_nonneg_left hdℓ_le (by positivity : 0 ≤ 2 * U)
+        have h2w := mul_le_mul hr1 hu_d (vecNorm_nonneg _) (by norm_num)
+        linarith only [hw_diff ℓ, h1w, h2w, show (2 * U) * nδ + 1 * (Bu * nδ) = (2 * U + Bu) * nδ by ring]
       have h3_c' : (1 - τ₂ ^ 2) * |dotProduct g₂ (w₁ - w₂)| ≤ (4 * U + 2 * Bu) * G * nδ :=
         (mul_le_mul (one_sub_tanh_sq_le_one _)
           ((abs_dotProduct_le _ _).trans (mul_le_mul hg2_bd hw_d' (vecNorm_nonneg _) (by positivity)))
-          (abs_nonneg _) (by norm_num)).trans (by ring_nf; linarith)
-      dsimp only [Cc]; nlinarith [mul_nonneg (mul_nonneg hBu_pos.le hGpos.le) (resStateNorm_nonneg δ)]
+          (abs_nonneg _) (by norm_num)).trans_eq (by ring)
+      have hbu_nn : 0 ≤ Bu * G * nδ := mul_nonneg (mul_nonneg hBu_pos.le hGpos.le) hnδ_nn
+      linarith only [htri, h1_c, h2_c, h3_c', hbu_nn,
+        show (10 * Q * U ^ 3 + 10 * Q ^ 2 * U ^ 2 * Bu) * G * nδ + 2 * U * Bg * nδ +
+          (4 * U + 2 * Bu) * G * nδ + Bu * G * nδ = Cc * nδ by dsimp only [Cc]; ring]
     have hc2_bd : |c₂| ≤ 3 * U * G := by
       dsimp only [c₂]; rw [abs_mul, abs_of_nonneg (one_sub_tanh_sq_nonneg _)]
       have hr1 : (5 / 4) * (r / Real.sqrt (L : ℝ)) ≤ 3 / 2 := by
@@ -2793,8 +2911,14 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         (by rw [matFrob_outer]; calc _ ≤ (Q * U) * U := mul_le_mul (hf1.2 ℓ).2.2.2.1 hu1_bd (vecNorm_nonneg _) (by positivity)
           _ = Q * U ^ 2 := by ring)
         ((houter_d kk₁ kk₂ u₁ u₂ (Q * U) U ((U + Q * Bu) * nδ) (Bu * nδ)
-          (hf1.2 ℓ).2.2.2.1 hu2_bd hk_d hu_d).trans (by ring_nf; linarith))
-        (by dsimp only [Cp]; nlinarith [resStateNorm_nonneg δ])
+          (hf1.2 ℓ).2.2.2.1 hu2_bd hk_d hu_d).trans_eq (by ring))
+        ((le_of_eq (by ring)).trans (mul_le_mul_of_nonneg_right (by
+          dsimp only [Cp]
+          have hnn1 : 0 ≤ (5 * Q * U ^ 3 + 5 * Q ^ 2 * U ^ 2 * Bu + 3 * U + 3 * Bu) * G := mul_nonneg (by linarith only [mul_nonneg hQpos.le (pow_nonneg hU.le 3), mul_nonneg (mul_nonneg (sq_nonneg Q) (sq_nonneg U)) hBu_pos.le, hU.le, hBu_pos.le]) hGpos.le
+          have hnn2 : 0 ≤ 2 * Bg * U := mul_nonneg (mul_nonneg (by norm_num) hBg_nn) hU.le
+          linarith only [hnn1, hnn2,
+            show Cc * (Q * U ^ 2) + 3 * U * G * (Q * U * Bu + (U + Q * Bu) * U) =
+              Cc * Q * U ^ 2 + 3 * U * G * (U + Q * Bu) * U + 3 * U * G * Q * U * Bu by ring]) hnδ_nn))
     -- `WK`
     have hWK_d : matFrob ((resMatGrad γ st₁ v ystar - resMatGrad γ st₂ v ystar).WK ℓ) ≤ Cp * γ * nδ := by
       simp only [ResMatState.sub_WK, resMatGrad, ← smul_sub, ← mul_sub]
@@ -2804,8 +2928,14 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         (by rw [matFrob_outer]; calc _ ≤ (Q * U) * U := mul_le_mul (hf1.2 ℓ).2.2.1 hu1_bd (vecNorm_nonneg _) (by positivity)
           _ = Q * U ^ 2 := by ring)
         ((houter_d q₁ q₂ u₁ u₂ (Q * U) U ((U + Q * Bu) * nδ) (Bu * nδ)
-          (hf1.2 ℓ).2.2.1 hu2_bd hq_d hu_d).trans (by ring_nf; linarith))
-        (by dsimp only [Cp]; nlinarith [resStateNorm_nonneg δ])
+          (hf1.2 ℓ).2.2.1 hu2_bd hq_d hu_d).trans_eq (by ring))
+        ((le_of_eq (by ring)).trans (mul_le_mul_of_nonneg_right (by
+          dsimp only [Cp]
+          have hnn1 : 0 ≤ (5 * Q * U ^ 3 + 5 * Q ^ 2 * U ^ 2 * Bu + 3 * U + 3 * Bu) * G := mul_nonneg (by linarith only [mul_nonneg hQpos.le (pow_nonneg hU.le 3), mul_nonneg (mul_nonneg (sq_nonneg Q) (sq_nonneg U)) hBu_pos.le, hU.le, hBu_pos.le]) hGpos.le
+          have hnn2 : 0 ≤ 2 * Bg * U := mul_nonneg (mul_nonneg (by norm_num) hBg_nn) hU.le
+          linarith only [hnn1, hnn2,
+            show Cc * (Q * U ^ 2) + 3 * U * G * (Q * U * Bu + (U + Q * Bu) * U) =
+              Cc * Q * U ^ 2 + 3 * U * G * (U + Q * Bu) * U + 3 * U * G * Q * U * Bu by ring]) hnδ_nn))
     -- `WV`
     have hWV_d : matFrob ((resMatGrad γ st₁ v ystar - resMatGrad γ st₂ v ystar).WV ℓ) ≤ Cp * γ * nδ := by
       have hm1g_bd : vecNorm ((1 + st₁.WM ℓ)ᵀ.mulVec g₁) ≤ (5 / 2) * G := by
@@ -2813,7 +2943,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         rw [ht]
         exact (vecNorm_one_add_mulVec_le _ _).trans (by
           rw [matFrob_transpose]
-          exact (mul_le_mul hm1.2.2.2.2.1 hg1_bd (vecNorm_nonneg _) (by norm_num)).trans (by linarith))
+          exact (mul_le_mul hm1.2.2.2.2.1 hg1_bd (vecNorm_nonneg _) (by norm_num)).trans_eq (by ring))
       have hmg_d : vecNorm ((1 + st₁.WM ℓ)ᵀ.mulVec g₁ - (1 + st₂.WM ℓ)ᵀ.mulVec g₂) ≤
           (2 * G + (5 / 4) * Bg) * nδ := by
         have hMsub : (1 + st₁.WM ℓ)ᵀ - (1 + st₂.WM ℓ)ᵀ = (st₁.WM ℓ - st₂.WM ℓ)ᵀ := by ext i j; simp
@@ -2826,14 +2956,16 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
           (vecNorm_mulVec_le _ _).trans (by
             rw [matFrob_transpose]
             exact (mul_le_mul (hdℓ.2.2.2.trans hdℓ_le) hg2_bd (vecNorm_nonneg _)
-              (resStateNorm_nonneg δ)).trans (by ring_nf; linarith))
+              (resStateNorm_nonneg δ)).trans_eq (by ring))
         have hp2 : vecNorm ((1 + st₁.WM ℓ)ᵀ.mulVec (g₁ - g₂)) ≤ (5 / 4) * Bg * nδ := by
           rw [ht]
           exact (vecNorm_one_add_mulVec_le _ _).trans (by
             rw [matFrob_transpose]
-            exact (mul_le_mul hm1.2.2.2.2.1 hg_d (vecNorm_nonneg _) (by norm_num)).trans
-              (by ring_nf; linarith))
-        linarith [vecNorm_add_le ((st₁.WM ℓ - st₂.WM ℓ)ᵀ.mulVec g₂) ((1 + st₁.WM ℓ)ᵀ.mulVec (g₁ - g₂))]
+            exact (mul_le_mul hm1.2.2.2.2.1 hg_d (vecNorm_nonneg _) (by norm_num)).trans_eq
+              (by ring))
+        have ht' := vecNorm_add_le ((st₁.WM ℓ - st₂.WM ℓ)ᵀ.mulVec g₂) ((1 + st₁.WM ℓ)ᵀ.mulVec (g₁ - g₂))
+        linarith only [ht', hp1, hp2,
+          show 2 * G * nδ + (5 / 4) * Bg * nδ = (2 * G + (5 / 4) * Bg) * nδ by ring]
       simp only [ResMatState.sub_WV, resMatGrad, ← smul_sub, ← mul_sub]
       rw [← smul_smul]
       exact hsc_d τ₁ τ₂
@@ -2843,19 +2975,32 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         ((5 / 2) * G * U) 1 hτ_d (abs_tanh_le_one _)
         (by rw [matFrob_outer]; exact mul_le_mul hm1g_bd hu1_bd (vecNorm_nonneg _) (by positivity))
         ((houter_d _ _ u₁ u₂ ((5 / 2) * G) U ((2 * G + (5 / 4) * Bg) * nδ) (Bu * nδ)
-          hm1g_bd hu2_bd hmg_d hu_d).trans (by ring_nf; linarith))
-        (by dsimp only [Cp]; nlinarith [mul_nonneg hGpos.le hU.le, mul_nonneg hGpos.le hBu_pos.le,
-          mul_nonneg hBg_nn hU.le, resStateNorm_nonneg δ])
+          hm1g_bd hu2_bd hmg_d hu_d).trans_eq (by ring))
+        ((le_of_eq (by ring)).trans (mul_le_mul_of_nonneg_right (by
+          dsimp only [Cp]
+          have hnn_rest : 0 ≤ Cc * Q * U ^ 2 + 3 * U * G * (U + Q * Bu) * U +
+              3 * U * G * Q * U * Bu := add_nonneg (add_nonneg (mul_nonneg (mul_nonneg hCc_nn hQpos.le) (sq_nonneg U)) (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hU.le) hGpos.le) (add_nonneg hU.le (mul_nonneg hQpos.le hBu_pos.le))) hU.le)) (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hU.le) hGpos.le) hQpos.le) hU.le) hBu_pos.le)
+          have hnn1 : 0 ≤ U * G := mul_nonneg hU.le hGpos.le
+          have hnn2 : 0 ≤ Bu * G := mul_nonneg hBu_pos.le hGpos.le
+          have hnn3 : 0 ≤ Bg * U := mul_nonneg hBg_nn hU.le
+          linarith only [hnn_rest, hnn1, hnn2, hnn3,
+            show (2 * Q * U ^ 2 + 2 * Q ^ 2 * U * Bu) * ((5 / 2) * G * U) +
+              1 * ((5 / 2) * G * Bu + (2 * G + (5 / 4) * Bg) * U) =
+              (5 * Q * U ^ 3 + 5 * Q ^ 2 * U ^ 2 * Bu) * G + 2 * (U * G) +
+                (5 / 2) * (Bu * G) + (5 / 4) * (Bg * U) by ring,
+            show (5 * Q * U ^ 3 + 5 * Q ^ 2 * U ^ 2 * Bu + 3 * U + 3 * Bu) * G + 2 * Bg * U =
+              (5 * Q * U ^ 3 + 5 * Q ^ 2 * U ^ 2 * Bu) * G + 3 * (U * G) +
+                3 * (Bu * G) + 2 * (Bg * U) by ring]) hnδ_nn))
     -- `WM`
     have hWM_d : matFrob ((resMatGrad γ st₁ v ystar - resMatGrad γ st₂ v ystar).WM ℓ) ≤ Cp * γ * nδ := by
       have hvu1_bd : vecNorm ((st₁.WV ℓ).mulVec u₁) ≤ U :=
         (vecNorm_mulVec_le _ _).trans
-          (mul_le_mul ((hm1.2.2.1.trans (div_le_self hr.le hsqL1)).trans (by linarith)) hu1_bd
-            (vecNorm_nonneg _) (by norm_num)).trans (by linarith)
+          ((mul_le_mul ((hm1.2.2.1.trans (div_le_self hr.le hsqL1)).trans (by linarith only [hr8])) hu1_bd
+            (vecNorm_nonneg _) (by norm_num)).trans_eq (one_mul U))
       have hvu2_bd : vecNorm ((st₂.WV ℓ).mulVec u₂) ≤ U :=
         (vecNorm_mulVec_le _ _).trans
-          (mul_le_mul ((hm2.2.2.1.trans (div_le_self hr.le hsqL1)).trans (by linarith)) hu2_bd
-            (vecNorm_nonneg _) (by norm_num)).trans (by linarith)
+          ((mul_le_mul ((hm2.2.2.1.trans (div_le_self hr.le hsqL1)).trans (by linarith only [hr8])) hu2_bd
+            (vecNorm_nonneg _) (by norm_num)).trans_eq (one_mul U))
       have hvu_d : vecNorm ((st₁.WV ℓ).mulVec u₁ - (st₂.WV ℓ).mulVec u₂) ≤ (U + Bu) * nδ := by
         have hrew : (st₁.WV ℓ).mulVec u₁ - (st₂.WV ℓ).mulVec u₂ =
             (st₁.WV ℓ).mulVec (u₁ - u₂) + (st₁.WV ℓ - st₂.WV ℓ).mulVec u₂ := by
@@ -2878,9 +3023,24 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
         (2 * G * U) 1 hτ_d (abs_tanh_le_one _)
         (by rw [matFrob_outer]; exact mul_le_mul hg1_bd hvu1_bd (vecNorm_nonneg _) (by positivity))
         ((houter_d g₁ g₂ _ _ (2 * G) U (Bg * nδ) ((U + Bu) * nδ)
-          hg1_bd hvu2_bd hg_d hvu_d).trans (by ring_nf; linarith))
-        (by dsimp only [Cp]; nlinarith [mul_nonneg hGpos.le hU.le, mul_nonneg hGpos.le hBu_pos.le,
-          mul_nonneg hBg_nn hU.le, resStateNorm_nonneg δ])
+          hg1_bd hvu2_bd hg_d hvu_d).trans_eq (by ring))
+        ((le_of_eq (by ring)).trans (mul_le_mul_of_nonneg_right (by
+          dsimp only [Cp]
+          have hnn_rest : 0 ≤ Cc * Q * U ^ 2 + 3 * U * G * (U + Q * Bu) * U +
+              3 * U * G * Q * U * Bu := add_nonneg (add_nonneg (mul_nonneg (mul_nonneg hCc_nn hQpos.le) (sq_nonneg U)) (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hU.le) hGpos.le) (add_nonneg hU.le (mul_nonneg hQpos.le hBu_pos.le))) hU.le)) (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hU.le) hGpos.le) hQpos.le) hU.le) hBu_pos.le)
+          have hnn0 : 0 ≤ Q * U ^ 3 * G := mul_nonneg (mul_nonneg hQpos.le (pow_nonneg hU.le 3)) hGpos.le
+          have hnn0' : 0 ≤ Q ^ 2 * U ^ 2 * Bu * G := mul_nonneg (mul_nonneg (mul_nonneg (sq_nonneg Q) (sq_nonneg U)) hBu_pos.le) hGpos.le
+          have hnn1 : 0 ≤ U * G := mul_nonneg hU.le hGpos.le
+          have hnn2 : 0 ≤ Bu * G := mul_nonneg hBu_pos.le hGpos.le
+          have hnn3 : 0 ≤ Bg * U := mul_nonneg hBg_nn hU.le
+          linarith only [hnn_rest, hnn0, hnn0', hnn1, hnn2, hnn3,
+            show (2 * Q * U ^ 2 + 2 * Q ^ 2 * U * Bu) * (2 * G * U) +
+              1 * (2 * G * (U + Bu) + Bg * U) =
+              4 * (Q * U ^ 3 * G) + 4 * (Q ^ 2 * U ^ 2 * Bu * G) +
+                2 * (U * G) + 2 * (Bu * G) + Bg * U by ring,
+            show (5 * Q * U ^ 3 + 5 * Q ^ 2 * U ^ 2 * Bu + 3 * U + 3 * Bu) * G + 2 * Bg * U =
+              5 * (Q * U ^ 3 * G) + 5 * (Q ^ 2 * U ^ 2 * Bu * G) +
+                3 * (U * G) + 3 * (Bu * G) + 2 * (Bg * U) by ring]) hnδ_nn))
     have hsq : ∀ M : Matrix (Fin d) (Fin d) ℝ, matFrob M ≤ Cp * γ * nδ →
         matFrobSq M ≤ (Cp * γ * nδ) ^ 2 := fun M hM' => by
       rw [← matFrob_sq]; exact pow_le_pow_left₀ (matFrob_nonneg _) hM' 2
@@ -2903,7 +3063,7 @@ theorem resMatGrad_lipschitz_on_ball {L d : ℕ} (hL : 0 < L)
     have : 0 < d61Lsm M₀ nv := (d61_consts_pos hβ hM hnv).2.2.2.2.2.2.2.2.2.2.1
     exact mul_nonneg this.le (resStateNorm_nonneg δ)
   rw [← resStateNorm_sq] at hsq_all
-  nlinarith [resStateNorm_nonneg (resMatGrad γ st₁ v ystar - resMatGrad γ st₂ v ystar)]
+  exact le_of_sq_le_sq hsq_all hrhs_nn
 
 /-- Exact smoothness descent lemma along the straight segment `st₁ → st₁ - η • grad st₁` inside
 `InResBall st₀ r`. -/
@@ -3112,7 +3272,7 @@ theorem resMatGD_zero_init_global_linear_conv {K L d : ℕ} (hK : 0 < K) (hL : 0
       -- Step A: show `traj (t + 1) ∈ InResBall st₀ r` by summing step norms over `k ∈ range (t + 1)`.
       have hsum_step : ∀ (sel : ResMatState L d → Fin L → Matrix (Fin d) (Fin d) ℝ)
           (hlin_sub : ∀ a b ℓ, sel (a - b) ℓ = sel a ℓ - sel b ℓ)
-          (hlin_sm : ∀ c a ℓ, sel (c • a) ℓ = c • sel a ℓ)
+          (hlin_sm : ∀ (c : ℝ) a ℓ, sel (c • a) ℓ = c • sel a ℓ)
           (hgrad_le : ∀ k ≤ t, ∀ ℓ,
             matFrob (sel (resMatGrad γ (traj k) v ystar) ℓ) ≤
               (d61Call M₀ (vecNorm v) / Real.sqrt (L : ℝ)) *
@@ -3369,7 +3529,7 @@ theorem d61_multilayer_res_attn_mlp_witness :
     exact ⟨hc.2.1, hc.2.2⟩
   refine ⟨⟨hδ_pos, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
   · simp [dotProduct, v, ystar, Fin.sum_univ_two]
-  · simp only [vecNormSq, dotProduct, ystar, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; nlinarith
+  · simp only [vecNormSq, dotProduct, ystar, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]; nlinarith
   · intro η h1 h2; simpa using hconv 2 (by decide) η h1 h2
   · intro η h1 h2; simpa using hconv 3 (by decide) η h1 h2
   · have ht := d60_matNet_multi_zero_WV_trap (by decide : 0 < 2) hs 2
