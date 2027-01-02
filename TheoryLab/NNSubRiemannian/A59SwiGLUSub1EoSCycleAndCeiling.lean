@@ -91,7 +91,7 @@ private lemma exp_neg_and_mul_bounds_ge2 {s : ℝ} (hs : 2 ≤ s) :
   · rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos s)]
     linarith
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 1600000 in
 /-- **All-`s ≥ 2` Two-Sided `Θ(1 / s³)` Sub-`1` 2D Coupled-Hessian EoS Ceiling (`FULL_TARGET`)**:
 Along the optimal readout ridge `c* = √(condSelOptU s)`, for ALL `s ≥ 2`, `H_ss(c*, s) > 0` and
 the true 2D coupled-Hessian EoS threshold satisfies:
@@ -337,16 +337,17 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
       have hsimpl : (1 / (4 * s ^ 2 * g ^ 2 * (1 + e ^ 2))) *
           (g ^ 2 * (((1 + e) / s) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + e ^ 2 * (1 + e) * (s - 2))) * s ^ 3 =
           (1 / (4 * (1 + e ^ 2))) * ((1 + e) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + s * (s - 2) * e ^ 2 * (1 + e)) := by
-        field_simp [hs_pos.ne', hg_pos.ne', (show 1 + e ^ 2 ≠ 0 by positivity)]; ring
+        field_simp [hs_pos.ne', hg_pos.ne', (show 1 + e ^ 2 ≠ 0 by positivity)]
       rw [hsimpl]
       have hss2 : s * (s - 2) * e ^ 2 ≤ (s * e) ^ 2 := by
         have hdiff : (s * e) ^ 2 - s * (s - 2) * e ^ 2 = 2 * s * e ^ 2 := by ring
-        linarith only [hdiff, mul_nonneg (show 0 ≤ 2 * s by positivity) (sq_nonneg e)]
+        have hnn : 0 ≤ 2 * s * e ^ 2 := by positivity
+        linarith only [hdiff, hnn]
       have hfac : 1 / (4 * (1 + e ^ 2)) ≤ (1 / 4 : ℝ) := by
         rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith only [sq_nonneg e]
       have hbr_le : (1 + e) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + s * (s - 2) * e ^ 2 * (1 + e) ≤
-          (1 + e) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + (s * e) ^ 2 * (1 + e) := by
-        linarith only [mul_le_mul_of_nonneg_right hss2 (show 0 ≤ 1 + e by positivity)]
+          (1 + e) * ((1 + s * e) ^ 2 + (s * e) ^ 2) + (s * e) ^ 2 * (1 + e) :=
+        add_le_add_left (mul_le_mul_of_nonneg_right hss2 (by positivity)) _
       exact mul_le_mul hfac hbr_le (by
         have hs2 : 0 ≤ s - 2 := by linarith only [hs]
         positivity) (by norm_num)
@@ -361,18 +362,19 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
     have hstep := mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left hsum_ub (show 0 ≤ 1 / (4 * s ^ 2 * g ^ 2 * (1 + e ^ 2)) by positivity))
       hs3_pos.le
-    linarith only [hstep, h1, hnum_le]
+    have hval : (1 / 4 : ℝ) * ((8 / 7) * ((9 / 7) ^ 2 + (2 / 7) ^ 2) + (2 / 7) ^ 2 * (8 / 7)) = 178 / 343 := by norm_num
+    linarith only [hstep, h1, hnum_le, hval]
   -- 3. Combine upper and lower bounds on (2 / lmax) * silu s = a / lmax
   have hlower : 1 - 1 / s ^ 3 < a / lmax := by
     have hlm_ub : lmax ≤ a + d + b ^ 2 / a := by
       rcases le_or_gt (a + d) lmax with hge | hlt
-      · have : lmax - a = b ^ 2 / (lmax - d) := by
-          field_simp [(show lmax - d ≠ 0 by linarith)]; linarith [hchar]
-        have : b ^ 2 / (lmax - d) ≤ b ^ 2 / a :=
-          div_le_div_of_nonneg_left (sq_nonneg b) ha_pos (by linarith)
-        linarith
-      · have : 0 ≤ b ^ 2 / a := by positivity
-        linarith
+      · have h1 : lmax - a = b ^ 2 / (lmax - d) := by
+          field_simp [(show lmax - d ≠ 0 by linarith only [hge, ha_pos])]; linarith only [hchar]
+        have h2 : b ^ 2 / (lmax - d) ≤ b ^ 2 / a :=
+          div_le_div_of_nonneg_left (sq_nonneg b) ha_pos (by linarith only [hge])
+        linarith only [h1, h2]
+      · have hnn : 0 ≤ b ^ 2 / a := by positivity
+        linarith only [hlt, hnn]
     have hratio_ub : lmax / a < 1 + 1 / s ^ 3 := by
       have h1 : lmax / a ≤ 1 + d / a + u := by
         rw [div_le_iff₀ ha_pos]
@@ -441,9 +443,9 @@ theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
         linarith only [h]
       have hB : 1 / (5 * s ^ 3) < (5 / 6 : ℝ) * (49 / (200 * s ^ 3)) := by
         rw [show (5 / 6 : ℝ) * (49 / (200 * s ^ 3)) = 49 / (240 * s ^ 3) by ring]
-        rw [div_lt_div_iff₀ (by positivity) (by positivity)]; linarith
-      linarith [hA, hB]
-    linarith [h1, h2, h3]
+        rw [div_lt_div_iff₀ (by positivity) (by positivity)]; linarith only [hs3_pos]
+      linarith only [hA, hB, hu_lb]
+    linarith only [h1, h2, h3]
   exact ⟨hd_pos, by rwa [hratio_eq], by rwa [hratio_eq]⟩
 
 /-! ### 2. Degree-9 `exp (-s)` Enclosure Around `s = 3` & Negative-`siluDeriv2` Helper -/
