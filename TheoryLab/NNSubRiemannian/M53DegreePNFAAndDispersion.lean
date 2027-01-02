@@ -509,8 +509,17 @@ theorem quad_orth_dynamic_nfa_decay {m d N : ℕ}
       by_cases h : j₁ = j₂
       · subst h
         simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply_eq]
-        have hd := hdec j₁; unfold degImb at hd; push_cast at hd
-        nlinarith [hd]
+        have hd := hdec j₁
+        have h2a : 2 * a t j₁ ^ 2 - ∑ k : Fin d, W t j₁ k ^ 2 =
+            -Real.exp (-2 * lam * t) * degImb 2 (a 0) (W 0) j₁ := by
+          unfold degImb at hd ⊢; push_cast at hd ⊢; linarith
+        calc 2 * ((a t j₁ * ∑ k : Fin d, W t j₁ k ^ 2) * a t j₁) -
+              (∑ k : Fin d, W t j₁ k ^ 2) * ∑ k : Fin d, W t j₁ k ^ 2
+            = (2 * a t j₁ ^ 2 - ∑ k : Fin d, W t j₁ k ^ 2) * ∑ k : Fin d, W t j₁ k ^ 2 := by ring
+          _ = (-Real.exp (-2 * lam * t) * degImb 2 (a 0) (W 0) j₁) * ∑ k : Fin d, W t j₁ k ^ 2 := by
+              rw [h2a]
+          _ = -Real.exp (-2 * lam * t) * (degImb 2 (a 0) (W 0) j₁ * ∑ k : Fin d, W t j₁ k ^ 2) := by
+              ring
       · simp [Matrix.diagonal_apply_ne _ h]
     rw [hmid, Matrix.mul_smul, Matrix.smul_mul]
   refine ⟨hmat_eq, ?_⟩
@@ -764,7 +773,7 @@ private lemma pi_prod_integral_m53 {k : ℕ} (f : Fin k → ℝ → ℝ) (hf : �
         (fun p : ℝ × (Fin k → ℝ) => f 0 p.1 * ∏ i : Fin k, f i.succ (p.2 i))).trans
         (by
           rw [Measure.volume_eq_prod,
-            MeasureTheory.integral_prod_mul (f 0) (fun y => ∏ i : Fin k, f i.succ y),
+            MeasureTheory.integral_prod_mul (f 0) (fun y : Fin k → ℝ => ∏ i : Fin k, f i.succ (y i)),
             hrest.2, Fin.prod_univ_succ])
 
 /-- Exact coordinate even moment `∫ (z 0)^{2k} ∂stdGaussMeasure d = (2k - 1)!!` (`1 ≤ d`). -/
@@ -991,7 +1000,7 @@ theorem m53_degree_p_nfa_witness :
     have hms : (Wᵀ * Matrix.diagonal a * W) * (Wᵀ * Matrix.diagonal a * W) =
         ![![1, 1], ![1, 2]] := by
       ext i j; fin_cases i <;> fin_cases j <;>
-        simp [W, a, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two] <;> norm_num
+        simp [W, a, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two]; norm_num
     have hm1 : featGram W * featGram W = ![![5, 3], ![3, 2]] := by
       ext i j; fin_cases i <;> fin_cases j <;>
         simp [W, featGram, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
