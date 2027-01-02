@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4b1f26c`, committed `2027-01-02 04:29:51 +0000`)
-- **Generated**: `2027-01-02 04:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 366 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `366` Lean files (`394,114` lines), **`2698`** public `theorem` declarations, **`1977`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=58 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0302eec`, committed `2027-01-02 05:25:43 +0000`)
+- **Generated**: `2027-01-02 05:32 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 367 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `367` Lean files (`395,467` lines), **`2701`** public `theorem` declarations, **`1981`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=95
 
 ---
-## All 273 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 274 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (58 modules) ===
+## === Pillar `A` (59 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -10432,6 +10432,60 @@ theorem a58_swiglu_phase0_to_eos_witness :
       (63 / 64 : ℝ) < (1 / 8 : ℝ) * silu ((condSelGDStep (1 / 8))^[T] (1 / 100, 0)).2 ∧
       (∀ t < T, condSelGradS ((condSelGDStep (1 / 8))^[t] (1 / 100, 0)).1
           ((condSelGDStep (1 / 8))^[t] (1 / 100, 0)).2 < 0))
+
+```
+
+### `A59` — A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attracting — Both-Sub-`1` Period-2 Limit Cycle (`η = 3/10`)
+*File*: `TheoryLab/NNSubRiemannian/A59SwiGLUSub1EoSCycleAndCeiling.lean` (1353 lines | 3 theorems, 4 lemmas, 4 defs)
+
+```lean
+theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
+    let cStar := Real.sqrt (condSelOptU s)
+    let a := condSelHessCC cStar s
+    let b := condSelHessCS cStar s
+    let d := condSelHessSS cStar s
+    let lmax := (a + d + Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2)) / 2
+    0 < d ∧
+    1 - 1 / s ^ 3 < (2 / lmax) * silu s ∧
+    (2 / lmax) * silu s < 1 - 1 / (5 * s ^ 3)
+
+theorem condSel_sub1_period2_eos_attractor :
+    let T := condSelGDStep (3 / 10)
+    let pc : ℝ × ℝ := (524222572 / 1000000000, 3435343679 / 1000000000)
+    let Bu : Set (ℝ × ℝ) := Metric.closedBall (toU pc) (1 / 200000)
+    let B₀ : Set (ℝ × ℝ) := fromU '' Bu
+    ∃ pStar : ℝ × ℝ,
+      pStar ∈ B₀ ∧
+      T^[2] pStar = pStar ∧
+      (∀ q ∈ B₀, T^[2] q = q → q = pStar) ∧
+      let p₁ := T pStar
+      pStar.1 < 11 / 20 ∧ 11 / 20 < p₁.1 ∧ pStar.2 < p₁.2 ∧
+      (3 / 10 : ℝ) * silu pStar.2 < 1 ∧ (3 / 10 : ℝ) * silu p₁.2 < 1 ∧
+      1 / 1000 < condSelLoss pStar.1 pStar.2 ∧ 1 / 1000 < condSelLoss p₁.1 p₁.2 ∧
+      (∀ p ∈ B₀,
+        (∀ k : ℕ, dist (toU (T^[2 * k] p)) (toU pStar) ≤ (99 / 100 : ℝ) ^ k * dist (toU p) (toU pStar)) ∧
+        Tendsto (fun k => T^[2 * k] p) atTop (nhds pStar) ∧
+        Tendsto (fun k => T^[2 * k + 1] p) atTop (nhds p₁))
+
+theorem a59_swiglu_sub1_vs_super1_dichotomy_witness :
+    (let c2 := Real.sqrt (condSelOptU 2)
+     let lm2 := (condSelHessCC c2 2 + condSelHessSS c2 2 +
+       Real.sqrt ((condSelHessCC c2 2 - condSelHessSS c2 2) ^ 2 + 4 * condSelHessCS c2 2 ^ 2)) / 2
+     7 / 8 < (2 / lm2) * silu 2 ∧ (2 / lm2) * silu 2 < 39 / 40) ∧
+    (let c4 := Real.sqrt (condSelOptU 4)
+     let lm4 := (condSelHessCC c4 4 + condSelHessSS c4 4 +
+       Real.sqrt ((condSelHessCC c4 4 - condSelHessSS c4 4) ^ 2 + 4 * condSelHessCS c4 4 ^ 2)) / 2
+     63 / 64 < (2 / lm4) * silu 4 ∧ (2 / lm4) * silu 4 < 319 / 320) ∧
+    (∃ pStar : ℝ × ℝ,
+      (condSelGDStep (3 / 10))^[2] pStar = pStar ∧
+      (3 / 10 : ℝ) * silu pStar.2 < 1 ∧
+      (3 / 10 : ℝ) * silu (condSelGDStep (3 / 10) pStar).2 < 1 ∧
+      1 / 1000 < condSelLoss pStar.1 pStar.2) ∧
+    (∃ qStar : ℝ × ℝ,
+      (condSelGDStep (3 / 5))^[2] qStar = qStar ∧
+      1 < (3 / 5 : ℝ) * silu qStar.2 ∧
+      1 < (3 / 5 : ℝ) * silu (condSelGDStep (3 / 5) qStar).2 ∧
+      1 / 100 < condSelLoss qStar.1 qStar.2)
 
 ```
 

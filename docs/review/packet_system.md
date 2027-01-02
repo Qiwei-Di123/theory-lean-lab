@@ -21,11 +21,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `4b1f26c`, committed `2027-01-02 04:29:51 +0000`)
-- **Generated**: `2027-01-02 04:36 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 366 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `366` Lean files (`394,114` lines), **`2698`** public `theorem` declarations, **`1977`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=58 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `0302eec`, committed `2027-01-02 05:25:43 +0000`)
+- **Generated**: `2027-01-02 05:32 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 367 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `367` Lean files (`395,467` lines), **`2701`** public `theorem` declarations, **`1981`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=67 (Optimizers) | `D`=60 (Dynamics & Generalization) | `M`=55 (Macro Effective Theory) | Base=95
 
 ---
 ## Current Framework & Frontier Map (`FRAMEWORK.md`, compacted for context budget)
@@ -132,7 +132,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 | **`A-1`** | `A` | Softmax, Cross-Entropy & QK-Norm Attention Geometry | ✅ SOLID primitive (🟡 PROTOTYPE trained behavior) | `A01, A04, A08, A11, A43` — Fisher-Rao, sharp `1/2` CE smoothness, sharp constant-`1` softmax `ℓ₁` Lipschitz (`A43`), QK-Norm bounds, label smoothing vs. margin growth, FlashAttention monoid, Gemma-2 soft-capping; traine… |
 | **`A-2`** | `A` | Positional Encoding & Relative Gauge (`RoPE`) | ✅ SOLID algebra (🟡 PROTOTYPE behavioral) | `A05, A09, A12, A13` — `SO(2)^F` invariance, QK-Norm position-uniform (non-`T`-uniform) floor, arithmetic-frequency Dirichlet decay, conformal breaking for bilinear forms *between* rotations `qᵀ R_mᵀ M R_n k` (standard p… |
 | **`A-3`** | `A` | Deep Residual + Pre-Norm / Post-Norm Propagation | 🟡 PROTOTYPE | `A03, A06, A08–A10, A13–A15, A36, A39, A41, A43, A44, A45, A46` — deterministic envelopes, `A36` linear ResNet GD, `A39`/`A41` `tanh` + `RMSNorm_ε` finite-step GD, `A43` multi-token self-attention perturbation bounds, `A… |
-| **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38, A48, A49, A53, A54, A55, A56, A57, A58` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), `A38` antipodal `SwiGLU` bilinear pairing, exact `SiLU` Euler residual, non-homogeneous readout–value `e^{-2λt}` balance decay, gate–value Euler excess ODE & decoupled `k`-feature paired `SwiGLU` specialization, AND **`A48`** (unpaired `(m, d, N)` `SwiGLU`, bilinear WD floor `c(λ) > 0`, conditional selection `≥ 1/8` / raw `≥ 1/4`, basin `{L < 1/8}` GF conv & EoS curvature `∂²L/∂c² ≥ s`), AND **`A49` (`327` files, `4,093` decls, `8072/8072` jobs, `13s` build, CI `53087620336`, `0` errors, `0` `sorry`, `9/9` axioms clean)**: exact `s ≤ 0 ⇒ L(p, s) > 1/8` barrier for all `p ∈ ℝ`, wrong-sign anti-aligned `a = -t = c, s₀ ≤ 0` permanent trap (`L > 1/8` forever), right-sign Phase-0 escape from exact `s₀ = 0` (`∀ c₀ > 0, v₀ ≤ 1` → `s → +∞, L → 0`, removing `A48`'s `L(0) < 1/8` restriction!), & `s = 0, s = -1` witness; AND **`A53`** (`343` files, `4,348` decls, `8088/8088` jobs, `13s` build, CI `53147028389`, `0` errors, `0` `sorry`, `16/16` axioms clean): exact `condSelGradC = c silu(s)(c² α(s) - 1)` factorization & exact `O55.balG(η silu(s))` isomorphism, exact optimal Hessian `2 silu(s)` & `1/η` EoS threshold `iff`, loss floor `(1/4)/(1+e^{5/(2η)})` (`s ≥ 2, silu s ≤ 1/η`), `O55` subcritical global conv (`1/2 < η silu s ≤ 1`), super-EoS non-conv & exact closed-form period-2 readout EoS limit cycle (`1 < η silu s`, witness `s = 2: η = 1/2 conv vs η = 3/5 period-2`), & 1-step `s₀ = 0` Phase-0 escape vs wrong-sign trap; **`A54`** (`347` files, `4,411` decls, `8092/8092` jobs, `13s` build, CI `53159201732`, `0` errors, `0` warnings in `A54`, `0` `sorry`, `14/14` axioms clean): `A53 × O58` non-vacuous `∃ s > 0, η silu s = μ`, `η silu s = 2` full 3-branch horseshoe & all minimal periods `p ≥ 1` (`c₀ > 0`), sub-escape `17/10` Period-3 & `> 2` peak blowup; exact chain-rule `signedCondSelGradS(optU s, s) = -(1/2)e^{2s}/(1+e^{2s})² < 0`, affine sign law `c² ≤ optU s ⇒ ∂L/∂s < 0`, universal `condSel` & `negCondSel` no-stationary-point laws (`c ≠ 0`), coupled 2D non-convergence to any finite `(c*, s*)`, forced strict overshoot `c_t² > optU s_t` on every positive periodic orbit, wrong-sign 1-step jump `η = 1/2, (2, -1) → s₁ > 0` (breaking `A49` continuous trap), & 2-step sustained Phase-0 climb (`0 < c₀ ≤ 1, 0 < η ≤ 1`); **`A55` (`351` files, `4,475` decls, `8096/8096` jobs, `12s` build, CI `53172992120`, `0` errors, `0` `sorry`, `13/13` axioms clean, `MINOR_DIFF`)**: universal `∀ c s, negCondSelLoss c s > 1/8` (`≥ 1/4` for `s ≥ 0`), global `|siluDeriv z| ≤ 2` & `c²/4 ≤ negCondSelGradS` on `[0, 1]`, all-`η > 0` discrete `s = 0` overshoot (`c₀² = -optU s₀, s₀ < 0 → s₁ > 0, L₁ > 1/4`) + 2-step bounce back to `s₂ < 0` (`0 < η ≤ 8`), sharp `(2, -1)` threshold `η_c ∈ (0, 1/2)` `iff`, unbounded small-`η` trap on `|c| ≤ B, s ∈ (-∞, -δ]`, & conditional right-sign finite-time crossing of arbitrary `silu s_T > M` (under `c_t² ≤ optU s_t`); **`A56` (`355` files, `4,519` decls, `8100/8100` jobs, `104s` build, CI `53193048814`, `0` errors, `0` `sorry`, `21/21` axioms clean, `MINOR_DIFF`)**: exact `α'(s)/α(s) > 1/s` (`s ≥ 1`), `A53` period-2 Vieta sum `y₁(y₁-1)+y₂(y₂-1) = (ζ-1)/ζ² > 0` reversing cycle-averaged gate drift (`s ≥ 1, 2 s e^{-2s} ≤ (ζ-1)/ζ²`), exact 2D ridge `H_cs > 0` lifting `λ_max > H_cc = 2 silu s` (`s = 2, η = 11/20` counterexample), & Banach-attracting (`ρ = 97/100`) coupled 2D period-2 EoS limit cycle on `B₀ = closedBall (0.63356, 1.94455) (1/500)` at `η = 3/5` (`η silu s > 1, L > 1/100` at both points); **`A57` (`359` files, `4,580` decls, `8104/8104` jobs, `46s` build, CI `53211990290`, `0` errors, `0` warnings, `0` `sorry`, `10/10` axioms clean, `MINOR_DIFF`)**: discharges `A55`'s trajectory assumption `∀ t, c_t² ≤ optU s_t` — exact `α'(s)/α(s) ≤ 3/(2s)` & MVT ratio bound, exponentially tight forward-invariant two-sided ridge tube `|c² α(s) - 1| ≤ 1/(2(1+e^{2s}))` for ALL `η > 0, s ≥ 3, η silu s ≤ 3/4` (zero small-`η` restriction!), unconditional finite-time crossing **`3/4 < η silu s_T`** (`T ≤ ⌈(s_hi-s₀)·8(1+e^{2 s_hi})/η⌉₊ + 1`), & `s₀ = 3, c₀ = √(optU 3), 0… |
+| **`A-4`** | `A` | Gated MLPs (`SwiGLU`/`GEGLU`) & Multi-Neuron Nonlinearity | 🟡 PROTOTYPE | `A02, A07, A11, A14, A15, D35, A38, A48, A49, A53, A54, A55, A56, A57, A58, A59` — activation identities, symmetric bifurcations, `D35` Stage 1+2 trained 2-layer `z tanh z` (`SiLU(2z) - z`) feature specialization on XOR (`2`-phase GD, `d ≥ D₀`), `A38` antipodal `SwiGLU` bilinear pairing, exact `SiLU` Euler residual, non-homogeneous readout–value `e^{-2λt}` balance decay, gate–value Euler excess ODE & decoupled `k`-feature paired `SwiGLU` specialization, AND **`A48`** (unpaired `(m, d, N)` `SwiGLU`, bilinear WD floor `c(λ) > 0`, conditional selection `≥ 1/8` / raw `≥ 1/4`, basin `{L < 1/8}` GF conv & EoS curvature `∂²L/∂c² ≥ s`), AND **`A49` (`327` files, `4,093` decls, `8072/8072` jobs, `13s` build, CI `53087620336`, `0` errors, `0` `sorry`, `9/9` axioms clean)**: exact `s ≤ 0 ⇒ L(p, s) > 1/8` barrier for all `p ∈ ℝ`, wrong-sign anti-aligned `a = -t = c, s₀ ≤ 0` permanent trap (`L > 1/8` forever), right-sign Phase-0 escape from exact `s₀ = 0` (`∀ c₀ > 0, v₀ ≤ 1` → `s → +∞, L → 0`, removing `A48`'s `L(0) < 1/8` restriction!), & `s = 0, s = -1` witness; AND **`A53`** (`343` files, `4,348` decls, `8088/8088` jobs, `13s` build, CI `53147028389`, `0` errors, `0` `sorry`, `16/16` axioms clean): exact `condSelGradC = c silu(s)(c² α(s) - 1)` factorization & exact `O55.balG(η silu(s))` isomorphism, exact optimal Hessian `2 silu(s)` & `1/η` EoS threshold `iff`, loss floor `(1/4)/(1+e^{5/(2η)})` (`s ≥ 2, silu s ≤ 1/η`), `O55` subcritical global conv (`1/2 < η silu s ≤ 1`), super-EoS non-conv & exact closed-form period-2 readout EoS limit cycle (`1 < η silu s`, witness `s = 2: η = 1/2 conv vs η = 3/5 period-2`), & 1-step `s₀ = 0` Phase-0 escape vs wrong-sign trap; **`A54`** (`347` files, `4,411` decls, `8092/8092` jobs, `13s` build, CI `53159201732`, `0` errors, `0` warnings in `A54`, `0` `sorry`, `14/14` axioms clean): `A53 × O58` non-vacuous `∃ s > 0, η silu s = μ`, `η silu s = 2` full 3-branch horseshoe & all minimal periods `p ≥ 1` (`c₀ > 0`), sub-escape `17/10` Period-3 & `> 2` peak blowup; exact chain-rule `signedCondSelGradS(optU s, s) = -(1/2)e^{2s}/(1+e^{2s})² < 0`, affine sign law `c² ≤ optU s ⇒ ∂L/∂s < 0`, universal `condSel` & `negCondSel` no-stationary-point laws (`c ≠ 0`), coupled 2D non-convergence to any finite `(c*, s*)`, forced strict overshoot `c_t² > optU s_t` on every positive periodic orbit, wrong-sign 1-step jump `η = 1/2, (2, -1) → s₁ > 0` (breaking `A49` continuous trap), & 2-step sustained Phase-0 climb (`0 < c₀ ≤ 1, 0 < η ≤ 1`); **`A55` (`351` files, `4,475` decls, `8096/8096` jobs, `12s` build, CI `53172992120`, `0` errors, `0` `sorry`, `13/13` axioms clean, `MINOR_DIFF`)**: universal `∀ c s, negCondSelLoss c s > 1/8` (`≥ 1/4` for `s ≥ 0`), global `|siluDeriv z| ≤ 2` & `c²/4 ≤ negCondSelGradS` on `[0, 1]`, all-`η > 0` discrete `s = 0` overshoot (`c₀² = -optU s₀, s₀ < 0 → s₁ > 0, L₁ > 1/4`) + 2-step bounce back to `s₂ < 0` (`0 < η ≤ 8`), sharp `(2, -1)` threshold `η_c ∈ (0, 1/2)` `iff`, unbounded small-`η` trap on `|c| ≤ B, s ∈ (-∞, -δ]`, & conditional right-sign finite-time crossing of arbitrary `silu s_T > M` (under `c_t² ≤ optU s_t`); **`A56` (`355` files, `4,519` decls, `8100/8100` jobs, `104s` build, CI `53193048814`, `0` errors, `0` `sorry`, `21/21` axioms clean, `MINOR_DIFF`)**: exact `α'(s)/α(s) > 1/s` (`s ≥ 1`), `A53` period-2 Vieta sum `y₁(y₁-1)+y₂(y₂-1) = (ζ-1)/ζ² > 0` reversing cycle-averaged gate drift (`s ≥ 1, 2 s e^{-2s} ≤ (ζ-1)/ζ²`), exact 2D ridge `H_cs > 0` lifting `λ_max > H_cc = 2 silu s` (`s = 2, η = 11/20` counterexample), & Banach-attracting (`ρ = 97/100`) coupled 2D period-2 EoS limit cycle on `B₀ = closedBall (0.63356, 1.94455) (1/500)` at `η = 3/5` (`η silu s > 1, L > 1/100` at both points); **`A57` (`359` files, `4,580` decls, `8104/8104` jobs, `46s` build, CI `53211990290`, `0` errors, `0` warnings, `0` `sorry`, `10/10` axioms clean, `MINOR_DIFF`)**: discharges `A55`'s trajectory assumption `∀ t, c_t² ≤ optU s_t` — exact `α'(s)/α(s) ≤ 3/(2s)` & MVT ratio bound, exponentially tight forward-invariant two-sided ridge tube `|c² α(s) - 1| ≤ 1/(2(1+e^{2s}))` for ALL `η > 0, s ≥ 3, η silu s ≤ 3/4` (zero small-`η` restriction!), unconditional finite-time crossing **`3/4 < η silu s_T`** (`T ≤ ⌈(s_hi-s₀)·8(1+e^{2 s_hi})/η⌉₊ + 1`), & `s₀ = 3, c₀ = √(optU 3), 0… |
 | **`A-5`** | `A` | Causal / Multi-Head Attention, MoE Routing & SSM Duality | 🟡 PROTOTYPE | `A07–A09, A12–A15, A57, A37, A40, A42, A47, A50, A51, A52` — structural equivalences, LTI SSM identities, `A37` non-commuting selective-SSM/DeltaNet + pure-aux MoE, `A40` coupled task+aux MoE joint training, `A42` (`285`… |
 | **`O-1`** | `O` | Non-Euclidean Steepest Descent & Layerwise Modular Duality (`Muon`/Finsler) | ✅ SOLID exact-oracle (🟡 PROTOTYPE practical optimizer) | `O02, O04, O07, O11–O13, O15, M01, O41, O44, O45, O46, O47, O48, A45, O51, O61` — Finsler/polar dualities, finite-width `√(m/n)` Muon scaling, `O41` aligned multi-step `Muon`, `O44` non-convex Momentum-`Muon` & `2×2` Pau… |
 | **`O-2`** | `O` | Large-Step Stability, EoS (`2/η`, Momentum `2(1+β)/η`) & Self-Stabilization | 🟡 PROTOTYPE | `O03, O06, O09–O11, O13–O15, O39, O43, O52, O54, O55, O57, O58` — scalar spectral thresholds, 2D self-stabilization, `O39` full-matrix rotating-curvature EoS `L(x,S)=½ xᵀ S x`, AND `O43` (`282` files, **`3,124` decls**!) exact `2×2` Jury `iff`, arbitrary-angle `ω` rotating-eigenbasis EoS monotonicity in `|cos ω|` (minimized at `ω = π/2`, recovering static `2/η` at `ω = 0`), arbitrary-`d` orthogonal signed cyclic-shift rotating-curvature exact monodromy stability `iff` & `d`-step super-EoS deadbeat (`λ_{i₀} = 1, η = 1`), and exact `ℝ^d × ℝ^d` multi-step bilinear `L(a,b)=½(⟪a,b⟫-z)²` macro/hyperbolic closure (unconditional `z = 0, 0 < η S₀ < 4` self-stabilization `r_t → 0` & `S_∞ ≤ 2/η` if `∀ t, r_t ≠ 0`, sharp `4/η` boundary, and `z ≥ 0` hyperbolic EoS under `η² r_t² ≤ c < 2` with `z = 1` blowup counterexample), **`O52` (`324` files, `4,070` decls, `8069/8069` jobs, `60s` build, CI `53080433307`, `0` errors, `0` warnings, `0` `sorry`, `13/13` axioms clean)**: general non-cyclic `O(d)` rotating-curvature geometric-mean necessity (`∏ |1 - η λ_i| < 1`), `‖M^m‖_F² < 1` sufficiency, dense `SO(3)` super-EoS convergence (`941/1152 < 1`) vs `rot₁₂(π/2)` counterexample (`3/32 < 1` yet `(9/4)^k → ∞`), `u = η S - 2 - 2 η² z r` exact shifted-EoS identity & **100% unconditional `z > 0` self-stabilization** (`0 < η z ≤ 1/2`, allowing `η S₀` up to `5/2 > 2`), `η z > 1` impossibility of nonzero residual convergence, & closed-form balanced period-2 cycle (`9 - 2(μ+1)² ∈ (-1,1) ↔ μ < √5 - 1`, `23/72` & `25/36` witness), AND **`O54` (`332` files, `4,172` decls, `8077/8077` jobs, `55s` build, CI `53107809856`, `0` errors, `0` `sorry`, `6/6` axioms clean)**: exact 2-variable `(A, B)` polynomial macro reduction of `bilinearVecIter` (`∀ d, η, z`), full `2d`-dimensional nonlinear period-2 local attraction basin for `1 < η z < √5 - 1` (allowing unbalanced `C₀ ≠ 0` & non-collinear starts, geometric contraction & `B_t, C_t → 0`, `d = 2` witness `S_{2k} → 8/9, S_{2k+1} → 1/2`), and global balanced strict-Lyapunov self-stabilization for `0 < η z ≤ 4/5` (allowing `η S₀` up to `18/5 = 3.6 > 2`, witness `S₀ = 72/25 → S_t → 8/5`); AND **`O55` (`334` files, `4,199` decls, `8079/8079` jobs, `85s` build, CI `53119494750`, `0` errors, `0` warnings, `0` `sorry`, `14/14` axioms clean)**: exact 2-step `balG` factorization & `A' B' = (1 - R²)² A B` product Lyapunov law, closing `0 < η z ≤ 1` balanced self-stabilization (incl. exact critical `η z = 1`, `S₀ = 3.8 → S_t → 2`) and `0 < η z < 1` unbalanced convergence inside the explicit invariant box (`z = 9/10, C₀ ≠ 0, S₀ = 2.2 → L_t → 0`); AND **`O57`** (`342` files, `4,332` decls, `8087/8087` jobs, `20s` build, CI `53145384920`, `0` errors, `0` `sorry`, `14/14` axioms clean): exact residual multiplier `R' = R(1 - 2(A+B) + R(A-B))`, universal `S_∞ ≤ 2/η` ceiling & `M_μ` stability `iff` (`B < (1-μ)/2`), critical `η z = 1` forced spontaneous balancing (`B_t → 0, A_t → 1, C_t → 0, S_t → 2/η`), `η z > 1` zero-loss non-convergence (incl. unbalanced), perturbed `balG` `liminf`/`limsup` convergence + 2-piece invariant `p`-box permitting `B₀ > (1-μ)/2, η S₀ > 2` (witnesses: `η = z = 1, S₀ = 2.22 → C_t → 0, S_t → 2` & `z = 9/10, B₀ = 7/100 > 1/20, S₀ = 2.54 → 4-step drop → B_∞ < 1/20, S_∞ < 2`), period-2 `B`-multiplier `(3-2μ)²` / `μ > √5-1` doubling instability, & anti-balanced `a₀ = -b₀` runaway (`B₀ > max(0, 2-ηz)`); AND **`O58`** (`346` files, `8091/8091` jobs, `13s` build, CI `53157273359`, `0` errors, `0` warnings in `O58`, `0` `sorry`, `29/29` axioms clean): exact `4(1+μ)³ - 27(2+μ) = (μ - 2)(2μ + 5)²` escape boundary (`0 < μ ≤ 2` invariant `[0, 2+μ]`, `A₀ > 2+μ` & `μ > 2` peak blowup), `μ = 2` full 3-branch horseshoe on `[0, 4]` (all `s : ℕ → Fin 3`, all periodic words & all minimal periods `p ≥ 1`, `≥ 2` prefix-branch divergence), sub-escape `μ = 17/10 < 2` Period-3 orbit inside `[0, 2.916]`, & universal 2D unbalanced two-sided super-exponential blowup wedges (`|R₀| ≥ max(4, 2μ) ∧ R₀² ≥ 16 max(A₀, B₀)` ⇒ `|R_t| ≥ 4^{2^t}, L_t, S_t → +∞`, non-collinear `0.9005` / `0.8995` witnesses, + conditional cubic `2A + 2 ≤ B`); open: transition zone between `p`-boxes & blowup wedges, global unbalanced `η z > 1` attractors, & general non-cy… |
@@ -236,7 +236,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`C05`** (13 thms): C05: Proposition 2 — Horizontal Curvature & Infinitesimal Holonomy Shift
 - **`C06`** (8 thms): C06: Proposition 3 — Mirror Descent / Hessian Integrability Obstruction
 
-#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (58 core modules)
+#### Pillar 4 (`A`) — Nonlinear & Architecture Primitives (59 core modules)
 - **`A01`** (15 thms): A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 - **`A02`** (8 thms): A02 (Pillar 4.2): Multi-Neuron Nonlinear Competition & Feature Specialization (`m ≥ 2`)
 - **`A03`** (10 thms): A03 (Pillar 4.3): Deep Residual Chains (ResNet Propagation & Branch-Scaling Geometry)
@@ -295,6 +295,7 @@ Following the external system audit (`topics/01_nn_subriemannian/reviews/2026-12
 - **`A56`** (9 thms): A56 (`A-4` | `A48 × A53 × A54 × A55`): — Coupled 2D `SwiGLU` Period-2 Vieta Gate-Drift Reversal, Off-Diagonal …
 - **`A57`** (7 thms): A57 (`A-4` | `A53 × A54 × A55 × A56`): — Unconditional Coupled 2D `SwiGLU` Ridge-Tube Invariance & Finite-Time…
 - **`A58`** (7 thms): A58 (`A-4` | `A48 × A49 × A53 × A56 × A57`): — End-to-End Unconditional Coupled 2D `SwiGLU` Phase-0 (`s₀ = 0`)…
+- **`A59`** (3 thms): A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attractin…
 
 #### Pillar 3 (`O`) — Optimizers & Stochastic Dynamics (67 core modules)
 - **`O01`** (9 thms): O01 (Pillar 3.1): Heavy-Ball Momentum & Stateful EMA AdamW Equilibrium Dynamics
@@ -2068,6 +2069,62 @@ theorem o48_gauge_covariant_fiber_witness :
 
 ```
 
+### `A59` — A59 (`A-4` | `A48 × A53 × A56 × A58`): — True 2D `SwiGLU` `Θ(1 / s³)` Sub-`1` EoS Ceiling & Strictly Attracting — Both-Sub-`1` Period-2 Limit Cycle (`η = 3/10`)
+*File*: `TheoryLab/NNSubRiemannian/A59SwiGLUSub1EoSCycleAndCeiling.lean` (1353 lines | 3 theorems, 4 lemmas, 4 defs)
+
+**Definitions**: `expPoly9Lo`, `expPoly9Hi`, `toU`, `fromU`
+
+```lean
+theorem condSel_hessian_eos_two_sided_bound {s : ℝ} (hs : 2 ≤ s) :
+    let cStar := Real.sqrt (condSelOptU s)
+    let a := condSelHessCC cStar s
+    let b := condSelHessCS cStar s
+    let d := condSelHessSS cStar s
+    let lmax := (a + d + Real.sqrt ((a - d) ^ 2 + 4 * b ^ 2)) / 2
+    0 < d ∧
+    1 - 1 / s ^ 3 < (2 / lmax) * silu s ∧
+    (2 / lmax) * silu s < 1 - 1 / (5 * s ^ 3)
+
+theorem condSel_sub1_period2_eos_attractor :
+    let T := condSelGDStep (3 / 10)
+    let pc : ℝ × ℝ := (524222572 / 1000000000, 3435343679 / 1000000000)
+    let Bu : Set (ℝ × ℝ) := Metric.closedBall (toU pc) (1 / 200000)
+    let B₀ : Set (ℝ × ℝ) := fromU '' Bu
+    ∃ pStar : ℝ × ℝ,
+      pStar ∈ B₀ ∧
+      T^[2] pStar = pStar ∧
+      (∀ q ∈ B₀, T^[2] q = q → q = pStar) ∧
+      let p₁ := T pStar
+      pStar.1 < 11 / 20 ∧ 11 / 20 < p₁.1 ∧ pStar.2 < p₁.2 ∧
+      (3 / 10 : ℝ) * silu pStar.2 < 1 ∧ (3 / 10 : ℝ) * silu p₁.2 < 1 ∧
+      1 / 1000 < condSelLoss pStar.1 pStar.2 ∧ 1 / 1000 < condSelLoss p₁.1 p₁.2 ∧
+      (∀ p ∈ B₀,
+        (∀ k : ℕ, dist (toU (T^[2 * k] p)) (toU pStar) ≤ (99 / 100 : ℝ) ^ k * dist (toU p) (toU pStar)) ∧
+        Tendsto (fun k => T^[2 * k] p) atTop (nhds pStar) ∧
+        Tendsto (fun k => T^[2 * k + 1] p) atTop (nhds p₁))
+
+theorem a59_swiglu_sub1_vs_super1_dichotomy_witness :
+    (let c2 := Real.sqrt (condSelOptU 2)
+     let lm2 := (condSelHessCC c2 2 + condSelHessSS c2 2 +
+       Real.sqrt ((condSelHessCC c2 2 - condSelHessSS c2 2) ^ 2 + 4 * condSelHessCS c2 2 ^ 2)) / 2
+     7 / 8 < (2 / lm2) * silu 2 ∧ (2 / lm2) * silu 2 < 39 / 40) ∧
+    (let c4 := Real.sqrt (condSelOptU 4)
+     let lm4 := (condSelHessCC c4 4 + condSelHessSS c4 4 +
+       Real.sqrt ((condSelHessCC c4 4 - condSelHessSS c4 4) ^ 2 + 4 * condSelHessCS c4 4 ^ 2)) / 2
+     63 / 64 < (2 / lm4) * silu 4 ∧ (2 / lm4) * silu 4 < 319 / 320) ∧
+    (∃ pStar : ℝ × ℝ,
+      (condSelGDStep (3 / 10))^[2] pStar = pStar ∧
+      (3 / 10 : ℝ) * silu pStar.2 < 1 ∧
+      (3 / 10 : ℝ) * silu (condSelGDStep (3 / 10) pStar).2 < 1 ∧
+      1 / 1000 < condSelLoss pStar.1 pStar.2) ∧
+    (∃ qStar : ℝ × ℝ,
+      (condSelGDStep (3 / 5))^[2] qStar = qStar ∧
+      1 < (3 / 5 : ℝ) * silu qStar.2 ∧
+      1 < (3 / 5 : ℝ) * silu (condSelGDStep (3 / 5) qStar).2 ∧
+      1 / 100 < condSelLoss qStar.1 qStar.2)
+
+```
+
 ### `O63` — O63 (`O-5` × `O-3` | `O46 × O62`): — Last-Iterate Linear Convergence of Kingma–Ba Bias-Corrected Stateful `AdamW`: — `(ε_a λ)`-Strong Convexity of `Ψ_{λ,ε_a}`, Box-Local `μ`-PL & S
 *File*: `TheoryLab/NNSubRiemannian/O63BiasCorrectedAdamWLastIterate.lean` (1281 lines | 6 theorems, 1 lemmas, 0 defs)
 
@@ -2176,131 +2233,5 @@ theorem o63_last_iterate_linear_witness :
     (∀ t, (bcAdamWTraj (1 / 2) (3 / 4) (1 / 10) (1 / 10) 1
         (fun w (_ : Fin 1) => -Real.sin (w 0)) 0 t).w = 0 ∧
       adamwObj (fun w : Fin 1 → ℝ => 1 + Real.cos (w 0)) (1 / 10) 1 (fun _ => (2 : ℝ)) < 3 / 2)
-
-```
-
-### `D58` — D58 (`D-1` | `D38 × D40 × D41 × D50 × D52 × D56 × D57`): — Unconditional All-`K`, All-`α > 0`, All-`w₀ ≥ 0` Discrete Fixed-Step Gradient Descent: — Euler–Grönwall Shadowing, `D41` 
-*File*: `TheoryLab/NNSubRiemannian/D58StaircaseAllKDiscreteGlobal.lean` (1311 lines | 11 theorems, 9 lemmas, 3 defs)
-
-**Definitions**: `stairGDStep`, `minAlpha`, `maxTargetW`
-
-```lean
-theorem hasDerivAt_staircaseLoss_line {K : ℕ} (α w d : Fin K → ℝ) (s : ℝ) :
-    HasDerivAt (fun τ => staircaseLoss α (w + τ • d))
-      (-(∑ i : Fin K, stairNegGrad α (w + s • d) i * d i)) s
-
-theorem staircaseLoss_gd_descent {K : ℕ} {α w : Fin K → ℝ} {R η : ℝ}
-    (hR : 1 ≤ R) (hη : 0 ≤ η)
-    (hw : w ∈ closedBall (0 : Fin K → ℝ) R)
-    (hstep : stairGDStep α η w ∈ closedBall (0 : Fin K → ℝ) R)
-    (hηL : η * (K : ℝ) * stairFieldALip α R ≤ 1) :
-    staircaseLoss α (stairGDStep α η w) ≤
-      staircaseLoss α w - (η / 2) * ∑ i : Fin K, stairNegGrad α w i ^ 2
-
-theorem staircase_sublevel_bounds {K : ℕ} {α w : Fin K → ℝ}
-    (hα : ∀ i : Fin K, 0 < α i)
-    (hL : staircaseLoss α w ≤ minAlpha α ^ 2 / 8) :
-    (∀ i : Fin K, α i / 2 ≤ prefixProdW w i.val ∧ prefixProdW w i.val ≤ (3 / 2) * α i) ∧
-    (∀ i : Fin K, targetW α i / 3 ≤ w i ∧ w i ≤ 3 * targetW α i)
-
-theorem staircase_arb_alpha_balance_pl {K : ℕ} {α w : Fin K → ℝ} {c B : ℝ}
-    (hc : 0 < c) (hB : 0 < B)
-    (hp : ∀ i : Fin K, c ≤ prefixProdW w i.val)
-    (hw : ∀ i : Fin K, |w i| ≤ B) :
-    (c ^ 2 / (2 * B ^ 2)) * staircaseLoss α w ≤ ∑ i : Fin K, stairNegGrad α w i ^ 2
-
-theorem staircase_sublevel_gd_geometric {K : ℕ} {α w₀ : Fin K → ℝ} {η : ℝ}
-    (hα : ∀ i : Fin K, 0 < α i)
-    (hL₀ : staircaseLoss α w₀ ≤ minAlpha α ^ 2 / 8)
-    (hη0 : 0 < η) :
-    let c := minAlpha α / 2
-    let B := max 1 (3 * maxTargetW α)
-    let R := B + max 1 (maxTargetW α)
-    let μ := c ^ 2 / (2 * B ^ 2)
-    η * stairFieldABound α R ≤ max 1 (maxTargetW α) →
-    η * (K : ℝ) * stairFieldALip α R ≤ 1 →
-    η * μ < 2 →
-    let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
-    (∀ n : ℕ, ∀ i : Fin K, targetW α i / 3 ≤ wn n i ∧ wn n i ≤ 3 * targetW α i) ∧
-    (∀ n : ℕ, staircaseLoss α (wn n) ≤ (1 - η * μ / 2) ^ n * staircaseLoss α w₀) ∧
-    Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
-    (∀ i : Fin K, Tendsto (fun n => wn n i) atTop (𝓝 (targetW α i)))
-
-theorem staircase_euler_shadowing {K : ℕ} {α : Fin K → ℝ} {wGF : ℝ → Fin K → ℝ}
-    {B T η : ℝ} (hB : 1 ≤ B) (hT : 0 ≤ T) (hη0 : 0 < η) (hη1 : η ≤ 1)
-    (hfd : ∀ t ≥ 0, HasDerivWithinAt wGF (stairNegGrad α (wGF t)) (Ici 0) t)
-    (hbd : ∀ t ≥ 0, wGF t ∈ closedBall (0 : Fin K → ℝ) B) :
-    let R := B + 1
-    let M := stairFieldABound α R
-    let L := stairFieldALip α R
-    (Real.exp (L * (T + 1)) - 1) * M * η ≤ 1 →
-    let N := Nat.ceil (T / η)
-    ∀ n ≤ N,
-      (stairGDStep α η)^[n] (wGF 0) ∈ closedBall (0 : Fin K → ℝ) R ∧
-      ‖(stairGDStep α η)^[n] (wGF 0) - wGF ((n : ℝ) * η)‖ ≤
-        (Real.exp (L * ((n : ℝ) * η)) - 1) * M * η
-
-theorem staircase_all_K_arb_alpha_gd_global_conv {K : ℕ}
-    {α : Fin K → ℝ} (hα : ∀ i : Fin K, 0 < α i)
-    {w₀ : Fin K → ℝ} (hw₀ : ∀ i : Fin K, 0 ≤ w₀ i) :
-    let c := minAlpha α / 2
-    let Bsub := max 1 (3 * maxTargetW α)
-    let μ := c ^ 2 / (2 * Bsub ^ 2)
-    ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
-      let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
-      (∀ n : ℕ, ∀ i : Fin K, 0 ≤ wn n i) ∧
-      (∃ N₁ : ℕ,
-        (∀ n ≥ N₁, ∀ i : Fin K, targetW α i / 3 ≤ wn n i ∧ wn n i ≤ 3 * targetW α i) ∧
-        (∀ n ≥ N₁, staircaseLoss α (wn n) ≤
-          (1 - η * μ / 2) ^ (n - N₁) * staircaseLoss α (wn N₁))) ∧
-      Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
-      (∀ i : Fin K, Tendsto (fun n => wn n i) atTop (𝓝 (targetW α i)))
-
-theorem staircase_unit_gd_K_indep_rate {K : ℕ}
-    {w₀ : Fin K → ℝ} (hw₀ : ∀ i : Fin K, 0 ≤ w₀ i) :
-    let α : Fin K → ℝ := fun _ => 1
-    ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
-      let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
-      (∀ n : ℕ, ∀ i : Fin K, 0 ≤ wn n i) ∧
-      (∃ N₁ : ℕ, ∀ n ≥ N₁, staircaseLoss α (wn n) ≤
-        (1 - η / 144) ^ (n - N₁) * staircaseLoss α (wn N₁)) ∧
-      Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
-      (∀ i : Fin K, Tendsto (fun n => wn n i) atTop (𝓝 1))
-
-theorem staircase_k1_gd_period2_and_blowup_counterexample :
-    let α : Fin 1 → ℝ := fun _ => 1
-    let w₀ : Fin 1 → ℝ := fun _ => 0
-    (∀ n : ℕ, (stairGDStep α 2)^[n] w₀ 0 = (if Even n then 0 else 2) ∧
-      staircaseLoss α ((stairGDStep α 2)^[n] w₀) = 1 / 2) ∧
-    (∀ n : ℕ, (stairGDStep α 3)^[n] w₀ 0 = 1 - (-2 : ℝ) ^ n) ∧
-    Tendsto (fun n : ℕ => staircaseLoss α ((stairGDStep α 3)^[n] w₀)) atTop atTop
-
-theorem staircase_k2_neg_saddle_gd_counterexample (η : ℝ) :
-    let α : Fin 2 → ℝ := fun _ => 1
-    let w₀ : Fin 2 → ℝ := ![0, -1]
-    (∀ n : ℕ, (stairGDStep α η)^[n] w₀ = w₀) ∧
-    (∀ n : ℕ, staircaseLoss α ((stairGDStep α η)^[n] w₀) = 1)
-
-theorem d58_all_k_discrete_gd_witness :
-    (∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
-      let wn := fun n : ℕ => (stairGDStep (fun _ : Fin 4 => (1 : ℝ)) η)^[n] 0
-      (∀ n : ℕ, ∀ i : Fin 4, 0 ≤ wn n i) ∧
-      (∃ N₁ : ℕ, ∀ n ≥ N₁, staircaseLoss (fun _ : Fin 4 => (1 : ℝ)) (wn n) ≤
-        (1 - η / 144) ^ (n - N₁) * staircaseLoss (fun _ : Fin 4 => (1 : ℝ)) (wn N₁)) ∧
-      Tendsto (fun n => staircaseLoss (fun _ : Fin 4 => (1 : ℝ)) (wn n)) atTop (𝓝 0) ∧
-      (∀ i : Fin 4, Tendsto (fun n => wn n i) atTop (𝓝 1))) ∧
-    (∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η : ℝ, 0 < η → η ≤ η₀ →
-      let α : Fin 5 → ℝ := ![2, 1, 3, 3 / 2, 1]
-      let w₀ : Fin 5 → ℝ := ![0, 4, 0, 2, 0]
-      let wn := fun n : ℕ => (stairGDStep α η)^[n] w₀
-      (∀ n : ℕ, ∀ i : Fin 5, 0 ≤ wn n i) ∧
-      Tendsto (fun n => staircaseLoss α (wn n)) atTop (𝓝 0) ∧
-      (∀ i : Fin 5, Tendsto (fun n => wn n i) atTop (𝓝 ((![2, 1 / 2, 3, 1 / 2, 2 / 3] : Fin 5 → ℝ) i)))) ∧
-    (∀ n : ℕ, staircaseLoss (fun _ : Fin 1 => (1 : ℝ))
-      ((stairGDStep (fun _ : Fin 1 => (1 : ℝ)) 2)^[n] 0) = 1 / 2) ∧
-    Tendsto (fun n : ℕ => staircaseLoss (fun _ : Fin 1 => (1 : ℝ))
-      ((stairGDStep (fun _ : Fin 1 => (1 : ℝ)) 3)^[n] 0)) atTop atTop ∧
-    (∀ η : ℝ, ∀ n : ℕ, staircaseLoss (fun _ : Fin 2 => (1 : ℝ))
-      ((stairGDStep (fun _ : Fin 2 => (1 : ℝ)) η)^[n] ![0, -1]) = 1)
 
 ```

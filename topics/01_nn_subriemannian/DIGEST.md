@@ -10356,3 +10356,23 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
   - 双轴标签：`adamwPsiDeriv_sub_linear_mono`、`adamwPsi_strongly_convex_lower`、`adamwObj_strongly_convex_of_convex`、`adamwObj_pl_and_qg_of_strongly_convex` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`bcAdamW_last_iterate_linear_conv` = **`CONDITIONAL` / `EXACT_INSTANCE`**；`bcAdamW_non_pl_saddle_counterexample` = **`FULL_TARGET` / `COUNTEREXAMPLE`**；`o63_last_iterate_linear_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - **本轮编译修复实录**：接手上一轮草稿 `d304838`，修复 `Mathlib.Analysis.Real.Pi.Bounds` 导入、β 归约、`wPrev` 抽象、消除全部 `nlinarith` 超时、`maxHeartbeats` 置于 docstring 上方、`Nat.eq_or_lt_of_le`、无 `comp` 的 `ContinuousAt.continuousWithinAt` 及 `hwit1/hwit2` 若干战术细节，最终 **`0` 错误 `0` 警告 `0` 提示**全绿通过！
   - **仓库里程碑**：推进至 **`366` 个已跟踪 Lean 文件、`4,688` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`O-5`** 与 **`O-3`** 同步登记 `O63`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`A` 支柱（`A59`：`SwiGLU` 2D Hessian `Θ(1/s³)` 亚-1D-EoS 天花板与 `η = 3/10` 双点 `< 1` 吸引 2-周期极限环！）**。
+
+---
+
+## `A59` 真实 2D `SwiGLU` 的 `Θ(1/s³)` 亚-1 耦合 Hessian EoS 天花板与双点 `< 1` 吸引 2-周期极限环 (`A59SwiGLUSub1EoSCycleAndCeiling.lean`, `🟢 VERIFIED`, 367 个 Lean 文件 / 8,112 个 Lake 任务)
+- **验证凭证**：commit `0302eec` · CI run `53253990300`（job `164917501522`，`5m45s`）· `lake build` **`8112/8112` 成功**（`A59SwiGLUSub1EoSCycleAndCeiling` **`121s`**，`TheoryLab` **`5.0s`**，**0 errors, 0 warnings, 0 `sorry`**）· `check_integrity.py` 通过（`367` 个 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4695 declarations (visited 80884 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，`7/7` 条 `A59SwiGLUSub1EoS` 公共声明全绿）。
+- **一句话白话**：直接解答了 `A58` 与 `A56` 之间的核心机制谜题——**为什么小学习率下真实 2D 耦合 `SwiGLU` 的稳定 2-周期 EoS 极限环可以双点都严格落在一维门槛 `η·silu(s) = 1` 以下，而大学习率（`η = 3/5`）则双点都高于 `1`**：
+  1. **全 `s ≥ 2` 双边 `Θ(1/s³)` 亚-1 天花板（`condSel_hessian_eos_two_sided_bound`）**：沿着最优读出脊 `c* = √(condSelOptU s)`，证明对一切 `s ≥ 2`，有 `H_ss(c*, s) > 0`，且真实 2D 耦合 Hessian 锐利度对应的 EoS 比值精确夹在 **`1 - 1/s³ < (2/λ_max(s))·silu(s) < 1 - 1/(5 s³)`** 之间（因为交叉耦合项 `H_cs > 0` 把 `λ_max` 抬高到 `H_cc = 2 silu(s)` 以上 `Θ(1/s³)`！）；
+  2. **`η = 3/10` 双点严格 `< 1` 的 2D 吸引 2-周期极限环（`condSel_sub1_period2_eos_attractor`）**：在显式可逆相似变换 `toU(c, s) = (c + 4/3 s, 3/10 s)` 下，对中心 `pc = (0.524222572, 3.435343679)` 周围的闭球 `B₀ = fromU '' closedBall (toU pc) (1/200000)`，用 9 阶泰勒区间包裹与 `HasFDerivAt` 链式求导证明 **`T²` 的 `ℓ_∞` 行和雅可比范数 `≤ 99/100`** 且自映射不变；由 Banach 不动点定理唯一存在 `p* ∈ B₀`（`T² p* = p*`，`p₁ = T p* ≠ p*`），**两点均满足 `(3/10)·silu(s) < 1` 且损失 `> 1/1000`**，整个 `B₀` 内所有轨迹按 `(99/100)^k` 指数收敛至该 2-周期环！
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - 天花板定理 `condSel_hessian_eos_two_sided_bound` 仅需 `2 ≤ s`，无任何额外假设；
+  - 极限环吸引定理针对具体步长 `η = 3/10` 和显式局部 Banach 球 `B₀`（**诚实披露**：全局吸引盆及连续 `η` 参数族仍开放）；
+  - **诚实披露（`MINOR_DIFF`）**：（a）文档注释中的 `‖DT²‖_P ≤ 99/100` 具体由 `toU` 坐标下的 **`ℓ_∞` 行和算子范数**（与 `Prod.dist_eq` 匹配）实现；（b）因高精度有理区间算术核验，四个定理/引理分别设置了 `maxHeartbeats`（`1600000` / `1200000` / `800000`），未削弱任何数学陈述；（c）`A-4` 下仍开放 `η > 1/8` / `c₀ > 1/2` Phase-0 切入、连续 `η` 极限环族/全局吸引盆及无约束多层随机初始化多特征 `SwiGLU`，故 **`A-4` 维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`a59_swiglu_sub1_vs_super1_dichotomy_witness`）**：
+  - **`s = 2` 天花板**：`7/8 < z_EoS(2) < 39/40`；**`s = 4` 天花板**：`63/64 < z_EoS(4) < 319/320`；
+  - **`η = 3/10`（亚-1 极限环）**：存在稳定 2-周期环 `p* ↔ p₁`（`p*.1 < 11/20 < p₁.1`、`p*.2 ≈ 3.435 < p₁.2 ≈ 3.439`），两点均有 **`0.3 · silu(s) < 1`**（区间上界分别约 `0.9984` 和 `0.9997`），且 `condSelLoss > 1/1000`；
+  - **`η = 3/5`（超-1 极限环，`A56` 对照）**：两点均有 **`0.6 · silu(s) > 1`** 且 `condSelLoss > 1/100`！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`toU_fromU`、`fromU_toU` = **`IDENTITY` / `EXACT_INSTANCE`**；`exp_neg_Icc_bounds_s3`、`silu_family_enclosure_neg`、`condSel_hessian_eos_two_sided_bound`、`condSel_sub1_period2_eos_attractor` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`a59_swiglu_sub1_vs_super1_dichotomy_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **接手修复实录**：接手上一轮中断草稿 `af774ad`，修复 `mul_left_cancel₀`、`hmul_nn/np` 隐式参数、消除 `norm_num at hstep` 巨型分数膨胀与多处 `nlinarith` 超时、`abs_mul` 展开、`hiter_eq/hdist` 重写、`hbr_le` 参数序、`hlm_ub` 补 `hd_pos` 及两处冗余 `; ring`，最终 **`0` 错误 `0` 警告**全绿！
+  - **仓库里程碑**：推进至 **`367` 个已跟踪 Lean 文件、`4,695` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步登记 `A59`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`M` 支柱（`M52`：`factoredDup` 在整个 `0 < η ≤ √2 / π` 区间的完全全局收敛与 `p/r = √2` 离流形 1 步坍缩二分定理！）**。
