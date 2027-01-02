@@ -42,6 +42,7 @@ Closes the `1 / π < η < η_*` regime left open by `M50`:
 open Filter Topology
 open TheoryLab.NNSubRiemannian.A42MoESSM
 open TheoryLab.NNSubRiemannian.M40MultiLagFactoredInd
+open TheoryLab.NNSubRiemannian.M44DynamicDupToken
 open TheoryLab.NNSubRiemannian.M46FactoredInd
 open TheoryLab.NNSubRiemannian.M49FactoredUnbalanced
 open TheoryLab.NNSubRiemannian.M50FactoredGlobal
@@ -95,7 +96,7 @@ private lemma bernoulli_one_sub_pow {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (k
 private lemma tanh_le_self_of_nonneg {t : ℝ} (ht : 0 ≤ t) : Real.tanh t ≤ t := by
   rw [Real.tanh_eq_sinh_div_cosh, div_le_iff₀ (Real.cosh_pos t)]
   have hdiff : ∀ s : ℝ, HasDerivAt (fun x => x * Real.cosh x - Real.sinh x) (s * Real.sinh s) s :=
-    fun s => (((hasDerivAt_id s).mul (Real.hasDerivAt_cosh s)).sub (Real.hasDerivAt_sinh s)).congr_deriv (by ring)
+    fun s => (((hasDerivAt_id s).mul (Real.hasDerivAt_cosh s)).sub (Real.hasDerivAt_sinh s)).congr_deriv (by simp only [id]; ring)
   have hmono : MonotoneOn (fun x => x * Real.cosh x - Real.sinh x) (Set.Ici 0) :=
     monotoneOn_of_deriv_nonneg (convex_Ici 0)
       (fun s _ => (hdiff s).continuousAt.continuousWithinAt)
@@ -252,19 +253,18 @@ theorem factoredDup_anti_balanced_dichotomy {p r η : ℝ} (hr : 0 < r) (hrp : r
     · exact (factoredDup_antibalanced_trap hr hrp hη0 hlt α₀).2.1
     · set st := fun t : ℕ => (factoredDupGDStep p r (2 / π))^[t] (α₀, -α₀)
       set a := fun t : ℕ => |(st t).1|
-      have hfac_bd : ∀ x : ℝ, 0 ≤ 1 - (2 / π) * selSigmoid (-(x ^ 2)) ∧
-          1 - (2 / π) * selSigmoid (-(x ^ 2)) < 1 := fun x => by
+      have hfac_bd : ∀ x : ℝ, |1 - (2 / π) * selSigmoid (-(x ^ 2))| < 1 := fun x => by
         have hs0 : 0 < selSigmoid (-(x ^ 2)) := selSigmoid_pos_m51 _
         have hs_le : selSigmoid (-(x ^ 2)) ≤ 1 / 2 :=
           (selSigmoid_strictMono_m51.monotone (by linarith only [sq_nonneg x] : -(x ^ 2) ≤ 0)).trans_eq
             (by unfold selSigmoid; norm_num)
-        have hle1 : (2 / π) * selSigmoid (-(x ^ 2)) ≤ 1 := by
+        have hlt2 : (2 / π) * selSigmoid (-(x ^ 2)) < 2 := by
           calc (2 / π) * selSigmoid (-(x ^ 2)) ≤ (2 / π) * (1 / 2) :=
                 mul_le_mul_of_nonneg_left hs_le (by positivity)
             _ = 1 / π := by ring
-            _ ≤ 1 := div_le_one_of_le₀ (by linarith only [hπ_lt]) hπ0.le
-        exact ⟨by linarith only [hle1], by linarith only [mul_pos (show 0 < 2 / π by positivity) hs0]⟩
-      have hstep : ∀ t : ℕ, a (t + 1) = (1 - (2 / π) * selSigmoid (-(a t ^ 2))) * a t := fun t => by
+            _ < 2 := (div_lt_iff₀ hπ0).mpr (by linarith only [hπ_gt])
+        exact abs_lt.mpr ⟨by linarith only [hlt2], by linarith only [mul_pos (show 0 < 2 / π by positivity) hs0]⟩
+      have hstep : ∀ t : ℕ, a (t + 1) = |1 - (2 / π) * selSigmoid (-(a t ^ 2))| * a t := fun t => by
         dsimp only [a, st]; rw [Function.iterate_succ_apply']; dsimp only [factoredDupGDStep]
         have ha := haxis α₀ t
         have hprod : ((factoredDupGDStep p r (2 / π))^[t] (α₀, -α₀)).1 *
@@ -280,10 +280,10 @@ theorem factoredDup_anti_balanced_dichotomy {p r η : ℝ} (hr : 0 < r) (hrp : r
               rw [show ((factoredDupGDStep p r (2 / π))^[t] (α₀, -α₀)).2 =
                 -((factoredDupGDStep p r (2 / π))^[t] (α₀, -α₀)).1 by linarith only [ha]]
               field_simp [hπ0.ne']; ring]
-        rw [abs_mul, abs_neg, abs_of_nonneg (hfac_bd _).1]
+        rw [abs_mul, abs_neg]
       have hanti_a : Antitone a := antitone_nat_of_succ_le fun t => by
         rw [hstep t]
-        exact (mul_le_mul_of_nonneg_right (hfac_bd (a t)).2.le (abs_nonneg _)).trans_eq (one_mul _)
+        exact (mul_le_mul_of_nonneg_right (hfac_bd (a t)).le (abs_nonneg _)).trans_eq (one_mul _)
       have hconv_a : Tendsto a atTop (𝓝 (⨅ t, a t)) :=
         tendsto_atTop_ciInf hanti_a ⟨0, by rintro _ ⟨t, rfl⟩; exact abs_nonneg _⟩
       set L := ⨅ t, a t
@@ -291,16 +291,18 @@ theorem factoredDup_anti_balanced_dichotomy {p r η : ℝ} (hr : 0 < r) (hrp : r
       have hL_zero : L = 0 := by
         by_contra hne
         have hL_pos : 0 < L := lt_of_le_of_ne hL0 (Ne.symm hne)
-        have hcont : Continuous (fun x : ℝ => (1 - (2 / π) * selSigmoid (-(x ^ 2))) * x) := by
-          have : Continuous selSigmoid := by unfold selSigmoid; fun_prop
-          exact (continuous_const.sub (continuous_const.mul (this.comp (continuous_pow 2 |>.neg)))).mul continuous_id
-        have hlim : Tendsto (fun t => a (t + 1)) atTop (𝓝 ((1 - (2 / π) * selSigmoid (-(L ^ 2))) * L)) := by
-          have heq : (fun t => a (t + 1)) = (fun t => (1 - (2 / π) * selSigmoid (-(a t ^ 2))) * a t) :=
+        have hcont : Continuous (fun x : ℝ => |1 - (2 / π) * selSigmoid (-(x ^ 2))| * x) := by
+          have : Continuous selSigmoid := by
+            unfold selSigmoid
+            exact (continuous_const.add (Real.continuous_exp.comp continuous_neg)).inv₀ (fun z => by positivity)
+          exact ((continuous_const.sub (continuous_const.mul (this.comp (continuous_pow 2 |>.neg)))).abs).mul continuous_id
+        have hlim : Tendsto (fun t => a (t + 1)) atTop (𝓝 (|1 - (2 / π) * selSigmoid (-(L ^ 2))| * L)) := by
+          have heq : (fun t => a (t + 1)) = (fun t => |1 - (2 / π) * selSigmoid (-(a t ^ 2))| * a t) :=
             funext hstep
           rw [heq]; exact (hcont.tendsto L).comp hconv_a
-        have hfix : (1 - (2 / π) * selSigmoid (-(L ^ 2))) * L = L :=
+        have hfix : |1 - (2 / π) * selSigmoid (-(L ^ 2))| * L = L :=
           tendsto_nhds_unique hlim (hconv_a.comp (tendsto_add_atTop_nat 1))
-        linarith only [hfix, mul_lt_mul_of_pos_right (hfac_bd L).2 hL_pos]
+        linarith only [hfix, mul_lt_mul_of_pos_right (hfac_bd L) hL_pos]
       rw [hL_zero] at hconv_a
       have h1 : Tendsto (fun t => (st t).1) atTop (𝓝 0) :=
         squeeze_zero_norm (fun _ => le_rfl) (by simpa [a, Real.norm_eq_abs] using hconv_a)
@@ -324,7 +326,9 @@ theorem factoredDup_anti_balanced_dichotomy {p r η : ℝ} (hr : 0 < r) (hrp : r
       | zero => simpa [st] using hα₀
       | succ k ih =>
         have hAk : A₀ ≤ |(st k).1| :=
-          ((mul_one A₀).symm ▸ mul_le_mul_of_nonneg_left (one_le_pow₀ hρ_gt1.le) hA₀_pos.le).trans ih
+          calc A₀ = A₀ * 1 := (mul_one A₀).symm
+            _ ≤ A₀ * ρ ^ k := mul_le_mul_of_nonneg_left (one_le_pow₀ hρ_gt1.le) hA₀_pos.le
+            _ ≤ |(st k).1| := ih
         have hsq : Real.log (1 / ε) ≤ (st k).1 ^ 2 := by
           have h1 : Real.sqrt (Real.log (1 / ε)) ≤ |(st k).1| := (le_max_right _ _).trans hAk
           rw [← sq_abs]
@@ -366,6 +370,7 @@ theorem factoredDup_anti_balanced_dichotomy {p r η : ℝ} (hr : 0 < r) (hrp : r
         have ha := haxis α₀ t
         have heq : (st t).1 * (st t).2 = -|(st t).1| ^ 2 := by
           rw [show (st t).2 = -(st t).1 by linarith only [ha], sq_abs]; ring
+        have hρ0 : 0 ≤ ρ := by linarith only [hρ_gt1]
         rw [heq]; linarith only [pow_le_pow_left₀ (by positivity) (hgrow t) 2])
         (tendsto_neg_atTop_atBot.comp htop)
     have hce : Tendsto (fun t : ℕ => dupLogitCE p r ((st t).1 * (st t).2)) atTop atTop :=
@@ -399,7 +404,7 @@ theorem factoredDup_period_kp1_balance_algebra {k : ℕ} {x y : ℝ}
   have hcross : (x - 1) * (1 + y) ^ k = μ := by
     rw [div_pow] at hbal
     have h1 : (x + 1) * (1 - y) ^ k = (x - 1) * (1 + y) ^ k := by
-      field_simp [(show x - 1 ≠ 0 by linarith only [hx]), (show (1 - y) ^ k ≠ 0 by positivity)] at hbal
+      field_simp [(show x - 1 ≠ 0 by linarith only [hx]), pow_ne_zero k (show 1 - y ≠ 0 by linarith only [hy1])] at hbal
       linarith only [hbal]
     dsimp only [μ]; linarith only [h1]
   have hsq : μ ^ 2 = (x ^ 2 - 1) * (1 - y ^ 2) ^ k := by
@@ -488,7 +493,7 @@ theorem factoredDup_asymp_sqrt2_div_pi_blowup_exists {x : ℝ} (hx : Real.sqrt 2
     linarith only [hmul, h1, h2]
   have hμ_gt1 : 1 < (1 + x) * (1 - y) ^ k := by
     by_contra hle; push_neg at hle
-    have hnn : 0 ≤ (1 + x) * (1 - y) ^ k := by positivity
+    have hnn : 0 ≤ (1 + x) * (1 - y) ^ k := mul_nonneg (by linarith only [hx1]) (pow_nonneg (by linarith only [hy1]) k)
     linarith only [hμ_sq_gt, pow_le_pow_left₀ hnn hle 2]
   have hπ0 : 0 < x / (x + y) := div_pos (by linarith only [hx1]) (by linarith only [hx1, hy0])
   have hsqrt_lt : Real.sqrt 2 / (x / (x + y)) < x + y := by rw [div_lt_iff₀ hπ0]; linarith only [hx, hηπ]
@@ -540,7 +545,7 @@ private lemma kp1_plus_chain {p r η u₀ v₀ ε : ℝ} (hη : 0 < η) (hε : 0
   set bp := 1 + y
   set δ := η * ε
   induction k with
-  | zero => intro _; simp
+  | zero => simp
   | succ m ih =>
     obtain ⟨hu_lo, hu_hi, hv_lo, hv_hi⟩ := ih (fun j hj => htail j (Nat.lt_succ_of_lt hj))
     set um := (factoredUVStep p r η)^[m] (u₀, v₀)
@@ -553,11 +558,13 @@ private lemma kp1_plus_chain {p r η u₀ v₀ ε : ℝ} (hη : 0 < η) (hε : 0
       dsimp only [ap, y, s]; ring
     have h1pg : 1 + η * (selSigmoid ((um.1 ^ 2 - um.2 ^ 2) / 4) - π) = bp - η * s := by
       dsimp only [bp, y, s]; ring
+    dsimp only []
     rw [Function.iterate_succ_apply']
     have hu1 : |(factoredUVStep p r η um).1| = (ap + η * s) * |um.1| := by
       dsimp only [factoredUVStep]; rw [abs_mul, h1mg, abs_of_pos (by linarith only [hap, hηs_nn])]
     have hv1 : |(factoredUVStep p r η um).2| = (bp - η * s) * |um.2| := by
       dsimp only [factoredUVStep]; rw [abs_mul, h1pg, abs_of_pos (by linarith only [hδb, hηs_le])]
+    dsimp only [um] at hu1 hv1 ⊢
     rw [hu1, hv1, pow_succ', pow_succ', pow_succ', pow_succ']
     refine ⟨?_, ?_, ?_, ?_⟩
     · exact (mul_le_mul_of_nonneg_left hu_lo hap.le).trans
@@ -660,17 +667,19 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
       · exact (Real.sq_sqrt hpos.le).symm ▸ pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
     exact (div_le_iff₀ hcd_pos).mp h2 |>.trans_eq (mul_comm _ _)
   have hdoub : 1 ≤ cd * U₀ ^ 2 * (μlo - 1) * 2 := by
+    have hμsub : 0 < μlo - 1 := by linarith only [hμlo_gt1]
     have h1 : Real.sqrt (1 / (cd * (μlo - 1) * 2)) ≤ U₀ := (le_max_right _ _).trans (le_max_right _ _)
     have h2 : 1 / (cd * (μlo - 1) * 2) ≤ U₀ ^ 2 :=
-      (Real.sq_sqrt (by positivity)).symm ▸ pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
+      calc 1 / (cd * (μlo - 1) * 2) = Real.sqrt (1 / (cd * (μlo - 1) * 2)) ^ 2 := (Real.sq_sqrt (by positivity)).symm
+        _ ≤ U₀ ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
     have := (div_le_iff₀ (by positivity : 0 < cd * (μlo - 1) * 2)).mp h2
     linarith only [this]
   have hδ1_am : δ₁ ≤ am / 2 := (min_le_left _ _).trans (min_le_left _ _)
-  have hδ1_bm : δ₁ ≤ bm / 2 := (min_le_right _ _).trans (min_le_left _ _)
-  have hδ1_bp : δ₁ ≤ bp / 2 := (min_le_left _ _).trans (min_le_right _ _)
-  have hδ1_μ : δ₁ ≤ (μ - μlo) / ap ^ k := (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hδ1_bm : δ₁ ≤ bm / 2 := (min_le_left _ _).trans (min_le_right _ _)
+  have hδ1_bp : δ₁ ≤ bp / 2 := (min_le_right _ _).trans (min_le_left _ _)
+  have hδ1_μ : δ₁ ≤ (μ - μlo) / ap ^ k := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
   have hδ1_C : C * δ₁ ≤ 1 / 2 := by
-    have h : δ₁ ≤ 1 / (2 * C) := (min_le_left _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
+    have h : δ₁ ≤ 1 / (2 * C) := (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
     calc C * δ₁ ≤ C * (1 / (2 * C)) := mul_le_mul_of_nonneg_left h hC_pos.le
       _ = 1 / 2 := by field_simp [hC_pos.ne']
   have hδ1_gap : 2 * C * δ₁ ≤ gap / 2 := by
@@ -1031,7 +1040,7 @@ theorem m51_sub_etastar_trichotomy_witness :
   have h4 : 2 / π < ηs := by
     rw [hπ_eq]; dsimp only [ηs]
     have hsq : (12 / 5 : ℝ) ^ 2 < (1 / Real.sqrt (5 / 6 * (1 - 5 / 6))) ^ 2 := by
-      rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]; norm_num
+      rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
     by_contra hge; push_neg at hge
     linarith only [hsq, pow_le_pow_left₀ (by positivity) hge 2]
   have h5 : ηs < ηc0 := (factoredDup_step_thresholds_lt_eos (by norm_num : (0 : ℝ) < 1) (by norm_num : (1 : ℝ) < 5)).2.1
@@ -1057,11 +1066,11 @@ theorem m51_sub_etastar_trichotomy_witness :
         by_contra hle; push_neg at hle; linarith only [h5, hgt, pow_le_pow_left₀ (Real.exp_pos (81 / 50 : ℝ)).le hle 50]
       exact (show (1.62 : ℝ) = 81 / 50 by norm_num) ▸ (Real.log_lt_iff_lt_exp (by norm_num)).mpr he81
     set xs := Real.sqrt (Real.log 5)
-    have hxs_lo : (6 / 5 : ℝ) < xs := by
-      rw [show (6 / 5 : ℝ) = Real.sqrt ((6 / 5 : ℝ) ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
+    have hxs_lo : (63 / 50 : ℝ) < xs := by
+      rw [show (63 / 50 : ℝ) = Real.sqrt ((63 / 50 : ℝ) ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
       exact Real.sqrt_lt_sqrt (by norm_num) (by linarith only [hlog5_lo])
-    have hxs_hi : xs < (4 / 3 : ℝ) := by
-      rw [show (4 / 3 : ℝ) = Real.sqrt ((4 / 3 : ℝ) ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
+    have hxs_hi : xs < (32 / 25 : ℝ) := by
+      rw [show (32 / 25 : ℝ) = Real.sqrt ((32 / 25 : ℝ) ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
       exact Real.sqrt_lt_sqrt (by linarith only [hlog5_lo]) (by linarith only [hlog5_hi])
     set f : ℝ → ℝ := factoredBalStep 5 1 η
     have hdiag : ∀ t : ℕ, (factoredDupGDStep 5 1 η)^[t] (5 / 4, 5 / 4) =
@@ -1087,12 +1096,12 @@ theorem m51_sub_etastar_trichotomy_witness :
         dsimp only [f, factoredBalStep, η]
         have h2 : HasDerivAt (fun z => selSigmoid (z ^ 2) - 5 / 6)
             (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)) * (2 * x)) x :=
-          ((hsd.comp x ((hasDerivAt_pow 2 x).congr_deriv (by ring))).sub_const _).congr_deriv (by ring)
+          ((hsd.comp x ((hasDerivAt_pow 2 x).congr_deriv (by push_cast; ring))).sub_const _).congr_deriv (by ring)
         have h3 := (hasDerivAt_id x).sub (((hasDerivAt_id x).mul h2).const_mul 2)
         exact h3.congr_deriv (by norm_num; ring)
       rw [hdf.deriv]
       have hx2_lo : (36 / 25 : ℝ) ≤ x ^ 2 := by nlinarith only [hx.1]
-      have hx2_hi : x ^ 2 ≤ (16 / 9 : ℝ) := by nlinarith only [hx.2]
+      have hx2_hi : x ^ 2 ≤ (16 / 9 : ℝ) := by nlinarith only [hx.1, hx.2]
       have hs_lo : (4 / 5 : ℝ) ≤ selSigmoid (x ^ 2) := by
         have he1 : (2.718 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
         have he : (4 : ℝ) ≤ Real.exp (x ^ 2) := by
@@ -1131,15 +1140,16 @@ theorem m51_sub_etastar_trichotomy_witness :
         nlinarith only [hs_lo, hs_hi]
       exact abs_le.mpr ⟨by nlinarith only [hx2_hi, hs_hi, hss_hi], by nlinarith only [hx2_lo, hs_lo, hss_lo]⟩
     have hcontr : ∀ x ∈ Set.Icc (6 / 5 : ℝ) (4 / 3), |f x - xs| ≤ (3 / 5 : ℝ) * |x - xs| := fun x hx => by
-      have hdiff_f : DifferentiableOn ℝ f (Set.Icc (6 / 5) (4 / 3)) := fun z _ => by
-        have : Differentiable ℝ selSigmoid := by
-          unfold selSigmoid; exact ((differentiable_const 1).add (Real.differentiable_exp.comp differentiable_neg)).inv (fun _ => by positivity)
-        have hfd : Differentiable ℝ f := by
-          dsimp only [f, factoredBalStep]; exact differentiable_id.sub ((differentiable_const η).mul (differentiable_id.mul ((this.comp (differentiable_pow 2)).sub (differentiable_const _))))
-        exact hfd.differentiableAt.differentiableWithinAt
-      have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ) hdiff_f
+      have hsd_diff : Differentiable ℝ selSigmoid := by
+        unfold selSigmoid
+        exact ((differentiable_const 1).add (Real.differentiable_exp.comp differentiable_neg)).inv (fun z => ne_of_gt (by positivity))
+      have hfd : Differentiable ℝ f := by
+        dsimp only [f, factoredBalStep]
+        exact differentiable_id.sub (((differentiable_const η).mul differentiable_id).mul ((hsd_diff.comp (differentiable_pow 2)).sub (differentiable_const _)))
+      have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ)
+        (fun z _ => hfd.differentiableAt)
         (fun z hz => by simpa [Real.norm_eq_abs] using hderiv_bd z hz) (convex_Icc _ _)
-        ⟨hxs_lo.le, hxs_hi.le⟩ hx
+        ⟨by linarith only [hxs_lo], by linarith only [hxs_hi]⟩ hx
       simpa [hfix, Real.norm_eq_abs] using hmvt
     have hiter : ∀ t : ℕ, f^[t] (5 / 4) ∈ Set.Icc (6 / 5 : ℝ) (4 / 3) ∧
         |f^[t] (5 / 4) - xs| ≤ (3 / 5 : ℝ) ^ t * |(5 / 4 : ℝ) - xs| := fun t => by
@@ -1168,7 +1178,9 @@ theorem m51_sub_etastar_trichotomy_witness :
     have hce_t : Tendsto (fun t : ℕ => dupLogitCE 5 1
         (((factoredDupGDStep 5 1 η)^[t] (5 / 4, 5 / 4)).1 *
          ((factoredDupGDStep 5 1 η)^[t] (5 / 4, 5 / 4)).2)) atTop (𝓝 (binEntropy π)) := by
-      have hcont : Continuous (dupLogitCE 5 1) := by unfold dupLogitCE; fun_prop
+      have hcont : Continuous (dupLogitCE 5 1) := by
+        rw [show dupLogitCE 5 1 = fun x => Real.log (1 + Real.exp x) - (5 / (5 + 1)) * x from funext (dupLogitCE_eq_lse (by norm_num) (by norm_num))]
+        exact ((continuous_const.add Real.continuous_exp).log (fun _ => by positivity)).sub (continuous_const.mul continuous_id)
       have hlim_d : Tendsto (fun t : ℕ => ((factoredDupGDStep 5 1 η)^[t] (5 / 4, 5 / 4)).1 *
           ((factoredDupGDStep 5 1 η)^[t] (5 / 4, 5 / 4)).2) atTop (𝓝 (Real.log 5)) := by
         simpa [Real.mul_self_sqrt (by linarith only [hlog5_lo] : 0 ≤ Real.log 5)] using
