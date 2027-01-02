@@ -381,3 +381,4 @@ import TheoryLab.NNSubRiemannian.M54MultiNeuronDegreePPopAGOP
 import TheoryLab.NNSubRiemannian.D61MultiLayerResidualAttnMLPGD
 import TheoryLab.NNSubRiemannian.O66GaussianUnboundedAdamW
 import TheoryLab.NNSubRiemannian.A62JointSoftmaxGateMoE
+import TheoryLab.NNSubRiemannian.M55QuadNetDynamicNFAAndWellPosed
