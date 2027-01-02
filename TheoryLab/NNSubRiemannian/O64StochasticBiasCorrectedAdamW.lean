@@ -436,6 +436,7 @@ theorem bcAdamWStoch_last_iterate_rate {d T : ℕ} {Ω : Type*} [Fintype Ω]
         (96 * Kδ / (μ * cpsi * εa ^ 4)) * ((1 - β) * (Gs + G) ^ 2 * σ ^ 2 + σ ^ 4)) := by
   intro LPhi Bpsi Gmax cpsi cs Kδ rm rv Am Av Cq ρ gSt tr errM errV qPrev F Bnoise
     hη_smooth hη_ema hη_pl
+  let _ := hσ
   have h1β : 0 < 1 - β := by linarith
   have hGmax_nn : 0 ≤ Gmax := le_trans hG (le_max_left _ _)
   have hcpsi_pos : 0 < cpsi := by positivity
@@ -1233,9 +1234,10 @@ theorem bcAdamWStoch_zero_beta_persistent_bias {η : ℝ} {T : ℕ}
           have habs : |d| ^ 2 = d ^ 2 := sq_abs d
           linarith only [hsq, hexp, habs]
         have hcore : -2 * d * (qbar ((tr ω t).w 0) + ws) ≤ d ^ 2 + 1 / 40000 := by
-          have hrew : -2 * d * (qbar ((tr ω t).w 0) + ws) =
-              2 * (-d * (qbar ((tr ω t).w 0) + ws)) := by ring
-          linarith only [hrew, h1, h2, h3]
+          calc -2 * d * (qbar ((tr ω t).w 0) + ws)
+              = 2 * (-d * (qbar ((tr ω t).w 0) + ws)) := by ring
+            _ ≤ 2 * (|d| * (1 / 200)) := mul_le_mul_of_nonneg_left (h1.trans h2) (by norm_num)
+            _ ≤ d ^ 2 + 1 / 40000 := h3
         have hη1 : 0 ≤ η * (1 - η) := by nlinarith only [hη0, hη_hi]
         have hmul := mul_le_mul_of_nonneg_left hcore hη1
         have hrew2 : η * (1 - η) * (-2 * d * (qbar ((tr ω t).w 0) + ws)) =
@@ -1450,18 +1452,28 @@ theorem o64_stoch_bc_adamw_witness :
       have h := hpl_all.2.2 w (fun i => lt_of_le_of_lt (hw i) (by norm_num))
       rw [hPhi0] at h; linarith)
     (le_min (by norm_num) (by norm_num)) (le_min (by norm_num) (by norm_num)) (by norm_num)
-  have hzero := bcAdamWStoch_zero_beta_persistent_bias (η := 1 / 1000) (T := 5000)
-    (by norm_num) (by norm_num) (by norm_num)
   have hzero' : expProd p (fun ω => (trZero ω 5000).w 0) ≤ -(1 / 13 : ℝ) ∧
       (1 / 338 : ℝ) ≤ expProd p (fun ω => L ((trZero ω 5000).w)) := by
-    have haux : ∀ (f : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ),
-        f = (fun _ w j i => w i + ![1, -3] j) →
-        expProd p (fun ω => (bcAdamWStochTraj (T := 5000) 0 0 (1 / 1000) 1 1 f 0 ω 5000).w 0) ≤ -(1 / 13 : ℝ) ∧
-        (1 / 338 : ℝ) ≤ expProd p (fun ω => (1 / 2 : ℝ) *
-          (bcAdamWStochTraj (T := 5000) 0 0 (1 / 1000) 1 1 f 0 ω 5000).w 0 ^ 2) := by
-      rintro _ rfl
-      exact hzero
-    exact haux gSt (by funext _ _ _ _; rfl)
+    have hbridge : ∀ (T : ℕ) (η : ℝ), 0 < η → η ≤ 1 / 1000 → 5 / η ≤ (T : ℝ) →
+        expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
+          (fun ω => (bcAdamWStochTraj (T := T) 0 0 η 1 1
+            (fun t w j => g w + ξ t w j) 0 ω T).w 0) ≤ -(1 / 13 : ℝ) ∧
+        (1 / 338 : ℝ) ≤ expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
+          (fun ω => (1 / 2 : ℝ) * (bcAdamWStochTraj (T := T) 0 0 η 1 1
+            (fun t w j => g w + ξ t w j) 0 ω T).w 0 ^ 2) := fun T η hη0 hη1 hT => by
+      have h := bcAdamWStoch_zero_beta_persistent_bias (η := η) (T := T) hη0 hη1 hT
+      have hcong : ∀ (f1 f2 : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ), f1 = f2 →
+          (expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
+              (fun ω => (bcAdamWStochTraj (T := T) 0 0 η 1 1 f1 0 ω T).w 0) ≤ -(1 / 13 : ℝ) ∧
+            (1 / 338 : ℝ) ≤ expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
+              (fun ω => (1 / 2 : ℝ) * (bcAdamWStochTraj (T := T) 0 0 η 1 1 f1 0 ω T).w 0 ^ 2)) →
+          (expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
+              (fun ω => (bcAdamWStochTraj (T := T) 0 0 η 1 1 f2 0 ω T).w 0) ≤ -(1 / 13 : ℝ) ∧
+            (1 / 338 : ℝ) ≤ expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
+              (fun ω => (1 / 2 : ℝ) * (bcAdamWStochTraj (T := T) 0 0 η 1 1 f2 0 ω T).w 0 ^ 2)) := by
+        rintro _ _ rfl h'; exact h'
+      exact hcong _ _ (by funext _ _ _ _; rfl) h
+    exact hbridge 5000 (1 / 1000) (by norm_num) (by norm_num) (by norm_num)
   obtain ⟨⟨w0, hw0, hf0⟩, ⟨ws, hws, hfs⟩, hsep⟩ := bcAdamWStoch_symmetric_noise_fixed_point_shift
   exact ⟨fun ω t ht => hrate.2.2.1 ω t ht 0, hzero', ⟨w0, hw0, ws, hws, hf0, hfs, hsep w0 ws hw0 hws⟩⟩
 
