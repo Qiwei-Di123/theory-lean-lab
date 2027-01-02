@@ -1029,7 +1029,7 @@ theorem powActMulti_orth_bal_popGradCov_odd {m d p : ℕ} (hd : 1 ≤ d) (hp : 1
           rw [← sq, ← pow_mul, show 2 * k = p - 1 by omega]]
     have hwp : sqNormVec (rowVec W j) ^ p = (p : ℝ) * a j ^ 2 * sqNormVec (rowVec W j) ^ (p - 1) := by
       rw [← hbal_eq j]; cases p with | zero => omega | succ r => simp [pow_succ']
-    dsimp only [rowVec]; rw [hwp]; field_simp [hpne, hfne]; ring
+    dsimp only [rowVec]; rw [hwp]; field_simp [hpne, hfne]
   · intro l _ hne
     have hsum_jl : ∑ t ∈ Finset.range (k + 1),
         ((p - 1).choose (2 * t) : ℝ) * (oddDoubleFact (p - 1 - t) : ℝ) * (oddDoubleFact t : ℝ) *
@@ -1041,7 +1041,7 @@ theorem powActMulti_orth_bal_popGradCov_odd {m d p : ℕ} (hd : 1 ≤ d) (hp : 1
       · rw [horth j l (Ne.symm hne), show p - 1 - 2 * k = 0 by omega,
             show p - 1 - k = k by omega, show (p - 1).choose (2 * k) = 1 by
               rw [show 2 * k = p - 1 by omega, Nat.choose_self]]
-        simp [sq]; ring
+        simp [sq]
       · intro t ht ht_ne
         have htl : t < k + 1 := Finset.mem_range.mp ht
         have hpos : p - 1 - 2 * t ≠ 0 := by omega
