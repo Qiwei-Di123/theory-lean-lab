@@ -10298,3 +10298,25 @@ $$\partial_2 g_{20} - \partial_0 g_{22} = \frac{4(a - b)}{s_c(a)\,(s_c(a) + s_c(
 - **审阅结论（防作弊审计：`MINOR_DIFF`）**：
   - 双轴标签：`condSelGradS_eq_fac`、`condSelAlphaDeriv_div_eq_pos` = **`IDENTITY` / `EXACT_INSTANCE`**；`silu_mono_nonneg`、`condSelAlpha_mono_nonneg`、`siluDeriv_*`、`neg_silu_neg_le_two_fifths`、`s_cube_mul_q_le_ge_four`、`condSelRStar_and_cLin_bounds`、`condSel_phase0_reaches_two_thirds`、`condSel_phase1_enters_s4_tube`、`condSelRStar_tube_step`、`condSelRStar_tube_invariant`、`condSel_uncond_crosses_one_sub_inv_cube`、`condSel_phase0_to_near_eos_main` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`a58_swiglu_phase0_to_eos_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
   - **仓库里程碑**：`0` 警告 `0` 提示推进至 **`363` 个已跟踪 Lean 文件、`4,655` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`A-4`** 同步登记 `A58`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`M` 支柱（`M51`：周期 `k+1` `(-)(+)^k` 失稳爆破族、精确渐近阈值 `η > √2/π` 与 `p = 5, r = 1, η = 2` 三盆地三分法！）**。
+
+---
+
+## `M51` 因子化 2D 重复词元锐利边界：`η = √2 / π` 不平衡收缩、反平衡 `2 / π` 二分、一般周期 `k+1` 爆破族与 `p = 5, r = 1, η = 2` 三盆地三分法 (`M51FactoredSharpBlowupAndTrichotomy.lean`, `🟢 VERIFIED`, 364 个 Lean 文件 / 8,109 个 Lake 任务)
+- **验证凭证**：commit `9157e1e` · CI run `53240982793` / job `164875947060`（`5m38s`）· `lake build` **`8109/8109` 成功**（`M51FactoredSharpBlowupAndTrichotomy` **`69s`**，`TheoryLab` **`3.8s`**，**0 errors, 0 `sorry`**，1 条无害 unused-variable 警告 `ht0` @ L86，缓存已保存）· `check_integrity.py` 通过（`364` 个已跟踪 Lean 文件、`0 sorry`、`0` 自定义公理）· **`audit axioms` 退出码 0 全绿**（`Checked 4661 declarations (visited 80767 constants)`，`Union of kernel axioms: [propext, Quot.sound, Classical.choice]`，`ALL KERNEL AXIOMS CLEAN!`，**6/6** 条 `M51FactoredSharpBlowup` 公共定理全绿）。
+- **一句话白话**：精准刻画 `M50` 留下的 `1/π < η < η_*` 中间危险带，证明 **`√2 / π` 就是不平衡度能否爆破的精确分水岭**！
+  1. **普适 `√2 / π` 不平衡收缩（`factoredDup_sqrt2_div_pi_imbalance_decay`）**：对一切 `0 < r < p`、一切 **`0 < η ≤ √2 / π`** 与一切初始点 `(α₀, w₀) ∈ ℝ²`，不平衡度 `|c_t| = |α_t² - w_t²|` 永久单调不增（且只要 `c_t ≠ 0`、`δ_t ≠ log(p/r)` 就严格下降！）；
+  2. **反平衡线精确 `2 / π` 二分（`factoredDup_anti_balanced_dichotomy`）**：把 `M49` 的收敛边界精确补到 **`η = 2 / π`**（仍然全局塌缩至 `(0, 0)`）；一旦 **`η > 2 / π`**，大初值 `|α₀| ≥ A₀` 就以 `(η π / 2)^t` 几何爆破、`dupLogitCE → +∞`；
+  3. **一般周期 `k+1` `(-)(+)^k` 爆破族与 `√2 / π` 渐近尖锐性（`factoredDup_period_kp1_balance_algebra`、`factoredDup_asymp_sqrt2_div_pi_blowup_exists`、`factoredDup_period_kp1_blowup`）**：证明 `μ_k² = (x² - 1)(1 - y²)^k`，对**每一个 `x > √2`**，只要周期 `k` 足够大就存在精确满足 `μ_k > 1` 且 **`√2 / π_k < η_k`**（`x < 2` 时更满足 **`η_k < 2 / π_k < η_*(π_k)`**！）的爆破楔形，驱动 `|u_{(k+1)t}| ≥ U₀ ((1 + μ)/2)^t`、`|c_{(k+1)t}| → +∞`、`δ_{(k+1)t} → -∞`、`dupLogitCE → +∞`！
+- **成立前提与被 Lean 逼出的隐藏假设（`MINOR_DIFF`）**：
+  - **本轮防作弊抓虫（透明披露）**：文件头 docstring 第 39 行以具体起点 `(35/2, -5/2)`（对应 `(u₀, v₀) = (15, 20)`，比值 `3/4 ∈ [3/5, 4/5]`）示意爆破楔形；但实际编译的 Lean 定理 `m51_sub_etastar_trichotomy_witness` 锁定的是**`∃ U₀ > 0, ∀ u₀ v₀, U₀ ≤ |u₀| ∧ 3/5 |v₀| ≤ |u₀| ≤ 4/5 |v₀|`**（并未额外证明 `U₀ ≤ 15`！）。
+  - 爆破发散结论沿子序列 `(k + 1) * t` 给出；`kp1_plus_chain` 与 `factoredDup_period_kp1_blowup` 使用 `set_option maxHeartbeats`（`800000` / `1200000`），`bernoulli_one_sub_pow` L86 留有 1 条无害 unused-variable `ht0` 警告。
+  - **本轮编译修复实录**：接手上一轮在飞分支 `31f67a0`，共修正 25 处 Lean 战术细节（`dupLogitCE_eq_lse` 替代展开 `dupLogitCE`、显式 `mul_assoc`/`div_mul_div_comm`/`div_div`/`q^k` 消元、`convex_Icc (6/5) (4/3)`、`factoredBalStep` 的 `HasDerivAt` 规范化与 `id_eq`），一次性跑通 `8109/8109`。
+  - `M-5` 仍余 `1/π < η ≤ √2/π` 的全局收敛（已证不平衡收缩，未证所有点 `δ_t → δ*`）、有限 `|u₀|` 全局吸引域、一般矩阵 `(W_Q, W_K, W_V, W_O)` 与新 prompt 非线性回归，故 **`M-5` 诚实维持 `🟡 PROTOTYPE`**。
+- **极简具体例子（`m51_sub_etastar_trichotomy_witness`：`p = 5, r = 1, η = 2`，`π = 5/6, k = 2`）**：
+  - 同一参数下严格排序：`1/π = 6/5 < √2/π ≈ 1.697 < η = 2 < 2/π = 12/5 < η_* = 6/√5 ≈ 2.683 < η_c(0) ≈ 4.47`；
+  - **平衡起点 `(5/4, 5/4)`**：线性收缩收敛到 `(√log 5, √log 5)`，交叉熵趋于 `binEntropy(5/6)`；
+  - **反平衡起点 `(10, -10)`**：全局塌缩到 `(0, 0)`；
+  - **不平衡楔形 `3/5 ≤ |u₀|/|v₀| ≤ 4/5`（`U₀ ≤ |u₀|`）**：沿 `(-)(+)(+)` 以 **`(59/54)^t`** 几何爆破，`|c_{3t}| → +∞`、`δ_{3t} → -∞`、`dupLogitCE → +∞`！
+- **审阅结论（防作弊审计：`MINOR_DIFF`）**：
+  - 双轴标签：`factoredDup_period_kp1_balance_algebra` = **`IDENTITY` / `EXACT_INSTANCE`**；`factoredDup_sqrt2_div_pi_imbalance_decay`、`factoredDup_anti_balanced_dichotomy`、`factoredDup_asymp_sqrt2_div_pi_blowup_exists`、`factoredDup_period_kp1_blowup` = **`FULL_TARGET` / `EXACT_INSTANCE`**；`m51_sub_etastar_trichotomy_witness` = **`CONCRETE_INSTANCE` / `EXACT_INSTANCE`**。
+  - **仓库里程碑**：推进至 **`364` 个已跟踪 Lean 文件、`4,661` 校验声明、`0 sorry`、`0` 自定义公理**。`FRAMEWORK.md` 前沿矩阵 **`M-5`** 同步登记 `M51`（维持 **`🟡 PROTOTYPE`**）。下一轮按均匀轮换进入 **`D` 支柱（`D58`：全 `K`、全 `α > 0`、全 `w₀ ≥ 0` 离散固定步长 GD 无条件全局收敛与 `K`-无关 `1 - η/144` 尾速！）**。
