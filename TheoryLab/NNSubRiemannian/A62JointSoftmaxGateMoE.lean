@@ -974,7 +974,8 @@ private lemma symMoE_step_inv {K : ℕ} (hK : 0 < K) {η r₀ r δ : ℝ}
     calc η / (2 * (K : ℝ) ^ 2) * r * Δ * (1 - m ^ 2) / 2
         = (η / (2 * (K : ℝ) ^ 2) * r) * (Δ * (1 - m ^ 2)) / 2 := by ring
       _ ≤ (η / (2 * (K : ℝ) ^ 2) * (5 * (K : ℝ))) * 1 / 2 := by
-          have hmul := mul_le_mul (mul_le_mul_of_nonneg_left hr_ub (by positivity)) h1
+          have hmul := mul_le_mul
+            (mul_le_mul_of_nonneg_left hr_ub (by positivity : 0 ≤ η / (2 * (K : ℝ) ^ 2))) h1
             (mul_nonneg hΔ_pos.le hsech_pos.le) (by positivity)
           exact div_le_div_of_nonneg_right hmul (by norm_num)
       _ = (5 / 4 : ℝ) * (η / (K : ℝ)) := by field_simp [hKp.ne']; ring
@@ -1028,7 +1029,7 @@ private lemma symMoE_step_inv {K : ℕ} (hK : 0 < K) {η r₀ r δ : ℝ}
         η / (2 * (K : ℝ) ^ 2) * r * Δ * m := by
       rw [show δ' / 2 - δ / 2 = dδ / 2 by dsimp only [δ']; ring]; dsimp only [dδ]
       rw [hsech, show m = Real.sinh (δ / 2) / Real.cosh (δ / 2) from Real.tanh_eq_sinh_div_cosh _]
-      field_simp [hKp.ne', (Real.cosh_pos _).ne']; ring
+      field_simp [hKp.ne', (Real.cosh_pos _).ne']
     have h4K_lb : 2 * (η / (K : ℝ) * r * Δ * m) ≤
         4 * (K : ℝ) * (Real.sinh (δ' / 2) ^ 2 - Real.sinh (δ / 2) ^ 2) := by
       have := mul_le_mul_of_nonneg_left (hsh_eq1 ▸ hsh_lb) (by positivity : 0 ≤ 4 * (K : ℝ))
