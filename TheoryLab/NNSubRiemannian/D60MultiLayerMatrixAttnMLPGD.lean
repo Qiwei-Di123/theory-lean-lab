@@ -261,7 +261,8 @@ def matPerturb {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (a b : Fin d) (t : ℝ
 
 private lemma mulVec_matPerturb {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (a b : Fin d)
     (u : Fin d → ℝ) (t : ℝ) :
-    (matPerturb M a b t).mulVec u = M.mulVec u + (t * u b) • Pi.single a (1 : ℝ) := by
+    (matPerturb M a b t).mulVec u =
+      M.mulVec u + (t * u b) • Pi.single (M := fun _ => ℝ) a (1 : ℝ) := by
   ext i
   simp only [matPerturb, Matrix.add_mulVec, Matrix.smul_mulVec, Pi.add_apply, Pi.smul_apply,
     smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.single, Matrix.of_apply, Pi.single_apply]
@@ -273,7 +274,7 @@ private lemma mulVec_matPerturb {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (a b 
 private lemma hasDerivAt_tanh_d60 (x : ℝ) : HasDerivAt Real.tanh ((Real.cosh x) ^ 2)⁻¹ x := by
   have hc : Real.cosh x ≠ 0 := (Real.cosh_pos x).ne'
   have h := (Real.hasDerivAt_sinh x).div (Real.hasDerivAt_cosh x) hc
-  have heq : (fun y : ℝ => Real.sinh y / Real.cosh y) = Real.tanh :=
+  have heq : Real.sinh / Real.cosh = Real.tanh :=
     funext fun y => (Real.tanh_eq_sinh_div_cosh y).symm
   rw [heq] at h
   convert h using 1
@@ -349,7 +350,6 @@ theorem hasDerivAt_matNetLoss1_all_grads {K d : ℕ} (hK : 0 < K)
     exact Finset.sum_congr rfl fun i _ => by ring
   let w := (1 + WM).mulVec (WV.mulVec v)
   let β := dotProduct (WQ.mulVec v) (WK.mulVec v)
-  let R := matRes1 WQ WK WV WM v ystar
   have hβ_WQ : HasDerivAt (fun t => dotProduct ((matPerturb WQ a b t).mulVec v) (WK.mulVec v))
       ((WK.mulVec v) a * v b) 0 := by
     have heq : (fun t => dotProduct ((matPerturb WQ a b t).mulVec v) (WK.mulVec v)) =
@@ -370,45 +370,57 @@ theorem hasDerivAt_matNetLoss1_all_grads {K d : ℕ} (hK : 0 < K)
         ((Real.cosh β ^ 2)⁻¹ * ((WK.mulVec v) a * v b)) 0 := by
       have h0 : dotProduct ((matPerturb WQ a b 0).mulVec v) (WK.mulVec v) = β := by
         simp [matPerturb, β]
-      exact (h0 ▸ hdtanh).comp 0 hβ_WQ
+      have hdt0 : HasDerivAt Real.tanh
+          (Real.cosh (dotProduct ((matPerturb WQ a b 0).mulVec v) (WK.mulVec v)) ^ 2)⁻¹
+          (dotProduct ((matPerturb WQ a b 0).mulVec v) (WK.mulVec v)) := by
+        rw [h0]; exact hdtanh
+      convert HasDerivAt.comp (h₂ := Real.tanh) 0 hdt0 hβ_WQ using 1
+      rw [h0]
     have hd := hdot_sq_deriv
       (fun t => Real.tanh (dotProduct ((matPerturb WQ a b t).mulVec v) (WK.mulVec v)) • w - ystar)
       (fun i => (Real.cosh β ^ 2)⁻¹ * ((WK.mulVec v) a * v b) * w i)
       (fun i => ((ht.mul_const (w i)).sub_const (ystar i)))
     convert hd using 1
-    simp only [gradWQ1, Matrix.of_apply, dotProduct, mul_zero, zero_smul, add_zero, matPerturb]
-    simp only [R, matRes1, w, β, Finset.sum_mul, Finset.mul_sum]
+    simp only [gradWQ1, Matrix.of_apply, dotProduct, zero_smul, add_zero, matPerturb]
+    simp only [matRes1, w, β, Finset.sum_mul, inv_pow]
     exact Finset.sum_congr rfl fun i _ => by ring
   · have ht : HasDerivAt (fun t => Real.tanh (dotProduct (WQ.mulVec v) ((matPerturb WK a b t).mulVec v)))
         ((Real.cosh β ^ 2)⁻¹ * ((WQ.mulVec v) a * v b)) 0 := by
       have h0 : dotProduct (WQ.mulVec v) ((matPerturb WK a b 0).mulVec v) = β := by
         simp [matPerturb, β]
-      exact (h0 ▸ hdtanh).comp 0 hβ_WK
+      have hdt0 : HasDerivAt Real.tanh
+          (Real.cosh (dotProduct (WQ.mulVec v) ((matPerturb WK a b 0).mulVec v)) ^ 2)⁻¹
+          (dotProduct (WQ.mulVec v) ((matPerturb WK a b 0).mulVec v)) := by
+        rw [h0]; exact hdtanh
+      convert HasDerivAt.comp (h₂ := Real.tanh) 0 hdt0 hβ_WK using 1
+      rw [h0]
     have hd := hdot_sq_deriv
       (fun t => Real.tanh (dotProduct (WQ.mulVec v) ((matPerturb WK a b t).mulVec v)) • w - ystar)
       (fun i => (Real.cosh β ^ 2)⁻¹ * ((WQ.mulVec v) a * v b) * w i)
       (fun i => ((ht.mul_const (w i)).sub_const (ystar i)))
     convert hd using 1
-    simp only [gradWK1, Matrix.of_apply, dotProduct, mul_zero, zero_smul, add_zero, matPerturb]
-    simp only [R, matRes1, w, β, Finset.sum_mul, Finset.mul_sum]
+    simp only [gradWK1, Matrix.of_apply, dotProduct, zero_smul, add_zero, matPerturb]
+    simp only [matRes1, w, β, Finset.sum_mul, inv_pow]
     exact Finset.sum_congr rfl fun i _ => by ring
   · have hf : ∀ i, HasDerivAt
         (fun t => (Real.tanh β • (1 + matPerturb WM a b t).mulVec (WV.mulVec v) - ystar) i)
-        (Real.tanh β * (WV.mulVec v) b * Pi.single a (1 : ℝ) i) 0 := fun i => by
+        (Real.tanh β * (WV.mulVec v) b * Pi.single (M := fun _ => ℝ) a (1 : ℝ) i) 0 := fun i => by
       have heq : (fun t => (Real.tanh β • (1 + matPerturb WM a b t).mulVec (WV.mulVec v) - ystar) i) =
           fun t => (Real.tanh β • w - ystar) i +
-            t * (Real.tanh β * (WV.mulVec v) b * Pi.single a (1 : ℝ) i) := by
+            t * (Real.tanh β * (WV.mulVec v) b * Pi.single (M := fun _ => ℝ) a (1 : ℝ) i) := by
         funext t
         have h1 : 1 + matPerturb WM a b t = matPerturb (1 + WM) a b t := by
           unfold matPerturb; abel
         rw [h1, mulVec_matPerturb]
         simp only [Pi.sub_apply, Pi.smul_apply, Pi.add_apply, smul_eq_mul, w]; ring
       rw [heq]
-      convert (hasDerivAt_const 0 _).add ((hasDerivAt_id 0).mul_const _) using 1; ring
+      convert (hasDerivAt_const 0 ((Real.tanh β • w - ystar) i)).add
+        ((hasDerivAt_id 0).mul_const (Real.tanh β * (WV.mulVec v) b *
+          Pi.single (M := fun _ => ℝ) a (1 : ℝ) i)) using 1; ring
     have hd := hdot_sq_deriv _ _ hf
     convert hd using 1
     simp only [gradWM1, Matrix.of_apply, dotProduct, matPerturb, zero_smul, add_zero,
-      R, matRes1, w, β, Pi.single_apply]
+      matRes1, w, β, Pi.single_apply]
     rw [Finset.sum_eq_single a]
     · simp; ring
     · intro i _ hia; simp [hia]
@@ -420,15 +432,16 @@ theorem hasDerivAt_matNetLoss1_all_grads {K d : ℕ} (hK : 0 < K)
           fun t => (Real.tanh β • w - ystar) i + t * (Real.tanh β * v b * (1 + WM) i a) := by
         funext t
         rw [mulVec_matPerturb, Matrix.mulVec_add, Matrix.mulVec_smul]
-        have hcol : (1 + WM).mulVec (Pi.single a (1 : ℝ)) i = (1 + WM) i a := by
+        have hcol : (1 + WM).mulVec (Pi.single (M := fun _ => ℝ) a (1 : ℝ)) i = (1 + WM) i a := by
           simp [Matrix.mulVec, dotProduct, Pi.single_apply]
         simp only [Pi.sub_apply, Pi.smul_apply, Pi.add_apply, smul_eq_mul, hcol, w]; ring
       rw [heq]
-      convert (hasDerivAt_const 0 _).add ((hasDerivAt_id 0).mul_const _) using 1; ring
+      convert (hasDerivAt_const 0 ((Real.tanh β • w - ystar) i)).add
+        ((hasDerivAt_id 0).mul_const (Real.tanh β * v b * (1 + WM) i a)) using 1; ring
     have hd := hdot_sq_deriv _ _ hf
     convert hd using 1
     simp only [gradWV1, Matrix.of_apply, dotProduct, matPerturb, zero_smul, add_zero,
-      R, matRes1, w, β, Matrix.mulVec, Matrix.transpose_apply, Finset.mul_sum, Finset.sum_mul]
+      matRes1, β, Matrix.mulVec, Matrix.transpose_apply, Finset.mul_sum, Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- **All-Depth `L`-Layer Exact `C01` Matrix Conservation Law (Both `QK` and `MV` Pairs!)**:
@@ -492,7 +505,9 @@ theorem matLayer_both_imbalances_const_Icc {d : ℕ}
       ring
     exact (hQ.sub hK).congr_deriv heq
   · ext i j
-    refine hconst_zero (fun s => ((1 + WM s)ᵀ * (1 + WM s) - WV s * (WV s)ᵀ) i j) (fun s hs => ?_) t ht
+    refine hconst_zero (fun s =>
+      (((1 : Matrix (Fin d) (Fin d) ℝ) + WM s)ᵀ * ((1 : Matrix (Fin d) (Fin d) ℝ) + WM s) -
+        WV s * (WV s)ᵀ) i j) (fun s hs => ?_) t ht
     have hA_d : ∀ a b, HasDerivAt (fun r => (1 + WM r) a b)
         (-(τ s * g s a * ((WV s).mulVec (u s)) b)) s := fun a b => by
       have h := (hasDerivAt_const s ((1 : Matrix (Fin d) (Fin d) ℝ) a b)).add (hWM s hs a b)
@@ -549,7 +564,7 @@ noncomputable def matGDStep1 {d : ℕ} (η : ℝ) (v ystar : Fin d → ℝ) (st 
 private lemma rank1_mulVec {d : ℕ} (a b u : Fin d → ℝ) :
     (Matrix.of fun i j => a i * b j).mulVec u = dotProduct b u • a := by
   ext i; simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.smul_apply, smul_eq_mul,
-    Finset.mul_sum]
+    Finset.sum_mul]
   exact Finset.sum_congr rfl fun j _ => by ring
 
 private lemma two_x_le_cosh_sq (x : ℝ) (hx : 0 ≤ x) : 2 * x ≤ Real.cosh x ^ 2 := by
@@ -569,6 +584,7 @@ private lemma two_x_le_cosh_sq (x : ℝ) (hx : 0 ≤ x) : 2 * x ≤ Real.cosh x 
   have hsq : Real.cosh x ^ 2 = 1 + Real.sinh x ^ 2 := by linarith [Real.cosh_sq_sub_sinh_sq x]
   nlinarith [sq_nonneg (Real.sinh x - 1)]
 
+set_option maxHeartbeats 600000 in
 /-- **Unconditional Zero-Init Full `4 d²`-Parameter Coupled Matrix GD Global Linear Convergence**:
 For ALL `d ≥ 1`, ALL `K ≥ 1` (`T = 2 K`), ALL balanced `s`, ALL `v ≠ 0`, ALL `y* ≠ 0`
 (including cross-axis `y* ⊥ v`!), ALL `(WQ₀, WK₀)` with `β₀ := ⟨WQ₀ v, WK₀ v⟩ > 0`, and
@@ -656,7 +672,9 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
       have hM1 : 1 ≤ M := by dsimp only [M]; linarith [show 0 ≤ ny / (t₀ ^ 2 * nv) by positivity]
       nlinarith
     nlinarith
-  have hρ_lt1 : 1 - η * t₀ ^ 2 * nv < 1 := by nlinarith [sq_pos_of_pos ht₀_pos]
+  have hρ_lt1 : 1 - η * t₀ ^ 2 * nv < 1 := by
+    have : 0 < η * t₀ ^ 2 * nv := by positivity
+    linarith
   let β₀ := dotProduct (WQ₀.mulVec v) (WK₀.mulVec v)
   let Inv : ℕ → Prop := fun t =>
     ∃ (sv mv : ℝ),
@@ -705,19 +723,23 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
       have htn_ge : t₀ ≤ tn := htanh_mono hβ_ge
       have htn_pos : 0 < tn := ht₀_pos.trans_le htn_ge
       have htn_lt1 : tn < 1 := htanh_lt1 β
+      have hm1 : 1 ≤ 1 + mv * ny := by linarith [mul_nonneg hmv0 hny.le]
       have hsv_le : sv ≤ S := by
         have h1 : t₀ * sv ≤ α := by
           dsimp only [α]
-          have hm1 : 1 ≤ 1 + mv * ny := by nlinarith
-          nlinarith
-        dsimp only [S]; rw [le_div_iff₀ ht₀_pos]; linarith
+          calc t₀ * sv = t₀ * sv * 1 := by ring
+            _ ≤ tn * sv * (1 + mv * ny) :=
+                mul_le_mul (mul_le_mul_of_nonneg_right htn_ge hsv0) hm1 zero_le_one (by positivity)
+        have h2 : sv * t₀ ≤ 1 := by linarith [h1, hα1]
+        dsimp only [S]; rw [le_div_iff₀ ht₀_pos]; exact h2
       have hmv_top : 1 + mv * ny ≤ M := by
         dsimp only [M]
         have h1 : mv ≤ S / (t₀ * nv) := hmv_le.trans (div_le_div_of_nonneg_right hsv_le (by positivity))
         have h2 : S / (t₀ * nv) = 1 / (t₀ ^ 2 * nv) := by dsimp only [S]; field_simp [ht₀_pos.ne', hnv.ne']
         rw [h2] at h1
         have h3 := mul_le_mul_of_nonneg_right h1 hny.le
-        linarith
+        have h4 : 1 / (t₀ ^ 2 * nv) * ny = ny / (t₀ ^ 2 * nv) := by ring
+        linarith [h3, h4]
       have hA_y : (1 + Mm).mulVec ystar = (1 + mv * ny) • ystar := by
         rw [Matrix.add_mulVec, Matrix.one_mulVec, hWM, Matrix.smul_mulVec, rank1_mulVec, smul_smul,
           add_smul, one_smul]
@@ -815,11 +837,17 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
                   (mul_le_mul_of_nonneg_right hα_prod_le (by positivity))
                   (by positivity) zero_le_one
             _ = (1 - α) * (S * ny * nv) := by ring
-        have h2 : (1 - α) * (S * ny * nv) ≤ S * ny * nv * (1 + D₀) := by nlinarith
+        have h2 : (1 - α) * (S * ny * nv) ≤ S * ny * nv * (1 + D₀) := by
+          calc (1 - α) * (S * ny * nv) ≤ 1 * (S * ny * nv) :=
+                mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+            _ ≤ (1 + D₀) * (S * ny * nv) :=
+                mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+            _ = S * ny * nv * (1 + D₀) := by ring
         dsimp only [Cβ]; linarith [sq_nonneg (S * ny * nv)]
       have hηgg_le1 : η * gg ≤ 1 := by
-        have h1 := mul_le_mul_of_nonneg_left hgg_le hη0.le
-        nlinarith [hη_C, hCα_pos]
+        have h1 : η * gg ≤ η * Cβ := mul_le_mul_of_nonneg_left hgg_le hη0.le
+        have h2 : η * Cβ ≤ η * (Cα + Cβ) := mul_le_mul_of_nonneg_left (by linarith) hη0.le
+        linarith
       have hdiff_le' : dotProduct ((st (n + 1)).WQ.mulVec v - (st (n + 1)).WK.mulVec v)
           ((st (n + 1)).WQ.mulVec v - (st (n + 1)).WK.mulVec v) ≤ D₀ := by
         have heq : (st (n + 1)).WQ.mulVec v - (st (n + 1)).WK.mulVec v =
@@ -827,7 +855,10 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
         rw [heq, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
         have hfac : (1 - η * gg) * (1 - η * gg) ≤ 1 := by nlinarith [hηgg_le1, mul_nonneg hη0.le hgg_nn]
         have hnn : 0 ≤ dotProduct (q - k) (q - k) := Finset.sum_nonneg fun _ _ => mul_self_nonneg _
-        nlinarith [hdiff_le]
+        calc (1 - η * gg) * ((1 - η * gg) * dotProduct (q - k) (q - k))
+            = ((1 - η * gg) * (1 - η * gg)) * dotProduct (q - k) (q - k) := by ring
+          _ ≤ 1 * D₀ := mul_le_mul hfac hdiff_le hnn zero_le_one
+          _ = D₀ := one_mul D₀
       set β' := dotProduct ((st (n + 1)).WQ.mulVec v) ((st (n + 1)).WK.mulVec v)
       have hβ'_eq : β' = β + η * gg * (dotProduct q q + dotProduct k k) + η ^ 2 * gg ^ 2 * β := by
         dsimp only [β']; rw [hq', hk']
@@ -839,7 +870,9 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
           add_nonneg (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
             (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
         have hβ_pos : 0 < β := hβ₀.trans_le hβ_ge
-        nlinarith [mul_nonneg hη0.le hgg_nn, sq_nonneg (η * gg)]
+        have ht1 : 0 ≤ η * gg * (dotProduct q q + dotProduct k k) := by positivity
+        have ht2 : 0 ≤ η ^ 2 * gg ^ 2 * β := by positivity
+        linarith
       have hqk_sum : dotProduct q q + dotProduct k k ≤ 2 * β + D₀ := by
         have hid : dotProduct (q - k) (q - k) =
             dotProduct q q + dotProduct k k - 2 * β := by
@@ -880,9 +913,16 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
           have hgg2 : gg ^ 2 * β = (1 - α) ^ 2 * (sv * (1 + mv * ny) * ny * nv) ^ 2 *
               (β * (Real.cosh β ^ 2)⁻¹ ^ 2) := by dsimp only [gg]; ring
           have hmul : (sv * (1 + mv * ny) * ny * nv) ^ 2 ≤ (S * ny * nv) ^ 2 :=
-            pow_le_pow_left₀ (by positivity) (by nlinarith [hα_prod_le]) 2
+            pow_le_pow_left₀ (by positivity)
+              (by
+                calc sv * (1 + mv * ny) * ny * nv
+                    = (sv * (1 + mv * ny)) * (ny * nv) := by ring
+                  _ ≤ S * (ny * nv) := mul_le_mul_of_nonneg_right hα_prod_le (by positivity)
+                  _ = S * ny * nv := by ring) 2
           calc η * gg ^ 2 * β
-              ≤ 1 * (gg ^ 2 * β) := by nlinarith [hη_le1, sq_nonneg gg, hβ_pos]
+              ≤ 1 * (gg ^ 2 * β) := by
+                have := mul_le_mul_of_nonneg_right hη_le1 (show 0 ≤ gg ^ 2 * β by positivity)
+                linarith
             _ = (1 - α) ^ 2 * (sv * (1 + mv * ny) * ny * nv) ^ 2 *
                   (β * (Real.cosh β ^ 2)⁻¹ ^ 2) := by rw [one_mul, hgg2]
             _ ≤ (1 - α) * (S * ny * nv) ^ 2 * 1 := by
@@ -895,8 +935,10 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
           _ ≤ η * ((1 - α) * (S * ny * nv * (1 + D₀)) + (1 - α) * (S * ny * nv) ^ 2) :=
               mul_le_mul_of_nonneg_left (add_le_add ht1 ht2) hη0.le
           _ = η * (1 - α) * (S * ny * nv * (1 + D₀) + (S * ny * nv) ^ 2) := by ring
-      have hsv'_ge : sv ≤ sv' := by dsimp only [sv']; nlinarith [mul_nonneg hη0.le htn_pos.le]
-      have hmv'_ge : mv ≤ mv' := by dsimp only [mv']; nlinarith [mul_nonneg hη0.le htn_pos.le]
+      have hsv'_ge : sv ≤ sv' := by
+        dsimp only [sv']; linarith [show 0 ≤ η * tn * (1 - α) * (1 + mv * ny) * nv by positivity]
+      have hmv'_ge : mv ≤ mv' := by
+        dsimp only [mv']; linarith [show 0 ≤ η * tn * (1 - α) * sv by positivity]
       have hmv'_le : mv' ≤ sv' / (t₀ * nv) := by
         rw [le_div_iff₀ (by positivity)]
         rw [le_div_iff₀ (by positivity)] at hmv_le
@@ -904,7 +946,6 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
           dsimp only [mv', sv']
           have hts : t₀ * sv ≤ 1 := by
             dsimp only [S] at hsv_le; rwa [le_div_iff₀ ht₀_pos] at hsv_le
-          have hm1 : 1 ≤ 1 + mv * ny := by nlinarith
           calc (mv + η * tn * (1 - α) * sv - mv) * (t₀ * nv)
               = (η * tn * (1 - α) * nv) * (t₀ * sv) := by ring
             _ ≤ (η * tn * (1 - α) * nv) * (1 + mv * ny) :=
@@ -931,8 +972,20 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
               mul_le_mul_of_nonneg_right
                 (mul_le_mul htn_lt1.le hsv_le hsv0 zero_le_one) (by positivity)
           _ = η * (1 - α) * S := by ring
-      have hsv'_le1 : sv' ≤ S + 1 := by nlinarith [hsv_le, hΔs, hη_Mnv]
-      have hmv'_top1 : 1 + mv' * ny ≤ M + 1 := by nlinarith [hmv_top, hΔm, hη_Sny]
+      have hsv'_le1 : sv' ≤ S + 1 := by
+        have h1 : η * (1 - α) * (M * nv) ≤ η * (M * nv) := by
+          calc η * (1 - α) * (M * nv) = (1 - α) * (η * (M * nv)) := by ring
+            _ ≤ 1 * (η * (M * nv)) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+            _ = η * (M * nv) := one_mul _
+        linarith
+      have hmv'_top1 : 1 + mv' * ny ≤ M + 1 := by
+        have h1 : η * (1 - α) * S * ny ≤ η * (S * ny) := by
+          calc η * (1 - α) * S * ny = (1 - α) * (η * (S * ny)) := by ring
+            _ ≤ 1 * (η * (S * ny)) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+            _ = η * (S * ny) := one_mul _
+        have h2 : (mv' - mv) * ny ≤ η * (1 - α) * S * ny :=
+          mul_le_mul_of_nonneg_right hΔm hny.le
+        linarith
       have hα'_le1 : α' ≤ 1 := by
         have hdecomp : α' - α =
             (tn' - tn) * (sv' * (1 + mv' * ny)) +
@@ -961,16 +1014,24 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
                 mul_le_mul hs hΔm (by linarith) (by positivity)
             _ = η * (1 - α) * (S ^ 2 * ny) := by ring
         have htot : α' - α ≤ η * (1 - α) * Cα := by dsimp only [Cα]; linarith
-        have hηCα : η * Cα ≤ 1 := by nlinarith [hη_C, hCβ_pos]
-        nlinarith
+        have hηCα : η * Cα ≤ 1 := by
+          have : η * Cα ≤ η * (Cα + Cβ) := mul_le_mul_of_nonneg_left (by linarith) hη0.le
+          linarith
+        have hbound_step : η * (1 - α) * Cα ≤ 1 - α := by
+          calc η * (1 - α) * Cα = (1 - α) * (η * Cα) := by ring
+            _ ≤ (1 - α) * 1 := mul_le_mul_of_nonneg_left hηCα (by linarith)
+            _ = 1 - α := mul_one _
+        linarith
       have hα'_ge : α + η * t₀ ^ 2 * nv * (1 - α) ≤ α' := by
         have h1 : tn * sv' * (1 + mv * ny) ≤ α' := by
           dsimp only [α']
           have ha := mul_le_mul htn'_ge hsv'_ge (by positivity) (htn_pos.le.trans htn'_ge)
-          exact mul_le_mul ha (by nlinarith) (by positivity) (by positivity)
+          have hmb : 1 + mv * ny ≤ 1 + mv' * ny := by
+            linarith [mul_le_mul_of_nonneg_right hmv'_ge hny.le]
+          exact mul_le_mul ha hmb (by positivity) (by positivity)
         have h3 : t₀ ^ 2 * 1 ≤ tn ^ 2 * (1 + mv * ny) ^ 2 := by
           have ha : t₀ ^ 2 ≤ tn ^ 2 := pow_le_pow_left₀ ht₀_pos.le htn_ge 2
-          have hb : 1 ≤ (1 + mv * ny) ^ 2 := by nlinarith
+          have hb : 1 ≤ (1 + mv * ny) ^ 2 := by nlinarith [hm1]
           exact mul_le_mul ha hb zero_le_one (sq_nonneg _)
         calc α + η * t₀ ^ 2 * nv * (1 - α)
             = α + (η * (1 - α) * nv) * (t₀ ^ 2 * 1) := by ring
@@ -1013,7 +1074,7 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
       _ ≤ (1 - η * t₀ ^ 2 * nv) ^ (2 * t) * ((1 / 2 : ℝ) * ny) :=
           mul_le_mul_of_nonneg_right hsq (by positivity)
   have hpow0 : Tendsto (fun t : ℕ => ((1 - η * t₀ ^ 2 * nv) ^ 2) ^ t) atTop (𝓝 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (sq_nonneg _) (by nlinarith)
+    tendsto_pow_atTop_nhds_zero_of_lt_one (sq_nonneg _) (by nlinarith [hρ_nn, hρ_lt1])
   have hloss_tend : Tendsto loss atTop (𝓝 0) := by
     refine squeeze_zero (fun t => ?_) (fun t => ?_)
       (by simpa using hpow0.mul_const ((1 / 2 : ℝ) * ny))
@@ -1050,8 +1111,9 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
       have h1 : 1 - (1 - η * t₀ ^ 2 * nv) ^ t ≤ αs t := by linarith [hαs_bd t]
       have h2 : 1 - 2 * (1 - η * t₀ ^ 2 * nv) ^ t ≤ αs t ^ 2 := by
         nlinarith [sq_nonneg (1 - αs t), hαs0 t]
-      nlinarith
-    have hhi : ∀ t, αs t ^ 2 * ny ≤ ny := fun t => by nlinarith [hαs0 t, hαs1 t]
+      exact mul_le_mul_of_nonneg_right h2 hny.le
+    have hhi : ∀ t, αs t ^ 2 * ny ≤ ny := fun t =>
+      mul_le_of_le_one_left hny.le (by nlinarith [hαs0 t, hαs1 t])
     simp_rw [hαs_eq]
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le
       (by simpa using ((tendsto_const_nhds.sub (hα_tend.const_mul 2)).mul_const ny))
@@ -1091,11 +1153,9 @@ theorem matGD1_dead_attention_trap {K d : ℕ} (hK : 0 < K)
     | succ n ih => rw [Function.iterate_succ_apply', ih, hfix]
   refine ⟨hiter, ?_, fun i => ?_⟩
   · rw [matNetLoss_balanced_eq hK hs 1]
-    change (1 / 2 : ℝ) * dotProduct (Real.tanh _ • (1 + WM₀).mulVec ((0 : Matrix _ _ _).mulVec v) - ystar) _ = _
-    simp
+    simp [matRepVec, st₀]
   · rw [matNet_balanced_exact hK hs 1]
-    change s i • (Real.tanh _ • (1 + WM₀).mulVec ((0 : Matrix _ _ _).mulVec v)) = 0
-    simp
+    simp [matRepVec, st₀]
 
 /-- **Concrete `d = 2, T = 4` Cross-Axis (`v = ![1, 0], y* = ![0, 1]`) Witness**:
 1. From `WQ₀ = WK₀ = I₂` (`β₀ = 1 > 0`) and zero init `WV₀ = WM₀ = 0`, full `16`-parameter
