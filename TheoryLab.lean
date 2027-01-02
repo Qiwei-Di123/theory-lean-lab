@@ -378,3 +378,4 @@ import TheoryLab.NNSubRiemannian.D60MultiLayerMatrixAttnMLPGD
 import TheoryLab.NNSubRiemannian.O65UnequalBetaStochBCAdamW
 import TheoryLab.NNSubRiemannian.A61TopKOTAndSignMoEPhaseTransition
 import TheoryLab.NNSubRiemannian.M54MultiNeuronDegreePPopAGOP
+import TheoryLab.NNSubRiemannian.D61MultiLayerResidualAttnMLPGD
