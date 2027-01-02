@@ -1354,19 +1354,44 @@ theorem staircase_all_K_arb_alpha_well_posed_and_global_conv {K : ℕ}
       have hS_cmp : IsCompact S := hbox_cmp.inter_right (isClosed_le continuous_const (continuous_stairBregman hα))
       have hS_ne : S.Nonempty := ⟨w 0, hw_bd 0 le_rfl, csInf_le hV_bdd ⟨0, Set.mem_Ici.mpr le_rfl, rfl⟩⟩
       let gsq : (Fin K → ℝ) → ℝ := fun x => ∑ i : Fin K, stairNegGrad α x i ^ 2
-      have hgsq_cont : Continuous gsq := continuous_finset_sum _ fun i _ =>
-        (continuous_finset_sum _ fun m _ => by
+      have hgsq_cont : Continuous gsq := by
+        dsimp only [gsq]
+        refine continuous_finset_sum _ fun i _ => ?_
+        have hi_cont : Continuous (fun x : Fin K → ℝ => stairNegGrad α x i) := by
+          unfold stairNegGrad
+          refine continuous_finset_sum _ fun m _ => ?_
           by_cases hm : i.val ≤ m.val
-          · simp [hm]
-            exact (continuous_const.sub (continuous_finset_prod _ fun j _ => by
+          · rw [show (fun x : Fin K → ℝ =>
+                if i.val ≤ m.val then (α m - prefixProdW x m.val) * prodExcept x m.val i else 0) =
+                fun x => (α m - prefixProdW x m.val) * prodExcept x m.val i
+              from funext fun _ => if_pos hm]
+            have hp : Continuous (fun x : Fin K → ℝ => prefixProdW x m.val) := by
+              unfold prefixProdW
+              refine continuous_finset_prod _ fun j _ => ?_
               by_cases hj : j.val ≤ m.val
-              · simp [hj]; exact continuous_apply j
-              · simp [hj]; exact continuous_const)).mul
-              (continuous_finset_prod _ fun j _ => by
-                by_cases hj : j ≤ m ∧ ¬j = i
-                · simp only [hj, ↓reduceIte]; exact continuous_apply j
-                · simp only [hj, ↓reduceIte]; exact continuous_const)
-          · simp [hm]; exact continuous_const).pow 2
+              · rw [show (fun x : Fin K → ℝ => if j.val ≤ m.val then x j else 1) = fun x => x j
+                  from funext fun _ => if_pos hj]
+                exact continuous_apply j
+              · rw [show (fun x : Fin K → ℝ => if j.val ≤ m.val then x j else 1) = fun _ => 1
+                  from funext fun _ => if_neg hj]
+                exact continuous_const
+            have hq : Continuous (fun x : Fin K → ℝ => prodExcept x m.val i) := by
+              unfold prodExcept
+              refine continuous_finset_prod _ fun j _ => ?_
+              by_cases hj : j.val ≤ m.val ∧ j ≠ i
+              · rw [show (fun x : Fin K → ℝ => if j.val ≤ m.val ∧ j ≠ i then x j else 1) = fun x => x j
+                  from funext fun _ => if_pos hj]
+                exact continuous_apply j
+              · rw [show (fun x : Fin K → ℝ => if j.val ≤ m.val ∧ j ≠ i then x j else 1) = fun _ => 1
+                  from funext fun _ => if_neg hj]
+                exact continuous_const
+            exact (continuous_const.sub hp).mul hq
+          · rw [show (fun x : Fin K → ℝ =>
+                if i.val ≤ m.val then (α m - prefixProdW x m.val) * prodExcept x m.val i else 0) =
+                fun _ => 0
+              from funext fun _ => if_neg hm]
+            exact continuous_const
+        exact hi_cont.pow 2
       obtain ⟨x₀, hx₀S, hx₀_min⟩ := hS_cmp.exists_isMinOn hS_ne hgsq_cont.continuousOn
       have hδ_pos : 0 < gsq x₀ := by
         have hnn : 0 ≤ gsq x₀ := Finset.sum_nonneg fun _ _ => sq_nonneg _
