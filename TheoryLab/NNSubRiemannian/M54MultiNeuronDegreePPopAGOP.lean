@@ -166,7 +166,7 @@ private lemma integral_stdGauss_two_coords {d : ℕ} (hd : 2 ≤ d) (a b : ℕ) 
         exact Finset.prod_congr rfl fun i _ => by
           by_cases h0 : i = i0
           · subst h0; simp [h01]
-          · by_cases h1 : i = i1 <;> simp [h0, h1]
+          · by_cases h1 : i = i1 <;> simp [h0, h1] <;> norm_num
       rw [ha]; simp [Finset.prod_ite_eq']
     rw [← h1, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun i _ => by dsimp only [f]; split_ifs <;> ring
@@ -204,7 +204,7 @@ private lemma integral_stdGauss_two_coords {d : ℕ} (hd : 2 ≤ d) (a b : ℕ) 
     exact Finset.prod_congr rfl fun i _ => by
       by_cases h0 : i = i0
       · subst h0; simp [h01]
-      · by_cases h1 : i = i1 <;> simp [h0, h1]
+      · by_cases h1 : i = i1 <;> simp [h0, h1] <;> norm_num
   rw [hsplit]; simp [Finset.prod_ite_eq']
 
 private lemma integral_stdGauss_coord0_pow {d : ℕ} (hd : 1 ≤ d) (a : ℕ) :
@@ -326,7 +326,7 @@ theorem integral_stdGauss_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u : Fin d 
       rw [if_pos ⟨k, hk⟩]
       have hq2 : q = 2 * k := by omega
       have hdiv : q / 2 = k := by omega
-      rw [hq2, hdiv, integral_stdGaussPdf1_mul_pow_even k, pow_mul, Real.sq_sqrt (sqNormVec_nonneg u)]
+      rw [hdiv, hq2, integral_stdGaussPdf1_mul_pow_even k, pow_mul, Real.sq_sqrt (sqNormVec_nonneg u)]
     · rw [if_neg hev]
       have hodd : q = 2 * (q / 2) + 1 := by
         rcases Nat.even_or_odd q with h | ⟨k, hk⟩
@@ -371,8 +371,9 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
             ((z i0) ^ (q + k) * (z i1) ^ (q - k))) (stdGaussMeasure d) := fun k _ =>
       (integral_stdGauss_two_coords hd2 (q + k) (q - k)).1.const_mul _
     refine ⟨(integrable_finset_sum _ hterm_int).congr (ae_of_all _ fun z => (hexp z).symm), ?_⟩
-    simp_rw [hexp]
-    rw [integral_finset_sum _ hterm_int]
+    have hfun := funext hexp
+    change ∫ z : Fin d → ℝ, (r * z i0) ^ q * (c * z i0 + s * z i1) ^ q ∂stdGaussMeasure d = _
+    rw [hfun, integral_finset_sum _ hterm_int]
     have hterm_val : ∀ k ∈ Finset.range (q + 1),
         ∫ z : Fin d → ℝ,
           (r ^ q * c ^ k * s ^ (q - k) * (q.choose k : ℝ)) *
@@ -431,7 +432,7 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
     cases q with
     | zero =>
       have h0 := integral_stdGauss_dot_pow hd 0 0
-      exact ⟨by simpa using h0.1, by simp [oddDoubleFact, h0.2]⟩
+      exact ⟨by simp, by simp [oddDoubleFact]⟩
     | succ m =>
       have hd0 : ∀ x : Fin d → ℝ, dotVec (0 : Fin d → ℝ) x = 0 := fun _ => by unfold dotVec; simp
       have hRHS : ∑ t ∈ Finset.range ((m + 1) / 2 + 1),
@@ -445,7 +446,7 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
           by_cases ht0 : t = 0
           · subst ht0; simp
           · simp [zero_pow ht0]
-      exact ⟨by simpa [hd0] using integrable_zero _ _ _, by simp [hd0, hRHS]⟩
+      exact ⟨by simp [hd0], by rw [show (fun x : Fin d → ℝ => dotVec 0 x ^ (m + 1) * dotVec v x ^ (m + 1)) = 0 from funext fun x => by simp [hd0], integral_zero]; exact hRHS.symm⟩
   · -- `u ≠ 0`: first orthogonal map sends `e₀ ↦ u / ‖u‖`.
     set r : ℝ := Real.sqrt (sqNormVec u)
     have hr_pos : 0 < r := Real.sqrt_pos.mpr (sqNormVec_pos_of_ne_zero hu)
@@ -472,7 +473,7 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
           rw [dotProduct_comm, Matrix.dotProduct_mulVec, this, dotProduct_comm]
         rw [hQ1e0] at h1
         simpa [v', dotProduct, Pi.single_apply] using h1.symm
-      rw [hv'0]; unfold dotVec u0; rw [Finset.mul_sum]
+      rw [hv'0]; unfold dotVec dotProduct u0; rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ => by field_simp [hr_pos.ne']
     have hv'_norm : sqNormVec v' = sqNormVec v := by
       have h1 : Q1.mulVec v' = v := by simp [v', Matrix.mulVec_mulVec, hQ1Q1t]
@@ -483,15 +484,15 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
     · have hd1 : d = 1 := by omega
       subst hd1
       have hdet0 : sqNormVec u * sqNormVec v - (dotVec u v) ^ 2 = 0 := by
-        unfold sqNormVec dotVec; simp [Fin.sum_univ_one]; ring
+        unfold sqNormVec dotVec; simp; ring
       have hfn : (fun x : Fin 1 → ℝ => (dotVec u x) ^ q * (dotVec v x) ^ q) =
           fun x => (dotVec u v) ^ q * (x 0) ^ (2 * q) := funext fun x => by
         unfold dotVec; simp only [Fin.sum_univ_one]
         rw [show x 0 ^ (2 * q) = x 0 ^ q * x 0 ^ q by rw [← pow_add, show q + q = 2 * q by omega]]
         ring
-      have hc := integral_stdGauss_coord0_pow (by decide : 1 ≤ 1) (2 * q)
+      have hc := integral_stdGauss_coord0_pow (d := 1) (by decide : 1 ≤ 1) (2 * q)
       refine ⟨(hc.1.const_mul ((dotVec u v) ^ q)).congr (ae_of_all _ fun x => (congrFun hfn x).symm), ?_⟩
-      rw [hfn, integral_const_mul, hc.2, integral_stdGaussPdf1_mul_pow_even q]
+      rw [hfn, integral_const_mul, show (fun x : Fin 1 → ℝ => x 0 ^ (2 * q)) = fun x => x ⟨0, by decide⟩ ^ (2 * q) from rfl, hc.2, integral_stdGaussPdf1_mul_pow_even q]
       symm
       rw [Finset.sum_eq_single 0]
       · simp [oddDoubleFact]; ring
@@ -508,12 +509,11 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
           have := Fin.sum_univ_succ (fun i : Fin (d' + 1) => (v' ⟨i.val, by omega⟩) ^ 2)
           convert this using 1
           · exact Finset.sum_equiv (finCongr hdd.symm) (by simp) (by intro i _; rfl)
-          · congr 1
         linarith
       have hdet_eq : r ^ 2 * sqNormVec vTail = sqNormVec u * sqNormVec v - (dotVec u v) ^ 2 := by
         rw [Real.sq_sqrt (sqNormVec_nonneg u), htail_sq, ← hrc]
-        have : r ^ 2 * (v' ⟨0, hd⟩) ^ 2 = (r * v' ⟨0, hd⟩) ^ 2 := by ring
-        rw [mul_sub, this, Real.sq_sqrt (sqNormVec_nonneg u)]
+        have hrsq : r ^ 2 = sqNormVec u := Real.sq_sqrt (sqNormVec_nonneg u)
+        rw [mul_sub, ← hrsq]; ring
       -- Handle `vTail = 0` vs `vTail ≠ 0` uniformly via `∃ Q2 ∈ O(d'), Q2 e₀ = vTail / s`.
       have hQ2_ex : ∃ (s : ℝ) (Q2 : Matrix (Fin d') (Fin d') ℝ),
           Q2ᵀ * Q2 = 1 ∧ Q2 * Q2ᵀ = 1 ∧ s ^ 2 = sqNormVec vTail ∧
@@ -593,9 +593,9 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
               rw [show (fun j : Fin d' =>
                   if h : j.val + 1 = 0 then z ⟨0, hd⟩
                   else Q2.mulVec (fun l : Fin d' => z ⟨l.val + 1, by omega⟩) ⟨j.val + 1 - 1, by omega⟩) =
-                  Q2.mulVec (fun l : Fin d' => z ⟨l.val + 1, by omega⟩) from by simpa using htail]
+                  Q2.mulVec (fun l : Fin d' => z ⟨l.val + 1, by omega⟩) from htail]
               rw [Matrix.mulVec_mulVec, hQ2tQ2, Matrix.one_mulVec]
-              exact congrArg z (Fin.ext (by omega))
+              exact congrArg z (Fin.ext (by dsimp only; omega))
           right_inv := fun z => by
             ext i; by_cases h0 : i.val = 0
             · have hi : i = ⟨0, hd⟩ := Fin.ext h0; subst hi; simp [embed, embedInv]
@@ -606,7 +606,7 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
                   Q2ᵀ.mulVec (fun l : Fin d' => z ⟨l.val + 1, by omega⟩) := by
                 funext j; simp
               rw [htail, Matrix.mulVec_mulVec, hQ2Q2t, Matrix.one_mulVec]
-              exact congrArg z (Fin.ext (by omega)) }
+              exact congrArg z (Fin.ext (by dsimp only; omega)) }
       let Q1E : (Fin d → ℝ) ≃ₗ[ℝ] (Fin d → ℝ) :=
         { toFun := fun z => Q1.mulVec z
           invFun := fun y => Q1ᵀ.mulVec y
@@ -625,14 +625,13 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
         have := Fin.sum_univ_succ (fun i : Fin (d' + 1) => f ⟨i.val, by omega⟩)
         convert this using 1
         · exact Finset.sum_equiv (finCongr hdd.symm) (by simp) (by intro i _; rfl)
-        · congr 1
       have hT_norm : ∀ z : Fin d → ℝ, sqNormVec (T z) = sqNormVec z := fun z => by
         have h1 : sqNormVec (T z) = sqNormVec (B z) := by
           simpa [T, Q1E, sqNormVec, dotProduct, sq] using hdotQ1 (B z) (B z)
         rw [h1]; unfold sqNormVec
         rw [hsplit_sum (fun i => (B z i) ^ 2), hsplit_sum (fun i => (z i) ^ 2)]
+        rw [show (B z ⟨0, hd⟩) ^ 2 = (z ⟨0, hd⟩) ^ 2 by change (embed z ⟨0, hd⟩) ^ 2 = _; simp [embed]]
         congr 1
-        · change (embed z ⟨0, hd⟩) ^ 2 = (z ⟨0, hd⟩) ^ 2; simp [embed]
         · have h2 : ∑ j : Fin d', (B z ⟨j.val + 1, by omega⟩) ^ 2 =
               dotProduct (Q2.mulVec (fun j : Fin d' => z ⟨j.val + 1, by omega⟩))
                 (Q2.mulVec (fun j : Fin d' => z ⟨j.val + 1, by omega⟩)) := by
@@ -643,7 +642,7 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
       have hTu : ∀ z : Fin d → ℝ, dotVec u (T z) = r * z ⟨0, hd⟩ := fun z => by
         have : dotVec u (T z) = r * dotVec u0 (Q1.mulVec (B z)) := by
           unfold dotVec u0; rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun _ _ => by field_simp [hr_pos.ne']
+          exact Finset.sum_congr rfl fun _ _ => by change u _ * (Q1.mulVec (B z)) _ = _; field_simp [hr_pos.ne']
         rw [this]
         have hu0_dot : dotVec u0 (Q1.mulVec (B z)) = B z ⟨0, hd⟩ := by
           change dotProduct u0 (Q1.mulVec (B z)) = B z ⟨0, hd⟩
@@ -655,11 +654,11 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
           change dotProduct v (Q1.mulVec (B z)) = dotProduct (Q1ᵀ.mulVec v) (B z)
           have : Matrix.vecMul v Q1 = Q1ᵀ.mulVec v := by
             ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
-          rw [dotProduct_comm, Matrix.dotProduct_mulVec, this, dotProduct_comm]
+          rw [dotProduct_comm, Matrix.dotProduct_mulVec, this]
         rw [hv_eq]; unfold dotProduct
         rw [hsplit_sum (fun i => v' i * B z i)]
+        rw [show v' ⟨0, hd⟩ * B z ⟨0, hd⟩ = v' ⟨0, hd⟩ * z ⟨0, hd⟩ by change v' ⟨0, hd⟩ * embed z ⟨0, hd⟩ = _; simp [embed]]
         congr 1
-        · change v' ⟨0, hd⟩ * embed z ⟨0, hd⟩ = _; simp [embed]
         · have ht : ∑ j : Fin d', v' ⟨j.val + 1, by omega⟩ * B z ⟨j.val + 1, by omega⟩ =
               dotProduct vTail (Q2.mulVec (fun j : Fin d' => z ⟨j.val + 1, by omega⟩)) := by
             unfold dotProduct vTail; refine Finset.sum_congr rfl fun j _ => ?_
@@ -712,7 +711,7 @@ noncomputable def powActMultiPopGradCov {m d : ℕ} (p : ℕ) (a : Fin m → ℝ
   powActMultiPopAGOP p a W - rank1Mat (powActMultiPopMeanGrad p a W)
 
 /-- Closed-form mean input gradient for ALL `m, d ≥ 1, p ≥ 1`. -/
-theorem powActMultiPopMeanGrad_eq {m d p : ℕ} (hd : 1 ≤ d) (hp : 1 ≤ p)
+theorem powActMultiPopMeanGrad_eq {m d p : ℕ} (hd : 1 ≤ d) (_hp : 1 ≤ p)
     (a : Fin m → ℝ) (W : Matrix (Fin m) (Fin d) ℝ) (k : Fin d) :
     powActMultiPopMeanGrad p a W k =
       if Even (p - 1) then
@@ -791,9 +790,7 @@ theorem powActMulti_quad_popAGOP_eq {m d : ℕ} (hd : 1 ≤ d)
     powActMultiPopAGOP 2 a W = Wᵀ * (Matrix.diagonal a * (W * Wᵀ) * Matrix.diagonal a) * W := by
   ext k₁ k₂
   rw [powActMultiPopAGOP_eq_sum hd a W k₁ k₂]
-  simp only [Nat.reduceSub, Nat.factorial_one, Nat.cast_one, one_pow, inv_one, one_mul,
-    Nat.div_self (by decide : 0 < 2), Finset.range_one, Finset.sum_singleton,
-    Nat.mul_zero, Nat.choose_zero_right, oddDoubleFact, Nat.sub_zero, pow_zero, pow_one, mul_one]
+  norm_num [Nat.factorial, Finset.sum_range_succ, oddDoubleFact]
   calc ∑ j : Fin m, ∑ l : Fin m, a j * a l * W j k₁ * W l k₂ * dotVec (rowVec W j) (rowVec W l)
       = ∑ l : Fin m, ∑ j : Fin m, (Wᵀ k₁ j * (a j * (W * Wᵀ) j l * a l)) * W l k₂ := by
         rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun l _ =>
@@ -850,7 +847,7 @@ theorem powActMulti_cubic_popAGOP_eq {m d : ℕ} (hd : 1 ≤ d)
         (sqNormVec (rowVec W j) * sqNormVec (rowVec W l) +
           2 * dotVec (rowVec W j) (rowVec W l) ^ 2) := by
     norm_num [Nat.factorial, Finset.sum_range_succ, oddDoubleFact]
-    congr 1; refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => by ring
+    exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => by ring
   rw [hLHS]
   rw [show (1 / 2 : ℝ) * ∑ j : Fin m, ∑ l : Fin m,
         a j * a l * dotVec (rowVec W j) (rowVec W l) ^ 2 * W j k₁ * W l k₂ =
@@ -871,7 +868,7 @@ theorem featGram_pow_of_orth {m d : ℕ} (W : Matrix (Fin m) (Fin d) ℝ)
     ∀ n : ℕ, 1 ≤ n →
       (featGram W) ^ n = ∑ j : Fin m, (sqNormVec (rowVec W j)) ^ (n - 1) • rank1Mat (rowVec W j) := by
   have h1 : featGram W = ∑ j : Fin m, rank1Mat (rowVec W j) := by
-    ext k₁ k₂; simp [featGram, Matrix.mul_apply, rank1Mat, rowVec]
+    ext k₁ k₂; simp [featGram, Matrix.mul_apply, rank1Mat, rowVec, Matrix.sum_apply]
   have hmul_r : ∀ j₁ j₂ : Fin m,
       rank1Mat (rowVec W j₁) * rank1Mat (rowVec W j₂) =
         if j₁ = j₂ then sqNormVec (rowVec W j₁) • rank1Mat (rowVec W j₁) else 0 := by
@@ -912,7 +909,7 @@ theorem powActMulti_orth_bal_popAGOP_even {m d p : ℕ} (hd : 1 ≤ d) (hp : 1 �
     powActMultiPopGradCov p a W = powActMultiPopAGOP p a W := by
   have hodd_q : ¬ Even (p - 1) := by obtain ⟨k, hk⟩ := heven; rintro ⟨r, hr⟩; omega
   have hmean : powActMultiPopMeanGrad p a W = 0 := by
-    funext k; rw [powActMultiPopMeanGrad_eq hd hp a W k, if_neg hodd_q]
+    funext k; rw [powActMultiPopMeanGrad_eq hd hp a W k, if_neg hodd_q, Pi.zero_apply]
   have hpne : (p : ℝ) ≠ 0 := by exact_mod_cast (by omega : p ≠ 0)
   have hfne : (Nat.factorial (p - 1) : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero (p - 1)
   have hbal_eq : ∀ j : Fin m, sqNormVec (rowVec W j) = (p : ℝ) * a j ^ 2 := fun j => by
@@ -929,13 +926,13 @@ theorem powActMulti_orth_bal_popAGOP_even {m d p : ℕ} (hd : 1 ≤ d) (hp : 1 �
     rw [Finset.sum_eq_single j]
     · rw [Finset.sum_eq_single 0]
       · simp only [Nat.mul_zero, Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.sub_zero,
-          oddDoubleFact, mul_one, pow_zero]
+          show oddDoubleFact 0 = 1 from rfl, mul_one, pow_zero]
         have hself : dotVec (rowVec W j) (rowVec W j) = sqNormVec (rowVec W j) := by
           unfold dotVec sqNormVec; exact Finset.sum_congr rfl fun _ _ => (sq _).symm
         rw [hself]
         have hwp : sqNormVec (rowVec W j) ^ p = (p : ℝ) * a j ^ 2 * sqNormVec (rowVec W j) ^ (p - 1) := by
           rw [← hbal_eq j]; cases p with | zero => omega | succ r => simp [pow_succ']
-        rw [hwp]; field_simp [hpne, hfne]; ring
+        rw [hwp]; dsimp only [rowVec]; field_simp [hpne, hfne]; ring
       · intro t ht ht0
         have hself : dotVec (rowVec W j) (rowVec W j) = sqNormVec (rowVec W j) := by
           unfold dotVec sqNormVec; exact Finset.sum_congr rfl fun _ _ => (sq _).symm
@@ -1020,8 +1017,9 @@ theorem powActMulti_orth_bal_popGradCov_odd {m d p : ℕ} (hd : 1 ≤ d) (hp : 1
   change ((Nat.factorial (p - 1) : ℝ) ^ 2)⁻¹ * _ -
     ((oddDoubleFact k : ℝ) / (Nat.factorial (p - 1) : ℝ) * _) *
     ((oddDoubleFact k : ℝ) / (Nat.factorial (p - 1) : ℝ) * _) = _
-  rw [hgg, ← mul_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [hgg, ← mul_sub, ← Finset.sum_sub_distrib]
+  rw [Finset.mul_sum (s := Finset.univ)]
+  refine Finset.sum_congr rfl fun j _ => ?__
   rw [← Finset.sum_sub_distrib, Finset.sum_eq_single j]
   · have hself : dotVec (rowVec W j) (rowVec W j) = sqNormVec (rowVec W j) := by
       unfold dotVec sqNormVec; exact Finset.sum_congr rfl fun _ _ => (sq _).symm
@@ -1099,9 +1097,9 @@ theorem m54_multi_neuron_degree_p_witness :
     fin_cases j <;> simp [degImb, W3, Fin.sum_univ_two, hsq3, h0, h1]
   have hW3_fg : featGram W3 = Matrix.diagonal (fun _ : Fin 2 => (3 : ℝ)) := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [featGram, W3, Matrix.mul_apply, Fin.sum_univ_two, hsq3]
+      simp [featGram, W3, Matrix.mul_apply, hsq3]
   have hW3_fg4 : (featGram W3) ^ 4 = Matrix.diagonal (fun _ : Fin 2 => (81 : ℝ)) := by
-    rw [hW3_fg, Matrix.diagonal_pow]; ext i j; fin_cases i <;> fin_cases j <;> simp; norm_num
+    rw [hW3_fg, Matrix.diagonal_pow]; ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num
   have hcov_pos := powActMulti_orth_bal_popGradCov_odd (by decide : 1 ≤ 2) (by decide : 1 ≤ 3)
     ⟨1, rfl⟩ ![1, 1] W3 hW3_orth (hW3_bal ![1, 1] (by norm_num) (by norm_num))
   have hcov_neg := powActMulti_orth_bal_popGradCov_odd (by decide : 1 ≤ 2) (by decide : 1 ≤ 3)
@@ -1122,7 +1120,7 @@ theorem m54_multi_neuron_degree_p_witness :
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [featGram, W4, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
   have hW4_fg5 : (featGram W4) ^ 5 = Matrix.diagonal (fun _ : Fin 2 => (1024 : ℝ)) := by
-    rw [hW4_fg, Matrix.diagonal_pow]; ext i j; fin_cases i <;> fin_cases j <;> simp; norm_num
+    rw [hW4_fg, Matrix.diagonal_pow]; ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num
   have h4 := powActMulti_orth_bal_popAGOP_even (by decide : 1 ≤ 2) (by decide : 1 ≤ 4)
     ⟨2, rfl⟩ ![1, 1] W4 hW4_orth hW4_bal
   have hc4 : (oddDoubleFact (4 - 1) : ℝ) / (((4 : ℕ) : ℝ) * ((Nat.factorial (4 - 1) : ℝ) ^ 2)) =
@@ -1136,7 +1134,7 @@ theorem m54_multi_neuron_degree_p_witness :
     rw [powActMultiPopMeanGrad_eq (by decide : 1 ≤ 2) (by decide : 1 ≤ 3) a W3 0,
         powActMultiPopMeanGrad_eq (by decide : 1 ≤ 2) (by decide : 1 ≤ 3) a W3 1]
     simp only [show Even (3 - 1) from ⟨1, rfl⟩, ↓reduceIte, Fin.sum_univ_two]
-    norm_num [oddDoubleFact, Nat.factorial, sqNormVec, dotVec, rowVec, W3, hsq3]; ring
+    norm_num [oddDoubleFact, Nat.factorial, sqNormVec, dotVec, rowVec, W3, hsq3]; rw [hsq3]; ring
   refine ⟨⟨hcov_pos, ?_, ?_, ?_⟩, ⟨hcov_neg, ?_⟩, ⟨h4.1, h4ag, ?_, ?_⟩⟩
   · rw [hcov_pos, hW3_fg4]; simp; norm_num
   · rw [hcub_off]; norm_num
