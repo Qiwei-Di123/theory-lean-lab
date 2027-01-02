@@ -940,8 +940,9 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
         rw [show ((bm / (bm - δ)) * (((ap + δ) / (bp - δ)) / q) ^ k) * (|u| / |v|) =
             ((am / bm) * q ^ k) * (((bm / (bm - δ)) * (((ap + δ) / (bp - δ)) / q) ^ k) * (|u| / |v|)) by
           rw [h1, one_mul]]
-        rw [div_pow]; field_simp [hbm_pos.ne', hq_pos.ne', (show bm - δ ≠ 0 by linarith only [hδ1_bm, hδ_le, hbm_pos]),
-          (show bp - δ ≠ 0 by linarith only [hδ1_bp, hδ_le, hbp_pos]), hv_pos.ne']; ring
+        rw [div_pow, show (((ap + δ) / (bp - δ)) / q) ^ k = (ap + δ) ^ k / ((bp - δ) ^ k * q ^ k) by
+          rw [div_pow, div_pow, div_div]]
+        field_simp [hbm_pos.ne', hq_pos.ne', hbmδ_pos.ne', hbpδ_pos.ne', hv_pos.ne']
       have hrmax_div : |u| / |v| ≤ rMid - gap / (2 : ℝ) ^ t := (div_le_iff₀ hv_pos).mpr hrmax_u
       have hstep_r : (1 + gap / (2 : ℝ) ^ (t + 1)) * (rMid - gap / (2 : ℝ) ^ t) ≤
           rMid - gap / (2 : ℝ) ^ (t + 1) := by
@@ -984,7 +985,7 @@ theorem factoredDup_period_kp1_blowup {k : ℕ} (hk : 1 ≤ k) {p r η ra rb : �
     have hdec := (factoredDup_uv_decoupling p r η (st ((k + 1) * t))).2.2.1
     rw [hst_uv] at hdec; rw [hdec, abs_mul]
     have hv_ge : |(uv ((k + 1) * t)).1| / rMid ≤ |(uv ((k + 1) * t)).2| :=
-      (div_le_iff₀ hrMid_pos).mpr (hrat_t t).2
+      (div_le_iff₀ hrMid_pos).mpr ((hrat_t t).2.trans_eq (mul_comm _ _))
     calc rMid⁻¹ * (U₀ * μlo ^ t) ^ 2 ≤ rMid⁻¹ * |(uv ((k + 1) * t)).1| ^ 2 :=
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (hgrow_u t) 2) (by positivity)
       _ = |(uv ((k + 1) * t)).1| * (|(uv ((k + 1) * t)).1| / rMid) := by ring
@@ -1113,10 +1114,10 @@ theorem m51_sub_etastar_trichotomy_witness :
           4 * x ^ 2 * (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)))) x := by
         dsimp only [f, factoredBalStep, η]
         have hp2 : HasDerivAt (fun z : ℝ => z ^ 2) (2 * x) x :=
-          (hasDerivAt_pow 2 x).congr_deriv (by norm_num; ring)
+          (hasDerivAt_pow 2 x).congr_deriv (by norm_num)
         have h2 : HasDerivAt (fun z : ℝ => selSigmoid (z ^ 2) - 5 / 6)
             (selSigmoid (x ^ 2) * (1 - selSigmoid (x ^ 2)) * (2 * x)) x :=
-          (hsd.comp x hp2).sub_const (5 / 6)
+          (HasDerivAt.comp (f := selSigmoid) (g := fun z : ℝ => z ^ 2) x hsd hp2).sub_const (5 / 6)
         have h3 := (hasDerivAt_id x).sub (((hasDerivAt_id x).mul h2).const_mul 2)
         exact h3.congr_deriv (by dsimp only [id]; ring)
       rw [hdf.deriv]
