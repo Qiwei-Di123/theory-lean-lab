@@ -20,11 +20,11 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e97cfcd`, committed `2027-01-02 06:38:57 +0000`)
-- **Generated**: `2027-01-02 06:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 370 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `370` Lean files (`400,056` lines), **`2732`** public `theorem` declarations, **`1996`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `aa1793b`, committed `2027-01-02 07:26:29 +0000`)
+- **Generated**: `2027-01-02 07:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 371 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `371` Lean files (`401,244` lines), **`2744`** public `theorem` declarations, **`2003`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
 
 ---
 ## All 68 Modules in Pillar `O` — Exact Lean Theorem Signatures (Proof Bodies Stripped)
@@ -7370,7 +7370,7 @@ theorem o63_last_iterate_linear_witness :
 ```
 
 ### `O64` — O64 (`O-5` × `O-3` | `O61 × O62 × O63`): — Stochastic Kingma–Ba Bias-Corrected `AdamW`: Unconditional `β₁ = β₂` Box Invariance, — `expProd` Last-Iterate Variance–Bias Decomposition
-*File*: `TheoryLab/NNSubRiemannian/O64StochasticBiasCorrectedAdamW.lean` (1356 lines | 6 theorems, 4 lemmas, 1 defs)
+*File*: `TheoryLab/NNSubRiemannian/O64StochasticBiasCorrectedAdamW.lean` (1476 lines | 6 theorems, 4 lemmas, 1 defs)
 
 ```lean
 theorem one_sub_bcGamma_le {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) (t : ℕ) :

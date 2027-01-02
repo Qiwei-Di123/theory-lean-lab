@@ -20,14 +20,14 @@
 
 ---
 ## Repository Snapshot (Machine-Extracted)
-- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `e97cfcd`, committed `2027-01-02 06:38:57 +0000`)
-- **Generated**: `2027-01-02 06:44 UTC`
-- **Lean 4 Integrity Scan**: `PASSED: 370 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
-- **Scale**: `370` Lean files (`400,056` lines), **`2732`** public `theorem` declarations, **`1996`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
-- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=59 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
+- **Repository**: `https://github.com/Qiwei-Di123/theory-lean-lab` (branch `auto-explore` @ `aa1793b`, committed `2027-01-02 07:26:29 +0000`)
+- **Generated**: `2027-01-02 07:36 UTC`
+- **Lean 4 Integrity Scan**: `PASSED: 371 Lean files, 0 `sorry`, 0 `admit`, 0 custom `axiom``
+- **Scale**: `371` Lean files (`401,244` lines), **`2744`** public `theorem` declarations, **`2003`** public `lemma` declarations, **`1`** audited real paper(s) (`10` promoted paper-motivated Lean modules)
+- **Pillar Breakdown**: `C`=6 (Core Base) | `E`=25 (Linear Matrix Geometry, CLOSED) | `A`=60 (Architecture) | `O`=68 (Optimizers) | `D`=61 (Dynamics & Generalization) | `M`=56 (Macro Effective Theory) | Base=95
 
 ---
-## All 277 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
+## All 278 Modules — Exact Lean Theorem Signatures (Grouped by Pillar, Proof Bodies Stripped)
 
 ## === Pillar `C` (6 modules) ===
 
@@ -4740,7 +4740,7 @@ theorem e25_l2_arcsinh_bridge_and_witnesses (a : ℝ) (ha : a ≠ 0) :
 
 ```
 
-## === Pillar `A` (59 modules) ===
+## === Pillar `A` (60 modules) ===
 
 ### `A01` — A01 (Pillar 4.1): Softmax Information Geometry & Attention Coupling
 *File*: `TheoryLab/NNSubRiemannian/A01SoftmaxGeometry.lean` (951 lines | 15 theorems, 9 lemmas, 10 defs)
@@ -10486,6 +10486,127 @@ theorem a59_swiglu_sub1_vs_super1_dichotomy_witness :
       1 < (3 / 5 : ℝ) * silu qStar.2 ∧
       1 < (3 / 5 : ℝ) * silu (condSelGDStep (3 / 5) qStar).2 ∧
       1 / 100 < condSelLoss qStar.1 qStar.2)
+
+```
+
+### `A60` — A60 (`A-5` | General `E`-Expert Upgrade of `A50`): — Optimal-Transport Dual Potential for Arbitrary Top-1 MoE Load Balancing, — Global All-`E` DeepSeek-V3 Proportional Bias-Balance
+*File*: `TheoryLab/NNSubRiemannian/A60MultiExpertBiasBalMoE.lean` (1068 lines | 12 theorems, 7 lemmas, 14 defs)
+
+```lean
+theorem otPotential_subgradient {N E : ℕ} [NeZero E]
+    {s : Fin N → Fin E → ℝ} {b b' : Fin E → ℝ} {r : Fin N → Fin E}
+    (hr : IsTop1Route s b r) :
+    otPotential s b + ∑ e : Fin E, loadErr r e * (b' e - b e) ≤ otPotential s b'
+
+theorem propBiasStep_sum_conserved {N E : ℕ} (hN : 0 < N) (hE : 0 < E)
+    (γ : ℝ) (r : Fin N → Fin E) (b : Fin E → ℝ) :
+    ∑ e : Fin E, propBiasStep γ r b e = ∑ e : Fin E, b e
+
+theorem signBiasStep_collapse_drift {N E : ℕ} (hN : 0 < N) (hE : 2 ≤ E)
+    (γ : ℝ) (e0 : Fin E) (b : Fin E → ℝ) :
+    ∑ e : Fin E, signBiasStep γ (fun _ : Fin N => e0) b e =
+      ∑ e : Fin E, b e + γ * ((E : ℝ) - 2)
+
+theorem otPotential_prop_subgrad_rate {N E : ℕ} [NeZero E]
+    (hN : 0 < N) {γ : ℝ} (hγ : 0 < γ)
+    (s : Fin N → Fin E → ℝ) (b : ℕ → Fin E → ℝ) (r : ℕ → Fin N → Fin E)
+    (hr : ∀ t, IsTop1Route s (b t) (r t))
+    (hstep : ∀ t, b (t + 1) = propBiasStep γ (r t) (b t))
+    (bStar : Fin E → ℝ) (T : ℕ) :
+    ∑ t ∈ Finset.range T, (otPotential s (b t) - otPotential s bStar) ≤
+      (vNormSq (fun e => b 0 e - bStar e) + (T : ℝ) * γ ^ 2 * (1 - 1 / (E : ℝ))) / (2 * γ)
+
+theorem cluster_loadErr_inner_ge {E : ℕ} (hE : 0 < E) {β : ℝ}
+    {b : Fin E → ℝ} {r : Fin E → Fin E} (hr : IsTop1Route (clusterAff β) b r) :
+    β * misFrac r ≤ ∑ e : Fin E, loadErr r e * b e
+
+theorem cluster_balanced_iff_specialized {E : ℕ} (hE : 0 < E) {β : ℝ} (hβ : 0 < β)
+    {b : Fin E → ℝ} {r : Fin E → Fin E} (hr : IsTop1Route (clusterAff β) b r) :
+    (∀ e : Fin E, loadErr r e = 0) ↔ (∀ c : Fin E, r c = c)
+
+theorem cluster_loadErr_normSq_le_misFrac {E : ℕ} (hE : 0 < E) (r : Fin E → Fin E) :
+    vNormSq (loadErr r) ≤ misFrac r
+
+theorem cluster_prop_moe_global_conv {E : ℕ} (hE : 2 ≤ E)
+    {β γ η : ℝ} (hβ : 0 < β) (hγ0 : 0 < γ) (hγ_hi : γ < 2 * β)
+    (hη0 : 0 < η) (hη_hi : η < 2 * (E : ℝ))
+    (route : (Fin E → ℝ) → Fin E → Fin E)
+    (hroute : ∀ b, IsTop1Route (clusterAff β) b (route b))
+    (b₀ w₀ : Fin E → ℝ) :
+    let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
+      fun ⟨b, w⟩ => (propBiasStep γ (route b) b, clusterExpertStep η (route b) w)
+    let c₀ : ℝ := (1 / (E : ℝ)) * ∑ e : Fin E, b₀ e
+    let Tmax : ℕ := Nat.floor ((E : ℝ) * vNormSq (fun e => b₀ e - c₀) / (γ * (2 * β - γ)))
+    ∃ Tesc : ℕ, Tesc ≤ Tmax ∧
+      (∀ t ≥ Tesc,
+        (step^[t] (b₀, w₀)).1 = (step^[Tesc] (b₀, w₀)).1 ∧
+        (∀ e : Fin E, loadErr (route (step^[t] (b₀, w₀)).1) e = 0) ∧
+        (∀ c : Fin E, route (step^[t] (b₀, w₀)).1 c = c) ∧
+        clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2 =
+          (1 - η / (E : ℝ)) ^ (2 * (t - Tesc)) *
+            clusterTaskLoss (route (step^[Tesc] (b₀, w₀)).1) (step^[Tesc] (b₀, w₀)).2) ∧
+      Tendsto (fun t => clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2)
+        atTop (𝓝 0) ∧
+      (∀ e : Fin E, Tendsto (fun t => (step^[t] (b₀, w₀)).2 e) atTop (𝓝 (altTarget e)))
+
+theorem cluster_single_expert_loss_floor {E : ℕ} (hE : 2 ≤ E)
+    (eStar : Fin E) (w : Fin E → ℝ) :
+    (4 / 9 : ℝ) ≤ clusterTaskLoss (fun _ => eStar) w ∧
+    (Even E → (1 / 2 : ℝ) ≤ clusterTaskLoss (fun _ => eStar) w)
+
+theorem cluster_prop_moe_cyclic_collapse {E : ℕ} (hE : 2 ≤ E)
+    {β γ η : ℝ} (hβ : 0 < β) (hγ : (E : ℝ) * β < γ)
+    (route : (Fin E → ℝ) → Fin E → Fin E)
+    (hroute : ∀ b, IsTop1Route (clusterAff β) b (route b))
+    (w₀ : Fin E → ℝ) :
+    let b₀ : Fin E → ℝ := fun e => (γ / (E : ℝ)) * ((E : ℝ) - 1 - (e.val : ℝ))
+    let step : (Fin E → ℝ) × (Fin E → ℝ) → (Fin E → ℝ) × (Fin E → ℝ) :=
+      fun ⟨b, w⟩ => (propBiasStep γ (route b) b, clusterExpertStep η (route b) w)
+    (∀ t : ℕ,
+      let et : Fin E := ⟨t % E, Nat.mod_lt t (by omega)⟩
+      (∀ e : Fin E, (step^[t] (b₀, w₀)).1 e = b₀ ⟨(e.val + E - t % E) % E, Nat.mod_lt _ (by omega)⟩) ∧
+      (∀ c : Fin E, route (step^[t] (b₀, w₀)).1 c = et) ∧
+      (4 / 9 : ℝ) ≤ clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2 ∧
+      (Even E → (1 / 2 : ℝ) ≤ clusterTaskLoss (route (step^[t] (b₀, w₀)).1) (step^[t] (b₀, w₀)).2)) ∧
+    (step^[E] (b₀, w₀)).1 = b₀
+
+theorem deepseek_sign_e3_two_cycle_counterexample (η : ℝ) (w₀ : Fin 3 → ℝ) :
+    let bA : Fin 3 → ℝ := ![0, 3 / 2, 3 / 2]
+    let bB : Fin 3 → ℝ := ![3 / 2, 0, 3 / 2]
+    let r := clusterCanonRoute (E := 3) 1
+    let step : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep (3 / 2) (r b) b, clusterExpertStep η (r b) w)
+    ∀ k : ℕ,
+      (step^[2 * k] (bA, w₀)).1 = bA ∧
+      (step^[2 * k + 1] (bA, w₀)).1 = bB ∧
+      (1 / 3 : ℝ) ≤ clusterTaskLoss (r (step^[2 * k] (bA, w₀)).1) (step^[2 * k] (bA, w₀)).2 ∧
+      (1 / 3 : ℝ) ≤ clusterTaskLoss (r (step^[2 * k + 1] (bA, w₀)).1) (step^[2 * k + 1] (bA, w₀)).2
+
+theorem a60_multi_expert_bias_bal_witness :
+    let r3 := clusterCanonRoute (E := 3) 1
+    let r4 := clusterCanonRoute (E := 4) 1
+    let bA : Fin 3 → ℝ := ![0, 3 / 2, 3 / 2]
+    let stepProp3 : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+      fun ⟨b, w⟩ => (propBiasStep (3 / 2) (r3 b) b, clusterExpertStep (3 / 2) (r3 b) w)
+    let stepSign3 : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+      fun ⟨b, w⟩ => (signBiasStep (3 / 2) (r3 b) b, clusterExpertStep (3 / 2) (r3 b) w)
+    let stepCol3 : (Fin 3 → ℝ) × (Fin 3 → ℝ) → (Fin 3 → ℝ) × (Fin 3 → ℝ) :=
+      fun ⟨b, w⟩ => (propBiasStep 4 (r3 b) b, clusterExpertStep 1 (r3 b) w)
+    let stepCol4 : (Fin 4 → ℝ) × (Fin 4 → ℝ) → (Fin 4 → ℝ) × (Fin 4 → ℝ) :=
+      fun ⟨b, w⟩ => (propBiasStep 5 (r4 b) b, clusterExpertStep 1 (r4 b) w)
+    Tendsto (fun t => clusterTaskLoss (r3 (stepProp3^[t] (bA, 0)).1) (stepProp3^[t] (bA, 0)).2)
+      atTop (𝓝 0) ∧
+    (∀ k : ℕ, (1 / 3 : ℝ) ≤ clusterTaskLoss (r3 (stepSign3^[2 * k] (bA, 0)).1)
+      (stepSign3^[2 * k] (bA, 0)).2) ∧
+    (∀ t : ℕ, (4 / 9 : ℝ) ≤ clusterTaskLoss
+      (r3 (stepCol3^[t] (fun e : Fin 3 => (4 / 3 : ℝ) * (2 - (e.val : ℝ)), 0)).1)
+      (stepCol3^[t] (fun e : Fin 3 => (4 / 3 : ℝ) * (2 - (e.val : ℝ)), 0)).2) ∧
+    (∀ t : ℕ, (1 / 2 : ℝ) ≤ clusterTaskLoss
+      (r4 (stepCol4^[t] (fun e : Fin 4 => (5 / 4 : ℝ) * (3 - (e.val : ℝ)), 0)).1)
+      (stepCol4^[t] (fun e : Fin 4 => (5 / 4 : ℝ) * (3 - (e.val : ℝ)), 0)).2) ∧
+    (∀ (γ : ℝ) (b : Fin 4 → ℝ),
+      ∑ e : Fin 4, signBiasStep γ (fun _ : Fin 4 => (0 : Fin 4)) b e =
+        ∑ e : Fin 4, b e + 2 * γ)
 
 ```
 
@@ -17832,7 +17953,7 @@ theorem o63_last_iterate_linear_witness :
 ```
 
 ### `O64` — O64 (`O-5` × `O-3` | `O61 × O62 × O63`): — Stochastic Kingma–Ba Bias-Corrected `AdamW`: Unconditional `β₁ = β₂` Box Invariance, — `expProd` Last-Iterate Variance–Bias Decomposition
-*File*: `TheoryLab/NNSubRiemannian/O64StochasticBiasCorrectedAdamW.lean` (1356 lines | 6 theorems, 4 lemmas, 1 defs)
+*File*: `TheoryLab/NNSubRiemannian/O64StochasticBiasCorrectedAdamW.lean` (1476 lines | 6 theorems, 4 lemmas, 1 defs)
 
 ```lean
 theorem one_sub_bcGamma_le {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) (t : ℕ) :

@@ -1,23 +1,29 @@
 {
   "repo": "Qiwei-Di123/theory-lean-lab",
   "branch": "auto-explore",
-  "commit_sha": "e97cfcd",
-  "commit_date": "2027-01-02 06:38:57 +0000",
-  "generated_at": "2027-01-02 06:44 UTC",
+  "commit_sha": "aa1793b",
+  "commit_date": "2027-01-02 07:26:29 +0000",
+  "generated_at": "2027-01-02 07:36 UTC",
   "integrity_passed": true,
-  "total_lean_files": 370,
-  "total_lines": 400056,
-  "total_theorems": 2732,
-  "total_lemmas": 1996,
+  "total_lean_files": 371,
+  "total_lines": 401244,
+  "total_theorems": 2744,
+  "total_lemmas": 2003,
   "pillar_counts": {
     "C": 6,
     "E": 25,
-    "A": 59,
+    "A": 60,
     "O": 68,
     "D": 61,
     "M": 56
   },
   "recent_modules": [
+    {
+      "id": "O64",
+      "title": "O64 (`O-5` × `O-3` | `O61 × O62 × O63`): — Stochastic Kingma–Ba Bias-Corrected `AdamW`: Unconditional `β₁ = β₂` Box Invariance, — `expProd` Last-Iterate Variance–Bias Decomposition",
+      "theorems": 6,
+      "file": "TheoryLab/NNSubRiemannian/O64StochasticBiasCorrectedAdamW.lean"
+    },
     {
       "id": "D59",
       "title": "D59 (`D-1` | `D38 × D41 × D50 × D58`): — Exact All-`K` Closed-Form `K`-Staircase Hessian Eigensystem (`H(1) = Jᵀ J`), — `κ = Θ(K²)` Spectral Law, Sharp Refutation of `K`-Independen",
@@ -71,26 +77,20 @@
       "title": "D57 (`D-1` | `D38 × D40 × D41 × D50 × D53 × D55 × D56`): — Exact Hessian/Mirror-Descent Bregman Entropy Lyapunov for Arbitrary-Target `K`-Staircase Networks, — Unconditional Global",
       "theorems": 14,
       "file": "TheoryLab/NNSubRiemannian/D57StaircaseBregmanLyapunovGlobal.lean"
-    },
-    {
-      "id": "M50",
-      "title": "M50 (`M-5` | `M46 × M49 × C01 × O-2`): — Unconditional Global 2D Self-Balancing Convergence (`0 < η ≤ 1 / π`), — Dynamic EoS Imbalance Erasing, and Exact Critical Imbalance Blowup ",
-      "theorems": 10,
-      "file": "TheoryLab/NNSubRiemannian/M50FactoredGlobalSelfBalancingAndBlowup.lean"
     }
   ],
   "packets": {
     "system": {
       "filename": "packet_system.md",
       "rel_path": "docs/review/packet_system.md",
-      "size_kb": 230.7,
-      "est_tokens": 65704
+      "size_kb": 233.2,
+      "est_tokens": 66329
     },
     "recent": {
       "filename": "packet_recent.md",
       "rel_path": "docs/review/packet_recent.md",
-      "size_kb": 34.5,
-      "est_tokens": 9523
+      "size_kb": 36.5,
+      "est_tokens": 10025
     },
     "papers": {
       "filename": "packet_papers.md",
@@ -101,8 +101,8 @@
     "pillar_A": {
       "filename": "packet_pillar_A.md",
       "rel_path": "docs/review/packet_pillar_A.md",
-      "size_kb": 324.9,
-      "est_tokens": 88271
+      "size_kb": 332.1,
+      "est_tokens": 90211
     },
     "pillar_O": {
       "filename": "packet_pillar_O.md",
@@ -131,8 +131,8 @@
     "all_signatures": {
       "filename": "packet_all_signatures.md",
       "rel_path": "docs/review/packet_all_signatures.md",
-      "size_kb": 1615.7,
-      "est_tokens": 440484
+      "size_kb": 1622.8,
+      "est_tokens": 442423
     }
   }
 }
