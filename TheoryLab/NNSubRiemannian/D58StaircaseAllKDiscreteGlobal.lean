@@ -337,10 +337,10 @@ theorem staircaseLoss_gd_descent {K : ℕ} {α w : Fin K → ℝ} {R η : ℝ}
         η * ∑ i : Fin K, g i ^ 2 -
         ((K : ℝ) * L * η ^ 2 * ∑ i : Fin K, g i ^ 2) * s) s := fun s => by
     have h1 := hasDerivAt_staircaseLoss_line α w (η • g) s
-    have h2 := ((hasDerivAt_id s).mul_const (η * ∑ i : Fin K, g i ^ 2)).congr_deriv (by simp)
+    have h2 := ((hasDerivAt_id s).mul_const (η * ∑ i : Fin K, g i ^ 2)).congr_deriv (by ring)
     have h3 := ((hasDerivAt_pow 2 s).const_mul
       ((1 / 2 : ℝ) * ((K : ℝ) * L * η ^ 2 * ∑ i : Fin K, g i ^ 2))).congr_deriv (by norm_num; ring)
-    exact (((h1.sub_const _).add h2).sub h3).congr_deriv (by simp [Pi.smul_apply, smul_eq_mul])
+    exact (((h1.sub_const _).add h2).sub h3).congr_deriv (by simp only [Pi.smul_apply, smul_eq_mul])
   have hanti : AntitoneOn φ (Icc 0 1) :=
     antitoneOn_of_deriv_nonpos (convex_Icc 0 1)
       (fun s _ => (hφd s).continuousAt.continuousWithinAt)
@@ -367,8 +367,9 @@ theorem staircaseLoss_gd_descent {K : ℕ} {α w : Fin K → ℝ} {R η : ℝ}
                 rw [abs_mul, abs_mul, abs_of_nonneg hη]
                 have h1 : |g i - stairNegGrad α (w + s • (η • g)) i| ≤ L * (s * η * ‖g‖) := by
                   rw [abs_sub_comm]
-                  exact le_trans (by simpa [Real.norm_eq_abs, Pi.sub_apply] using
-                    norm_le_pi_norm (stairNegGrad α (w + s • (η • g)) - g) i) hnorm_diff
+                  have h1_pi := norm_le_pi_norm (stairNegGrad α (w + s • (η • g)) - g) i
+                  rw [Real.norm_eq_abs, Pi.sub_apply] at h1_pi
+                  exact h1_pi.trans hnorm_diff
                 have h2 : |g i| ≤ ‖g‖ := by simpa [Real.norm_eq_abs] using norm_le_pi_norm g i
                 have hL_nn : 0 ≤ L := by
                   dsimp only [L, stairFieldALip]
@@ -486,14 +487,19 @@ theorem staircase_sublevel_bounds {K : ℕ} {α w : Fin K → ℝ}
   · have hprev_lt : i.val - 1 < K := by omega
     have hsucc_eq : i.val - 1 + 1 = i.val := by omega
     have hmul : prefixProdW w i.val = prefixProdW w (i.val - 1) * w i := by
-      have h1 := prefixProdW_succ_eq w (k := i.val - 1) (by omega)
+      have h1 : prefixProdW w (i.val - 1 + 1) = prefixProdW w (i.val - 1) * w ⟨i.val - 1 + 1, by omega⟩ :=
+        prefixProdW_succ_eq w (k := i.val - 1) (by omega)
       have hfin : (⟨i.val - 1 + 1, by omega⟩ : Fin K) = i := Fin.ext hsucc_eq
-      rw [hsucc_eq, hfin] at h1; exact h1
+      calc prefixProdW w i.val = prefixProdW w (i.val - 1 + 1) := congrArg (prefixProdW w) hsucc_eq.symm
+        _ = prefixProdW w (i.val - 1) * w ⟨i.val - 1 + 1, by omega⟩ := h1
+        _ = prefixProdW w (i.val - 1) * w i := by rw [hfin]
     have hp_prev := hp_bd ⟨i.val - 1, hprev_lt⟩
     have hp_cur := hp_bd i
     have hpp_pos : 0 < prefixProdW w (i.val - 1) := by linarith [hp_prev.1, hα ⟨i.val - 1, hprev_lt⟩]
     have hu_eq : targetW α i = α i / α ⟨i.val - 1, hprev_lt⟩ := by
-      unfold targetW; simp [hpos]
+      unfold targetW; split_ifs with h0
+      · omega
+      · rfl
     rw [hu_eq, hmul] at hp_cur ⊢
     constructor
     · rw [div_div, div_le_iff₀ (by linarith [hα ⟨i.val - 1, hprev_lt⟩])]
@@ -582,8 +588,8 @@ theorem staircase_arb_alpha_balance_pl {K : ℕ} {α w : Fin K → ℝ} {c B : �
     have h12 := pow_le_pow_left₀ (by positivity) (h1.trans h2) 2
     have hgn_sq : gn ^ 2 = if h : i.val + 1 < K then stairNegGrad α w ⟨i.val + 1, h⟩ ^ 2 else 0 := by
       dsimp only [gn]; split_ifs <;> simp
-    rw [mul_pow, sq_abs, mul_pow, ← hgn_sq] at h12
-    nlinarith [sq_nonneg (|stairNegGrad α w i| - |gn|), sq_abs (stairNegGrad α w i), sq_abs gn, hB]
+    rw [mul_pow, sq_abs, mul_pow] at h12
+    nlinarith [sq_nonneg (|stairNegGrad α w i| - |gn|), sq_abs (stairNegGrad α w i), sq_abs gn, hB, hgn_sq]
   have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin K))) fun i _ => hterm_sq i
   rw [← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_add_distrib] at hsum
   have hshift : ∑ i : Fin K, (if h : i.val + 1 < K then stairNegGrad α w ⟨i.val + 1, h⟩ ^ 2 else 0) ≤
@@ -616,7 +622,7 @@ theorem staircase_arb_alpha_balance_pl {K : ℕ} {α w : Fin K → ℝ} {c B : �
           (if i = ⟨j.val - 1, hprev⟩ then stairNegGrad α w j ^ 2 else 0) := fun i => by
         by_cases hi : i = ⟨j.val - 1, hprev⟩
         · subst hi; simp; omega
-        · have hne : j.val ≠ i.val + 1 := fun heq => hi (Fin.ext (by omega))
+        · have hne : j.val ≠ i.val + 1 := fun heq => hi (Fin.ext (by dsimp; omega))
           simp [hi, hne]
       simp_rw [hcongr]; simp
   have hfin : c ^ 2 * ∑ i : Fin K, (prefixProdW w i.val - α i) ^ 2 ≤
@@ -666,10 +672,16 @@ lemma abs_sub_targetW_le_of_sublevel {K : ℕ} {α w : Fin K → ℝ}
   · have hprev_lt : i.val - 1 < K := by omega
     have hsucc_eq : i.val - 1 + 1 = i.val := by omega
     have hmul : prefixProdW w i.val = prefixProdW w (i.val - 1) * w i := by
-      have h1 := prefixProdW_succ_eq w (k := i.val - 1) (by omega)
+      have h1 : prefixProdW w (i.val - 1 + 1) = prefixProdW w (i.val - 1) * w ⟨i.val - 1 + 1, by omega⟩ :=
+        prefixProdW_succ_eq w (k := i.val - 1) (by omega)
       have hfin : (⟨i.val - 1 + 1, by omega⟩ : Fin K) = i := Fin.ext hsucc_eq
-      rw [hsucc_eq, hfin] at h1; exact h1
-    have hu_eq : targetW α i = α i / α ⟨i.val - 1, hprev_lt⟩ := by unfold targetW; simp [hpos]
+      calc prefixProdW w i.val = prefixProdW w (i.val - 1 + 1) := congrArg (prefixProdW w) hsucc_eq.symm
+        _ = prefixProdW w (i.val - 1) * w ⟨i.val - 1 + 1, by omega⟩ := h1
+        _ = prefixProdW w (i.val - 1) * w i := by rw [hfin]
+    have hu_eq : targetW α i = α i / α ⟨i.val - 1, hprev_lt⟩ := by
+      unfold targetW; split_ifs with h0
+      · omega
+      · rfl
     have hpp_ge : minAlpha α / 2 ≤ prefixProdW w (i.val - 1) :=
       le_trans (by linarith [minAlpha_le α ⟨i.val - 1, hprev_lt⟩])
         ((staircase_sublevel_bounds hα hL).1 ⟨i.val - 1, hprev_lt⟩).1
@@ -730,7 +742,7 @@ theorem staircase_sublevel_gd_geometric {K : ℕ} {α w₀ : Fin K → ℝ} {η 
     have hsub := staircase_sublevel_bounds hα hwL
     have hw_abs : ∀ i : Fin K, |w i| ≤ B := fun i => by
       rw [abs_of_pos (lt_of_lt_of_le (div_pos (targetW_pos hα i) (by norm_num)) (hsub.2 i).1)]
-      exact (hsub.2 i).2.trans (le_max_right _ _)
+      exact (hsub.2 i).2.trans ((mul_le_mul_of_nonneg_left (targetW_le_maxTargetW α i) (by norm_num)).trans (le_max_right _ _))
     have hw_ball : w ∈ closedBall (0 : Fin K → ℝ) R := by
       rw [mem_closedBall_zero_iff]
       exact (pi_norm_le_iff_of_nonneg (by linarith)).mpr fun i => by
@@ -747,7 +759,8 @@ theorem staircase_sublevel_gd_geometric {K : ℕ} {α w₀ : Fin K → ℝ} {η 
         _ ≤ B + η * stairFieldABound α R := add_le_add (hw_abs i) (mul_le_mul_of_nonneg_left hgi hη0.le)
         _ ≤ R := by dsimp only [R]; linarith
     have hdesc := staircaseLoss_gd_descent hR1 hη0.le hw_ball hnext_ball hη_lip
-    have hpl := staircase_arb_alpha_balance_pl hc_pos hB_pos (fun i => (hsub.1 i).1) hw_abs
+    have hpl := staircase_arb_alpha_balance_pl hc_pos hB_pos
+      (fun i => le_trans (div_le_div_of_nonneg_right (minAlpha_le α i) (by norm_num)) (hsub.1 i).1) hw_abs
     have hdec : staircaseLoss α (stairGDStep α η w) ≤ (1 - η * μ / 2) * staircaseLoss α w := by
       have hm := mul_le_mul_of_nonneg_left hpl (div_nonneg hη0.le (by norm_num))
       dsimp only [μ] at ⊢; linarith
@@ -888,8 +901,8 @@ theorem staircase_euler_shadowing {K : ℕ} {α : Fin K → ℝ} {wGF : ℝ → 
             ≤ ‖(wk - wGF tk) + η • (stairNegGrad α wk - stairNegGrad α (wGF tk))‖ +
               ‖wGF tk1 - wGF tk - η • stairNegGrad α (wGF tk)‖ := norm_sub_le _ _
           _ ≤ ‖wk - wGF tk‖ + ‖η • (stairNegGrad α wk - stairNegGrad α (wGF tk))‖ +
-              ‖wGF tk1 - wGF tk - η • stairNegGrad α (wGF tk)‖ :=
-              add_le_add_right (norm_add_le _ _) _
+              ‖wGF tk1 - wGF tk - η • stairNegGrad α (wGF tk)‖ := by
+              linarith [norm_add_le (wk - wGF tk) (η • (stairNegGrad α wk - stairNegGrad α (wGF tk)))]
           _ = _ := by rw [norm_smul, Real.norm_of_nonneg hη0.le]
       have hlip_k : ‖stairNegGrad α wk - stairNegGrad α (wGF tk)‖ ≤ L * ‖wk - wGF tk‖ := by
         have hl := (stairFieldA_lipschitzOnWith_closedBall α hR1).dist_le_mul
@@ -901,8 +914,8 @@ theorem staircase_euler_shadowing {K : ℕ} {α : Fin K → ℝ} {wGF : ℝ → 
         have h1 : ‖stairGDStep α η wk - wGF tk1‖ ≤ (1 + η * L) * ‖wk - wGF tk‖ + L * M * η ^ 2 := by
           have := mul_le_mul_of_nonneg_left hlip_k hη0.le; linarith
         have h2 : (1 + η * L) * ‖wk - wGF tk‖ + L * M * η ^ 2 ≤
-            (1 + η * L) * ((Real.exp (L * tk) - 1) * M * η) + L * M * η ^ 2 :=
-          add_le_add_right (mul_le_mul_of_nonneg_left herr_k (by positivity)) _
+            (1 + η * L) * ((Real.exp (L * tk) - 1) * M * η) + L * M * η ^ 2 := by
+          linarith [mul_le_mul_of_nonneg_left herr_k (by positivity : 0 ≤ 1 + η * L)]
         have h3 : (1 + η * L) * ((Real.exp (L * tk) - 1) * M * η) + L * M * η ^ 2 =
             ((1 + η * L) * Real.exp (L * tk) - 1) * M * η := by ring
         have h4 : (1 + η * L) * Real.exp (L * tk) ≤ Real.exp (L * tk1) := by
@@ -998,7 +1011,9 @@ theorem staircase_all_K_arb_alpha_gd_global_conv {K : ℕ}
     ((isCompact_closedBall (0 : Fin K → ℝ) R₀).uniformContinuousOn_of_continuous hcont_L)
     (ε₀ / 2) (half_pos hε₀_pos)
   set Rsub : ℝ := Bsub + max 1 (maxTargetW α)
-  have hRsub1 : 1 ≤ Rsub := by dsimp only [Rsub]; linarith [le_max_left (1 : ℝ) (maxTargetW α)]
+  have hRsub1 : 1 ≤ Rsub := by
+    dsimp only [Rsub, Bsub]
+    linarith [le_max_left (1 : ℝ) (3 * maxTargetW α), le_max_left (1 : ℝ) (maxTargetW α)]
   have hμ_pos : 0 < μ := by
     dsimp only [μ, c, Bsub]
     have := minAlpha_pos hα; have := le_max_left (1 : ℝ) (3 * maxTargetW α); positivity
@@ -1149,11 +1164,11 @@ theorem staircase_unit_gd_K_indep_rate {K : ℕ}
     unfold targetW α; split_ifs <;> simp
   have hmin : minAlpha α = 1 := by
     unfold minAlpha; split_ifs with h
-    · exact le_antisymm (Finset.inf'_le α (Finset.mem_univ ⟨0, h⟩)) ((Finset.le_inf'_iff _).mpr fun _ _ => le_rfl)
+    · exact le_antisymm (Finset.inf'_le α (Finset.mem_univ ⟨0, h⟩)) ((Finset.le_inf'_iff _ _).mpr fun _ _ => le_rfl)
     · rfl
   have hmax : maxTargetW α = 1 := by
     unfold maxTargetW; split_ifs with h
-    · exact le_antisymm ((Finset.sup'_le_iff _).mpr fun i _ => (htarg i).le)
+    · exact le_antisymm ((Finset.sup'_le_iff _ _).mpr fun i _ => (htarg i).le)
         (by rw [← htarg ⟨0, h⟩]; exact Finset.le_sup' (targetW α) (Finset.mem_univ _))
     · rfl
   have hμ_eq : (minAlpha α / 2) ^ 2 / (2 * max 1 (3 * maxTargetW α) ^ 2) / 2 = 1 / 144 := by
@@ -1163,8 +1178,9 @@ theorem staircase_unit_gd_K_indep_rate {K : ℕ}
   obtain ⟨hnn, ⟨N₁, _, hgeom⟩, hL, hw⟩ := hconv η hη_pos hη_le
   refine ⟨hnn, ⟨N₁, fun n hn => ?_⟩, hL, fun i => by simpa [htarg i] using hw i⟩
   have h := hgeom n hn
-  rw [show η * ((minAlpha α / 2) ^ 2 / (2 * max 1 (3 * maxTargetW α) ^ 2)) / 2 = η / 144 by
-    rw [← hμ_eq]; ring] at h
+  rw [show η * ((minAlpha α / 2) ^ 2 / (2 * max 1 (3 * maxTargetW α) ^ 2)) / 2 =
+      η * ((minAlpha α / 2) ^ 2 / (2 * max 1 (3 * maxTargetW α) ^ 2) / 2) by ring, hμ_eq,
+    show η * (1 / 144) = η / 144 by ring] at h
   exact h
 
 /-! ### 5. Sharp Step-Size / Boundary Counterexamples & Concrete Witnesses -/
@@ -1193,7 +1209,7 @@ theorem staircase_k1_gd_period2_and_blowup_counterexample :
       rw [Function.iterate_succ_apply', hstep1, ih]
       by_cases hk : Even k
       · have hne : ¬ Even (k + 1) := by rwa [Nat.even_add_one, not_not]
-        simp [hk, hne]; norm_num
+        simp [hk, hne]
       · have he : Even (k + 1) := by rwa [Nat.even_add_one]
         simp [hk, he]; norm_num
   have hblow : ∀ n : ℕ, (stairGDStep α 3)^[n] w₀ 0 = 1 - (-2 : ℝ) ^ n := fun n => by
@@ -1229,8 +1245,7 @@ theorem staircase_k2_neg_saddle_gd_counterexample (η : ℝ) :
     | succ k ih => rw [Function.iterate_succ_apply', ih, hfix]
   refine ⟨hit, fun n => ?_⟩
   rw [hit n]
-  simp [staircaseLoss, prefixProdW, α, w₀, Fin.sum_univ_two, Fin.prod_univ_two]
-  norm_num
+  simp [staircaseLoss, prefixProdW, α, w₀, Fin.prod_univ_two]
 
 /-- **Concrete `D58` Witnesses**:
 1. `K = 4, α ≡ 1, w₀ = 0`: unconditional discrete fixed-step GD global convergence with
