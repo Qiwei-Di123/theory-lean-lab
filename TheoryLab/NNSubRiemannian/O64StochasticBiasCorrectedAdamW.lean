@@ -1455,25 +1455,21 @@ theorem o64_stoch_bc_adamw_witness :
   have hzero' : expProd p (fun ω => (trZero ω 5000).w 0) ≤ -(1 / 13 : ℝ) ∧
       (1 / 338 : ℝ) ≤ expProd p (fun ω => L ((trZero ω 5000).w)) := by
     have hbridge : ∀ (T : ℕ) (η : ℝ), 0 < η → η ≤ 1 / 1000 → 5 / η ≤ (T : ℝ) →
-        expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
-          (fun ω => (bcAdamWStochTraj (T := T) 0 0 η 1 1
-            (fun t w j => g w + ξ t w j) 0 ω T).w 0) ≤ -(1 / 13 : ℝ) ∧
-        (1 / 338 : ℝ) ≤ expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
-          (fun ω => (1 / 2 : ℝ) * (bcAdamWStochTraj (T := T) 0 0 η 1 1
-            (fun t w j => g w + ξ t w j) 0 ω T).w 0 ^ 2) := fun T η hη0 hη1 hT => by
-      have h := bcAdamWStoch_zero_beta_persistent_bias (η := η) (T := T) hη0 hη1 hT
-      have hcong : ∀ (f1 f2 : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ), f1 = f2 →
-          (expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
-              (fun ω => (bcAdamWStochTraj (T := T) 0 0 η 1 1 f1 0 ω T).w 0) ≤ -(1 / 13 : ℝ) ∧
-            (1 / 338 : ℝ) ≤ expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
-              (fun ω => (1 / 2 : ℝ) * (bcAdamWStochTraj (T := T) 0 0 η 1 1 f1 0 ω T).w 0 ^ 2)) →
-          (expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
-              (fun ω => (bcAdamWStochTraj (T := T) 0 0 η 1 1 f2 0 ω T).w 0) ≤ -(1 / 13 : ℝ) ∧
-            (1 / 338 : ℝ) ≤ expProd (![3 / 4, 1 / 4] : Fin 2 → ℝ)
-              (fun ω => (1 / 2 : ℝ) * (bcAdamWStochTraj (T := T) 0 0 η 1 1 f2 0 ω T).w 0 ^ 2)) := by
-        rintro _ _ rfl h'; exact h'
-      exact hcong _ _ (by funext _ _ _ _; rfl) h
-    exact hbridge 5000 (1 / 1000) (by norm_num) (by norm_num) (by norm_num)
+        expProd p (fun ω => (bcAdamWStochTraj (T := T) 0 0 η 1 1 gSt 0 ω T).w 0) ≤ -(1 / 13 : ℝ) ∧
+        (1 / 338 : ℝ) ≤ expProd p (fun ω => L ((bcAdamWStochTraj (T := T) 0 0 η 1 1 gSt 0 ω T).w)) :=
+      fun T η hη0 hη1 hT => by
+        have h := bcAdamWStoch_zero_beta_persistent_bias (η := η) (T := T) hη0 hη1 hT
+        have hcong : ∀ (f1 f2 : ℕ → (Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ), f1 = f2 →
+            (expProd p (fun ω => (bcAdamWStochTraj (T := T) 0 0 η 1 1 f1 0 ω T).w 0) ≤ -(1 / 13 : ℝ) ∧
+              (1 / 338 : ℝ) ≤ expProd p (fun ω => L ((bcAdamWStochTraj (T := T) 0 0 η 1 1 f1 0 ω T).w))) →
+            (expProd p (fun ω => (bcAdamWStochTraj (T := T) 0 0 η 1 1 f2 0 ω T).w 0) ≤ -(1 / 13 : ℝ) ∧
+              (1 / 338 : ℝ) ≤ expProd p (fun ω => L ((bcAdamWStochTraj (T := T) 0 0 η 1 1 f2 0 ω T).w))) := by
+          rintro _ _ rfl h'; exact h'
+        exact hcong _ _ (by funext _ _ _ _; rfl) h
+    have h1 : (0 : ℝ) < 1 / 1000 := by norm_num
+    have h2 : (1 / 1000 : ℝ) ≤ 1 / 1000 := le_rfl
+    have h3 : (5 : ℝ) / (1 / 1000) ≤ ((5000 : ℕ) : ℝ) := by norm_num
+    exact hbridge 5000 (1 / 1000) h1 h2 h3
   obtain ⟨⟨w0, hw0, hf0⟩, ⟨ws, hws, hfs⟩, hsep⟩ := bcAdamWStoch_symmetric_noise_fixed_point_shift
   exact ⟨fun ω t ht => hrate.2.2.1 ω t ht 0, hzero', ⟨w0, hw0, ws, hws, hf0, hfs, hsep w0 ws hw0 hws⟩⟩
 
