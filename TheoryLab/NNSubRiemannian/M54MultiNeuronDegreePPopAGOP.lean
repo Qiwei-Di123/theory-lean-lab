@@ -277,15 +277,10 @@ theorem integral_stdGauss_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u : Fin d 
   · subst hu
     cases q with
     | zero =>
-      have h0 := integral_stdGauss_coord0_pow hd 0
-      have hint : Integrable (fun _ : Fin d → ℝ => (1 : ℝ)) (stdGaussMeasure d) := by
-        simpa using h0.1
-      have hval : ∫ _ : Fin d → ℝ, (1 : ℝ) ∂stdGaussMeasure d = 1 := by
-        simpa [integral_stdGaussPdf1] using h0.2
-      exact ⟨by simpa using hint, by simp [oddDoubleFact, hval]⟩
+      exact ⟨by simp, by simp [oddDoubleFact]⟩
     | succ m =>
       have hd0 : ∀ x : Fin d → ℝ, dotVec (0 : Fin d → ℝ) x = 0 := fun _ => by unfold dotVec; simp
-      refine ⟨by simpa [hd0] using integrable_zero _ _ _, ?_⟩
+      refine ⟨by simp [hd0], ?_⟩
       simp only [hd0, zero_pow (Nat.succ_ne_zero m), integral_zero]
       split_ifs with hev
       · have hpos : (m + 1) / 2 ≠ 0 := by
@@ -435,18 +430,14 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
       exact ⟨by simp, by simp [oddDoubleFact]⟩
     | succ m =>
       have hd0 : ∀ x : Fin d → ℝ, dotVec (0 : Fin d → ℝ) x = 0 := fun _ => by unfold dotVec; simp
-      have hRHS : ∑ t ∈ Finset.range ((m + 1) / 2 + 1),
-          ((m + 1).choose (2 * t) : ℝ) * (oddDoubleFact (m + 1 - t) : ℝ) * (oddDoubleFact t : ℝ) *
-            (dotVec (0 : Fin d → ℝ) v) ^ (m + 1 - 2 * t) *
-            (sqNormVec (0 : Fin d → ℝ) * sqNormVec v - (dotVec (0 : Fin d → ℝ) v) ^ 2) ^ t = 0 :=
-        Finset.sum_eq_zero fun t ht => by
-          have h1 : dotVec (0 : Fin d → ℝ) v = 0 := by unfold dotVec; simp
-          have h2 : sqNormVec (0 : Fin d → ℝ) = 0 := by unfold sqNormVec; simp
-          rw [h1, h2]
-          by_cases ht0 : t = 0
-          · subst ht0; simp
-          · simp [zero_pow ht0]
-      exact ⟨by simp [hd0], by simp only [hd0, zero_pow (Nat.succ_ne_zero m), zero_mul, integral_zero]; exact hRHS.symm⟩
+      refine ⟨by simp [hd0], ?_⟩
+      simp only [hd0, zero_pow (Nat.succ_ne_zero m), zero_mul, integral_zero]
+      exact (Finset.sum_eq_zero fun t _ => by
+        have h2 : sqNormVec (0 : Fin d → ℝ) = 0 := by unfold sqNormVec; simp
+        rw [h2]
+        by_cases ht0 : t = 0
+        · subst ht0; simp [zero_pow (Nat.succ_ne_zero m)]
+        · simp [zero_pow ht0]).symm
   · -- `u ≠ 0`: first orthogonal map sends `e₀ ↦ u / ‖u‖`.
     set r : ℝ := Real.sqrt (sqNormVec u)
     have hr_pos : 0 < r := Real.sqrt_pos.mpr (sqNormVec_pos_of_ne_zero hu)
@@ -871,7 +862,7 @@ theorem featGram_pow_of_orth {m d : ℕ} (W : Matrix (Fin m) (Fin d) ℝ)
       rank1Mat (rowVec W j₁) * rank1Mat (rowVec W j₂) =
         if j₁ = j₂ then sqNormVec (rowVec W j₁) • rank1Mat (rowVec W j₁) else 0 := by
     intro j₁ j₂; ext k₁ k₂
-    simp only [Matrix.mul_apply, rank1Mat, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul]
+    simp only [Matrix.mul_apply, rank1Mat, Matrix.of_apply]
     have hpull : ∑ r : Fin d, rowVec W j₁ k₁ * rowVec W j₁ r * (rowVec W j₂ r * rowVec W j₂ k₂) =
         dotVec (rowVec W j₁) (rowVec W j₂) * (rowVec W j₁ k₁ * rowVec W j₂ k₂) := by
       unfold dotVec; rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ => by ring
@@ -1015,9 +1006,8 @@ theorem powActMulti_orth_bal_popGradCov_odd {m d p : ℕ} (hd : 1 ≤ d) (hp : 1
   change ((Nat.factorial (p - 1) : ℝ) ^ 2)⁻¹ * _ -
     ((oddDoubleFact k : ℝ) / (Nat.factorial (p - 1) : ℝ) * _) *
     ((oddDoubleFact k : ℝ) / (Nat.factorial (p - 1) : ℝ) * _) = _
-  rw [hgg, ← mul_sub]
-  rw [← Finset.sum_sub_distrib (s := Finset.univ)]
-  rw [Finset.mul_sum (s := Finset.univ)]
+  rw [hgg, ← mul_sub, ← Finset.sum_sub_distrib]
+  rw [Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [← Finset.sum_sub_distrib, Finset.sum_eq_single j]
   · have hself : dotVec (rowVec W j) (rowVec W j) = sqNormVec (rowVec W j) := by
@@ -1096,7 +1086,7 @@ theorem m54_multi_neuron_degree_p_witness :
     fin_cases j <;> simp [degImb, W3, Fin.sum_univ_two, hsq3, h0, h1]
   have hW3_fg : featGram W3 = Matrix.diagonal (fun _ : Fin 2 => (3 : ℝ)) := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [featGram, W3, Matrix.mul_apply, hsq3]
+      simp [featGram, W3, Matrix.mul_apply]
   have hW3_fg4 : (featGram W3) ^ 4 = Matrix.diagonal (fun _ : Fin 2 => (81 : ℝ)) := by
     rw [hW3_fg, Matrix.diagonal_pow]; ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num
   have hcov_pos := powActMulti_orth_bal_popGradCov_odd (by decide : 1 ≤ 2) (by decide : 1 ≤ 3)
