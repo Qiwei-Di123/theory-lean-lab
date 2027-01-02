@@ -1673,7 +1673,8 @@ theorem a61_topk_ot_and_sign_phase_transition_witness :
     have hb_eq : (fun e : Fin 3 => if e = 0 then (0 : ℝ) else if e.val = 1 then 1 else 1 / 2) =
         fun e : Fin 3 => if e.val = 0 then (0 : ℝ) else if e.val = 1 then 1 else 1 / 2 := by
       funext e; by_cases he : e.val = 0
-      · simp [he, Fin.ext he]
+      · have he0 : e = 0 := Fin.ext he
+        simp [he, he0]
       · simp [he, show e ≠ 0 from fun h0 => he (by rw [h0]; rfl)]
     have h := (hres k).2.2.1
     norm_num at h
