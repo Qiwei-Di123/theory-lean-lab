@@ -101,7 +101,7 @@ lemma integral_stdGaussPdf1_mul_pow_odd (k : ℕ) :
   have hodd : ∀ x : ℝ, (-x) ^ (2 * k + 1) * stdGaussPdf1 (-x) = -(x ^ (2 * k + 1) * stdGaussPdf1 x) := by
     intro x
     have hp : (-x) ^ (2 * k + 1) = -(x ^ (2 * k + 1)) := Odd.neg_pow ⟨k, rfl⟩ x
-    have hg : stdGaussPdf1 (-x) = stdGaussPdf1 x := by unfold stdGaussPdf1; simp [neg_sq]
+    have hg : stdGaussPdf1 (-x) = stdGaussPdf1 x := by unfold stdGaussPdf1; simp
     rw [hp, hg]; ring
   have hsym := integral_neg_eq_self (fun x : ℝ => x ^ (2 * k + 1) * stdGaussPdf1 x) volume
   have hneg : ∫ x : ℝ, (-x) ^ (2 * k + 1) * stdGaussPdf1 (-x) =
@@ -166,7 +166,7 @@ private lemma integral_stdGauss_two_coords {d : ℕ} (hd : 2 ≤ d) (a b : ℕ) 
         exact Finset.prod_congr rfl fun i _ => by
           by_cases h0 : i = i0
           · subst h0; simp [h01]
-          · by_cases h1 : i = i1 <;> simp [h0, h1] <;> norm_num
+          · by_cases h1 : i = i1 <;> simp [h0, h1, h01.symm]
       rw [ha]; simp [Finset.prod_ite_eq']
     rw [← h1, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun i _ => by dsimp only [f]; split_ifs <;> ring
@@ -204,7 +204,7 @@ private lemma integral_stdGauss_two_coords {d : ℕ} (hd : 2 ≤ d) (a b : ℕ) 
     exact Finset.prod_congr rfl fun i _ => by
       by_cases h0 : i = i0
       · subst h0; simp [h01]
-      · by_cases h1 : i = i1 <;> simp [h0, h1] <;> norm_num
+      · by_cases h1 : i = i1 <;> simp [h0, h1, h01.symm]
   rw [hsplit]; simp [Finset.prod_ite_eq']
 
 private lemma integral_stdGauss_coord0_pow {d : ℕ} (hd : 1 ≤ d) (a : ℕ) :
@@ -411,17 +411,17 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
     refine Finset.sum_bij (fun t _ => q - 2 * t) ?_ ?_ ?_ ?_
     · intro t ht
       have htl : t < q / 2 + 1 := Finset.mem_range.mp ht
-      refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), ?_⟩
-      exact ⟨t, by omega⟩
+      refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by dsimp only; omega), ?_⟩
+      exact ⟨t, by dsimp only; omega⟩
     · intro t1 ht1 t2 ht2 heq
       have h1 : t1 < q / 2 + 1 := Finset.mem_range.mp ht1
       have h2 : t2 < q / 2 + 1 := Finset.mem_range.mp ht2
-      omega
+      dsimp only at heq; omega
     · intro k hk
       obtain ⟨hkr, hev⟩ := Finset.mem_filter.mp hk
       have hkle : k ≤ q := Nat.lt_succ_iff.mp (Finset.mem_range.mp hkr)
       refine ⟨(q - k) / 2, Finset.mem_range.mpr (by omega), ?_⟩
-      obtain ⟨m, hm⟩ := hev; omega
+      dsimp only; obtain ⟨m, hm⟩ := hev; omega
     · intro t ht
       have htl : t < q / 2 + 1 := Finset.mem_range.mp ht
       have hdiv : (q - (q - 2 * t)) / 2 = t := by omega
@@ -446,7 +446,7 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
           by_cases ht0 : t = 0
           · subst ht0; simp
           · simp [zero_pow ht0]
-      exact ⟨by simp [hd0], by rw [show (fun x : Fin d → ℝ => dotVec 0 x ^ (m + 1) * dotVec v x ^ (m + 1)) = 0 from funext fun x => by simp [hd0], integral_zero]; exact hRHS.symm⟩
+      exact ⟨by simp [hd0], by simp only [hd0, zero_pow (Nat.succ_ne_zero m), zero_mul, integral_zero]; exact hRHS.symm⟩
   · -- `u ≠ 0`: first orthogonal map sends `e₀ ↦ u / ‖u‖`.
     set r : ℝ := Real.sqrt (sqNormVec u)
     have hr_pos : 0 < r := Real.sqrt_pos.mpr (sqNormVec_pos_of_ne_zero hu)
@@ -654,17 +654,15 @@ theorem integral_stdGauss_two_dot_pow {d : ℕ} (hd : 1 ≤ d) (q : ℕ) (u v : 
           change dotProduct v (Q1.mulVec (B z)) = dotProduct (Q1ᵀ.mulVec v) (B z)
           have : Matrix.vecMul v Q1 = Q1ᵀ.mulVec v := by
             ext j; simp [Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
-          rw [dotProduct_comm, Matrix.dotProduct_mulVec, this]
+          rw [Matrix.dotProduct_mulVec, this]
         rw [hv_eq]; unfold dotProduct
         rw [hsplit_sum (fun i => v' i * B z i)]
         rw [show v' ⟨0, hd⟩ * B z ⟨0, hd⟩ = v' ⟨0, hd⟩ * z ⟨0, hd⟩ by change v' ⟨0, hd⟩ * embed z ⟨0, hd⟩ = _; simp [embed]]
-        congr 1
-        · have ht : ∑ j : Fin d', v' ⟨j.val + 1, by omega⟩ * B z ⟨j.val + 1, by omega⟩ =
-              dotProduct vTail (Q2.mulVec (fun j : Fin d' => z ⟨j.val + 1, by omega⟩)) := by
-            unfold dotProduct vTail; refine Finset.sum_congr rfl fun j _ => ?_
-            change _ * embed z ⟨j.val + 1, by omega⟩ = _; simp [embed]
-          rw [ht, hQ2_dot]
-          exact congrArg (s * ·) (congrArg z (Fin.ext (by simp)))
+        have ht : ∑ j : Fin d', v' ⟨j.val + 1, by omega⟩ * B z ⟨j.val + 1, by omega⟩ =
+            dotProduct vTail (Q2.mulVec (fun j : Fin d' => z ⟨j.val + 1, by omega⟩)) := by
+          unfold dotProduct vTail; refine Finset.sum_congr rfl fun j _ => ?_
+          change _ * embed z ⟨j.val + 1, by omega⟩ = _; simp [embed]
+        rw [ht, hQ2_dot]
       have hmp := orthEquiv_measurePreserving_stdGauss T hT_norm
       have hemb := T.toContinuousLinearEquiv.toHomeomorph.measurableEmbedding
       have hc2 := h2d hd2 r (v' ⟨0, hd⟩) s
@@ -868,7 +866,7 @@ theorem featGram_pow_of_orth {m d : ℕ} (W : Matrix (Fin m) (Fin d) ℝ)
     ∀ n : ℕ, 1 ≤ n →
       (featGram W) ^ n = ∑ j : Fin m, (sqNormVec (rowVec W j)) ^ (n - 1) • rank1Mat (rowVec W j) := by
   have h1 : featGram W = ∑ j : Fin m, rank1Mat (rowVec W j) := by
-    ext k₁ k₂; simp [featGram, Matrix.mul_apply, rank1Mat, rowVec, Matrix.sum_apply]
+    ext k₁ k₂; simp [featGram, Matrix.mul_apply, rowVec, rank1Mat]
   have hmul_r : ∀ j₁ j₂ : Fin m,
       rank1Mat (rowVec W j₁) * rank1Mat (rowVec W j₂) =
         if j₁ = j₂ then sqNormVec (rowVec W j₁) • rank1Mat (rowVec W j₁) else 0 := by
@@ -932,7 +930,7 @@ theorem powActMulti_orth_bal_popAGOP_even {m d p : ℕ} (hd : 1 ≤ d) (hp : 1 �
         rw [hself]
         have hwp : sqNormVec (rowVec W j) ^ p = (p : ℝ) * a j ^ 2 * sqNormVec (rowVec W j) ^ (p - 1) := by
           rw [← hbal_eq j]; cases p with | zero => omega | succ r => simp [pow_succ']
-        rw [hwp]; dsimp only [rowVec]; field_simp [hpne, hfne]; ring
+        rw [hwp]; dsimp only [rowVec]; field_simp [hpne, hfne]
       · intro t ht ht0
         have hself : dotVec (rowVec W j) (rowVec W j) = sqNormVec (rowVec W j) := by
           unfold dotVec sqNormVec; exact Finset.sum_congr rfl fun _ _ => (sq _).symm
@@ -1017,9 +1015,10 @@ theorem powActMulti_orth_bal_popGradCov_odd {m d p : ℕ} (hd : 1 ≤ d) (hp : 1
   change ((Nat.factorial (p - 1) : ℝ) ^ 2)⁻¹ * _ -
     ((oddDoubleFact k : ℝ) / (Nat.factorial (p - 1) : ℝ) * _) *
     ((oddDoubleFact k : ℝ) / (Nat.factorial (p - 1) : ℝ) * _) = _
-  rw [hgg, ← mul_sub, ← Finset.sum_sub_distrib]
+  rw [hgg, ← mul_sub]
+  rw [← Finset.sum_sub_distrib (s := Finset.univ)]
   rw [Finset.mul_sum (s := Finset.univ)]
-  refine Finset.sum_congr rfl fun j _ => ?__
+  refine Finset.sum_congr rfl fun j _ => ?_
   rw [← Finset.sum_sub_distrib, Finset.sum_eq_single j]
   · have hself : dotVec (rowVec W j) (rowVec W j) = sqNormVec (rowVec W j) := by
       unfold dotVec sqNormVec; exact Finset.sum_congr rfl fun _ _ => (sq _).symm
@@ -1134,7 +1133,8 @@ theorem m54_multi_neuron_degree_p_witness :
     rw [powActMultiPopMeanGrad_eq (by decide : 1 ≤ 2) (by decide : 1 ≤ 3) a W3 0,
         powActMultiPopMeanGrad_eq (by decide : 1 ≤ 2) (by decide : 1 ≤ 3) a W3 1]
     simp only [show Even (3 - 1) from ⟨1, rfl⟩, ↓reduceIte, Fin.sum_univ_two]
-    norm_num [oddDoubleFact, Nat.factorial, sqNormVec, dotVec, rowVec, W3, hsq3]; rw [hsq3]; ring
+    norm_num [oddDoubleFact, Nat.factorial, sqNormVec, dotVec, rowVec, W3, hsq3]
+    rw [show (1 / 2 : ℝ) * (a 0 * 3 * Real.sqrt 3) * (1 / 2 * (a 1 * 3 * Real.sqrt 3)) = (9 / 4 : ℝ) * Real.sqrt 3 ^ 2 * (a 0 * a 1) by ring, hsq3]; ring
   refine ⟨⟨hcov_pos, ?_, ?_, ?_⟩, ⟨hcov_neg, ?_⟩, ⟨h4.1, h4ag, ?_, ?_⟩⟩
   · rw [hcov_pos, hW3_fg4]; simp; norm_num
   · rw [hcub_off]; norm_num
