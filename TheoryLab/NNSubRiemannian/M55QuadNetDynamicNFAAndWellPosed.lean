@@ -720,9 +720,8 @@ lemma quad_Icc_apriori {m d N : ℕ} {lam : ℝ} (hlam : 0 < lam)
         refine Finset.sum_congr rfl fun j _ => ?_
         have hj : adot j = -lam * (st t).1 j + ∑ α : Fin N, u α * (nlPreAct (st t).2 X j α ^ 2 / 2) := by
           dsimp only [adot, u]; change -lam * (st t).1 j + ∑ α, _ = _
-          congr 1; exact Finset.sum_congr rfl fun _ _ => by rw [powAct2_eq]
-        conv_lhs => rw [sq, hj]
-        ring
+          simp only [powAct2_eq]
+        rw [sq]; nth_rw 2 [hj]; ring
       have hWdot_sq : ∑ j : Fin m, ∑ k : Fin d, Wdot j k ^ 2 =
           -lam * (∑ j : Fin m, ∑ k : Fin d, Wdot j k * (st t).2 j k) +
             ∑ j : Fin m, ∑ k : Fin d,
@@ -735,10 +734,9 @@ lemma quad_Icc_apriori {m d N : ℕ} {lam : ℝ} (hlam : 0 < lam)
             (st t).1 j * ∑ α : Fin N, u α * nlPreAct (st t).2 X j α * X k α := by
           dsimp only [Wdot, u]; change -lam * (st t).2 j k + nlHorizW _ _ _ _ _ j k = _
           unfold nlHorizW; simp only [deriv_powAct2_eq]
-        conv_lhs => rw [sq, hjk]
-        ring
+        rw [sq]; nth_rw 2 [hjk]; ring
       have hmse_eq : (1 / 2 : ℝ) * ∑ α : Fin N,
-            2 * (nlEval (powAct 2) (st t).1 (st t).2 X α - y α) ^ 1 *
+            2 * (nlEval (powAct 2) (st t).1 (st t).2 X α - y α) *
               (∑ j : Fin m, (adot j * (nlPreAct (st t).2 X j α ^ 2 / 2) +
                 (st t).1 j * nlPreAct (st t).2 X j α * ∑ k : Fin d, Wdot j k * X k α)) =
           -(∑ α : Fin N, u α * ∑ j : Fin m, adot j * (nlPreAct (st t).2 X j α ^ 2 / 2)) -
@@ -747,17 +745,18 @@ lemma quad_Icc_apriori {m d N : ℕ} {lam : ℝ} (hlam : 0 < lam)
         rw [Finset.mul_sum, ← Finset.sum_neg_distrib, ← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun α _ => ?_
         rw [Finset.sum_add_distrib]; dsimp only [u]; ring
-      have hreg_eq : lam / 2 * (∑ j : Fin m, 2 * (st t).1 j ^ 1 * adot j +
-            ∑ j : Fin m, ∑ k : Fin d, 2 * (st t).2 j k ^ 1 * Wdot j k) =
+      have hreg_eq : lam / 2 * (∑ j : Fin m, 2 * (st t).1 j * adot j +
+            ∑ j : Fin m, ∑ k : Fin d, 2 * (st t).2 j k * Wdot j k) =
           lam * (∑ j : Fin m, adot j * (st t).1 j) +
             lam * (∑ j : Fin m, ∑ k : Fin d, Wdot j k * (st t).2 j k) := by
-        have h1 : ∑ j : Fin m, 2 * (st t).1 j ^ 1 * adot j = 2 * ∑ j : Fin m, adot j * (st t).1 j := by
+        have h1 : ∑ j : Fin m, 2 * (st t).1 j * adot j = 2 * ∑ j : Fin m, adot j * (st t).1 j := by
           rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
-        have h2 : ∑ j : Fin m, ∑ k : Fin d, 2 * (st t).2 j k ^ 1 * Wdot j k =
+        have h2 : ∑ j : Fin m, ∑ k : Fin d, 2 * (st t).2 j k * Wdot j k =
             2 * ∑ j : Fin m, ∑ k : Fin d, Wdot j k * (st t).2 j k := by
           rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by
             rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
         rw [h1, h2]; ring
+      simp only [Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 by rfl, pow_one]
       rw [hmse_eq, hreg_eq, hadot_sq, hWdot_sq, hA, hW]
       ring
     exact ⟨_, hdE, sub_nonpos.mpr (le_trans
@@ -1202,7 +1201,7 @@ private lemma quad_subspace_invariant {m d N : ℕ} {lam : ℝ} (hlam : 0 < lam)
         have hg := hasDerivWithinAt_glue_Icc (a := 0) (b := t₀) (c := t₁)
           (f' := fun t => quadField lam X y (prev.fn t))
           (g' := fun t => quadField lam X y (α t))
-          ht₀_nn (by linarith) hα0.symm (by rw [hα0])
+          ht₀_nn (by linarith) hα0.symm (by dsimp only; rw [hα0])
           prev.hderiv
           (fun t ht => by
             have ht' : t ∈ Icc t₀ (t₀ + Δ) := by simpa only [ht₁_eq] using ht
@@ -1381,9 +1380,10 @@ theorem quad_aligned_uncond_nfa_decay {m d N : ℕ} {lam C0 : ℝ} (hlam : 0 < l
   let st : ℝ → QuadState m d := fun t => ((st' t).1, (st' t).2 * Qᵀ)
   have hst0 : st 0 = st₀ := by
     dsimp only [st]
-    refine Prod.ext (congrArg Prod.fst hst'0) ?_
-    change (st' 0).2 * Qᵀ = st₀.2
-    rw [hst'0]; change st₀.2 * Q * Qᵀ = st₀.2; rw [Matrix.mul_assoc, hQ.2, Matrix.mul_one]
+    refine Prod.ext ?_ ?_
+    · exact congrArg Prod.fst hst'0
+    · change (st' 0).2 * Qᵀ = st₀.2
+      rw [hst'0]; change st₀.2 * Q * Qᵀ = st₀.2; rw [Matrix.mul_assoc, hQ.2, Matrix.mul_one]
   have hst_d_Ici : ∀ t ≥ 0, HasDerivWithinAt st (quadField lam X y (st t)) (Ici 0) t := by
     intro t ht
     have hmul : HasDerivWithinAt (fun s => (st' s).2 * Qᵀ)
@@ -1408,8 +1408,9 @@ theorem quad_aligned_uncond_nfa_decay {m d N : ℕ} {lam C0 : ℝ} (hlam : 0 < l
         rw [Matrix.mul_assoc, hQ.1, Matrix.mul_one]
       rw [hback]; exact quadField_orth_equivariant lam X y hQ (st t)
     refine hpair.congr_deriv ?_
-    refine Prod.ext (congrArg Prod.fst heq) ?_
-    rw [congrArg Prod.snd heq, Matrix.mul_assoc, hQ.2, Matrix.mul_one]
+    refine Prod.ext ?_ ?_
+    · exact congrArg Prod.fst heq
+    · rw [congrArg Prod.snd heq, Matrix.mul_assoc, hQ.2, Matrix.mul_one]
   have hst_d_pos : ∀ t > 0, HasDerivAt st (quadField lam X y (st t)) t :=
     fun t ht => (hst_d_Ici t ht.le).hasDerivAt (Ici_mem_nhds ht)
   obtain ⟨stU, hstU0, hstUd, _, _, _, _, hstU_uniq⟩ :=
