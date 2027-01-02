@@ -1499,18 +1499,16 @@ theorem o65_unequal_beta_stoch_bc_adamw_witness :
           0 ≤ x → 0 ≤ y → 0 ≤ z → u ≤ (u - 0) + a * x + b * y + c * z :=
         fun a b c x y z u ha hb hc hx hy hz => by
           linarith [mul_nonneg ha hx, mul_nonneg hb hy, mul_nonneg hc hz]
-      have hdrop := expProd_mono hhp0 fun ω => hdrop_pt _ _ _ _ _ _
-        (adamwObj L 1 1 (bcAdamWStochTraj β₁ β₂ η 1 1
-          (fun t w (j : Fin 2) => g w + (fun _ _ _ => (0 : Fin 1 → ℝ)) t w j)
-          (fun _ => 1 / 2) ω 1000).w)
-        (by norm_num [η, β₁] : 0 ≤ 2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 2) / (1 - β₁))
-        (by norm_num [η, β₂] : 0 ≤ 2 * (4 * η * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / 1 ^ 4) / (1 - β₂))
-        (by norm_num [η, β₁, β₂] : 0 ≤ 2 * ((12 * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / (1 ^ 2 * (1 - β₁) ^ 2) +
-          96 * (1 / 2) ^ 2 * (1 / ((1 : ℝ) / (max (1 / 2) (1 * 1 * (11 / 12) / (1 - 1 * (11 / 12))) + 1) ^ 2) + 1) / (1 ^ 4 * (1 - β₂) ^ 2)) * (1 / 2) ^ 2) * η ^ 3)
-        (vecNormSq_nonneg _) (vecNormSq_nonneg _) (vecNormSq_nonneg _)
       have hz := hsum0 _ _ fun s => by dsimp only; ring
       rw [hρ_val, sub_zero, hz, add_zero] at hunr
-      exact hdrop.trans hunr
+      refine (expProd_mono hhp0 fun (ω : Fin 1000 → Fin 2) => ?_).trans hunr
+      apply hdrop_pt
+      · norm_num [η, β₁]
+      · norm_num [η, β₂]
+      · norm_num [η, β₁, β₂]
+      · exact vecNormSq_nonneg _
+      · exact vecNormSq_nonneg _
+      · exact vecNormSq_nonneg _
     have hg_eq : (fun t w (j : Fin 2) => g w + (fun _ _ _ => (0 : Fin 1 → ℝ)) t w j) = gDet := by
       funext t w j i; simp [gDet]
     rwa [hg_eq] at hΦ_le_expr
