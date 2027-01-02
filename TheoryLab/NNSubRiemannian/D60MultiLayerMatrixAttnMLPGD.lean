@@ -264,18 +264,28 @@ private lemma mulVec_matPerturb {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (a b 
     (matPerturb M a b t).mulVec u =
       M.mulVec u + (t * u b) • Pi.single (M := fun _ => ℝ) a (1 : ℝ) := by
   ext i
-  simp only [matPerturb, Matrix.add_mulVec, Matrix.smul_mulVec, Pi.add_apply, Pi.smul_apply,
-    smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.single, Matrix.of_apply, Pi.single_apply]
+  unfold matPerturb
+  rw [Matrix.add_mulVec, Matrix.smul_mulVec]
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
   congr 1
+  simp only [Matrix.mulVec, dotProduct, Matrix.single]
   by_cases hi : i = a
   · subst hi
-    simp only [↓reduceIte, mul_one, true_and]
-    rw [show (∑ x : Fin d, (M i x + if b = x then t else 0) * u x) =
-        (∑ x : Fin d, M i x * u x) + ∑ x : Fin d, (if b = x then t * u x else 0) by
-      rw [← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun x _ => by split_ifs <;> ring]
-    simp [Finset.sum_ite_eq]
-  · simp [hi, Ne.symm hi]
+    simp only [↓reduceIte, mul_one]
+    have hs : (∑ x : Fin d,
+        (Matrix.of fun i' j' => if i = i' ∧ b = j' then (1 : ℝ) else 0) i x * u x) = u b := by
+      rw [Finset.sum_eq_single b]
+      · simp
+      · intro x _ hx; simp [Matrix.of_apply, Ne.symm hx]
+      · intro hb; exact absurd (Finset.mem_univ b) hb
+    rw [hs]
+  · simp only [hi, ↓reduceIte, mul_zero]
+    have hs : (∑ x : Fin d,
+        (Matrix.of fun i' j' => if a = i' ∧ b = j' then (1 : ℝ) else 0) i x * u x) = 0 := by
+      apply Finset.sum_eq_zero
+      intro x _
+      simp [Matrix.of_apply, Ne.symm hi]
+    rw [hs, mul_zero]
 
 private lemma hasDerivAt_tanh_d60 (x : ℝ) : HasDerivAt Real.tanh ((Real.cosh x) ^ 2)⁻¹ x := by
   have hc : Real.cosh x ≠ 0 := (Real.cosh_pos x).ne'
@@ -593,7 +603,7 @@ private lemma two_x_le_cosh_sq (x : ℝ) (hx : 0 ≤ x) : 2 * x ≤ Real.cosh x 
   have hsq : Real.cosh x ^ 2 = 1 + Real.sinh x ^ 2 := by linarith [Real.cosh_sq_sub_sinh_sq x]
   nlinarith [sq_nonneg (Real.sinh x - 1)]
 
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 1200000 in
 /-- **Unconditional Zero-Init Full `4 d²`-Parameter Coupled Matrix GD Global Linear Convergence**:
 For ALL `d ≥ 1`, ALL `K ≥ 1` (`T = 2 K`), ALL balanced `s`, ALL `v ≠ 0`, ALL `y* ≠ 0`
 (including cross-axis `y* ⊥ v`!), ALL `(WQ₀, WK₀)` with `β₀ := ⟨WQ₀ v, WK₀ v⟩ > 0`, and
@@ -1065,17 +1075,24 @@ theorem matGD1_zero_init_global_linear_conv {K d : ℕ} (hK : 0 < K)
           exact mul_le_mul ha hb zero_le_one (sq_nonneg _)
         calc α + η * t₀ ^ 2 * nv * (1 - α)
             = α + (η * (1 - α) * nv) * (t₀ ^ 2 * 1) := by ring
-          _ ≤ α + (η * (1 - α) * nv) * (tn ^ 2 * (1 + mv * ny) ^ 2) :=
-              add_le_add_left (mul_le_mul_of_nonneg_left h3 (by positivity)) α
+          _ ≤ α + (η * (1 - α) * nv) * (tn ^ 2 * (1 + mv * ny) ^ 2) := by
+              have hmul := mul_le_mul_of_nonneg_left h3 (show 0 ≤ η * (1 - α) * nv by positivity)
+              linarith
           _ = tn * sv' * (1 + mv * ny) := by dsimp only [α, sv']; ring
           _ ≤ α' := h1
+      have hα'_nn : 0 ≤ Real.tanh (dotProduct ((st (n + 1)).WQ.mulVec v) ((st (n + 1)).WK.mulVec v)) *
+          sv' * (1 + mv' * ny) := by
+        have htn'_nn : 0 ≤ tn' := htn_pos.le.trans htn'_ge
+        have hsv'_nn : 0 ≤ sv' := hsv0.trans hsv'_ge
+        have hmv'_nn : 0 ≤ mv' := hmv0.trans hmv'_ge
+        exact mul_nonneg (mul_nonneg htn'_nn hsv'_nn) (by linarith [mul_nonneg hmv'_nn hny.le])
       refine ⟨sv', mv', hWVv', hWM', hsv0.trans hsv'_ge, hmv0.trans hmv'_ge, hmv'_le,
-        hβ_ge.trans hβ'_ge, hdiff_le', by dsimp only [α']; positivity, hα'_le1, ?_⟩
+        hβ_ge.trans hβ'_ge, hdiff_le', hα'_nn, hα'_le1, ?_⟩
       calc 1 - α'
           ≤ (1 - η * t₀ ^ 2 * nv) * (1 - α) := by linarith
         _ ≤ (1 - η * t₀ ^ 2 * nv) * (1 - η * t₀ ^ 2 * nv) ^ n :=
             mul_le_mul_of_nonneg_left h1mα hρ_nn
-        _ = (1 - η * t₀ ^ 2 * nv) ^ (n + 1) := by rw [pow_succ']
+        _ = (1 - η * t₀ ^ 2 * nv) ^ (n + 1) := (pow_succ' (1 - η * t₀ ^ 2 * nv) n).symm
   have hbound : ∀ t : ℕ,
       dotProduct ((st t).WQ.mulVec v) ((st t).WK.mulVec v) ≥ β₀ ∧
       loss t ≤ (1 - η * t₀ ^ 2 * nv) ^ (2 * t) * ((1 / 2 : ℝ) * ny) := fun t => by
