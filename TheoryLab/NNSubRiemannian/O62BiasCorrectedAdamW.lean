@@ -182,12 +182,12 @@ theorem bcAdamW_mHat_vHat_recurrence {d : ℕ} {β₁ β₂ η lam εa : ℝ}
       change (tr (s + 2)).m i / (1 - β₁ ^ (s + 2)) =
         bcGamma β₁ (s + 1) * ((tr (s + 1)).m i / (1 - β₁ ^ (s + 1))) +
         (1 - β₁) / (1 - β₁ ^ (s + 2)) * g (tr (s + 1)).w i
-      rw [hm_next, bcGamma]; field_simp [hd1, hd1']; ring
+      rw [hm_next, bcGamma]; field_simp [hd1, hd1']
     · rw [one_sub_bcGamma hβ₂0 hβ₂1 (s + 1)]
       change (tr (s + 2)).v i / (1 - β₂ ^ (s + 2)) =
         bcGamma β₂ (s + 1) * ((tr (s + 1)).v i / (1 - β₂ ^ (s + 1))) +
         (1 - β₂) / (1 - β₂ ^ (s + 2)) * (g (tr (s + 1)).w i) ^ 2
-      rw [hv_next, bcGamma]; field_simp [hd2, hd2']; ring
+      rw [hv_next, bcGamma]; field_simp [hd2, hd2']
 
 /-- Global `|m̂_t i| ≤ G` and `0 ≤ v̂_t i` bounds for all `t, i`. -/
 lemma bcAdamW_mHat_vHat_bounds {d : ℕ} {β₁ β₂ η lam εa G : ℝ}
@@ -709,8 +709,13 @@ theorem bcAdamW_nonlinear_global_convergence {d : ℕ}
       have h1 := vecNormSq_add_le_two sD δD
       have h2 : vecNormSq δD ≤ (2 / εa ^ 2) * vecNormSq (errM (t + 1)) + (2 / εa ^ 4) * vecNormSq (errV (t + 1)) :=
         adamw_step_tracking_diff_sq hεa (m := bcMHat β₁ tr (t + 1)) (v := bcVHat β₂ tr (t + 1)) (g := g (tr t).w) (fun i => (hmv (t + 1) i).2)
-      dsimp only [sD] at h1
-      linarith
+      calc vecNormSq (sD + δD)
+          ≤ 2 * vecNormSq sD + 2 * vecNormSq δD := h1
+        _ ≤ 2 * vecNormSq sD + 2 * ((2 / εa ^ 2) * vecNormSq (errM (t + 1)) +
+              (2 / εa ^ 4) * vecNormSq (errV (t + 1))) := by linarith
+        _ = 2 * vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (g (tr t).w i)) +
+              (4 / εa ^ 2) * vecNormSq (errM (t + 1)) +
+              (4 / εa ^ 4) * vecNormSq (errV (t + 1)) := by dsimp only [sD]; ring
     calc ∑ t ∈ Finset.range T, vecNormSq (bcAdamWExecDirAt β₁ β₂ lam εa t (tr t) (g (tr t).w))
         ≤ 2 * ∑ t ∈ Finset.range T, vecNormSq (fun i => lam * (tr t).w i + adamwShrink εa (g (tr t).w i)) +
           (4 / εa ^ 2) * ∑ t ∈ Finset.range T, vecNormSq (errM (t + 1)) +
